@@ -1,0 +1,8 @@
+{
+  "name": "TuProyecto-admin-frontend",
+  "version": "1.0.0",
+  "description": "aplicación front-end base administrator",
+  "dependencies": {
+    "gentelella": "~1.3.0"
+  }
+}
