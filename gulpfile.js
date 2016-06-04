@@ -11,6 +11,23 @@ var elixir = require('laravel-elixir');
  |
  */
 
+var paths = {
+    'bootstrap': './resources/assets/libs/bootstrap-sass/assets/',
+    'gentelella': './resources/assets/libs/gentelella/',
+}
+
 elixir(function(mix) {
-    mix.sass('app.scss');
+    mix.sass("app.scss", 'public/css/', {
+    	includePaths: [ 
+    		paths.bootstrap + 'stylesheets/', 
+    		paths.gentelella + 'src/scss/',
+    		paths.gentelella + 'vendors/',
+    	]
+    })
+});
+
+
+elixir(function(mix) {
+    mix.copy(paths.gentelella + 'vendors/fontawesome/fonts', 'public/css/fonts');
+    mix.copy(paths.bootstrap + 'fonts/bootstrap', 'public/css/fonts');
 });
