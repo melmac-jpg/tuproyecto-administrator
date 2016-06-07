@@ -26,7 +26,18 @@ elixir(function(mix) {
     })
 });
 
+elixir(function(mix) {
+    mix.scripts([
+        paths.gentelella + 'vendors/jquery/dist/jquery.js',
+        paths.gentelella + 'vendors/bootstrap/dist/js/bootstrap.js',
+        paths.gentelella + 'vendors/fastclick/lib/fastclick.js',
+        paths.gentelella + 'vendors/bootstrap-progressbar/bootstrap-progressbar.js',
+        paths.gentelella + 'vendors/iCheck/icheck.js',
+        paths.gentelella + 'build/js/custom.js'
+    ], 'public/js/vendor.js')
+});
 
+       // .scripts(['forum.js', 'threads.js'], 'public/js/forum.js');
 elixir(function(mix) {
     mix.copy(paths.gentelella + 'vendors/fontawesome/fonts', 'public/css/fonts');
     mix.copy(paths.bootstrap + 'fonts/bootstrap', 'public/css/fonts');
