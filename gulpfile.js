@@ -37,7 +37,6 @@ elixir(function(mix) {
     ], 'public/js/vendor.js')
 });
 
-       // .scripts(['forum.js', 'threads.js'], 'public/js/forum.js');
 elixir(function(mix) {
     mix.copy(paths.gentelella + 'vendors/fontawesome/fonts', 'public/css/fonts');
     mix.copy(paths.bootstrap + 'fonts/bootstrap', 'public/css/fonts');

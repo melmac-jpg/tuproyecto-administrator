@@ -11,7 +11,27 @@
 |
 */
 
-Route::get('/', function () {
-	dd('entro');
-    return view('welcome');
+Route::group(['prefix' => 'auth'], function()
+{
+	Route::post('login', ['as' => 'auth.login', 'uses' => 'Auth\AuthController@postLogin']);
+	Route::get('logout', ['as' => 'auth.logout', 'uses' => 'Auth\AuthController@getLogout']);
+	Route::get('login', ['as' => 'login', 'uses' => 'Auth\AuthController@getLogin']);
 });
+
+/*
+|--------------------------------------------------------------------------
+| Secure Routes Application
+|--------------------------------------------------------------------------
+*/
+Route::group(['middleware' => 'auth'], function()
+{
+	Route::get('/', ['as' => 'dashboard', 'uses' => 'Auth\AuthController@dashboard']);
+});
+
+/*
+|--------------------------------------------------------------------------
+| Secure Routes Application
+|--------------------------------------------------------------------------
+*/
+
+Route::resource('menu', 'MenuController', ['only' => ['index']]);
