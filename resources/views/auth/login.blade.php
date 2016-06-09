@@ -1,16 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 	<head>
-		<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-		<!-- Meta, title, CSS, favicons, etc. -->
-		<meta charset="utf-8">
-		<meta http-equiv="X-UA-Compatible" content="IE=edge">
-		<meta name="viewport" content="width=device-width, initial-scale=1">
-
-		<title>Gentallela Alela! | </title>
-
-		{{-- App css --}}
-		<link href="{{ asset("/css/app.css") }}" rel="stylesheet">
+		@include('layout.head')
 	</head>
 
 	<body class="login">
@@ -29,11 +20,12 @@
 						</div>
 					@endif
 
+
 					<section class="login_content">
 						<form method="POST" action="{{ route('auth.login') }}" accept-charset="UTF-8" id="form-login-account">
 							{{ csrf_field() }}
 
-							<h1>Login Form</h1>
+							<h1>Administración</h1>
 							<div>
 								<input type="text" name="correo_electronico" class="form-control" placeholder="Email" value="{{ old('correo_electronico') }}" required />
 							</div>
@@ -42,12 +34,19 @@
 							</div>
 							<div>
 								<button type="submit" class="btn btn-default">Log in</button>
-								<a class="reset_pass" href="#">Lost your password?</a>
 							</div>
 
-							<div class="separator">
+							{{-- <div class="separator">
 								<div>
-									<p>©2016 All Rights Reserved. Gentelella Alela! is a Bootstrap 3 template. Privacy and Terms</p>
+									<p>©2016 {{ session('institution')->nombre_institucion }}.</p>
+								</div>
+							</div> --}}
+
+							<div class="separator">
+								<div class="clearfix"></div>
+								<div>
+									<img src="{{ session('institution')->logo_institucion }}" alt="{{ session('institution')->nombre_institucion }}"><br>
+									<p>©2016 Todos los derechos reservados <a href="http://tuproyecto.com" title="TuProyecto.com">TuProyecto</a></p>
 								</div>
 							</div>
 						</form>
@@ -55,5 +54,7 @@
 				</div>
 			</div>
 		</div>
+
+		@include('layout.scripts')
 	</body>
 </html>
