@@ -39,5 +39,7 @@
 
     	{{-- Libraries so: foundation, underscore, backbone, etc --}}
 	    <script src="{{ asset("/js/vendor.js") }}"></script>
+	    {{-- App --}}
+	    <script src="{{ asset("/js/app.js") }}"></script>
 	</body>
 </html>
