@@ -45,6 +45,7 @@ elixir(function(mix) {
         'views/*.js',
         'routers/*.js',
         'helpers/misc.js',
+        'helpers/routes.js',
         'init.js'
     ], 'public/js/app.js')
 });

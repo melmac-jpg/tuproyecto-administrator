@@ -36,12 +36,6 @@
 								<button type="submit" class="btn btn-default">Log in</button>
 							</div>
 
-							{{-- <div class="separator">
-								<div>
-									<p>©2016 {{ session('institution')->nombre_institucion }}.</p>
-								</div>
-							</div> --}}
-
 							<div class="separator">
 								<div class="clearfix"></div>
 								<div>

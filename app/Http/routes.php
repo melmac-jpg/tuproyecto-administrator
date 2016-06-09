@@ -27,3 +27,11 @@ Route::group(['middleware' => 'auth'], function()
 {
 	Route::get('/', ['as' => 'dashboard', 'uses' => 'Auth\AuthController@dashboard']);
 });
+
+/*
+|--------------------------------------------------------------------------
+| Secure Routes Application
+|--------------------------------------------------------------------------
+*/
+
+Route::resource('menu', 'MenuController', ['only' => ['index']]);
