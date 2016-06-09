@@ -12,5 +12,6 @@
 */
 
 Route::get('/', function () {
+	dd('entro');
     return view('welcome');
 });
