@@ -11,6 +11,7 @@ app || (app = {});
 
     app.AppRouter = new( Backbone.Router.extend({
         routes : { 
+            'menu(/)': 'getMenuMain'
         }, 
 
         /**
@@ -18,6 +19,9 @@ app || (app = {});
         */
         initialize : function ( opts ){
             // Initialize resources
+            
+            /*Menu Resources*/
+            this.menuList = new app.MenuList();
       	},
 
         /** 
@@ -30,6 +34,16 @@ app || (app = {});
                 config.root = '/administrator/public/';
 
             Backbone.history.start( config );
+        },
+
+        /**
+        * get menu for institution
+        */
+        getMenuMain : function() {
+
+            console.log( 'entro mi primera ruta' );
+          
+            // this.menuList.fetch( {reset:true} );
         }
     }) );
 
