@@ -20,6 +20,9 @@
 		        {{-- Page content --}}
 		        <div class="right_col" role="main">
 		        	@yield('content')
+		        	
+					{{-- Modal base --}}
+					@include('public.modalbase')
 		        </div>
 	        	
 	        	{{-- Footer --}}

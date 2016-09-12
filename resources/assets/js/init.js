@@ -25,6 +25,14 @@ var app = app || {};
         */
         initialize: function () {
             //Initialize 
+            this.initApp();
+        },
+
+        /**
+        * Init Backbone Application
+        */
+        initApp: function () {
+            window.app.AppRouter.start();
         }
     };
 
