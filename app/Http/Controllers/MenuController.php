@@ -7,6 +7,9 @@ use Illuminate\Http\Request;
 use App\Http\Requests;
 use App\Http\Controllers\Controller;
 
+use DB, Lang, App, Log;
+use App\Models\Param\Menu, App\Models\Param\MenuInstitucion, App\Models\Param\SubMenuInstitucion, App\Models\Core\Estado;
+
 class MenuController extends Controller
 {
     /**
@@ -16,9 +19,11 @@ class MenuController extends Controller
      */
     public function index(Request $request)
     {
-        // if($request->ajax()) {
-        //     return response()->json(Usuario::getDataUsers());
-        // }
+        if($request->ajax()) {
+            if($request->has('type')) {
+                return response()->json(Menu::getDataMenu($request->type));
+            }    
+        }
         return view('menu.main');
     }
 
@@ -83,8 +88,33 @@ class MenuController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function destroy($id)
+    public function destroy(Request $request,$id)
     {
-        //
+        if ($request->ajax()) {
+            $institutionMenu = MenuInstitucion::find($id);
+            if(!$institutionMenu instanceof MenuInstitucion) {
+                abort(404);
+            }
+
+            DB::beginTransaction();
+            try {
+                // Valid Submenu items
+                $validSubMenu = SubMenuInstitucion::where('par_codigo_menu_institucion',$institutionMenu->codigo_menu_institucion)->get();
+                if(count($validSubMenu) > 0){
+                    return response()->json(['success' => false, 'errors' => 'error elimina primero los item menus hijo']);
+                }
+                // Set removed menu institution
+                $institutionMenu->codigo_estado = Estado::getState('inactive');
+                $institutionMenu->save();
+
+                DB::commit();
+                return response()->json(['success' => true]);
+            }catch(\Exception $e){
+                DB::rollback();
+                Log::error($e->getMessage());
+                return response()->json(['success' => false, 'errors' => Lang::get('app.exception')]);
+            }
+        }
+        abort(404);
     }
 }

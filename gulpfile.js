@@ -27,9 +27,25 @@ elixir(function(mix) {
 });
 
 elixir(function(mix) {
+    mix.styles([
+        paths.gentelella + 'vendors/pnotify/dist/pnotify.css',
+        paths.gentelella + 'vendors/pnotify/dist/pnotify.buttons.css',
+        paths.gentelella + 'vendors/pnotify/dist/pnotify.nonblock.css',
+        paths.gentelella + 'vendors/pnotify/dist/pnotify.brighttheme.css',
+        paths.gentelella + 'vendors/pnotify/dist/pnotify.mobile.css'
+    ]);
+});
+
+elixir(function(mix) { 
     mix.scripts([
         paths.gentelella + 'vendors/jquery/dist/jquery.js',
         paths.gentelella + 'vendors/bootstrap/dist/js/bootstrap.js',
+        paths.gentelella + 'vendors/pnotify/dist/pnotify.js',
+        paths.gentelella + 'vendors/pnotify/dist/pnotify.buttons.js',
+        paths.gentelella + 'vendors/pnotify/dist/pnotify.nonblock.js',
+        paths.gentelella + 'vendors/pnotify/dist/pnotify.animate.js',
+        paths.gentelella + 'vendors/pnotify/dist/pnotify.mobile.js',
+        paths.gentelella + 'vendors/pnotify/dist/pnotify.confirm.js',
         paths.gentelella + 'vendors/fastclick/lib/fastclick.js',
         paths.gentelella + 'vendors/bootstrap-progressbar/bootstrap-progressbar.js',
         paths.gentelella + 'vendors/iCheck/icheck.js',
@@ -42,7 +58,7 @@ elixir(function(mix) {
     .scripts([
         'models/*.js',
         'collections/*.js',
-        'views/*.js',
+        'views/**/*.js',
         'routers/*.js',
         'helpers/misc.js',
         'helpers/routes.js',

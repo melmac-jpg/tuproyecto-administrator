@@ -14,9 +14,16 @@ app || (app = {});
         urlRoot: function () {
             return window.Misc.urlFull( Route.route('menu.index') );
         },
-        idAttribute: 'codigo_menu',
+        idAttribute: 'codigo_menu_institucion',
         defaults: {
-            'codigo_institucion': '',
+            'codigo_menu': 0,
+            'nombre_item_menu': '',
+            'tipo_enlace_menu_institucion': '',
+            'menu_padre': '',
+            'icono_menu_item': '',
+            'ruta_menu_institucion': '',
+            'descripcion_menu_item': '',
+            'tipo_menu_institucion': 0 
         },
 
         /**

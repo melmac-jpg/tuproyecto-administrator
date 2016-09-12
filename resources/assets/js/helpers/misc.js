@@ -1000,16 +1000,16 @@
 
                 settings = $.extend({}, defaults, options);
 
-                var $alertBox = $( '<div>' ),
-                    contentHtml = '<i class="fa icon-alert"></i><span>'+ settings.text +'</span>';
+                var $alertBox = $( '.validation-errors' ),
+                    contentHtml = '<i class="fa fa-exclamation-triangle"></i> <span>'+ settings.text +'</span>';
 
-                $alertBox.attr( {'class': 'alert-box-tp', 'tabindex':0, 'data-alert':''} )
+                $alertBox.attr( {'class': 'alert-box-tp alert alert-warning ', 'tabindex':0, 'data-alert':''} )
                          .css( {'display': 'none'} )
-                         .addClass( settings.type );
+                         .addClass( settings.type);
 
                 if( settings.close ) contentHtml += '<a href="#" class="close">&times;</a>';
 
-                $alertBox.html( contentHtml );
+                $alertBox.html( contentHtml ); 
 
                 //comprobar si ya existe la alerta en el elemento wrapper
                 if( $( settings.wrapper ).find('> .alert-box-tp').length ){
@@ -1027,7 +1027,7 @@
                     $alertBox.delay( settings.closeTime ).slideUp( settings.speedClose );
                 }
 
-                $alertBox.foundation('alert', 'reflow');
+                // $alertBox.foundation('alert', 'reflow');
         }
 
         /**

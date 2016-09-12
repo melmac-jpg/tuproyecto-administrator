@@ -19,11 +19,9 @@ app || (app = {});
         */
         initialize : function ( opts ){
             // Initialize resources
-            
-            /*Menu Resources*/
-            this.menuList = new app.MenuList();
-      	},
 
+        },
+ 
         /** 
         * Start Backbone history
         */
@@ -34,16 +32,15 @@ app || (app = {});
                 config.root = '/administrator/public/';
 
             Backbone.history.start( config );
-        },
+        },  
 
         /**
         * get menu for institution
         */
         getMenuMain : function() {
-
-            console.log( 'entro mi primera ruta' );
-          
-            // this.menuList.fetch( {reset:true} );
+            /*Menu Resources*/
+            this.baseMenuView = new app.BaseMenuView();
+            this.baseMenuView.render(); 
         }
     }) );
 
