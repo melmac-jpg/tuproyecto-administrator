@@ -66,7 +66,7 @@ class RegistroFaseUsuario extends Model
 
         $query->join('core.convocatoria_institucion', function($join) {
             $join->on('convocatoria.codigo_convocatoria', '=', 'convocatoria_institucion.codigo_convocatoria')
-                // ->where('convocatoria_institucion.codigo_institucion', '=', session('institution')->codigo_institucion)
+                ->where('convocatoria_institucion.codigo_institucion', '=', session('institution')->codigo_institucion)
                 ->where('convocatoria_institucion.codigo_estado', '=', Estado::getState('active'));
         });
 
