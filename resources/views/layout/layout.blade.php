@@ -19,7 +19,11 @@
 
 		        {{-- Page content --}}
 		        <div class="right_col" role="main">
+		        	<div id="loading-admin-app" class="modal fade" role="dialog" aria-hidden="true"></div>
 		        	@yield('content')
+
+		        	{{-- Templates Js --}}
+					@include('layout.templates')
 		        	
 					{{-- Modal base --}}
 					@include('public.modalbase')
@@ -32,6 +36,10 @@
 			</div>
 	    </div>
 
-		@include('layout.scripts')
+		<script>window.document.url = "{{ URL::to('/') }}";</script>
+		{{-- Libraries so: foundation, underscore, backbone, etc --}}
+		<script src="{{ asset("/js/vendor.js") }}"></script>
+		{{-- App --}}
+		<script src="{{ asset("/js/app.js") }}"></script>
 	</body>
 </html>

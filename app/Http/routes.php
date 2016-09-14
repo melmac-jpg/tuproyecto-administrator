@@ -26,13 +26,20 @@ Route::group(['prefix' => 'auth'], function()
 Route::group(['middleware' => 'auth'], function()
 {
 	Route::get('/', ['as' => 'dashboard', 'uses' => 'Auth\AuthController@dashboard']);
+	/*
+	|--------------------------------------------------------------------------
+	| Secure Routes Application
+	|--------------------------------------------------------------------------
+	*/
+
+	Route::resource('menu', 'MenuController', ['only' => ['index','destroy']]);
+
+	/*
+	| Prefix Programs
+	*/
+	Route::group(['prefix' => 'convocatoria'], function()
+	{
+		Route::resource('usuario', 'FaseUsuarioController', ['only' => ['index']]);
+	});
+	Route::resource('convocatoria', 'ConvocatoriaController', ['only' => ['index', 'show']]);
 });
-
-/*
-|--------------------------------------------------------------------------
-| Secure Routes Application
-|--------------------------------------------------------------------------
-*/
-
-Route::resource('menu', 'MenuController', ['only' => ['index','destroy']]);
-

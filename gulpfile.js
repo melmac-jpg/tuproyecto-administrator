@@ -51,9 +51,10 @@ elixir(function(mix) {
         paths.gentelella + 'vendors/iCheck/icheck.js',
         paths.gentelella + 'vendors/moment/moment.js',
         paths.gentelella + 'vendors/moment/locale/es.js',
-        paths.gentelella + 'build/js/custom.js',
+        paths.gentelella + 'build/js/custom.js', 
         '../libs/underscore/underscore.js',
         '../libs/backbone/backbone.js',
+        '../libs/backbone.paginator/lib/backbone.paginator.js',
     ], 'public/js/vendor.js')
     .scripts([
         'models/*.js',

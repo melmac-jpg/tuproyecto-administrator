@@ -59,7 +59,6 @@ app || (app = {});
             this.menuPlatformListView.trigger('getdata');
             this.menuList.fetch( {data: {'type': 2}, reset:true} );
 
-            // 
 
             // if( this.menuSitemapListView instanceof Backbone.View ) {
             //     this.menuSitemapListView.stopListening();
