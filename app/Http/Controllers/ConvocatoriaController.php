@@ -9,7 +9,9 @@ use App\Http\Controllers\Controller;
 
 use DB, Lang, App, Log, View;
 
-use App\Models\Core\Convocatoria, App\Models\Core\Estado, App\Models\Core\OrientacionConvocatoria;
+use App\Models\Core\Convocatoria, App\Models\Core\Estado, App\Models\Core\OrientacionConvocatoria, App\Models\core\RespuestaEncuesta;
+use App\Models\Seguridad\Usuario;
+use App\Models\Param\Institucion;
 
 class ConvocatoriaController extends Controller
 {
@@ -110,14 +112,33 @@ class ConvocatoriaController extends Controller
     {
         if($request->has('c') && $request->has('u'))
         {
+            $program = Convocatoria::findOrfail($request->c);
+
+            // User
+            $user = null;
+            switch ($program->codigo_orientacion_convocatoria) {
+                case OrientacionConvocatoria::getOrientation('entity') :
+                    $user = Usuario::getUserByEntity($request->u);
+                break;
+
+                case OrientacionConvocatoria::getOrientation('user') :
+                    $user = Usuario::getPersonByUser($request->u);
+                break;
+            }
+            if(!$user instanceof Usuario){
+                abort(404);
+            }
+
             $pdf = App::make('dompdf.wrapper');
             $pdf->setPaper('A4', 'letter')->setWarnings(false);
 
             $data = [];
-            $data['title'] = 'Resultados Autodiagnóstico';
+            $data['title'] = 'Resultados';
+            $data['answers'] = RespuestaEncuesta::getUserResponseSurvey($user->codigo_usuario, $program->codigo_encuesta);
+            $data['user'] = $user;
 
             switch (session('institution')->codigo_institucion) {
-                case 51:
+                case Institucion::institution('innpulsa'):
                     $data['title'] = 'Resultados Autodiagnóstico';
                     $pdf->loadHTML(View::make('reports.program.innpulsa.application', $data)->render());
                 break;

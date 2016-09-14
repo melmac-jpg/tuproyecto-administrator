@@ -4,7 +4,7 @@ namespace App\Models\core;
 
 use Illuminate\Database\Eloquent\Model;
 
-class OptionSurveyQuestion extends Model
+class OpcionPreguntaEncuesta extends Model
 {
 	protected $table = 'core.opcion_encuesta';
 

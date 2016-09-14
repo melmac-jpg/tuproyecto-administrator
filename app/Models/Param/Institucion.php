@@ -19,6 +19,15 @@ class Institucion extends Model
 
 	protected $primaryKey = 'codigo_institucion';
 
+    public static function institution($institution) {
+    	switch ($institution) :
+		    case 'terpel': return 37;
+		    case 'innpulsa': return 51;
+		    case 'ecopetrol': return 53;
+			default: return 'Not institution identified';
+		endswitch;
+    }
+
     public static function getInstitution() {
    		$institution = 51;
 		// if (strpos(Request::getHost(), 'redemprendedoresbavaria') !== false) {
