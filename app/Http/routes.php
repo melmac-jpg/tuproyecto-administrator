@@ -35,3 +35,12 @@ Route::group(['middleware' => 'auth'], function()
 */
 
 Route::resource('menu', 'MenuController', ['only' => ['index','destroy']]);
+
+/*
+| Prefix Programs
+*/
+Route::group(['prefix' => 'convocatoria'], function()
+{
+	Route::resource('usuario', 'FaseUsuarioController', ['only' => ['index']]);
+});
+Route::resource('convocatoria', 'ConvocatoriaController', ['only' => ['index', 'show']]);

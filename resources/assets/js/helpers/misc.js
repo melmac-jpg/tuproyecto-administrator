@@ -757,7 +757,7 @@
 
                 var $spinner = $(selector).find( '.wrapper-spinner' ).length ? $(selector).find( '.wrapper-spinner' ) : $('<div class="wrapper-spinner">');
 
-                $spinner.html('<div class="inner-spinner"><div class="loader">Loading...</div></div>');
+                $spinner.html('<div class="inner-spinner"><span class="glyphicon glyphicon-refresh" aria-hidden="true"></span></div>');
                 if( text.length ){
                     $spinner.find( '> .inner-spinner' ).prepend( '<p>'+ text +'</p>' );
                 }

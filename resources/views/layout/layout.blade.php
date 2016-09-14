@@ -19,7 +19,11 @@
 
 		        {{-- Page content --}}
 		        <div class="right_col" role="main">
+		        	<div id="loading-admin-app" class="modal fade" role="dialog" aria-hidden="true"></div>
 		        	@yield('content')
+
+		        	{{-- Templates Js --}}
+					@include('layout.templates')
 		        	
 					{{-- Modal base --}}
 					@include('public.modalbase')
