@@ -4,7 +4,9 @@ namespace App\Models\Param;
 
 use Illuminate\Database\Eloquent\Model;
 
-use Request;
+use Request, DB;
+
+use App\Models\Core\Estado;
 
 class Institucion extends Model
 {
@@ -18,7 +20,7 @@ class Institucion extends Model
 	protected $primaryKey = 'codigo_institucion';
 
     public static function getInstitution() {
-   		$institution = 37;
+   		$institution = 51;
 		// if (strpos(Request::getHost(), 'redemprendedoresbavaria') !== false) {
 			// $institution = 2;
   		// }elseif (strpos(Request::getHost(), 'andidelfuturo') !== false) {
@@ -43,4 +45,16 @@ class Institucion extends Model
 		$institution = self::findOrFail($institution);
 		return $institution;
     }
+
+	public function metaTags()
+	{
+		return (Object) DB::table('param.meta')
+			->leftjoin('param.meta_institucion', function($join) {
+				$join->on('param.meta.codigo_meta', '=', 'param.meta_institucion.codigo_meta')
+					->where('param.meta_institucion.codigo_institucion', '=', $this->codigo_institucion)
+					->where('param.meta_institucion.codigo_estado', '=', Estado::getState('active'));
+	        })
+	     	->select('meta_institucion.valor_meta_institucion', 'meta.nombre_meta')
+	   		->lists('valor_meta_institucion', 'nombre_meta');
+	}
 }

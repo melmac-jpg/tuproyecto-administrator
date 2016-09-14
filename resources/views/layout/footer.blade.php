@@ -1,4 +1,4 @@
 <div class="pull-right">
-	Gentelella - Bootstrap Admin Template by <a href="https://colorlib.com">TuProyecto</a>
+	©2016 Todos los derechos reservados <a href="http://tuproyecto.com" title="TuProyecto.com" target="_blank">TuProyecto</a>
 </div>
 <div class="clearfix"></div>

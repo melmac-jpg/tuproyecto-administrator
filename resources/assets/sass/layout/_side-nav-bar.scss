@@ -1,0 +1,15 @@
+.navbar {
+	background: #EDEDED;
+}
+
+.site_title {
+	color: $primary-color !important;
+
+	> img {
+		vertical-align: sub;
+	}
+
+	> span {
+		vertical-align: middle;
+	}
+}
