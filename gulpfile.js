@@ -63,6 +63,7 @@ elixir(function(mix) {
         'routers/*.js',
         'helpers/misc.js',
         'helpers/routes.js',
+        'helpers/states.js',
         'init.js'
     ], 'public/js/app.js')
 });

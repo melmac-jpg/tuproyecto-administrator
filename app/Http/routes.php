@@ -40,6 +40,7 @@ Route::group(['middleware' => 'auth'], function()
 	Route::group(['prefix' => 'convocatoria'], function()
 	{
 		Route::resource('usuario', 'FaseUsuarioController', ['only' => ['index']]);
+		Route::get('reporte', ['as' => 'convocatoria.report', 'uses' => 'ConvocatoriaController@report']);
 	});
 	Route::resource('convocatoria', 'ConvocatoriaController', ['only' => ['index', 'show']]);
 });

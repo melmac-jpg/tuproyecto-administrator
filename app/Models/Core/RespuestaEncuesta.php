@@ -4,14 +4,14 @@ namespace App\Models\core;
 
 use Illuminate\Database\Eloquent\Model;
 
-class SurveyResponse extends Model
+class RespuestaEncuesta extends Model
 {
     protected $table = 'core.respuesta_encuesta';
 
     protected $primaryKey = 'codigo_respuesta_encuesta';
 
     public static function getUserResponseSurvey($user_code, $survey_code){
-    	return SurveyResponse::select(
+    	return RespuestaEncuesta::select(
     			'pe.codigo_pregunta_encuesta as question_id',
     			'pe.tipo_pregunta_encuesta as question_type',
     			'pe.clase_pregunta_encuesta as question_class',

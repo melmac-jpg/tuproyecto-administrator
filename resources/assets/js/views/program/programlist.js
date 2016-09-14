@@ -120,7 +120,6 @@ app || (app = {});
                 this.$spinnerPosts.appendTo( this.$postsWrap.find('tbody') );
                 window.Misc.setSpinner( this.$spinnerPosts );
             }
-            // $('#loading-admin-app').modal('show');
         },
 
         /**
@@ -145,7 +144,6 @@ app || (app = {});
             });
 
             window.Misc.removeSpinner({'wrap': this.$postsWrap})
-            // $('#loading-admin-app').modal('hide');
         }
    });
 

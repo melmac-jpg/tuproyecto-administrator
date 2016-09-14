@@ -7,8 +7,11 @@ use Illuminate\Http\Request;
 use App\Http\Requests;
 use App\Http\Controllers\Controller;
 
-use DB, Lang, App, Log;
-use App\Models\Core\Convocatoria, App\Models\Core\Estado;
+use DB, Lang, App, Log, View;
+
+use App\Models\Core\Convocatoria, App\Models\Core\Estado, App\Models\Core\OrientacionConvocatoria, App\Models\core\RespuestaEncuesta;
+use App\Models\Seguridad\Usuario;
+use App\Models\Param\Institucion;
 
 class ConvocatoriaController extends Controller
 {
@@ -58,7 +61,7 @@ class ConvocatoriaController extends Controller
         if(!$program instanceof Convocatoria) {
             abort(404);
         }
-        
+
         if ($request->ajax()) {
             $response = Convocatoria::buildCall($program);
             return response()->json($response);
@@ -98,5 +101,55 @@ class ConvocatoriaController extends Controller
     public function destroy($id)
     {
         //
+    }
+
+    /**
+     * Display a report of the resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function report(Request $request)
+    {
+        if($request->has('c') && $request->has('u'))
+        {
+            $program = Convocatoria::findOrfail($request->c);
+
+            // User
+            $user = null;
+            switch ($program->codigo_orientacion_convocatoria) {
+                case OrientacionConvocatoria::getOrientation('entity') :
+                    $user = Usuario::getUserByEntity($request->u);
+                break;
+
+                case OrientacionConvocatoria::getOrientation('user') :
+                    $user = Usuario::getPersonByUser($request->u);
+                break;
+            }
+            if(!$user instanceof Usuario){
+                abort(404);
+            }
+
+            $pdf = App::make('dompdf.wrapper');
+            $pdf->setPaper('A4', 'letter')->setWarnings(false);
+
+            $data = [];
+            $data['title'] = 'Resultados';
+            $data['answers'] = RespuestaEncuesta::getUserResponseSurvey($user->codigo_usuario, $program->codigo_encuesta);
+            $data['user'] = $user;
+
+            switch (session('institution')->codigo_institucion) {
+                case Institucion::institution('innpulsa'):
+                    $data['title'] = 'Resultados Autodiagnóstico';
+                    $pdf->loadHTML(View::make('reports.program.innpulsa.application', $data)->render());
+                break;
+
+                default:
+                    $pdf->loadHTML(View::make('reports.program.application', $data)->render());
+                break;
+            }
+
+            return $pdf->download(sprintf('%s_%s_%s.pdf', 'autodiagnostico', $request->u, date('Y_m_d')));
+        }
+        abort(404);
     }
 }

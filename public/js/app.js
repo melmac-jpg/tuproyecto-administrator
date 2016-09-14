@@ -65,15 +65,8 @@ app || (app = {});
         defaults: {
             'nombre_usuario': '',
             'imagen_usuario': '',
-            'nickname_usuario': '',
-            'profesion_usuario': '',
-            'nombre_ciudad': '',
-            'nombre_pais': '',
-            'contador_inscritos': 0,
-            'srcparams': '',
-            'state_friendship': '',
-            'url_profile': '',
-            'codigo_convocatoria': 0,
+            'correo_electronico': '',
+            'nombre_entidad': '',
             'codigo_orientacion_convocatoria': 0        
         },
 
@@ -499,6 +492,543 @@ app || (app = {});
     });
 
 })(jQuery, this, this.document);
+
+/**
+* Class ProgramDetailView extends of Backbone View
+* @author TuProyecto || Desarrolladora : @xindykatalina
+* @link http://TuProyecto.com
+*/
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+
+    app.ProgramDetailView = Backbone.View.extend({
+
+        el: '#programs-content',
+        template: _.template( ($('#program-detail-tpl').html() || '') ),
+        events: {
+            // 
+        },
+        parameters: {
+            dataFilter: {},  
+            tab: 'general'
+        },
+
+        /**
+        * Constructor Method
+        */
+        initialize : function(opts) {
+
+            // extends parameters
+            if( opts.parameters !== undefined && _.isObject(opts.parameters) )
+                this.parameters = $.extend({}, this.parameters, opts.parameters);
+
+            //Init Attribute
+            this.participantProgramList = new app.ParticipantProgramList();
+
+            // Events Listener
+            this.listenTo( this.model, 'change', this.render );
+            // this.listenTo( this.model, 'request', this.loadSpinner );
+            this.listenTo( this.model, 'sync', this.responseServer );
+        },
+
+        /*
+        * Render View Element
+        */
+        render: function() {
+
+            var attributes = this.model.toJSON();
+            attributes.dataFilter = this.parameters['dataFilter'];
+            this.$el.html( this.template(attributes) );
+
+            // Initialize attributes
+            this.$wrapperParticipant = this.$('#participant-list-program');
+
+            // overwrite model id attribute
+            if( this.model.changed.codigo_convocatoria !== undefined ) {
+                // Overwrite id attribute of the model
+                this.model.idAttribute = 'codigo_convocatoria';
+                this.model.set( {'codigo_convocatoria': this.model.get('codigo_convocatoria')}, {'silent':true} );
+
+                // reference to views
+                this.referenceViews();
+            }
+        },
+
+        /**
+        * reference to views
+        */
+        referenceViews: function () {
+
+            // instance of participant program view
+            this.participantListView = new app.ProgramParticipantListView({
+                el: this.$wrapperParticipant,
+                collection: this.participantProgramList,
+                parameters: {
+                    program: this.model.get('codigo_convocatoria'),
+                    dataFilter: this.parameters.dataFilter
+                }
+            });
+
+            this.participantListView.render();
+            this.participantListView.trigger('getdata'); 
+        },
+
+        /**
+        * Load spinner on the request
+        */
+        loadSpinner: function () {
+             window.Misc.setSpinner( this.$el );
+        },
+
+        /**
+        * response of the server
+        */
+        responseServer: function ( model, resp, opts ) {
+
+            window.Misc.removeSpinner({
+                'wrap': this.$el,
+                'direct': true
+            });
+        }
+   });
+
+})(jQuery, this, this.document);
+
+/**
+* Class ProgramItemView extend of Backbone View
+* @author TuProyecto || Desarrollador : @krobing
+* @link http://TuProyecto.com
+*/
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+
+    app.ProgramItemView = Backbone.View.extend({
+
+        tagName: 'tr',
+        template: _.template( ($('#item-program-list-tpl').html() || '') ),
+        events: {
+        	// 
+        },
+
+        /**
+        * Constructor Method
+        */
+        initialize: function(){
+
+            //Init Attributes
+
+            // Events Listener
+            this.listenTo( this.model, "change", this.render );
+        },
+
+        /*
+        * Render View Element
+        */
+        render: function(){
+        	
+            var attributes = this.model.toJSON();
+
+            this.$el.html( this.template(attributes) );
+
+            return this; 
+        }
+    });
+
+})(jQuery, this, this.document);
+
+/**
+* Class ProgramListView of Backbone View
+* @author TuProyecto || Desarrollador : @xindykatalina
+* @link http://TuProyecto.com
+*/
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+
+    app.ProgramListView = Backbone.View.extend({
+
+        el: '#programs-content',
+        template: _.template( ($('#list-program-tpl').html() || '') ),
+        events: {
+            //
+        },
+        parameters: {
+            dataFilter: {}
+        },
+
+        /**
+        * Constructor Method
+        */
+        initialize : function(opts){
+
+            // extends parameters
+            if( opts !== undefined && _.isObject(opts.parameters) )
+                this.parameters = $.extend({},this.parameters, opts.parameters);
+
+            //Init Attributes
+            this.$spinnerPosts = $('<div>').attr('id','spinner-load-posts');
+
+            // Events Listeners
+			this.listenTo( this.collection, 'change', this.render );
+            this.listenTo( this.collection, 'add', this.addOne );
+            this.listenTo( this.collection, 'reset', this.addAll );
+            this.listenTo( this.collection, 'request', this.loadSpinner);
+            this.listenTo( this.collection, 'sync', this.responseServer);
+            this.on('getdata', this.getFirstData);
+        },
+
+        /*
+        * Render View Element
+        */
+        render: function(){
+
+            var attributes = {},
+                _this = this;
+
+            this.$el.html( this.template(attributes) );
+
+            // initialize reference
+            this.$wrapPagination = this.$('.wrap-pagination');
+            this.$postsWrap = this.$('#browse-list-program');
+            this.$noResults = this.$('.no-results-filter');
+
+            // set paginations
+            this.$wrapPagination.each(function(index, el) {
+                var pagination = new app.Paginator({
+                    className: 'right pagination inner-title-section',
+                    collection: _this.collection,
+                    attributes: {
+                       // 
+                    }
+                });
+                $(el).html( pagination.render().el );
+            });
+        },
+
+        /**
+        * get reset data
+        * @param dataFilter Object
+        * @param replace Boolean
+        */
+        getFirstData: function  (dataFilter, replace) {
+
+            dataFilter || (dataFilter = {});
+            replace || (replace = false);
+
+            if(replace) {
+                this.parameters.dataFilter = dataFilter;
+            }else{
+                _.extend( this.parameters.dataFilter, dataFilter );
+            }
+
+            this.collection.getFirstPage( {reset:true, data:_.clone(this.parameters.dataFilter)} ); 
+            this.pageOld = this.collection.state.currentPage;
+        },
+
+        /**
+        * Render view comment by model
+        * @param Object programModel Model instance
+        */
+        addOne: function (programModel) {
+
+           var view = new app.ProgramItemView({
+                model: programModel,
+                attributes: this.dataFilter
+            });
+
+            this.$postsWrap.find('tbody').append( view.render().el );
+        },
+
+        /**
+        * Render all view Calls of the collection
+        */
+        addAll: function () {
+            this.$postsWrap.find('tbody').html('');
+            this.collection.forEach( this.addOne, this );
+        },
+
+        /**
+        * Load spinner on the request
+        */
+        loadSpinner: function ( target, xhr, opts ) {
+
+            if( Backbone.Collection.prototype.isPrototypeOf(target) ){
+                this.$spinnerPosts.appendTo( this.$postsWrap.find('tbody') );
+                window.Misc.setSpinner( this.$spinnerPosts );
+            }
+        },
+
+        /**
+        * response of the server
+        */
+        responseServer: function ( target, resp, opts ) {
+
+            if( target instanceof Backbone.Collection && !target.length ){
+                this.$noResults.fadeIn('fast');
+            }else {
+                this.$noResults.css('display', 'none');
+            }
+
+            window.Misc.removeSpinner({
+                'wrap': this.$el,
+                'direct': false,
+                'callback': (function ($elSpinner) {
+                    return function () {
+                        $elSpinner.remove();
+                    };
+                })(this.$spinnerPosts)
+            });
+
+            window.Misc.removeSpinner({'wrap': this.$postsWrap})
+        }
+   });
+
+})(jQuery, this, this.document);
+
+/**
+* Class ProgramParticipantItemView of Backbone View
+* @author TuProyecto || Desarrollador : @xindykatalina
+* @link http://TuProyecto.com
+*/
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+
+    app.ProgramParticipantItemView = Backbone.View.extend({
+
+        tagName: 'tr',
+        template: _.template( ($('#participant-program-item-tpl').html() || '') ),
+        events: {
+           //
+        },
+        parameters: {
+            dataFilter: {}
+        },
+
+        /**
+        * Constructor Method
+        */ 
+        initialize : function(opts){
+
+            // Extend options parameters
+            if( _.isObject(opts.parameters) ){
+                _.extend(this.parameters, opts.parameters);
+            }
+
+            //Init Attributes
+
+            // Events Listener
+            this.listenTo( this.model, "change", this.render );
+            this.listenTo( this.model, 'sync', this.responseServer );
+        },
+
+        /*
+        * Render View Element
+        */
+        render: function () {
+
+            var attributes = this.model.toJSON();
+            attributes.dataFilter = this.parameters['dataFilter'];
+            this.$el.html( this.template(attributes) )
+
+            return this;
+        },
+
+        /**
+        * Load spinner on the request
+        */
+        loadSpinner: function () {
+
+            window.Misc.setSpinner( this.$el );
+        },
+
+        /**
+        * response of the server
+        */
+        responseServer: function (target, resp, opts) {
+            
+            window.Misc.removeSpinner({
+                'wrap': this.$el,
+                'direct': false
+            });
+        }
+    });
+
+})(jQuery, this, this.document);
+
+
+/**
+* Class ProgramParticipantListView extend of Backbone View
+* @author TuProyecto || Desarrollador : @xindykatalina
+* @link http://TuProyecto.com
+*/
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+
+    app.ProgramParticipantListView = Backbone.View.extend({
+
+        tagName: 'ul',
+        events: {
+        },
+        parameters: {
+            program: '',
+            dataFilter: {}
+        },
+
+        /**
+        * Constructor Method
+        */
+        initialize : function(opts){ 
+
+            // Extend options parameters
+            if( _.isObject(opts.parameters) ){
+                _.extend(this.parameters, opts.parameters);
+            }
+
+            //Init Attributes
+            this.$spinnerPosts = $('<div>').attr('id','spinner-load-posts');
+            this.$wrapPagination = this.$('.wrap-pagination');
+
+            // Events Listener
+            this.listenTo( this.collection, 'change', this.render );
+            this.listenTo( this.collection, 'add', this.addOne );
+            this.listenTo( this.collection, 'reset', this.addAll );
+            this.listenTo( this.collection, 'request', this.loadSpinner);
+            this.listenTo( this.collection, 'sync', this.responseServer);
+            this.on('getdata', this.getFirstData);
+        },
+
+        /*
+        * Render View Element
+        */
+        render: function(){
+
+            var attributes = {},
+            _this = this;
+            attributes.dataFilter = this.parameters['dataFilter'];
+
+            // initialize reference
+            this.$noResults = this.$('.no-results-filter');
+
+            this.$wrapPagination = this.$('.wrap-pagination');
+             // set paginations
+            this.$wrapPagination.each(function(index, el) {
+                var pagination = new app.Paginator({
+                    className: 'right pagination inner-title-section',
+                    collection: _this.collection,
+                    attributes: {
+                        program: _this.parameters['program'],
+                        data: _this.parameters.dataFilter
+                    }
+                });
+                $(el).html( pagination.render().el ); 
+            });
+
+            return this;
+        },
+
+        /**
+        * get reset data
+        * @param dataFilter Object
+        * @param replace Boolean
+        */
+        getFirstData: function  (dataFilter, replace) {
+
+            dataFilter || (dataFilter = {});
+            replace || (replace = false);
+
+            dataFilter.program = this.parameters['program'];
+
+            if(replace) {
+                this.parameters.dataFilter = dataFilter;
+            }else{
+                _.extend( this.parameters.dataFilter, dataFilter );
+            }
+
+            this.collection.getFirstPage( {reset:true, data:_.clone(this.parameters.dataFilter)} ); 
+            this.pageOld = this.collection.state.currentPage;
+        },
+
+        /**
+        * Render view comment by model
+        * @param Object ParticipantProgramModel Model instance
+        */
+        addOne: function (ParticipantProgramModel) {
+
+            var view = new app.ProgramParticipantItemView({
+                model: ParticipantProgramModel,
+                parameters: {
+                    dataFilter: this.parameters.dataFilter
+                }
+            });
+
+            this.$el.find('tbody').append( view.render().el );
+        },
+
+        /**
+        * Render all view comment of the collection
+        */
+        addAll: function () {
+
+            this.$el.find('tbody').html('');
+            this.collection.forEach( this.addOne, this );
+        },
+
+        /**
+        * Load spinner on the request
+        */
+        loadSpinner: function ( target, xhr, opts ) {
+
+            if( Backbone.Collection.prototype.isPrototypeOf(target) ){
+                this.$spinnerPosts.appendTo( this.$el.find('tbody') );
+                window.Misc.setSpinner( this.$spinnerPosts );
+            }
+        },
+
+        /**
+        * response of the server
+        */
+        responseServer: function ( target, resp, opts ) {
+
+            if( target instanceof Backbone.Collection && !target.length ){
+                this.$noResults.fadeIn('fast');
+            }else {
+                this.$noResults.css('display', 'none');
+            }
+
+            window.Misc.removeSpinner({
+                'wrap': this.$el,
+                'direct': false,
+                'callback': (function ($elSpinner) {
+                    return function () {
+                        $elSpinner.remove();
+                    };
+                })(this.$spinnerPosts)
+            });
+
+            window.Misc.removeSpinner({'wrap': this.$el})
+        }
+   });
+
+})(jQuery, this, this.document);
+
+
+
+
+
 
 /**
 * Class BaseMenuView extends of Backbone View
@@ -1049,642 +1579,6 @@ app || (app = {});
 })(jQuery, this, this.document);
 
 /**
-* Class ProgramDetailView extends of Backbone View
-* @author TuProyecto || Desarrolladora : @xindykatalina
-* @link http://TuProyecto.com
-*/
-
-//Global App Backbone
-app || (app = {});
-
-(function ($, window, document, undefined) {
-
-    app.ProgramDetailView = Backbone.View.extend({
-
-        el: '#programs-content',
-        template: _.template( ($('#program-detail-tpl').html() || '') ),
-        events: {
-            // 
-        },
-
-        /**
-        * Constructor Method
-        */
-        initialize : function() {
-
-            //Init Attribute
-            this.participantProgramList = new app.ParticipantProgramList();
-
-            // Events Listener
-            this.listenTo( this.model, 'change', this.render );
-            // this.listenTo( this.model, 'request', this.loadSpinner );
-            this.listenTo( this.model, 'sync', this.responseServer );
-        },
-
-        /*
-        * Render View Element
-        */
-        render: function() {
-
-            var attributes = this.model.toJSON();
-
-            this.$el.html( this.template(attributes) );
-
-            // Initialize attributes
-            this.$wrapperParticipant = this.$('#participant-list-program');
-
-            // overwrite model id attribute
-            if( this.model.changed.codigo_convocatoria !== undefined ) {
-                // Overwrite id attribute of the model
-                this.model.idAttribute = 'codigo_convocatoria';
-                this.model.set( {'codigo_convocatoria': this.model.get('codigo_convocatoria')}, {'silent':true} );
-
-                // reference to views
-                this.referenceViews();
-            }
-        },
-
-        /**
-        * reference to views
-        */
-        referenceViews: function () {
-
-            // instance of participant program view
-            this.participantListView = new app.ProgramParticipantListView({
-                el: this.$wrapperParticipant,
-                collection: this.participantProgramList,
-                parameters: {
-                    'program': this.model.get('codigo_convocatoria')
-                }
-            });
-            this.participantListView.render().el 
-
-           // // instance of participant program view
-           //  this.participantListView = new app.ProgramParticipantListView({
-           //      el: this.$wrapperParticipant,
-           //      collection: this.discussionParticipantsList,
-           //      parameters: {
-           //          'program': this.model.get('codigo_convocatoria')
-           //      }
-           //  }); 
-        },
-
-        /**
-        * Load spinner on the request
-        */
-        loadSpinner: function () {
-             window.Misc.setSpinner( this.$el );
-        },
-
-        /**
-        * response of the server
-        */
-        responseServer: function ( model, resp, opts ) {
-
-            window.Misc.removeSpinner({
-                'wrap': this.$el,
-                'direct': true
-            });
-        }
-   });
-
-})(jQuery, this, this.document);
-
-/**
-* Class ProgramItemView extend of Backbone View
-* @author TuProyecto || Desarrollador : @krobing
-* @link http://TuProyecto.com
-*/
-
-//Global App Backbone
-app || (app = {});
-
-(function ($, window, document, undefined) {
-
-    app.ProgramItemView = Backbone.View.extend({
-
-        tagName: 'tr',
-        template: _.template( ($('#item-program-list-tpl').html() || '') ),
-        events: {
-        	// 
-        },
-
-        /**
-        * Constructor Method
-        */
-        initialize: function(){
-
-            //Init Attributes
-
-            // Events Listener
-            this.listenTo( this.model, "change", this.render );
-        },
-
-        /*
-        * Render View Element
-        */
-        render: function(){
-        	
-            var attributes = this.model.toJSON();
-
-            this.$el.html( this.template(attributes) );
-
-            return this; 
-        }
-    });
-
-})(jQuery, this, this.document);
-
-/**
-* Class ProgramListView of Backbone View
-* @author TuProyecto || Desarrollador : @xindykatalina
-* @link http://TuProyecto.com
-*/
-
-//Global App Backbone
-app || (app = {});
-
-(function ($, window, document, undefined) {
-
-    app.ProgramListView = Backbone.View.extend({
-
-        el: '#programs-content',
-        template: _.template( ($('#list-program-tpl').html() || '') ),
-        events: {
-            //
-        },
-        parameters: {
-            dataFilter: {}
-        },
-
-        /**
-        * Constructor Method
-        */
-        initialize : function(opts){
-
-            // extends parameters
-            if( opts !== undefined && _.isObject(opts.parameters) )
-                this.parameters = $.extend({},this.parameters, opts.parameters);
-
-            //Init Attributes
-            this.$spinnerPosts = $('<div>').attr('id','spinner-load-posts');
-
-            // Events Listeners
-			this.listenTo( this.collection, 'change', this.render );
-            this.listenTo( this.collection, 'add', this.addOne );
-            this.listenTo( this.collection, 'reset', this.addAll );
-            this.listenTo( this.collection, 'request', this.loadSpinner);
-            this.listenTo( this.collection, 'sync', this.responseServer);
-            this.on('getdata', this.getFirstData);
-        },
-
-        /*
-        * Render View Element
-        */
-        render: function(){
-
-            var attributes = {},
-                _this = this;
-
-            this.$el.html( this.template(attributes) );
-
-            // initialize reference
-            this.$wrapPagination = this.$('.wrap-pagination');
-            this.$postsWrap = this.$('#browse-list-program');
-            this.$noResults = this.$('.no-results-filter');
-
-            // set paginations
-            this.$wrapPagination.each(function(index, el) {
-                var pagination = new app.Paginator({
-                    className: 'right pagination inner-title-section',
-                    collection: _this.collection,
-                    attributes: {
-                       // 
-                    }
-                });
-                $(el).html( pagination.render().el );
-            });
-        },
-
-        /**
-        * get reset data
-        * @param dataFilter Object
-        * @param replace Boolean
-        */
-        getFirstData: function  (dataFilter, replace) {
-
-            dataFilter || (dataFilter = {});
-            replace || (replace = false);
-
-            if(replace) {
-                this.parameters.dataFilter = dataFilter;
-            }else{
-                _.extend( this.parameters.dataFilter, dataFilter );
-            }
-
-            this.collection.getFirstPage( {reset:true, data:_.clone(this.parameters.dataFilter)} ); 
-            this.pageOld = this.collection.state.currentPage;
-        },
-
-        /**
-        * Render view comment by model
-        * @param Object programModel Model instance
-        */
-        addOne: function (programModel) {
-
-           var view = new app.ProgramItemView({
-                model: programModel,
-                attributes: this.dataFilter
-            });
-
-            this.$postsWrap.find('tbody').append( view.render().el );
-        },
-
-        /**
-        * Render all view Calls of the collection
-        */
-        addAll: function () {
-            this.$postsWrap.find('tbody').html('');
-            this.collection.forEach( this.addOne, this );
-        },
-
-        /**
-        * Load spinner on the request
-        */
-        loadSpinner: function ( target, xhr, opts ) {
-
-            if( Backbone.Collection.prototype.isPrototypeOf(target) ){
-                this.$spinnerPosts.appendTo( this.$postsWrap.find('tbody') );
-                window.Misc.setSpinner( this.$spinnerPosts );
-            }
-            // $('#loading-admin-app').modal('show');
-        },
-
-        /**
-        * response of the server
-        */
-        responseServer: function ( target, resp, opts ) {
-
-            if( target instanceof Backbone.Collection && !target.length ){
-                this.$noResults.fadeIn('fast');
-            }else {
-                this.$noResults.css('display', 'none');
-            }
-
-            window.Misc.removeSpinner({
-                'wrap': this.$el,
-                'direct': false,
-                'callback': (function ($elSpinner) {
-                    return function () {
-                        $elSpinner.remove();
-                    };
-                })(this.$spinnerPosts)
-            });
-
-            window.Misc.removeSpinner({'wrap': this.$postsWrap})
-            // $('#loading-admin-app').modal('hide');
-        }
-   });
-
-})(jQuery, this, this.document);
-
-/**
-* Class ProgramParticipantItemView of Backbone View
-* @author TuProyecto || Desarrollador : @xindykatalina
-* @link http://TuProyecto.com
-*/
-
-//Global App Backbone
-app || (app = {});
-
-(function ($, window, document, undefined) {
-
-    app.ProgramParticipantItemView = Backbone.View.extend({
-
-        tagName: 'tr',
-        template: _.template( ($('#participant-program-item-tpl').html() || '') ),
-        events: {
-           //
-        },
-        parameters: {
-            // 
-        },
-
-        /**
-        * Constructor Method
-        */ 
-        initialize : function(opts){
-
-            // Extend options parameters
-            if( _.isObject(opts.parameters) ){
-                _.extend(this.parameters, opts.parameters);
-            }
-
-            //Init Attributes
-
-            // Events Listener
-            this.listenTo( this.model, "change", this.render );
-            this.listenTo( this.model, 'sync', this.responseServer );
-        },
-
-        /*
-        * Render View Element
-        */
-        render: function () {
-
-            var attributes = this.model.toJSON();
-            this.$el.html( this.template(attributes) )
-
-            return this;
-        },
-
-        /**
-        * Load spinner on the request
-        */
-        loadSpinner: function () {
-
-            window.Misc.setSpinner( this.$el );
-        },
-
-        /**
-        * response of the server
-        */
-        responseServer: function (target, resp, opts) {
-            
-            window.Misc.removeSpinner({
-                'wrap': this.$el,
-                'direct': false
-            });
-        }
-    });
-
-})(jQuery, this, this.document);
-
-
-/**
-* Class ProgramParticipantListView extend of Backbone View
-* @author TuProyecto || Desarrollador : @xindykatalina
-* @link http://TuProyecto.com
-*/
-
-//Global App Backbone
-app || (app = {});
-
-(function ($, window, document, undefined) {
-
-    app.ProgramParticipantListView = Backbone.View.extend({
-
-        tagName: 'ul',
-        parameters: {
-            'program': ''
-        },
-        events: {
-        },
-
-        /**
-        * Constructor Method
-        */
-        initialize : function(opts){ 
-
-            // Extend options parameters
-            if( _.isObject(opts.parameters) ){
-                _.extend(this.parameters, opts.parameters);
-            }
-
-            //Init Attributes
-            this.$elmSpinner = this.$el;
-
-            // Events Listener
-            this.listenTo( this.collection, 'change', this.render );
-            this.listenTo( this.collection, 'add', this.addOne );
-            this.listenTo( this.collection, 'reset', this.addAll );
-            this.listenTo( this.collection, 'request', this.loadSpinner);
-            this.listenTo( this.collection, 'sync', this.responseServer);
-        },
-
-        /*
-        * Render View Element
-        */
-        render: function(){
-            this.collection.getFirstPage( {data:{'program': this.parameters['program']}, reset:true} );
-            return this;
-        },
-
-        /**
-        * Render view comment by model
-        * @param Object ParticipantProgramModel Model instance
-        */
-        addOne: function (ParticipantProgramModel) {
-            
-            var view = new app.ProgramParticipantItemView( {model: ParticipantProgramModel} );
-            this.$el.append( view.render().el );
-        },
-
-        /**
-        * Render all view comment of the collection
-        */
-        addAll: function () {
-
-            this.$el.html('');
-            this.collection.forEach( this.addOne, this );
-        },
-
-        /**
-        * Load spinner on the request
-        */
-        loadSpinner: function ( target, xhr, opts ) {
-
-            if( this.collection.state.currentPage >= this.collection.state.lastPage ){
-                this.$elmSpinner = this.$el;
-            }else{
-                this.$elmSpinner = this.$el;
-            }
-
-            window.Misc.setSpinner( this.$elmSpinner );
-        },
-
-        /**
-        * response of the server
-        */
-        responseServer: function ( target, resp, opts ) {
-
-            // complete process
-            window.Misc.removeSpinner({
-                'wrap': this.$elmSpinner,
-                'direct': false
-            });
-        }
-   });
-
-})(jQuery, this, this.document);
-
-// /**
-// * Class ProgramParticipantListView of Backbone View
-// * @author TuProyecto || Desarrollador : @xindykatalina
-// * @link http://TuProyecto.com
-// */
-
-// //Global App Backbone
-// app || (app = {});
-
-// (function ($, window, document, undefined) {
-
-//     app.ProgramParticipantListView = Backbone.View.extend({
-
-//         tagName: 'ul',
-//         events: {
-//             'click .load-posts': 'onLoadMore'
-//         },
-//         parameters: {
-//             program: ''
-//         },
-
-//         /**
-//         * Constructor Method
-//         */
-//         initialize : function(opts){
-//             _.bindAll(this, 'onLoadMore');
-
-//             // Extend options parameters
-//             if( _.isObject(opts.parameters) ){
-//                 _.extend(this.parameters, opts.parameters);
-//             }
-
-//             //Init Attributes
-//             this.$postsWrap = this.$('#participant-list-program');
-
-//             this.$noResults = this.$('.no-results-filter');
-//             this.$spinnerPosts = $('<div>').attr('id','spinner-load-posts');
-//             this.pageOld = this.collection.state.currentPage;
-
-//             this.dataFilter = {'program': this.parameters['program']};
-
-//             // Events Listener
-//             this.listenTo( this.collection, 'add', this.addOne );
-//             this.listenTo( this.collection, 'reset', this.addAll );
-//             this.listenTo( this.collection, 'request', this.loadSpinner);
-//             this.listenTo( this.collection, 'sync', this.responseServer);
-//             this.listenTo( this.collection, 'all', this.render);
-//             this.on('getdata', this.getFirstData);
-
-//             $( window ).on("scroll", this.onLoadMore);
-
-//             this.trigger('getdata');
-//         },
-
-//         /*
-//         * Render View Element
-//         */
-//         render: function(){
-//             if( this.collection.length )
-//                 this.$noResults.css('display', 'none');
-//         },
-
-//         /**
-//         * Render view comment by model
-//         * @param Object discussionParticipantModel Model instance
-//         */
-//         addOne: function (ParticipantProgramModel) {
-
-//             var view = new app.ProgramParticipantItemView({
-//                 model: ParticipantProgramModel
-//             });
-
-//             if( ParticipantProgramModel.isNew() ){
-//                 this.$postsWrap.prepend( view.render().el );
-//             }else{
-//                 this.$postsWrap.append( view.render().el );
-//             }
-//         },
-
-//         *
-//         * Render all view participant of the collection
-        
-//         addAll: function () {
-            
-//             this.$postsWrap.html('');
-//             this.collection.forEach( this.addOne, this );
-//         },
-
-//         /**
-//         * Load spinner on the request
-//         */
-//         loadSpinner: function ( target, xhr, opts ) {
-
-//             this.$noResults.css('display', 'none');
-
-//             if( Backbone.Collection.prototype.isPrototypeOf(target) ){
-//                 this.$spinnerPosts.appendTo( this.$postsWrap );
-//             }else{
-//                 this.$spinnerPosts.prependTo( this.$postsWrap );
-//             }
-//             window.Misc.setSpinner( this.$spinnerPosts );
-//         },
-
-//         /**
-//         * response of the server
-//         */
-//         responseServer: function ( target, resp, opts ) {
-
-//             if( !target.length )
-//                 this.$noResults.fadeIn('fast');
-
-//             window.Misc.removeSpinner({
-//                 'wrap': this.$el,
-//                 'direct': false,
-//                 'callback': (function ($elSpinner) {
-//                     return function () {
-//                         $elSpinner.remove();
-//                     };
-//                 })(this.$spinnerPosts)
-//             });
-//         },
-
-//         /**
-//         * get reset data
-//         *
-//         */
-//         getFirstData: function  () {
-//             this.collection.getFirstPage( {reset:true, data: this.dataFilter} );
-//         },
-
-//         /**
-//         * load more posts
-//         */
-//         onLoadMore: function (e) {
-
-//             e.preventDefault();
-//             var _this = this;
-
-//             var scrollHeight = $(document).height();
-//             var scrollPosition = $(window).height() + $(window).scrollTop();
-
-//             if ((scrollHeight - scrollPosition) / scrollHeight <= 0.001) {
-
-//                 // when scroll to bottom of the page
-//                 if( this.collection.state.currentPage < this.collection.state.lastPage && this.pageOld == this.collection.state.currentPage ){
-                    
-//                     this.collection.getNextPage({
-//                         data: this.dataFilter,
-//                         wait: true,
-//                         success: function (collection) {
-//                             _this.pageOld = collection.state.currentPage;
-//                         }
-//                     });
-//                 }
-//             }
-//         }
-//    });
-
-// })(jQuery, this, this.document);
-
-
-
-
-
-
-
-/**
 * Class AppRouter  of Backbone Router
 * @author KOI || @dropecamargo
 * @link http://koi-ti.com
@@ -1698,9 +1592,9 @@ app || (app = {});
     app.AppRouter = new( Backbone.Router.extend({
         routes : { 
             'menu(/)': 'getMenuMain',
-            'convocatoria/:convocatoria': 'getProgram',
+            'convocatoria/:convocatoria(?*queryString)': 'getProgram',
             'convocatoria(/)': 'getProgramMain'
-        }, 
+        },
 
         /**
         * Constructor Method
@@ -1722,6 +1616,31 @@ app || (app = {});
                 config.root = '/administrator/public/';
 
             Backbone.history.start( config );
+        },
+
+        /**
+        * Parse queryString to object
+        */
+        parseQueryString : function(queryString) {
+            var params = {};
+            if(queryString) {
+                _.each(
+                    _.map(decodeURI(queryString).split(/&/g),function(el,i){
+                        var aux = el.split('='), o = {};
+                        if(aux.length >= 1){
+                            var val = undefined;
+                            if(aux.length == 2)
+                                val = aux[1];
+                            o[aux[0]] = val;
+                        }
+                        return o;
+                    }),
+                    function(o){
+                        _.extend(params,o);
+                    }
+                );
+            }
+            return params;
         },  
 
         /**
@@ -1754,9 +1673,14 @@ app || (app = {});
         * show view in DetailProgram
         * @param String show
         */
-        getProgram: function (program) {
+        getProgram: function (program, queryString) {
 
-            var _this = this;
+            var queries = this.parseQueryString(queryString);
+            queries.tab || (queries.tab = 'general');
+
+            var parameters = {
+                dataFilter: queries
+            };
 
             this.programModel = new app.ProgramModel();
             this.programModel.idAttribute = 'codigo_convocatoria';
@@ -1767,7 +1691,7 @@ app || (app = {});
                 this.programDetailView.undelegateEvents();
             }
 
-            this.programDetailView = new app.ProgramDetailView({ model: this.programModel });
+            this.programDetailView = new app.ProgramDetailView({ model: this.programModel, parameters: parameters });
             this.programModel.fetch();
         }
     }) );
@@ -3198,7 +3122,7 @@ app || (app = {});
 
             absolute: false,
             rootUrl: 'http://localhost',
-            routes : [{"host":null,"methods":["POST"],"uri":"auth\/login","name":"auth.login","action":"App\Http\Controllers\Auth\AuthController@postLogin"},{"host":null,"methods":["GET","HEAD"],"uri":"auth\/logout","name":"auth.logout","action":"App\Http\Controllers\Auth\AuthController@getLogout"},{"host":null,"methods":["GET","HEAD"],"uri":"auth\/login","name":"login","action":"App\Http\Controllers\Auth\AuthController@getLogin"},{"host":null,"methods":["GET","HEAD"],"uri":"\/","name":"dashboard","action":"App\Http\Controllers\Auth\AuthController@dashboard"},{"host":null,"methods":["GET","HEAD"],"uri":"menu","name":"menu.index","action":"App\Http\Controllers\MenuController@index"},{"host":null,"methods":["DELETE"],"uri":"menu\/{menu}","name":"menu.destroy","action":"App\Http\Controllers\MenuController@destroy"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria\/usuario","name":"convocatoria.usuario.index","action":"App\Http\Controllers\FaseUsuarioController@index"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria","name":"convocatoria.index","action":"App\Http\Controllers\ConvocatoriaController@index"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria\/{convocatoria}","name":"convocatoria.show","action":"App\Http\Controllers\ConvocatoriaController@show"}],
+            routes : [{"host":null,"methods":["POST"],"uri":"auth\/login","name":"auth.login","action":"App\Http\Controllers\Auth\AuthController@postLogin"},{"host":null,"methods":["GET","HEAD"],"uri":"auth\/logout","name":"auth.logout","action":"App\Http\Controllers\Auth\AuthController@getLogout"},{"host":null,"methods":["GET","HEAD"],"uri":"auth\/login","name":"login","action":"App\Http\Controllers\Auth\AuthController@getLogin"},{"host":null,"methods":["GET","HEAD"],"uri":"\/","name":"dashboard","action":"App\Http\Controllers\Auth\AuthController@dashboard"},{"host":null,"methods":["GET","HEAD"],"uri":"menu","name":"menu.index","action":"App\Http\Controllers\MenuController@index"},{"host":null,"methods":["DELETE"],"uri":"menu\/{menu}","name":"menu.destroy","action":"App\Http\Controllers\MenuController@destroy"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria\/usuario","name":"convocatoria.usuario.index","action":"App\Http\Controllers\FaseUsuarioController@index"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria\/reporte","name":"convocatoria.report","action":"App\Http\Controllers\ConvocatoriaController@report"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria","name":"convocatoria.index","action":"App\Http\Controllers\ConvocatoriaController@index"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria\/{convocatoria}","name":"convocatoria.show","action":"App\Http\Controllers\ConvocatoriaController@show"}],
             prefix: '',
 
             route : function (name, parameters, route) {
@@ -3376,6 +3300,206 @@ app || (app = {});
 
 }).call(this);
 
+
+
+// parameterization file
+// --------------------
+
+(function () {
+
+	var _tp = (function () {
+
+		return {
+		    getState: {
+		        'progress': 1,
+		        'review': 2,
+		        'cancelled': 3,
+		        'live': 4,
+		        'correction': 5,
+		        'confirm': 6,
+		        'confirmed': 7,
+		        'active': 8,
+		        'inactive': 9,
+		        'feedback': 10,
+		        'complete': 11,
+		        'qualified': 12,
+		        'removed': 13,
+		        'pending': 14,
+		        'evaluated': 15,
+		        'closed': 16
+		    },
+
+			typeEvent: {
+		        'mentoring': 1,
+		        'call': 2,
+		        'meeting': 3
+			},
+
+		    thumbs: {
+		        'avatar': function () {
+		            return 'http://static.tuproyecto.com/images/svg/no-user-image.svg';
+		        },
+		        'global': function () {
+		            return 'http://static.tuproyecto.com/images/svg/no-image.svg';
+		        }
+		    },
+
+		    product: {
+		        'class' : {
+		            'product': 1,
+		            'reward': 2
+		        }
+		    },
+
+		    getClassEntrepreneurship: {
+		        'idea': 1,
+		        'entrepreneurship': 2,
+		        'group': 3,
+		        'company': 4,
+		        'grouptwo': 5
+		    },
+
+		    getTypeAttached: {
+		        'pdf': 1,
+		        'youtube': 2,
+		        'flash': 3,
+		        'vimeo': 4,
+		        'html': 5
+		    },
+
+		    typePart: {
+		        'seller': 1,
+		        'purchaser': 2
+		    },
+
+		    typeUser: {
+		        'person': 1,
+		        'entity': 2
+		    },
+
+		    typeProgram: {
+		        'internal': 1,
+		        'external': 2
+		    },
+
+		    orientationProgram: {
+		        'entity': 1,
+		        'user': 2
+		    },
+
+		    getOrientationSpace: {
+		        'user': 1,
+		        'project': 2
+		    },
+
+		    inDocs: [
+		        'pdf',
+		        'doc',
+		        'docx',
+		        'xls',
+		        'xlsx',
+		        'ppt',
+		        'pptx'
+		    ],
+
+		    inVideos: [
+		        'swf',
+		        'flash',
+		        'youtube',
+		        'vimeo',
+		        'html',
+		        'mp4',
+		        'webm',
+		        'ogg',
+		        '3gp',
+		        'flv'
+		    ],
+
+		    typeQuestionSurvey: {
+		        'open': 1,
+		        'single': 2,
+		        'multiple': 3,
+		        'upload': 4,
+		        'matriz': 5
+		    },
+
+		    classQuestionSurvey: {
+		        'visible': 1,
+		        'hidden': 2
+		    },
+
+		    typeQuestionField: {
+		        'singleText': 1,
+		        'longText': 2,
+		        'number_format': 3,
+		        'full_year': 4,
+		        'cities': 5,
+		        'pass_confirm': 6,
+		        'agree_terms': 7,
+		        'email': 8,
+		        'url': 9,
+		        'url_simple': 10,
+		        'image': 11,
+		        'image_multiple': 12,
+		        'attachment': 13,
+		        'date': 14,
+		        'select': 15,
+		        'ciiu': 16,
+		        'education_level': 17,
+		        'economic_sector': 18,
+		        'currency': 19,
+		        'single_check': 20,
+		        'multiple_check': 21,
+		        'phone': 22,
+		        'percentage': 23,
+		        'integer': 24,
+		        'identification': 25
+		    },
+
+		    getInstitution: {
+		        'terpel': 37,
+		        'ecopetrol': 53
+		    },
+
+		    typeNotify: {
+		    	'general': 1,
+		    	'friendship': 2
+		    },
+
+		    getTypePayment: {
+		        'voucher': 2
+		    },
+
+		    currencyMasks : {
+		    	'cop': 'currency-mask-cop',
+		    	'usd': 'currency-mask-usd'
+		    },
+
+		    typeItemMentoring: {
+		        'mentor': 1,
+		        'entrepreneurship': 2
+		    }
+		};
+
+	}).call(this);
+
+
+	/**
+	* Expose the class either via AMD, CommonJS or the global object
+	*/
+	if (typeof define === 'function' && define.amd) {
+		define(function () {
+		    return _tp;
+		});
+	}
+	else if (typeof module === 'object' && module.exports){
+		module.exports = _tp;
+	}
+	else {
+		window._tp = _tp;
+	}
+
+}).call(this);
 
 /**
 * Init Class
