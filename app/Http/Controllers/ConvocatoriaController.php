@@ -114,10 +114,11 @@ class ConvocatoriaController extends Controller
             $pdf->setPaper('A4', 'letter')->setWarnings(false);
 
             $data = [];
-            $data['title'] = 'Resultados';
+            $data['title'] = 'Resultados Autodiagnóstico';
 
             switch (session('institution')->codigo_institucion) {
                 case 51:
+                    $data['title'] = 'Resultados Autodiagnóstico';
                     $pdf->loadHTML(View::make('reports.program.innpulsa.application', $data)->render());
                 break;
 
@@ -126,7 +127,7 @@ class ConvocatoriaController extends Controller
                 break;
             }
 
-            return $pdf->download(sprintf('%s_%s_%s.pdf', 'resultados', date('Y_m_d'), date('H_m_s')));
+            return $pdf->download(sprintf('%s_%s_%s.pdf', 'autodiagnostico', $request->u, date('Y_m_d')));
         }
         abort(404);
     }

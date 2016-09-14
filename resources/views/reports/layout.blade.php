@@ -16,10 +16,14 @@
 				margin-left: 30px;
 				margin-bottom: 35px;
 			}
+
+			.global{
+				width: 100%;
+			}
 		</style>
 	</head>
 	<body>
-		<table>
+		<table class="global">
 			<thead>
 				<tr><td>Hola mundo</td></tr>
 			</thead>
