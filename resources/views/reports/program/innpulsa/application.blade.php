@@ -1,0 +1,1 @@
+custon innpuls aapplication.blade.php

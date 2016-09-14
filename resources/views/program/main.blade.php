@@ -18,7 +18,6 @@
 									<th class="column-title">Nombre</th>
 									<th class="column-title">url</th>
 									<th class="column-title">Inscritos</th>
-									</th>
 								</tr>
 							</thead>
 							@include('public.noresults', ['message' => 'No hay Convocatorias'])
@@ -74,7 +73,9 @@
 	                    <div class="col-md-9 col-sm-9 col-xs-12">
 	                      	<h3><%- nombre_convocatoria %></h3>
 	                      	<ul class="list-unstyled user_data">
-		                        <li><i class="fa fa-users"></i> Total inscritos <strong> <%- contador_inscritos %></strong> </li>
+		                        <li>
+	                        		<i class="fa fa-users"></i> Total inscritos <strong> <%- contador_inscritos %></strong>
+		                        </li>
 		                        <li class="m-top-xs">
 		                          <i class="fa fa-external-link user-profile-icon"></i>
 		                          <a href="<%- url_convocatoria %>" target="_blank"><%- nombre_convocatoria %></a>
@@ -85,11 +86,14 @@
 	                    <div class="col-md-12 col-sm-12 col-xs-12">
 	                      	<div class="" role="tabpanel" data-example-id="togglable-tabs">
 		                        <ul id="myTab" class="nav nav-tabs bar_tabs" role="tablist">
-			                        <li role="presentation" class="<%- dataFilter.tab == 'general' ? 'active' : '' %>"><a href="#tab_general" role="tab" id="general-tab" data-toggle="tab" aria-expanded="false">General</a>
+			                        <li role="presentation" class="<%- dataFilter.tab == 'general' ? 'active' : '' %>">
+			                        	<a href="#tab_general" role="tab" id="general-tab" data-toggle="tab" aria-expanded="false">General</a>
 			                        </li>
-			                        <li role="presentation" class="<%- dataFilter.tab == 'terminos' ? 'active' : '' %>"><a href="#tab_terminos" role="tab" id="terminos-tab" data-toggle="tab" aria-expanded="false">Términos</a>
+			                        <li role="presentation" class="<%- dataFilter.tab == 'terminos' ? 'active' : '' %>">
+			                        	<a href="#tab_terminos" role="tab" id="terminos-tab" data-toggle="tab" aria-expanded="false">Términos</a>
 			                        </li>
-			                        <li role="presentation" class="<%- dataFilter.tab == 'inscritos' ? 'active' : '' %>"><a href="#tab_inscritos" role="tab" id="inscritos-tab" data-toggle="tab" aria-expanded="false"> Inscritos</a>
+			                        <li role="presentation" class="<%- dataFilter.tab == 'inscritos' ? 'active' : '' %>">
+			                        	<a href="#tab_inscritos" role="tab" id="inscritos-tab" data-toggle="tab" aria-expanded="false"> Inscritos</a>
 			                        </li>
 		                        </ul>
 		                        <div id="myTabContent" class="tab-content">
@@ -105,23 +109,24 @@
 				                            <table class="table table-striped jambo_table bulk_action" ><!-- data table table-striped no-margin-->
 				                                <thead>
 					                                <tr>
-					                                <% if( codigo_orientacion_convocatoria == window._tp.orientationProgram['entity']) {  %>
-						                                <th>Nombre Proyecto</th>
-						                            <% } %>    
+						                                <% if( codigo_orientacion_convocatoria == window._tp.orientationProgram['entity']) {  %>
+							                                <th>Nombre Proyecto</th>
+							                            <% } %>    
 						                                <th>Nombre Usuario</th>
 						                                <th>Correo</th>
+                    									<th>&nbsp;</th>
 					                                </tr>
 				                                </thead>
 				                               @include('public.noresults', ['message' => 'No hay Inscritos'])
 												<tbody >
 													<!-- Render view  -->
 												</tbody>
-				                            </table>   
+				                            </table>
 				                            <div class="wrap-pagination navbar-right">
 												<!-- Render Pagination-->
 											</div>
 				                            <!-- end user participants -->
-		                          		</div>   
+		                          		</div>
 		                          	</div>
 		                        </div>
 	                    	</div>
@@ -139,6 +144,11 @@
         <% }%>	
         <td><%- nombre_usuario %></td>
         <td><%- correo_electronico%></td>
+        <td>
+        	<a href="<%- window.Misc.urlFull(Route.route('convocatoria.report', {'c': codigo_convocatoria, 'u': codigo_usuario})) %>" title="Ver reporte">
+        		<i class="fa fa-file-pdf-o"></i>
+        	</a>
+        </td>
 	</script>
 
 @stop

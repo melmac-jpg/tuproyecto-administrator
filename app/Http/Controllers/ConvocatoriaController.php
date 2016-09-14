@@ -7,7 +7,8 @@ use Illuminate\Http\Request;
 use App\Http\Requests;
 use App\Http\Controllers\Controller;
 
-use DB, Lang, App, Log;
+use DB, Lang, App, Log, View;
+
 use App\Models\Core\Convocatoria, App\Models\Core\Estado, App\Models\Core\OrientacionConvocatoria;
 
 class ConvocatoriaController extends Controller
@@ -58,7 +59,7 @@ class ConvocatoriaController extends Controller
         if(!$program instanceof Convocatoria) {
             abort(404);
         }
-        
+
         if ($request->ajax()) {
             $response = Convocatoria::buildCall($program);
             return response()->json($response);
@@ -98,5 +99,35 @@ class ConvocatoriaController extends Controller
     public function destroy($id)
     {
         //
+    }
+
+    /**
+     * Display a report of the resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function report(Request $request)
+    {
+        if($request->has('c') && $request->has('u'))
+        {
+            $pdf = App::make('dompdf.wrapper');
+            $pdf->setPaper('A4', 'letter')->setWarnings(false);
+
+            $data = [];
+            $data['title'] = 'Resultados';
+
+            switch (session('institution')->codigo_institucion) {
+                case 51:
+                    $pdf->loadHTML(View::make('reports.program.innpulsa.application', $data)->render());
+                break;
+
+                default:
+                    $pdf->loadHTML(View::make('reports.program.application', $data)->render());
+                break;
+            }
+
+            return $pdf->download(sprintf('%s_%s_%s.pdf', 'resultados', date('Y_m_d'), date('H_m_s')));
+        }
+        abort(404);
     }
 }
