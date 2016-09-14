@@ -19,8 +19,12 @@ class Institution
     {
         // if( !session('institution', false) ) {
             // Session prepare
-            session(['institution' => Institucion::getInstitution()]);
+            $institution = Institucion::getInstitution();
+            session(['institution' => $institution]);
+            session(['metatags' => $institution->metaTags()]);
         // }
+
+        // dd($institution->metaTags());
         return $next($request);
     }
 }

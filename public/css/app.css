@@ -12108,5 +12108,14 @@ ul.notifications {
   border: 1px solid #e5e5e5; }
 
 /** /Dropzone.js **/
+.navbar {
+  background: #EDEDED; }
+
+.site_title {
+  color: #5A738E !important; }
+  .site_title > img {
+    vertical-align: sub; }
+  .site_title > span {
+    vertical-align: middle; }
 
 /*# sourceMappingURL=app.css.map */

@@ -24,4 +24,13 @@ $fa-font-path: "fonts" !default;
 // Import gentelella template
 @import 'custom';
 
+// Custom default template
 
+// Base
+// ------------------------------
+@import "base/variables";
+// @import "base/global"
+
+// layout
+// ------------------------------
+@import "layout/side-nav-bar";

@@ -1,6 +1,9 @@
 <div class="left_col scroll-view">
 	<div class="navbar nav_title" style="border: 0;">
-		<a href="index.html" class="site_title"><i class="fa fa-paw"></i> <span>Gentellela Alela!</span></a>
+		<a href="{{ route('dashboard') }}" class="site_title">
+			<img src="{{ session('institution')->logo_admin_institucion ? session('institution')->logo_admin_institucion : session('institution')->logo_institucion }}" alt="{{ session('institution')->nombre_institucion }}" width="50px">
+			<span>{{ session('institution')->sigla_institucion }}</span>
+		</a>
 	</div>
 
 	<div class="clearfix"></div>
@@ -10,7 +13,7 @@
 			<img src="{{ Auth::user()->imagen_usuario }}" alt="{{ Auth::user()->nombre_usuario }}" class="img-circle profile_img">
 		</div>
 		<div class="profile_info">
-			<span>Welcome,</span>
+			<span>{{ trans('app.welcome') }}</span>
 			<h2>{{ Auth::user()->nombre_usuario }}</h2>
 		</div>
 	</div>
@@ -20,27 +23,12 @@
 		<div class="menu_section">
 			<h3>General</h3>
 			<ul class="nav side-menu">
-				<li><a><i class="fa fa-home"></i> Home <span class="fa fa-chevron-down"></span></a>
+				<li><a><i class="fa fa-home"></i> {{ trans('app.home') }} <span class="fa fa-chevron-down"></span></a>
 					<ul class="nav child_menu">
-						<li><a href="index.html">Dashboard</a></li>
+						<li><a href="{{ route('convocatoria.index') }}">Convocatorias</a></li>
 					</ul>
 				</li>
-			</ul>		
+			</ul>
 		</div>
-	</div>
-
-	<div class="sidebar-footer hidden-small">
-		<a data-toggle="tooltip" data-placement="top" title="Settings">
-			<span class="glyphicon glyphicon-cog" aria-hidden="true"></span>
-		</a>
-		<a data-toggle="tooltip" data-placement="top" title="FullScreen">
-			<span class="glyphicon glyphicon-fullscreen" aria-hidden="true"></span>
-		</a>
-		<a data-toggle="tooltip" data-placement="top" title="Lock">
-			<span class="glyphicon glyphicon-eye-close" aria-hidden="true"></span>
-		</a>
-		<a data-toggle="tooltip" data-placement="top" title="Logout">
-			<span class="glyphicon glyphicon-off" aria-hidden="true"></span>
-		</a>
 	</div>
 </div>
