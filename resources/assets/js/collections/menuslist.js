@@ -1,9 +1,3 @@
-/**
-* Class MenuList of Backbone Collection
-* @author TuProyecto || Desarrollador : @xindykatalina
-* @link http://TuProyecto.com
-*/
-
 //Global App Backbone
 app || (app = {});
 

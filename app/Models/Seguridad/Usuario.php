@@ -33,4 +33,12 @@ class Usuario extends Model implements AuthenticatableContract,
      * @var array
      */
     protected $hidden = ['password', 'remember_token'];
+
+    public static function typeUser($type) {
+        switch ($type) :
+            case 'person': return 1;
+            case 'entity': return 2;
+            default: return 'Not type user identified';
+        endswitch;
+    }
 }

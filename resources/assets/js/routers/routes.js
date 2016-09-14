@@ -11,7 +11,9 @@ app || (app = {});
 
     app.AppRouter = new( Backbone.Router.extend({
         routes : { 
-            'menu(/)': 'getMenuMain'
+            'menu(/)': 'getMenuMain',
+            'convocatoria/:convocatoria': 'getProgram',
+            'convocatoria(/)': 'getProgramMain'
         }, 
 
         /**
@@ -19,7 +21,9 @@ app || (app = {});
         */
         initialize : function ( opts ){
             // Initialize resources
-
+            
+            /*Call Resources*/
+            this.programList = new app.ProgramList();
         },
  
         /** 
@@ -41,6 +45,44 @@ app || (app = {});
             /*Menu Resources*/
             this.baseMenuView = new app.BaseMenuView();
             this.baseMenuView.render(); 
+        },  
+
+        /**
+        * get program for institution
+        */
+        getProgramMain : function() {
+
+            if ( this.programListView instanceof Backbone.View ){
+                this.programListView.stopListening();
+                this.programListView.undelegateEvents();
+            }
+
+            this.programListView = new app.ProgramListView( {collection:this.programList} );
+
+            // Render list program
+            this.programListView.render();
+            this.programListView.trigger('getdata');
+        },
+
+        /**
+        * show view in DetailProgram
+        * @param String show
+        */
+        getProgram: function (program) {
+
+            var _this = this;
+
+            this.programModel = new app.ProgramModel();
+            this.programModel.idAttribute = 'codigo_convocatoria';
+            this.programModel.set( {'codigo_convocatoria': program}, {'silent':true} );
+
+            if ( this.programDetailView instanceof Backbone.View ){
+                this.programDetailView.stopListening();
+                this.programDetailView.undelegateEvents();
+            }
+
+            this.programDetailView = new app.ProgramDetailView({ model: this.programModel });
+            this.programModel.fetch();
         }
     }) );
 
