@@ -15,6 +15,7 @@ app || (app = {});
         events: {
         },
         parameters: {
+            program: '',
             dataFilter: {}
         },
 
@@ -48,26 +49,25 @@ app || (app = {});
 
             var attributes = {},
             _this = this;
+            attributes.dataFilter = this.parameters['dataFilter'];
 
             // initialize reference
             this.$noResults = this.$('.no-results-filter');
 
             this.$wrapPagination = this.$('.wrap-pagination');
-
              // set paginations
             this.$wrapPagination.each(function(index, el) {
                 var pagination = new app.Paginator({
                     className: 'right pagination inner-title-section',
                     collection: _this.collection,
                     attributes: {
+                        program: _this.parameters['program'],
                         data: _this.parameters.dataFilter
                     }
                 });
                 $(el).html( pagination.render().el ); 
             });
 
-
-            // this.collection.getFirstPage( {data:{'program': this.parameters['program']}, reset:true} );
             return this;
         },
 
@@ -80,6 +80,8 @@ app || (app = {});
 
             dataFilter || (dataFilter = {});
             replace || (replace = false);
+
+            dataFilter.program = this.parameters['program'];
 
             if(replace) {
                 this.parameters.dataFilter = dataFilter;
@@ -99,7 +101,9 @@ app || (app = {});
 
             var view = new app.ProgramParticipantItemView({
                 model: ParticipantProgramModel,
-                attributes: this.dataFilter
+                parameters: {
+                    dataFilter: this.parameters.dataFilter
+                }
             });
 
             this.$el.find('tbody').append( view.render().el );

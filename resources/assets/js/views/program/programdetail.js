@@ -16,11 +16,19 @@ app || (app = {});
         events: {
             // 
         },
+        parameters: {
+            dataFilter: {},  
+            tab: 'general'
+        },
 
         /**
         * Constructor Method
         */
-        initialize : function() {
+        initialize : function(opts) {
+
+            // extends parameters
+            if( opts.parameters !== undefined && _.isObject(opts.parameters) )
+                this.parameters = $.extend({}, this.parameters, opts.parameters);
 
             //Init Attribute
             this.participantProgramList = new app.ParticipantProgramList();
@@ -37,7 +45,7 @@ app || (app = {});
         render: function() {
 
             var attributes = this.model.toJSON();
-
+            attributes.dataFilter = this.parameters['dataFilter'];
             this.$el.html( this.template(attributes) );
 
             // Initialize attributes
@@ -64,7 +72,8 @@ app || (app = {});
                 el: this.$wrapperParticipant,
                 collection: this.participantProgramList,
                 parameters: {
-                    dataFilter: {'program': this.model.get('codigo_convocatoria')}  
+                    program: this.model.get('codigo_convocatoria'),
+                    dataFilter: this.parameters.dataFilter
                 }
             });
 

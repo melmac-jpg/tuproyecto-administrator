@@ -12,9 +12,6 @@
 		        </div>
 				<div class="x_content">
 					<div class="table-responsive">
-						<div class="wrap-pagination navbar-right">
-							<!-- Render Pagination-->
-						</div>
 						<table class="table table-striped jambo_table bulk_action" id="browse-list-program">
 							<thead>
 								<tr class="headings">
@@ -29,6 +26,9 @@
 								<!-- Render view  -->
 							</tbody>
 						</table>
+						<div class="wrap-pagination navbar-right">
+							<!-- Render Pagination-->
+						</div>
 					</div>
 				</div>
 			</div>
@@ -38,11 +38,14 @@
 	{{-- item program list --}}
 	<script type="text/template" id="item-program-list-tpl">
         <td>
-        	<a href="<%= window.Misc.urlFull(Route.route('convocatoria.show', {'convocatoria': codigo_convocatoria}))%>" title="<%- nombre_convocatoria %>"><%- nombre_convocatoria %>
+        	<a href="<%= window.Misc.urlFull(Route.route('convocatoria.show', {'convocatoria': codigo_convocatoria, 'tab': 'general'}))%>" title="<%- nombre_convocatoria %>"><%- nombre_convocatoria %>
         	</a>
         </td>
         <td><%- url_convocatoria %></td>
-        <td class="text-center"><%- contador_inscritos %></td>
+        <td class="text-center">
+        	<a href="<%= window.Misc.urlFull(Route.route('convocatoria.show', {'convocatoria': codigo_convocatoria, 'tab': 'inscritos'}))%>" title="<%- nombre_convocatoria %>"> <%- contador_inscritos %>
+        	</a>
+        </td>
 	</script>
 
 	{{-- Detail program view --}}
@@ -82,20 +85,29 @@
 	                    <div class="col-md-12 col-sm-12 col-xs-12">
 	                      	<div class="" role="tabpanel" data-example-id="togglable-tabs">
 		                        <ul id="myTab" class="nav nav-tabs bar_tabs" role="tablist">
-			                        <li role="presentation" class="active"><a href="#tab_content3" role="tab" id="profile-tab2" data-toggle="tab" aria-expanded="false">Términos</a>
+			                        <li role="presentation" class="<%- dataFilter.tab == 'general' ? 'active' : '' %>"><a href="#tab_general" role="tab" id="general-tab" data-toggle="tab" aria-expanded="false">General</a>
 			                        </li>
-			                        <li role="presentation" class=""><a href="#tab_content2" role="tab" id="profile-tab" data-toggle="tab" aria-expanded="false"> Inscritos</a>
+			                        <li role="presentation" class="<%- dataFilter.tab == 'terminos' ? 'active' : '' %>"><a href="#tab_terminos" role="tab" id="terminos-tab" data-toggle="tab" aria-expanded="false">Términos</a>
+			                        </li>
+			                        <li role="presentation" class="<%- dataFilter.tab == 'inscritos' ? 'active' : '' %>"><a href="#tab_inscritos" role="tab" id="inscritos-tab" data-toggle="tab" aria-expanded="false"> Inscritos</a>
 			                        </li>
 		                        </ul>
 		                        <div id="myTabContent" class="tab-content">
-		                          	<div role="tabpanel" class="tab-pane fade" id="tab_content2" aria-labelledby="profile-tab">
+			                        <div role="tabpanel" class="tab-pane fade <%- dataFilter.tab == 'general' ? 'active in' : '' %>" id="tab_general" aria-labelledby="profile-tab">
+			                            <p><%= descripcion_convocatoria %></p>
+			                        </div>
+			                        <div role="tabpanel" class="tab-pane fade <%- dataFilter.tab == 'terminos' ? 'active in' : '' %>" id="tab_terminos" aria-labelledby="profile-tab">
+			                            <p><%= terminos_convocatoria %></p>
+			                        </div>
+		                          	<div role="tabpanel" class="tab-pane fade <%- dataFilter.tab == 'inscritos' ? 'active in' : '' %>" id="tab_inscritos" aria-labelledby="profile-tab">
 		                          		<div id="participant-list-program">
 				                            <!-- start user participants -->
 				                            <table class="table table-striped jambo_table bulk_action" ><!-- data table table-striped no-margin-->
 				                                <thead>
 					                                <tr>
-						                                <th>#</th>
+					                                <% if( codigo_orientacion_convocatoria == window._tp.orientationProgram['entity']) {  %>
 						                                <th>Nombre Proyecto</th>
+						                            <% } %>    
 						                                <th>Nombre Usuario</th>
 						                                <th>Correo</th>
 					                                </tr>
@@ -111,9 +123,6 @@
 				                            <!-- end user participants -->
 		                          		</div>   
 		                          	</div>
-			                        <div role="tabpanel" class="tab-pane fade active in" id="tab_content3" aria-labelledby="profile-tab">
-			                            <p><%= terminos_convocatoria %></p>
-			                        </div>
 		                        </div>
 	                    	</div>
 	                	</div>
@@ -125,8 +134,9 @@
 
 	{{-- participant program list --}}
 	<script type="text/template" id="participant-program-item-tpl">
-        <td><%- codigo_usuario %></td>
-        <td><%- nombre_entidad %></td>
+       	<% if( codigo_orientacion_convocatoria == window._tp.orientationProgram['entity']) {  %>
+        	<td><%- nombre_entidad %></td>
+        <% }%>	
         <td><%- nombre_usuario %></td>
         <td><%- correo_electronico%></td>
 	</script>

@@ -68,7 +68,7 @@ class Convocatoria extends Model
 		$object->terminos_convocatoria = $call->terminos_convocatoria;
 		$object->imagen_convocatoria = $call->imagen_convocatoria;
 		$object->url_convocatoria = $call->url_convocatoria;
-		$object->banner_convocatoria = $call->banner_convocatoria;
+		$object->codigo_orientacion_convocatoria = $call->codigo_orientacion_convocatoria;
 
 		return $object;
    	}
