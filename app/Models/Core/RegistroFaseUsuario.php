@@ -43,9 +43,7 @@ class RegistroFaseUsuario extends Model
         $participants = [];
         $query = Fase::query();
 
-        $query->select(
-            // Entity data
-            DB::raw("registro.codigo_usuario"),
+        $query->select('registro.codigo_usuario', 'convocatoria.codigo_convocatoria',
             DB::raw("(CASE convocatoria.codigo_orientacion_convocatoria WHEN ".OrientacionConvocatoria::getOrientation('user')." THEN person.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '') ELSE entity.nombre_usuario END) as nombre_entidad"),
 
             // Person data
@@ -53,7 +51,6 @@ class RegistroFaseUsuario extends Model
             DB::raw("person.correo_electronico as correo_electronico") );
 
        	$query->join('core.registro_fase_usuario as registro', 'fase.codigo_fase', '=', 'registro.codigo_fase');
-
         // User Program
         $query->join('seguridad.usuario as entity', 'registro.codigo_usuario', '=', 'entity.codigo_usuario');
 
@@ -62,10 +59,9 @@ class RegistroFaseUsuario extends Model
             $query->join('seguridad.usuario as person', 'entidad.seg_codigo_usuario', '=', 'person.codigo_usuario');
         }else{
             $query->join('seguridad.usuario as person', 'registro.codigo_usuario', '=', 'person.codigo_usuario');
-        }        
+        }
 
         $query->leftJoin('core.persona', 'person.codigo_usuario', '=', 'persona.codigo_usuario');
-
         $query->join('core.convocatoria', 'fase.codigo_convocatoria', '=', 'convocatoria.codigo_convocatoria');
 
         $query->join('core.convocatoria_institucion', function($join) {
@@ -104,6 +100,7 @@ class RegistroFaseUsuario extends Model
     {
         $object = new \stdClass();
         $object->codigo_usuario = $partcipant->codigo_usuario;
+        $object->codigo_convocatoria = $partcipant->codigo_convocatoria;
         $object->nombre_usuario = $partcipant->nombre_usuario;
         $object->correo_electronico = $partcipant->correo_electronico;
         $object->nombre_entidad = $partcipant->nombre_entidad;
