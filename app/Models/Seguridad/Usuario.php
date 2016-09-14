@@ -10,6 +10,8 @@ use Illuminate\Contracts\Auth\Authenticatable as AuthenticatableContract;
 use Illuminate\Contracts\Auth\Access\Authorizable as AuthorizableContract;
 use Illuminate\Contracts\Auth\CanResetPassword as CanResetPasswordContract;
 
+use DB;
+
 class Usuario extends Model implements AuthenticatableContract,
                                     AuthorizableContract,
                                     CanResetPasswordContract
@@ -33,4 +35,25 @@ class Usuario extends Model implements AuthenticatableContract,
      * @var array
      */
     protected $hidden = ['password', 'remember_token'];
+
+    public static function getUserByEntity($user_code){
+        return Usuario::select(
+                'owner.nombre_usuario as owner_name',
+                'persona.primer_apellido_persona as owner_lastname'
+            )
+            ->join('core.entidad','usuario.codigo_usuario','=','entidad.codigo_usuario')
+            ->join('seguridad.usuario as owner','entidad.seg_codigo_usuario','=','owner.codigo_usuario')
+            ->join('core.persona','owner.codigo_usuario','=','persona.codigo_usuario')
+            ->where('usuario.codigo_usuario', '=', $user_code)                        
+            ->first();
+    }
+
+    public static function getPersonByUser($user_code){
+        return Usuario::select(
+                DB::raw("(usuario.nombre_usuario || ' ' || persona.primer_apellido_persona || ' ' || persona.segundo_apellido_persona) as user_fullname")
+            )            
+            ->join('core.persona','usuario.codigo_usuario','=','persona.codigo_usuario')
+            ->where('usuario.codigo_usuario', '=', $user_code)                        
+            ->first();
+    }
 }

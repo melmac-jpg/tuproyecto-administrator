@@ -11,6 +11,8 @@ use Illuminate\Http\Request;
 
 use Auth;
 
+use App\Models\Core\SurveyResponse, App\Models\Core\SurveyQuestion, App\Models\Seguridad\Usuario;
+
 class AuthController extends Controller
 {
     /*
@@ -88,7 +90,13 @@ class AuthController extends Controller
      */
     public function dashboard()
     {
-        return view('welcome');
-        // return view('dashboard.main');
+        $survey_code = 49;
+        $user_code = 403;
+        $codigo_institucion = session('institution')->codigo_institucion;
+        $user_survey_response = SurveyResponse::getUserResponseSurvey($user_code, $survey_code);        
+        $user_info = Usuario::getPersonByUser($user_code);                
+        $datos['user_survey_response'] = $user_survey_response;
+        $datos['user_info'] = $user_info;
+        return view('report.process.showprocesses', $datos);
     }
 }

@@ -35,3 +35,4 @@ Route::group(['middleware' => 'auth'], function()
 */
 
 Route::resource('menu', 'MenuController', ['only' => ['index','destroy']]);
+
