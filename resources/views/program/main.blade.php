@@ -7,7 +7,7 @@
 		<div class="col-md-12 col-sm-12 col-xs-12">
 	        <div class="x_panel">
 		        <div class="x_title">
-		            <h2>Convocatorias registradas en la plataforma</h2>
+		            <h2>Convocatoria <small>Lista</small></h2>
 		            <div class="clearfix"></div>
 		        </div>
 				<div class="x_content">
@@ -67,43 +67,52 @@
 		                          	<img class="img-responsive avatar-view" src="<%- imagen_convocatoria %>" alt="Avatar" title="Change the avatar">
 		                        </div>
 	                      	</div>
-	                     	<h3><%- nombre_convocatoria %></h3>
-		                      	<ul class="list-unstyled user_data">
-			                        <li><i class="fa fa-users"></i> Total inscritos <strong> <%- contador_inscritos %></strong> </li>
-			                        <li class="m-top-xs">
-			                          <i class="fa fa-external-link user-profile-icon"></i>
-			                          <a href="<%- url_convocatoria %>" target="_blank"><%- nombre_convocatoria %></a>
-			                        </li>
-		                        </ul>
-		                    <br/>
 	                    </div>
 	                    <div class="col-md-9 col-sm-9 col-xs-12">
+	                      	<h3><%- nombre_convocatoria %></h3>
+	                      	<ul class="list-unstyled user_data">
+		                        <li><i class="fa fa-users"></i> Total inscritos <strong> <%- contador_inscritos %></strong> </li>
+		                        <li class="m-top-xs">
+		                          <i class="fa fa-external-link user-profile-icon"></i>
+		                          <a href="<%- url_convocatoria %>" target="_blank"><%- nombre_convocatoria %></a>
+		                        </li>
+	                        </ul>
+	                	</div>
+		                <br/>
+	                    <div class="col-md-12 col-sm-12 col-xs-12">
 	                      	<div class="" role="tabpanel" data-example-id="togglable-tabs">
 		                        <ul id="myTab" class="nav nav-tabs bar_tabs" role="tablist">
-			                        <li role="presentation" class="active"><a href="#tab_content2" role="tab" id="profile-tab" data-toggle="tab" aria-expanded="false"> Inscritos</a>
+			                        <li role="presentation" class="active"><a href="#tab_content3" role="tab" id="profile-tab2" data-toggle="tab" aria-expanded="false">Términos</a>
 			                        </li>
-			                        <li role="presentation" class=""><a href="#tab_content3" role="tab" id="profile-tab2" data-toggle="tab" aria-expanded="false">Tab 2</a>
+			                        <li role="presentation" class=""><a href="#tab_content2" role="tab" id="profile-tab" data-toggle="tab" aria-expanded="false"> Inscritos</a>
 			                        </li>
 		                        </ul>
 		                        <div id="myTabContent" class="tab-content">
-		                          	<div role="tabpanel" class="tab-pane fade active in" id="tab_content2" aria-labelledby="profile-tab">
-			                            <!-- start user participants -->
-			                            <table class="data table table-striped no-margin" >
-			                                <thead>
-				                                <tr>
-					                                <th>#</th>
-					                                <th>Nombre</th>
-				                                </tr>
-			                                </thead>
-			                               <!-- @include('public.noresults', ['message' => 'No hay Inscritos'])-->
-											<tbody id="participant-list-program">
-												<!-- Render view  -->
-											</tbody>
-			                            </table>   
-			                            <!-- end user participants -->
+		                          	<div role="tabpanel" class="tab-pane fade" id="tab_content2" aria-labelledby="profile-tab">
+		                          		<div id="participant-list-program">
+				                            <!-- start user participants -->
+				                            <table class="table table-striped jambo_table bulk_action" ><!-- data table table-striped no-margin-->
+				                                <thead>
+					                                <tr>
+						                                <th>#</th>
+						                                <th>Nombre Proyecto</th>
+						                                <th>Nombre Usuario</th>
+						                                <th>Correo</th>
+					                                </tr>
+				                                </thead>
+				                               @include('public.noresults', ['message' => 'No hay Inscritos'])
+												<tbody >
+													<!-- Render view  -->
+												</tbody>
+				                            </table>   
+				                            <div class="wrap-pagination navbar-right">
+												<!-- Render Pagination-->
+											</div>
+				                            <!-- end user participants -->
+		                          		</div>   
 		                          	</div>
-			                        <div role="tabpanel" class="tab-pane fade" id="tab_content3" aria-labelledby="profile-tab">
-			                            <p>Sindy es la locura</p>
+			                        <div role="tabpanel" class="tab-pane fade active in" id="tab_content3" aria-labelledby="profile-tab">
+			                            <p><%= terminos_convocatoria %></p>
 			                        </div>
 		                        </div>
 	                    	</div>
@@ -117,7 +126,9 @@
 	{{-- participant program list --}}
 	<script type="text/template" id="participant-program-item-tpl">
         <td><%- codigo_usuario %></td>
+        <td><%- nombre_entidad %></td>
         <td><%- nombre_usuario %></td>
+        <td><%- correo_electronico%></td>
 	</script>
 
 @stop

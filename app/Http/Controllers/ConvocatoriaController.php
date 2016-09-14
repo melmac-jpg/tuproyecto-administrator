@@ -8,7 +8,7 @@ use App\Http\Requests;
 use App\Http\Controllers\Controller;
 
 use DB, Lang, App, Log;
-use App\Models\Core\Convocatoria, App\Models\Core\Estado;
+use App\Models\Core\Convocatoria, App\Models\Core\Estado, App\Models\Core\OrientacionConvocatoria;
 
 class ConvocatoriaController extends Controller
 {

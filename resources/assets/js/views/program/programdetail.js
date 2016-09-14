@@ -64,19 +64,12 @@ app || (app = {});
                 el: this.$wrapperParticipant,
                 collection: this.participantProgramList,
                 parameters: {
-                    'program': this.model.get('codigo_convocatoria')
+                    dataFilter: {'program': this.model.get('codigo_convocatoria')}  
                 }
             });
-            this.participantListView.render().el 
 
-           // // instance of participant program view
-           //  this.participantListView = new app.ProgramParticipantListView({
-           //      el: this.$wrapperParticipant,
-           //      collection: this.discussionParticipantsList,
-           //      parameters: {
-           //          'program': this.model.get('codigo_convocatoria')
-           //      }
-           //  }); 
+            this.participantListView.render();
+            this.participantListView.trigger('getdata'); 
         },
 
         /**
