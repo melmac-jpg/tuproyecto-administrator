@@ -43,7 +43,7 @@ class RegistroFaseUsuario extends Model
         $participants = [];
         $query = Fase::query();
 
-        $query->select('registro.codigo_usuario', 'convocatoria.codigo_convocatoria',
+        $query->select('registro.codigo_usuario', 'convocatoria.codigo_convocatoria','codigo_orientacion_convocatoria',
             DB::raw("(CASE convocatoria.codigo_orientacion_convocatoria WHEN ".OrientacionConvocatoria::getOrientation('user')." THEN person.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '') ELSE entity.nombre_usuario END) as nombre_entidad"),
 
             // Person data
@@ -104,6 +104,7 @@ class RegistroFaseUsuario extends Model
         $object->nombre_usuario = $partcipant->nombre_usuario;
         $object->correo_electronico = $partcipant->correo_electronico;
         $object->nombre_entidad = $partcipant->nombre_entidad;
+        $object->codigo_orientacion_convocatoria = $partcipant->codigo_orientacion_convocatoria;
         $object->owner =  Auth::check() && Auth::user()->codigo_usuario == $partcipant->codigo_usuario ? true : false;
 
         return $object;
