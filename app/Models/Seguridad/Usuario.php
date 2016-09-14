@@ -39,7 +39,7 @@ class Usuario extends Model implements AuthenticatableContract,
 
     public static function getUserByEntity($user_code){
         return Usuario::select(
-                DB::raw("(usuario.nombre_usuario || ' ' || persona.primer_apellido_persona || ' ' || persona.segundo_apellido_persona) as user_fullname")
+                DB::raw("(owner.nombre_usuario || ' ' || persona.primer_apellido_persona || ' ' || persona.segundo_apellido_persona) as user_fullname")
             )
             ->join('core.entidad','usuario.codigo_usuario','=','entidad.codigo_usuario')
             ->join('seguridad.usuario as owner','entidad.seg_codigo_usuario','=','owner.codigo_usuario')
