@@ -43,22 +43,30 @@ class RegistroFaseUsuario extends Model
         $participants = [];
         $query = Fase::query();
 
-        // Dynamic query select
-        $select = ['usuario.codigo_usuario', DB::raw("(CASE usuario.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '') ELSE nombre_usuario END) as nombre_usuario"), 'imagen_usuario', DB::raw('trim(lower(nickname_usuario)) as nickname_usuario'), 'profesion_usuario', 'nombre_ciudad', 'nombre_pais'];
+        $query->select(
+            // Entity data
+            DB::raw("registro.codigo_usuario"),
+            DB::raw("(CASE convocatoria.codigo_orientacion_convocatoria WHEN ".OrientacionConvocatoria::getOrientation('user')." THEN person.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '') ELSE entity.nombre_usuario END) as nombre_entidad"),
 
-        $query->select($select);
+            // Person data
+            DB::raw("(CASE person.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN person.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '') ELSE person.nombre_usuario END) as nombre_usuario"),
+            DB::raw("person.correo_electronico as correo_electronico") );
 
        	$query->join('core.registro_fase_usuario as registro', 'fase.codigo_fase', '=', 'registro.codigo_fase');
 
         // User Program
-        $query->join('seguridad.usuario', 'registro.codigo_usuario', '=', 'usuario.codigo_usuario');
-        $query->leftJoin('core.persona', 'usuario.codigo_usuario', '=', 'persona.codigo_usuario');
+        $query->join('seguridad.usuario as entity', 'registro.codigo_usuario', '=', 'entity.codigo_usuario');
+
+        if($program->codigo_orientacion_convocatoria == OrientacionConvocatoria::getOrientation('entity')){
+            $query->join('core.entidad', 'entity.codigo_usuario', '=', 'entidad.codigo_usuario');
+            $query->join('seguridad.usuario as person', 'entidad.seg_codigo_usuario', '=', 'person.codigo_usuario');
+        }else{
+            $query->join('seguridad.usuario as person', 'registro.codigo_usuario', '=', 'person.codigo_usuario');
+        }        
+
+        $query->leftJoin('core.persona', 'person.codigo_usuario', '=', 'persona.codigo_usuario');
 
         $query->join('core.convocatoria', 'fase.codigo_convocatoria', '=', 'convocatoria.codigo_convocatoria');
-
-        // City / Country
-        $query->leftjoin('core.ciudad', 'usuario.codigo_ciudad', '=', 'ciudad.codigo_ciudad');
-        $query->leftjoin('core.pais', 'ciudad.codigo_pais', '=', 'pais.codigo_pais');
 
         $query->join('core.convocatoria_institucion', function($join) {
             $join->on('convocatoria.codigo_convocatoria', '=', 'convocatoria_institucion.codigo_convocatoria')
@@ -69,7 +77,7 @@ class RegistroFaseUsuario extends Model
         $query-> where('convocatoria.codigo_convocatoria', $program->codigo_convocatoria);
         $query-> where('registro.codigo_estado', Estado::getState('active'));
         $query-> where('convocatoria.codigo_estado', Estado::getState('active'));
-        $query->orderBy('usuario.codigo_usuario','asc');
+        $query->orderBy('registro.codigo_usuario','asc');
 
         // Get total posts
         $total_entries = $query->get()->count();
@@ -97,13 +105,8 @@ class RegistroFaseUsuario extends Model
         $object = new \stdClass();
         $object->codigo_usuario = $partcipant->codigo_usuario;
         $object->nombre_usuario = $partcipant->nombre_usuario;
-        $object->imagen_usuario = $partcipant->imagen_usuario;
-        $object->nickname_usuario = $partcipant->nickname_usuario;
-        $object->profesion_usuario = $partcipant->profesion_usuario;
-        $object->nombre_ciudad = $partcipant->nombre_ciudad;
-        $object->nombre_pais = $partcipant->nombre_pais;
-
-        // $object->url_profile = $partcipant->usuario->getProfileUrl();
+        $object->correo_electronico = $partcipant->correo_electronico;
+        $object->nombre_entidad = $partcipant->nombre_entidad;
         $object->owner =  Auth::check() && Auth::user()->codigo_usuario == $partcipant->codigo_usuario ? true : false;
 
         return $object;

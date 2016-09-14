@@ -12,10 +12,10 @@ app || (app = {});
     app.ProgramParticipantListView = Backbone.View.extend({
 
         tagName: 'ul',
-        parameters: {
-            'program': ''
-        },
         events: {
+        },
+        parameters: {
+            dataFilter: {}
         },
 
         /**
@@ -29,7 +29,8 @@ app || (app = {});
             }
 
             //Init Attributes
-            this.$elmSpinner = this.$el;
+            this.$spinnerPosts = $('<div>').attr('id','spinner-load-posts');
+            this.$wrapPagination = this.$('.wrap-pagination');
 
             // Events Listener
             this.listenTo( this.collection, 'change', this.render );
@@ -37,14 +38,57 @@ app || (app = {});
             this.listenTo( this.collection, 'reset', this.addAll );
             this.listenTo( this.collection, 'request', this.loadSpinner);
             this.listenTo( this.collection, 'sync', this.responseServer);
+            this.on('getdata', this.getFirstData);
         },
 
         /*
         * Render View Element
         */
         render: function(){
-            this.collection.getFirstPage( {data:{'program': this.parameters['program']}, reset:true} );
+
+            var attributes = {},
+            _this = this;
+
+            // initialize reference
+            this.$noResults = this.$('.no-results-filter');
+
+            this.$wrapPagination = this.$('.wrap-pagination');
+
+             // set paginations
+            this.$wrapPagination.each(function(index, el) {
+                var pagination = new app.Paginator({
+                    className: 'right pagination inner-title-section',
+                    collection: _this.collection,
+                    attributes: {
+                        data: _this.parameters.dataFilter
+                    }
+                });
+                $(el).html( pagination.render().el ); 
+            });
+
+
+            // this.collection.getFirstPage( {data:{'program': this.parameters['program']}, reset:true} );
             return this;
+        },
+
+        /**
+        * get reset data
+        * @param dataFilter Object
+        * @param replace Boolean
+        */
+        getFirstData: function  (dataFilter, replace) {
+
+            dataFilter || (dataFilter = {});
+            replace || (replace = false);
+
+            if(replace) {
+                this.parameters.dataFilter = dataFilter;
+            }else{
+                _.extend( this.parameters.dataFilter, dataFilter );
+            }
+
+            this.collection.getFirstPage( {reset:true, data:_.clone(this.parameters.dataFilter)} ); 
+            this.pageOld = this.collection.state.currentPage;
         },
 
         /**
@@ -52,9 +96,13 @@ app || (app = {});
         * @param Object ParticipantProgramModel Model instance
         */
         addOne: function (ParticipantProgramModel) {
-            
-            var view = new app.ProgramParticipantItemView( {model: ParticipantProgramModel} );
-            this.$el.append( view.render().el );
+
+            var view = new app.ProgramParticipantItemView({
+                model: ParticipantProgramModel,
+                attributes: this.dataFilter
+            });
+
+            this.$el.find('tbody').append( view.render().el );
         },
 
         /**
@@ -62,7 +110,7 @@ app || (app = {});
         */
         addAll: function () {
 
-            this.$el.html('');
+            this.$el.find('tbody').html('');
             this.collection.forEach( this.addOne, this );
         },
 
@@ -71,13 +119,10 @@ app || (app = {});
         */
         loadSpinner: function ( target, xhr, opts ) {
 
-            if( this.collection.state.currentPage >= this.collection.state.lastPage ){
-                this.$elmSpinner = this.$el;
-            }else{
-                this.$elmSpinner = this.$el;
+            if( Backbone.Collection.prototype.isPrototypeOf(target) ){
+                this.$spinnerPosts.appendTo( this.$el.find('tbody') );
+                window.Misc.setSpinner( this.$spinnerPosts );
             }
-
-            window.Misc.setSpinner( this.$elmSpinner );
         },
 
         /**
@@ -85,176 +130,27 @@ app || (app = {});
         */
         responseServer: function ( target, resp, opts ) {
 
-            // complete process
+            if( target instanceof Backbone.Collection && !target.length ){
+                this.$noResults.fadeIn('fast');
+            }else {
+                this.$noResults.css('display', 'none');
+            }
+
             window.Misc.removeSpinner({
-                'wrap': this.$elmSpinner,
-                'direct': false
+                'wrap': this.$el,
+                'direct': false,
+                'callback': (function ($elSpinner) {
+                    return function () {
+                        $elSpinner.remove();
+                    };
+                })(this.$spinnerPosts)
             });
+
+            window.Misc.removeSpinner({'wrap': this.$el})
         }
    });
 
 })(jQuery, this, this.document);
-
-// /**
-// * Class ProgramParticipantListView of Backbone View
-// * @author TuProyecto || Desarrollador : @xindykatalina
-// * @link http://TuProyecto.com
-// */
-
-// //Global App Backbone
-// app || (app = {});
-
-// (function ($, window, document, undefined) {
-
-//     app.ProgramParticipantListView = Backbone.View.extend({
-
-//         tagName: 'ul',
-//         events: {
-//             'click .load-posts': 'onLoadMore'
-//         },
-//         parameters: {
-//             program: ''
-//         },
-
-//         /**
-//         * Constructor Method
-//         */
-//         initialize : function(opts){
-//             _.bindAll(this, 'onLoadMore');
-
-//             // Extend options parameters
-//             if( _.isObject(opts.parameters) ){
-//                 _.extend(this.parameters, opts.parameters);
-//             }
-
-//             //Init Attributes
-//             this.$postsWrap = this.$('#participant-list-program');
-
-//             this.$noResults = this.$('.no-results-filter');
-//             this.$spinnerPosts = $('<div>').attr('id','spinner-load-posts');
-//             this.pageOld = this.collection.state.currentPage;
-
-//             this.dataFilter = {'program': this.parameters['program']};
-
-//             // Events Listener
-//             this.listenTo( this.collection, 'add', this.addOne );
-//             this.listenTo( this.collection, 'reset', this.addAll );
-//             this.listenTo( this.collection, 'request', this.loadSpinner);
-//             this.listenTo( this.collection, 'sync', this.responseServer);
-//             this.listenTo( this.collection, 'all', this.render);
-//             this.on('getdata', this.getFirstData);
-
-//             $( window ).on("scroll", this.onLoadMore);
-
-//             this.trigger('getdata');
-//         },
-
-//         /*
-//         * Render View Element
-//         */
-//         render: function(){
-//             if( this.collection.length )
-//                 this.$noResults.css('display', 'none');
-//         },
-
-//         /**
-//         * Render view comment by model
-//         * @param Object discussionParticipantModel Model instance
-//         */
-//         addOne: function (ParticipantProgramModel) {
-
-//             var view = new app.ProgramParticipantItemView({
-//                 model: ParticipantProgramModel
-//             });
-
-//             if( ParticipantProgramModel.isNew() ){
-//                 this.$postsWrap.prepend( view.render().el );
-//             }else{
-//                 this.$postsWrap.append( view.render().el );
-//             }
-//         },
-
-//         *
-//         * Render all view participant of the collection
-        
-//         addAll: function () {
-            
-//             this.$postsWrap.html('');
-//             this.collection.forEach( this.addOne, this );
-//         },
-
-//         /**
-//         * Load spinner on the request
-//         */
-//         loadSpinner: function ( target, xhr, opts ) {
-
-//             this.$noResults.css('display', 'none');
-
-//             if( Backbone.Collection.prototype.isPrototypeOf(target) ){
-//                 this.$spinnerPosts.appendTo( this.$postsWrap );
-//             }else{
-//                 this.$spinnerPosts.prependTo( this.$postsWrap );
-//             }
-//             window.Misc.setSpinner( this.$spinnerPosts );
-//         },
-
-//         /**
-//         * response of the server
-//         */
-//         responseServer: function ( target, resp, opts ) {
-
-//             if( !target.length )
-//                 this.$noResults.fadeIn('fast');
-
-//             window.Misc.removeSpinner({
-//                 'wrap': this.$el,
-//                 'direct': false,
-//                 'callback': (function ($elSpinner) {
-//                     return function () {
-//                         $elSpinner.remove();
-//                     };
-//                 })(this.$spinnerPosts)
-//             });
-//         },
-
-//         /**
-//         * get reset data
-//         *
-//         */
-//         getFirstData: function  () {
-//             this.collection.getFirstPage( {reset:true, data: this.dataFilter} );
-//         },
-
-//         /**
-//         * load more posts
-//         */
-//         onLoadMore: function (e) {
-
-//             e.preventDefault();
-//             var _this = this;
-
-//             var scrollHeight = $(document).height();
-//             var scrollPosition = $(window).height() + $(window).scrollTop();
-
-//             if ((scrollHeight - scrollPosition) / scrollHeight <= 0.001) {
-
-//                 // when scroll to bottom of the page
-//                 if( this.collection.state.currentPage < this.collection.state.lastPage && this.pageOld == this.collection.state.currentPage ){
-                    
-//                     this.collection.getNextPage({
-//                         data: this.dataFilter,
-//                         wait: true,
-//                         success: function (collection) {
-//                             _this.pageOld = collection.state.currentPage;
-//                         }
-//                     });
-//                 }
-//             }
-//         }
-//    });
-
-// })(jQuery, this, this.document);
-
 
 
 

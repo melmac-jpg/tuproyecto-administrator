@@ -18,15 +18,8 @@ app || (app = {});
         defaults: {
             'nombre_usuario': '',
             'imagen_usuario': '',
-            'nickname_usuario': '',
-            'profesion_usuario': '',
-            'nombre_ciudad': '',
-            'nombre_pais': '',
-            'contador_inscritos': 0,
-            'srcparams': '',
-            'state_friendship': '',
-            'url_profile': '',
-            'codigo_convocatoria': 0,
+            'correo_electronico': '',
+            'nombre_entidad': '',
             'codigo_orientacion_convocatoria': 0        
         },
 

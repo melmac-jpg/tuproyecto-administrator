@@ -12,9 +12,9 @@ app || (app = {});
     app.AppRouter = new( Backbone.Router.extend({
         routes : { 
             'menu(/)': 'getMenuMain',
-            'convocatoria/:convocatoria': 'getProgram',
+            'convocatoria/:convocatoria(?*queryString)': 'getProgram',
             'convocatoria(/)': 'getProgramMain'
-        }, 
+        },
 
         /**
         * Constructor Method
@@ -68,9 +68,10 @@ app || (app = {});
         * show view in DetailProgram
         * @param String show
         */
-        getProgram: function (program) {
+        getProgram: function (program, queryString) {
 
-            var _this = this;
+            // var queries = this.parseQueryString(queryString);
+            // queries.filter || (queries.filter = 'filtro');
 
             this.programModel = new app.ProgramModel();
             this.programModel.idAttribute = 'codigo_convocatoria';
