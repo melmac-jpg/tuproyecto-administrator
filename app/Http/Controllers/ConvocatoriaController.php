@@ -11,7 +11,7 @@ use Custom\Innpulsa;
 
 use DB, Lang, App, Log;
 
-use App\Models\Core\Convocatoria, App\Models\Core\Estado, App\Models\Core\OrientacionConvocatoria, App\Models\core\RespuestaEncuesta, App\Models\core\SectorInteres;
+use App\Models\Core\Convocatoria, App\Models\Core\Estado, App\Models\Core\OrientacionConvocatoria, App\Models\Core\RespuestaEncuesta, App\Models\Core\SectorInteres;
 use App\Models\Seguridad\Usuario;
 use App\Models\Param\Institucion;
 
@@ -139,7 +139,7 @@ class ConvocatoriaController extends Controller
             $data['title'] = 'Resultados';
             $data['answers'] = RespuestaEncuesta::getUserResponseSurvey($user->codigo_usuario, $program->codigo_encuesta);
             $data['user'] = $user;
-            
+
             switch ($program->codigo_convocatoria) {
                 case Innpulsa::$challenge_reto1:
                     $data['title'] = 'Resultados Autodiagnóstico';
