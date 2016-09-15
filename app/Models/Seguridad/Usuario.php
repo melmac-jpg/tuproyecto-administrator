@@ -36,6 +36,12 @@ class Usuario extends Model implements AuthenticatableContract,
      */
     protected $hidden = ['password', 'remember_token'];
 
+    /**
+     * Gender
+     *
+     * @var array
+     */
+    public static $gender = [1 => 'Hombre', 2  => 'Mujer'];
 
     public static function typeUser($type) {
         switch ($type) :
@@ -53,7 +59,7 @@ class Usuario extends Model implements AuthenticatableContract,
                 'ciudad.nombre_ciudad',
                 'owner.correo_electronico',
                 'persona.genero_persona',
-                'owner.fecha_nacimiento_usuario'                
+                'owner.fecha_nacimiento_usuario'
             )
             ->join('core.entidad','usuario.codigo_usuario','=','entidad.codigo_usuario')
             ->join('seguridad.usuario as owner','entidad.seg_codigo_usuario','=','owner.codigo_usuario')
