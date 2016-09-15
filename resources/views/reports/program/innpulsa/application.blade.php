@@ -105,15 +105,15 @@
 			</tr>
 			<tr>
 				<th width="50%" colspan="2">Ventas totales del año en curso</th>
-				<td width="50%" colspan="2">{{ number_format($answers->where('question_id', 1260)->first()->answer) }}</td>
+				<td width="50%" colspan="2">{{ number_format($answers->where('question_id', 1260)->first()->answer,2,'.',',') }}</td>
 			</tr>
 			<tr>
 				<th width="50%" colspan="2">Ventas totales en el año 2015 (COP)</th>
-				<td width="50%" colspan="2">{{ number_format($answers->where('question_id', 1259)->first()->answer) }}</td>
+				<td width="50%" colspan="2">{{ number_format($answers->where('question_id', 1259)->first()->answer,2,'.',',') }}</td>
 			</tr>
 			<tr>
 				<th width="50%" colspan="2">Ventas totales en el año 2014 (COP)</th>
-				<td width="50%" colspan="2">{{ number_format($answers->where('question_id', 1258)->first()->answer) }}</td>
+				<td width="50%" colspan="2">{{ number_format($answers->where('question_id', 1258)->first()->answer,2,'.',',') }}</td>
 			</tr>
 		</tbody>
 	</table>
