@@ -186,7 +186,7 @@ app || (app = {});
 
         state: {
             firstPage: 0,
-            pageSize: 15 //number of records to show by page
+            pageSize: 20 //number of records to show by page
         },
 
         queryParams: {
@@ -1091,6 +1091,9 @@ app || (app = {});
             attributes.dataFilter = this.parameters['dataFilter'];
             this.$el.html( this.template(attributes) );
 
+            this.dataFilter = this.parameters.dataFilter;
+            this.dataFilter.program = this.model.get('codigo_convocatoria');
+
             // Initialize attributes
             this.$wrapperParticipant = this.$('#participant-list-program');
 
@@ -1116,7 +1119,7 @@ app || (app = {});
                 collection: this.participantProgramList,
                 parameters: {
                     program: this.model.get('codigo_convocatoria'),
-                    dataFilter: this.parameters.dataFilter
+                    dataFilter: this.dataFilter
                 }
             });
 
@@ -1430,6 +1433,8 @@ app || (app = {});
 
         tagName: 'ul',
         events: {
+            'click .data-filter': 'onFilterParticipant',
+            'click .data-clean': 'onFilterClean'
         },
         parameters: {
             program: '',
@@ -1449,6 +1454,7 @@ app || (app = {});
             //Init Attributes
             this.$spinnerPosts = $('<div>').attr('id','spinner-load-posts');
             this.$wrapPagination = this.$('.wrap-pagination');
+            this.$formFilters = this.$('#form-participants-filter');
 
             // Events Listener
             this.listenTo( this.collection, 'change', this.render );
@@ -1478,7 +1484,6 @@ app || (app = {});
                     className: 'right pagination inner-title-section',
                     collection: _this.collection,
                     attributes: {
-                        program: _this.parameters['program'],
                         data: _this.parameters.dataFilter
                     }
                 });
@@ -1495,6 +1500,7 @@ app || (app = {});
         */
         getFirstData: function  (dataFilter, replace) {
 
+
             dataFilter || (dataFilter = {});
             replace || (replace = false);
 
@@ -1505,9 +1511,29 @@ app || (app = {});
             }else{
                 _.extend( this.parameters.dataFilter, dataFilter );
             }
-
             this.collection.getFirstPage( {reset:true, data:_.clone(this.parameters.dataFilter)} ); 
             this.pageOld = this.collection.state.currentPage;
+        },
+
+        /**
+        * on clean filter participants
+        */
+        onFilterClean: function (e) {
+            e.preventDefault();
+            
+            this.$formFilters[0].reset();
+            var dataFilter = {};
+            this.getFirstData(dataFilter, replace = true);   
+        },
+
+        /**
+        * on filter participants
+        */
+        onFilterParticipant: function (e) {
+            e.preventDefault();
+
+            var dataFilter = window.Misc.formToJson(this.$formFilters);
+            this.getFirstData(dataFilter);
         },
 
         /**
@@ -1527,7 +1553,7 @@ app || (app = {});
         },
 
         /**
-        * Render all view comment of the collection
+        * Render all view participant of the collection
         */
         addAll: function () {
 

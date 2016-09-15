@@ -70,6 +70,11 @@ class RegistroFaseUsuario extends Model
                 ->where('convocatoria_institucion.codigo_estado', '=', Estado::getState('active'));
         });
 
+        if(Input::has('email')){
+            $email = Input::get('email');
+            $query->whereRaw("trim(lower(person.correo_electronico)) = trim(lower('$email'))");
+        }
+
         $query-> where('convocatoria.codigo_convocatoria', $program->codigo_convocatoria);
         $query-> where('registro.codigo_estado', Estado::getState('active'));
         $query-> where('convocatoria.codigo_estado', Estado::getState('active'));
