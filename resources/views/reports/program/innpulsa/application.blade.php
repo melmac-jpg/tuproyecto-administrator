@@ -15,7 +15,7 @@
 	<table class="global" border="0" cellspacing="0" cellpadding="0">
 		<thead>
 			<tr>
-				<th colspan="4" class="subtitle">Información del Empresario/Emprendedor</th>
+				<th colspan="4" class="subtitle">Información del empresario/emprendedor</th>
 			</tr>
 		</thead>
 		<tbody>
@@ -26,7 +26,7 @@
 				<td width="20%">{{ $answers->where('question_id', 1223)->first()->answer }}</td>
 			</tr>
 			<tr>
-				<th width="20%">Genero</th>
+				<th width="20%">Género</th>
 				<td width="30%">{{ App\Models\Seguridad\Usuario::$gender[$user->genero_persona] }}</td>
 				<th width="30%">Fecha de nacimiento</th>
 				<td width="20%">{{ $user->fecha_nacimiento_usuario }}</td>
@@ -44,7 +44,7 @@
 	<table class="global" border="0" cellspacing="0" cellpadding="0">
 		<thead>
 			<tr>
-				<th colspan="4" class="subtitle">Información de la Empresa</th>
+				<th colspan="4" class="subtitle">Información de la empresa</th>
 			</tr>
 		</thead>
 		<tbody>
@@ -56,7 +56,7 @@
 			</tr>
 			<tr>
 				<th width="35%">Sector</th>
-				<td width="15%">{{ $answers->where('question_id', 1234)->first()->answer }}</td>
+				<td width="15%">{{ App\Models\core\SectorInteres::find($answers->where('question_id', 1234)->first()->answer)->nombre_sector_interes }}</td>
 				<th width="35%">Empleados contratados por nómina</th>
 				<td width="15%">{{ $answers->where('question_id', 1244)->first()->answer }}</td>
 			</tr>

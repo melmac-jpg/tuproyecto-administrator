@@ -11,7 +11,7 @@ use Custom\Innpulsa;
 
 use DB, Lang, App, Log;
 
-use App\Models\Core\Convocatoria, App\Models\Core\Estado, App\Models\Core\OrientacionConvocatoria, App\Models\core\RespuestaEncuesta;
+use App\Models\Core\Convocatoria, App\Models\Core\Estado, App\Models\Core\OrientacionConvocatoria, App\Models\core\RespuestaEncuesta, App\Models\core\SectorInteres;
 use App\Models\Seguridad\Usuario;
 use App\Models\Param\Institucion;
 
