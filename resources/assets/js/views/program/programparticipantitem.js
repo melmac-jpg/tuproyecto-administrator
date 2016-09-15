@@ -14,7 +14,7 @@ app || (app = {});
         tagName: 'tr',
         template: _.template( ($('#participant-program-item-tpl').html() || '') ),
         events: {
-           //
+            'click .confirm-email': 'onConfirmEmail'
         },
         parameters: {
             dataFilter: {}
@@ -66,7 +66,37 @@ app || (app = {});
                 'wrap': this.$el,
                 'direct': false
             });
+        },
+
+        /**
+        * Confirm mail
+        */
+        onConfirmEmail: function (e) {
+            e.preventDefault();
+            (new PNotify({
+                title: 'Confirmación envío email',
+                text: '¿Estas seguro?',
+                icon: 'fa fa-envelope-o',
+                type: "info",
+                hide: false,
+                addclass: 'dark',
+                confirm: {
+                    confirm: true
+                },
+                buttons: {
+                    closer: false,
+                    sticker: false
+                },
+                history: {
+                    history: false
+                }
+            })).get().on('pnotify.confirm', function() {
+                // alert('Ok, cool.');
+            }).on('pnotify.cancel', function() {
+                // alert('Oh ok. Chicken, I see.');
+            });
         }
+
     });
 
 })(jQuery, this, this.document);

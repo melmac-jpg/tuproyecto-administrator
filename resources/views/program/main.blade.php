@@ -126,6 +126,7 @@
 								                            <% } %>    
 							                                <th>Nombre Usuario</th>
 							                                <th>Correo</th>
+							                                <th>&nbsp;</th>
 	                    									<th>&nbsp;</th>
 						                                </tr>
 					                                </thead>
@@ -157,6 +158,11 @@
         <% }%>
         <td><%- nombre_usuario %></td>
         <td><%- correo_electronico%></td>
+        <td>
+        	<a href="#" title="Enviar mail" class="btn btn-default btn-xs confirm-email">
+        		<i class="fa fa-envelope-o"></i>
+        	</a>
+        </td>
         <td>
         	<a href="<%- window.Misc.urlFull(Route.route('convocatoria.report', {'c': codigo_convocatoria, 'u': codigo_usuario})) %>" title="Ver resultados" class="btn btn-danger btn-xs">
         		<i class="fa fa-file-pdf-o"></i>
