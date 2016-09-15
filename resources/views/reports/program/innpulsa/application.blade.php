@@ -56,7 +56,7 @@
 			</tr>
 			<tr>
 				<th width="35%">Sector</th>
-				<td width="15%">{{ App\Models\core\SectorInteres::find($answers->where('question_id', 1234)->first()->answer)->nombre_sector_interes }}</td>
+				<td width="15%">{{ App\Models\core\SectorInteres::getSectorByActivity($answers->where('question_id', 1234)->first()->answer)->nombre_sector_economico }}</td>
 				<th width="35%">Empleados contratados por nómina</th>
 				<td width="15%">{{ $answers->where('question_id', 1244)->first()->answer }}</td>
 			</tr>
