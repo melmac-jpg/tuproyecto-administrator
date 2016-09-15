@@ -68,8 +68,14 @@
 		<table class="global">
 			<thead>
 				<tr>
-					<td class="center"><img src="{{ session('institution')->logo_reporte_institucion ? session('institution')->logo_reporte_institucion : session('institution')->logo_institucion }}"></td>
+					<td class="center">
+						<img src="{{ session('institution')->logo_reporte_institucion ? session('institution')->logo_reporte_institucion : session('institution')->logo_institucion }}">
+					</td>
 				</tr>
+			</thead>
+		</table>
+		<table class="global">
+			<thead>
 				<tr>
 					<td class="title">{{ $title }}</td>
 				</tr>
