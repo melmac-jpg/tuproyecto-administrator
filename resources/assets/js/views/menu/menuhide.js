@@ -21,7 +21,7 @@ app || (app = {});
         * Constructor Method
         */
         initialize : function(opts) {
-            _.bindAll(this, 'render','onConfirm');   
+            _.bindAll(this, 'render');   
             // Init Attributes
         },
 
@@ -29,7 +29,7 @@ app || (app = {});
         * Render View Element
         */
         render: function() {
-
+            _this = this;
             var attributes = {};
             // this.$el.find('.content-modal').html( this.template(attributes) );
 
@@ -37,31 +37,88 @@ app || (app = {});
             // this.$el.find('.inner-title-modal').html( this.parameters['titleConfirm'] );
             // this.$el.modal('show');
             // delegate events
-            $(this.el).off();
+            // $(this.el).off();
             // this.delegateEvents({
             //     'click .confirm-action': 'onConfirm'
             // });
-            var retorno;
+            // var retorno;
 
-            new PNotify({
+            // new PNotify({
+            //         title: 'Eliminar Menu',
+            //         text: this.template(attributes),
+            //         icon: 'glyphicon glyphicon-question-sign',
+            //         hide: false,
+            //         confirm: {
+            //             confirm: true,
+            //             buttons:[{
+            //                 text: "Confirmar", 
+            //                 addClass: "confirm-action", 
+            //                 // promptTrigger: true, 
+            //                 click: this.onConfirm()
+            //             },{
+            //                text: "Cancelar",
+            //                // addClass: "", 
+            //                click: function(notice){ 
+            //                notice.remove(); 
+            //                notice.removeAll();
+            //                notice.get().trigger("pnotify.cancel", notice); 
+            //                 }
+            //             }]
+            //         },
+            //         buttons: {
+            //             closer: false,
+            //             sticker: false
+            //         },
+            //         history: {
+            //             history: false
+            //         },
+            //         addclass: 'stack-modal',
+            //         stack: {'dir1': 'down', 'dir2': 'right', 'modal': true}
+            //     }).get().on('pnotify.confirm', function(){
+            //         retorno = true 
+            //     }).on('pnotify.cancel', function(){
+            //         retorno = false
+            //     });
+
+                (new PNotify({
                     title: 'Eliminar Menu',
                     text: this.template(attributes),
                     icon: 'glyphicon glyphicon-question-sign',
                     hide: false,
                     confirm: {
                         confirm: true,
+                        // buttons:[{
+                        //     text: "Confirmar", 
+                        //     addClass: "confirm-action", 
+                        //     // promptTrigger: true, 
+                        //     click: function(){ 
+                        //         this.onConfirm()
+                        //     }
+                        // },{
+                        //    text: "Cancelar",
+                        //    // addClass: "", 
+                        //    click: function(notice){ 
+                        //    notice.remove(); 
+                        //    // notice.removeAll();
+                        //    // notice.get().trigger("pnotify.cancel", notice); 
+                        //     }
+                        // }]
                         buttons:[{
-                            text: "Confirmar", 
-                            addClass: "confirm-action", 
-                            // promptTrigger: true, 
-                            click: this.onConfirm()
-                        },{
-                           text: "Cancelar"
-                           // addClass: "", 
-                           // click: function(notice){ 
-                           // notice.remove(); 
-                           // // notice.get().trigger("pnotify.cancel", notice); 
-                           //  }
+                            text: "Ok", 
+                            addClass: "", 
+                            promptTrigger: true, 
+                            click: function(notice){ 
+                                alert('coso');
+                                // this.onConfirm();
+                                notice.remove(); 
+                                // notice.get().trigger("pnotify.confirm", [notice, value]); 
+                            }
+                            },{
+                                text: "Cancel", 
+                                addClass: "", 
+                                click: function(notice){ 
+                                notice.remove(); 
+                                notice.get().trigger("pnotify.cancel", notice); }
                         }]
                     },
                     buttons: {
@@ -72,11 +129,11 @@ app || (app = {});
                         history: false
                     },
                     addclass: 'stack-modal',
-                    stack: {'dir1': 'down', 'dir2': 'right', 'modal': true}
-                }).get().on('pnotify.confirm', function(){
-                    retorno = true 
-                }).on('pnotify.cancel', function(){
-                    retorno = false
+                    stack: {'dir1': 'down', 'dir2': 'right', 'modal': false}
+                })).get().on('pnotify.confirm', function() {
+                    //
+                }).on('pnotify.cancel', function() {
+                     notice.pnotify_remove();
                 });
 
 
@@ -88,7 +145,7 @@ app || (app = {});
         */
         onCancel: function (e) {
             e.preventDefault();
-            console.log( 'cancel' );
+            // console.log( 'cancel' );
             // this.$el.modal('hide');
         },
 
@@ -97,16 +154,16 @@ app || (app = {});
         */
         onConfirm: function (e) {
 
-            console.log( 'entro' );
+            console.log( 'onConfirm' );
             // e.preventDefault();
             // this.$el.modal('hide');
-            this.model.destroy({
-                processData: true,
-                wait: true,
-                data: {
-                    '_token': $('meta[name="csrf-token"]').attr('content') 
-                }
-            });
+            // this.model.destroy({
+            //     processData: true,
+            //     wait: true,
+            //     data: {
+            //         '_token': $('meta[name="csrf-token"]').attr('content') 
+            //     }
+            // });
         }
    });
 

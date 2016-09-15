@@ -106,21 +106,16 @@
 		                          	<div role="tabpanel" class="tab-pane fade <%- dataFilter.tab == 'inscritos' ? 'active in' : '' %>" id="tab_inscritos" aria-labelledby="profile-tab">
 		                          		<div id="participant-list-program">
 		                          			<div class="table-responsive">
-		                          				<h4> Filtros </h4>
-								                {!! Form::open(array('route' => null, 'id' => 'form-participants-filter', 'class' => 'form-inline')) !!}
-									                <div class="form-group">
-														<label for="email">correo</label>
-										                {!! Form::text('email', null,
-																array(
-																	'id' => 'email',
-																	'class' => 'form-control',
-																	'type' => 'email'
-																))
-															!!}
-									                  	<button type="button" class="btn btn-default data-filter"> Buscar</button>
-									                  	<button type="button" class="btn btn-default data-clean"> Limpiar</button>
-									                </div>
-										        {!! Form::close() !!}
+											  	<div class="well">
+									                {!! Form::open(array('route' => null, 'id' => 'form-participants-filter', 'class' => 'input_mask')) !!}
+										                <div class="col-md-4 col-sm-4 col-xs-12 form-group has-feedback">
+									                        <input type="text" class="form-control has-feedback-left" id="email" name="email" placeholder="Correo">
+									                        <span class="fa fa-envelope form-control-feedback left" aria-hidden="true"></span>
+								                      	</div>
+								                      	<button type="button" class="btn btn-default data-filter btn-sm"> Buscar</button>
+										                <button type="button" class="btn btn-default data-clean btn-sm"> Limpiar</button>
+											        {!! Form::close() !!}
+											    </div>  
 		               						 	<br/>
 					                            <!-- start user participants -->
 					                            <table class="table table-striped jambo_table bulk_action" ><!-- data table table-striped no-margin-->
