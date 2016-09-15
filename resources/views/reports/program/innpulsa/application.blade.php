@@ -7,10 +7,10 @@
 {{--*/ $data_production_management = Custom\Innpulsa::getResultScoreProductionManagement($answers); /*--}}
 {{--*/ $data_radar_chart =[
 	$data_admin_management->title => $data_admin_management->score,
-	$data_human_management->title => $data_human_management->score, 
-	$data_financial_management->title => $data_financial_management->score, 
-	$data_commercial_management->title => $data_commercial_management->score, 
-	$data_production_management->title => $data_production_management->score 
+	$data_human_management->title => $data_human_management->score,
+	$data_financial_management->title => $data_financial_management->score,
+	$data_commercial_management->title => $data_commercial_management->score,
+	$data_production_management->title => $data_production_management->score
 ]; /*--}}
 	<table class="global" border="0" cellspacing="0" cellpadding="0">
 		<thead>
@@ -56,7 +56,7 @@
 			</tr>
 			<tr>
 				<th width="35%">Sector</th>
-				<td width="15%">{{ App\Models\core\SectorInteres::find($answers->where('question_id', 1234)->first()->answer)->nombre_sector_interes }}</td>
+				<td width="15%">{{ App\Models\Core\SectorInteres::find($answers->where('question_id', 1234)->first()->answer)->nombre_sector_interes }}</td>
 				<th width="35%">Empleados contratados por nómina</th>
 				<td width="15%">{{ $answers->where('question_id', 1244)->first()->answer }}</td>
 			</tr>
@@ -116,15 +116,15 @@
 				<td width="50%" colspan="2">{{ number_format($answers->where('question_id', 1258)->first()->answer) }}</td>
 			</tr>
 		</tbody>
-	</table>	
-	<br>	
+	</table>
+	<br>
 	<table class="global" border="0" cellspacing="0" cellpadding="0">
 		<thead>
 			<tr>
 				<th colspan="4" class="subtitle">Gestión administrativa</th>
 			</tr>
 		</thead>
-		<tbody>		
+		<tbody>
 			<tr>
 				<td colspan="4">{!! $data_admin_management->texto_respuesta !!}<td>
 			</tr>
@@ -137,7 +137,7 @@
 				<th colspan="4" class="subtitle">Gestión humana y cultura de la innovación</th>
 			</tr>
 		</thead>
-		<tbody>		
+		<tbody>
 			<tr>
 				<td colspan="4">{!! $data_human_management->texto_respuesta !!}<td>
 			</tr>
@@ -150,7 +150,7 @@
 				<th colspan="4" class="subtitle">Gestión financiera</th>
 			</tr>
 		</thead>
-		<tbody>		
+		<tbody>
 			<tr>
 				<td colspan="4">{!! $data_financial_management->texto_respuesta !!}<td>
 			</tr>
@@ -163,7 +163,7 @@
 				<th colspan="4" class="subtitle">Gestión comercial</th>
 			</tr>
 		</thead>
-		<tbody>		
+		<tbody>
 			<tr>
 				<td colspan="4" >{!! $data_commercial_management->texto_respuesta !!}<td>
 			</tr>
@@ -176,7 +176,7 @@
 				<th colspan="4" class="subtitle">Gestión de la producción</th>
 			</tr>
 		</thead>
-		<tbody>		
+		<tbody>
 			<tr>
 				<td colspan="4">{!! $data_production_management->texto_respuesta !!}<td>
 			</tr>
@@ -191,7 +191,7 @@
 		</thead>
 		<tbody>
 			<tr>
-				<td class="center"><img src="https://s3-us-west-2.amazonaws.com/static.tuproyecto.com/images/institutions/innpulsa/radar_chart.png"></td>				
+				<td class="center"><img src="https://s3-us-west-2.amazonaws.com/static.tuproyecto.com/images/institutions/innpulsa/radar_chart.png"></td>
 			</tr>
 		</tbody>
 	</table>
