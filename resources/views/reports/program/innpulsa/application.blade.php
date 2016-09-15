@@ -122,6 +122,10 @@
 		<tbody>		
 			<tr>
 				{{-- <img src="http://www.kalsec.com/files/misc/Med%20Sell%20Sheet%20Spider%20chart.jpg"> --}}
+				<td width="25%">Nombre del empresario o emprendedor</td>
+				<td width="25%">{{ $user->user_name }}</td>
+				<td width="25%">Identificación</td>
+				<td width="25%">{{-- $answers->where('question_id', 1223)->first()->answer --}}</td>
 			</tr>
 		</tbody>
 	</table>
