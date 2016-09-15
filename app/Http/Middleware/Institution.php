@@ -17,14 +17,13 @@ class Institution
      */
     public function handle($request, Closure $next)
     {
-        // if( !session('institution', false) ) {
+        if( !session('institution', false) ) {
             // Session prepare
             $institution = Institucion::getInstitution();
             session(['institution' => $institution]);
             session(['metatags' => $institution->metaTags()]);
-        // }
+        }
 
-        // dd($institution->metaTags());
         return $next($request);
     }
 }

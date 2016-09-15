@@ -19,29 +19,22 @@ class Institucion extends Model
 
 	protected $primaryKey = 'codigo_institucion';
 
+    public static function institution($institution) {
+    	switch ($institution) :
+		    case 'terpel': return 37;
+		    case 'innpulsa': return 51;
+		    case 'ecopetrol': return 53;
+			default: return 'Not institution identified';
+		endswitch;
+    }
+
     public static function getInstitution() {
-   		$institution = 51;
-		// if (strpos(Request::getHost(), 'redemprendedoresbavaria') !== false) {
-			// $institution = 2;
-  		// }elseif (strpos(Request::getHost(), 'andidelfuturo') !== false) {
-			// return 'andifuturo';
-  		// }elseif (strpos(Request::getHost(), 'emprendedoreslafayette') !== false) {
-			// return 'hilandoempresa';
-  		// }elseif (strpos(Request::getHost(), 'rnai') !== false) {
-			// return 'rnai';
-  		// }elseif (strpos(Request::getHost(), 'inversionangel') !== false) {
-			// return 'rnai';
-  		// }elseif (strpos(Request::getHost(), 'seissabana') !== false) {
-			// return 'unisabana';
-		// }elseif (strpos(Request::getHost(), 'cecar') !== false) {
-			// return 'cecar';
-		// }elseif (strpos(Request::getHost(), 'fundacionterpel') !== false) {
-			// return 'fundacionterpel';
-		// }elseif (strpos(Request::getHost(), 'redmentor') !== false) {
-			// return 'mentor';
-		// }elseif (strpos(Request::getHost(), 'premioalainnovacion') !== false) {
-			// return 'premioecopetrol';
-		// }
+   		$institution = 1;
+		if (strpos(Request::getHost(), 'redemprendedoresbavaria') !== false) {
+			$institution = 2;
+  		}elseif (strpos(Request::getHost(), 'innpulsa') !== false) {
+			$institution = 51;
+		}
 		$institution = self::findOrFail($institution);
 		return $institution;
     }
