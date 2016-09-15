@@ -10,22 +10,69 @@
 				font-weight: normal;
 			}
 
-			@page{
-				margin-top: 35px;
-				margin-right: 30px;
-				margin-left: 30px;
-				margin-bottom: 35px;
+			@page {
+				margin-top: 40px;
+				margin-right: 76px;
+				margin-left: 76px;
+				margin-bottom: 76px;
 			}
 
-			.global{
+			.left {
+				text-align: left;
+			}
+
+			.right {
+				text-align: right;
+			}
+
+			.center{
+				text-align: center;
+			}
+
+			.global {
 				width: 100%;
+			}
+
+			.global td {
+				padding: 3px 5px;
+			}
+
+			.global th {
+				padding-bottom: 5px;
+				text-align: left;
+			}
+
+			.title {
+				font-size: 18px;
+				text-align: center;
+				background: #2b4c7c;
+				color: #FFFFFF;
+				vertical-align: middle;
+				width: 20px
+			}
+
+			.subtitle {
+				font-size: 13px;
+				font-weight: bold;
+				text-align: left;
+				color: #2b4c7c;
+				text-decoration: underline;
+			}
+
+			.currency {
+				text-align: right;
 			}
 		</style>
 	</head>
 	<body>
 		<table class="global">
 			<thead>
-				<tr><td>Hola mundo</td></tr>
+				<tr>
+					<td class="center"><img src="{{ session('institution')->logo_reporte_institucion ? session('institution')->logo_reporte_institucion : session('institution')->logo_institucion }}"></td>
+				</tr>
+				<tr>
+					<td class="title">{{ $title }}</td>
+				</tr>
 			</thead>
 		</table>
 		<br/>
