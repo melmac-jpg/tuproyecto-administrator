@@ -85,7 +85,7 @@
 				<td width="15%" class="currency">{{ number_format($answers->where('question_id', 1243)->first()->answer) }}</td>
 			</tr>
 			<tr>
-				<th>Describa en una frase a qué se dedica su empresa</th>
+				<th>Describe en una frase a qué se dedica tu empresa</th>
 				<td colspan="3">{{ $answers->where('question_id', 1235)->first()->answer }}</td>
 			</tr>
 		</tbody>
@@ -95,12 +95,12 @@
 	<table class="global" border="0" cellspacing="0" cellpadding="0">
 		<thead>
 			<tr>
-				<th colspan="4" class="subtitle">Información del Nuevo Producto (Bien o Servicio) o Modelo de negocio</th>
+				<th colspan="4" class="subtitle">Información del nuevo producto (bien o servicio) o modelo de negocio</th>
 			</tr>
 		</thead>
 		<tbody>
 			<tr>
-				<th colspan="2">Describa en una frase el producto (Bien o Servicio) o Modelo de negocio innovador</th>
+				<th colspan="2">Describe en una frase el producto (bien o servicio) o modelo de negocio innovador</th>
 				<td colspan="2">{{ $answers->where('question_id', 1255)->first()->answer }}</td>
 			</tr>
 			<tr>
@@ -121,7 +121,7 @@
 	<table class="global" border="0" cellspacing="0" cellpadding="0">
 		<thead>
 			<tr>
-				<th colspan="4" class="subtitle">Gestión Administrativa</th>
+				<th colspan="4" class="subtitle">Gestión administrativa</th>
 			</tr>
 		</thead>
 		<tbody>		
@@ -147,7 +147,7 @@
 	<table class="global" border="0" cellspacing="0" cellpadding="0">
 		<thead>
 			<tr>
-				<th colspan="4" class="subtitle">Gestión Financiera</th>
+				<th colspan="4" class="subtitle">Gestión financiera</th>
 			</tr>
 		</thead>
 		<tbody>		
@@ -160,7 +160,7 @@
 	<table class="global" border="0" cellspacing="0" cellpadding="0">
 		<thead>
 			<tr>
-				<th colspan="4" class="subtitle">Gestión Comercial</th>
+				<th colspan="4" class="subtitle">Gestión comercial</th>
 			</tr>
 		</thead>
 		<tbody>		
@@ -186,7 +186,7 @@
 	<table class="global" border="0" cellspacing="0" cellpadding="0">
 		<thead>
 			<tr>
-				<th colspan="4" class="subtitle">Resultado por Área de la Empresa</th>
+				<th colspan="4" class="subtitle">Resultado por área de la empresa</th>
 			</tr>
 		</thead>
 		<tbody>
