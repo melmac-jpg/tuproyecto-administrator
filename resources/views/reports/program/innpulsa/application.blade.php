@@ -105,8 +105,72 @@
 				<td width="50%" colspan="2">{{ number_format($answers->where('question_id', 1258)->first()->answer) }}</td>
 			</tr>
 		</tbody>
+	</table>	
+	<br>	
+	<table class="global" border="0" cellspacing="0" cellpadding="0">
+		<thead>
+			<tr>
+				<th colspan="4" class="subtitle">Gestión Administrativa</th>
+			</tr>
+		</thead>
+		<tbody>		
+			<tr>
+				<td colspan="4">{!! Custom\Innpulsa::getResultScoreAdminManagement($answers) !!}<td>
+			</tr>
+		</tbody>
 	</table>
 	<br>
+	<table class="global" border="0" cellspacing="0" cellpadding="0">
+		<thead>
+			<tr>
+				<th colspan="4" class="subtitle">Gestión humana y cultura de la innovación</th>
+			</tr>
+		</thead>
+		<tbody>		
+			<tr>
+				<td colspan="4">{!! Custom\Innpulsa::getResultScoreHumanManagement($answers) !!}<td>
+			</tr>
+		</tbody>
+	</table>
+	<br>
+	<table class="global" border="0" cellspacing="0" cellpadding="0">
+		<thead>
+			<tr>
+				<th colspan="4" class="subtitle">Gestión Financiera</th>
+			</tr>
+		</thead>
+		<tbody>		
+			<tr>
+				<td colspan="4">{!! Custom\Innpulsa::getResultScoreFinancialManagement($answers) !!}<td>
+			</tr>
+		</tbody>
+	</table>
+	<br>
+	<table class="global" border="0" cellspacing="0" cellpadding="0">
+		<thead>
+			<tr>
+				<th colspan="4" class="subtitle">Gestión Comercial</th>
+			</tr>
+		</thead>
+		<tbody>		
+			<tr>
+				<td colspan="4" >{!! Custom\Innpulsa::getResultScoreCommercialManagement($answers) !!}<td>
+			</tr>
+		</tbody>
+	</table>
+	<br>
+	<table class="global" border="0" cellspacing="0" cellpadding="0">
+		<thead>
+			<tr>
+				<th colspan="4" class="subtitle">Gestión de la producción </th>
+			</tr>
+		</thead>
+		<tbody>		
+			<tr>
+				<td colspan="4">{!! Custom\Innpulsa::getResultScoreProductionManagement($answers) !!}<td>
+			</tr>
+		</tbody>
+	</table>
 	<br>
 	<table class="global" border="0" cellspacing="0" cellpadding="0">
 		<thead>
@@ -116,77 +180,7 @@
 		</thead>
 		<tbody>
 			<tr>
-				<td align="center"><img src="http://www.kalsec.com/files/misc/Med%20Sell%20Sheet%20Spider%20chart.jpg"></td>				
-			</tr>
-		</tbody>
-	</table>
-	<br>
-	<br>
-	<table class="global" border="0" cellspacing="0" cellpadding="0">
-		<thead>
-			<tr>
-				<th colspan="4">Gestión Administrativa</th>
-			</tr>
-		</thead>
-		<tbody>		
-			<tr>
-				<td colspan="4">{{ Custom\Innpulsa::getResultScoreAdminManagement($answers) }}<td>
-			</tr>
-		</tbody>
-	</table>
-	<br>
-	<br>	
-	<table class="global" border="0" cellspacing="0" cellpadding="0">
-		<thead>
-			<tr>
-				<th colspan="4">Gestión humana y cultura de la innovación</th>
-			</tr>
-		</thead>
-		<tbody>		
-			<tr>
-				<td colspan="4">{{ Custom\Innpulsa::getResultScoreHumanManagement($answers) }}<td>
-			</tr>
-		</tbody>
-	</table>
-	<br>
-	<br>
-	<table class="global" border="0" cellspacing="0" cellpadding="0">
-		<thead>
-			<tr>
-				<th colspan="4">Gestión Financiera</th>
-			</tr>
-		</thead>
-		<tbody>		
-			<tr>
-				<td colspan="4">{{ Custom\Innpulsa::getResultScoreFinancialManagement($answers) }}<td>
-			</tr>
-		</tbody>
-	</table>
-	<br>
-	<br>
-	<table class="global" border="0" cellspacing="0" cellpadding="0">
-		<thead>
-			<tr>
-				<th colspan="4">Gestión Comercial</th>
-			</tr>
-		</thead>
-		<tbody>		
-			<tr>
-				<td colspan="4">{{ Custom\Innpulsa::getResultScoreCommercialManagement($answers) }}<td>
-			</tr>
-		</tbody>
-	</table>
-	<br>
-	<br>
-	<table class="global" border="0" cellspacing="0" cellpadding="0">
-		<thead>
-			<tr>
-				<th colspan="4">Gestión de la producción </th>
-			</tr>
-		</thead>
-		<tbody>		
-			<tr>
-				<td colspan="4">{{ Custom\Innpulsa::getResultScoreProductionManagement($answers) }}<td>
+				<td class="center"><img src="http://www.kalsec.com/files/misc/Med%20Sell%20Sheet%20Spider%20chart.jpg"></td>				
 			</tr>
 		</tbody>
 	</table>
