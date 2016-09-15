@@ -37,7 +37,7 @@
 	{{-- item program list --}}
 	<script type="text/template" id="item-program-list-tpl">
         <td>
-        	<a href="<%= window.Misc.urlFull(Route.route('convocatoria.show', {'convocatoria': codigo_convocatoria, 'tab': 'general'}))%>" title="<%- nombre_convocatoria %>"><%- nombre_convocatoria %>
+        	<a href="<%= window.Misc.urlFull(Route.route('convocatoria.show', {'convocatoria': codigo_convocatoria}))%>" title="<%- nombre_convocatoria %>"><%- nombre_convocatoria %>
         	</a>
         </td>
         <td><%- url_convocatoria %></td>
@@ -105,27 +105,45 @@
 			                        </div>
 		                          	<div role="tabpanel" class="tab-pane fade <%- dataFilter.tab == 'inscritos' ? 'active in' : '' %>" id="tab_inscritos" aria-labelledby="profile-tab">
 		                          		<div id="participant-list-program">
-				                            <!-- start user participants -->
-				                            <table class="table table-striped jambo_table bulk_action" ><!-- data table table-striped no-margin-->
-				                                <thead>
-					                                <tr>
-						                                <% if( codigo_orientacion_convocatoria == window._tp.orientationProgram['entity']) {  %>
-							                                <th>Nombre Proyecto</th>
-							                            <% } %>
-						                                <th>Nombre Usuario</th>
-						                                <th>Correo</th>
-                    									<th>&nbsp;</th>
-					                                </tr>
-				                                </thead>
-				                               @include('public.noresults', ['message' => 'No hay Inscritos'])
-												<tbody >
-													<!-- Render view  -->
-												</tbody>
-				                            </table>
-				                            <div class="wrap-pagination navbar-right">
-												<!-- Render Pagination-->
-											</div>
-				                            <!-- end user participants -->
+		                          			<div class="table-responsive">
+		                          				<h4> Filtros </h4>
+								                {!! Form::open(array('route' => null, 'id' => 'form-participants-filter', 'class' => 'form-inline')) !!}
+									                <div class="form-group">
+														<label for="email">correo</label>
+										                {!! Form::text('email', null,
+																array(
+																	'id' => 'email',
+																	'class' => 'form-control',
+																	'type' => 'email'
+																))
+															!!}
+									                  	<button type="button" class="btn btn-default data-filter"> Buscar</button>
+									                  	<button type="button" class="btn btn-default data-clean"> Limpiar</button>
+									                </div>
+										        {!! Form::close() !!}
+		               						 	<br/>
+					                            <!-- start user participants -->
+					                            <table class="table table-striped jambo_table bulk_action" ><!-- data table table-striped no-margin-->
+					                                <thead>
+						                                <tr>
+							                                <% if( codigo_orientacion_convocatoria == window._tp.orientationProgram['entity']) {  %>
+								                                <th>Nombre Proyecto</th>
+								                            <% } %>    
+							                                <th>Nombre Usuario</th>
+							                                <th>Correo</th>
+	                    									<th>&nbsp;</th>
+						                                </tr>
+					                                </thead>
+					                               @include('public.noresults', ['message' => 'No hay Inscritos'])
+													<tbody >
+														<!-- Render view  -->
+													</tbody>
+					                            </table>
+					                            <div class="wrap-pagination navbar-right">
+													<!-- Render Pagination-->
+												</div>
+					                            <!-- end user participants -->
+		                          			</div>
 		                          		</div>
 		                          	</div>
 		                        </div>

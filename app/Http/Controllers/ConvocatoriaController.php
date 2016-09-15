@@ -9,7 +9,7 @@ use App\Http\Controllers\Controller;
 
 use Custom\Innpulsa;
 
-use DB, Lang, App, Log, View;
+use DB, Lang, App, Log;
 
 use App\Models\Core\Convocatoria, App\Models\Core\Estado, App\Models\Core\OrientacionConvocatoria, App\Models\core\RespuestaEncuesta;
 use App\Models\Seguridad\Usuario;
@@ -136,18 +136,18 @@ class ConvocatoriaController extends Controller
             $pdf->setPaper('A4', 'letter')->setWarnings(false);
 
             $data = [];
-            $data['title'] = 'Resultados';            
+            $data['title'] = 'Resultados';
             $data['answers'] = RespuestaEncuesta::getUserResponseSurvey($user->codigo_usuario, $program->codigo_encuesta);
             $data['user'] = $user;
             
             switch ($program->codigo_convocatoria) {
                 case Innpulsa::$challenge_reto1:
                     $data['title'] = 'Resultados Autodiagnóstico';
-                    $pdf->loadHTML(View::make('reports.program.innpulsa.application', $data)->render());
+                    $pdf->loadHTML(view('reports.program.innpulsa.application', $data)->render());
                 break;
 
                 default:
-                    $pdf->loadHTML(View::make('reports.program.application', $data)->render());
+                    $pdf->loadHTML(view('reports.program.application', $data)->render());
                 break;
             }
 

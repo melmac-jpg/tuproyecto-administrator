@@ -1,198 +1,193 @@
 @extends('reports.layout', ['title' => $title])
-{{--*/	$genero = ""; /*--}}
-@if($user->genero_persona == 1)
-{{--*/	$genero = "Hombre"; /*--}}
-@else
-{{--*/	$genero = "Mujer"; /*--}}
-@endif
+
 @section('content')
-<table class="global" border="0" cellspacing="0" cellpadding="0">
-	<thead>
-		<tr>
-			<th colspan="4">Información del Empresario/Emprendedor</th>
-		</tr>
-	</thead>
-	<tbody>
-		<tr>
-			<td width="10%">Emprendedor</td>
-			<td width="40%">{{ $user->user_name }}</td>
-			<td width="10%">Identificación</td>
-			<td width="40%">{{ $answers->where('question_id', 1223)->first()->answer }}</td>
-		</tr>
-		<tr>
-			<td width="10%">Genero</td>
-			<td width="40%">{{ $genero }}</td>
-			<td width="20%">Fecha de nacimiento</td>
-			<td width="30%">{{ $user->fecha_nacimiento_usuario }}</td>
-		</tr>
-		<tr>
-			<td width="20%">Correo electronico</td>
-			<td width="30%">{{ $user->correo_electronico }}</td>
-			<td width="10%">Ciudad</td>
-			<td width="40%">{{ $user->nombre_ciudad }}</td>
-		</tr>
-	</tbody>
-</table>
-<br>
-<br>
-<table class="global" border="0" cellspacing="0" cellpadding="0">
-	<thead>
-		<tr>
-			<th colspan="4">Información de la Empresa</th>
-		</tr>
-	</thead>
-	<tbody>		
-		<tr>
-			<td width="10%">Emprendimiento</td>
-			<td width="20%">{{ $user->entity_name }}</td>
-			<td width="40%">{{ $answers->where('question_id', 1230)->first()->question }}</td>
-			<td width="30%">{{ $answers->where('question_id', 1230)->first()->answer }}</td>
-		</tr>			
-		<tr>
-			<td width="30%">{{ $answers->where('question_id', 1234)->first()->question }}</td>
-			<td width="35%">{{ $answers->where('question_id', 1234)->first()->answer }}</td>
-			<td width="30%">{{ $answers->where('question_id', 1244)->first()->question }}</td>
-			<td width="5%">{{ $answers->where('question_id', 1244)->first()->answer }}</td>
-		</tr>
-		<tr>
-			<td width="40%">{{ $answers->where('question_id', 1236)->first()->question }}</td>
-			<td width="10%">{{ number_format($answers->where('question_id', 1236)->first()->answer) }}</td>
-			<td width="40%">{{ $answers->where('question_id', 1240)->first()->question }}</td>
-			<td width="10%">{{ number_format($answers->where('question_id', 1240)->first()->answer) }}</td>
-		</tr>
-		<tr>
-			<td width="40%">{{ $answers->where('question_id', 1237)->first()->question }}</td>
-			<td width="10%">{{ number_format($answers->where('question_id', 1237)->first()->answer) }}</td>
-			<td width="40%">{{ $answers->where('question_id', 1241)->first()->question }}</td>
-			<td width="10%">{{ number_format($answers->where('question_id', 1241)->first()->answer) }}</td>
-		</tr>
-		<tr>
-			<td width="40%">{{ $answers->where('question_id', 1238)->first()->question }}</td>
-			<td width="10%">{{ number_format($answers->where('question_id', 1238)->first()->answer) }}</td>
-			<td width="40%">{{ $answers->where('question_id', 1242)->first()->question }}</td>
-			<td width="10%">{{ number_format($answers->where('question_id', 1242)->first()->answer) }}</td>
-		</tr>
-		<tr>
-			<td width="40%">{{ $answers->where('question_id', 1239)->first()->question }}</td>
-			<td width="10%">{{ number_format($answers->where('question_id', 1239)->first()->answer) }}</td>
-			<td width="40%">{{ $answers->where('question_id', 1243)->first()->question }}</td>
-			<td width="10%">{{ number_format($answers->where('question_id', 1243)->first()->answer) }}</td>
-		</tr>
-		<tr>
-			<td width="50%" colspan="2">{{ $answers->where('question_id', 1235)->first()->question }}</td>
-			<td width="50%" colspan="2">{{ $answers->where('question_id', 1235)->first()->answer }}</td>	
-		</tr>
-	</tbody>
-</table>
-<br>
-<br>
-<table class="global" border="0" cellspacing="0" cellpadding="0">
-	<thead>
-		<tr>
-			<th colspan="4">Información del Nuevo Producto (Bien o Servicio) o Modelo de negocio</th>
-		</tr>
-	</thead>
-	<tbody>			
-		<tr>
-			<td width="50%" colspan="2">{{ $answers->where('question_id', 1255)->first()->question }}</td>
-			<td width="50%" colspan="2">{{ $answers->where('question_id', 1255)->first()->answer }}</td>
-		</tr>
-		<tr>
-			<td width="50%" colspan="2">{{ $answers->where('question_id', 1258)->first()->question }}</td>
-			<td width="50%" colspan="2">{{ number_format($answers->where('question_id', 1258)->first()->answer) }}</td>
-		</tr>
-		<tr>
-			<td width="50%" colspan="2">{{ $answers->where('question_id', 1259)->first()->question }}</td>
-			<td width="50%" colspan="2">{{ number_format($answers->where('question_id', 1259)->first()->answer) }}</td>
-		</tr>
-		<tr>
-			<td width="50%" colspan="2">{{ $answers->where('question_id', 1260)->first()->question }}</td>
-			<td width="50%" colspan="2">{{ number_format($answers->where('question_id', 1260)->first()->answer) }}</td>
-		</tr>			
-	</tbody>
-</table>	
-<br>
-<br>
-<table class="global" border="0" cellspacing="0" cellpadding="0">
-	<thead>
-		<tr>
-			<th colspan="4">Resultado por Área de la Empresa</th>
-		</tr>
-	</thead>
-	<tbody>		
-		<tr>
-			{{-- <img src="http://www.kalsec.com/files/misc/Med%20Sell%20Sheet%20Spider%20chart.jpg"> --}}
-		</tr>
-	</tbody>
-</table>
-<br>
-<br>
-<table class="global" border="0" cellspacing="0" cellpadding="0">
-	<thead>
-		<tr>
-			<th colspan="4">Gestión Administrativa</th>
-		</tr>
-	</thead>
-	<tbody>		
-		<tr>
-			<td colspan="4">{{ Custom\Innpulsa::getResultScoreAdminManagement($answers) }}<td>
-		</tr>
-	</tbody>
-</table>
-<br>
-<br>	
-<table class="global" border="0" cellspacing="0" cellpadding="0">
-	<thead>
-		<tr>
-			<th colspan="4">Gestión humana y cultura de la innovación</th>
-		</tr>
-	</thead>
-	<tbody>		
-		<tr>
-			<td colspan="4">{{ Custom\Innpulsa::getResultScoreHumanManagement($answers) }}<td>
-		</tr>
-	</tbody>
-</table>
-<br>
-<br>
-<table class="global" border="0" cellspacing="0" cellpadding="0">
-	<thead>
-		<tr>
-			<th colspan="4">Gestión Financiera</th>
-		</tr>
-	</thead>
-	<tbody>		
-		<tr>
-			<td colspan="4">{{ Custom\Innpulsa::getResultScoreFinancialManagement($answers) }}<td>
-		</tr>
-	</tbody>
-</table>
-<br>
-<br>
-<table class="global" border="0" cellspacing="0" cellpadding="0">
-	<thead>
-		<tr>
-			<th colspan="4">Gestión Comercial</th>
-		</tr>
-	</thead>
-	<tbody>		
-		<tr>
-			<td colspan="4">{{ Custom\Innpulsa::getResultScoreCommercialManagement($answers) }}<td>
-		</tr>
-	</tbody>
-</table>
-<br>
-<br>
-<table class="global" border="0" cellspacing="0" cellpadding="0">
-	<thead>
-		<tr>
-			<th colspan="4">Gestión de la producción </th>
-		</tr>
-	</thead>
-	<tbody>		
-		<tr>
-			<td colspan="4">{{ Custom\Innpulsa::getResultScoreProductionManagement($answers) }}<td>
-		</tr>
-	</tbody>
-</table>
+	<table class="global" border="0" cellspacing="0" cellpadding="0">
+		<thead>
+			<tr>
+				<th colspan="4" class="subtitle">Información del Empresario/Emprendedor</th>
+			</tr>
+		</thead>
+		<tbody>
+			<tr>
+				<th width="20%">Emprendedor</th>
+				<td width="30%">{{ $user->user_name }}</td>
+				<th width="20%">Número de identificación</th>
+				<td width="30%">{{ $answers->where('question_id', 1223)->first()->answer }}</td>
+			</tr>
+			<tr>
+				<th width="20%">Genero</th>
+				<td width="30%">{{ App\Models\Seguridad\Usuario::$gender[$user->genero_persona] }}</td>
+				<th width="20%">Fecha de nacimiento</th>
+				<td width="30%">{{ $user->fecha_nacimiento_usuario }}</td>
+			</tr>
+			<tr>
+				<th width="20%">Correo electrónico</th>
+				<td width="30%">{{ $user->correo_electronico }}</td>
+				<th width="20%">Ciudad</th>
+				<td width="30%">{{ $user->nombre_ciudad }}</td>
+			</tr>
+		</tbody>
+	</table>
+	<br>
+	<br>
+	<table class="global" border="0" cellspacing="0" cellpadding="0">
+		<thead>
+			<tr>
+				<th colspan="4" class="subtitle">Información de la Empresa</th>
+			</tr>
+		</thead>
+		<tbody>
+			<tr>
+				<th width="35%">Emprendimiento</th>
+				<td width="15%">{{ $user->entity_name }}</th>
+				<th width="35%">NIT</td>
+				<td width="15%">{{ $answers->where('question_id', 1230)->first()->answer }}</td>
+			</tr>
+			<tr>
+				<th width="35%">Sector</th>
+				<td width="15%">{{ $answers->where('question_id', 1234)->first()->answer }}</td>
+				<th width="35%">Empleados contratados por nómina</th>
+				<td width="15%">{{ $answers->where('question_id', 1244)->first()->answer }}</td>
+			</tr>
+			<tr>
+				<th width="35%">Ventas del año en curso</th>
+				<td width="15%" class="currency">{{ number_format($answers->where('question_id', 1236)->first()->answer,2,'.',',') }}</td>
+				<th width="35%">Ventas al exterior en USD del año en curso</th>
+				<td width="15%" class="currency">{{ number_format($answers->where('question_id', 1240)->first()->answer) }}</td>
+			</tr>
+			<tr>
+				<th width="35%">Ventas en el año 2015 (COP)</th>
+				<td width="15%" class="currency">{{ number_format($answers->where('question_id', 1237)->first()->answer,2,'.',',') }}</td>
+				<th width="35%">Ventas al exterior en USD en el año 2015</th>
+				<td width="15%" class="currency">{{ number_format($answers->where('question_id', 1241)->first()->answer) }}</td>
+			</tr>
+			<tr>
+				<th width="35%">Ventas en el año 2014 (COP)</th>
+				<td width="15%" class="currency">{{ number_format($answers->where('question_id', 1238)->first()->answer,2,'.',',') }}</td>
+				<th width="35%">Ventas al exterior en USD en el año 2014 </th>
+				<td width="15%" class="currency">{{ number_format($answers->where('question_id', 1242)->first()->answer) }}</td>
+			</tr>
+			<tr>
+				<th width="35%">Ventas en el año 2013 (COP)</th>
+				<td width="15%" class="currency">{{ number_format($answers->where('question_id', 1239)->first()->answer,2,'.',',') }}</td>
+				<th width="35%">Ventas al exterior en USD en el año 2013 </th>
+				<td width="15%" class="currency">{{ number_format($answers->where('question_id', 1243)->first()->answer) }}</td>
+			</tr>
+			<tr>
+				<th>Describa en una frase a qué se dedica su empresa</th>
+				<td colspan="3">{{ $answers->where('question_id', 1235)->first()->answer }}</td>
+			</tr>
+		</tbody>
+	</table>
+	<br>
+	<br>
+	<table class="global" border="0" cellspacing="0" cellpadding="0">
+		<thead>
+			<tr>
+				<th colspan="4" class="subtitle">Información del Nuevo Producto (Bien o Servicio) o Modelo de negocio</th>
+			</tr>
+		</thead>
+		<tbody>
+			<tr>
+				<th colspan="2">Describa en una frase el producto (Bien o Servicio) o Modelo de negocio innovador</th>
+				<td colspan="2">{{ $answers->where('question_id', 1255)->first()->answer }}</td>
+			</tr>
+			<tr>
+				<th width="50%" colspan="2">Ventas totales del año en curso</th>
+				<td width="50%" colspan="2">{{ number_format($answers->where('question_id', 1260)->first()->answer) }}</td>
+			</tr>
+			<tr>
+				<th width="50%" colspan="2">Ventas totales en el año 2015 (COP)</th>
+				<td width="50%" colspan="2">{{ number_format($answers->where('question_id', 1259)->first()->answer) }}</td>
+			</tr>
+			<tr>
+				<th width="50%" colspan="2">Ventas totales en el año 2014 (COP)</th>
+				<td width="50%" colspan="2">{{ number_format($answers->where('question_id', 1258)->first()->answer) }}</td>
+			</tr>
+		</tbody>
+	</table>
+	<br>
+	<br>
+	<table class="global" border="0" cellspacing="0" cellpadding="0">
+		<thead>
+			<tr>
+				<th colspan="4" class="subtitle">Resultado por Área de la Empresa</th>
+			</tr>
+		</thead>
+		<tbody>
+			<tr>
+				<td align="center"><img src="http://www.kalsec.com/files/misc/Med%20Sell%20Sheet%20Spider%20chart.jpg"></td>				
+			</tr>
+		</tbody>
+	</table>
+	<br>
+	<br>
+	<table class="global" border="0" cellspacing="0" cellpadding="0">
+		<thead>
+			<tr>
+				<th colspan="4">Gestión Administrativa</th>
+			</tr>
+		</thead>
+		<tbody>		
+			<tr>
+				<td colspan="4">{{ Custom\Innpulsa::getResultScoreAdminManagement($answers) }}<td>
+			</tr>
+		</tbody>
+	</table>
+	<br>
+	<br>	
+	<table class="global" border="0" cellspacing="0" cellpadding="0">
+		<thead>
+			<tr>
+				<th colspan="4">Gestión humana y cultura de la innovación</th>
+			</tr>
+		</thead>
+		<tbody>		
+			<tr>
+				<td colspan="4">{{ Custom\Innpulsa::getResultScoreHumanManagement($answers) }}<td>
+			</tr>
+		</tbody>
+	</table>
+	<br>
+	<br>
+	<table class="global" border="0" cellspacing="0" cellpadding="0">
+		<thead>
+			<tr>
+				<th colspan="4">Gestión Financiera</th>
+			</tr>
+		</thead>
+		<tbody>		
+			<tr>
+				<td colspan="4">{{ Custom\Innpulsa::getResultScoreFinancialManagement($answers) }}<td>
+			</tr>
+		</tbody>
+	</table>
+	<br>
+	<br>
+	<table class="global" border="0" cellspacing="0" cellpadding="0">
+		<thead>
+			<tr>
+				<th colspan="4">Gestión Comercial</th>
+			</tr>
+		</thead>
+		<tbody>		
+			<tr>
+				<td colspan="4">{{ Custom\Innpulsa::getResultScoreCommercialManagement($answers) }}<td>
+			</tr>
+		</tbody>
+	</table>
+	<br>
+	<br>
+	<table class="global" border="0" cellspacing="0" cellpadding="0">
+		<thead>
+			<tr>
+				<th colspan="4">Gestión de la producción </th>
+			</tr>
+		</thead>
+		<tbody>		
+			<tr>
+				<td colspan="4">{{ Custom\Innpulsa::getResultScoreProductionManagement($answers) }}<td>
+			</tr>
+		</tbody>
+	</table>
 @stop
