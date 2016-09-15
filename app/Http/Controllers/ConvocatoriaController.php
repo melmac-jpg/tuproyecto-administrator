@@ -7,11 +7,14 @@ use Illuminate\Http\Request;
 use App\Http\Requests;
 use App\Http\Controllers\Controller;
 
-use DB, Lang, App, Log, View;
+use Custom\Innpulsa;
 
-use App\Models\Core\Convocatoria, App\Models\Core\Estado, App\Models\Core\OrientacionConvocatoria, App\Models\Core\RespuestaEncuesta;
+use DB, Lang, App, Log;
+
+use App\Models\Core\Convocatoria, App\Models\Core\Estado, App\Models\Core\OrientacionConvocatoria, App\Models\Core\RespuestaEncuesta, App\Models\Core\SectorInteres;
 use App\Models\Seguridad\Usuario;
 use App\Models\Param\Institucion;
+
 
 class ConvocatoriaController extends Controller
 {
@@ -137,8 +140,8 @@ class ConvocatoriaController extends Controller
             $data['answers'] = RespuestaEncuesta::getUserResponseSurvey($user->codigo_usuario, $program->codigo_encuesta);
             $data['user'] = $user;
 
-            switch (session('institution')->codigo_institucion) {
-                case Institucion::institution('innpulsa'):
+            switch ($program->codigo_convocatoria) {
+                case Innpulsa::$challenge_reto1:
                     $data['title'] = 'Resultados Autodiagnóstico';
                     $pdf->loadHTML(View::make('reports.program.innpulsa.application', $data)->render());
                 break;
