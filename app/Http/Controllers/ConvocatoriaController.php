@@ -133,7 +133,7 @@ class ConvocatoriaController extends Controller
             $pdf->setPaper('A4', 'letter')->setWarnings(false);
 
             $data = [];
-            $data['title'] = 'Resultados';
+            $data['title'] = 'Resultados';            
             $data['answers'] = RespuestaEncuesta::getUserResponseSurvey($user->codigo_usuario, $program->codigo_encuesta);
             $data['user'] = $user;
 

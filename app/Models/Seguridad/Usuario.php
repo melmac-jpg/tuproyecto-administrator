@@ -46,19 +46,27 @@ class Usuario extends Model implements AuthenticatableContract,
     }
 
     public static function getUserByEntity($user_code) {
-        return Usuario::select('usuario.nombre_usuario as entity_name',
-                DB::raw("(owner.nombre_usuario || ' ' || persona.primer_apellido_persona || ' ' || persona.segundo_apellido_persona) as user_name")
+        return Usuario::select(
+                'usuario.nombre_usuario as entity_name',
+                DB::raw("(owner.nombre_usuario || ' ' || persona.primer_apellido_persona || ' ' || persona.segundo_apellido_persona) as user_name"),
+                'usuario.codigo_usuario',
+                'ciudad.nombre_ciudad',
+                'owner.correo_electronico',
+                'persona.genero_persona',
+                'owner.fecha_nacimiento_usuario'                
             )
             ->join('core.entidad','usuario.codigo_usuario','=','entidad.codigo_usuario')
             ->join('seguridad.usuario as owner','entidad.seg_codigo_usuario','=','owner.codigo_usuario')
             ->join('core.persona','owner.codigo_usuario','=','persona.codigo_usuario')
+            ->join('core.ciudad','owner.codigo_ciudad','=','ciudad.codigo_ciudad')
             ->where('usuario.codigo_usuario', '=', $user_code)
             ->first();
     }
 
     public static function getPersonByUser($user_code) {
         return Usuario::select(
-                DB::raw("(usuario.nombre_usuario || ' ' || persona.primer_apellido_persona || ' ' || persona.segundo_apellido_persona) as user_fullname")
+                DB::raw("(usuario.nombre_usuario || ' ' || persona.primer_apellido_persona || ' ' || persona.segundo_apellido_persona) as user_fullname"),
+                'usuario.codigo_usuario'
             )
             ->join('core.persona','usuario.codigo_usuario','=','persona.codigo_usuario')
             ->where('usuario.codigo_usuario', '=', $user_code)
