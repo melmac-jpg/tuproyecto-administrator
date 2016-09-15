@@ -9,7 +9,9 @@ class Innpulsa
     public static $challenge_reto1 = 113;
 
     public static function getResultScoreAdminManagement(Collection $answers)
-    {
+    {    	
+    	
+    	$result = new \stdClass();
     	$score_admin_management = $answers->where('question_id', 1261)->first()->score_option+$answers->where('question_id', 1262)->first()->score_option+$answers->where('question_id', 1263)->first()->score_option+$answers->where('question_id', 1264)->first()->score_option;
     	$texto_respuesta = "";
     	if($score_admin_management<8){
@@ -21,11 +23,15 @@ class Innpulsa
     	else{
     		$texto_respuesta = "<p>Su empresa tiene claramente definido el norte y las metas a alcanzar en el mediano plazo, es importante asegurarse que este norte y las metas sean conocidas y acogidas por cada uno de los colaboradores de su empresa, que cada uno de ellos se sienta identificado con la razón de ser de la compañía, y  que este sentido de pertenencia se trasmita a sus clientes y aliados.</p><p>Es primordial seguir fortaleciendo las relaciones con sus clientes, pues ellos son la fuente de potenciales mejoras a sus productos y servicios actuales, y junto con información del entorno ofrecerán insumos para desarrollar nuevos productos o servicios.</p>";
     	}
-    	return $texto_respuesta;
+    	$result->texto_respuesta = $texto_respuesta;
+    	$result->score = round($score_admin_management/4);
+    	$result->title = "Gestión Administrativa";
+    	return $result;
     }
 
     public static function getResultScoreHumanManagement(Collection $answers)
     {
+    	$result = new \stdClass();
     	$score_human_management = $answers->where('question_id', 1265)->first()->score_option+$answers->where('question_id', 1266)->first()->score_option+$answers->where('question_id', 1267)->first()->score_option+$answers->where('question_id', 1268)->first()->score_option;
     	$texto_respuesta = "";
     	if($score_human_management<8){
@@ -37,11 +43,15 @@ class Innpulsa
     	else{
     		$texto_respuesta = "La empresa ya implementa innovaciones al interior de la compañía, es recomendable que fortalezcan su articulación con el ecosistema de innovación y emprendimiento, y se apalanquen en instrumentos de fomento a la Ciencia, tecnología e innovación, lo cual les permitirá acelerar este proceso innovador y mantenerse a la vanguardia en su industria.";
     	}
-    	return $texto_respuesta;
+    	$result->texto_respuesta = $texto_respuesta;
+    	$result->score = round($score_human_management/4);
+    	$result->title = "Gestión humana y cultura de la innovación";
+    	return $result;
     }
 
     public static function getResultScoreFinancialManagement(Collection $answers)
     {
+    	$result = new \stdClass();
     	$score_financial_management = $answers->where('question_id', 1269)->first()->score_option+$answers->where('question_id', 1270)->first()->score_option+$answers->where('question_id', 1271)->first()->score_option+$answers->where('question_id', 1272)->first()->score_option;
     	$texto_respuesta = "";
     	if($score_financial_management<8){
@@ -53,11 +63,15 @@ class Innpulsa
     	else{
     		$texto_respuesta = "Su empresa cuenta con una organización financiera que le permite estar al tanto de las transacciones realizadas por su empresa, se recomienda hacer una revisión y comparación periódica de estos y utilizar y analizar  indicadores  que le permitan determinar el estado de su empresa en términos de crecimiento,  liquidez, eficiencia, desempeño, productividad, entre otros. Se recomienda hacer una revisión periódica de los indicadores financieros para medir la efectividad de sus acciones en el mercado y de su negocio en el tiempo.";
     	}
-    	return $texto_respuesta;
+    	$result->texto_respuesta = $texto_respuesta;
+    	$result->score = round($score_financial_management/4);
+    	$result->title = "Gestión Financiera";
+    	return $result;
     }
 
     public static function getResultScoreCommercialManagement(Collection $answers)
     {
+    	$result = new \stdClass();
     	$score_comercial_management = $answers->where('question_id', 1273)->first()->score_option+$answers->where('question_id', 1274)->first()->score_option+$answers->where('question_id', 1275)->first()->score_option+$answers->where('question_id', 1276)->first()->score_option;
     	$texto_respuesta = "";
     	if($score_comercial_management<8){
@@ -69,11 +83,15 @@ class Innpulsa
     	else{
     		$texto_respuesta = "Su empresa se encuentra en un nivel óptimo en el  área de mercadeo y ventas dado que tiene plenamente identificado a su cliente objetivo y su diferencial vs la competencia. No obstante, es importante que la empresa alimente el deseo de ser la número uno en el mercado que atiende, para lo cual se le recomienda que desarrolle plan de expansión de mercado, en dónde contemple nuevos nichos de mercado, posibilidades de internacionalización y su potencial de desarrollar nuevos productos y/o servicios.";
     	}
-    	return $texto_respuesta;
+    	$result->texto_respuesta = $texto_respuesta;
+    	$result->score = round($score_comercial_management/4);
+    	$result->title = "Gestión Comercial";
+    	return $result;
     }
 
     public static function getResultScoreProductionManagement(Collection $answers)
     {
+    	$result = new \stdClass();
     	$score_production_management = $answers->where('question_id', 1277)->first()->score_option+$answers->where('question_id', 1278)->first()->score_option+$answers->where('question_id', 1279)->first()->score_option+$answers->where('question_id', 1280)->first()->score_option;
     	$texto_respuesta = "";
     	if($score_production_management<8){
@@ -86,6 +104,9 @@ class Innpulsa
     	else{
     		$texto_respuesta = "<p>Su empresa se encuentra en un nivel óptimo en el área de producción, puesto que tiene plenamente definido un proceso de calculo de precio de venta de sus productos y servicios, determinada su capacidad instalada, y cumple con la normatividad vigente.</p><p>Es importante, gestionar una comunicación eficiente entre las áreas de mercadeo y la de producción para incorporar mejora a sus procesos de cara a la satisfacción de los clientes.</p>";
     	}
-    	return $texto_respuesta;
+    	$result->texto_respuesta = $texto_respuesta;
+    	$result->score = round($score_production_management/4);
+    	$result->title = "Gestión de la producción";
+    	return $result;
     }
 }

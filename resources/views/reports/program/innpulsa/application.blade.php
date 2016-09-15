@@ -1,6 +1,17 @@
 @extends('reports.layout', ['title' => $title])
-
 @section('content')
+{{--*/ $data_admin_management = Custom\Innpulsa::getResultScoreAdminManagement($answers); /*--}}
+{{--*/ $data_human_management = Custom\Innpulsa::getResultScoreHumanManagement($answers); /*--}}
+{{--*/ $data_financial_management = Custom\Innpulsa::getResultScoreFinancialManagement($answers); /*--}}
+{{--*/ $data_commercial_management = Custom\Innpulsa::getResultScoreCommercialManagement($answers); /*--}}
+{{--*/ $data_production_management = Custom\Innpulsa::getResultScoreProductionManagement($answers); /*--}}
+{{--*/ $data_radar_chart =[
+	$data_admin_management->title => $data_admin_management->score,
+	$data_human_management->title => $data_human_management->score, 
+	$data_financial_management->title => $data_financial_management->score, 
+	$data_commercial_management->title => $data_commercial_management->score, 
+	$data_production_management->title => $data_production_management->score 
+]; /*--}}
 	<table class="global" border="0" cellspacing="0" cellpadding="0">
 		<thead>
 			<tr>
@@ -115,7 +126,7 @@
 		</thead>
 		<tbody>		
 			<tr>
-				<td colspan="4">{!! Custom\Innpulsa::getResultScoreAdminManagement($answers) !!}<td>
+				<td colspan="4">{!! $data_admin_management->texto_respuesta !!}<td>
 			</tr>
 		</tbody>
 	</table>
@@ -128,7 +139,7 @@
 		</thead>
 		<tbody>		
 			<tr>
-				<td colspan="4">{!! Custom\Innpulsa::getResultScoreHumanManagement($answers) !!}<td>
+				<td colspan="4">{!! $data_human_management->texto_respuesta !!}<td>
 			</tr>
 		</tbody>
 	</table>
@@ -141,7 +152,7 @@
 		</thead>
 		<tbody>		
 			<tr>
-				<td colspan="4">{!! Custom\Innpulsa::getResultScoreFinancialManagement($answers) !!}<td>
+				<td colspan="4">{!! $data_financial_management->texto_respuesta !!}<td>
 			</tr>
 		</tbody>
 	</table>
@@ -154,7 +165,7 @@
 		</thead>
 		<tbody>		
 			<tr>
-				<td colspan="4" >{!! Custom\Innpulsa::getResultScoreCommercialManagement($answers) !!}<td>
+				<td colspan="4" >{!! $data_commercial_management->texto_respuesta !!}<td>
 			</tr>
 		</tbody>
 	</table>
@@ -162,12 +173,12 @@
 	<table class="global" border="0" cellspacing="0" cellpadding="0">
 		<thead>
 			<tr>
-				<th colspan="4" class="subtitle">Gestión de la producción </th>
+				<th colspan="4" class="subtitle">Gestión de la producción</th>
 			</tr>
 		</thead>
 		<tbody>		
 			<tr>
-				<td colspan="4">{!! Custom\Innpulsa::getResultScoreProductionManagement($answers) !!}<td>
+				<td colspan="4">{!! $data_production_management->texto_respuesta !!}<td>
 			</tr>
 		</tbody>
 	</table>
@@ -180,7 +191,7 @@
 		</thead>
 		<tbody>
 			<tr>
-				<td class="center"><img src="http://www.kalsec.com/files/misc/Med%20Sell%20Sheet%20Spider%20chart.jpg"></td>				
+				<td class="center"><img src="https://s3-us-west-2.amazonaws.com/static.tuproyecto.com/images/institutions/innpulsa/radar_chart.png"></td>				
 			</tr>
 		</tbody>
 	</table>
