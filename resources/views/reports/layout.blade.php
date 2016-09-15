@@ -11,10 +11,10 @@
 			}
 
 			@page {
-				margin-top: 35px;
-				margin-right: 30px;
-				margin-left: 30px;
-				margin-bottom: 35px;
+				margin-top: 40px;
+				margin-right: 76px;
+				margin-left: 76px;
+				margin-bottom: 76px;
 			}
 
 			.left {
@@ -68,7 +68,7 @@
 		<table class="global">
 			<thead>
 				<tr>
-					<td><img src="https://s3-us-west-2.amazonaws.com/static.tuproyecto.com/images/institutions/innpulsa/innpulsa-logo-icono-inn-50x27.png"></td>
+					<td class="center"><img src="{{ session('institution')->logo_reporte_institucion ? session('institution')->logo_reporte_institucion : session('institution')->logo_institucion }}"></td>
 				</tr>
 				<tr>
 					<td class="title">{{ $title }}</td>

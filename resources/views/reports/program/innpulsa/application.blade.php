@@ -11,20 +11,20 @@
 			<tr>
 				<th width="20%">Emprendedor</th>
 				<td width="30%">{{ $user->user_name }}</td>
-				<th width="20%">Número de identificación</th>
-				<td width="30%">{{ $answers->where('question_id', 1223)->first()->answer }}</td>
+				<th width="30%">Número de identificación</th>
+				<td width="20%">{{ $answers->where('question_id', 1223)->first()->answer }}</td>
 			</tr>
 			<tr>
 				<th width="20%">Genero</th>
 				<td width="30%">{{ App\Models\Seguridad\Usuario::$gender[$user->genero_persona] }}</td>
-				<th width="20%">Fecha de nacimiento</th>
-				<td width="30%">{{ $user->fecha_nacimiento_usuario }}</td>
+				<th width="30%">Fecha de nacimiento</th>
+				<td width="20%">{{ $user->fecha_nacimiento_usuario }}</td>
 			</tr>
 			<tr>
 				<th width="20%">Correo electrónico</th>
 				<td width="30%">{{ $user->correo_electronico }}</td>
-				<th width="20%">Ciudad</th>
-				<td width="30%">{{ $user->nombre_ciudad }}</td>
+				<th width="30%">Ciudad</th>
+				<td width="20%">{{ $user->nombre_ciudad }}</td>
 			</tr>
 		</tbody>
 	</table>
