@@ -98,11 +98,10 @@ app || (app = {});
         onSendEmail: function (e) {
 
             e.preventDefault();
-            // this.$el.modal('hide');
             var data = window.Misc.formToJson( e.target );
-            // this.$formEdit.find(':submit').addClass('disabled');
 
-            $.post(document.url + Route.route('convocatoria.usuario.correo'), data, this.onSuccessEmail);
+            $.post(document.url + Route.route('convocatoria.reporte.store'), data, this.onSuccessEmail);
+            this.$el.modal('hide');
         },
 
         /**
@@ -115,7 +114,7 @@ app || (app = {});
 
             // response success or error
             var type = resp.success ? 'success' : 'alert',
-                text = resp.success ? 
+                txt = resp.success ? 
                     (resp.message !== undefined ? resp.message : '...')
                     : resp.errors;
 
@@ -128,31 +127,28 @@ app || (app = {});
                 });
                 listError += '</ul>';
 
-                text = listError;
+                txt = listError;
             }
             //complete proccess
             if( resp.success !== undefined ){
                 if( resp.success ){
                     new PNotify({
-                        title: 'Bootstrap Icon',
-                        text: 'Mensaje enviadooo',
+                        title: 'Estado...',
+                        text:  txt,
                         icon: 'glyphicon glyphicon-envelope',
-                        addclass: 'success'
+                        type: 'success'
                     });
                 }else{
                    new PNotify({
                         title: 'Oh No!',
-                        text: 'Ocurrio un error',
-                        type: 'error'
+                        text: txt
                     });
                 }
-                // _this.clearForm( _this.$formEdit );
-                // _this.$formEdit.find(':submit').removeClass('disabled');
             } 
         },
 
         /**
-        * render modal send mail
+        * hide modal
         */
         onCancel: function (e) {
             this.$el.modal('hide');

@@ -22,6 +22,7 @@ class Institution
             $institution = Institucion::getInstitution();
             session(['institution' => $institution]);
             session(['metatags' => $institution->metaTags()]);
+            session(['color' => $institution->color()]);
         }
 
         return $next($request);

@@ -4,9 +4,9 @@ namespace App\Models\Param;
 
 use Illuminate\Database\Eloquent\Model;
 
-use Request, DB;
+use Request, DB, Config;
 
-use App\Models\Core\Estado;
+use App\Models\Core\Estado, App\Models\Param\Parametro;
 
 class Institucion extends Model
 {
@@ -49,5 +49,18 @@ class Institucion extends Model
 	        })
 	     	->select('meta_institucion.valor_meta_institucion', 'meta.nombre_meta')
 	   		->lists('valor_meta_institucion', 'nombre_meta');
+	}
+
+	public function color()
+	{
+		return DB::table('param.institucion')
+			->leftjoin('param.parametro_institucion', function($join) {
+	            $join->on('param.institucion.codigo_institucion', '=', 'param.parametro_institucion.codigo_institucion')
+	        		->where('param.parametro_institucion.codigo_parametro', '=', Parametro::getParameter('background_body'))
+					->where('param.parametro_institucion.codigo_estado', '=', Estado::getState('active'));
+	        })
+			->select(DB::raw("COALESCE(valor_parametro, '".Config::get('tuproyecto.color')."') AS color_institucion"))
+			->where('param.parametro_institucion.codigo_institucion', '=', $this->codigo_institucion)
+		   	->pluck('color_institucion');
 	}
 }

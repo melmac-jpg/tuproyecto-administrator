@@ -5,5 +5,6 @@ return [
     'logout' => 'Cerrar sesión',
     'profile' => 'Mi cuenta',
     'home' => 'Inicio',
-    'welcome' => 'Bienvenido'
+    'welcome' => 'Bienvenido',
+    'hello' => 'Hola'
 ];

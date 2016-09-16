@@ -164,7 +164,7 @@
         	</a>
         </td>
         <td>
-        	<a href="<%- window.Misc.urlFull(Route.route('convocatoria.report', {'c': codigo_convocatoria, 'u': codigo_usuario})) %>" title="Ver resultados" class="btn btn-danger btn-xs">
+        	<a href="<%- window.Misc.urlFull(Route.route('convocatoria.reporte.index', {'c': codigo_convocatoria, 'u': codigo_usuario})) %>" title="Ver resultados" class="btn btn-danger btn-xs">
         		<i class="fa fa-file-pdf-o"></i>
         	</a>
         </td>

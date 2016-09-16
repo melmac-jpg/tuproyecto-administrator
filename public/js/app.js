@@ -1740,11 +1740,10 @@ app || (app = {});
         onSendEmail: function (e) {
 
             e.preventDefault();
-            // this.$el.modal('hide');
             var data = window.Misc.formToJson( e.target );
-            // this.$formEdit.find(':submit').addClass('disabled');
 
-            $.post(document.url + Route.route('convocatoria.usuario.correo'), data, this.onSuccessEmail);
+            $.post(document.url + Route.route('convocatoria.reporte.store'), data, this.onSuccessEmail);
+            this.$el.modal('hide');
         },
 
         /**
@@ -1757,7 +1756,7 @@ app || (app = {});
 
             // response success or error
             var type = resp.success ? 'success' : 'alert',
-                text = resp.success ? 
+                txt = resp.success ? 
                     (resp.message !== undefined ? resp.message : '...')
                     : resp.errors;
 
@@ -1770,31 +1769,28 @@ app || (app = {});
                 });
                 listError += '</ul>';
 
-                text = listError;
+                txt = listError;
             }
             //complete proccess
             if( resp.success !== undefined ){
                 if( resp.success ){
                     new PNotify({
-                        title: 'Bootstrap Icon',
-                        text: 'Mensaje enviadooo',
+                        title: 'Estado...',
+                        text:  txt,
                         icon: 'glyphicon glyphicon-envelope',
-                        addclass: 'success'
+                        type: 'success'
                     });
                 }else{
                    new PNotify({
                         title: 'Oh No!',
-                        text: 'Ocurrio un error',
-                        type: 'error'
+                        text: txt
                     });
                 }
-                // _this.clearForm( _this.$formEdit );
-                // _this.$formEdit.find(':submit').removeClass('disabled');
             } 
         },
 
         /**
-        * render modal send mail
+        * hide modal
         */
         onCancel: function (e) {
             this.$el.modal('hide');
@@ -3347,7 +3343,7 @@ app || (app = {});
 
             absolute: false,
             rootUrl: 'http://localhost',
-            routes : [{"host":null,"methods":["POST"],"uri":"auth\/login","name":"auth.login","action":"App\Http\Controllers\Auth\AuthController@postLogin"},{"host":null,"methods":["GET","HEAD"],"uri":"auth\/logout","name":"auth.logout","action":"App\Http\Controllers\Auth\AuthController@getLogout"},{"host":null,"methods":["GET","HEAD"],"uri":"auth\/login","name":"login","action":"App\Http\Controllers\Auth\AuthController@getLogin"},{"host":null,"methods":["GET","HEAD"],"uri":"\/","name":"dashboard","action":"App\Http\Controllers\Auth\AuthController@dashboard"},{"host":null,"methods":["GET","HEAD"],"uri":"menu","name":"menu.index","action":"App\Http\Controllers\MenuController@index"},{"host":null,"methods":["DELETE"],"uri":"menu\/{menu}","name":"menu.destroy","action":"App\Http\Controllers\MenuController@destroy"},{"host":null,"methods":["POST"],"uri":"convocatoria\/usuario\/correo","name":"convocatoria.usuario.correo","action":"App\Http\Controllers\FaseUsuarioController@sendMail"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria\/usuario","name":"convocatoria.usuario.index","action":"App\Http\Controllers\FaseUsuarioController@index"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria\/reporte","name":"convocatoria.report","action":"App\Http\Controllers\ConvocatoriaController@report"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria","name":"convocatoria.index","action":"App\Http\Controllers\ConvocatoriaController@index"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria\/{convocatoria}","name":"convocatoria.show","action":"App\Http\Controllers\ConvocatoriaController@show"}],
+            routes : [{"host":null,"methods":["POST"],"uri":"auth\/login","name":"auth.login","action":"App\Http\Controllers\Auth\AuthController@postLogin"},{"host":null,"methods":["GET","HEAD"],"uri":"auth\/logout","name":"auth.logout","action":"App\Http\Controllers\Auth\AuthController@getLogout"},{"host":null,"methods":["GET","HEAD"],"uri":"auth\/login","name":"login","action":"App\Http\Controllers\Auth\AuthController@getLogin"},{"host":null,"methods":["GET","HEAD"],"uri":"\/","name":"dashboard","action":"App\Http\Controllers\Auth\AuthController@dashboard"},{"host":null,"methods":["GET","HEAD"],"uri":"menu","name":"menu.index","action":"App\Http\Controllers\MenuController@index"},{"host":null,"methods":["DELETE"],"uri":"menu\/{menu}","name":"menu.destroy","action":"App\Http\Controllers\MenuController@destroy"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria\/usuario","name":"convocatoria.usuario.index","action":"App\Http\Controllers\FaseUsuarioController@index"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria\/reporte","name":"convocatoria.reporte.index","action":"App\Http\Controllers\ConvocatoriaReporteController@index"},{"host":null,"methods":["POST"],"uri":"convocatoria\/reporte","name":"convocatoria.reporte.store","action":"App\Http\Controllers\ConvocatoriaReporteController@store"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria","name":"convocatoria.index","action":"App\Http\Controllers\ConvocatoriaController@index"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria\/{convocatoria}","name":"convocatoria.show","action":"App\Http\Controllers\ConvocatoriaController@show"}],
             prefix: '',
 
             route : function (name, parameters, route) {
