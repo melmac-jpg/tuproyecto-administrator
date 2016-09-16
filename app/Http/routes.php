@@ -39,6 +39,14 @@ Route::group(['middleware' => 'auth'], function()
 	*/
 	Route::group(['prefix' => 'convocatoria'], function()
 	{
+		/*
+		| Prefix User Program
+		*/
+		Route::group(['prefix' => 'usuario'], function()
+		{
+			Route::post('correo', array('as' => 'convocatoria.usuario.correo', 'uses' => 'FaseUsuarioController@sendMail'));
+		});
+
 		Route::resource('usuario', 'FaseUsuarioController', ['only' => ['index']]);
 		Route::get('reporte', ['as' => 'convocatoria.report', 'uses' => 'ConvocatoriaController@report']);
 	});

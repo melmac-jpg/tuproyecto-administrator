@@ -609,55 +609,17 @@ app || (app = {});
         render: function() {
             _this = this;
             var attributes = {};
-            // this.$el.find('.content-modal').html( this.template(attributes) );
+            this.$el.find('.content-modal').html( this.template(attributes) );
 
             // Change modal title
-            // this.$el.find('.inner-title-modal').html( this.parameters['titleConfirm'] );
-            // this.$el.modal('show');
+            this.$el.find('.inner-title-modal').html( this.parameters['titleConfirm'] );
+            this.$el.modal('show');
             // delegate events
-            // $(this.el).off();
-            // this.delegateEvents({
-            //     'click .confirm-action': 'onConfirm'
-            // });
-            // var retorno;
-
-            // new PNotify({
-            //         title: 'Eliminar Menu',
-            //         text: this.template(attributes),
-            //         icon: 'glyphicon glyphicon-question-sign',
-            //         hide: false,
-            //         confirm: {
-            //             confirm: true,
-            //             buttons:[{
-            //                 text: "Confirmar", 
-            //                 addClass: "confirm-action", 
-            //                 // promptTrigger: true, 
-            //                 click: this.onConfirm()
-            //             },{
-            //                text: "Cancelar",
-            //                // addClass: "", 
-            //                click: function(notice){ 
-            //                notice.remove(); 
-            //                notice.removeAll();
-            //                notice.get().trigger("pnotify.cancel", notice); 
-            //                 }
-            //             }]
-            //         },
-            //         buttons: {
-            //             closer: false,
-            //             sticker: false
-            //         },
-            //         history: {
-            //             history: false
-            //         },
-            //         addclass: 'stack-modal',
-            //         stack: {'dir1': 'down', 'dir2': 'right', 'modal': true}
-            //     }).get().on('pnotify.confirm', function(){
-            //         retorno = true 
-            //     }).on('pnotify.cancel', function(){
-            //         retorno = false
-            //     });
-
+            $(this.el).off();
+            this.delegateEvents({
+                'click .confirm-action': 'onConfirm'
+            });
+     
                 (new PNotify({
                     title: 'Eliminar Menu',
                     text: this.template(attributes),
@@ -731,17 +693,15 @@ app || (app = {});
         * Menu confirm hide
         */
         onConfirm: function (e) {
-
-            console.log( 'onConfirm' );
-            // e.preventDefault();
-            // this.$el.modal('hide');
-            // this.model.destroy({
-            //     processData: true,
-            //     wait: true,
-            //     data: {
-            //         '_token': $('meta[name="csrf-token"]').attr('content') 
-            //     }
-            // });
+            e.preventDefault();
+            this.$el.modal('hide');
+            this.model.destroy({
+                processData: true,
+                wait: true,
+                data: {
+                    '_token': $('meta[name="csrf-token"]').attr('content') 
+                }
+            });
         }
    });
 
@@ -1416,8 +1376,9 @@ app || (app = {});
 
         tagName: 'tr',
         template: _.template( ($('#participant-program-item-tpl').html() || '') ),
+        templateMail: _.template( ($('#send-email-tpl').html() || '') ),
         events: {
-            'click .confirm-email': 'onConfirmEmail'
+            'click .modal-email': 'onModalSendEmail',
         },
         parameters: {
             dataFilter: {}
@@ -1434,6 +1395,7 @@ app || (app = {});
             }
 
             //Init Attributes
+            this.$modalSendmail = $('#modal-base-sendmail-tp');
 
             // Events Listener
             this.listenTo( this.model, "change", this.render );
@@ -1448,6 +1410,13 @@ app || (app = {});
             var attributes = this.model.toJSON();
             attributes.dataFilter = this.parameters['dataFilter'];
             this.$el.html( this.template(attributes) )
+
+            this.sendEmailView = new app.SendEmailView({
+                model:this.model,
+                parameters: {
+                   'titleConfirm' : 'Envío email'
+                }
+            });
 
             return this;
         },
@@ -1472,32 +1441,12 @@ app || (app = {});
         },
 
         /**
-        * Confirm mail
+        * render modal send mail
         */
-        onConfirmEmail: function (e) {
+        onModalSendEmail: function (e) {
+
             e.preventDefault();
-            (new PNotify({
-                title: 'Confirmación envío email',
-                text: '¿Estas seguro?',
-                icon: 'fa fa-envelope-o',
-                type: "info",
-                hide: false,
-                addclass: 'dark',
-                confirm: {
-                    confirm: true
-                },
-                buttons: {
-                    closer: false,
-                    sticker: false
-                },
-                history: {
-                    history: false
-                }
-            })).get().on('pnotify.confirm', function() {
-                // alert('Ok, cool.');
-            }).on('pnotify.cancel', function() {
-                // alert('Oh ok. Chicken, I see.');
-            });
+            this.sendEmailView.render();
         }
 
     });
@@ -1690,6 +1639,169 @@ app || (app = {});
 
 
 
+
+/**
+* Class SendEmailView extends of Backbone View
+* @author TuProyecto || Desarrolladora : @xindykatalina
+* @link http://TuProyecto.com
+*/
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+
+    app.SendEmailView = Backbone.View.extend({
+
+        el: '#modal-base-sendmail-tp',
+        template: _.template( ($('#send-email-tpl').html() || '') ),
+        parameters: {
+        	'titleConfirm': ''
+        },
+
+        /**
+        * Constructor Method
+        */
+        initialize : function(opts) {	
+        	// extends attributtes
+        	_.extend( this.parameters, opts.parameters );
+
+            this.configAlert = {
+                'wrapper': '#main-wrap',
+                'closeTime': 6000,
+                'speedOpen': 500,
+                'speedClose': 500
+            };
+
+        	// Init Attributes
+        },
+
+        /*
+        * Render View Element
+        */
+        render: function() {
+        	var attributes = {};
+
+            this.$el.find('.content-modal').html( this.template(this.model.toJSON()) );
+            // // Change modal title
+            this.$el.find('.inner-title-modal').html( this.parameters['titleConfirm'] );
+            this.$el.modal('show');
+
+        	// delegate events
+        	$(this.el).off();
+            this.delegateEvents({
+                'submit #form-email-user': 'onConfirm',
+                'click .cancel-action': 'onCancel',
+            	'click .ui-pnotify-action-button': 'onCancel',
+
+            });
+
+            return this;
+        },
+
+        /**
+        * Project Close Confirm
+        */
+        onConfirm: function (e) {
+
+            e.preventDefault();
+
+            var _this = this;
+
+            (new PNotify({
+                title: 'Confirmación envío email',
+                text: '¿Estas seguro?',
+                icon: 'fa fa-envelope-o',
+                type: "info",
+                hide: false,
+                addclass: 'dark',
+                confirm: {
+                    confirm: true
+                },
+                buttons: {
+                    closer: false,
+                    sticker: false
+                },
+                history: {
+                    history: false
+                },
+                addclass: 'stack-modal dark',
+                stack: {'dir1': 'down', 'dir2': 'right', 'modal': false}
+            })).get().on('pnotify.confirm', function() {
+                _this.onSendEmail(e);
+            }).on('pnotify.cancel', function() {
+                _this.onCancel();
+            });
+        },
+
+        /**
+        * render modal send mail
+        */
+        onSendEmail: function (e) {
+
+            e.preventDefault();
+            // this.$el.modal('hide');
+            var data = window.Misc.formToJson( e.target );
+            // this.$formEdit.find(':submit').addClass('disabled');
+
+            $.post(document.url + Route.route('convocatoria.usuario.correo'), data, this.onSuccessEmail);
+        },
+
+        /**
+        * success event for email User
+        * @param Object res
+        */
+        onSuccessEmail: function (resp) {
+
+            var _this = this;
+
+            // response success or error
+            var type = resp.success ? 'success' : 'alert',
+                text = resp.success ? 
+                    (resp.message !== undefined ? resp.message : '...')
+                    : resp.errors;
+
+            if( _.isObject( resp.errors ) ){
+
+                var listError = '<ul>';
+
+                $.each(resp.errors, function(field, item) {
+                     listError += '<li>'+ item[0] +'</li>';
+                });
+                listError += '</ul>';
+
+                text = listError;
+            }
+            //complete proccess
+            if( resp.success !== undefined ){
+                if( resp.success ){
+                    new PNotify({
+                        title: 'Bootstrap Icon',
+                        text: 'Mensaje enviadooo',
+                        icon: 'glyphicon glyphicon-envelope',
+                        addclass: 'success'
+                    });
+                }else{
+                   new PNotify({
+                        title: 'Oh No!',
+                        text: 'Ocurrio un error',
+                        type: 'error'
+                    });
+                }
+                // _this.clearForm( _this.$formEdit );
+                // _this.$formEdit.find(':submit').removeClass('disabled');
+            } 
+        },
+
+        /**
+        * render modal send mail
+        */
+        onCancel: function (e) {
+            this.$el.modal('hide');
+        }
+   });
+
+})(jQuery, this, this.document);
 
 /**
 * Class AppRouter  of Backbone Router
@@ -3235,7 +3347,7 @@ app || (app = {});
 
             absolute: false,
             rootUrl: 'http://localhost',
-            routes : [{"host":null,"methods":["POST"],"uri":"auth\/login","name":"auth.login","action":"App\Http\Controllers\Auth\AuthController@postLogin"},{"host":null,"methods":["GET","HEAD"],"uri":"auth\/logout","name":"auth.logout","action":"App\Http\Controllers\Auth\AuthController@getLogout"},{"host":null,"methods":["GET","HEAD"],"uri":"auth\/login","name":"login","action":"App\Http\Controllers\Auth\AuthController@getLogin"},{"host":null,"methods":["GET","HEAD"],"uri":"\/","name":"dashboard","action":"App\Http\Controllers\Auth\AuthController@dashboard"},{"host":null,"methods":["GET","HEAD"],"uri":"menu","name":"menu.index","action":"App\Http\Controllers\MenuController@index"},{"host":null,"methods":["DELETE"],"uri":"menu\/{menu}","name":"menu.destroy","action":"App\Http\Controllers\MenuController@destroy"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria\/usuario","name":"convocatoria.usuario.index","action":"App\Http\Controllers\FaseUsuarioController@index"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria\/reporte","name":"convocatoria.report","action":"App\Http\Controllers\ConvocatoriaController@report"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria","name":"convocatoria.index","action":"App\Http\Controllers\ConvocatoriaController@index"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria\/{convocatoria}","name":"convocatoria.show","action":"App\Http\Controllers\ConvocatoriaController@show"}],
+            routes : [{"host":null,"methods":["POST"],"uri":"auth\/login","name":"auth.login","action":"App\Http\Controllers\Auth\AuthController@postLogin"},{"host":null,"methods":["GET","HEAD"],"uri":"auth\/logout","name":"auth.logout","action":"App\Http\Controllers\Auth\AuthController@getLogout"},{"host":null,"methods":["GET","HEAD"],"uri":"auth\/login","name":"login","action":"App\Http\Controllers\Auth\AuthController@getLogin"},{"host":null,"methods":["GET","HEAD"],"uri":"\/","name":"dashboard","action":"App\Http\Controllers\Auth\AuthController@dashboard"},{"host":null,"methods":["GET","HEAD"],"uri":"menu","name":"menu.index","action":"App\Http\Controllers\MenuController@index"},{"host":null,"methods":["DELETE"],"uri":"menu\/{menu}","name":"menu.destroy","action":"App\Http\Controllers\MenuController@destroy"},{"host":null,"methods":["POST"],"uri":"convocatoria\/usuario\/correo","name":"convocatoria.usuario.correo","action":"App\Http\Controllers\FaseUsuarioController@sendMail"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria\/usuario","name":"convocatoria.usuario.index","action":"App\Http\Controllers\FaseUsuarioController@index"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria\/reporte","name":"convocatoria.report","action":"App\Http\Controllers\ConvocatoriaController@report"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria","name":"convocatoria.index","action":"App\Http\Controllers\ConvocatoriaController@index"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria\/{convocatoria}","name":"convocatoria.show","action":"App\Http\Controllers\ConvocatoriaController@show"}],
             prefix: '',
 
             route : function (name, parameters, route) {
