@@ -78,4 +78,11 @@ class Usuario extends Model implements AuthenticatableContract,
             ->where('usuario.codigo_usuario', '=', $user_code)
             ->first();
     }
+
+    public static function getUserMail($email)
+    {
+        return Usuario::whereRaw("trim(lower(correo_electronico)) = trim(lower('$email'))")
+            ->whereRaw("trim(lower(correo_electronico)) != ''")
+            ->whereNotNull('correo_electronico')->first();
+    }
 }

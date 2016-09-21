@@ -126,6 +126,7 @@
 								                            <% } %>    
 							                                <th>Nombre Usuario</th>
 							                                <th>Correo</th>
+							                                <th>&nbsp;</th>
 	                    									<th>&nbsp;</th>
 						                                </tr>
 					                                </thead>
@@ -156,12 +157,36 @@
         	<td><%- nombre_entidad %></td>
         <% }%>
         <td><%- nombre_usuario %></td>
-        <td><%- correo_electronico%></td>
+        <td><%- correo_electronico %></td>
         <td>
-        	<a href="<%- window.Misc.urlFull(Route.route('convocatoria.report', {'c': codigo_convocatoria, 'u': codigo_usuario})) %>" title="Ver resultados" class="btn btn-danger btn-xs">
+        	<a href="#" title="Enviar mail" class="btn btn-default btn-xs modal-email">
+        		<i class="fa fa-envelope-o"></i>
+        	</a>
+        </td>
+        <td>
+        	<a href="<%- window.Misc.urlFull(Route.route('convocatoria.reporte.index', {'c': codigo_convocatoria, 'u': codigo_usuario})) %>" title="Ver resultados" class="btn btn-danger btn-xs">
         		<i class="fa fa-file-pdf-o"></i>
         	</a>
         </td>
+	</script>
+
+	{{-- content modal --}}
+	<script type="text/template" id="send-email-tpl">
+	  	{!! Form::open(array('route' => null, 'id' => 'form-email-user', 'class' => 'input_mask')) !!}
+	        <div class="form-group">
+	           	<label for="recipient-name" class="control-label">Destinatario:</label>
+	            <input type="text" class="form-control" id="correo" name="correo" value= "<%- correo_electronico %>" readonly>
+	        </div>
+	        <div class="form-group">
+	            <label for="message-text" class="control-label">Mensaje:</label>
+	            <textarea class="form-control" id="mensaje" name="mensaje"></textarea>
+	        </div>
+	        {{-- Footer modal --}}
+			<div class="modal-footer">
+				<button type="button" class="btn btn-default cancel-action" data-dismiss="modal">Cancelar</button>
+          		<button type="submit" class="btn btn-dark confirm-action">Enviar</button>
+			</div>
+        {!! Form::close() !!}
 	</script>
 
 @stop

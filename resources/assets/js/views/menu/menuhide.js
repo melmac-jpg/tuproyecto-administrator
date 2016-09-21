@@ -31,55 +31,17 @@ app || (app = {});
         render: function() {
             _this = this;
             var attributes = {};
-            // this.$el.find('.content-modal').html( this.template(attributes) );
+            this.$el.find('.content-modal').html( this.template(attributes) );
 
             // Change modal title
-            // this.$el.find('.inner-title-modal').html( this.parameters['titleConfirm'] );
-            // this.$el.modal('show');
+            this.$el.find('.inner-title-modal').html( this.parameters['titleConfirm'] );
+            this.$el.modal('show');
             // delegate events
-            // $(this.el).off();
-            // this.delegateEvents({
-            //     'click .confirm-action': 'onConfirm'
-            // });
-            // var retorno;
-
-            // new PNotify({
-            //         title: 'Eliminar Menu',
-            //         text: this.template(attributes),
-            //         icon: 'glyphicon glyphicon-question-sign',
-            //         hide: false,
-            //         confirm: {
-            //             confirm: true,
-            //             buttons:[{
-            //                 text: "Confirmar", 
-            //                 addClass: "confirm-action", 
-            //                 // promptTrigger: true, 
-            //                 click: this.onConfirm()
-            //             },{
-            //                text: "Cancelar",
-            //                // addClass: "", 
-            //                click: function(notice){ 
-            //                notice.remove(); 
-            //                notice.removeAll();
-            //                notice.get().trigger("pnotify.cancel", notice); 
-            //                 }
-            //             }]
-            //         },
-            //         buttons: {
-            //             closer: false,
-            //             sticker: false
-            //         },
-            //         history: {
-            //             history: false
-            //         },
-            //         addclass: 'stack-modal',
-            //         stack: {'dir1': 'down', 'dir2': 'right', 'modal': true}
-            //     }).get().on('pnotify.confirm', function(){
-            //         retorno = true 
-            //     }).on('pnotify.cancel', function(){
-            //         retorno = false
-            //     });
-
+            $(this.el).off();
+            this.delegateEvents({
+                'click .confirm-action': 'onConfirm'
+            });
+     
                 (new PNotify({
                     title: 'Eliminar Menu',
                     text: this.template(attributes),
@@ -153,17 +115,15 @@ app || (app = {});
         * Menu confirm hide
         */
         onConfirm: function (e) {
-
-            console.log( 'onConfirm' );
-            // e.preventDefault();
-            // this.$el.modal('hide');
-            // this.model.destroy({
-            //     processData: true,
-            //     wait: true,
-            //     data: {
-            //         '_token': $('meta[name="csrf-token"]').attr('content') 
-            //     }
-            // });
+            e.preventDefault();
+            this.$el.modal('hide');
+            this.model.destroy({
+                processData: true,
+                wait: true,
+                data: {
+                    '_token': $('meta[name="csrf-token"]').attr('content') 
+                }
+            });
         }
    });
 
