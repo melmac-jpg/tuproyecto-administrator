@@ -20,7 +20,9 @@ class RespuestaEncuesta extends Model
     			'respuesta_encuesta.texto_respuesta_encuesta as answer',
     			'ro.texto_opcion_encuesta as text_option_y',
                 'ro.puntaje_opcion_encuesta as score_option',
-    			'oex.texto_opcion_encuesta as text_option_x'
+    			'oex.texto_opcion_encuesta as text_option_x',
+                'respuesta_encuesta.codigo_opcion_encuesta as option_code_y',
+                'respuesta_encuesta.cor_codigo_opcion_encuesta as option_code_x'
     		)
     		->join('core.pregunta_encuesta as pe','respuesta_encuesta.codigo_pregunta_encuesta','=','pe.codigo_pregunta_encuesta')
     		->leftjoin('core.opcion_encuesta as ro','respuesta_encuesta.codigo_opcion_encuesta','=','ro.codigo_opcion_encuesta')

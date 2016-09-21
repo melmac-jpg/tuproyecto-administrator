@@ -109,4 +109,253 @@ class Innpulsa
     	$result->title = "Gestión de la producción";
     	return $result;
     }
+
+    public static function getCashFlow(Collection $answers){
+        $cash_flow = new \stdClass();
+
+        $disminucion_cartera2014 = $answers->where('question_id', 1390)->where('option_code_x', 1824)->where('option_code_y', 1813)->first()->answer - $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1813)->first()->answer;
+        $disminucion_cartera2015 = $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1813)->first()->answer - $answers->where('question_id', 1390)->where('option_code_x', 1826)->where('option_code_y', 1813)->first()->answer;
+
+        $disminucion_inventarios2014 = $answers->where('question_id', 1390)->where('option_code_x', 1824)->where('option_code_y', 1814)->first()->answer - $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1814)->first()->answer;
+        $disminucion_inventarios2015 = $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1814)->first()->answer - $answers->where('question_id', 1390)->where('option_code_x', 1826)->where('option_code_y', 1814)->first()->answer;
+
+        $disminucion_otros_activos_corrientes2014 = $answers->where('question_id', 1390)->where('option_code_x', 1824)->where('option_code_y', 1815)->first()->answer - $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1815)->first()->answer;
+        $disminucion_otros_activos_corrientes2015 = $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1815)->first()->answer - $answers->where('question_id', 1390)->where('option_code_x', 1826)->where('option_code_y', 1815)->first()->answer;
+
+        $disminucion_proveedores2014 = $answers->where('question_id', 1391)->where('option_code_x', 1833)->where('option_code_y', 1828)->first()->answer - $answers->where('question_id', 1391)->where('option_code_x', 1834)->where('option_code_y', 1828)->first()->answer;
+        $disminucion_proveedores2015 = $answers->where('question_id', 1391)->where('option_code_x', 1834)->where('option_code_y', 1828)->first()->answer - $answers->where('question_id', 1391)->where('option_code_x', 1835)->where('option_code_y', 1828)->first()->answer;
+
+        $disminucion_otros_pasivos_corrientes2014 = $answers->where('question_id', 1391)->where('option_code_x', 1833)->where('option_code_y', 1830)->first()->answer - $answers->where('question_id', 1391)->where('option_code_x', 1834)->where('option_code_y', 1830)->first()->answer;
+        $disminucion_otros_pasivos_corrientes2015 = $answers->where('question_id', 1391)->where('option_code_x', 1834)->where('option_code_y', 1830)->first()->answer - $answers->where('question_id', 1391)->where('option_code_x', 1835)->where('option_code_y', 1830)->first()->answer;
+
+        $inversion_capital_trabajo2014 = $disminucion_cartera2014 + $disminucion_inventarios2014 + $disminucion_otros_activos_corrientes2014 + $disminucion_proveedores2014 + $disminucion_otros_pasivos_corrientes2014;
+        $inversion_capital_trabajo2015 = $disminucion_cartera2015 + $disminucion_inventarios2015 + $disminucion_otros_activos_corrientes2015 + $disminucion_proveedores2015 + $disminucion_otros_pasivos_corrientes2015;
+
+        $impuestos2014 = $answers->where('question_id', 1391)->where('option_code_x', 1834)->where('option_code_y', 1829)->first()->answer - $answers->where('question_id', 1391)->where('option_code_x', 1833)->where('option_code_y', 1829)->first()->answer - $answers->where('question_id', 1393)->where('option_code_x', 1857)->where('option_code_y', 1855)->first()->answer;
+        $impuestos2015 = $answers->where('question_id', 1391)->where('option_code_x', 1835)->where('option_code_y', 1829)->first()->answer - $answers->where('question_id', 1391)->where('option_code_x', 1834)->where('option_code_y', 1829)->first()->answer - $answers->where('question_id', 1393)->where('option_code_x', 1858)->where('option_code_y', 1855)->first()->answer;
+
+        $efectivo_neto_operacional2014 = $answers->where('question_id', 1393)->where('option_code_x', 1857)->where('option_code_y', 1934)->first()->answer + $inversion_capital_trabajo2014 + $impuestos2014;
+        $efectivo_neto_operacional2015 = $answers->where('question_id', 1393)->where('option_code_x', 1858)->where('option_code_y', 1934)->first()->answer + $inversion_capital_trabajo2015 + $impuestos2015;
+    
+        $ventas_activos_fijos_2014 = $answers->where('question_id', 1390)->where('option_code_x', 1824)->where('option_code_y', 1820)->first()->answer - $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1820)->first()->answer;
+        $ventas_activos_fijos_2015 = $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1820)->first()->answer - $answers->where('question_id', 1390)->where('option_code_x', 1826)->where('option_code_y', 1820)->first()->answer;
+
+        $disminuciones_inversiones_permanentes2014 = $answers->where('question_id', 1390)->where('option_code_x', 1824)->where('option_code_y', 1819)->first()->answer - $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1819)->first()->answer;
+        $disminuciones_inversiones_permanentes2015 = $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1819)->first()->answer - $answers->where('question_id', 1390)->where('option_code_x', 1826)->where('option_code_y', 1819)->first()->answer;
+
+        $disminuciones_activos_diferidos2014 = $answers->where('question_id', 1390)->where('option_code_x', 1824)->where('option_code_y', 1817)->first()->answer - $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1817)->first()->answer;
+        $disminuciones_activos_diferidos2015 = $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1817)->first()->answer - $answers->where('question_id', 1390)->where('option_code_x', 1826)->where('option_code_y', 1817)->first()->answer;
+
+        $efectivo_neto_actividdes_inversion2014 = $ventas_activos_fijos_2014+$disminuciones_inversiones_permanentes2014+$disminuciones_activos_diferidos2014;
+        $efectivo_neto_actividdes_inversion2015 = $ventas_activos_fijos_2015+$disminuciones_inversiones_permanentes2015+$disminuciones_activos_diferidos2015;
+
+        $flujo_caja_libre2014 = $efectivo_neto_operacional2014 + $efectivo_neto_actividdes_inversion2014;
+        $flujo_caja_libre2015 = $efectivo_neto_operacional2015 + $efectivo_neto_actividdes_inversion2015;
+
+        $gastos_financieros2014 = $answers->where('question_id', 1393)->where('option_code_x', 1857)->where('option_code_y', 1849)->first()->answer * -1;
+        $gastos_financieros2015 = $answers->where('question_id', 1393)->where('option_code_x', 1858)->where('option_code_y', 1849)->first()->answer * -1;
+
+        $amortizacion_bancos_bonos_cp2014 = $answers->where('question_id', 1391)->where('option_code_x', 1834)->where('option_code_y', 1827)->first()->answer - $answers->where('question_id', 1391)->where('option_code_x', 1833)->where('option_code_y', 1827)->first()->answer;
+        $amortizacion_bancos_bonos_cp2015 = $answers->where('question_id', 1391)->where('option_code_x', 1835)->where('option_code_y', 1827)->first()->answer - $answers->where('question_id', 1391)->where('option_code_x', 1834)->where('option_code_y', 1827)->first()->answer;
+
+        $amortizacion_bancos_bonos_lp2014 = $answers->where('question_id', 1391)->where('option_code_x', 1834)->where('option_code_y', 1831)->first()->answer - $answers->where('question_id', 1391)->where('option_code_x', 1833)->where('option_code_y', 1831)->first()->answer;
+        $amortizacion_bancos_bonos_lp2015 = $answers->where('question_id', 1391)->where('option_code_x', 1835)->where('option_code_y', 1831)->first()->answer - $answers->where('question_id', 1391)->where('option_code_x', 1834)->where('option_code_y', 1831)->first()->answer;
+
+        $efectivo_neto_actividades_financiacion2014 = $gastos_financieros2014 + $amortizacion_bancos_bonos_cp2014 + $amortizacion_bancos_bonos_lp2014;
+        $efectivo_neto_actividades_financiacion2015 = $gastos_financieros2015 + $amortizacion_bancos_bonos_cp2015 + $amortizacion_bancos_bonos_lp2015;
+
+        $flujo_caja_libre_despues_financiacion2014 = $flujo_caja_libre2014 + $efectivo_neto_actividades_financiacion2014;
+        $flujo_caja_libre_despues_financiacion2015 = $flujo_caja_libre2015 + $efectivo_neto_actividades_financiacion2015;
+
+        
+        $cash_flow->disminucion_cartera2014 = $disminucion_cartera2014;
+        $cash_flow->disminucion_cartera2015 = $disminucion_cartera2015;
+        $cash_flow->disminucion_inventarios2014 = $disminucion_inventarios2014;
+        $cash_flow->disminucion_inventarios2015 = $disminucion_inventarios2015;
+        $cash_flow->disminucion_otros_activos_corrientes2014 = $disminucion_otros_activos_corrientes2014;
+        $cash_flow->disminucion_otros_activos_corrientes2015 = $disminucion_otros_activos_corrientes2015;
+        $cash_flow->disminucion_proveedores2014 = $disminucion_proveedores2014;
+        $cash_flow->disminucion_proveedores2015 = $disminucion_proveedores2015;
+        $cash_flow->disminucion_otros_pasivos_corrientes2014 = $disminucion_otros_pasivos_corrientes2014;
+        $cash_flow->disminucion_otros_pasivos_corrientes2015 = $disminucion_otros_pasivos_corrientes2015;
+        $cash_flow->inversion_capital_trabajo2014 = $inversion_capital_trabajo2014;
+        $cash_flow->inversion_capital_trabajo2015 = $inversion_capital_trabajo2015;
+        $cash_flow->impuestos2014 = $impuestos2014;
+        $cash_flow->impuestos2015 = $impuestos2015;
+        $cash_flow->efectivo_neto_operacional2014 = $efectivo_neto_operacional2014;
+        $cash_flow->efectivo_neto_operacional2015 = $efectivo_neto_operacional2015;
+        $cash_flow->ventas_activos_fijos_2014 = $ventas_activos_fijos_2014;
+        $cash_flow->ventas_activos_fijos_2015 = $ventas_activos_fijos_2015;
+        $cash_flow->disminuciones_inversiones_permanentes2014 = $disminuciones_inversiones_permanentes2014;
+        $cash_flow->disminuciones_inversiones_permanentes2015 = $disminuciones_inversiones_permanentes2015;
+        $cash_flow->disminuciones_activos_diferidos2014 = $disminuciones_activos_diferidos2014;
+        $cash_flow->disminuciones_activos_diferidos2015 = $disminuciones_activos_diferidos2015;
+        $cash_flow->efectivo_neto_actividdes_inversion2014 = $efectivo_neto_actividdes_inversion2014;
+        $cash_flow->efectivo_neto_actividdes_inversion2015 = $efectivo_neto_actividdes_inversion2015;
+        $cash_flow->flujo_caja_libre2014 = $flujo_caja_libre2014;
+        $cash_flow->flujo_caja_libre2015 = $flujo_caja_libre2015;
+        $cash_flow->gastos_financieros2014 = $gastos_financieros2014;
+        $cash_flow->gastos_financieros2015 = $gastos_financieros2015;
+        $cash_flow->amortizacion_bancos_bonos_cp2014 = $amortizacion_bancos_bonos_cp2014;
+        $cash_flow->amortizacion_bancos_bonos_cp2015 = $amortizacion_bancos_bonos_cp2015;
+        $cash_flow->amortizacion_bancos_bonos_lp2014 = $amortizacion_bancos_bonos_lp2014;
+        $cash_flow->amortizacion_bancos_bonos_lp2015 = $amortizacion_bancos_bonos_lp2015;        
+        $cash_flow->efectivo_neto_actividades_financiacion2014 = $efectivo_neto_actividades_financiacion2014;
+        $cash_flow->efectivo_neto_actividades_financiacion2015 = $efectivo_neto_actividades_financiacion2015;        
+        $cash_flow->flujo_caja_libre_despues_financiacion2014 = $flujo_caja_libre_despues_financiacion2014;
+        $cash_flow->flujo_caja_libre_despues_financiacion2015 = $flujo_caja_libre_despues_financiacion2015;
+
+        
+        $ingresos_financieros2014 = $answers->where('question_id', 1393)->where('option_code_x', 1857)->where('option_code_y', 1848)->first()->answer;
+        $ingresos_financieros2015 = $answers->where('question_id', 1393)->where('option_code_x', 1858)->where('option_code_y', 1848)->first()->answer;
+
+        $otros_neto_no_operacional2014 = $answers->where('question_id', 1393)->where('option_code_x', 1857)->where('option_code_y', 1850)->first()->answer;        
+        $otros_neto_no_operacional2015 = $answers->where('question_id', 1393)->where('option_code_x', 1858)->where('option_code_y', 1850)->first()->answer;
+        
+        $aumento_disminucion_otros_activos2014 = ($answers->where('question_id', 1390)->where('option_code_x', 1824)->where('option_code_y', 1816)->first()->answer + $answers->where('question_id', 1390)->where('option_code_x', 1824)->where('option_code_y', 1818)->first()->answer) - ($answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1816)->first()->answer + $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1818)->first()->answer);    
+        $aumento_disminucion_otros_activos2015 = ($answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1816)->first()->answer + $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1818)->first()->answer) - ($answers->where('question_id', 1390)->where('option_code_x', 1826)->where('option_code_y', 1816)->first()->answer + $answers->where('question_id', 1390)->where('option_code_x', 1826)->where('option_code_y', 1818)->first()->answer);
+        
+        $aumento_disminucion_otros_pasivos2014 = $answers->where('question_id', 1391)->where('option_code_x', 1834)->where('option_code_y', 1832)->first()->answer - $answers->where('question_id', 1391)->where('option_code_x', 1833)->where('option_code_y', 1832)->first()->answer;        
+        $aumento_disminucion_otros_pasivos2015 = $answers->where('question_id', 1391)->where('option_code_x', 1835)->where('option_code_y', 1832)->first()->answer - $answers->where('question_id', 1391)->where('option_code_x', 1834)->where('option_code_y', 1832)->first()->answer;
+        
+        $capital_social2014 = $answers->where('question_id', 1392)->where('option_code_x', 1840)->where('option_code_y', 1836)->first()->answer - $answers->where('question_id', 1392)->where('option_code_x', 1839)->where('option_code_y', 1836)->first()->answer;        
+        $capital_social2015 = $answers->where('question_id', 1392)->where('option_code_x', 1841)->where('option_code_y', 1836)->first()->answer - $answers->where('question_id', 1392)->where('option_code_x', 1840)->where('option_code_y', 1836)->first()->answer;
+
+        $aumento_disminucion_patrimonio_accionistas2014 = $answers->where('question_id', 1393)->where('option_code_x', 1857)->where('option_code_y', 1846)->first()->answer + $answers->where('question_id', 1393)->where('option_code_x', 1857)->where('option_code_y', 1847)->first()->answer + $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1819)->first()->answer - $answers->where('question_id', 1390)->where('option_code_x', 1824)->where('option_code_y', 1819)->first()->answer + $disminuciones_inversiones_permanentes2014 + $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1919)->first()->answer - $answers->where('question_id', 1390)->where('option_code_x', 1824)->where('option_code_y', 1919)->first()->answer + $ventas_activos_fijos_2014 + $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1823)->first()->answer - $answers->where('question_id', 1390)->where('option_code_x', 1824)->where('option_code_y', 1823)->first()->answer + $answers->where('question_id', 1392)->where('option_code_x', 1839)->where('option_code_y', 1928)->first()->answer - $answers->where('question_id', 1392)->where('option_code_x', 1840)->where('option_code_y', 1928)->first()->answer + $capital_social2014 + $answers->where('question_id', 1393)->where('option_code_x', 1857)->where('option_code_y', 1937)->first()->answer;
+
+        $aumento_disminucion_patrimonio_accionistas2015 = $answers->where('question_id', 1393)->where('option_code_x', 1858)->where('option_code_y', 1846)->first()->answer + $answers->where('question_id', 1393)->where('option_code_x', 1858)->where('option_code_y', 1847)->first()->answer + $answers->where('question_id', 1390)->where('option_code_x', 1826)->where('option_code_y', 1819)->first()->answer - $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1819)->first()->answer + $disminuciones_inversiones_permanentes2015 + $answers->where('question_id', 1390)->where('option_code_x', 1826)->where('option_code_y', 1919)->first()->answer - $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1919)->first()->answer + $ventas_activos_fijos_2015 + $answers->where('question_id', 1390)->where('option_code_x', 1826)->where('option_code_y', 1823)->first()->answer - $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1823)->first()->answer + $answers->where('question_id', 1392)->where('option_code_x', 1840)->where('option_code_y', 1928)->first()->answer - $answers->where('question_id', 1392)->where('option_code_x', 1841)->where('option_code_y', 1928)->first()->answer + $capital_social2015 + $answers->where('question_id', 1393)->where('option_code_x', 1858)->where('option_code_y', 1937)->first()->answer;
+
+        $efectivo_neto_otros2014 = $ingresos_financieros2014 + $otros_neto_no_operacional2014 + $aumento_disminucion_otros_activos2014 + $aumento_disminucion_otros_pasivos2014 + $capital_social2014 + $aumento_disminucion_patrimonio_accionistas2014;
+        $efectivo_neto_otros2015 = $ingresos_financieros2015 + $otros_neto_no_operacional2015 + $aumento_disminucion_otros_activos2015 + $aumento_disminucion_otros_pasivos2015 + $capital_social2015 + $aumento_disminucion_patrimonio_accionistas2015;
+
+        $flujo_caja_neto_2014 = $flujo_caja_libre_despues_financiacion2014 + $efectivo_neto_otros2014;
+        $flujo_caja_neto_2015 = $flujo_caja_libre_despues_financiacion2015 + $efectivo_neto_otros2015;
+
+        $saldo_inicial_disponible_inv_termporales2014 = $answers->where('question_id', 1390)->where('option_code_x', 1824)->where('option_code_y', 1812)->first()->answer;
+        $saldo_inicial_disponible_inv_termporales2015 = $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1812)->first()->answer;
+        $saldo_final_disponible_inv_termporales2014 = $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1812)->first()->answer;
+        $saldo_final_disponible_inv_termporales2015 = $answers->where('question_id', 1390)->where('option_code_x', 1826)->where('option_code_y', 1812)->first()->answer;
+
+        $aumento_disminucion_disponibles_2014 = $saldo_inicial_disponible_inv_termporales2014 + $saldo_final_disponible_inv_termporales2014;
+        $aumento_disminucion_disponibles_2015 = $saldo_inicial_disponible_inv_termporales2015 + $saldo_final_disponible_inv_termporales2015;
+
+        $cash_flow->ingresos_financieros2014 = $ingresos_financieros2014;
+        $cash_flow->ingresos_financieros2015 = $ingresos_financieros2015;
+
+        $cash_flow->otros_neto_no_operacional2014 = $otros_neto_no_operacional2014;
+        $cash_flow->otros_neto_no_operacional2015 = $otros_neto_no_operacional2015;
+
+        $cash_flow->aumento_disminucion_otros_activos2014 = $aumento_disminucion_otros_activos2014;
+        $cash_flow->aumento_disminucion_otros_activos2015 = $aumento_disminucion_otros_activos2015;
+
+        $cash_flow->aumento_disminucion_otros_pasivos2014 = $aumento_disminucion_otros_pasivos2014;
+        $cash_flow->aumento_disminucion_otros_pasivos2015 = $aumento_disminucion_otros_pasivos2015;
+
+        $cash_flow->capital_social2014 = $capital_social2014;
+        $cash_flow->capital_social2015 = $capital_social2015;
+
+        $cash_flow->aumento_disminucion_patrimonio_accionistas2014 = $aumento_disminucion_patrimonio_accionistas2014;
+        $cash_flow->aumento_disminucion_patrimonio_accionistas2015 = $aumento_disminucion_patrimonio_accionistas2015;
+
+        $cash_flow->efectivo_neto_otros2014 = $efectivo_neto_otros2014;
+        $cash_flow->efectivo_neto_otros2015 = $efectivo_neto_otros2015;
+
+        $cash_flow->flujo_caja_neto_2014 = $flujo_caja_neto_2014;
+        $cash_flow->flujo_caja_neto_2015 = $flujo_caja_neto_2015; 
+
+        $cash_flow->saldo_inicial_disponible_inv_termporales2014 = $saldo_inicial_disponible_inv_termporales2014;
+        $cash_flow->saldo_inicial_disponible_inv_termporales2015 = $saldo_inicial_disponible_inv_termporales2015;
+
+        $cash_flow->saldo_final_disponible_inv_termporales2014 = $saldo_final_disponible_inv_termporales2014;
+        $cash_flow->saldo_final_disponible_inv_termporales2015 = $saldo_final_disponible_inv_termporales2015;
+
+        $cash_flow->aumento_disminucion_disponibles_2014 = $aumento_disminucion_disponibles_2014;
+        $cash_flow->aumento_disminucion_disponibles_2015 = $aumento_disminucion_disponibles_2015;
+
+
+        return $cash_flow;
+    }
+
+
+    public static function getFinancialReasons(Collection $answers){
+        
+        $financial_reasons = new \stdClass();
+
+        $evolucion_ventas2014 = $answers->where('question_id', 1390)->where('option_code_x', 1824)->where('option_code_y', 1813)->first()->answer - $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1813)->first()->answer;
+        $evolucion_ventas2015 = $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1813)->first()->answer - $answers->where('question_id', 1390)->where('option_code_x', 1826)->where('option_code_y', 1813)->first()->answer;
+
+        $evolucion_ebitda2014 = $answers->where('question_id', 1390)->where('option_code_x', 1824)->where('option_code_y', 1813)->first()->answer - $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1813)->first()->answer;
+        $evolucion_ebitda2015 = $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1813)->first()->answer - $answers->where('question_id', 1390)->where('option_code_x', 1826)->where('option_code_y', 1813)->first()->answer;
+
+        $capex_ventas2014 = $answers->where('question_id', 1390)->where('option_code_x', 1824)->where('option_code_y', 1813)->first()->answer - $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1813)->first()->answer;
+        $capex_ventas2015 = $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1813)->first()->answer - $answers->where('question_id', 1390)->where('option_code_x', 1826)->where('option_code_y', 1813)->first()->answer;
+
+        $roa2014 = $answers->where('question_id', 1390)->where('option_code_x', 1824)->where('option_code_y', 1813)->first()->answer - $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1813)->first()->answer;
+        $roa2015 = $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1813)->first()->answer - $answers->where('question_id', 1390)->where('option_code_x', 1826)->where('option_code_y', 1813)->first()->answer;
+
+        $roe2014 = $answers->where('question_id', 1390)->where('option_code_x', 1824)->where('option_code_y', 1813)->first()->answer - $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1813)->first()->answer;
+        $roe2015 = $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1813)->first()->answer - $answers->where('question_id', 1390)->where('option_code_x', 1826)->where('option_code_y', 1813)->first()->answer;
+
+        $grado_endeudamiento2014 = $answers->where('question_id', 1390)->where('option_code_x', 1824)->where('option_code_y', 1813)->first()->answer - $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1813)->first()->answer;
+        $grado_endeudamiento2015 = $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1813)->first()->answer - $answers->where('question_id', 1390)->where('option_code_x', 1826)->where('option_code_y', 1813)->first()->answer;        
+
+        $obligaciones_financieras_ventas2014 = $answers->where('question_id', 1390)->where('option_code_x', 1824)->where('option_code_y', 1813)->first()->answer - $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1813)->first()->answer;
+        $obligaciones_financieras_ventas2015 = $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1813)->first()->answer - $answers->where('question_id', 1390)->where('option_code_x', 1826)->where('option_code_y', 1813)->first()->answer;
+        
+        $obligaciones_financieras_ebitda2014 = $answers->where('question_id', 1390)->where('option_code_x', 1824)->where('option_code_y', 1813)->first()->answer - $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1813)->first()->answer;
+        $obligaciones_financieras_ebitda2015 = $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1813)->first()->answer - $answers->where('question_id', 1390)->where('option_code_x', 1826)->where('option_code_y', 1813)->first()->answer;
+
+        $ebitda_gastos_financieros2014 = $answers->where('question_id', 1390)->where('option_code_x', 1824)->where('option_code_y', 1813)->first()->answer - $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1813)->first()->answer;
+        $ebitda_gastos_financieros2015 = $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1813)->first()->answer - $answers->where('question_id', 1390)->where('option_code_x', 1826)->where('option_code_y', 1813)->first()->answer;
+
+        $ebitda_gastos_tdcp_gf2014 = $answers->where('question_id', 1390)->where('option_code_x', 1824)->where('option_code_y', 1813)->first()->answer - $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1813)->first()->answer;
+        $ebitda_gastos_tdcp_gf2015 = $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1813)->first()->answer - $answers->where('question_id', 1390)->where('option_code_x', 1826)->where('option_code_y', 1813)->first()->answer;
+
+        $flujo_caja_libre2014 = $answers->where('question_id', 1390)->where('option_code_x', 1824)->where('option_code_y', 1813)->first()->answer - $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1813)->first()->answer;
+        $flujo_caja_libre2015 = $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1813)->first()->answer - $answers->where('question_id', 1390)->where('option_code_x', 1826)->where('option_code_y', 1813)->first()->answer;        
+        
+        $dias_plazo_cobro2014 = $answers->where('question_id', 1390)->where('option_code_x', 1824)->where('option_code_y', 1813)->first()->answer - $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1813)->first()->answer;
+        $dias_plazo_cobro2015 = $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1813)->first()->answer - $answers->where('question_id', 1390)->where('option_code_x', 1826)->where('option_code_y', 1813)->first()->answer;        
+
+        $dias_inventario2014 = $answers->where('question_id', 1390)->where('option_code_x', 1824)->where('option_code_y', 1813)->first()->answer - $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1813)->first()->answer;
+        $dias_inventario2015 = $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1813)->first()->answer - $answers->where('question_id', 1390)->where('option_code_x', 1826)->where('option_code_y', 1813)->first()->answer;
+
+        $dias_plazo_pago2014 = $answers->where('question_id', 1390)->where('option_code_x', 1824)->where('option_code_y', 1813)->first()->answer - $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1813)->first()->answer;
+        $dias_plazo_pago2015 = $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1813)->first()->answer - $answers->where('question_id', 1390)->where('option_code_x', 1826)->where('option_code_y', 1813)->first()->answer;
+
+        $ciclo_operacional2014 = $answers->where('question_id', 1390)->where('option_code_x', 1824)->where('option_code_y', 1813)->first()->answer - $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1813)->first()->answer;
+        $ciclo_operacional2015 = $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1813)->first()->answer - $answers->where('question_id', 1390)->where('option_code_x', 1826)->where('option_code_y', 1813)->first()->answer;
+
+        $financial_reasons->evolucion_ventas2014 = $evolucion_ventas2014;
+        $financial_reasons->evolucion_ventas2015 = $evolucion_ventas2015;
+        $financial_reasons->evolucion_ebitda2014 = $evolucion_ebitda2014;
+        $financial_reasons->evolucion_ebitda2015 = $evolucion_ebitda2015;
+        $financial_reasons->capex_ventas2014 = $capex_ventas2014;
+        $financial_reasons->capex_ventas2015 = $capex_ventas2015;
+        $financial_reasons->roa2014 = $roa2014;
+        $financial_reasons->roa2015 = $roa2015;
+        $financial_reasons->roe2014 = $roe2014;
+        $financial_reasons->roe2015 = $roe2015;
+        $financial_reasons->grado_endeudamiento2014 = $grado_endeudamiento2014;
+        $financial_reasons->grado_endeudamiento2015 = $grado_endeudamiento2015;
+        $financial_reasons->obligaciones_financieras_ventas2014 = $obligaciones_financieras_ventas2014;
+        $financial_reasons->obligaciones_financieras_ventas2015 = $obligaciones_financieras_ventas2015;
+        $financial_reasons->obligaciones_financieras_ebitda2014 = $obligaciones_financieras_ebitda2014;
+        $financial_reasons->obligaciones_financieras_ebitda2015 = $obligaciones_financieras_ebitda2015;
+        $financial_reasons->ebitda_gastos_financieros2014 = $ebitda_gastos_financieros2014;
+        $financial_reasons->ebitda_gastos_financieros2015 = $ebitda_gastos_financieros2015;
+        $financial_reasons->ebitda_gastos_tdcp_gf2014 = $ebitda_gastos_tdcp_gf2014;
+        $financial_reasons->ebitda_gastos_tdcp_gf2015 = $ebitda_gastos_tdcp_gf2015;
+        $financial_reasons->flujo_caja_libre2014 = $flujo_caja_libre2014;
+        $financial_reasons->flujo_caja_libre2015 = $flujo_caja_libre2015;
+        $financial_reasons->dias_plazo_cobro2014 = $dias_plazo_cobro2014;
+        $financial_reasons->dias_plazo_cobro2015 = $dias_plazo_cobro2015;
+        $financial_reasons->dias_inventario2014 = $dias_inventario2014;
+        $financial_reasons->dias_inventario2015 = $dias_inventario2015;
+        $financial_reasons->dias_plazo_pago2014 = $dias_plazo_pago2014;
+        $financial_reasons->dias_plazo_pago2015 = $dias_plazo_pago2015;
+        $financial_reasons->ciclo_operacional2014 = $ciclo_operacional2014;
+        $financial_reasons->ciclo_operacional2015 = $ciclo_operacional2015;
+        return $financial_reasons;
+    }
 }
