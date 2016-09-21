@@ -431,6 +431,66 @@
 	<table class="global" border="1" cellspacing="0" cellpadding="0">
 		<thead>
 			<tr>
+				<th colspan="4" class="subtitle">INTERPRETACIÓN FLUJO DE EFECTIVO GENERADO POR LA OPERACIÓN</th>
+			</tr>
+		</thead>
+		<tbody>
+			<tr>				
+				<td>DEFINICIÓN</td>
+				<td colspan="2">INTERPRETACIÓN</td>
+				<td>PLAN</td>
+			</tr>			
+			<tr>
+				<td>{{ Custom\Innpulsa::getInterpretationCashFlow($answers)->definition_ebitda }}</td>
+				<td colspan="2">{{ Custom\Innpulsa::getInterpretationCashFlow($answers)->interpretation_ebitda }}</td>
+				<td>{{ Custom\Innpulsa::getInterpretationCashFlow($answers)->plan_ebitda }}</td>
+			</tr>
+			<tr>
+				<td>{{ Custom\Innpulsa::getInterpretationCashFlow($answers)->definition_efectivo_neto_operacional }}</td>
+				<td colspan="2">{{ Custom\Innpulsa::getInterpretationCashFlow($answers)->interpretation_efectivo_neto_operacional }}</td>
+				<td>{{ Custom\Innpulsa::getInterpretationCashFlow($answers)->plan_efectivo_neto_operacional }}</td>
+			</tr>
+			<tr>
+				<td>{{ Custom\Innpulsa::getInterpretationCashFlow($answers)->definition_efectivo_actividades_inversion }}</td>
+				<td colspan="2">{{ Custom\Innpulsa::getInterpretationCashFlow($answers)->interpretation_efectivo_actividades_inversion }}</td>
+				<td>{{ Custom\Innpulsa::getInterpretationCashFlow($answers)->plan_ebitda }}</td>
+			</tr>
+			<tr>
+				<td>{{ Custom\Innpulsa::getInterpretationCashFlow($answers)->definition_ebitda }}</td>
+				<td colspan="2">{{ Custom\Innpulsa::getInterpretationCashFlow($answers)->interpretation_ebitda }}</td>
+				<td>{{ Custom\Innpulsa::getInterpretationCashFlow($answers)->plan_efectivo_actividades_inversion }}</td>
+			</tr>
+			<tr>
+				<td>{{ Custom\Innpulsa::getInterpretationCashFlow($answers)->definition_flujo_caja_libre }}</td>
+				<td colspan="2">{{ Custom\Innpulsa::getInterpretationCashFlow($answers)->interpretation_flujo_caja_libre }}</td>
+				<td>{{ Custom\Innpulsa::getInterpretationCashFlow($answers)->plan_flujo_caja_libre }}</td>
+			</tr>
+			<tr>
+				<td>{{ Custom\Innpulsa::getInterpretationCashFlow($answers)->definition_efectivo_actividades_financiacion }}</td>
+				<td colspan="2">{{ Custom\Innpulsa::getInterpretationCashFlow($answers)->interpretation_efectivo_actividades_financiacion }}</td>
+				<td>{{ Custom\Innpulsa::getInterpretationCashFlow($answers)->plan_efectivo_actividades_financiacion }}</td>
+			</tr>
+			<tr>
+				<td>{{ Custom\Innpulsa::getInterpretationCashFlow($answers)->definition_caja_libre_despues_financiacion }}</td>
+				<td colspan="2">{{ Custom\Innpulsa::getInterpretationCashFlow($answers)->interpretation_caja_libre_despues_financiacion }}</td>
+				<td>{{ Custom\Innpulsa::getInterpretationCashFlow($answers)->plan_caja_libre_despues_financiacion }}</td>
+			</tr>
+			<tr>
+				<td>{{ Custom\Innpulsa::getInterpretationCashFlow($answers)->definition_efectivo_neto_otros }}</td>
+				<td colspan="2">{{ Custom\Innpulsa::getInterpretationCashFlow($answers)->interpretation_efectivo_neto_otros }}</td>
+				<td>{{ Custom\Innpulsa::getInterpretationCashFlow($answers)->plan_efectivo_neto_otros }}</td>
+			</tr>
+			<tr>
+				<td>{{ Custom\Innpulsa::getInterpretationCashFlow($answers)->definition_flujo_caja_neto }}</td>
+				<td colspan="2">{{ Custom\Innpulsa::getInterpretationCashFlow($answers)->interpretation_flujo_caja_neto }}</td>
+				<td>{{ Custom\Innpulsa::getInterpretationCashFlow($answers)->plan_flujo_caja_neto }}</td>
+			</tr>			
+		</tbody>
+	</table>
+	<br>
+	<table class="global" border="1" cellspacing="0" cellpadding="0">
+		<thead>
+			<tr>
 				<th colspan="4" class="subtitle">RAZONES FINANCIERAS</th>
 			</tr>
 		</thead>
@@ -529,34 +589,91 @@
 			</tr>
 		</tbody>
 	</table>
+
+
 	<br>
-	<table> 		
- 	@foreach($answers as $response)
- 	{{--*/	$question_id = $response->question_id; /*--}}
- 	{{--*/	$question_type = $response->question_type; /*--}}
- 	{{--*/	$question_class = $response->question_class; /*--}}
- 	{{--*/	$field_type = $response->field_type; /*--}}	
- 	{{--*/	$option_code_x = $response->option_code_x; /*--}} 	
- 	{{--*/	$text_option_x = $response->text_option_x; /*--}}
- 	{{--*/	$option_code_y = $response->option_code_y; /*--}}	
- 	{{--*/	$text_option_y = $response->text_option_y; /*--}}
- 	{{--*/	$question = $response->question; /*--}}
- 	{{--*/	$answer = $response->answer; /*--}}
- 	
- 	@if(is_numeric($answer))
- 		{{--*/	$answer = number_format($answer); /*--}}	
- 	@endif
- 
- 	@if($question_type == App\Models\Core\PreguntaEncuesta::getTypeQuestion('matrix'))<!-- Matriz -->
- 		{{--*/	$question = $question.": ".$text_option_y." / ".$text_option_x; /*--}}
- 		{{--*/	$question_id = $question_id.", ".$option_code_x.", ".$option_code_y; /*--}}
- 	@elseif($question_type == App\Models\Core\PreguntaEncuesta::getTypeQuestion('simple_closed'))<!-- Seleccion siempre -->
- 		{{--*/	$answer = $text_option_y; /*--}}
- 	@endif
- 		<tr>
- 			<td colspan="2">{{$question_id}} {{$question}}</td>
- 			<td colspan="2">{{$answer}}</td>
- 		</tr>
- 	@endforeach
- 	</table>
+	<table class="global" border="1" cellspacing="0" cellpadding="0">
+		<thead>
+			<tr>
+				<th colspan="4" class="subtitle">INTERPRETACIÓN RAZONES FINANCIERAS</th>
+			</tr>
+		</thead>
+		<tbody>
+			<tr>	
+				<td>CONCEPTO</td>							
+				<td colspan="2">INTERPRETACIÓN</td>
+				<td>PLAN</td>
+			</tr>			
+			<tr>
+				<td>{{ Custom\Innpulsa::getInterpretationFinancialReasons($answers)->concepto_interpretacion_evluacion_ventas }}</td>
+				<td colspan="2">{{ Custom\Innpulsa::getInterpretationFinancialReasons($answers)->interpretacion_evluacion_ventas }}</td>
+				<td>{{ Custom\Innpulsa::getInterpretationFinancialReasons($answers)->plan_interpretacion_evluacion_ventas }}</td>
+			</tr>
+			<tr>
+				<td>{{ Custom\Innpulsa::getInterpretationFinancialReasons($answers)->concepto_evolucion_ebitda }}</td>
+				<td colspan="2">{{ Custom\Innpulsa::getInterpretationFinancialReasons($answers)->interpretacion_evolucion_ebitda }}</td>
+				<td>{{ Custom\Innpulsa::getInterpretationFinancialReasons($answers)->plan_interpretacion_evolucion_ebitda }}</td>
+			</tr>
+			<tr>
+				<td>{{ Custom\Innpulsa::getInterpretationFinancialReasons($answers)->concepto_roa }}</td>
+				<td colspan="2">{{ Custom\Innpulsa::getInterpretationFinancialReasons($answers)->interpretacion_roa }}</td>
+				<td>{{ Custom\Innpulsa::getInterpretationFinancialReasons($answers)->plan_roa }}</td>
+			</tr>
+			<tr>
+				<td>{{ Custom\Innpulsa::getInterpretationFinancialReasons($answers)->concepto_roe }}</td>
+				<td colspan="2">{{ Custom\Innpulsa::getInterpretationFinancialReasons($answers)->interpretacion_roe }}</td>
+				<td>{{ Custom\Innpulsa::getInterpretationFinancialReasons($answers)->plan_roe }}</td>
+			</tr>
+			<tr>
+				<td>{{ Custom\Innpulsa::getInterpretationFinancialReasons($answers)->concepto_grado_endeudamiento }}</td>
+				<td colspan="2">{{ Custom\Innpulsa::getInterpretationFinancialReasons($answers)->interpretacion_grado_endeudamiento }}</td>
+				<td>{{ Custom\Innpulsa::getInterpretationFinancialReasons($answers)->plan_grado_endeudamiento }}</td>
+			</tr>
+			<tr>
+				<td>{{ Custom\Innpulsa::getInterpretationFinancialReasons($answers)->concepto_obligaciones_financieras_ventas }}</td>
+				<td colspan="2">{{ Custom\Innpulsa::getInterpretationFinancialReasons($answers)->interpretacion_obligaciones_financieras_ventas }}</td>
+				<td>{{ Custom\Innpulsa::getInterpretationFinancialReasons($answers)->plan_obligaciones_financieras_ventas }}</td>
+			</tr>
+			<tr>
+				<td>{{ Custom\Innpulsa::getInterpretationFinancialReasons($answers)->concepto_obligaciones_financieras_ebitda }}</td>
+				<td colspan="2">{{ Custom\Innpulsa::getInterpretationFinancialReasons($answers)->interpretacion_obligaciones_financieras_ebitda }}</td>
+				<td>{{ Custom\Innpulsa::getInterpretationFinancialReasons($answers)->plan_obligaciones_financieras_ebitda }}</td>
+			</tr>
+			<tr>
+				<td>{{ Custom\Innpulsa::getInterpretationFinancialReasons($answers)->concepto_ebitda_gf }}</td>
+				<td colspan="2">{{ Custom\Innpulsa::getInterpretationFinancialReasons($answers)->interpretacion_ebitda_gf }}</td>
+				<td>{{ Custom\Innpulsa::getInterpretationFinancialReasons($answers)->plan_ebitda_gf }}</td>
+			</tr>
+			<tr>
+				<td>{{ Custom\Innpulsa::getInterpretationFinancialReasons($answers)->concepto_ebitda_gf_dt }}</td>
+				<td colspan="2">{{ Custom\Innpulsa::getInterpretationFinancialReasons($answers)->interpretacion_ebitda_gf_dt }}</td>
+				<td>{{ Custom\Innpulsa::getInterpretationFinancialReasons($answers)->plan_ebitda_gf_dt }}</td>
+			</tr>
+			<tr>
+				<td>{{ Custom\Innpulsa::getInterpretationFinancialReasons($answers)->concepto_flujo_caja_libre }}</td>
+				<td colspan="2">{{ Custom\Innpulsa::getInterpretationFinancialReasons($answers)->interpretacion_flujo_caja_libre }}</td>
+				<td>{{ Custom\Innpulsa::getInterpretationFinancialReasons($answers)->plan_flujo_caja_libre }}</td>
+			</tr>
+			<tr>
+				<td>{{ Custom\Innpulsa::getInterpretationFinancialReasons($answers)->concepto_dias_plazo_cobro }}</td>
+				<td colspan="2">{{ Custom\Innpulsa::getInterpretationFinancialReasons($answers)->interpretacion_dias_plazo_cobro }}</td>
+				<td>{{ Custom\Innpulsa::getInterpretationFinancialReasons($answers)->plan_dias_plazo_cobro }}</td>
+			</tr>
+			<tr>
+				<td>{{ Custom\Innpulsa::getInterpretationFinancialReasons($answers)->concepto_dias_inventario }}</td>
+				<td colspan="2">{{ Custom\Innpulsa::getInterpretationFinancialReasons($answers)->interpretacion_dias_inventario }}</td>
+				<td>{{ Custom\Innpulsa::getInterpretationFinancialReasons($answers)->plan_dias_inventario }}</td>
+			</tr>
+			<tr>
+				<td>{{ Custom\Innpulsa::getInterpretationFinancialReasons($answers)->concepto_dias_plazo_pago }}</td>
+				<td colspan="2">{{ Custom\Innpulsa::getInterpretationFinancialReasons($answers)->interpretacion_dias_plazo_pago }}</td>
+				<td>{{ Custom\Innpulsa::getInterpretationFinancialReasons($answers)->plan_dias_plazo_pago }}</td>
+			</tr>
+			<tr>
+				<td>{{ Custom\Innpulsa::getInterpretationFinancialReasons($answers)->concepto_ciclo_operacional }}</td>
+				<td colspan="2">{{ Custom\Innpulsa::getInterpretationFinancialReasons($answers)->interpretacion_ciclo_operacional }}</td>
+				<td>{{ Custom\Innpulsa::getInterpretationFinancialReasons($answers)->plan_ciclo_operacional }}</td>
+			</tr>
+		</tbody>
+	</table>
 @stop

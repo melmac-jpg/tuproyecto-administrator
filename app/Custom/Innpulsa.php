@@ -358,4 +358,112 @@ class Innpulsa
         $financial_reasons->ciclo_operacional2015 = $ciclo_operacional2015;
         return $financial_reasons;
     }
+
+
+    public static function getInterpretationCashFlow(){
+        $interpretation_cash_flow = new \stdClass();
+        
+        $interpretation_cash_flow->definition_ebitda = "El EBITDA (por sus siglas en ingles, se traduce como Utilidades antes de intereses, impuestos, depreciación y amortización) es un indicador del desempeño financiero de la empresa y se utiliza para medir el potencial de ingresos del negocio. Generalmente se utiliza para analizar la rentabilidad de una empresa, y compararla frente a otras y a la industria.";
+        $interpretation_cash_flow->interpretation_ebitda = "Para Diciembre 2015 la empresa generó un EBITDA de $71.360.082, es decir que, después de restarle a las ventas / ingresos de la empresa los costos y gastos de operación, y sin tener en cuenta los gastos que no implican salida de efectivo  como son las depreciaciones y amortizaciones, la empresa cuenta con $71.360.082 para atender los requerimientos de efectivo del negocio.";
+        $interpretation_cash_flow->plan_ebitda = "ESTRATÉGICO";
+
+
+        $interpretation_cash_flow->definition_efectivo_neto_operacional = "El efectivo neto operacional, está relacionado con la adquisición, gestión y disposición de activos de corto plazo (inferiores a un año). Muestra cómo, operativamente, se esta gestionando la compañía.";
+        $interpretation_cash_flow->interpretation_efectivo_neto_operacional = "Luego de descontar los requerimientos operativos del negocio la empresa cuenta en Diciembre 2015 con $100.859.172, para atender los requerimientos de efectivo para activos de largo plazo y atención de actividades de financiación.";
+        $interpretation_cash_flow->plan_efectivo_neto_operacional = "TÁCTICO";
+
+        
+        $interpretation_cash_flow->definition_efectivo_actividades_inversion = "El flujo de efectivo en actividades de inversión, está relacionado con la adquisición y disposición de activos a largo plazo, no relacionadas con el equivalente a efectivo";
+        $interpretation_cash_flow->interpretation_efectivo_actividades_inversion = "Para Diciembre 2015 hubo una disminución en los activos  por un valor de $6.271.900, catalogados como inversión a largo plazo.";
+        $interpretation_cash_flow->plan_efectivo_actividades_inversion = "ESTRATÉGICO";
+
+
+        $interpretation_cash_flow->definition_flujo_caja_libre = "El flujo de caja libre es un indicador que muestra la cantidad de dinero disponible que tiene la empresa  para pagar los accionistas y para cubrir el servicio de deuda";
+        $interpretation_cash_flow->interpretation_flujo_caja_libre = "Para Diciembre 2015 se tuvo un monto de $94.587.272 para atender la deuda y pagar a los accionistas.";
+        $interpretation_cash_flow->plan_flujo_caja_libre = "ESTRATÉGICO";
+        
+
+        $interpretation_cash_flow->definition_efectivo_actividades_financiacion = "El flujo de efectivo en actividades de financiación está relacionado con el endeudamiento financiero de la empresa.";
+        $interpretation_cash_flow->interpretation_efectivo_actividades_financiacion = "Para Diciembre 2015 no se requirió apalancar la operación con fuentes externas";
+        $interpretation_cash_flow->plan_efectivo_actividades_financiacion = "TÁCTICO";
+
+
+        $interpretation_cash_flow->definition_caja_libre_despues_financiacion = "El flujo de caja libre despues de financiación muestra de manera clara la cantidad de efectivo que posee la empresa, incluyendo el que proviene de fuentes externas, es un índice que sirve para medir la liquidez de la empresa ";
+        $interpretation_cash_flow->interpretation_caja_libre_despues_financiacion = "Para Diciembre 2015 el monto disponible es de $68.019.335";
+        $interpretation_cash_flow->plan_caja_libre_despues_financiacion = "TÁCTICO";
+
+
+        $interpretation_cash_flow->definition_efectivo_neto_otros = "El efectivo neto en otros, refleja el ingreso o salida de efectivo por el comportamiento de otras cuentas no corrientes del activo, pasivo o patrimonio de la empresa, adicionando los ingresos financieros. ";
+        $interpretation_cash_flow->interpretation_efectivo_neto_otros = "Los requerimientos no operativos de la empresa a Diciembre 2015 son $141.326.828";
+        $interpretation_cash_flow->plan_efectivo_neto_otros = "TÁCTICO";
+
+
+        $interpretation_cash_flow->definition_flujo_caja_neto = "Flujo de caja neto es el efectivo disponible después de atender deuda y requerimientos operativos";
+        $interpretation_cash_flow->interpretation_flujo_caja_neto = "Para Diciembre 2015 generó disponibilidad de recursos por un monto de $209.346.164";
+        $interpretation_cash_flow->plan_flujo_caja_neto = "ESTRATÉGICO";
+
+        return $interpretation_cash_flow;
+    }
+
+    public static function getInterpretationFinancialReasons(){
+        $interpretation_financial_reasons = new \stdClass();
+        
+        $interpretation_financial_reasons->concepto_interpretacion_evluacion_ventas = "Evolución de Ventas";
+        $interpretation_financial_reasons->interpretacion_evluacion_ventas = "Para diciembre 2015 existe un crecimiento en ventas del 54%";
+        $interpretation_financial_reasons->plan_interpretacion_evluacion_ventas = "OPERATIVO";
+
+        $interpretation_financial_reasons->concepto_evolucion_ebitda = "Evolución EBITDA";
+        $interpretation_financial_reasons->interpretacion_evolucion_ebitda = "Para diciembre 2015 existe un crecimiento en ventas del 54%";
+        $interpretation_financial_reasons->plan_interpretacion_evolucion_ebitda = "OPERATIVO";
+
+        $interpretation_financial_reasons->concepto_roa = "ROA";
+        $interpretation_financial_reasons->interpretacion_roa = "Para diciembre 2015 existe un crecimiento en ventas del 54%";
+        $interpretation_financial_reasons->plan_roa = "OPERATIVO";
+
+        $interpretation_financial_reasons->concepto_roe = "ROE";
+        $interpretation_financial_reasons->interpretacion_roe = "Para diciembre 2015 existe un crecimiento en ventas del 54%";
+        $interpretation_financial_reasons->plan_roe = "OPERATIVO";
+
+        $interpretation_financial_reasons->concepto_grado_endeudamiento = "Grado de Endeudamiento (Total Pasivo / Total Activo)";
+        $interpretation_financial_reasons->interpretacion_grado_endeudamiento = "Para diciembre 2015 existe un crecimiento en ventas del 54%";
+        $interpretation_financial_reasons->plan_grado_endeudamiento = "OPERATIVO";
+
+        $interpretation_financial_reasons->concepto_obligaciones_financieras_ventas = "Obligaciones Financieras / Ventas";
+        $interpretation_financial_reasons->interpretacion_obligaciones_financieras_ventas = "Para diciembre 2015 existe un crecimiento en ventas del 54%";
+        $interpretation_financial_reasons->plan_obligaciones_financieras_ventas = "OPERATIVO";
+
+        $interpretation_financial_reasons->concepto_obligaciones_financieras_ebitda = "Obligaciones Financieras / EBITDA";
+        $interpretation_financial_reasons->interpretacion_obligaciones_financieras_ebitda = "Para diciembre 2015 existe un crecimiento en ventas del 54%";
+        $interpretation_financial_reasons->plan_obligaciones_financieras_ebitda = "OPERATIVO";
+
+        $interpretation_financial_reasons->concepto_ebitda_gf = "Ebitda / Gastos Financieros";
+        $interpretation_financial_reasons->interpretacion_ebitda_gf = "Para diciembre 2015 existe un crecimiento en ventas del 54%";
+        $interpretation_financial_reasons->plan_ebitda_gf = "OPERATIVO";
+
+        $interpretation_financial_reasons->concepto_ebitda_gf_dt = "Ebitda / (Total Deuda CP + Gastos Financieros)";
+        $interpretation_financial_reasons->interpretacion_ebitda_gf_dt = "Para diciembre 2015 existe un crecimiento en ventas del 54%";
+        $interpretation_financial_reasons->plan_ebitda_gf_dt = "OPERATIVO";
+
+        $interpretation_financial_reasons->concepto_flujo_caja_libre = "Flujo Caja Libre / Gastos Financieros";
+        $interpretation_financial_reasons->interpretacion_flujo_caja_libre = "Para diciembre 2015 existe un crecimiento en ventas del 54%";
+        $interpretation_financial_reasons->plan_flujo_caja_libre = "OPERATIVO";        
+
+        $interpretation_financial_reasons->concepto_dias_plazo_cobro = "Días Plazo Cobro (Cartera)";
+        $interpretation_financial_reasons->interpretacion_dias_plazo_cobro = "Para diciembre 2015 existe un crecimiento en ventas del 54%";
+        $interpretation_financial_reasons->plan_dias_plazo_cobro = "OPERATIVO";        
+
+        $interpretation_financial_reasons->concepto_dias_inventario = "Días de Inventarios";
+        $interpretation_financial_reasons->interpretacion_dias_inventario = "Para diciembre 2015 existe un crecimiento en ventas del 54%";
+        $interpretation_financial_reasons->plan_dias_inventario = "OPERATIVO";        
+
+        $interpretation_financial_reasons->concepto_dias_plazo_pago = "Días Plazo Pago (Proveedores)";
+        $interpretation_financial_reasons->interpretacion_dias_plazo_pago = "Para diciembre 2015 existe un crecimiento en ventas del 54%";
+        $interpretation_financial_reasons->plan_dias_plazo_pago = "OPERATIVO";        
+
+        $interpretation_financial_reasons->concepto_ciclo_operacional = "Ciclo Operacional";
+        $interpretation_financial_reasons->interpretacion_ciclo_operacional = "Para diciembre 2015 existe un crecimiento en ventas del 54%";
+        $interpretation_financial_reasons->plan_ciclo_operacional = "OPERATIVO";  
+              
+        return $interpretation_financial_reasons;
+    }
 }
