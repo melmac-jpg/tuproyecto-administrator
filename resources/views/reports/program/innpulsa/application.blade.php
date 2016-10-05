@@ -13,54 +13,10 @@
 	$data_production_management->title => $data_production_management->score
 ]; /*--}}
 
-{{--*/ $disminucion_cartera2014 = Custom\Innpulsa::getCashFlow($answers)->disminucion_cartera2014; /*--}}
-{{--*/ $disminucion_cartera2015 = Custom\Innpulsa::getCashFlow($answers)->disminucion_cartera2015; /*--}}
-
-{{--*/ $disminucion_inventarios2014 = Custom\Innpulsa::getCashFlow($answers)->disminucion_inventarios2014; /*--}}
-{{--*/ $disminucion_inventarios2015 = Custom\Innpulsa::getCashFlow($answers)->disminucion_inventarios2015; /*--}}
-
-{{--*/ $disminucion_otros_activos_corrientes2014 = Custom\Innpulsa::getCashFlow($answers)->disminucion_otros_activos_corrientes2014; /*--}}
-{{--*/ $disminucion_otros_activos_corrientes2015 = Custom\Innpulsa::getCashFlow($answers)->disminucion_otros_activos_corrientes2015; /*--}}
-
-{{--*/ $disminucion_proveedores2014 = Custom\Innpulsa::getCashFlow($answers)->disminucion_proveedores2014; /*--}}
-{{--*/ $disminucion_proveedores2015 = Custom\Innpulsa::getCashFlow($answers)->disminucion_proveedores2015; /*--}}
-
-{{--*/ $disminucion_otros_pasivos_corrientes2014 = Custom\Innpulsa::getCashFlow($answers)->disminucion_otros_pasivos_corrientes2014; /*--}}
-{{--*/ $disminucion_otros_pasivos_corrientes2015 = Custom\Innpulsa::getCashFlow($answers)->disminucion_otros_pasivos_corrientes2015; /*--}}
-
-{{--*/ $inversion_capital_trabajo2014 = Custom\Innpulsa::getCashFlow($answers)->inversion_capital_trabajo2014; /*--}}
-{{--*/ $inversion_capital_trabajo2015 = Custom\Innpulsa::getCashFlow($answers)->inversion_capital_trabajo2015; /*--}}
-
-{{--*/ $impuestos2014 = Custom\Innpulsa::getCashFlow($answers)->impuestos2014; /*--}}
-{{--*/ $impuestos2015 = Custom\Innpulsa::getCashFlow($answers)->impuestos2015; /*--}}
-
-{{--*/ $efectivo_neto_operacional2014 = Custom\Innpulsa::getCashFlow($answers)->efectivo_neto_operacional2014; /*--}}
-{{--*/ $efectivo_neto_operacional2015 = Custom\Innpulsa::getCashFlow($answers)->efectivo_neto_operacional2015; /*--}}
-
-{{--*/ $ventas_activos_fijos_2014 = Custom\Innpulsa::getCashFlow($answers)->ventas_activos_fijos_2014; /*--}}
-{{--*/ $ventas_activos_fijos_2015 = Custom\Innpulsa::getCashFlow($answers)->ventas_activos_fijos_2015; /*--}}
-
-{{--*/ $disminuciones_inversiones_permanentes2014 = Custom\Innpulsa::getCashFlow($answers)->disminuciones_inversiones_permanentes2014; /*--}}
-{{--*/ $disminuciones_inversiones_permanentes2015 = Custom\Innpulsa::getCashFlow($answers)->disminuciones_inversiones_permanentes2015; /*--}}
-
-{{--*/ $disminuciones_activos_diferidos2014 = Custom\Innpulsa::getCashFlow($answers)->disminuciones_activos_diferidos2014; /*--}}
-{{--*/ $disminuciones_activos_diferidos2015 = Custom\Innpulsa::getCashFlow($answers)->disminuciones_activos_diferidos2015; /*--}}
-
-{{--*/ $efectivo_neto_actividdes_inversion2014 = Custom\Innpulsa::getCashFlow($answers)->efectivo_neto_actividdes_inversion2014; /*--}}
-{{--*/ $efectivo_neto_actividdes_inversion2015 = Custom\Innpulsa::getCashFlow($answers)->efectivo_neto_actividdes_inversion2015; /*--}}
-
-{{--*/ $flujo_caja_libre2014 = Custom\Innpulsa::getCashFlow($answers)->flujo_caja_libre2014; /*--}}
-{{--*/ $flujo_caja_libre2015 = Custom\Innpulsa::getCashFlow($answers)->flujo_caja_libre2015; /*--}}
-{{--*/ $gastos_financieros2014 = Custom\Innpulsa::getCashFlow($answers)->gastos_financieros2014; /*--}}
-{{--*/ $gastos_financieros2015 = Custom\Innpulsa::getCashFlow($answers)->gastos_financieros2015; /*--}}
-{{--*/ $amortizacion_bancos_bonos_cp2014 = Custom\Innpulsa::getCashFlow($answers)->amortizacion_bancos_bonos_cp2014; /*--}}
-{{--*/ $amortizacion_bancos_bonos_cp2015 = Custom\Innpulsa::getCashFlow($answers)->amortizacion_bancos_bonos_cp2015; /*--}}
-{{--*/ $amortizacion_bancos_bonos_lp2014 = Custom\Innpulsa::getCashFlow($answers)->amortizacion_bancos_bonos_lp2014; /*--}}
-{{--*/ $amortizacion_bancos_bonos_lp2015 = Custom\Innpulsa::getCashFlow($answers)->amortizacion_bancos_bonos_lp2015; /*--}}
-{{--*/ $efectivo_neto_actividades_financiacion2014 = Custom\Innpulsa::getCashFlow($answers)->efectivo_neto_actividades_financiacion2014; /*--}}
-{{--*/ $efectivo_neto_actividades_financiacion2015 = Custom\Innpulsa::getCashFlow($answers)->efectivo_neto_actividades_financiacion2015; /*--}}
-{{--*/ $flujo_caja_libre_despues_financiacion2014 = Custom\Innpulsa::getCashFlow($answers)->flujo_caja_libre_despues_financiacion2014; /*--}}
-{{--*/ $flujo_caja_libre_despues_financiacion2015 = Custom\Innpulsa::getCashFlow($answers)->flujo_caja_libre_despues_financiacion2015; /*--}}
+{{--*/ $cash_flow = Custom\Innpulsa::getCashFlow($answers); /*--}}
+{{--*/ $interpretation_cash_flow = Custom\Innpulsa::getInterpretationCashFlow($answers, $cash_flow); /*--}}
+{{--*/ $financial_reasons = Custom\Innpulsa::getFinancialReasons($answers, $cash_flow); /*--}}
+{{--*/ $interpretation_financial_reasons = Custom\Innpulsa::getInterpretationFinancialReasons($answers, $financial_reasons); /*--}}
 
 	<table class="global" border="0" cellspacing="0" cellpadding="0">
 		<thead>
@@ -102,7 +58,7 @@
 				<th width="35%">Emprendimiento</th>
 				<td width="15%">{{ $user->entity_name }}</th>
 				<th width="35%">NIT</td>
-				<td width="15%">{{ $answers->where('question_id', 1230)->first()->answer }}</td>
+				<td width="15%">{{ $user->entity_id }}</td>
 			</tr>
 			<tr>
 				<th width="35%">Sector</th>
@@ -136,7 +92,7 @@
 			</tr>
 			<tr>
 				<th>Describe en una frase a qué se dedica tu empresa</th>
-				<td colspan="3">{{ $answers->where('question_id', 1235)->first()->answer }}</td>
+				<td colspan="3">{{ $user->entity_description }}</td>
 			</tr>
 		</tbody>
 	</table>
@@ -268,162 +224,162 @@
 			</tr>
 			<tr>
 				<td colspan="2">EBITDA</td>
-				<td>{{ $answers->where('question_id', 1393)->where('option_code_x', 1857)->where('option_code_y', 1934)->first()->answer }}</td>
-				<td>{{ $answers->where('question_id', 1393)->where('option_code_x', 1858)->where('option_code_y', 1934)->first()->answer }}</td>
+				<td>{{ number_format($answers->where('question_id', 1393)->where('option_code_x', 1857)->where('option_code_y', 1934)->first()->answer,2,'.',',') }}</td>
+				<td>{{ number_format($answers->where('question_id', 1393)->where('option_code_x', 1858)->where('option_code_y', 1934)->first()->answer,2,'.',',') }}</td>
 			</tr>
 			<tr>
 				<td colspan="2">(Aumento) / Disminución Cartera</td>				
-				<td>{{ $disminucion_cartera2014 }}</td>				
-				<td>{{ $disminucion_cartera2015 }}</td>
+				<td class="right">{{ number_format($cash_flow->disminucion_cartera2014,2,'.',',') }}</td>				
+				<td class="right">{{ number_format($cash_flow->disminucion_cartera2015,2,'.',',') }}</td>
 			</tr>
 			<tr>
 				<td colspan="2">(Aumento)/ Disminución Inventarios</td>
-				<td>{{ $disminucion_inventarios2014 }}</td>
-				<td>{{ $disminucion_inventarios2015 }}</td>
+				<td class="right">{{ number_format($cash_flow->disminucion_inventarios2014,2,'.',',') }}</td>
+				<td class="right">{{ number_format($cash_flow->disminucion_inventarios2015,2,'.',',') }}</td>
 			</tr>
 			<tr>
 				<td colspan="2">(Aumento)/ Disminución Otros Activos Corrientes</td>				
-				<td>{{$disminucion_otros_activos_corrientes2014}}</td>
-				<td>{{$disminucion_otros_activos_corrientes2015}}</td>
+				<td class="right">{{ number_format($cash_flow->disminucion_otros_activos_corrientes2014,2,'.',',') }}</td>
+				<td class="right">{{ number_format($cash_flow->disminucion_otros_activos_corrientes2015,2,'.',',') }}</td>
 			</tr>
 			<tr>
 				<td colspan="2">Aumento / (Disminución) Proveedores </td>				
-				<td>{{$disminucion_proveedores2014}}</td>
-				<td>{{$disminucion_proveedores2015}}</td>
+				<td class="right">{{ number_format($cash_flow->disminucion_proveedores2014,2,'.',',') }}</td>
+				<td class="right">{{ number_format($cash_flow->disminucion_proveedores2015,2,'.',',') }}</td>
 			</tr>
 			<tr>
 				<td colspan="2">Aumento / (Disminución) Otros Pasivos Corrientes</td>				
-				<td>{{$disminucion_otros_pasivos_corrientes2014}}</td>
-				<td>{{$disminucion_otros_pasivos_corrientes2015}}</td>
+				<td class="right">{{ number_format($cash_flow->disminucion_otros_pasivos_corrientes2014,2,'.',',') }}</td>
+				<td class="right">{{ number_format($cash_flow->disminucion_otros_pasivos_corrientes2015,2,'.',',') }}</td>
 			</tr>
 			<tr>
 				<td colspan="2">= INVERSION EN CAPITAL DE TRABAJO</td>
-				<td>{{$inversion_capital_trabajo2014}}</td>
-				<td>{{$inversion_capital_trabajo2015}}</td>
+				<td class="right">{{ number_format($cash_flow->inversion_capital_trabajo2014,2,'.',',') }}</td>
+				<td class="right">{{ number_format($cash_flow->inversion_capital_trabajo2015,2,'.',',') }}</td>
 			</tr>
 			<tr>
 				<td colspan="2">(-) Impuestos</td>				
-				<td>{{$impuestos2014}}</td>
-				<td>{{$impuestos2015}}</td>
+				<td class="right">{{ number_format($cash_flow->impuestos2014,2,'.',',') }}</td>
+				<td class="right">{{ number_format($cash_flow->impuestos2015,2,'.',',') }}</td>
 			</tr>
 			<tr>
 				<td colspan="2">= EFECTIVO NETO OPERACIONAL (1)</td>
-				<td>{{$efectivo_neto_operacional2014}}</td>
-				<td>{{$efectivo_neto_operacional2015}}</td>
+				<td class="right">{{ number_format($cash_flow->efectivo_neto_operacional2014,2,'.',',') }}</td>
+				<td class="right">{{ number_format($cash_flow->efectivo_neto_operacional2015,2,'.',',') }}</td>
 			</tr>
 			<tr>
 				<td colspan="4">FLUJO DE EFECTIVO EN ACTIVIDADES DE INVERSION</td>
 			</tr>
 			<tr>
 				<td colspan="2">(Mantenimiento y Expansión) / Venta de Activos Fijos</td>
-				<td>{{$ventas_activos_fijos_2014}}</td>
-				<td>{{$ventas_activos_fijos_2015}}</td>
+				<td class="right">{{ number_format($cash_flow->ventas_activos_fijos_2014,2,'.',',') }}</td>
+				<td class="right">{{ number_format($cash_flow->ventas_activos_fijos_2015,2,'.',',') }}</td>
 			</tr>
 			<tr>
 				<td colspan="2">(Aumento) / Disminución en Inversiones Permanentes</td>
-				<td>{{$disminuciones_inversiones_permanentes2014}}</td>
-				<td>{{$disminuciones_inversiones_permanentes2015}}</td>
+				<td class="right">{{ number_format($cash_flow->disminuciones_inversiones_permanentes2014,2,'.',',') }}</td>
+				<td class="right">{{ number_format($cash_flow->disminuciones_inversiones_permanentes2015,2,'.',',') }}</td>
 			</tr>
 			<tr>
 				<td colspan="2">(Aumento) / Disminución en Activos Diferidos e Intangibles</td>
-				<td>{{$disminuciones_activos_diferidos2014}}</td>
-				<td>{{$disminuciones_activos_diferidos2015}}</td>
+				<td class="right">{{ number_format($cash_flow->disminuciones_activos_diferidos2014,2,'.',',') }}</td>
+				<td class="right">{{ number_format($cash_flow->disminuciones_activos_diferidos2015,2,'.',',') }}</td>
 			</tr>
 			<tr>
 				<td colspan="2">= EFECTIVO NETO EN ACTIVIDADES DE INVERSION (2)</td>
-				<td>{{$efectivo_neto_actividdes_inversion2014}}</td>
-				<td>{{$efectivo_neto_actividdes_inversion2015}}</td>
+				<td class="right">{{ number_format($cash_flow->efectivo_neto_actividdes_inversion2014,2,'.',',') }}</td>
+				<td class="right">{{ number_format($cash_flow->efectivo_neto_actividdes_inversion2015,2,'.',',') }}</td>
 			</tr>
 			<tr>
 				<td colspan="2">= FLUJO DE CAJA LIBRE (1)+(2)=(3)</td>
-				<td>{{$flujo_caja_libre2014}}</td>
-				<td>{{$flujo_caja_libre2015}}</td>
+				<td class="right">{{ number_format($cash_flow->flujo_caja_libre2014,2,'.',',') }}</td>
+				<td class="right">{{ number_format($cash_flow->flujo_caja_libre2015,2,'.',',') }}</td>
 			</tr>
 			<tr>
 				<td colspan="4">FLUJO DE EFECTIVO EN ACTIVIDADES DE FINANCIACION</td>
 			</tr>
 			<tr>
 				<td colspan="2">(-/+) Gastos Financieros</td>
-				<td>{{$gastos_financieros2014}}</td>
-				<td>{{$gastos_financieros2015}}</td>
+				<td class="right">{{ number_format($cash_flow->gastos_financieros2014,2,'.',',') }}</td>
+				<td class="right">{{ number_format($cash_flow->gastos_financieros2015,2,'.',',') }}</td>
 			</tr>
 			<tr>
 				<td colspan="2">(+/-) Amortizacion Bancos y Bonos CP</td>
-				<td>{{$amortizacion_bancos_bonos_cp2014}}</td>
-				<td>{{$amortizacion_bancos_bonos_cp2015}}</td>
+				<td class="right">{{ number_format($cash_flow->amortizacion_bancos_bonos_cp2014,2,'.',',') }}</td>
+				<td class="right">{{ number_format($cash_flow->amortizacion_bancos_bonos_cp2015,2,'.',',') }}</td>
 			</tr>
 			<tr>
 				<td colspan="2">(+/-) Amortizacion Bancos y Bonos LP</td>
-				<td>{{$amortizacion_bancos_bonos_lp2014}}</td>
-				<td>{{$amortizacion_bancos_bonos_lp2015}}</td>
+				<td class="right">{{ number_format($cash_flow->amortizacion_bancos_bonos_lp2014,2,'.',',') }}</td>
+				<td class="right">{{ number_format($cash_flow->amortizacion_bancos_bonos_lp2015,2,'.',',')}}</td>
 			</tr>
 			<tr>
 				<td colspan="2">= EFECTIVO NETO EN ACTIVIDADES DE FINANCIACION (4)</td>
-				<td>{{$efectivo_neto_actividades_financiacion2014}}</td>
-				<td>{{$efectivo_neto_actividades_financiacion2015}}</td>
+				<td class="right">{{ number_format($cash_flow->efectivo_neto_actividades_financiacion2014,2,'.',',') }}</td>
+				<td class="right">{{ number_format($cash_flow->efectivo_neto_actividades_financiacion2015,2,'.',',') }}</td>
 			</tr>
 			<tr>
 				<td colspan="2">= FLUJO DE CAJA LIBRE DESPUES DE FINANCIACION (3)+(4)=(5)</td>
-				<td>{{$flujo_caja_libre_despues_financiacion2014}}</td>
-				<td>{{$flujo_caja_libre_despues_financiacion2015}}</td>
+				<td class="right">{{ number_format($cash_flow->flujo_caja_libre_despues_financiacion2014,2,'.',',') }}</td>
+				<td class="right">{{ number_format($cash_flow->flujo_caja_libre_despues_financiacion2015,2,'.',',') }}</td>
 			</tr>
 			<tr>
 				<td colspan="4">OTROS FLUJOS DE EFECTIVO</td>
 			</tr>
 			<tr>
 				<td colspan="2">Ingresos Financieros</td>
-				<td>{{$gastos_financieros2014}}</td>
-				<td>{{$gastos_financieros2015}}</td>
+				<td class="right">{{ number_format($cash_flow->ingresos_financieros2014,2,'.',',') }}</td>
+				<td class="right">{{ number_format($cash_flow->ingresos_financieros2015,2,'.',',') }}</td>
 			</tr>
 			<tr>
 				<td colspan="2">Otros (Neto no Operacional)</td>
-				<td>{{$amortizacion_bancos_bonos_cp2014}}</td>
-				<td>{{$amortizacion_bancos_bonos_cp2015}}</td>
+				<td class="right">{{ number_format($cash_flow->otros_neto_no_operacional2014,2,'.',',') }}</td>
+				<td class="right">{{ number_format($cash_flow->otros_neto_no_operacional2015,2,'.',',') }}</td>
 			</tr>
 			<tr>
 				<td colspan="2">(Aumento)/ Disminución Otros Activos</td>
-				<td>{{$amortizacion_bancos_bonos_lp2014}}</td>
-				<td>{{$amortizacion_bancos_bonos_lp2015}}</td>
+				<td class="right">{{ number_format($cash_flow->aumento_disminucion_otros_activos2014,2,'.',',') }}</td>
+				<td class="right">{{ number_format($cash_flow->aumento_disminucion_otros_activos2015,2,'.',',') }}</td>
 			</tr>
 			<tr>
 				<td colspan="2">Aumento / (Disminución) Otros Pasivos</td>
-				<td>{{$efectivo_neto_actividades_financiacion2014}}</td>
-				<td>{{$efectivo_neto_actividades_financiacion2015}}</td>
+				<td class="right">{{ number_format($cash_flow->aumento_disminucion_otros_pasivos2014,2,'.',',') }}</td>
+				<td class="right">{{ number_format($cash_flow->aumento_disminucion_otros_pasivos2015,2,'.',',') }}</td>
 			</tr>
 			<tr>
 				<td colspan="2">Capital Social</td>
-				<td>{{$flujo_caja_libre_despues_financiacion2014}}</td>
-				<td>{{$flujo_caja_libre_despues_financiacion2015}}</td>
+				<td class="right">{{ number_format($cash_flow->capital_social2014,2,'.',',') }}</td>
+				<td class="right">{{ number_format($cash_flow->capital_social2015,2,'.',',') }}</td>
 			</tr>
 			<tr>
 				<td colspan="2">Aumento / (Disminución) Patrimonio de los Accionistas</td>
-				<td>{{$flujo_caja_libre_despues_financiacion2014}}</td>
-				<td>{{$flujo_caja_libre_despues_financiacion2015}}</td>
+				<td class="right">{{ number_format($cash_flow->aumento_disminucion_patrimonio_accionistas2014,2,'.',',') }}</td>
+				<td class="right">{{ number_format($cash_flow->aumento_disminucion_patrimonio_accionistas2015,2,'.',',') }}</td>
 			</tr>
 			<tr>
 				<td colspan="2">= EFECTIVO NETO EN OTROS (6)</td>
-				<td>{{$flujo_caja_libre_despues_financiacion2014}}</td>
-				<td>{{$flujo_caja_libre_despues_financiacion2015}}</td>
+				<td class="right">{{ number_format($cash_flow->efectivo_neto_otros2014,2,'.',',') }}</td>
+				<td class="right">{{ number_format($cash_flow->efectivo_neto_otros2015,2,'.',',') }}</td>
 			</tr>
 			<tr>
 				<td colspan="2">= FLUJO DE CAJA NETO (5)+(6)=(7)</td>
-				<td>{{$flujo_caja_libre_despues_financiacion2014}}</td>
-				<td>{{$flujo_caja_libre_despues_financiacion2015}}</td>
+				<td class="right">{{ number_format($cash_flow->flujo_caja_neto_2014,2,'.',',') }}</td>
+				<td class="right">{{ number_format($cash_flow->flujo_caja_neto_2015,2,'.',',') }}</td>
 			</tr>
 			<tr>
 				<td colspan="2">SALDO INICIAL DISPONIBLE E INVERSIONES TEMPORALES</td>
-				<td>{{$flujo_caja_libre_despues_financiacion2014}}</td>
-				<td>{{$flujo_caja_libre_despues_financiacion2015}}</td>
+				<td class="right">{{ number_format($cash_flow->saldo_inicial_disponible_inv_termporales2014,2,'.',',') }}</td>
+				<td class="right">{{ number_format($cash_flow->saldo_inicial_disponible_inv_termporales2015,2,'.',',') }}</td>
 			</tr>
 			<tr>
 				<td colspan="2">SALDO FINAL DISPONIBLE E INVERSIONES TEMPORALES</td>
-				<td>{{$flujo_caja_libre_despues_financiacion2014}}</td>
-				<td>{{$flujo_caja_libre_despues_financiacion2015}}</td>
+				<td class="right">{{ number_format($cash_flow->saldo_final_disponible_inv_termporales2014,2,'.',',') }}</td>
+				<td class="right">{{ number_format($cash_flow->saldo_final_disponible_inv_termporales2015,2,'.',',') }}</td>
 			</tr>
 			<tr>
 				<td colspan="2">(AUMENTO) / DISMINUCION EN DISPONIBLE (8)</td>
-				<td>{{$flujo_caja_libre_despues_financiacion2014}}</td>
-				<td>{{$flujo_caja_libre_despues_financiacion2015}}</td>
+				<td class="right">{{ number_format($cash_flow->aumento_disminucion_disponibles_2014,2,'.',',') }}</td>
+				<td class="right">{{ number_format($cash_flow->aumento_disminucion_disponibles_2015,2,'.',',') }}</td>
 			</tr>
 		</tbody>
 	</table>
@@ -441,49 +397,49 @@
 				<td>PLAN</td>
 			</tr>			
 			<tr>
-				<td>{{ Custom\Innpulsa::getInterpretationCashFlow($answers)->definition_ebitda }}</td>
-				<td colspan="2">{{ Custom\Innpulsa::getInterpretationCashFlow($answers)->interpretation_ebitda }}</td>
-				<td>{{ Custom\Innpulsa::getInterpretationCashFlow($answers)->plan_ebitda }}</td>
+				<td>{{ $interpretation_cash_flow->definition_ebitda }}</td>
+				<td colspan="2">{{ $interpretation_cash_flow->interpretation_ebitda }}</td>
+				<td>{{ $interpretation_cash_flow->plan_ebitda }}</td>
 			</tr>
 			<tr>
-				<td>{{ Custom\Innpulsa::getInterpretationCashFlow($answers)->definition_efectivo_neto_operacional }}</td>
-				<td colspan="2">{{ Custom\Innpulsa::getInterpretationCashFlow($answers)->interpretation_efectivo_neto_operacional }}</td>
-				<td>{{ Custom\Innpulsa::getInterpretationCashFlow($answers)->plan_efectivo_neto_operacional }}</td>
+				<td>{{ $interpretation_cash_flow->definition_efectivo_neto_operacional }}</td>
+				<td colspan="2">{{ $interpretation_cash_flow->interpretation_efectivo_neto_operacional }}</td>
+				<td>{{ $interpretation_cash_flow->plan_efectivo_neto_operacional }}</td>
 			</tr>
 			<tr>
-				<td>{{ Custom\Innpulsa::getInterpretationCashFlow($answers)->definition_efectivo_actividades_inversion }}</td>
-				<td colspan="2">{{ Custom\Innpulsa::getInterpretationCashFlow($answers)->interpretation_efectivo_actividades_inversion }}</td>
-				<td>{{ Custom\Innpulsa::getInterpretationCashFlow($answers)->plan_ebitda }}</td>
+				<td>{{ $interpretation_cash_flow->definition_efectivo_actividades_inversion }}</td>
+				<td colspan="2">{{ $interpretation_cash_flow->interpretation_efectivo_actividades_inversion }}</td>
+				<td>{{ $interpretation_cash_flow->plan_ebitda }}</td>
 			</tr>
 			<tr>
-				<td>{{ Custom\Innpulsa::getInterpretationCashFlow($answers)->definition_ebitda }}</td>
-				<td colspan="2">{{ Custom\Innpulsa::getInterpretationCashFlow($answers)->interpretation_ebitda }}</td>
-				<td>{{ Custom\Innpulsa::getInterpretationCashFlow($answers)->plan_efectivo_actividades_inversion }}</td>
+				<td>{{ $interpretation_cash_flow->definition_ebitda }}</td>
+				<td colspan="2">{{ $interpretation_cash_flow->interpretation_ebitda }}</td>
+				<td>{{ $interpretation_cash_flow->plan_efectivo_actividades_inversion }}</td>
 			</tr>
 			<tr>
-				<td>{{ Custom\Innpulsa::getInterpretationCashFlow($answers)->definition_flujo_caja_libre }}</td>
-				<td colspan="2">{{ Custom\Innpulsa::getInterpretationCashFlow($answers)->interpretation_flujo_caja_libre }}</td>
-				<td>{{ Custom\Innpulsa::getInterpretationCashFlow($answers)->plan_flujo_caja_libre }}</td>
+				<td>{{ $interpretation_cash_flow->definition_flujo_caja_libre }}</td>
+				<td colspan="2">{{ $interpretation_cash_flow->interpretation_flujo_caja_libre }}</td>
+				<td>{{ $interpretation_cash_flow->plan_flujo_caja_libre }}</td>
 			</tr>
 			<tr>
-				<td>{{ Custom\Innpulsa::getInterpretationCashFlow($answers)->definition_efectivo_actividades_financiacion }}</td>
-				<td colspan="2">{{ Custom\Innpulsa::getInterpretationCashFlow($answers)->interpretation_efectivo_actividades_financiacion }}</td>
-				<td>{{ Custom\Innpulsa::getInterpretationCashFlow($answers)->plan_efectivo_actividades_financiacion }}</td>
+				<td>{{ $interpretation_cash_flow->definition_efectivo_actividades_financiacion }}</td>
+				<td colspan="2">{{ $interpretation_cash_flow->interpretation_efectivo_actividades_financiacion }}</td>
+				<td>{{ $interpretation_cash_flow->plan_efectivo_actividades_financiacion }}</td>
 			</tr>
 			<tr>
-				<td>{{ Custom\Innpulsa::getInterpretationCashFlow($answers)->definition_caja_libre_despues_financiacion }}</td>
-				<td colspan="2">{{ Custom\Innpulsa::getInterpretationCashFlow($answers)->interpretation_caja_libre_despues_financiacion }}</td>
-				<td>{{ Custom\Innpulsa::getInterpretationCashFlow($answers)->plan_caja_libre_despues_financiacion }}</td>
+				<td>{{ $interpretation_cash_flow->definition_caja_libre_despues_financiacion }}</td>
+				<td colspan="2">{{ $interpretation_cash_flow->interpretation_caja_libre_despues_financiacion }}</td>
+				<td>{{ $interpretation_cash_flow->plan_caja_libre_despues_financiacion }}</td>
 			</tr>
 			<tr>
-				<td>{{ Custom\Innpulsa::getInterpretationCashFlow($answers)->definition_efectivo_neto_otros }}</td>
-				<td colspan="2">{{ Custom\Innpulsa::getInterpretationCashFlow($answers)->interpretation_efectivo_neto_otros }}</td>
-				<td>{{ Custom\Innpulsa::getInterpretationCashFlow($answers)->plan_efectivo_neto_otros }}</td>
+				<td>{{ $interpretation_cash_flow->definition_efectivo_neto_otros }}</td>
+				<td colspan="2">{{ $interpretation_cash_flow->interpretation_efectivo_neto_otros }}</td>
+				<td>{{ $interpretation_cash_flow->plan_efectivo_neto_otros }}</td>
 			</tr>
 			<tr>
-				<td>{{ Custom\Innpulsa::getInterpretationCashFlow($answers)->definition_flujo_caja_neto }}</td>
-				<td colspan="2">{{ Custom\Innpulsa::getInterpretationCashFlow($answers)->interpretation_flujo_caja_neto }}</td>
-				<td>{{ Custom\Innpulsa::getInterpretationCashFlow($answers)->plan_flujo_caja_neto }}</td>
+				<td>{{ $interpretation_cash_flow->definition_flujo_caja_neto }}</td>
+				<td colspan="2">{{ $interpretation_cash_flow->interpretation_flujo_caja_neto }}</td>
+				<td>{{ $interpretation_cash_flow->plan_flujo_caja_neto }}</td>
 			</tr>			
 		</tbody>
 	</table>
@@ -505,87 +461,87 @@
 			</tr>
 			<tr>
 				<td colspan="2">Evolución de Ventas</td>
-				<td>{{ Custom\Innpulsa::getFinancialReasons($answers)->evolucion_ventas2014 }}</td>
-				<td>{{ Custom\Innpulsa::getFinancialReasons($answers)->evolucion_ventas2015 }}</td>
+				<td class="right">{{ number_format($financial_reasons->evolucion_ventas2014,2,'.',',')."%" }}</td>
+				<td class="right">{{ number_format($financial_reasons->evolucion_ventas2015,2,'.',',')."%" }}</td>
 			</tr>
 			<tr>
 				<td colspan="2">Evolución EBITDA</td>
-				<td>{{ Custom\Innpulsa::getFinancialReasons($answers)->evolucion_ebitda2014 }}</td>
-				<td>{{ Custom\Innpulsa::getFinancialReasons($answers)->evolucion_ebitda2015 }}</td>
+				<td class="right">{{ number_format($financial_reasons->evolucion_ebitda2014,2,'.',',')."%" }}</td>
+				<td class="right">{{ number_format($financial_reasons->evolucion_ebitda2015,2,'.',',')."%" }}</td>
 			</tr>
 			<tr>
 				<td colspan="2">CAPEX / Ventas</td>
-				<td>{{ Custom\Innpulsa::getFinancialReasons($answers)->capex_ventas2014 }}</td>
-				<td>{{ Custom\Innpulsa::getFinancialReasons($answers)->capex_ventas2015 }}</td>
+				<td class="right">{{ number_format($financial_reasons->capex_ventas2014,2,'.',',')."%" }}</td>
+				<td class="right">{{ number_format($financial_reasons->capex_ventas2015,2,'.',',')."%" }}</td>
 			</tr>
 			<tr>
 				<td colspan="2">ROA</td>
-				<td>{{ Custom\Innpulsa::getFinancialReasons($answers)->roa2014 }}</td>
-				<td>{{ Custom\Innpulsa::getFinancialReasons($answers)->roa2015 }}</td>
+				<td class="right">{{ number_format($financial_reasons->roa2014,2,'.',',')."%" }}</td>
+				<td class="right">{{ number_format($financial_reasons->roa2015,2,'.',',')."%" }}</td>
 			</tr>
 			<tr>
 				<td colspan="2">ROE</td>
-				<td>{{ Custom\Innpulsa::getFinancialReasons($answers)->roe2014 }}</td>
-				<td>{{ Custom\Innpulsa::getFinancialReasons($answers)->roe2015 }}</td>
+				<td class="right">{{ number_format($financial_reasons->roe2014,2,'.',',')."%" }}</td>
+				<td class="right">{{ number_format($financial_reasons->roe2015,2,'.',',')."%" }}</td>
 			</tr>
 			<tr>
 				<td colspan="4">ENDEUDAMIENTO</td>
 			</tr>
 			<tr>
 				<td colspan="2">Grado de Endeudamiento (Total Pasivo / Total Activo)</td>
-				<td>{{ Custom\Innpulsa::getFinancialReasons($answers)->grado_endeudamiento2014 }}</td>
-				<td>{{ Custom\Innpulsa::getFinancialReasons($answers)->grado_endeudamiento2015 }}</td>
+				<td class="right">{{ number_format($financial_reasons->grado_endeudamiento2014,2,'.',',')."%" }}</td>
+				<td class="right">{{ number_format($financial_reasons->grado_endeudamiento2015,2,'.',',')."%" }}</td>
 			</tr>
 			<tr>
 				<td colspan="2">Obligaciones Financieras / Ventas</td>
-				<td>{{ Custom\Innpulsa::getFinancialReasons($answers)->obligaciones_financieras_ventas2014 }}</td>
-				<td>{{ Custom\Innpulsa::getFinancialReasons($answers)->obligaciones_financieras_ventas2015 }}</td>
+				<td class="right">{{ number_format($financial_reasons->obligaciones_financieras_ventas2014,2,'.',',') }}</td>
+				<td class="right">{{ number_format($financial_reasons->obligaciones_financieras_ventas2015,2,'.',',') }}</td>
 			</tr>
 			<tr>
 				<td colspan="2">Obligaciones Financieras / EBITDA</td>
-				<td>{{ Custom\Innpulsa::getFinancialReasons($answers)->obligaciones_financieras_ebitda2014 }}</td>
-				<td>{{ Custom\Innpulsa::getFinancialReasons($answers)->obligaciones_financieras_ebitda2015 }}</td>
+				<td class="right">{{ number_format($financial_reasons->obligaciones_financieras_ebitda2014,2,'.',',') }}</td>
+				<td class="right">{{ number_format($financial_reasons->obligaciones_financieras_ebitda2015,2,'.',',') }}</td>
 			</tr>
 			<tr>
 				<td colspan="4">Cobertura Deuda</td>
 			</tr>
 			<tr>
 				<td colspan="2">Ebitda / Gastos Financieros</td>
-				<td>{{ Custom\Innpulsa::getFinancialReasons($answers)->ebitda_gastos_financieros2014 }}</td>
-				<td>{{ Custom\Innpulsa::getFinancialReasons($answers)->ebitda_gastos_financieros2015 }}</td>
+				<td class="right">{{ number_format($financial_reasons->ebitda_gastos_financieros2014,2,'.',',') }}</td>
+				<td class="right">{{ number_format($financial_reasons->ebitda_gastos_financieros2015,2,'.',',') }}</td>
 			</tr>
 			<tr>
 				<td colspan="2">Ebitda / (Total Deuda CP + Gastos Financieros)</td>
-				<td>{{ Custom\Innpulsa::getFinancialReasons($answers)->ebitda_gastos_tdcp_gf2014 }}</td>
-				<td>{{ Custom\Innpulsa::getFinancialReasons($answers)->ebitda_gastos_tdcp_gf2015 }}</td>
+				<td class="right">{{ number_format($financial_reasons->ebitda_gastos_tdcp_gf2014,2,'.',',') }}</td>
+				<td class="right">{{ number_format($financial_reasons->ebitda_gastos_tdcp_gf2015,2,'.',',') }}</td>
 			</tr>
 			<tr>
 				<td colspan="2">Flujo Caja Libre / Gastos Financieros</td>
-				<td>{{ Custom\Innpulsa::getFinancialReasons($answers)->flujo_caja_libre2014 }}</td>
-				<td>{{ Custom\Innpulsa::getFinancialReasons($answers)->flujo_caja_libre2015 }}</td>
+				<td class="right">{{ number_format($financial_reasons->flujo_caja_libre2014,2,'.',',') }}</td>
+				<td class="right">{{ number_format($financial_reasons->flujo_caja_libre2015,2,'.',',') }}</td>
 			</tr>
 			<tr>
 				<td colspan="4">ACTIVIDAD</td>
 			</tr>
 			<tr>
 				<td colspan="2">Días Plazo Cobro (Cartera)</td>
-				<td>{{ Custom\Innpulsa::getFinancialReasons($answers)->dias_plazo_cobro2014 }}</td>
-				<td>{{ Custom\Innpulsa::getFinancialReasons($answers)->dias_plazo_cobro2015 }}</td>
+				<td class="right">{{ number_format($financial_reasons->dias_plazo_cobro2014,2,'.',',')." días" }}</td>
+				<td class="right">{{ number_format($financial_reasons->dias_plazo_cobro2015,2,'.',',')." días" }}</td>
 			</tr>
 			<tr>
 				<td colspan="2">Días de Inventarios</td>
-				<td>{{ Custom\Innpulsa::getFinancialReasons($answers)->dias_inventario2014 }}</td>
-				<td>{{ Custom\Innpulsa::getFinancialReasons($answers)->dias_inventario2015 }}</td>
+				<td class="right">{{ number_format($financial_reasons->dias_inventario2014,2,'.',',')." días" }}</td>
+				<td class="right">{{ number_format($financial_reasons->dias_inventario2015,2,'.',',')." días" }}</td>
 			</tr>
 			<tr>
 				<td colspan="2">Días Plazo Pago (Proveedores)</td>
-				<td>{{ Custom\Innpulsa::getFinancialReasons($answers)->dias_plazo_pago2014 }}</td>
-				<td>{{ Custom\Innpulsa::getFinancialReasons($answers)->dias_plazo_pago2015 }}</td>
+				<td class="right">{{ number_format($financial_reasons->dias_plazo_pago2014,2,'.',',')." días" }}</td>
+				<td class="right">{{ number_format($financial_reasons->dias_plazo_pago2015,2,'.',',')." días" }}</td>
 			</tr>
 			<tr>
 				<td colspan="2">Ciclo Operacional</td>
-				<td>{{ Custom\Innpulsa::getFinancialReasons($answers)->ciclo_operacional2014 }}</td>
-				<td>{{ Custom\Innpulsa::getFinancialReasons($answers)->ciclo_operacional2015 }}</td>
+				<td class="right">{{ number_format($financial_reasons->ciclo_operacional2014,2,'.',',')." días" }}</td>
+				<td class="right">{{ number_format($financial_reasons->ciclo_operacional2015,2,'.',',')." días" }}</td>
 			</tr>
 		</tbody>
 	</table>
@@ -605,74 +561,74 @@
 				<td>PLAN</td>
 			</tr>			
 			<tr>
-				<td>{{ Custom\Innpulsa::getInterpretationFinancialReasons($answers)->concepto_interpretacion_evluacion_ventas }}</td>
-				<td colspan="2">{{ Custom\Innpulsa::getInterpretationFinancialReasons($answers)->interpretacion_evluacion_ventas }}</td>
-				<td>{{ Custom\Innpulsa::getInterpretationFinancialReasons($answers)->plan_interpretacion_evluacion_ventas }}</td>
+				<td>{{ $interpretation_financial_reasons->concepto_interpretacion_evluacion_ventas }}</td>
+				<td colspan="2">{{ $interpretation_financial_reasons->interpretacion_evluacion_ventas }}</td>
+				<td>{{ $interpretation_financial_reasons->plan_interpretacion_evluacion_ventas }}</td>
 			</tr>
 			<tr>
-				<td>{{ Custom\Innpulsa::getInterpretationFinancialReasons($answers)->concepto_evolucion_ebitda }}</td>
-				<td colspan="2">{{ Custom\Innpulsa::getInterpretationFinancialReasons($answers)->interpretacion_evolucion_ebitda }}</td>
-				<td>{{ Custom\Innpulsa::getInterpretationFinancialReasons($answers)->plan_interpretacion_evolucion_ebitda }}</td>
+				<td>{{ $interpretation_financial_reasons->concepto_evolucion_ebitda }}</td>
+				<td colspan="2">{{ $interpretation_financial_reasons->interpretacion_evolucion_ebitda }}</td>
+				<td>{{ $interpretation_financial_reasons->plan_interpretacion_evolucion_ebitda }}</td>
 			</tr>
 			<tr>
-				<td>{{ Custom\Innpulsa::getInterpretationFinancialReasons($answers)->concepto_roa }}</td>
-				<td colspan="2">{{ Custom\Innpulsa::getInterpretationFinancialReasons($answers)->interpretacion_roa }}</td>
-				<td>{{ Custom\Innpulsa::getInterpretationFinancialReasons($answers)->plan_roa }}</td>
+				<td>{{ $interpretation_financial_reasons->concepto_roa }}</td>
+				<td colspan="2">{{ $interpretation_financial_reasons->interpretacion_roa }}</td>
+				<td>{{ $interpretation_financial_reasons->plan_roa }}</td>
 			</tr>
 			<tr>
-				<td>{{ Custom\Innpulsa::getInterpretationFinancialReasons($answers)->concepto_roe }}</td>
-				<td colspan="2">{{ Custom\Innpulsa::getInterpretationFinancialReasons($answers)->interpretacion_roe }}</td>
-				<td>{{ Custom\Innpulsa::getInterpretationFinancialReasons($answers)->plan_roe }}</td>
+				<td>{{ $interpretation_financial_reasons->concepto_roe }}</td>
+				<td colspan="2">{{ $interpretation_financial_reasons->interpretacion_roe }}</td>
+				<td>{{ $interpretation_financial_reasons->plan_roe }}</td>
 			</tr>
 			<tr>
-				<td>{{ Custom\Innpulsa::getInterpretationFinancialReasons($answers)->concepto_grado_endeudamiento }}</td>
-				<td colspan="2">{{ Custom\Innpulsa::getInterpretationFinancialReasons($answers)->interpretacion_grado_endeudamiento }}</td>
-				<td>{{ Custom\Innpulsa::getInterpretationFinancialReasons($answers)->plan_grado_endeudamiento }}</td>
+				<td>{{ $interpretation_financial_reasons->concepto_grado_endeudamiento }}</td>
+				<td colspan="2">{{ $interpretation_financial_reasons->interpretacion_grado_endeudamiento }}</td>
+				<td>{{ $interpretation_financial_reasons->plan_grado_endeudamiento }}</td>
 			</tr>
 			<tr>
-				<td>{{ Custom\Innpulsa::getInterpretationFinancialReasons($answers)->concepto_obligaciones_financieras_ventas }}</td>
-				<td colspan="2">{{ Custom\Innpulsa::getInterpretationFinancialReasons($answers)->interpretacion_obligaciones_financieras_ventas }}</td>
-				<td>{{ Custom\Innpulsa::getInterpretationFinancialReasons($answers)->plan_obligaciones_financieras_ventas }}</td>
+				<td>{{ $interpretation_financial_reasons->concepto_obligaciones_financieras_ventas }}</td>
+				<td colspan="2">{{ $interpretation_financial_reasons->interpretacion_obligaciones_financieras_ventas }}</td>
+				<td>{{ $interpretation_financial_reasons->plan_obligaciones_financieras_ventas }}</td>
 			</tr>
 			<tr>
-				<td>{{ Custom\Innpulsa::getInterpretationFinancialReasons($answers)->concepto_obligaciones_financieras_ebitda }}</td>
-				<td colspan="2">{{ Custom\Innpulsa::getInterpretationFinancialReasons($answers)->interpretacion_obligaciones_financieras_ebitda }}</td>
-				<td>{{ Custom\Innpulsa::getInterpretationFinancialReasons($answers)->plan_obligaciones_financieras_ebitda }}</td>
+				<td>{{ $interpretation_financial_reasons->concepto_obligaciones_financieras_ebitda }}</td>
+				<td colspan="2">{{ $interpretation_financial_reasons->interpretacion_obligaciones_financieras_ebitda }}</td>
+				<td>{{ $interpretation_financial_reasons->plan_obligaciones_financieras_ebitda }}</td>
 			</tr>
 			<tr>
-				<td>{{ Custom\Innpulsa::getInterpretationFinancialReasons($answers)->concepto_ebitda_gf }}</td>
-				<td colspan="2">{{ Custom\Innpulsa::getInterpretationFinancialReasons($answers)->interpretacion_ebitda_gf }}</td>
-				<td>{{ Custom\Innpulsa::getInterpretationFinancialReasons($answers)->plan_ebitda_gf }}</td>
+				<td>{{ $interpretation_financial_reasons->concepto_ebitda_gf }}</td>
+				<td colspan="2">{{ $interpretation_financial_reasons->interpretacion_ebitda_gf }}</td>
+				<td>{{ $interpretation_financial_reasons->plan_ebitda_gf }}</td>
 			</tr>
 			<tr>
-				<td>{{ Custom\Innpulsa::getInterpretationFinancialReasons($answers)->concepto_ebitda_gf_dt }}</td>
-				<td colspan="2">{{ Custom\Innpulsa::getInterpretationFinancialReasons($answers)->interpretacion_ebitda_gf_dt }}</td>
-				<td>{{ Custom\Innpulsa::getInterpretationFinancialReasons($answers)->plan_ebitda_gf_dt }}</td>
+				<td>{{ $interpretation_financial_reasons->concepto_ebitda_gf_dt }}</td>
+				<td colspan="2">{{ $interpretation_financial_reasons->interpretacion_ebitda_gf_dt }}</td>
+				<td>{{ $interpretation_financial_reasons->plan_ebitda_gf_dt }}</td>
 			</tr>
 			<tr>
-				<td>{{ Custom\Innpulsa::getInterpretationFinancialReasons($answers)->concepto_flujo_caja_libre }}</td>
-				<td colspan="2">{{ Custom\Innpulsa::getInterpretationFinancialReasons($answers)->interpretacion_flujo_caja_libre }}</td>
-				<td>{{ Custom\Innpulsa::getInterpretationFinancialReasons($answers)->plan_flujo_caja_libre }}</td>
+				<td>{{ $interpretation_financial_reasons->concepto_flujo_caja_libre }}</td>
+				<td colspan="2">{{ $interpretation_financial_reasons->interpretacion_flujo_caja_libre }}</td>
+				<td>{{ $interpretation_financial_reasons->plan_flujo_caja_libre }}</td>
 			</tr>
 			<tr>
-				<td>{{ Custom\Innpulsa::getInterpretationFinancialReasons($answers)->concepto_dias_plazo_cobro }}</td>
-				<td colspan="2">{{ Custom\Innpulsa::getInterpretationFinancialReasons($answers)->interpretacion_dias_plazo_cobro }}</td>
-				<td>{{ Custom\Innpulsa::getInterpretationFinancialReasons($answers)->plan_dias_plazo_cobro }}</td>
+				<td>{{ $interpretation_financial_reasons->concepto_dias_plazo_cobro }}</td>
+				<td colspan="2">{{ $interpretation_financial_reasons->interpretacion_dias_plazo_cobro }}</td>
+				<td>{{ $interpretation_financial_reasons->plan_dias_plazo_cobro }}</td>
 			</tr>
 			<tr>
-				<td>{{ Custom\Innpulsa::getInterpretationFinancialReasons($answers)->concepto_dias_inventario }}</td>
-				<td colspan="2">{{ Custom\Innpulsa::getInterpretationFinancialReasons($answers)->interpretacion_dias_inventario }}</td>
-				<td>{{ Custom\Innpulsa::getInterpretationFinancialReasons($answers)->plan_dias_inventario }}</td>
+				<td>{{ $interpretation_financial_reasons->concepto_dias_inventario }}</td>
+				<td colspan="2">{{ $interpretation_financial_reasons->interpretacion_dias_inventario }}</td>
+				<td>{{ $interpretation_financial_reasons->plan_dias_inventario }}</td>
 			</tr>
 			<tr>
-				<td>{{ Custom\Innpulsa::getInterpretationFinancialReasons($answers)->concepto_dias_plazo_pago }}</td>
-				<td colspan="2">{{ Custom\Innpulsa::getInterpretationFinancialReasons($answers)->interpretacion_dias_plazo_pago }}</td>
-				<td>{{ Custom\Innpulsa::getInterpretationFinancialReasons($answers)->plan_dias_plazo_pago }}</td>
+				<td>{{ $interpretation_financial_reasons->concepto_dias_plazo_pago }}</td>
+				<td colspan="2">{{ $interpretation_financial_reasons->interpretacion_dias_plazo_pago }}</td>
+				<td>{{ $interpretation_financial_reasons->plan_dias_plazo_pago }}</td>
 			</tr>
 			<tr>
-				<td>{{ Custom\Innpulsa::getInterpretationFinancialReasons($answers)->concepto_ciclo_operacional }}</td>
-				<td colspan="2">{{ Custom\Innpulsa::getInterpretationFinancialReasons($answers)->interpretacion_ciclo_operacional }}</td>
-				<td>{{ Custom\Innpulsa::getInterpretationFinancialReasons($answers)->plan_ciclo_operacional }}</td>
+				<td>{{ $interpretation_financial_reasons->concepto_ciclo_operacional }}</td>
+				<td colspan="2">{{ $interpretation_financial_reasons->interpretacion_ciclo_operacional }}</td>
+				<td>{{ $interpretation_financial_reasons->plan_ciclo_operacional }}</td>
 			</tr>
 		</tbody>
 	</table>
