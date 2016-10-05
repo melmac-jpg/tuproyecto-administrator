@@ -593,32 +593,32 @@ class Innpulsa
 
         $interpretation_financial_reasons->concepto_interpretacion_evluacion_ventas = "Evolución de Ventas";        
         if($financial_reasons->evolucion_ventas2015 > 0){
-            $interpretation_financial_reasons->interpretacion_evluacion_ventas = "Para ".$date." existe un crecimiento en ventas del ".number_format(($financial_reasons->evolucion_ventas2015)*100,2,'.',',')."%";
+            $interpretation_financial_reasons->interpretacion_evluacion_ventas = "Para ".$date." existe un crecimiento en ventas del ".number_format($financial_reasons->evolucion_ventas2015,2,'.',',')."%";
         }
         else{
-            $interpretation_financial_reasons->interpretacion_evluacion_ventas = "Para ".$date." existe una disminución de las ventas del ".number_format(($financial_reasons->evolucion_ventas2015)*100,2,'.',',')."%";
+            $interpretation_financial_reasons->interpretacion_evluacion_ventas = "Para ".$date." existe una disminución de las ventas del ".number_format($financial_reasons->evolucion_ventas2015,2,'.',',')."%";
         }
         $interpretation_financial_reasons->plan_interpretacion_evluacion_ventas = "OPERATIVO";        
 
         $interpretation_financial_reasons->concepto_evolucion_ebitda = "Evolución EBITDA";
         if($financial_reasons->evolucion_ebitda2015 > 0){
-            $interpretation_financial_reasons->interpretacion_evolucion_ebitda = "Para ".$date." existe un crecimiento en el ebitda de ".number_format(($financial_reasons->evolucion_ebitda2015)*100,2,'.',',')."%";
+            $interpretation_financial_reasons->interpretacion_evolucion_ebitda = "Para ".$date." existe un crecimiento en el ebitda de ".number_format($financial_reasons->evolucion_ebitda2015,2,'.',',')."%";
         }
         else{
-            $interpretation_financial_reasons->interpretacion_evolucion_ebitda = "Para ".$date." existe una disminución del ebitda en ".number_format(($financial_reasons->evolucion_ebitda2015)*100,2,'.',',')."%";
+            $interpretation_financial_reasons->interpretacion_evolucion_ebitda = "Para ".$date." existe una disminución del ebitda en ".number_format($financial_reasons->evolucion_ebitda2015,2,'.',',')."%";
         }        
         $interpretation_financial_reasons->plan_interpretacion_evolucion_ebitda = "OPERATIVO";
     
         $interpretation_financial_reasons->concepto_roa = "ROA";
-        $interpretation_financial_reasons->interpretacion_roa = "Para ".$date." hubo una rentabilidad de ".number_format(($financial_reasons->roa2015)*100,2,'.',',')."% con respecto al activo total de la empresa.";
+        $interpretation_financial_reasons->interpretacion_roa = "Para ".$date." hubo una rentabilidad de ".number_format($financial_reasons->roa2015,2,'.',',')."% con respecto al activo total de la empresa.";
         $interpretation_financial_reasons->plan_roa = "OPERATIVO";
         
         $interpretation_financial_reasons->concepto_roe = "ROE";        
-        $interpretation_financial_reasons->interpretacion_roe = "Para ".$date." hubo una rentabilidad de ".number_format(($financial_reasons->roe2015)*100,2,'.',',')."% del patrimonio de la empresa.";
+        $interpretation_financial_reasons->interpretacion_roe = "Para ".$date." hubo una rentabilidad de ".number_format($financial_reasons->roe2015,2,'.',',')."% del patrimonio de la empresa.";
         $interpretation_financial_reasons->plan_roe = "OPERATIVO";
 
         $interpretation_financial_reasons->concepto_grado_endeudamiento = "Grado de Endeudamiento (Total Pasivo / Total Activo)";        
-        $interpretation_financial_reasons->interpretacion_grado_endeudamiento = "Para ".$date." el nivel de endeudamiento de la empresa es de ".number_format(($financial_reasons->grado_endeudamiento2015)*100,2,'.',',')."%";
+        $interpretation_financial_reasons->interpretacion_grado_endeudamiento = "Para ".$date." el nivel de endeudamiento de la empresa es de ".number_format($financial_reasons->grado_endeudamiento2015,2,'.',',')."%";
         $interpretation_financial_reasons->plan_grado_endeudamiento = "OPERATIVO";        
 
         $interpretation_financial_reasons->concepto_obligaciones_financieras_ventas = "Obligaciones Financieras / Ventas";        

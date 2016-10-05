@@ -224,8 +224,8 @@
 			</tr>
 			<tr>
 				<td colspan="2">EBITDA</td>
-				<td>{{ number_format($answers->where('question_id', 1393)->where('option_code_x', 1857)->where('option_code_y', 1934)->first()->answer,2,'.',',') }}</td>
-				<td>{{ number_format($answers->where('question_id', 1393)->where('option_code_x', 1858)->where('option_code_y', 1934)->first()->answer,2,'.',',') }}</td>
+				<td class="right">{{ number_format($answers->where('question_id', 1393)->where('option_code_x', 1857)->where('option_code_y', 1934)->first()->answer,2,'.',',') }}</td>
+				<td class="right">{{ number_format($answers->where('question_id', 1393)->where('option_code_x', 1858)->where('option_code_y', 1934)->first()->answer,2,'.',',') }}</td>
 			</tr>
 			<tr>
 				<td colspan="2">(Aumento) / Disminución Cartera</td>				
