@@ -114,6 +114,7 @@ app || (app = {});
             this.programDetailView = new app.ProgramDetailView({ model: this.programModel, parameters: parameters });
             this.programModel.fetch();
         }
+
     }) );
 
 })(jQuery, this, this.document);

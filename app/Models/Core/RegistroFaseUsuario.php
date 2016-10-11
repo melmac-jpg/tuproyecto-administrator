@@ -8,6 +8,7 @@ use DB, Auth, Input, Validator;
 
 use App\Models;
 
+use TuProyecto;
 use App\Models\Seguridad\Usuario;
 
 class RegistroFaseUsuario extends Model
@@ -43,7 +44,7 @@ class RegistroFaseUsuario extends Model
         $participants = [];
         $query = Fase::query();
 
-        $query->select('registro.codigo_usuario', 'convocatoria.codigo_convocatoria','codigo_orientacion_convocatoria',
+        $query->select('encuesta.url_encuesta','registro.codigo_fase','registro.visualizacion_usuario', 'registro.codigo_usuario', 'convocatoria.codigo_convocatoria','codigo_orientacion_convocatoria',
             DB::raw("(CASE convocatoria.codigo_orientacion_convocatoria WHEN ".OrientacionConvocatoria::getOrientation('user')." THEN person.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '') ELSE entity.nombre_usuario END) as nombre_entidad"),
 
             // Person data
@@ -63,6 +64,8 @@ class RegistroFaseUsuario extends Model
 
         $query->leftJoin('core.persona', 'person.codigo_usuario', '=', 'persona.codigo_usuario');
         $query->join('core.convocatoria', 'fase.codigo_convocatoria', '=', 'convocatoria.codigo_convocatoria');
+
+        $query->leftJoin('core.encuesta', 'convocatoria.codigo_encuesta', '=', 'encuesta.codigo_encuesta');
 
         $query->join('core.convocatoria_institucion', function($join) {
             $join->on('convocatoria.codigo_convocatoria', '=', 'convocatoria_institucion.codigo_convocatoria')
@@ -104,12 +107,16 @@ class RegistroFaseUsuario extends Model
     public static function buildParticipant($partcipant)
     {
         $object = new \stdClass();
-        $object->codigo_usuario = $partcipant->codigo_usuario;
+        $object->codigo_usuario = TuProyecto::encryptSrcParams([$partcipant->codigo_usuario]);
         $object->codigo_convocatoria = $partcipant->codigo_convocatoria;
         $object->nombre_usuario = $partcipant->nombre_usuario;
         $object->correo_electronico = $partcipant->correo_electronico;
         $object->nombre_entidad = $partcipant->nombre_entidad;
         $object->codigo_orientacion_convocatoria = $partcipant->codigo_orientacion_convocatoria;
+        $object->visualizacion_usuario = $partcipant->visualizacion_usuario;
+        $object->url_encuesta = $partcipant->url_encuesta;
+        $object->codigo_fase = TuProyecto::encryptSrcParams([$partcipant->codigo_fase]);
+
         $object->owner =  Auth::check() && Auth::user()->codigo_usuario == $partcipant->codigo_usuario ? true : false;
 
         return $object;

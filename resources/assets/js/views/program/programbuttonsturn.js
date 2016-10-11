@@ -1,6 +1,6 @@
 /**
-* Class SendEmailView extends of Backbone View
-* @author TuProyecto || Desarrolladora : @xindykatalina
+* Class TurnButtonsView extends of Backbone View
+* @author TuProyecto || Desarrollador : @xindykatalina
 * @link http://TuProyecto.com
 */
 
@@ -9,56 +9,53 @@ app || (app = {});
 
 (function ($, window, document, undefined) {
 
-    app.SendEmailView = Backbone.View.extend({
-
-        el: '#modal-base-sendmail-tp',
-        template: _.template( ($('#send-email-tpl').html() || '') ),
+    app.TurnButtonsView = Backbone.View.extend({
+        className: 'icons-connect',
+        template: _.template( ($('#turn-buttons-tpl').html() || '') ),
+        events: {
+            'click .confirm-turn': 'onConfirm'
+        },
         parameters: {
-        	'titleConfirm': ''
+            visualizacion_usuario: ''
         },
 
         /**
         * Constructor Method
         */
-        initialize : function(opts) {	
-        	// extends attributtes
-        	_.extend( this.parameters, opts.parameters );
+        initialize : function(opts) {
 
-            this.configAlert = {
-                'wrapper': '#main-wrap',
-                'closeTime': 6000,
-                'speedOpen': 500,
-                'speedClose': 500
+            if ( opts !== undefined && _.isObject(opts.parameters) ) {
+                this.parameters = $.extend({},this.parameters, opts.parameters);
             };
 
-        	// Init Attributes
+            // Events Listener
+            this.listenTo( this.model, 'change', this.render );
+            this.listenTo( this.model, 'request', this.loadSpinner );
+            this.listenTo( this.model, 'sync', this.responseServer );
+
+            // Render
+            this.render();
         },
 
         /*
         * Render View Element
         */
         render: function() {
-        	var attributes = {};
-
-            this.$el.find('.content-modal').html( this.template(this.model.toJSON()) );
-            // // Change modal title
-            this.$el.find('.inner-title-modal').html( this.parameters['titleConfirm'] );
-            this.$el.modal('show');
-
-        	// delegate events
-        	$(this.el).off();
-            this.delegateEvents({
-                'submit #form-email-user': 'onConfirm',
-                'click .cancel-action': 'onCancel',
-            	'click .ui-pnotify-action-button': 'onCancel',
-
-            });
+            var attributes = this.model.toJSON();
+            this.$el.html( this.template(attributes) );
 
             return this;
         },
 
         /**
-        * Project Close Confirm
+        * Load spinner on the request
+        */
+        loadSpinner: function ( target, xhr, opts ) {
+            window.Misc.setSpinner( this.$el );
+        },
+
+        /**
+        * Notification Close Confirm
         */
         onConfirm: function (e) {
 
@@ -66,10 +63,13 @@ app || (app = {});
 
             var _this = this;
 
+            turn = $(e.currentTarget).data('turn');
+
+            var msg = turn == true ? 'activar' : 'desactivar';
             (new PNotify({
-                title: 'Confirmación envío email',
-                text: '¿Estas seguro?',
-                icon: 'fa fa-envelope-o',
+                title: 'Confirmación',
+                text: '¿Estas seguro de '+msg+' la visualización?',
+                icon: 'glyphicon glyphicon-question-sign',
                 type: "info",
                 hide: false,
                 addclass: 'dark',
@@ -88,7 +88,7 @@ app || (app = {});
             })).get().on('pnotify.confirm', function() {
                 _this.onSendEmail(e);
             }).on('pnotify.cancel', function() {
-                _this.onCancel();
+                // 
             });
         },
 
@@ -98,17 +98,26 @@ app || (app = {});
         onSendEmail: function (e) {
 
             e.preventDefault();
-            var data = window.Misc.formToJson( e.target );
-
-            $.post(document.url + Route.route('convocatoria.reporte.store'), data, this.onSuccessEmail);
-            this.$el.modal('hide');
+            var data = { 
+                turn: $(e.currentTarget).data('turn'), 
+                correo: this.parameters['correo'],
+                codigo_usuario: this.parameters['codigo_usuario'],
+                codigo_fase: this.parameters['codigo_fase']
+            }
+            this.model.save( data, {patch: true, wait:true} );
         },
 
         /**
-        * success event for email User
+        * response server
         * @param Object res
         */
-        onSuccessEmail: function (resp) {
+        responseServer: function ( model, resp, opts) {
+
+            //complete proccess
+            window.Misc.removeSpinner({
+                'wrap': this.$el,
+                'direct': false
+            });
 
             var _this = this;
 
@@ -135,9 +144,10 @@ app || (app = {});
                     new PNotify({
                         title: 'Estado...',
                         text:  txt,
-                        icon: 'glyphicon glyphicon-envelope',
-                        type: 'success'
-                    });
+                        type: 'success',
+                        addclass: "stack-custom2"
+
+                    });   
                 }else{
                    new PNotify({
                         title: 'Oh No!',
@@ -145,14 +155,7 @@ app || (app = {});
                     });
                 }
             } 
-        },
-
-        /**
-        * hide modal
-        */
-        onCancel: function (e) {
-            this.$el.modal('hide');
         }
-   });
+    });    
 
 })(jQuery, this, this.document);

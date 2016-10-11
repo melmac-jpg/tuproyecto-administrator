@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Models\core;
+namespace App\Models\Core;
 
 use Illuminate\Database\Eloquent\Model;
 
@@ -19,5 +19,14 @@ class PreguntaEncuesta extends Model
 		    case 'matrix': return 5;
 			default: return 'Not type question identified';
 		endswitch;
+    }
+
+   	/**
+	 * Defining Relations
+	*/
+
+    public function choices()
+    {
+        return $this->hasMany('App\Models\Core\OpcionPreguntaEncuesta', 'codigo_pregunta_encuesta', 'codigo_pregunta_encuesta');
     }
 }

@@ -3,12 +3,55 @@
 namespace App\Models\Core;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Collection;
+
+use App\Models\Core\Estado, App\Models\Core\PreguntaEncuesta;
 
 class RespuestaEncuesta extends Model
 {
     protected $table = 'core.respuesta_encuesta';
 
     protected $primaryKey = 'codigo_respuesta_encuesta';
+
+    public static function buildAnswer(Collection $arAnswers, $tipo_pregunta, $codigo_pregunta)
+    {       
+        $respuesta = null;
+        switch ($tipo_pregunta) {
+            case PreguntaEncuesta::getTypeQuestion('open'):
+                $filter = $arAnswers->where('codigo_pregunta_encuesta', $codigo_pregunta)->first();
+                $respuesta = $filter['texto_respuesta_encuesta'];
+            break;
+
+            case PreguntaEncuesta::getTypeQuestion('single'):
+                $filter = $arAnswers->where('codigo_pregunta_encuesta', $codigo_pregunta)->first();
+                $respuesta = $filter['codigo_opcion_encuesta'];
+            break;
+
+            case PreguntaEncuesta::getTypeQuestion('multiple'):
+                $answers = [];
+                $filter = $arAnswers->where('codigo_pregunta_encuesta', $codigo_pregunta);
+                foreach ($filter as $answer) {
+                    $answers[] = $answer->codigo_opcion_encuesta;
+                }
+                $respuesta = $answers;
+            break;
+
+            case PreguntaEncuesta::getTypeQuestion('upload'):
+                $filter = $arAnswers->where('codigo_pregunta_encuesta', $codigo_pregunta)->first();
+                $respuesta = $filter['texto_respuesta_encuesta'];
+            break;
+
+            case PreguntaEncuesta::getTypeQuestion('matriz'):
+                $answers = [];
+                $filter = $arAnswers->where('codigo_pregunta_encuesta', $codigo_pregunta);
+                foreach ($filter as $answer) {
+                    $answers["{$answer->codigo_opcion_encuesta}_{$answer->cor_codigo_opcion_encuesta}"] = $answer->texto_respuesta_encuesta;
+                }
+                $respuesta = $answers;
+            break;
+        }
+        return $respuesta;
+    }
 
     public static function getUserResponseSurvey($user_code, $survey_code){
     	return RespuestaEncuesta::select(

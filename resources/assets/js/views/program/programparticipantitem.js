@@ -15,7 +15,7 @@ app || (app = {});
         template: _.template( ($('#participant-program-item-tpl').html() || '') ),
         templateMail: _.template( ($('#send-email-tpl').html() || '') ),
         events: {
-            'click .modal-email': 'onModalSendEmail',
+            // 
         },
         parameters: {
             dataFilter: {}
@@ -32,10 +32,11 @@ app || (app = {});
             }
 
             //Init Attributes
-            this.$modalSendmail = $('#modal-base-sendmail-tp');
+            this.reportProgramModel = new app.ReportProgramModel();
 
             // Events Listener
             this.listenTo( this.model, "change", this.render );
+            this.listenTo( this.model, "change:visualizacion_usuario", this.render );
             this.listenTo( this.model, 'sync', this.responseServer );
         },
 
@@ -48,10 +49,17 @@ app || (app = {});
             attributes.dataFilter = this.parameters['dataFilter'];
             this.$el.html( this.template(attributes) )
 
-            this.sendEmailView = new app.SendEmailView({
-                model:this.model,
+            this.buttonsTurn = this.$('#buttons-turn');
+            
+            this.reportProgramModel.set({'visualizacion_usuario': this.model.get('visualizacion_usuario')});
+
+            this.turnoffon = new app.TurnButtonsView({
+                el: this.buttonsTurn,
+                model: this.reportProgramModel,
                 parameters: {
-                   'titleConfirm' : 'Envío email'
+                    'correo': this.model.get('correo_electronico'),
+                    'codigo_fase': this.model.get('codigo_fase'),
+                    'codigo_usuario': this.model.get('codigo_usuario')
                 }
             });
 
@@ -75,15 +83,6 @@ app || (app = {});
                 'wrap': this.$el,
                 'direct': false
             });
-        },
-
-        /**
-        * render modal send mail
-        */
-        onModalSendEmail: function (e) {
-
-            e.preventDefault();
-            this.sendEmailView.render();
         }
 
     });
