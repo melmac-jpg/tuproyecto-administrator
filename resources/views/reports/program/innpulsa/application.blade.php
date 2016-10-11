@@ -91,8 +91,10 @@
 				<td width="15%" class="currency">{{ number_format($answers->where('question_id', 1243)->first()->answer) }}</td>
 			</tr>
 			<tr>
-				<th>Describe en una frase a qué se dedica tu empresa</th>
-				<td colspan="3">{{ $user->entity_description }}</td>
+				<th colspan="4">Describe en una frase a qué se dedica tu empresa</th>				
+			</tr>
+			<tr>
+				<td colspan="4">{{ $user->entity_description }}</td>
 			</tr>
 		</tbody>
 	</table>
@@ -104,10 +106,12 @@
 				<th colspan="4" class="subtitle">Información del nuevo producto (bien o servicio) o modelo de negocio</th>
 			</tr>
 		</thead>
-		<tbody>
+		<tbody>			
 			<tr>
-				<th colspan="2">Describe en una frase el producto (bien o servicio) o modelo de negocio innovador</th>
-				<td colspan="2">{{ $answers->where('question_id', 1255)->first()->answer }}</td>
+				<th colspan="4">Describe en una frase el producto (bien o servicio) o modelo de negocio innovador</th>
+			</tr>
+			<tr>
+				<td colspan="4">{{ $answers->where('question_id', 1255)->first()->answer }}</td>
 			</tr>
 			<tr>
 				<th width="50%" colspan="2">Ventas totales del año en curso</th>
@@ -193,11 +197,28 @@
 		<thead>
 			<tr>
 				<th colspan="4" class="subtitle">Resultado por área de la empresa</th>
-			</tr>
+			</tr>			
 		</thead>
-		<tbody>
+		<tbody>			
 			<tr>
-				<td class="center"><img src="https://s3-us-west-2.amazonaws.com/static.tuproyecto.com/images/institutions/innpulsa/radar_chart.png"></td>
+				<td colspan="2">Gestión administrativa</td>
+				<td colspan="2">{{ $data_admin_management->score }}</td>
+			</tr>
+			<tr>
+				<td colspan="2">Gestión humana y cultura de la innovación</td>
+				<td colspan="2">{{ $data_human_management->score }}</td>
+			</tr>
+			<tr>
+				<td colspan="2">Gestión financiera</td>
+				<td colspan="2">{{ $data_financial_management->score }}</td>
+			</tr>
+			<tr>
+				<td colspan="2">Gestión comercial</td>
+				<td colspan="2">{{ $data_commercial_management->score }}</td>
+			</tr>
+			<tr>
+				<td colspan="2">Gestión de la producción</td>
+				<td colspan="2">{{ $data_production_management->score }}</td>
 			</tr>
 		</tbody>
 	</table>
@@ -545,8 +566,6 @@
 			</tr>
 		</tbody>
 	</table>
-
-
 	<br>
 	<table class="global" border="1" cellspacing="0" cellpadding="0">
 		<thead>
@@ -632,4 +651,42 @@
 			</tr>
 		</tbody>
 	</table>
+	<br>
+	<table class="global" border="1" cellspacing="0" cellpadding="0">
+		<thead>
+			<tr>
+				<th colspan="4" class="subtitle">Preguntas y respuestas</th>
+			</tr>
+		</thead>
+		<tbody>
+ 	@foreach($answers as $response)
+ 	{{--*/	$question_id = $response->question_id; /*--}}
+ 	{{--*/	$question_type = $response->question_type; /*--}}
+ 	{{--*/	$question_class = $response->question_class; /*--}}
+ 	{{--*/	$field_type = $response->field_type; /*--}}	
+ 	{{--*/	$option_code_x = $response->option_code_x; /*--}} 	
+ 	{{--*/	$text_option_x = $response->text_option_x; /*--}}
+ 	{{--*/	$option_code_y = $response->option_code_y; /*--}}	
+ 	{{--*/	$text_option_y = $response->text_option_y; /*--}}
+ 	{{--*/	$question = $response->question; /*--}}
+ 	{{--*/	$answer = $response->answer; /*--}}
+ 	
+ 	@if(is_numeric($answer))
+ 		{{--*/	$answer = number_format($answer); /*--}}	
+ 	@endif
+ 
+ 	@if($question_type == App\Models\Core\PreguntaEncuesta::getTypeQuestion('matrix'))<!-- Matriz -->
+ 		{{--*/	$question = $question.": ".$text_option_y." / ".$text_option_x; /*--}}
+ 		{{--*/	$question_id = $question_id.", ".$option_code_x.", ".$option_code_y; /*--}}
+ 	@elseif($question_type == App\Models\Core\PreguntaEncuesta::getTypeQuestion('simple_closed'))<!-- Seleccion siempre -->
+ 		{{--*/	$answer = $text_option_y; /*--}}
+ 	@endif
+	 		<tr>
+	 			{{-- <td colspan="2">{{$question_id}} {{$question}}</td> --}}
+	 			<td colspan="2">{!!$question!!}</td>
+	 			<td colspan="2">{{$answer}}</td>
+	 		</tr>
+ 	@endforeach
+ 		</tbody>
+ 	</table>
 @stop
