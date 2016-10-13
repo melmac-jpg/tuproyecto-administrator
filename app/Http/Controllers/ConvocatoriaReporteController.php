@@ -233,7 +233,7 @@ class ConvocatoriaReporteController extends Controller
                                 if($opcion instanceof OpcionPreguntaEncuesta) {
                                     $respuesta = "{$opcion->texto_opcion_encuesta}";
                                 }
-                                $body.= "<td>".utf8_decode($respuesta)"</td>".; 
+                                $body.= "<td>".utf8_decode($respuesta)."</td>"; 
                             break;
 
                             case PreguntaEncuesta::getType('multiple'):
@@ -245,7 +245,7 @@ class ConvocatoriaReporteController extends Controller
                                         $respuesta .= " {$opcion->texto_opcion_encuesta} ";
                                     }
                                 }
-                                $body.= "<td>".utf8_decode($respuesta)"</td>".; 
+                                $body.= "<td>".utf8_decode($respuesta)."</td>"; 
                             break;
 
                             case PreguntaEncuesta::getType('upload'):
