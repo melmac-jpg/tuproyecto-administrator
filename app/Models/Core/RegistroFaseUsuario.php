@@ -44,7 +44,7 @@ class RegistroFaseUsuario extends Model
         $participants = [];
         $query = Fase::query();
 
-        $query->select('encuesta.url_encuesta','registro.codigo_fase','registro.visualizacion_usuario', 'registro.codigo_usuario', 'convocatoria.codigo_convocatoria','codigo_orientacion_convocatoria',
+        $query->select('fecha_registro_fase_usuario', 'hora_registro_fase_usuario', 'encuesta.codigo_encuesta','encuesta.url_encuesta','registro.codigo_fase','registro.visualizacion_usuario', 'registro.codigo_usuario', 'convocatoria.codigo_convocatoria','codigo_orientacion_convocatoria',
             DB::raw("(CASE convocatoria.codigo_orientacion_convocatoria WHEN ".OrientacionConvocatoria::getOrientation('user')." THEN person.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '') ELSE entity.nombre_usuario END) as nombre_entidad"),
 
             // Person data
@@ -78,15 +78,24 @@ class RegistroFaseUsuario extends Model
             $query->whereRaw("trim(lower(person.correo_electronico)) = trim(lower('$email'))");
         }
 
+        if(Input::has('fecha_inicio')){
+            $query->whereBetween('fecha_registro_fase_usuario',[Input::get('fecha_inicio'), Input::get('fecha_fin')]);
+        }
+
+        if(Input::has('visualizacion')){
+            $query->where('registro.visualizacion_usuario', '=', Input::get('visualizacion'));
+        }
+
         $query-> where('convocatoria.codigo_convocatoria', $program->codigo_convocatoria);
         $query-> where('registro.codigo_estado', Estado::getState('active'));
         $query-> where('convocatoria.codigo_estado', Estado::getState('active'));
-        $query->orderBy('registro.codigo_usuario','asc');
 
         // Get total posts
-        $total_entries = $query->get()->count();
+        $total_entries = $query->count();
 
         // Get posts
+        $query->orderBy('registro.fecha_registro_fase_usuario','desc');
+        $query->orderBy('registro.hora_registro_fase_usuario','desc');
         $data = $query->skip(Input::get('offset'))->take(Input::get('limit'))->get();
 
         if(count($data) > 0) {
@@ -109,12 +118,15 @@ class RegistroFaseUsuario extends Model
         $object = new \stdClass();
         $object->codigo_usuario = TuProyecto::encryptSrcParams([$partcipant->codigo_usuario]);
         $object->codigo_convocatoria = $partcipant->codigo_convocatoria;
+        $object->codigo_encuesta = $partcipant->codigo_encuesta;
         $object->nombre_usuario = $partcipant->nombre_usuario;
         $object->correo_electronico = $partcipant->correo_electronico;
         $object->nombre_entidad = $partcipant->nombre_entidad;
         $object->codigo_orientacion_convocatoria = $partcipant->codigo_orientacion_convocatoria;
         $object->visualizacion_usuario = $partcipant->visualizacion_usuario;
         $object->url_encuesta = $partcipant->url_encuesta;
+        $object->fecha_registro = $partcipant->fecha_registro_fase_usuario;
+        $object->hora_registro_fase_usuario = $partcipant->hora_registro_fase_usuario;
         $object->codigo_fase = TuProyecto::encryptSrcParams([$partcipant->codigo_fase]);
 
         $object->owner =  Auth::check() && Auth::user()->codigo_usuario == $partcipant->codigo_usuario ? true : false;

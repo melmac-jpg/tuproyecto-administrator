@@ -25,6 +25,7 @@ app || (app = {});
         * Constructor Method
         */
         initialize : function(opts) {
+            _.bindAll(this, 'beforeRender', 'render', 'afterRender');
 
             // extends parameters
             if( opts.parameters !== undefined && _.isObject(opts.parameters) )
@@ -33,10 +34,27 @@ app || (app = {});
             //Init Attribute
             this.participantProgramList = new app.ParticipantProgramList();
 
+            var _this = this;
+            this.render = _.wrap(this.render, function(render) {
+
+                _this.trigger('beforeRender');
+
+                render();
+
+                _this.trigger('afterRender');
+
+                return _this;
+            });
+
             // Events Listener
             this.listenTo( this.model, 'change', this.render );
             // this.listenTo( this.model, 'request', this.loadSpinner );
             this.listenTo( this.model, 'sync', this.responseServer );
+
+            // Events Listener custome
+            this.on( 'beforeRender', this.beforeRender );
+            this.on( 'afterRender', this.afterRender );
+
         },
 
         /*
@@ -51,6 +69,9 @@ app || (app = {});
             this.dataFilter = this.parameters.dataFilter;
             this.dataFilter.program = this.model.get('codigo_convocatoria');
 
+            // this.$formFilters = this.$('#form-participants-filter');
+            // this.$formFilters[0].reset();
+
             // Initialize attributes
             this.$wrapperParticipant = this.$('#participant-list-program');
 
@@ -63,6 +84,35 @@ app || (app = {});
                 // reference to views
                 this.referenceViews();
             }
+        },
+
+        /**
+        * Fires before of run render function
+        */
+        beforeRender: function () {
+            //
+        },
+
+        /**
+        * Fires before of run render function
+        */
+        afterRender: function () {
+
+            this.ready();
+        },
+
+        /**
+        * fires libraries js
+        */
+        ready: function () {
+            var _this = this;
+
+            // reload plugins
+            if(typeof window.initComponent.select2Trigger == 'function' )
+                window.initComponent.select2Trigger(); 
+
+            if( typeof(window.initComponent.datepickerTrigger) == 'function')
+                window.initComponent.datepickerTrigger();
         },
 
         /**

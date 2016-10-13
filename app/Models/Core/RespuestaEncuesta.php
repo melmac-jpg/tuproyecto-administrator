@@ -17,17 +17,17 @@ class RespuestaEncuesta extends Model
     {       
         $respuesta = null;
         switch ($tipo_pregunta) {
-            case PreguntaEncuesta::getTypeQuestion('open'):
+            case PreguntaEncuesta::getType('open'):
                 $filter = $arAnswers->where('codigo_pregunta_encuesta', $codigo_pregunta)->first();
                 $respuesta = $filter['texto_respuesta_encuesta'];
             break;
 
-            case PreguntaEncuesta::getTypeQuestion('single'):
+            case PreguntaEncuesta::getType('single'):
                 $filter = $arAnswers->where('codigo_pregunta_encuesta', $codigo_pregunta)->first();
                 $respuesta = $filter['codigo_opcion_encuesta'];
             break;
 
-            case PreguntaEncuesta::getTypeQuestion('multiple'):
+            case PreguntaEncuesta::getType('multiple'):
                 $answers = [];
                 $filter = $arAnswers->where('codigo_pregunta_encuesta', $codigo_pregunta);
                 foreach ($filter as $answer) {
@@ -36,12 +36,12 @@ class RespuestaEncuesta extends Model
                 $respuesta = $answers;
             break;
 
-            case PreguntaEncuesta::getTypeQuestion('upload'):
+            case PreguntaEncuesta::getType('upload'):
                 $filter = $arAnswers->where('codigo_pregunta_encuesta', $codigo_pregunta)->first();
                 $respuesta = $filter['texto_respuesta_encuesta'];
             break;
 
-            case PreguntaEncuesta::getTypeQuestion('matriz'):
+            case PreguntaEncuesta::getType('matriz'):
                 $answers = [];
                 $filter = $arAnswers->where('codigo_pregunta_encuesta', $codigo_pregunta);
                 foreach ($filter as $answer) {

@@ -109,7 +109,7 @@ class Encuesta extends Model
 
 						// Options questions closed, unique or mulplique answer (y-axis)
 						$options = [];
-						if(in_array($question->tipo_pregunta_encuesta, [PreguntaEncuesta::getTypeQuestion('single'), PreguntaEncuesta::getTypeQuestion('multiple'), PreguntaEncuesta::getTypeQuestion('matriz')])) {
+						if(in_array($question->tipo_pregunta_encuesta, [PreguntaEncuesta::getType('single'), PreguntaEncuesta::getType('multiple'), PreguntaEncuesta::getType('matriz')])) {
 							// Choices closed questions
 							$arChoices = $question->choices()->where('codigo_estado', Estado::getState('active'))->where('eje_opcion', OpcionPreguntaEncuesta::getAxis('y'))->orderBy('orden_opcion_encuesta', 'asc')->orderBy('codigo_opcion_encuesta', 'asc')->get();
 							if($arChoices->count() > 0) {
@@ -131,7 +131,7 @@ class Encuesta extends Model
 
 						// Options questions matriz (x-axis)
 						$campos_opciones = [];
-						if(in_array($question->tipo_pregunta_encuesta, [PreguntaEncuesta::getTypeQuestion('matriz')])) {
+						if(in_array($question->tipo_pregunta_encuesta, [PreguntaEncuesta::getType('matriz')])) {
 							// Choices closed questions
 							$arChoices = $question->choices()->where('codigo_estado', Estado::getState('active'))->where('eje_opcion', OpcionPreguntaEncuesta::getAxis('x'))->orderBy('orden_opcion_encuesta', 'asc')->orderBy('codigo_opcion_encuesta', 'asc')->get();
 							if($arChoices->count() > 0) {
@@ -151,7 +151,7 @@ class Encuesta extends Model
 						}
 						$item->campos_opciones = $campos_opciones;
 
-						if(in_array($question->tipo_pregunta_encuesta, [PreguntaEncuesta::getTypeQuestion('upload')])) {
+						if(in_array($question->tipo_pregunta_encuesta, [PreguntaEncuesta::getType('upload')])) {
 							$config = new \stdClass();
 							$config->minWidthImg = $question->ancho_pregunta_encuesta;
 							$config->minHeightImg = $question->alto_pregunta_encuesta;

@@ -32,7 +32,10 @@ elixir(function(mix) {
         paths.gentelella + 'vendors/pnotify/dist/pnotify.buttons.css',
         paths.gentelella + 'vendors/pnotify/dist/pnotify.nonblock.css',
         paths.gentelella + 'vendors/pnotify/dist/pnotify.brighttheme.css',
-        paths.gentelella + 'vendors/pnotify/dist/pnotify.mobile.css'
+        paths.gentelella + 'vendors/pnotify/dist/pnotify.mobile.css',
+        paths.gentelella + 'vendors/bootstrap/dist/css/bootstrap.min.css',
+        paths.gentelella + 'vendors/bootstrap-daterangepicker/daterangepicker.css',
+        paths.gentelella + 'vendors/select2/dist/css/select2.min.css'
     ]);
 });
 
@@ -51,6 +54,8 @@ elixir(function(mix) {
         paths.gentelella + 'vendors/iCheck/icheck.js',
         paths.gentelella + 'vendors/moment/moment.js',
         paths.gentelella + 'vendors/moment/locale/es.js',
+        paths.gentelella + 'vendors/bootstrap-daterangepicker/daterangepicker.js',
+        paths.gentelella + 'vendors/select2/dist/js/select2.full.min.js',
         paths.gentelella + 'build/js/custom.js', 
         '../libs/underscore/underscore.js',
         '../libs/backbone/backbone.js',

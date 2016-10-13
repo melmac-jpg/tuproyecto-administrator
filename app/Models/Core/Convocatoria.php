@@ -62,6 +62,7 @@ class Convocatoria extends Model
    	{
 		$object = new \stdClass();
 		$object->codigo_convocatoria = $call->codigo_convocatoria;
+		$object->codigo_encuesta = $call->codigo_encuesta;
 		$object->nombre_convocatoria = $call->nombre_convocatoria;
 		$object->contador_inscritos = $call->contador_inscritos;
 		$object->descripcion_convocatoria = $call->descripcion_convocatoria;

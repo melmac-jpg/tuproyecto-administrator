@@ -178,6 +178,37 @@ app || (app = {});
 })(this, this.document);
 
 /**
+* Class ReportSurveyModel extend of Backbone Model
+* @author TuProyecto || Desarrollador : @xindykatalina
+* @link http://TuProyecto.com
+*/
+
+//Global App Backbone
+app || (app = {});
+
+(function (window, document, undefined) {
+ 
+    app.ReportSurveyModel = Backbone.Model.extend({
+
+        urlRoot: function () {
+            return window.Misc.urlFull( Route.route('encuesta.reporte.index') );
+        },
+        idAttribute: 'codigo_usuario',
+        defaults: {
+            // 'visualizacion_usuario': ''        
+        },
+
+        /**
+        * Constructor Method
+        */
+        initialize: function(attrs, opts){
+            
+        }
+    });
+
+})(this, this.document);
+
+/**
 * Class SurveyModel extend of Backbone Model
 * @author TuProyecto || Desarrollador : @xindykatalina
 * @link http://TuProyecto.com
@@ -1335,6 +1366,7 @@ app || (app = {});
         * Constructor Method
         */
         initialize : function(opts) {
+            _.bindAll(this, 'beforeRender', 'render', 'afterRender');
 
             // extends parameters
             if( opts.parameters !== undefined && _.isObject(opts.parameters) )
@@ -1343,10 +1375,27 @@ app || (app = {});
             //Init Attribute
             this.participantProgramList = new app.ParticipantProgramList();
 
+            var _this = this;
+            this.render = _.wrap(this.render, function(render) {
+
+                _this.trigger('beforeRender');
+
+                render();
+
+                _this.trigger('afterRender');
+
+                return _this;
+            });
+
             // Events Listener
             this.listenTo( this.model, 'change', this.render );
             // this.listenTo( this.model, 'request', this.loadSpinner );
             this.listenTo( this.model, 'sync', this.responseServer );
+
+            // Events Listener custome
+            this.on( 'beforeRender', this.beforeRender );
+            this.on( 'afterRender', this.afterRender );
+
         },
 
         /*
@@ -1361,6 +1410,9 @@ app || (app = {});
             this.dataFilter = this.parameters.dataFilter;
             this.dataFilter.program = this.model.get('codigo_convocatoria');
 
+            // this.$formFilters = this.$('#form-participants-filter');
+            // this.$formFilters[0].reset();
+
             // Initialize attributes
             this.$wrapperParticipant = this.$('#participant-list-program');
 
@@ -1373,6 +1425,35 @@ app || (app = {});
                 // reference to views
                 this.referenceViews();
             }
+        },
+
+        /**
+        * Fires before of run render function
+        */
+        beforeRender: function () {
+            //
+        },
+
+        /**
+        * Fires before of run render function
+        */
+        afterRender: function () {
+
+            this.ready();
+        },
+
+        /**
+        * fires libraries js
+        */
+        ready: function () {
+            var _this = this;
+
+            // reload plugins
+            if(typeof window.initComponent.select2Trigger == 'function' )
+                window.initComponent.select2Trigger(); 
+
+            if( typeof(window.initComponent.datepickerTrigger) == 'function')
+                window.initComponent.datepickerTrigger();
         },
 
         /**
@@ -1719,7 +1800,8 @@ app || (app = {});
         tagName: 'ul',
         events: {
             'click .data-filter': 'onFilterParticipant',
-            'click .data-clean': 'onFilterClean'
+            'click .data-clean': 'onFilterClean',
+            'click .data-export': 'onFilterExport'
         },
         parameters: {
             program: '',
@@ -1762,6 +1844,7 @@ app || (app = {});
             // initialize reference
             this.$noResults = this.$('.no-results-filter');
 
+             //Init Attributes
             this.$wrapPagination = this.$('.wrap-pagination');
              // set paginations
             this.$wrapPagination.each(function(index, el) {
@@ -1807,6 +1890,8 @@ app || (app = {});
             e.preventDefault();
             
             this.$formFilters[0].reset();
+            this.$formFilters.find('[class*=choice-select]')
+                      .select2("val", "");
             var dataFilter = {};
             this.getFirstData(dataFilter, replace = true);   
         },
@@ -1819,6 +1904,15 @@ app || (app = {});
 
             var dataFilter = window.Misc.formToJson(this.$formFilters);
             this.getFirstData(dataFilter);
+        },
+
+        /**
+        * on filter export
+        */
+        onFilterExport: function (e) {
+            e.preventDefault();
+            var data = [];
+            $.get(document.url + Route.route('encuesta.reporte.index'), data)
         },
 
         /**
@@ -3518,7 +3612,7 @@ app || (app = {});
 
             absolute: false,
             rootUrl: 'http://localhost',
-            routes : [{"host":null,"methods":["POST"],"uri":"auth\/login","name":"auth.login","action":"App\Http\Controllers\Auth\AuthController@postLogin"},{"host":null,"methods":["GET","HEAD"],"uri":"auth\/logout","name":"auth.logout","action":"App\Http\Controllers\Auth\AuthController@getLogout"},{"host":null,"methods":["GET","HEAD"],"uri":"auth\/login","name":"login","action":"App\Http\Controllers\Auth\AuthController@getLogin"},{"host":null,"methods":["GET","HEAD"],"uri":"\/","name":"dashboard","action":"App\Http\Controllers\Auth\AuthController@dashboard"},{"host":null,"methods":["GET","HEAD"],"uri":"menu","name":"menu.index","action":"App\Http\Controllers\MenuController@index"},{"host":null,"methods":["DELETE"],"uri":"menu\/{menu}","name":"menu.destroy","action":"App\Http\Controllers\MenuController@destroy"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria\/usuario","name":"convocatoria.usuario.index","action":"App\Http\Controllers\FaseUsuarioController@index"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria\/reporte","name":"convocatoria.reporte.index","action":"App\Http\Controllers\ConvocatoriaReporteController@index"},{"host":null,"methods":["PUT"],"uri":"convocatoria\/reporte\/{reporte}","name":"convocatoria.reporte.update","action":"App\Http\Controllers\ConvocatoriaReporteController@update"},{"host":null,"methods":["PATCH"],"uri":"convocatoria\/reporte\/{reporte}","name":null,"action":"App\Http\Controllers\ConvocatoriaReporteController@update"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria","name":"convocatoria.index","action":"App\Http\Controllers\ConvocatoriaController@index"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria\/{convocatoria}","name":"convocatoria.show","action":"App\Http\Controllers\ConvocatoriaController@show"},{"host":null,"methods":["GET","HEAD"],"uri":"encuesta","name":"encuesta.index","action":"App\Http\Controllers\EncuestaController@index"},{"host":null,"methods":["GET","HEAD"],"uri":"encuesta\/{encuesta}","name":"encuesta.show","action":"App\Http\Controllers\EncuestaController@show"}],
+            routes : [{"host":null,"methods":["POST"],"uri":"auth\/login","name":"auth.login","action":"App\Http\Controllers\Auth\AuthController@postLogin"},{"host":null,"methods":["GET","HEAD"],"uri":"auth\/logout","name":"auth.logout","action":"App\Http\Controllers\Auth\AuthController@getLogout"},{"host":null,"methods":["GET","HEAD"],"uri":"auth\/login","name":"login","action":"App\Http\Controllers\Auth\AuthController@getLogin"},{"host":null,"methods":["GET","HEAD"],"uri":"\/","name":"dashboard","action":"App\Http\Controllers\Auth\AuthController@dashboard"},{"host":null,"methods":["GET","HEAD"],"uri":"menu","name":"menu.index","action":"App\Http\Controllers\MenuController@index"},{"host":null,"methods":["DELETE"],"uri":"menu\/{menu}","name":"menu.destroy","action":"App\Http\Controllers\MenuController@destroy"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria\/usuario","name":"convocatoria.usuario.index","action":"App\Http\Controllers\FaseUsuarioController@index"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria\/reporte","name":"convocatoria.reporte.index","action":"App\Http\Controllers\ConvocatoriaReporteController@index"},{"host":null,"methods":["POST"],"uri":"convocatoria\/reporte","name":"convocatoria.reporte.store","action":"App\Http\Controllers\ConvocatoriaReporteController@store"},{"host":null,"methods":["PUT"],"uri":"convocatoria\/reporte\/{reporte}","name":"convocatoria.reporte.update","action":"App\Http\Controllers\ConvocatoriaReporteController@update"},{"host":null,"methods":["PATCH"],"uri":"convocatoria\/reporte\/{reporte}","name":null,"action":"App\Http\Controllers\ConvocatoriaReporteController@update"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria","name":"convocatoria.index","action":"App\Http\Controllers\ConvocatoriaController@index"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria\/{convocatoria}","name":"convocatoria.show","action":"App\Http\Controllers\ConvocatoriaController@show"},{"host":null,"methods":["GET","HEAD"],"uri":"encuesta","name":"encuesta.index","action":"App\Http\Controllers\EncuestaController@index"},{"host":null,"methods":["GET","HEAD"],"uri":"encuesta\/{encuesta}","name":"encuesta.show","action":"App\Http\Controllers\EncuestaController@show"}],
             prefix: '',
 
             route : function (name, parameters, route) {
@@ -3925,6 +4019,8 @@ var app = app || {};
         initialize: function () {
             //Initialize 
             this.initApp();
+            this.select2Trigger();
+            this.datepickerTrigger();
         },
 
         /**
@@ -3932,6 +4028,60 @@ var app = app || {};
         */
         initApp: function () {
             window.app.AppRouter.start();
+        },
+
+        /**
+        * init select2 plugin
+        */
+        select2Trigger: function () {
+            var _this = this,
+                config = {
+                  '.choice-select' : {
+                    language:"es", 
+                    placeholder:'Seleccione una opción',
+                    allowClear: true
+                    }
+                };
+
+            // Instance selects to choice plugin
+            for (var selector in config){
+
+                $(selector).each(function(index, el) {
+                    var $el = $(el);
+
+                    if( $el.data('select2') == undefined ){
+                        $el.select2(config[selector]);
+                    }
+                });
+            }
+        },
+
+        /**
+        * Trigger datepicker plugin
+        */
+        datepickerTrigger: function () {
+
+            var config = {
+                '.datepicker' : {
+                    startDate: '2016-05-12',
+                    singleDatePicker: true,
+                    language: 'es',
+                    locale: {
+                        format: 'YYYY-MM-DD',
+                        cancelLabel: 'Clear'
+                    }
+                }
+            };
+
+            // set Date Range Picker
+            for (var selector in config){
+                $(selector).each(function(index, el) {
+                    var $el = $(el);
+
+                    if( $el.data('daterangepicker') === undefined )
+                        $el.daterangepicker(config[selector]);
+                });
+            }
         }
     };
 

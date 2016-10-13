@@ -675,10 +675,10 @@
  		{{--*/	$answer = number_format($answer); /*--}}	
  	@endif
  
- 	@if($question_type == App\Models\Core\PreguntaEncuesta::getTypeQuestion('matrix'))<!-- Matriz -->
+ 	@if($question_type == App\Models\Core\PreguntaEncuesta::getType('matrix'))<!-- Matriz -->
  		{{--*/	$question = $question.": ".$text_option_y." / ".$text_option_x; /*--}}
  		{{--*/	$question_id = $question_id.", ".$option_code_x.", ".$option_code_y; /*--}}
- 	@elseif($question_type == App\Models\Core\PreguntaEncuesta::getTypeQuestion('simple_closed'))<!-- Seleccion siempre -->
+ 	@elseif($question_type == App\Models\Core\PreguntaEncuesta::getType('single'))<!-- Seleccion siempre -->
  		{{--*/	$answer = $text_option_y; /*--}}
  	@endif
 	 		<tr>
