@@ -12,7 +12,7 @@ use Custom\Innpulsa;
 use TuProyecto;
 use DB, Lang, App, Log, SendEmail, Response;
 
-use App\Models\Core\Convocatoria, App\Models\Core\OrientacionConvocatoria, App\Models\Core\RespuestaEncuesta, App\Models\Core\SectorInteres, App\Models\Core\RegistroFaseUsuario, App\Models\Core\Estado, App\Models\Core\Fase, App\Models\Core\Encuesta, App\Models\Core\PreguntaEncuesta, App\Models\Core\OpcionPreguntaEncuesta, App\Models\Core\Ciudad;
+use App\Models\Core\Convocatoria, App\Models\Core\OrientacionConvocatoria, App\Models\Core\RespuestaEncuesta, App\Models\Core\SectorInteres, App\Models\Core\RegistroFaseUsuario, App\Models\Core\Estado, App\Models\Core\Fase, App\Models\Core\Encuesta, App\Models\Core\PreguntaEncuesta, App\Models\Core\OpcionPreguntaEncuesta, App\Models\Core\Ciudad, App\Models\Core\NivelEducacion;
 use App\Models\Seguridad\Usuario;
 use App\Models\Param\Institucion;
 
@@ -123,7 +123,7 @@ class ConvocatoriaReporteController extends Controller
             }
 
             if($request->has('visualizacion')){
-                $query->where('registro.visualizacion_usuario', '=', $request->visualizacion);
+                $query->where('registro_fase_usuario.visualizacion_usuario', '=', $request->visualizacion);
             }
             $query-> where('registro_fase_usuario.codigo_estado', Estado::getState('active'));
             $query-> where('convocatoria.codigo_estado', Estado::getState('active'));
@@ -208,6 +208,21 @@ class ConvocatoriaReporteController extends Controller
                                     $respuesta = "{$ciudad->nombre_ciudad} - {$ciudad->distrito_ciudad}";
                                 }
                             }
+
+                            // Tipo Sector interes
+                            if($question->tipo_campo_pregunta == 16){
+                                $sectorInteres = SectorInteres::find($filter['texto_respuesta_encuesta']);
+                                if($sectorInteres instanceof SectorInteres) {
+                                    $respuesta = "{$sectorInteres->nombre_sector_interes}";
+                                }
+                            }
+                             // Tipo nivel educación
+                            if($question->tipo_campo_pregunta == 17){
+                                $nivelEducacion = NivelEducacion::find($filter['texto_respuesta_encuesta']);
+                                if($nivelEducacion instanceof NivelEducacion) {
+                                    $respuesta = "{$nivelEducacion->nombre_nivel_educacion}";
+                                }
+                            }
                             $body.= utf8_decode($respuesta); 
                         break;
 
@@ -215,6 +230,7 @@ class ConvocatoriaReporteController extends Controller
                             $filter = $answers->where('codigo_pregunta_encuesta', $question->codigo_pregunta_encuesta)->first();
                             $respuesta = '';
                             $opcion = OpcionPreguntaEncuesta::find($filter['codigo_opcion_encuesta']);
+                            // echo "opc2 ".$opcion->texto_opcion_encuesta .'</br>' ;
                             if($opcion instanceof OpcionPreguntaEncuesta) {
                                 $respuesta = "{$opcion->texto_opcion_encuesta}";
                             }
