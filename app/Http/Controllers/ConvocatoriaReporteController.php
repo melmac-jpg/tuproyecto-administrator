@@ -192,87 +192,89 @@ class ConvocatoriaReporteController extends Controller
                 $answers = $allAnswers->where('codigo_usuario', $usuario->codigo_usuario);
                 $body .= "<tr><td>$item</td>";
 
-                foreach ($arQuestions as $question) {   
-                    $body.= "<td>";
-
-                    // Seleccionar collecion de respuestas 
-                    // Pintar respuesta
-                    switch ($question->tipo_pregunta_encuesta) {
-                        case PreguntaEncuesta::getType('open'):
-                            $filter = $answers->where('codigo_pregunta_encuesta', $question->codigo_pregunta_encuesta)->first();
-                            $respuesta = $filter['texto_respuesta_encuesta'];
-                            // Tipo ciudad
-                            if($question->tipo_campo_pregunta == 5){
-                                $ciudad = Ciudad::find($filter['texto_respuesta_encuesta']);
-                                if($ciudad instanceof Ciudad) {
-                                    $respuesta = "{$ciudad->nombre_ciudad} - {$ciudad->distrito_ciudad}";
-                                }
-                            }
-
-                            // Tipo Sector interes
-                            if($question->tipo_campo_pregunta == 16){
-                                $sectorInteres = SectorInteres::find($filter['texto_respuesta_encuesta']);
-                                if($sectorInteres instanceof SectorInteres) {
-                                    $respuesta = "{$sectorInteres->nombre_sector_interes}";
-                                }
-                            }
-                             // Tipo nivel educación
-                            if($question->tipo_campo_pregunta == 17){
-                                $nivelEducacion = NivelEducacion::find($filter['texto_respuesta_encuesta']);
-                                if($nivelEducacion instanceof NivelEducacion) {
-                                    $respuesta = "{$nivelEducacion->nombre_nivel_educacion}";
-                                }
-                            }
-                            $body.= utf8_decode($respuesta); 
-                        break;
-
-                        case PreguntaEncuesta::getType('single'):
-                            $filter = $answers->where('codigo_pregunta_encuesta', $question->codigo_pregunta_encuesta)->first();
-                            $respuesta = '';
-                            $opcion = OpcionPreguntaEncuesta::find($filter['codigo_opcion_encuesta']);
-                            // echo "opc2 ".$opcion->texto_opcion_encuesta .'</br>' ;
-                            if($opcion instanceof OpcionPreguntaEncuesta) {
-                                $respuesta = "{$opcion->texto_opcion_encuesta}";
-                            }
-                            $body.= utf8_decode($respuesta); 
-                        break;
-
-                        case PreguntaEncuesta::getType('multiple'):
-                            $filter = $answers->where('codigo_pregunta_encuesta', $question->codigo_pregunta_encuesta);
-                            foreach ($filter as $answer) {
-                                $respuesta = "";
-                                $opcion = OpcionPreguntaEncuesta::find($answer->codigo_opcion_encuesta);
-                                if($opcion instanceof OpcionPreguntaEncuesta) {
-                                    $respuesta .= " {$opcion->texto_opcion_encuesta} ";
-                                }
-                            }
-                            $body.= utf8_decode($respuesta); 
-                        break;
-
-                        case PreguntaEncuesta::getType('upload'):
-                            $filter = $answers->where('codigo_pregunta_encuesta', $question->codigo_pregunta_encuesta)->first();
-                            $body.= "<td>{$filter['texto_respuesta_encuesta']}</td>";       
-                        break;
-
-                        case PreguntaEncuesta::getType('matriz'):
-                            // Choices closed questions
-                            $arChoices = $question->choices()->where('codigo_estado', Estado::getState('active'))->where('eje_opcion', OpcionPreguntaEncuesta::getAxis('x'))->orderBy('orden_opcion_encuesta', 'asc')->orderBy('codigo_opcion_encuesta', 'asc')->get();
-
-                            // Choices closed questions
-                            $arChoicesy = $question->choices()->where('codigo_estado', Estado::getState('active'))->where('eje_opcion', OpcionPreguntaEncuesta::getAxis('y'))->orderBy('orden_opcion_encuesta', 'asc')->orderBy('codigo_opcion_encuesta', 'asc')->get();
-                            
-                            if($arChoices->count() > 0) {
-                                foreach ($arChoices as $choice) {
-                                   foreach ($arChoicesy as $choicey) {
-                                        $filter = $answers->where('codigo_pregunta_encuesta', $question->codigo_pregunta_encuesta)->where('codigo_opcion_encuesta', $choicey->codigo_opcion_encuesta)->where('cor_codigo_opcion_encuesta',  $choice->codigo_opcion_encuesta)->first();
-                                        $body.= "<td>{$filter['texto_respuesta_encuesta']}</td>";       
+                foreach ($arQuestions as $question) { 
+                    if(!in_array($question->tipo_campo_pregunta, [6, 7])) {  
+                        // Seleccionar collecion de respuestas 
+                        // Pintar respuesta
+                        switch ($question->tipo_pregunta_encuesta) {
+                            case PreguntaEncuesta::getType('open'):
+                                $filter = $answers->where('codigo_pregunta_encuesta', $question->codigo_pregunta_encuesta)->first();
+                                $respuesta = $filter['texto_respuesta_encuesta'];
+                                // Tipo ciudad
+                                if($question->tipo_campo_pregunta == 5){
+                                    $ciudad = Ciudad::find($filter['texto_respuesta_encuesta']);
+                                    if($ciudad instanceof Ciudad) {
+                                        $respuesta = "{$ciudad->nombre_ciudad} - {$ciudad->distrito_ciudad}";
                                     }
                                 }
-                            }
-                        break;
-                    }
 
-                    $body.= "</td>";
+                                // Tipo Sector interes
+                                if($question->tipo_campo_pregunta == 16){
+                                    $sectorInteres = SectorInteres::find($filter['texto_respuesta_encuesta']);
+                                    if($sectorInteres instanceof SectorInteres) {
+                                        $respuesta = "{$sectorInteres->nombre_sector_interes}";
+                                    }
+                                }
+                                 // Tipo nivel educación
+                                if($question->tipo_campo_pregunta == 17){
+                                    $nivelEducacion = NivelEducacion::find($filter['texto_respuesta_encuesta']);
+                                    if($nivelEducacion instanceof NivelEducacion) {
+                                        $respuesta = "{$nivelEducacion->nombre_nivel_educacion}";
+                                    }
+                                }
+                                $body.= "<td>".utf8_decode($respuesta)."</td>"; 
+                            break;
+
+                            case PreguntaEncuesta::getType('single'):
+                                $filter = $answers->where('codigo_pregunta_encuesta', $question->codigo_pregunta_encuesta)->first();
+                                $respuesta = '';
+                                $opcion = OpcionPreguntaEncuesta::find($filter['codigo_opcion_encuesta']);
+                                // echo "opc2 ".$opcion->texto_opcion_encuesta .'</br>' ;
+                                if($opcion instanceof OpcionPreguntaEncuesta) {
+                                    $respuesta = "{$opcion->texto_opcion_encuesta}";
+                                }
+                                $body.= "<td>".utf8_decode($respuesta)"</td>".; 
+                            break;
+
+                            case PreguntaEncuesta::getType('multiple'):
+                                $filter = $answers->where('codigo_pregunta_encuesta', $question->codigo_pregunta_encuesta);
+                                foreach ($filter as $answer) {
+                                    $respuesta = "";
+                                    $opcion = OpcionPreguntaEncuesta::find($answer->codigo_opcion_encuesta);
+                                    if($opcion instanceof OpcionPreguntaEncuesta) {
+                                        $respuesta .= " {$opcion->texto_opcion_encuesta} ";
+                                    }
+                                }
+                                $body.= "<td>".utf8_decode($respuesta)"</td>".; 
+                            break;
+
+                            case PreguntaEncuesta::getType('upload'):
+                                $filter = $answers->where('codigo_pregunta_encuesta', $question->codigo_pregunta_encuesta)->first();
+                                $body.= "<td>{$filter['texto_respuesta_encuesta']}</td>";       
+                            break;
+
+                            case PreguntaEncuesta::getType('matriz'):
+                                // Choices closed questions
+                                $arChoices = $question->choices()->where('codigo_estado', Estado::getState('active'))->where('eje_opcion', OpcionPreguntaEncuesta::getAxis('x'))->orderBy('orden_opcion_encuesta', 'asc')->orderBy('codigo_opcion_encuesta', 'asc')->get();
+
+                                // Choices closed questions
+                                $arChoicesy = $question->choices()->where('codigo_estado', Estado::getState('active'))->where('eje_opcion', OpcionPreguntaEncuesta::getAxis('y'))->orderBy('orden_opcion_encuesta', 'asc')->orderBy('codigo_opcion_encuesta', 'asc')->get();
+                                
+                                if($arChoices->count() > 0) {
+                                    foreach ($arChoices as $choice) {
+                                       foreach ($arChoicesy as $choicey) {
+                                            $filter = $answers->where('codigo_pregunta_encuesta', $question->codigo_pregunta_encuesta)->where('codigo_opcion_encuesta', $choicey->codigo_opcion_encuesta)->where('cor_codigo_opcion_encuesta',  $choice->codigo_opcion_encuesta)->first();
+                                            $body.= "<td>{$filter['texto_respuesta_encuesta']}</td>";       
+                                        }
+                                    }
+                                }
+                            break;
+
+                            default:
+                                $body.= "<td></td>";   
+                            break;
+                        }
+                    }
                 }   
                 $body .= '</tr>';
                 $item++;
