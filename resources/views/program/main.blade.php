@@ -107,13 +107,38 @@
 		                          		<div id="participant-list-program">
 		                          			<div class="table-responsive">
 											  	<div class="well">
-									                {!! Form::open(array('route' => null, 'id' => 'form-participants-filter', 'class' => 'input_mask')) !!}
-										                <div class="col-md-4 col-sm-4 col-xs-12 form-group has-feedback">
-									                        <input type="text" class="form-control has-feedback-left" id="email" name="email" placeholder="Correo">
-									                        <span class="fa fa-envelope form-control-feedback left" aria-hidden="true"></span>
-								                      	</div>
-								                      	<button type="button" class="btn btn-default data-filter btn-sm"> Buscar</button>
-										                <button type="button" class="btn btn-default data-clean btn-sm"> Limpiar</button>
+									                {!! Form::open(array('route' => 'convocatoria.reporte.store','id' => 'form-participants-filter')) !!}
+								                        <div class="control-group">
+								                            <!--<div class="controls">
+									                            <div class="col-md-6 xdisplay_inputx form-group has-feedback">
+									                                <input type="text" id="fecha_inicio" name="fecha_inicio" class="form-control has-feedback-left datepicker" placeholder="Fecha Inicio">
+									                                <span class="fa fa-calendar-o form-control-feedback left" aria-hidden="true"></span>
+									                            </div>
+									                            <div class="col-md-6 xdisplay_inputx form-group has-feedback">
+									                                <input type="text" id="fecha_fin" name="fecha_fin" class="form-control has-feedback-left datepicker" placeholder="Fecha Fin">
+									                                <span class="fa fa-calendar-o form-control-feedback left" aria-hidden="true"></span>
+									                            </div>
+								                            </div>-->
+											                <div class="col-md-6 col-sm-4 col-xs-12 form-group has-feedback">
+										                        <input type="text" class="form-control has-feedback-left" id="email" name="email" placeholder="Correo">
+										                        <span class="fa fa-envelope form-control-feedback left" aria-hidden="true"></span>
+									                      	</div>
+									                      	<div class="col-md-6 col-sm-4 col-xs-12 form-group">
+										                       <select id="visualizacion" name="visualizacion" class="choice-select form-control" tabindex="-1">
+										                            <option></option>
+										                            <option value="true">Si</option>
+										                            <option value="false">No</option>
+										                        </select>
+									                      	</div>
+								                        </div>
+								                        <input type="hidden" id="e" name="e" value="<%- codigo_encuesta %>">
+								                        <input type="hidden" id="c" name="c" value="<%- codigo_convocatoria %>">
+								                        <div class="col-md-9 col-md-offset-5">
+								                          	<button type="button" class="btn btn-default data-filter btn-sm"> Buscar</button>
+										                	<button type="button" class="btn btn-default data-clean btn-sm"> Limpiar</button>
+												        	{!! Form::submit('Exportar', array('class' => 'btn btn-success btn-sm')) !!}
+								                        </div>
+								                      	
 											        {!! Form::close() !!}
 											    </div>  
 		               						 	<br/>
@@ -122,12 +147,13 @@
 					                                <thead>
 						                                <tr>
 							                                <% if( codigo_orientacion_convocatoria == window._tp.orientationProgram['entity']) {  %>
-								                                <th>Nombre Proyecto</th>
+								                                <th>Nombre proyecto</th>
 								                            <% } %>    
-							                                <th>Nombre Usuario</th>
+							                                <th>Nombre usuario</th>
 							                                <th>Correo</th>
+							                                <th>Fecha registro</th>
 							                                <th>&nbsp;</th>
-	                    									<th>&nbsp;</th>
+							                                <th>&nbsp;</th>
 						                                </tr>
 					                                </thead>
 					                               @include('public.noresults', ['message' => 'No hay Inscritos'])
@@ -158,35 +184,30 @@
         <% }%>
         <td><%- nombre_usuario %></td>
         <td><%- correo_electronico %></td>
+        <td><%- fecha_registro %> <%- hora_registro_fase_usuario %></td>
         <td>
-        	<a href="#" title="Enviar mail" class="btn btn-default btn-xs modal-email">
-        		<i class="fa fa-envelope-o"></i>
-        	</a>
+        	<div id="buttons-turn">
+				{{-- Render buttoms--}}
+			</div>
         </td>
         <td>
-        	<a href="<%- window.Misc.urlFull(Route.route('convocatoria.reporte.index', {'c': codigo_convocatoria, 'u': codigo_usuario})) %>" title="Ver resultados" class="btn btn-danger btn-xs">
-        		<i class="fa fa-file-pdf-o"></i>
+			<a href="<%- window.Misc.urlPlatform('encuesta/revision/'+url_encuesta+'/'+codigo_usuario) %>" title="Ver resultados" class="btn btn-default btn-xs" target="blank">
+        		<i class="fa fa-file-text"></i>
         	</a>
         </td>
 	</script>
 
-	{{-- content modal --}}
-	<script type="text/template" id="send-email-tpl">
-	  	{!! Form::open(array('route' => null, 'id' => 'form-email-user', 'class' => 'input_mask')) !!}
-	        <div class="form-group">
-	           	<label for="recipient-name" class="control-label">Destinatario:</label>
-	            <input type="text" class="form-control" id="correo" name="correo" value= "<%- correo_electronico %>" readonly>
-	        </div>
-	        <div class="form-group">
-	            <label for="message-text" class="control-label">Mensaje:</label>
-	            <textarea class="form-control" id="mensaje" name="mensaje"></textarea>
-	        </div>
-	        {{-- Footer modal --}}
-			<div class="modal-footer">
-				<button type="button" class="btn btn-default cancel-action" data-dismiss="modal">Cancelar</button>
-          		<button type="submit" class="btn btn-dark confirm-action">Enviar</button>
-			</div>
-        {!! Form::close() !!}
+	{{-- Buttons turn --}}
+	<script type="text/template" id="turn-buttons-tpl">
+		<% if( visualizacion_usuario ) { %>
+			<a href="#" title="Desactivar visualización" class="btn btn-default btn-xs confirm-turn" data-turn="false">
+    			<i class="fa fa-toggle-on"></i>
+    		</a>
+		<% }else { %>
+			<a href="#" title="Activar visualización" class="btn btn-default btn-xs confirm-turn" data-turn="true">
+    			<i class="fa fa-toggle-off"></i>
+    		</a>
+		<% } %>
 	</script>
 
 @stop

@@ -7,13 +7,18 @@ use Illuminate\Http\Request;
 use App\Http\Requests;
 use App\Http\Controllers\Controller;
 
+use TuProyecto;
+
+use DB, Lang, App, Log, SendEmail, Response, Excel;
+
 use Custom\Innpulsa;
 
-use DB, Lang, App, Log, SendEmail;
+use App\Models\Core\Convocatoria, App\Models\Core\OrientacionConvocatoria, App\Models\Core\RespuestaEncuesta, App\Models\Core\SectorInteres, App\Models\Core\RegistroFaseUsuario, App\Models\Core\Estado, App\Models\Core\Fase, App\Models\Core\Encuesta, App\Models\Core\PreguntaEncuesta, App\Models\Core\OpcionPreguntaEncuesta, App\Models\Core\Ciudad;
 
-use App\Models\Core\Convocatoria, App\Models\Core\OrientacionConvocatoria, App\Models\Core\RespuestaEncuesta, App\Models\Core\SectorInteres;
 use App\Models\Seguridad\Usuario;
+
 use App\Models\Param\Institucion;
+
 
 class ConvocatoriaReporteController extends Controller
 {
@@ -24,47 +29,55 @@ class ConvocatoriaReporteController extends Controller
      */
     public function index(Request $request)
     {
-        if($request->has('c') && $request->has('u'))
-        {
-            $program = Convocatoria::findOrfail($request->c);
-
-            // User
-            $user = null;
-            switch ($program->codigo_orientacion_convocatoria) {
-                case OrientacionConvocatoria::getOrientation('entity') :
-                    $user = Usuario::getUserByEntity($request->u);
-                break;
-
-                case OrientacionConvocatoria::getOrientation('user') :
-                    $user = Usuario::getPersonByUser($request->u);
-                break;
-            }
-            if(!$user instanceof Usuario){
-                abort(404);
-            }
-
-            $pdf = App::make('dompdf.wrapper');
-            $pdf->setPaper('A4', 'letter')->setWarnings(false);
-
-            $data = [];
-            $data['title'] = 'Resultados';
-            $data['answers'] = RespuestaEncuesta::getUserResponseSurvey($user->codigo_usuario, $program->codigo_encuesta);
-            $data['user'] = $user;
-
-            switch ($program->codigo_convocatoria) {
-                case Innpulsa::$challenge_reto1:
-                    $data['title'] = 'Resultados Autodiagnóstico';
-                    $pdf->loadHTML(view('reports.program.innpulsa.application', $data)->render());
-                break;
-
-                default:
-                    $pdf->loadHTML(view('reports.program.application', $data)->render());
-                break;
-            }
-
-            return $pdf->download(sprintf('%s_%s_%s.pdf', 'autodiagnostico', $request->u, date('Y_m_d')));
-        }
         abort(404);
+        // if($request->has('c') && $request->has('u'))
+        // {
+        //     $program = Convocatoria::findOrfail($request->c);
+
+        //     // User
+        //     $user = null;
+
+        //     // Decrypt src-params
+        //     list($codigo_usuario) = TuProyecto::decryptSrcParams($request->u);
+        //     if(!$codigo_usuario || !is_numeric($codigo_usuario)) {
+        //         abort(403);
+        //     }
+
+        //     switch ($program->codigo_orientacion_convocatoria) {
+        //         case OrientacionConvocatoria::getOrientation('entity') :
+        //             $user = Usuario::getUserByEntity($codigo_usuario);
+        //         break;
+
+        //         case OrientacionConvocatoria::getOrientation('user') :
+        //             $user = Usuario::getPersonByUser($codigo_usuario);
+        //         break;
+        //     }
+        //     if(!$user instanceof Usuario){
+        //         abort(404);
+        //     }
+
+        //     $pdf = App::make('dompdf.wrapper');
+        //     $pdf->setPaper('A4', 'letter')->setWarnings(false);
+
+        //     $data = [];
+        //     $data['title'] = 'Resultados';
+        //     $data['answers'] = RespuestaEncuesta::getUserResponseSurvey($user->codigo_usuario, $program->codigo_encuesta);
+        //     $data['user'] = $user;
+
+        //     switch ($program->codigo_convocatoria) {
+        //         case Innpulsa::$challenge_reto1:
+        //             $data['title'] = 'Resultados Autodiagnóstico';
+        //             $pdf->loadHTML(view('reports.program.innpulsa.application', $data)->render());
+        //         break;
+
+        //         default:
+        //             $pdf->loadHTML(view('reports.program.application', $data)->render());
+        //         break;
+        //     }
+
+        //     return $pdf->download(sprintf('%s_%s_%s.pdf', 'autodiagnostico', $codigo_usuario, date('Y_m_d')));
+        // }
+        // abort(404);
     }
 
     /**
@@ -85,33 +98,219 @@ class ConvocatoriaReporteController extends Controller
      */
     public function store(Request $request)
     {
-        if ($request->ajax()) {
-            try {
-                // Mail notification
-                $user = Usuario::getUserMail($request->correo);
-                if(!$user instanceof Usuario) {
-                    abort(404);
-                }
+        if($request->has('c'))
+        {
+            // Preparar preguntas
+            $survey = Encuesta::find($request->e);
+            $query = PreguntaEncuesta::query();
+            $query = $survey->questions();
+            $query->select('pregunta_encuesta.*', 'pregunta.cor_codigo_pregunta_encuesta as pregunta_padre', 'pregunta.codigo_opcion_encuesta');
+            $query->leftJoin('core.subpregunta_encuesta as pregunta', 'pregunta_encuesta.codigo_pregunta_encuesta', '=', 'pregunta.codigo_pregunta_encuesta');
+            $query->leftJoin('core.grupo_pregunta_encuesta', 'pregunta_encuesta.codigo_grupo_pregunta_encuesta', '=', 'grupo_pregunta_encuesta.codigo_grupo_pregunta_encuesta');
+            $query->where('pregunta_encuesta.codigo_estado', Estado::getState('active'));
+            $query->orderBy('grupo_pregunta_encuesta.pagina_grupo_pregunta', 'asc');
+            $query->orderBy('pregunta_encuesta.numero_pregunta_encuesta', 'asc');
+            $query->orderBy('pregunta_encuesta.codigo_pregunta_encuesta', 'asc');
+            $arQuestions = $query->get();
 
-                $data = [];
-                $data['_template'] = 'emails.program.notification';
-                $data['_subject'] = 'Notificacion'; 
-                // Data Template
-                $data['comment'] = $request->mensaje;
-                $data['_to'] = $user->correo_electronico;
-                $data['_to_name'] = $user->nombre_usuario;
-                $data['_inst'] = session('institution')->codigo_institucion;
-                $data['_attach'] = ['http://static.tuproyecto.com/documents/2016/4/.Solicitud_Retiro_Virtual_Manuapdf','http://static.tuproyecto.com/documents/2016/4/.Solicitud_Retiro_Virtual_Manuapdf'];
-                SendEmail::notification($data);
+            Excel::create("Emprendimientos", function($excel) {
 
-                return response()->json(['success' => true, 'message' => 'Mensaje enviado']);
-            }catch(\Exception $e){
-                DB::rollback();
-                Log::error(sprintf('%s:%s', 'Email reporte notification', $e->getMessage()));
-                return response()->json(['success' => false, 'errors' => 'Ocurrio un error al momento de enviar el mail']);
-            }
+                $excel->sheet('Emprendimientos', function($sheet) {
+
+
+                    // First titles
+                    $sheet->row(1, [
+                         'test1', 'test2'
+                    ]);
+
+                    // $products = Convocatoria::all();
+                    // $sheet->fromArray($products);
+
+                });
+
+            })->download('xls');
         }
-        abort(404);
+        abort(500);
+
+        // if($request->has('c'))
+        // {
+        //     // Recuperar Usuarios
+        //     $query = RegistroFaseUsuario::query();
+        //     $query->select('registro_fase_usuario.codigo_usuario');
+
+        //     $query->join('core.fase', 'registro_fase_usuario.codigo_fase', '=', 'fase.codigo_fase');
+        //     // User Program
+        //     $query->join('seguridad.usuario', 'registro_fase_usuario.codigo_usuario', '=', 'usuario.codigo_usuario');
+        //     $query->join('core.convocatoria', 'fase.codigo_convocatoria', '=', 'convocatoria.codigo_convocatoria');
+
+        //     $query->join('core.convocatoria_institucion', function($join) {
+        //         $join->on('convocatoria.codigo_convocatoria', '=', 'convocatoria_institucion.codigo_convocatoria')
+        //             ->where('convocatoria_institucion.codigo_institucion', '=', session('institution')->codigo_institucion)
+        //             ->where('convocatoria_institucion.codigo_estado', '=', Estado::getState('active'));
+        //     });
+
+        //     $query-> where('convocatoria.codigo_convocatoria', $request->c);
+
+        //     if($request->has('email')){
+        //         $query->whereRaw("trim(lower(person.correo_electronico)) = trim(lower('{$request->email}'))");
+        //     }
+
+        //     if($request->has('fecha_inicio')){
+        //         $query->whereBetween('fecha_registro_fase_usuario',[$request->fecha_inicio, $request->fecha_fin]);
+        //     }
+
+        //     if($request->has('visualizacion')){
+        //         $query->where('registro.visualizacion_usuario', '=', $request->visualizacion);
+        //     }
+        //     $query-> where('registro_fase_usuario.codigo_estado', Estado::getState('active'));
+        //     $query-> where('convocatoria.codigo_estado', Estado::getState('active'));
+        //     $usuarios = $query->get();
+
+        //     $body = '';
+        //     $header = '';
+        //     $arPreguntas = [];
+
+        //     // Preparar preguntas
+        //     $survey = Encuesta::find($request->e);
+        //     $query = PreguntaEncuesta::query();
+        //     $query = $survey->questions();
+        //     $query->select('pregunta_encuesta.*', 'pregunta.cor_codigo_pregunta_encuesta as pregunta_padre', 'pregunta.codigo_opcion_encuesta');
+        //     $query->leftJoin('core.subpregunta_encuesta as pregunta', 'pregunta_encuesta.codigo_pregunta_encuesta', '=', 'pregunta.codigo_pregunta_encuesta');
+        //     $query->leftJoin('core.grupo_pregunta_encuesta', 'pregunta_encuesta.codigo_grupo_pregunta_encuesta', '=', 'grupo_pregunta_encuesta.codigo_grupo_pregunta_encuesta');
+        //     $query->where('pregunta_encuesta.codigo_estado', Estado::getState('active'));
+        //     $query->orderBy('grupo_pregunta_encuesta.pagina_grupo_pregunta', 'asc');
+        //     $query->orderBy('pregunta_encuesta.numero_pregunta_encuesta', 'asc');
+        //     $query->orderBy('pregunta_encuesta.codigo_pregunta_encuesta', 'asc');
+        //     $arQuestions = $query->get();
+
+        //     // Preparar Respuestas
+        //     $query = RespuestaEncuesta::query();
+        //     $query->select('pregunta_encuesta.codigo_pregunta_encuesta', 'respuesta_encuesta.texto_respuesta_encuesta', 'respuesta_encuesta.codigo_opcion_encuesta', 'respuesta_encuesta.cor_codigo_opcion_encuesta', 'respuesta_encuesta.codigo_usuario');
+        //     $query->join('core.pregunta_encuesta', 'respuesta_encuesta.codigo_pregunta_encuesta', '=', 'pregunta_encuesta.codigo_pregunta_encuesta');
+
+        //     $query->where('pregunta_encuesta.codigo_encuesta', $survey->codigo_encuesta);
+        //     $query->whereIn('respuesta_encuesta.codigo_usuario', $usuarios->pluck('codigo_usuario')->all());
+        //     $query->where('respuesta_encuesta.codigo_estado', Estado::getState('active'));
+        //     $allAnswers = $query->get();
+
+        //     $header.= "<td></td>";
+        //     foreach ($arQuestions as $question) {
+        //         if(!in_array($question->tipo_campo_pregunta, [6, 7])) {
+
+        //             switch ($question->tipo_pregunta_encuesta) {
+
+        //                 case PreguntaEncuesta::getType('matriz'):
+        //                     // Choices closed questions
+        //                     $arChoices = $question->choices()->where('codigo_estado', Estado::getState('active'))->where('eje_opcion', OpcionPreguntaEncuesta::getAxis('x'))->orderBy('orden_opcion_encuesta', 'asc')->orderBy('codigo_opcion_encuesta', 'asc')->get();
+
+        //                     // Choices closed questions
+        //                     $arChoicesy = $question->choices()->where('codigo_estado', Estado::getState('active'))->where('eje_opcion', OpcionPreguntaEncuesta::getAxis('y'))->orderBy('orden_opcion_encuesta', 'asc')->orderBy('codigo_opcion_encuesta', 'asc')->get();
+
+        //                     if($arChoices->count() > 0) {
+        //                         foreach ($arChoices as $choice) {
+        //                            foreach ($arChoicesy as $choicey) {
+        //                                 $header.= sprintf('<td>%s %s %s</td>', utf8_decode($question->texto_pregunta_encuesta), utf8_decode($choice->texto_opcion_encuesta), utf8_decode($choicey->texto_opcion_encuesta));
+        //                             }
+        //                         }
+        //                     }
+
+        //                 break;
+
+        //                 default:
+        //                     $header.= "<td>".utf8_decode($question->texto_pregunta_encuesta)."</td>";
+        //                 break;
+        //             }
+        //         }
+        //     }
+
+        //     $item = 1;
+        //     foreach ($usuarios as $usuario)
+        //     {
+        //         $answers = $allAnswers->where('codigo_usuario', $usuario->codigo_usuario);
+        //         $body .= "<tr><td>$item</td>";
+
+        //         foreach ($arQuestions as $question) {
+        //             $body.= "<td>";
+
+        //             // Seleccionar collecion de respuestas
+        //             // Pintar respuesta
+        //             switch ($question->tipo_pregunta_encuesta) {
+        //                 case PreguntaEncuesta::getType('open'):
+        //                     $filter = $answers->where('codigo_pregunta_encuesta', $question->codigo_pregunta_encuesta)->first();
+        //                     $respuesta = $filter['texto_respuesta_encuesta'];
+        //                     // Tipo ciudad
+        //                     if($question->tipo_campo_pregunta == 5){
+        //                         $ciudad = Ciudad::find($filter['texto_respuesta_encuesta']);
+        //                         if($ciudad instanceof Ciudad) {
+        //                             $respuesta = "{$ciudad->nombre_ciudad} - {$ciudad->distrito_ciudad}";
+        //                         }
+        //                     }
+        //                     $body.= utf8_decode($respuesta);
+        //                 break;
+
+        //                 case PreguntaEncuesta::getType('single'):
+        //                     $filter = $answers->where('codigo_pregunta_encuesta', $question->codigo_pregunta_encuesta)->first();
+        //                     $respuesta = '';
+        //                     $opcion = OpcionPreguntaEncuesta::find($filter['codigo_opcion_encuesta']);
+        //                     if($opcion instanceof OpcionPreguntaEncuesta) {
+        //                         $respuesta = "{$opcion->texto_opcion_encuesta}";
+        //                     }
+        //                     $body.= utf8_decode($respuesta);
+        //                 break;
+
+        //                 case PreguntaEncuesta::getType('multiple'):
+        //                     $filter = $answers->where('codigo_pregunta_encuesta', $question->codigo_pregunta_encuesta);
+        //                     foreach ($filter as $answer) {
+        //                         $respuesta = "";
+        //                         $opcion = OpcionPreguntaEncuesta::find($answer->codigo_opcion_encuesta);
+        //                         if($opcion instanceof OpcionPreguntaEncuesta) {
+        //                             $respuesta .= " {$opcion->texto_opcion_encuesta} ";
+        //                         }
+        //                     }
+        //                     $body.= utf8_decode($respuesta);
+        //                 break;
+
+        //                 case PreguntaEncuesta::getType('upload'):
+        //                     $filter = $answers->where('codigo_pregunta_encuesta', $question->codigo_pregunta_encuesta)->first();
+        //                     $body.= "<td>{$filter['texto_respuesta_encuesta']}</td>";
+        //                 break;
+
+        //                 case PreguntaEncuesta::getType('matriz'):
+        //                     // Choices closed questions
+        //                     $arChoices = $question->choices()->where('codigo_estado', Estado::getState('active'))->where('eje_opcion', OpcionPreguntaEncuesta::getAxis('x'))->orderBy('orden_opcion_encuesta', 'asc')->orderBy('codigo_opcion_encuesta', 'asc')->get();
+
+        //                     // Choices closed questions
+        //                     $arChoicesy = $question->choices()->where('codigo_estado', Estado::getState('active'))->where('eje_opcion', OpcionPreguntaEncuesta::getAxis('y'))->orderBy('orden_opcion_encuesta', 'asc')->orderBy('codigo_opcion_encuesta', 'asc')->get();
+
+        //                     if($arChoices->count() > 0) {
+        //                         foreach ($arChoices as $choice) {
+        //                            foreach ($arChoicesy as $choicey) {
+        //                                 $filter = $answers->where('codigo_pregunta_encuesta', $question->codigo_pregunta_encuesta)->where('codigo_opcion_encuesta', $choicey->codigo_opcion_encuesta)->where('cor_codigo_opcion_encuesta',  $choice->codigo_opcion_encuesta)->first();
+        //                                 $body.= "<td>{$filter['texto_respuesta_encuesta']}</td>";
+        //                             }
+        //                         }
+        //                     }
+        //                 break;
+        //             }
+
+        //             $body.= "</td>";
+        //         }
+        //         $body .= '</tr>';
+        //         $item++;
+        //     }
+        //     $output = "<table border=\"1\"><tr>$header</tr> $body</table>";
+        // }
+
+        // $headers = [
+        //     'Pragma' => 'public',
+        //     'Expires' => 'public',
+        //     'Cache-Control' => 'must-revalidate, post-check=0, pre-check=0',
+        //     'Cache-Control' => 'private',
+        //     'Content-Type' => 'application/vnd.ms-excel',
+        //     'Content-Disposition' => 'attachment; filename=proyectos_innpulsa_'.date('Y-m-d').'.xls',
+        //     'Content-Transfer-Encoding' => ' binary'
+        // ];
+        // return Response::make($output, 200, $headers);
     }
 
     /**
@@ -145,7 +344,59 @@ class ConvocatoriaReporteController extends Controller
      */
     public function update(Request $request, $id)
     {
-        //
+        if ($request->ajax()) {
+            try {
+
+                // Decrypt src-params
+                list($codigo_usuario) = TuProyecto::decryptSrcParams($request->codigo_usuario);
+                if(!$codigo_usuario || !is_numeric($codigo_usuario)) {
+                    abort(403);
+                }
+                $userProject = Usuario::find($codigo_usuario);
+                if(!$userProject instanceof Usuario) {
+                    abort(404);
+                }
+
+                // Decrypt src-params
+                list($codigo_fase) = TuProyecto::decryptSrcParams($request->codigo_fase);
+                if(!$codigo_fase || !is_numeric($codigo_fase)) {
+                    abort(403);
+                }
+
+                $phase = Fase::find($codigo_fase);
+                if(!$phase instanceof Fase) {
+                    abort(404);
+                }
+
+                // Mail notification
+                $user = Usuario::getUserMail($request->correo);
+                if(!$user instanceof Usuario) {
+                    abort(404);
+                }
+
+                // Set turn on-off
+                $registro = RegistroFaseUsuario::where('codigo_usuario', '=', $userProject->codigo_usuario)->where('codigo_fase', '=', $phase->codigo_fase)->where('codigo_estado', '=', Estado::getState('active'))->update(['visualizacion_usuario' => $request->turn]);
+
+                if($request->turn){
+                    // $data = [];
+                    // $data['_template'] = 'emails.program.notification';
+                    // $data['_subject'] = 'Notificacion';
+                    // // Data Template
+                    // $data['comment'] = 'Puedes visualizar la información de la convocatoria en la que aplicaste';
+                    // $data['_to'] = $user->correo_electronico;
+                    // $data['_to_name'] = $user->nombre_usuario;
+                    // $data['_inst'] = session('institution')->codigo_institucion;
+                    // SendEmail::notification($data);
+                }
+
+                return response()->json(['success' => true, 'message' => 'Cambiando visualización', 'visualizacion_usuario' => $request->turn]);
+            }catch(\Exception $e){
+                DB::rollback();
+                Log::error(sprintf('%s:%s', 'Email reporte notification', $e->getMessage()));
+                return response()->json(['success' => false, 'errors' => 'Ocurrio un error al momento de enviar el mail']);
+            }
+        }
+        abort(404);
     }
 
     /**

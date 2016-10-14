@@ -20,7 +20,8 @@ app || (app = {});
             'imagen_usuario': '',
             'correo_electronico': '',
             'nombre_entidad': '',
-            'codigo_orientacion_convocatoria': 0        
+            'codigo_orientacion_convocatoria': 0,
+            'visualizacion_usuario': false        
         },
 
         /**

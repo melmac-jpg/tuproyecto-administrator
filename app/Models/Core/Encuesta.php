@@ -1,12 +1,196 @@
 <?php
 
-namespace App\Models\core;
+namespace App\Models\Core;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Collection;
+
+use TuProyecto, URL;
+use App\Models\Core\Estado, App\Models\Core\PreguntaEncuesta;
 
 class Encuesta extends Model
 {
     protected $table = 'core.encuesta';
 
     protected $primaryKey = 'codigo_encuesta';
+
+    public $timestamps = false;
+
+	public static function getSurvey($survey) {
+    	switch ($survey) :
+		    case 'angels': return 2;
+			default: return 'Not survey identified';
+		endswitch;
+    }
+
+	public static function getFieldType($type) {
+    	switch ($type) :
+		    case 'file': return 13;
+			default: return 'Not type identified';
+		endswitch;
+    }
+
+    public static function getClass($class) {
+    	switch ($class) :
+		    case 'internal': return 1;
+		    case 'surveygizmo': return 2;
+			default: return 'Not class identified';
+		endswitch;
+    }
+
+    public static function getSurveyUrl($url) {
+		return Encuesta::whereRaw("trim(lower(url_encuesta)) = trim(lower('$url'))")
+			->whereRaw("trim(lower(url_encuesta)) != ''")
+			->whereNotNull('url_encuesta')
+			->join('core.encuesta_institucion', function($join) {
+				$join->on('encuesta_institucion.codigo_encuesta', '=', 'encuesta.codigo_encuesta')
+					->where('encuesta_institucion.codigo_institucion', '=', session('institution')->codigo_institucion)
+					->where('encuesta_institucion.codigo_estado', '=', Estado::getState('active'));
+	        })
+			->first();
+   	}
+
+   	public static function buildSurvey(Encuesta $survey, $arAnswers = null, $visibilidad = false)
+   	{
+   		$object = new \stdClass();
+		$object->codigo_encuesta = TuProyecto::encryptSrcParams([$survey->codigo_encuesta]);
+		$object->url_encuesta = $survey->url_encuesta;
+		$object->nombre_encuesta = $survey->nombre_encuesta;
+		$object->descripcion_encuesta = $survey->descripcion_encuesta;
+		$object->clase_encuesta = $survey->clase_encuesta;
+
+		switch ($survey->clase_encuesta) {
+
+			case Encuesta::getClass('internal'):
+				// Internal
+				$object->label_finalizar = $survey->label_boton_finalizar_encuesta;
+				$object->color_fondo_encuesta = $survey->color_fondo_encuesta;
+				$object->color_encuesta = $survey->color_encuesta;
+				$object->paginacion_encuesta = $survey->paginacion_encuesta;
+				$object->redirect_to = $survey->redirect_encuesta ?: URL::route('dashboard');
+				$object->preguardado_encuesta = $survey->preguardado_encuesta;
+				$object->cancelar_encuesta = $survey->cancelar_encuesta;
+				$object->tipo_paginacion_encuesta = $survey->tipo_paginacion_encuesta;
+
+				$query = $survey->questions();
+				$query->select('pregunta_encuesta.*', 'pregunta.cor_codigo_pregunta_encuesta as pregunta_padre', 'pregunta.codigo_opcion_encuesta', 'sigla_moneda');
+				$query->leftJoin('core.subpregunta_encuesta as pregunta', 'pregunta_encuesta.codigo_pregunta_encuesta', '=', 'pregunta.codigo_pregunta_encuesta');
+				$query->leftJoin('core.moneda', 'pregunta_encuesta.codigo_moneda', '=', 'moneda.codigo_moneda');
+				$query->where('pregunta_encuesta.codigo_estado', Estado::getState('active'))->orderBy('pregunta_encuesta.numero_pregunta_encuesta', 'asc')->orderBy('pregunta_encuesta.codigo_pregunta_encuesta', 'asc');
+				if($visibilidad) {
+					$query->where('pregunta_encuesta.visibilidad_pregunta_encuesta', true);
+				}
+
+				$arQuestions = $query->get();
+
+				if($arQuestions->count() > 0) {
+
+					$questions = [];
+					foreach ($arQuestions as $question) {
+						$item = new \stdClass();
+						$item->codigo_pregunta_encuesta = $question->codigo_pregunta_encuesta;
+						$item->texto_pregunta_encuesta = $question->texto_pregunta_encuesta;
+						$item->texto_opcional_pregunta = $question->texto_opcional_pregunta;
+						$item->tipo_pregunta_encuesta = $question->tipo_pregunta_encuesta;
+						$item->tipo_campo_pregunta = $question->tipo_campo_pregunta;
+						$item->opcional_pregunta_encuesta = $question->opcional_pregunta_encuesta;
+						$item->clase_pregunta_encuesta = $question->clase_pregunta_encuesta;
+						$item->codigo_grupo_pregunta_encuesta = $question->codigo_grupo_pregunta_encuesta;
+						$item->numero_pregunta_encuesta = $question->numero_pregunta_encuesta;
+						$item->longitud_pregunta_encuesta = $question->longitud_pregunta_encuesta;
+
+						$item->subpregunta_pregunta = $question->subpregunta_pregunta;
+						$item->pregunta_padre = $question->pregunta_padre;
+						$item->codigo_opcion_encuesta = $question->codigo_opcion_encuesta;
+
+						// Currency questions
+						$item->codigo_moneda = $question->codigo_moneda;
+						$item->sigla_moneda = $question->sigla_moneda;
+
+						// Options questions closed, unique or mulplique answer (y-axis)
+						$options = [];
+						if(in_array($question->tipo_pregunta_encuesta, [PreguntaEncuesta::getType('single'), PreguntaEncuesta::getType('multiple'), PreguntaEncuesta::getType('matriz')])) {
+							// Choices closed questions
+							$arChoices = $question->choices()->where('codigo_estado', Estado::getState('active'))->where('eje_opcion', OpcionPreguntaEncuesta::getAxis('y'))->orderBy('orden_opcion_encuesta', 'asc')->orderBy('codigo_opcion_encuesta', 'asc')->get();
+							if($arChoices->count() > 0) {
+								foreach ($arChoices as $choice) {
+									$choiceItem = new \stdClass();
+									$choiceItem->codigo_opcion_encuesta = $choice->codigo_opcion_encuesta;
+									$choiceItem->texto_opcion_encuesta = $choice->texto_opcion_encuesta;
+									$choiceItem->calculado_opcion_encuesta = $choice->calculado_opcion_encuesta;
+									$choiceItem->referencia_opcion_encuesta = $choice->referencia_opcion_encuesta;
+									$choiceItem->tipo_campo_opcion = $choice->tipo_campo_opcion;
+									if($choice->calculado_opcion_encuesta == true){
+										$choiceItem->formula_opcion_encuesta = $choice->formula_opcion_encuesta;
+									}
+									$options[] = $choiceItem;
+								}
+							}
+						}
+						$item->opciones = $options;
+
+						// Options questions matriz (x-axis)
+						$campos_opciones = [];
+						if(in_array($question->tipo_pregunta_encuesta, [PreguntaEncuesta::getType('matriz')])) {
+							// Choices closed questions
+							$arChoices = $question->choices()->where('codigo_estado', Estado::getState('active'))->where('eje_opcion', OpcionPreguntaEncuesta::getAxis('x'))->orderBy('orden_opcion_encuesta', 'asc')->orderBy('codigo_opcion_encuesta', 'asc')->get();
+							if($arChoices->count() > 0) {
+								foreach ($arChoices as $choice) {
+									$choiceItem = new \stdClass();
+									$choiceItem->codigo_opcion_encuesta = $choice->codigo_opcion_encuesta;
+									$choiceItem->texto_opcion_encuesta = $choice->texto_opcion_encuesta;
+									$choiceItem->calculado_opcion_encuesta = $choice->calculado_opcion_encuesta;
+									$choiceItem->referencia_opcion_encuesta = $choice->referencia_opcion_encuesta;
+									$choiceItem->tipo_campo_opcion = $choice->tipo_campo_opcion;
+									if($choice->calculado_opcion_encuesta == true){
+										$choiceItem->formula_opcion_encuesta = $choice->formula_opcion_encuesta;
+									}
+									$campos_opciones[] = $choiceItem;
+								}
+							}
+						}
+						$item->campos_opciones = $campos_opciones;
+
+						if(in_array($question->tipo_pregunta_encuesta, [PreguntaEncuesta::getType('upload')])) {
+							$config = new \stdClass();
+							$config->minWidthImg = $question->ancho_pregunta_encuesta;
+							$config->minHeightImg = $question->alto_pregunta_encuesta;
+
+							$item->upload_config = $config;
+						}
+
+						// Build answer
+						$item->respuesta = [];
+						if($arAnswers instanceof Collection) {
+							$item->respuesta = RespuestaEncuesta::buildAnswer($arAnswers, $question->tipo_pregunta_encuesta, $question->codigo_pregunta_encuesta);
+						}
+
+						// Add item
+						$questions[] = $item;
+					}
+					// Add questions
+					$object->preguntas = $questions;
+
+					// Options questions closed unique or mulplique answer
+					$object->agrupaciones = $survey->groups()->select('codigo_grupo_pregunta_encuesta', 'nombre_grupo_pregunta_encuesta', 'desc_grupo_pregunta_encuesta', 'pagina_grupo_pregunta')->get();
+				}
+			break;
+		}
+
+		return $object;
+   	}
+
+   	/**
+	 * Defining Relations
+	*/
+
+    public function questions()
+    {
+        return $this->hasMany('App\Models\Core\PreguntaEncuesta','codigo_encuesta','codigo_encuesta');
+    }
+
+    public function groups()
+    {
+        return $this->hasMany('App\Models\Core\GrupoPreguntaEncuesta','codigo_encuesta','codigo_encuesta');
+    }
 }

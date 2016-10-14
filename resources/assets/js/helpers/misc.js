@@ -980,6 +980,21 @@
             return document.url + route;
         }
 
+         /**
+        * Build URI with route and base url
+        */
+        ,   urlPlatform: function ( route ){
+
+            if( !this.isUrl(document.url) || this.isUrl(route)  )
+                return route;
+
+            route || (route = '');
+            var patt = /^\//;
+            patt.test(route) || (route = '/'+route);
+        
+            return document.platform + route;
+        }
+
         /**
         * Show Alert box
         * @param Object options

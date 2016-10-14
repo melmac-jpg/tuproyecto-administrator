@@ -37,6 +37,7 @@
 	    </div>
 
 		<script>window.document.url = "{{ URL::to('/') }}";</script>
+		<script>window.document.platform = "{{ URL::to(session('institution')->url_institucion) }}";</script>
 		{{-- Libraries so: foundation, underscore, backbone, etc --}}
 		<script src="{{ asset("/js/vendor.js") }}"></script>
 		{{-- App --}}

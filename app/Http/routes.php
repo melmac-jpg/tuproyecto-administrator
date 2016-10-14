@@ -40,7 +40,17 @@ Route::group(['middleware' => 'auth'], function()
 	Route::group(['prefix' => 'convocatoria'], function()
 	{
 		Route::resource('usuario', 'FaseUsuarioController', ['only' => ['index']]);
-		Route::resource('reporte', 'ConvocatoriaReporteController', ['only' => ['index', 'store']]);
+		Route::resource('reporte', 'ConvocatoriaReporteController', ['only' => ['index', 'store', 'update']]);
 	});
 	Route::resource('convocatoria', 'ConvocatoriaController', ['only' => ['index', 'show']]);
+
+
+	/*
+	| Prefix Survey
+	*/
+	Route::group(['prefix' => 'encuesta'], function()
+	{
+		// Route::resource('reporte', 'ReporteEncuestaController', ['only' => ['index']]);
+	});
+	Route::resource('encuesta', 'EncuestaController', ['only' => ['index', 'show']]);
 });

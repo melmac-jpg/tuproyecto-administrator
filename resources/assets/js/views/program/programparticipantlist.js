@@ -14,7 +14,8 @@ app || (app = {});
         tagName: 'ul',
         events: {
             'click .data-filter': 'onFilterParticipant',
-            'click .data-clean': 'onFilterClean'
+            'click .data-clean': 'onFilterClean',
+            'click .data-export': 'onFilterExport'
         },
         parameters: {
             program: '',
@@ -57,6 +58,7 @@ app || (app = {});
             // initialize reference
             this.$noResults = this.$('.no-results-filter');
 
+             //Init Attributes
             this.$wrapPagination = this.$('.wrap-pagination');
              // set paginations
             this.$wrapPagination.each(function(index, el) {
@@ -102,6 +104,8 @@ app || (app = {});
             e.preventDefault();
             
             this.$formFilters[0].reset();
+            this.$formFilters.find('[class*=choice-select]')
+                      .select2("val", "");
             var dataFilter = {};
             this.getFirstData(dataFilter, replace = true);   
         },
@@ -114,6 +118,15 @@ app || (app = {});
 
             var dataFilter = window.Misc.formToJson(this.$formFilters);
             this.getFirstData(dataFilter);
+        },
+
+        /**
+        * on filter export
+        */
+        onFilterExport: function (e) {
+            e.preventDefault();
+            var data = [];
+            $.get(document.url + Route.route('encuesta.reporte.index'), data)
         },
 
         /**
