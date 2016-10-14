@@ -99,7 +99,7 @@ class ConvocatoriaReporteController extends Controller
         {
             // Recuperar Usuarios
             $query = RegistroFaseUsuario::query();
-            $query->select('registro_fase_usuario.codigo_usuario', 'fecha_registro_fase_usuario', 'registro_fase_usuario.codigo_fase', 'convocatoria.codigo_convocatoria','codigo_orientacion_convocatoria', 'entity.nombre_usuario as nombre_proyecto', 'entity.identificacion_usuario as nit', 'nombre_clase_emprendimiento',
+            $query->select('registro_fase_usuario.codigo_usuario', 'fecha_registro_fase_usuario', 'hora_registro_fase_usuario', 'registro_fase_usuario.codigo_fase', 'convocatoria.codigo_convocatoria','codigo_orientacion_convocatoria', 'entity.nombre_usuario as nombre_proyecto', 'entity.identificacion_usuario as nit', 'nombre_clase_emprendimiento',
 
             // Person data
             DB::raw("(CASE person.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN person.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '') ELSE person.nombre_usuario END) as nombre_usuario"),
@@ -140,6 +140,8 @@ class ConvocatoriaReporteController extends Controller
             }
             $query-> where('registro_fase_usuario.codigo_estado', Estado::getState('active'));
             $query-> where('convocatoria.codigo_estado', Estado::getState('active'));
+            $query->orderBy('registro_fase_usuario.fecha_registro_fase_usuario','desc');
+            $query->orderBy('registro_fase_usuario.hora_registro_fase_usuario','desc');
             // $usuarios = $query->limit(10)->get();
             $usuarios = $query->get();
 
@@ -218,27 +220,14 @@ class ConvocatoriaReporteController extends Controller
 
                         break;
 
-                        // case PreguntaEncuesta::getType('single'):
+                        case PreguntaEncuesta::getType('single'):
 
-                            // $options = $arChoices->where('codigo_pregunta_encuesta', $question->codigo_pregunta_encuesta);
-                            // $opcion = $options ->where('codigo_opcion_encuesta', intval(trim($filter['codigo_opcion_encuesta'])))->first();
+                            $header.= "<td>".utf8_decode($question->texto_pregunta_encuesta)."</td>";
+                            if($question->puntaje_pregunta_encuesta) {
+                                $header.= "<td>Puntaje</td>"; 
+                            }
 
-                            // if($opcion instanceof OpcionPreguntaEncuesta) {
-                            //     $header.= "<td>".utf8_decode($question->texto_pregunta_encuesta)."</td>";
-                            //     if(!is_null($opcion->puntaje_opcion_encuesta) && $opcion->puntaje_opcion_encuesta != ''){
-                            //         $header.= "<td>Puntaje</td>"; 
-                            //     }
-                            // }
-
-                            // if($opcion instanceof OpcionPreguntaEncuesta) {
-                            //     $respuesta = "{$opcion->texto_opcion_encuesta}";
-                            //     $body.= "<td>".utf8_decode($respuesta)."</td>"; 
-
-                            //     if(!is_null($opcion->puntaje_opcion_encuesta) && $opcion->puntaje_opcion_encuesta != ''){
-                            //         $body.= "<td>".$opcion->puntaje_opcion_encuesta."</td>"; 
-                            //     }
-                            // }
-                        // break;
+                        break;
                         
                         default:
                             $header.= "<td>".utf8_decode($question->texto_pregunta_encuesta)."</td>";
@@ -252,12 +241,12 @@ class ConvocatoriaReporteController extends Controller
             {     
                 $answers = $allAnswers->where('codigo_usuario', $usuario->codigo_usuario);
                 $body .= "<tr><td>$item</td>";
-                $body .= "<td>$usuario->correo_electronico</td>";
-                $body .= "<td>$usuario->nombre_usuario</td>";
-                $body .= "<td>$usuario->nombre_proyecto</td>";
-                $body .= "<td>$usuario->nombre_clase_emprendimiento</td>";
-                $body .= "<td>$usuario->nit</td>";
-                $body .= "<td>$usuario->fecha_registro_fase_usuario</td>";
+                $body .= "<td>{$usuario->correo_electronico}</td>";
+                $body .= "<td>{$usuario->nombre_usuario}</td>";
+                $body .= "<td>{$usuario->nombre_proyecto}</td>";
+                $body .= "<td>{$usuario->nombre_clase_emprendimiento}</td>";
+                $body .= "<td>{$usuario->nit}</td>";
+                $body .= "<td>{$usuario->fecha_registro_fase_usuario} {$usuario->hora_registro_fase_usuario}</td>";
 
                 foreach ($arQuestions as $question) { 
                     if(!in_array($question->tipo_campo_pregunta, [6, 7])) {  
@@ -296,13 +285,18 @@ class ConvocatoriaReporteController extends Controller
                                 $filter = $answers->where('codigo_pregunta_encuesta', $question->codigo_pregunta_encuesta)->first();
                                 $opcion = $arChoices->where('codigo_opcion_encuesta', intval(trim($filter['codigo_opcion_encuesta'])))->first();
 
+                                $respuesta = "";
                                 if($opcion instanceof OpcionPreguntaEncuesta) {
                                     $respuesta = "{$opcion->texto_opcion_encuesta}";
-                                    $body.= "<td>".utf8_decode($respuesta)."</td>"; 
+                                }
+                                $body.= "<td>".utf8_decode($respuesta)."</td>"; 
 
-                                    // if(!is_null($opcion->puntaje_opcion_encuesta) && $opcion->puntaje_opcion_encuesta != ''){
-                                    //     $body.= "<td>".$opcion->puntaje_opcion_encuesta."</td>"; 
-                                    // }
+                                if($question->puntaje_pregunta_encuesta) { 
+                                    $puntajeOpcion = "";
+                                    if($opcion instanceof OpcionPreguntaEncuesta) {
+                                        $puntajeOpcion = "{$opcion->puntaje_opcion_encuesta}";
+                                    }                                   
+                                    $body.= "<td>$puntajeOpcion</td>"; 
                                 }
 
                             break;
