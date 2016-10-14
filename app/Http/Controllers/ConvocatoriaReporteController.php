@@ -99,11 +99,21 @@ class ConvocatoriaReporteController extends Controller
         {
             // Recuperar Usuarios
             $query = RegistroFaseUsuario::query();
-            $query->select('registro_fase_usuario.codigo_usuario');
-           
+            $query->select('registro_fase_usuario.codigo_usuario', 'fecha_registro_fase_usuario', 'registro_fase_usuario.codigo_fase', 'convocatoria.codigo_convocatoria','codigo_orientacion_convocatoria', 'entity.nombre_usuario as nombre_proyecto', 'entity.identificacion_usuario as nit', 'nombre_clase_emprendimiento',
+
+            // Person data
+            DB::raw("(CASE person.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN person.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '') ELSE person.nombre_usuario END) as nombre_usuario"),
+            DB::raw("person.correo_electronico as correo_electronico") );
+
             $query->join('core.fase', 'registro_fase_usuario.codigo_fase', '=', 'fase.codigo_fase');
+            
             // User Program
-            $query->join('seguridad.usuario', 'registro_fase_usuario.codigo_usuario', '=', 'usuario.codigo_usuario');
+            $query->join('seguridad.usuario as entity', 'registro_fase_usuario.codigo_usuario', '=', 'entity.codigo_usuario');
+            $query->join('core.entidad', 'entity.codigo_usuario', '=', 'entidad.codigo_usuario');
+
+            $query->join('seguridad.usuario as person', 'entidad.seg_codigo_usuario', '=', 'person.codigo_usuario');
+            $query->leftJoin('core.persona', 'person.codigo_usuario', '=', 'persona.codigo_usuario');
+
             $query->join('core.convocatoria', 'fase.codigo_convocatoria', '=', 'convocatoria.codigo_convocatoria');
 
             $query->join('core.convocatoria_institucion', function($join) {
@@ -112,6 +122,9 @@ class ConvocatoriaReporteController extends Controller
                     ->where('convocatoria_institucion.codigo_estado', '=', Estado::getState('active'));
             });
 
+            $query->join('core.clase_emprendimiento_insti', 'entidad.codigo_clase_empre_insti', '=', 'clase_emprendimiento_insti.codigo_clase_empre_insti');
+            $query->join('core.clase_emprendimiento', 'clase_emprendimiento_insti.codigo_clase_emprendimiento', '=', 'clase_emprendimiento.codigo_clase_emprendimiento'); 
+            
             $query-> where('convocatoria.codigo_convocatoria', $request->c);
 
             if($request->has('email')){
@@ -127,6 +140,7 @@ class ConvocatoriaReporteController extends Controller
             }
             $query-> where('registro_fase_usuario.codigo_estado', Estado::getState('active'));
             $query-> where('convocatoria.codigo_estado', Estado::getState('active'));
+            // $usuarios = $query->limit(10)->get();
             $usuarios = $query->get();
 
             $body = '';
@@ -177,7 +191,13 @@ class ConvocatoriaReporteController extends Controller
             // Preparar nivel de educación
             $levelsEducation = NivelEducacion::select('nivel_educacion.*')->get();
 
-            $header.= "<td></td>";
+            $header.= "<td>Item</td>";
+            $header.= "<td>Email</td>";
+            $header.= "<td>Usuario</td>";
+            $header.= "<td>Proyecto / Empresa</td>";
+            $header.= "<td>Tipo</td>";
+            $header.= "<td>Nit</td>";
+            $header.= "<td>Fecha registro</td>";
             foreach ($arQuestions as $question) {
                 if(!in_array($question->tipo_campo_pregunta, [6, 7])) {
 
@@ -198,6 +218,28 @@ class ConvocatoriaReporteController extends Controller
 
                         break;
 
+                        // case PreguntaEncuesta::getType('single'):
+
+                            // $options = $arChoices->where('codigo_pregunta_encuesta', $question->codigo_pregunta_encuesta);
+                            // $opcion = $options ->where('codigo_opcion_encuesta', intval(trim($filter['codigo_opcion_encuesta'])))->first();
+
+                            // if($opcion instanceof OpcionPreguntaEncuesta) {
+                            //     $header.= "<td>".utf8_decode($question->texto_pregunta_encuesta)."</td>";
+                            //     if(!is_null($opcion->puntaje_opcion_encuesta) && $opcion->puntaje_opcion_encuesta != ''){
+                            //         $header.= "<td>Puntaje</td>"; 
+                            //     }
+                            // }
+
+                            // if($opcion instanceof OpcionPreguntaEncuesta) {
+                            //     $respuesta = "{$opcion->texto_opcion_encuesta}";
+                            //     $body.= "<td>".utf8_decode($respuesta)."</td>"; 
+
+                            //     if(!is_null($opcion->puntaje_opcion_encuesta) && $opcion->puntaje_opcion_encuesta != ''){
+                            //         $body.= "<td>".$opcion->puntaje_opcion_encuesta."</td>"; 
+                            //     }
+                            // }
+                        // break;
+                        
                         default:
                             $header.= "<td>".utf8_decode($question->texto_pregunta_encuesta)."</td>";
                         break;
@@ -210,6 +252,12 @@ class ConvocatoriaReporteController extends Controller
             {     
                 $answers = $allAnswers->where('codigo_usuario', $usuario->codigo_usuario);
                 $body .= "<tr><td>$item</td>";
+                $body .= "<td>$usuario->correo_electronico</td>";
+                $body .= "<td>$usuario->nombre_usuario</td>";
+                $body .= "<td>$usuario->nombre_proyecto</td>";
+                $body .= "<td>$usuario->nombre_clase_emprendimiento</td>";
+                $body .= "<td>$usuario->nit</td>";
+                $body .= "<td>$usuario->fecha_registro_fase_usuario</td>";
 
                 foreach ($arQuestions as $question) { 
                     if(!in_array($question->tipo_campo_pregunta, [6, 7])) {  
@@ -246,12 +294,17 @@ class ConvocatoriaReporteController extends Controller
 
                             case PreguntaEncuesta::getType('single'):
                                 $filter = $answers->where('codigo_pregunta_encuesta', $question->codigo_pregunta_encuesta)->first();
-                                $respuesta = '';
-                                $opcion = $arChoices->where('codigo_opcion_encuesta', intval($filter['codigo_opcion_encuesta']))->first();
+                                $opcion = $arChoices->where('codigo_opcion_encuesta', intval(trim($filter['codigo_opcion_encuesta'])))->first();
+
                                 if($opcion instanceof OpcionPreguntaEncuesta) {
                                     $respuesta = "{$opcion->texto_opcion_encuesta}";
+                                    $body.= "<td>".utf8_decode($respuesta)."</td>"; 
+
+                                    // if(!is_null($opcion->puntaje_opcion_encuesta) && $opcion->puntaje_opcion_encuesta != ''){
+                                    //     $body.= "<td>".$opcion->puntaje_opcion_encuesta."</td>"; 
+                                    // }
                                 }
-                                $body.= "<td>".utf8_decode($respuesta)."</td>"; 
+
                             break;
 
                             case PreguntaEncuesta::getType('multiple'):
