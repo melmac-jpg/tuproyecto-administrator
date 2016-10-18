@@ -50,7 +50,7 @@ Route::group(['middleware' => 'auth'], function()
 	*/
 	Route::group(['prefix' => 'encuesta'], function()
 	{
-		// Route::resource('reporte', 'ReporteEncuestaController', ['only' => ['index']]);
+		// 
 	});
 	Route::resource('encuesta', 'EncuestaController', ['only' => ['index', 'show']]);
 });
