@@ -142,7 +142,7 @@ class ConvocatoriaReporteController extends Controller
             $query-> where('convocatoria.codigo_estado', Estado::getState('active'));
             $query->orderBy('registro_fase_usuario.fecha_registro_fase_usuario','desc');
             $query->orderBy('registro_fase_usuario.hora_registro_fase_usuario','desc');
-            // $usuarios = $query->limit(10)->get();
+            // $usuarios = $query->limit(5)->get();
             $usuarios = $query->get();
 
             $body = '';
@@ -164,8 +164,9 @@ class ConvocatoriaReporteController extends Controller
 
             // Preparar Respuestas 
             $query = RespuestaEncuesta::query();
-            $query->select('pregunta_encuesta.codigo_pregunta_encuesta', 'respuesta_encuesta.texto_respuesta_encuesta', 'respuesta_encuesta.codigo_opcion_encuesta', 'respuesta_encuesta.cor_codigo_opcion_encuesta', 'respuesta_encuesta.codigo_usuario');
+            $query->select('texto_opcion_encuesta','puntaje_opcion_encuesta','pregunta_encuesta.codigo_pregunta_encuesta', 'respuesta_encuesta.texto_respuesta_encuesta', 'respuesta_encuesta.codigo_opcion_encuesta', 'respuesta_encuesta.cor_codigo_opcion_encuesta', 'respuesta_encuesta.codigo_usuario');
             $query->join('core.pregunta_encuesta', 'respuesta_encuesta.codigo_pregunta_encuesta', '=', 'pregunta_encuesta.codigo_pregunta_encuesta');
+            $query->leftjoin('core.opcion_encuesta','respuesta_encuesta.codigo_opcion_encuesta','=','opcion_encuesta.codigo_opcion_encuesta');
 
             $query->where('pregunta_encuesta.codigo_encuesta', $survey->codigo_encuesta);
             $query->whereIn('respuesta_encuesta.codigo_usuario', $usuarios->pluck('codigo_usuario')->all());
@@ -200,6 +201,7 @@ class ConvocatoriaReporteController extends Controller
             $header.= "<td>Tipo</td>";
             $header.= "<td>Nit</td>";
             $header.= "<td>Fecha registro</td>";
+
             foreach ($arQuestions as $question) {
                 if(!in_array($question->tipo_campo_pregunta, [6, 7])) {
 
@@ -235,11 +237,13 @@ class ConvocatoriaReporteController extends Controller
                     }
                 }
             }
+            $header.= "<td>Puntaje Total</td>"; 
 
             $item = 1;
             foreach ($usuarios as $usuario) 
             {     
                 $answers = $allAnswers->where('codigo_usuario', $usuario->codigo_usuario);
+
                 $body .= "<tr><td>$item</td>";
                 $body .= "<td>{$usuario->correo_electronico}</td>";
                 $body .= "<td>{$usuario->nombre_usuario}</td>";
@@ -248,6 +252,32 @@ class ConvocatoriaReporteController extends Controller
                 $body .= "<td>{$usuario->nit}</td>";
                 $body .= "<td>{$usuario->fecha_registro_fase_usuario} {$usuario->hora_registro_fase_usuario}</td>";
 
+                $puntajeTotal = 0;
+                $admin_management = 0;
+                $human_management = 0;
+                $financial_management = 0;
+                $comercial_management = 0;
+                $production_management = 0;
+
+                $score_admin_management = $answers->where('codigo_pregunta_encuesta', 1261)->first()->puntaje_opcion_encuesta+$answers->where('codigo_pregunta_encuesta', 1262)->first()->puntaje_opcion_encuesta+$answers->where('codigo_pregunta_encuesta', 1263)->first()->puntaje_opcion_encuesta+$answers->where('codigo_pregunta_encuesta', 1264)->first()->puntaje_opcion_encuesta;
+
+                $admin_management = round($score_admin_management/4);
+
+                $score_human_management = $answers->where('codigo_pregunta_encuesta', 1265)->first()->puntaje_opcion_encuesta+$answers->where('codigo_pregunta_encuesta', 1266)->first()->puntaje_opcion_encuesta+$answers->where('codigo_pregunta_encuesta', 1267)->first()->puntaje_opcion_encuesta+$answers->where('codigo_pregunta_encuesta', 1268)->first()->puntaje_opcion_encuesta;
+
+                $human_management = round($score_human_management/4);
+
+                $score_financial_management = $answers->where('codigo_pregunta_encuesta', 1269)->first()->puntaje_opcion_encuesta+$answers->where('codigo_pregunta_encuesta', 1270)->first()->puntaje_opcion_encuesta+$answers->where('codigo_pregunta_encuesta', 1271)->first()->puntaje_opcion_encuesta+$answers->where('codigo_pregunta_encuesta', 1272)->first()->puntaje_opcion_encuesta;
+
+                $financial_management = round($score_financial_management/4);
+
+                $score_comercial_management = $answers->where('codigo_pregunta_encuesta', 1273)->first()->puntaje_opcion_encuesta+$answers->where('codigo_pregunta_encuesta', 1274)->first()->puntaje_opcion_encuesta+$answers->where('codigo_pregunta_encuesta', 1275)->first()->puntaje_opcion_encuesta+$answers->where('codigo_pregunta_encuesta', 1276)->first()->puntaje_opcion_encuesta;
+
+                $comercial_management = round($score_comercial_management/4);
+
+                $score_production_management = $answers->where('codigo_pregunta_encuesta', 1277)->first()->puntaje_opcion_encuesta+$answers->where('codigo_pregunta_encuesta', 1278)->first()->puntaje_opcion_encuesta+$answers->where('codigo_pregunta_encuesta', 1279)->first()->puntaje_opcion_encuesta+$answers->where('codigo_pregunta_encuesta', 1280)->first()->puntaje_opcion_encuesta;
+
+                $production_management = round($score_production_management/4);
                 foreach ($arQuestions as $question) { 
                     if(!in_array($question->tipo_campo_pregunta, [6, 7])) {  
                         // Seleccionar collecion de respuestas 
@@ -284,17 +314,18 @@ class ConvocatoriaReporteController extends Controller
                             case PreguntaEncuesta::getType('single'):
                                 $filter = $answers->where('codigo_pregunta_encuesta', $question->codigo_pregunta_encuesta)->first();
                                 $opcion = $arChoices->where('codigo_opcion_encuesta', intval(trim($filter['codigo_opcion_encuesta'])))->first();
-
+                        
                                 $respuesta = "";
-                                if($opcion instanceof OpcionPreguntaEncuesta) {
-                                    $respuesta = "{$opcion->texto_opcion_encuesta}";
+                                if($filter['texto_opcion_encuesta'] != "") {
+                                    $respuesta = "{$filter['texto_opcion_encuesta']}";
+
                                 }
                                 $body.= "<td>".utf8_decode($respuesta)."</td>"; 
 
                                 if($question->puntaje_pregunta_encuesta) { 
                                     $puntajeOpcion = "";
-                                    if($opcion instanceof OpcionPreguntaEncuesta) {
-                                        $puntajeOpcion = "{$opcion->puntaje_opcion_encuesta}";
+                                    if($filter['puntaje_opcion_encuesta'] != "") {
+                                        $puntajeOpcion = "{$filter['puntaje_opcion_encuesta']}";
                                     }                                   
                                     $body.= "<td>$puntajeOpcion</td>"; 
                                 }
@@ -302,11 +333,12 @@ class ConvocatoriaReporteController extends Controller
                             break;
 
                             case PreguntaEncuesta::getType('multiple'):
+                           
                                 $filter = $answers->where('codigo_pregunta_encuesta', $question->codigo_pregunta_encuesta);
                                 foreach ($filter as $answer) {
                                     $respuesta = "";
-                                    $opcion = $arChoices->where('codigo_opcion_encuesta', $answer->codigo_opcion_encuesta)->first();
-                                    if($opcion instanceof OpcionPreguntaEncuesta) {
+                                    $opcion = $answers->where('codigo_opcion_encuesta', $answer->codigo_opcion_encuesta)->first();
+                                    if($opcion instanceof RespuestaEncuesta) {
                                         $respuesta .= " {$opcion->texto_opcion_encuesta} ";
                                     }
                                 }
@@ -335,11 +367,14 @@ class ConvocatoriaReporteController extends Controller
                             break;
 
                             default:
-                                $body.= "<td></td>";   
+                                $body.= "<td></td>"; 
                             break;
                         }
                     }
-                }   
+                    $puntajeTotal = $admin_management + $human_management + $financial_management + $comercial_management + $production_management;
+                     
+                }  
+                $body.= "<td>$puntajeTotal</td>";     
                 $body .= '</tr>';
                 $item++;
             }
