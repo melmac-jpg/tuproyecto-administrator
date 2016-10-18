@@ -261,23 +261,23 @@ class ConvocatoriaReporteController extends Controller
 
                 $score_admin_management = $answers->where('codigo_pregunta_encuesta', 1261)->first()->puntaje_opcion_encuesta+$answers->where('codigo_pregunta_encuesta', 1262)->first()->puntaje_opcion_encuesta+$answers->where('codigo_pregunta_encuesta', 1263)->first()->puntaje_opcion_encuesta+$answers->where('codigo_pregunta_encuesta', 1264)->first()->puntaje_opcion_encuesta;
 
-                $admin_management = round($score_admin_management/4);
+                $admin_management = round($score_admin_management);
 
                 $score_human_management = $answers->where('codigo_pregunta_encuesta', 1265)->first()->puntaje_opcion_encuesta+$answers->where('codigo_pregunta_encuesta', 1266)->first()->puntaje_opcion_encuesta+$answers->where('codigo_pregunta_encuesta', 1267)->first()->puntaje_opcion_encuesta+$answers->where('codigo_pregunta_encuesta', 1268)->first()->puntaje_opcion_encuesta;
 
-                $human_management = round($score_human_management/4);
+                $human_management = round($score_human_management);
 
                 $score_financial_management = $answers->where('codigo_pregunta_encuesta', 1269)->first()->puntaje_opcion_encuesta+$answers->where('codigo_pregunta_encuesta', 1270)->first()->puntaje_opcion_encuesta+$answers->where('codigo_pregunta_encuesta', 1271)->first()->puntaje_opcion_encuesta+$answers->where('codigo_pregunta_encuesta', 1272)->first()->puntaje_opcion_encuesta;
 
-                $financial_management = round($score_financial_management/4);
+                $financial_management = round($score_financial_management);
 
                 $score_comercial_management = $answers->where('codigo_pregunta_encuesta', 1273)->first()->puntaje_opcion_encuesta+$answers->where('codigo_pregunta_encuesta', 1274)->first()->puntaje_opcion_encuesta+$answers->where('codigo_pregunta_encuesta', 1275)->first()->puntaje_opcion_encuesta+$answers->where('codigo_pregunta_encuesta', 1276)->first()->puntaje_opcion_encuesta;
 
-                $comercial_management = round($score_comercial_management/4);
+                $comercial_management = round($score_comercial_management);
 
                 $score_production_management = $answers->where('codigo_pregunta_encuesta', 1277)->first()->puntaje_opcion_encuesta+$answers->where('codigo_pregunta_encuesta', 1278)->first()->puntaje_opcion_encuesta+$answers->where('codigo_pregunta_encuesta', 1279)->first()->puntaje_opcion_encuesta+$answers->where('codigo_pregunta_encuesta', 1280)->first()->puntaje_opcion_encuesta;
 
-                $production_management = round($score_production_management/4);
+                $production_management = round($score_production_management);
                 foreach ($arQuestions as $question) { 
                     if(!in_array($question->tipo_campo_pregunta, [6, 7])) {  
                         // Seleccionar collecion de respuestas 
