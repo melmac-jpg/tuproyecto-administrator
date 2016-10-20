@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#composer-lock-the-lock-file",
         "This file is @generated automatically"
     ],
-    "hash": "b904d160670ae564d3b494a3b347deaa",
+    "hash": "a33e717ace8a590c4ae13a44ff09826c",
     "content-hash": "da86ce575b34fc3cd3d21a8d52151865",
     "packages": [
         {
@@ -766,16 +766,16 @@
         },
         {
             "name": "maatwebsite/excel",
-            "version": "2.1.4",
+            "version": "2.1.5",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Maatwebsite/Laravel-Excel.git",
-                "reference": "b5c91156f6bd29f68f4f2c51186faae4310a5a68"
+                "reference": "24905c51a8befdb5bffb9806ae1aa7b4b3f55c9a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Maatwebsite/Laravel-Excel/zipball/b5c91156f6bd29f68f4f2c51186faae4310a5a68",
-                "reference": "b5c91156f6bd29f68f4f2c51186faae4310a5a68",
+                "url": "https://api.github.com/repos/Maatwebsite/Laravel-Excel/zipball/24905c51a8befdb5bffb9806ae1aa7b4b3f55c9a",
+                "reference": "24905c51a8befdb5bffb9806ae1aa7b4b3f55c9a",
                 "shasum": ""
             },
             "require": {
@@ -829,7 +829,7 @@
                 "import",
                 "laravel"
             ],
-            "time": "2016-08-28 20:25:51"
+            "time": "2016-09-15 19:55:25"
         },
         {
             "name": "monolog/monolog",
