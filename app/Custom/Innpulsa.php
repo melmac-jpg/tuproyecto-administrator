@@ -674,4 +674,5 @@ class Innpulsa
               
         return $interpretation_financial_reasons;
     }
+
 }
