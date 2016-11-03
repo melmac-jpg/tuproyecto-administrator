@@ -133,7 +133,7 @@
 								                        </div>
 								                        <input type="hidden" id="e" name="e" value="<%- codigo_encuesta %>">
 								                        <input type="hidden" id="c" name="c" value="<%- codigo_convocatoria %>">
-								                        <div class="col-md-9 col-md-offset-5">
+								                        <div class="col-md-7 col-md-offset-5">
 								                          	<button type="button" class="btn btn-default data-filter btn-sm"> Buscar</button>
 										                	<button type="button" class="btn btn-default data-clean btn-sm"> Limpiar</button>
 												        	{!! Form::submit('Exportar', array('class' => 'btn btn-success btn-sm')) !!}

@@ -53,4 +53,22 @@ Route::group(['middleware' => 'auth'], function()
 		// 
 	});
 	Route::resource('encuesta', 'EncuestaController', ['only' => ['index', 'show']]);
+
+	/*
+	| Prefix Article
+	*/
+	Route::group(['prefix' => 'contenido'], function()
+	{
+		// 
+	});
+	Route::resource('contenido', 'ContenidoController', ['only' => ['index', 'create', 'store']]);
+
+
+	/*
+	| Prefix File
+	*/
+	Route::group(['prefix' => 'file'], function()
+	{
+		Route::post('temp', ['as' => 'file.temp', 'uses' => 'FileController@temp']);
+	});
 });
