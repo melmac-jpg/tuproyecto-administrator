@@ -289,9 +289,11 @@ class ConvocatoriaReporteController extends Controller
                         puntaje_opcion_encuesta +
                         (CASE WHEN (pregunta_encuesta.codigo_pregunta_encuesta = 1395 and respuesta_encuesta.codigo_opcion_encuesta = 1851 ) 
                             THEN ( CASE
-                                WHEN ((SELECT r1236.texto_respuesta_encuesta::double precision 
-                                FROM core.respuesta_encuesta as r1236 
-                                WHERE r1236.codigo_usuario = respuesta_encuesta.codigo_usuario and r1236.codigo_pregunta_encuesta = 1236) >= 300000) 
+                                WHEN (
+                                    (SELECT COALESCE(r1260.texto_respuesta_encuesta::double precision, 0)
+                                    FROM core.respuesta_encuesta as r1260 
+                                    WHERE r1260.codigo_usuario = respuesta_encuesta.codigo_usuario and r1260.codigo_pregunta_encuesta = 1260) >= 300000
+                                ) 
                                 THEN 7.5 ELSE -7.5
                             END)
                         ELSE 0 END) 
