@@ -18,9 +18,9 @@ var paths = {
 
 elixir(function(mix) {
     mix.sass("app.scss", 'public/css/', {
-    	includePaths: [ 
-    		paths.bootstrap + 'stylesheets/', 
-    		paths.gentelella + 'src/scss/', 
+    	includePaths: [
+    		paths.bootstrap + 'stylesheets/',
+    		paths.gentelella + 'src/scss/',
     		paths.gentelella + 'vendors/',
     	]
     })
@@ -39,7 +39,7 @@ elixir(function(mix) {
     ]);
 });
 
-elixir(function(mix) { 
+elixir(function(mix) {
     mix.scripts([
         paths.gentelella + 'vendors/jquery/dist/jquery.js',
         paths.gentelella + 'vendors/bootstrap/dist/js/bootstrap.js',
@@ -56,9 +56,10 @@ elixir(function(mix) {
         paths.gentelella + 'vendors/moment/locale/es.js',
         paths.gentelella + 'vendors/bootstrap-daterangepicker/daterangepicker.js',
         paths.gentelella + 'vendors/select2/dist/js/select2.full.min.js',
-        paths.gentelella + 'build/js/custom.js', 
+        paths.gentelella + 'build/js/custom.js',
         '../libs/underscore/underscore.js',
         '../libs/backbone/backbone.js',
+        '../libs/underscore/underscore.js',
         '../libs/backbone.paginator/lib/backbone.paginator.js',
     ], 'public/js/vendor.js')
     .scripts([

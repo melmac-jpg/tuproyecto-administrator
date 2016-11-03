@@ -5,14 +5,6 @@
 {{--*/ $data_financial_management = Custom\Innpulsa::getResultScoreFinancialManagement($answers); /*--}}
 {{--*/ $data_commercial_management = Custom\Innpulsa::getResultScoreCommercialManagement($answers); /*--}}
 {{--*/ $data_production_management = Custom\Innpulsa::getResultScoreProductionManagement($answers); /*--}}
-{{--*/ $data_radar_chart =[
-	$data_admin_management->title => $data_admin_management->score,
-	$data_human_management->title => $data_human_management->score,
-	$data_financial_management->title => $data_financial_management->score,
-	$data_commercial_management->title => $data_commercial_management->score,
-	$data_production_management->title => $data_production_management->score
-]; /*--}}
-
 {{--*/ $cash_flow = Custom\Innpulsa::getCashFlow($answers); /*--}}
 {{--*/ $interpretation_cash_flow = Custom\Innpulsa::getInterpretationCashFlow($answers, $cash_flow); /*--}}
 {{--*/ $financial_reasons = Custom\Innpulsa::getFinancialReasons($answers, $cash_flow); /*--}}
@@ -91,7 +83,7 @@
 				<td width="15%" class="currency">{{ number_format($answers->where('question_id', 1243)->first()->answer) }}</td>
 			</tr>
 			<tr>
-				<th colspan="4">Describe en una frase a qué se dedica tu empresa</th>				
+				<th colspan="4">Describe en una frase a qué se dedica tu empresa</th>
 			</tr>
 			<tr>
 				<td colspan="4">{{ $user->entity_description }}</td>
@@ -106,7 +98,7 @@
 				<th colspan="4" class="subtitle">Información del nuevo producto (bien o servicio) o modelo de negocio</th>
 			</tr>
 		</thead>
-		<tbody>			
+		<tbody>
 			<tr>
 				<th colspan="4">Describe en una frase el producto (bien o servicio) o modelo de negocio innovador</th>
 			</tr>
@@ -197,9 +189,9 @@
 		<thead>
 			<tr>
 				<th colspan="4" class="subtitle">Resultado por área de la empresa</th>
-			</tr>			
+			</tr>
 		</thead>
-		<tbody>			
+		<tbody>
 			<tr>
 				<td colspan="2">Gestión administrativa</td>
 				<td colspan="2">{{ $data_admin_management->score }}</td>
@@ -241,7 +233,7 @@
 				<td>Diciembre 2015</td>
 			</tr>
 			<tr>
-				<td colspan="4">FLUJO DE EFECTIVO GENERADO POR LA OPERACIÓN</td>				
+				<td colspan="4">FLUJO DE EFECTIVO GENERADO POR LA OPERACIÓN</td>
 			</tr>
 			<tr>
 				<td colspan="2">EBITDA</td>
@@ -249,8 +241,8 @@
 				<td class="right">{{ number_format($answers->where('question_id', 1393)->where('option_code_x', 1858)->where('option_code_y', 1934)->first()->answer,2,'.',',') }}</td>
 			</tr>
 			<tr>
-				<td colspan="2">(Aumento) / Disminución Cartera</td>				
-				<td class="right">{{ number_format($cash_flow->disminucion_cartera2014,2,'.',',') }}</td>				
+				<td colspan="2">(Aumento) / Disminución Cartera</td>
+				<td class="right">{{ number_format($cash_flow->disminucion_cartera2014,2,'.',',') }}</td>
 				<td class="right">{{ number_format($cash_flow->disminucion_cartera2015,2,'.',',') }}</td>
 			</tr>
 			<tr>
@@ -259,17 +251,17 @@
 				<td class="right">{{ number_format($cash_flow->disminucion_inventarios2015,2,'.',',') }}</td>
 			</tr>
 			<tr>
-				<td colspan="2">(Aumento)/ Disminución Otros Activos Corrientes</td>				
+				<td colspan="2">(Aumento)/ Disminución Otros Activos Corrientes</td>
 				<td class="right">{{ number_format($cash_flow->disminucion_otros_activos_corrientes2014,2,'.',',') }}</td>
 				<td class="right">{{ number_format($cash_flow->disminucion_otros_activos_corrientes2015,2,'.',',') }}</td>
 			</tr>
 			<tr>
-				<td colspan="2">Aumento / (Disminución) Proveedores </td>				
+				<td colspan="2">Aumento / (Disminución) Proveedores </td>
 				<td class="right">{{ number_format($cash_flow->disminucion_proveedores2014,2,'.',',') }}</td>
 				<td class="right">{{ number_format($cash_flow->disminucion_proveedores2015,2,'.',',') }}</td>
 			</tr>
 			<tr>
-				<td colspan="2">Aumento / (Disminución) Otros Pasivos Corrientes</td>				
+				<td colspan="2">Aumento / (Disminución) Otros Pasivos Corrientes</td>
 				<td class="right">{{ number_format($cash_flow->disminucion_otros_pasivos_corrientes2014,2,'.',',') }}</td>
 				<td class="right">{{ number_format($cash_flow->disminucion_otros_pasivos_corrientes2015,2,'.',',') }}</td>
 			</tr>
@@ -279,7 +271,7 @@
 				<td class="right">{{ number_format($cash_flow->inversion_capital_trabajo2015,2,'.',',') }}</td>
 			</tr>
 			<tr>
-				<td colspan="2">(-) Impuestos</td>				
+				<td colspan="2">(-) Impuestos</td>
 				<td class="right">{{ number_format($cash_flow->impuestos2014,2,'.',',') }}</td>
 				<td class="right">{{ number_format($cash_flow->impuestos2015,2,'.',',') }}</td>
 			</tr>
@@ -412,11 +404,11 @@
 			</tr>
 		</thead>
 		<tbody>
-			<tr>				
+			<tr>
 				<td>DEFINICIÓN</td>
 				<td colspan="2">INTERPRETACIÓN</td>
 				<td>PLAN</td>
-			</tr>			
+			</tr>
 			<tr>
 				<td>{{ $interpretation_cash_flow->definition_ebitda }}</td>
 				<td colspan="2">{{ $interpretation_cash_flow->interpretation_ebitda }}</td>
@@ -461,7 +453,7 @@
 				<td>{{ $interpretation_cash_flow->definition_flujo_caja_neto }}</td>
 				<td colspan="2">{{ $interpretation_cash_flow->interpretation_flujo_caja_neto }}</td>
 				<td>{{ $interpretation_cash_flow->plan_flujo_caja_neto }}</td>
-			</tr>			
+			</tr>
 		</tbody>
 	</table>
 	<br>
@@ -574,11 +566,11 @@
 			</tr>
 		</thead>
 		<tbody>
-			<tr>	
-				<td>CONCEPTO</td>							
+			<tr>
+				<td>CONCEPTO</td>
 				<td colspan="2">INTERPRETACIÓN</td>
 				<td>PLAN</td>
-			</tr>			
+			</tr>
 			<tr>
 				<td>{{ $interpretation_financial_reasons->concepto_interpretacion_evluacion_ventas }}</td>
 				<td colspan="2">{{ $interpretation_financial_reasons->interpretacion_evluacion_ventas }}</td>
@@ -663,18 +655,18 @@
  	{{--*/	$question_id = $response->question_id; /*--}}
  	{{--*/	$question_type = $response->question_type; /*--}}
  	{{--*/	$question_class = $response->question_class; /*--}}
- 	{{--*/	$field_type = $response->field_type; /*--}}	
- 	{{--*/	$option_code_x = $response->option_code_x; /*--}} 	
+ 	{{--*/	$field_type = $response->field_type; /*--}}
+ 	{{--*/	$option_code_x = $response->option_code_x; /*--}}
  	{{--*/	$text_option_x = $response->text_option_x; /*--}}
- 	{{--*/	$option_code_y = $response->option_code_y; /*--}}	
+ 	{{--*/	$option_code_y = $response->option_code_y; /*--}}
  	{{--*/	$text_option_y = $response->text_option_y; /*--}}
  	{{--*/	$question = $response->question; /*--}}
  	{{--*/	$answer = $response->answer; /*--}}
- 	
+
  	@if(is_numeric($answer))
- 		{{--*/	$answer = number_format($answer); /*--}}	
+ 		{{--*/	$answer = number_format($answer); /*--}}
  	@endif
- 
+
  	@if($question_type == App\Models\Core\PreguntaEncuesta::getType('matrix'))<!-- Matriz -->
  		{{--*/	$question = $question.": ".$text_option_y." / ".$text_option_x; /*--}}
  		{{--*/	$question_id = $question_id.", ".$option_code_x.", ".$option_code_y; /*--}}
