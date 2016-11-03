@@ -13,7 +13,9 @@ app || (app = {});
         routes : { 
             'menu(/)': 'getMenuMain',
             'convocatoria/:convocatoria(?*queryString)': 'getProgram',
-            'convocatoria(/)': 'getProgramMain'
+            'convocatoria(/)': 'getProgramMain',
+            'contenido(/)': 'getArticleMain',
+            'contenido/create': 'getArticleCreate'
         },
 
         /**
@@ -22,8 +24,11 @@ app || (app = {});
         initialize : function ( opts ){
             // Initialize resources
             
-            /*Call Resources*/
-            this.programList = new app.ProgramList();
+            /*Program Resources*/
+            this.programList = new app.ProgramList(); 
+
+            /*Article Resources*/
+            this.articlesList = new app.ArticlesList();
         },
  
         /** 
@@ -113,6 +118,33 @@ app || (app = {});
 
             this.programDetailView = new app.ProgramDetailView({ model: this.programModel, parameters: parameters });
             this.programModel.fetch();
+        },
+
+        /**
+        * get articles for institution
+        */
+        getArticleMain : function() {
+
+            if ( this.articleListView instanceof Backbone.View ){
+                this.articleListView.stopListening();
+                this.articleListView.undelegateEvents();
+            }
+
+            this.articleListView = new app.ArticleListView( {collection:this.articlesList} );
+
+            // Render list program
+            this.articleListView.render();
+            this.articleListView.trigger('getdata');
+        },
+
+        /**
+        * Create article
+        */
+        getArticleCreate : function() {
+
+            // Instance create article form for Content
+            this.aticleCreateView = new app.ArticleCreateView({parameters:  ''});
+            this.aticleCreateView.render();
         }
 
     }) );
