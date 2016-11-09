@@ -5,18 +5,16 @@ namespace App\Models\Seguridad;
 use Illuminate\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Auth\Passwords\CanResetPassword;
-use Illuminate\Foundation\Auth\Access\Authorizable;
 use Illuminate\Contracts\Auth\Authenticatable as AuthenticatableContract;
-use Illuminate\Contracts\Auth\Access\Authorizable as AuthorizableContract;
 use Illuminate\Contracts\Auth\CanResetPassword as CanResetPasswordContract;
+
+use Zizaco\Entrust\Traits\EntrustUserTrait;
 
 use DB;
 
-class Usuario extends Model implements AuthenticatableContract,
-                                    AuthorizableContract,
-                                    CanResetPasswordContract
+class Usuario extends Model implements AuthenticatableContract, CanResetPasswordContract
 {
-    use Authenticatable, Authorizable, CanResetPassword;
+    use Authenticatable, CanResetPassword, EntrustUserTrait;
 
     /**
      * The database table used by the model.
@@ -43,7 +41,8 @@ class Usuario extends Model implements AuthenticatableContract,
      */
     public static $gender = [1 => 'Hombre', 2  => 'Mujer'];
 
-    public static function typeUser($type) {
+    public static function typeUser($type)
+    {
         switch ($type) :
             case 'person': return 1;
             case 'entity': return 2;
@@ -51,7 +50,8 @@ class Usuario extends Model implements AuthenticatableContract,
         endswitch;
     }
 
-    public static function getUserByEntity($user_code) {
+    public static function getUserByEntity($user_code)
+    {
         return Usuario::select(
                 'usuario.nombre_usuario as entity_name',
                 'usuario.identificacion_usuario as entity_id',
@@ -71,7 +71,8 @@ class Usuario extends Model implements AuthenticatableContract,
             ->first();
     }
 
-    public static function getPersonByUser($user_code) {
+    public static function getPersonByUser($user_code)
+    {
         return Usuario::select(
                 DB::raw("(usuario.nombre_usuario || ' ' || persona.primer_apellido_persona || ' ' || persona.segundo_apellido_persona) as user_fullname"),
                 'usuario.codigo_usuario'
@@ -86,5 +87,16 @@ class Usuario extends Model implements AuthenticatableContract,
         return Usuario::whereRaw("trim(lower(correo_electronico)) = trim(lower('$email'))")
             ->whereRaw("trim(lower(correo_electronico)) != ''")
             ->whereNotNull('correo_electronico')->first();
+    }
+
+    /**
+     * Many-to-Many relations with Role.
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsToMany
+     */
+    public function roles()
+    {
+        return $this->belongsToMany(config('entrust.role'), config('entrust.role_user_table'), 'user_id', 'role_id')
+            ->where('codigo_institucion', '=', session('institution')->codigo_institucion);
     }
 }

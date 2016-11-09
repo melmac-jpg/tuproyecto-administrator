@@ -11,6 +11,8 @@ use Illuminate\Http\Request;
 
 use Auth;
 
+use App\Models\Seguridad\Usuario;
+
 class AuthController extends Controller
 {
     /*
@@ -63,15 +65,26 @@ class AuthController extends Controller
 
         $credentials = $this->getCredentials($request);
 
-        if (Auth::attempt($credentials, $request->has('remember'))) {
-            return $this->handleUserWasAuthenticated($request, $throttles);
-        }
+        // Validate admin rol
+        if($request->has('correo_electronico')) {
+            $user = Usuario::whereRaw("trim(lower(correo_electronico)) = trim(lower('{$request->correo_electronico}'))")
+                ->whereRaw("trim(lower(correo_electronico)) != ''")->whereNotNull('correo_electronico')->first();
+            if($user instanceof Usuario) {
+                if($user->hasRole('admin')) {
 
-        // If the login attempt was unsuccessful we will increment the number of attempts
-        // to login and redirect the user back to the login form. Of course, when this
-        // user surpasses their maximum number of attempts they will get locked out.
-        if ($throttles) {
-            $this->incrementLoginAttempts($request);
+                    if (Auth::attempt($credentials, $request->has('remember'))) {
+                        return $this->handleUserWasAuthenticated($request, $throttles);
+                    }
+
+                    // If the login attempt was unsuccessful we will increment the number of attempts
+                    // to login and redirect the user back to the login form. Of course, when this
+                    // user surpasses their maximum number of attempts they will get locked out.
+                    if ($throttles) {
+                        $this->incrementLoginAttempts($request);
+                    }
+
+                }
+            }
         }
 
         return redirect($this->loginPath())
