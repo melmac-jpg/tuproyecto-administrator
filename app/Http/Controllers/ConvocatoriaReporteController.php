@@ -7,6 +7,8 @@ use Illuminate\Http\Request;
 use App\Http\Requests;
 use App\Http\Controllers\Controller;
 
+use Illuminate\Support\Collection as Collection;
+
 use Excel;
 use Custom\Innpulsa;
 use TuProyecto;
@@ -87,6 +89,7 @@ class ConvocatoriaReporteController extends Controller
         //
     }
 
+
     /**
      * Store a newly created resource in storage.
      *
@@ -145,10 +148,6 @@ class ConvocatoriaReporteController extends Controller
             // $usuarios = $query->limit(5)->get();
             $usuarios = $query->get();
 
-            $body = '';
-            $header = '';
-            $arPreguntas = [];
-
             // Preparar preguntas
             $survey = Encuesta::find($request->e);
             $query = PreguntaEncuesta::query();
@@ -162,236 +161,323 @@ class ConvocatoriaReporteController extends Controller
             $query->orderBy('pregunta_encuesta.codigo_pregunta_encuesta', 'asc');
             $arQuestions = $query->get();
 
-            // Preparar Respuestas
-            $query = RespuestaEncuesta::query();
-            $query->select('texto_opcion_encuesta','puntaje_opcion_encuesta','pregunta_encuesta.codigo_pregunta_encuesta', 'respuesta_encuesta.texto_respuesta_encuesta', 'respuesta_encuesta.codigo_opcion_encuesta', 'respuesta_encuesta.cor_codigo_opcion_encuesta', 'respuesta_encuesta.codigo_usuario');
-            $query->join('core.pregunta_encuesta', 'respuesta_encuesta.codigo_pregunta_encuesta', '=', 'pregunta_encuesta.codigo_pregunta_encuesta');
-            $query->leftjoin('core.opcion_encuesta','respuesta_encuesta.codigo_opcion_encuesta','=','opcion_encuesta.codigo_opcion_encuesta');
-
-            $query->where('pregunta_encuesta.codigo_encuesta', $survey->codigo_encuesta);
-            $query->whereIn('respuesta_encuesta.codigo_usuario', $usuarios->pluck('codigo_usuario')->all());
-            $query->where('respuesta_encuesta.codigo_estado', Estado::getState('active'));
-            $allAnswers = $query->get();
-
-            // Preparar Opciones Matrix
-            $query = OpcionPreguntaEncuesta::query();
-            $query->select('opcion_encuesta.*');
-            $query->join('core.pregunta_encuesta', 'opcion_encuesta.codigo_pregunta_encuesta', '=', 'pregunta_encuesta.codigo_pregunta_encuesta');
-            $query->join('core.encuesta', 'pregunta_encuesta.codigo_encuesta', '=', 'encuesta.codigo_encuesta');
-
-            $query->where('encuesta.codigo_encuesta', $survey->codigo_encuesta);
-            $query->where('opcion_encuesta.codigo_estado', Estado::getState('active'));
-            $query->orderBy('orden_opcion_encuesta', 'asc');
-            $query->orderBy('codigo_opcion_encuesta', 'asc');
-            $arChoices = $query->get();
-
-            // Preparar Ciudades
-            $cities = Ciudad::select('ciudad.*')->where('ciudad.codigo_estado', Estado::getState('active'))->get();
-
-            // Preparar esectores de interes
-            $sectors = SectorInteres::select('sector_interes.*')->get();
-
-            // Preparar nivel de educación
-            $levelsEducation = NivelEducacion::select('nivel_educacion.*')->get();
-
-            $header.= "<td>Item</td>";
-            $header.= "<td>Email</td>";
-            $header.= "<td>Usuario</td>";
-            $header.= "<td>Proyecto / Empresa</td>";
-            $header.= "<td>Tipo</td>";
-            $header.= "<td>Nit</td>";
-            $header.= "<td>Fecha registro</td>";
+            // Prepare header
+            $matriz = [];
+            $header = [];
+            $header[] = 'Número';
+            $header[] = 'Email';
+            $header[] = 'Usuario';
+            $header[] = 'Proyecto / Empresa';
+            $header[] = 'Tipo';
+            $header[] = 'Nit';
+            $header[] = 'Fecha registro';
 
             foreach ($arQuestions as $question) {
                 if(!in_array($question->tipo_campo_pregunta, [6, 7])) {
 
                     switch ($question->tipo_pregunta_encuesta) {
 
-                        case PreguntaEncuesta::getType('matriz'):
-                            // Choices closed questions
-                            $arChoicesx = $arChoices->where('codigo_pregunta_encuesta', $question->codigo_pregunta_encuesta)->where('eje_opcion', OpcionPreguntaEncuesta::getAxis('x'));
-                            $arChoicesy = $arChoices->where('codigo_pregunta_encuesta', $question->codigo_pregunta_encuesta)->where('eje_opcion', OpcionPreguntaEncuesta::getAxis('y'));
+                        case PreguntaEncuesta::getType('open'):
+                            $header[] = strip_tags($question->texto_pregunta_encuesta);
+                            // Tipo ciudad
+                            if($question->tipo_campo_pregunta == 5){
+                                $header[] = 'Departamento';     
+                            }
+                        break; 
 
-                            if($arChoicesx->count() > 0) {
-                                foreach ($arChoicesx as $choice) {
-                                   foreach ($arChoicesy as $choicey) {
-                                        $header.= sprintf('<td>%s %s %s</td>', utf8_decode($question->texto_pregunta_encuesta), utf8_decode($choice->texto_opcion_encuesta), utf8_decode($choicey->texto_opcion_encuesta));
+                        case PreguntaEncuesta::getType('single'):
+                            $header[] = strip_tags($question->texto_pregunta_encuesta);
+                            if($question->puntaje_pregunta_encuesta) {
+                                $header[] = 'Puntaje';
+                            }
+
+                        break;
+
+                        case PreguntaEncuesta::getType('matriz'):
+                           
+                            // Choices closed questions
+                            $matriz["{$question->codigo_pregunta_encuesta}_x"] = OpcionPreguntaEncuesta::select('opcion_encuesta.*')
+                                ->join('core.pregunta_encuesta', 'opcion_encuesta.codigo_pregunta_encuesta', '=', 'pregunta_encuesta.codigo_pregunta_encuesta')
+                                ->join('core.encuesta', 'pregunta_encuesta.codigo_encuesta', '=', 'encuesta.codigo_encuesta')
+                                ->where('encuesta.codigo_encuesta', $survey->codigo_encuesta)
+                                ->where('pregunta_encuesta.codigo_pregunta_encuesta', $question->codigo_pregunta_encuesta)
+                                ->where('eje_opcion', OpcionPreguntaEncuesta::getAxis('x'))
+                                ->where('opcion_encuesta.codigo_estado', Estado::getState('active'))
+                                ->orderBy('orden_opcion_encuesta', 'asc')
+                                ->orderBy('codigo_opcion_encuesta', 'asc')
+                                ->get();
+
+                            $matriz["{$question->codigo_pregunta_encuesta}_y"] = OpcionPreguntaEncuesta::select('opcion_encuesta.*')
+                                ->join('core.pregunta_encuesta', 'opcion_encuesta.codigo_pregunta_encuesta', '=', 'pregunta_encuesta.codigo_pregunta_encuesta')
+                                ->join('core.encuesta', 'pregunta_encuesta.codigo_encuesta', '=', 'encuesta.codigo_encuesta')
+                                ->where('encuesta.codigo_encuesta', $survey->codigo_encuesta)
+                                ->where('pregunta_encuesta.codigo_pregunta_encuesta', $question->codigo_pregunta_encuesta)
+                                ->where('eje_opcion', OpcionPreguntaEncuesta::getAxis('y'))
+                                ->where('opcion_encuesta.codigo_estado', Estado::getState('active'))
+                                ->orderBy('orden_opcion_encuesta', 'asc')
+                                ->orderBy('codigo_opcion_encuesta', 'asc')
+                                ->get();
+
+                            if($matriz["{$question->codigo_pregunta_encuesta}_x"]->count() > 0) {
+                                foreach ($matriz["{$question->codigo_pregunta_encuesta}_x"] as $choice) {
+                                   foreach ($matriz["{$question->codigo_pregunta_encuesta}_y"] as $choicey) {
+                                        $header[] = strip_tags("{$question->texto_pregunta_encuesta} {$choice->texto_opcion_encuesta} {$choicey->texto_opcion_encuesta}");
                                     }
                                 }
                             }
-
-                        break;
-
-                        case PreguntaEncuesta::getType('single'):
-
-                            $header.= "<td>".utf8_decode($question->texto_pregunta_encuesta)."</td>";
-                            if($question->puntaje_pregunta_encuesta) {
-                                $header.= "<td>Puntaje</td>";
-                            }
-
                         break;
 
                         default:
-                            $header.= "<td>".utf8_decode($question->texto_pregunta_encuesta)."</td>";
+                            $header[] = strip_tags($question->texto_pregunta_encuesta);
                         break;
                     }
                 }
             }
-            $header.= "<td>Puntaje Total</td>";
+            // Preparar respuestas
+            $header[] ="Puntaje Total";
+
+            // Preparar Respuestas
+            $query = RespuestaEncuesta::query();
+            $query->select('texto_opcion_encuesta','puntaje_opcion_encuesta','pregunta_encuesta.codigo_pregunta_encuesta', 'respuesta_encuesta.texto_respuesta_encuesta', 'respuesta_encuesta.codigo_opcion_encuesta', 'respuesta_encuesta.cor_codigo_opcion_encuesta', 'respuesta_encuesta.codigo_usuario', 'tipo_pregunta_encuesta');
+            $query->join('core.pregunta_encuesta', 'respuesta_encuesta.codigo_pregunta_encuesta', '=', 'pregunta_encuesta.codigo_pregunta_encuesta');
+            $query->leftjoin('core.opcion_encuesta','respuesta_encuesta.codigo_opcion_encuesta','=','opcion_encuesta.codigo_opcion_encuesta');
+            $query->where('pregunta_encuesta.codigo_encuesta', $survey->codigo_encuesta);
+            $query->whereIn('respuesta_encuesta.codigo_usuario', $usuarios->pluck('codigo_usuario')->all());
+            $query->where('respuesta_encuesta.codigo_estado', Estado::getState('active'));
+            $allAnswers = $query->get();
+
+            $answers = [];
+            foreach ($allAnswers as $answer) {
+                switch ($answer->tipo_pregunta_encuesta) {
+                    case PreguntaEncuesta::getType('open'):
+                        $answers["{$answer->codigo_usuario}_{$answer->codigo_pregunta_encuesta}"] = $answer;
+                    break;
+
+                    case PreguntaEncuesta::getType('single'):
+                        $answers["{$answer->codigo_usuario}_{$answer->codigo_pregunta_encuesta}"] = $answer;
+                    break;
+
+                    case PreguntaEncuesta::getType('multiple'):
+                        $answers["{$answer->codigo_usuario}_{$answer->codigo_pregunta_encuesta}"][$answer->codigo_opcion_encuesta] = $answer;
+                    break;
+
+                    case PreguntaEncuesta::getType('upload'):
+                        $answers["{$answer->codigo_usuario}_{$answer->codigo_pregunta_encuesta}"] = $answer;
+                    break;
+
+                    case PreguntaEncuesta::getType('matriz'):
+                        $answers["{$answer->codigo_usuario}_{$answer->codigo_pregunta_encuesta}_x{$answer->cor_codigo_opcion_encuesta}_y{$answer->codigo_opcion_encuesta}"] = $answer;
+                    break;
+                }    
+            }
+
+            $cities = []; 
+            $citys = Ciudad::select('ciudad.*')->where('ciudad.codigo_estado', Estado::getState('active'))->get();
+            foreach ($citys as $city) {
+                 $cities["{$city->codigo_ciudad}"] = $city;
+            }
+            // Preparar sectores 
+            $sectors = SectorInteres::lists('nombre_sector_interes', 'codigo_sector_interes')->toArray();
+            
+            // Preparar Nivel de educación 
+            $levels = NivelEducacion::lists('nombre_nivel_educacion', 'codigo_nivel_educacion')->toArray();
+
+            $query = RespuestaEncuesta::query();
+            $query->select("codigo_usuario",
+                DB::raw('
+                    SUM(
+                        puntaje_opcion_encuesta +
+                        (CASE WHEN (pregunta_encuesta.codigo_pregunta_encuesta = 1395 and respuesta_encuesta.codigo_opcion_encuesta = 1851) 
+                            THEN ( CASE
+                                WHEN (
+                                    (SELECT COALESCE(r1260.texto_respuesta_encuesta::double precision, 0)
+                                    FROM core.respuesta_encuesta as r1260 
+                                    WHERE r1260.codigo_usuario = respuesta_encuesta.codigo_usuario and r1260.codigo_pregunta_encuesta = 1260) >= 300000
+                                ) 
+                                THEN 7.5 ELSE -7.5
+                            END)
+                        ELSE 0 END) +
+                        (CASE WHEN (pregunta_encuesta.codigo_pregunta_encuesta = 1256 and respuesta_encuesta.codigo_opcion_encuesta = 1668) 
+                            THEN ( CASE
+                                WHEN (
+                                    (SELECT SUM(COALESCE(resp.texto_respuesta_encuesta::double precision, 0))
+                                    FROM core.respuesta_encuesta as resp 
+                                    WHERE resp.codigo_usuario = respuesta_encuesta.codigo_usuario 
+                                        and ( 
+                                            resp.codigo_pregunta_encuesta = 1236
+                                            or (resp.codigo_pregunta_encuesta = 1393
+                                                and resp.codigo_opcion_encuesta = 1931
+                                                and resp.cor_codigo_opcion_encuesta in (1856, 1857, 1858)
+                                            )
+                                        )
+                                    ) < 300000
+                                ) 
+                                THEN -100 ELSE 0
+                            END)
+                            ELSE 0 END) +
+                        (CASE WHEN (pregunta_encuesta.codigo_pregunta_encuesta = 1395 and respuesta_encuesta.codigo_opcion_encuesta = 1851) 
+                        THEN ( CASE
+                            WHEN (
+                                (SELECT SUM(COALESCE(resp.texto_respuesta_encuesta::double precision, 0))
+                                FROM core.respuesta_encuesta as resp 
+                                WHERE resp.codigo_usuario = respuesta_encuesta.codigo_usuario 
+                                    and ( 
+                                        resp.codigo_pregunta_encuesta = 1236
+                                        or (resp.codigo_pregunta_encuesta = 1393
+                                            and resp.codigo_opcion_encuesta = 1931
+                                            and resp.cor_codigo_opcion_encuesta in (1856, 1857, 1858)
+                                        )
+                                    )
+                                ) < 300000
+                            ) 
+                            THEN -100 ELSE 0
+                        END)
+                        ELSE 0 END) 
+                    ) AS total_evaluation
+                ')
+            );
+            $query->join('core.pregunta_encuesta', 'respuesta_encuesta.codigo_pregunta_encuesta', '=', 'pregunta_encuesta.codigo_pregunta_encuesta');
+            $query->leftjoin('core.opcion_encuesta','respuesta_encuesta.codigo_opcion_encuesta','=','opcion_encuesta.codigo_opcion_encuesta');
+
+            $query->where('pregunta_encuesta.codigo_encuesta', $survey->codigo_encuesta);
+            $query->whereIn('respuesta_encuesta.codigo_usuario', $usuarios->pluck('codigo_usuario')->all());
+            $query->whereIn('pregunta_encuesta.codigo_pregunta_encuesta', [1245, 1246, 1247, 1248, 1249, 1250, 1251, 1252, 1253, 1254, 1256, 1395]);
+            $query->where('respuesta_encuesta.codigo_estado', Estado::getState('active'));
+            $query->groupBy('codigo_usuario');
+            $scoreAnswers = $query->lists('total_evaluation', 'codigo_usuario')->toArray();
+            // dd($scoreAnswers);
 
             $item = 1;
+            $data = collect([]);
             foreach ($usuarios as $usuario)
             {
-                $answers = $allAnswers->where('codigo_usuario', $usuario->codigo_usuario);
+                unset($record);
+                $record[] = $item;
+                $record[] = $usuario->correo_electronico;
+                $record[] = $usuario->nombre_usuario;
+                $record[] = $usuario->nombre_proyecto;
+                $record[] = $usuario->nombre_clase_emprendimiento;
+                $record[] = $usuario->nit;
+                $record[] = $usuario->fecha_registro_fase_usuario.' '.$usuario->hora_registro_fase_usuario;
 
-                $body .= "<tr><td>$item</td>";
-                $body .= "<td>{$usuario->correo_electronico}</td>";
-                $body .= "<td>{$usuario->nombre_usuario}</td>";
-                $body .= "<td>{$usuario->nombre_proyecto}</td>";
-                $body .= "<td>{$usuario->nombre_clase_emprendimiento}</td>";
-                $body .= "<td>{$usuario->nit}</td>";
-                $body .= "<td>{$usuario->fecha_registro_fase_usuario} {$usuario->hora_registro_fase_usuario}</td>";
-
-                $puntajeTotal = 0;
-                $admin_management = 0;
-                $human_management = 0;
-                $financial_management = 0;
-                $comercial_management = 0;
-                $production_management = 0;
-
-                $score_admin_management = $answers->where('codigo_pregunta_encuesta', 1261)->first()->puntaje_opcion_encuesta+$answers->where('codigo_pregunta_encuesta', 1262)->first()->puntaje_opcion_encuesta+$answers->where('codigo_pregunta_encuesta', 1263)->first()->puntaje_opcion_encuesta+$answers->where('codigo_pregunta_encuesta', 1264)->first()->puntaje_opcion_encuesta;
-
-                $admin_management = round($score_admin_management);
-
-                $score_human_management = $answers->where('codigo_pregunta_encuesta', 1265)->first()->puntaje_opcion_encuesta+$answers->where('codigo_pregunta_encuesta', 1266)->first()->puntaje_opcion_encuesta+$answers->where('codigo_pregunta_encuesta', 1267)->first()->puntaje_opcion_encuesta+$answers->where('codigo_pregunta_encuesta', 1268)->first()->puntaje_opcion_encuesta;
-
-                $human_management = round($score_human_management);
-
-                $score_financial_management = $answers->where('codigo_pregunta_encuesta', 1269)->first()->puntaje_opcion_encuesta+$answers->where('codigo_pregunta_encuesta', 1270)->first()->puntaje_opcion_encuesta+$answers->where('codigo_pregunta_encuesta', 1271)->first()->puntaje_opcion_encuesta+$answers->where('codigo_pregunta_encuesta', 1272)->first()->puntaje_opcion_encuesta;
-
-                $financial_management = round($score_financial_management);
-
-                $score_comercial_management = $answers->where('codigo_pregunta_encuesta', 1273)->first()->puntaje_opcion_encuesta+$answers->where('codigo_pregunta_encuesta', 1274)->first()->puntaje_opcion_encuesta+$answers->where('codigo_pregunta_encuesta', 1275)->first()->puntaje_opcion_encuesta+$answers->where('codigo_pregunta_encuesta', 1276)->first()->puntaje_opcion_encuesta;
-
-                $comercial_management = round($score_comercial_management);
-
-                $score_production_management = $answers->where('codigo_pregunta_encuesta', 1277)->first()->puntaje_opcion_encuesta+$answers->where('codigo_pregunta_encuesta', 1278)->first()->puntaje_opcion_encuesta+$answers->where('codigo_pregunta_encuesta', 1279)->first()->puntaje_opcion_encuesta+$answers->where('codigo_pregunta_encuesta', 1280)->first()->puntaje_opcion_encuesta;
-
-                $production_management = round($score_production_management);
-                foreach ($arQuestions as $question) {
-                    if(!in_array($question->tipo_campo_pregunta, [6, 7])) {
-                        // Seleccionar collecion de respuestas
-                        // Pintar respuesta
-                        switch ($question->tipo_pregunta_encuesta) {
+                // Questions Survey
+                foreach ($arQuestions as $question)
+                {
+                    if(!in_array($question->tipo_campo_pregunta, [6, 7]))
+                    {
+                        switch ($question->tipo_pregunta_encuesta)
+                        {
                             case PreguntaEncuesta::getType('open'):
-                                $filter = $answers->where('codigo_pregunta_encuesta', $question->codigo_pregunta_encuesta)->first();
-                                $respuesta = $filter['texto_respuesta_encuesta'];
-
+                
+                                $respuesta = '';
+                                $key = "{$usuario->codigo_usuario}_{$question->codigo_pregunta_encuesta}";
+                                $answer = isset($answers[$key]) ? $answers[$key] : '';
+                                if($answer instanceof RespuestaEncuesta){
+                                    $respuesta = $answer->texto_respuesta_encuesta;
+                                }
                                 // Tipo ciudad
                                 if($question->tipo_campo_pregunta == 5){
-                                    $city = $cities->where('codigo_ciudad', intval($filter['texto_respuesta_encuesta']))->first();
-                                    if($city instanceof Ciudad) {
-                                        $respuesta = "{$city->nombre_ciudad} - {$city->distrito_ciudad}";
+                                    $key = "{$answer->texto_respuesta_encuesta}";
+                                    $city = isset($cities[$key]) ? $cities[$key] : '';
+                                    if($city instanceof Ciudad){
+                                        $respuesta = $city->distrito_ciudad;
+                                        $record[] = $city->nombre_ciudad;
                                     }
                                 }
                                 // Tipo Sector interes
                                 if($question->tipo_campo_pregunta == 16){
-                                    $sector = $sectors->where('codigo_sector_interes', intval($filter['texto_respuesta_encuesta']))->first();
-                                    if($sector instanceof SectorInteres) {
-                                        $respuesta = "{$sector->nombre_sector_interes}";
-                                    }
+                                    $respuesta = isset($sectors[$answer->texto_respuesta_encuesta]) ? $sectors[$answer->texto_respuesta_encuesta] : '';
                                 }
                                 // Tipo nivel educación
                                 if($question->tipo_campo_pregunta == 17){
-                                    $levels = $levelsEducation->where('codigo_nivel_educacion', intval($filter['texto_respuesta_encuesta']))->first();
-                                    if($levels instanceof NivelEducacion) {
-                                        $respuesta = "{$levels->nombre_nivel_educacion}";
-                                    }
+                                    $respuesta = isset($levels[$answer->texto_respuesta_encuesta]) ? $levels[$answer->texto_respuesta_encuesta] : '';
                                 }
-                                $body.= "<td>".utf8_decode($respuesta)."</td>";
+                                $record[] = $respuesta;
                             break;
 
                             case PreguntaEncuesta::getType('single'):
-                                $filter = $answers->where('codigo_pregunta_encuesta', $question->codigo_pregunta_encuesta)->first();
-                                $opcion = $arChoices->where('codigo_opcion_encuesta', intval(trim($filter['codigo_opcion_encuesta'])))->first();
 
-                                $respuesta = "";
-                                if($filter['texto_opcion_encuesta'] != "") {
-                                    $respuesta = "{$filter['texto_opcion_encuesta']}";
-
+                                $respuesta = '';
+                                $key = "{$usuario->codigo_usuario}_{$question->codigo_pregunta_encuesta}";
+                                $answer = isset($answers[$key]) ? $answers[$key] : '';
+                                if($answer instanceof RespuestaEncuesta){
+                                    $respuesta = $answer->texto_opcion_encuesta;
                                 }
-                                $body.= "<td>".utf8_decode($respuesta)."</td>";
-
+                                $record[] = $respuesta;
                                 if($question->puntaje_pregunta_encuesta) {
                                     $puntajeOpcion = "";
-                                    if($filter['puntaje_opcion_encuesta'] != "") {
-                                        $puntajeOpcion = "{$filter['puntaje_opcion_encuesta']}";
+                                    if($answer instanceof RespuestaEncuesta) {
+                                        $puntajeOpcion = $answer->puntaje_opcion_encuesta;
                                     }
-                                    $body.= "<td>$puntajeOpcion</td>";
+                                    $record[] = $puntajeOpcion;
                                 }
 
                             break;
 
                             case PreguntaEncuesta::getType('multiple'):
-
-                                $filter = $answers->where('codigo_pregunta_encuesta', $question->codigo_pregunta_encuesta);
-                                foreach ($filter as $answer) {
-                                    $respuesta = "";
-                                    $opcion = $answers->where('codigo_opcion_encuesta', $answer->codigo_opcion_encuesta)->first();
-                                    if($opcion instanceof RespuestaEncuesta) {
-                                        $respuesta .= " {$opcion->texto_opcion_encuesta} ";
+                                $respuesta = '';
+                                $key = "{$usuario->codigo_usuario}_{$question->codigo_pregunta_encuesta}";
+                                $answerop = isset($answers[$key]) ? $answers[$key] : [];
+                                foreach ($answerop as $option) {
+                                    if($option instanceof RespuestaEncuesta){
+                                        $respuesta.= "{$option->texto_opcion_encuesta} ";
                                     }
                                 }
-                                $body.= "<td>".utf8_decode($respuesta)."</td>";
+                                $record[] = $respuesta;
                             break;
 
                             case PreguntaEncuesta::getType('upload'):
-                                $filter = $answers->where('codigo_pregunta_encuesta', $question->codigo_pregunta_encuesta)->first();
-                                $body.= "<td>{$filter['texto_respuesta_encuesta']}</td>";
+                                $respuesta = '';
+                                $key = "{$usuario->codigo_usuario}_{$question->codigo_pregunta_encuesta}";
+                                $answer = isset($answers[$key]) ? $answers[$key] : '';
+                                if($answer instanceof RespuestaEncuesta){
+                                    $respuesta = $answer->texto_respuesta_encuesta;
+                                }
+                                $record[] = $respuesta;
                             break;
 
                             case PreguntaEncuesta::getType('matriz'):
 
-                                // Choices closed questions
-                                $arChoicesx = $arChoices->where('codigo_pregunta_encuesta', $question->codigo_pregunta_encuesta)->where('eje_opcion', OpcionPreguntaEncuesta::getAxis('x'));
-                                $arChoicesy = $arChoices->where('codigo_pregunta_encuesta', $question->codigo_pregunta_encuesta)->where('eje_opcion', OpcionPreguntaEncuesta::getAxis('y'));
-
-                                if($arChoicesx->count() > 0) {
-                                    foreach ($arChoicesx as $choice) {
-                                       foreach ($arChoicesy as $choicey) {
-                                            $filter = $answers->where('codigo_pregunta_encuesta', $question->codigo_pregunta_encuesta)->where('codigo_opcion_encuesta', $choicey->codigo_opcion_encuesta)->where('cor_codigo_opcion_encuesta',  $choice->codigo_opcion_encuesta)->first();
-                                            $body.= "<td>{$filter['texto_respuesta_encuesta']}</td>";
+                                if($matriz["{$question->codigo_pregunta_encuesta}_x"]->count() > 0) {
+                                    foreach ($matriz["{$question->codigo_pregunta_encuesta}_x"] as $choice) {
+                                       foreach ($matriz["{$question->codigo_pregunta_encuesta}_y"] as $choicey) {
+                                            $respuesta = '';
+                                            $key = "{$usuario->codigo_usuario}_{$question->codigo_pregunta_encuesta}_x{$choice->codigo_opcion_encuesta}_y{$choicey->codigo_opcion_encuesta}";
+                                            $answer = isset($answers[$key]) ? $answers[$key] : '';
+                                            if($answer instanceof RespuestaEncuesta){
+                                                $respuesta = $answer->texto_respuesta_encuesta;
+                                            }
+                                            $record[] = $respuesta;
                                         }
                                     }
                                 }
                             break;
-
-                            default:
-                                $body.= "<td></td>";
-                            break;
                         }
                     }
-                    $puntajeTotal = $admin_management + $human_management + $financial_management + $comercial_management + $production_management;
-
+                    $puntajeTotal = isset($scoreAnswers[$usuario->codigo_usuario]) ? $scoreAnswers[$usuario->codigo_usuario] : '';
                 }
-                $body.= "<td>$puntajeTotal</td>";
-                $body .= '</tr>';
+
+                $record[] = $puntajeTotal;
+                $data[] = $record;
+                
                 $item++;
             }
-            $output = "<table border=\"1\"><tr>$header</tr> $body</table>";
-        }
 
-        $headers = [
-            'Pragma' => 'public',
-            'Expires' => 'public',
-            'Cache-Control' => 'must-revalidate, post-check=0, pre-check=0',
-            'Cache-Control' => 'private',
-            'Content-Type' => 'application/vnd.ms-excel',
-            'Content-Disposition' => 'attachment; filename=proyectos_innpulsa_'.date('Y-m-d').'.xls',
-            'Content-Transfer-Encoding' => ' binary'
-        ];
-        return Response::make($output, 200, $headers);
-    }
+            Excel::create("Emprendimientos", function($excel) use($header, $data)
+            {   
+                $excel->sheet('Emprendimientos', function($sheet) use($header, $data)
+                {
+                    // Titles
+                    $sheet->appendRow($header);
+                    // Auto Filters
+                    $sheet->setAutoFilter($range = false);
+                    // Data
+                    $sheet->rows($data);
+                });
+            })->export('xlsx');
+        }
+        abort(500);
+    }    
 
     /**
      * Display the specified resource.
