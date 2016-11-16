@@ -305,8 +305,7 @@ class ConvocatoriaReporteController extends Controller
                                     WHERE resp.codigo_usuario = respuesta_encuesta.codigo_usuario
                                         and (
                                             resp.codigo_pregunta_encuesta = 1236
-                                            or (resp.codigo_pregunta_encuesta = 1393
-                                                and resp.codigo_opcion_encuesta = 1931
+                                            or (resp.codigo_pregunta_encuesta = 1393 and resp.codigo_opcion_encuesta = 1842
                                                 and resp.cor_codigo_opcion_encuesta in (1856, 1857, 1858)
                                             )
                                         )
@@ -322,7 +321,7 @@ class ConvocatoriaReporteController extends Controller
                                         (SELECT SUM(COALESCE(resp.texto_respuesta_encuesta::double precision, 0))
                                         FROM core.respuesta_encuesta as resp WHERE resp.codigo_usuario = respuesta_encuesta.codigo_usuario
                                         and ( resp.codigo_pregunta_encuesta = 1236 or
-                                            (resp.codigo_pregunta_encuesta = 1393 and resp.codigo_opcion_encuesta = 1931
+                                            (resp.codigo_pregunta_encuesta = 1393 and resp.codigo_opcion_encuesta = 1842
                                                 and resp.cor_codigo_opcion_encuesta in (1856, 1857, 1858) )
                                         )
                                         ) < 300000
