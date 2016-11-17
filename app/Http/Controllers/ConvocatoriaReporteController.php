@@ -300,39 +300,23 @@ class ConvocatoriaReporteController extends Controller
                         (CASE WHEN (pregunta_encuesta.codigo_pregunta_encuesta = 1256 and respuesta_encuesta.codigo_opcion_encuesta = 1668)
                             THEN ( CASE
                                 WHEN (
-                                    (SELECT SUM(COALESCE(resp.texto_respuesta_encuesta::double precision, 0))
-                                    FROM core.respuesta_encuesta as resp
-                                    WHERE resp.codigo_usuario = respuesta_encuesta.codigo_usuario
-                                        and (
-                                            resp.codigo_pregunta_encuesta = 1236
-                                            or (resp.codigo_pregunta_encuesta = 1393 and resp.codigo_opcion_encuesta = 1842
-                                                and resp.cor_codigo_opcion_encuesta in (1856, 1857, 1858)
-                                            )
-                                        )
+                                    (
+                                        SELECT SUM(COALESCE(resp.texto_respuesta_encuesta::double precision, 0)) FROM core.respuesta_encuesta as resp
+                                        WHERE resp.codigo_usuario = respuesta_encuesta.codigo_usuario
+                                        and resp.codigo_pregunta_encuesta in (1258, 1259, 1260)
                                     ) < 300000
                                 )
                                 THEN -100 ELSE 0
                             END)
                             ELSE 0 END) +
                         (CASE WHEN (pregunta_encuesta.codigo_pregunta_encuesta = 1395 and respuesta_encuesta.codigo_opcion_encuesta = 1851)
-                            THEN (
-                                CASE WHEN (
+                            THEN ( CASE
+                                WHEN (
                                     (
-                                        (SELECT SUM(COALESCE(resp.texto_respuesta_encuesta::double precision, 0))
-                                        FROM core.respuesta_encuesta as resp WHERE resp.codigo_usuario = respuesta_encuesta.codigo_usuario
-                                        and ( resp.codigo_pregunta_encuesta = 1236 or
-                                            (resp.codigo_pregunta_encuesta = 1393 and resp.codigo_opcion_encuesta = 1842
-                                                and resp.cor_codigo_opcion_encuesta in (1856, 1857, 1858) )
-                                        )
-                                        ) < 300000
-                                    )
-                                    OR
-                                    (
-                                        (SELECT SUM(COALESCE(resp.texto_respuesta_encuesta::double precision, 0))
+                                        SELECT SUM(COALESCE(resp.texto_respuesta_encuesta::double precision, 0))
                                         FROM core.respuesta_encuesta as resp WHERE resp.codigo_usuario = respuesta_encuesta.codigo_usuario
                                         and resp.codigo_pregunta_encuesta in (1258, 1259, 1260)
-                                        ) < 300000
-                                    )
+                                    ) < 300000
                                 ) THEN -100 ELSE 0 END)
                             ELSE 0 END
                         )
