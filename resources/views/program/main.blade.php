@@ -154,6 +154,7 @@
 							                                <th>Fecha registro</th>
 							                                <th>&nbsp;</th>
 							                                <th>&nbsp;</th>
+							                                <th>&nbsp;</th>
 						                                </tr>
 					                                </thead>
 					                               @include('public.noresults', ['message' => 'No hay Inscritos'])
@@ -191,8 +192,13 @@
 			</div>
         </td>
         <td>
-			<a href="<%- window.Misc.urlPlatform('encuesta/revision/'+url_encuesta+'/'+codigo_usuario) %>" title="Ver resultados" class="btn btn-default btn-xs" target="blank">
+			<a href="<%- window.Misc.urlPlatform('encuesta/revision/'+url_encuesta+'/'+codigo_usuario) %>" title="Ver aplicación" class="btn btn-default btn-xs" target="blank">
         		<i class="fa fa-file-text"></i>
+        	</a>
+        </td>
+        <td>
+			<a href="<%- window.Misc.urlPlatform('proyecto/'+nickname_usuario+'/convocatorias') %>" title="Ver resultado" class="btn btn-default btn-xs" target="blank">
+        		<i class="fa fa-tachometer"></i>
         	</a>
         </td>
 	</script>

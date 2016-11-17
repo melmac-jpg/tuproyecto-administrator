@@ -44,7 +44,7 @@ class RegistroFaseUsuario extends Model
         $participants = [];
         $query = Fase::query();
 
-        $query->select('fecha_registro_fase_usuario', 'hora_registro_fase_usuario', 'encuesta.codigo_encuesta','encuesta.url_encuesta','registro.codigo_fase','registro.visualizacion_usuario', 'registro.codigo_usuario', 'convocatoria.codigo_convocatoria','codigo_orientacion_convocatoria',
+        $query->select('fecha_registro_fase_usuario', 'hora_registro_fase_usuario', 'encuesta.codigo_encuesta','encuesta.url_encuesta','registro.codigo_fase','registro.visualizacion_usuario', 'registro.codigo_usuario', 'convocatoria.codigo_convocatoria','codigo_orientacion_convocatoria', 'entity.nickname_usuario',
             DB::raw("(CASE convocatoria.codigo_orientacion_convocatoria WHEN ".OrientacionConvocatoria::getOrientation('user')." THEN person.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '') ELSE entity.nombre_usuario END) as nombre_entidad"),
 
             // Person data
@@ -118,6 +118,7 @@ class RegistroFaseUsuario extends Model
         $object = new \stdClass();
         $object->codigo_usuario = TuProyecto::encryptSrcParams([$partcipant->codigo_usuario]);
         $object->codigo_convocatoria = $partcipant->codigo_convocatoria;
+        $object->nickname_usuario = $partcipant->nickname_usuario;
         $object->codigo_encuesta = $partcipant->codigo_encuesta;
         $object->nombre_usuario = $partcipant->nombre_usuario;
         $object->correo_electronico = $partcipant->correo_electronico;
