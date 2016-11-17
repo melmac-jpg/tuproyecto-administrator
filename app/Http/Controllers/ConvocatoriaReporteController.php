@@ -344,6 +344,7 @@ class ConvocatoriaReporteController extends Controller
             $query->whereIn('pregunta_encuesta.codigo_pregunta_encuesta', [1245, 1246, 1247, 1248, 1249, 1250, 1251, 1252, 1253, 1254, 1256, 1395]);
             $query->where('respuesta_encuesta.codigo_estado', Estado::getState('active'));
             $query->groupBy('codigo_usuario');
+
             $scoreAnswers = $query->lists('total_evaluation', 'codigo_usuario')->toArray();
             // dd($scoreAnswers);
 
