@@ -181,9 +181,9 @@ class ConvocatoriaReporteController extends Controller
                             $header[] = strip_tags($question->texto_pregunta_encuesta);
                             // Tipo ciudad
                             if($question->tipo_campo_pregunta == 5){
-                                $header[] = 'Departamento';     
+                                $header[] = 'Departamento';
                             }
-                        break; 
+                        break;
 
                         case PreguntaEncuesta::getType('single'):
                             $header[] = strip_tags($question->texto_pregunta_encuesta);
@@ -194,7 +194,7 @@ class ConvocatoriaReporteController extends Controller
                         break;
 
                         case PreguntaEncuesta::getType('matriz'):
-                           
+
                             // Choices closed questions
                             $matriz["{$question->codigo_pregunta_encuesta}_x"] = OpcionPreguntaEncuesta::select('opcion_encuesta.*')
                                 ->join('core.pregunta_encuesta', 'opcion_encuesta.codigo_pregunta_encuesta', '=', 'pregunta_encuesta.codigo_pregunta_encuesta')
@@ -268,18 +268,18 @@ class ConvocatoriaReporteController extends Controller
                     case PreguntaEncuesta::getType('matriz'):
                         $answers["{$answer->codigo_usuario}_{$answer->codigo_pregunta_encuesta}_x{$answer->cor_codigo_opcion_encuesta}_y{$answer->codigo_opcion_encuesta}"] = $answer;
                     break;
-                }    
+                }
             }
 
-            $cities = []; 
+            $cities = [];
             $citys = Ciudad::select('ciudad.*')->where('ciudad.codigo_estado', Estado::getState('active'))->get();
             foreach ($citys as $city) {
                  $cities["{$city->codigo_ciudad}"] = $city;
             }
-            // Preparar sectores 
+            // Preparar sectores
             $sectors = SectorInteres::lists('nombre_sector_interes', 'codigo_sector_interes')->toArray();
-            
-            // Preparar Nivel de educación 
+
+            // Preparar Nivel de educación
             $levels = NivelEducacion::lists('nombre_nivel_educacion', 'codigo_nivel_educacion')->toArray();
 
             $query = RespuestaEncuesta::query();
@@ -287,52 +287,39 @@ class ConvocatoriaReporteController extends Controller
                 DB::raw('
                     SUM(
                         puntaje_opcion_encuesta +
-                        (CASE WHEN (pregunta_encuesta.codigo_pregunta_encuesta = 1395 and respuesta_encuesta.codigo_opcion_encuesta = 1851) 
+                        (CASE WHEN (pregunta_encuesta.codigo_pregunta_encuesta = 1395 and respuesta_encuesta.codigo_opcion_encuesta = 1851)
                             THEN ( CASE
                                 WHEN (
                                     (SELECT COALESCE(r1260.texto_respuesta_encuesta::double precision, 0)
-                                    FROM core.respuesta_encuesta as r1260 
+                                    FROM core.respuesta_encuesta as r1260
                                     WHERE r1260.codigo_usuario = respuesta_encuesta.codigo_usuario and r1260.codigo_pregunta_encuesta = 1260) >= 300000
-                                ) 
+                                )
                                 THEN 7.5 ELSE -7.5
                             END)
                         ELSE 0 END) +
-                        (CASE WHEN (pregunta_encuesta.codigo_pregunta_encuesta = 1256 and respuesta_encuesta.codigo_opcion_encuesta = 1668) 
+                        (CASE WHEN (pregunta_encuesta.codigo_pregunta_encuesta = 1256 and respuesta_encuesta.codigo_opcion_encuesta = 1668)
                             THEN ( CASE
                                 WHEN (
-                                    (SELECT SUM(COALESCE(resp.texto_respuesta_encuesta::double precision, 0))
-                                    FROM core.respuesta_encuesta as resp 
-                                    WHERE resp.codigo_usuario = respuesta_encuesta.codigo_usuario 
-                                        and ( 
-                                            resp.codigo_pregunta_encuesta = 1236
-                                            or (resp.codigo_pregunta_encuesta = 1393
-                                                and resp.codigo_opcion_encuesta = 1931
-                                                and resp.cor_codigo_opcion_encuesta in (1856, 1857, 1858)
-                                            )
-                                        )
+                                    (
+                                        SELECT SUM(COALESCE(resp.texto_respuesta_encuesta::double precision, 0)) FROM core.respuesta_encuesta as resp
+                                        WHERE resp.codigo_usuario = respuesta_encuesta.codigo_usuario
+                                        and resp.codigo_pregunta_encuesta in (1258, 1259, 1260)
                                     ) < 300000
-                                ) 
+                                )
                                 THEN -100 ELSE 0
                             END)
                             ELSE 0 END) +
-                        (CASE WHEN (pregunta_encuesta.codigo_pregunta_encuesta = 1395 and respuesta_encuesta.codigo_opcion_encuesta = 1851) 
-                        THEN ( CASE
-                            WHEN (
-                                (SELECT SUM(COALESCE(resp.texto_respuesta_encuesta::double precision, 0))
-                                FROM core.respuesta_encuesta as resp 
-                                WHERE resp.codigo_usuario = respuesta_encuesta.codigo_usuario 
-                                    and ( 
-                                        resp.codigo_pregunta_encuesta = 1236
-                                        or (resp.codigo_pregunta_encuesta = 1393
-                                            and resp.codigo_opcion_encuesta = 1931
-                                            and resp.cor_codigo_opcion_encuesta in (1856, 1857, 1858)
-                                        )
-                                    )
-                                ) < 300000
-                            ) 
-                            THEN -100 ELSE 0
-                        END)
-                        ELSE 0 END) 
+                        (CASE WHEN (pregunta_encuesta.codigo_pregunta_encuesta = 1395 and respuesta_encuesta.codigo_opcion_encuesta = 1851)
+                            THEN ( CASE
+                                WHEN (
+                                    (
+                                        SELECT SUM(COALESCE(resp.texto_respuesta_encuesta::double precision, 0))
+                                        FROM core.respuesta_encuesta as resp WHERE resp.codigo_usuario = respuesta_encuesta.codigo_usuario
+                                        and resp.codigo_pregunta_encuesta in (1258, 1259, 1260)
+                                    ) < 300000
+                                ) THEN -100 ELSE 0 END)
+                            ELSE 0 END
+                        )
                     ) AS total_evaluation
                 ')
             );
@@ -346,7 +333,6 @@ class ConvocatoriaReporteController extends Controller
             $query->groupBy('codigo_usuario');
 
             $scoreAnswers = $query->lists('total_evaluation', 'codigo_usuario')->toArray();
-            // dd($scoreAnswers);
 
             $item = 1;
             $data = collect([]);
@@ -369,7 +355,7 @@ class ConvocatoriaReporteController extends Controller
                         switch ($question->tipo_pregunta_encuesta)
                         {
                             case PreguntaEncuesta::getType('open'):
-                
+
                                 $respuesta = '';
                                 $key = "{$usuario->codigo_usuario}_{$question->codigo_pregunta_encuesta}";
                                 $answer = isset($answers[$key]) ? $answers[$key] : '';
@@ -460,12 +446,12 @@ class ConvocatoriaReporteController extends Controller
 
                 $record[] = $puntajeTotal;
                 $data[] = $record;
-                
+
                 $item++;
             }
 
             Excel::create("Emprendimientos", function($excel) use($header, $data)
-            {   
+            {
                 $excel->sheet('Emprendimientos', function($sheet) use($header, $data)
                 {
                     // Titles
@@ -478,7 +464,7 @@ class ConvocatoriaReporteController extends Controller
             })->export('xlsx');
         }
         abort(500);
-    }    
+    }
 
     /**
      * Display the specified resource.
