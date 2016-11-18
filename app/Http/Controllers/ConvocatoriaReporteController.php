@@ -570,7 +570,7 @@ class ConvocatoriaReporteController extends Controller
                 if($request->turn){
                     $data = [];
                     $data['_template'] = 'emails.program.notification';
-                    $data['_subject'] = 'Notificacion';
+                    $data['_subject'] = 'Conoce los resultados de tu aplicación Reto1 - ALDEA';
                     // Data Template
                     $data['comment'] = Lang::get('program.mail.body');
                     // $data['_to'] = $user->correo_electronico;
