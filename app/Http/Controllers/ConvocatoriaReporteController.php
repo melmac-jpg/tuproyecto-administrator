@@ -531,15 +531,17 @@ class ConvocatoriaReporteController extends Controller
                 $registro = RegistroFaseUsuario::where('codigo_usuario', '=', $userProject->codigo_usuario)->where('codigo_fase', '=', $phase->codigo_fase)->where('codigo_estado', '=', Estado::getState('active'))->update(['visualizacion_usuario' => $request->turn]);
 
                 if($request->turn){
-                    // $data = [];
-                    // $data['_template'] = 'emails.program.notification';
-                    // $data['_subject'] = 'Notificacion';
-                    // // Data Template
-                    // $data['comment'] = 'Puedes visualizar la información de la convocatoria en la que aplicaste';
-                    // $data['_to'] = $user->correo_electronico;
-                    // $data['_to_name'] = $user->nombre_usuario;
-                    // $data['_inst'] = session('institution')->codigo_institucion;
-                    // SendEmail::notification($data);
+                    $data = [];
+                    $data['_template'] = 'emails.program.notification';
+                    $data['_subject'] = 'Notificacion';
+                    // Data Template
+                    $data['commentone'] = Lang::get('program.mail.bodyone');
+                    $data['commenttwo'] = Lang::get('program.mail.bodytwo');
+                    $data['_to'] = $user->correo_electronico;
+                    $data['_to_name'] = ucwords(strtolower($user->nombre_usuario));
+                    $data['_inst'] = session('institution')->codigo_institucion;
+                    $data['_url_action'] = sprintf("/%s/%s/%s", 'proyecto',$userProject->nickname_usuario,'convocatorias');
+                    SendEmail::notification($data);
                 }
 
                 return response()->json(['success' => true, 'message' => 'Cambiando visualización', 'visualizacion_usuario' => $request->turn]);
