@@ -60,6 +60,7 @@ app || (app = {});
 
              //Init Attributes
             this.$wrapPagination = this.$('.wrap-pagination');
+
              // set paginations
             this.$wrapPagination.each(function(index, el) {
                 var pagination = new app.Paginator({

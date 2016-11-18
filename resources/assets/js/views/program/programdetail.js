@@ -69,9 +69,6 @@ app || (app = {});
             this.dataFilter = this.parameters.dataFilter;
             this.dataFilter.program = this.model.get('codigo_convocatoria');
 
-            // this.$formFilters = this.$('#form-participants-filter');
-            // this.$formFilters[0].reset();
-
             // Initialize attributes
             this.$wrapperParticipant = this.$('#participant-list-program');
 

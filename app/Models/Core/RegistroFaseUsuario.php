@@ -44,14 +44,54 @@ class RegistroFaseUsuario extends Model
         $participants = [];
         $query = Fase::query();
 
-        $query->select('fecha_registro_fase_usuario', 'hora_registro_fase_usuario', 'encuesta.codigo_encuesta','encuesta.url_encuesta','registro.codigo_fase','registro.visualizacion_usuario', 'registro.codigo_usuario', 'convocatoria.codigo_convocatoria','codigo_orientacion_convocatoria', 'entity.nickname_usuario',
-            DB::raw("(CASE convocatoria.codigo_orientacion_convocatoria WHEN ".OrientacionConvocatoria::getOrientation('user')." THEN person.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '') ELSE entity.nombre_usuario END) as nombre_entidad"),
+        $query->select("respuesta_encuesta.codigo_usuario","fecha_registro_fase_usuario", "hora_registro_fase_usuario","encuesta.codigo_encuesta", "encuesta.url_encuesta", "registro.codigo_fase","entity.nombre_usuario as nombre_entidad",
+            "registro.visualizacion_usuario","convocatoria.codigo_convocatoria", "codigo_orientacion_convocatoria","entity.nickname_usuario", "person.correo_electronico as correo_electronico",
+                DB::raw("(CASE person.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN person.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '') ELSE person.nombre_usuario END) as nombre_usuario"),
+                DB::raw('
+                    SUM(
+                        puntaje_opcion_encuesta +
+                        (CASE WHEN (pregunta_encuesta.codigo_pregunta_encuesta = 1395 and respuesta_encuesta.codigo_opcion_encuesta = 1851)
+                            THEN ( CASE
+                                WHEN (
+                                    (SELECT COALESCE(r1260.texto_respuesta_encuesta::double precision, 0)
+                                    FROM core.respuesta_encuesta as r1260
+                                    WHERE r1260.codigo_usuario = respuesta_encuesta.codigo_usuario and r1260.codigo_pregunta_encuesta = 1260) >= 300000
+                                )
+                                THEN 7.5 ELSE -7.5
+                            END)
+                        ELSE 0 END) +
+                        (CASE WHEN (pregunta_encuesta.codigo_pregunta_encuesta = 1256 and respuesta_encuesta.codigo_opcion_encuesta = 1668)
+                            THEN ( CASE
+                                WHEN (
+                                    (
+                                        SELECT SUM(COALESCE(resp.texto_respuesta_encuesta::double precision, 0)) FROM core.respuesta_encuesta as resp
+                                        WHERE resp.codigo_usuario = respuesta_encuesta.codigo_usuario
+                                        and resp.codigo_pregunta_encuesta in (1258, 1259, 1260)
+                                    ) < 300000
+                                )
+                                THEN -100 ELSE 0
+                            END)
+                            ELSE 0 END) +
+                        (CASE WHEN (pregunta_encuesta.codigo_pregunta_encuesta = 1395 and respuesta_encuesta.codigo_opcion_encuesta = 1851)
+                            THEN ( CASE
+                                WHEN (
+                                    (
+                                        SELECT SUM(COALESCE(resp.texto_respuesta_encuesta::double precision, 0))
+                                        FROM core.respuesta_encuesta as resp WHERE resp.codigo_usuario = respuesta_encuesta.codigo_usuario
+                                        and resp.codigo_pregunta_encuesta in (1258, 1259, 1260)
+                                    ) < 300000
+                                ) THEN -100 ELSE 0 END)
+                            ELSE 0 END
+                        )
+                    ) AS total_evaluation
+                ')
+            );
+        
+        $query->join('core.registro_fase_usuario as registro', 'fase.codigo_fase', '=', 'registro.codigo_fase');
+        $query->join('core.respuesta_encuesta', 'registro.codigo_usuario', '=', 'respuesta_encuesta.codigo_usuario');
+        $query->join('core.pregunta_encuesta', 'respuesta_encuesta.codigo_pregunta_encuesta', '=', 'pregunta_encuesta.codigo_pregunta_encuesta');
+        $query->leftjoin('core.opcion_encuesta','respuesta_encuesta.codigo_opcion_encuesta','=','opcion_encuesta.codigo_opcion_encuesta');
 
-            // Person data
-            DB::raw("(CASE person.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN person.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '') ELSE person.nombre_usuario END) as nombre_usuario"),
-            DB::raw("person.correo_electronico as correo_electronico") );
-
-       	$query->join('core.registro_fase_usuario as registro', 'fase.codigo_fase', '=', 'registro.codigo_fase');
         // User Program
         $query->join('seguridad.usuario as entity', 'registro.codigo_usuario', '=', 'entity.codigo_usuario');
 
@@ -86,16 +126,67 @@ class RegistroFaseUsuario extends Model
             $query->where('registro.visualizacion_usuario', '=', Input::get('visualizacion'));
         }
 
+        if(Input::has('sortby') && Input::has('scoring') ){
+        $sortby = Input::get('sortby');
+        $scoring = Input::get('scoring');
+
+           $query->havingRaw('
+                SUM(
+                    puntaje_opcion_encuesta +
+                    (CASE WHEN (pregunta_encuesta.codigo_pregunta_encuesta = 1395 and respuesta_encuesta.codigo_opcion_encuesta = 1851)
+                        THEN ( CASE
+                        WHEN (
+                            (SELECT COALESCE(r1260.texto_respuesta_encuesta::double precision, 0)
+                            FROM core.respuesta_encuesta as r1260
+                            WHERE r1260.codigo_usuario = respuesta_encuesta.codigo_usuario and r1260.codigo_pregunta_encuesta = 1260) >= 300000
+                        )
+                        THEN 7.5 ELSE -7.5
+                        END)
+                    ELSE 0 END) +
+                    (CASE WHEN (pregunta_encuesta.codigo_pregunta_encuesta = 1256 and respuesta_encuesta.codigo_opcion_encuesta = 1668)
+                        THEN ( CASE
+                        WHEN (
+                            (
+                            SELECT SUM(COALESCE(resp.texto_respuesta_encuesta::double precision, 0)) FROM core.respuesta_encuesta as resp
+                            WHERE resp.codigo_usuario = respuesta_encuesta.codigo_usuario
+                            and resp.codigo_pregunta_encuesta in (1258, 1259, 1260)
+                            ) < 300000
+                        )
+                        THEN -100 ELSE 0
+                        END)
+                        ELSE 0 END) +
+                    (CASE WHEN (pregunta_encuesta.codigo_pregunta_encuesta = 1395 and respuesta_encuesta.codigo_opcion_encuesta = 1851)
+                        THEN ( CASE
+                        WHEN (
+                            (
+                            SELECT SUM(COALESCE(resp.texto_respuesta_encuesta::double precision, 0))
+                            FROM core.respuesta_encuesta as resp WHERE resp.codigo_usuario = respuesta_encuesta.codigo_usuario
+                            and resp.codigo_pregunta_encuesta in (1258, 1259, 1260)
+                            ) < 300000
+                        ) THEN -100 ELSE 0 END)
+                        ELSE 0 END
+                    )
+                ) '.$sortby.' '.$scoring.' ');
+        }
+     
+        $query->where('pregunta_encuesta.codigo_encuesta', $program->codigo_encuesta);
+        $query->whereIn('pregunta_encuesta.codigo_pregunta_encuesta', [1245, 1246, 1247, 1248, 1249, 1250, 1251, 1252, 1253, 1254, 1256, 1395]);
+        $query->where('respuesta_encuesta.codigo_estado', Estado::getState('active'));
+
         $query-> where('convocatoria.codigo_convocatoria', $program->codigo_convocatoria);
         $query-> where('registro.codigo_estado', Estado::getState('active'));
         $query-> where('convocatoria.codigo_estado', Estado::getState('active'));
 
+        $query->groupBy("respuesta_encuesta.codigo_usuario","fecha_registro_fase_usuario", "hora_registro_fase_usuario","encuesta.codigo_encuesta", "encuesta.url_encuesta","registro.codigo_fase","registro.visualizacion_usuario", "convocatoria.codigo_convocatoria", "codigo_orientacion_convocatoria","entity.nickname_usuario","person.correo_electronico", "entity.nombre_usuario", "person.nombre_usuario", "person.tipo_usuario", "persona.primer_apellido_persona", "persona.segundo_apellido_persona");
+        
+
         // Get total posts
-        $total_entries = $query->count();
+        $total_entries = $query->get()->count();
 
         // Get posts
         $query->orderBy('registro.fecha_registro_fase_usuario','desc');
         $query->orderBy('registro.hora_registro_fase_usuario','desc');
+        
         $data = $query->skip(Input::get('offset'))->take(Input::get('limit'))->get();
 
         if(count($data) > 0) {
@@ -118,6 +209,7 @@ class RegistroFaseUsuario extends Model
         $object = new \stdClass();
         $object->codigo_usuario = TuProyecto::encryptSrcParams([$partcipant->codigo_usuario]);
         $object->codigo_convocatoria = $partcipant->codigo_convocatoria;
+        $object->total_evaluation = $partcipant->total_evaluation;
         $object->nickname_usuario = $partcipant->nickname_usuario;
         $object->codigo_encuesta = $partcipant->codigo_encuesta;
         $object->nombre_usuario = $partcipant->nombre_usuario;

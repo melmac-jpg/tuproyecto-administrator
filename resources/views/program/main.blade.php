@@ -110,20 +110,20 @@
 									                {!! Form::open(array('route' => 'convocatoria.reporte.store','id' => 'form-participants-filter')) !!}
 								                        <div class="control-group">
 								                            <!--<div class="controls">
-									                            <div class="col-md-6 xdisplay_inputx form-group has-feedback">
+									                            <div class="col-md-3 xdisplay_inputx form-group has-feedback">
 									                                <input type="text" id="fecha_inicio" name="fecha_inicio" class="form-control has-feedback-left datepicker" placeholder="Fecha Inicio">
 									                                <span class="fa fa-calendar-o form-control-feedback left" aria-hidden="true"></span>
 									                            </div>
-									                            <div class="col-md-6 xdisplay_inputx form-group has-feedback">
+									                            <div class="col-md-3 xdisplay_inputx form-group has-feedback">
 									                                <input type="text" id="fecha_fin" name="fecha_fin" class="form-control has-feedback-left datepicker" placeholder="Fecha Fin">
 									                                <span class="fa fa-calendar-o form-control-feedback left" aria-hidden="true"></span>
 									                            </div>
 								                            </div>-->
-											                <div class="col-md-6 col-sm-4 col-xs-12 form-group has-feedback">
+											                <div class="col-md-3 col-sm-4 col-xs-12 form-group has-feedback">
 										                        <input type="text" class="form-control has-feedback-left" id="email" name="email" placeholder="Correo">
 										                        <span class="fa fa-envelope form-control-feedback left" aria-hidden="true"></span>
 									                      	</div>
-									                      	<div class="col-md-6 col-sm-4 col-xs-12 form-group">
+									                      	<div class="col-md-3 col-sm-4 col-xs-12 form-group">
 										                       <select id="visualizacion" name="visualizacion" class="choice-select form-control" tabindex="-1">
 										                            <option></option>
 										                            <option value="true">Si</option>
@@ -131,8 +131,23 @@
 										                        </select>
 									                      	</div>
 								                        </div>
+								                         <div class="control-group">
+									                      	<div class="col-md-3 col-sm-4 col-xs-12 form-group">
+										                       <select id="sortby" name="sortby" class="choice-select form-control" tabindex="-1">
+										                            <option></option>
+										                            <option value=">">Mayor</option>
+										                            <option value="<">Menor</option>
+										                            <option value="=">Igual</option>
+										                            <option value=">=">Mayor igual</option>
+										                            <option value="<=">Menor igual</option>
+										                        </select>
+									                      	</div>
+									                      	<div class="col-md-3 col-sm-4 col-xs-12 form-group">
+									                      		<input type="number" name="scoring" id="scoring" step="0.5"   class="form-control">
+									                      	</div>
+								                        </div>
 								                        <input type="hidden" id="e" name="e" value="<%- codigo_encuesta %>">
-								                        <input type="hidden" id="c" name="c" value="<%- codigo_convocatoria %>">
+								                        <input type="hidden" id="program" name="program" value="<%- codigo_convocatoria %>">
 								                        <div class="col-md-7 col-md-offset-5">
 								                          	<button type="button" class="btn btn-default data-filter btn-sm"> Buscar</button>
 										                	<button type="button" class="btn btn-default data-clean btn-sm"> Limpiar</button>
@@ -152,6 +167,7 @@
 							                                <th>Nombre usuario</th>
 							                                <th>Correo</th>
 							                                <th>Fecha registro</th>
+							                                <th>Puntaje</th>
 							                                <th>&nbsp;</th>
 							                                <th>&nbsp;</th>
 							                                <th>&nbsp;</th>
@@ -186,6 +202,7 @@
         <td><%- nombre_usuario %></td>
         <td><%- correo_electronico %></td>
         <td><%- fecha_registro %> <%- hora_registro_fase_usuario %></td>
+        <td><%- total_evaluation %></td>
         <td>
         	<div id="buttons-turn">
 				{{-- Render buttoms--}}
@@ -201,6 +218,7 @@
         		<i class="fa fa-tachometer"></i>
         	</a>
         </td>
+   
 	</script>
 
 	{{-- Buttons turn --}}

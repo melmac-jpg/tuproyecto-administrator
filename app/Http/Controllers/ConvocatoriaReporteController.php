@@ -98,7 +98,7 @@ class ConvocatoriaReporteController extends Controller
      */
     public function store(Request $request)
     {
-        if($request->has('c'))
+        if($request->has('program'))
         {
             // Recuperar Usuarios
             $query = RegistroFaseUsuario::query();
@@ -128,7 +128,7 @@ class ConvocatoriaReporteController extends Controller
             $query->join('core.clase_emprendimiento_insti', 'entidad.codigo_clase_empre_insti', '=', 'clase_emprendimiento_insti.codigo_clase_empre_insti');
             $query->join('core.clase_emprendimiento', 'clase_emprendimiento_insti.codigo_clase_emprendimiento', '=', 'clase_emprendimiento.codigo_clase_emprendimiento');
 
-            $query-> where('convocatoria.codigo_convocatoria', $request->c);
+            $query-> where('convocatoria.codigo_convocatoria', $request->program);
 
             if($request->has('email')){
                 $query->whereRaw("trim(lower(person.correo_electronico)) = trim(lower('{$request->email}'))");
