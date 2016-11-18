@@ -141,6 +141,7 @@ class ConvocatoriaReporteController extends Controller
             if($request->has('visualizacion')){
                 $query->where('registro_fase_usuario.visualizacion_usuario', '=', $request->visualizacion);
             }
+
             $query-> where('registro_fase_usuario.codigo_estado', Estado::getState('active'));
             $query-> where('convocatoria.codigo_estado', Estado::getState('active'));
             $query->orderBy('registro_fase_usuario.fecha_registro_fase_usuario','desc');
@@ -349,6 +350,31 @@ class ConvocatoriaReporteController extends Controller
             $data = collect([]);
             foreach ($usuarios as $usuario)
             {
+                $view = true;
+                if($request->has('sortby') && $request->has('scoring') ){ 
+                    switch ($request->sortby) {
+                        case '<':
+                                $view = $scoreAnswers[$usuario->codigo_usuario] < $request->scoring ? true : false; 
+                            break;
+                        case '<=':
+                                $view = $scoreAnswers[$usuario->codigo_usuario] <= $request->scoring ? true : false; 
+                            break;
+                        case '=':
+                                $view = $scoreAnswers[$usuario->codigo_usuario] = $request->scoring ? true : false;                            
+                            break;  
+                        case '>':
+                                $view = $scoreAnswers[$usuario->codigo_usuario] > $request->scoring ? true : false; 
+                            break;  
+                        case '>=':
+                                $view = $scoreAnswers[$usuario->codigo_usuario] >= $request->scoring ? true : false; 
+                            break;                              
+                    }
+                }
+
+                if(!$view) {
+                    continue;
+                }
+
                 unset($record);
                 $record[] = $item;
                 $record[] = $usuario->correo_electronico;
@@ -542,15 +568,17 @@ class ConvocatoriaReporteController extends Controller
                 $registro = RegistroFaseUsuario::where('codigo_usuario', '=', $userProject->codigo_usuario)->where('codigo_fase', '=', $phase->codigo_fase)->where('codigo_estado', '=', Estado::getState('active'))->update(['visualizacion_usuario' => $request->turn]);
 
                 if($request->turn){
-                    // $data = [];
-                    // $data['_template'] = 'emails.program.notification';
-                    // $data['_subject'] = 'Notificacion';
-                    // // Data Template
-                    // $data['comment'] = 'Puedes visualizar la información de la convocatoria en la que aplicaste';
+                    $data = [];
+                    $data['_template'] = 'emails.program.notification';
+                    $data['_subject'] = 'Conoce los resultados de tu aplicación Reto1 - ALDEA';
+                    // Data Template
+                    $data['comment'] = Lang::get('program.mail.body');
                     // $data['_to'] = $user->correo_electronico;
-                    // $data['_to_name'] = $user->nombre_usuario;
-                    // $data['_inst'] = session('institution')->codigo_institucion;
-                    // SendEmail::notification($data);
+                    $data['_to'] = 'luisa.vergel@innpulsacolombia.com';
+                    $data['_to_name'] = ucwords(strtolower($user->nombre_usuario));
+                    $data['_inst'] = session('institution')->codigo_institucion;
+                    $data['_url_action'] = sprintf("/%s/%s/%s", 'proyecto',$userProject->nickname_usuario,'convocatorias');
+                    SendEmail::notification($data);
                 }
 
                 return response()->json(['success' => true, 'message' => 'Cambiando visualización', 'visualizacion_usuario' => $request->turn]);
