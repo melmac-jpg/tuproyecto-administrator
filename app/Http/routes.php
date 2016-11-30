@@ -44,6 +44,14 @@ Route::group(['middleware' => 'auth'], function()
 	});
 	Route::resource('convocatoria', 'ConvocatoriaController', ['only' => ['index', 'show']]);
 
+	/*
+	| Prefix Evaluations
+	*/
+	Route::group(['prefix' => 'evaluacion'], function()
+	{
+		Route::resource('asignacion', 'AsignacionJuradoController', ['only' => ['index']]);
+	});
+	Route::resource('evaluacion', 'EvaluacionEmprendimientoController', ['only' => ['index', 'show']]);
 
 	/*
 	| Prefix Survey

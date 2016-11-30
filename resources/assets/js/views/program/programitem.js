@@ -1,6 +1,6 @@
 /**
 * Class ProgramItemView extend of Backbone View
-* @author TuProyecto || Desarrollador : @krobing
+* @author TuProyecto || Desarrollador : @xindykatalina
 * @link http://TuProyecto.com
 */
 

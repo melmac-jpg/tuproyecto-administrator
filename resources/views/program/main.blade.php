@@ -41,7 +41,7 @@
         	</a>
         </td>
         <td><%- url_convocatoria %></td>
-        <td class="text-center">
+        <td>
         	<a href="<%= window.Misc.urlFull(Route.route('convocatoria.show', {'convocatoria': codigo_convocatoria, 'tab': 'inscritos'}))%>" title="<%- nombre_convocatoria %>"> <%- contador_inscritos %>
         	</a>
         </td>

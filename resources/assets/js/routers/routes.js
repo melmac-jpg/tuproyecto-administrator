@@ -15,7 +15,9 @@ app || (app = {});
             'convocatoria/:convocatoria(?*queryString)': 'getProgram',
             'convocatoria(/)': 'getProgramMain',
             'contenido(/)': 'getArticleMain',
-            'contenido/create': 'getArticleCreate'
+            'contenido/create': 'getArticleCreate',
+            'evaluacion(/)': 'getEvaluationMain',
+            'evaluacion/:evaluacion(?*queryString)': 'getEvaluation'
         },
 
         /**
@@ -29,6 +31,9 @@ app || (app = {});
 
             /*Article Resources*/
             this.articlesList = new app.ArticlesList();
+
+            /*Evaluation Resources*/
+            this.evaluationList = new app.EvaluationList();
         },
  
         /** 
@@ -145,7 +150,49 @@ app || (app = {});
             // Instance create article form for Content
             this.aticleCreateView = new app.ArticleCreateView({parameters:  ''});
             this.aticleCreateView.render();
-        }
+        },
+
+        /**
+        * get evaluations for institution
+        */
+        getEvaluationMain : function() {
+
+            if ( this.evaluationListView instanceof Backbone.View ){
+                this.evaluationListView.stopListening();
+                this.evaluationListView.undelegateEvents();
+            }
+
+            this.evaluationListView = new app.EvaluationListView( {collection:this.evaluationList} );
+
+            // Render list evaluation
+            this.evaluationListView.render();
+            this.evaluationListView.trigger('getdata');
+        },
+
+        /**
+        * show view in DetailEvaluation
+        * @param String show
+        */
+        getEvaluation: function (evaluation, queryString) {
+
+            // var queries = this.parseQueryString(queryString);
+            // queries.tab || (queries.tab = 'general');
+
+            // var parameters = {
+            //     dataFilter: queries
+            // };
+            this.evaluationModel = new app.EvaluationModel();
+            this.evaluationModel.idAttribute = 'codigo_evaluacion_emprendimiento';
+            this.evaluationModel.set( {'codigo_evaluacion_emprendimiento': evaluation}, {'silent':true} );
+
+            if ( this.evaluationDetailView instanceof Backbone.View ){
+                this.evaluationDetailView.stopListening();
+                this.evaluationDetailView.undelegateEvents();
+            }
+
+            this.evaluationDetailView = new app.EvaluationDetailView({ model: this.evaluationModel, parameters: '' });
+            this.evaluationModel.fetch();
+        } 
 
     }) );
 

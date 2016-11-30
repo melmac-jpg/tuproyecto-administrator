@@ -1,0 +1,121 @@
+@extends('evaluation.evaluation')
+
+@section('evaluation.content')
+	{{-- ------------------ Evaluation Templates JS -------------------- --}}
+	{{-- template evaluation aside filter --}}
+	<script type="text/template" id="list-evaluation-tpl">
+		<div class="col-md-12 col-sm-12 col-xs-12">
+	        <div class="x_panel">
+		        <div class="x_title">
+		            <h2>Evaluación <small>Lista</small></h2>
+		            <div class="clearfix"></div>
+		        </div>
+				<div class="x_content">
+					<div class="table-responsive">
+						<table class="table table-striped jambo_table bulk_action" id="browse-list-evaluation">
+							<thead>
+								<tr class="headings">
+									<th class="column-title">Convocatoria</th>
+									<th class="column-title">Emprendimiento</th>
+									<th class="column-title"># Asignados</th>
+									<th class="column-title"># Evaluados</th>
+								</tr>
+							</thead>
+							@include('public.noresults', ['message' => 'No hay Evaluaciones'])
+							<tbody >
+								<!-- Render view  -->
+							</tbody>
+						</table>
+						<div class="wrap-pagination navbar-right">
+							<!-- Render Pagination-->
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</script>
+
+	{{-- item evaluation list --}}
+	<script type="text/template" id="item-evaluation-list-tpl">	
+        <td><a href="<%= window.Misc.urlFull(Route.route('evaluacion.show', {'evaluacion': codigo_evaluacion_emprendimiento}))%>" title="<%- nombre_evaluacion_emprendimiento %>"><%- nombre_convocatoria %>
+        	</a>
+        </td>
+        <td><%- nombre_evaluacion_emprendimiento %></td>
+        <td><%- contador_asignados %></td>
+        <td><%- contador_evaluados %></td>
+	</script>
+
+	{{-- detail evaluation --}}
+	<script type="text/template" id="evaluation-detail-tpl">
+   		<div class="row">
+            <div class="col-md-12 col-sm-12 col-xs-12">
+                <div class="x_panel">
+	                <div class="x_title">
+	                	<h2><%-nombre_evaluacion_emprendimiento %> </h2>
+	                		<ul class="nav navbar-right panel_toolbox">
+		                      	<li>
+		                      	<a href="<%= window.Misc.urlFull(Route.route('evaluacion.index'))%>"><i class="fa fa-chevron-left"></i> Atrás</a>
+		                      	</li>
+		                    </ul>
+	                    <div class="clearfix"></div>
+	                </div>
+	                <div class="x_content">
+	                	<div id="evaluation-list-assignment">
+                  			<div class="table-responsive">
+							  	<div class="well">
+					                {!! Form::open(array('route' => null,'id' => 'form-assignment-filter', 'class' =>'form-horizontal')) !!}
+				                        <div class="form-group">
+						                    <label class="control-label col-md-1" for="first-name">Evaluado</label>
+						                    <div class="col-md-3">
+						                      	<select id="evaluated" name="evaluated" class="choice-select form-control" tabindex="-1">
+						                            <option></option>
+						                            <option value="1">Si</option>
+						                            <option value="2">No</option>
+						                        </select>
+						                    </div>
+						                </div>
+				                        <input type="hidden" id="evaluation" name="evaluation" value="<%- codigo_evaluacion_emprendimiento %>">
+				                        <div class="col-md-7 col-md-offset-5">
+				                          	<button type="button" class="btn btn-default data-filter btn-sm"> Buscar</button>
+						                	<button type="button" class="btn btn-default data-clean btn-sm"> Limpiar</button>
+				                        </div>
+				                      	
+							        {!! Form::close() !!}
+							    </div>  
+       						 	<br/>
+	                            <!-- start user participants -->
+	                            <table class="table table-striped jambo_table bulk_action" ><!-- data table table-striped no-margin-->
+	                                <thead>
+		                                <tr>
+				                            <th>Emprendimiento</th>
+			                                <th>Evaluador</th>
+			                                <th>Fecha asignación</th>
+			                                <th>Fecha evaluación</th>
+		                                </tr>
+	                                </thead>
+	                               @include('public.noresults', ['message' => 'No hay Asignados'])
+									<tbody >
+										<!-- Render view  -->
+									</tbody>
+	                            </table>
+	                            <div class="wrap-pagination navbar-right">
+									<!-- Render Pagination-->
+								</div>
+	                            <!-- end user participants -->
+                  			</div>
+                  		</div>
+	                </div>
+	           </div>
+        	</div>
+    	</div>            
+	</script>
+
+	{{-- participant program list --}}
+	<script type="text/template" id="evaluation-assignment-item-tpl">
+        <td><%- nombre_usuario_proyecto %></td>
+        <td><%- nombre_usuario %></td>
+        <td><%- fecha_asignacion_jurado %></td>
+        <td><%- fecha_resultado_evaluacion%> <%-hora_resultado_evaluacion %></td>
+	</script>
+
+@stop
