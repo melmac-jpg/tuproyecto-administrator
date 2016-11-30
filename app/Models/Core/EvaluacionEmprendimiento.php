@@ -60,6 +60,7 @@ class EvaluacionEmprendimiento extends Model
 		$object->contador_evaluados = $evaluation->contador_evaluados;
 		$object->contador_asignados = $evaluation->contador_asignados;
 		$object->nombre_convocatoria = $evaluation->nombre_convocatoria;
+		$object->pendientes = $evaluation->contador_asignados - $evaluation->contador_evaluados;
 
 		return $object;
    	}

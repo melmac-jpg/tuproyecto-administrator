@@ -17,7 +17,7 @@
 								<tr class="headings">
 									<th class="column-title">Nombre</th>
 									<th class="column-title">url</th>
-									<th class="column-title">Inscritos</th>
+									<th class="column-title text-center">Inscritos</th>
 								</tr>
 							</thead>
 							@include('public.noresults', ['message' => 'No hay Convocatorias'])
@@ -41,7 +41,7 @@
         	</a>
         </td>
         <td><%- url_convocatoria %></td>
-        <td>
+        <td class="text-center">
         	<a href="<%= window.Misc.urlFull(Route.route('convocatoria.show', {'convocatoria': codigo_convocatoria, 'tab': 'inscritos'}))%>" title="<%- nombre_convocatoria %>"> <%- contador_inscritos %>
         	</a>
         </td>

@@ -17,8 +17,9 @@
 								<tr class="headings">
 									<th class="column-title">Convocatoria</th>
 									<th class="column-title">Emprendimiento</th>
-									<th class="column-title"># Asignados</th>
-									<th class="column-title"># Evaluados</th>
+									<th class="column-title text-center"># Asignados</th>
+									<th class="column-title text-center"># Evaluados</th>
+									<th class="column-title text-center" ># Pendientes</th>
 								</tr>
 							</thead>
 							@include('public.noresults', ['message' => 'No hay Evaluaciones'])
@@ -41,8 +42,9 @@
         	</a>
         </td>
         <td><%- nombre_evaluacion_emprendimiento %></td>
-        <td><%- contador_asignados %></td>
-        <td><%- contador_evaluados %></td>
+        <td class="text-center"><%- contador_asignados %></td>
+        <td class="text-center"><%- contador_evaluados %></td>
+        <td class="text-center"><%- pendientes %></td>
 	</script>
 
 	{{-- detail evaluation --}}
