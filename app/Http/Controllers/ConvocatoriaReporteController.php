@@ -351,23 +351,23 @@ class ConvocatoriaReporteController extends Controller
             foreach ($usuarios as $usuario)
             {
                 $view = true;
-                if($request->has('sortby') && $request->has('scoring') ){ 
+                if($request->has('sortby') && $request->has('scoring') ){
                     switch ($request->sortby) {
                         case '<':
-                                $view = $scoreAnswers[$usuario->codigo_usuario] < $request->scoring ? true : false; 
+                                $view = $scoreAnswers[$usuario->codigo_usuario] < $request->scoring ? true : false;
                             break;
                         case '<=':
-                                $view = $scoreAnswers[$usuario->codigo_usuario] <= $request->scoring ? true : false; 
+                                $view = $scoreAnswers[$usuario->codigo_usuario] <= $request->scoring ? true : false;
                             break;
                         case '=':
-                                $view = $scoreAnswers[$usuario->codigo_usuario] = $request->scoring ? true : false;                            
-                            break;  
+                                $view = $scoreAnswers[$usuario->codigo_usuario] = $request->scoring ? true : false;
+                            break;
                         case '>':
-                                $view = $scoreAnswers[$usuario->codigo_usuario] > $request->scoring ? true : false; 
-                            break;  
+                                $view = $scoreAnswers[$usuario->codigo_usuario] > $request->scoring ? true : false;
+                            break;
                         case '>=':
-                                $view = $scoreAnswers[$usuario->codigo_usuario] >= $request->scoring ? true : false; 
-                            break;                              
+                                $view = $scoreAnswers[$usuario->codigo_usuario] >= $request->scoring ? true : false;
+                            break;
                     }
                 }
 
@@ -573,8 +573,7 @@ class ConvocatoriaReporteController extends Controller
                     $data['_subject'] = 'Conoce los resultados de tu aplicación Reto1 - ALDEA';
                     // Data Template
                     $data['comment'] = Lang::get('program.mail.body');
-                    // $data['_to'] = $user->correo_electronico;
-                    $data['_to'] = 'luisa.vergel@innpulsacolombia.com';
+                    $data['_to'] = $user->correo_electronico;
                     $data['_to_name'] = ucwords(strtolower($user->nombre_usuario));
                     $data['_inst'] = session('institution')->codigo_institucion;
                     $data['_url_action'] = sprintf("/%s/%s/%s", 'proyecto',$userProject->nickname_usuario,'convocatorias');
