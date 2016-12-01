@@ -157,6 +157,7 @@ class ConvocatoriaReporteController extends Controller
             $query->leftJoin('core.subpregunta_encuesta as pregunta', 'pregunta_encuesta.codigo_pregunta_encuesta', '=', 'pregunta.codigo_pregunta_encuesta');
             $query->leftJoin('core.grupo_pregunta_encuesta', 'pregunta_encuesta.codigo_grupo_pregunta_encuesta', '=', 'grupo_pregunta_encuesta.codigo_grupo_pregunta_encuesta');
             $query->where('pregunta_encuesta.codigo_estado', Estado::getState('active'));
+            $query->where('pregunta_encuesta.visibilidad_pregunta_encuesta', TRUE);
             $query->orderBy('grupo_pregunta_encuesta.pagina_grupo_pregunta', 'asc');
             $query->orderBy('pregunta_encuesta.numero_pregunta_encuesta', 'asc');
             $query->orderBy('pregunta_encuesta.codigo_pregunta_encuesta', 'asc');
@@ -166,11 +167,7 @@ class ConvocatoriaReporteController extends Controller
             $matriz = [];
             $header = [];
             $header[] = 'Número';
-            $header[] = 'Email';
-            $header[] = 'Usuario';
             $header[] = 'Proyecto / Empresa';
-            $header[] = 'Tipo';
-            $header[] = 'Nit';
             $header[] = 'Fecha registro';
 
             foreach ($arQuestions as $question) {
@@ -377,11 +374,7 @@ class ConvocatoriaReporteController extends Controller
 
                 unset($record);
                 $record[] = $item;
-                $record[] = $usuario->correo_electronico;
-                $record[] = $usuario->nombre_usuario;
                 $record[] = $usuario->nombre_proyecto;
-                $record[] = $usuario->nombre_clase_emprendimiento;
-                $record[] = $usuario->nit;
                 $record[] = $usuario->fecha_registro_fase_usuario.' '.$usuario->hora_registro_fase_usuario;
 
                 // Questions Survey

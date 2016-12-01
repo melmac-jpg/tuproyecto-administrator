@@ -17,7 +17,8 @@ app || (app = {});
             'contenido(/)': 'getArticleMain',
             'contenido/create': 'getArticleCreate',
             'evaluacion(/)': 'getEvaluationMain',
-            'evaluacion/:evaluacion(?*queryString)': 'getEvaluation'
+            'evaluacion/:evaluacion(?*queryString)': 'getEvaluation',
+            'evaluacion/asignacion': 'getAssignment'
         },
 
         /**
@@ -34,6 +35,9 @@ app || (app = {});
 
             /*Evaluation Resources*/
             this.evaluationList = new app.EvaluationList();
+
+            /*Assignment Resources*/
+            this.evaluationAssignmentList = new app.EvaluationAssignmentList();
         },
  
         /** 
@@ -192,6 +196,24 @@ app || (app = {});
 
             this.evaluationDetailView = new app.EvaluationDetailView({ model: this.evaluationModel, parameters: '' });
             this.evaluationModel.fetch();
+        },
+
+        /**
+        * show view list Assignment
+        * @param String show
+        */
+        getAssignment: function () {
+
+            if ( this.assignmentListView instanceof Backbone.View ){
+                this.assignmentListView.stopListening();
+                this.assignmentListView.undelegateEvents();
+            }
+
+            this.assignmentListView = new app.AssignmentListView( {collection:this.evaluationAssignmentList} );
+
+            // Render list assignment
+            this.assignmentListView.render();
+            this.assignmentListView.trigger('getdata');
         } 
 
     }) );

@@ -69,6 +69,7 @@ class AsignacionJurado extends Model
         }
 
 		$query->where('fase.codigo_evaluacion_emprendimiento', $evaluation->codigo_evaluacion_emprendimiento);
+		$query->whereIn('asignacion_jurado.codigo_estado', [Estado::getState('active'), Estado::getState('evaluated')]);
 
 		// Get total posts
 		$total_entries = $query->count();

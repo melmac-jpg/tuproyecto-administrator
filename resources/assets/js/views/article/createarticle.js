@@ -97,10 +97,11 @@ app || (app = {});
                         myDropzone.processQueue();
                     });
                     this.on("addedfile", function(file) {
-                        alert("file uploaded");
+                        alert("file entro");
                     });
                     
                     this.on("complete", function(file) {
+                        console.log( 'complete' );
                         myDropzone.removeFile(file);
                     });
 
