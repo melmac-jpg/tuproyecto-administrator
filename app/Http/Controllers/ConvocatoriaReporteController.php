@@ -29,54 +29,6 @@ class ConvocatoriaReporteController extends Controller
     public function index(Request $request)
     {
         abort(404);
-        // if($request->has('c') && $request->has('u'))
-        // {
-        //     $program = Convocatoria::findOrfail($request->c);
-
-        //     // User
-        //     $user = null;
-
-        //     // Decrypt src-params
-        //     list($codigo_usuario) = TuProyecto::decryptSrcParams($request->u);
-        //     if(!$codigo_usuario || !is_numeric($codigo_usuario)) {
-        //         abort(403);
-        //     }
-
-        //     switch ($program->codigo_orientacion_convocatoria) {
-        //         case OrientacionConvocatoria::getOrientation('entity') :
-        //             $user = Usuario::getUserByEntity($codigo_usuario);
-        //         break;
-
-        //         case OrientacionConvocatoria::getOrientation('user') :
-        //             $user = Usuario::getPersonByUser($codigo_usuario);
-        //         break;
-        //     }
-        //     if(!$user instanceof Usuario){
-        //         abort(404);
-        //     }
-
-        //     $pdf = App::make('dompdf.wrapper');
-        //     $pdf->setPaper('A4', 'letter')->setWarnings(false);
-
-        //     $data = [];
-        //     $data['title'] = 'Resultados';
-        //     $data['answers'] = RespuestaEncuesta::getUserResponseSurvey($user->codigo_usuario, $program->codigo_encuesta);
-        //     $data['user'] = $user;
-
-        //     switch ($program->codigo_convocatoria) {
-        //         case Innpulsa::$challenge_reto1:
-        //             $data['title'] = 'Resultados Autodiagnóstico';
-        //             $pdf->loadHTML(view('reports.program.innpulsa.application', $data)->render());
-        //         break;
-
-        //         default:
-        //             $pdf->loadHTML(view('reports.program.application', $data)->render());
-        //         break;
-        //     }
-
-        //     return $pdf->download(sprintf('%s_%s_%s.pdf', 'autodiagnostico', $codigo_usuario, date('Y_m_d')));
-        // }
-        // abort(404);
     }
 
     /**
