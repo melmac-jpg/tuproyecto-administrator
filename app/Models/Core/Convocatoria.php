@@ -6,7 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 
 use App\Models;
 
-use Validator, Input, Auth, DB, Lang, App;
+use Validator, Input, Auth, DB, Lang, App, URL, Request, Cache;
+
 use App\Models\Core\Estado;
 
 class Convocatoria extends Model
@@ -21,6 +22,38 @@ class Convocatoria extends Model
    	protected $primaryKey = 'codigo_convocatoria';
 
 	public $timestamps = false;
+
+
+	public static function getCallType($type) {
+		switch ($type):
+			case 'internal': return 1;
+			case 'external': return 2;
+			default: return 'Not type identified';
+		endswitch;
+	}
+
+	public static function getProgramList()
+    {
+        $cache = sprintf('_%s_%s', 'program_list', session('institution')->codigo_institucion);
+        if (Cache::has($cache)) {
+            return Cache::get($cache);
+        }
+
+        return Cache::rememberForever($cache, function() {
+            $query = Convocatoria::query();
+            $query->select('convocatoria.codigo_convocatoria as key', 'nombre_convocatoria as value');
+            $query->join('core.convocatoria_institucion', function($join) {
+                $join->on('convocatoria.codigo_convocatoria', '=', 'convocatoria_institucion.codigo_convocatoria')
+                    ->where('convocatoria_institucion.codigo_institucion', '=', session('institution')->codigo_institucion)
+                    ->where('convocatoria_institucion.codigo_estado', '=', Estado::getState('active'));
+            });
+
+			$query->where('convocatoria.codigo_estado', '=', Estado::getState('active'));
+			$query->where('convocatoria.tipo_convocatoria', '=', Convocatoria::getCallType('internal'));
+            $query->orderby('nombre_convocatoria','asc');
+            return $query->get();
+        });
+    }
 
 	public static function getDataCalls() {
 
@@ -70,6 +103,7 @@ class Convocatoria extends Model
 		$object->imagen_convocatoria = $call->imagen_convocatoria;
 		$object->url_convocatoria = $call->url_convocatoria;
 		$object->codigo_orientacion_convocatoria = $call->codigo_orientacion_convocatoria;
+		$object->phases = Fase::getPhaseProgram($call->codigo_convocatoria);
 
 		return $object;
    	}

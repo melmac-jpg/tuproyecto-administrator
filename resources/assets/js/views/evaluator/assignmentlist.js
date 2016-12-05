@@ -10,12 +10,14 @@ app || (app = {});
 (function ($, window, document, undefined) {
 
     app.AssignmentListView = Backbone.View.extend({
-    	
+
     	el: '#evaluations-content',
+    	template: _.template( ($('#list-assignment-tpl').html() || '') ),
         tagName: 'ul',
         events: {
             'click .data-filter': 'onFilterAssignment',
-            'click .data-clean': 'onFilterClean'
+            'click .data-clean': 'onFilterClean',
+            'change .select-program': 'onProgram'
         },
         parameters: {
             evaluation: '',
@@ -35,7 +37,7 @@ app || (app = {});
             //Init Attributes
             this.$spinnerPosts = $('<div>').attr('id','spinner-load-posts');
             this.$wrapPagination = this.$('.wrap-pagination');
-            this.$formFilters = this.$('#form-assignment-filter');
+
 
             // Events Listener
             this.listenTo( this.collection, 'change', this.render );
@@ -44,6 +46,7 @@ app || (app = {});
             this.listenTo( this.collection, 'request', this.loadSpinner);
             this.listenTo( this.collection, 'sync', this.responseServer);
             this.on('getdata', this.getFirstData);
+
         },
 
         /*
@@ -54,6 +57,10 @@ app || (app = {});
             var attributes = {},
             _this = this;
             attributes.dataFilter = this.parameters['dataFilter'];
+
+            this.$el.html( this.template(attributes) );
+
+            this.$formFilters = this.$('#form-list-assignment-filter');
 
             // initialize reference
             this.$noResults = this.$('.no-results-filter');
@@ -88,8 +95,6 @@ app || (app = {});
             dataFilter || (dataFilter = {});
             replace || (replace = false);
 
-            dataFilter.evaluation = this.parameters['evaluation'];
-
             if(replace) {
                 this.parameters.dataFilter = dataFilter;
             }else{
@@ -120,6 +125,29 @@ app || (app = {});
 
             var dataFilter = window.Misc.formToJson(this.$formFilters);
             this.getFirstData(dataFilter);
+        },
+
+        /**
+        * on filter program
+        */
+        onProgram: function (e) {
+            e.preventDefault();
+            if($(e.currentTarget).val() != null){
+                $.ajax({
+                    data:{program: $(e.currentTarget).val() },
+                    url: window.Misc.urlFull( Route.route('convocatoria.fase.index')),
+                    type: 'get',
+                    success: function (data) {
+                        $('#phase').html('');
+                        $('#phase').append($('<option></option>').text('Seleccione una fase').val(0));
+                        //recorremos con el metodo each el objeto
+                        $.each(data, function(i) {
+                            //Con los parametros que recibimos en nuestro objeto convocatoria creamos las opciones
+                            $('#phase').append("<option value=\""+data[i].key+"\">"+data[i].value+"<\/option>");
+                        });
+                    }
+                });
+            }    
         },
 
         /**

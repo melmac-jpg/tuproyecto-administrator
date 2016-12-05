@@ -44,10 +44,10 @@ var app = app || {};
         select2Trigger: function () {
             var _this = this,
                 config = {
-                  '.choice-select' : {
-                    language:"es", 
-                    placeholder:'Seleccione una opción',
-                    allowClear: true
+                    '.choice-select' : {
+                        language:"es", 
+                        placeholder:'Seleccione una opción',
+                        allowClear: true
                     }
                 };
 

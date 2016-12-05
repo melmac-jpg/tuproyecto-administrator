@@ -112,12 +112,78 @@
     	</div>            
 	</script>
 
-	{{-- participant program list --}}
+	{{-- evaluation assigment list --}}
 	<script type="text/template" id="evaluation-assignment-item-tpl">
         <td><%- nombre_usuario_proyecto %></td>
         <td><%- nombre_usuario %></td>
         <td><%- fecha_asignacion_jurado %></td>
         <td><%- fecha_resultado_evaluacion%> <%-hora_resultado_evaluacion %></td>
+	</script>
+
+	{{-- template evaluation aside filter --}}
+	<script type="text/template" id="list-assignment-tpl">
+		<div class="col-md-12 col-sm-12 col-xs-12">
+	        <div class="x_panel">
+		        <div class="x_title">
+		            <h2>Asignación <small>Lista</small></h2>
+		            <div class="clearfix"></div>
+		        </div>
+				<div class="x_content">
+					<div class="table-responsive">
+						<div class="well">
+			                {!! Form::open(array('route' => null,'id' => 'form-list-assignment-filter', 'class' =>'form-horizontal')) !!}
+		                        <div class="form-group">
+				                    <label class="control-label col-md-1" for="first-name">Convocatoria</label>
+				                    <div class="col-md-3">
+				                        <select name="program" id="program" class="choice-select form-control select-program" required data-placeholder="Selecciona una convocatoria" placeholder="Selecciona una convocatoria">
+											<option></option>
+											@foreach( App\Models\Core\Convocatoria::getProgramList() as $value)
+												<option value="{{ $value->key }}">{{ $value->value}}</option>
+											@endforeach
+										</select>
+				                    </div>
+				                    <label class="control-label col-md-1" for="first-name">Fase</label>
+				                    <div class="col-md-3">
+				                        <select name="phase" id="phase" class="choice-select form-control" required data-placeholder="Selecciona una fase" placeholder="Selecciona una fase">
+											<option></option>
+										</select>
+				                    </div>
+				                </div>
+		                        <div class="col-md-7 col-md-offset-5">
+		                          	<button type="button" class="btn btn-default data-filter btn-sm"> Buscar</button>
+				                	<button type="button" class="btn btn-default data-clean btn-sm"> Limpiar</button>
+		                        </div>
+		                      	
+					        {!! Form::close() !!}
+					    </div>  
+						<br/>
+						<table class="table table-striped jambo_table bulk_action" id="browse-list-evaluation">
+							<thead>
+								<tr class="headings">
+									<th class="column-title">Convocatoria</th>
+									<th class="column-title">Fase</th>
+									<th class="column-title">Emprendimiento</th>
+								</tr>
+							</thead>
+							@include('public.noresults', ['message' => 'No hay Asignaciones'])
+							<tbody >
+								<!-- Render view  -->
+							</tbody>
+						</table>
+						<div class="wrap-pagination navbar-right">
+							<!-- Render Pagination-->
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</script>
+
+	{{-- assigment list --}}
+	<script type="text/template" id="assignment-item-tpl">
+        <td><%- nombre_convocatoria %></td>
+        <td><%- nombre_fase %></td>
+        <td><%- nombre_usuario %></td>
 	</script>
 
 @stop

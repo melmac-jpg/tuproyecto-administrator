@@ -12,7 +12,7 @@ app || (app = {});
     app.AssignmentItemView = Backbone.View.extend({
 
         tagName: 'tr',
-        template: _.template( ($('#evaluation-assignment-item-tpl').html() || '') ),
+        template: _.template( ($('#assignment-item-tpl').html() || '') ),
         events: {
             // 
         },

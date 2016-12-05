@@ -27,7 +27,7 @@
 					<ul class="nav child_menu">
 						<li><a href="{{ route('convocatoria.index') }}">Convocatorias</a></li>
 						<li><a href="{{ route('evaluacion.index') }}">Evaluaciones</a></li>
-						<!--<li><a href="{{ route('evaluacion.asignacion.index') }}">Asignaciones</a></li> -->
+						<li><a href="{{ route('evaluacion.asignacion.index') }}">Asignaciones</a></li> 
 						<!--<li><a href="{{ route('contenido.index') }}">Contenido</a></li>-->
 					</ul>
 				</li>
