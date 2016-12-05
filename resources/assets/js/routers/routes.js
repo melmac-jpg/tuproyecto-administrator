@@ -17,8 +17,8 @@ app || (app = {});
             'contenido(/)': 'getArticleMain',
             'contenido/create': 'getArticleCreate',
             'evaluacion(/)': 'getEvaluationMain',
-            'evaluacion/:evaluacion(?*queryString)': 'getEvaluation',
-            'evaluacion/asignacion': 'getAssignment'
+            'evaluacion/asignacion': 'getAssignment',
+            'evaluacion/:evaluacion(?*queryString)': 'getEvaluation'
         },
 
         /**

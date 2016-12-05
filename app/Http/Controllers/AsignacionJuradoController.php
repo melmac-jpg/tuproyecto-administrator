@@ -25,9 +25,11 @@ class AsignacionJuradoController extends Controller
                     abort(404);
                 }
                 return response()->json(AsignacionJurado::getAssignments($evaluation));
+            }else{
+                return response()->json(AsignacionJurado::getAssignmentsList());
             }
         }
-        abort(404);
+        return view('evaluation.main');
     }
 
     /**

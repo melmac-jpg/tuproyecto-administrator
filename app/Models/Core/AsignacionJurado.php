@@ -90,12 +90,65 @@ class AsignacionJurado extends Model
    		return $response;
     }
 
+    public static function getAssignmentsList()
+    {
+   		$assignments = [];
+		$query = RegistroFaseUsuario::query();
+		$query->select('registro_fase_usuario.codigo_fase','fase.codigo_evaluacion_emprendimiento', 'convocatoria.nombre_convocatoria', 'fase.nombre_fase', 'usuario.nombre_usuario'
+		);
+
+		$query->join('core.fase', 'registro_fase_usuario.codigo_fase', '=', 'fase.codigo_fase');
+		$query->join('seguridad.usuario', 'registro_fase_usuario.codigo_usuario', '=', 'usuario.codigo_usuario');
+		$query->join('core.convocatoria', 'fase.codigo_convocatoria', '=', 'convocatoria.codigo_convocatoria');
+
+		// User institution
+		$query->join('core.usuario_institucion', function($join) {
+			$join->on('usuario_institucion.codigo_usuario', '=', 'usuario.codigo_usuario')
+				->where('usuario_institucion.codigo_institucion', '=', session('institution')->codigo_institucion)
+				->where('usuario_institucion.codigo_estado', '=', Estado::getState('active'));
+        });
+
+        $query->join('core.convocatoria_institucion', function($join) {
+            $join->on('convocatoria.codigo_convocatoria', '=', 'convocatoria_institucion.codigo_convocatoria')
+                ->where('convocatoria_institucion.codigo_institucion', '=', session('institution')->codigo_institucion)
+                ->where('convocatoria_institucion.codigo_estado', '=', Estado::getState('active'));
+        });
+
+        $query->whereNotNull('fase.codigo_evaluacion_emprendimiento');
+
+		// Get total posts
+		$total_entries = $query->count();
+
+
+		// Get posts
+   		$query->orderBy('registro_fase_usuario.codigo_usuario','desc');
+		$data = $query->skip(Input::get('offset'))->take(Input::get('limit'))->get();
+
+		if(count($data) > 0) {
+			foreach ($data as $evaluation) {
+
+				$entrepreneurship = new \stdClass();
+				$entrepreneurship->codigo_fase = $evaluation->codigo_fase;
+				$entrepreneurship->codigo_evaluacion_emprendimiento = $evaluation->codigo_evaluacion_emprendimiento;
+				$entrepreneurship->nombre_convocatoria = $evaluation->nombre_convocatoria;
+				$entrepreneurship->nombre_fase = $evaluation->nombre_fase;
+				$entrepreneurship->nombre_usuario = $evaluation->nombre_usuario;
+
+				$assignments[] = $entrepreneurship;
+			}
+		}
+
+		$response = new \stdClass();
+		$response->total_entries = $total_entries;
+		$response->items = $assignments;
+   		return $response;
+    }
+
     /**
     * Build Assignment.
     */
     public static function buildAssignment($assignment)
     {
-        $object = new \stdClass();
         $object = new \stdClass();
 		$object->codigo_fase = $assignment->codigo_fase;
 		$object->codigo_asignacion_jurado = $assignment->codigo_asignacion_jurado;
