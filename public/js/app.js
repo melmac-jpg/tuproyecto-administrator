@@ -3200,11 +3200,13 @@ app || (app = {});
             attributes.dataFilter = this.parameters['dataFilter'];
             this.$el.html( this.template(attributes) );
 
-            this.dataFilter = this.parameters.dataFilter;
-            this.dataFilter.program = this.model.get('codigo_convocatoria');
-
             // Initialize attributes
             this.$wrapperParticipant = this.$('#participant-list-program');
+            this.$formFilters = this.$('#form-participants-filter');
+
+            this.dataFilter = window.Misc.formToJson(this.$formFilters);
+            this.dataFilter.program = this.model.get('codigo_convocatoria'); 
+            this.dataFilter.tab = this.parameters.dataFilter.tab;
 
             // overwrite model id attribute
             if( this.model.changed.codigo_convocatoria !== undefined ) {
@@ -3236,6 +3238,7 @@ app || (app = {});
         * fires libraries js
         */
         ready: function () {
+
             var _this = this;
 
             // reload plugins
@@ -3309,11 +3312,26 @@ app || (app = {});
         * Constructor Method
         */
         initialize: function(){
-
+            _.bindAll(this, 'beforeRender', 'render', 'afterRender');
+            
             //Init Attributes
+            var _this = this;
+            this.render = _.wrap(this.render, function(render) {
 
+                _this.trigger('beforeRender');
+
+                render();
+
+                _this.trigger('afterRender');
+
+                return _this;
+            });
             // Events Listener
             this.listenTo( this.model, "change", this.render );
+
+            // Events Listener custome
+            this.on( 'beforeRender', this.beforeRender );
+            this.on( 'afterRender', this.afterRender );
         },
 
         /*
@@ -3326,6 +3344,35 @@ app || (app = {});
             this.$el.html( this.template(attributes) );
 
             return this; 
+        },
+
+        /**
+        * Fires before of run render function
+        */
+        beforeRender: function () {
+            //
+        },
+
+        /**
+        * Fires before of run render function
+        */
+        afterRender: function () {
+
+            this.ready();
+        },
+
+        /**
+        * fires libraries js
+        */
+        ready: function () {
+            var _this = this;
+
+            // reload plugins
+            if(typeof window.initComponent.select2Trigger == 'function' )
+                window.initComponent.select2Trigger(); 
+
+            if( typeof(window.initComponent.datepickerTrigger) == 'function')
+                window.initComponent.datepickerTrigger();
         }
     });
 
@@ -3357,6 +3404,7 @@ app || (app = {});
         * Constructor Method
         */
         initialize : function(opts){
+             _.bindAll(this, 'beforeRender', 'render', 'afterRender');
 
             // extends parameters
             if( opts !== undefined && _.isObject(opts.parameters) )
@@ -3365,6 +3413,19 @@ app || (app = {});
             //Init Attributes
             this.$spinnerPosts = $('<div>').attr('id','spinner-load-posts');
 
+            var _this = this;
+            this.render = _.wrap(this.render, function(render) {
+
+                _this.trigger('beforeRender');
+
+                render();
+
+                _this.trigger('afterRender');
+
+                return _this;
+            });
+
+
             // Events Listeners
 			this.listenTo( this.collection, 'change', this.render );
             this.listenTo( this.collection, 'add', this.addOne );
@@ -3372,6 +3433,10 @@ app || (app = {});
             this.listenTo( this.collection, 'request', this.loadSpinner);
             this.listenTo( this.collection, 'sync', this.responseServer);
             this.on('getdata', this.getFirstData);
+
+            // Events Listener custome
+            this.on( 'beforeRender', this.beforeRender );
+            this.on( 'afterRender', this.afterRender );
         },
 
         /*
@@ -3400,6 +3465,35 @@ app || (app = {});
                 });
                 $(el).html( pagination.render().el );
             });
+        },
+
+        /**
+        * Fires before of run render function
+        */
+        beforeRender: function () {
+            //
+        },
+
+        /**
+        * Fires before of run render function
+        */
+        afterRender: function () {
+
+            this.ready();
+        },
+
+        /**
+        * fires libraries js
+        */
+        ready: function () {
+            var _this = this;
+
+            // reload plugins
+            if(typeof window.initComponent.select2Trigger == 'function' )
+                window.initComponent.select2Trigger(); 
+
+            if( typeof(window.initComponent.datepickerTrigger) == 'function')
+                window.initComponent.datepickerTrigger();
         },
 
         /**
@@ -3589,7 +3683,7 @@ app || (app = {});
 
         tagName: 'ul',
         events: {
-            'click .data-filter': 'onFilterParticipant',
+            'submit #form-participants-filter': 'onFilterParticipant',
             'click .data-clean': 'onFilterClean',
             'click .data-export': 'onFilterExport'
         },
@@ -3660,7 +3754,6 @@ app || (app = {});
         */
         getFirstData: function  (dataFilter, replace) {
 
-
             dataFilter || (dataFilter = {});
             replace || (replace = false);
 
@@ -3682,8 +3775,6 @@ app || (app = {});
             e.preventDefault();
             
             this.$formFilters[0].reset();
-            this.$formFilters.find('[class*=choice-select]')
-                      .select2("val", "");
             var dataFilter = {};
             this.getFirstData(dataFilter, replace = true);   
         },
@@ -3693,8 +3784,7 @@ app || (app = {});
         */
         onFilterParticipant: function (e) {
             e.preventDefault();
-
-            var dataFilter = window.Misc.formToJson(this.$formFilters);
+            var dataFilter = window.Misc.formToJson( e.target );
             this.getFirstData(dataFilter);
         },
 
@@ -3703,8 +3793,9 @@ app || (app = {});
         */
         onFilterExport: function (e) {
             e.preventDefault();
-            var data = [];
-            $.get(document.url + Route.route('encuesta.reporte.index'), data)
+            data = window.Misc.formToJson(this.$formFilters);
+            data.program = this.parameters['program'];
+            window.Misc.redirect( window.Misc.urlFull( Route.route( 'convocatoria.reporte.index', data) ) );
         },
 
         /**
@@ -3858,8 +3949,8 @@ app || (app = {});
     app.AppRouter = new( Backbone.Router.extend({
         routes : { 
             'menu(/)': 'getMenuMain',
-            'convocatoria/:convocatoria(?*queryString)': 'getProgram',
             'convocatoria(/)': 'getProgramMain',
+            'convocatoria/:convocatoria(?*queryString)': 'getProgram',
             'contenido(/)': 'getArticleMain',
             'contenido/create': 'getArticleCreate',
             'evaluacion(/)': 'getEvaluationMain',
@@ -5932,8 +6023,7 @@ var app = app || {};
                 config = {
                     '.choice-select' : {
                         language:"es", 
-                        placeholder:'Seleccione una opción',
-                        allowClear: true
+                        placeholder:'Seleccione una opción'
                     }
                 };
 

@@ -13,7 +13,7 @@ app || (app = {});
 
         tagName: 'ul',
         events: {
-            'click .data-filter': 'onFilterParticipant',
+            'submit #form-participants-filter': 'onFilterParticipant',
             'click .data-clean': 'onFilterClean',
             'click .data-export': 'onFilterExport'
         },
@@ -84,7 +84,6 @@ app || (app = {});
         */
         getFirstData: function  (dataFilter, replace) {
 
-
             dataFilter || (dataFilter = {});
             replace || (replace = false);
 
@@ -106,8 +105,6 @@ app || (app = {});
             e.preventDefault();
             
             this.$formFilters[0].reset();
-            this.$formFilters.find('[class*=choice-select]')
-                      .select2("val", "");
             var dataFilter = {};
             this.getFirstData(dataFilter, replace = true);   
         },
@@ -117,8 +114,7 @@ app || (app = {});
         */
         onFilterParticipant: function (e) {
             e.preventDefault();
-
-            var dataFilter = window.Misc.formToJson(this.$formFilters);
+            var dataFilter = window.Misc.formToJson( e.target );
             this.getFirstData(dataFilter);
         },
 
@@ -127,8 +123,9 @@ app || (app = {});
         */
         onFilterExport: function (e) {
             e.preventDefault();
-            var data = [];
-            $.get(document.url + Route.route('encuesta.reporte.index'), data)
+            data = window.Misc.formToJson(this.$formFilters);
+            data.program = this.parameters['program'];
+            window.Misc.redirect( window.Misc.urlFull( Route.route( 'convocatoria.reporte.index', data) ) );
         },
 
         /**

@@ -105,58 +105,55 @@
 			                  </div>
 		                     <div role="tabpanel" class="tab-pane fade <%- dataFilter.tab == 'inscritos' ? 'active in' : '' %>" id="tab_inscritos" aria-labelledby="profile-tab">
                           		<div id="participant-list-program">
-                          			<div class="table-responsive">
-									  			<div class="well">
-								               {!! Form::open(array('route' => 'convocatoria.reporte.store','id' => 'form-participants-filter', 'class' =>'form-horizontal')) !!}
-														<div class="row">
-									                  <div class="col-md-4 col-sm-12 col-xs-12 form-group">
-												            <label>Email</label>
-												            <input type="text" id="email" class="form-control">
-												         </div>
-												         <div class="col-md-4 col-sm-12 col-xs-12 form-group">
-												            <label>Fase</label>
-												            <select name="phase" id="phase" class="choice-select form-control select-program" required data-placeholder="Selecciona una fase" placeholder="Selecciona una fase">
-																		<option></option>
-																		<% _.each(phases, function (option) { %>
-																			<option value="<%- option.key %>"><%- option.value %></option>
-																		<% }); %>
-																</select>
-												         </div>
-												         <div class="col-md-4 col-sm-12 col-xs-12 form-group">
-												            <label>Visualizacion</label>
-												            <select id="visualizacion" name="visualizacion" class="choice-select form-control" tabindex="-1">
-									                           <option></option>
-									                           <option value="true">Si</option>
-									                           <option value="false">No</option>
-										                  </select>
-												         </div>
-						                      		<div class="col-md-4 col-sm-12 col-xs-12 form-group">
-												            <label>Orden</label>
-												            <select id="sortby" name="sortby" class="choice-select form-control">
-						                            		<option></option>
-							                            	<option value=">">Mayor</option>
-							                           	<option value="<">Menor</option>
-							                            	<option value="=">Igual</option>
-							                            	<option value=">=">Mayor igual</option>
-							                            	<option value="<=">Menor igual</option>
-							                           </select>
-												        </div>
-												        <div class="col-md-4 col-sm-12 col-xs-12 form-group">
-												            <label>Scoring</label>
-							                           <input type="number" name="scoring" id="scoring" step="0.5"   class="form-control">
-							                     	</div>	
-							                     </div>	
-						                        <input type="hidden" id="e" name="e" value="<%- codigo_encuesta %>">
-						                        <input type="hidden" id="program" name="program" value="<%- codigo_convocatoria %>">
-						                        <div class="col-md-7 col-md-offset-5">
-						                          	<button type="button" class="btn btn-default data-filter btn-sm"> Buscar</button>
-								                		<button type="button" class="btn btn-default data-clean btn-sm"> Limpiar</button>
-													      {!! Form::submit('Exportar', array('class' => 'btn btn-success btn-sm')) !!}
-									               </div>
-										        {!! Form::close() !!}
-									    		</div>  
-               						 	<br/>
-					                     <!-- start user participants -->
+								  			<div class="well">
+							               {!! Form::open(array('route' => null,'id' => 'form-participants-filter', 'class' =>'')) !!}
+													<div class="row">
+								                  <div class="col-md-4 col-sm-12 col-xs-12 form-group">
+											            <label>Email</label>
+											            <input type="text" id="email" name="email" class="form-control">
+											         </div>
+											         <div class="col-md-4 col-sm-12 col-xs-12 form-group">
+											            <label>Fase</label>
+											            <select name="phase" id="phase" class="form-control"  data-placeholder="Selecciona una fase" placeholder="Selecciona una fase" tabindex="-1" required>
+																	<% _.each(phases, function (option) { %>
+																		<option value="<%- option.key %>"><%- option.value %></option>
+																	<% }); %>
+															</select>
+											         </div>
+											         <div class="col-md-4 col-sm-12 col-xs-12 form-group">
+											            <label>Visualizacion</label>
+											            <select id="visualizacion" name="visualizacion" class="form-control" tabindex="-1">
+								                           <option value="">Selecciona una opción</option>
+								                           <option value="true">Si</option>
+								                           <option value="false">No</option>
+									                  </select>
+											         </div>
+					                      		<div class="col-md-4 col-sm-12 col-xs-12 form-group">
+											            <label>Orden</label>
+											            <select id="sortby" name="sortby" class="form-control" tabindex="-1">
+					                            		<option value="">Selecciona un orden</option>
+						                            	<option value=">">Mayor</option>
+						                           	<option value="<">Menor</option>
+						                            	<option value="=">Igual</option>
+						                            	<option value=">=">Mayor igual</option>
+						                            	<option value="<=">Menor igual</option>
+						                           </select>
+											        </div>
+											        <div class="col-md-4 col-sm-12 col-xs-12 form-group">
+											            <label>Scoring</label>
+						                           <input type="number" name="scoring" id="scoring" step="0.5"   class="form-control">
+						                     	</div>	
+						                     </div>	
+					                        <div class="col-md-7 col-md-offset-5">
+					                          	<button type="submit" class="btn btn-default data-filter btn-sm"> Buscar</button>
+							                		<button type="button" class="btn btn-default data-clean btn-sm"> Limpiar</button>
+							                		<button type="button" class="btn btn-success data-export btn-sm"> Exportar</button>
+								               </div>
+									        {!! Form::close() !!}
+								    		</div>  
+            						 	<br/>
+				                     <!-- start user participants -->
+					                  <div class="table-responsive">   
 					                     <table class="table table-striped jambo_table bulk_action" ><!-- data table table-striped no-margin-->
 		                                 <thead>
 														<tr>

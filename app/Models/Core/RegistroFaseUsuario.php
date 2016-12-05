@@ -133,8 +133,8 @@ class RegistroFaseUsuario extends Model
             $query->whereBetween('fecha_registro_fase_usuario',[Input::get('fecha_inicio'), Input::get('fecha_fin')]);
         }
 
-        if(Input::has('visualizacion')){
-            $query->where('registro.visualizacion_usuario', '=', Input::get('visualizacion'));
+        if(Input::has('visualizacion') ){
+            $query->where('registro.visualizacion_usuario', '=', Input::get('visualizacion')); 
         }
 
         if(Input::has('phase')){
@@ -248,8 +248,6 @@ class RegistroFaseUsuario extends Model
         $object->codigo_fase = TuProyecto::encryptSrcParams([$partcipant->codigo_fase]);
 
         $object->owner =  Auth::check() && Auth::user()->codigo_usuario == $partcipant->codigo_usuario ? true : false;
-
-
 
         return $object;
     }
