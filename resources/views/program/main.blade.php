@@ -108,12 +108,12 @@
                           			<div class="table-responsive">
 									  			<div class="well">
 								               {!! Form::open(array('route' => 'convocatoria.reporte.store','id' => 'form-participants-filter', 'class' =>'form-horizontal')) !!}
-														<div class="form-group">
+														<div class="row">
 									                  <div class="col-md-4 col-sm-12 col-xs-12 form-group">
 												            <label>Email</label>
 												            <input type="text" id="email" class="form-control">
-												        </div>
-												        <div class="col-md-4 col-sm-12 col-xs-12 form-group">
+												         </div>
+												         <div class="col-md-4 col-sm-12 col-xs-12 form-group">
 												            <label>Fase</label>
 												            <select name="phase" id="phase" class="choice-select form-control select-program" required data-placeholder="Selecciona una fase" placeholder="Selecciona una fase">
 																		<option></option>
@@ -121,17 +121,15 @@
 																			<option value="<%- option.key %>"><%- option.value %></option>
 																		<% }); %>
 																</select>
-												        </div>
-												        <div class="col-md-4 col-sm-12 col-xs-12 form-group">
+												         </div>
+												         <div class="col-md-4 col-sm-12 col-xs-12 form-group">
 												            <label>Visualizacion</label>
 												            <select id="visualizacion" name="visualizacion" class="choice-select form-control" tabindex="-1">
 									                           <option></option>
 									                           <option value="true">Si</option>
 									                           <option value="false">No</option>
 										                  </select>
-												        </div>
-												      </div>
-						                      	<div class="form-group">
+												         </div>
 						                      		<div class="col-md-4 col-sm-12 col-xs-12 form-group">
 												            <label>Orden</label>
 												            <select id="sortby" name="sortby" class="choice-select form-control">
