@@ -24,6 +24,7 @@ app || (app = {});
         * Constructor Method
         */
         initialize : function(opts){
+             _.bindAll(this, 'beforeRender', 'render', 'afterRender');
 
             // extends parameters
             if( opts !== undefined && _.isObject(opts.parameters) )
@@ -32,6 +33,19 @@ app || (app = {});
             //Init Attributes
             this.$spinnerPosts = $('<div>').attr('id','spinner-load-posts');
 
+            var _this = this;
+            this.render = _.wrap(this.render, function(render) {
+
+                _this.trigger('beforeRender');
+
+                render();
+
+                _this.trigger('afterRender');
+
+                return _this;
+            });
+
+
             // Events Listeners
 			this.listenTo( this.collection, 'change', this.render );
             this.listenTo( this.collection, 'add', this.addOne );
@@ -39,6 +53,10 @@ app || (app = {});
             this.listenTo( this.collection, 'request', this.loadSpinner);
             this.listenTo( this.collection, 'sync', this.responseServer);
             this.on('getdata', this.getFirstData);
+
+            // Events Listener custome
+            this.on( 'beforeRender', this.beforeRender );
+            this.on( 'afterRender', this.afterRender );
         },
 
         /*
@@ -67,6 +85,35 @@ app || (app = {});
                 });
                 $(el).html( pagination.render().el );
             });
+        },
+
+        /**
+        * Fires before of run render function
+        */
+        beforeRender: function () {
+            //
+        },
+
+        /**
+        * Fires before of run render function
+        */
+        afterRender: function () {
+
+            this.ready();
+        },
+
+        /**
+        * fires libraries js
+        */
+        ready: function () {
+            var _this = this;
+
+            // reload plugins
+            if(typeof window.initComponent.select2Trigger == 'function' )
+                window.initComponent.select2Trigger(); 
+
+            if( typeof(window.initComponent.datepickerTrigger) == 'function')
+                window.initComponent.datepickerTrigger();
         },
 
         /**

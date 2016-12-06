@@ -24,7 +24,7 @@ class Fase extends Model
 	    $query->select('fase.codigo_fase as key', 'nombre_fase as value');
 	    $query->where('fase.codigo_estado', '=', Estado::getState('active'));
 	    $query->where('fase.codigo_convocatoria', $program);
-	    $query->orderby('codigo_fase','asc');
+	    $query->orderby('orden_fase','asc');
 		return $query->get();
 	}
 }

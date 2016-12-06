@@ -28,30 +28,9 @@ class ConvocatoriaReporteController extends Controller
      */
     public function index(Request $request)
     {
-        abort(404);
-    }
-
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function create()
-    {
-        //
-    }
-
-
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
-    public function store(Request $request)
-    {
         if($request->has('program'))
         {
+            $program = Convocatoria::find($request->program);
             // Recuperar Usuarios
             $query = RegistroFaseUsuario::query();
             $query->select('registro_fase_usuario.codigo_usuario', 'fecha_registro_fase_usuario', 'hora_registro_fase_usuario', 'registro_fase_usuario.codigo_fase', 'convocatoria.codigo_convocatoria','codigo_orientacion_convocatoria', 'entity.nombre_usuario as nombre_proyecto', 'entity.identificacion_usuario as nit', 'nombre_clase_emprendimiento',
@@ -80,7 +59,7 @@ class ConvocatoriaReporteController extends Controller
             $query->join('core.clase_emprendimiento_insti', 'entidad.codigo_clase_empre_insti', '=', 'clase_emprendimiento_insti.codigo_clase_empre_insti');
             $query->join('core.clase_emprendimiento', 'clase_emprendimiento_insti.codigo_clase_emprendimiento', '=', 'clase_emprendimiento.codigo_clase_emprendimiento');
 
-            $query-> where('convocatoria.codigo_convocatoria', $request->program);
+            $query-> where('convocatoria.codigo_convocatoria', $program->codigo_convocatoria);
 
             if($request->has('email')){
                 $query->whereRaw("trim(lower(person.correo_electronico)) = trim(lower('{$request->email}'))");
@@ -102,7 +81,7 @@ class ConvocatoriaReporteController extends Controller
             $usuarios = $query->get();
 
             // Preparar preguntas
-            $survey = Encuesta::find($request->e);
+            $survey = Encuesta::find($program->codigo_encuesta);
             $query = PreguntaEncuesta::query();
             $query = $survey->questions();
             $query->select('pregunta_encuesta.*', 'pregunta.cor_codigo_pregunta_encuesta as pregunta_padre', 'pregunta.codigo_opcion_encuesta');
@@ -446,6 +425,28 @@ class ConvocatoriaReporteController extends Controller
             })->export('xlsx');
         }
         abort(500);
+    }
+
+    /**
+     * Show the form for creating a new resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function create()
+    {
+        //
+    }
+
+
+    /**
+     * Store a newly created resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Response
+     */
+    public function store(Request $request)
+    {
+        //
     }
 
     /**

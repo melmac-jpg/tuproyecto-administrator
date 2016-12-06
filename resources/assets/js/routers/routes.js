@@ -12,8 +12,8 @@ app || (app = {});
     app.AppRouter = new( Backbone.Router.extend({
         routes : { 
             'menu(/)': 'getMenuMain',
-            'convocatoria/:convocatoria(?*queryString)': 'getProgram',
             'convocatoria(/)': 'getProgramMain',
+            'convocatoria/:convocatoria(?*queryString)': 'getProgram',
             'contenido(/)': 'getArticleMain',
             'contenido/create': 'getArticleCreate',
             'evaluacion(/)': 'getEvaluationMain',

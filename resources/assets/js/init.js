@@ -46,8 +46,7 @@ var app = app || {};
                 config = {
                     '.choice-select' : {
                         language:"es", 
-                        placeholder:'Seleccione una opción',
-                        allowClear: true
+                        placeholder:'Seleccione una opción'
                     }
                 };
 
