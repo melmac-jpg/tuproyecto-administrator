@@ -144,6 +144,7 @@
 						                           <input type="number" name="scoring" id="scoring" step="0.5"   class="form-control">
 						                     	</div>
 						                     </div>
+						                     <input type="hidden" name="program" id="program" value="<%-codigo_convocatoria %>">
 					                        <div class="col-md-7 col-md-offset-5">
 					                          	<button type="submit" class="btn btn-default data-filter btn-sm"> Buscar</button>
 							                		<button type="button" class="btn btn-default data-clean btn-sm"> Limpiar</button>
@@ -192,29 +193,28 @@
 
 	{{-- participant program list --}}
 	<script type="text/template" id="participant-program-item-tpl">
-       	<% if( codigo_orientacion_convocatoria == window._tp.orientationProgram['entity']) {  %>
-        	<td><%- nombre_entidad %></td>
-        <% }%>
-        <td><%- nombre_usuario %></td>
-        <td><%- correo_electronico %></td>
-        <td><%- fecha_registro %> <%- hora_registro_fase_usuario %></td>
-        <td><%- total_evaluation %></td>
-        <td>
-        	<div id="buttons-turn">
-				{{-- Render buttoms--}}
+		<% if( codigo_orientacion_convocatoria == window._tp.orientationProgram['entity']) {  %>
+			<td><%- nombre_entidad %></td>
+		<% }%>
+		<td><%- nombre_usuario %></td>
+		<td><%- correo_electronico %></td>
+		<td><%- fecha_registro %> <%- hora_registro_fase_usuario %></td>
+		<td><%- total_evaluation %></td>
+		<td>
+			<div id="buttons-turn">
+			{{-- Render buttoms--}}
 			</div>
-        </td>
-        <td>
+		</td>
+		<td>
 			<a href="<%- window.Misc.urlPlatform('encuesta/revision/'+url_encuesta+'/'+codigo_usuario) %>" title="Ver aplicación" class="btn btn-default btn-xs" target="blank">
-        		<i class="fa fa-file-text"></i>
-        	</a>
-        </td>
-        <td>
+				<i class="fa fa-file-text"></i>
+			</a>
+		</td>
+		<td>
 			<a href="<%- window.Misc.urlPlatform('proyecto/'+nickname_usuario+'/convocatorias') %>" title="Ver resultado" class="btn btn-default btn-xs" target="blank">
-        		<i class="fa fa-tachometer"></i>
-        	</a>
-        </td>
-
+				<i class="fa fa-tachometer"></i>
+			</a>
+		</td>
 	</script>
 
 	{{-- Buttons turn --}}

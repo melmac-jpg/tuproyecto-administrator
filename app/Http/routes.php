@@ -40,7 +40,7 @@ Route::group(['middleware' => 'auth'], function()
 	Route::group(['prefix' => 'convocatoria'], function()
 	{
 		Route::resource('fase', 'FaseController', ['only' => ['index']]);
-		Route::resource('usuario', 'FaseUsuarioController', ['only' => ['index']]);
+		Route::resource('usuario', 'FaseUsuarioController', ['only' => ['index', 'update']]);
 		Route::resource('reporte', 'ConvocatoriaReporteController', ['only' => ['index', 'store', 'update']]);
 	});
 	Route::resource('convocatoria', 'ConvocatoriaController', ['only' => ['index', 'show']]);

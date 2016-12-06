@@ -14,7 +14,7 @@ app || (app = {});
         urlRoot: function () {
             return window.Misc.urlFull( Route.route('convocatoria.usuario.index') );
         },
-        idAttribute: 'codigo_usuario',
+        idAttribute: 'codigo_registro_fase_usuario',
         defaults: {
             'nombre_usuario': '',
             'imagen_usuario': '',
@@ -22,7 +22,12 @@ app || (app = {});
             'nombre_entidad': '',
             'codigo_orientacion_convocatoria': 0,
             'visualizacion_usuario': false,
-            'codigo_convocatoria': 0        
+            'codigo_convocatoria': 0,
+            'codigo_registro_fase_usuario': 0,
+            'total_evaluation': 0,
+            'codigo_usuario': 0,
+            'approved': false,
+            'codigo_estado': 0
         },
 
         /**

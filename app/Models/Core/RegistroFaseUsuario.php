@@ -20,10 +20,9 @@ class RegistroFaseUsuario extends Model
 	 */
     protected $table = 'core.registro_fase_usuario';
 
-	public $timestamps = false;
+    protected $primaryKey = 'codigo_registro_fase_usuario';
 
-    public $incrementing = false;
-
+    public $timestamps = false;
 
     public function isValid($data)
     {
@@ -366,7 +365,6 @@ class RegistroFaseUsuario extends Model
                     )
                 END) $sortby $scoring");
         }
-
         $query-> where('convocatoria.codigo_convocatoria', $program->codigo_convocatoria);
         $query-> where('registro_fase_usuario.codigo_estado', Estado::getState('active'));
         $query-> where('convocatoria.codigo_estado', Estado::getState('active'));
@@ -400,7 +398,9 @@ class RegistroFaseUsuario extends Model
         $object = new \stdClass();
         $object->codigo_usuario = TuProyecto::encryptSrcParams([$partcipant->codigo_usuario]);
         $object->codigo_convocatoria = $partcipant->codigo_convocatoria;
+        $object->codigo_registro_fase_usuario = TuProyecto::encryptSrcParams([$partcipant->codigo_registro_fase_usuario]);
         $object->total_evaluation = $partcipant->total_evaluation;
+        $object->codigo_estado = $partcipant->codigo_estado;
         $object->nickname_usuario = $partcipant->nickname_usuario;
         $object->codigo_encuesta = $partcipant->codigo_encuesta;
         $object->nombre_usuario = $partcipant->nombre_usuario;
