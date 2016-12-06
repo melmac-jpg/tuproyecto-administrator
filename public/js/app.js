@@ -177,7 +177,7 @@ app || (app = {});
         urlRoot: function () {
             return window.Misc.urlFull( Route.route('convocatoria.usuario.index') );
         },
-        idAttribute: 'codigo_usuario',
+        idAttribute: 'codigo_registro_fase_usuario',
         defaults: {
             'nombre_usuario': '',
             'imagen_usuario': '',
@@ -185,7 +185,12 @@ app || (app = {});
             'nombre_entidad': '',
             'codigo_orientacion_convocatoria': 0,
             'visualizacion_usuario': false,
-            'codigo_convocatoria': 0        
+            'codigo_convocatoria': 0,
+            'codigo_registro_fase_usuario': 0,
+            'total_evaluation': 0,
+            'codigo_usuario': 0,
+            'approved': false,
+            'codigo_estado': 0
         },
 
         /**
@@ -783,6 +788,7 @@ app || (app = {});
         * Constructor Method
         */
         initialize: function(opts){
+            _.bindAll(this, 'onReasignLen');
 
             // extend view parameters
             if( opts !== undefined && _.isObject(opts.parameters) )
@@ -798,6 +804,11 @@ app || (app = {});
             // this.listenTo( this.collection, 'add', this.addOne );
             this.listenTo( this.collection, 'reset', this.render );
             this.listenTo( this.collection, 'sync', this.responseServer );
+
+            // handler with resize window event
+            this.onReasignLen();
+            $(window).off('resize load', this.onReasignLen);
+            $(window).on('resize load', this.onReasignLen);
         },
 
 
@@ -857,7 +868,6 @@ app || (app = {});
         * build pagination items object
         */
         buildItems: function () {
-            // console.log( this.collection.state );
             var items = new Array(),
                 startPag = 0,
                 splitAt = [0,0],
@@ -895,6 +905,24 @@ app || (app = {});
         // response server
         responseServer: function (collection, resp, opts) {
             // body...
+        },
+
+        /**
+        * re asign length for mobile resolution
+        */
+        onReasignLen: function (e) {
+
+            // if browser window is least 1024px
+            if( $(window).width() <= 480 ) {
+                this.maxLen = 4;
+            }else if( $(window).width() <= 640 ) {
+                this.maxLen = 6;
+            } else {
+                this.maxLen = 8;
+            }
+
+            // reload pagination
+            this.render();
         },
 
         /**
@@ -2985,7 +3013,7 @@ app || (app = {});
         className: 'icons-connect',
         template: _.template( ($('#turn-buttons-tpl').html() || '') ),
         events: {
-            'click .confirm-turn': 'onConfirm'
+            // 
         },
         parameters: {
             visualizacion_usuario: ''
@@ -3015,6 +3043,13 @@ app || (app = {});
         render: function() {
             var attributes = this.model.toJSON();
             this.$el.html( this.template(attributes) );
+
+
+            // delegate events
+            $(this.el).off();
+            this.delegateEvents({
+                'click .confirm-turn': 'onConfirm'
+            });
 
             return this;
         },
@@ -3072,9 +3107,8 @@ app || (app = {});
             e.preventDefault();
             var data = { 
                 turn: $(e.currentTarget).data('turn'), 
-                correo: this.parameters['correo'],
-                codigo_usuario: this.parameters['codigo_usuario'],
-                codigo_fase: this.parameters['codigo_fase']
+                codigo_registro_fase_usuario: this.parameters['codigo_registro_fase_usuario'],
+                total_evaluation: this.parameters['total_evaluation']
             }
             this.model.save( data, {patch: true, wait:true} );
         },
@@ -3610,12 +3644,10 @@ app || (app = {});
             }
 
             //Init Attributes
-            this.reportProgramModel = new app.ReportProgramModel();
 
             // Events Listener
             this.listenTo( this.model, "change", this.render );
-            this.listenTo( this.model, "change:visualizacion_usuario", this.render );
-            this.listenTo( this.model, 'sync', this.responseServer );
+            this.listenTo( this.model, "change:codigo_estado", this.remove );
         },
 
         /*
@@ -3629,15 +3661,14 @@ app || (app = {});
 
             this.buttonsTurn = this.$('#buttons-turn');
             
-            this.reportProgramModel.set({'visualizacion_usuario': this.model.get('visualizacion_usuario')});
+            this.model.set({'visualizacion_usuario': this.model.get('visualizacion_usuario')});
 
             this.turnoffon = new app.TurnButtonsView({
                 el: this.buttonsTurn,
-                model: this.reportProgramModel,
+                model: this.model,
                 parameters: {
-                    'correo': this.model.get('correo_electronico'),
-                    'codigo_fase': this.model.get('codigo_fase'),
-                    'codigo_usuario': this.model.get('codigo_usuario')
+                    'codigo_registro_fase_usuario': this.model.get('codigo_registro_fase_usuario'),
+                    'total_evaluation': this.model.get('total_evaluation')
                 }
             });
 
@@ -3660,6 +3691,16 @@ app || (app = {});
             window.Misc.removeSpinner({
                 'wrap': this.$el,
                 'direct': false
+            });
+        },
+
+        /*
+        * Remove View Element
+        */
+        remove: function(){
+            var _this = this;
+            this.$el.fadeOut('slow', function (){
+                $(this).remove();
             });
         }
 
@@ -3712,7 +3753,7 @@ app || (app = {});
             this.listenTo( this.collection, 'add', this.addOne );
             this.listenTo( this.collection, 'reset', this.addAll );
             this.listenTo( this.collection, 'request', this.loadSpinner);
-            this.listenTo( this.collection, 'sync', this.responseServer);
+            // this.listenTo( this.collection, 'sync', this.responseServer);
             this.on('getdata', this.getFirstData);
         },
 
@@ -3730,8 +3771,7 @@ app || (app = {});
 
              //Init Attributes
             this.$wrapPagination = this.$('.wrap-pagination');
-
-             // set paginations
+             // set paginations0
             this.$wrapPagination.each(function(index, el) {
                 var pagination = new app.Paginator({
                     className: 'right pagination inner-title-section',
@@ -5596,7 +5636,7 @@ app || (app = {});
 
             absolute: false,
             rootUrl: 'http://localhost',
-            routes : [{"host":null,"methods":["POST"],"uri":"auth\/login","name":"auth.login","action":"App\Http\Controllers\Auth\AuthController@postLogin"},{"host":null,"methods":["GET","HEAD"],"uri":"auth\/logout","name":"auth.logout","action":"App\Http\Controllers\Auth\AuthController@getLogout"},{"host":null,"methods":["GET","HEAD"],"uri":"auth\/login","name":"login","action":"App\Http\Controllers\Auth\AuthController@getLogin"},{"host":null,"methods":["GET","HEAD"],"uri":"\/","name":"dashboard","action":"App\Http\Controllers\Auth\AuthController@dashboard"},{"host":null,"methods":["GET","HEAD"],"uri":"menu","name":"menu.index","action":"App\Http\Controllers\MenuController@index"},{"host":null,"methods":["DELETE"],"uri":"menu\/{menu}","name":"menu.destroy","action":"App\Http\Controllers\MenuController@destroy"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria\/fase","name":"convocatoria.fase.index","action":"App\Http\Controllers\FaseController@index"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria\/usuario","name":"convocatoria.usuario.index","action":"App\Http\Controllers\FaseUsuarioController@index"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria\/reporte","name":"convocatoria.reporte.index","action":"App\Http\Controllers\ConvocatoriaReporteController@index"},{"host":null,"methods":["POST"],"uri":"convocatoria\/reporte","name":"convocatoria.reporte.store","action":"App\Http\Controllers\ConvocatoriaReporteController@store"},{"host":null,"methods":["PUT"],"uri":"convocatoria\/reporte\/{reporte}","name":"convocatoria.reporte.update","action":"App\Http\Controllers\ConvocatoriaReporteController@update"},{"host":null,"methods":["PATCH"],"uri":"convocatoria\/reporte\/{reporte}","name":null,"action":"App\Http\Controllers\ConvocatoriaReporteController@update"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria","name":"convocatoria.index","action":"App\Http\Controllers\ConvocatoriaController@index"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria\/{convocatoria}","name":"convocatoria.show","action":"App\Http\Controllers\ConvocatoriaController@show"},{"host":null,"methods":["GET","HEAD"],"uri":"evaluacion\/asignacion","name":"evaluacion.asignacion.index","action":"App\Http\Controllers\AsignacionJuradoController@index"},{"host":null,"methods":["GET","HEAD"],"uri":"evaluacion","name":"evaluacion.index","action":"App\Http\Controllers\EvaluacionEmprendimientoController@index"},{"host":null,"methods":["GET","HEAD"],"uri":"evaluacion\/{evaluacion}","name":"evaluacion.show","action":"App\Http\Controllers\EvaluacionEmprendimientoController@show"},{"host":null,"methods":["GET","HEAD"],"uri":"encuesta","name":"encuesta.index","action":"App\Http\Controllers\EncuestaController@index"},{"host":null,"methods":["GET","HEAD"],"uri":"encuesta\/{encuesta}","name":"encuesta.show","action":"App\Http\Controllers\EncuestaController@show"},{"host":null,"methods":["GET","HEAD"],"uri":"contenido","name":"contenido.index","action":"App\Http\Controllers\ContenidoController@index"},{"host":null,"methods":["GET","HEAD"],"uri":"contenido\/create","name":"contenido.create","action":"App\Http\Controllers\ContenidoController@create"},{"host":null,"methods":["POST"],"uri":"contenido","name":"contenido.store","action":"App\Http\Controllers\ContenidoController@store"},{"host":null,"methods":["POST"],"uri":"file\/temp","name":"file.temp","action":"App\Http\Controllers\FileController@temp"}],
+            routes : [{"host":null,"methods":["POST"],"uri":"auth\/login","name":"auth.login","action":"App\Http\Controllers\Auth\AuthController@postLogin"},{"host":null,"methods":["GET","HEAD"],"uri":"auth\/logout","name":"auth.logout","action":"App\Http\Controllers\Auth\AuthController@getLogout"},{"host":null,"methods":["GET","HEAD"],"uri":"auth\/login","name":"login","action":"App\Http\Controllers\Auth\AuthController@getLogin"},{"host":null,"methods":["GET","HEAD"],"uri":"\/","name":"dashboard","action":"App\Http\Controllers\Auth\AuthController@dashboard"},{"host":null,"methods":["GET","HEAD"],"uri":"menu","name":"menu.index","action":"App\Http\Controllers\MenuController@index"},{"host":null,"methods":["DELETE"],"uri":"menu\/{menu}","name":"menu.destroy","action":"App\Http\Controllers\MenuController@destroy"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria\/fase","name":"convocatoria.fase.index","action":"App\Http\Controllers\FaseController@index"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria\/usuario","name":"convocatoria.usuario.index","action":"App\Http\Controllers\FaseUsuarioController@index"},{"host":null,"methods":["PUT"],"uri":"convocatoria\/usuario\/{usuario}","name":"convocatoria.usuario.update","action":"App\Http\Controllers\FaseUsuarioController@update"},{"host":null,"methods":["PATCH"],"uri":"convocatoria\/usuario\/{usuario}","name":null,"action":"App\Http\Controllers\FaseUsuarioController@update"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria\/reporte","name":"convocatoria.reporte.index","action":"App\Http\Controllers\ConvocatoriaReporteController@index"},{"host":null,"methods":["POST"],"uri":"convocatoria\/reporte","name":"convocatoria.reporte.store","action":"App\Http\Controllers\ConvocatoriaReporteController@store"},{"host":null,"methods":["PUT"],"uri":"convocatoria\/reporte\/{reporte}","name":"convocatoria.reporte.update","action":"App\Http\Controllers\ConvocatoriaReporteController@update"},{"host":null,"methods":["PATCH"],"uri":"convocatoria\/reporte\/{reporte}","name":null,"action":"App\Http\Controllers\ConvocatoriaReporteController@update"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria","name":"convocatoria.index","action":"App\Http\Controllers\ConvocatoriaController@index"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria\/{convocatoria}","name":"convocatoria.show","action":"App\Http\Controllers\ConvocatoriaController@show"},{"host":null,"methods":["GET","HEAD"],"uri":"evaluacion\/asignacion","name":"evaluacion.asignacion.index","action":"App\Http\Controllers\AsignacionJuradoController@index"},{"host":null,"methods":["GET","HEAD"],"uri":"evaluacion","name":"evaluacion.index","action":"App\Http\Controllers\EvaluacionEmprendimientoController@index"},{"host":null,"methods":["GET","HEAD"],"uri":"evaluacion\/{evaluacion}","name":"evaluacion.show","action":"App\Http\Controllers\EvaluacionEmprendimientoController@show"},{"host":null,"methods":["GET","HEAD"],"uri":"encuesta","name":"encuesta.index","action":"App\Http\Controllers\EncuestaController@index"},{"host":null,"methods":["GET","HEAD"],"uri":"encuesta\/{encuesta}","name":"encuesta.show","action":"App\Http\Controllers\EncuestaController@show"},{"host":null,"methods":["GET","HEAD"],"uri":"contenido","name":"contenido.index","action":"App\Http\Controllers\ContenidoController@index"},{"host":null,"methods":["GET","HEAD"],"uri":"contenido\/create","name":"contenido.create","action":"App\Http\Controllers\ContenidoController@create"},{"host":null,"methods":["POST"],"uri":"contenido","name":"contenido.store","action":"App\Http\Controllers\ContenidoController@store"},{"host":null,"methods":["POST"],"uri":"file\/temp","name":"file.temp","action":"App\Http\Controllers\FileController@temp"}],
             prefix: '',
 
             route : function (name, parameters, route) {

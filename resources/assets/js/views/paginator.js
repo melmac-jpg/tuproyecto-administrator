@@ -31,6 +31,7 @@ app || (app = {});
         * Constructor Method
         */
         initialize: function(opts){
+            _.bindAll(this, 'onReasignLen');
 
             // extend view parameters
             if( opts !== undefined && _.isObject(opts.parameters) )
@@ -46,6 +47,11 @@ app || (app = {});
             // this.listenTo( this.collection, 'add', this.addOne );
             this.listenTo( this.collection, 'reset', this.render );
             this.listenTo( this.collection, 'sync', this.responseServer );
+
+            // handler with resize window event
+            this.onReasignLen();
+            $(window).off('resize load', this.onReasignLen);
+            $(window).on('resize load', this.onReasignLen);
         },
 
 
@@ -105,7 +111,6 @@ app || (app = {});
         * build pagination items object
         */
         buildItems: function () {
-            // console.log( this.collection.state );
             var items = new Array(),
                 startPag = 0,
                 splitAt = [0,0],
@@ -143,6 +148,24 @@ app || (app = {});
         // response server
         responseServer: function (collection, resp, opts) {
             // body...
+        },
+
+        /**
+        * re asign length for mobile resolution
+        */
+        onReasignLen: function (e) {
+
+            // if browser window is least 1024px
+            if( $(window).width() <= 480 ) {
+                this.maxLen = 4;
+            }else if( $(window).width() <= 640 ) {
+                this.maxLen = 6;
+            } else {
+                this.maxLen = 8;
+            }
+
+            // reload pagination
+            this.render();
         },
 
         /**

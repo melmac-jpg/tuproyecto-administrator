@@ -58,6 +58,7 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
                 'usuario.biografia_usuario as entity_description',
                 DB::raw("(owner.nombre_usuario || ' ' || persona.primer_apellido_persona || ' ' || persona.segundo_apellido_persona) as user_name"),
                 'usuario.codigo_usuario',
+                'usuario.nickname_usuario',
                 'ciudad.nombre_ciudad',
                 'owner.correo_electronico',
                 'persona.genero_persona',

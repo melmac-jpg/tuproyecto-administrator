@@ -20,10 +20,9 @@ class RegistroFaseUsuario extends Model
 	 */
     protected $table = 'core.registro_fase_usuario';
 
-	public $timestamps = false;
+    protected $primaryKey = 'codigo_registro_fase_usuario';
 
-    public $incrementing = false;
-
+    public $timestamps = false;
 
     public function isValid($data)
     {
@@ -44,7 +43,7 @@ class RegistroFaseUsuario extends Model
         $participants = [];
         $query = Fase::query();
 
-        $query->select("respuesta_encuesta.codigo_usuario","fecha_registro_fase_usuario", "hora_registro_fase_usuario","encuesta.codigo_encuesta", "encuesta.url_encuesta", "registro.codigo_fase","entity.nombre_usuario as nombre_entidad",
+        $query->select("registro.codigo_registro_fase_usuario", "respuesta_encuesta.codigo_usuario","fecha_registro_fase_usuario", "hora_registro_fase_usuario","encuesta.codigo_encuesta", "encuesta.url_encuesta", "registro.codigo_fase","entity.nombre_usuario as nombre_entidad", "registro.codigo_estado",
             "registro.visualizacion_usuario","convocatoria.codigo_convocatoria", "codigo_orientacion_convocatoria","entity.nickname_usuario", "person.correo_electronico as correo_electronico",
                 DB::raw("(CASE person.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN person.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '') ELSE person.nombre_usuario END) as nombre_usuario"),
                 DB::raw('
@@ -196,15 +195,13 @@ class RegistroFaseUsuario extends Model
      
         $query->where('pregunta_encuesta.codigo_encuesta', $program->codigo_encuesta);
         $query->whereIn('pregunta_encuesta.codigo_pregunta_encuesta', [1245, 1246, 1247, 1248, 1249, 1250, 1251, 1252, 1253, 1254, 1256, 1395]);
-        $query->where('respuesta_encuesta.codigo_estado', Estado::getState('active'));
-
+        $query-> where('respuesta_encuesta.codigo_estado', Estado::getState('active'));
         $query-> where('convocatoria.codigo_convocatoria', $program->codigo_convocatoria);
         $query-> where('registro.codigo_estado', Estado::getState('active'));
         $query-> where('convocatoria.codigo_estado', Estado::getState('active'));
 
-        $query->groupBy("respuesta_encuesta.codigo_usuario","fecha_registro_fase_usuario", "hora_registro_fase_usuario","encuesta.codigo_encuesta", "encuesta.url_encuesta","registro.codigo_fase","registro.visualizacion_usuario", "convocatoria.codigo_convocatoria", "codigo_orientacion_convocatoria","entity.nickname_usuario","person.correo_electronico", "entity.nombre_usuario", "person.nombre_usuario", "person.tipo_usuario", "persona.primer_apellido_persona", "persona.segundo_apellido_persona");
+        $query->groupBy("respuesta_encuesta.codigo_usuario","fecha_registro_fase_usuario", "hora_registro_fase_usuario","encuesta.codigo_encuesta", "encuesta.url_encuesta","registro.codigo_fase","registro.visualizacion_usuario", "convocatoria.codigo_convocatoria", "codigo_orientacion_convocatoria","entity.nickname_usuario","person.correo_electronico", "entity.nombre_usuario", "person.nombre_usuario", "person.tipo_usuario", "persona.primer_apellido_persona", "persona.segundo_apellido_persona", "codigo_registro_fase_usuario");
         
-
         // Get total posts
         $total_entries = $query->get()->count();
 
@@ -234,7 +231,9 @@ class RegistroFaseUsuario extends Model
         $object = new \stdClass();
         $object->codigo_usuario = TuProyecto::encryptSrcParams([$partcipant->codigo_usuario]);
         $object->codigo_convocatoria = $partcipant->codigo_convocatoria;
+        $object->codigo_registro_fase_usuario = TuProyecto::encryptSrcParams([$partcipant->codigo_registro_fase_usuario]);
         $object->total_evaluation = $partcipant->total_evaluation;
+        $object->codigo_estado = $partcipant->codigo_estado;
         $object->nickname_usuario = $partcipant->nickname_usuario;
         $object->codigo_encuesta = $partcipant->codigo_encuesta;
         $object->nombre_usuario = $partcipant->nombre_usuario;

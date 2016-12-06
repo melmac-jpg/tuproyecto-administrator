@@ -13,7 +13,7 @@ app || (app = {});
         className: 'icons-connect',
         template: _.template( ($('#turn-buttons-tpl').html() || '') ),
         events: {
-            'click .confirm-turn': 'onConfirm'
+            // 
         },
         parameters: {
             visualizacion_usuario: ''
@@ -43,6 +43,13 @@ app || (app = {});
         render: function() {
             var attributes = this.model.toJSON();
             this.$el.html( this.template(attributes) );
+
+
+            // delegate events
+            $(this.el).off();
+            this.delegateEvents({
+                'click .confirm-turn': 'onConfirm'
+            });
 
             return this;
         },
@@ -100,9 +107,8 @@ app || (app = {});
             e.preventDefault();
             var data = { 
                 turn: $(e.currentTarget).data('turn'), 
-                correo: this.parameters['correo'],
-                codigo_usuario: this.parameters['codigo_usuario'],
-                codigo_fase: this.parameters['codigo_fase']
+                codigo_registro_fase_usuario: this.parameters['codigo_registro_fase_usuario'],
+                total_evaluation: this.parameters['total_evaluation']
             }
             this.model.save( data, {patch: true, wait:true} );
         },

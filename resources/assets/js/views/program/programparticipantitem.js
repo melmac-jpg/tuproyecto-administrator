@@ -32,12 +32,10 @@ app || (app = {});
             }
 
             //Init Attributes
-            this.reportProgramModel = new app.ReportProgramModel();
 
             // Events Listener
             this.listenTo( this.model, "change", this.render );
-            this.listenTo( this.model, "change:visualizacion_usuario", this.render );
-            this.listenTo( this.model, 'sync', this.responseServer );
+            this.listenTo( this.model, "change:codigo_estado", this.remove );
         },
 
         /*
@@ -51,15 +49,14 @@ app || (app = {});
 
             this.buttonsTurn = this.$('#buttons-turn');
             
-            this.reportProgramModel.set({'visualizacion_usuario': this.model.get('visualizacion_usuario')});
+            this.model.set({'visualizacion_usuario': this.model.get('visualizacion_usuario')});
 
             this.turnoffon = new app.TurnButtonsView({
                 el: this.buttonsTurn,
-                model: this.reportProgramModel,
+                model: this.model,
                 parameters: {
-                    'correo': this.model.get('correo_electronico'),
-                    'codigo_fase': this.model.get('codigo_fase'),
-                    'codigo_usuario': this.model.get('codigo_usuario')
+                    'codigo_registro_fase_usuario': this.model.get('codigo_registro_fase_usuario'),
+                    'total_evaluation': this.model.get('total_evaluation')
                 }
             });
 
@@ -82,6 +79,16 @@ app || (app = {});
             window.Misc.removeSpinner({
                 'wrap': this.$el,
                 'direct': false
+            });
+        },
+
+        /*
+        * Remove View Element
+        */
+        remove: function(){
+            var _this = this;
+            this.$el.fadeOut('slow', function (){
+                $(this).remove();
             });
         }
 
