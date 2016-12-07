@@ -64,6 +64,7 @@ elixir(function(mix) {
         paths.gentelella + 'vendors/fastclick/lib/fastclick.js',
         paths.gentelella + 'vendors/nprogress/nprogress.js',
         paths.gentelella + 'vendors/dropzone/dist/min/dropzone.min.js',
+        paths.gentelella + 'vendors/autosize/dist/autosize.min.js',
         paths.gentelella + 'build/js/custom.js',
         '../libs/underscore/underscore.js',
         '../libs/backbone/backbone.js',

@@ -41,7 +41,7 @@ Route::group(['middleware' => 'auth'], function()
 	{
 		Route::group(['prefix' => 'fase'], function()
 		{
-			Route::resource('documentador', 'DocumentadorController', ['only' => ['index', 'show']]);
+			Route::resource('documentador', 'DocumentadorController', ['only' => ['index', 'show', 'update']]);
 		});
 		Route::resource('fase', 'FaseController', ['only' => ['index']]);
 

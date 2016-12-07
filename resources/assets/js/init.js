@@ -29,6 +29,7 @@ var app = app || {};
             this.select2Trigger();
             this.datepickerTrigger();
             this.wysiwygTrigger();
+            this.autosizeTrigger();
         },
 
         /**
@@ -89,6 +90,14 @@ var app = app || {};
                         $el.daterangepicker(config[selector]);
                 });
             }
+        },
+
+        /**
+        * Trigger autosize plugin
+        */
+        autosizeTrigger: function () {
+            
+            autosize($('.resizable_textarea'));
         },
 
         /**
