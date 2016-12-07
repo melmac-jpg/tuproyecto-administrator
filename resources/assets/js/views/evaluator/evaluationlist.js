@@ -30,7 +30,6 @@ app || (app = {});
                 this.parameters = $.extend({},this.parameters, opts.parameters);
 
             //Init Attributes
-            this.$spinnerPosts = $('<div>').attr('id','spinner-load-posts');
 
             // Events Listeners
 			this.listenTo( this.collection, 'change', this.render );
@@ -62,7 +61,7 @@ app || (app = {});
                     className: 'right pagination inner-title-section',
                     collection: _this.collection,
                     attributes: {
-                       // 
+                       //
                     }
                 });
                 $(el).html( pagination.render().el );
@@ -85,7 +84,7 @@ app || (app = {});
                 _.extend( this.parameters.dataFilter, dataFilter );
             }
 
-            this.collection.getFirstPage( {reset:true, data:_.clone(this.parameters.dataFilter)} ); 
+            this.collection.getFirstPage( {reset:true, data:_.clone(this.parameters.dataFilter)} );
             this.pageOld = this.collection.state.currentPage;
         },
 
@@ -116,10 +115,7 @@ app || (app = {});
         */
         loadSpinner: function ( target, xhr, opts ) {
 
-            if( Backbone.Collection.prototype.isPrototypeOf(target) ){
-                this.$spinnerPosts.appendTo( this.$postsWrap.find('tbody') );
-                window.Misc.setSpinner( this.$spinnerPosts );
-            }
+            window.Misc.setSpinner( this.$postsWrap );
         },
 
         /**
@@ -134,16 +130,9 @@ app || (app = {});
             }
 
             window.Misc.removeSpinner({
-                'wrap': this.$el,
-                'direct': false,
-                'callback': (function ($elSpinner) {
-                    return function () {
-                        $elSpinner.remove();
-                    };
-                })(this.$spinnerPosts)
+                'wrap': this.$postsWrap,
+                'direct': false
             });
-
-            window.Misc.removeSpinner({'wrap': this.$postsWrap})
         }
    });
 

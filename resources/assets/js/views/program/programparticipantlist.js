@@ -25,7 +25,7 @@ app || (app = {});
         /**
         * Constructor Method
         */
-        initialize : function(opts){ 
+        initialize : function(opts){
 
             // Extend options parameters
             if( _.isObject(opts.parameters) ){
@@ -33,7 +33,6 @@ app || (app = {});
             }
 
             //Init Attributes
-            this.$spinnerPosts = $('<div>').attr('id','spinner-load-posts');
             this.$wrapPagination = this.$('.wrap-pagination');
             this.$formFilters = this.$('#form-participants-filter');
 
@@ -42,7 +41,7 @@ app || (app = {});
             this.listenTo( this.collection, 'add', this.addOne );
             this.listenTo( this.collection, 'reset', this.addAll );
             this.listenTo( this.collection, 'request', this.loadSpinner);
-            // this.listenTo( this.collection, 'sync', this.responseServer);
+            this.listenTo( this.collection, 'sync', this.responseServer);
             this.on('getdata', this.getFirstData);
         },
 
@@ -70,7 +69,7 @@ app || (app = {});
                         data: _this.parameters.dataFilter
                     }
                 });
-                $(el).html( pagination.render().el ); 
+                $(el).html( pagination.render().el );
             });
 
             return this;
@@ -93,7 +92,7 @@ app || (app = {});
             }else{
                 _.extend( this.parameters.dataFilter, dataFilter );
             }
-            this.collection.getFirstPage( {reset:true, data:_.clone(this.parameters.dataFilter)} ); 
+            this.collection.getFirstPage( {reset:true, data:_.clone(this.parameters.dataFilter)} );
             this.pageOld = this.collection.state.currentPage;
         },
 
@@ -102,10 +101,10 @@ app || (app = {});
         */
         onFilterClean: function (e) {
             e.preventDefault();
-            
+
             this.$formFilters[0].reset();
             var dataFilter = {};
-            this.getFirstData(dataFilter, replace = true);   
+            this.getFirstData(dataFilter, replace = true);
         },
 
         /**
@@ -157,10 +156,7 @@ app || (app = {});
         */
         loadSpinner: function ( target, xhr, opts ) {
 
-            if( Backbone.Collection.prototype.isPrototypeOf(target) ){
-                this.$spinnerPosts.appendTo( this.$el.find('tbody') );
-                window.Misc.setSpinner( this.$spinnerPosts );
-            }
+            window.Misc.setSpinner( this.$('table') );
         },
 
         /**
@@ -175,16 +171,9 @@ app || (app = {});
             }
 
             window.Misc.removeSpinner({
-                'wrap': this.$el,
-                'direct': false,
-                'callback': (function ($elSpinner) {
-                    return function () {
-                        $elSpinner.remove();
-                    };
-                })(this.$spinnerPosts)
+                'wrap': this.$('table'),
+                'direct': false
             });
-
-            window.Misc.removeSpinner({'wrap': this.$el})
         }
    });
 
