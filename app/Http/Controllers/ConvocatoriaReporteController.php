@@ -446,7 +446,7 @@ class ConvocatoriaReporteController extends Controller
      */
     public function store(Request $request)
     {
-        // 
+        //
     }
 
     /**

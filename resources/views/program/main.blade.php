@@ -142,7 +142,7 @@
 											        <div class="col-md-4 col-sm-12 col-xs-12 form-group">
 											            <label>Scoring</label>
 						                           <input type="number" name="scoring" id="scoring" step="0.5"   class="form-control">
-						                     	</div>	
+						                     	</div>
 						                     </div>
 						                     <input type="hidden" name="program" id="program" value="<%-codigo_convocatoria %>">
 					                        <div class="col-md-7 col-md-offset-5">
@@ -151,19 +151,19 @@
 							                		<button type="button" class="btn btn-success data-export btn-sm"> Exportar</button>
 								               </div>
 									        {!! Form::close() !!}
-								    		</div>  
+								    		</div>
             						 	<br/>
 				                     <!-- start user participants -->
-					                  <div class="table-responsive">   
+					                  <div class="table-responsive">
 					                     <table class="table table-striped jambo_table bulk_action" ><!-- data table table-striped no-margin-->
 		                                 <thead>
 														<tr>
 															<% if( codigo_orientacion_convocatoria == window._tp.orientationProgram['entity']) {  %>
 															<th>Nombre proyecto</th>
-															<% } %>    
+															<% } %>
 															<th>Nombre usuario</th>
 															<th>Correo</th>
-															<th>Fecha registro</th>
+															<th>Registro</th>
 															<th>Puntaje</th>
 															<th>&nbsp;</th>
 															<th>&nbsp;</th>

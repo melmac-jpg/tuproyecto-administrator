@@ -68,12 +68,11 @@ class Convocatoria extends Model
       	});
 		$query->where('convocatoria.codigo_estado', '=', Estado::getState('active'));
 
-        $query->orderby('codigo_convocatoria','desc');
-
 		// Get total posts
-		$total_entries = $query->get()->count();
+		$total_entries = $query->count();
 
 		// Get posts
+        $query->orderby('codigo_convocatoria','desc');
 		$data = $query->skip(Input::get('offset'))->take(Input::get('limit'))->get();
 
 		if(count($data) > 0) {

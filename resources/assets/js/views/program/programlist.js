@@ -31,7 +31,6 @@ app || (app = {});
                 this.parameters = $.extend({},this.parameters, opts.parameters);
 
             //Init Attributes
-            this.$spinnerPosts = $('<div>').attr('id','spinner-load-posts');
 
             var _this = this;
             this.render = _.wrap(this.render, function(render) {
@@ -80,7 +79,7 @@ app || (app = {});
                     className: 'right pagination inner-title-section',
                     collection: _this.collection,
                     attributes: {
-                       // 
+                       //
                     }
                 });
                 $(el).html( pagination.render().el );
@@ -110,7 +109,7 @@ app || (app = {});
 
             // reload plugins
             if(typeof window.initComponent.select2Trigger == 'function' )
-                window.initComponent.select2Trigger(); 
+                window.initComponent.select2Trigger();
 
             if( typeof(window.initComponent.datepickerTrigger) == 'function')
                 window.initComponent.datepickerTrigger();
@@ -132,7 +131,7 @@ app || (app = {});
                 _.extend( this.parameters.dataFilter, dataFilter );
             }
 
-            this.collection.getFirstPage( {reset:true, data:_.clone(this.parameters.dataFilter)} ); 
+            this.collection.getFirstPage( {reset:true, data:_.clone(this.parameters.dataFilter)} );
             this.pageOld = this.collection.state.currentPage;
         },
 
@@ -163,10 +162,7 @@ app || (app = {});
         */
         loadSpinner: function ( target, xhr, opts ) {
 
-            if( Backbone.Collection.prototype.isPrototypeOf(target) ){
-                this.$spinnerPosts.appendTo( this.$postsWrap.find('tbody') );
-                window.Misc.setSpinner( this.$spinnerPosts );
-            }
+            window.Misc.setSpinner( this.$postsWrap );
         },
 
         /**
@@ -181,16 +177,9 @@ app || (app = {});
             }
 
             window.Misc.removeSpinner({
-                'wrap': this.$el,
-                'direct': false,
-                'callback': (function ($elSpinner) {
-                    return function () {
-                        $elSpinner.remove();
-                    };
-                })(this.$spinnerPosts)
+                'wrap': this.$postsWrap,
+                'direct': false
             });
-
-            window.Misc.removeSpinner({'wrap': this.$postsWrap})
         }
    });
 

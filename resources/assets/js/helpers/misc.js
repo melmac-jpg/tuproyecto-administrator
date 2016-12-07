@@ -757,7 +757,7 @@
 
                 var $spinner = $(selector).find( '.wrapper-spinner' ).length ? $(selector).find( '.wrapper-spinner' ) : $('<div class="wrapper-spinner">');
 
-                $spinner.html('<div class="inner-spinner"><span class="glyphicon glyphicon-refresh" aria-hidden="true"></span></div>');
+                $spinner.html('<div class="inner-spinner"></div>');
                 if( text.length ){
                     $spinner.find( '> .inner-spinner' ).prepend( '<p>'+ text +'</p>' );
                 }
@@ -991,7 +991,7 @@
             route || (route = '');
             var patt = /^\//;
             patt.test(route) || (route = '/'+route);
-        
+
             return document.platform + route;
         }
 
@@ -1024,7 +1024,7 @@
 
                 if( settings.close ) contentHtml += '<a href="#" class="close">&times;</a>';
 
-                $alertBox.html( contentHtml ); 
+                $alertBox.html( contentHtml );
 
                 //comprobar si ya existe la alerta en el elemento wrapper
                 if( $( settings.wrapper ).find('> .alert-box-tp').length ){
