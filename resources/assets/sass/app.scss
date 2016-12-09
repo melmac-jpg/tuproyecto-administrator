@@ -4,6 +4,9 @@ $icon-font-path: "fonts/" !default;
 // Import bootstrap sass
 @import 'bootstrap';
 
+// Owerwrite fontawesome path fonts
+$fa-font-path: "fonts" !default;
+
 // Import fontawesome
 @import "fontawesome/scss/variables";
 @import "fontawesome/scss/mixins";
