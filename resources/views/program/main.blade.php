@@ -107,30 +107,30 @@
                           		<div id="participant-list-program">
 								  			<div class="well">
 							               {!! Form::open(array('route' => null,'id' => 'form-participants-filter', 'class' =>'')) !!}
-													<div class="row">
-								                  <div class="col-md-4 col-sm-12 col-xs-12 form-group">
-											            <label>Email</label>
-											            <input type="text" id="email" name="email" class="form-control">
-											         </div>
-											         <div class="col-md-4 col-sm-12 col-xs-12 form-group">
-											            <label>Fase</label>
-											            <select name="phase" id="phase" class="form-control"  data-placeholder="Selecciona una fase" placeholder="Selecciona una fase" tabindex="-1" required>
-																	<% _.each(phases, function (option) { %>
-																		<option value="<%- option.key %>"><%- option.value %></option>
-																	<% }); %>
-															</select>
-											         </div>
-											         <div class="col-md-4 col-sm-12 col-xs-12 form-group">
-											            <label>Visualizacion</label>
-											            <select id="visualizacion" name="visualizacion" class="form-control" tabindex="-1">
-								                           <option value="">Selecciona una opción</option>
-								                           <option value="true">Si</option>
-								                           <option value="false">No</option>
-									                  </select>
-											         </div>
+											<div class="row">
+								                <div class="col-md-4 col-sm-12 col-xs-12 form-group">
+										        	<label>Email</label>
+										            <input type="text" id="email" name="email" class="form-control">
+										        </div>
+										        <div class="col-md-4 col-sm-12 col-xs-12 form-group">
+										            <label>Fase</label>
+										            <select name="phase" id="phase" class="form-control"  data-placeholder="Selecciona una fase" placeholder="Selecciona una fase" tabindex="-1" required>
+															<% _.each(phases, function (option) { %>
+																<option value="<%- option.key %>"><%- option.value %></option>
+															<% }); %>
+													</select>
+										         </div>
+										        <div class="col-md-4 col-sm-12 col-xs-12 form-group">
+										            <label>Visualizacion</label>
+										            <select id="visualizacion" name="visualizacion" class="form-control" tabindex="-1">
+							                           <option value="">Selecciona una opción</option>
+							                           <option value="true">Si</option>
+							                           <option value="false">No</option>
+								                  </select>
+										        </div>
 					                      		<div class="col-md-4 col-sm-12 col-xs-12 form-group">
-											            <label>Orden</label>
-											            <select id="sortby" name="sortby" class="form-control" tabindex="-1">
+											        <label>Orden</label>
+											        <select id="sortby" name="sortby" class="form-control" tabindex="-1">
 					                            		<option value="">Selecciona un orden</option>
 						                            	<option value=">">Mayor</option>
 						                           	<option value="<">Menor</option>
@@ -143,13 +143,13 @@
 											            <label>Scoring</label>
 						                           <input type="number" name="scoring" id="scoring" step="0.5"   class="form-control">
 						                     	</div>
-						                     </div>
-						                     <input type="hidden" name="program" id="program" value="<%-codigo_convocatoria %>">
+						                    </div>
+						                    <input type="hidden" name="program" id="program" value="<%-codigo_convocatoria %>">
 					                        <div class="col-md-7 col-md-offset-5">
 					                          	<button type="submit" class="btn btn-default data-filter btn-sm"> Buscar</button>
-							                		<button type="button" class="btn btn-default data-clean btn-sm"> Limpiar</button>
-							                		<button type="button" class="btn btn-success data-export btn-sm"> Exportar</button>
-								               </div>
+							                	<button type="button" class="btn btn-default data-clean btn-sm"> Limpiar</button>
+							                	<button type="button" class="btn btn-success data-export btn-sm"> Exportar</button>
+								            </div>
 									        {!! Form::close() !!}
 								    		</div>
             						 	<br/>
@@ -165,6 +165,7 @@
 															<th>Correo</th>
 															<th>Registro</th>
 															<th>Puntaje</th>
+															<th>&nbsp;</th>
 															<th>&nbsp;</th>
 															<th>&nbsp;</th>
 															<th>&nbsp;</th>
@@ -215,6 +216,11 @@
 				<i class="fa fa-tachometer"></i>
 			</a>
 		</td>
+		<td>
+			<% if( codigo_fase == window._tp.getPhases['challenge_1.2']) {  %>
+					<a href="<%= window.Misc.urlFull(Route.route('convocatoria.fase.documentador.show', {'documentador': codigo_registro_fase_usuario}))%>" class="btn btn-default btn-sm" >documentador</a>
+			<% } %>	
+		</td>
 	</script>
 
 	{{-- Buttons turn --}}
@@ -228,6 +234,76 @@
     			<i class="fa fa-toggle-off"></i>
     		</a>
 		<% } %>
+	</script>
+
+	{{-- Detail documenter view --}}
+	<script type="text/template" id="program-documenter-tpl">
+      	<div class="row">
+         	<div class="col-md-12 col-sm-12 col-xs-12">
+            	<div class="x_panel">
+	            <div class="x_title">
+                	<h2>Vista <small>Documentador</small></h2>
+                		<ul class="nav navbar-right panel_toolbox">
+	                      	<li>
+	                      	<a href="<%= window.Misc.urlFull(Route.route('convocatoria.show', {'convocatoria': codigo_convocatoria, 'tab': 'inscritos'}))%>"><i class="fa fa-chevron-left"></i> Atrás</a>
+	                      	</li>
+	                    </ul>
+                	<div class="clearfix"></div>
+                </div>
+	            <div class="x_content">
+	            	{!! Form::open(array('route' => null,'id' => 'form-documenter', 'class' =>'form-horizontal form-label-left')) !!}
+		                <div class="form-group">
+			                
+				            <label class="control-label col-md-1" for="codigo_registro_fase_usuario">Observación
+		                    </label>
+		                    <div class="col-md-10">
+		                     	<textarea class="resizable_textarea form-control" placeholder="Escriba su comentario" id="observaciones_registro_fase_usuario" name="observaciones_registro_fase_usuario" required><%-observaciones_registro_fase_usuario%></textarea>
+		                    </div>
+		                </div>  
+		                <div class="form-group"> 
+		                	<label class="control-label col-md-1" for="">
+		                    </label> 
+		                    <div class="col-md-10 col-sm-2 col-xs-12" >
+			                    <div id="categories-list-product">
+			                    	<!-- start Categories Product -->
+				                  	<div class="table-responsive">
+					                    <table class="table table-striped jambo_table bulk_action" ><!-- data table table-striped no-margin-->
+				                            <thead>
+												<tr>
+													<th class="text-center">Seleccionar</th>
+													<th>Categoria</th>
+												</tr>
+				                            </thead>
+			                               @include('public.noresults', ['message' => 'No hay Categorias'])
+											<tbody >
+												<!-- Render view  -->
+											</tbody>
+					                    </table>
+			                            <!-- end Categories Product -->
+		                  			</div>
+		                  		</div>
+		                  	</div>
+	                  	</div>
+	                  	<div class="col-md-7 col-md-offset-5">
+	                      	<button type="submit" class="btn btn-default data-filter btn-sm"> <%- documentado ? 'Editar' : 'Guardar' %></button>
+			            </div>
+		               
+		            {!! Form::close() !!}    
+	            </div>
+	        </div>
+	    </div>
+	</script>
+
+	{{-- category product list --}}
+	<script type="text/template" id="category-product-item-tpl">
+		<td>
+			<div class="checkbox text-center">
+            	<label>
+              		<input type="checkbox" class="valid-checkbox" name="codigo_categoria_producto_<%-codigo_categoria_producto%>" id="codigo_categoria_producto_<%-codigo_categoria_producto%>" value='<%-codigo_categoria_producto%>' <%- cod_categoria == codigo_categoria_producto ? 'checked' : '' %> >
+            	</label>
+          	</div>
+          </td>
+		<td><%- nombre_categoria_producto %></td>
 	</script>
 
 @stop

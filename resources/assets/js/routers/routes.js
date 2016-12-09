@@ -14,6 +14,7 @@ app || (app = {});
             'menu(/)': 'getMenuMain',
             'convocatoria(/)': 'getProgramMain',
             'convocatoria/:convocatoria(?*queryString)': 'getProgram',
+            'convocatoria/fase/documentador/:documentador': 'getDocumenter',
             'contenido(/)': 'getArticleMain',
             'contenido/create': 'getArticleCreate',
             'evaluacion(/)': 'getEvaluationMain',
@@ -84,6 +85,28 @@ app || (app = {});
             /*Menu Resources*/
             this.baseMenuView = new app.BaseMenuView();
             this.baseMenuView.render(); 
+        },
+
+        /**
+        * show view in DetailDocumenter
+        * @param String show
+        */
+        getDocumenter: function (documenter) {
+            var parameters = {
+                dataFilter: {}
+            };
+
+            this.documenterModel = new app.DocumenterModel();
+            this.documenterModel.idAttribute = 'codigo_registro_fase_usuario';
+            this.documenterModel.set( {'codigo_registro_fase_usuario': documenter}, {'silent':true} );
+
+            if ( this.programDocumenterView instanceof Backbone.View ){
+                this.programDocumenterView.stopListening();
+                this.programDocumenterView.undelegateEvents();
+            }
+
+            this.programDocumenterView = new app.ProgramDocumenterView({ model: this.documenterModel, parameters: parameters });
+            this.documenterModel.fetch();
         },  
 
         /**
@@ -214,7 +237,7 @@ app || (app = {});
             // Render list assignment
             this.assignmentListView.render();
             this.assignmentListView.trigger('getdata');
-        } 
+        }
 
     }) );
 
