@@ -217,7 +217,7 @@
 			</a>
 		</td>
 		<td>
-			<% if( codigo_fase == window._tp.getPhases['challenge_1.2']) {  %>
+			<% if( codigo_fase == window._tp.getPhases['two_challenge']) {  %>
 					<a href="<%= window.Misc.urlFull(Route.route('convocatoria.fase.documentador.show', {'documentador': codigo_registro_fase_usuario}))%>" class="btn btn-default btn-sm" >documentador</a>
 			<% } %>	
 		</td>

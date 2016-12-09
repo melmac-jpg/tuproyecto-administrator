@@ -22,7 +22,7 @@ class CategoriaProducto extends Model
 	public $timestamps = false;
 
 
-	public static function getCategories()
+	public static function getCategories($register = null)
     {
         $categories = [];
         $query = CategoriaProducto::query();
@@ -34,7 +34,12 @@ class CategoriaProducto extends Model
                 ->where('categoria_producto_insti.codigo_estado', '=', Estado::getState('active'));
         }); 
 
-        $query->leftJoin('core.recom_producto_eval', 'categoria_producto_insti.codigo_categoria_producto', '=', 'recom_producto_eval.codigo_categoria_producto');
+
+        $query->leftjoin('core.recom_producto_eval', function($join) use($register){
+			$join->on('recom_producto_eval.codigo_categoria_producto', '=', 'categoria_producto_insti.codigo_categoria_producto')
+				->where('recom_producto_eval.codigo_registro_fase_usuario', '=', $register);
+        });
+
 
         // Get total posts
         $query->orderby('codigo_categoria_prod_insti','asc');

@@ -124,7 +124,7 @@ class DocumentadorController extends Controller
                     }
                 }
 
-                return response()->json(['success' => true, 'codigo_categoria_producto' => $recom->codigo_categoria_producto]);
+                return response()->json(['success' => true]);
             }catch(\Exception $e){
                 DB::rollback();
                 Log::error(sprintf('%s:%s', 'Actualizacion Documentador', $e->getMessage()));

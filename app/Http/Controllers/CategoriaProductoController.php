@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use App\Http\Requests;
 use App\Http\Controllers\Controller;
 
+use TuProyecto;
 use App\Models\Core\CategoriaProducto;
 
 class CategoriaProductoController extends Controller
@@ -19,7 +20,16 @@ class CategoriaProductoController extends Controller
     public function index(Request $request)
     {
         if($request->ajax()) {
-            return response()->json(CategoriaProducto::getCategories());
+
+            if($request->has('register')) {
+
+                // Decrypt src-params
+                list($codigo_registro_fase_usuario) = TuProyecto::decryptSrcParams($request->register);
+                if(!$codigo_registro_fase_usuario || !is_numeric($codigo_registro_fase_usuario)) {
+                    abort(403);
+                }
+                return response()->json(CategoriaProducto::getCategories($codigo_registro_fase_usuario));
+            }
         }
         return view('program.main');
     }

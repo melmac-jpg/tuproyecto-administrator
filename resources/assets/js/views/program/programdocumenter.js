@@ -121,7 +121,7 @@ app || (app = {});
             });
 
             this.categoryProductListView.render();
-            this.categoryProductsList.fetch( {reset:true} );
+            this.categoryProductsList.fetch({ data:{'register':this.model.get('codigo_registro_fase_usuario')}, reset:true });
 
         },
 
