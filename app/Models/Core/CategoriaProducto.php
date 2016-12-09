@@ -38,7 +38,30 @@ class CategoriaProducto extends Model
 
         // Get total posts
         $query->orderby('codigo_categoria_prod_insti','asc');
-		return $query->get();
+
+        // Get posts
+		$data = $query->get();
+		if(count($data) > 0) {
+			foreach ($data as $recom) {
+				$categories[] = CategoriaProducto::buildCategory($recom);
+			}
+		}
+		return $categories;
     
     }
+
+    /**
+	 * Build Category.
+	*/
+   	public static function buildCategory($category)
+   	{
+		$object = new \stdClass();
+		$object->codigo_categoria_producto =  $category->codigo_categoria_producto;
+		$object->nombre_categoria_producto = $category->nombre_categoria_producto;
+		$object->cod_categoria = $category->cod_categoria;
+
+		return $object;
+   	}
+
+
 }

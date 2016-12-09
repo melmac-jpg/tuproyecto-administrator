@@ -85,6 +85,7 @@ app || (app = {});
         afterRender: function () {
 
             this.ready();
+            this.onValidCheck();
         },
 
         /**
@@ -154,13 +155,12 @@ app || (app = {});
 
         onValidCheck: function () {
 
-            var max = 3;
-            var checkboxes = $('input[type="checkbox"]')
-
-            checkboxes.change(function(){
-                var current = checkboxes.filter(':checked').length;
-                checkboxes.filter(':not(:checked)').prop('disabled', current >= max);
+            $('input[type=checkbox]').on('change', function (e) {
+                if ($('input[type=checkbox]:checked').length > 3) {
+                    $(this).prop('checked', false);
+                }
             });
+
         }
    });
 
