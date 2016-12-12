@@ -101,7 +101,7 @@ class ResultadoEvaluation extends Model
 			$itemgroup->codigo_grupo_item_eval = $group->codigo_grupo_item_eval;
 			$itemgroup->nombre_grupo_item_eval = $group->nombre_grupo_item_eval;
 			$itemgroup->items = [];
-			$questions = [];
+			$groupoc = [];
 			$itemsEval = $arItems->where('codigo_grupo_item_eval', $group->codigo_grupo_item_eval);
 			if($itemsEval->count() > 0) {
 				foreach ($itemsEval as $itemeval) {
@@ -112,10 +112,12 @@ class ResultadoEvaluation extends Model
 					$item->codigo_grup_opc_eval_pregunta = $itemeval->codigo_grup_opc_eval_pregunta;
 					$item->nombre_grup_opc_eval_pregunta = $itemeval->nombre_grup_opc_eval_pregunta;
 					// Add item
-					$questions[] = $item;
+					$groupoc[] = $item;
 				}
 			}
-			$itemgroup->items = $questions;
+
+			$itemgroup->experts = ResultadoEvaluation::getResultEvaluations($result->codigo_evaluacion_emprendimiento, $result->codigo_usuario);
+			$itemgroup->items = $groupoc;
 			// Add itemgroup
 			$groupsItem[] = $itemgroup;
 		}
