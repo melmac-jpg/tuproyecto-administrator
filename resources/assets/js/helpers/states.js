@@ -175,6 +175,14 @@
 		    typeItemMentoring: {
 		        'mentor': 1,
 		        'entrepreneurship': 2
+		    },
+
+		    getPhases: {
+		        'one_challenge': 134,
+		        'two_challenge': 137,
+		        'three_challenge': 138,
+		        'four_challenge': 139,
+		        'challenge_1.2': 150
 		    }
 		};
 
