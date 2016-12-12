@@ -219,7 +219,7 @@
 		<td>
 			<% if( codigo_fase == window._tp.getPhases['two_challenge']) {  %>
 					<a href="<%= window.Misc.urlFull(Route.route('convocatoria.fase.documentador.show', {'documentador': codigo_registro_fase_usuario}))%>" class="btn btn-default btn-sm" >documentador</a>
-			<% } %>	
+			<% } %>
 		</td>
 	</script>
 
@@ -252,57 +252,53 @@
                 </div>
 	            <div class="x_content">
 	            	{!! Form::open(array('route' => null,'id' => 'form-documenter', 'class' =>'form-horizontal form-label-left')) !!}
-		                
+
 		                <div class="form-group">
 				            <label class="control-label col-md-1" for="codigo_registro_fase_usuario">Observación</label>
 		                    <div class="col-md-10">
 		                     	<textarea class="resizable_textarea form-control" placeholder="Escriba su comentario" id="observaciones_registro_fase_usuario" name="observaciones_registro_fase_usuario" required><%-observaciones_registro_fase_usuario%></textarea>
 		                    </div>
-		                </div>  
+		                </div>
 	            		<div class="form-group">
-	            			<label class="control-label col-md-1" for=""></label> 
+	            			<label class="control-label col-md-1" for=""></label>
 		                    <div class="col-md-10 col-sm-2 col-xs-12" >
 					  			<dl id="container-item-evaluation">
 									<!-- start Categories Product -->
 				                  	<div class="table-responsive">
 					                    <table class="table table-striped jambo_table bulk_action" ><!-- data table table-striped no-margin-->
-				                            <thead> 
+				                            <thead>
 												<tr>
 													<th colspan="100%" class="text-center">Totalidad Componentes Evaluados</th>
-													
+
 												</tr>
 				                           	</thead>
 											<% _.each(grupos, function(group){ %>
-				                            	<thead> 
+				                            	<thead>
 													<tr>
 														<th class="text-left"><%- group.nombre_grupo_item_eval %></th>
-														<% count = 1 %>
-														<% _.each(group.experts, function(expert){%>
-															<th class="text-left">Experto <%- count %></th>
-														<% count ++ %>
+														<% _.each(experts, function(expert){%>
+															<th class="text-left"><%- expert.nombre_usuario %></th>
 														<% }) %>
 													</tr>
 				                           		</thead>
-												<% contador = 1 %>
 												<% _.each(group.items, function(item){ %>
 													<tbody >
 														<td class="text-left">
-															<%- contador %> <%- item.nombre_grup_opc_eval_pregunta %>
+															<%- item.nombre_grup_opc_eval_pregunta %>
 														</td>
-														<% _.each(group.experts, function(expert){%>
-															<td></td>
+														<% _.each(group.answers, function(answer){%>
+															<td class="text-right"><%- answer.valor_experto %></td>
 														<% }) %>
 													</tbody>
-												<% contador ++ %>
 												<% }) %>
 											<% }) %>
 					                    </table>
 		                  			</div>
 								</dl>
-							</div>	
+							</div>
 		                </div>
-		                <div class="form-group"> 
-		                	<label class="control-label col-md-1" for=""></label> 
+		                <div class="form-group">
+		                	<label class="control-label col-md-1" for=""></label>
 		                    <div class="col-md-10 col-sm-2 col-xs-12" >
 			                    <div id="categories-list-product">
 			                    	<!-- start Categories Product -->
@@ -325,9 +321,9 @@
 		                  	</div>
 	                  	</div>
 
-	                  	<div class="form-group"> 
+	                  	<div class="form-group">
 		                	<label class="control-label col-md-1" for="">
-		                    </label> 
+		                    </label>
 		                    <div class="col-md-10 col-sm-2 col-xs-12" >
 			                    <div id="result-list-evaluation">
 			                    	<!-- start Categories Product -->
@@ -352,8 +348,8 @@
 	                  	<div class="col-md-7 col-md-offset-5">
 	                      	<button type="submit" class="btn btn-default data-filter btn-sm"> <%- documentado ? 'Editar' : 'Guardar' %></button>
 			            </div>
-		               
-		            {!! Form::close() !!}    
+
+		            {!! Form::close() !!}
 	            </div>
 	        </div>
 	    </div>

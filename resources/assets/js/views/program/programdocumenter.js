@@ -135,7 +135,7 @@ app || (app = {});
             });
 
             this.resultEvaluationListView.render();
-            this.resultEvaluationList.fetch({ data:{'evaluation':this.model.get('codigo_evaluacion_emprendimiento'), 'user': this.model.get('codigo_usuario')}, reset:true });
+            this.resultEvaluationList.fetch({ data:{'evaluation':this.model.get('codigo_evaluacion_emprendimiento'), 'register':this.model.get('codigo_registro_fase_usuario')}, reset:true });
 
         },
 
