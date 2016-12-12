@@ -6,7 +6,9 @@ use Illuminate\Database\Eloquent\Model;
 
 use Validator, Input, Auth, DB, Lang, App, URL, Request, Cache;
 
-use App\Models\Core\Estado;
+use Tuproyecto;
+
+use App\Models\Core\Estado, App\Models\Core\GrupoItemEval;
 
 use App\Models\Seguridad\Usuario;
 
@@ -44,7 +46,13 @@ class ResultadoEvaluation extends Model
 		$data = $query->get();
 		if(count($data) > 0) {
 			foreach ($data as $result) {
-				$results[] = ResultadoEvaluation::buildResultEvaluation($result);
+
+				$dataresult = new \stdClass();
+				$dataresult->codigo_resultado_evaluacion = $result->codigo_resultado_evaluacion;
+				$dataresult->comentario_resultado_evaluacion = $result->comentario_resultado_evaluacion;
+				$dataresult->nombre_usuario = $result->nombre_usuario;
+
+				$results[] = $dataresult;
 			}
 		}
 		return $results;
@@ -57,10 +65,63 @@ class ResultadoEvaluation extends Model
    	public static function buildResultEvaluation($result)
    	{
 		$object = new \stdClass();
-		$object->codigo_resultado_evaluacion =  $result->codigo_resultado_evaluacion;
+
+		$object->codigo_usuario = TuProyecto::encryptSrcParams([$result->codigo_usuario]);
+        $object->codigo_registro_fase_usuario = TuProyecto::encryptSrcParams([$result->codigo_registro_fase_usuario]);
 		$object->nombre_usuario =  $result->nombre_usuario;
-		$object->comentario_resultado_evaluacion =  $result->comentario_resultado_evaluacion;
+		$object->codigo_convocatoria =  $result->codigo_convocatoria;
+		$object->codigo_evaluacion_emprendimiento = $result->codigo_evaluacion_emprendimiento;
+		$object->observaciones_registro_fase_usuario = $result->observaciones_registro_fase_usuario;
+		$object->documentado = $result->documentado;
+
+
+		// Get Items Evatualition
+		$query = ItemEvaluacionEmprendimiento::query();
+		$query->select('item_evaluacion_emprendimiento.codigo_grupo_item_eval','grupo_item_eval.nombre_grupo_item_eval', 'item_evaluacion_emprendimiento.codigo_item_evaluacion', 'item_evaluacion_emprendimiento.codigo_tipo_evaluacion_item','item_evaluacion_emprendimiento.codigo_grup_opc_eval_pregunta', 'item_evaluacion_emprendimiento.nombre_item_evaluacion', 'nombre_grup_opc_eval_pregunta');
+		$query->leftJoin('core.grup_opc_eval_pregunta', 'item_evaluacion_emprendimiento.codigo_grup_opc_eval_pregunta', '=', 'grup_opc_eval_pregunta.codigo_grup_opc_eval_pregunta');
+		$query->leftJoin('core.grupo_item_eval', 'item_evaluacion_emprendimiento.codigo_grupo_item_eval', '=', 'grupo_item_eval.codigo_grupo_item_eval');
+		$query->where('item_evaluacion_emprendimiento.codigo_estado', '=', Estado::getState('active'));
+		$query->where('codigo_evaluacion_emprendimiento', $result->codigo_evaluacion_emprendimiento);
+		$query->orderBy('item_evaluacion_emprendimiento.orden_item_eval_emprendi','asc');
+		$arItems = $query->get();
+
+		// Groups Item Evaluation
+		$query = GrupoItemEval::query();
+		$query->select('item_evaluacion_emprendimiento.codigo_grupo_item_eval','nombre_grupo_item_eval', 'promedio_conmutado');
+		$query->join('core.item_evaluacion_emprendimiento', 'grupo_item_eval.codigo_grupo_item_eval', '=', 'item_evaluacion_emprendimiento.codigo_grupo_item_eval');
+		$query->where('codigo_evaluacion_emprendimiento', $result->codigo_evaluacion_emprendimiento);
+		$query->where('item_evaluacion_emprendimiento.codigo_estado', Estado::getState('active'));
+		$query->orderBy('grupo_item_eval.orden_grupo_item_eval','asc');
+		$query->groupBy('grupo_item_eval.codigo_grupo_item_eval','item_evaluacion_emprendimiento.codigo_grupo_item_eval','nombre_grupo_item_eval');
+		$groups = $query->get();
+
+		$groupsItem = [];
+		foreach ($groups as $group) {
+			$itemgroup = new \stdClass();
+			$itemgroup->codigo_grupo_item_eval = $group->codigo_grupo_item_eval;
+			$itemgroup->nombre_grupo_item_eval = $group->nombre_grupo_item_eval;
+			$itemgroup->items = [];
+			$questions = [];
+			$itemsEval = $arItems->where('codigo_grupo_item_eval', $group->codigo_grupo_item_eval);
+			if($itemsEval->count() > 0) {
+				foreach ($itemsEval as $itemeval) {
+					$item = new \stdClass();
+					$item->codigo_item_evaluacion = $itemeval->codigo_item_evaluacion;
+					$item->nombre_item_evaluacion = $itemeval->nombre_item_evaluacion;
+					$item->codigo_tipo_evaluacion_item = $itemeval->codigo_tipo_evaluacion_item;
+					$item->codigo_grup_opc_eval_pregunta = $itemeval->codigo_grup_opc_eval_pregunta;
+					$item->nombre_grup_opc_eval_pregunta = $itemeval->nombre_grup_opc_eval_pregunta;
+					// Add item
+					$questions[] = $item;
+				}
+			}
+			$itemgroup->items = $questions;
+			// Add itemgroup
+			$groupsItem[] = $itemgroup;
+		}
+		$object->grupos = $groupsItem;
 
 		return $object;
    	}
+
 }

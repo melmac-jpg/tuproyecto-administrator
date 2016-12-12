@@ -252,17 +252,48 @@
                 </div>
 	            <div class="x_content">
 	            	{!! Form::open(array('route' => null,'id' => 'form-documenter', 'class' =>'form-horizontal form-label-left')) !!}
+		                
 		                <div class="form-group">
-			                
-				            <label class="control-label col-md-1" for="codigo_registro_fase_usuario">Observación
-		                    </label>
+				            <label class="control-label col-md-1" for="codigo_registro_fase_usuario">Observación</label>
 		                    <div class="col-md-10">
 		                     	<textarea class="resizable_textarea form-control" placeholder="Escriba su comentario" id="observaciones_registro_fase_usuario" name="observaciones_registro_fase_usuario" required><%-observaciones_registro_fase_usuario%></textarea>
 		                    </div>
 		                </div>  
+	            		<div class="form-group">
+	            			<label class="control-label col-md-1" for=""></label> 
+		                    <div class="col-md-10 col-sm-2 col-xs-12" >
+					  			<dl id="container-item-evaluation">
+									<!-- start Categories Product -->
+				                  	<div class="table-responsive">
+					                    <table class="table table-striped jambo_table bulk_action" ><!-- data table table-striped no-margin-->
+				                            <thead> 
+												<tr>
+													<th class="text-center">Totalidad Componentes Evaluados</th>
+												</tr>
+				                           	</thead>
+											<% _.each(grupos, function(group){ %>
+				                            	<thead> 
+													<tr>
+														<th class="text-left"><%- group.nombre_grupo_item_eval %></th>
+													</tr>
+				                           		</thead>
+													<% contador = 1 %>
+													<% _.each(group.items, function(item){ %>
+													<tbody >
+														<td class="text-left">
+															<%- contador %> <%- item.nombre_grup_opc_eval_pregunta %>
+														</td>
+													</tbody>
+													<% contador ++ %>
+													<% }) %>
+											<% }) %>
+					                    </table>
+		                  			</div>
+								</dl>
+							</div>	
+		                </div>
 		                <div class="form-group"> 
-		                	<label class="control-label col-md-1" for="">
-		                    </label> 
+		                	<label class="control-label col-md-1" for=""></label> 
 		                    <div class="col-md-10 col-sm-2 col-xs-12" >
 			                    <div id="categories-list-product">
 			                    	<!-- start Categories Product -->
