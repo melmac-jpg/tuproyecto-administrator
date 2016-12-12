@@ -268,24 +268,33 @@
 					                    <table class="table table-striped jambo_table bulk_action" ><!-- data table table-striped no-margin-->
 				                            <thead> 
 												<tr>
-													<th class="text-center">Totalidad Componentes Evaluados</th>
+													<th colspan="100%" class="text-center">Totalidad Componentes Evaluados</th>
+													
 												</tr>
 				                           	</thead>
 											<% _.each(grupos, function(group){ %>
 				                            	<thead> 
 													<tr>
 														<th class="text-left"><%- group.nombre_grupo_item_eval %></th>
+														<% count = 1 %>
+														<% _.each(group.experts, function(expert){%>
+															<th class="text-left">Experto <%- count %></th>
+														<% count ++ %>
+														<% }) %>
 													</tr>
 				                           		</thead>
-													<% contador = 1 %>
-													<% _.each(group.items, function(item){ %>
+												<% contador = 1 %>
+												<% _.each(group.items, function(item){ %>
 													<tbody >
 														<td class="text-left">
 															<%- contador %> <%- item.nombre_grup_opc_eval_pregunta %>
 														</td>
+														<% _.each(group.experts, function(expert){%>
+															<td></td>
+														<% }) %>
 													</tbody>
-													<% contador ++ %>
-													<% }) %>
+												<% contador ++ %>
+												<% }) %>
 											<% }) %>
 					                    </table>
 		                  			</div>
