@@ -217,7 +217,7 @@
 			</a>
 		</td>
 		<td>
-			<% if( codigo_fase == window._tp.getPhases['challenge_1.2']) {  %>
+			<% if( codigo_fase == window._tp.getPhases['two_challenge']) {  %>
 					<a href="<%= window.Misc.urlFull(Route.route('convocatoria.fase.documentador.show', {'documentador': codigo_registro_fase_usuario}))%>" class="btn btn-default btn-sm" >documentador</a>
 			<% } %>	
 		</td>
@@ -252,21 +252,120 @@
                 </div>
 	            <div class="x_content">
 	            	{!! Form::open(array('route' => null,'id' => 'form-documenter', 'class' =>'form-horizontal form-label-left')) !!}
+		                
 		                <div class="form-group">
-			                <div class="col-md-7 col-md-offset-5">
-		                      	<button type="submit" class="btn btn-default data-filter btn-sm"> Guardar</button>
-				            </div>
-				            <label class="control-label col-md-3" for="codigo_registro_fase_usuario">Observación<span class="required">*</span>
-		                    </label>
-		                    <div class="col-md-5">
-		                     	<textarea class="resizable_textarea form-control" placeholder="Escriba su comentario" id="observaciones_registro_fase_usuario" name="observaciones_registro_fase_usuario" ><%-observaciones_registro_fase_usuario%></textarea>
+				            <label class="control-label col-md-1" for="codigo_registro_fase_usuario">Observación</label>
+		                    <div class="col-md-10">
+		                     	<textarea class="resizable_textarea form-control" placeholder="Escriba su comentario" id="observaciones_registro_fase_usuario" name="observaciones_registro_fase_usuario" required><%-observaciones_registro_fase_usuario%></textarea>
 		                    </div>
+		                </div>  
+	            		<div class="form-group">
+	            			<label class="control-label col-md-1" for=""></label> 
+		                    <div class="col-md-10 col-sm-2 col-xs-12" >
+					  			<dl id="container-item-evaluation">
+									<!-- start Categories Product -->
+				                  	<div class="table-responsive">
+					                    <table class="table table-striped jambo_table bulk_action" ><!-- data table table-striped no-margin-->
+				                            <thead> 
+												<tr>
+													<th class="text-center">Totalidad Componentes Evaluados</th>
+												</tr>
+				                           	</thead>
+											<% _.each(grupos, function(group){ %>
+				                            	<thead> 
+													<tr>
+														<th class="text-left"><%- group.nombre_grupo_item_eval %></th>
+													</tr>
+				                           		</thead>
+													<% contador = 1 %>
+													<% _.each(group.items, function(item){ %>
+													<tbody >
+														<td class="text-left">
+															<%- contador %> <%- item.nombre_grup_opc_eval_pregunta %>
+														</td>
+													</tbody>
+													<% contador ++ %>
+													<% }) %>
+											<% }) %>
+					                    </table>
+		                  			</div>
+								</dl>
+							</div>	
 		                </div>
+		                <div class="form-group"> 
+		                	<label class="control-label col-md-1" for=""></label> 
+		                    <div class="col-md-10 col-sm-2 col-xs-12" >
+			                    <div id="categories-list-product">
+			                    	<!-- start Categories Product -->
+				                  	<div class="table-responsive">
+					                    <table class="table table-striped jambo_table bulk_action" ><!-- data table table-striped no-margin-->
+				                            <thead>
+												<tr>
+													<th class="text-center">Seleccionar</th>
+													<th>Categoria</th>
+												</tr>
+				                            </thead>
+			                               @include('public.noresults', ['message' => 'No hay Categorias'])
+											<tbody >
+												<!-- Render view  -->
+											</tbody>
+					                    </table>
+			                            <!-- end Categories Product -->
+		                  			</div>
+		                  		</div>
+		                  	</div>
+	                  	</div>
+
+	                  	<div class="form-group"> 
+		                	<label class="control-label col-md-1" for="">
+		                    </label> 
+		                    <div class="col-md-10 col-sm-2 col-xs-12" >
+			                    <div id="result-list-evaluation">
+			                    	<!-- start Categories Product -->
+				                  	<div class="table-responsive">
+					                    <table class="table table-striped jambo_table bulk_action" ><!-- data table table-striped no-margin-->
+				                            <thead>
+												<tr>
+													<th>Evaluador</th>
+													<th>Comentario</th>
+												</tr>
+				                            </thead>
+			                               @include('public.noresults', ['message' => 'No hay Evaluaciones'])
+											<tbody >
+												<!-- Render view  -->
+											</tbody>
+					                    </table>
+			                            <!-- end Result Evaluations -->
+		                  			</div>
+		                  		</div>
+		                  	</div>
+	                  	</div>
+	                  	<div class="col-md-7 col-md-offset-5">
+	                      	<button type="submit" class="btn btn-default data-filter btn-sm"> <%- documentado ? 'Editar' : 'Guardar' %></button>
+			            </div>
+		               
 		            {!! Form::close() !!}    
 	            </div>
 	        </div>
 	    </div>
 	</script>
 
+	{{-- category product list --}}
+	<script type="text/template" id="category-product-item-tpl">
+		<td>
+			<div class="checkbox text-center">
+            	<label>
+              		<input type="checkbox" class="valid-checkbox" name="codigo_categoria_producto_<%-codigo_categoria_producto%>" id="codigo_categoria_producto_<%-codigo_categoria_producto%>" value='<%-codigo_categoria_producto%>' <%- cod_categoria == codigo_categoria_producto ? 'checked' : '' %> >
+            	</label>
+          	</div>
+          </td>
+		<td><%- nombre_categoria_producto %></td>
+	</script>
+
+	{{-- result evaluation list --}}
+	<script type="text/template" id="result-evaluation-item-tpl">
+		<td><%- nombre_usuario %></td>
+		<td><%- comentario_resultado_evaluacion %></td>
+	</script>
 
 @stop

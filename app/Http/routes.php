@@ -77,6 +77,24 @@ Route::group(['middleware' => 'auth'], function()
 	});
 	Route::resource('contenido', 'ContenidoController', ['only' => ['index', 'create', 'store']]);
 
+	/*
+	| Prefix Category Product
+	*/
+	Route::group(['prefix' => 'categoriaproducto'], function()
+	{
+		// 
+	});
+	Route::resource('categoriaproducto', 'CategoriaProductoController', ['only' => ['index']]);
+
+	/*
+	| Prefix Resultado Evaluación
+	*/
+	Route::group(['prefix' => 'resultadoevaluacion'], function()
+	{
+		// 
+	});
+	Route::resource('resultadoevaluacion', 'ResultadoEvaluacionController', ['only' => ['index']]);
+
 
 	/*
 	| Prefix File

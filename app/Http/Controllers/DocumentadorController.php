@@ -8,8 +8,9 @@ use App\Http\Requests;
 use App\Http\Controllers\Controller;
 
 use TuProyecto;
-use App\Models\Core\RegistroFaseUsuario;
-
+use DB, Lang, App, Log;
+use App\Models\Core\RegistroFaseUsuario, App\Models\Core\Estado, App\Models\Core\CategoriaProducto, App\Models\Core\RecomProductoEval, App\Models\Core\ResultadoEvaluation;
+ 
 class DocumentadorController extends Controller
 {
     /**
@@ -63,7 +64,7 @@ class DocumentadorController extends Controller
         }
 
         if ($request->ajax()) {
-            $response = RegistroFaseUsuario::buildParticipant($register);
+            $response = ResultadoEvaluation::buildResultEvaluation($register);
             return response()->json($response);
         }
         return view('program.main');
@@ -89,7 +90,7 @@ class DocumentadorController extends Controller
      */
     public function update(Request $request, $id)
     {
-        // dd($request->all());
+
         if ($request->ajax()) {
             try {
 
@@ -106,6 +107,22 @@ class DocumentadorController extends Controller
                 $registerPhase->observaciones_registro_fase_usuario = $request->observaciones_registro_fase_usuario;
 
                 $registerPhase->save();
+
+                $items = CategoriaProducto::getCategories();
+
+                RecomProductoEval::where('codigo_registro_fase_usuario', $registerPhase->codigo_registro_fase_usuario)->delete();
+
+                foreach ($items as $item) {
+                    if($request->has("codigo_categoria_producto_$item->codigo_categoria_producto")) {
+
+                        // Recom Product Eval
+                        $recom = new RecomProductoEval;
+                        $recom->codigo_registro_fase_usuario = $registerPhase->codigo_registro_fase_usuario;
+                        $recom->codigo_estado = Estado::getState('active');
+                        $recom->codigo_categoria_producto = $request->input('codigo_categoria_producto_'.$item->codigo_categoria_producto);
+                        $recom->save();
+                    }
+                }
 
                 return response()->json(['success' => true]);
             }catch(\Exception $e){

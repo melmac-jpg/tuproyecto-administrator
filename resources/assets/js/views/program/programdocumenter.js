@@ -14,7 +14,8 @@ app || (app = {});
         el: '#programs-content',
         template: _.template( ($('#program-documenter-tpl').html() || '') ),
         events: {
-            'submit #form-documenter': 'onStore'
+            'submit #form-documenter': 'onStore',
+            'click .valid-checkbox': 'onValidCheck'
         },
         parameters: {
             dataFilter: {}
@@ -31,6 +32,8 @@ app || (app = {});
                 this.parameters = $.extend({}, this.parameters, opts.parameters);
 
             //Init Attribute
+            this.categoryProductsList = new app.CategoryProductsList();
+            this.resultEvaluationList = new app.ResultEvaluationList();
 
             var _this = this;
             this.render = _.wrap(this.render, function(render) {
@@ -64,6 +67,11 @@ app || (app = {});
             attributes.dataFilter = this.parameters['dataFilter'];
             this.$el.html( this.template(attributes) );
 
+            // Initialize attributes
+            this.$wrapperCategory = this.$('#categories-list-product');
+            this.$wrapperResult = this.$('#result-list-evaluation');
+
+            this.referenceViews();
         },
 
         /**
@@ -79,6 +87,7 @@ app || (app = {});
         afterRender: function () {
 
             this.ready();
+            this.onValidCheck();
         },
 
         /**
@@ -104,7 +113,30 @@ app || (app = {});
         */
         referenceViews: function () {
 
+            // instance of Category product view
+            this.categoryProductListView = new app.CategoryProductListView({
+                el: this.$wrapperCategory,
+                collection: this.categoryProductsList,
+                parameters: {
+                    //
+                }
+            });
+
+            this.categoryProductListView.render();
+            this.categoryProductsList.fetch({ data:{'register':this.model.get('codigo_registro_fase_usuario')}, reset:true });
+
             // instance of participant program view
+            this.resultEvaluationListView = new app.ResultEvaluationListView({
+                el: this.$wrapperResult,
+                collection: this.resultEvaluationList,
+                parameters: {
+                    //
+                }
+            });
+
+            this.resultEvaluationListView.render();
+            this.resultEvaluationList.fetch({ data:{'evaluation':this.model.get('codigo_evaluacion_emprendimiento'), 'user': this.model.get('codigo_usuario')}, reset:true });
+
         },
 
         /**
@@ -133,6 +165,16 @@ app || (app = {});
             var data = window.Misc.formToJson( e.target )
             data.codigo_registro_fase_usuario = this.model.get('codigo_registro_fase_usuario');
             this.model.save( data, {patch: true, wait: true} );
+        },
+
+        onValidCheck: function () {
+
+            $('input[type=checkbox]').on('change', function (e) {
+                if ($('input[type=checkbox]:checked').length > 3) {
+                    $(this).prop('checked', false);
+                }
+            });
+
         }
    });
 
