@@ -9,7 +9,7 @@ use App\Http\Controllers\Controller;
 
 use TuProyecto;
 use DB, Lang, App, Log;
-use App\Models\Core\RegistroFaseUsuario, App\Models\Core\Estado, App\Models\Core\CategoriaProducto, App\Models\Core\RecomProductoEval, App\Models\Core\ResultadoEvaluation;
+use App\Models\Core\RegistroFaseUsuario, App\Models\Core\Estado, App\Models\Core\CategoriaProducto, App\Models\Core\RecomProductoEval, App\Models\Core\ResultadoEvaluation, App\Models\Core\GrupoItemEval, App\Models\Core\ComenDocumentador;
  
 class DocumentadorController extends Controller
 {
@@ -90,7 +90,6 @@ class DocumentadorController extends Controller
      */
     public function update(Request $request, $id)
     {
-
         if ($request->ajax()) {
             try {
 
@@ -108,6 +107,23 @@ class DocumentadorController extends Controller
 
                 $registerPhase->save();
 
+                $groups = GrupoItemEval::select('nombre_grupo_item_eval', 'codigo_grupo_item_eval')->get();
+
+                ComenDocumentador::where('codigo_registro_fase_usuario', $registerPhase->codigo_registro_fase_usuario)->delete();
+
+                foreach ($groups as $group) {
+                    if($request->has("texto_comentario_documentador_$group->codigo_grupo_item_eval")) {
+                        // Coment Documenter
+                        $comentDoc = new ComenDocumentador;
+                        $comentDoc->codigo_registro_fase_usuario = $registerPhase->codigo_registro_fase_usuario;
+                        $comentDoc->codigo_grupo_item_eval = $group->codigo_grupo_item_eval;
+                        $comentDoc->codigo_estado = Estado::getState('active');
+                        $comentDoc->fecha_comentario_documentador = date('Y-m-d');
+                        $comentDoc->texto_comentario_documentador = $request->input('texto_comentario_documentador_'.$group->codigo_grupo_item_eval);
+                        $comentDoc->save();
+                    }
+                }
+
                 $items = CategoriaProducto::getCategories();
 
                 RecomProductoEval::where('codigo_registro_fase_usuario', $registerPhase->codigo_registro_fase_usuario)->delete();
@@ -124,7 +140,13 @@ class DocumentadorController extends Controller
                     }
                 }
 
-                return response()->json(['success' => true]);
+                // Prepare response
+                $response = ResultadoEvaluation::buildResultEvaluation(RegistroFaseUsuario::getRegisterPhase($registerPhase->codigo_registro_fase_usuario));
+                $response->success = true;
+                // Commit Transaction
+                DB::commit();
+                return response()->json($response);
+
             }catch(\Exception $e){
                 DB::rollback();
                 Log::error(sprintf('%s:%s', 'Actualizacion Documentador', $e->getMessage()));

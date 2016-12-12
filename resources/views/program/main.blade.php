@@ -252,12 +252,37 @@
                 </div>
 	            <div class="x_content">
 	            	{!! Form::open(array('route' => null,'id' => 'form-documenter', 'class' =>'form-horizontal form-label-left')) !!}
-		                
-		                <div class="form-group">
+
+	            		<div class="form-group">
 				            <label class="control-label col-md-1" for="codigo_registro_fase_usuario">Observación</label>
 		                    <div class="col-md-10">
 		                     	<textarea class="resizable_textarea form-control" placeholder="Escriba su comentario" id="observaciones_registro_fase_usuario" name="observaciones_registro_fase_usuario" required><%-observaciones_registro_fase_usuario%></textarea>
 		                    </div>
+		                </div>
+		                
+		                <div class="form-group">
+	            			<label class="control-label col-md-1" for=""></label> 
+		                    <div class="col-md-10 col-sm-2 col-xs-12" >
+					            <div class="table-responsive">
+				                    <table class="table table-striped jambo_table bulk_action" ><!-- data table table-striped no-margin-->
+			                            <thead> 
+											<tr>
+												<th colspan="100%" class="text-center"> Comentarios Equipos</th>
+											</tr>
+			                           	</thead>
+										<% _.each(grupos, function(group){ %>
+			                            	<tbody >
+												<td class="text-left">
+													<%- group.nombre_grupo_item_eval %>
+												</td>
+												<td class="text-left">
+													<textarea class="resizable_textarea form-control" placeholder="Escriba su comentario" id="texto_comentario_documentador_<%-group.codigo_grupo_item_eval %>" name="texto_comentario_documentador_<%- group.codigo_grupo_item_eval %>" required> <%- group.texto_comentario_documentador %></textarea>
+												</td>
+											</tbody>
+										<% }) %>
+				                    </table>
+	                  			</div>
+	                  		</div>
 		                </div>  
 	            		<div class="form-group">
 	            			<label class="control-label col-md-1" for=""></label> 

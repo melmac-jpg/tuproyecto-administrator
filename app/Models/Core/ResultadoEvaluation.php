@@ -80,7 +80,6 @@ class ResultadoEvaluation extends Model
 		$object->observaciones_registro_fase_usuario = $result->observaciones_registro_fase_usuario;
 		$object->documentado = $result->documentado;
 
-
 		// Get Items Evatualition
 		$query = ItemEvaluacionEmprendimiento::query();
 		$query->select('item_evaluacion_emprendimiento.codigo_grupo_item_eval','grupo_item_eval.nombre_grupo_item_eval', 'item_evaluacion_emprendimiento.codigo_item_evaluacion', 'item_evaluacion_emprendimiento.codigo_tipo_evaluacion_item','item_evaluacion_emprendimiento.codigo_grup_opc_eval_pregunta', 'item_evaluacion_emprendimiento.nombre_item_evaluacion', 'nombre_grup_opc_eval_pregunta');
@@ -93,12 +92,19 @@ class ResultadoEvaluation extends Model
 
 		// Groups Item Evaluation
 		$query = GrupoItemEval::query();
-		$query->select('item_evaluacion_emprendimiento.codigo_grupo_item_eval','nombre_grupo_item_eval', 'promedio_conmutado');
+		$query->select('texto_comentario_documentador','item_evaluacion_emprendimiento.codigo_grupo_item_eval','nombre_grupo_item_eval', 'promedio_conmutado');
 		$query->join('core.item_evaluacion_emprendimiento', 'grupo_item_eval.codigo_grupo_item_eval', '=', 'item_evaluacion_emprendimiento.codigo_grupo_item_eval');
+
+		$query->leftjoin('core.comen_documentador', function($join) use($result){
+			$join->on('comen_documentador.codigo_grupo_item_eval', '=', 'grupo_item_eval.codigo_grupo_item_eval')
+				->where('comen_documentador.codigo_estado', '=', Estado::getState('active'))
+				->where('comen_documentador.codigo_registro_fase_usuario', '=', $result->codigo_registro_fase_usuario);
+        });
+		
 		$query->where('codigo_evaluacion_emprendimiento', $result->codigo_evaluacion_emprendimiento);
 		$query->where('item_evaluacion_emprendimiento.codigo_estado', Estado::getState('active'));
 		$query->orderBy('grupo_item_eval.orden_grupo_item_eval','asc');
-		$query->groupBy('grupo_item_eval.codigo_grupo_item_eval','item_evaluacion_emprendimiento.codigo_grupo_item_eval','nombre_grupo_item_eval');
+		$query->groupBy('grupo_item_eval.codigo_grupo_item_eval','item_evaluacion_emprendimiento.codigo_grupo_item_eval','nombre_grupo_item_eval','texto_comentario_documentador');
 		$groups = $query->get();
 
 		$groupsItem = [];
@@ -106,6 +112,7 @@ class ResultadoEvaluation extends Model
 			$itemgroup = new \stdClass();
 			$itemgroup->codigo_grupo_item_eval = $group->codigo_grupo_item_eval;
 			$itemgroup->nombre_grupo_item_eval = $group->nombre_grupo_item_eval;
+			$itemgroup->texto_comentario_documentador = $group->texto_comentario_documentador;
 			$itemgroup->items = [];
 			$groupoc = [];
 			$itemsEval = $arItems->where('codigo_grupo_item_eval', $group->codigo_grupo_item_eval);
@@ -121,7 +128,7 @@ class ResultadoEvaluation extends Model
 					$groupoc[] = $item;
 				}
 			}
-			
+
 			$itemgroup->experts = AsignacionJurado::where('codigo_registro_fase_usuario',  $result->codigo_registro_fase_usuario)->get();
 			$itemgroup->items = $groupoc;
 			// Add itemgroup
