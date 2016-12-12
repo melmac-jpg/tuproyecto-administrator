@@ -9,7 +9,7 @@ use App\Http\Controllers\Controller;
 
 use TuProyecto;
 
-use App\Models\Core\ResultadoEvaluation;
+use App\Models\Core\ResultadoEvaluation, App\Models\Core\RegistroFaseUsuario;
 
 class ResultadoEvaluacionController extends Controller
 {
@@ -25,11 +25,17 @@ class ResultadoEvaluacionController extends Controller
             if($request->has('evaluation')) {
 
                 // Decrypt src-params
-                list($codigo_usuario) = TuProyecto::decryptSrcParams($request->user);
-                if(!$codigo_usuario || !is_numeric($codigo_usuario)) {
+                list($codigo_registro) = TuProyecto::decryptSrcParams($request->register);
+                if(!$codigo_registro || !is_numeric($codigo_registro)) {
                     abort(403);
                 }
-                return response()->json(ResultadoEvaluation::getResultEvaluations($request->evaluation, $codigo_usuario));
+
+                $register = RegistroFaseUsuario::find($codigo_registro);
+                if(!$register instanceof RegistroFaseUsuario) {
+                    abort(404);
+                }
+
+                return response()->json(ResultadoEvaluation::getResultEvaluations($request->evaluation, $register));
             }
         }
         return view('program.main');
