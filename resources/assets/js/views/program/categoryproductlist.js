@@ -29,10 +29,6 @@ app || (app = {});
                 _.extend(this.parameters, opts.parameters);
             }
 
-            //Init Attributes
-            this.$wrapPagination = this.$('.wrap-pagination');
-            this.$formFilters = this.$('#form-participants-filter');
-
             // Events Listener
 
             this.listenTo( this.collection, 'add', this.addOne );

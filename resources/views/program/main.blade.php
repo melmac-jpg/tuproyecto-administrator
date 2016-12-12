@@ -284,6 +284,31 @@
 		                  		</div>
 		                  	</div>
 	                  	</div>
+
+	                  	<div class="form-group"> 
+		                	<label class="control-label col-md-1" for="">
+		                    </label> 
+		                    <div class="col-md-10 col-sm-2 col-xs-12" >
+			                    <div id="result-list-evaluation">
+			                    	<!-- start Categories Product -->
+				                  	<div class="table-responsive">
+					                    <table class="table table-striped jambo_table bulk_action" ><!-- data table table-striped no-margin-->
+				                            <thead>
+												<tr>
+													<th>Evaluador</th>
+													<th>Comentario</th>
+												</tr>
+				                            </thead>
+			                               @include('public.noresults', ['message' => 'No hay Evaluaciones'])
+											<tbody >
+												<!-- Render view  -->
+											</tbody>
+					                    </table>
+			                            <!-- end Result Evaluations -->
+		                  			</div>
+		                  		</div>
+		                  	</div>
+	                  	</div>
 	                  	<div class="col-md-7 col-md-offset-5">
 	                      	<button type="submit" class="btn btn-default data-filter btn-sm"> <%- documentado ? 'Editar' : 'Guardar' %></button>
 			            </div>
@@ -304,6 +329,12 @@
           	</div>
           </td>
 		<td><%- nombre_categoria_producto %></td>
+	</script>
+
+	{{-- result evaluation list --}}
+	<script type="text/template" id="result-evaluation-item-tpl">
+		<td><%- nombre_usuario %></td>
+		<td><%- comentario_resultado_evaluacion %></td>
 	</script>
 
 @stop

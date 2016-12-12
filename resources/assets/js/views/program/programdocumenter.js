@@ -33,6 +33,7 @@ app || (app = {});
 
             //Init Attribute
             this.categoryProductsList = new app.CategoryProductsList();
+            this.resultEvaluationList = new app.ResultEvaluationList();
 
             var _this = this;
             this.render = _.wrap(this.render, function(render) {
@@ -68,6 +69,7 @@ app || (app = {});
 
             // Initialize attributes
             this.$wrapperCategory = this.$('#categories-list-product');
+            this.$wrapperResult = this.$('#result-list-evaluation');
 
             this.referenceViews();
         },
@@ -111,7 +113,7 @@ app || (app = {});
         */
         referenceViews: function () {
 
-            // instance of participant program view
+            // instance of Category product view
             this.categoryProductListView = new app.CategoryProductListView({
                 el: this.$wrapperCategory,
                 collection: this.categoryProductsList,
@@ -122,6 +124,18 @@ app || (app = {});
 
             this.categoryProductListView.render();
             this.categoryProductsList.fetch({ data:{'register':this.model.get('codigo_registro_fase_usuario')}, reset:true });
+
+            // instance of participant program view
+            this.resultEvaluationListView = new app.ResultEvaluationListView({
+                el: this.$wrapperResult,
+                collection: this.resultEvaluationList,
+                parameters: {
+                    //
+                }
+            });
+
+            this.resultEvaluationListView.render();
+            this.resultEvaluationList.fetch({ data:{'evaluation':this.model.get('codigo_evaluacion_emprendimiento'), 'user': this.model.get('codigo_usuario')}, reset:true });
 
         },
 
