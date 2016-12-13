@@ -14,6 +14,148 @@ class GrupoItemEval extends Model
 	protected $table = 'core.grupo_item_eval';
 
 	protected $primaryKey = 'codigo_grupo_item_eval';
-	
+
 	public $timestamps = false;
+
+	public static function getGroup($average) {
+		switch ($average) :
+			case 'average_differential': return 1;
+			case 'average_commercial': return 2;
+			case 'validation_commercial': return 3;
+			case 'average_work_team': return 4;
+			case 'enterprising_team': return 5;
+			case 'market': return 6;
+			case 'product': return 7;
+			case 'productive_chains': return 8;
+			default: return 'Not average identified';
+		endswitch;
+	}
+
+	public static function averageGroup($groupItem, $user, $evaluator) {
+
+		switch ($groupItem->codigo_grupo_item_eval) :
+		    // Evaluacion reto 2
+		    case GrupoItemEval::getGroup('enterprising_team'):
+				$query = ResultadoEvaluation::query();
+		        $query->join('core.evaluacion_item_emprendimiento', 'evaluacion_item_emprendimiento.codigo_resultado_evaluacion', '=', 'resultado_evaluacion_emprendimiento.codigo_resultado_evaluacion');
+		        $query->join('core.item_evaluacion_emprendimiento', 'evaluacion_item_emprendimiento.codigo_item_evaluacion', '=', 'item_evaluacion_emprendimiento.codigo_item_evaluacion');
+		        $query->join('core.opc_eval_pregunta', 'opc_eval_pregunta.codigo_opc_eval_pregunta', '=', 'evaluacion_item_emprendimiento.valor_evaluacion_item');
+		        $query->join('core.asignacion_jurado', 'asignacion_jurado.codigo_asignacion_jurado', '=', 'resultado_evaluacion_emprendimiento.codigo_asignacion_jurado');
+				$query->join('core.registro_fase_usuario', 'registro_fase_usuario.codigo_registro_fase_usuario', '=', 'asignacion_jurado.codigo_registro_fase_usuario');
+				$query->where('registro_fase_usuario.codigo_usuario', $user);
+				$query->where('resultado_evaluacion_emprendimiento.codigo_evaluacion_emprendimiento', 10);
+				$query->where('resultado_evaluacion_emprendimiento.codigo_usuario', $evaluator);
+				$query->where('item_evaluacion_emprendimiento.codigo_grupo_item_eval', GrupoItemEval::getGroup('enterprising_team'));
+				return round(($query->sum('valor_opc_eval_pregunta') / 40) * 100);
+		    break;
+
+		    case GrupoItemEval::getGroup('market'):
+		    	$query = ResultadoEvaluation::query();
+		        $query->join('core.evaluacion_item_emprendimiento', 'evaluacion_item_emprendimiento.codigo_resultado_evaluacion', '=', 'resultado_evaluacion_emprendimiento.codigo_resultado_evaluacion');
+		        $query->join('core.item_evaluacion_emprendimiento', 'evaluacion_item_emprendimiento.codigo_item_evaluacion', '=', 'item_evaluacion_emprendimiento.codigo_item_evaluacion');
+		        $query->join('core.opc_eval_pregunta', 'opc_eval_pregunta.codigo_opc_eval_pregunta', '=', 'evaluacion_item_emprendimiento.valor_evaluacion_item');
+				$query->join('core.asignacion_jurado', 'asignacion_jurado.codigo_asignacion_jurado', '=', 'resultado_evaluacion_emprendimiento.codigo_asignacion_jurado');
+				$query->join('core.registro_fase_usuario', 'registro_fase_usuario.codigo_registro_fase_usuario', '=', 'asignacion_jurado.codigo_registro_fase_usuario');
+				$query->where('registro_fase_usuario.codigo_usuario', $user);
+				$query->where('resultado_evaluacion_emprendimiento.codigo_evaluacion_emprendimiento', 10);
+				$query->where('resultado_evaluacion_emprendimiento.codigo_usuario', $evaluator);
+				$query->where('item_evaluacion_emprendimiento.codigo_grupo_item_eval', GrupoItemEval::getGroup('market'));
+				return round(($query->sum('valor_opc_eval_pregunta') / 25) * 100);
+		    break;
+
+		    case GrupoItemEval::getGroup('product'):
+		    	$query = ResultadoEvaluation::query();
+		        $query->join('core.evaluacion_item_emprendimiento', 'evaluacion_item_emprendimiento.codigo_resultado_evaluacion', '=', 'resultado_evaluacion_emprendimiento.codigo_resultado_evaluacion');
+		        $query->join('core.item_evaluacion_emprendimiento', 'evaluacion_item_emprendimiento.codigo_item_evaluacion', '=', 'item_evaluacion_emprendimiento.codigo_item_evaluacion');
+		        $query->join('core.opc_eval_pregunta', 'opc_eval_pregunta.codigo_opc_eval_pregunta', '=', 'evaluacion_item_emprendimiento.valor_evaluacion_item');
+		        $query->join('core.asignacion_jurado', 'asignacion_jurado.codigo_asignacion_jurado', '=', 'resultado_evaluacion_emprendimiento.codigo_asignacion_jurado');
+				$query->join('core.registro_fase_usuario', 'registro_fase_usuario.codigo_registro_fase_usuario', '=', 'asignacion_jurado.codigo_registro_fase_usuario');
+				$query->where('registro_fase_usuario.codigo_usuario', $user);
+				$query->where('resultado_evaluacion_emprendimiento.codigo_evaluacion_emprendimiento', 10);
+				$query->where('resultado_evaluacion_emprendimiento.codigo_usuario', $evaluator);
+				$query->where('item_evaluacion_emprendimiento.codigo_grupo_item_eval', GrupoItemEval::getGroup('product'));
+				return round(($query->sum('valor_opc_eval_pregunta') / 25) * 100);
+		    break;
+
+		    case GrupoItemEval::getGroup('productive_chains'):
+		    	$query = ResultadoEvaluation::query();
+		        $query->join('core.evaluacion_item_emprendimiento', 'evaluacion_item_emprendimiento.codigo_resultado_evaluacion', '=', 'resultado_evaluacion_emprendimiento.codigo_resultado_evaluacion');
+		        $query->join('core.item_evaluacion_emprendimiento', 'evaluacion_item_emprendimiento.codigo_item_evaluacion', '=', 'item_evaluacion_emprendimiento.codigo_item_evaluacion');
+		        $query->join('core.opc_eval_pregunta', 'opc_eval_pregunta.codigo_opc_eval_pregunta', '=', 'evaluacion_item_emprendimiento.valor_evaluacion_item');
+		        $query->join('core.asignacion_jurado', 'asignacion_jurado.codigo_asignacion_jurado', '=', 'resultado_evaluacion_emprendimiento.codigo_asignacion_jurado');
+				$query->join('core.registro_fase_usuario', 'registro_fase_usuario.codigo_registro_fase_usuario', '=', 'asignacion_jurado.codigo_registro_fase_usuario');
+				$query->where('registro_fase_usuario.codigo_usuario', $user);
+				$query->where('resultado_evaluacion_emprendimiento.codigo_evaluacion_emprendimiento', 10);
+				$query->where('resultado_evaluacion_emprendimiento.codigo_usuario', $evaluator);
+				$query->where('item_evaluacion_emprendimiento.codigo_grupo_item_eval', GrupoItemEval::getGroup('productive_chains'));
+				return round(($query->sum('valor_opc_eval_pregunta') / 10) * 100);
+		    break;
+
+			default:
+				return null;
+			break;
+		endswitch;
+	}
+
+	public static function generalAverageGroup($groupItem, $user) {
+
+		switch ($groupItem->codigo_grupo_item_eval) :
+		    // Evaluacion reto 2
+		    case GrupoItemEval::getGroup('enterprising_team'):
+				$query = ResultadoEvaluation::query();
+		        $query->join('core.evaluacion_item_emprendimiento', 'evaluacion_item_emprendimiento.codigo_resultado_evaluacion', '=', 'resultado_evaluacion_emprendimiento.codigo_resultado_evaluacion');
+		        $query->join('core.item_evaluacion_emprendimiento', 'evaluacion_item_emprendimiento.codigo_item_evaluacion', '=', 'item_evaluacion_emprendimiento.codigo_item_evaluacion');
+		        $query->join('core.opc_eval_pregunta', 'opc_eval_pregunta.codigo_opc_eval_pregunta', '=', 'evaluacion_item_emprendimiento.valor_evaluacion_item');
+		        $query->join('core.asignacion_jurado', 'asignacion_jurado.codigo_asignacion_jurado', '=', 'resultado_evaluacion_emprendimiento.codigo_asignacion_jurado');
+				$query->join('core.registro_fase_usuario', 'registro_fase_usuario.codigo_registro_fase_usuario', '=', 'asignacion_jurado.codigo_registro_fase_usuario');
+				$query->where('registro_fase_usuario.codigo_usuario', $user);
+				$query->where('resultado_evaluacion_emprendimiento.codigo_evaluacion_emprendimiento', 10);
+				$query->where('item_evaluacion_emprendimiento.codigo_grupo_item_eval', GrupoItemEval::getGroup('enterprising_team'));
+				return round( ( ($query->sum('valor_opc_eval_pregunta') / 3) / 40) * 100);
+		    break;
+
+		    case GrupoItemEval::getGroup('market'):
+		    	$query = ResultadoEvaluation::query();
+		        $query->join('core.evaluacion_item_emprendimiento', 'evaluacion_item_emprendimiento.codigo_resultado_evaluacion', '=', 'resultado_evaluacion_emprendimiento.codigo_resultado_evaluacion');
+		        $query->join('core.item_evaluacion_emprendimiento', 'evaluacion_item_emprendimiento.codigo_item_evaluacion', '=', 'item_evaluacion_emprendimiento.codigo_item_evaluacion');
+		        $query->join('core.opc_eval_pregunta', 'opc_eval_pregunta.codigo_opc_eval_pregunta', '=', 'evaluacion_item_emprendimiento.valor_evaluacion_item');
+				$query->join('core.asignacion_jurado', 'asignacion_jurado.codigo_asignacion_jurado', '=', 'resultado_evaluacion_emprendimiento.codigo_asignacion_jurado');
+				$query->join('core.registro_fase_usuario', 'registro_fase_usuario.codigo_registro_fase_usuario', '=', 'asignacion_jurado.codigo_registro_fase_usuario');
+				$query->where('registro_fase_usuario.codigo_usuario', $user);
+				$query->where('resultado_evaluacion_emprendimiento.codigo_evaluacion_emprendimiento', 10);
+				$query->where('item_evaluacion_emprendimiento.codigo_grupo_item_eval', GrupoItemEval::getGroup('market'));
+				return round( ( ($query->sum('valor_opc_eval_pregunta') / 3) / 25) * 100);
+		    break;
+
+		    case GrupoItemEval::getGroup('product'):
+		    	$query = ResultadoEvaluation::query();
+		        $query->join('core.evaluacion_item_emprendimiento', 'evaluacion_item_emprendimiento.codigo_resultado_evaluacion', '=', 'resultado_evaluacion_emprendimiento.codigo_resultado_evaluacion');
+		        $query->join('core.item_evaluacion_emprendimiento', 'evaluacion_item_emprendimiento.codigo_item_evaluacion', '=', 'item_evaluacion_emprendimiento.codigo_item_evaluacion');
+		        $query->join('core.opc_eval_pregunta', 'opc_eval_pregunta.codigo_opc_eval_pregunta', '=', 'evaluacion_item_emprendimiento.valor_evaluacion_item');
+		        $query->join('core.asignacion_jurado', 'asignacion_jurado.codigo_asignacion_jurado', '=', 'resultado_evaluacion_emprendimiento.codigo_asignacion_jurado');
+				$query->join('core.registro_fase_usuario', 'registro_fase_usuario.codigo_registro_fase_usuario', '=', 'asignacion_jurado.codigo_registro_fase_usuario');
+				$query->where('registro_fase_usuario.codigo_usuario', $user);
+				$query->where('resultado_evaluacion_emprendimiento.codigo_evaluacion_emprendimiento', 10);
+				$query->where('item_evaluacion_emprendimiento.codigo_grupo_item_eval', GrupoItemEval::getGroup('product'));
+				return round( ( ($query->sum('valor_opc_eval_pregunta') / 3) / 25) * 100);
+		    break;
+
+		    case GrupoItemEval::getGroup('productive_chains'):
+		    	$query = ResultadoEvaluation::query();
+		        $query->join('core.evaluacion_item_emprendimiento', 'evaluacion_item_emprendimiento.codigo_resultado_evaluacion', '=', 'resultado_evaluacion_emprendimiento.codigo_resultado_evaluacion');
+		        $query->join('core.item_evaluacion_emprendimiento', 'evaluacion_item_emprendimiento.codigo_item_evaluacion', '=', 'item_evaluacion_emprendimiento.codigo_item_evaluacion');
+		        $query->join('core.opc_eval_pregunta', 'opc_eval_pregunta.codigo_opc_eval_pregunta', '=', 'evaluacion_item_emprendimiento.valor_evaluacion_item');
+		        $query->join('core.asignacion_jurado', 'asignacion_jurado.codigo_asignacion_jurado', '=', 'resultado_evaluacion_emprendimiento.codigo_asignacion_jurado');
+				$query->join('core.registro_fase_usuario', 'registro_fase_usuario.codigo_registro_fase_usuario', '=', 'asignacion_jurado.codigo_registro_fase_usuario');
+				$query->where('registro_fase_usuario.codigo_usuario', $user);
+				$query->where('resultado_evaluacion_emprendimiento.codigo_evaluacion_emprendimiento', 10);
+				$query->where('item_evaluacion_emprendimiento.codigo_grupo_item_eval', GrupoItemEval::getGroup('productive_chains'));
+				return round( ( ($query->sum('valor_opc_eval_pregunta') / 3) / 10) * 100);
+		    break;
+
+			default:
+				return null;
+			break;
+		endswitch;
+	}
 }

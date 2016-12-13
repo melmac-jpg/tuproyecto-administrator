@@ -80,7 +80,6 @@ class ResultadoEvaluation extends Model
 		$object->observaciones_registro_fase_usuario = $result->observaciones_registro_fase_usuario;
 		$object->documentado = $result->documentado;
 
-
 		// Get Items Evatualition
 		$query = ItemEvaluacionEmprendimiento::query();
 		$query->select('item_evaluacion_emprendimiento.codigo_grupo_item_eval','grupo_item_eval.nombre_grupo_item_eval', 'item_evaluacion_emprendimiento.codigo_item_evaluacion', 'item_evaluacion_emprendimiento.codigo_tipo_evaluacion_item','item_evaluacion_emprendimiento.codigo_grup_opc_eval_pregunta', 'item_evaluacion_emprendimiento.nombre_item_evaluacion', 'nombre_grup_opc_eval_pregunta');
@@ -93,12 +92,19 @@ class ResultadoEvaluation extends Model
 
 		// Groups Item Evaluation
 		$query = GrupoItemEval::query();
-		$query->select('item_evaluacion_emprendimiento.codigo_grupo_item_eval','nombre_grupo_item_eval', 'promedio_conmutado');
+		$query->select('texto_comentario_documentador','item_evaluacion_emprendimiento.codigo_grupo_item_eval','nombre_grupo_item_eval', 'promedio_conmutado');
 		$query->join('core.item_evaluacion_emprendimiento', 'grupo_item_eval.codigo_grupo_item_eval', '=', 'item_evaluacion_emprendimiento.codigo_grupo_item_eval');
+
+		$query->leftjoin('core.comen_documentador', function($join) use($result){
+			$join->on('comen_documentador.codigo_grupo_item_eval', '=', 'grupo_item_eval.codigo_grupo_item_eval')
+				->where('comen_documentador.codigo_estado', '=', Estado::getState('active'))
+				->where('comen_documentador.codigo_registro_fase_usuario', '=', $result->codigo_registro_fase_usuario);
+        });
+
 		$query->where('codigo_evaluacion_emprendimiento', $result->codigo_evaluacion_emprendimiento);
 		$query->where('item_evaluacion_emprendimiento.codigo_estado', Estado::getState('active'));
 		$query->orderBy('grupo_item_eval.orden_grupo_item_eval','asc');
-		$query->groupBy('grupo_item_eval.codigo_grupo_item_eval','item_evaluacion_emprendimiento.codigo_grupo_item_eval','nombre_grupo_item_eval');
+		$query->groupBy('grupo_item_eval.codigo_grupo_item_eval','item_evaluacion_emprendimiento.codigo_grupo_item_eval','nombre_grupo_item_eval','texto_comentario_documentador');
 		$groups = $query->get();
 
 		$query = EvaluacionItemEmprendimiento::query();
@@ -119,11 +125,44 @@ class ResultadoEvaluation extends Model
 		$experts = $query->get();
 		$object->experts = $experts;
 
+
+		$object->promedio_total = 0;
+		$object->llaves_acceso = 0;
 		$groupsItem = [];
 		foreach ($groups as $group) {
 			$itemgroup = new \stdClass();
 			$itemgroup->codigo_grupo_item_eval = $group->codigo_grupo_item_eval;
 			$itemgroup->nombre_grupo_item_eval = $group->nombre_grupo_item_eval;
+			$itemgroup->texto_comentario_documentador = $group->texto_comentario_documentador;
+			$promedio_grupo = GrupoItemEval::generalAverageGroup($group, $result->codigo_usuario);
+			$itemgroup->promedio_total_grupo = sprintf('%s %s', $promedio_grupo, '%');;
+
+			if( in_array($group->codigo_grupo_item_eval, [GrupoItemEval::getGroup('enterprising_team')]) ) {
+				$object->promedio_total += ( ($promedio_grupo / 100) * 40);
+			}elseif ( in_array($group->codigo_grupo_item_eval, [GrupoItemEval::getGroup('market'), GrupoItemEval::getGroup('product')]) ) {
+				$object->promedio_total += ( ($promedio_grupo / 100) * 25);
+			}elseif ( in_array($group->codigo_grupo_item_eval, [GrupoItemEval::getGroup('productive_chains')]) ) {
+				$object->promedio_total += ( ($promedio_grupo / 100) * 10);
+			}
+
+			// Calificación
+			$itemgroup->totales = [];
+			foreach ($experts as $expert) {
+				$valort_experto = 0;
+
+				$itemt = new \stdClass();
+				$itemt->codigo_usuario = $expert->codigo_usuario;
+				$itemt->valor_experto = sprintf('%s %s', GrupoItemEval::averageGroup($group, $result->codigo_usuario, $expert->codigo_usuario), '%');
+				$itemgroup->totales[] = $itemt;
+			}
+
+			// Llaves de acceso
+			if($promedio_grupo >= 70){
+				if( in_array($group->codigo_grupo_item_eval, [GrupoItemEval::getGroup('enterprising_team'), GrupoItemEval::getGroup('market'), GrupoItemEval::getGroup('product')]) ) {
+					$object->llaves_acceso += 20000000;
+				}
+			}
+
 			$itemgroup->items = [];
 			$groupoc = [];
 			$itemsEval = $arItems->where('codigo_grupo_item_eval', $group->codigo_grupo_item_eval);
@@ -135,30 +174,40 @@ class ResultadoEvaluation extends Model
 					$item->codigo_tipo_evaluacion_item = $itemeval->codigo_tipo_evaluacion_item;
 					$item->codigo_grup_opc_eval_pregunta = $itemeval->codigo_grup_opc_eval_pregunta;
 					$item->nombre_grup_opc_eval_pregunta = $itemeval->nombre_grup_opc_eval_pregunta;
+
+					// Porcentajes
+					foreach ($experts as $expert) {
+						unset($calification);
+
+						$itemx = new \stdClass();
+						$itemx->codigo_usuario = $expert->codigo_usuario;
+						$calification = $califications->where('codigo_usuario', $expert->codigo_usuario)->where('codigo_item_evaluacion', $itemeval->codigo_item_evaluacion)->where('codigo_grupo_item_eval', $group->codigo_grupo_item_eval)->first();
+						$valor_experto = 0;
+						if($calification instanceof EvaluacionItemEmprendimiento) {
+							if( in_array($group->codigo_grupo_item_eval, [GrupoItemEval::getGroup('enterprising_team')]) ) {
+								$valor_experto = round(($calification->valor_opc_eval_pregunta * 100) / 8);
+							}elseif ( in_array($group->codigo_grupo_item_eval, [GrupoItemEval::getGroup('market')]) ) {
+								$valor_experto = round(($calification->valor_opc_eval_pregunta * 100) / 8.33);
+							}elseif ( in_array($group->codigo_grupo_item_eval, [GrupoItemEval::getGroup('product')]) ) {
+								$valor_experto = round(($calification->valor_opc_eval_pregunta * 100) / 6.25);
+							}elseif ( in_array($group->codigo_grupo_item_eval, [GrupoItemEval::getGroup('productive_chains')]) ) {
+								$valor_experto = round(($calification->valor_opc_eval_pregunta * 100) / 10);
+							}
+						}
+						$itemx->valor_experto = "$valor_experto %";
+						$item->answers[] = $itemx;
+					}
+
 					// Add item
 					$groupoc[] = $item;
 				}
 			}
-
-			// Calificación
-			foreach ($experts as $expert) {
-				unset($calification);
-
-				$item = new \stdClass();
-				$item->codigo_usuario = $expert->codigo_usuario;
-
-				$calification = $califications->where('codigo_usuario', $expert->codigo_usuario)->where('codigo_item_evaluacion', $itemeval->codigo_item_evaluacion)->first();
-				// dd($calification);
-				$item->valor_experto = $calification instanceof EvaluacionItemEmprendimiento ? $calification->valor_opc_eval_pregunta : 0;
-				$itemgroup->answers[] = $item;
-			}
-
 			$itemgroup->items = $groupoc;
 			// Add itemgroup
 			$groupsItem[] = $itemgroup;
 		}
-
 		$object->grupos = $groupsItem;
+		$object->llaves_acceso = number_format($object->llaves_acceso, 0,'.',',');
 
 		return $object;
    	}
