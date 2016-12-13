@@ -159,19 +159,19 @@
 					                  <div class="table-responsive">
 					                     <table class="table table-striped jambo_table bulk_action" ><!-- data table table-striped no-margin-->
 		                                 <thead>
-														<tr>
-															<% if( codigo_orientacion_convocatoria == window._tp.orientationProgram['entity']) {  %>
-															<th>Nombre proyecto</th>
-															<% } %>
-															<th>Nombre usuario</th>
-															<th>Correo</th>
-															<th>Registro</th>
-															<th>Puntaje</th>
-															<th>&nbsp;</th>
-															<th>&nbsp;</th>
-															<th>&nbsp;</th>
-															<th>&nbsp;</th>
-														</tr>
+												<tr>
+													<% if( codigo_orientacion_convocatoria == window._tp.orientationProgram['entity']) {  %>
+													<th>Nombre proyecto</th>
+													<% } %>
+													<th>Nombre usuario</th>
+													<th>Correo</th>
+													<th>Registro</th>
+													<th>Puntaje</th>
+													<th>&nbsp;</th>
+													<th>&nbsp;</th>
+													<th>&nbsp;</th>
+													<th>&nbsp;</th>
+												</tr>
 		                                 </thead>
 			                               @include('public.noresults', ['message' => 'No hay Inscritos'])
 													<tbody >

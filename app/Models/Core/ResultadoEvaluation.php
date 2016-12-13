@@ -115,6 +115,7 @@ class ResultadoEvaluation extends Model
 		$query->join('core.asignacion_jurado', 'asignacion_jurado.codigo_asignacion_jurado', '=', 'resultado_evaluacion_emprendimiento.codigo_asignacion_jurado');
 		$query->join('core.registro_fase_usuario', 'registro_fase_usuario.codigo_registro_fase_usuario', '=', 'asignacion_jurado.codigo_registro_fase_usuario');
 		$query->where('resultado_evaluacion_emprendimiento.codigo_evaluacion_emprendimiento', $result->codigo_evaluacion_emprendimiento);
+		$query->where('registro_fase_usuario.codigo_usuario', $result->codigo_usuario);
 		$califications = $query->get();
 
 		$query = AsignacionJurado::query();
