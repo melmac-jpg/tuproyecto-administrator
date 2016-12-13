@@ -267,7 +267,7 @@
 												<th colspan="100%" class="text-center">Totalidad componentes evaluados</th>
 											</tr>
 											<tr>
-												<th class="text-left"><h4><%- Math.ceil(promedio_total) %>%</h4></th>
+												<th class="text-left"><h4><%- Math.round(promedio_total) %>%</h4></th>
 												<th class="text-center">TOTAL</th>
 												<% _.each(experts, function(expert){%>
 													<th class="text-center"><%- expert.nombre_usuario %></th>
