@@ -251,6 +251,11 @@
                 	<div class="clearfix"></div>
                 </div>
 	            <div class="x_content">
+	            	<div class="form-group">
+	                	<div class="col-md-12 col-sm-12 col-xs-12">
+	                		<h3 class="text-center"><%- nombre_usuario %></h3>
+	                	</div>
+	                </div>
 	            	{!! Form::open(array('route' => null,'id' => 'form-documenter', 'class' =>'form-horizontal form-label-left')) !!}
 	            		<div class="form-group">
 	            			<label class="control-label col-md-1" for=""></label>
