@@ -1,4 +1,4 @@
-<?php
+    <?php
 
 namespace App\Http\Controllers\Auth;
 
@@ -70,7 +70,7 @@ class AuthController extends Controller
             $user = Usuario::whereRaw("trim(lower(correo_electronico)) = trim(lower('{$request->correo_electronico}'))")
                 ->whereRaw("trim(lower(correo_electronico)) != ''")->whereNotNull('correo_electronico')->first();
             if($user instanceof Usuario) {
-                if($user->hasRole('admin')) {
+                if($user->hasRole(['admin', 'documentador'])) {
 
                     if (Auth::attempt($credentials, $request->has('remember'))) {
                         return $this->handleUserWasAuthenticated($request, $throttles);
