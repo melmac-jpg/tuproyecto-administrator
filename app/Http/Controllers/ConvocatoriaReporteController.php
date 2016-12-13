@@ -98,7 +98,11 @@ class ConvocatoriaReporteController extends Controller
             $matriz = [];
             $header = [];
             $header[] = 'Número';
+            $header[] = 'Email';
+            $header[] = 'Usuario';
             $header[] = 'Proyecto / Empresa';
+            $header[] = 'Tipo';
+            $header[] = 'Nit';
             $header[] = 'Fecha registro';
 
             foreach ($arQuestions as $question) {
@@ -305,7 +309,11 @@ class ConvocatoriaReporteController extends Controller
 
                 unset($record);
                 $record[] = $item;
+                $record[] = $usuario->correo_electronico;
+                $record[] = $usuario->nombre_usuario;
                 $record[] = $usuario->nombre_proyecto;
+                $record[] = $usuario->nombre_clase_emprendimiento;
+                $record[] = $usuario->nit;
                 $record[] = $usuario->fecha_registro_fase_usuario.' '.$usuario->hora_registro_fase_usuario;
 
                 // Questions Survey

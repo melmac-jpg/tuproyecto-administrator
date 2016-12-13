@@ -203,26 +203,31 @@
 		<td><%- correo_electronico %></td>
 		<td><%- fecha_registro %> <%- hora_registro_fase_usuario %></td>
 		<td><%- total_evaluation %></td>
-		<td>
-			<div id="buttons-turn">
-			{{-- Render buttoms--}}
-			</div>
-		</td>
-		<td>
-			<a href="<%- window.Misc.urlPlatform('encuesta/revision/'+url_encuesta+'/'+codigo_usuario) %>" title="Ver aplicación" class="btn btn-default btn-xs" target="blank">
-				<i class="fa fa-file-text"></i>
-			</a>
-		</td>
-		<td>
-			<a href="<%- window.Misc.urlPlatform('proyecto/'+nickname_usuario+'/convocatorias') %>" title="Ver resultado" class="btn btn-default btn-xs" target="blank">
-				<i class="fa fa-tachometer"></i>
-			</a>
-		</td>
-		<td>
-			<% if( codigo_fase == window._tp.getPhases['two_challenge']) {  %>
-					<a href="<%= window.Misc.urlFull(Route.route('convocatoria.fase.documentador.show', {'documentador': codigo_registro_fase_usuario}))%>" class="btn btn-default btn-sm" target="_blank" >documentador</a>
-			<% } %>
-		</td>
+
+		@if(Auth::user()->hasRole('admin'))
+			<td>
+				<div id="buttons-turn">
+				{{-- Render buttoms--}}
+				</div>
+			</td>
+			<td>
+				<a href="<%- window.Misc.urlPlatform('encuesta/revision/'+url_encuesta+'/'+codigo_usuario) %>" title="Ver aplicación" class="btn btn-default btn-xs" target="blank">
+					<i class="fa fa-file-text"></i>
+				</a>
+			</td>
+			<td>
+				<a href="<%- window.Misc.urlPlatform('proyecto/'+nickname_usuario+'/convocatorias') %>" title="Ver resultado" class="btn btn-default btn-xs" target="blank">
+					<i class="fa fa-tachometer"></i>
+				</a>
+			</td>
+		@endif	
+		@if(Auth::user()->hasRole(['admin', 'documentador']))
+			<td>
+				<% if( codigo_fase == window._tp.getPhases['two_challenge']) {  %>
+						<a href="<%= window.Misc.urlFull(Route.route('convocatoria.fase.documentador.show', {'documentador': codigo_registro_fase_usuario}))%>" class="btn btn-default btn-sm" target="_blank" >documentador</a>
+				<% } %>
+			</td>
+		@endif	
 	</script>
 
 	{{-- Buttons turn --}}
