@@ -148,7 +148,9 @@
 					                        <div class="col-md-7 col-md-offset-5">
 					                          	<button type="submit" class="btn btn-default data-filter btn-sm"> Buscar</button>
 							                	<button type="button" class="btn btn-default data-clean btn-sm"> Limpiar</button>
-							                	<button type="button" class="btn btn-success data-export btn-sm"> Exportar</button>
+							                	@if(Auth::user()->hasRole('admin'))
+							                		<button type="button" class="btn btn-success data-export btn-sm"> Exportar</button>
+								           		@endif
 								            </div>
 									        {!! Form::close() !!}
 								    		</div>
