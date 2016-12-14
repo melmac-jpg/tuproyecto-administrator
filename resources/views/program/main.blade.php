@@ -400,9 +400,14 @@
 		                  	</div>
 	                  	</div>
 
-	                  	<div class="col-md-7 col-md-offset-5">
-	                      	<button type="submit" class="btn btn-default data-filter btn-sm"> <%- documentado ? 'Editar' : 'Guardar' %></button>
-			            </div>
+	                  	<div class="form-group">
+							<div class="col-md-2 col-md-offset-4">
+		                      	<button type="submit" class="btn btn-block btn-success data-filter">Guardar</button>
+							</div>
+							<div class="col-md-2">
+								<a href="{{ route('documentador.exportar') }}" class="btn btn-block btn-primary"><i class="fa fa-download"></i> Generar PDF</a>
+							</div>
+						</div>
 
 		            {!! Form::close() !!}
 	            </div>

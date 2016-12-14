@@ -8,9 +8,9 @@ use App\Http\Requests;
 use App\Http\Controllers\Controller;
 
 use TuProyecto;
-use DB, Lang, App, Log;
+use DB, Lang, App, Log, View;
 use App\Models\Core\RegistroFaseUsuario, App\Models\Core\Estado, App\Models\Core\CategoriaProducto, App\Models\Core\RecomProductoEval, App\Models\Core\ResultadoEvaluation, App\Models\Core\GrupoItemEval, App\Models\Core\ComenDocumentador;
- 
+
 class DocumentadorController extends Controller
 {
     /**
@@ -41,7 +41,7 @@ class DocumentadorController extends Controller
      */
     public function store(Request $request)
     {
-        // 
+        //
     }
 
     /**
@@ -165,5 +165,19 @@ class DocumentadorController extends Controller
     public function destroy($id)
     {
         //
+    }
+
+    /**
+     * Export pdf the specified resource.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function exportar($id)
+    {
+        // Export pdf
+        $pdf = App::make('dompdf.wrapper');
+        $pdf->loadHTML(View::make('reports.program.innpulsa.registrofase')->render());
+        return $pdf->download(sprintf('%s.pdf', 'documentador'));
     }
 }

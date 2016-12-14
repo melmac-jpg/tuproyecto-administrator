@@ -74,14 +74,16 @@
 				</tr>
 			</thead>
 		</table>
-		<table class="global">
-			<thead>
-				<tr>
-					<td class="title">{{ $title }}</td>
-				</tr>
-			</thead>
-		</table>
-		<br/>
+		@if(isset($title))
+			<table class="global">
+				<thead>
+					<tr>
+						<td class="title">{{ $title }}</td>
+					</tr>
+				</thead>
+			</table>
+			<br/>
+		@endif
 
 		@yield('content')
 	</body>

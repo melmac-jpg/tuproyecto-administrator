@@ -41,6 +41,10 @@ Route::group(['middleware' => 'auth'], function()
 	{
 		Route::group(['prefix' => 'fase'], function()
 		{
+			Route::group(['prefix' => 'documentador'], function()
+			{
+				Route::get('exportar/{fase}', ['as' => 'documentador.exportar', 'uses' => 'DocumentadorController@exportar']);
+			});
 			Route::resource('documentador', 'DocumentadorController', ['only' => ['index', 'show', 'update']]);
 		});
 		Route::resource('fase', 'FaseController', ['only' => ['index']]);
@@ -59,42 +63,10 @@ Route::group(['middleware' => 'auth'], function()
 	});
 	Route::resource('evaluacion', 'EvaluacionEmprendimientoController', ['only' => ['index', 'show']]);
 
-	/*
-	| Prefix Survey
-	*/
-	Route::group(['prefix' => 'encuesta'], function()
-	{
-		// 
-	});
 	Route::resource('encuesta', 'EncuestaController', ['only' => ['index', 'show']]);
-
-	/*
-	| Prefix Article
-	*/
-	Route::group(['prefix' => 'contenido'], function()
-	{
-		// 
-	});
 	Route::resource('contenido', 'ContenidoController', ['only' => ['index', 'create', 'store']]);
-
-	/*
-	| Prefix Category Product
-	*/
-	Route::group(['prefix' => 'categoriaproducto'], function()
-	{
-		// 
-	});
 	Route::resource('categoriaproducto', 'CategoriaProductoController', ['only' => ['index']]);
-
-	/*
-	| Prefix Resultado Evaluación
-	*/
-	Route::group(['prefix' => 'resultadoevaluacion'], function()
-	{
-		// 
-	});
 	Route::resource('resultadoevaluacion', 'ResultadoEvaluacionController', ['only' => ['index']]);
-
 
 	/*
 	| Prefix File
