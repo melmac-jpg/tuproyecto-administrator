@@ -10,6 +10,8 @@ use Tuproyecto;
 
 use App\Models\Core\Estado, App\Models\Core\GrupoItemEval;
 
+use Illuminate\Support\Collection as Collection;
+
 use App\Models\Seguridad\Usuario;
 
 class ResultadoEvaluation extends Model
@@ -129,7 +131,7 @@ class ResultadoEvaluation extends Model
 
 		$object->promedio_total = 0;
 		$object->llaves_acceso = 0;
-		$groupsItem = [];
+		$groupsItem = collect([]);
 		foreach ($groups as $group) {
 			$itemgroup = new \stdClass();
 			$itemgroup->codigo_grupo_item_eval = $group->codigo_grupo_item_eval;

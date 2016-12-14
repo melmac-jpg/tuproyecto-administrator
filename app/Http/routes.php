@@ -43,7 +43,7 @@ Route::group(['middleware' => 'auth'], function()
 		{
 			Route::group(['prefix' => 'documentador'], function()
 			{
-				Route::get('exportar/{fase}', ['as' => 'documentador.exportar', 'uses' => 'DocumentadorController@exportar']);
+				Route::get('exportar/{register}', ['as' => 'documentador.exportar', 'uses' => 'DocumentadorController@exportar']);
 			});
 			Route::resource('documentador', 'DocumentadorController', ['only' => ['index', 'show', 'update']]);
 		});

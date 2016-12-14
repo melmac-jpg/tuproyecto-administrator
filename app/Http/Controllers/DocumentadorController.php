@@ -175,9 +175,27 @@ class DocumentadorController extends Controller
      */
     public function exportar($id)
     {
+
+        // Decrypt src-params
+        list($codigo_registro_fase_usuario) = TuProyecto::decryptSrcParams($id);
+        if(!$codigo_registro_fase_usuario || !is_numeric($codigo_registro_fase_usuario)) {
+            abort(403);
+        }
+
+        $register = RegistroFaseUsuario::getRegisterPhase($codigo_registro_fase_usuario);
+        if(!$register instanceof RegistroFaseUsuario) {
+            abort(404);
+        }
+
+        $dataEval = ResultadoEvaluation::buildResultEvaluation($register);
+        $data = [];
+        $data['data'] = $dataEval;
+        $data['recommendation'] = ResultadoEvaluation::getResultEvaluations($dataEval->codigo_evaluacion_emprendimiento, $register);
+
         // Export pdf
         $pdf = App::make('dompdf.wrapper');
-        $pdf->loadHTML(View::make('reports.program.innpulsa.registrofase')->render());
+        $pdf->loadHTML(view('reports.program.innpulsa.registrofase', $data)->render());
+
         return $pdf->download(sprintf('%s.pdf', 'documentador'));
     }
 }

@@ -410,7 +410,7 @@
 		                      	<button type="submit" class="btn btn-block btn-success data-filter">Guardar</button>
 							</div>
 							<div class="col-md-2">
-								<a href="{{ route('documentador.exportar') }}" class="btn btn-block btn-primary"><i class="fa fa-download"></i> Generar PDF</a>
+								<a href="<%- window.Misc.urlFull(Route.route('documentador.exportar', {'register': codigo_registro_fase_usuario })) %>" class="btn btn-block btn-primary"><i class="fa fa-download"></i> Generar PDF</a>
 							</div>
 						</div>
 
