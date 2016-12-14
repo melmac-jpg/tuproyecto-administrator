@@ -42,13 +42,16 @@
 				text-align: left;
 			}
 
-			.title {
-				font-size: 18px;
+			.title{
+				font-size: 12px;
+				font-weight: bold;
 				text-align: center;
-				background: #2b4c7c;
-				color: #FFFFFF;
-				vertical-align: middle;
-				width: 20px
+			}
+
+			.company {
+				font-size: 16px;
+				font-weight: bold;
+				text-align: center;
 			}
 
 			.subtitle {
@@ -62,6 +65,23 @@
 			.currency {
 				text-align: right;
 			}
+
+			.rtable {
+				width: 100%;
+			}
+
+			.rtable th {
+				border: 1px solid black;
+				padding-left: 2px;
+			}
+
+			.rtable td, th {
+				height: 19px;
+			}
+
+			.rtable tr:nth-child(even) {
+				background-color: #f2f2f2
+			}
 		</style>
 	</head>
 	<body>
@@ -74,16 +94,21 @@
 				</tr>
 			</thead>
 		</table>
-		@if(isset($title))
-			<table class="global">
-				<thead>
+
+		<table class="global">
+			<thead>
+				<tr>
+					<td class="company">{{ session('institution')->nombre_institucion }}</td>
+				</tr>
+				@if(isset($title) && trim($title) != '')
 					<tr>
 						<td class="title">{{ $title }}</td>
 					</tr>
-				</thead>
-			</table>
-			<br/>
-		@endif
+				@endif
+			</thead>
+		</table>
+		<br/>
+
 
 		@yield('content')
 	</body>

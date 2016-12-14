@@ -191,6 +191,7 @@ class DocumentadorController extends Controller
         $data = [];
         $data['data'] = $dataEval;
         $data['categories'] = CategoriaProducto::getCategories($codigo_registro_fase_usuario);
+        $data['title'] = $dataEval->nombre_usuario;
         $data['recommendation'] = ResultadoEvaluation::getResultEvaluations($dataEval->codigo_evaluacion_emprendimiento, $register);
 
         // Export pdf
