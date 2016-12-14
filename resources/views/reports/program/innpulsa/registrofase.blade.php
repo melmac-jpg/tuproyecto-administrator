@@ -93,10 +93,29 @@
 	<table class="global" border="0" cellspacing="0" cellpadding="0">
 		<thead>
 			<tr>
-				<h3 class="text-center">{{ $data->llaves_acceso}}</h3>
-				<h3 class="text-center">Tipo llave de acceso</h3>
+				<th><h3 class="subtitle text-center">Tipo llave de acceso</h3></th>
+				<br>
+				<th><h3 class="subtitle text-center">{{ $data->llaves_acceso}}</h3></th>
 			</tr>
 		</thead>
+	</table>
+	<br/>
+
+	<table class="global" border="0" cellspacing="0" cellpadding="0">
+		<thead>
+			<tr>
+				<th><h3 class="text-center">Categorias de servicios especializados</h3></th>
+			</tr>
+		</thead>
+		<tbody>
+			@foreach($categories as $category)
+				@if($category->cod_categoria != '')
+					<tr>
+						<td>{{ $category->nombre_categoria_producto }}</td>	
+					</tr>
+ 				@endif
+			@endforeach
+		</tbody>
 	</table>
 	<br/>
 
