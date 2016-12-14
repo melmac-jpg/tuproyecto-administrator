@@ -1,20 +1,10 @@
 @extends('reports.layout', ['title' => isset($title) ? $title: ''])
 
 @section('content')
-
-	<table class="global" border="0" cellspacing="0" cellpadding="0">
+	<table class="rtable" border="0" cellspacing="0" cellpadding="0">
 		<thead>
 			<tr>
-				<td class="subtitle text-center"> {{ $data->nombre_usuario }}</td>
-			</tr>
-		</thead>
-	</table>
-	<br/>
-
-	<table class="global" border="0" cellspacing="0" cellpadding="0">
-		<thead>
-			<tr>
-				<th colspan="4" class="text-center">Totalidad componentes evaluados</th>
+				<th colspan="8" class="text-center">TOTALIDAD COMPONENTES EVALUADOS</th>
 			</tr>
 			<tr>
 				<th class="left" colspan="4"><h4> {{ round($data->promedio_total) }}%</h4></th>
@@ -30,7 +20,7 @@
 					<th class="left" colspan="4">{{ $group->nombre_grupo_item_eval}}</th>
 					<th class="center">{{ $group->promedio_total_grupo}}</th>
 					@foreach($group->totales as $total)
-						<th class="center">{{ $total->valor_experto }}</th>
+						<th class="right">{{ $total->valor_experto }}</th>
 					@endforeach
 			    </tr>
 			    @foreach($group->items as $item)
@@ -40,7 +30,7 @@
 						</td>
 						@foreach($item->answers as $answer)
 							<td class="right">{{ $answer->valor_experto}}</td>
-						@endforeach		
+						@endforeach
 					</tr>
 				@endforeach
 			@endforeach
@@ -48,10 +38,10 @@
 	</table>
 	<br/>
 
-	<table class="global" border="0" cellspacing="0" cellpadding="0">
+	<table class="rtable" border="0" cellspacing="0" cellpadding="0">
 		<thead>
 			<tr>
-				<th colspan="2" class="text-center">Recomendaciones sugeridas por los evaluadores</th>
+				<th colspan="2" class="text-center">RECOMENDACIONES SUGERIDAS POR LOS EVALUADORES</th>
 			</tr>
 			<tr>
 				<th>Evaluador</th>
@@ -61,18 +51,18 @@
 		<tbody>
 			@foreach($recommendation as $comment)
 				<tr>
-					<td colspan="2">{{ $comment->nombre_usuario }}</td>
-					<td>{{ $comment->comentario_resultado_evaluacion }}</td>	
+					<td>{{ $comment->nombre_usuario }}</td>
+					<td>{{ $comment->comentario_resultado_evaluacion }}</td>
 				</tr>
 			@endforeach
 		</tbody>
 	</table>
 	<br/>
 
-	<table class="global" border="0" cellspacing="0" cellpadding="0">
+	<table class="rtable" border="0" cellspacing="0" cellpadding="0">
 		<thead>
 			<tr>
-				<th colspan="2" class="text-center">Comentarios</th>
+				<th colspan="2" class="text-center">COMENTARIOS</th>
 			</tr>
 			<tr>
 				<th>Evaluador</th>
@@ -83,14 +73,14 @@
 			@foreach($data->grupos as $group)
 				<tr>
 					<td>{{ $group->nombre_grupo_item_eval }}</td>
-					<td>{{ $group->texto_comentario_documentador }}</td>	
+					<td>{{ $group->texto_comentario_documentador }}</td>
 				</tr>
 			@endforeach
 		</tbody>
 	</table>
 	<br/>
 
-	<table class="global" border="0" cellspacing="0" cellpadding="0">
+	<table class="rtable" border="0" cellspacing="0" cellpadding="0">
 		<thead>
 			<tr>
 				<h3 class="text-center">{{ $data->llaves_acceso}}</h3>

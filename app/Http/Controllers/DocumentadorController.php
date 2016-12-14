@@ -190,6 +190,7 @@ class DocumentadorController extends Controller
         $dataEval = ResultadoEvaluation::buildResultEvaluation($register);
         $data = [];
         $data['data'] = $dataEval;
+        $data['title'] = $dataEval->nombre_usuario;
         $data['recommendation'] = ResultadoEvaluation::getResultEvaluations($dataEval->codigo_evaluacion_emprendimiento, $register);
 
         // Export pdf
