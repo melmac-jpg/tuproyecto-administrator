@@ -21,6 +21,24 @@ class CategoriaProducto extends Model
 
 	public $timestamps = false;
 
+	public static function getCategorylist()
+    {
+        $cache = sprintf('_%s_%s', 'categories_product_list', session('institution')->codigo_institucion);
+        if (Cache::has($cache)) {
+            return Cache::get($cache);    
+        }
+        return Cache::rememberForever($cache, function() {
+            $query = CategoriaProducto::query();
+            $query->select('categoria_producto_insti.codigo_categoria_prod_insti', 'nombre_categoria_producto');
+            $query->join('core.categoria_producto_insti', function($join) {
+                $join->on('categoria_producto.codigo_categoria_producto', '=', 'categoria_producto_insti.codigo_categoria_producto')
+                    ->where('categoria_producto_insti.codigo_institucion', '=', session('institution')->codigo_institucion)
+                    ->where('categoria_producto_insti.codigo_estado', '=', Estado::getState('active'));
+            }); 
+            $query->orderby('nombre_categoria_producto','asc');
+            return $query->get();
+        });
+    }
 
 	public static function getCategories($register = null)
     {

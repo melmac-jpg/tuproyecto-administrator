@@ -192,9 +192,9 @@ class AsignacionJuradoController extends Controller
                 $item++;
             }
 
-            Excel::create("Asignamientos", function($excel) use($header, $data)
+            Excel::create("Asignaciones", function($excel) use($header, $data)
             {
-                $excel->sheet('Asignamientos', function($sheet) use($header, $data)
+                $excel->sheet('Asignaciones', function($sheet) use($header, $data)
                 {
                     // Titles
                     $sheet->appendRow($header);

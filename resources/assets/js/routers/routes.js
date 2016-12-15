@@ -19,7 +19,8 @@ app || (app = {});
             'contenido/create': 'getArticleCreate',
             'evaluacion(/)': 'getEvaluationMain',
             'evaluacion/asignacion': 'getAssignment',
-            'evaluacion/:evaluacion(?*queryString)': 'getEvaluation'
+            'evaluacion/:evaluacion(?*queryString)': 'getEvaluation',
+            'marketplace(/)': 'getProductMain'
         },
 
         /**
@@ -39,6 +40,9 @@ app || (app = {});
 
             /*Assignment Resources*/
             this.evaluationAssignmentList = new app.EvaluationAssignmentList();
+            
+            /*Product Resources*/
+            this.productList = new app.ProductList();
         },
  
         /** 
@@ -237,6 +241,23 @@ app || (app = {});
             // Render list assignment
             this.assignmentListView.render();
             this.assignmentListView.trigger('getdata');
+        },  
+
+        /**
+        * get product for marketplace
+        */
+        getProductMain : function() {
+
+            if ( this.MarketplaceListView instanceof Backbone.View ){
+                this.MarketplaceListView.stopListening();
+                this.MarketplaceListView.undelegateEvents();
+            }
+
+            this.MarketplaceListView = new app.MarketplaceListView( {collection:this.productList} );
+
+            // Render list program
+            this.MarketplaceListView.render();
+            this.MarketplaceListView.trigger('getdata');
         }
 
     }) );

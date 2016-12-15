@@ -3,6 +3,7 @@
 namespace App\Models\Core;
 
 use Illuminate\Database\Eloquent\Model;
+use Validator, Input, Auth, DB, Lang, App, URL, Request, Cache;
 
 class Estado extends Model
 {
@@ -32,5 +33,20 @@ class Estado extends Model
  		    case 'pendinginstitution': return 18;
 			default: return 'Not state identified';
 		endswitch;
+    }
+
+    public static function getStatelist()
+    {
+        $cache = sprintf('_%s_%s', 'state_list', session('institution')->codigo_institucion);
+        if (Cache::has($cache)) {
+            return Cache::get($cache);    
+        }
+        return Cache::rememberForever($cache, function() {
+            $query = Estado::query();
+            $query->select('codigo_estado', 'nombre_estado');
+            $query->whereIn('codigo_estado', ['3','6','7','8','9','11','12','13','14']);
+            $query->orderby('nombre_estado','asc');
+            return $query->get();
+        });
     }
 }

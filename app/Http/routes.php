@@ -79,4 +79,13 @@ Route::group(['middleware' => 'auth'], function()
 	{
 		Route::post('temp', ['as' => 'file.temp', 'uses' => 'FileController@temp']);
 	});
+
+	/*
+	| Prefix Marketplace
+	*/
+	Route::group(['prefix' => 'marketplace'], function()
+	{
+		Route::get('exportar', ['as' => 'marketplace.exportar', 'uses' => 'ProductoController@exportar']);
+	});
+	Route::resource('marketplace', 'ProductoController', ['only' => ['index']]);
 });
