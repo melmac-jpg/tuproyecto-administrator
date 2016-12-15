@@ -43,7 +43,7 @@ class RegistroFaseUsuario extends Model
         $participants = [];
         $query = RegistroFaseUsuario::query();
 
-        $query->select("fase.codigo_evaluacion_emprendimiento","observaciones_registro_fase_usuario", "registro_fase_usuario.codigo_registro_fase_usuario", "registro_fase_usuario.codigo_usuario", "fecha_registro_fase_usuario", "hora_registro_fase_usuario", "registro_fase_usuario.codigo_fase", "entity.nombre_usuario as nombre_entidad", "registro_fase_usuario.visualizacion_usuario", "convocatoria.codigo_convocatoria", "codigo_orientacion_convocatoria","entity.nickname_usuario", "person.correo_electronico as correo_electronico",
+        $query->select("fase.codigo_evaluacion_emprendimiento","observaciones_registro_fase_usuario", "registro_fase_usuario.codigo_registro_fase_usuario", "registro_fase_usuario.codigo_usuario", "fecha_registro_fase_usuario", "hora_registro_fase_usuario", "registro_fase_usuario.codigo_fase", "entity.nombre_usuario as nombre_entidad", "registro_fase_usuario.visualizacion_usuario", "convocatoria.codigo_convocatoria", "codigo_orientacion_convocatoria","entity.nickname_usuario", "person.correo_electronico as correo_electronico", 'url_encuesta', 'encuesta.codigo_encuesta',
 
             DB::raw('(CASE  WHEN observaciones_registro_fase_usuario IS NULL THEN false ELSE true END) as documentado'),
 
@@ -204,6 +204,8 @@ class RegistroFaseUsuario extends Model
                 ->where('convocatoria_institucion.codigo_institucion', '=', session('institution')->codigo_institucion)
                 ->where('convocatoria_institucion.codigo_estado', '=', Estado::getState('active'));
         });
+
+        $query->leftJoin('core.encuesta', 'convocatoria.codigo_encuesta', '=', 'encuesta.codigo_encuesta');
 
         if(Input::has('email')){
             $email = Input::get('email');

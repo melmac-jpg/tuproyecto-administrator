@@ -224,14 +224,14 @@
 					<i class="fa fa-tachometer"></i>
 				</a>
 			</td>
-		@endif	
+		@endif
 		@if(Auth::user()->hasRole(['admin', 'documentador']))
 			<td>
 				<% if( codigo_fase == window._tp.getPhases['two_challenge']) {  %>
 						<a href="<%= window.Misc.urlFull(Route.route('convocatoria.fase.documentador.show', {'documentador': codigo_registro_fase_usuario}))%>" class="btn btn-default btn-sm" target="_blank" >documentador</a>
 				<% } %>
 			</td>
-		@endif	
+		@endif
 	</script>
 
 	{{-- Buttons turn --}}
@@ -366,7 +366,7 @@
 										<tr>
 											<td class="text-left">General</td>
 											<td class="text-left">
-												<textarea class="resizable_textarea form-control" placeholder="Escriba su comentario" id="observaciones_registro_fase_usuario" name="observaciones_registro_fase_usuario" required><%-observaciones_registro_fase_usuario%></textarea>
+												<textarea class="resizable_textarea form-control" placeholder="Escriba su comentario" id="observaciones_registro_fase_usuario" name="observaciones_registro_fase_usuario"><%-observaciones_registro_fase_usuario%></textarea>
 											</td>
 										</tr>
 										</tbody>
@@ -410,12 +410,12 @@
 	                  	</div>
 
 	                  	<div class="form-group">
-							<div class="col-md-2 col-md-offset-4">
+							<div class="col-md-4 col-md-offset-4">
 		                      	<button type="submit" class="btn btn-block btn-success data-filter">Guardar</button>
 							</div>
-							<div class="col-md-2">
+							<!-- div class="col-md-2">
 								<a href="<%- window.Misc.urlFull(Route.route('documentador.exportar', {'register': codigo_registro_fase_usuario })) %>" class="btn btn-block btn-primary"><i class="fa fa-download"></i> Generar PDF</a>
-							</div>
+							</div -->
 						</div>
 
 		            {!! Form::close() !!}

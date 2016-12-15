@@ -91,6 +91,8 @@ class DocumentadorController extends Controller
     public function update(Request $request, $id)
     {
         if ($request->ajax()) {
+
+            DB::beginTransaction();
             try {
 
                 // Decrypt src-params
@@ -108,26 +110,32 @@ class DocumentadorController extends Controller
                 $registerPhase->save();
 
                 $groups = GrupoItemEval::select('nombre_grupo_item_eval', 'codigo_grupo_item_eval')->get();
-
-                ComenDocumentador::where('codigo_registro_fase_usuario', $registerPhase->codigo_registro_fase_usuario)->delete();
-
+            
                 foreach ($groups as $group) {
                     if($request->has("texto_comentario_documentador_$group->codigo_grupo_item_eval")) {
-                        // Coment Documenter
-                        $comentDoc = new ComenDocumentador;
-                        $comentDoc->codigo_registro_fase_usuario = $registerPhase->codigo_registro_fase_usuario;
-                        $comentDoc->codigo_grupo_item_eval = $group->codigo_grupo_item_eval;
-                        $comentDoc->codigo_estado = Estado::getState('active');
-                        $comentDoc->fecha_comentario_documentador = date('Y-m-d');
-                        $comentDoc->texto_comentario_documentador = $request->input('texto_comentario_documentador_'.$group->codigo_grupo_item_eval);
-                        $comentDoc->save();
+                        
+                        $comentDoc = ComenDocumentador::where('codigo_registro_fase_usuario', $registerPhase->codigo_registro_fase_usuario)->where('codigo_grupo_item_eval',$group->codigo_grupo_item_eval)->first();
+                        
+                        if($comentDoc instanceof ComenDocumentador) {
+                            // Update Coment Document
+                            ComenDocumentador::where('codigo_registro_fase_usuario', $registerPhase->codigo_registro_fase_usuario)->where('codigo_grupo_item_eval', $group->codigo_grupo_item_eval)
+                             ->update(['texto_comentario_documentador' => $request->input('texto_comentario_documentador_'.$group->codigo_grupo_item_eval), 'fecha_comentario_documentador' => date('Y-m-d')]);
+                        }else{
+                            // Coment Documenter
+                            $comentDoc = new ComenDocumentador();
+                            $comentDoc->codigo_registro_fase_usuario = $registerPhase->codigo_registro_fase_usuario;
+                            $comentDoc->codigo_grupo_item_eval = $group->codigo_grupo_item_eval;
+                            $comentDoc->codigo_estado = Estado::getState('active');                          
+                            $comentDoc->fecha_comentario_documentador = date('Y-m-d');
+                            $comentDoc->texto_comentario_documentador = $request->input('texto_comentario_documentador_'.$group->codigo_grupo_item_eval);
+                            $comentDoc->save();
+                        }
+
                     }
                 }
 
                 $items = CategoriaProducto::getCategories();
-
                 RecomProductoEval::where('codigo_registro_fase_usuario', $registerPhase->codigo_registro_fase_usuario)->delete();
-
                 foreach ($items as $item) {
                     if($request->has("codigo_categoria_producto_$item->codigo_categoria_producto")) {
 

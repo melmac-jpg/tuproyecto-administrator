@@ -87,6 +87,8 @@ class FaseUsuarioController extends Controller
     public function update(Request $request, $id)
     {
         if ($request->ajax()) {
+
+            DB::beginTransaction();
             try {
 
                 // Decrypt src-params
