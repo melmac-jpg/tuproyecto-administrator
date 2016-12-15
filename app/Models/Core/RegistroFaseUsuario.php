@@ -232,7 +232,7 @@ class RegistroFaseUsuario extends Model
             $scoring = Input::get('scoring');
             $query->whereRaw("
                 (CASE fase.codigo_fase WHEN 134 THEN (
-                        SELECT
+                    SELECT
                         SUM(
                             puntaje_opcion_encuesta +
                             (CASE WHEN (pregunta_encuesta.codigo_pregunta_encuesta = 1395 and respuesta_encuesta.codigo_opcion_encuesta = 1851)
@@ -416,7 +416,7 @@ class RegistroFaseUsuario extends Model
                 ->where('convocatoria_institucion.codigo_institucion', '=', session('institution')->codigo_institucion)
                 ->where('convocatoria_institucion.codigo_estado', '=', Estado::getState('active'));
         });
-        
+
         $query-> where('registro_fase_usuario.codigo_registro_fase_usuario', $registro);
         $query-> where('registro_fase_usuario.codigo_estado', Estado::getState('active'));
         $query-> where('convocatoria.codigo_estado', Estado::getState('active'));

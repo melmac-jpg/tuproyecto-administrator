@@ -231,8 +231,8 @@ class ConvocatoriaReporteController extends Controller
             $query-> where('convocatoria.codigo_estado', Estado::getState('active'));
             $query->orderBy('registro_fase_usuario.fecha_registro_fase_usuario','desc');
             $query->orderBy('registro_fase_usuario.hora_registro_fase_usuario','desc');
-            $usuarios = $query->limit(5)->get();
-            //$usuarios = $query->get();
+            // $usuarios = $query->limit(5)->get();
+            $usuarios = $query->get();
 
             // Preparar preguntas
             $survey = Encuesta::find($program->codigo_encuesta);
@@ -642,7 +642,7 @@ class ConvocatoriaReporteController extends Controller
      */
     public function update(Request $request, $id)
     {
-        // 
+        //
     }
 
     /**
