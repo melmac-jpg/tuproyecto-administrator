@@ -73,7 +73,6 @@ class ResultadoEvaluation extends Model
    	public static function buildResultEvaluation($result)
    	{
 		$object = new \stdClass();
-
 		$object->codigo_usuario = TuProyecto::encryptSrcParams([$result->codigo_usuario]);
         $object->codigo_registro_fase_usuario = TuProyecto::encryptSrcParams([$result->codigo_registro_fase_usuario]);
 		$object->nombre_usuario =  $result->nombre_usuario;
@@ -209,6 +208,7 @@ class ResultadoEvaluation extends Model
 			// Add itemgroup
 			$groupsItem[] = $itemgroup;
 		}
+		$object->llaves_acceso = $object->promedio_total >= 70 ? $object->llaves_acceso : 0;
 		$object->grupos = $groupsItem;
 		$object->llaves_acceso = number_format($object->llaves_acceso, 0,'.',',');
 

@@ -108,9 +108,7 @@ class DocumentadorController extends Controller
                 $registerPhase->save();
 
                 $groups = GrupoItemEval::select('nombre_grupo_item_eval', 'codigo_grupo_item_eval')->get();
-
                 ComenDocumentador::where('codigo_registro_fase_usuario', $registerPhase->codigo_registro_fase_usuario)->delete();
-
                 foreach ($groups as $group) {
                     if($request->has("texto_comentario_documentador_$group->codigo_grupo_item_eval")) {
                         // Coment Documenter
@@ -125,9 +123,7 @@ class DocumentadorController extends Controller
                 }
 
                 $items = CategoriaProducto::getCategories();
-
                 RecomProductoEval::where('codigo_registro_fase_usuario', $registerPhase->codigo_registro_fase_usuario)->delete();
-
                 foreach ($items as $item) {
                     if($request->has("codigo_categoria_producto_$item->codigo_categoria_producto")) {
 
