@@ -222,6 +222,10 @@ class RegistroFaseUsuario extends Model
             $query->where('registro_fase_usuario.codigo_fase', '=', Input::get('phase'));
         }
 
+        if(Input::has('emprendimiento')) {
+            $query->whereRaw("entity.nombre_usuario ilike '%".Input::get('emprendimiento')."%'");
+        }
+
         if(Input::has('sortby') && Input::has('scoring') )
         {
             $sortby = Input::get('sortby');

@@ -14,7 +14,8 @@ app || (app = {});
         tagName: 'ul',
         events: {
             'click .data-filter': 'onFilterAssignment',
-            'click .data-clean': 'onFilterClean'
+            'click .data-clean': 'onFilterClean',
+            'click .data-export': 'onFilterExport'
         },
         parameters: {
             evaluation: '',
@@ -118,6 +119,16 @@ app || (app = {});
 
             var dataFilter = window.Misc.formToJson(this.$formFilters);
             this.getFirstData(dataFilter);
+        },
+
+        /**
+        * on filter export
+        */
+        onFilterExport: function (e) {
+            e.preventDefault();
+            data = window.Misc.formToJson(this.$formFilters);
+            data.evaluation = this.parameters['evaluation'];
+            window.Misc.redirect( window.Misc.urlFull( Route.route( 'evaluacion.asignacion.exportar', data) ) );
         },
 
         /**

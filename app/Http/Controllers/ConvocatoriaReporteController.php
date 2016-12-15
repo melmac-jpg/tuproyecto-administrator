@@ -12,7 +12,7 @@ use Illuminate\Support\Collection as Collection;
 use Excel;
 use Custom\Innpulsa;
 use TuProyecto;
-use DB, Lang, App, Log, SendEmail, Response;
+use DB, Lang, App, Log, SendEmail, Response, Input;
 
 use App\Models\Core\Convocatoria, App\Models\Core\OrientacionConvocatoria, App\Models\Core\RespuestaEncuesta, App\Models\Core\SectorInteres, App\Models\Core\RegistroFaseUsuario, App\Models\Core\Estado, App\Models\Core\Fase, App\Models\Core\Encuesta, App\Models\Core\PreguntaEncuesta, App\Models\Core\OpcionPreguntaEncuesta, App\Models\Core\Ciudad, App\Models\Core\NivelEducacion;
 use App\Models\Seguridad\Usuario;
@@ -75,6 +75,10 @@ class ConvocatoriaReporteController extends Controller
 
             if($request->has('phase')){
                 $query->where('registro_fase_usuario.codigo_fase', '=', $request->phase);
+            }
+
+            if($request->has('emprendimiento')) {
+                $query->whereRaw("entity.nombre_usuario ilike '%".Input::get('emprendimiento')."%'");
             }
 
             if($request->has('sortby') && $request->has('scoring') )

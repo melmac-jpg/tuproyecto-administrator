@@ -16,7 +16,7 @@
 							<thead>
 								<tr class="headings">
 									<th class="column-title">Convocatoria</th>
-									<th class="column-title">Emprendimiento</th>
+									<th class="column-title">Evaluacion</th>
 									<th class="column-title text-center"># Asignados</th>
 									<th class="column-title text-center"># Evaluados</th>
 									<th class="column-title text-center" ># Pendientes</th>
@@ -65,21 +65,30 @@
 	                	<div id="evaluation-list-assignment">
                   			<div class="table-responsive">
 							  	<div class="well">
-					                {!! Form::open(array('route' => null,'id' => 'form-assignment-filter', 'class' =>'form-horizontal')) !!}
-				                        <div class="form-group">
-						                    <label class="control-label col-md-1" for="first-name">Evaluado</label>
-						                    <div class="col-md-3">
-						                      	<select id="evaluated" name="evaluated" class="choice-select form-control" tabindex="-1">
-						                            <option></option>
+					                {!! Form::open(array('route' => null,'id' => 'form-assignment-filter', 'class' =>'')) !!}
+						                <div class="row">
+							                <div class="col-md-4 col-sm-12 col-xs-12 form-group">
+									        	<label>Emprendimiento</label>
+									            <input type="text" id="emprendimiento" name="emprendimiento" class="form-control">
+									        </div>
+									        <div class="col-md-4 col-sm-12 col-xs-12 form-group">
+									        	<label>Email</label>
+									            <input type="text" id="email" name="email" class="form-control">
+									        </div>
+									        <div class="col-md-4 col-sm-12 col-xs-12 form-group">
+									            <label>Evaluado</label>
+									            <select id="evaluated" name="evaluated" class=" form-control" tabindex="-1">
+							                        <option value="">Selecciona una opción</option>
 						                            <option value="1">Si</option>
 						                            <option value="2">No</option>
 						                        </select>
-						                    </div>
-						                </div>
+									        </div>
+									    </div>
 				                        <input type="hidden" id="evaluation" name="evaluation" value="<%- codigo_evaluacion_emprendimiento %>">
 				                        <div class="col-md-7 col-md-offset-5">
 				                          	<button type="button" class="btn btn-default data-filter btn-sm"> Buscar</button>
 						                	<button type="button" class="btn btn-default data-clean btn-sm"> Limpiar</button>
+						                	<button type="button" class="btn btn-success data-export btn-sm"> Exportar</button>
 				                        </div>
 				                      	
 							        {!! Form::close() !!}
@@ -91,6 +100,7 @@
 		                                <tr>
 				                            <th>Emprendimiento</th>
 			                                <th>Evaluador</th>
+			                                <th>Correo electronico</th>
 			                                <th>Fecha asignación</th>
 			                                <th>Fecha evaluación</th>
 		                                </tr>
@@ -116,6 +126,7 @@
 	<script type="text/template" id="evaluation-assignment-item-tpl">
         <td><%- nombre_usuario_proyecto %></td>
         <td><%- nombre_usuario %></td>
+        <td><%- correo_electronico %></td>
         <td><%- fecha_asignacion_jurado %></td>
         <td><%- fecha_resultado_evaluacion%> <%-hora_resultado_evaluacion %></td>
 	</script>

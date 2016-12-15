@@ -105,8 +105,8 @@
 			                  </div>
 		                     <div role="tabpanel" class="tab-pane fade <%- dataFilter.tab == 'inscritos' ? 'active in' : '' %>" id="tab_inscritos" aria-labelledby="profile-tab">
                           		<div id="participant-list-program">
-								  			<div class="well">
-							               {!! Form::open(array('route' => null,'id' => 'form-participants-filter', 'class' =>'')) !!}
+								  	<div class="well">
+							            {!! Form::open(array('route' => null,'id' => 'form-participants-filter', 'class' =>'')) !!}
 											<div class="row">
 								                <div class="col-md-4 col-sm-12 col-xs-12 form-group">
 										        	<label>Email</label>
@@ -138,11 +138,15 @@
 						                            	<option value=">=">Mayor igual</option>
 						                            	<option value="<=">Menor igual</option>
 						                           </select>
-											        </div>
-											        <div class="col-md-4 col-sm-12 col-xs-12 form-group">
+											    </div>
+											    <div class="col-md-4 col-sm-12 col-xs-12 form-group">
 											            <label>Scoring</label>
 						                           <input type="number" name="scoring" id="scoring" step="0.5"   class="form-control">
 						                     	</div>
+						                     	<div class="col-md-4 col-sm-12 col-xs-12 form-group">
+										        	<label>Emprendimiento</label>
+										            <input type="text" id="emprendimiento" name="emprendimiento" class="form-control">
+										        </div>
 						                    </div>
 						                    <input type="hidden" name="program" id="program" value="<%-codigo_convocatoria %>">
 					                        <div class="col-md-7 col-md-offset-5">
