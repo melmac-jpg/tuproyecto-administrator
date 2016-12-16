@@ -321,7 +321,10 @@ class ConvocatoriaReporteController extends Controller
                 }
             }
             // Preparar respuestas
-            $header[] ="Puntaje Total";
+            $header[] ="Puntaje total";
+            if($request->phase != 134) {
+                $header[] ="Puntaje reto 1.2";
+            }
 
             // Preparar Respuestas
             $query = RespuestaEncuesta::query();
