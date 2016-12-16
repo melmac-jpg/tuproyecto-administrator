@@ -18,6 +18,14 @@ class EvaluacionEmprendimiento extends Model
 
    	public $timestamps = false;
 
+   	public static function getEvaluation($evaluation) {
+    	switch ($evaluation) :
+		    case 'evaluationchallenge1': return 8;
+		    case 'evaluationchallenge1_2': return 9;
+			default: return 'Not evaluation identified';
+		endswitch;
+    }
+
 	public static function getDataEvaluations() {
 
 		$evaluations = [];
