@@ -37,7 +37,92 @@ class ConvocatoriaReporteController extends Controller
 
             // Person data
             DB::raw("(CASE person.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN person.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '') ELSE person.nombre_usuario END) as nombre_usuario"),
-            DB::raw("person.correo_electronico as correo_electronico") );
+            DB::raw("person.correo_electronico as correo_electronico"), 
+            DB::raw(
+                    "(CASE fase.codigo_fase WHEN 150 THEN (
+                        SELECT ROUND(SUM( ( t.evaluacion + t.scoring ) / t.divisor ), 2)
+                        FROM (
+                            SELECT codigo_grupo_item_eval,
+                            SUM( COALESCE(valor_opc_eval_pregunta, 0) ) AS evaluacion,
+                            (CASE codigo_grupo_item_eval
+                                WHEN 1 THEN (
+                                    SELECT SUM(puntaje_opcion_encuesta)
+                                    FROM core.respuesta_encuesta
+                                    INNER JOIN core.pregunta_encuesta ON respuesta_encuesta.codigo_pregunta_encuesta = pregunta_encuesta.codigo_pregunta_encuesta
+                                    LEFT JOIN core.opcion_encuesta ON respuesta_encuesta.codigo_opcion_encuesta = opcion_encuesta.codigo_opcion_encuesta
+                                    WHERE pregunta_encuesta.codigo_encuesta = 49
+                                    AND respuesta_encuesta.codigo_usuario = registro_fase_usuario.codigo_usuario
+                                    AND pregunta_encuesta.codigo_pregunta_encuesta in (1245, 1249, 1246, 1247)
+                                    AND respuesta_encuesta.codigo_estado = 8
+                                )
+                                WHEN 2 THEN (
+                                        SELECT SUM(
+                                            (CASE pregunta_encuesta.codigo_pregunta_encuesta
+                                                WHEN 1395
+                                                THEN (
+                                                    (CASE WHEN (pregunta_encuesta.codigo_pregunta_encuesta = 1395 and respuesta_encuesta.codigo_opcion_encuesta = 1851)
+                                                        THEN ( CASE
+                                                            WHEN (
+                                                                (SELECT COALESCE(r1260.texto_respuesta_encuesta::double precision, 0)
+                                                                    FROM core.respuesta_encuesta as r1260
+                                                                    WHERE r1260.codigo_usuario = respuesta_encuesta.codigo_usuario and r1260.codigo_pregunta_encuesta = 1260
+                                                                ) >= 300000
+                                                            )
+                                                        THEN 7.5 ELSE -7.5 END)
+                                                    ELSE 0 END)
+                                                )
+                                                ELSE puntaje_opcion_encuesta
+                                            END)
+                                        )
+                                    FROM core.respuesta_encuesta
+                                    INNER JOIN core.pregunta_encuesta ON respuesta_encuesta.codigo_pregunta_encuesta = pregunta_encuesta.codigo_pregunta_encuesta
+                                    LEFT JOIN core.opcion_encuesta ON respuesta_encuesta.codigo_opcion_encuesta = opcion_encuesta.codigo_opcion_encuesta
+                                    WHERE pregunta_encuesta.codigo_encuesta = 49
+                                    AND respuesta_encuesta.codigo_usuario = registro_fase_usuario.codigo_usuario
+                                    AND pregunta_encuesta.codigo_pregunta_encuesta in (1252, 1253, 1248, 1395)
+                                    AND respuesta_encuesta.codigo_estado = 8
+                                )
+                                WHEN 3 THEN (
+                                    SELECT SUM(puntaje_opcion_encuesta)
+                                    FROM core.respuesta_encuesta
+                                    INNER JOIN core.pregunta_encuesta ON respuesta_encuesta.codigo_pregunta_encuesta = pregunta_encuesta.codigo_pregunta_encuesta
+                                    LEFT JOIN core.opcion_encuesta ON respuesta_encuesta.codigo_opcion_encuesta = opcion_encuesta.codigo_opcion_encuesta
+                                    WHERE pregunta_encuesta.codigo_encuesta = 49
+                                    AND respuesta_encuesta.codigo_usuario = registro_fase_usuario.codigo_usuario
+                                    AND pregunta_encuesta.codigo_pregunta_encuesta in (1254, 1395, 1256)
+                                    AND respuesta_encuesta.codigo_estado = 8
+                                )
+                                WHEN 4 THEN (
+                                    SELECT SUM(puntaje_opcion_encuesta)
+                                    FROM core.respuesta_encuesta
+                                    INNER JOIN core.pregunta_encuesta ON respuesta_encuesta.codigo_pregunta_encuesta = pregunta_encuesta.codigo_pregunta_encuesta
+                                    LEFT JOIN core.opcion_encuesta ON respuesta_encuesta.codigo_opcion_encuesta = opcion_encuesta.codigo_opcion_encuesta
+                                    WHERE pregunta_encuesta.codigo_encuesta = 49
+                                    AND respuesta_encuesta.codigo_usuario = registro_fase_usuario.codigo_usuario
+                                    AND pregunta_encuesta.codigo_pregunta_encuesta in (1250, 1251)
+                                    AND respuesta_encuesta.codigo_estado = 8
+                                )
+                            ELSE 0 END) AS scoring,
+                            (CASE codigo_grupo_item_eval
+                                WHEN 1 THEN 2
+                                WHEN 2 THEN 2
+                            ELSE 1 END) AS divisor
+
+                            FROM core.item_evaluacion_emprendimiento
+                            LEFT JOIN core.evaluacion_item_emprendimiento ON evaluacion_item_emprendimiento.codigo_item_evaluacion = item_evaluacion_emprendimiento.codigo_item_evaluacion
+                            LEFT JOIN core.resultado_evaluacion_emprendimiento ON resultado_evaluacion_emprendimiento.codigo_resultado_evaluacion = evaluacion_item_emprendimiento.codigo_resultado_evaluacion
+                            LEFT JOIN core.opc_eval_pregunta ON evaluacion_item_emprendimiento.valor_evaluacion_item = opc_eval_pregunta.codigo_opc_eval_pregunta
+
+                            WHERE
+                            item_evaluacion_emprendimiento.codigo_evaluacion_emprendimiento = 9
+                            AND (resultado_evaluacion_emprendimiento.seg_codigo_usuario = registro_fase_usuario.codigo_usuario OR seg_codigo_usuario IS NULL)
+
+                            GROUP BY codigo_grupo_item_eval
+                            ORDER BY codigo_grupo_item_eval
+                        ) AS t
+                    )
+                END) AS total_reto1_2")
+            );
 
             $query->join('core.fase', 'registro_fase_usuario.codigo_fase', '=', 'fase.codigo_fase');
 
@@ -571,6 +656,9 @@ class ConvocatoriaReporteController extends Controller
                 }
 
                 $record[] = $puntajeTotal;
+                if($request->phase != 134) {
+                    $record[] = $usuario->total_reto1_2;
+                }
                 $data[] = $record;
 
                 $item++;
