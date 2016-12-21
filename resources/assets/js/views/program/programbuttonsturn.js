@@ -13,7 +13,7 @@ app || (app = {});
         className: 'icons-connect',
         template: _.template( ($('#turn-buttons-tpl').html() || '') ),
         events: {
-            // 
+            //
         },
         parameters: {
             visualizacion_usuario: ''
@@ -95,7 +95,7 @@ app || (app = {});
             })).get().on('pnotify.confirm', function() {
                 _this.onSendEmail(e);
             }).on('pnotify.cancel', function() {
-                // 
+                //
             });
         },
 
@@ -105,8 +105,8 @@ app || (app = {});
         onSendEmail: function (e) {
 
             e.preventDefault();
-            var data = { 
-                turn: $(e.currentTarget).data('turn'), 
+            var data = {
+                turn: $(e.currentTarget).data('turn'),
                 codigo_registro_fase_usuario: this.parameters['codigo_registro_fase_usuario'],
                 total_evaluation: this.parameters['total_evaluation']
             }
@@ -118,7 +118,6 @@ app || (app = {});
         * @param Object res
         */
         responseServer: function ( model, resp, opts) {
-
             //complete proccess
             window.Misc.removeSpinner({
                 'wrap': this.$el,
@@ -129,7 +128,7 @@ app || (app = {});
 
             // response success or error
             var type = resp.success ? 'success' : 'alert',
-                txt = resp.success ? 
+                txt = resp.success ?
                     (resp.message !== undefined ? resp.message : '...')
                     : resp.errors;
 
@@ -153,15 +152,15 @@ app || (app = {});
                         type: 'success',
                         addclass: "stack-custom2"
 
-                    });   
+                    });
                 }else{
                    new PNotify({
                         title: 'Oh No!',
                         text: txt
                     });
                 }
-            } 
+            }
         }
-    });    
+    });
 
 })(jQuery, this, this.document);

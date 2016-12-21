@@ -123,7 +123,7 @@ class FaseUsuarioController extends Controller
                 switch ($phase->codigo_fase) {
                     case Fase::getIdPhase('one_challenge'):
 
-                        if($request->total_evaluation <= 50){
+                        if($request->total_evaluation <= 50) {
                             if($request->turn){
                                 $data = [];
                                 $data['_template'] = 'emails.program.notification';
@@ -137,7 +137,7 @@ class FaseUsuarioController extends Controller
                                 SendEmail::notification($data);
                             }
                         }else{
-                            // phase 1 complete 
+                            // phase 1 complete
                             $registerPhase->codigo_estado = Estado::getState('complete');
 
                             // Insert Register Phase User
@@ -161,28 +161,40 @@ class FaseUsuarioController extends Controller
                             $assignment->codigo_registro_fase_usuario = $register->codigo_registro_fase_usuario;
                             $assignment->save();
                         }
-                                                                    
+
                     break;
 
                     case Fase::getIdPhase('challenge_1.2'):
-                        // 
+                        $data = [];
+                        $data['_template'] = 'emails.program.notification';
+                        $data['_subject'] = 'Conoce los resultados de tu aplicación Reto1 - ALDEA';
+                        // Data Template
+                        $data['comment'] = Lang::get('program.mail.body');
+                        $data['_to'] = 'desarrollo@tuproyecto.com';
+                        // $data['_to'] = $dataUser->correo_electronico;
+                        $data['_to_name'] = ucwords(strtolower($dataUser->user_name));
+                        $data['_inst'] = session('institution')->codigo_institucion;
+                        $data['_url_action'] = sprintf("/%s/%s/%s", 'proyecto',$dataUser->nickname_usuario,'convocatorias');
+                        SendEmail::notification($data);
                     break;
 
                     case Fase::getIdPhase('two_challenge'):
-                        // 
+                        //
                     break;
 
                     case Fase::getIdPhase('three_challenge'):
-                        // 
+                        //
                     break;
 
                     case Fase::getIdPhase('four_challenge'):
-                        // 
+                        //
                     break;
 
                 }
                 $registerPhase->save();
 
+                // Commit Transaction
+                DB::commit();
                 return response()->json(['success' => true, 'message' => 'Cambiando visualización', 'visualizacion_usuario' => $request->turn, 'codigo_estado' => $registerPhase->codigo_estado]);
             }catch(\Exception $e){
                 DB::rollback();

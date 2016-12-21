@@ -410,12 +410,12 @@
 	                  	</div>
 
 	                  	<div class="form-group">
-							<div class="col-md-4 col-md-offset-4">
+							<div class="col-md-2 col-md-offset-4">
 		                      	<button type="submit" class="btn btn-block btn-success data-filter">Guardar</button>
 							</div>
-							<!-- div class="col-md-2">
+							<div class="col-md-2">
 								<a href="<%- window.Misc.urlFull(Route.route('documentador.exportar', {'register': codigo_registro_fase_usuario })) %>" class="btn btn-block btn-primary"><i class="fa fa-download"></i> Generar PDF</a>
-							</div -->
+							</div>
 						</div>
 
 		            {!! Form::close() !!}

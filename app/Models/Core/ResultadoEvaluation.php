@@ -127,7 +127,6 @@ class ResultadoEvaluation extends Model
 		$experts = $query->get();
 		$object->experts = $experts;
 
-
 		$object->promedio_total = 0;
 		$object->llaves_acceso = 0;
 		$groupsItem = collect([]);
