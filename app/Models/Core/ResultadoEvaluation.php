@@ -207,7 +207,7 @@ class ResultadoEvaluation extends Model
 			// Add itemgroup
 			$groupsItem[] = $itemgroup;
 		}
-		$object->llaves_acceso = $object->promedio_total >= 70 ? $object->llaves_acceso : 0;
+		$object->llaves_acceso = round($object->promedio_total) >= 70 ? $object->llaves_acceso : 0;
 		$object->grupos = $groupsItem;
 		$object->llaves_acceso = number_format($object->llaves_acceso, 0,'.',',');
 
