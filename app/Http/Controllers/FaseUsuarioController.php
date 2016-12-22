@@ -170,7 +170,7 @@ class FaseUsuarioController extends Controller
                         $data['_subject'] = 'Conoce los resultados de tu aplicación Reto1 - ALDEA';
                         // Data Template
                         $data['comment'] = Lang::get('program.mail.body');
-                        $data['_to'] = 'desarrollo@tuproyecto.com';
+                        $data['_to'] = 'luisa.vergel@innpulsacolombia.com';
                         // $data['_to'] = $dataUser->correo_electronico;
                         $data['_to_name'] = ucwords(strtolower($dataUser->user_name));
                         $data['_inst'] = session('institution')->codigo_institucion;
