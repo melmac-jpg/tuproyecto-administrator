@@ -100,6 +100,7 @@ app || (app = {});
         * on clean filter participants
         */
         onFilterClean: function (e) {
+
             e.preventDefault();
 
             this.$formFilters[0].reset();

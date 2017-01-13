@@ -220,9 +220,7 @@ class RegistroFaseUsuario extends Model
             $query->where('registro_fase_usuario.visualizacion_usuario', '=', Input::get('visualizacion'));
         }
 
-        if(Input::has('phase')){
-            $query->where('registro_fase_usuario.codigo_fase', '=', Input::get('phase'));
-        }
+        $query->where('registro_fase_usuario.codigo_fase', '=', Input::has('phase') ? Input::get('phase') : Fase::getIdPhase('one_challenge'));
 
         if(Input::has('emprendimiento')) {
             $query->whereRaw("entity.nombre_usuario ilike '%".Input::get('emprendimiento')."%'");
@@ -373,6 +371,7 @@ class RegistroFaseUsuario extends Model
                     )
                 END) $sortby $scoring");
         }
+        
         $query-> where('convocatoria.codigo_convocatoria', $program->codigo_convocatoria);
         $query-> where('registro_fase_usuario.codigo_estado', Estado::getState('active'));
         $query-> where('convocatoria.codigo_estado', Estado::getState('active'));
