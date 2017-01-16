@@ -34,6 +34,7 @@ class Estado extends Model
             case 'preinscription': return 19;
             case 'notified': return 20;
  		    case 'forward': return 21;
+            case 'offer': return 22;
 			default: return 'Not state identified';
 		endswitch;
     }
