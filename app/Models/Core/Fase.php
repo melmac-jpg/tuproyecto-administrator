@@ -19,6 +19,7 @@ class Fase extends Model
 
    	public static function getIdPhase($phase) {
     	switch ($phase) :
+		    case 'general': return 1;
 		    case 'one_challenge': return 134;
 		    case 'two_challenge': return 137;
 		    case 'three_challenge': return 138;

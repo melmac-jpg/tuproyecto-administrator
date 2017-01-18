@@ -158,7 +158,7 @@ class ConvocatoriaReporteController extends Controller
                 $query->where('registro_fase_usuario.visualizacion_usuario', '=', $request->visualizacion);
             }
 
-            if($request->has('phase')){
+            if($request->has('phase') && $request->phase != Fase::getIdPhase('general')) {
                 $query->where('registro_fase_usuario.codigo_fase', '=', $request->phase);
             }
 

@@ -24,7 +24,7 @@ class FaseController extends Controller
                 if(!$program instanceof Convocatoria) {
                     abort(404);
                 }
-                return response()->json(Fase::getPhaseProgram($program));
+                return response()->json(Fase::getPhaseProgram($program->codigo_convocatoria));
             }
         }
         abort(404);

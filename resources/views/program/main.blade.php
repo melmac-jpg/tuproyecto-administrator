@@ -115,6 +115,7 @@
 										        <div class="col-md-4 col-sm-12 col-xs-12 form-group">
 										            <label>Fase</label>
 										            <select name="phase" id="phase" class="form-control"  data-placeholder="Selecciona una fase" placeholder="Selecciona una fase" tabindex="-1" required>
+										             		<option value="1">General</option>
 															<% _.each(phases, function (option) { %>
 																<option value="<%- option.key %>"><%- option.value %></option>
 															<% }); %>

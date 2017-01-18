@@ -161,6 +161,10 @@
 											<option></option>
 										</select>
 				                    </div>
+				                    <label class="control-label col-md-1" for="first-name">Emprendimiento</label>
+				                    <div class="col-md-3">
+							            <input type="text" id="emprendimiento" name="emprendimiento" class="form-control">
+							        </div>
 				                </div>
 		                        <div class="col-md-7 col-md-offset-5">
 		                          	<button type="button" class="btn btn-default data-filter btn-sm"> Buscar</button>
@@ -176,6 +180,7 @@
 									<th class="column-title">Convocatoria</th>
 									<th class="column-title">Fase</th>
 									<th class="column-title">Emprendimiento</th>
+									<th class="column-title"></th>
 								</tr>
 							</thead>
 							@include('public.noresults', ['message' => 'No hay Asignaciones'])
@@ -197,6 +202,105 @@
         <td><%- nombre_convocatoria %></td>
         <td><%- nombre_fase %></td>
         <td><%- nombre_usuario %></td>
+        <td>
+        	<a href="<%= window.Misc.urlFull(Route.route('evaluacion.asignacion.show', {'asignacion': codigo_registro_fase_usuario}))%>" title="Ver" class="btn btn-default btn-xs confirm-turn" data-turn="true">
+    			<i class="fa fa-list"></i>
+    		</a>
+    	</td>
+	</script>
+
+	{{-- detail evaluation --}}
+	<script type="text/template" id="assigment-detail-tpl">
+	   	<div class="row">
+	          <div class="col-md-12 col-sm-12 col-xs-12">
+	               <div class="x_panel">
+		               <div class="x_title">
+		                	<h2> Detalle de la asignación </h2>
+		                		<ul class="nav navbar-right panel_toolbox">
+			                      	<li>
+			                      	<a href="<%= window.Misc.urlFull(Route.route('evaluacion.asignacion.index'))%>"><i class="fa fa-chevron-left"></i> Atrás</a>
+			                      	</li>
+			                    </ul>
+		                    <div class="clearfix"></div>
+		               </div>
+		               <div class="x_content">
+		                	<section class="panel">
+		                        	<div class="panel-body">
+		                        		<div class="col-md-12 col-sm-12 col-xs-12">
+				                         <h3 class="green"> <%- nombre_entidad %></h3>
+				                         <br />
+				                         <div class="project_detail">
+				                         	<div class="form-group">
+					                         	<p class="title">Usuario</p>
+						                         <p><%-nombre_usuario %></p>
+					                         	<p class="title">Convocatoria</p>
+						                         <p><%-nombre_convocatoria %></p>
+						                         <p class="title">Fase</p>
+						                         <p><%- nombre_fase %></p>
+						                         <p class="title">Fecha Registro</p>
+						                         <p><%- fecha_registro %></p>
+						                        	<div class="col-md-3 col-sm-9 col-xs-12">
+						                         	<input type="text" class="form-control" placeholder="Email" id="email" name="email">
+						                        	</div>
+						                        	<div class="col-md-1 col-sm-11 col-xs-12">
+						                         	<button type="button" class="btn btn-dark search-jury"><i class="fa fa-search"></i></button>
+						                        	</div>
+						                        	<div class="col-md-3 col-xs-12">
+						                         	<input type="text" id="nombre_usuario" name="nombre_usuario"class="form-control" disabled="disabled" value="">
+						                         	<input type="hidden" id="codigo_usuario" name="codigo_usuario"class="form-control" disabled="disabled" value="">
+						                        	</div>
+						                        	<div class="col-md-1 col-sm-11 col-xs-12">
+						                         	<button type="button" class="btn btn-dark add-jury"><i class="fa fa-plus-square"></i></button>
+						                        	</div>
+						                    </div>
+				                         </div>
+				                    </div>
+		                          	<br /><br />
+		                          	<div class="col-md-12 col-sm-12 col-xs-12">
+			                          	<div class="form-group">
+						                    <div id="assignment-list-jury">
+						                    	<!-- start Jury Assignment -->
+							                  	<div class="table-responsive">
+								                    <table class="table table-striped jambo_table bulk_action" ><!-- data table table-striped no-margin-->
+							                            	<thead>
+														<tr>
+															<th colspan="5" class="text-center">Jurados asignados</th>
+														</tr>
+														<tr>
+															<th>Nombre</th>
+															<th>Correo</th>
+															<th>Fecha asignación</th>
+															<th class="text-center">Eliminar</th>
+														</tr>
+							                            	</thead>
+						                               @include('public.noresults', ['message' => 'No hay Jurados'])
+													<tbody >
+														<!-- Render view  -->
+													</tbody>
+								                    </table>
+						                            <!-- end Jury Assignment -->
+					                  			</div>
+					                  		</div>
+					                  	</div>
+					               </div>
+		                        </div>
+	                      	</section>
+		               </div>
+		          </div>
+	        	</div>
+	    	</div>            
+	</script>
+
+	{{-- category product list --}}
+	<script type="text/template" id="assignment-jury-item-tpl">
+		<td><%- nombre_usuario %></td>
+		<td><%- correo_electronico %></td>
+		<td><%- fecha_asignacion_jurado %></td>
+		<td class="text-center" >
+			<a href="#" title="Elimnar" class="btn btn-default btn-xs remove-jury" data-turn="true">
+	    			<i class="fa fa-eraser"></i>
+	    		</a>
+		</td>
 	</script>
 
 @stop

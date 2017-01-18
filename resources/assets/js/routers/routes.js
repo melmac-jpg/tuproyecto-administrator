@@ -18,7 +18,8 @@ app || (app = {});
             'contenido(/)': 'getArticleMain',
             'contenido/create': 'getArticleCreate',
             'evaluacion(/)': 'getEvaluationMain',
-            'evaluacion/asignacion': 'getAssignment',
+            'evaluacion/asignacion': 'getAssignmentMain',
+            'evaluacion/asignacion/:asignacion': 'getAssignment',
             'evaluacion/:evaluacion(?*queryString)': 'getEvaluation',
             'marketplace(/)': 'getProductMain'
         },
@@ -229,7 +230,7 @@ app || (app = {});
         * show view list Assignment
         * @param String show
         */
-        getAssignment: function () {
+        getAssignmentMain: function () {
 
             if ( this.assignmentListView instanceof Backbone.View ){
                 this.assignmentListView.stopListening();
@@ -258,6 +259,25 @@ app || (app = {});
             // Render list program
             this.MarketplaceListView.render();
             this.MarketplaceListView.trigger('getdata');
+        },
+
+        /**
+        * show view in DetailAssigment
+        * @param String show
+        */
+        getAssignment: function (assignment) {
+
+            this.evaluationAssignmentModel = new app.EvaluationAssignmentModel();
+            this.evaluationAssignmentModel.idAttribute = 'codigo_registro_fase_usuario';
+            this.evaluationAssignmentModel.set( {'codigo_registro_fase_usuario': assignment}, {'silent':true} );
+
+            if ( this.assignmentDetailView instanceof Backbone.View ){
+                this.assignmentDetailView.stopListening();
+                this.assignmentDetailView.undelegateEvents();
+            }
+
+            this.assignmentDetailView = new app.AssignmentDetailView({ model: this.evaluationAssignmentModel, parameters: '' });
+            this.evaluationAssignmentModel.fetch();
         }
 
     }) );

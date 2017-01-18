@@ -240,22 +240,22 @@ class AsignacionJurado extends Model
    		return $response;
     }
 
-    public static function getAssignmentsList()
+    public static function getRegistersList()
     {
-   		$assignments = [];
-		$query = RegistroFaseUsuario::query();
-		$query->select('registro_fase_usuario.codigo_fase','fase.codigo_evaluacion_emprendimiento', 'convocatoria.nombre_convocatoria', 'fase.nombre_fase', 'usuario.nombre_usuario'
-		);
+        $assignments = [];
+        $query = RegistroFaseUsuario::query();
+        $query->select('registro_fase_usuario.codigo_fase','fase.codigo_evaluacion_emprendimiento', 'convocatoria.nombre_convocatoria', 'fase.nombre_fase', 'usuario.nombre_usuario', 'registro_fase_usuario.codigo_registro_fase_usuario'
+        );
 
-		$query->join('core.fase', 'registro_fase_usuario.codigo_fase', '=', 'fase.codigo_fase');
-		$query->join('seguridad.usuario', 'registro_fase_usuario.codigo_usuario', '=', 'usuario.codigo_usuario');
-		$query->join('core.convocatoria', 'fase.codigo_convocatoria', '=', 'convocatoria.codigo_convocatoria');
+        $query->join('core.fase', 'registro_fase_usuario.codigo_fase', '=', 'fase.codigo_fase');
+        $query->join('seguridad.usuario', 'registro_fase_usuario.codigo_usuario', '=', 'usuario.codigo_usuario');
+        $query->join('core.convocatoria', 'fase.codigo_convocatoria', '=', 'convocatoria.codigo_convocatoria');
 
-		// User institution
-		$query->join('core.usuario_institucion', function($join) {
-			$join->on('usuario_institucion.codigo_usuario', '=', 'usuario.codigo_usuario')
-				->where('usuario_institucion.codigo_institucion', '=', session('institution')->codigo_institucion)
-				->where('usuario_institucion.codigo_estado', '=', Estado::getState('active'));
+        // User institution
+        $query->join('core.usuario_institucion', function($join) {
+            $join->on('usuario_institucion.codigo_usuario', '=', 'usuario.codigo_usuario')
+                ->where('usuario_institucion.codigo_institucion', '=', session('institution')->codigo_institucion)
+                ->where('usuario_institucion.codigo_estado', '=', Estado::getState('active'));
         });
 
         $query->join('core.convocatoria_institucion', function($join) {
@@ -266,32 +266,141 @@ class AsignacionJurado extends Model
 
         $query->whereNotNull('fase.codigo_evaluacion_emprendimiento');
 
-		// Get total posts
-		$total_entries = $query->count();
+
+        if(Input::has('program')) {
+            $query->where('convocatoria.codigo_convocatoria', '=', Input::get('program'));
+        }
+
+        if(Input::has('phase')) {
+            $query->where('registro_fase_usuario.codigo_fase', '=', Input::get('phase'));
+        }
+
+        if(Input::has('emprendimiento')) {
+            $query->whereRaw("usuario.nombre_usuario ilike '%".Input::get('emprendimiento')."%'");
+        }
+
+        // Get total posts
+        $total_entries = $query->count();
 
 
-		// Get posts
-   		$query->orderBy('registro_fase_usuario.codigo_usuario','desc');
-		$data = $query->skip(Input::get('offset'))->take(Input::get('limit'))->get();
+        // Get posts
+        $query->orderBy('registro_fase_usuario.codigo_usuario','desc');
+        $data = $query->skip(Input::get('offset'))->take(Input::get('limit'))->get();
 
-		if(count($data) > 0) {
-			foreach ($data as $evaluation) {
+        if(count($data) > 0) {
+            foreach ($data as $assignment) {
 
-				$entrepreneurship = new \stdClass();
-				$entrepreneurship->codigo_fase = $evaluation->codigo_fase;
-				$entrepreneurship->codigo_evaluacion_emprendimiento = $evaluation->codigo_evaluacion_emprendimiento;
-				$entrepreneurship->nombre_convocatoria = $evaluation->nombre_convocatoria;
-				$entrepreneurship->nombre_fase = $evaluation->nombre_fase;
-				$entrepreneurship->nombre_usuario = $evaluation->nombre_usuario;
+                $entrepreneurship = new \stdClass();
+                $entrepreneurship->codigo_fase = $assignment->codigo_fase;
+                $entrepreneurship->codigo_registro_fase_usuario = $assignment->codigo_registro_fase_usuario;
+                $entrepreneurship->codigo_evaluacion_emprendimiento = $assignment->codigo_evaluacion_emprendimiento;
+                $entrepreneurship->nombre_convocatoria = $assignment->nombre_convocatoria;
+                $entrepreneurship->nombre_fase = $assignment->nombre_fase;
+                $entrepreneurship->nombre_usuario = $assignment->nombre_usuario;
 
-				$assignments[] = $entrepreneurship;
-			}
-		}
+                $assignments[] = $entrepreneurship;
+            }
+        }
 
-		$response = new \stdClass();
-		$response->total_entries = $total_entries;
-		$response->items = $assignments;
-   		return $response;
+        $response = new \stdClass();
+        $response->total_entries = $total_entries;
+        $response->items = $assignments;
+        return $response;
+    }
+
+    public static function getAssignmentJury($register)
+    {
+        $assignments = [];
+        $query = AsignacionJurado::query();
+        $query->select('asignacion_jurado.codigo_asignacion_jurado','asignacion_jurado.codigo_usuario', 'fecha_asignacion_jurado', 'registro_fase_usuario.codigo_fase','fase.codigo_evaluacion_emprendimiento', 'asignacion_jurado.codigo_registro_fase_usuario', 'fase.url_fase', 'fase.nombre_fase', DB::raw("(CASE person.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN person.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '') ELSE person.nombre_usuario END) as nombre_usuario"),
+            // Project data
+            DB::raw("usuario.nombre_usuario as nombre_usuario_proyecto"),'person.correo_electronico', 'registro_fase_usuario.visualizacion_usuario'
+        );
+
+        // User project
+        $query->join('core.registro_fase_usuario', 'asignacion_jurado.codigo_registro_fase_usuario', '=', 'registro_fase_usuario.codigo_registro_fase_usuario');
+
+        $query->join('core.fase', 'registro_fase_usuario.codigo_fase', '=', 'fase.codigo_fase');
+        $query->join('seguridad.usuario', 'registro_fase_usuario.codigo_usuario', '=', 'usuario.codigo_usuario');
+        $query->leftJoin('core.persona', 'asignacion_jurado.codigo_usuario', '=', 'persona.codigo_usuario');
+        $query->join('core.convocatoria', 'fase.codigo_convocatoria', '=', 'convocatoria.codigo_convocatoria');
+        
+        $query->join('core.entidad', 'registro_fase_usuario.codigo_usuario', '=', 'entidad.codigo_usuario');
+        $query->join('seguridad.usuario as person', 'asignacion_jurado.codigo_usuario', '=', 'person.codigo_usuario');
+
+        // User institution
+        $query->join('core.usuario_institucion', function($join) {
+            $join->on('usuario_institucion.codigo_usuario', '=', 'usuario.codigo_usuario')
+                ->where('usuario_institucion.codigo_institucion', '=', session('institution')->codigo_institucion)
+                ->where('usuario_institucion.codigo_estado', '=', Estado::getState('active'));
+        });
+
+
+        // Get Results Evaluation
+        // $query->leftjoin('core.resultado_evaluacion_emprendimiento', function($join) use($evaluation){
+        //     $join->on('resultado_evaluacion_emprendimiento.codigo_evaluacion_emprendimiento', '=', 'fase.codigo_evaluacion_emprendimiento')
+        //         ->on('resultado_evaluacion_emprendimiento.codigo_asignacion_jurado', '=', 'asignacion_jurado.codigo_asignacion_jurado')
+        //         ->where('resultado_evaluacion_emprendimiento.codigo_evaluacion_emprendimiento', '=',  $evaluation->codigo_evaluacion_emprendimiento);
+        // });
+        
+
+        $query->where('asignacion_jurado.codigo_registro_fase_usuario', $register);
+        $query->whereIn('asignacion_jurado.codigo_estado', [Estado::getState('active'), Estado::getState('evaluated')]);
+
+        // Get total posts
+        $total_entries = $query->count();
+
+        // Get posts
+        $query->orderBy('registro_fase_usuario.codigo_usuario','desc');
+        $data = $query->skip(Input::get('offset'))->take(Input::get('limit'))->get();
+
+        if(count($data) > 0) {
+            foreach ($data as $evaluation) {
+                $assignments[] = AsignacionJurado::buildAssignment($evaluation);
+            }
+        }
+
+        return $assignments;
+    
+    }
+
+    public static function getDataJury($register)
+    {
+        $query = AsignacionJurado::query();
+        $query->select('asignacion_jurado.codigo_asignacion_jurado','asignacion_jurado.codigo_usuario as owner', 'fecha_asignacion_jurado', 'registro_fase_usuario.codigo_fase','fase.codigo_evaluacion_emprendimiento', 'asignacion_jurado.codigo_registro_fase_usuario', 'fase.url_fase', 'fase.nombre_fase', DB::raw("(CASE person.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN person.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '') ELSE person.nombre_usuario END) as nombre_usuario"),
+            // Project data
+            DB::raw("usuario.nombre_usuario as nombre_usuario_proyecto"),'person.correo_electronico', 'registro_fase_usuario.visualizacion_usuario'
+        );
+
+        // User project
+        $query->join('core.registro_fase_usuario', 'asignacion_jurado.codigo_registro_fase_usuario', '=', 'registro_fase_usuario.codigo_registro_fase_usuario');
+
+        $query->join('core.fase', 'registro_fase_usuario.codigo_fase', '=', 'fase.codigo_fase');
+        $query->join('seguridad.usuario', 'registro_fase_usuario.codigo_usuario', '=', 'usuario.codigo_usuario');
+        $query->leftJoin('core.persona', 'asignacion_jurado.codigo_usuario', '=', 'persona.codigo_usuario');
+        $query->join('core.convocatoria', 'fase.codigo_convocatoria', '=', 'convocatoria.codigo_convocatoria');
+        
+        $query->join('core.entidad', 'registro_fase_usuario.codigo_usuario', '=', 'entidad.codigo_usuario');
+        $query->join('seguridad.usuario as person', 'asignacion_jurado.codigo_usuario', '=', 'person.codigo_usuario');
+
+        // User institution
+        $query->join('core.usuario_institucion', function($join) {
+            $join->on('usuario_institucion.codigo_usuario', '=', 'usuario.codigo_usuario')
+                ->where('usuario_institucion.codigo_institucion', '=', session('institution')->codigo_institucion)
+                ->where('usuario_institucion.codigo_estado', '=', Estado::getState('active'));
+        });
+
+        // Get Results Evaluation
+        // $query->leftjoin('core.resultado_evaluacion_emprendimiento', function($join) use($evaluation){
+        //     $join->on('resultado_evaluacion_emprendimiento.codigo_evaluacion_emprendimiento', '=', 'fase.codigo_evaluacion_emprendimiento')
+        //         ->on('resultado_evaluacion_emprendimiento.codigo_asignacion_jurado', '=', 'asignacion_jurado.codigo_asignacion_jurado')
+        //         ->where('resultado_evaluacion_emprendimiento.codigo_evaluacion_emprendimiento', '=',  $evaluation->codigo_evaluacion_emprendimiento);
+        // });
+
+        $query->where('asignacion_jurado.codigo_registro_fase_usuario', $register->codigo_registro_fase_usuario);
+        $query->where('asignacion_jurado.codigo_usuario', $register->codigo_usuario);
+        $query->whereIn('asignacion_jurado.codigo_estado', [Estado::getState('active'), Estado::getState('evaluated')]);
+        return  $query->first();
     }
 
     /**
@@ -300,6 +409,8 @@ class AsignacionJurado extends Model
     public static function buildAssignment($assignment)
     {
         $object = new \stdClass();
+        $object->codigo_registro_fase_usuario = $assignment->codigo_registro_fase_usuario;
+        $object->codigo_usuario = $assignment->codigo_usuario;
 		$object->codigo_fase = $assignment->codigo_fase;
 		$object->codigo_asignacion_jurado = $assignment->codigo_asignacion_jurado;
 		$object->codigo_evaluacion_emprendimiento = $assignment->codigo_evaluacion_emprendimiento;
@@ -310,7 +421,10 @@ class AsignacionJurado extends Model
 		$object->fecha_resultado_evaluacion = $assignment->fecha_resultado_evaluacion;
 		$object->hora_resultado_evaluacion = $assignment->hora_resultado_evaluacion;
 		$object->correo_electronico = $assignment->correo_electronico;
-		$object->total_evaluation = $assignment->total_evaluation;
+        $object->total_evaluation = $assignment->total_evaluation;
+        $object->nombre_convocatoria = $assignment->nombre_convocatoria;
+        $object->nombre_fase = $assignment->nombre_fase;
+		$object->visualizacion_usuario = $assignment->visualizacion_usuario;
 
         return $object;
     }

@@ -11,7 +11,7 @@ use Illuminate\Support\Collection as Collection;
 use Excel;
 use DB, Lang, App, Log, SendEmail, Response, Input;
 
-use App\Models\Core\EvaluacionEmprendimiento, App\Models\Core\AsignacionJurado, App\Models\Core\Estado;
+use App\Models\Core\EvaluacionEmprendimiento, App\Models\Core\AsignacionJurado, App\Models\Core\Estado, App\Models\Core\RegistroFaseUsuario;
 use App\Models\Seguridad\Usuario;
 
 class AsignacionJuradoController extends Controller
@@ -31,7 +31,7 @@ class AsignacionJuradoController extends Controller
                 }
                 return response()->json(AsignacionJurado::getAssignments($evaluation));
             }else{
-                return response()->json(AsignacionJurado::getAssignmentsList());
+                return response()->json(AsignacionJurado::getRegistersList());
             }
         }
         return view('evaluation.main');
@@ -44,7 +44,7 @@ class AsignacionJuradoController extends Controller
      */
     public function create()
     {
-        //
+        // 
     }
 
     /**
@@ -64,9 +64,17 @@ class AsignacionJuradoController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function show($id)
+    public function show(Request $request,$id)
     {
-        //
+        $assignment = RegistroFaseUsuario::getRegisterPhase($id);
+        if(!$assignment instanceof RegistroFaseUsuario) {
+            abort(404);  
+        }
+
+        if ($request->ajax()) {
+            return response()->json(RegistroFaseUsuario::buildParticipant($assignment));
+        }
+        return view('evaluation/main');
     }
 
     /**
