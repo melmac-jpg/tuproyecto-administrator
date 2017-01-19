@@ -157,9 +157,9 @@
 							                		<button type="button" class="btn btn-success data-export btn-sm"> Exportar</button>
 								           		@endif
 								            </div>
-									        {!! Form::close() !!}
-								    		</div>
-            						 	<br/>
+									    {!! Form::close() !!}
+								   	</div>
+            						<br/>
 				                     <!-- start user participants -->
 					                  <div class="table-responsive">
 					                     <table class="table table-striped jambo_table bulk_action" ><!-- data table table-striped no-margin-->

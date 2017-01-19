@@ -123,7 +123,7 @@ class FaseUsuarioController extends Controller
                 switch ($phase->codigo_fase) {
                     case Fase::getIdPhase('one_challenge'):
 
-                        if($request->total_evaluation <= 50) {
+                        if($request->total_evaluation <= 55) {
                             if($request->turn){
                                 $data = [];
                                 $data['_template'] = 'emails.program.notification';
@@ -152,7 +152,7 @@ class FaseUsuarioController extends Controller
                             $register->visualizacion_usuario = false;
                             $register->save();
 
-                            $jury = collect([157400, 81952, 164873, 165254]);
+                            $jury = collect([157400, 81952, 164873, 165254, 154947]);
 
                             // Insert Assignment
                             $assignment = new AsignacionJurado;

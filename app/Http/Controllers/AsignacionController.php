@@ -103,12 +103,8 @@ class AsignacionController extends Controller
 
             DB::beginTransaction();
             try {
-                $asignmentJury = AsignacionJurado::where('codigo_usuario', '=', $user->codigo_usuario)->where('codigo_registro_fase_usuario','=', $codigo_registro_fase_usuario)->first();
-                if($asignmentJury instanceof AsignacionJurado) {
-                    if($asignmentJury->codigo_estado != Estado::getState('active') && $asignmentJury->codigo_estado != Estado::getState('evaluated')) {
-                        AsignacionJurado::where('codigo_usuario', '=', $user->codigo_usuario)->where('codigo_registro_fase_usuario', '=', $codigo_registro_fase_usuario)->update(['codigo_estado' => Estado::getState('active')]);
-                    }
-                }else{
+                $assignmentJury = AsignacionJurado::where('codigo_usuario', '=', $user->codigo_usuario)->where('codigo_registro_fase_usuario','=', $codigo_registro_fase_usuario)->first();
+                if(!$assignmentJury instanceof AsignacionJurado) {
                     // Insert Assignment
                     $assignmentJury = new AsignacionJurado;
                     $assignmentJury->codigo_usuario =  $user->codigo_usuario;
@@ -116,7 +112,11 @@ class AsignacionController extends Controller
                     $assignmentJury->fecha_asignacion_jurado = date('Y-m-d');
                     $assignmentJury->hora_asignacion_jurado = date('H:i:s');
                     $assignmentJury->codigo_registro_fase_usuario = $codigo_registro_fase_usuario;
+                    $assignmentJury->lugar_evaluacion_jurado = $request->lugar_evaluacion_jurado;
+                    $assignmentJury->fecha_evaluacion_jurado = $request->fecha_evaluacion_jurado;
                     $assignmentJury->save();
+                }else{
+                    return response()->json(['success' => false, 'errors' => 'Este jurado ya esta asignado.']);
                 }
 
                 // Prepare response
@@ -156,11 +156,10 @@ class AsignacionController extends Controller
 
                 if( $assignmentJury->asignacion_cerrada == false){
                     $assignmentJury->codigo_estado = Estado::getState('removed');
-                    $assignmentJury->save();
+                    $assignmentJury->delete();
                 }else{
                     return response()->json(['success' => false, 'errors' => 'El proyecto ya ha sido evaluado por lo tanto no se puede asignar a otro jurado.']);
                 }
-
                 DB::commit();
                 return response()->json(['success' => true, 'message' => 'Se eliminio el jurado con exito.']);
 

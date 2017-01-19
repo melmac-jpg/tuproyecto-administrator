@@ -63,7 +63,10 @@ app || (app = {});
             'codigo_asignacion_jurado': 0,
             'codigo_convocatoria': 0,
             'nombre_usuario': '',
-            'fecha_asignacion_jurado': ''
+            'fecha_asignacion_jurado': '',
+            'correo_electronico': '',
+            'fecha_evaluacion_jurado': '',
+            'lugar_evaluacion_jurado': ''
         },
 
         /**
@@ -2201,8 +2204,7 @@ app || (app = {});
         el: '#evaluations-content',
         template: _.template( ($('#assigment-detail-tpl').html() || '') ),
         events: {
-            'click .add-jury': 'onAddJury',
-            'click .search-jury': 'onValidateEmail'
+            'blur #email': 'onValidateEmail'
         },
         parameters: {
             dataFilter: {},  
@@ -2264,6 +2266,12 @@ app || (app = {});
             // Initialize attributes
             this.$wrapperJury = this.$('#assignment-list-jury');
 
+            // overwrite model id attribute
+            if( this.model.changed.codigo_usuario !== undefined ) {
+                // Overwrite id attribute of the model
+                this.model.idAttribute = 'codigo_usuario';
+                this.model.set({'codigo_usuario': this.model.get('codigo_usuario')},{'silent':true});
+            }
             this.referenceViews();
         },
 
@@ -2306,12 +2314,12 @@ app || (app = {});
                 el: this.$wrapperJury,
                 collection: this.assignmentList,
                 parameters: {
-                    //
+                    codigo_registro_fase_usuario: this.model.get('codigo_registro_fase_usuario')
                 }
             });
 
-            this.assignmentJuryListView.render();
             this.assignmentList.fetch({ data:{'register':this.model.get('codigo_registro_fase_usuario')}, reset:true });
+            this.assignmentJuryListView.render();
         },
 
         /**
@@ -2354,12 +2362,14 @@ app || (app = {});
                 });
                 
                 if( respState ){
-                    _this.$('#nombre_usuario').val( resp.labelname +' '+resp.labellastname);
                     _this.$('#codigo_usuario').val(resp.codigo_usuario);
 
                 }else{
-                    _this.$('#nombre_usuario').val('');
                     _this.$('#codigo_usuario').val('');
+                    new PNotify({
+                        title: 'Oh No!',
+                        text: 'correo no existe en el sistema'
+                    });
                 }
 
             });
@@ -2426,27 +2436,6 @@ app || (app = {});
                     }
                 });
             }
-        },
-
-        /**
-        * update project fields
-        */
-        onAddJury: function (e) {
-
-            e.preventDefault();
-            var data = {};
-            data.codigo_registro_fase_usuario = this.model.get('codigo_registro_fase_usuario');
-            data.codigo_usuario = this.$('#codigo_usuario').val();
-
-            if( _.isUndefined(this.assignmentList.findWhere( {'codigo_usuario': parseInt(data['codigo_usuario']) } )) ){
-
-                this.assignmentList.create(data, {patch:true, wait:true});
-                // this.$formEdit.find(':submit').addClass('disabled'); 
-
-                return;
-            }
-
-            // this.clearForm( this.$formEdit );
         }
    });
 
@@ -2544,7 +2533,7 @@ app || (app = {});
             'click .remove-jury': 'onRemove'
         },
         parameters: {
-            dataFilter: {}
+           // 
         },
 
         /**
@@ -2561,7 +2550,7 @@ app || (app = {});
 
             // Events Listener
             this.listenTo( this.model, "change", this.render );
-            // this.listenTo( this.model, 'destroy', this.remove );
+            this.listenTo( this.model, 'destroy', this.remove );
             this.listenTo( this.model, 'request', this.loadSpinner );
             this.listenTo( this.model, 'sync', this.responseServer ); 
         },
@@ -2572,8 +2561,7 @@ app || (app = {});
         render: function () {
 
             var attributes = this.model.toJSON();
-            attributes.dataFilter = this.parameters['dataFilter'];
-            this.$el.html( this.template(attributes) )
+            this.$el.html( this.template(attributes) );
 
             return this;
         },
@@ -2591,6 +2579,7 @@ app || (app = {});
         * @param Object res
         */
         responseServer: function ( model, resp, opts) {
+
             //complete proccess
             window.Misc.removeSpinner({
                 'wrap': this.$el,
@@ -2626,11 +2615,14 @@ app || (app = {});
                         addclass: "stack-custom2"
 
                     });
+                    window.location.reload();
                 }else{
                    new PNotify({
                         title: 'Oh No!',
                         text: txt
                     });
+                   setTimeout('document.location.reload()',5000);
+                    // window.location.reload();  
                 }
             }
         },
@@ -2649,12 +2641,12 @@ app || (app = {});
         * Remove element
         */
         onRemove: function (e) {
-            e.preventDefault();
 
+            e.preventDefault();
             this.model.destroy({
                 'processData': true,
                 wait: true,
-                data: { '_token': $('meta[name="csrf-token"]').attr('content'), codigo_asignacion_jurado: this.model.get('codigo_asignacion_jurado'), codigo_registro_fase_usuario: this.model.get('codigo_registro_fase_usuario') }
+                data: { '_token': $('meta[name="csrf-token"]').attr('content'), codigo_asignacion_jurado: this.model.get('codigo_asignacion_jurado'), codigo_usuario: this.model.get('codigo_usuario') }
             });
         }
 
@@ -2678,7 +2670,8 @@ app || (app = {});
 
         tagName: 'ul',
         events: {
-           // 
+            // 'click .add-jury': 'onAddJury'
+            'submit #form-assignment-list-jury': 'onAddJury'
         },
         parameters: {
             //dataFilter: {}
@@ -2695,12 +2688,10 @@ app || (app = {});
             }
 
             // Events Listener
-
             this.listenTo( this.collection, 'add', this.addOne );
             this.listenTo( this.collection, 'reset', this.addAll );
             this.listenTo( this.collection, 'request', this.loadSpinner );
             this.listenTo( this.collection, 'sync', this.responseServer );
-            this.listenTo( this.collection, 'all', this.render ); 
         },
 
         /*
@@ -2713,7 +2704,7 @@ app || (app = {});
 
             // initialize reference
             this.$noResults = this.$('.no-results-filter');
-
+            this.$formEdit = this.$('#form-assignment-list-jury');
             return this;
         },
 
@@ -2726,7 +2717,7 @@ app || (app = {});
             var view = new app.AssignmentJuryItemView({
                 model: AssignmentModel,
                 parameters: {
-                    dataFilter: this.parameters.dataFilter
+                   // 
                 }
             });
 
@@ -2765,6 +2756,134 @@ app || (app = {});
                 'wrap': this.$('table'),
                 'direct': false
             });
+
+            if( this.$formEdit ){
+                this.clearForm( this.$formEdit );
+            }
+        },
+
+        /**
+        * update project fields
+        */
+        onAddJury: function (e) {
+
+            e.preventDefault();
+            var data = window.Misc.formToJson( this.$formEdit );
+
+            data.codigo_registro_fase_usuario = this.parameters['codigo_registro_fase_usuario'];
+            data.codigo_usuario = this.$('#codigo_usuario').val();
+
+            if( _.isUndefined(this.collection.findWhere( {'codigo_usuario': parseInt(data['codigo_usuario']) } )) ){
+                this.collection.create(data, {patch:true, wait:true});
+                return;
+            }
+
+            this.clearForm( this.$formEdit );
+        },
+
+        /**
+        * clean form
+        * @param Object | jQuery $formReset
+        */
+        clearForm: function ($formReset) {
+
+            $formReset[0].reset();
+        },
+
+        /**
+        * validate email
+        */
+        onValidateEmail: function (e) {
+
+            var _this = this,
+                email = (e !== undefined && e.type != 'opened' && $(e.currentTarget).length) ? 
+                            $(e.currentTarget).val() : 
+                                (!this.$fldEmail.length && e !== undefined ) ? 
+                                        this.$('#email').val() : this.$fldEmail.val(),
+                sendData = {
+                    'email': this.$('#email').val()
+                };
+
+            this.validateEmail(sendData, function (respState, respAlert, resp) {
+
+                window.Misc.removeSpinner({ 
+                    'wrap': _this.$formEdit,
+                    'direct': true
+                });
+                
+                if( respState ){
+                    _this.$('#nombre_usuario').val( resp.labelname +' '+resp.labellastname);
+                    _this.$('#codigo_usuario').val(resp.codigo_usuario);
+
+                }else{
+                    _this.$('#nombre_usuario').val('');
+                    _this.$('#codigo_usuario').val('');
+                }
+
+            });
+        },
+
+        /**
+        * validate E-mail of the team project
+        * @param String email
+        * @return Array | [Boolean, Object]
+        */
+        validateEmail: function (sendData, callback) {
+
+            var _this = this,
+                respReturn = true,
+                configAlert = this.configAlert,
+                _data = {
+                    'email': ''
+                };
+
+            if( _.isObject(sendData) )
+                _.extend(_data, sendData);
+
+
+            if( window.Misc.isEmail(_data['email']) ) {
+
+                window.Misc.setSpinner( _this.$formEdit);
+                $.get(document.url + Route.route('usuario.valid.email'), _data, function (resp) {
+
+                    if( resp.success !== undefined ){
+
+                        var type = resp.success ? 'success' : 'alert',
+                            text = resp.success ? 
+                                   (resp.message !== undefined ? resp.message : '')
+                                   : resp.errors;
+
+                        if( _.isObject(resp.errors) ){
+
+                            var listError = '<ul>';
+
+                            $.each(resp.errors, function(field, item) {
+                                 listError += '<li>'+ item[0] +'</li>';
+                            });
+                            listError += '</ul>';
+
+                            text = listError;
+                        }
+                        
+                        var conf = {
+                            'text': text,
+                            'type': type
+                        };
+
+                        _.extend(configAlert, conf);
+
+                        if (!resp.success) {
+
+                            respReturn = false;
+
+                        }
+                    }
+
+                    if( typeof callback == 'function' ){
+                        callback.call(null, respReturn, configAlert, resp);
+                    }
+                });
+            }
         }
    });
 
@@ -4147,75 +4266,6 @@ app || (app = {});
             });
         }
 
-   });
-
-})(jQuery, this, this.document);
-
-/**
-* Class SurveyView extends of Backbone View
-* @author TuProyecto || Desarrolladora : @xindykatalina
-* @link http://TuProyecto.com
-*/
-
-//Global App Backbone
-app || (app = {});
-
-(function ($, window, document, undefined) {
-
-    app.SurveyView = Backbone.View.extend({
-
-        el: '#surveys-content',
-        template: _.template( ($('#survey-detail-tpl').html() || '') ),
-        events: {
-            // 
-        },
-        parameters: {
-            // 
-        },
-
-        /**
-        * Constructor Method
-        */
-        initialize : function(opts) {
-
-            // extends parameters
-            if( opts.parameters !== undefined && _.isObject(opts.parameters) )
-                this.parameters = $.extend({}, this.parameters, opts.parameters);
-
-            //Init Attribute
-
-            // Events Listener
-            this.listenTo( this.model, 'change:codigo_encuesta', this.render);
-            // this.listenTo( this.model, 'request', this.loadSpinner );
-            this.listenTo( this.model, 'sync', this.responseServer );
-        },
-
-        /*
-        * Render View Element
-        */
-        render: function() {
-
-            var attributes = this.model.toJSON();
-            this.$el.html( this.template(attributes) );
-        },
-
-        /**
-        * Load spinner on the request
-        */
-        loadSpinner: function () {
-             window.Misc.setSpinner( this.$el );
-        },
-
-        /**
-        * response of the server
-        */
-        responseServer: function ( model, resp, opts ) {
-
-            window.Misc.removeSpinner({
-                'wrap': this.$el,
-                'direct': true
-            });
-        }
    });
 
 })(jQuery, this, this.document);
@@ -5681,6 +5731,75 @@ app || (app = {});
 
 
 
+
+/**
+* Class SurveyView extends of Backbone View
+* @author TuProyecto || Desarrolladora : @xindykatalina
+* @link http://TuProyecto.com
+*/
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+
+    app.SurveyView = Backbone.View.extend({
+
+        el: '#surveys-content',
+        template: _.template( ($('#survey-detail-tpl').html() || '') ),
+        events: {
+            // 
+        },
+        parameters: {
+            // 
+        },
+
+        /**
+        * Constructor Method
+        */
+        initialize : function(opts) {
+
+            // extends parameters
+            if( opts.parameters !== undefined && _.isObject(opts.parameters) )
+                this.parameters = $.extend({}, this.parameters, opts.parameters);
+
+            //Init Attribute
+
+            // Events Listener
+            this.listenTo( this.model, 'change:codigo_encuesta', this.render);
+            // this.listenTo( this.model, 'request', this.loadSpinner );
+            this.listenTo( this.model, 'sync', this.responseServer );
+        },
+
+        /*
+        * Render View Element
+        */
+        render: function() {
+
+            var attributes = this.model.toJSON();
+            this.$el.html( this.template(attributes) );
+        },
+
+        /**
+        * Load spinner on the request
+        */
+        loadSpinner: function () {
+             window.Misc.setSpinner( this.$el );
+        },
+
+        /**
+        * response of the server
+        */
+        responseServer: function ( model, resp, opts ) {
+
+            window.Misc.removeSpinner({
+                'wrap': this.$el,
+                'direct': true
+            });
+        }
+   });
+
+})(jQuery, this, this.document);
 
 /**
 * Class AppRouter  of Backbone Router

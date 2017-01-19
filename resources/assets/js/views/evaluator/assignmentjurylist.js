@@ -13,7 +13,8 @@ app || (app = {});
 
         tagName: 'ul',
         events: {
-           // 
+            // 'click .add-jury': 'onAddJury'
+            'submit #form-assignment-list-jury': 'onAddJury'
         },
         parameters: {
             //dataFilter: {}
@@ -30,12 +31,10 @@ app || (app = {});
             }
 
             // Events Listener
-
             this.listenTo( this.collection, 'add', this.addOne );
             this.listenTo( this.collection, 'reset', this.addAll );
             this.listenTo( this.collection, 'request', this.loadSpinner );
             this.listenTo( this.collection, 'sync', this.responseServer );
-            this.listenTo( this.collection, 'all', this.render ); 
         },
 
         /*
@@ -48,7 +47,7 @@ app || (app = {});
 
             // initialize reference
             this.$noResults = this.$('.no-results-filter');
-
+            this.$formEdit = this.$('#form-assignment-list-jury');
             return this;
         },
 
@@ -61,7 +60,7 @@ app || (app = {});
             var view = new app.AssignmentJuryItemView({
                 model: AssignmentModel,
                 parameters: {
-                    dataFilter: this.parameters.dataFilter
+                   // 
                 }
             });
 
@@ -100,6 +99,134 @@ app || (app = {});
                 'wrap': this.$('table'),
                 'direct': false
             });
+
+            if( this.$formEdit ){
+                this.clearForm( this.$formEdit );
+            }
+        },
+
+        /**
+        * update project fields
+        */
+        onAddJury: function (e) {
+
+            e.preventDefault();
+            var data = window.Misc.formToJson( this.$formEdit );
+
+            data.codigo_registro_fase_usuario = this.parameters['codigo_registro_fase_usuario'];
+            data.codigo_usuario = this.$('#codigo_usuario').val();
+
+            if( _.isUndefined(this.collection.findWhere( {'codigo_usuario': parseInt(data['codigo_usuario']) } )) ){
+                this.collection.create(data, {patch:true, wait:true});
+                return;
+            }
+
+            this.clearForm( this.$formEdit );
+        },
+
+        /**
+        * clean form
+        * @param Object | jQuery $formReset
+        */
+        clearForm: function ($formReset) {
+
+            $formReset[0].reset();
+        },
+
+        /**
+        * validate email
+        */
+        onValidateEmail: function (e) {
+
+            var _this = this,
+                email = (e !== undefined && e.type != 'opened' && $(e.currentTarget).length) ? 
+                            $(e.currentTarget).val() : 
+                                (!this.$fldEmail.length && e !== undefined ) ? 
+                                        this.$('#email').val() : this.$fldEmail.val(),
+                sendData = {
+                    'email': this.$('#email').val()
+                };
+
+            this.validateEmail(sendData, function (respState, respAlert, resp) {
+
+                window.Misc.removeSpinner({ 
+                    'wrap': _this.$formEdit,
+                    'direct': true
+                });
+                
+                if( respState ){
+                    _this.$('#nombre_usuario').val( resp.labelname +' '+resp.labellastname);
+                    _this.$('#codigo_usuario').val(resp.codigo_usuario);
+
+                }else{
+                    _this.$('#nombre_usuario').val('');
+                    _this.$('#codigo_usuario').val('');
+                }
+
+            });
+        },
+
+        /**
+        * validate E-mail of the team project
+        * @param String email
+        * @return Array | [Boolean, Object]
+        */
+        validateEmail: function (sendData, callback) {
+
+            var _this = this,
+                respReturn = true,
+                configAlert = this.configAlert,
+                _data = {
+                    'email': ''
+                };
+
+            if( _.isObject(sendData) )
+                _.extend(_data, sendData);
+
+
+            if( window.Misc.isEmail(_data['email']) ) {
+
+                window.Misc.setSpinner( _this.$formEdit);
+                $.get(document.url + Route.route('usuario.valid.email'), _data, function (resp) {
+
+                    if( resp.success !== undefined ){
+
+                        var type = resp.success ? 'success' : 'alert',
+                            text = resp.success ? 
+                                   (resp.message !== undefined ? resp.message : '')
+                                   : resp.errors;
+
+                        if( _.isObject(resp.errors) ){
+
+                            var listError = '<ul>';
+
+                            $.each(resp.errors, function(field, item) {
+                                 listError += '<li>'+ item[0] +'</li>';
+                            });
+                            listError += '</ul>';
+
+                            text = listError;
+                        }
+                        
+                        var conf = {
+                            'text': text,
+                            'type': type
+                        };
+
+                        _.extend(configAlert, conf);
+
+                        if (!resp.success) {
+
+                            respReturn = false;
+
+                        }
+                    }
+
+                    if( typeof callback == 'function' ){
+                        callback.call(null, respReturn, configAlert, resp);
+                    }
+                });
+            }
         }
    });
 

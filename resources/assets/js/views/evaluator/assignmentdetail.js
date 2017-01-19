@@ -14,8 +14,7 @@ app || (app = {});
         el: '#evaluations-content',
         template: _.template( ($('#assigment-detail-tpl').html() || '') ),
         events: {
-            'click .add-jury': 'onAddJury',
-            'click .search-jury': 'onValidateEmail'
+            'blur #email': 'onValidateEmail'
         },
         parameters: {
             dataFilter: {},  
@@ -77,6 +76,12 @@ app || (app = {});
             // Initialize attributes
             this.$wrapperJury = this.$('#assignment-list-jury');
 
+            // overwrite model id attribute
+            if( this.model.changed.codigo_usuario !== undefined ) {
+                // Overwrite id attribute of the model
+                this.model.idAttribute = 'codigo_usuario';
+                this.model.set({'codigo_usuario': this.model.get('codigo_usuario')},{'silent':true});
+            }
             this.referenceViews();
         },
 
@@ -119,12 +124,12 @@ app || (app = {});
                 el: this.$wrapperJury,
                 collection: this.assignmentList,
                 parameters: {
-                    //
+                    codigo_registro_fase_usuario: this.model.get('codigo_registro_fase_usuario')
                 }
             });
 
-            this.assignmentJuryListView.render();
             this.assignmentList.fetch({ data:{'register':this.model.get('codigo_registro_fase_usuario')}, reset:true });
+            this.assignmentJuryListView.render();
         },
 
         /**
@@ -167,12 +172,14 @@ app || (app = {});
                 });
                 
                 if( respState ){
-                    _this.$('#nombre_usuario').val( resp.labelname +' '+resp.labellastname);
                     _this.$('#codigo_usuario').val(resp.codigo_usuario);
 
                 }else{
-                    _this.$('#nombre_usuario').val('');
                     _this.$('#codigo_usuario').val('');
+                    new PNotify({
+                        title: 'Oh No!',
+                        text: 'correo no existe en el sistema'
+                    });
                 }
 
             });
@@ -239,27 +246,6 @@ app || (app = {});
                     }
                 });
             }
-        },
-
-        /**
-        * update project fields
-        */
-        onAddJury: function (e) {
-
-            e.preventDefault();
-            var data = {};
-            data.codigo_registro_fase_usuario = this.model.get('codigo_registro_fase_usuario');
-            data.codigo_usuario = this.$('#codigo_usuario').val();
-
-            if( _.isUndefined(this.assignmentList.findWhere( {'codigo_usuario': parseInt(data['codigo_usuario']) } )) ){
-
-                this.assignmentList.create(data, {patch:true, wait:true});
-                // this.$formEdit.find(':submit').addClass('disabled'); 
-
-                return;
-            }
-
-            // this.clearForm( this.$formEdit );
         }
    });
 

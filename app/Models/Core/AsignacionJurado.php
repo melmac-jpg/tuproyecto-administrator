@@ -314,7 +314,7 @@ class AsignacionJurado extends Model
         $query = AsignacionJurado::query();
         $query->select('asignacion_jurado.codigo_asignacion_jurado','asignacion_jurado.codigo_usuario', 'fecha_asignacion_jurado', 'registro_fase_usuario.codigo_fase','fase.codigo_evaluacion_emprendimiento', 'asignacion_jurado.codigo_registro_fase_usuario', 'fase.url_fase', 'fase.nombre_fase', DB::raw("(CASE person.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN person.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '') ELSE person.nombre_usuario END) as nombre_usuario"),
             // Project data
-            DB::raw("usuario.nombre_usuario as nombre_usuario_proyecto"),'person.correo_electronico', 'registro_fase_usuario.visualizacion_usuario'
+            DB::raw("usuario.nombre_usuario as nombre_usuario_proyecto"),'person.correo_electronico', 'registro_fase_usuario.visualizacion_usuario','fecha_evaluacion_jurado','lugar_evaluacion_jurado'
         );
 
         // User project
@@ -369,7 +369,7 @@ class AsignacionJurado extends Model
         $query = AsignacionJurado::query();
         $query->select('asignacion_jurado.codigo_asignacion_jurado','asignacion_jurado.codigo_usuario as owner', 'fecha_asignacion_jurado', 'registro_fase_usuario.codigo_fase','fase.codigo_evaluacion_emprendimiento', 'asignacion_jurado.codigo_registro_fase_usuario', 'fase.url_fase', 'fase.nombre_fase', DB::raw("(CASE person.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN person.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '') ELSE person.nombre_usuario END) as nombre_usuario"),
             // Project data
-            DB::raw("usuario.nombre_usuario as nombre_usuario_proyecto"),'person.correo_electronico', 'registro_fase_usuario.visualizacion_usuario'
+            DB::raw("usuario.nombre_usuario as nombre_usuario_proyecto"),'person.correo_electronico', 'registro_fase_usuario.visualizacion_usuario','fecha_evaluacion_jurado','lugar_evaluacion_jurado'
         );
 
         // User project
@@ -416,7 +416,9 @@ class AsignacionJurado extends Model
 		$object->codigo_evaluacion_emprendimiento = $assignment->codigo_evaluacion_emprendimiento;
 		$object->nombre_usuario_proyecto = $assignment->nombre_usuario_proyecto;
 		$object->nombre_usuario = $assignment->nombre_usuario;
-		$object->fecha_asignacion_jurado = $assignment->fecha_asignacion_jurado;
+        $object->fecha_asignacion_jurado = $assignment->fecha_asignacion_jurado;
+        $object->fecha_evaluacion_jurado = $assignment->fecha_evaluacion_jurado;
+		$object->lugar_evaluacion_jurado = $assignment->lugar_evaluacion_jurado;
 		$object->evaluation = $assignment->evaluation;
 		$object->fecha_resultado_evaluacion = $assignment->fecha_resultado_evaluacion;
 		$object->hora_resultado_evaluacion = $assignment->hora_resultado_evaluacion;

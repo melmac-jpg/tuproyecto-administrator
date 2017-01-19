@@ -439,6 +439,46 @@ class RegistroFaseUsuario extends Model
         return  $query->first();
     }
 
+    public static function getRegisterjury($registro)
+    {
+        $query = RegistroFaseUsuario::query();
+
+        $query->select('registro_fase_usuario.codigo_registro_fase_usuario','registro_fase_usuario.codigo_usuario','fase.codigo_evaluacion_emprendimiento',"entity.nombre_usuario as nombre_entidad",
+            DB::raw("(CASE person.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN person.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '') ELSE person.nombre_usuario END) as nombre_usuario"),'convocatoria.codigo_convocatoria','observaciones_registro_fase_usuario',
+            DB::raw('(CASE  WHEN observaciones_registro_fase_usuario IS NULL THEN false ELSE true END) as documentado'),'convocatoria.nombre_convocatoria', 'nombre_fase', 'fecha_registro_fase_usuario'
+        );
+
+        $query->join('core.fase', 'fase.codigo_fase', '=', 'registro_fase_usuario.codigo_fase');
+        
+        $query->join('seguridad.usuario as entity', 'registro_fase_usuario.codigo_usuario', '=', 'entity.codigo_usuario');
+        $query->join('core.entidad', 'entity.codigo_usuario', '=', 'entidad.codigo_usuario');
+        $query->join('seguridad.usuario as person', 'entidad.seg_codigo_usuario', '=', 'person.codigo_usuario');
+        $query->leftJoin('core.persona', 'person.codigo_usuario', '=', 'persona.codigo_usuario');
+
+        $query->join('core.convocatoria', 'fase.codigo_convocatoria', '=', 'convocatoria.codigo_convocatoria');
+
+        $query->leftjoin('core.asignacion_jurado', 'registro_fase_usuario.codigo_registro_fase_usuario', '=', 'asignacion_jurado.codigo_registro_fase_usuario');
+
+         // User institution
+        $query->join('core.usuario_institucion', function($join) {
+            $join->on('usuario_institucion.codigo_usuario', '=', 'entity.codigo_usuario')
+                ->where('usuario_institucion.codigo_institucion', '=', session('institution')->codigo_institucion)
+                ->where('usuario_institucion.codigo_estado', '=', Estado::getState('active'));
+        });
+
+        $query->join('core.convocatoria_institucion', function($join) {
+            $join->on('convocatoria.codigo_convocatoria', '=', 'convocatoria_institucion.codigo_convocatoria')
+                ->where('convocatoria_institucion.codigo_institucion', '=', session('institution')->codigo_institucion)
+                ->where('convocatoria_institucion.codigo_estado', '=', Estado::getState('active'));
+        });
+
+        $query-> where('registro_fase_usuario.codigo_registro_fase_usuario', $registro);
+        // $query-> where('registro_fase_usuario.codigo_estado', Estado::getState('active'));
+        $query-> where('convocatoria.codigo_estado', Estado::getState('active'));
+
+        return  $query->first();
+    }
+
     /**
     * Build ParticipantProgram.
     */
@@ -446,6 +486,7 @@ class RegistroFaseUsuario extends Model
     {
         $object = new \stdClass();
         $object->codigo_usuario = TuProyecto::encryptSrcParams([$partcipant->codigo_usuario]);
+        $object->id_registro = $partcipant->codigo_registro_fase_usuario;
         $object->codigo_convocatoria = $partcipant->codigo_convocatoria;
         $object->codigo_registro_fase_usuario = TuProyecto::encryptSrcParams([$partcipant->codigo_registro_fase_usuario]);
         $object->total_evaluation = $partcipant->total_evaluation;

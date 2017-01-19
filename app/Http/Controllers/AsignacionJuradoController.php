@@ -66,7 +66,8 @@ class AsignacionJuradoController extends Controller
      */
     public function show(Request $request,$id)
     {
-        $assignment = RegistroFaseUsuario::getRegisterPhase($id);
+        $assignment = RegistroFaseUsuario::getRegisterjury($id);
+
         if(!$assignment instanceof RegistroFaseUsuario) {
             abort(404);  
         }

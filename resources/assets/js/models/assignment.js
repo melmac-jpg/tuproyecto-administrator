@@ -20,7 +20,10 @@ app || (app = {});
             'codigo_asignacion_jurado': 0,
             'codigo_convocatoria': 0,
             'nombre_usuario': '',
-            'fecha_asignacion_jurado': ''
+            'fecha_asignacion_jurado': '',
+            'correo_electronico': '',
+            'fecha_evaluacion_jurado': '',
+            'lugar_evaluacion_jurado': ''
         },
 
         /**

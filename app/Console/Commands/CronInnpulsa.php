@@ -236,7 +236,7 @@ class CronInnpulsa extends Command
                 }
                 switch ($user->codigo_fase) {
                     case Fase::getIdPhase('one_challenge'):
-                        if($user->total_evaluation <= 50) {
+                        if($user->total_evaluation <= 55) {
                             $data = [];
                             $data['_template'] = 'emails.program.notification';
                             $data['_subject'] = 'Conoce los resultados de tu aplicación Reto1 - ALDEA';
@@ -264,7 +264,7 @@ class CronInnpulsa extends Command
                             $register->visualizacion_usuario = false;
                             $register->save();
 
-                            $jury = collect([157400, 81952, 164873, 165254]);
+                            $jury = collect([157400, 81952, 164873, 165254, 154947]);
 
                             // Insert Assignment
                             $assignment = new AsignacionJurado;

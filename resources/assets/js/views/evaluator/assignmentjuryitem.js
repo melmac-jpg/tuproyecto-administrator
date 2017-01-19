@@ -17,7 +17,7 @@ app || (app = {});
             'click .remove-jury': 'onRemove'
         },
         parameters: {
-            dataFilter: {}
+           // 
         },
 
         /**
@@ -34,7 +34,7 @@ app || (app = {});
 
             // Events Listener
             this.listenTo( this.model, "change", this.render );
-            // this.listenTo( this.model, 'destroy', this.remove );
+            this.listenTo( this.model, 'destroy', this.remove );
             this.listenTo( this.model, 'request', this.loadSpinner );
             this.listenTo( this.model, 'sync', this.responseServer ); 
         },
@@ -45,8 +45,7 @@ app || (app = {});
         render: function () {
 
             var attributes = this.model.toJSON();
-            attributes.dataFilter = this.parameters['dataFilter'];
-            this.$el.html( this.template(attributes) )
+            this.$el.html( this.template(attributes) );
 
             return this;
         },
@@ -64,6 +63,7 @@ app || (app = {});
         * @param Object res
         */
         responseServer: function ( model, resp, opts) {
+
             //complete proccess
             window.Misc.removeSpinner({
                 'wrap': this.$el,
@@ -99,11 +99,14 @@ app || (app = {});
                         addclass: "stack-custom2"
 
                     });
+                    window.location.reload();
                 }else{
                    new PNotify({
                         title: 'Oh No!',
                         text: txt
                     });
+                   setTimeout('document.location.reload()',5000);
+                    // window.location.reload();  
                 }
             }
         },
@@ -122,12 +125,12 @@ app || (app = {});
         * Remove element
         */
         onRemove: function (e) {
-            e.preventDefault();
 
+            e.preventDefault();
             this.model.destroy({
                 'processData': true,
                 wait: true,
-                data: { '_token': $('meta[name="csrf-token"]').attr('content'), codigo_asignacion_jurado: this.model.get('codigo_asignacion_jurado'), codigo_registro_fase_usuario: this.model.get('codigo_registro_fase_usuario') }
+                data: { '_token': $('meta[name="csrf-token"]').attr('content'), codigo_asignacion_jurado: this.model.get('codigo_asignacion_jurado'), codigo_usuario: this.model.get('codigo_usuario') }
             });
         }
 
