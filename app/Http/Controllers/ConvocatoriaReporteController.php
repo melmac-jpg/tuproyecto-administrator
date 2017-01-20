@@ -940,98 +940,11 @@ class ConvocatoriaReporteController extends Controller
             // Preparar Nivel de educación
             $levels = NivelEducacion::lists('nombre_nivel_educacion', 'codigo_nivel_educacion')->toArray();
 
-            // $query = RespuestaEncuesta::query();
-            // $query->select("codigo_usuario",
-            //     DB::raw('
-            //         SUM(
-            //             puntaje_opcion_encuesta +
-            //             (CASE WHEN (pregunta_encuesta.codigo_pregunta_encuesta = 1395 and respuesta_encuesta.codigo_opcion_encuesta = 1851)
-            //                 THEN ( CASE
-            //                     WHEN (
-            //                         (SELECT COALESCE(r1260.texto_respuesta_encuesta::double precision, 0)
-            //                         FROM core.respuesta_encuesta as r1260
-            //                         WHERE r1260.codigo_usuario = respuesta_encuesta.codigo_usuario and r1260.codigo_pregunta_encuesta = 1260) >= 300000
-            //                     )
-            //                     THEN 7.5 ELSE -7.5
-            //                 END)
-            //             ELSE 0 END) +
-            //             (CASE WHEN (pregunta_encuesta.codigo_pregunta_encuesta = 1256 and respuesta_encuesta.codigo_opcion_encuesta = 1668)
-            //                 THEN ( CASE
-            //                     WHEN (
-            //                         (
-            //                             SELECT SUM(COALESCE(resp.texto_respuesta_encuesta::double precision, 0)) FROM core.respuesta_encuesta as resp
-            //                             WHERE resp.codigo_usuario = respuesta_encuesta.codigo_usuario
-            //                             and resp.codigo_pregunta_encuesta in (1258, 1259, 1260)
-            //                         ) < 300000
-            //                     )
-            //                     THEN -100 ELSE 0
-            //                 END)
-            //                 ELSE 0 END) +
-            //             (CASE WHEN (pregunta_encuesta.codigo_pregunta_encuesta = 1395 and respuesta_encuesta.codigo_opcion_encuesta = 1851)
-            //                 THEN (
-            //                     CASE WHEN (
-            //                         (
-            //                             (SELECT SUM(COALESCE(resp.texto_respuesta_encuesta::double precision, 0))
-            //                             FROM core.respuesta_encuesta as resp WHERE resp.codigo_usuario = respuesta_encuesta.codigo_usuario
-            //                             and ( resp.codigo_pregunta_encuesta = 1236 or
-            //                                 (resp.codigo_pregunta_encuesta = 1393 and resp.codigo_opcion_encuesta = 1842
-            //                                     and resp.cor_codigo_opcion_encuesta in (1856, 1857, 1858) )
-            //                             )
-            //                             ) < 300000
-            //                         )
-            //                         AND
-            //                         (
-            //                             (SELECT SUM(COALESCE(resp.texto_respuesta_encuesta::double precision, 0))
-            //                             FROM core.respuesta_encuesta as resp WHERE resp.codigo_usuario = respuesta_encuesta.codigo_usuario
-            //                             and resp.codigo_pregunta_encuesta in (1258, 1259, 1260)
-            //                             ) < 300000
-            //                         )
-            //                     ) THEN -100 ELSE 0 END)
-            //                 ELSE 0 END
-            //             )
-            //         ) AS total_evaluation
-            //     ')
-            // );
-            // $query->join('core.pregunta_encuesta', 'respuesta_encuesta.codigo_pregunta_encuesta', '=', 'pregunta_encuesta.codigo_pregunta_encuesta');
-            // $query->leftjoin('core.opcion_encuesta','respuesta_encuesta.codigo_opcion_encuesta','=','opcion_encuesta.codigo_opcion_encuesta');
-
-            // $query->where('pregunta_encuesta.codigo_encuesta', $survey->codigo_encuesta);
-            // $query->whereIn('respuesta_encuesta.codigo_usuario', $usuarios->pluck('codigo_usuario')->all());
-            // $query->whereIn('pregunta_encuesta.codigo_pregunta_encuesta', [1245, 1246, 1247, 1248, 1249, 1250, 1251, 1252, 1253, 1254, 1256, 1395]);
-            // $query->where('respuesta_encuesta.codigo_estado', Estado::getState('active'));
-            // $query->groupBy('codigo_usuario');
-
-            // $scoreAnswers = $query->lists('total_evaluation', 'codigo_usuario')->toArray();
 
             $item = 1;
             $data = collect([]);
             foreach ($usuarios as $usuario)
             {
-                // $view = true;
-                // if($request->has('sortby') && $request->has('scoring') ){
-                //     switch ($request->sortby) {
-                //         case '<':
-                //                 $view = $scoreAnswers[$usuario->codigo_usuario] < $request->scoring ? true : false;
-                //             break;
-                //         case '<=':
-                //                 $view = $scoreAnswers[$usuario->codigo_usuario] <= $request->scoring ? true : false;
-                //             break;
-                //         case '=':
-                //                 $view = $scoreAnswers[$usuario->codigo_usuario] = $request->scoring ? true : false;
-                //             break;
-                //         case '>':
-                //                 $view = $scoreAnswers[$usuario->codigo_usuario] > $request->scoring ? true : false;
-                //             break;
-                //         case '>=':
-                //                 $view = $scoreAnswers[$usuario->codigo_usuario] >= $request->scoring ? true : false;
-                //             break;
-                //     }
-                // }
-
-                // if(!$view) {
-                //     continue;
-                // }
-
                 unset($record);
                 $record[] = $item;
                 $record[] = $usuario->correo_electronico;
@@ -1132,7 +1045,6 @@ class ConvocatoriaReporteController extends Controller
                             break;
                         }
                     }
-                    // $puntajeTotal = isset($scoreAnswers[$usuario->codigo_usuario]) ? $scoreAnswers[$usuario->codigo_usuario] : '';
                 }
 
                 $record[] = 0;
