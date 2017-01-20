@@ -183,6 +183,12 @@
 		        'three_challenge': 138,
 		        'four_challenge': 139,
 		        'challenge_1.2': 150
+		    },
+
+		    getProgram: {
+		        'invitation_entrepreneurs': 113,
+		        'award_innova': 121,
+		        'participants_only': 122
 		    }
 		};
 

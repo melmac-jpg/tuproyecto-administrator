@@ -399,6 +399,79 @@ class RegistroFaseUsuario extends Model
         return $response;
     }
 
+
+    public static function getAwardInnova(Convocatoria $program)
+    {
+        $participants = [];
+        $query = RegistroFaseUsuario::query();
+
+        $query->select("fase.codigo_evaluacion_emprendimiento","observaciones_registro_fase_usuario", "registro_fase_usuario.codigo_registro_fase_usuario", "registro_fase_usuario.codigo_usuario", "fecha_registro_fase_usuario", "hora_registro_fase_usuario", "registro_fase_usuario.codigo_fase", "registro_fase_usuario.visualizacion_usuario", "convocatoria.codigo_convocatoria", "codigo_orientacion_convocatoria", "usuario.correo_electronico as correo_electronico", 'url_encuesta', 'encuesta.codigo_encuesta',
+
+            DB::raw('(CASE  WHEN observaciones_registro_fase_usuario IS NULL THEN false ELSE true END) as documentado'),
+
+            DB::raw("(CASE usuario.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN usuario.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '') ELSE usuario.nombre_usuario END) as nombre_usuario")
+        );
+
+        $query->join('core.fase', 'fase.codigo_fase', '=', 'registro_fase_usuario.codigo_fase');
+
+        // User Program
+        $query->join('seguridad.usuario', 'registro_fase_usuario.codigo_usuario', '=', 'usuario.codigo_usuario');
+        $query->join('core.persona', 'usuario.codigo_usuario', '=', 'persona.codigo_usuario');
+        $query->join('core.convocatoria', 'fase.codigo_convocatoria', '=', 'convocatoria.codigo_convocatoria');
+        $query->join('core.convocatoria_institucion', function($join) {
+            $join->on('convocatoria.codigo_convocatoria', '=', 'convocatoria_institucion.codigo_convocatoria')
+                ->where('convocatoria_institucion.codigo_institucion', '=', session('institution')->codigo_institucion)
+                ->where('convocatoria_institucion.codigo_estado', '=', Estado::getState('active'));
+        });
+
+        $query->leftJoin('core.encuesta', 'convocatoria.codigo_encuesta', '=', 'encuesta.codigo_encuesta');
+
+        if(Input::has('email')){
+            $email = Input::get('email');
+            $query->whereRaw("trim(lower(person.correo_electronico)) = trim(lower('$email'))");
+        }
+
+        if(Input::has('fecha_inicio')){
+            $query->whereBetween('fecha_registro_fase_usuario',[Input::get('fecha_inicio'), Input::get('fecha_fin')]);
+        }
+
+        if(Input::has('visualizacion') ){
+            $query->where('registro_fase_usuario.visualizacion_usuario', '=', Input::get('visualizacion'));
+        }
+
+        if(Input::has('phase') && Input::get('phase') != Fase::getIdPhase('general')) {
+            $query->where('registro_fase_usuario.codigo_fase', '=', Input::get('phase'));
+        }
+
+        if(Input::has('emprendimiento')) {
+            $query->whereRaw("entity.nombre_usuario ilike '%".Input::get('emprendimiento')."%'");
+        }
+        
+        $query-> where('convocatoria.codigo_convocatoria', $program->codigo_convocatoria);
+        $query-> where('registro_fase_usuario.codigo_estado', Estado::getState('active'));
+        $query-> where('convocatoria.codigo_estado', Estado::getState('active'));
+
+        // Get total posts
+        $total_entries = $query->count();
+
+        // Get posts
+        $query->orderBy('fecha_registro_fase_usuario','asc');
+        $query->orderBy('hora_registro_fase_usuario','asc');
+
+        $data = $query->skip(Input::get('offset'))->take(Input::get('limit'))->get();
+
+        if(count($data) > 0) {
+            foreach ($data as $participant) {
+                $participants[] = RegistroFaseUsuario::buildParticipant($participant);
+            }
+        }
+
+        $response = new \stdClass();
+        $response->total_entries = $total_entries;
+        $response->items = $participants;
+        return $response;
+    }
+
     public static function getRegisterPhase($registro)
     {
         $query = RegistroFaseUsuario::query();

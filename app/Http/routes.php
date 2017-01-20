@@ -51,6 +51,7 @@ Route::group(['middleware' => 'auth'], function()
 
 		Route::resource('usuario', 'FaseUsuarioController', ['only' => ['index', 'update']]);
 		Route::resource('reporte', 'ConvocatoriaReporteController', ['only' => ['index', 'store', 'update']]);
+		Route::get('reporteinnova', ['as' => 'convocatoria.reporteinnova', 'uses' => 'ConvocatoriaReporteController@reporteInnova']);
 	});
 	Route::resource('convocatoria', 'ConvocatoriaController', ['only' => ['index', 'show']]);
 

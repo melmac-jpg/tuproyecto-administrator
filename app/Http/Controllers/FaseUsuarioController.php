@@ -22,13 +22,26 @@ class FaseUsuarioController extends Controller
      */
     public function index(Request $request)
     {
+        $respuesta = null;
         if ($request->ajax()) {
             if($request->has('program')) {
                 $program = Convocatoria::find($request->program);
                 if(!$program instanceof Convocatoria) {
                     abort(404);
                 }
-                return response()->json(RegistroFaseUsuario::getParticipants($program));
+
+                $respuesta = null;
+                switch ($program->codigo_convocatoria) {
+                    case Convocatoria::getProgram('invitation_entrepreneurs'):
+                        $respuesta = response()->json(RegistroFaseUsuario::getParticipants($program));
+                    break;
+
+                    case Convocatoria::getProgram('award_innova'):
+                        $respuesta = response()->json(RegistroFaseUsuario::getAwardInnova($program));
+                        // dd($respuesta);
+                    break;
+                }
+                return $respuesta;
             }
         }
         abort(404);

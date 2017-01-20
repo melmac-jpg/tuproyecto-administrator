@@ -171,8 +171,10 @@
 													<th>Nombre usuario</th>
 													<th>Correo</th>
 													<th>Registro</th>
-													<th>Puntaje</th>
-													<th>&nbsp;</th>
+													<% if( codigo_convocatoria == window._tp.getProgram['invitation_entrepreneurs']) {  %>
+														<th>Puntaje</th>
+														<th>&nbsp;</th>
+													<% } %>	
 													<th>&nbsp;</th>
 													<th>&nbsp;</th>
 													<th>&nbsp;</th>
@@ -207,14 +209,17 @@
 		<td><%- nombre_usuario %></td>
 		<td><%- correo_electronico %></td>
 		<td><%- fecha_registro %> <%- hora_registro_fase_usuario %></td>
-		<td><%- total_evaluation %></td>
-
+		<% if( codigo_convocatoria == window._tp.getProgram['invitation_entrepreneurs']) {  %>
+			<td><%- total_evaluation %></td>
+		<% }%>	
 		@if(Auth::user()->hasRole('admin'))
-			<td>
-				<div id="buttons-turn">
-				{{-- Render buttoms--}}
-				</div>
-			</td>
+			<% if( codigo_convocatoria == window._tp.getProgram['invitation_entrepreneurs']) {  %>
+				<td>
+					<div id="buttons-turn">
+					{{-- Render buttoms--}}
+					</div>
+				</td>
+			<% }%>	
 			<td>
 				<a href="<%- window.Misc.urlPlatform('encuesta/revision/'+url_encuesta+'/'+codigo_usuario) %>" title="Ver aplicación" class="btn btn-default btn-xs" target="blank">
 					<i class="fa fa-file-text"></i>
