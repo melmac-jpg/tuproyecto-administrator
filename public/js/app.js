@@ -2272,11 +2272,24 @@ app || (app = {});
         * Constructor Method
         */ 
         initialize : function(opts){
+             _.bindAll(this, 'beforeRender', 'render', 'afterRender');
 
             // Extend options parameters
             if( _.isObject(opts.parameters) ){
                 _.extend(this.parameters, opts.parameters);
             }
+
+            var _this = this;
+            this.render = _.wrap(this.render, function(render) {
+
+                _this.trigger('beforeRender');
+
+                render();
+
+                _this.trigger('afterRender');
+
+                return _this;
+            });
 
             //Init Attributes
 
@@ -2285,6 +2298,10 @@ app || (app = {});
             this.listenTo( this.model, 'destroy', this.remove );
             this.listenTo( this.model, 'request', this.loadSpinner );
             this.listenTo( this.model, 'sync', this.responseServer ); 
+
+            // Events Listener custome
+            this.on( 'beforeRender', this.beforeRender );
+            this.on( 'afterRender', this.afterRender );
         },
 
         /*
@@ -2296,6 +2313,36 @@ app || (app = {});
             this.$el.html( this.template(attributes) );
 
             return this;
+        },
+
+        /**
+        * Fires before of run render function
+        */
+        beforeRender: function () {
+            //
+        },
+
+        /**
+        * Fires before of run render function
+        */
+        afterRender: function () {
+
+            this.ready();
+        },
+
+        /**
+        * fires libraries js
+        */
+        ready: function () {
+            var _this = this;
+
+            // reload plugins
+            if(typeof window.initComponent.select2Trigger == 'function' )
+                window.initComponent.select2Trigger(); 
+
+            if( typeof(window.initComponent.datepickerTrigger) == 'function')
+                console.log( 'item date', window.initComponent.datepickerTrigger );
+                window.initComponent.datepickerTrigger();
         },
 
         /**
@@ -2414,16 +2461,34 @@ app || (app = {});
         */
         initialize : function(opts){
 
+            _.bindAll(this, 'beforeRender', 'render', 'afterRender');
+
             // Extend options parameters
-            if( _.isObject(opts.parameters) ){
+            if( _.isObject(opts.parameters) ){ 
                 _.extend(this.parameters, opts.parameters);
             }
+
+            var _this = this;
+            this.render = _.wrap(this.render, function(render) {
+
+                _this.trigger('beforeRender');
+
+                render();
+
+                _this.trigger('afterRender');
+
+                return _this;
+            });
 
             // Events Listener
             this.listenTo( this.collection, 'add', this.addOne );
             this.listenTo( this.collection, 'reset', this.addAll );
             this.listenTo( this.collection, 'request', this.loadSpinner );
             this.listenTo( this.collection, 'sync', this.responseServer );
+
+             // Events Listener custome
+            this.on( 'beforeRender', this.beforeRender );
+            this.on( 'afterRender', this.afterRender );
         },
 
         /*
@@ -2438,6 +2503,35 @@ app || (app = {});
             this.$noResults = this.$('.no-results-filter');
             this.$formEdit = this.$('#form-assignment-list-jury');
             return this;
+        },
+
+        /**
+        * Fires before of run render function
+        */
+        beforeRender: function () {
+            //
+        },
+
+        /**
+        * Fires before of run render function
+        */
+        afterRender: function () {
+
+            this.ready();
+        },
+
+        /**
+        * fires libraries js
+        */
+        ready: function () {
+            var _this = this;
+
+            // reload plugins
+            if(typeof window.initComponent.select2Trigger == 'function' )
+                window.initComponent.select2Trigger(); 
+
+            if( typeof(window.initComponent.datepickerTrigger) == 'function')
+                window.initComponent.datepickerTrigger();
         },
 
         /**
@@ -5482,6 +5576,9 @@ app || (app = {});
                 case window._tp.getProgram['award_innova']:
                     window.Misc.redirect( window.Misc.urlFull( Route.route( 'convocatoria.reporteinnova', data) ) );
                     break;
+                case window._tp.getProgram['participants_only']:
+                    window.Misc.redirect( window.Misc.urlFull( Route.route( 'convocatoria.reporteinnova', data) ) );
+                    break;
                 // default window._tp.getProgram['invitation_entrepreneurs'] break;
             }
         },
@@ -8001,7 +8098,7 @@ var app = app || {};
 
             var config = {
                 '.datepicker' : {
-                    startDate: '2016-05-12',
+                    startDate: '2017-01-12',
                     singleDatePicker: true,
                     language: 'es',
                     locale: {

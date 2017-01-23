@@ -892,7 +892,7 @@ class ConvocatoriaReporteController extends Controller
                 }
             }
             // Preparar respuestas
-            $header[] ="Puntaje total";
+            // $header[] ="Puntaje total";
 
             // Preparar Respuestas
             $query = RespuestaEncuesta::query();
@@ -1047,16 +1047,27 @@ class ConvocatoriaReporteController extends Controller
                     }
                 }
 
-                $record[] = 0;
+                // $record[] = 0;
             
                 $data[] = $record;
 
                 $item++;
             }
 
-            Excel::create("ReporteInnova", function($excel) use($header, $data)
+            $txtcreate = null;
+            switch ($program->codigo_convocatoria){    
+                case Convocatoria::getProgram('award_innova'):
+                    $txtcreate = 'Reporte Innova';
+                break;
+
+                case Convocatoria::getProgram('participants_only'):
+                    $txtcreate = 'Reporte Innova Aldea';
+                break;
+            }
+
+            Excel::create($txtcreate, function($excel) use($header, $data, $txtcreate)
             {
-                $excel->sheet('ReporteInnova', function($sheet) use($header, $data)
+                $excel->sheet($txtcreate, function($sheet) use($header, $data)
                 {
                     // Titles
                     $sheet->appendRow($header);

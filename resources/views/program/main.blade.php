@@ -171,6 +171,7 @@
 													<th>Nombre usuario</th>
 													<th>Correo</th>
 													<th>Registro</th>
+													<th>Fase</th>
 													<% if( codigo_convocatoria == window._tp.getProgram['invitation_entrepreneurs']) {  %>
 														<th>Puntaje</th>
 														<th>&nbsp;</th>
@@ -209,6 +210,7 @@
 		<td><%- nombre_usuario %></td>
 		<td><%- correo_electronico %></td>
 		<td><%- fecha_registro %> <%- hora_registro_fase_usuario %></td>
+		<td><%- nombre_fase %> </td>
 		<% if( codigo_convocatoria == window._tp.getProgram['invitation_entrepreneurs']) {  %>
 			<td><%- total_evaluation %></td>
 		<% }%>	

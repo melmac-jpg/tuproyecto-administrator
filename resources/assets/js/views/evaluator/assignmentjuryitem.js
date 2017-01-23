@@ -24,11 +24,24 @@ app || (app = {});
         * Constructor Method
         */ 
         initialize : function(opts){
+             _.bindAll(this, 'beforeRender', 'render', 'afterRender');
 
             // Extend options parameters
             if( _.isObject(opts.parameters) ){
                 _.extend(this.parameters, opts.parameters);
             }
+
+            var _this = this;
+            this.render = _.wrap(this.render, function(render) {
+
+                _this.trigger('beforeRender');
+
+                render();
+
+                _this.trigger('afterRender');
+
+                return _this;
+            });
 
             //Init Attributes
 
@@ -37,6 +50,10 @@ app || (app = {});
             this.listenTo( this.model, 'destroy', this.remove );
             this.listenTo( this.model, 'request', this.loadSpinner );
             this.listenTo( this.model, 'sync', this.responseServer ); 
+
+            // Events Listener custome
+            this.on( 'beforeRender', this.beforeRender );
+            this.on( 'afterRender', this.afterRender );
         },
 
         /*
@@ -48,6 +65,36 @@ app || (app = {});
             this.$el.html( this.template(attributes) );
 
             return this;
+        },
+
+        /**
+        * Fires before of run render function
+        */
+        beforeRender: function () {
+            //
+        },
+
+        /**
+        * Fires before of run render function
+        */
+        afterRender: function () {
+
+            this.ready();
+        },
+
+        /**
+        * fires libraries js
+        */
+        ready: function () {
+            var _this = this;
+
+            // reload plugins
+            if(typeof window.initComponent.select2Trigger == 'function' )
+                window.initComponent.select2Trigger(); 
+
+            if( typeof(window.initComponent.datepickerTrigger) == 'function')
+                console.log( 'item date', window.initComponent.datepickerTrigger );
+                window.initComponent.datepickerTrigger();
         },
 
         /**

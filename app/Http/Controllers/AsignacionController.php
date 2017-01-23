@@ -89,6 +89,7 @@ class AsignacionController extends Controller
      */
     public function update(Request $request, $id)
     {
+
         if($request->ajax()) {
             $user = Usuario::find($id);
             if(!$user instanceof Usuario) {
@@ -104,6 +105,7 @@ class AsignacionController extends Controller
             DB::beginTransaction();
             try {
                 $assignmentJury = AsignacionJurado::where('codigo_usuario', '=', $user->codigo_usuario)->where('codigo_registro_fase_usuario','=', $codigo_registro_fase_usuario)->first();
+
                 if(!$assignmentJury instanceof AsignacionJurado) {
                     // Insert Assignment
                     $assignmentJury = new AsignacionJurado;
@@ -156,7 +158,7 @@ class AsignacionController extends Controller
 
                 if( $assignmentJury->asignacion_cerrada == false){
                     $assignmentJury->codigo_estado = Estado::getState('removed');
-                    $assignmentJury->delete();
+                    $assignmentJury->save();
                 }else{
                     return response()->json(['success' => false, 'errors' => 'El proyecto ya ha sido evaluado por lo tanto no se puede asignar a otro jurado.']);
                 }

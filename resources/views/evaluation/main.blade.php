@@ -103,6 +103,7 @@
 				                            <th>Emprendimiento</th>
 			                                <th>Evaluador</th>
 			                                <th>Correo electronico</th>
+			                                <th>Fase </th>
 			                                <th>Fecha asignación</th>
 			                                <th>Fecha evaluación</th>
 		                                </tr>
@@ -129,6 +130,7 @@
         <td><%- nombre_usuario_proyecto %></td>
         <td><%- nombre_usuario %></td>
         <td><%- correo_electronico %></td>
+        <td><%- nombre_fase %></td>
         <td><%- fecha_asignacion_jurado %></td>
         <td><%- fecha_resultado_evaluacion%> <%-hora_resultado_evaluacion %></td>
 	</script>
@@ -248,19 +250,19 @@
 											<div class="row">
 						                      		<div class="col-md-4 col-sm-12 col-xs-12 form-group">
 												     <label>Correo</label>
-												     <input type="text" class="form-control" placeholder="Email" id="email" name="email"  required="required">
+												     <input type="text" class="form-control" placeholder="Email" id="email" name="email">
 												     <input type="hidden" class="form-control" id="codigo_usuario" name="codigo_usuario">
 												</div>
 												<div class="col-md-4 col-sm-12 col-xs-12 form-group">
 												     <label>Lugar</label>
-							                           	<input type="text" name="lugar_evaluacion_jurado" id="lugar_evaluacion_jurado" required="required" class="form-control">
+							                           	<input type="text" name="lugar_evaluacion_jurado" id="lugar_evaluacion_jurado"  class="form-control">
 							                     	</div>
 							                     	<div class="col-md-4 col-sm-12 col-xs-12 form-group">
 											        	<label>Fecha Evaluación</label>
-											           <input type="text" required="required" id="fecha_evaluacion_jurado" name="fecha_evaluacion_jurado" class="form-control has-feedback-left datepicker">
+											           <input type="text" id="fecha_evaluacion_jurado" name="fecha_evaluacion_jurado" class="form-control has-feedback-left datepicker">
 											     </div>
 							                         <div class="col-md-7 col-md-offset-5">
-							                          	<button type="submit" class="btn btn-dark add-jury">Agregar</button>
+							                          	<button type="submit" class="btn btn-dark add-jury">Editar</button>
 										          </div>
 							                    </div>
 									   	</div>
@@ -302,17 +304,17 @@
 	    	</div>            
 	</script>
 
-	{{-- category product list --}}
+	{{-- jury assignment list --}}
 	<script type="text/template" id="assignment-jury-item-tpl">
 		<td><%- nombre_usuario %></td>
 		<td><%- correo_electronico %></td>
 		<td><%- lugar_evaluacion_jurado %></td>
-		<td><%- fecha_evaluacion_jurado %></td>
+		<td> <%- fecha_evaluacion_jurado %></td>
 		<td><%- fecha_asignacion_jurado %></td>
 		<td class="text-center" >
 			<a href="#" title="Elimnar" class="btn btn-default btn-xs remove-jury" data-turn="true">
-	    			<i class="fa fa-eraser"></i>
-	    		</a>
+	    		<i class="fa fa-eraser"></i>
+	    	</a>
 		</td>
 	</script>
 
