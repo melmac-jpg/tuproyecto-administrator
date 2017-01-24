@@ -146,7 +146,7 @@ class FaseUsuarioController extends Controller
                                 $data['_subject'] = 'Conoce los resultados de tu aplicación Reto1 - ALDEA';
                                 // Data Template
                                 $data['comment'] = Lang::get('program.mail.body');
-                                $data['_to'] = $dataUser->correo_electronico; 
+                                $data['_to'] = 'luisa.vergel@innpulsacolombia.com'; //$dataUser->correo_electronico
                                 $data['_to_name'] = ucwords(strtolower($dataUser->user_name));
                                 $data['_inst'] = session('institution')->codigo_institucion;
                                 $data['_url_action'] = sprintf("/%s/%s/%s", 'proyecto',$dataUser->nickname_usuario,'convocatorias');
@@ -168,7 +168,7 @@ class FaseUsuarioController extends Controller
                             $register->visualizacion_usuario = false;
                             $register->save();
 
-                            $jury = collect([157400, 81952, 164873, 165254, 154947]);
+                            $jury = collect([157400, 81952, 154947]);
 
                             // Insert Assignment
                             $assignment = new AsignacionJurado;

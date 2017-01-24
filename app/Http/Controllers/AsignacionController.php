@@ -55,43 +55,9 @@ class AsignacionController extends Controller
      */
     public function store(Request $request)
     {
-        //
-    }
-
-    /**
-     * Display the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function show($id)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function edit($id)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function update(Request $request, $id)
-    {
-
         if($request->ajax()) {
-            $user = Usuario::find($id);
+            $user = Usuario::getUserMail($request->email);
+
             if(!$user instanceof Usuario) {
                 abort(404);
             }
@@ -136,6 +102,70 @@ class AsignacionController extends Controller
                 return response()->json(['success' => false, 'errors' => Lang::get('app.exception')]);
             }
         }
+        dd('ssss');
+        abort(404);
+    }
+
+    /**
+     * Display the specified resource.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function show($id)
+    {
+        //
+    }
+
+    /**
+     * Show the form for editing the specified resource.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function edit($id)
+    {
+        //
+    }
+
+    /**
+     * Update the specified resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function update(Request $request, $id)
+    {
+        if($request->ajax()) {
+            $assignmentJury = AsignacionJurado::where('codigo_asignacion_jurado', '=', $request->codigo_asignacion_jurado)->where('codigo_usuario', '=', $request->codigo_usuario )->first();
+            if(!$assignmentJury instanceof AsignacionJurado) {
+                abort(404);
+            }
+
+            DB::beginTransaction();
+            try {
+
+                // Insert Assignment
+                $assignmentJury->lugar_evaluacion_jurado = $request->input("lugar_evaluacion");
+                $assignmentJury->fecha_evaluacion_jurado = $request->input("fecha_evaluacion");
+                $assignmentJury->save();
+
+                // Prepare response
+                $response = AsignacionJurado::buildAssignment(AsignacionJurado::getDataJury($assignmentJury));
+                $response->success = true;
+                $response->message = 'Su asignación se ha actualizado con éxito.';
+
+                // Commit Transaction
+                DB::commit();
+                return response()->json($response);
+
+            }catch(\Exception $e){
+                DB::rollback();
+                Log::error($e->getMessage());
+                return response()->json(['success' => false, 'errors' => Lang::get('app.exception')]);
+            }
+        }
         abort(404);
     }
 
@@ -156,7 +186,7 @@ class AsignacionController extends Controller
                     abort(404);
                 }
 
-                if( $assignmentJury->asignacion_cerrada == false){
+                if( $assignmentJury->asignacion_cerrada == false ){
                     $assignmentJury->codigo_estado = Estado::getState('removed');
                     $assignmentJury->save();
                 }else{

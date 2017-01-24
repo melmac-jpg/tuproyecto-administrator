@@ -14,10 +14,11 @@ app || (app = {});
         tagName: 'tr',
         template: _.template( ($('#assignment-jury-item-tpl').html() || '') ),
         events: {
-            'click .remove-jury': 'onRemove'
+            'click .remove-jury': 'onRemove',
+            'click .edit-jury': 'onEdit'
         },
         parameters: {
-           // 
+          // 
         },
 
         /**
@@ -93,7 +94,6 @@ app || (app = {});
                 window.initComponent.select2Trigger(); 
 
             if( typeof(window.initComponent.datepickerTrigger) == 'function')
-                console.log( 'item date', window.initComponent.datepickerTrigger );
                 window.initComponent.datepickerTrigger();
         },
 
@@ -152,8 +152,8 @@ app || (app = {});
                         title: 'Oh No!',
                         text: txt
                     });
-                   setTimeout('document.location.reload()',5000);
-                    // window.location.reload();  
+                   // setTimeout('document.location.reload()',5000);
+                    window.location.reload();  
                 }
             }
         },
@@ -177,8 +177,24 @@ app || (app = {});
             this.model.destroy({
                 'processData': true,
                 wait: true,
+                patch: true,
                 data: { '_token': $('meta[name="csrf-token"]').attr('content'), codigo_asignacion_jurado: this.model.get('codigo_asignacion_jurado'), codigo_usuario: this.model.get('codigo_usuario') }
             });
+        },
+
+        /**
+        * Edit element
+        */
+        onEdit: function (e) {
+
+            e.preventDefault();
+            var data = {};
+            data.codigo_asignacion_jurado = this.model.get('codigo_asignacion_jurado');
+            data.codigo_usuario = this.model.get('codigo_usuario');
+            data.lugar_evaluacion = this.$('#lugar_evaluacion_'+this.model.get('codigo_asignacion_jurado')).val();
+            data.fecha_evaluacion = this.$('#fecha_evaluacion_'+this.model.get('codigo_asignacion_jurado')).val();
+
+            this.model.save( data, {patch: true, wait:true} );
         }
 
     });

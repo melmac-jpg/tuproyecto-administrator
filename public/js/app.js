@@ -2046,7 +2046,7 @@ app || (app = {});
                 el: this.$wrapperJury,
                 collection: this.assignmentList,
                 parameters: {
-                    codigo_registro_fase_usuario: this.model.get('codigo_registro_fase_usuario')
+                    codigo_registro_fase_usuario: this.model.get('codigo_registro_fase_usuario'),
                 }
             });
 
@@ -2097,11 +2097,12 @@ app || (app = {});
                     _this.$('#codigo_usuario').val(resp.codigo_usuario);
 
                 }else{
-                    _this.$('#codigo_usuario').val('');
                     new PNotify({
                         title: 'Oh No!',
                         text: 'correo no existe en el sistema'
                     });
+
+                    window.setTimeout(_this.cleanfields(),90000);
                 }
 
             });
@@ -2168,6 +2169,15 @@ app || (app = {});
                     }
                 });
             }
+        },
+
+        /*
+        * clean fields View Element
+        */
+        cleanfields: function(){
+            
+            this.$('#email').val('');
+            this.$('#codigo_usuario').val('');
         }
    });
 
@@ -2262,10 +2272,11 @@ app || (app = {});
         tagName: 'tr',
         template: _.template( ($('#assignment-jury-item-tpl').html() || '') ),
         events: {
-            'click .remove-jury': 'onRemove'
+            'click .remove-jury': 'onRemove',
+            'click .edit-jury': 'onEdit'
         },
         parameters: {
-           // 
+          // 
         },
 
         /**
@@ -2341,7 +2352,6 @@ app || (app = {});
                 window.initComponent.select2Trigger(); 
 
             if( typeof(window.initComponent.datepickerTrigger) == 'function')
-                console.log( 'item date', window.initComponent.datepickerTrigger );
                 window.initComponent.datepickerTrigger();
         },
 
@@ -2400,8 +2410,8 @@ app || (app = {});
                         title: 'Oh No!',
                         text: txt
                     });
-                   setTimeout('document.location.reload()',5000);
-                    // window.location.reload();  
+                   // setTimeout('document.location.reload()',5000);
+                    window.location.reload();  
                 }
             }
         },
@@ -2425,8 +2435,24 @@ app || (app = {});
             this.model.destroy({
                 'processData': true,
                 wait: true,
+                patch: true,
                 data: { '_token': $('meta[name="csrf-token"]').attr('content'), codigo_asignacion_jurado: this.model.get('codigo_asignacion_jurado'), codigo_usuario: this.model.get('codigo_usuario') }
             });
+        },
+
+        /**
+        * Edit element
+        */
+        onEdit: function (e) {
+
+            e.preventDefault();
+            var data = {};
+            data.codigo_asignacion_jurado = this.model.get('codigo_asignacion_jurado');
+            data.codigo_usuario = this.model.get('codigo_usuario');
+            data.lugar_evaluacion = this.$('#lugar_evaluacion_'+this.model.get('codigo_asignacion_jurado')).val();
+            data.fecha_evaluacion = this.$('#fecha_evaluacion_'+this.model.get('codigo_asignacion_jurado')).val();
+
+            this.model.save( data, {patch: true, wait:true} );
         }
 
     });
@@ -2449,11 +2475,10 @@ app || (app = {});
 
         tagName: 'ul',
         events: {
-            // 'click .add-jury': 'onAddJury'
             'submit #form-assignment-list-jury': 'onAddJury'
         },
         parameters: {
-            //dataFilter: {}
+            data: {}
         },
 
         /**
@@ -2482,6 +2507,7 @@ app || (app = {});
 
             // Events Listener
             this.listenTo( this.collection, 'add', this.addOne );
+            this.listenTo( this.collection, 'store', this.storeOne );
             this.listenTo( this.collection, 'reset', this.addAll );
             this.listenTo( this.collection, 'request', this.loadSpinner );
             this.listenTo( this.collection, 'sync', this.responseServer );
@@ -2502,6 +2528,7 @@ app || (app = {});
             // initialize reference
             this.$noResults = this.$('.no-results-filter');
             this.$formEdit = this.$('#form-assignment-list-jury');
+            
             return this;
         },
 
@@ -2539,11 +2566,10 @@ app || (app = {});
         * @param Object AssignmentModel Model instance
         */
         addOne: function (AssignmentModel) {
-
             var view = new app.AssignmentJuryItemView({
                 model: AssignmentModel,
                 parameters: {
-                   // 
+                  // 
                 }
             });
 
@@ -2557,6 +2583,16 @@ app || (app = {});
 
             this.$el.find('tbody').html('');
             this.collection.forEach( this.addOne, this );
+        },
+
+        /**
+        * stores a forum comment
+        * @param form element
+        */
+        storeOne: function ( data ) {
+
+            this.collection.create( data, {patch:true, wait:true} );
+            // window.Misc.setSpinner( '#form-discussion-course' );
         },
 
         /**
@@ -2589,7 +2625,7 @@ app || (app = {});
         },
 
         /**
-        * update project fields
+        * store project fields
         */
         onAddJury: function (e) {
 
@@ -2597,12 +2633,7 @@ app || (app = {});
             var data = window.Misc.formToJson( this.$formEdit );
 
             data.codigo_registro_fase_usuario = this.parameters['codigo_registro_fase_usuario'];
-            data.codigo_usuario = this.$('#codigo_usuario').val();
-
-            if( _.isUndefined(this.collection.findWhere( {'codigo_usuario': parseInt(data['codigo_usuario']) } )) ){
-                this.collection.create(data, {patch:true, wait:true});
-                return;
-            }
+            this.collection.create(data, {patch:true, wait:true});
 
             this.clearForm( this.$formEdit );
         },

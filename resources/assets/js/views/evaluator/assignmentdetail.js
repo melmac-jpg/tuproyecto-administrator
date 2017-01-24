@@ -124,7 +124,7 @@ app || (app = {});
                 el: this.$wrapperJury,
                 collection: this.assignmentList,
                 parameters: {
-                    codigo_registro_fase_usuario: this.model.get('codigo_registro_fase_usuario')
+                    codigo_registro_fase_usuario: this.model.get('codigo_registro_fase_usuario'),
                 }
             });
 
@@ -175,11 +175,12 @@ app || (app = {});
                     _this.$('#codigo_usuario').val(resp.codigo_usuario);
 
                 }else{
-                    _this.$('#codigo_usuario').val('');
                     new PNotify({
                         title: 'Oh No!',
                         text: 'correo no existe en el sistema'
                     });
+
+                    window.setTimeout(_this.cleanfields(),90000);
                 }
 
             });
@@ -246,6 +247,15 @@ app || (app = {});
                     }
                 });
             }
+        },
+
+        /*
+        * clean fields View Element
+        */
+        cleanfields: function(){
+            
+            this.$('#email').val('');
+            this.$('#codigo_usuario').val('');
         }
    });
 

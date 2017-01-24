@@ -97,7 +97,7 @@ Route::group(['middleware' => 'auth'], function()
 	{
 		// 
 	});
-	Route::resource('asignacion', 'AsignacionController', ['only' => ['index', 'update', 'destroy']]);
+	Route::resource('asignacion', 'AsignacionController', ['only' => ['index', 'store', 'update', 'destroy']]);
 
 	/*
 	| Prefix Verify email user

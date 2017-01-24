@@ -13,11 +13,10 @@ app || (app = {});
 
         tagName: 'ul',
         events: {
-            // 'click .add-jury': 'onAddJury'
             'submit #form-assignment-list-jury': 'onAddJury'
         },
         parameters: {
-            //dataFilter: {}
+            data: {}
         },
 
         /**
@@ -46,6 +45,7 @@ app || (app = {});
 
             // Events Listener
             this.listenTo( this.collection, 'add', this.addOne );
+            this.listenTo( this.collection, 'store', this.storeOne );
             this.listenTo( this.collection, 'reset', this.addAll );
             this.listenTo( this.collection, 'request', this.loadSpinner );
             this.listenTo( this.collection, 'sync', this.responseServer );
@@ -66,6 +66,7 @@ app || (app = {});
             // initialize reference
             this.$noResults = this.$('.no-results-filter');
             this.$formEdit = this.$('#form-assignment-list-jury');
+            
             return this;
         },
 
@@ -103,11 +104,10 @@ app || (app = {});
         * @param Object AssignmentModel Model instance
         */
         addOne: function (AssignmentModel) {
-
             var view = new app.AssignmentJuryItemView({
                 model: AssignmentModel,
                 parameters: {
-                   // 
+                  // 
                 }
             });
 
@@ -121,6 +121,16 @@ app || (app = {});
 
             this.$el.find('tbody').html('');
             this.collection.forEach( this.addOne, this );
+        },
+
+        /**
+        * stores a forum comment
+        * @param form element
+        */
+        storeOne: function ( data ) {
+
+            this.collection.create( data, {patch:true, wait:true} );
+            // window.Misc.setSpinner( '#form-discussion-course' );
         },
 
         /**
@@ -153,7 +163,7 @@ app || (app = {});
         },
 
         /**
-        * update project fields
+        * store project fields
         */
         onAddJury: function (e) {
 
@@ -161,12 +171,7 @@ app || (app = {});
             var data = window.Misc.formToJson( this.$formEdit );
 
             data.codigo_registro_fase_usuario = this.parameters['codigo_registro_fase_usuario'];
-            data.codigo_usuario = this.$('#codigo_usuario').val();
-
-            if( _.isUndefined(this.collection.findWhere( {'codigo_usuario': parseInt(data['codigo_usuario']) } )) ){
-                this.collection.create(data, {patch:true, wait:true});
-                return;
-            }
+            this.collection.create(data, {patch:true, wait:true});
 
             this.clearForm( this.$formEdit );
         },

@@ -351,7 +351,7 @@ class AsignacionJurado extends Model
         $total_entries = $query->count();
 
         // Get posts
-        $query->orderBy('registro_fase_usuario.codigo_usuario','desc');
+        $query->orderBy('asignacion_jurado.codigo_asignacion_jurado','desc');
         $data = $query->skip(Input::get('offset'))->take(Input::get('limit'))->get();
 
         if(count($data) > 0) {
