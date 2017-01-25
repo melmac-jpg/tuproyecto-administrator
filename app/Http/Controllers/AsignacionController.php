@@ -80,8 +80,12 @@ class AsignacionController extends Controller
                     $assignmentJury->fecha_asignacion_jurado = date('Y-m-d');
                     $assignmentJury->hora_asignacion_jurado = date('H:i:s');
                     $assignmentJury->codigo_registro_fase_usuario = $codigo_registro_fase_usuario;
-                    $assignmentJury->lugar_evaluacion_jurado = $request->lugar_evaluacion_jurado;
-                    $assignmentJury->fecha_evaluacion_jurado = $request->fecha_evaluacion_jurado;
+                    if($request->has('lugar_evaluacion_jurado') && $request->get('lugar_evaluacion_jurado') != ''){
+                        $assignmentJury->lugar_evaluacion_jurado = $request->lugar_evaluacion_jurado;
+                    }
+                    if($request->has('fecha_evaluacion_jurado') && $request->get('fecha_evaluacion_jurado') != '' ){
+                        $assignmentJury->fecha_evaluacion_jurado = $request->fecha_evaluacion_jurado;
+                    }
                     $assignmentJury->save();
                 }else{
                     return response()->json(['success' => false, 'errors' => 'Este jurado ya esta asignado.']);

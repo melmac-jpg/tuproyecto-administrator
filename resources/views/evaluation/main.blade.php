@@ -253,12 +253,13 @@
 												     <input type="text" required="required" class="form-control" placeholder="Email" id="email" name="email">
 												</div>
 												<div class="col-md-4 col-sm-12 col-xs-12 form-group">
-												     <label>Lugar</label>
-							                           	<input type="text" required="required" name="lugar_evaluacion_jurado" id="lugar_evaluacion_jurado"  class="form-control">
+												     <label>Lugar evaluación (Campo opcional)</label>
+							                           	<input type="text"  name="lugar_evaluacion_jurado" id="lugar_evaluacion_jurado"  class="form-control">
 							                     	</div>
 							                     	<div class="col-md-4 col-sm-12 col-xs-12 form-group">
-											        	<label>Fecha límite evaluación</label>
-											            <input type="text"  required="required" id="fecha_evaluacion_jurado" name="fecha_evaluacion_jurado" class="form-control has-feedback-left datepicker">
+											        	<label>Fecha evaluación</label>
+											            <input type="text"  id="fecha_evaluacion_jurado" name="fecha_evaluacion_jurado" class="form-control has-feedback-left datepicker">
+											             <p>(Si desea establecer una fecha fija para evaluar el emprendimiento, por favor diligencie este campo.)</p>
 											    	</div>
 							                         <div class="col-md-7 col-md-offset-5">
 							                          	<button type="submit" class="btn btn-dark add-jury">Agregar</button>
@@ -280,7 +281,7 @@
 																<th>Correo</th>
 																<th class="text-center">Fecha asignación</th>
 																<th>Lugar evaluación</th>
-																<th>Fecha límite evaluación</th>
+																<th>Fecha evaluación</th>
 																<th class="text-center">Editar</th>
 																<th class="text-center">Eliminar</th>
 															</tr>
