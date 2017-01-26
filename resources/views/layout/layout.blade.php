@@ -4,7 +4,7 @@
 		@include('layout.head')
 	</head>
 
-	<body class="nav-md">
+	<body class="{{ Cookie::get('menu_toggle') }}">
 		<div class="container body">
 			<div class="main_container">
 	        	{{-- Side Menu --}}
@@ -24,11 +24,11 @@
 
 		        	{{-- Templates Js --}}
 					@include('layout.templates')
-		        	
+
 					{{-- Modal base --}}
 					@include('public.modalbase')
 		        </div>
-	        	
+
 	        	{{-- Footer --}}
 		        <footer>
 		        	@include('layout.footer')

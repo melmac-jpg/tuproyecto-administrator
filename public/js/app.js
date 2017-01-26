@@ -1092,6 +1092,45 @@ app || (app = {});
 })(this, this.document);
 
 /**
+* Class GlobalView  of Backbone
+* @author KOI || @dropecamargo
+* @link http://koi-ti.com
+*/
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+
+    app.GlobalView = Backbone.View.extend({
+
+      	el: 'body',
+		events: {
+            'click #menu_toggle': 'clickSidebar'
+		},
+
+        /**
+        * Constructor Method
+        */
+		initialize: function() {
+			// Initialize
+		},
+
+		clickSidebar: function(e) {
+			e.preventDefault();
+
+			var expiration = new Date();
+			expiration.setFullYear(expiration.getFullYear() + 1);
+
+			// Create or update the cookie:
+			document.cookie = "menu_toggle=" + (this.$el.hasClass('nav-md') ? 'nav-md' : 'nav-sm') + "; path=/; expires=" + expiration.toUTCString();
+		}
+    });
+
+
+})(jQuery, this, this.document);
+
+/**
 * Class Paginator extends of Backbone View
 * @author TuProyecto || Desarrollador : @krobing
 * @link http://TuProyecto.com
@@ -5955,7 +5994,7 @@ app || (app = {});
 (function ($, window, document, undefined) {
 
     app.AppRouter = new( Backbone.Router.extend({
-        routes : { 
+        routes : {
             'menu(/)': 'getMenuMain',
             'convocatoria(/)': 'getProgramMain',
             'convocatoria/:convocatoria(?*queryString)': 'getProgram',
@@ -5974,24 +6013,25 @@ app || (app = {});
         */
         initialize : function ( opts ){
             // Initialize resources
-            
-            /*Program Resources*/
-            this.programList = new app.ProgramList(); 
+            this.globalView = new app.GlobalView();
 
-            /*Article Resources*/
+            // Program Resources
+            this.programList = new app.ProgramList();
+
+            // Article Resources
             this.articlesList = new app.ArticlesList();
 
-            /*Evaluation Resources*/
+            // Evaluation Resources
             this.evaluationList = new app.EvaluationList();
 
-            /*Assignment Resources*/
+            // Assignment Resources
             this.evaluationAssignmentList = new app.EvaluationAssignmentList();
-            
-            /*Product Resources*/
+
+            // Product Resources
             this.productList = new app.ProductList();
         },
- 
-        /** 
+
+        /**
         * Start Backbone history
         */
         start: function () {
@@ -6026,7 +6066,7 @@ app || (app = {});
                 );
             }
             return params;
-        },  
+        },
 
         /**
         * get menu for institution
@@ -6034,7 +6074,7 @@ app || (app = {});
         getMenuMain : function() {
             /*Menu Resources*/
             this.baseMenuView = new app.BaseMenuView();
-            this.baseMenuView.render(); 
+            this.baseMenuView.render();
         },
 
         /**
@@ -6057,7 +6097,7 @@ app || (app = {});
 
             this.programDocumenterView = new app.ProgramDocumenterView({ model: this.documenterModel, parameters: parameters });
             this.documenterModel.fetch();
-        },  
+        },
 
         /**
         * get program for institution
@@ -6187,7 +6227,7 @@ app || (app = {});
             // Render list assignment
             this.assignmentListView.render();
             this.assignmentListView.trigger('getdata');
-        },  
+        },
 
         /**
         * get product for marketplace
