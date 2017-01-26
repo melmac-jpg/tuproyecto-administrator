@@ -165,6 +165,15 @@ class FaseUsuarioController extends Controller
                     break;
 
                     case Fase::getIdPhase('challenge_1.2'):
+
+                        // $fase1 = RegistroFaseUsuario::where('codigo_fase', Fase::getIdPhase('one_challenge'))->where('codigo_usuario', $registerPhase->codigo_usuario)->first();
+                        // if(!$fase1 instanceof RegistroFaseUsuario){
+                        //     DB::rollback();
+                        //     return response()->json(['success' => false, 'errors' => 'Ocurrio un error al recuperar fase1']);
+                        // }
+                        // Actualizar visualizacion fase 1
+
+
                         $data = [];
                         $data['_template'] = 'emails.program.notification';
                         $data['_subject'] = 'Conoce los resultados de tu aplicación Reto1 - ALDEA';
