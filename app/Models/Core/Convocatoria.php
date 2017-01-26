@@ -32,6 +32,15 @@ class Convocatoria extends Model
 		endswitch;
 	}
 
+	public static function getProgram($program) {
+		switch ($program):
+			case 'invitation_entrepreneurs': return 113;
+			case 'award_innova': return 121;
+			case 'participants_only': return 122;
+			default: return 'Not program identified';
+		endswitch;
+	}
+
 	public static function getProgramList()
     {
         $cache = sprintf('_%s_%s', 'program_list', session('institution')->codigo_institucion);

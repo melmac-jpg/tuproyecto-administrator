@@ -7,6 +7,7 @@ use Illuminate\Support\Collection;
 class Innpulsa
 {
     public static $challenge_reto1 = 113;
+    // public static $collectJury = collect([157400, 81952, 164873, 165254]);
 
     public static function getResultScoreAdminManagement(Collection $answers)
     {    	

@@ -100,6 +100,7 @@ app || (app = {});
         * on clean filter participants
         */
         onFilterClean: function (e) {
+
             e.preventDefault();
 
             this.$formFilters[0].reset();
@@ -123,7 +124,19 @@ app || (app = {});
             e.preventDefault();
             data = window.Misc.formToJson(this.$formFilters);
             data.program = this.parameters['program'];
-            window.Misc.redirect( window.Misc.urlFull( Route.route( 'convocatoria.reporte.index', data) ) );
+            
+            switch( this.parameters['program'] ){
+                case window._tp.getProgram['invitation_entrepreneurs']:
+                     window.Misc.redirect( window.Misc.urlFull( Route.route( 'convocatoria.reporte.index', data) ) );
+                    break;
+                case window._tp.getProgram['award_innova']:
+                    window.Misc.redirect( window.Misc.urlFull( Route.route( 'convocatoria.reporteinnova', data) ) );
+                    break;
+                case window._tp.getProgram['participants_only']:
+                    window.Misc.redirect( window.Misc.urlFull( Route.route( 'convocatoria.reporteinnova', data) ) );
+                    break;
+                // default window._tp.getProgram['invitation_entrepreneurs'] break;
+            }
         },
 
         /**

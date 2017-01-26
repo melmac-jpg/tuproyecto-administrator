@@ -14,7 +14,7 @@ app || (app = {});
         urlRoot: function () {
             return window.Misc.urlFull( Route.route('evaluacion.asignacion.index') );
         },
-        idAttribute: 'codigo_asignacion_jurado',
+        idAttribute: 'codigo_registro_fase_usuario',
         defaults: {
             // 
         },

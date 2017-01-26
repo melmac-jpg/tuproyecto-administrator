@@ -10,7 +10,7 @@ app || (app = {});
 (function ($, window, document, undefined) {
 
     app.AppRouter = new( Backbone.Router.extend({
-        routes : { 
+        routes : {
             'menu(/)': 'getMenuMain',
             'convocatoria(/)': 'getProgramMain',
             'convocatoria/:convocatoria(?*queryString)': 'getProgram',
@@ -18,7 +18,8 @@ app || (app = {});
             'contenido(/)': 'getArticleMain',
             'contenido/create': 'getArticleCreate',
             'evaluacion(/)': 'getEvaluationMain',
-            'evaluacion/asignacion': 'getAssignment',
+            'evaluacion/asignacion': 'getAssignmentMain',
+            'evaluacion/asignacion/:asignacion': 'getAssignment',
             'evaluacion/:evaluacion(?*queryString)': 'getEvaluation',
             'marketplace(/)': 'getProductMain'
         },
@@ -28,24 +29,25 @@ app || (app = {});
         */
         initialize : function ( opts ){
             // Initialize resources
-            
-            /*Program Resources*/
-            this.programList = new app.ProgramList(); 
+            this.globalView = new app.GlobalView();
 
-            /*Article Resources*/
+            // Program Resources
+            this.programList = new app.ProgramList();
+
+            // Article Resources
             this.articlesList = new app.ArticlesList();
 
-            /*Evaluation Resources*/
+            // Evaluation Resources
             this.evaluationList = new app.EvaluationList();
 
-            /*Assignment Resources*/
+            // Assignment Resources
             this.evaluationAssignmentList = new app.EvaluationAssignmentList();
-            
-            /*Product Resources*/
+
+            // Product Resources
             this.productList = new app.ProductList();
         },
- 
-        /** 
+
+        /**
         * Start Backbone history
         */
         start: function () {
@@ -80,7 +82,7 @@ app || (app = {});
                 );
             }
             return params;
-        },  
+        },
 
         /**
         * get menu for institution
@@ -88,7 +90,7 @@ app || (app = {});
         getMenuMain : function() {
             /*Menu Resources*/
             this.baseMenuView = new app.BaseMenuView();
-            this.baseMenuView.render(); 
+            this.baseMenuView.render();
         },
 
         /**
@@ -111,7 +113,7 @@ app || (app = {});
 
             this.programDocumenterView = new app.ProgramDocumenterView({ model: this.documenterModel, parameters: parameters });
             this.documenterModel.fetch();
-        },  
+        },
 
         /**
         * get program for institution
@@ -229,7 +231,7 @@ app || (app = {});
         * show view list Assignment
         * @param String show
         */
-        getAssignment: function () {
+        getAssignmentMain: function () {
 
             if ( this.assignmentListView instanceof Backbone.View ){
                 this.assignmentListView.stopListening();
@@ -241,7 +243,7 @@ app || (app = {});
             // Render list assignment
             this.assignmentListView.render();
             this.assignmentListView.trigger('getdata');
-        },  
+        },
 
         /**
         * get product for marketplace
@@ -258,6 +260,25 @@ app || (app = {});
             // Render list program
             this.MarketplaceListView.render();
             this.MarketplaceListView.trigger('getdata');
+        },
+
+        /**
+        * show view in DetailAssigment
+        * @param String show
+        */
+        getAssignment: function (assignment) {
+
+            this.evaluationAssignmentModel = new app.EvaluationAssignmentModel();
+            this.evaluationAssignmentModel.idAttribute = 'codigo_registro_fase_usuario';
+            this.evaluationAssignmentModel.set( {'codigo_registro_fase_usuario': assignment}, {'silent':true} );
+
+            if ( this.assignmentDetailView instanceof Backbone.View ){
+                this.assignmentDetailView.stopListening();
+                this.assignmentDetailView.undelegateEvents();
+            }
+
+            this.assignmentDetailView = new app.AssignmentDetailView({ model: this.evaluationAssignmentModel, parameters: '' });
+            this.evaluationAssignmentModel.fetch();
         }
 
     }) );

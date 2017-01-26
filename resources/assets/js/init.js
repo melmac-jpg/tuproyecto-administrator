@@ -71,7 +71,7 @@ var app = app || {};
 
             var config = {
                 '.datepicker' : {
-                    startDate: '2016-05-12',
+                    startDate: '2017-01-12',
                     singleDatePicker: true,
                     language: 'es',
                     locale: {

@@ -51,6 +51,7 @@ Route::group(['middleware' => 'auth'], function()
 
 		Route::resource('usuario', 'FaseUsuarioController', ['only' => ['index', 'update']]);
 		Route::resource('reporte', 'ConvocatoriaReporteController', ['only' => ['index', 'store', 'update']]);
+		Route::get('reporteinnova', ['as' => 'convocatoria.reporteinnova', 'uses' => 'ConvocatoriaReporteController@reporteInnova']);
 	});
 	Route::resource('convocatoria', 'ConvocatoriaController', ['only' => ['index', 'show']]);
 
@@ -63,7 +64,7 @@ Route::group(['middleware' => 'auth'], function()
 		{
 			Route::get('exportar', ['as' => 'evaluacion.asignacion.exportar', 'uses' => 'AsignacionJuradoController@exportar']);
 		});
-		Route::resource('asignacion', 'AsignacionJuradoController', ['only' => ['index']]);
+		Route::resource('asignacion', 'AsignacionJuradoController', ['only' => ['index', 'show']]);
 	});
 	Route::resource('evaluacion', 'EvaluacionEmprendimientoController', ['only' => ['index', 'show']]);
 
@@ -88,4 +89,19 @@ Route::group(['middleware' => 'auth'], function()
 		Route::get('exportar', ['as' => 'marketplace.exportar', 'uses' => 'ProductoController@exportar']);
 	});
 	Route::resource('marketplace', 'ProductoController', ['only' => ['index']]);
+
+	/*
+	| Prefix Asignaciones
+	*/
+	Route::group(['prefix' => 'asignacion'], function()
+	{
+		// 
+	});
+	Route::resource('asignacion', 'AsignacionController', ['only' => ['index', 'store', 'update', 'destroy']]);
+
+	/*
+	| Prefix Verify email user
+	*/
+	Route::get('valid', ['as' => 'usuario.valid.email', 'uses' => 'UsuarioController@verifyEmail']);
+
 });
