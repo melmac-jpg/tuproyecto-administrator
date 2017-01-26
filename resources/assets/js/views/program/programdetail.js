@@ -32,7 +32,7 @@ app || (app = {});
                 this.parameters = $.extend({}, this.parameters, opts.parameters);
 
             //Init Attribute
-            // this.participantProgramList = new app.ParticipantProgramList();
+            this.participantProgramList = new app.ParticipantProgramList();
 
             var _this = this;
             this.render = _.wrap(this.render, function(render) {
@@ -120,20 +120,20 @@ app || (app = {});
         */
         referenceViews: function () {
 
-            this.$participantsSearchTable = this.$('#participants-search-table');
-            console.log( this.$participantsSearchTable );
+            // this.$participantsSearchTable = this.$('#participants-search-table');
+            // console.log( this.$participantsSearchTable );
             // instance of participant program view
-            // this.participantListView = new app.ProgramParticipantListView({
-            //     el: this.$wrapperParticipant,
-            //     collection: this.participantProgramList,
-            //     parameters: {
-            //         program: this.model.get('codigo_convocatoria'),
-            //         dataFilter: this.dataFilter
-            //     }
-            // });
+            this.participantListView = new app.ProgramParticipantListView({
+                el: this.$wrapperParticipant,
+                collection: this.participantProgramList,
+                parameters: {
+                    program: this.model.get('codigo_convocatoria'),
+                    dataFilter: this.dataFilter
+                }
+            });
 
-            // this.participantListView.render();
-            // this.participantListView.trigger('getdata');
+            this.participantListView.render();
+            this.participantListView.trigger('getdata');
         },
 
         /**
