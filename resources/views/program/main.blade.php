@@ -49,157 +49,158 @@
 
 	{{-- Detail program view --}}
 	<script type="text/template" id="program-detail-tpl">
-      <div class="row">
-         <div class="col-md-12 col-sm-12 col-xs-12">
-            <div class="x_panel">
-	            <div class="x_title">
-                	<h2>Vista <small>convocatoria</small></h2>
-                		<ul class="nav navbar-right panel_toolbox">
+	  	<div class="row">
+		    <div class="col-md-12 col-sm-12 col-xs-12">
+		        <div class="x_panel">
+		            <div class="x_title">
+		            	<h2>Vista <small>convocatoria</small></h2>
+	            		<ul class="nav navbar-right panel_toolbox">
 	                      	<li>
 	                      	<a href="<%= window.Misc.urlFull(Route.route('convocatoria.index'))%>"><i class="fa fa-chevron-left"></i> Atrás</a>
 	                      	</li>
 	                    </ul>
-                  <div class="clearfix"></div>
-               </div>
-	            <div class="x_content">
-                  <div class="col-md-3 col-sm-3 col-xs-12 profile_left">
-                   	<div class="profile_img">
-                     	<div id="crop-avatar">
-                          	<!-- Current avatar -->
-                          	<img class="img-responsive avatar-view" src="<%- imagen_convocatoria %>" alt="Avatar" title="Change the avatar">
-                        </div>
-                   	</div>
-                  </div>
-                  <div class="col-md-9 col-sm-9 col-xs-12">
-                     <h3><%- nombre_convocatoria %></h3>
-                      <ul class="list-unstyled user_data">
-	                     <li>
-                        	<i class="fa fa-users"></i> Total inscritos <strong> <%- contador_inscritos %></strong>
-	                     </li>
-	                     <li class="m-top-xs">
-	                        <i class="fa fa-external-link user-profile-icon"></i>
-	                        <a href="<%- url_convocatoria %>" target="_blank"><%- nombre_convocatoria %></a>
-	                    </li>
-                     </ul>
-                	</div>
-		            <br/>
-	               <div class="col-md-12 col-sm-12 col-xs-12">
-	                  <div class="" role="tabpanel" data-example-id="togglable-tabs">
-                        <ul id="myTab" class="nav nav-tabs bar_tabs" role="tablist">
-	                        <li role="presentation" class="<%- dataFilter.tab == 'general' ? 'active' : '' %>">
-	                        	<a href="#tab_general" role="tab" id="general-tab" data-toggle="tab" aria-expanded="false">General</a>
-	                        </li>
-	                        <li role="presentation" class="<%- dataFilter.tab == 'terminos' ? 'active' : '' %>">
-	                        	<a href="#tab_terminos" role="tab" id="terminos-tab" data-toggle="tab" aria-expanded="false">Términos</a>
-	                        </li>
-	                        <li role="presentation" class="<%- dataFilter.tab == 'inscritos' ? 'active' : '' %>">
-	                        	<a href="#tab_inscritos" role="tab" id="inscritos-tab" data-toggle="tab" aria-expanded="false"> Inscritos</a>
-	                        </li>
-                        </ul>
-		                  <div id="myTabContent" class="tab-content">
-			                  <div role="tabpanel" class="tab-pane fade <%- dataFilter.tab == 'general' ? 'active in' : '' %>" id="tab_general" aria-labelledby="profile-tab">
-			                        <p><%= descripcion_convocatoria %></p>
-			                  </div>
-			                  <div role="tabpanel" class="tab-pane fade <%- dataFilter.tab == 'terminos' ? 'active in' : '' %>" id="tab_terminos" aria-labelledby="profile-tab">
-			                            <p><%= terminos_convocatoria %></p>
-			                  </div>
-		                     <div role="tabpanel" class="tab-pane fade <%- dataFilter.tab == 'inscritos' ? 'active in' : '' %>" id="tab_inscritos" aria-labelledby="profile-tab">
-                          		<div id="participant-list-program">
-								  	<div class="well">
-							            {!! Form::open(array('route' => null,'id' => 'form-participants-filter', 'class' =>'')) !!}
-											<div class="row">
-								                <div class="col-md-4 col-sm-12 col-xs-12 form-group">
-										        	<label>Email</label>
-										            <input type="text" id="email" name="email" class="form-control">
-										        </div>
-										        <div class="col-md-4 col-sm-12 col-xs-12 form-group">
-										            <label>Fase</label>
-										            <select name="phase" id="phase" class="form-control"  data-placeholder="Selecciona una fase" placeholder="Selecciona una fase" tabindex="-1" required>
-										             		<option value="1">General</option>
-															<% _.each(phases, function (option) { %>
-																<option value="<%- option.key %>"><%- option.value %></option>
-															<% }); %>
-													</select>
-										         </div>
-										        <div class="col-md-4 col-sm-12 col-xs-12 form-group">
-										            <label>Visualizacion</label>
-										            <select id="visualizacion" name="visualizacion" class="form-control" tabindex="-1">
-							                           <option value="">Selecciona una opción</option>
-							                           <option value="true">Si</option>
-							                           <option value="false">No</option>
-								                  </select>
-										        </div>
-					                      		<div class="col-md-4 col-sm-12 col-xs-12 form-group">
-											        <label>Orden</label>
-											        <select id="sortby" name="sortby" class="form-control" tabindex="-1">
-					                            		<option value="">Selecciona un orden</option>
-						                            	<option value=">">Mayor</option>
-						                           	<option value="<">Menor</option>
-						                            	<option value="=">Igual</option>
-						                            	<option value=">=">Mayor igual</option>
-						                            	<option value="<=">Menor igual</option>
-						                           </select>
-											    </div>
-											    <div class="col-md-4 col-sm-12 col-xs-12 form-group">
-											            <label>Scoring</label>
-						                           <input type="number" name="scoring" id="scoring" step="0.5"   class="form-control">
-						                     	</div>
-						                     	<div class="col-md-4 col-sm-12 col-xs-12 form-group">
-										        	<label>Emprendimiento</label>
-										            <input type="text" id="emprendimiento" name="emprendimiento" class="form-control">
-										        </div>
-						                    </div>
-						                    <input type="hidden" name="program" id="program" value="<%-codigo_convocatoria %>">
-					                        <div class="col-md-7 col-md-offset-5">
-					                          	<button type="submit" class="btn btn-default data-filter btn-sm"> Buscar</button>
-							                	<button type="button" class="btn btn-default data-clean btn-sm"> Limpiar</button>
-							                	@if(Auth::user()->hasRole('admin'))
-							                		<button type="button" class="btn btn-success data-export btn-sm"> Exportar</button>
-								           		@endif
-								            </div>
-									    {!! Form::close() !!}
-								   	</div>
-            						<br/>
-				                     <!-- start user participants -->
-					                  <div class="table-responsive">
-					                     <table class="table table-striped jambo_table bulk_action" ><!-- data table table-striped no-margin-->
-		                                 <thead>
-												<tr>
-													<% if( codigo_orientacion_convocatoria == window._tp.orientationProgram['entity']) {  %>
-													<th>Nombre proyecto</th>
-													<% } %>
-													<th>Nombre usuario</th>
-													<th>Correo</th>
-													<th>Registro</th>
-													<th>Fase</th>
-													<% if( codigo_convocatoria == window._tp.getProgram['invitation_entrepreneurs']) {  %>
-														<th>Puntaje</th>
-														<th>&nbsp;</th>
-													<% } %>	
-													<th>&nbsp;</th>
-													<th>&nbsp;</th>
-													<th>&nbsp;</th>
-												</tr>
-		                                 </thead>
-			                               @include('public.noresults', ['message' => 'No hay Inscritos'])
+		            	<div class="clearfix"></div>
+		            </div>
+		            <div class="x_content">
+			            <div class="col-md-3 col-sm-3 col-xs-12 profile_left">
+			               	<div class="profile_img">
+			                 	<div id="crop-avatar">
+			                      	<!-- Current avatar -->
+			                      	<img class="img-responsive avatar-view" src="<%- imagen_convocatoria %>" alt="Avatar" title="Change the avatar">
+			                    </div>
+			               	</div>
+			            </div>
+			            <div class="col-md-9 col-sm-9 col-xs-12">
+			                <h3><%- nombre_convocatoria %></h3>
+			                    <ul class="list-unstyled user_data">
+									<li>
+										<i class="fa fa-users"></i> Total inscritos <strong> <%- contador_inscritos %></strong>
+									</li>
+										<li class="m-top-xs">
+										<i class="fa fa-external-link user-profile-icon"></i>
+										<a href="<%- url_convocatoria %>" target="_blank"><%- nombre_convocatoria %></a>
+									</li>
+			                 	</ul>
+			            	</div>
+				        <br/>
+		                <div class="col-md-12 col-sm-12 col-xs-12">
+		                    <div class="" role="tabpanel" data-example-id="togglable-tabs">
+		                    	<ul id="myTab" class="nav nav-tabs bar_tabs" role="tablist">
+			                        <li role="presentation" class="<%- dataFilter.tab == 'general' ? 'active' : '' %>">
+			                        	<a href="#tab_general" role="tab" id="general-tab" data-toggle="tab" aria-expanded="false">General</a>
+			                        </li>
+			                        <li role="presentation" class="<%- dataFilter.tab == 'terminos' ? 'active' : '' %>">
+			                        	<a href="#tab_terminos" role="tab" id="terminos-tab" data-toggle="tab" aria-expanded="false">Términos</a>
+			                        </li>
+			                        <li role="presentation" class="<%- dataFilter.tab == 'inscritos' ? 'active' : '' %>">
+			                        	<a href="#tab_inscritos" role="tab" id="inscritos-tab" data-toggle="tab" aria-expanded="false"> Inscritos</a>
+			                        </li>
+		                    	</ul>
+			                	<div id="myTabContent" class="tab-content">
+					                <div role="tabpanel" class="tab-pane fade <%- dataFilter.tab == 'general' ? 'active in' : '' %>" id="tab_general" aria-labelledby="profile-tab">
+					                    <p><%= descripcion_convocatoria %></p>
+					                </div>
+					                <div role="tabpanel" class="tab-pane fade <%- dataFilter.tab == 'terminos' ? 'active in' : '' %>" id="tab_terminos" aria-labelledby="profile-tab">
+					                    <p><%= terminos_convocatoria %></p>
+					                </div>
+				                    <div role="tabpanel" class="tab-pane fade <%- dataFilter.tab == 'inscritos' ? 'active in' : '' %>" id="tab_inscritos" aria-labelledby="profile-tab">
+			                      		<div id="participant-list-program">
+										  	<div class="well">
+									            {!! Form::open(array('route' => null,'id' => 'form-participants-filter', 'class' =>'')) !!}
+													<div class="row">
+										                <div class="col-md-4 col-sm-12 col-xs-12 form-group">
+												        	<label>Email</label>
+												            <input type="text" id="email" name="email" class="form-control">
+												        </div>
+												        <div class="col-md-4 col-sm-12 col-xs-12 form-group">
+												            <label>Fase</label>
+												            <select name="phase" id="phase" class="form-control"  data-placeholder="Selecciona una fase" placeholder="Selecciona una fase" tabindex="-1" required>
+												             		<option value="1">General</option>
+																	<% _.each(phases, function (option) { %>
+																		<option value="<%- option.key %>"><%- option.value %></option>
+																	<% }); %>
+															</select>
+												         </div>
+												        <div class="col-md-4 col-sm-12 col-xs-12 form-group">
+												            <label>Notificado</label>
+												            <select id="visualizacion" name="visualizacion" class="form-control" tabindex="-1">
+									                           <option value="">Selecciona una opción</option>
+									                           <option value="true">Si</option>
+									                           <option value="false">No</option>
+										                  </select>
+												        </div>
+							                      		<div class="col-md-4 col-sm-12 col-xs-12 form-group">
+													        <label>Orden</label>
+													        <select id="sortby" name="sortby" class="form-control" tabindex="-1">
+							                            		<option value="">Selecciona un orden</option>
+								                            	<option value=">">Mayor</option>
+								                           		<option value="<">Menor</option>
+								                            	<option value="=">Igual</option>
+								                            	<option value=">=">Mayor igual</option>
+								                            	<option value="<=">Menor igual</option>
+								                           </select>
+													    </div>
+													    <div class="col-md-4 col-sm-12 col-xs-12 form-group">
+													            <label>Scoring</label>
+								                           <input type="number" name="scoring" id="scoring" step="0.5"   class="form-control">
+								                     	</div>
+								                     	<div class="col-md-4 col-sm-12 col-xs-12 form-group">
+												        	<label>Emprendimiento</label>
+												            <input type="text" id="emprendimiento" name="emprendimiento" class="form-control">
+												        </div>
+								                    </div>
+								                    <input type="hidden" name="program" id="program" value="<%-codigo_convocatoria %>">
+							                        <div class="col-md-7 col-md-offset-5">
+							                          	<button type="submit" class="btn btn-default data-filter btn-sm"> Buscar</button>
+									                	<button type="button" class="btn btn-default data-clean btn-sm"> Limpiar</button>
+									                	@if(Auth::user()->hasRole('admin'))
+									                		<button type="button" class="btn btn-success data-export btn-sm"> Exportar</button>
+										           		@endif
+										            </div>
+											    {!! Form::close() !!}
+										   	</div>
+			        						<br/>
+
+						                    <!-- start user participants -->
+							                <div class="table-responsive">
+							                    <table class="table table-striped jambo_table bulk_action" ><!-- data table table-striped no-margin-->
+					                                <thead>
+														<tr>
+															<% if( codigo_orientacion_convocatoria == window._tp.orientationProgram['entity']) {  %>
+															<th>Nombre proyecto</th>
+															<% } %>
+															<th>Nombre usuario</th>
+															<th>Correo</th>
+															<th>Registro</th>
+															<th>Fase</th>
+															<% if( codigo_convocatoria == window._tp.getProgram['invitation_entrepreneurs']) {  %>
+																<th>Puntaje</th>
+																<th>&nbsp;</th>
+															<% } %>
+															<th>&nbsp;</th>
+															<th>&nbsp;</th>
+															<th>&nbsp;</th>
+														</tr>
+					                                </thead>
+						                            @include('public.noresults', ['message' => 'No hay Inscritos'])
 													<tbody >
 														<!-- Render view  -->
 													</tbody>
-					                     </table>
-					                     <div class="wrap-pagination navbar-right">
+								                </table>
+							                    <div class="wrap-pagination navbar-right">
 													<!-- Render Pagination-->
 												</div>
-				                            <!-- end user participants -->
-	                          			</div>
-	                          		</div>
-	                          	</div>
-	                        </div>
-	                    	</div>
-	                	</div>
-	            	</div>
-	            </div>
-	        	</div>
-	    	</div>
+						                        <!-- end user participants -->
+			                          		</div>
+			                          	</div>
+			                    	</div>
+			                    </div>
+		                	</div>
+		            	</div>
+		            </div>
+		        </div>
+	        </div>
+    	</div>
 	</script>
 
 	{{-- participant program list --}}
@@ -213,7 +214,7 @@
 		<td><%- nombre_fase %> </td>
 		<% if( codigo_convocatoria == window._tp.getProgram['invitation_entrepreneurs']) {  %>
 			<td><%- total_evaluation %></td>
-		<% }%>	
+		<% }%>
 		@if(Auth::user()->hasRole('admin'))
 			<% if( codigo_convocatoria == window._tp.getProgram['invitation_entrepreneurs']) {  %>
 				<td>
@@ -221,7 +222,7 @@
 					{{-- Render buttoms--}}
 					</div>
 				</td>
-			<% }%>	
+			<% }%>
 			<td>
 				<a href="<%- window.Misc.urlPlatform('encuesta/revision/'+url_encuesta+'/'+codigo_usuario) %>" title="Ver aplicación" class="btn btn-default btn-xs" target="blank">
 					<i class="fa fa-file-text"></i>
@@ -245,11 +246,11 @@
 	{{-- Buttons turn --}}
 	<script type="text/template" id="turn-buttons-tpl">
 		<% if( visualizacion_usuario ) { %>
-			<a href="#" title="Desactivar visualización" class="btn btn-default btn-xs confirm-turn" data-turn="false">
+			<a href="#" title="Desactivar notificación" class="btn btn-default btn-xs confirm-turn" data-turn="false">
     			<i class="fa fa-toggle-on"></i>
     		</a>
 		<% }else { %>
-			<a href="#" title="Activar visualización" class="btn btn-default btn-xs confirm-turn" data-turn="true">
+			<a href="#" title="Activar notificación" class="btn btn-default btn-xs confirm-turn" data-turn="true">
     			<i class="fa fa-toggle-off"></i>
     		</a>
 		<% } %>

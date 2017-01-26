@@ -14,10 +14,10 @@ app || (app = {});
         el: '#programs-content',
         template: _.template( ($('#program-detail-tpl').html() || '') ),
         events: {
-            // 
+            //
         },
         parameters: {
-            dataFilter: {},  
+            dataFilter: {},
             tab: 'general'
         },
 
@@ -71,7 +71,7 @@ app || (app = {});
             this.$formFilters = this.$('#form-participants-filter');
 
             this.dataFilter = window.Misc.formToJson(this.$formFilters);
-            this.dataFilter.program = this.model.get('codigo_convocatoria'); 
+            this.dataFilter.program = this.model.get('codigo_convocatoria');
             this.dataFilter.tab = this.parameters.dataFilter.tab;
 
             // overwrite model id attribute
@@ -109,7 +109,7 @@ app || (app = {});
 
             // reload plugins
             if(typeof window.initComponent.select2Trigger == 'function' )
-                window.initComponent.select2Trigger(); 
+                window.initComponent.select2Trigger();
 
             if( typeof(window.initComponent.datepickerTrigger) == 'function')
                 window.initComponent.datepickerTrigger();
@@ -120,6 +120,8 @@ app || (app = {});
         */
         referenceViews: function () {
 
+            // this.$participantsSearchTable = this.$('#participants-search-table');
+            // console.log( this.$participantsSearchTable );
             // instance of participant program view
             this.participantListView = new app.ProgramParticipantListView({
                 el: this.$wrapperParticipant,
@@ -131,7 +133,7 @@ app || (app = {});
             });
 
             this.participantListView.render();
-            this.participantListView.trigger('getdata'); 
+            this.participantListView.trigger('getdata');
         },
 
         /**

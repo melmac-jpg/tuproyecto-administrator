@@ -37,7 +37,12 @@ elixir(function(mix) {
         paths.gentelella + 'vendors/bootstrap-daterangepicker/daterangepicker.css',
         paths.gentelella + 'vendors/select2/dist/css/select2.min.css',
         paths.gentelella + 'vendors/google-code-prettify/bin/prettify.min.css',
-        paths.gentelella + 'vendors/dropzone/dist/min/dropzone.min.css'
+        paths.gentelella + 'vendors/dropzone/dist/min/dropzone.min.css',
+        paths.gentelella + 'vendors/datatables.net-bs/css/dataTables.bootstrap.min.css',
+        paths.gentelella + 'vendors/datatables.net-buttons-bs/css/buttons.bootstrap.min.css',
+        paths.gentelella + 'vendors/datatables.net-fixedheader-bs/css/fixedHeader.bootstrap.min.css',
+        paths.gentelella + 'vendors/datatables.net-responsive-bs/css/responsive.bootstrap.min.css',
+        paths.gentelella + 'vendors/datatables.net-scroller-bs/css/scroller.bootstrap.min.css'
     ]);
 });
 
@@ -45,6 +50,18 @@ elixir(function(mix) {
     mix.scripts([
         paths.gentelella + 'vendors/jquery/dist/jquery.js',
         paths.gentelella + 'vendors/bootstrap/dist/js/bootstrap.js',
+        paths.gentelella + 'vendors/datatables.net/js/jquery.dataTables.min.js',
+        paths.gentelella + 'vendors/datatables.net-bs/js/dataTables.bootstrap.min.js',
+        paths.gentelella + 'vendors/datatables.net-buttons/js/dataTables.buttons.min.js',
+        paths.gentelella + 'vendors/datatables.net-buttons-bs/js/buttons.bootstrap.min.js',
+        paths.gentelella + 'vendors/datatables.net-buttons/js/buttons.flash.min.js',
+        paths.gentelella + 'vendors/datatables.net-buttons/js/buttons.html5.min.js',
+        paths.gentelella + 'vendors/datatables.net-buttons/js/buttons.print.min.js',
+        paths.gentelella + 'vendors/datatables.net-fixedheader/js/dataTables.fixedHeader.min.js',
+        paths.gentelella + 'vendors/datatables.net-keytable/js/dataTables.keyTable.min.js',
+        paths.gentelella + 'vendors/datatables.net-responsive/js/dataTables.responsive.min.js',
+        paths.gentelella + 'vendors/datatables.net-responsive-bs/js/responsive.bootstrap.js',
+        paths.gentelella + 'vendors/datatables.net-scroller/js/dataTables.scroller.min.js',
         paths.gentelella + 'vendors/pnotify/dist/pnotify.js',
         paths.gentelella + 'vendors/pnotify/dist/pnotify.buttons.js',
         paths.gentelella + 'vendors/pnotify/dist/pnotify.nonblock.js',

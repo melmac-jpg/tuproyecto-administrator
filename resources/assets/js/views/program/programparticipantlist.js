@@ -148,6 +148,7 @@ app || (app = {});
             var view = new app.ProgramParticipantItemView({
                 model: ParticipantProgramModel,
                 parameters: {
+                    search_phase: this.$('#phase').val(),
                     dataFilter: this.parameters.dataFilter
                 }
             });

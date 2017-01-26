@@ -1092,6 +1092,45 @@ app || (app = {});
 })(this, this.document);
 
 /**
+* Class GlobalView  of Backbone
+* @author KOI || @dropecamargo
+* @link http://koi-ti.com
+*/
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+
+    app.GlobalView = Backbone.View.extend({
+
+      	el: 'body',
+		events: {
+            'click #menu_toggle': 'clickSidebar'
+		},
+
+        /**
+        * Constructor Method
+        */
+		initialize: function() {
+			// Initialize
+		},
+
+		clickSidebar: function(e) {
+			e.preventDefault();
+
+			var expiration = new Date();
+			expiration.setFullYear(expiration.getFullYear() + 1);
+
+			// Create or update the cookie:
+			document.cookie = "menu_toggle=" + (this.$el.hasClass('nav-md') ? 'nav-md' : 'nav-sm') + "; path=/; expires=" + expiration.toUTCString();
+		}
+    });
+
+
+})(jQuery, this, this.document);
+
+/**
 * Class Paginator extends of Backbone View
 * @author TuProyecto || Desarrollador : @krobing
 * @link http://TuProyecto.com
@@ -4775,10 +4814,10 @@ app || (app = {});
         el: '#programs-content',
         template: _.template( ($('#program-detail-tpl').html() || '') ),
         events: {
-            // 
+            //
         },
         parameters: {
-            dataFilter: {},  
+            dataFilter: {},
             tab: 'general'
         },
 
@@ -4832,7 +4871,7 @@ app || (app = {});
             this.$formFilters = this.$('#form-participants-filter');
 
             this.dataFilter = window.Misc.formToJson(this.$formFilters);
-            this.dataFilter.program = this.model.get('codigo_convocatoria'); 
+            this.dataFilter.program = this.model.get('codigo_convocatoria');
             this.dataFilter.tab = this.parameters.dataFilter.tab;
 
             // overwrite model id attribute
@@ -4870,7 +4909,7 @@ app || (app = {});
 
             // reload plugins
             if(typeof window.initComponent.select2Trigger == 'function' )
-                window.initComponent.select2Trigger(); 
+                window.initComponent.select2Trigger();
 
             if( typeof(window.initComponent.datepickerTrigger) == 'function')
                 window.initComponent.datepickerTrigger();
@@ -4881,6 +4920,8 @@ app || (app = {});
         */
         referenceViews: function () {
 
+            // this.$participantsSearchTable = this.$('#participants-search-table');
+            // console.log( this.$participantsSearchTable );
             // instance of participant program view
             this.participantListView = new app.ProgramParticipantListView({
                 el: this.$wrapperParticipant,
@@ -4892,7 +4933,7 @@ app || (app = {});
             });
 
             this.participantListView.render();
-            this.participantListView.trigger('getdata'); 
+            this.participantListView.trigger('getdata');
         },
 
         /**
@@ -5394,6 +5435,7 @@ app || (app = {});
             // 
         },
         parameters: {
+            search_phase: '',
             dataFilter: {}
         },
 
@@ -5427,14 +5469,17 @@ app || (app = {});
             
             this.model.set({'visualizacion_usuario': this.model.get('visualizacion_usuario')});
 
-            this.turnoffon = new app.TurnButtonsView({
-                el: this.buttonsTurn,
-                model: this.model,
-                parameters: {
-                    'codigo_registro_fase_usuario': this.model.get('codigo_registro_fase_usuario'),
-                    'total_evaluation': this.model.get('total_evaluation')
-                }
-            });
+            if(this.parameters['search_phase'] != window._tp.getPhases['general']){
+
+                this.turnoffon = new app.TurnButtonsView({
+                    el: this.buttonsTurn,
+                    model: this.model,
+                    parameters: {
+                        'codigo_registro_fase_usuario': this.model.get('codigo_registro_fase_usuario'),
+                        'total_evaluation': this.model.get('total_evaluation')
+                    }
+                });
+            }    
 
             return this;
         },
@@ -5623,6 +5668,7 @@ app || (app = {});
             var view = new app.ProgramParticipantItemView({
                 model: ParticipantProgramModel,
                 parameters: {
+                    search_phase: this.$('#phase').val(),
                     dataFilter: this.parameters.dataFilter
                 }
             });
@@ -5950,7 +5996,7 @@ app || (app = {});
 (function ($, window, document, undefined) {
 
     app.AppRouter = new( Backbone.Router.extend({
-        routes : { 
+        routes : {
             'menu(/)': 'getMenuMain',
             'convocatoria(/)': 'getProgramMain',
             'convocatoria/:convocatoria(?*queryString)': 'getProgram',
@@ -5969,24 +6015,25 @@ app || (app = {});
         */
         initialize : function ( opts ){
             // Initialize resources
-            
-            /*Program Resources*/
-            this.programList = new app.ProgramList(); 
+            this.globalView = new app.GlobalView();
 
-            /*Article Resources*/
+            // Program Resources
+            this.programList = new app.ProgramList();
+
+            // Article Resources
             this.articlesList = new app.ArticlesList();
 
-            /*Evaluation Resources*/
+            // Evaluation Resources
             this.evaluationList = new app.EvaluationList();
 
-            /*Assignment Resources*/
+            // Assignment Resources
             this.evaluationAssignmentList = new app.EvaluationAssignmentList();
-            
-            /*Product Resources*/
+
+            // Product Resources
             this.productList = new app.ProductList();
         },
- 
-        /** 
+
+        /**
         * Start Backbone history
         */
         start: function () {
@@ -6021,7 +6068,7 @@ app || (app = {});
                 );
             }
             return params;
-        },  
+        },
 
         /**
         * get menu for institution
@@ -6029,7 +6076,7 @@ app || (app = {});
         getMenuMain : function() {
             /*Menu Resources*/
             this.baseMenuView = new app.BaseMenuView();
-            this.baseMenuView.render(); 
+            this.baseMenuView.render();
         },
 
         /**
@@ -6052,7 +6099,7 @@ app || (app = {});
 
             this.programDocumenterView = new app.ProgramDocumenterView({ model: this.documenterModel, parameters: parameters });
             this.documenterModel.fetch();
-        },  
+        },
 
         /**
         * get program for institution
@@ -6182,7 +6229,7 @@ app || (app = {});
             // Render list assignment
             this.assignmentListView.render();
             this.assignmentListView.trigger('getdata');
-        },  
+        },
 
         /**
         * get product for marketplace
@@ -8022,6 +8069,7 @@ app || (app = {});
 		    },
 
 		    getPhases: {
+		        'general': 1,
 		        'one_challenge': 134,
 		        'two_challenge': 137,
 		        'three_challenge': 138,
