@@ -160,37 +160,31 @@
 											    {!! Form::close() !!}
 										   	</div>
 			        						<br/>
+
 						                    <!-- start user participants -->
-							                <div class="table-responsive">
-							                    <table class="table table-striped jambo_table bulk_action" ><!-- data table table-striped no-margin-->
-					                                <thead>
-														<tr>
-															<% if( codigo_orientacion_convocatoria == window._tp.orientationProgram['entity']) {  %>
+							                <table id="participants-search-table" class="table table-striped table-bordered dt-responsive nowrap" cellspacing="0" width="100%">
+												<thead>
+													<tr>
+														<% if( codigo_orientacion_convocatoria == window._tp.orientationProgram['entity']) {  %>
 															<th>Nombre proyecto</th>
-															<% } %>
-															<th>Nombre usuario</th>
-															<th>Correo</th>
-															<th>Registro</th>
-															<th>Fase</th>
-															<% if( codigo_convocatoria == window._tp.getProgram['invitation_entrepreneurs']) {  %>
-																<th>Puntaje</th>
-																<th>&nbsp;</th>
-															<% } %>
+														<% } %>
+														<th>Nombre usuario</th>
+														<th>Correo</th>
+														<th>Registro</th>
+														<th>Fase</th>
+														<% if( codigo_convocatoria == window._tp.getProgram['invitation_entrepreneurs']) {  %>
+															<th>Puntaje</th>
 															<th>&nbsp;</th>
-															<th>&nbsp;</th>
-															<th>&nbsp;</th>
-														</tr>
-					                                </thead>
-						                            @include('public.noresults', ['message' => 'No hay Inscritos'])
-													<tbody >
-														<!-- Render view  -->
-													</tbody>
-								                </table>
-							                    <div class="wrap-pagination navbar-right">
-													<!-- Render Pagination-->
-												</div>
-						                        <!-- end user participants -->
-			                          		</div>
+														<% } %>
+														<th>&nbsp;</th>
+														<th>&nbsp;</th>
+														<th>&nbsp;</th>
+													</tr>
+												</thead>
+												<tbody>
+													<!-- Render view  -->
+												</tbody>
+											</table>
 			                          	</div>
 			                    	</div>
 			                    </div>
