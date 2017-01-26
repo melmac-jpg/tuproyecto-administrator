@@ -506,7 +506,6 @@ class RegistroFaseUsuario extends Model
         });
 
         $query-> where('registro_fase_usuario.codigo_registro_fase_usuario', $registro);
-        $query-> where('registro_fase_usuario.codigo_estado', Estado::getState('active'));
         $query-> where('convocatoria.codigo_estado', Estado::getState('active'));
 
         return  $query->first();
@@ -546,7 +545,7 @@ class RegistroFaseUsuario extends Model
         });
 
         $query-> where('registro_fase_usuario.codigo_registro_fase_usuario', $registro);
-        // $query-> where('registro_fase_usuario.codigo_estado', Estado::getState('active'));
+        $query-> where('registro_fase_usuario.codigo_estado', '!=', Estado::getState('inactive'));
         $query-> where('convocatoria.codigo_estado', Estado::getState('active'));
 
         return  $query->first();
