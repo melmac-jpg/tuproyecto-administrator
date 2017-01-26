@@ -18,6 +18,7 @@ app || (app = {});
             // 
         },
         parameters: {
+            search_phase: '',
             dataFilter: {}
         },
 
@@ -51,14 +52,17 @@ app || (app = {});
             
             this.model.set({'visualizacion_usuario': this.model.get('visualizacion_usuario')});
 
-            this.turnoffon = new app.TurnButtonsView({
-                el: this.buttonsTurn,
-                model: this.model,
-                parameters: {
-                    'codigo_registro_fase_usuario': this.model.get('codigo_registro_fase_usuario'),
-                    'total_evaluation': this.model.get('total_evaluation')
-                }
-            });
+            if(this.parameters['search_phase'] != window._tp.getPhases['general']){
+
+                this.turnoffon = new app.TurnButtonsView({
+                    el: this.buttonsTurn,
+                    model: this.model,
+                    parameters: {
+                        'codigo_registro_fase_usuario': this.model.get('codigo_registro_fase_usuario'),
+                        'total_evaluation': this.model.get('total_evaluation')
+                    }
+                });
+            }    
 
             return this;
         },

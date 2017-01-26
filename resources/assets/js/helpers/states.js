@@ -178,6 +178,7 @@
 		    },
 
 		    getPhases: {
+		        'general': 1,
 		        'one_challenge': 134,
 		        'two_challenge': 137,
 		        'three_challenge': 138,

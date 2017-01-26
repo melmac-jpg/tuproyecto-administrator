@@ -5394,6 +5394,7 @@ app || (app = {});
             // 
         },
         parameters: {
+            search_phase: '',
             dataFilter: {}
         },
 
@@ -5427,14 +5428,17 @@ app || (app = {});
             
             this.model.set({'visualizacion_usuario': this.model.get('visualizacion_usuario')});
 
-            this.turnoffon = new app.TurnButtonsView({
-                el: this.buttonsTurn,
-                model: this.model,
-                parameters: {
-                    'codigo_registro_fase_usuario': this.model.get('codigo_registro_fase_usuario'),
-                    'total_evaluation': this.model.get('total_evaluation')
-                }
-            });
+            if(this.parameters['search_phase'] != window._tp.getPhases['general']){
+
+                this.turnoffon = new app.TurnButtonsView({
+                    el: this.buttonsTurn,
+                    model: this.model,
+                    parameters: {
+                        'codigo_registro_fase_usuario': this.model.get('codigo_registro_fase_usuario'),
+                        'total_evaluation': this.model.get('total_evaluation')
+                    }
+                });
+            }    
 
             return this;
         },
@@ -5623,6 +5627,7 @@ app || (app = {});
             var view = new app.ProgramParticipantItemView({
                 model: ParticipantProgramModel,
                 parameters: {
+                    search_phase: this.$('#phase').val(),
                     dataFilter: this.parameters.dataFilter
                 }
             });
@@ -8022,6 +8027,7 @@ app || (app = {});
 		    },
 
 		    getPhases: {
+		        'general': 1,
 		        'one_challenge': 134,
 		        'two_challenge': 137,
 		        'three_challenge': 138,

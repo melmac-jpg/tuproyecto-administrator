@@ -258,7 +258,7 @@
 							                     	</div>
 							                     	<div class="col-md-4 col-sm-12 col-xs-12 form-group">
 											        	<label>Fecha evaluación</label>
-											            <input type="text"  id="fecha_evaluacion_jurado" name="fecha_evaluacion_jurado" class="form-control has-feedback-left datepicker">
+											            <input type="text"  id="fecha_evaluacion_jurado" name="fecha_evaluacion_jurado" class="form-control datepicker">
 											             <p>(Si desea establecer una fecha fija para evaluar el emprendimiento, por favor diligencie este campo.)</p>
 											    	</div>
 							                         <div class="col-md-7 col-md-offset-5">
@@ -312,7 +312,7 @@
 		<td><%- correo_electronico %></td>
 		<td class="text-center"><%- fecha_asignacion_jurado %></td>
 		<td><input type="text" name="lugar_evaluacion_<%- codigo_asignacion_jurado %>" id="lugar_evaluacion_<%- codigo_asignacion_jurado %>"  class="form-control" value="<%- lugar_evaluacion_jurado %>" ></td>
-		<td><input type="text" id="fecha_evaluacion_<%- codigo_asignacion_jurado %>" name="fecha_evaluacion_<%- codigo_asignacion_jurado %>" class="form-control has-feedback-left datepicker" value="<%- fecha_evaluacion_jurado %>"> </td>
+		<td><input type="text" id="fecha_evaluacion_<%- codigo_asignacion_jurado %>" name="fecha_evaluacion_<%- codigo_asignacion_jurado %>" class="form-control datepicker" value="<%- fecha_evaluacion_jurado %>"> </td>
 		<td class="text-center" >
 			<a href="#" title="Editar" class="btn btn-default btn-xs edit-jury">
 	    	   <i class="fa fa-edit"></i>

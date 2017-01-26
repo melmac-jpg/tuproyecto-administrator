@@ -122,7 +122,7 @@
 													</select>
 										         </div>
 										        <div class="col-md-4 col-sm-12 col-xs-12 form-group">
-										            <label>Visualizacion</label>
+										            <label>Notificado</label>
 										            <select id="visualizacion" name="visualizacion" class="form-control" tabindex="-1">
 							                           <option value="">Selecciona una opción</option>
 							                           <option value="true">Si</option>
@@ -245,11 +245,11 @@
 	{{-- Buttons turn --}}
 	<script type="text/template" id="turn-buttons-tpl">
 		<% if( visualizacion_usuario ) { %>
-			<a href="#" title="Desactivar visualización" class="btn btn-default btn-xs confirm-turn" data-turn="false">
+			<a href="#" title="Desactivar notificación" class="btn btn-default btn-xs confirm-turn" data-turn="false">
     			<i class="fa fa-toggle-on"></i>
     		</a>
 		<% }else { %>
-			<a href="#" title="Activar visualización" class="btn btn-default btn-xs confirm-turn" data-turn="true">
+			<a href="#" title="Activar notificación" class="btn btn-default btn-xs confirm-turn" data-turn="true">
     			<i class="fa fa-toggle-off"></i>
     		</a>
 		<% } %>
