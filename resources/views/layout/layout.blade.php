@@ -4,7 +4,7 @@
 		@include('layout.head')
 	</head>
 
-	<body class="{{ Cookie::get('menu_toggle') }}">
+	<body class="{{ Cookie::get('menu_toggle', 'nav-md') }}">
 		<div class="container body">
 			<div class="main_container">
 	        	{{-- Side Menu --}}
