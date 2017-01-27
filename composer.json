@@ -13,7 +13,8 @@
         "barryvdh/laravel-dompdf": "0.6.*",
         "laravelcollective/html": "5.1.*",
         "zizaco/entrust": "5.2.x-dev",
-        "guzzlehttp/guzzle": "~5.3|~6.0"
+        "guzzlehttp/guzzle": "~5.3|~6.0",
+        "yajra/laravel-datatables-oracle": "^6.8"
     },
     "require-dev": {
         "fzaninotto/faker": "~1.4",

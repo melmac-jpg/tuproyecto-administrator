@@ -32,7 +32,7 @@ app || (app = {});
                 this.parameters = $.extend({}, this.parameters, opts.parameters);
 
             //Init Attribute
-            this.participantProgramList = new app.ParticipantProgramList();
+            // this.participantProgramList = new app.ParticipantProgramList();
 
             var _this = this;
             this.render = _.wrap(this.render, function(render) {
@@ -119,74 +119,78 @@ app || (app = {});
         * reference to views
         */
         referenceViews: function () {
+            var _this = this;
 
-            // this.$participantsSearchTable = this.$('#participants-search-table');
-            // this.participantsSearchTable = this.$participantsSearchTable.DataTable({
-            //     dom: "<'row'<'col-sm-12'tr>>" +
-            //         "<'row'<'col-sm-5'i><'col-sm-7'p>>",
-            //     processing: true,
-            //     serverSide: true,
-            //     language: window.Misc.dataTableES(),
-            //     ajax: {
-            //         url: window.Misc.urlFull( Route.route('convocatoria.usuario.index') ),
-            //         // data: function( data ) {
-            //         //     data.persistent = true;
-            //         //     data.orden_numero = _this.$searchordenpOrden.val();
-            //         //     data.orden_tercero_nit = _this.$searchordenpTercero.val();
-            //         //     data.orden_tercero_nombre = _this.$searchordenpTerceroName.val();
-            //         //     data.orden_estado = _this.$searchordenpEstado.val();
-            //         // }
-            //     },
-            //     columns: [
-            //         { data: 'orden_codigo', name: 'orden_codigo' },
-            //         // { data: 'orden_ano', name: 'orden_ano' },
-            //         // { data: 'orden_numero', name: 'orden_numero' },
-            //         // { data: 'orden_fecha_inicio', name: 'orden_fecha_inicio' },
-            //         // { data: 'orden_fecha_entrega', name: 'orden_fecha_entrega' },
-            //         // { data: 'orden_hora_entrega', name: 'orden_hora_entrega' },
-            //         // { data: 'tercero_nombre', name: 'tercero_nombre' }
-            //     ],
-            //     // order: [
-            //     //     [ 1, 'desc' ], [ 2, 'desc' ]
-            //     // ],
-            //     // columnDefs: [
-            //         // {
-            //         //     targets: 0,
-            //         //     width: '10%',
-            //         //     searchable: false,
-            //         //     render: function ( data, type, full, row ) {
-            //         //         if( !full.orden_abierta || full.orden_anulada ) {
-            //         //             return '<a href="'+ window.Misc.urlFull( Route.route('ordenes.show', {ordenes: full.id }) )  +'">' + data + '</a>';
-            //         //         }else{
-            //         //             return '<a href="'+ window.Misc.urlFull( Route.route('ordenes.edit', {ordenes: full.id }) )  +'">' + data +'</a>';
-            //         //         }
+            this.$participantsSearchTable = this.$('#participants-search-table');
+            this.participantsSearchTable = this.$participantsSearchTable.DataTable({
+                dom:"<'row'<'col-sm-5'i><'col-sm-7'p>>" +
+                    "<'row'<'col-sm-12'tr>>" +
+                    "<'row'<'col-sm-5'i><'col-sm-7'p>>",
+                processing: true,
+                serverSide: true,
+                language: window.Misc.dataTableES(),
+                ajax: {
+                    url: window.Misc.urlFull( Route.route('convocatoria.usuario.index') ),
+                    data: function( data ) {
+                        data.program = _this.model.get('codigo_convocatoria');
+                    //     data.orden_numero = _this.$searchordenpOrden.val();
+                    //     data.orden_tercero_nit = _this.$searchordenpTercero.val();
+                    //     data.orden_tercero_nombre = _this.$searchordenpTerceroName.val();
+                    //     data.orden_estado = _this.$searchordenpEstado.val();
+                    }
+                },
+                columns: [
+                    { data: 'codigo_usuario', name: 'codigo_usuario' },
+                    { data: 'nombre_entidad', name: 'nombre_entidad' },
+                    { data: 'nombre_usuario', name: 'nombre_usuario' },
+                    { data: 'correo_electronico', name: 'correo_electronico' },
+                    { data: 'fecha_registro_fase_usuario', name: 'fecha_registro_fase_usuario' },
+                    { data: 'nombre_fase', name: 'nombre_fase' },
+                    { data: 'total_evaluation', name: 'total_evaluation' },
+                    // { data: 'orden_hora_entrega', name: 'orden_hora_entrega' },
+                    // { data: 'tercero_nombre', name: 'tercero_nombre' }
+                ],
+                // order: [
+                //     [ 1, 'desc' ], [ 2, 'desc' ]
+                // ],
+                columnDefs: [
+                    // {
+                    //     targets: 0,
+                    //     width: '10%',
+                    //     searchable: false,
+                    //     render: function ( data, type, full, row ) {
+                    //         if( !full.orden_abierta || full.orden_anulada ) {
+                    //             return '<a href="'+ window.Misc.urlFull( Route.route('ordenes.show', {ordenes: full.id }) )  +'">' + data + '</a>';
+                    //         }else{
+                    //             return '<a href="'+ window.Misc.urlFull( Route.route('ordenes.edit', {ordenes: full.id }) )  +'">' + data +'</a>';
+                    //         }
 
-            //         //     }
-            //         // },
-            //         // {
-            //         //     targets: [1, 2],
-            //         //     visible: false,
-            //         //     width: '10%',
-            //         // },
-            //         // {
-            //         //     targets: 3,
-            //         //     width: '10%',
-            //         // }
-            //     // ]
-            // });
-
-            // instance of participant program view
-            this.participantListView = new app.ProgramParticipantListView({
-                el: this.$wrapperParticipant,
-                collection: this.participantProgramList,
-                parameters: {
-                    program: this.model.get('codigo_convocatoria'),
-                    dataFilter: this.dataFilter
-                }
+                    //     }
+                    // },
+                    // {
+                    //     targets: [5],
+                    //     visible: false
+                    // },
+                    {
+                        targets: [6],
+                        orderable: false,
+                        width: '10%'
+                    }
+                ]
             });
 
-            this.participantListView.render();
-            this.participantListView.trigger('getdata');
+            // instance of participant program view
+            // this.participantListView = new app.ProgramParticipantListView({
+            //     el: this.$wrapperParticipant,
+            //     collection: this.participantProgramList,
+            //     parameters: {
+            //         program: this.model.get('codigo_convocatoria'),
+            //         dataFilter: this.dataFilter
+            //     }
+            // });
+
+            // this.participantListView.render();
+            // this.participantListView.trigger('getdata');
         },
 
         /**
