@@ -110,12 +110,12 @@ class DocumentadorController extends Controller
                 $registerPhase->save();
 
                 $groups = GrupoItemEval::select('nombre_grupo_item_eval', 'codigo_grupo_item_eval')->get();
-            
+
                 foreach ($groups as $group) {
                     if($request->has("texto_comentario_documentador_$group->codigo_grupo_item_eval")) {
-                        
+
                         $comentDoc = ComenDocumentador::where('codigo_registro_fase_usuario', $registerPhase->codigo_registro_fase_usuario)->where('codigo_grupo_item_eval',$group->codigo_grupo_item_eval)->first();
-                        
+
                         if($comentDoc instanceof ComenDocumentador) {
                             // Update Coment Document
                             ComenDocumentador::where('codigo_registro_fase_usuario', $registerPhase->codigo_registro_fase_usuario)->where('codigo_grupo_item_eval', $group->codigo_grupo_item_eval)
@@ -125,7 +125,7 @@ class DocumentadorController extends Controller
                             $comentDoc = new ComenDocumentador();
                             $comentDoc->codigo_registro_fase_usuario = $registerPhase->codigo_registro_fase_usuario;
                             $comentDoc->codigo_grupo_item_eval = $group->codigo_grupo_item_eval;
-                            $comentDoc->codigo_estado = Estado::getState('active');                          
+                            $comentDoc->codigo_estado = Estado::getState('active');
                             $comentDoc->fecha_comentario_documentador = date('Y-m-d');
                             $comentDoc->texto_comentario_documentador = $request->input('texto_comentario_documentador_'.$group->codigo_grupo_item_eval);
                             $comentDoc->save();
