@@ -124,6 +124,7 @@ class ResultadoEvaluation extends Model
 		$query->join('core.registro_fase_usuario', 'registro_fase_usuario.codigo_registro_fase_usuario', '=', 'asignacion_jurado.codigo_registro_fase_usuario');
 		$query->join('seguridad.usuario', 'usuario.codigo_usuario', '=', 'asignacion_jurado.codigo_usuario');
 		$query->where('registro_fase_usuario.codigo_registro_fase_usuario',  $result->codigo_registro_fase_usuario);
+		$query->where('asignacion_jurado.codigo_estado', '!=',  Estado::getState('removed'));
 		$experts = $query->get();
 		$object->experts = $experts;
 
