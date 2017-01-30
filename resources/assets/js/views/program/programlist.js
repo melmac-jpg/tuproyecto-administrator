@@ -134,7 +134,10 @@ app || (app = {});
                         render: function ( data, type, full, row ) {
                             return '<a href="'+ window.Misc.urlFull( Route.route('convocatoria.show', {convocatoria: full.codigo_convocatoria }) )  +'">' + data + '</a>';
 
-                        },
+                        }
+                        
+                    },
+                    {
                         targets: [2],
                         orderable: false,
                         width: '10%',

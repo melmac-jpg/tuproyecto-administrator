@@ -2855,11 +2855,10 @@ app || (app = {});
                     {
                         targets: [3],
                         orderable: false,
-                        width: '10%',
-                        searchable: false,
+                        width: '5%',
+                        searchable: false, 
                         render: function ( data, type, full, row ) {
-                            return '<a href="'+ window.Misc.urlFull( Route.route('evaluacion.asignacion.show', {asignacion: full.codigo_registro }) )  +'">' + data + '</a>';
-
+                            return '<a href="' + window.Misc.urlFull(Route.route('evaluacion.asignacion.show', {asignacion: full.codigo_registro})) + '" title="Ver" class="btn btn-default btn-xs text-center" target="_blank"><i class="fa fa-list-alt"></i></a>'; 
                         }
                     }
                 ]
@@ -3079,20 +3078,24 @@ app || (app = {});
                    
                 ],
                 order: [
-                    [ 1, 'desc' ], [ 2, 'desc' ]
+                    [ 4, 'desc' ]
                 ],
                 columnDefs: [
-                    // {
-                    //     targets: [3],
-                    //     orderable: false,
-                    //     width: '10%',
-                    //     searchable: false,
-                    //     render: function ( data, type, full, row ) {
-                    //         return '<a href="'+ window.Misc.urlFull( Route.route('evaluacion.asignacion.show', {asignacion: full.codigo_registro }) )  +'">' + data + '</a>';
-
-                    //     }
-                    // }
-                ]
+                    {
+                        targets: [4],
+                        width: '10%',
+                        render: function ( data, type, full, row ) {
+                            if(full.fecha_resultado_evaluacion !== null){
+                                return data + ' - ' + full.hora_resultado_evaluacion ;                                
+                            }    
+                        }
+                    }
+                ],
+                fnRowCallback: function( row, data ) {
+                    if ( data.evaluation == true ) {
+                        $(row).css( {"color":"#3FC1A5"} );
+                    }
+                }
             });
         },
 
@@ -5015,7 +5018,10 @@ app || (app = {});
                         render: function ( data, type, full, row ) {
                             return '<a href="'+ window.Misc.urlFull( Route.route('convocatoria.show', {convocatoria: full.codigo_convocatoria }) )  +'">' + data + '</a>';
 
-                        },
+                        }
+                        
+                    },
+                    {
                         targets: [2],
                         orderable: false,
                         width: '10%',

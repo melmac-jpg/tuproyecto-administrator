@@ -75,7 +75,7 @@ class AsignacionJurado extends Model
         }
 
        	if(Input::has('emprendimiento')) {
-			$query->whereRaw("usuario.nombre_usuario ilike '%".Input::get('emprendimiento')."%'");
+			$query->whereRaw("usuario.nombre_usuario ilike '%".trim(Input::get('emprendimiento'))."%'");
  		}
 
         if(Input::has('fecha_asignacion')) {
@@ -131,7 +131,7 @@ class AsignacionJurado extends Model
         }
 
         if(Input::has('emprendimiento')) {
-            $query->whereRaw("usuario.nombre_usuario ilike '%".Input::get('emprendimiento')."%'");
+            $query->whereRaw("usuario.nombre_usuario ilike '%".trim(Input::get('emprendimiento'))."%'");
         }
 
         return Datatables::of($query)

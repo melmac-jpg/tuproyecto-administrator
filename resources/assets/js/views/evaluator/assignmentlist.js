@@ -136,11 +136,10 @@ app || (app = {});
                     {
                         targets: [3],
                         orderable: false,
-                        width: '10%',
-                        searchable: false,
+                        width: '5%',
+                        searchable: false, 
                         render: function ( data, type, full, row ) {
-                            return '<a href="'+ window.Misc.urlFull( Route.route('evaluacion.asignacion.show', {asignacion: full.codigo_registro }) )  +'">' + data + '</a>';
-
+                            return '<a href="' + window.Misc.urlFull(Route.route('evaluacion.asignacion.show', {asignacion: full.codigo_registro})) + '" title="Ver" class="btn btn-default btn-xs text-center" target="_blank"><i class="fa fa-list-alt"></i></a>'; 
                         }
                     }
                 ]

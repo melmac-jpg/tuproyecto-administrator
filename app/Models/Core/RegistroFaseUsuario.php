@@ -452,7 +452,7 @@ class RegistroFaseUsuario extends Model
         }
 
         if(Input::has('emprendimiento')) {
-            $query->whereRaw("entity.nombre_usuario ilike '%".Input::get('emprendimiento')."%'");
+            $query->whereRaw("entity.nombre_usuario ilike '%".trim(Input::get('emprendimiento'))."%'");
         }
 
         $query-> where('convocatoria.codigo_convocatoria', $program->codigo_convocatoria);

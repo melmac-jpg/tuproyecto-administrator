@@ -51,7 +51,7 @@ class Producto extends Model
 
 
 		if(Input::has('name_product')) {
-            $query->whereRaw("nombre_producto ilike '%".Input::get('name_product')."%'");
+            $query->whereRaw("nombre_producto ilike '%".trim(Input::get('name_product'))."%'");
         }
 
 		if(Input::has('category')){

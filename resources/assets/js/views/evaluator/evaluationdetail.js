@@ -152,20 +152,24 @@ app || (app = {});
                    
                 ],
                 order: [
-                    [ 1, 'desc' ], [ 2, 'desc' ]
+                    [ 4, 'desc' ]
                 ],
                 columnDefs: [
-                    // {
-                    //     targets: [3],
-                    //     orderable: false,
-                    //     width: '10%',
-                    //     searchable: false,
-                    //     render: function ( data, type, full, row ) {
-                    //         return '<a href="'+ window.Misc.urlFull( Route.route('evaluacion.asignacion.show', {asignacion: full.codigo_registro }) )  +'">' + data + '</a>';
-
-                    //     }
-                    // }
-                ]
+                    {
+                        targets: [4],
+                        width: '10%',
+                        render: function ( data, type, full, row ) {
+                            if(full.fecha_resultado_evaluacion !== null){
+                                return data + ' - ' + full.hora_resultado_evaluacion ;                                
+                            }    
+                        }
+                    }
+                ],
+                fnRowCallback: function( row, data ) {
+                    if ( data.evaluation == true ) {
+                        $(row).css( {"color":"#3FC1A5"} );
+                    }
+                }
             });
         },
 
