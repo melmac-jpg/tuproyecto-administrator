@@ -165,7 +165,7 @@
 											<table id="participants-search-table" class="table table-striped table-bordered dt-responsive nowrap" cellspacing="0" width="100%" data-page-length="15">
 												<thead>
 													<tr>
-														<th>Aplicación</th>
+														<!-- th>Aplicación</th -->
 														<% if( codigo_orientacion_convocatoria == window._tp.orientationProgram['entity']) {  %>
 															<th>Emprendimiento</th>
 														<% } %>
