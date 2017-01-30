@@ -150,9 +150,9 @@
 													<tr>
 														<th>Aplicación</th>
 														<% if( codigo_orientacion_convocatoria == window._tp.orientationProgram['entity']) {  %>
-															<th>Nombre proyecto</th>
+															<th>Emprendimiento</th>
 														<% } %>
-														<th>Nombre usuario</th>
+														<th>Usuario</th>
 														<th>Correo</th>
 														<th>Registro</th>
 														<th>Fase</th>

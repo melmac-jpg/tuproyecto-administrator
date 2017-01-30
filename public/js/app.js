@@ -4600,12 +4600,8 @@ app || (app = {});
                     { data: 'fecha_registro_fase_usuario', name: 'fecha_registro_fase_usuario' },
                     { data: 'nombre_fase', name: 'nombre_fase' },
                     { data: 'total_evaluation', name: 'total_evaluation' },
-                    // { data: 'orden_hora_entrega', name: 'orden_hora_entrega' },
-                    // { data: 'tercero_nombre', name: 'tercero_nombre' }
+                    { data: 'codigo_registro_fase_usuario', name: 'codigo_registro_fase_usuario' }
                 ],
-                // order: [
-                //     [ 1, 'desc' ], [ 2, 'desc' ]
-                // ],
                 columnDefs: [
                     // {
                     //     targets: 0,
@@ -4620,14 +4616,48 @@ app || (app = {});
 
                     //     }
                     // },
-                    // {
-                    //     targets: [5],
-                    //     visible: false
-                    // },
                     {
-                        targets: [6],
+                        targets: 1,
+                        render: function ( data, type, full, row ) {
+                            return data + '<br/>' + full.correo_electronico;
+                        }
+                    },
+                    {
+                        targets: [3],
+                        visible: false
+                    },
+                    {
+                        targets: 6,
                         orderable: false,
                         width: '10%'
+                    },
+                    // {
+                    //     targets: 7,
+                    //     orderable: false,
+                    //     // render: function ( data, type, full, row ) {
+                    //     //     return '<a href="' + window.Misc.urlPlatform('proyecto/'+ data + '/convocatorias') + '" title="Ver resultado" class="btn btn-default btn-xs" target="blank"><i class="fa fa-tachometer"></i></a>';
+                    //     // }
+                    // },
+                    // {
+                    //     targets: 8,
+                    //     orderable: false,
+                    //     // render: function ( data, type, full, row ) {
+                    //     //     return '<a href="' + window.Misc.urlPlatform('proyecto/'+ data + '/convocatorias') + '" title="Ver resultado" class="btn btn-default btn-xs" target="blank"><i class="fa fa-tachometer"></i></a>';
+                    //     // }
+                    // },
+                    // {
+                    //     targets: 9,
+                    //     orderable: false,
+                    //     // render: function ( data, type, full, row ) {
+                    //     //     return '<a href="' + window.Misc.urlPlatform('proyecto/'+ data + '/convocatorias') + '" title="Ver resultado" class="btn btn-default btn-xs" target="blank"><i class="fa fa-tachometer"></i></a>';
+                    //     // }
+                    // },
+                    {
+                        targets: 7,
+                        orderable: false,
+                        render: function ( data, type, full, row ) {
+                            return '<a href="' + window.Misc.urlFull(Route.route('convocatoria.fase.documentador.show', {'documentador': data})) + '" title="Documentador" class="btn btn-default btn-xs" target="_blank"><i class="fa fa-pencil-square-o"></i></a>';
+                        }
                     }
                 ]
             });

@@ -204,7 +204,12 @@ class RegistroFaseUsuario extends Model
         });
         $query->leftJoin('core.encuesta', 'convocatoria.codigo_encuesta', '=', 'encuesta.codigo_encuesta');
 
+        $query-> where('convocatoria.codigo_convocatoria', $program->codigo_convocatoria);
+        $query-> where('registro_fase_usuario.codigo_estado', Estado::getState('active'));
+        $query-> where('convocatoria.codigo_estado', Estado::getState('active'));
+
         return Datatables::of($query)
+            ->addColumn('codigo_registro_fase_usuario', '{{ $codigo_registro_fase_usuario }}')
             ->filter(function($query) {
 
             })
