@@ -31,9 +31,9 @@ class FaseUsuarioController extends Controller
                 }
 
                 $respuesta = null;
-                switch ($program->codigo_convocatoria)                        {
+                switch ($program->codigo_convocatoria){
                     case Convocatoria::getProgram('invitation_entrepreneurs'):
-                        $respuesta = response()->json(RegistroFaseUsuario::getParticipants($program));
+                        return RegistroFaseUsuario::getParticipants($program);
                     break;
 
                     case Convocatoria::getProgram('award_innova'):

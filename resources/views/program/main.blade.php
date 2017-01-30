@@ -12,7 +12,7 @@
 		        </div>
 				<div class="x_content">
 					<div class="table-responsive">
-						<table class="table table-striped jambo_table bulk_action" id="browse-list-program">
+						<table id="program-list-search-table" class="table table-striped table-bordered dt-responsive nowrap" cellspacing="0" width="100%" data-page-length="15">
 							<thead>
 								<tr class="headings">
 									<th class="column-title">Nombre</th>
@@ -20,31 +20,14 @@
 									<th class="column-title text-center">Inscritos</th>
 								</tr>
 							</thead>
-							@include('public.noresults', ['message' => 'No hay Convocatorias'])
 							<tbody >
 								<!-- Render view  -->
 							</tbody>
 						</table>
-						<div class="wrap-pagination navbar-right">
-							<!-- Render Pagination-->
-						</div>
 					</div>
 				</div>
 			</div>
 		</div>
-	</script>
-
-	{{-- item program list --}}
-	<script type="text/template" id="item-program-list-tpl">
-        <td>
-        	<a href="<%= window.Misc.urlFull(Route.route('convocatoria.show', {'convocatoria': codigo_convocatoria}))%>" title="<%- nombre_convocatoria %>"><%- nombre_convocatoria %>
-        	</a>
-        </td>
-        <td><%- url_convocatoria %></td>
-        <td class="text-center">
-        	<a href="<%= window.Misc.urlFull(Route.route('convocatoria.show', {'convocatoria': codigo_convocatoria, 'tab': 'inscritos'}))%>" title="<%- nombre_convocatoria %>"> <%- contador_inscritos %>
-        	</a>
-        </td>
 	</script>
 
 	{{-- Detail program view --}}
@@ -162,36 +145,30 @@
 			        						<br/>
 
 						                    <!-- start user participants -->
-							                <div class="table-responsive">
-							                    <table class="table table-striped jambo_table bulk_action" ><!-- data table table-striped no-margin-->
-					                                <thead>
-														<tr>
-															<% if( codigo_orientacion_convocatoria == window._tp.orientationProgram['entity']) {  %>
+											<table id="participants-search-table" class="table table-striped table-bordered dt-responsive nowrap" cellspacing="0" width="100%" data-page-length="15">
+												<thead>
+													<tr>
+														<th>Aplicación</th>
+														<% if( codigo_orientacion_convocatoria == window._tp.orientationProgram['entity']) {  %>
 															<th>Nombre proyecto</th>
-															<% } %>
-															<th>Nombre usuario</th>
-															<th>Correo</th>
-															<th>Registro</th>
-															<th>Fase</th>
-															<% if( codigo_convocatoria == window._tp.getProgram['invitation_entrepreneurs']) {  %>
-																<th>Puntaje</th>
-																<th>&nbsp;</th>
-															<% } %>
+														<% } %>
+														<th>Nombre usuario</th>
+														<th>Correo</th>
+														<th>Registro</th>
+														<th>Fase</th>
+														<% if( codigo_convocatoria == window._tp.getProgram['invitation_entrepreneurs']) {  %>
+															<th>Puntaje</th>
 															<th>&nbsp;</th>
-															<th>&nbsp;</th>
-															<th>&nbsp;</th>
-														</tr>
-					                                </thead>
-						                            @include('public.noresults', ['message' => 'No hay Inscritos'])
-													<tbody >
-														<!-- Render view  -->
-													</tbody>
-								                </table>
-							                    <div class="wrap-pagination navbar-right">
-													<!-- Render Pagination-->
-												</div>
-						                        <!-- end user participants -->
-			                          		</div>
+														<% } %>
+														<th>&nbsp;</th>
+														<th>&nbsp;</th>
+														<th>&nbsp;</th>
+													</tr>
+												</thead>
+												<tbody>
+													<!-- Render view  -->
+												</tbody>
+											</table>
 			                          	</div>
 			                    	</div>
 			                    </div>

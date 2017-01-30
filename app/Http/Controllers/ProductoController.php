@@ -24,7 +24,7 @@ class ProductoController extends Controller
     public function index(Request $request)
     {
         if($request->ajax()) {
-            return response()->json(Producto::getDataProducts());
+            return Producto::getDataProducts();
         }
         return view('marketplace.main');
     }
@@ -103,7 +103,6 @@ class ProductoController extends Controller
      */
     public function exportar(Request $request)
     {
-        
         $query = Producto::query();
         $query->select('producto.*', 'nombre_estado', 'nombre_categoria_producto');
 
@@ -127,16 +126,16 @@ class ProductoController extends Controller
         $query->where('producto.codigo_estado', '=', Estado::getState('active'));
 
 
-        if($request->has('nombre_producto')) {
-            $query->whereRaw("nombre_producto ilike '%".Input::get('nombre_producto')."%'");
+        if($request->has('name_product')) {
+            $query->whereRaw("nombre_producto ilike '%".Input::get('name_product')."%'");
         }
 
         if($request->has('category')){
             $query->where('categoria_producto_insti.codigo_categoria_prod_insti', Input::get('category'));
         }
 
-        if($request->has('estado')){
-            $query->where('producto.codigo_estado', Input::get('estado'));
+        if($request->has('state')){
+            $query->where('producto.codigo_estado', Input::get('state'));
         }
         $productos = $query->get();
 

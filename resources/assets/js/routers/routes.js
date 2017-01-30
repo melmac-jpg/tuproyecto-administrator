@@ -39,12 +39,6 @@ app || (app = {});
 
             // Evaluation Resources
             this.evaluationList = new app.EvaluationList();
-
-            // Assignment Resources
-            this.evaluationAssignmentList = new app.EvaluationAssignmentList();
-
-            // Product Resources
-            this.productList = new app.ProductList();
         },
 
         /**
@@ -195,11 +189,10 @@ app || (app = {});
                 this.evaluationListView.undelegateEvents();
             }
 
-            this.evaluationListView = new app.EvaluationListView( {collection:this.evaluationList} );
+            this.evaluationListView = new app.EvaluationListView( {parameters:  ''} );
 
             // Render list evaluation
             this.evaluationListView.render();
-            this.evaluationListView.trigger('getdata');
         },
 
         /**
@@ -208,12 +201,6 @@ app || (app = {});
         */
         getEvaluation: function (evaluation, queryString) {
 
-            // var queries = this.parseQueryString(queryString);
-            // queries.tab || (queries.tab = 'general');
-
-            // var parameters = {
-            //     dataFilter: queries
-            // };
             this.evaluationModel = new app.EvaluationModel();
             this.evaluationModel.idAttribute = 'codigo_evaluacion_emprendimiento';
             this.evaluationModel.set( {'codigo_evaluacion_emprendimiento': evaluation}, {'silent':true} );
@@ -238,11 +225,8 @@ app || (app = {});
                 this.assignmentListView.undelegateEvents();
             }
 
-            this.assignmentListView = new app.AssignmentListView( {collection:this.evaluationAssignmentList} );
-
-            // Render list assignment
+            this.assignmentListView = new app.AssignmentListView({parameters: '' });
             this.assignmentListView.render();
-            this.assignmentListView.trigger('getdata');
         },
 
         /**
@@ -255,11 +239,10 @@ app || (app = {});
                 this.MarketplaceListView.undelegateEvents();
             }
 
-            this.MarketplaceListView = new app.MarketplaceListView( {collection:this.productList} );
+            this.MarketplaceListView = new app.MarketplaceListView( {parameters: ''} );
 
-            // Render list program
+            // Render list product
             this.MarketplaceListView.render();
-            this.MarketplaceListView.trigger('getdata');
         },
 
         /**
