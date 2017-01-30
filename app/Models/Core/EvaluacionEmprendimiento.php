@@ -3,6 +3,9 @@
 namespace App\Models\Core;
 
 use Illuminate\Database\Eloquent\Model;
+
+use Datatables;
+
 use DB, Lang, App, Log, Input;
 
 class EvaluacionEmprendimiento extends Model
@@ -30,30 +33,18 @@ class EvaluacionEmprendimiento extends Model
 
 		$evaluations = [];
         $query = EvaluacionEmprendimiento::query();
-        $query->select('evaluacion_emprendimiento.*', 'nombre_convocatoria');
+        $query->select('evaluacion_emprendimiento.*', 'nombre_convocatoria',
+        	DB::raw('(contador_asignados - contador_evaluados) as pendientes'));
         $query->join('core.fase', 'evaluacion_emprendimiento.codigo_evaluacion_emprendimiento', '=', 'fase.codigo_evaluacion_emprendimiento');
         $query->join('core.convocatoria', 'fase.codigo_convocatoria', '=', 'convocatoria.codigo_convocatoria');
 		$query->where('evaluacion_emprendimiento.codigo_estado', '=', Estado::getState('active'));
 		$query->where('evaluacion_emprendimiento.codigo_institucion', session('institution')->codigo_institucion);
 
-        $query->orderby('codigo_evaluacion_emprendimiento','desc');
+		return Datatables::of($query)
+            ->filter(function($query) {
 
-		// Get total posts
-		$total_entries = $query->get()->count();
-
-		// Get posts
-		$data = $query->skip(Input::get('offset'))->take(Input::get('limit'))->get();
-
-		if(count($data) > 0) {
-			foreach ($data as $evaluation) {
-				$evaluations[] = EvaluacionEmprendimiento::buildEvaluation($evaluation);
-			}
-		}
-
-		$response = new \stdClass();
-		$response->total_entries = $total_entries;
-		$response->items = $evaluations;
-   		return $response;
+            })
+        ->make(true);
 	}
 
 	/**

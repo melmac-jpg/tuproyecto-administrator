@@ -4,13 +4,8 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#composer-lock-the-lock-file",
         "This file is @generated automatically"
     ],
-<<<<<<< HEAD
-    "hash": "04b877c25424884f9531d51c3189332a",
-    "content-hash": "1861bcbf0a8657a4be10f1702af6f3fc",
-=======
     "hash": "45eb478c4842facda60c05d7574ab3b3",
     "content-hash": "b6667c44b7ae87adbe551c7e4634c9a9",
->>>>>>> fbf850e0082e816bb18b629626d2448288e6635b
     "packages": [
         {
             "name": "barryvdh/laravel-dompdf",
@@ -1005,18 +1000,6 @@
         },
         {
             "name": "maatwebsite/excel",
-<<<<<<< HEAD
-            "version": "2.1.10",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/Maatwebsite/Laravel-Excel.git",
-                "reference": "a544a9b45b971499fb3b0fb7499ba0ac3b430233"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/Maatwebsite/Laravel-Excel/zipball/a544a9b45b971499fb3b0fb7499ba0ac3b430233",
-                "reference": "a544a9b45b971499fb3b0fb7499ba0ac3b430233",
-=======
             "version": "2.1.9",
             "source": {
                 "type": "git",
@@ -1027,7 +1010,6 @@
                 "type": "zip",
                 "url": "https://api.github.com/repos/Maatwebsite/Laravel-Excel/zipball/b004c99b1d64c207b95a41f20392b3c0eabb8b04",
                 "reference": "b004c99b1d64c207b95a41f20392b3c0eabb8b04",
->>>>>>> fbf850e0082e816bb18b629626d2448288e6635b
                 "shasum": ""
             },
             "require": {
@@ -1081,11 +1063,8 @@
                 "import",
                 "laravel"
             ],
-<<<<<<< HEAD
-            "time": "2017-01-20 16:16:51"
-=======
+
             "time": "2017-01-17 12:07:20"
->>>>>>> fbf850e0082e816bb18b629626d2448288e6635b
         },
         {
             "name": "monolog/monolog",
@@ -3560,18 +3539,6 @@
         },
         {
             "name": "phpunit/phpunit",
-<<<<<<< HEAD
-            "version": "4.8.34",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/sebastianbergmann/phpunit.git",
-                "reference": "7eb45205d27edd94bd2b3614085ea158bd1e2bca"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/sebastianbergmann/phpunit/zipball/7eb45205d27edd94bd2b3614085ea158bd1e2bca",
-                "reference": "7eb45205d27edd94bd2b3614085ea158bd1e2bca",
-=======
             "version": "4.8.31",
             "source": {
                 "type": "git",
@@ -3582,7 +3549,6 @@
                 "type": "zip",
                 "url": "https://api.github.com/repos/sebastianbergmann/phpunit/zipball/98b2b39a520766bec663ff5b7ff1b729db9dbfe3",
                 "reference": "98b2b39a520766bec663ff5b7ff1b729db9dbfe3",
->>>>>>> fbf850e0082e816bb18b629626d2448288e6635b
                 "shasum": ""
             },
             "require": {
@@ -3641,11 +3607,8 @@
                 "testing",
                 "xunit"
             ],
-<<<<<<< HEAD
-            "time": "2017-01-26 16:15:36"
-=======
+
             "time": "2016-12-09 02:45:31"
->>>>>>> fbf850e0082e816bb18b629626d2448288e6635b
         },
         {
             "name": "phpunit/phpunit-mock-objects",

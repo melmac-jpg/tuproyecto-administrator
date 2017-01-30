@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 
 use Validator, Input, Auth, DB, Lang, App, URL, Request, Cache;
 
+use Datatables;
+
 use App\Models\Core\Estado;
 
 class Producto extends Model
@@ -48,48 +50,22 @@ class Producto extends Model
 		$query->where('producto.codigo_estado', '=', Estado::getState('active'));
 
 
-		if(Input::has('nombre_producto')) {
-            $query->whereRaw("nombre_producto ilike '%".Input::get('nombre_producto')."%'");
+		if(Input::has('name_product')) {
+            $query->whereRaw("nombre_producto ilike '%".trim(Input::get('name_product'))."%'");
         }
 
 		if(Input::has('category')){
 			$query->where('categoria_producto_insti.codigo_categoria_prod_insti', Input::get('category'));
 		}
 
-		if(Input::has('estado')){
-			$query->where('producto.codigo_estado', Input::get('estado'));
+		if(Input::has('state')){
+			$query->where('producto.codigo_estado', Input::get('state'));
 		}
+		
+		return Datatables::of($query)
+            ->filter(function($query) {
 
-		// Get total posts
-		$total_entries = $query->count();
-
-		// Get posts
-        $query->orderby('codigo_producto','desc');
-		$data = $query->skip(Input::get('offset'))->take(Input::get('limit'))->get();
-
-		if(count($data) > 0) {
-			foreach ($data as $product) {
-				$products[] = Producto::buildProducts($product);
-			}
-		}
-
-		$response = new \stdClass();
-		$response->total_entries = $total_entries;
-		$response->items = $products;
-   		return $response;
+            })
+        ->make(true);
 	}
-
-	/**
-	 * Build Product.
-	*/
-   	public static function buildProducts($product)
-   	{
-		$object = new \stdClass();
-		$object->codigo_producto = $product->codigo_producto;
-		$object->nombre_producto = $product->nombre_producto;
-		$object->nombre_estado = $product->nombre_estado;
-		$object->nombre_categoria_producto = $product->nombre_categoria_producto;
-
-		return $object;
-   	}
 }

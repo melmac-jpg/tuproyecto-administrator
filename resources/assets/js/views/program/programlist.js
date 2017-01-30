@@ -1,6 +1,6 @@
 /**
-* Class ProgramListView of Backbone View
-* @author TuProyecto || Desarrollador : @xindykatalina
+* Class ProgramListView extends of Backbone View
+* @author TuProyecto || Desarrolladora : @xindykatalina
 * @link http://TuProyecto.com
 */
 
@@ -14,7 +14,8 @@ app || (app = {});
         el: '#programs-content',
         template: _.template( ($('#list-program-tpl').html() || '') ),
         events: {
-            //
+            // 'click .btn-search': 'search',
+            // 'click .btn-clear': 'clear'
         },
         parameters: {
             dataFilter: {}
@@ -23,14 +24,14 @@ app || (app = {});
         /**
         * Constructor Method
         */
-        initialize : function(opts){
-             _.bindAll(this, 'beforeRender', 'render', 'afterRender');
+        initialize : function(opts) {
+            _.bindAll(this, 'beforeRender', 'render', 'afterRender');
 
             // extends parameters
-            if( opts !== undefined && _.isObject(opts.parameters) )
-                this.parameters = $.extend({},this.parameters, opts.parameters);
+            if( opts.parameters !== undefined && _.isObject(opts.parameters) )
+                this.parameters = $.extend({}, this.parameters, opts.parameters);
 
-            //Init Attributes
+            //Init Attribute
 
             var _this = this;
             this.render = _.wrap(this.render, function(render) {
@@ -44,46 +45,27 @@ app || (app = {});
                 return _this;
             });
 
-
-            // Events Listeners
-			this.listenTo( this.collection, 'change', this.render );
-            this.listenTo( this.collection, 'add', this.addOne );
-            this.listenTo( this.collection, 'reset', this.addAll );
-            this.listenTo( this.collection, 'request', this.loadSpinner);
-            this.listenTo( this.collection, 'sync', this.responseServer);
-            this.on('getdata', this.getFirstData);
+            // Events Listener
 
             // Events Listener custome
             this.on( 'beforeRender', this.beforeRender );
             this.on( 'afterRender', this.afterRender );
+
         },
 
         /*
         * Render View Element
         */
-        render: function(){
+        render: function() {
 
-            var attributes = {},
-                _this = this;
-
+            var attributes = {};
             this.$el.html( this.template(attributes) );
 
-            // initialize reference
-            this.$wrapPagination = this.$('.wrap-pagination');
-            this.$postsWrap = this.$('#browse-list-program');
-            this.$noResults = this.$('.no-results-filter');
+            // Initialize attributes
+            this.$programSearchTable = this.$('#program-list-search-table');
 
-            // set paginations
-            this.$wrapPagination.each(function(index, el) {
-                var pagination = new app.Paginator({
-                    className: 'right pagination inner-title-section',
-                    collection: _this.collection,
-                    attributes: {
-                       //
-                    }
-                });
-                $(el).html( pagination.render().el );
-            });
+            // overwrite model id attribute
+            this.referenceViews();
         },
 
         /**
@@ -105,6 +87,7 @@ app || (app = {});
         * fires libraries js
         */
         ready: function () {
+
             var _this = this;
 
             // reload plugins
@@ -116,71 +99,93 @@ app || (app = {});
         },
 
         /**
-        * get reset data
-        * @param dataFilter Object
-        * @param replace Boolean
+        * reference to views
         */
-        getFirstData: function  (dataFilter, replace) {
+        referenceViews: function () {
 
-            dataFilter || (dataFilter = {});
-            replace || (replace = false);
+            var _this = this;
+            this.programSearchTable = this.$programSearchTable.DataTable({
+                dom:"<'row'<'col-sm-5'i><'col-sm-7'p>>" +
+                    "<'row'<'col-sm-12'tr>>" +
+                    "<'row'<'col-sm-5'i><'col-sm-7'p>>",
+                processing: true,
+                serverSide: true,
+                language: window.Misc.dataTableES(),
+                ajax: {
+                    url: window.Misc.urlFull( Route.route('convocatoria.index') ),
+                    data: function( data ) {
+                        // 
+                    }
+                },
+                columns: [
+                    { data: 'nombre_convocatoria', name: 'nombre_convocatoria' },
+                    { data: 'url_convocatoria', name: 'url_convocatoria' },
+                    { data: 'contador_inscritos', name: 'contador_inscritos' },
+                   
+                ],
+                order: [
+                    [ 1, 'desc' ], [ 2, 'desc' ]
+                ],
+                columnDefs: [
+                    {   
+                        targets: [0],
+                        width: '10%',
+                        searchable: false,
+                        render: function ( data, type, full, row ) {
+                            return '<a href="'+ window.Misc.urlFull( Route.route('convocatoria.show', {convocatoria: full.codigo_convocatoria }) )  +'">' + data + '</a>';
 
-            if(replace) {
-                this.parameters.dataFilter = dataFilter;
-            }else{
-                _.extend( this.parameters.dataFilter, dataFilter );
-            }
+                        }
+                        
+                    },
+                    {
+                        targets: [2],
+                        orderable: false,
+                        width: '10%',
+                        searchable: false,
+                        render: function ( data, type, full, row ) {
+                            return '<a href="'+ window.Misc.urlFull( Route.route('convocatoria.show', {convocatoria: full.codigo_convocatoria, tab: 'inscritos' }) )  +'">' + data + '</a>';
 
-            this.collection.getFirstPage( {reset:true, data:_.clone(this.parameters.dataFilter)} );
-            this.pageOld = this.collection.state.currentPage;
-        },
-
-        /**
-        * Render view comment by model
-        * @param Object programModel Model instance
-        */
-        addOne: function (programModel) {
-
-           var view = new app.ProgramItemView({
-                model: programModel,
-                attributes: this.dataFilter
+                        }
+                    }
+                ]
             });
-
-            this.$postsWrap.find('tbody').append( view.render().el );
-        },
-
-        /**
-        * Render all view Calls of the collection
-        */
-        addAll: function () {
-            this.$postsWrap.find('tbody').html('');
-            this.collection.forEach( this.addOne, this );
         },
 
         /**
         * Load spinner on the request
         */
-        loadSpinner: function ( target, xhr, opts ) {
-
-            window.Misc.setSpinner( this.$postsWrap );
+        loadSpinner: function () {
+             window.Misc.setSpinner( this.$el );
         },
 
         /**
         * response of the server
         */
-        responseServer: function ( target, resp, opts ) {
-
-            if( target instanceof Backbone.Collection && !target.length ){
-                this.$noResults.fadeIn('fast');
-            }else {
-                this.$noResults.css('display', 'none');
-            }
+        responseServer: function ( model, resp, opts ) {
 
             window.Misc.removeSpinner({
-                'wrap': this.$postsWrap,
-                'direct': false
+                'wrap': this.$el,
+                'direct': true
             });
+        },
+
+        search: function(e) {
+            e.preventDefault();
+
+            this.programSearchTable.ajax.reload();
+        },
+
+        clear: function(e) {
+            e.preventDefault();
+
+            this.programSearchTable.ajax.reload();
         }
    });
 
 })(jQuery, this, this.document);
+
+
+
+
+
+

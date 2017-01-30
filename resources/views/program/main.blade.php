@@ -12,7 +12,7 @@
 		        </div>
 				<div class="x_content">
 					<div class="table-responsive">
-						<table class="table table-striped jambo_table bulk_action" id="browse-list-program">
+						<table id="program-list-search-table" class="table table-striped table-bordered dt-responsive nowrap" cellspacing="0" width="100%" data-page-length="15">
 							<thead>
 								<tr class="headings">
 									<th class="column-title">Nombre</th>
@@ -20,31 +20,14 @@
 									<th class="column-title text-center">Inscritos</th>
 								</tr>
 							</thead>
-							@include('public.noresults', ['message' => 'No hay Convocatorias'])
 							<tbody >
 								<!-- Render view  -->
 							</tbody>
 						</table>
-						<div class="wrap-pagination navbar-right">
-							<!-- Render Pagination-->
-						</div>
 					</div>
 				</div>
 			</div>
 		</div>
-	</script>
-
-	{{-- item program list --}}
-	<script type="text/template" id="item-program-list-tpl">
-        <td>
-        	<a href="<%= window.Misc.urlFull(Route.route('convocatoria.show', {'convocatoria': codigo_convocatoria}))%>" title="<%- nombre_convocatoria %>"><%- nombre_convocatoria %>
-        	</a>
-        </td>
-        <td><%- url_convocatoria %></td>
-        <td class="text-center">
-        	<a href="<%= window.Misc.urlFull(Route.route('convocatoria.show', {'convocatoria': codigo_convocatoria, 'tab': 'inscritos'}))%>" title="<%- nombre_convocatoria %>"> <%- contador_inscritos %>
-        	</a>
-        </td>
 	</script>
 
 	{{-- Detail program view --}}

@@ -452,7 +452,7 @@ class RegistroFaseUsuario extends Model
         }
 
         if(Input::has('emprendimiento')) {
-            $query->whereRaw("entity.nombre_usuario ilike '%".Input::get('emprendimiento')."%'");
+            $query->whereRaw("entity.nombre_usuario ilike '%".trim(Input::get('emprendimiento'))."%'");
         }
 
         $query-> where('convocatoria.codigo_convocatoria', $program->codigo_convocatoria);
@@ -498,7 +498,6 @@ class RegistroFaseUsuario extends Model
                 ->where('convocatoria_institucion.codigo_estado', '=', Estado::getState('active'));
         });
         $query-> where('registro_fase_usuario.codigo_registro_fase_usuario', $registro);
-        $query-> where('registro_fase_usuario.codigo_estado', Estado::getState('active'));
         $query-> where('convocatoria.codigo_estado', Estado::getState('active'));
         return  $query->first();
     }
