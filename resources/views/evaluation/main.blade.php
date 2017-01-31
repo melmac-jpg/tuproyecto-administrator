@@ -122,7 +122,7 @@
 		            <div class="clearfix"></div>
 		        </div>
 				<div class="x_content">
-					<div class="table-responsive">
+					
 						<div class="well">
 			                {!! Form::open(array('route' => null,'id' => 'form-list-assignment-filter', 'class' =>'form-horizontal')) !!}
 		                        <div class="row">
@@ -167,7 +167,6 @@
 								<!-- Render view  -->
 							</tbody>
 						</table>
-					</div>
 				</div>
 			</div>
 		</div>

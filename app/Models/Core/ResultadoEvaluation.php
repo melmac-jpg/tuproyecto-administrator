@@ -47,6 +47,7 @@ class ResultadoEvaluation extends Model
 				->where('resultado_evaluacion_emprendimiento.seg_codigo_usuario', '=', $registro->codigo_usuario);
         });
         $query-> where('asignacion_jurado.codigo_registro_fase_usuario', $registro->codigo_registro_fase_usuario );
+        $query-> where('asignacion_jurado.codigo_estado', '!=', Estado::getState('removed') );
 
         // Get posts
 		$data = $query->get();
