@@ -12,7 +12,7 @@
 		        </div>
 				<div class="x_content">
 					<div class="table-responsive">
-						<table id="evaluations-list-search-table" class="table table-striped table-bordered dt-responsive nowrap" cellspacing="0" width="100%" data-page-length="15">
+						<table id="evaluations-list-search-table" class="table table-striped table-bordered" data-page-length="15">
 							<thead>
 								<tr class="headings">
 									<th class="column-title">Convocatoria</th>
@@ -47,66 +47,64 @@
 	                    <div class="clearfix"></div>
 	                </div>
 	                <div class="x_content">
-	                	<div id="evaluation-list-assignment">
-
-							  	<div class="well">
-					                {!! Form::open(array('route' => null,'id' => 'form-assignment-filter', 'class' =>'')) !!}
-						                <div class="row">
-							                <div class="col-md-4 col-sm-12 col-xs-12 form-group">
-									        	<label>Emprendimiento</label>
-									            <input type="text" id="emprendimiento" name="emprendimiento" class="form-control">
-									        </div>
-									        <div class="col-md-4 col-sm-12 col-xs-12 form-group">
-									        	<label>Email</label>
-									            <input type="text" id="email" name="email" class="form-control">
-									        </div>
-									        <div class="col-md-4 col-sm-12 col-xs-12 form-group">
-									            <label>Evaluado</label>
-									            <select id="evaluated" name="evaluated" class=" form-control" tabindex="-1">
-							                        <option value="">Selecciona una opción</option>
-						                            <option value="1">Si</option>
-						                            <option value="2">No</option>
-						                        </select>
-									        </div>
-									        <!--<div class="col-md-4 col-sm-12 col-xs-12 form-group">
-									        	<label>Fecha asignación</label>
-									            <input type="text" id="fecha_asignacion" name="fecha_asignacion" class="form-control datepicker">
-									        </div>
-									        <div class="col-md-4 col-sm-12 col-xs-12 form-group">
-									        	<label>Fecha evaluación</label>
-									            <input type="text" id="fecha_evaluacion" name="fecha_evaluacion" class="form-control datepicker" >
-									        </div>-->
-									    </div>
-				                        <input type="hidden" id="evaluation" name="evaluation" value="<%- codigo_evaluacion_emprendimiento %>">
-				                        <div class="col-md-7 col-md-offset-5">
-				                          	<button type="button" class="btn btn-default btn-search btn-sm"> Buscar</button>
-						                	<button type="button" class="btn btn-default btn-clear btn-sm"> Limpiar</button>
-						                	@if(Auth::user()->hasRole('admin'))
-							                	<button type="button" class="btn btn-success data-export btn-sm"> Exportar</button>
-								           	@endif
-				                        </div>
-
-							        {!! Form::close() !!}
+					  	<div class="well">
+			                {!! Form::open(array('route' => null,'id' => 'form-assignment-filter', 'class' =>'')) !!}
+				                <div class="row">
+					                <div class="col-md-4 col-sm-12 col-xs-12 form-group">
+							        	<label>Emprendimiento</label>
+							            <input type="text" id="emprendimiento" name="emprendimiento" class="form-control">
+							        </div>
+							        <div class="col-md-4 col-sm-12 col-xs-12 form-group">
+							        	<label>Email</label>
+							            <input type="text" id="email" name="email" class="form-control">
+							        </div>
+							        <div class="col-md-4 col-sm-12 col-xs-12 form-group">
+							            <label>Evaluado</label>
+							            <select id="evaluated" name="evaluated" class=" form-control" tabindex="-1">
+					                        <option value="">Selecciona una opción</option>
+				                            <option value="1">Si</option>
+				                            <option value="2">No</option>
+				                        </select>
+							        </div>
+							        <!--<div class="col-md-4 col-sm-12 col-xs-12 form-group">
+							        	<label>Fecha asignación</label>
+							            <input type="text" id="fecha_asignacion" name="fecha_asignacion" class="form-control datepicker">
+							        </div>
+							        <div class="col-md-4 col-sm-12 col-xs-12 form-group">
+							        	<label>Fecha evaluación</label>
+							            <input type="text" id="fecha_evaluacion" name="fecha_evaluacion" class="form-control datepicker" >
+							        </div>-->
 							    </div>
-       						 	<br/>
-	                            <!-- start evaluations -->
-	                            <table id="evaluation-list-search-table" class="table table-striped table-bordered dt-responsive nowrap" cellspacing="0" width="100%" data-page-length="15">
-	                                <thead>
-		                                <tr>
-				                            <th>Emprendimiento</th>
-			                                <th>Evaluador</th>
-			                                <th>Correo electronico</th>
-			                                <th>Fecha asignación</th>
-			                                <th>Fecha evaluación</th>
-		                                </tr>
-	                                </thead>
-									<tbody >
-										<!-- Render view  -->
-									</tbody>
-	                            </table>
-	                            <!-- end evaluations -->
-                  			</div>
-                  		</div>
+		                        <input type="hidden" id="evaluation" name="evaluation" value="<%- codigo_evaluacion_emprendimiento %>">
+		                        <div class="col-md-7 col-md-offset-5">
+		                          	<button type="button" class="btn btn-default btn-search btn-sm"> Buscar</button>
+				                	<button type="button" class="btn btn-default btn-clear btn-sm"> Limpiar</button>
+				                	@if(Auth::user()->hasRole('admin'))
+					                	<button type="button" class="btn btn-success data-export btn-sm"> Exportar</button>
+						           	@endif
+		                        </div>
+
+					        {!! Form::close() !!}
+					    </div>
+						<br/>
+                        <!-- start evaluations -->
+                        <div class="table-responsive">
+	                        <table id="evaluation-list-search-table" class="table table-striped table-bordered" data-page-length="15">
+	                            <thead>
+	                                <tr>
+			                            <th>Emprendimiento</th>
+		                                <th>Evaluador</th>
+		                                <th>Correo electronico</th>
+		                                <th>Fecha asignación</th>
+		                                <th>Fecha evaluación</th>
+	                                </tr>
+	                            </thead>
+								<tbody >
+									<!-- Render view  -->
+								</tbody>
+	                        </table>
+	                    </div>    
+                        <!-- end evaluations -->
 	                </div>
 	           </div>
         	</div>
@@ -122,39 +120,39 @@
 		            <div class="clearfix"></div>
 		        </div>
 				<div class="x_content">
-					
-						<div class="well">
-			                {!! Form::open(array('route' => null,'id' => 'form-list-assignment-filter', 'class' =>'form-horizontal')) !!}
-		                        <div class="row">
-					                <div class="col-md-4 col-sm-12 col-xs-12 form-group">
-							        	<label>Convocatoria (Elige una convocatoria para seleccionar una fase)</label>
-							            <select name="program" id="program" class="form-control select-program" required data-placeholder="Selecciona una convocatoria" placeholder="Selecciona una convocatoria">
-											<option value="">Selecciona una convocatoria</option>
-											@foreach( App\Models\Core\Convocatoria::getProgramList() as $value)
+					<div class="well">
+		                {!! Form::open(array('route' => null,'id' => 'form-list-assignment-filter', 'class' =>'form-horizontal')) !!}
+	                        <div class="row">
+				                <div class="col-md-4 col-sm-12 col-xs-12 form-group">
+						        	<label>Convocatoria (Elige una convocatoria para seleccionar una fase)</label>
+						            <select name="program" id="program" class="form-control select-program" required data-placeholder="Selecciona una convocatoria" placeholder="Selecciona una convocatoria">
+										<option value="">Selecciona una convocatoria</option>
+										@foreach( App\Models\Core\Convocatoria::getProgramList() as $value)
 
-												<option value="{{ $value->key }}">{{ $value->value}}</option>
-											@endforeach
-										</select>
-							        </div>
-							        <div class="col-md-4 col-sm-12 col-xs-12 form-group">
-							            <label>Fase</label>
-							            <select name="phase" id="phase" class="form-control" required data-placeholder="Selecciona una fase" placeholder="Selecciona una fase">
-											<option value="">Selecciona una fase</option>
-										</select>
-							         </div>
-							        <div class="col-md-4 col-sm-12 col-xs-12 form-group">
-							            <label>Emprendimiento</label>
-							            <input type="text" id="emprendimiento" name="emprendimiento" class="form-control">
-							        </div>
-			                    </div>
-		                        <div class="col-md-7 col-md-offset-5">
-		                          	<button type="button" class="btn btn-default btn-search btn-sm"> Buscar</button>
-				                	<button type="button" class="btn btn-default btn-clear btn-sm"> Limpiar</button>
-					            </div>
-					        {!! Form::close() !!}
-					    </div>
-						<br/>
-						<table id="evaluation-search-table" class="table table-striped table-bordered dt-responsive nowrap" cellspacing="0" width="100%" data-page-length="15">
+											<option value="{{ $value->key }}">{{ $value->value}}</option>
+										@endforeach
+									</select>
+						        </div>
+						        <div class="col-md-4 col-sm-12 col-xs-12 form-group">
+						            <label>Fase</label>
+						            <select name="phase" id="phase" class="form-control" required data-placeholder="Selecciona una fase" placeholder="Selecciona una fase">
+										<option value="">Selecciona una fase</option>
+									</select>
+						         </div>
+						        <div class="col-md-4 col-sm-12 col-xs-12 form-group">
+						            <label>Emprendimiento</label>
+						            <input type="text" id="emprendimiento" name="emprendimiento" class="form-control">
+						        </div>
+		                    </div>
+	                        <div class="col-md-7 col-md-offset-5">
+	                          	<button type="button" class="btn btn-default btn-search btn-sm"> Buscar</button>
+			                	<button type="button" class="btn btn-default btn-clear btn-sm"> Limpiar</button>
+				            </div>
+				        {!! Form::close() !!}
+				    </div>
+					<br/>
+					<div class="table-responsive">
+						<table id="evaluation-search-table" class="table table-striped table-bordered" data-page-length="15">
 							<thead>
 								<tr>
 									<th>Convocatoria</th>
@@ -167,6 +165,7 @@
 								<!-- Render view  -->
 							</tbody>
 						</table>
+					</div>	
 				</div>
 			</div>
 		</div>

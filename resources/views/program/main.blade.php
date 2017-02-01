@@ -12,7 +12,7 @@
 		        </div>
 				<div class="x_content">
 					<div class="table-responsive">
-						<table id="program-list-search-table" class="table table-striped table-bordered dt-responsive nowrap" cellspacing="0" width="100%" data-page-length="15">
+						<table id="program-list-search-table" class="table table-striped table-bordered" data-page-length="15">
 							<thead>
 								<tr class="headings">
 									<th class="column-title">Nombre</th>
@@ -143,32 +143,33 @@
 											    {!! Form::close() !!}
 										   	</div>
 			        						<br/>
-
 						                    <!-- start user participants -->
-											<table id="participants-search-table" class="table table-striped table-bordered dt-responsive nowrap" cellspacing="0" width="100%" data-page-length="15">
-												<thead>
-													<tr>
-														<th>Aplicación</th>
-														<% if( codigo_orientacion_convocatoria == window._tp.orientationProgram['entity']) {  %>
-															<th>Emprendimiento</th>
-														<% } %>
-														<th>Usuario</th>
-														<th>Correo</th>
-														<th>Registro</th>
-														<th>Fase</th>
-														<% if( codigo_convocatoria == window._tp.getProgram['invitation_entrepreneurs']) {  %>
-															<th>Puntaje</th>
-														<% } %>
-														<th>&nbsp;</th>
-														<th>&nbsp;</th>
-														<th>&nbsp;</th>
-														<th>&nbsp;</th>
-													</tr>
-												</thead>
-												<tbody>
-													<!-- Render view  -->
-												</tbody>
-											</table>
+						                    <div class="table-responsive">
+												<table id="participants-search-table" class="table table-striped table-bordered" data-page-length="15">
+													<thead>
+														<tr>
+															<th>Aplicación</th>
+															<% if( codigo_orientacion_convocatoria == window._tp.orientationProgram['entity']) {  %>
+																<th>Emprendimiento</th>
+															<% } %>
+															<th>Usuario</th>
+															<th>Correo</th>
+															<th>Registro</th>
+															<th>Fase</th>
+															<% if( codigo_convocatoria == window._tp.getProgram['invitation_entrepreneurs']) {  %>
+																<th>Puntaje</th>
+															<% } %>
+															<th>&nbsp;</th>
+															<th>&nbsp;</th>
+															<th>&nbsp;</th>
+															<th>&nbsp;</th>
+														</tr>
+													</thead>
+													<tbody>
+														<!-- Render view  -->
+													</tbody>
+												</table>
+											</div>	
 			                          	</div>
 			                    	</div>
 			                    </div>

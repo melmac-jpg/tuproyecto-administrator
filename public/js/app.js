@@ -3282,7 +3282,7 @@ app || (app = {});
                 columnDefs: [
                     {   
                         targets: [0],
-                        width: '10%',
+                        width: '30%',
                         searchable: false,
                         render: function ( data, type, full, row ) {
                             return '<a href="'+ window.Misc.urlFull( Route.route('evaluacion.show', {evaluacion: full.codigo_evaluacion_emprendimiento }) )  +'">' + data + '</a>';
@@ -4971,12 +4971,12 @@ app || (app = {});
                    
                 ],
                 order: [
-                    [ 1, 'desc' ], [ 2, 'desc' ]
+                    [ 1, 'desc' ], [ 2, 'desc' ] 
                 ],
                 columnDefs: [
                     {   
                         targets: [0],
-                        width: '10%',
+                        width: '60%',
                         searchable: false,
                         render: function ( data, type, full, row ) {
                             return '<a href="'+ window.Misc.urlFull( Route.route('convocatoria.show', {convocatoria: full.codigo_convocatoria }) )  +'">' + data + '</a>';

@@ -131,7 +131,7 @@ app || (app = {});
                 columnDefs: [
                     {   
                         targets: [0],
-                        width: '10%',
+                        width: '30%',
                         searchable: false,
                         render: function ( data, type, full, row ) {
                             return '<a href="'+ window.Misc.urlFull( Route.route('evaluacion.show', {evaluacion: full.codigo_evaluacion_emprendimiento }) )  +'">' + data + '</a>';
