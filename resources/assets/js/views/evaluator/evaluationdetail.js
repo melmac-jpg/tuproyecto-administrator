@@ -162,7 +162,7 @@ app || (app = {});
                             if(full.fecha_resultado_evaluacion !== null){
                                 return data + ' - ' + full.hora_resultado_evaluacion ;                                
                             }else{
-                                return '0000-00-00' + ' - ' + '0:0:0';
+                                return '';
                             }    
                         }
                     }

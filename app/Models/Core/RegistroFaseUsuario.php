@@ -371,21 +371,9 @@ class RegistroFaseUsuario extends Model
                 END) $sortby $scoring");
         }
 
-
         $query-> where('convocatoria.codigo_convocatoria', $program->codigo_convocatoria);
         $query-> where('registro_fase_usuario.codigo_estado', Estado::getState('active'));
         $query-> where('convocatoria.codigo_estado', Estado::getState('active'));
-
-
-        // return Datatables::of($query)
-
-        //     ->addColumn('codigo_registro_fase_usuario', '{{$codigo_registro_fase_usuario}}')
-        //     ->addColumn('codigo_usuario', '{{ $codigo_usuario }}')
-        //     ->filter(function($query) {
-
-        //     })
-        //     ->make(true);
-
 
         return Datatables::of($query)
             ->addColumn('codigo_registro_fase_usuario', function ($data) {
@@ -394,27 +382,7 @@ class RegistroFaseUsuario extends Model
             ->addColumn('codigo_usuario', function ($data) {
                 return TuProyecto::encryptSrcParams([$data->codigo_usuario]);
             })
-            ->make(true);            
-
-        // Get total posts
-        // $total_entries = $query->count();
-
-        // Get posts
-        // $query->orderBy('fecha_registro_fase_usuario','asc');
-        // $query->orderBy('hora_registro_fase_usuario','asc');
-
-        // $data = $query->skip(Input::get('offset'))->take(Input::get('limit'))->get();
-
-        // if(count($data) > 0) {
-        //     foreach ($data as $participant) {
-        //         $participants[] = RegistroFaseUsuario::buildParticipant($participant);
-        //     }
-        // }
-
-        // $response = new \stdClass();
-        // $response->total_entries = $total_entries;
-        // $response->items = $participants;
-        // return $response;
+            ->make(true);          
     }
 
 
