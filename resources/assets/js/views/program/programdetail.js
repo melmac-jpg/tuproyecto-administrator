@@ -14,7 +14,10 @@ app || (app = {});
         el: '#programs-content',
         template: _.template( ($('#program-detail-tpl').html() || '') ),
         events: {
-            //
+            'click .btn-search': 'search',
+            'click .btn-clear': 'clear',
+            'click .data-export': 'onFilterExport',
+            'click .confirm-turn': 'onConfirm'
         },
         parameters: {
             dataFilter: {},
@@ -67,8 +70,14 @@ app || (app = {});
             this.$el.html( this.template(attributes) );
 
             // Initialize attributes
-            this.$wrapperParticipant = this.$('#participant-list-program');
             this.$formFilters = this.$('#form-participants-filter');
+
+            this.$searchordenEntrepreneurship = this.$('#emprendimiento');
+            this.$searchordenEmail = this.$('#email');
+            this.$searchordenPhase = this.$('#phase');
+            this.$searchordenNotified = this.$('#visualizacion');
+            this.$searchordenSortby = this.$('#sortby');
+            this.$searchordenScoring = this.$('#scoring');
 
             this.dataFilter = window.Misc.formToJson(this.$formFilters);
             this.dataFilter.program = this.model.get('codigo_convocatoria');
@@ -121,106 +130,85 @@ app || (app = {});
         referenceViews: function () {
             // var _this = this;
 
-            // this.$participantsSearchTable = this.$('#participants-search-table');
-            // this.participantsSearchTable = this.$participantsSearchTable.DataTable({
-            //     dom:"<'row'<'col-sm-5'i><'col-sm-7'p>>" +
-            //         "<'row'<'col-sm-12'tr>>" +
-            //         "<'row'<'col-sm-5'i><'col-sm-7'p>>",
-            //     processing: true,
-            //     serverSide: true,
-            //     language: window.Misc.dataTableES(),
-            //     ajax: {
-            //         url: window.Misc.urlFull( Route.route('convocatoria.usuario.index') ),
-            //         data: function( data ) {
-            //             data.program = _this.model.get('codigo_convocatoria');
-            //         //     data.orden_numero = _this.$searchordenpOrden.val();
-            //         //     data.orden_tercero_nit = _this.$searchordenpTercero.val();
-            //         //     data.orden_tercero_nombre = _this.$searchordenpTerceroName.val();
-            //         //     data.orden_estado = _this.$searchordenpEstado.val();
-            //         }
-            //     },
-            //     columns: [
-            //         { data: 'codigo_usuario', name: 'codigo_usuario' },
-            //         { data: 'nombre_entidad', name: 'nombre_entidad' },
-            //         { data: 'nombre_usuario', name: 'nombre_usuario' },
-            //         { data: 'correo_electronico', name: 'correo_electronico' },
-            //         { data: 'fecha_registro_fase_usuario', name: 'fecha_registro_fase_usuario' },
-            //         { data: 'nombre_fase', name: 'nombre_fase' },
-            //         { data: 'total_evaluation', name: 'total_evaluation' },
-            //         { data: 'codigo_registro_fase_usuario', name: 'codigo_registro_fase_usuario' }
-            //     ],
-            //     columnDefs: [
-            //         // {
-            //         //     targets: 0,
-            //         //     width: '10%',
-            //         //     searchable: false,
-            //         //     render: function ( data, type, full, row ) {
-            //         //         if( !full.orden_abierta || full.orden_anulada ) {
-            //         //             return '<a href="'+ window.Misc.urlFull( Route.route('ordenes.show', {ordenes: full.id }) )  +'">' + data + '</a>';
-            //         //         }else{
-            //         //             return '<a href="'+ window.Misc.urlFull( Route.route('ordenes.edit', {ordenes: full.id }) )  +'">' + data +'</a>';
-            //         //         }
+            var data = {
+            },
+            _this = this
 
-            //         //     }
-            //         // },
-            //         {
-            //             targets: 1,
-            //             render: function ( data, type, full, row ) {
-            //                 return data + '<br/>' + full.correo_electronico;
-            //             }
-            //         },
-            //         {
-            //             targets: [3],
-            //             visible: false
-            //         },
-            //         {
-            //             targets: 6,
-            //             orderable: false,
-            //             width: '10%'
-            //         },
-            //         // {
-            //         //     targets: 7,
-            //         //     orderable: false,
-            //         //     // render: function ( data, type, full, row ) {
-            //         //     //     return '<a href="' + window.Misc.urlPlatform('proyecto/'+ data + '/convocatorias') + '" title="Ver resultado" class="btn btn-default btn-xs" target="blank"><i class="fa fa-tachometer"></i></a>';
-            //         //     // }
-            //         // },
-            //         // {
-            //         //     targets: 8,
-            //         //     orderable: false,
-            //         //     // render: function ( data, type, full, row ) {
-            //         //     //     return '<a href="' + window.Misc.urlPlatform('proyecto/'+ data + '/convocatorias') + '" title="Ver resultado" class="btn btn-default btn-xs" target="blank"><i class="fa fa-tachometer"></i></a>';
-            //         //     // }
-            //         // },
-            //         // {
-            //         //     targets: 9,
-            //         //     orderable: false,
-            //         //     // render: function ( data, type, full, row ) {
-            //         //     //     return '<a href="' + window.Misc.urlPlatform('proyecto/'+ data + '/convocatorias') + '" title="Ver resultado" class="btn btn-default btn-xs" target="blank"><i class="fa fa-tachometer"></i></a>';
-            //         //     // }
-            //         // },
-            //         {
-            //             targets: 7,
-            //             orderable: false,
-            //             render: function ( data, type, full, row ) {
-            //                 return '<a href="' + window.Misc.urlFull(Route.route('convocatoria.fase.documentador.show', {'documentador': data})) + '" title="Documentador" class="btn btn-default btn-xs" target="_blank"><i class="fa fa-pencil-square-o"></i></a>';
-            //             }
-            //         }
-            //     ]
-            // });
+            this.$participantsSearchTable = this.$('#participants-search-table');
 
-            // Instance of participant program view
-            this.participantListView = new app.ProgramParticipantListView({
-                el: this.$wrapperParticipant,
-                collection: this.participantProgramList,
-                parameters: {
-                    program: this.model.get('codigo_convocatoria'),
-                    dataFilter: this.dataFilter
-                }
+            this.participantsSearchTable = this.$participantsSearchTable.DataTable({
+                dom:"<'row'<'col-sm-5'i><'col-sm-7'p>>" +
+                    "<'row'<'col-sm-12'tr>>" +
+                    "<'row'<'col-sm-5'i><'col-sm-7'p>>",
+                processing: true,
+                serverSide: true,
+                language: window.Misc.dataTableES(),
+                ajax: {
+                    url: window.Misc.urlFull( Route.route('convocatoria.usuario.index') ),
+                    data: function( data ) {
+                        data.program = _this.model.get('codigo_convocatoria');
+                        data.emprendimiento = _this.$searchordenEntrepreneurship.val();
+                        data.email = _this.$searchordenEmail.val();
+                        data.phase = _this.$searchordenPhase.val();
+                        data.visualizacion = _this.$searchordenNotified.val();
+                        data.sortby = _this.$searchordenSortby.val();
+                        data.scoring = _this.$searchordenScoring.val();
+                    }
+                },
+                columns: [
+                    { data: 'id_usuario', name: 'id_usuario' },
+                    { data: 'nombre_entidad', name: 'nombre_entidad' },
+                    { data: 'nombre_usuario', name: 'nombre_usuario' },
+                    { data: 'correo_electronico', name: 'correo_electronico' },
+                    { data: 'fecha_registro_fase_usuario', name: 'fecha_registro_fase_usuario' },
+                    { data: 'nombre_fase', name: 'nombre_fase' },
+                    { data: 'total_evaluation', name: 'total_evaluation' },
+                    { data: 'codigo_registro_fase_usuario', name: 'codigo_registro_fase_usuario' },
+                    { data: 'codigo_usuario', name: 'codigo_usuario' },
+                    { data: 'codigo_registro_fase_usuario', name: 'codigo_registro_fase_usuario' },
+                    { data: 'codigo_registro_fase_usuario', name: 'codigo_registro_fase_usuario'}
+                ],
+                columnDefs: [
+                    {
+                        targets: 7,
+                        orderable: false,
+                        render: function ( data, type, full, row ) {
+
+                            if( full.visualizacion_usuario ) {
+                                return '<a href="#" title="Desactivar notificación" class="btn btn-default btn-xs confirm-turn" data-turn="false" data-register="'+full.codigo_registro_fase_usuario+'" data-scoring="'+full.total_evaluation+'" > <i class="fa fa-toggle-on"></i></a>';
+                            }else {
+                                return '<a href="#" title="Activar notificación" class="btn btn-default btn-xs confirm-turn" data-turn="true" data-register="'+full.codigo_registro_fase_usuario+'" data-scoring="'+full.total_evaluation+'"> <i class="fa fa-toggle-off"></i></a>';
+                            }
+                        }
+                    },
+                    {
+                        targets: 8,
+                        orderable: false,
+                        render: function ( data, type, full, row ) {
+                            return '<a href="' + window.Misc.urlPlatform('encuesta/revision/'+full.url_encuesta+'/'+full.codigo_usuario) + '" title="Ver aplicación" class="btn btn-default btn-xs" target="_blank"><i class="fa fa-file-text"></i></a>';
+                        }
+                    },
+                    {
+                        targets: 9,
+                        orderable: false,
+                        render: function ( data, type, full, row ) {
+                            return '<a href="' + window.Misc.urlPlatform('proyecto/'+full.nickname_usuario+'/convocatorias') + '" title="Ver resultado" class="btn btn-default btn-xs" target="_blank"><i class="fa fa-tachometer"></i></a>';
+                        }
+                    },
+                    {
+                        targets: 10,
+                        orderable: false,
+                        render: function ( data, type, full, row ) {
+                            
+                            if(full.codigo_fase == window._tp.getPhases['two_challenge']) {
+                                return '<a href="' + window.Misc.urlFull(Route.route('convocatoria.fase.documentador.show', {'documentador': full.codigo_registro_fase_usuario})) + '" title="Documentador" class="btn btn-default btn-xs" target="_blank"><i class="fa fa-pencil-square-o"></i></a>';
+                            }else{
+                                return '';
+                            }
+                        }
+                    }
+                ]
             });
-
-            this.participantListView.render();
-            this.participantListView.trigger('getdata');
         },
 
         /**
@@ -239,6 +227,124 @@ app || (app = {});
                 'wrap': this.$el,
                 'direct': true
             });
+        },
+
+        search: function(e) {
+            e.preventDefault();
+            this.participantsSearchTable.ajax.reload();
+        },
+
+        clear: function(e) {
+            e.preventDefault();
+
+            this.$searchordenEntrepreneurship.val('');
+            this.$searchordenEmail.val('');
+            this.$searchordenPhase.val('');
+            this.$searchordenNotified.val('');
+            this.$searchordenSortby.val('');
+            this.$searchordenScoring.val('');
+
+            this.participantsSearchTable.ajax.reload();
+        },
+
+        /**
+        * Notification Close Confirm
+        */
+        onConfirm: function (e) {
+
+            e.preventDefault();
+
+            var _this = this;
+
+            turn = $(e.currentTarget).data('turn');
+
+            var msg = turn == true ? 'activar' : 'desactivar';
+            (new PNotify({
+                title: 'Confirmación',
+                text: '¿Estas seguro de '+msg+' la visualización?',
+                icon: 'glyphicon glyphicon-question-sign',
+                type: "info",
+                hide: false,
+                addclass: 'dark',
+                confirm: {
+                    confirm: true
+                },
+                buttons: {
+                    closer: false,
+                    sticker: false
+                },
+                history: {
+                    history: false
+                },
+                addclass: 'stack-modal dark',
+                stack: {'dir1': 'down', 'dir2': 'right', 'modal': false}
+            })).get().on('pnotify.confirm', function() {
+                _this.onSendEmail(e);
+            }).on('pnotify.cancel', function() {
+                //
+            });
+        },
+
+        /**
+        * render modal send mail
+        */
+        onSendEmail: function (e) {
+
+            this.participantProgramModel = new app.ParticipantProgramModel();
+
+            e.preventDefault();
+            var data = {
+                turn: $(e.currentTarget).data('turn'),
+                codigo_registro_fase_usuario: $(e.currentTarget).data('register'),
+                total_evaluation: $(e.currentTarget).data('scoring')
+            },
+            _this = this
+
+            this.participantProgramModel.save( data, {patch: true, wait:true,
+                success: function (model, resp) {
+
+                    // complete proccess
+                    window.Misc.removeSpinner({
+                        'wrap': this.$el,
+                        'direct': false
+                    });
+
+                    // response success or error
+                    var type = resp.success ? 'success' : 'alert',
+                        txt = resp.success ?
+                            (resp.message !== undefined ? resp.message : '...')
+                            : resp.errors;
+
+                    if( _.isObject( resp.errors ) ){
+
+                        var listError = '<ul>';
+
+                        $.each(resp.errors, function(field, item) {
+                             listError += '<li>'+ item[0] +'</li>';
+                        });
+                        listError += '</ul>';
+
+                        txt = listError;
+                    }
+                    //complete proccess
+                    if( resp.success !== undefined ){
+                        if( resp.success ){
+                            new PNotify({
+                                title: 'Estado...',
+                                text:  txt,
+                                type: 'success',
+                                addclass: "stack-custom2"
+
+                            });
+                        _this.search(e);
+                        }else{
+                           new PNotify({
+                                title: 'Oh No!',
+                                text: txt
+                            });
+                        }
+                    }
+            }} );
         }
    });
 

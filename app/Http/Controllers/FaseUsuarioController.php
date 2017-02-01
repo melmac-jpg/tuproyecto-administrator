@@ -33,8 +33,7 @@ class FaseUsuarioController extends Controller
                 $respuesta = null;
                 switch ($program->codigo_convocatoria){
                     case Convocatoria::getProgram('invitation_entrepreneurs'):
-                        // return RegistroFaseUsuario::getParticipants($program);
-                        $respuesta = response()->json(RegistroFaseUsuario::getParticipants($program));
+                        return RegistroFaseUsuario::getParticipants($program);
                     break;
 
                     case Convocatoria::getProgram('award_innova'):
@@ -109,7 +108,7 @@ class FaseUsuarioController extends Controller
             try {
 
                 // Decrypt src-params
-                list($codigo_registro_fase_usuario) = TuProyecto::decryptSrcParams($request->codigo_registro_fase_usuario);
+                list($codigo_registro_fase_usuario) = TuProyecto::decryptSrcParams($id);
                 if(!$codigo_registro_fase_usuario || !is_numeric($codigo_registro_fase_usuario)) {
                     abort(403);
                 }
@@ -140,7 +139,7 @@ class FaseUsuarioController extends Controller
                 switch ($phase->codigo_fase) {
                     case Fase::getIdPhase('one_challenge'):
 
-                        if($request->total_evaluation <= 55) {
+                        if($request->total_evaluation <= 50) {
                             if($request->turn){
                                 $data = [];
                                 $data['_template'] = 'emails.program.notification';

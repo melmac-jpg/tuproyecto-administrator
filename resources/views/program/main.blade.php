@@ -134,8 +134,8 @@
 								                    </div>
 								                    <input type="hidden" name="program" id="program" value="<%-codigo_convocatoria %>">
 							                        <div class="col-md-7 col-md-offset-5">
-							                          	<button type="submit" class="btn btn-default data-filter btn-sm"> Buscar</button>
-									                	<button type="button" class="btn btn-default data-clean btn-sm"> Limpiar</button>
+							                          		<button type="button" class="btn btn-default btn-search btn-sm"> Buscar</button>
+				                							<button type="button" class="btn btn-default btn-clear btn-sm"> Limpiar</button>
 									                	@if(Auth::user()->hasRole('admin'))
 									                		<button type="button" class="btn btn-success data-export btn-sm"> Exportar</button>
 										           		@endif
@@ -145,10 +145,10 @@
 			        						<br/>
 
 						                    <!-- start user participants -->
-											<table id="participants-search-table" class="table table-striped table-bordered dt-responsive nowrap" cellspacing="0" width="100%" data-page-length="15">
+											<table id="participants-search-table" class="table table-striped table-bordered" data-page-length="15">
 												<thead>
 													<tr>
-														<!-- th>Aplicación</th -->
+														<th>Aplicación</th>
 														<% if( codigo_orientacion_convocatoria == window._tp.orientationProgram['entity']) {  %>
 															<th>Emprendimiento</th>
 														<% } %>
@@ -158,8 +158,8 @@
 														<th>Fase</th>
 														<% if( codigo_convocatoria == window._tp.getProgram['invitation_entrepreneurs']) {  %>
 															<th>Puntaje</th>
-															<th>&nbsp;</th>
 														<% } %>
+														<th>&nbsp;</th>
 														<th>&nbsp;</th>
 														<th>&nbsp;</th>
 														<th>&nbsp;</th>
@@ -178,59 +178,6 @@
 		        </div>
 	        </div>
     	</div>
-	</script>
-
-	{{-- participant program list --}}
-	<script type="text/template" id="participant-program-item-tpl">
-		<% if( codigo_orientacion_convocatoria == window._tp.orientationProgram['entity']) {  %>
-			<td><%- nombre_entidad %></td>
-		<% }%>
-		<td><%- nombre_usuario %></td>
-		<td><%- correo_electronico %></td>
-		<td><%- fecha_registro %> <%- hora_registro_fase_usuario %></td>
-		<td><%- nombre_fase %> </td>
-		<% if( codigo_convocatoria == window._tp.getProgram['invitation_entrepreneurs']) {  %>
-			<td><%- total_evaluation %></td>
-		<% }%>
-		@if(Auth::user()->hasRole('admin'))
-			<% if( codigo_convocatoria == window._tp.getProgram['invitation_entrepreneurs']) {  %>
-				<td>
-					<div id="buttons-turn">
-					{{-- Render buttoms--}}
-					</div>
-				</td>
-			<% }%>
-			<td>
-				<a href="<%- window.Misc.urlPlatform('encuesta/revision/'+url_encuesta+'/'+codigo_usuario) %>" title="Ver aplicación" class="btn btn-default btn-xs" target="blank">
-					<i class="fa fa-file-text"></i>
-				</a>
-			</td>
-			<td>
-				<a href="<%- window.Misc.urlPlatform('proyecto/'+nickname_usuario+'/convocatorias') %>" title="Ver resultado" class="btn btn-default btn-xs" target="blank">
-					<i class="fa fa-tachometer"></i>
-				</a>
-			</td>
-		@endif
-		@if(Auth::user()->hasRole(['admin', 'documentador']))
-			<td>
-				<% if( codigo_fase == window._tp.getPhases['two_challenge']) {  %>
-						<a href="<%= window.Misc.urlFull(Route.route('convocatoria.fase.documentador.show', {'documentador': codigo_registro_fase_usuario}))%>" class="btn btn-default btn-sm" target="_blank" >documentador</a>
-				<% } %>
-			</td>
-		@endif
-	</script>
-
-	{{-- Buttons turn --}}
-	<script type="text/template" id="turn-buttons-tpl">
-		<% if( visualizacion_usuario ) { %>
-			<a href="#" title="Desactivar notificación" class="btn btn-default btn-xs confirm-turn" data-turn="false">
-    			<i class="fa fa-toggle-on"></i>
-    		</a>
-		<% }else { %>
-			<a href="#" title="Activar notificación" class="btn btn-default btn-xs confirm-turn" data-turn="true">
-    			<i class="fa fa-toggle-off"></i>
-    		</a>
-		<% } %>
 	</script>
 
 	{{-- Detail documenter view --}}
