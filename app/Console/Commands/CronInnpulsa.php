@@ -236,7 +236,7 @@ class CronInnpulsa extends Command
                 }
                 switch ($user->codigo_fase) {
                     case Fase::getIdPhase('one_challenge'):
-                        if($user->total_evaluation <= 55) {
+                        if($user->total_evaluation <= 50) {
                             $data = [];
                             $data['_template'] = 'emails.program.notification';
                             $data['_subject'] = 'Conoce los resultados de tu aplicación Reto1 - ALDEA';

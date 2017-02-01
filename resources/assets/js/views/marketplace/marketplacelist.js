@@ -1,6 +1,6 @@
 /**
-* Class MarketplaceListView extend of Backbone View
-* @author TuProyecto || Desarrollador : @xindykatalina
+* Class MarketplaceListView extends of Backbone View
+* @author TuProyecto || Desarrolladora : @xindykatalina
 * @link http://TuProyecto.com
 */
 
@@ -11,118 +11,167 @@ app || (app = {});
 
     app.MarketplaceListView = Backbone.View.extend({
 
-    	el: '#marketplaces-content',
+        el: '#marketplaces-content',
         template: _.template( ($('#marketplace-list-tpl').html() || '') ),
         events: {
-            'click .data-filter': 'onFilterProduct',
-            'click .data-clean': 'onFilterClean',
+            'click .btn-search': 'search',
+            'click .btn-clear': 'clear',
             'click .data-export': 'onFilterExport'
         },
         parameters: {
-            evaluation: '',
             dataFilter: {}
         },
 
         /**
         * Constructor Method
         */
-        initialize : function(opts){
+        initialize : function(opts) {
+            _.bindAll(this, 'beforeRender', 'render', 'afterRender');
 
-            // Extend options parameters
-            if( _.isObject(opts.parameters) ){
-                _.extend(this.parameters, opts.parameters);
-            }
+            // extends parameters
+            if( opts.parameters !== undefined && _.isObject(opts.parameters) )
+                this.parameters = $.extend({}, this.parameters, opts.parameters);
 
-            //Init Attributes
-           
+            //Init Attribute
+
+            var _this = this;
+            this.render = _.wrap(this.render, function(render) {
+
+                _this.trigger('beforeRender');
+
+                render();
+
+                _this.trigger('afterRender');
+
+                return _this;
+            });
+
             // Events Listener
-            this.listenTo( this.collection, 'change', this.render );
-            this.listenTo( this.collection, 'add', this.addOne );
-            this.listenTo( this.collection, 'reset', this.addAll );
-            this.listenTo( this.collection, 'request', this.loadSpinner);
-            this.listenTo( this.collection, 'sync', this.responseServer);
-            this.on('getdata', this.getFirstData);
+
+            // Events Listener custome
+            this.on( 'beforeRender', this.beforeRender );
+            this.on( 'afterRender', this.afterRender );
+
         },
 
         /*
         * Render View Element
         */
-        render: function(){
+        render: function() {
 
-            var attributes = {},
-                _this = this;
-
-            attributes.dataFilter = this.parameters['dataFilter'];
+            var attributes = {};
             this.$el.html( this.template(attributes) );
 
-            // initialize reference
-            this.$noResults = this.$('.no-results-filter');
-
-             //Init Attributes
-            this.$wrapPagination = this.$('.wrap-pagination');
+            // Initialize attributes
+            this.$productsSearchTable = this.$('#products-search-table');
+            this.$searchordenpCategory = this.$('#category');
+            this.$searchordenpNameProduct = this.$('#name_product');
+            this.$searchordenpState = this.$('#state');
             this.$formFilters = this.$('#form-product-filter');
-            console.log(this.$formFilters);
 
+            // overwrite model id attribute
+            this.referenceViews();
+        },
 
-             // set paginations
-            this.$wrapPagination.each(function(index, el) {
-                var pagination = new app.Paginator({
-                    className: 'right pagination inner-title-section',
-                    collection: _this.collection,
-                    parameters: {
-                        'nameForm': '#form-product-filter',
-                        data: _this.parameters.dataFilter
+        /**
+        * Fires before of run render function
+        */
+        beforeRender: function () {
+            //
+        },
+
+        /**
+        * Fires before of run render function
+        */
+        afterRender: function () {
+
+            this.ready();
+        },
+
+        /**
+        * fires libraries js
+        */
+        ready: function () {
+
+            var _this = this;
+
+            // reload plugins
+            if(typeof window.initComponent.select2Trigger == 'function' )
+                window.initComponent.select2Trigger();
+
+            if( typeof(window.initComponent.datepickerTrigger) == 'function')
+                window.initComponent.datepickerTrigger();
+        },
+
+        /**
+        * reference to views
+        */
+        referenceViews: function () {
+
+            var _this = this;
+            this.productsSearchTable = this.$productsSearchTable.DataTable({
+                dom:"<'row'<'col-sm-5'i><'col-sm-7'p>>" +
+                    "<'row'<'col-sm-12'tr>>" +
+                    "<'row'<'col-sm-5'i><'col-sm-7'p>>",
+                processing: true,
+                serverSide: true,
+                language: window.Misc.dataTableES(),
+                ajax: {
+                    url: window.Misc.urlFull( Route.route('marketplace.index') ),
+                    data: function( data ) {
+                        data.category = _this.$searchordenpCategory.val();
+                        data.name_product = _this.$searchordenpNameProduct.val();
+                        data.state = _this.$searchordenpState.val();
                     }
-                });
-                $(el).html( pagination.render().el );
+                },
+                columns: [
+                    { data: 'nombre_producto', name: 'nombre_producto' },
+                    { data: 'nombre_categoria_producto', name: 'nombre_categoria_producto' },
+                    { data: 'nombre_estado', name: 'nombre_estado' },
+                   
+                ],
+                order: [
+                    [ 1, 'desc' ], [ 2, 'desc' ]
+                ],
+                columnDefs: [
+                    {
+                        // 
+                    }
+                ]
             });
-
-            return this;
         },
 
         /**
-        * get reset data
-        * @param dataFilter Object
-        * @param replace Boolean
+        * Load spinner on the request
         */
-        getFirstData: function  (dataFilter, replace) {
-
-
-            dataFilter || (dataFilter = {});
-            replace || (replace = false);
-
-            //dataFilter.evaluation = this.parameters['evaluation'];
-
-            if(replace) {
-                this.parameters.dataFilter = dataFilter;
-            }else{
-                _.extend( this.parameters.dataFilter, dataFilter );
-            }
-            this.collection.getFirstPage( {reset:true, data:_.clone(this.parameters.dataFilter)} );
-            this.pageOld = this.collection.state.currentPage;
+        loadSpinner: function () {
+             window.Misc.setSpinner( this.$el );
         },
 
         /**
-        * on clean filter product
+        * response of the server
         */
-        onFilterClean: function (e) {
+        responseServer: function ( model, resp, opts ) {
+
+            window.Misc.removeSpinner({
+                'wrap': this.$el,
+                'direct': true
+            });
+        },
+
+        search: function(e) {
+            e.preventDefault();
+            this.productsSearchTable.ajax.reload();
+        },
+
+        clear: function(e) {
             e.preventDefault();
 
-            this.$formFilters[0].reset();
-            this.$formFilters.find('[class*=choice-select]')
-                      .select2("val", "");
-            var dataFilter = {};
-            this.getFirstData(dataFilter, replace = true);
-        },
+            this.$searchordenpCategory.val('');
+            this.$searchordenpNameProduct.val('');
+            this.$searchordenpState.val('');
 
-        /**
-        * on filter product
-        */
-        onFilterProduct: function (e) {
-            e.preventDefault();
-
-            var dataFilter = window.Misc.formToJson(this.$formFilters);
-            this.getFirstData(dataFilter);
+            this.productsSearchTable.ajax.reload();
         },
 
         /**
@@ -133,56 +182,6 @@ app || (app = {});
             e.preventDefault();
             data = window.Misc.formToJson(this.$formFilters);
             window.Misc.redirect( window.Misc.urlFull( Route.route( 'marketplace.exportar', data) ) );
-        },
-
-        /**
-        * Render view comment by model
-        * @param Object ProductModel Model instance
-        */
-        addOne: function (ProductModel) {
-
-            var view = new app.MarketplacetItemView({
-                model: ProductModel,
-                parameters: {
-                    dataFilter: this.parameters.dataFilter
-                }
-            });
-
-            this.$el.find('tbody').append( view.render().el );
-        },
-
-        /**
-        * Render all view products of the collection
-        */
-        addAll: function () {
-
-            this.$el.find('tbody').html('');
-            this.collection.forEach( this.addOne, this );
-        },
-
-        /**
-        * Load spinner on the request
-        */
-        loadSpinner: function ( target, xhr, opts ) {
-
-            window.Misc.setSpinner( this.$el.find('table') );
-        },
-
-        /**
-        * response of the server
-        */
-        responseServer: function ( target, resp, opts ) {
-
-            if( target instanceof Backbone.Collection && !target.length ){
-                this.$noResults.fadeIn('fast');
-            }else {
-                this.$noResults.css('display', 'none');
-            }
-
-            window.Misc.removeSpinner({
-                'wrap': this.$el.find('table'),
-                'direct': false
-            });
         }
    });
 

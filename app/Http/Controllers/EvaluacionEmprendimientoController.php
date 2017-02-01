@@ -21,7 +21,7 @@ class EvaluacionEmprendimientoController extends Controller
     public function index(Request $request)
     {
         if($request->ajax()) {
-            return response()->json(EvaluacionEmprendimiento::getDataEvaluations());
+            return EvaluacionEmprendimiento::getDataEvaluations();
         }
         return view('evaluation.main');
     }

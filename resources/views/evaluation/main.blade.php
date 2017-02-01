@@ -12,7 +12,7 @@
 		        </div>
 				<div class="x_content">
 					<div class="table-responsive">
-						<table class="table table-striped jambo_table bulk_action" id="browse-list-evaluation">
+						<table id="evaluations-list-search-table" class="table table-striped table-bordered" data-page-length="15">
 							<thead>
 								<tr class="headings">
 									<th class="column-title">Convocatoria</th>
@@ -22,29 +22,14 @@
 									<th class="column-title text-center" ># Pendientes</th>
 								</tr>
 							</thead>
-							@include('public.noresults', ['message' => 'No hay Evaluaciones'])
 							<tbody >
 								<!-- Render view  -->
 							</tbody>
 						</table>
-						<div class="wrap-pagination navbar-right">
-							<!-- Render Pagination-->
-						</div>
 					</div>
 				</div>
 			</div>
 		</div>
-	</script>
-
-	{{-- item evaluation list --}}
-	<script type="text/template" id="item-evaluation-list-tpl">	
-        <td><a href="<%= window.Misc.urlFull(Route.route('evaluacion.show', {'evaluacion': codigo_evaluacion_emprendimiento}))%>" title="<%- nombre_evaluacion_emprendimiento %>"><%- nombre_convocatoria %>
-        	</a>
-        </td>
-        <td><%- nombre_evaluacion_emprendimiento %></td>
-        <td class="text-center"><%- contador_asignados %></td>
-        <td class="text-center"><%- contador_evaluados %></td>
-        <td class="text-center"><%- pendientes %></td>
 	</script>
 
 	{{-- detail evaluation --}}
@@ -62,77 +47,68 @@
 	                    <div class="clearfix"></div>
 	                </div>
 	                <div class="x_content">
-	                	<div id="evaluation-list-assignment">
-                  			<div class="table-responsive">
-							  	<div class="well">
-					                {!! Form::open(array('route' => null,'id' => 'form-assignment-filter', 'class' =>'')) !!}
-						                <div class="row">
-							                <div class="col-md-4 col-sm-12 col-xs-12 form-group">
-									        	<label>Emprendimiento</label>
-									            <input type="text" id="emprendimiento" name="emprendimiento" class="form-control">
-									        </div>
-									        <div class="col-md-4 col-sm-12 col-xs-12 form-group">
-									        	<label>Email</label>
-									            <input type="text" id="email" name="email" class="form-control">
-									        </div>
-									        <div class="col-md-4 col-sm-12 col-xs-12 form-group">
-									            <label>Evaluado</label>
-									            <select id="evaluated" name="evaluated" class=" form-control" tabindex="-1">
-							                        <option value="">Selecciona una opción</option>
-						                            <option value="1">Si</option>
-						                            <option value="2">No</option>
-						                        </select>
-									        </div>
-									    </div>
-				                        <input type="hidden" id="evaluation" name="evaluation" value="<%- codigo_evaluacion_emprendimiento %>">
-				                        <div class="col-md-7 col-md-offset-5">
-				                          	<button type="button" class="btn btn-default data-filter btn-sm"> Buscar</button>
-						                	<button type="button" class="btn btn-default data-clean btn-sm"> Limpiar</button>
-						                	@if(Auth::user()->hasRole('admin'))
-							                	<button type="button" class="btn btn-success data-export btn-sm"> Exportar</button>
-								           	@endif
-				                        </div>
-				                      	
-							        {!! Form::close() !!}
-							    </div>  
-       						 	<br/>
-	                            <!-- start user participants -->
-	                            <table class="table table-striped jambo_table bulk_action" ><!-- data table table-striped no-margin-->
-	                                <thead>
-		                                <tr>
-				                            <th>Emprendimiento</th>
-			                                <th>Evaluador</th>
-			                                <th>Correo electronico</th>
-			                                <th>Fase </th>
-			                                <th>Fecha asignación</th>
-			                                <th>Fecha evaluación</th>
-		                                </tr>
-	                                </thead>
-	                               @include('public.noresults', ['message' => 'No hay Asignados'])
-									<tbody >
-										<!-- Render view  -->
-									</tbody>
-	                            </table>
-	                            <div class="wrap-pagination navbar-right">
-									<!-- Render Pagination-->
-								</div>
-	                            <!-- end user participants -->
-                  			</div>
-                  		</div>
+					  	<div class="well">
+			                {!! Form::open(array('route' => null,'id' => 'form-assignment-filter', 'class' =>'')) !!}
+				                <div class="row">
+					                <div class="col-md-4 col-sm-12 col-xs-12 form-group">
+							        	<label>Emprendimiento</label>
+							            <input type="text" id="emprendimiento" name="emprendimiento" class="form-control">
+							        </div>
+							        <div class="col-md-4 col-sm-12 col-xs-12 form-group">
+							        	<label>Email</label>
+							            <input type="text" id="email" name="email" class="form-control">
+							        </div>
+							        <div class="col-md-4 col-sm-12 col-xs-12 form-group">
+							            <label>Evaluado</label>
+							            <select id="evaluated" name="evaluated" class=" form-control" tabindex="-1">
+					                        <option value="">Selecciona una opción</option>
+				                            <option value="1">Si</option>
+				                            <option value="2">No</option>
+				                        </select>
+							        </div>
+							        <!--<div class="col-md-4 col-sm-12 col-xs-12 form-group">
+							        	<label>Fecha asignación</label>
+							            <input type="text" id="fecha_asignacion" name="fecha_asignacion" class="form-control datepicker">
+							        </div>
+							        <div class="col-md-4 col-sm-12 col-xs-12 form-group">
+							        	<label>Fecha evaluación</label>
+							            <input type="text" id="fecha_evaluacion" name="fecha_evaluacion" class="form-control datepicker" >
+							        </div>-->
+							    </div>
+		                        <input type="hidden" id="evaluation" name="evaluation" value="<%- codigo_evaluacion_emprendimiento %>">
+		                        <div class="col-md-7 col-md-offset-5">
+		                          	<button type="button" class="btn btn-default btn-search btn-sm"> Buscar</button>
+				                	<button type="button" class="btn btn-default btn-clear btn-sm"> Limpiar</button>
+				                	@if(Auth::user()->hasRole('admin'))
+					                	<button type="button" class="btn btn-success data-export btn-sm"> Exportar</button>
+						           	@endif
+		                        </div>
+
+					        {!! Form::close() !!}
+					    </div>
+						<br/>
+                        <!-- start evaluations -->
+                        <div class="table-responsive">
+	                        <table id="evaluation-list-search-table" class="table table-striped table-bordered" data-page-length="15">
+	                            <thead>
+	                                <tr>
+			                            <th>Emprendimiento</th>
+		                                <th>Evaluador</th>
+		                                <th>Correo electronico</th>
+		                                <th>Fecha asignación</th>
+		                                <th>Fecha evaluación</th>
+	                                </tr>
+	                            </thead>
+								<tbody >
+									<!-- Render view  -->
+								</tbody>
+	                        </table>
+	                    </div>    
+                        <!-- end evaluations -->
 	                </div>
 	           </div>
         	</div>
-    	</div>            
-	</script>
-
-	{{-- evaluation assigment list --}}
-	<script type="text/template" id="evaluation-assignment-item-tpl">
-        <td><%- nombre_usuario_proyecto %></td>
-        <td><%- nombre_usuario %></td>
-        <td><%- correo_electronico %></td>
-        <td><%- nombre_fase %></td>
-        <td><%- fecha_asignacion_jurado %></td>
-        <td><%- fecha_resultado_evaluacion%> <%-hora_resultado_evaluacion %></td>
+    	</div>
 	</script>
 
 	{{-- template evaluation aside filter --}}
@@ -144,71 +120,55 @@
 		            <div class="clearfix"></div>
 		        </div>
 				<div class="x_content">
+					<div class="well">
+		                {!! Form::open(array('route' => null,'id' => 'form-list-assignment-filter', 'class' =>'form-horizontal')) !!}
+	                        <div class="row">
+				                <div class="col-md-4 col-sm-12 col-xs-12 form-group">
+						        	<label>Convocatoria (Elige una convocatoria para seleccionar una fase)</label>
+						            <select name="program" id="program" class="form-control select-program" required data-placeholder="Selecciona una convocatoria" placeholder="Selecciona una convocatoria">
+										<option value="">Selecciona una convocatoria</option>
+										@foreach( App\Models\Core\Convocatoria::getProgramList() as $value)
+
+											<option value="{{ $value->key }}">{{ $value->value}}</option>
+										@endforeach
+									</select>
+						        </div>
+						        <div class="col-md-4 col-sm-12 col-xs-12 form-group">
+						            <label>Fase</label>
+						            <select name="phase" id="phase" class="form-control" required data-placeholder="Selecciona una fase" placeholder="Selecciona una fase">
+										<option value="">Selecciona una fase</option>
+									</select>
+						         </div>
+						        <div class="col-md-4 col-sm-12 col-xs-12 form-group">
+						            <label>Emprendimiento</label>
+						            <input type="text" id="emprendimiento" name="emprendimiento" class="form-control">
+						        </div>
+		                    </div>
+	                        <div class="col-md-7 col-md-offset-5">
+	                          	<button type="button" class="btn btn-default btn-search btn-sm"> Buscar</button>
+			                	<button type="button" class="btn btn-default btn-clear btn-sm"> Limpiar</button>
+				            </div>
+				        {!! Form::close() !!}
+				    </div>
+					<br/>
 					<div class="table-responsive">
-						<div class="well">
-			                {!! Form::open(array('route' => null,'id' => 'form-list-assignment-filter', 'class' =>'form-horizontal')) !!}
-		                        <div class="form-group">
-				                    <label class="control-label col-md-1" for="first-name">Convocatoria</label>
-				                    <div class="col-md-3">
-				                        <select name="program" id="program" class="choice-select form-control select-program" required data-placeholder="Selecciona una convocatoria" placeholder="Selecciona una convocatoria">
-											<option></option>
-											@foreach( App\Models\Core\Convocatoria::getProgramList() as $value)
-												<option value="{{ $value->key }}">{{ $value->value}}</option>
-											@endforeach
-										</select>
-				                    </div>
-				                    <label class="control-label col-md-1" for="first-name">Fase</label>
-				                    <div class="col-md-3">
-				                        <select name="phase" id="phase" class="choice-select form-control" required data-placeholder="Selecciona una fase" placeholder="Selecciona una fase">
-											<option></option>
-										</select>
-				                    </div>
-				                    <label class="control-label col-md-1" for="first-name">Emprendimiento</label>
-				                    <div class="col-md-3">
-							            <input type="text" id="emprendimiento" name="emprendimiento" class="form-control">
-							        </div>
-				                </div>
-		                        <div class="col-md-7 col-md-offset-5">
-		                          	<button type="button" class="btn btn-default data-filter btn-sm"> Buscar</button>
-				                	<button type="button" class="btn btn-default data-clean btn-sm"> Limpiar</button>
-		                        </div>
-		                      	
-					        {!! Form::close() !!}
-					    </div>  
-						<br/>
-						<table class="table table-striped jambo_table bulk_action" id="browse-list-evaluation">
+						<table id="evaluation-search-table" class="table table-striped table-bordered" data-page-length="15">
 							<thead>
-								<tr class="headings">
-									<th class="column-title">Convocatoria</th>
-									<th class="column-title">Fase</th>
-									<th class="column-title">Emprendimiento</th>
-									<th class="column-title"></th>
+								<tr>
+									<th>Convocatoria</th>
+									<th>Fase</th>
+									<th>Emprendimiento</th>
+									<th>Ver</th>
 								</tr>
 							</thead>
-							@include('public.noresults', ['message' => 'No hay Asignaciones'])
-							<tbody >
+							<tbody>
 								<!-- Render view  -->
 							</tbody>
 						</table>
-						<div class="wrap-pagination navbar-right">
-							<!-- Render Pagination-->
-						</div>
-					</div>
+					</div>	
 				</div>
 			</div>
 		</div>
-	</script>
-
-	{{-- assigment list --}}
-	<script type="text/template" id="assignment-item-tpl">
-        <td><%- nombre_convocatoria %></td>
-        <td><%- nombre_fase %></td>
-        <td><%- nombre_usuario %></td>
-        <td>
-        	<a href="<%= window.Misc.urlFull(Route.route('evaluacion.asignacion.show', {'asignacion': codigo_registro_fase_usuario}))%>" title="Ver" class="btn btn-default btn-xs confirm-turn" data-turn="true">
-    			<i class="fa fa-list"></i>
-    		</a>
-    	</td>
 	</script>
 
 	{{-- detail evaluation --}}
@@ -286,7 +246,7 @@
 																<th class="text-center">Eliminar</th>
 															</tr>
 								                            	</thead>
-							                               @include('public.noresults', ['message' => 'No hay Jurados'])
+							                               @include('public.noresults', ['message' => 'No hay Evaluadores'])
 														<tbody >
 															<!-- Render view  -->
 														</tbody>
@@ -296,16 +256,16 @@
 							                  	</div>
 							               </div>
 				                        </div>
-				               	{!! Form::close() !!}     
+				               	{!! Form::close() !!}
 				               </div>
 	                      	</section>
 		               </div>
 		          </div>
 	        	</div>
-	    	</div>            
+	    	</div>
 	</script>
 
-	{{-- jury assignment list --}}
+	{{-- jury assignment item --}}
 	<script type="text/template" id="assignment-jury-item-tpl">
 
 		<td><%- nombre_usuario %></td>

@@ -545,9 +545,9 @@ class ConvocatoriaReporteController extends Controller
                     }
                 }
 
-                if(!$view) {
-                    continue;
-                }
+                // if(!$view) {
+                //     continue;
+                // }
 
                 unset($record);
                 $record[] = $item;

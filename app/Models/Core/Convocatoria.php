@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 
 use App\Models;
 
+use Datatables;
+
 use Validator, Input, Auth, DB, Lang, App, URL, Request, Cache;
 
 use App\Models\Core\Estado;
@@ -77,23 +79,11 @@ class Convocatoria extends Model
       	});
 		$query->where('convocatoria.codigo_estado', '=', Estado::getState('active'));
 
-		// Get total posts
-		$total_entries = $query->count();
+		return Datatables::of($query)
+            ->filter(function($query) {
 
-		// Get posts
-        $query->orderby('codigo_convocatoria','desc');
-		$data = $query->skip(Input::get('offset'))->take(Input::get('limit'))->get();
-
-		if(count($data) > 0) {
-			foreach ($data as $call) {
-				$calls[] = Convocatoria::buildCall($call);
-			}
-		}
-
-		$response = new \stdClass();
-		$response->total_entries = $total_entries;
-		$response->items = $calls;
-   		return $response;
+            })
+        ->make(true);
 	}
 
 	/**

@@ -14,7 +14,9 @@ app || (app = {});
         el: '#evaluations-content',
         template: _.template( ($('#evaluation-detail-tpl').html() || '') ),
         events: {
-            // 
+            'click .btn-search': 'search',
+            'click .btn-clear': 'clear',
+            'click .data-export': 'onFilterExport'
         },
         parameters: {
             dataFilter: {},  
@@ -32,7 +34,6 @@ app || (app = {});
                 this.parameters = $.extend({}, this.parameters, opts.parameters);
 
             //Init Attribute
-            this.evaluationAssignmentList = new app.EvaluationAssignmentList();
 
             var _this = this;
             this.render = _.wrap(this.render, function(render) {
@@ -69,8 +70,14 @@ app || (app = {});
             this.dataFilter = this.parameters.dataFilter;
             this.dataFilter.evaluation = this.model.get('codigo_evaluacion_emprendimiento');
 
-             // Initialize attributes
-            this.$wrapperAssignment = this.$('#evaluation-list-assignment');
+            // Initialize attributes
+            this.$evaluationsSearchTable = this.$('#evaluation-list-search-table');
+            this.$searchordenpEntrepreneurship = this.$('#emprendimiento');
+            this.$searchordenpEmail = this.$('#email');
+            this.$searchordenpEvaluated = this.$('#evaluated');
+            this.$searchordenpDateAssignment = this.$('#fecha_asignacion');
+            this.$searchordenpDateEvaluation = this.$('#fecha_evaluacion');
+            this.$formFilters = this.$('#form-assignment-filter');
 
             // overwrite model id attribute
             if( this.model.changed.codigo_evaluacion_emprendimiento !== undefined ) {
@@ -80,6 +87,7 @@ app || (app = {});
                 // reference to views
                 this.referenceViews();
             }
+            // this.clear();
         },
 
         /**
@@ -116,18 +124,55 @@ app || (app = {});
         */
         referenceViews: function () {
 
-            // instance of assignment evaluation view
-            this.evaluationAssignmentListView = new app.EvaluationAssignmentListView({
-                el: this.$wrapperAssignment,
-                collection: this.evaluationAssignmentList,
-                parameters: {
-                    evaluation: this.model.get('codigo_evaluacion_emprendimiento'),
-                    dataFilter: this.dataFilter
+            var _this = this;
+            this.evaluationsSearchTable = this.$evaluationsSearchTable.DataTable({
+                dom:"<'row'<'col-sm-5'i><'col-sm-7'p>>" +
+                    "<'row'<'col-sm-12'tr>>" +
+                    "<'row'<'col-sm-5'i><'col-sm-7'p>>",
+                processing: true,
+                serverSide: true,
+                language: window.Misc.dataTableES(),
+                ajax: {
+                    url: window.Misc.urlFull( Route.route('evaluacion.asignacion.index') ),
+                    data: function( data ) {
+                        data.evaluation = _this.model.get('codigo_evaluacion_emprendimiento');
+                        data.emprendimiento = _this.$searchordenpEntrepreneurship.val();
+                        data.email = _this.$searchordenpEmail.val();
+                        data.evaluated = _this.$searchordenpEvaluated.val();
+                        data.fecha_asignacion = _this.$searchordenpDateAssignment.val();
+                        data.fecha_evaluacion = _this.$searchordenpDateEvaluation.val();
+                    }
+                },
+                columns: [
+                    { data: 'nombre_usuario_proyecto', name: 'nombre_usuario_proyecto' },
+                    { data: 'nombre_usuario', name: 'nombre_usuario' },
+                    { data: 'correo_electronico', name: 'correo_electronico' },
+                    { data: 'fecha_asignacion_jurado', name: 'fecha_asignacion_jurado' },
+                    { data: 'fecha_resultado_evaluacion', name: 'fecha_resultado_evaluacion' },
+                   
+                ],
+                order: [
+                    [ 4, 'desc' ]
+                ],
+                columnDefs: [
+                    {
+                        targets: [4],
+                        width: '10%',
+                        render: function ( data, type, full, row ) {
+                            if(full.fecha_resultado_evaluacion !== null){
+                                return data + ' - ' + full.hora_resultado_evaluacion ;                                
+                            }else{
+                                return '';
+                            }    
+                        }
+                    }
+                ],
+                fnRowCallback: function( row, data ) {
+                    if ( data.evaluation == true ) {
+                        $(row).css( {"color":"#3FC1A5"} );
+                    }
                 }
             });
-
-            this.evaluationAssignmentListView.render();
-            this.evaluationAssignmentListView.trigger('getdata'); 
         },
 
         /**
@@ -146,6 +191,33 @@ app || (app = {});
                 'wrap': this.$el,
                 'direct': true
             });
+        },
+
+        search: function(e) {
+            e.preventDefault();
+            this.evaluationsSearchTable.ajax.reload();
+        },
+
+        clear: function(e) {
+            e.preventDefault();
+
+            this.$searchordenpEntrepreneurship.val('');
+            this.$searchordenpEmail.val('');
+            this.$searchordenpEvaluated.val('');
+            this.$searchordenpDateAssignment.val('');
+            this.$searchordenpDateEvaluation.val('');
+
+            this.evaluationsSearchTable.ajax.reload();
+        },
+
+        /**
+        * on filter export
+        */
+        onFilterExport: function (e) {
+            e.preventDefault();
+            data = window.Misc.formToJson(this.$formFilters);
+            data.evaluation = this.model.get('codigo_evaluacion_emprendimiento');
+            window.Misc.redirect( window.Misc.urlFull( Route.route( 'evaluacion.asignacion.exportar', data) ) );
         }
    });
 
