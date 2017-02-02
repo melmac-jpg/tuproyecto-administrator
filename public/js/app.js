@@ -7505,7 +7505,6 @@ var app = app || {};
 
                 $(selector).each(function(index, el) {
                     var $el = $(el);
-
                     if( $el.data('select2') == undefined ){
                         $el.select2(config[selector]);
                     }
@@ -7520,7 +7519,7 @@ var app = app || {};
 
             var config = {
                 '.datepicker' : {
-                    startDate: '2017-01-12',
+                    startDate: new Date(),
                     singleDatePicker: true,
                     autoUpdateInput: false,
                     locale: {
