@@ -73,6 +73,8 @@ app || (app = {});
             attributes.dataFilter = this.parameters['dataFilter'];
             this.$el.html( this.template(attributes) );
 
+            this.$("#error-email").css('display', 'none');
+
             // Initialize attributes
             this.$wrapperJury = this.$('#assignment-list-jury');
 
@@ -171,16 +173,11 @@ app || (app = {});
                     'direct': true
                 });
                 
-                if( respState ){
-                    _this.$('#codigo_usuario').val(resp.codigo_usuario);
-
+                if( !respState ){
+                    _this.$("#error-email").css('display', 'block');
+                    _this.$('#error-email').html('El email ingresado no existe');
                 }else{
-                    new PNotify({
-                        title: 'Oh No!',
-                        text: 'correo no existe en el sistema'
-                    });
-
-                    window.setTimeout(_this.cleanfields(),90000);
+                    _this.$("#error-email").css('display', 'none');
                 }
 
             });

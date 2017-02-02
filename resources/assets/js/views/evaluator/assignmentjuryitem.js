@@ -146,14 +146,11 @@ app || (app = {});
                         addclass: "stack-custom2"
 
                     });
-                    window.location.reload();
                 }else{
                    new PNotify({
-                        title: 'Oh No!',
+                        title: 'Error!',
                         text: txt
                     });
-                   // setTimeout('document.location.reload()',5000);
-                    window.location.reload();  
                 }
             }
         },

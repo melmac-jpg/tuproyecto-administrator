@@ -70,7 +70,7 @@ class AsignacionController extends Controller
 
             DB::beginTransaction();
             try {
-                $assignmentJury = AsignacionJurado::where('codigo_usuario', '=', $user->codigo_usuario)->where('codigo_registro_fase_usuario','=', $codigo_registro_fase_usuario)->first();
+                $assignmentJury = AsignacionJurado::where('codigo_usuario', '=', $user->codigo_usuario)->where('codigo_registro_fase_usuario','=', $codigo_registro_fase_usuario)->where('codigo_estado', '!=', Estado::getState('removed'))->first();
 
                 if(!$assignmentJury instanceof AsignacionJurado) {
                     // Insert Assignment
@@ -94,7 +94,7 @@ class AsignacionController extends Controller
                 // Prepare response
                 $response = AsignacionJurado::buildAssignment(AsignacionJurado::getDataJury($assignmentJury));
                 $response->success = true;
-                $response->message = 'Su asignación se ha realizado con éxito.';
+                $response->message = 'Su asignación se ha realizada con éxito.';
 
                 // Commit Transaction
                 DB::commit();
@@ -106,7 +106,6 @@ class AsignacionController extends Controller
                 return response()->json(['success' => false, 'errors' => Lang::get('app.exception')]);
             }
         }
-        dd('ssss');
         abort(404);
     }
 
@@ -151,9 +150,15 @@ class AsignacionController extends Controller
             try {
 
                 // Insert Assignment
-                $assignmentJury->lugar_evaluacion_jurado = $request->input("lugar_evaluacion");
-                $assignmentJury->fecha_evaluacion_jurado = $request->input("fecha_evaluacion");
-                $assignmentJury->save();
+                if($request->has('lugar_evaluacion') && $request->get('lugar_evaluacion') != ''){
+                    $assignmentJury->lugar_evaluacion_jurado = $request->lugar_evaluacion;
+                }
+                if($request->has('fecha_evaluacion') && $request->get('fecha_evaluacion') != '' ){
+                    $assignmentJury->fecha_evaluacion_jurado = $request->fecha_evaluacion;
+                }else{
+                    $assignmentJury->fecha_evaluacion_jurado = null;
+                }
+                $assignmentJury->save(); 
 
                 // Prepare response
                 $response = AsignacionJurado::buildAssignment(AsignacionJurado::getDataJury($assignmentJury));

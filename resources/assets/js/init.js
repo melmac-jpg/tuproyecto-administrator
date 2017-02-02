@@ -73,7 +73,7 @@ var app = app || {};
                 '.datepicker' : {
                     startDate: '2017-01-12',
                     singleDatePicker: true,
-                    language: 'es',
+                    autoUpdateInput: false,
                     locale: {
                         format: 'YYYY-MM-DD',
                         cancelLabel: 'Clear'
@@ -81,11 +81,18 @@ var app = app || {};
                 }
             };
 
+            $('.datepicker').on('apply.daterangepicker', function(ev, picker) {
+                $(this).val(picker.startDate.format('YYYY-MM-DD'));
+            });
+
+            $('.datepicker').on('cancel.daterangepicker', function(ev, picker) {
+                $(this).val('');
+            });
+
             // set Date Range Picker
             for (var selector in config){
                 $(selector).each(function(index, el) {
                     var $el = $(el);
-
                     if( $el.data('daterangepicker') === undefined )
                         $el.daterangepicker(config[selector]);
                 });
