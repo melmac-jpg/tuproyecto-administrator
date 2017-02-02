@@ -143,6 +143,8 @@ app || (app = {});
                 processing: true,
                 serverSide: true,
                 language: window.Misc.dataTableES(),
+                // paging: false,
+                searching: false,
                 ajax: {
                     url: window.Misc.urlFull( Route.route('convocatoria.usuario.index') ),
                     data: function( data ) {
@@ -336,10 +338,10 @@ app || (app = {});
                                 addclass: "stack-custom2"
 
                             });
-                        _this.search(e);
+                        _this.participantsSearchTable.ajax.reload( null, false );
                         }else{
                            new PNotify({
-                                title: 'Oh No!',
+                                title: 'Error!',
                                 text: txt
                             });
                         }

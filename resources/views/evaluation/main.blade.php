@@ -171,68 +171,69 @@
 		</div>
 	</script>
 
-	{{-- detail evaluation --}}
+	{{-- Detail Asssignment --}}
 	<script type="text/template" id="assigment-detail-tpl">
 	   	<div class="row">
-	          <div class="col-md-12 col-sm-12 col-xs-12">
-	               <div class="x_panel">
-		               <div class="x_title">
-		                	<h2> Detalle de la asignación </h2>
-		                		<ul class="nav navbar-right panel_toolbox">
-			                      	<li>
-			                      	<a href="<%= window.Misc.urlFull(Route.route('evaluacion.asignacion.index'))%>"><i class="fa fa-chevron-left"></i> Atrás</a>
-			                      	</li>
-			                    </ul>
-		                    <div class="clearfix"></div>
-		               </div>
-		               <div class="x_content">
-		                	<section class="panel">
-			                	<div id="assignment-list-jury">
-		                			{!! Form::open(array('route' => null,'id' => 'form-assignment-list-jury', 'class' =>'form-horizontal form-label-left')) !!}
-				                        	<div class="panel-body">
-				                        		<div class="col-md-12 col-sm-12 col-xs-12">
-						                         <h3 class="green"> <%- nombre_entidad %></h3>
-						                         <br />
-						                         <div class="project_detail">
-						                         	<div class="form-group">
-							                         	<p class="title">Usuario</p>
-								                         <p><%-nombre_usuario %></p>
-							                         	<p class="title">Convocatoria</p>
-								                         <p><%-nombre_convocatoria %></p>
-								                         <p class="title">Fase</p>
-								                         <p><%- nombre_fase %></p>
-								                         <p class="title">Fecha Registro</p>
-								                         <p><%- fecha_registro %></p>
-								                    </div>
-						                         </div>
-						                    </div>
-						                    <div class="well">
+	        <div class="col-md-12 col-sm-12 col-xs-12">
+	            <div class="x_panel">
+		            <div class="x_title">
+	                	<h2> Detalle de la asignación </h2>
+	                		<ul class="nav navbar-right panel_toolbox">
+		                      	<li>
+		                      	<a href="<%= window.Misc.urlFull(Route.route('evaluacion.asignacion.index'))%>"><i class="fa fa-chevron-left"></i> Atrás</a>
+		                      	</li>
+		                    </ul>
+	                    <div class="clearfix"></div>
+	                </div>
+	                <div class="x_content">
+	                	<section class="panel">
+		                	<div id="assignment-list-jury">
+	                			{!! Form::open(array('route' => null,'id' => 'form-assignment-list-jury', 'class' =>'form-horizontal form-label-left')) !!}
+			                        <div class="panel-body">
+			                        	<div class="col-md-12 col-sm-12 col-xs-12">
+					                        <h3 class="green"> <%- nombre_entidad %></h3>
+					                        <br />
+					                        <div class="project_detail">
+					                         	<div class="form-group">
+						                         	<p class="title">Usuario</p>
+							                        <p><%-nombre_usuario %></p>
+						                         	<p class="title">Convocatoria</p>
+							                        <p><%-nombre_convocatoria %></p>
+							                        <p class="title">Fase</p>
+							                        <p><%- nombre_fase %></p>
+							                        <p class="title">Fecha Registro</p>
+							                        <p><%- fecha_registro %></p>
+							                    </div>
+					                        </div>
+					                    </div>
+					                    <div class="well">
 											<div class="row">
-						                      		<div class="col-md-4 col-sm-12 col-xs-12 form-group">
-												     <label>Correo</label>
-												     <input type="text" required="required" class="form-control" placeholder="Email" id="email" name="email">
+						                      	<div class="col-md-4 col-sm-12 col-xs-12 form-group">
+												    <label>Correo</label>
+												    <input type="text" required="required" class="form-control" placeholder="Email" id="email" name="email">
+												    <span id='error-email' class="alert alert-danger"></span>
 												</div>
 												<div class="col-md-4 col-sm-12 col-xs-12 form-group">
-												     <label>Lugar evaluación (Campo opcional)</label>
-							                           	<input type="text"  name="lugar_evaluacion_jurado" id="lugar_evaluacion_jurado"  class="form-control">
-							                     	</div>
-							                     	<div class="col-md-4 col-sm-12 col-xs-12 form-group">
-											        	<label>Fecha evaluación</label>
-											            <input type="text"  id="fecha_evaluacion_jurado" name="fecha_evaluacion_jurado" class="form-control datepicker">
-											             <p>(Si desea establecer una fecha fija para evaluar el emprendimiento, por favor diligencie este campo.)</p>
-											    	</div>
-							                         <div class="col-md-7 col-md-offset-5">
-							                          	<button type="submit" class="btn btn-dark add-jury">Agregar</button>
-										         	</div>
-							                    </div>
-									   	</div>
-				                          	<br /><br />
-				                          	<div class="col-md-12 col-sm-12 col-xs-12">
-					                          	<div class="form-group">
-							                    	<!-- start Jury Assignment -->
-								                  	<div class="table-responsive">
-									                    <table class="table table-striped jambo_table bulk_action" ><!-- data table table-striped no-margin-->
-								                            	<thead>
+											     <label>Lugar evaluación (Campo opcional)</label>
+						                           	<input type="text"  name="lugar_evaluacion_jurado" id="lugar_evaluacion_jurado"  class="form-control">
+						                     	</div>
+						                     	<div class="col-md-4 col-sm-12 col-xs-12 form-group">
+										        	<label>Fecha evaluación</label>
+										            <input type="text"  id="fecha_evaluacion_jurado" name="fecha_evaluacion_jurado" class="form-control datepicker">
+										             <p>(Si desea establecer una fecha fija para evaluar el emprendimiento, por favor diligencie este campo.)</p>
+										    	</div>
+						                        <div class="col-md-7 col-md-offset-5">
+						                          	<button type="submit" class="btn btn-dark add-jury">Agregar</button>
+									         	</div>
+						                    </div>
+								   		</div>
+			                          	<br /><br />
+			                          	<div class="col-md-12 col-sm-12 col-xs-12">
+				                          	<div class="form-group">
+						                    	<!-- start Jury Assignment -->
+							                  	<div class="table-responsive">
+								                    <table class="table table-striped jambo_table bulk_action" ><!-- data table table-striped no-margin-->
+							                            <thead>
 															<tr>
 																<th colspan="7" class="text-center"><%- codigo_fase == window._tp.getPhases['challenge_1.2'] ? 'Evaluadores' : 'Expertos' %> asignados</th>
 															</tr>
@@ -245,29 +246,28 @@
 																<th class="text-center">Editar</th>
 																<th class="text-center">Eliminar</th>
 															</tr>
-								                            	</thead>
-							                               @include('public.noresults', ['message' => 'No hay Evaluadores'])
+							                            </thead>
+						                               @include('public.noresults', ['message' => 'No hay Evaluadores'])
 														<tbody >
 															<!-- Render view  -->
 														</tbody>
-									                    </table>
-							                            <!-- end Jury Assignment -->
-						                  			</div>
-							                  	</div>
-							               </div>
-				                        </div>
-				               	{!! Form::close() !!}
-				               </div>
-	                      	</section>
-		               </div>
-		          </div>
-	        	</div>
-	    	</div>
+								                    </table>
+						                            <!-- end Jury Assignment -->
+					                  			</div>
+						                  	</div>
+						                </div>
+			                        </div>
+			               		{!! Form::close() !!}
+			                </div>
+                      	</section>
+		            </div>
+		        </div>
+        	</div>
+    	</div>
 	</script>
 
 	{{-- jury assignment item --}}
 	<script type="text/template" id="assignment-jury-item-tpl">
-
 		<td><%- nombre_usuario %></td>
 		<td><%- correo_electronico %></td>
 		<td class="text-center"><%- fecha_asignacion_jurado %></td>

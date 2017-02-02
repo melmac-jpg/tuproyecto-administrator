@@ -56,7 +56,6 @@ var app = app || {};
 
                 $(selector).each(function(index, el) {
                     var $el = $(el);
-
                     if( $el.data('select2') == undefined ){
                         $el.select2(config[selector]);
                     }
@@ -71,9 +70,9 @@ var app = app || {};
 
             var config = {
                 '.datepicker' : {
-                    startDate: '2017-01-12',
+                    startDate: new Date(),
                     singleDatePicker: true,
-                    language: 'es',
+                    autoUpdateInput: false,
                     locale: {
                         format: 'YYYY-MM-DD',
                         cancelLabel: 'Clear'
@@ -81,11 +80,18 @@ var app = app || {};
                 }
             };
 
+            $('.datepicker').on('apply.daterangepicker', function(ev, picker) {
+                $(this).val(picker.startDate.format('YYYY-MM-DD'));
+            });
+
+            $('.datepicker').on('cancel.daterangepicker', function(ev, picker) {
+                $(this).val('');
+            });
+
             // set Date Range Picker
             for (var selector in config){
                 $(selector).each(function(index, el) {
                     var $el = $(el);
-
                     if( $el.data('daterangepicker') === undefined )
                         $el.daterangepicker(config[selector]);
                 });

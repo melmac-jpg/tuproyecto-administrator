@@ -45,7 +45,7 @@ app || (app = {});
 
             // Events Listener
             this.listenTo( this.collection, 'add', this.addOne );
-            this.listenTo( this.collection, 'store', this.storeOne );
+            // this.listenTo( this.collection, 'store', this.storeOne );
             this.listenTo( this.collection, 'reset', this.addAll );
             this.listenTo( this.collection, 'request', this.loadSpinner );
             this.listenTo( this.collection, 'sync', this.responseServer );
@@ -89,7 +89,7 @@ app || (app = {});
         * fires libraries js
         */
         ready: function () {
-            var _this = this;
+            // var _this = this;
 
             // reload plugins
             if(typeof window.initComponent.select2Trigger == 'function' )
@@ -110,8 +110,10 @@ app || (app = {});
                   // 
                 }
             });
-
+            
             this.$el.find('tbody').append( view.render().el );
+
+            this.ready();
         },
 
         /**
@@ -121,16 +123,6 @@ app || (app = {});
 
             this.$el.find('tbody').html('');
             this.collection.forEach( this.addOne, this );
-        },
-
-        /**
-        * stores a forum comment
-        * @param form element
-        */
-        storeOne: function ( data ) {
-
-            this.collection.create( data, {patch:true, wait:true} );
-            // window.Misc.setSpinner( '#form-discussion-course' );
         },
 
         /**
@@ -170,10 +162,42 @@ app || (app = {});
             e.preventDefault();
             var data = window.Misc.formToJson( this.$formEdit );
 
-            data.codigo_registro_fase_usuario = this.parameters['codigo_registro_fase_usuario'];
-            this.collection.create(data, {patch:true, wait:true});
+            var _this = this;
 
-            this.clearForm( this.$formEdit );
+            data.codigo_registro_fase_usuario = this.parameters['codigo_registro_fase_usuario'];
+            this.collection.create(data, {patch:true, wait:true,
+                success: function (model, resp) {
+                    // complete proccess
+                    window.Misc.removeSpinner({
+                        'wrap': this.$el,
+                        'direct': false
+                    });
+
+                    // response success or error
+                    var type = resp.success ? 'success' : 'alert',
+                        txt = resp.success ?
+                            (resp.message !== undefined ? resp.message : '...')
+                            : resp.errors;
+
+                    if( _.isObject( resp.errors ) ){
+
+                        var listError = '<ul>';
+
+                        $.each(resp.errors, function(field, item) {
+                             listError += '<li>'+ item[0] +'</li>';
+                        });
+                        listError += '</ul>';
+
+                        txt = listError;
+                    }
+                    //complete proccess
+                    if( resp.success !== undefined ){
+                        if( resp.success ){
+                            _this.clearForm( _this.$formEdit );
+                        }
+                    }
+                }
+            });
         },
 
         /**
@@ -205,15 +229,6 @@ app || (app = {});
                     'wrap': _this.$formEdit,
                     'direct': true
                 });
-                
-                if( respState ){
-                    _this.$('#nombre_usuario').val( resp.labelname +' '+resp.labellastname);
-                    _this.$('#codigo_usuario').val(resp.codigo_usuario);
-
-                }else{
-                    _this.$('#nombre_usuario').val('');
-                    _this.$('#codigo_usuario').val('');
-                }
 
             });
         },
