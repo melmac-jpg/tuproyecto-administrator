@@ -75,8 +75,10 @@ app || (app = {});
             this.$searchordenpEntrepreneurship = this.$('#emprendimiento');
             this.$searchordenpEmail = this.$('#email');
             this.$searchordenpEvaluated = this.$('#evaluated');
+            this.$searchordenNumber = this.$('#number_register');
             this.$searchordenpDateAssignment = this.$('#fecha_asignacion');
             this.$searchordenpDateEvaluation = this.$('#fecha_evaluacion');
+
             this.$formFilters = this.$('#form-assignment-filter');
 
             // overwrite model id attribute
@@ -139,11 +141,13 @@ app || (app = {});
                         data.emprendimiento = _this.$searchordenpEntrepreneurship.val();
                         data.email = _this.$searchordenpEmail.val();
                         data.evaluated = _this.$searchordenpEvaluated.val();
+                        data.number_register = _this.$searchordenNumber.val();
                         data.fecha_asignacion = _this.$searchordenpDateAssignment.val();
                         data.fecha_evaluacion = _this.$searchordenpDateEvaluation.val();
                     }
                 },
                 columns: [
+                    { data: 'numero_registro_convocatoria', name: 'numero_registro_convocatoria' },
                     { data: 'nombre_usuario_proyecto', name: 'nombre_usuario_proyecto' },
                     { data: 'nombre_usuario', name: 'nombre_usuario' },
                     { data: 'correo_electronico', name: 'correo_electronico' },
@@ -152,7 +156,7 @@ app || (app = {});
                    
                 ],
                 order: [
-                    [ 4, 'desc' ]
+                    [ 0, 'desc' ]
                 ],
                 columnDefs: [
                     {
@@ -206,6 +210,7 @@ app || (app = {});
             this.$searchordenpEvaluated.val('');
             this.$searchordenpDateAssignment.val('');
             this.$searchordenpDateEvaluation.val('');
+            this.$searchordenNumber.val('');
 
             this.evaluationsSearchTable.ajax.reload();
         },

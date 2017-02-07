@@ -123,7 +123,7 @@ class AsignacionJuradoController extends Controller
         if($request->has('evaluation'))
         {
             $query = AsignacionJurado::query();
-            $query->select('asignacion_jurado.codigo_asignacion_jurado','asignacion_jurado.codigo_usuario as owner', 'fecha_asignacion_jurado', 'registro_fase_usuario.codigo_fase','fase.codigo_evaluacion_emprendimiento', 'asignacion_jurado.codigo_registro_fase_usuario', 'fase.url_fase', 'fase.nombre_fase', DB::raw("(CASE person.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN person.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '') ELSE person.nombre_usuario END) as nombre_usuario"),
+            $query->select('asignacion_jurado.codigo_asignacion_jurado','asignacion_jurado.codigo_usuario as owner', 'fecha_asignacion_jurado', 'registro_fase_usuario.codigo_fase','fase.codigo_evaluacion_emprendimiento', 'asignacion_jurado.codigo_registro_fase_usuario', 'fase.url_fase', 'fase.nombre_fase', DB::raw("(CASE person.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN person.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '') ELSE person.nombre_usuario END) as nombre_usuario"), 'numero_registro_convocatoria',
                 // Project data
                 DB::raw("usuario.nombre_usuario as nombre_usuario_proyecto"), DB::raw('(CASE  WHEN codigo_resultado_evaluacion IS NULL THEN false ELSE true END) as evaluation'), 'resultado_evaluacion_emprendimiento.fecha_resultado_evaluacion', 'resultado_evaluacion_emprendimiento.hora_resultado_evaluacion','person.correo_electronico',
                 DB::raw(
@@ -236,6 +236,8 @@ class AsignacionJuradoController extends Controller
                     ->on('resultado_evaluacion_emprendimiento.codigo_asignacion_jurado', '=', 'asignacion_jurado.codigo_asignacion_jurado')
                     ->where('resultado_evaluacion_emprendimiento.codigo_evaluacion_emprendimiento', '=',  $request->evaluation);
             });
+
+            $query->join('core.registro_convocatoria', 'registro_fase_usuario.codigo_registro_convocatoria', '=', 'registro_convocatoria.codigo_registro_convocatoria');
             
             if($request->has('evaluated')){
                 if(Input::get('evaluated') == AsignacionJurado::getEvaluated('evaluated')){
@@ -255,13 +257,17 @@ class AsignacionJuradoController extends Controller
                 $query->whereRaw("usuario.nombre_usuario ilike '%".Input::get('emprendimiento')."%'");
             }
 
+            if($request->has('number_register') ){
+                $query->where('registro_convocatoria.numero_registro_convocatoria', '=', Input::get('number_register'));
+            }
+
             $query->where('fase.codigo_evaluacion_emprendimiento', $request->evaluation);
             $query->whereIn('asignacion_jurado.codigo_estado', [Estado::getState('active'), Estado::getState('evaluated')]);
             $usuarios = $query->get();
 
             // Prepare header
             $header = [];
-            $header[] = 'Número';
+            $header[] = 'Aplicación';
             $header[] = 'Emprendimiento';
             $header[] = 'Evaluador';
             $header[] = 'Correo electronico';
@@ -275,7 +281,7 @@ class AsignacionJuradoController extends Controller
             foreach ($usuarios as $usuario)
             {
                 unset($record);
-                $record[] = $item;
+                $record[] = $usuario->numero_registro_convocatoria;
                 $record[] = $usuario->nombre_usuario_proyecto;
                 $record[] = $usuario->nombre_usuario;
                 $record[] = $usuario->correo_electronico;

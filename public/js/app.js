@@ -2795,6 +2795,7 @@ app || (app = {});
             this.$searchordenpEntrepreneurship = this.$('#emprendimiento');
             this.$searchordenpProgram = this.$('#program');
             this.$searchordenpPhase = this.$('#phase');
+            this.$searchordenNumber = this.$('#number_register');
 
             this.referenceViews();
         },
@@ -2845,24 +2846,26 @@ app || (app = {});
                 ajax: {
                     url: window.Misc.urlFull( Route.route('evaluacion.asignacion.index') ),
                     data: function( data ) {
+                        data.number_register = _this.$searchordenNumber.val();
                         data.emprendimiento = _this.$searchordenpEntrepreneurship.val();
                         data.program = _this.$searchordenpProgram.val();
                         data.phase = _this.$searchordenpPhase.val();
                     }
                 },
                 columns: [
+                    { data: 'numero_registro_convocatoria', name: 'numero_registro_convocatoria' },
+                    { data: 'nombre_usuario', name: 'nombre_usuario' },
                     { data: 'nombre_convocatoria', name: 'nombre_convocatoria' },
                     { data: 'nombre_fase', name: 'nombre_fase' },
-                    { data: 'nombre_usuario', name: 'nombre_usuario' },
                     { data: 'codigo_registro', name: 'codigo_registro' },
                    
                 ],
                 order: [
-                    [ 1, 'desc' ], [ 2, 'desc' ]
+                    [ 0, 'desc' ]
                 ],
                 columnDefs: [
                     {
-                        targets: [3],
+                        targets: [4],
                         orderable: false,
                         width: '5%',
                         searchable: false, 
@@ -2903,6 +2906,7 @@ app || (app = {});
             this.$searchordenpEntrepreneurship.val('');
             this.$searchordenpProgram.val('');
             this.$searchordenpPhase.val('');
+            this.$searchordenNumber.val('');
 
             this.assignmentsSearchTable.ajax.reload();
         },
@@ -3010,8 +3014,10 @@ app || (app = {});
             this.$searchordenpEntrepreneurship = this.$('#emprendimiento');
             this.$searchordenpEmail = this.$('#email');
             this.$searchordenpEvaluated = this.$('#evaluated');
+            this.$searchordenNumber = this.$('#number_register');
             this.$searchordenpDateAssignment = this.$('#fecha_asignacion');
             this.$searchordenpDateEvaluation = this.$('#fecha_evaluacion');
+
             this.$formFilters = this.$('#form-assignment-filter');
 
             // overwrite model id attribute
@@ -3074,11 +3080,13 @@ app || (app = {});
                         data.emprendimiento = _this.$searchordenpEntrepreneurship.val();
                         data.email = _this.$searchordenpEmail.val();
                         data.evaluated = _this.$searchordenpEvaluated.val();
+                        data.number_register = _this.$searchordenNumber.val();
                         data.fecha_asignacion = _this.$searchordenpDateAssignment.val();
                         data.fecha_evaluacion = _this.$searchordenpDateEvaluation.val();
                     }
                 },
                 columns: [
+                    { data: 'numero_registro_convocatoria', name: 'numero_registro_convocatoria' },
                     { data: 'nombre_usuario_proyecto', name: 'nombre_usuario_proyecto' },
                     { data: 'nombre_usuario', name: 'nombre_usuario' },
                     { data: 'correo_electronico', name: 'correo_electronico' },
@@ -3087,7 +3095,7 @@ app || (app = {});
                    
                 ],
                 order: [
-                    [ 4, 'desc' ]
+                    [ 0, 'desc' ]
                 ],
                 columnDefs: [
                     {
@@ -3141,6 +3149,7 @@ app || (app = {});
             this.$searchordenpEvaluated.val('');
             this.$searchordenpDateAssignment.val('');
             this.$searchordenpDateEvaluation.val('');
+            this.$searchordenNumber.val('');
 
             this.evaluationsSearchTable.ajax.reload();
         },
@@ -4378,6 +4387,7 @@ app || (app = {});
             this.$searchordenNotified = this.$('#visualizacion');
             this.$searchordenSortby = this.$('#sortby');
             this.$searchordenScoring = this.$('#scoring');
+            this.$searchordenNumber = this.$('#number_register');
 
             this.dataFilter = window.Misc.formToJson(this.$formFilters);
             this.dataFilter.program = this.model.get('codigo_convocatoria');
@@ -4455,10 +4465,11 @@ app || (app = {});
                         data.visualizacion = _this.$searchordenNotified.val();
                         data.sortby = _this.$searchordenSortby.val();
                         data.scoring = _this.$searchordenScoring.val();
+                        data.number_register = _this.$searchordenNumber.val();
                     }
                 },
                 columns: [
-                    { data: 'id_usuario', name: 'id_usuario' },
+                    { data: 'numero_registro_convocatoria', name: 'numero_registro_convocatoria' },
                     { data: 'nombre_entidad', name: 'nombre_entidad' },
                     { data: 'nombre_usuario', name: 'nombre_usuario' },
                     { data: 'correo_electronico', name: 'correo_electronico' },
@@ -4545,6 +4556,7 @@ app || (app = {});
             this.$searchordenNotified.val('');
             this.$searchordenSortby.val('');
             this.$searchordenScoring.val('');
+            this.$searchordenNumber.val('');
 
             this.participantsSearchTable.ajax.reload();
         },
