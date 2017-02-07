@@ -78,6 +78,7 @@ app || (app = {});
             this.$searchordenNotified = this.$('#visualizacion');
             this.$searchordenSortby = this.$('#sortby');
             this.$searchordenScoring = this.$('#scoring');
+            this.$searchordenNumber = this.$('#number_register');
 
             this.dataFilter = window.Misc.formToJson(this.$formFilters);
             this.dataFilter.program = this.model.get('codigo_convocatoria');
@@ -155,10 +156,11 @@ app || (app = {});
                         data.visualizacion = _this.$searchordenNotified.val();
                         data.sortby = _this.$searchordenSortby.val();
                         data.scoring = _this.$searchordenScoring.val();
+                        data.number_register = _this.$searchordenNumber.val();
                     }
                 },
                 columns: [
-                    { data: 'id_usuario', name: 'id_usuario' },
+                    { data: 'numero_registro_convocatoria', name: 'numero_registro_convocatoria' },
                     { data: 'nombre_entidad', name: 'nombre_entidad' },
                     { data: 'nombre_usuario', name: 'nombre_usuario' },
                     { data: 'correo_electronico', name: 'correo_electronico' },
@@ -245,6 +247,7 @@ app || (app = {});
             this.$searchordenNotified.val('');
             this.$searchordenSortby.val('');
             this.$searchordenScoring.val('');
+            this.$searchordenNumber.val('');
 
             this.participantsSearchTable.ajax.reload();
         },

@@ -106,31 +106,35 @@ class FaseUsuarioController extends Controller
 
             DB::beginTransaction();
             try {
-
                 // Decrypt src-params
                 list($codigo_registro_fase_usuario) = TuProyecto::decryptSrcParams($id);
                 if(!$codigo_registro_fase_usuario || !is_numeric($codigo_registro_fase_usuario)) {
-                    abort(403);
+                    DB::rollback();
+                    return response()->json(['success' => false, 'errors' => 'El código de registro fase no es un número ']);
                 }
 
                 $registerPhase = RegistroFaseUsuario::find($codigo_registro_fase_usuario);
                 if(!$registerPhase instanceof RegistroFaseUsuario) {
-                    abort(404);
+                    DB::rollback();
+                    return response()->json(['success' => false, 'errors' => 'El código de registro fase no se encuentra en el sistema ']);
                 }
 
                 $dataUser = Usuario::getUserByEntity($registerPhase->codigo_usuario);
                 if(!$dataUser instanceof Usuario) {
-                    abort(404);
+                    DB::rollback();
+                    return response()->json(['success' => false, 'errors' => 'La entidad no pertenece a un usuario registrado.']);
                 }
 
                 $phase = Fase::find($registerPhase->codigo_fase);
                 if(!$phase instanceof Fase) {
-                    abort(404);
+                    DB::rollback();
+                    return response()->json(['success' => false, 'errors' => 'No se encontro la fase']);
                 }
 
                 $program = Convocatoria::find($phase->codigo_convocatoria);
                 if(!$program instanceof Convocatoria) {
-                    abort(404);
+                    DB::rollback();
+                    return response()->json(['success' => false, 'errors' => 'No se encontro la convocatoria']);
                 }
 
                 // Set turn on-off
@@ -139,7 +143,7 @@ class FaseUsuarioController extends Controller
                 switch ($phase->codigo_fase) {
                     case Fase::getIdPhase('one_challenge'):
 
-                        if($request->total_evaluation <= 50) {
+                        if($request->total_evaluation <= $phase->rango_inferior_evaluacion) {
                             if($request->turn){
                                 $data = [];
                                 $data['_template'] = 'emails.program.notification';
@@ -164,6 +168,7 @@ class FaseUsuarioController extends Controller
                             $register->codigo_usuario = $registerPhase->codigo_usuario;
                             $register->fecha_registro_fase_usuario = $registerPhase->fecha_registro_fase_usuario;
                             $register->hora_registro_fase_usuario = $registerPhase->hora_registro_fase_usuario;
+                            $register->codigo_registro_convocatoria = $registerPhase->codigo_registro_convocatoria;
                             $register->codigo_estado = Estado::getState('active');
                             $register->visualizacion_usuario = false;
                             $register->save();
@@ -179,6 +184,7 @@ class FaseUsuarioController extends Controller
                             $assignment->codigo_registro_fase_usuario = $register->codigo_registro_fase_usuario;
                             $assignment->save();
                         }
+                        $registerPhase->rango_inferior_eval_fase = $phase->rango_inferior_evaluacion;
 
                     break;
 
@@ -187,10 +193,10 @@ class FaseUsuarioController extends Controller
 
                         if(!$evaluation instanceof ResultadoEvaluation) {
                             DB::rollback();
-                            return response()->json(['success' => true, 'errors' => 'El empremdimiento no ha sido evaluado en reto 1.2']);
+                            return response()->json(['success' => true, 'message' => 'El emprendimiento no ha sido evaluado en reto 1.2']);
                         }
 
-                        if($request->total_evaluation >= 60 && $request->total_evaluation <= 85) {
+                        if($request->total_evaluation >= $phase->rango_inferior_evaluacion && $request->total_evaluation <= $phase->rango_superior_evaluacion) {
                             // phase 1.2 complete
                             $registerPhase->codigo_estado = Estado::getState('forward');
 
@@ -201,6 +207,7 @@ class FaseUsuarioController extends Controller
                             $register->fecha_registro_fase_usuario = date('Y-m-d');
                             $register->hora_registro_fase_usuario = date('H:i:s');
                             $register->codigo_estado = Estado::getState('active');
+                            $register->codigo_registro_convocatoria = $registerPhase->codigo_registro_convocatoria;
                             $register->visualizacion_usuario = false;
                             $register->save();
                         }
@@ -221,7 +228,9 @@ class FaseUsuarioController extends Controller
                         $onePhase->save();
 
                         $registerPhase->visualizacion_usuario = true;
-
+                        $registerPhase->rango_inferior_eval_fase = $phase->rango_inferior_evaluacion;
+                        $registerPhase->rango_superior_eval_fase = $phase->rango_superior_evaluacion;
+                        
                     break;
 
                     case Fase::getIdPhase('two_challenge'):

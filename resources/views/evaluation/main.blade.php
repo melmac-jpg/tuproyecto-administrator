@@ -50,7 +50,11 @@
 					  	<div class="well">
 			                {!! Form::open(array('route' => null,'id' => 'form-assignment-filter', 'class' =>'')) !!}
 				                <div class="row">
-					                <div class="col-md-4 col-sm-12 col-xs-12 form-group">
+				                	<div class="col-md-1 col-sm-12 col-xs-12 form-group">
+								        <label>Aplicación</label>
+			                            <input type="number" name="number_register" id="number_register" class="form-control">
+			                     	</div>
+					                <div class="col-md-3 col-sm-12 col-xs-12 form-group">
 							        	<label>Emprendimiento</label>
 							            <input type="text" id="emprendimiento" name="emprendimiento" class="form-control">
 							        </div>
@@ -92,6 +96,7 @@
 	                        <table id="evaluation-list-search-table" class="table table-striped table-bordered" data-page-length="15">
 	                            <thead>
 	                                <tr>
+			                            <th>Aplicación</th>
 			                            <th>Emprendimiento</th>
 		                                <th>Evaluador</th>
 		                                <th>Correo electronico</th>
@@ -123,8 +128,16 @@
 					<div class="well">
 		                {!! Form::open(array('route' => null,'id' => 'form-list-assignment-filter', 'class' =>'form-horizontal')) !!}
 	                        <div class="row">
+						        <div class="col-md-1 col-sm-12 col-xs-12 form-group">
+								    <label>Aplicación</label>
+			                        <input type="number" name="number_register" id="number_register" class="form-control">
+			                    </div>
+						        <div class="col-md-3 col-sm-12 col-xs-12 form-group">
+						            <label>Emprendimiento</label>
+						            <input type="text" id="emprendimiento" name="emprendimiento" class="form-control">
+						        </div>
 				                <div class="col-md-4 col-sm-12 col-xs-12 form-group">
-						        	<label>Convocatoria (Elige una convocatoria para seleccionar una fase)</label>
+						        	<label>(Elige una convocatoria para seleccionar una fase)</label>
 						            <select name="program" id="program" class="form-control select-program" required data-placeholder="Selecciona una convocatoria" placeholder="Selecciona una convocatoria">
 										<option value="">Selecciona una convocatoria</option>
 										@foreach( App\Models\Core\Convocatoria::getProgramList() as $value)
@@ -139,10 +152,6 @@
 										<option value="">Selecciona una fase</option>
 									</select>
 						         </div>
-						        <div class="col-md-4 col-sm-12 col-xs-12 form-group">
-						            <label>Emprendimiento</label>
-						            <input type="text" id="emprendimiento" name="emprendimiento" class="form-control">
-						        </div>
 		                    </div>
 	                        <div class="col-md-7 col-md-offset-5">
 	                          	<button type="button" class="btn btn-default btn-search btn-sm"> Buscar</button>
@@ -155,9 +164,10 @@
 						<table id="evaluation-search-table" class="table table-striped table-bordered" data-page-length="15">
 							<thead>
 								<tr>
+									<th>Aplicación</th>
+									<th>Emprendimiento</th>
 									<th>Convocatoria</th>
 									<th>Fase</th>
-									<th>Emprendimiento</th>
 									<th>Ver</th>
 								</tr>
 							</thead>

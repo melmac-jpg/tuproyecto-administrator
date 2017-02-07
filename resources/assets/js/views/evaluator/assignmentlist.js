@@ -67,6 +67,7 @@ app || (app = {});
             this.$searchordenpEntrepreneurship = this.$('#emprendimiento');
             this.$searchordenpProgram = this.$('#program');
             this.$searchordenpPhase = this.$('#phase');
+            this.$searchordenNumber = this.$('#number_register');
 
             this.referenceViews();
         },
@@ -117,24 +118,26 @@ app || (app = {});
                 ajax: {
                     url: window.Misc.urlFull( Route.route('evaluacion.asignacion.index') ),
                     data: function( data ) {
+                        data.number_register = _this.$searchordenNumber.val();
                         data.emprendimiento = _this.$searchordenpEntrepreneurship.val();
                         data.program = _this.$searchordenpProgram.val();
                         data.phase = _this.$searchordenpPhase.val();
                     }
                 },
                 columns: [
+                    { data: 'numero_registro_convocatoria', name: 'numero_registro_convocatoria' },
+                    { data: 'nombre_usuario', name: 'nombre_usuario' },
                     { data: 'nombre_convocatoria', name: 'nombre_convocatoria' },
                     { data: 'nombre_fase', name: 'nombre_fase' },
-                    { data: 'nombre_usuario', name: 'nombre_usuario' },
                     { data: 'codigo_registro', name: 'codigo_registro' },
                    
                 ],
                 order: [
-                    [ 1, 'desc' ], [ 2, 'desc' ]
+                    [ 0, 'desc' ]
                 ],
                 columnDefs: [
                     {
-                        targets: [3],
+                        targets: [4],
                         orderable: false,
                         width: '5%',
                         searchable: false, 
@@ -175,6 +178,7 @@ app || (app = {});
             this.$searchordenpEntrepreneurship.val('');
             this.$searchordenpProgram.val('');
             this.$searchordenpPhase.val('');
+            this.$searchordenNumber.val('');
 
             this.assignmentsSearchTable.ajax.reload();
         },

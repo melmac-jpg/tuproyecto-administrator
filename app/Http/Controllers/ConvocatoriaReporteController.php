@@ -33,7 +33,7 @@ class ConvocatoriaReporteController extends Controller
             $program = Convocatoria::find($request->program);
             // Recuperar Usuarios
             $query = RegistroFaseUsuario::query();
-            $query->select('registro_fase_usuario.codigo_usuario', 'fecha_registro_fase_usuario', 'hora_registro_fase_usuario', 'registro_fase_usuario.codigo_fase', 'convocatoria.codigo_convocatoria','codigo_orientacion_convocatoria', 'entity.nombre_usuario as nombre_proyecto', 'entity.identificacion_usuario as nit', 'nombre_clase_emprendimiento',
+            $query->select('registro_fase_usuario.codigo_usuario', 'fecha_registro_fase_usuario', 'hora_registro_fase_usuario', 'registro_fase_usuario.codigo_fase', 'convocatoria.codigo_convocatoria','codigo_orientacion_convocatoria', 'entity.nombre_usuario as nombre_proyecto', 'entity.identificacion_usuario as nit', 'nombre_clase_emprendimiento', 'numero_registro_convocatoria',
 
             // Person data
             DB::raw("(CASE person.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN person.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '') ELSE person.nombre_usuario END) as nombre_usuario"),
@@ -143,6 +143,7 @@ class ConvocatoriaReporteController extends Controller
 
             $query->join('core.clase_emprendimiento_insti', 'entidad.codigo_clase_empre_insti', '=', 'clase_emprendimiento_insti.codigo_clase_empre_insti');
             $query->join('core.clase_emprendimiento', 'clase_emprendimiento_insti.codigo_clase_emprendimiento', '=', 'clase_emprendimiento.codigo_clase_emprendimiento');
+            $query->join('core.registro_convocatoria', 'registro_fase_usuario.codigo_registro_convocatoria', '=', 'registro_convocatoria.codigo_registro_convocatoria');
 
             $query-> where('convocatoria.codigo_convocatoria', $program->codigo_convocatoria);
 
@@ -164,6 +165,10 @@ class ConvocatoriaReporteController extends Controller
 
             if($request->has('emprendimiento')) {
                 $query->whereRaw("entity.nombre_usuario ilike '%".Input::get('emprendimiento')."%'");
+            }
+
+            if($request->has('number_register') ){
+                $query->where('registro_convocatoria.numero_registro_convocatoria', '=', Input::get('number_register'));
             }
 
             if($request->has('sortby') && $request->has('scoring') )
@@ -336,7 +341,7 @@ class ConvocatoriaReporteController extends Controller
             // Prepare header
             $matriz = [];
             $header = [];
-            $header[] = 'Número';
+            $header[] = 'Aplicación';
             $header[] = 'Email';
             $header[] = 'Usuario';
             $header[] = 'Proyecto / Empresa';
@@ -550,7 +555,7 @@ class ConvocatoriaReporteController extends Controller
                 // }
 
                 unset($record);
-                $record[] = $item;
+                $record[] = $usuario->numero_registro_convocatoria;
                 $record[] = $usuario->correo_electronico;
                 $record[] = $usuario->nombre_usuario;
                 $record[] = $usuario->nombre_proyecto;

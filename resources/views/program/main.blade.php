@@ -112,7 +112,7 @@
 									                           <option value="false">No</option>
 										                  </select>
 												        </div>
-							                      		<div class="col-md-4 col-sm-12 col-xs-12 form-group">
+							                      		<div class="col-md-2 col-sm-12 col-xs-12 form-group">
 													        <label>Orden</label>
 													        <select id="sortby" name="sortby" class="form-control" tabindex="-1">
 							                            		<option value="">Selecciona un orden</option>
@@ -123,9 +123,13 @@
 								                            	<option value="<=">Menor igual</option>
 								                           </select>
 													    </div>
+													    <div class="col-md-2 col-sm-12 col-xs-12 form-group">
+													        <label>Scoring</label>
+								                            <input type="number" name="scoring" id="scoring" step="0.5"   class="form-control">
+													    </div>
 													    <div class="col-md-4 col-sm-12 col-xs-12 form-group">
-													            <label>Scoring</label>
-								                           <input type="number" name="scoring" id="scoring" step="0.5"   class="form-control">
+													        <label>Aplicación</label>
+								                           <input type="number" name="number_register" id="number_register" class="form-control">
 								                     	</div>
 								                     	<div class="col-md-4 col-sm-12 col-xs-12 form-group">
 												        	<label>Emprendimiento</label>
