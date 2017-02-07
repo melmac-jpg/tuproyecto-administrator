@@ -3095,7 +3095,7 @@ app || (app = {});
                    
                 ],
                 order: [
-                    [ 0, 'desc' ]
+                    [ 0, 'asc' ]
                 ],
                 columnDefs: [
                     {
@@ -4480,6 +4480,9 @@ app || (app = {});
                     { data: 'codigo_usuario', name: 'codigo_usuario' },
                     { data: 'codigo_registro_fase_usuario', name: 'codigo_registro_fase_usuario' },
                     { data: 'codigo_registro_fase_usuario', name: 'codigo_registro_fase_usuario'}
+                ],
+                order: [
+                    [ 0, 'asc' ]
                 ],
                 columnDefs: [
                     {
