@@ -27,8 +27,15 @@
 					<ul class="nav child_menu">
 						<li><a href="{{ route('convocatoria.index') }}">Convocatorias</a></li>
 						<li><a href="{{ route('evaluacion.index') }}">Evaluaciones</a></li>
-						<li><a href="{{ route('evaluacion.asignacion.index') }}">Asignaciones</a></li> 
-						<li><a href="{{ route('marketplace.index') }}">Marketplace</a></li> 
+						<li><a href="{{ route('evaluacion.asignacion.index') }}">Asignaciones</a></li>
+						<li><a>Marketplace<span class="fa fa-chevron-down"></span></a>
+	                        <ul class="nav child_menu">
+	                            <li class="sub_menu"><a href="{{ route('marketplace.index') }}">Productos</a>
+	                            </li>
+	                            <li><a href="{{ route('marketplace.transacciones.index') }}">Transacciones</a>
+	                            </li>
+	                        </ul>
+                        </li>
 						<!--<li><a href="{{ route('contenido.index') }}">Contenido</a></li>-->
 					</ul>
 				</li>

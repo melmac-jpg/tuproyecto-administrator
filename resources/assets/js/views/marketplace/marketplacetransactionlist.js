@@ -1,0 +1,207 @@
+/**
+* Class MarketplaceTransactionListView extends of Backbone View
+* @author TuProyecto || Desarrolladora : @xindykatalina
+* @link http://TuProyecto.com
+*/
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+
+    app.MarketplaceTransactionListView = Backbone.View.extend({
+
+        el: '#marketplaces-content',
+        template: _.template( ($('#transactions-list-tpl').html() || '') ),
+        events: {
+            'click .btn-search': 'search',
+            'click .btn-clear': 'clear',
+            'click .data-export': 'onFilterExport'
+        },
+        parameters: {
+            dataFilter: {}
+        },
+
+        /**
+        * Constructor Method
+        */
+        initialize : function(opts) {
+            _.bindAll(this, 'beforeRender', 'render', 'afterRender');
+
+            // extends parameters
+            if( opts.parameters !== undefined && _.isObject(opts.parameters) )
+                this.parameters = $.extend({}, this.parameters, opts.parameters);
+
+            //Init Attribute
+
+            var _this = this;
+            this.render = _.wrap(this.render, function(render) {
+
+                _this.trigger('beforeRender');
+
+                render();
+
+                _this.trigger('afterRender');
+
+                return _this;
+            });
+
+            // Events Listener
+
+            // Events Listener custome
+            this.on( 'beforeRender', this.beforeRender );
+            this.on( 'afterRender', this.afterRender );
+
+        },
+
+        /*
+        * Render View Element
+        */
+        render: function() {
+
+            var attributes = {};
+            this.$el.html( this.template(attributes) );
+
+            // Initialize attributes
+            this.$productsSearchTable = this.$('#transactions-search-table');
+            this.$searchordenpCategory = this.$('#category');
+            this.$searchordenpNameProduct = this.$('#name_product');
+            this.$searchordenpState = this.$('#state');
+            this.$searchordenNumber = this.$('#number_register');
+
+            this.$formFilters = this.$('#form-transactions-filter');
+
+            // overwrite model id attribute
+            this.referenceViews();
+        },
+
+        /**
+        * Fires before of run render function
+        */
+        beforeRender: function () {
+            //
+        },
+
+        /**
+        * Fires before of run render function
+        */
+        afterRender: function () {
+
+            this.ready();
+        },
+
+        /**
+        * fires libraries js
+        */
+        ready: function () {
+
+            var _this = this;
+
+            // reload plugins
+            if(typeof window.initComponent.select2Trigger == 'function' )
+                window.initComponent.select2Trigger();
+
+            if( typeof(window.initComponent.datepickerTrigger) == 'function')
+                window.initComponent.datepickerTrigger();
+        },
+
+        /**
+        * reference to views
+        */
+        referenceViews: function () {
+
+            var _this = this;
+            this.productsSearchTable = this.$productsSearchTable.DataTable({
+                dom:"<'row'<'col-sm-5'i><'col-sm-7'p>>" +
+                    "<'row'<'col-sm-12'tr>>" +
+                    "<'row'<'col-sm-5'i><'col-sm-7'p>>",
+                processing: true,
+                serverSide: true,
+                language: window.Misc.dataTableES(),
+                ajax: {
+                    url: window.Misc.urlFull( Route.route('marketplace.transacciones.index') ),
+                    data: function( data ) {
+                        data.number_register = _this.$searchordenNumber.val();
+                        data.category = _this.$searchordenpCategory.val();
+                        data.name_product = _this.$searchordenpNameProduct.val();
+                        data.state = _this.$searchordenpState.val();
+                    }
+                },
+                columns: [
+                    { data: 'codigo_compra', name: 'codigo_compra' },
+                    { data: 'nombre_comprador', name: 'nombre_comprador' },
+                    { data: 'nombre_vendedor', name: 'nombre_vendedor' },
+                    { data: 'nombre_producto', name: 'nombre_producto' },
+                    { data: 'codigo_acuerdo_compra', name: 'codigo_acuerdo_compra' },
+                   
+                ],
+                order: [
+                    [ 0, 'desc' ]
+                ],
+                columnDefs: [
+                    {
+                        targets: [4],
+                        width: '5%',
+                        render: function ( data, type, full, row ) {
+                            if(full.codigo_acuerdo_compra !== null){
+                                return '<a href="' + window.Misc.urlFull(Route.route('marketplace.transacciones.acuerdo.show', {'acuerdo': full.codigo_acuerdo_compra})) + '" title="Acuerdo" class="btn btn-default btn-xs" target="_blank"><i class="fa fa-file-text-o"></i></a>';                               
+                            }else{
+                                return '';
+                            }    
+                        }
+                    }
+                ]
+            });
+        },
+
+        /**
+        * Load spinner on the request
+        */
+        loadSpinner: function () {
+             window.Misc.setSpinner( this.$el );
+        },
+
+        /**
+        * response of the server
+        */
+        responseServer: function ( model, resp, opts ) {
+
+            window.Misc.removeSpinner({
+                'wrap': this.$el,
+                'direct': true
+            });
+        },
+
+        search: function(e) {
+            e.preventDefault();
+            this.productsSearchTable.ajax.reload();
+        },
+
+        clear: function(e) {
+            e.preventDefault();
+
+            this.$searchordenpCategory.val('');
+            this.$searchordenpNameProduct.val('');
+            this.$searchordenpState.val('');         
+            this.$searchordenNumber.val('');
+
+            this.productsSearchTable.ajax.reload();
+        },
+
+        /**
+        * on filter export
+        */
+        onFilterExport: function (e) {
+
+            e.preventDefault();
+            data = window.Misc.formToJson(this.$formFilters);
+            window.Misc.redirect( window.Misc.urlFull( Route.route( 'marketplace.exportar', data) ) );
+        }
+   });
+
+})(jQuery, this, this.document);
+
+
+
+
+

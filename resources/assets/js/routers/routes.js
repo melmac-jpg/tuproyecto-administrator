@@ -21,7 +21,9 @@ app || (app = {});
             'evaluacion/asignacion': 'getAssignmentMain',
             'evaluacion/asignacion/:asignacion': 'getAssignment',
             'evaluacion/:evaluacion(?*queryString)': 'getEvaluation',
-            'marketplace(/)': 'getProductMain'
+            'marketplace(/)': 'getProductMain',
+            'marketplace/transacciones(/)': 'getTransactionsMain',
+            'marketplace/transacciones/acuerdo/:acuerdo': 'getAgreement'
         },
 
         /**
@@ -262,6 +264,44 @@ app || (app = {});
 
             this.assignmentDetailView = new app.AssignmentDetailView({ model: this.evaluationAssignmentModel, parameters: '' });
             this.evaluationAssignmentModel.fetch();
+        },
+
+        /**
+        * get Transactions for marketplace
+        */
+        getTransactionsMain : function() {
+
+            if ( this.marketplaceTransactionListView instanceof Backbone.View ){
+                this.marketplaceTransactionListView.stopListening();
+                this.marketplaceTransactionListView.undelegateEvents();
+            }
+
+            this.marketplaceTransactionListView = new app.MarketplaceTransactionListView( {parameters: ''} );
+
+            // Render list transactions
+            this.marketplaceTransactionListView.render();
+        },
+
+        /**
+        * show view in DetailAgreement
+        * @param String show
+        */
+        getAgreement: function (agreement) {
+            var parameters = {
+                dataFilter: {}
+            };
+
+            this.agreementModel = new app.AgreementModel();
+            this.agreementModel.idAttribute = 'codigo_acuerdo_compra';
+            this.agreementModel.set( {'codigo_acuerdo_compra': agreement}, {'silent':true} );
+
+            if ( this.agreementView instanceof Backbone.View ){
+                this.agreementView.stopListening();
+                this.agreementView.undelegateEvents();
+            }
+
+            this.agreementView = new app.AgreementView({ model: this.agreementModel, parameters: parameters });
+            this.agreementModel.fetch();
         }
 
     }) );

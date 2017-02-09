@@ -85,7 +85,12 @@ Route::group(['middleware' => 'auth'], function()
 	| Prefix Marketplace
 	*/
 	Route::group(['prefix' => 'marketplace'], function()
-	{
+	{	
+		Route::group(['prefix' => 'transacciones'], function()
+		{
+			Route::resource('acuerdo', 'AcuerdoCompraController', ['only' => ['index', 'show']]);
+		});
+		Route::resource('transacciones', 'TransaccionController', ['only' => ['index']]);
 		Route::get('exportar', ['as' => 'marketplace.exportar', 'uses' => 'ProductoController@exportar']);
 	});
 	Route::resource('marketplace', 'ProductoController', ['only' => ['index']]);

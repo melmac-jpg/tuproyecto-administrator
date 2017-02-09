@@ -263,6 +263,8 @@ class AsignacionJuradoController extends Controller
 
             $query->where('fase.codigo_evaluacion_emprendimiento', $request->evaluation);
             $query->whereIn('asignacion_jurado.codigo_estado', [Estado::getState('active'), Estado::getState('evaluated')]);
+            $query->orderBy('numero_registro_convocatoria','asc');
+
             $usuarios = $query->get();
 
             // Prepare header
