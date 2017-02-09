@@ -1,0 +1,100 @@
+<?php
+
+namespace App\Models\Core;
+
+use Illuminate\Database\Eloquent\Model;
+
+use Datatables;
+
+Use TuProyecto;
+
+Use DB, Input;
+
+use App\Models\Seguridad\Usuario;
+
+class Compra extends Model
+{
+    /**
+	 * The database table used by the model.
+	 *
+	 * @var string
+	 */
+	protected $table = 'core.compra';
+
+	protected $primaryKey = 'codigo_compra';
+
+	public $timestamps = false;
+
+	public static function getDataPurchases() {
+
+		$query = Compra::query();
+		$query->select('compra.codigo_compra','nombre_producto',
+			DB::raw("(CASE buyer.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN buyer.nombre_usuario || ' ' || COALESCE(pbuyer.primer_apellido_persona, '') || ' ' || COALESCE(pbuyer.segundo_apellido_persona, '') ELSE buyer.nombre_usuario END) as nombre_comprador"),
+			DB::raw("(CASE seller.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN seller.nombre_usuario || ' ' || COALESCE(pseller.primer_apellido_persona, '') || ' ' || COALESCE(pseller.segundo_apellido_persona, '') ELSE seller.nombre_usuario END) as nombre_vendedor"), 'acuerdo_compra.codigo_acuerdo_compra'
+			);
+
+		$query->join('core.estado', 'compra.codigo_estado', '=', 'estado.codigo_estado');
+		$query->join('core.producto', 'compra.codigo_producto', '=', 'producto.codigo_producto');
+
+		// Users buy and sell
+		$query->join('seguridad.usuario as buyer', 'compra.codigo_usuario', '=', 'buyer.codigo_usuario');
+		$query->leftJoin('core.persona as pbuyer', 'buyer.codigo_usuario', '=', 'pbuyer.codigo_usuario');
+		
+		$query->join('seguridad.usuario as seller', 'compra.seg_codigo_usuario', '=', 'seller.codigo_usuario');
+		$query->leftJoin('core.persona as pseller', 'seller.codigo_usuario', '=', 'pseller.codigo_usuario');
+
+
+		$query->leftJoin('core.producto_entidad', 'producto.codigo_producto', '=', 'producto_entidad.codigo_producto');
+		$query->leftJoin('core.entidad', 'producto_entidad.codigo_usuario', '=', 'entidad.codigo_usuario');
+		$query->leftJoin('seguridad.usuario as entity', 'entidad.codigo_usuario', '=', 'entity.codigo_usuario');
+
+
+      	$query->join('core.producto_institucion', function($join) {
+       		$join->on('producto.codigo_producto', '=', 'producto_institucion.codigo_producto')
+				->where('producto_institucion.codigo_institucion', '=', session('institution')->codigo_institucion)
+				->where('producto_institucion.codigo_estado', '=', Estado::getState('active'));
+      	});
+
+      	$query->join('core.categoria_producto_insti', function($join) {
+            $join->on('producto.codigo_categoria_prod_insti', '=', 'categoria_producto_insti.codigo_categoria_prod_insti')
+                ->where('categoria_producto_insti.codigo_institucion', '=', session('institution')->codigo_institucion)
+                ->where('categoria_producto_insti.codigo_estado', '=', Estado::getState('active'));
+        });
+
+        $query->join('core.categoria_producto', 'categoria_producto_insti.codigo_categoria_producto', '=', 'categoria_producto.codigo_categoria_producto');
+
+		$query->join('core.clase_emprendimiento_insti', function($join) {
+            $join->on('entidad.codigo_clase_empre_insti', '=', 'clase_emprendimiento_insti.codigo_clase_empre_insti')
+                ->where('clase_emprendimiento_insti.codigo_institucion', '=', session('institution')->codigo_institucion)
+                ->where('clase_emprendimiento_insti.codigo_estado', '=', Estado::getState('active'));
+        });
+
+        $query->leftJoin('core.clase_emprendimiento', 'clase_emprendimiento_insti.codigo_clase_emprendimiento', '=', 'clase_emprendimiento.codigo_clase_emprendimiento');
+
+        $query->leftJoin('core.acuerdo_compra', 'compra.codigo_compra', '=', 'acuerdo_compra.codigo_compra');
+
+        if(Input::has('name_product')) {
+            $query->whereRaw("nombre_producto ilike '%".trim(Input::get('name_product'))."%'");
+        }
+
+		if(Input::has('category')){
+			$query->where('categoria_producto_insti.codigo_categoria_prod_insti', Input::get('category'));
+		}
+
+		if(Input::has('state')){
+			$query->where('producto.codigo_estado', Input::get('state'));
+		}
+
+		if(Input::has('number_register') ){
+            $query->where('compra.codigo_compra', '=', Input::get('number_register'));
+        }
+		
+		return Datatables::of($query)
+            ->addColumn('codigo_acuerdo_compra', function ($data) {
+                if($data->codigo_acuerdo_compra != null){	
+                	return TuProyecto::encryptSrcParams([$data->codigo_acuerdo_compra]);
+                }	
+            })
+        ->make(true);        
+	}
+}
