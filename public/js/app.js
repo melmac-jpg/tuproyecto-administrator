@@ -1446,63 +1446,6 @@ app || (app = {});
 
 })(jQuery, this, this.document);
 
-var utilList = { 
-	store : function(url, data, layer){
-		$.ajax({
-            type: 'POST',
-            cache: false,
-            dataType: 'json',
-            data: data,
-            url : url,
-            beforeSend: function() { 
-            	$('#loading-app').modal('show')                                   
-            },
-            success: function(data) {
-                $('#loading-app').modal('hide')
-                if(data.success == true) {
-                    $("#"+layer).empty().append(data.list);
-                    $("#"+layer).show();
-                }else{
-                	$('#error-app').modal('show');                      
-                	$("#error-app-label").empty().html(data.error+" - Consulte al administrador.");               
-                }
-            },
-            error: function(xhr, textStatus, thrownError) {
-                $('#loading-app').modal('hide');
-                $('#error-app').modal('show');                      
-                $("#error-app-label").empty().html("No hay respuesta del servidor - Consulte al administrador.");               
-            }
-        });	
-	},
-    remove : function(url, data, layer){
-        $.ajax({
-            type: 'POST',
-            cache: false,
-            dataType: 'json',
-            data: data,
-            url : url,
-            beforeSend: function() { 
-                $('#loading-app').modal('show')                                   
-            },
-            success: function(data) {
-                $('#loading-app').modal('hide')
-                if(data.success == true) {
-                    $("#"+layer).empty().append(data.list);
-                    $("#"+layer).show();
-                }else{
-                    $('#error-app').modal('show');                      
-                    $("#error-app-label").empty().html(data.error+" - Consulte al administrador.");               
-                }
-            },
-            error: function(xhr, textStatus, thrownError) {
-                $('#loading-app').modal('hide');
-                $('#error-app').modal('show');                      
-                $("#error-app-label").empty().html("No hay respuesta del servidor - Consulte al administrador.");               
-            }
-        });
-    }
-}
-
 /**
 * Class WysiwygView extends of Backbone View
 * @author TuProyecto || Desarrollador : @xindykatalina
@@ -2999,7 +2942,7 @@ app || (app = {});
             'click .data-export': 'onFilterExport'
         },
         parameters: {
-            dataFilter: {},  
+            dataFilter: {},
             tab: 'general'
         },
 
@@ -3095,7 +3038,7 @@ app || (app = {});
 
             // reload plugins
             if(typeof window.initComponent.select2Trigger == 'function' )
-                window.initComponent.select2Trigger(); 
+                window.initComponent.select2Trigger();
 
             if( typeof(window.initComponent.datepickerTrigger) == 'function')
                 window.initComponent.datepickerTrigger();
@@ -3105,7 +3048,6 @@ app || (app = {});
         * reference to views
         */
         referenceViews: function () {
-
             var _this = this;
             this.evaluationsSearchTable = this.$evaluationsSearchTable.DataTable({
                 dom:"<'row'<'col-sm-5'i><'col-sm-7'p>>" +
@@ -3133,22 +3075,40 @@ app || (app = {});
                     { data: 'correo_electronico', name: 'correo_electronico' },
                     { data: 'fecha_asignacion_jurado', name: 'fecha_asignacion_jurado' },
                     { data: 'fecha_resultado_evaluacion', name: 'fecha_resultado_evaluacion' },
-                   
+                    { data: 'puntaje_total_eval_emprendi', name: 'puntaje_total_eval_emprendi' }
                 ],
                 order: [
                     [ 0, 'asc' ]
                 ],
                 columnDefs: [
                     {
+                        targets: 0,
+                        width: '10%'
+                    },
+                    {
+                        targets: 2,
+                        render: function ( data, type, full, row ) {
+                            return data + ' <br>' + full.correo_electronico;
+                        }
+                    },
+                    {
+                        targets: 3,
+                        visible: false
+                    },
+                    {
                         targets: [4],
                         width: '10%',
                         render: function ( data, type, full, row ) {
                             if(full.fecha_resultado_evaluacion !== null){
-                                return data + ' - ' + full.hora_resultado_evaluacion ;                                
+                                return data + ' ' + full.hora_resultado_evaluacion ;
                             }else{
                                 return '';
-                            }    
+                            }
                         }
+                    },
+                    {
+                        targets: [5,6],
+                        width: '10%'
                     }
                 ],
                 fnRowCallback: function( row, data ) {
@@ -3324,7 +3284,7 @@ app || (app = {});
                 ajax: {
                     url: window.Misc.urlFull( Route.route('evaluacion.index') ),
                     data: function( data ) {
-                        // 
+                        //
                     }
                 },
                 columns: [
@@ -3333,13 +3293,13 @@ app || (app = {});
                     { data: 'contador_asignados', name: 'contador_asignados' },
                     { data: 'contador_evaluados', name: 'contador_evaluados' },
                     { data: 'pendientes', name: 'pendientes' },
-                   
+
                 ],
                 order: [
                     [ 1, 'desc' ], [ 2, 'desc' ]
                 ],
                 columnDefs: [
-                    {   
+                    {
                         targets: [0],
                         width: '30%',
                         searchable: false,

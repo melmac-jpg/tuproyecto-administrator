@@ -100,15 +100,16 @@
 			                            <th>Emprendimiento</th>
 		                                <th>Evaluador</th>
 		                                <th>Correo electronico</th>
-		                                <th>Fecha asignación</th>
-		                                <th>Fecha evaluación</th>
+		                                <th nowrap="nowrap">Fecha asignación</th>
+		                                <th nowrap="nowrap">Fecha evaluación</th>
+		                                <th>Puntaje</th>
 	                                </tr>
 	                            </thead>
 								<tbody >
 									<!-- Render view  -->
 								</tbody>
 	                        </table>
-	                    </div>    
+	                    </div>
                         <!-- end evaluations -->
 	                </div>
 	           </div>
@@ -175,7 +176,7 @@
 								<!-- Render view  -->
 							</tbody>
 						</table>
-					</div>	
+					</div>
 				</div>
 			</div>
 		</div>

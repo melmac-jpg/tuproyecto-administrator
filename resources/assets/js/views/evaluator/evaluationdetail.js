@@ -19,7 +19,7 @@ app || (app = {});
             'click .data-export': 'onFilterExport'
         },
         parameters: {
-            dataFilter: {},  
+            dataFilter: {},
             tab: 'general'
         },
 
@@ -115,7 +115,7 @@ app || (app = {});
 
             // reload plugins
             if(typeof window.initComponent.select2Trigger == 'function' )
-                window.initComponent.select2Trigger(); 
+                window.initComponent.select2Trigger();
 
             if( typeof(window.initComponent.datepickerTrigger) == 'function')
                 window.initComponent.datepickerTrigger();
@@ -125,7 +125,6 @@ app || (app = {});
         * reference to views
         */
         referenceViews: function () {
-
             var _this = this;
             this.evaluationsSearchTable = this.$evaluationsSearchTable.DataTable({
                 dom:"<'row'<'col-sm-5'i><'col-sm-7'p>>" +
@@ -153,22 +152,40 @@ app || (app = {});
                     { data: 'correo_electronico', name: 'correo_electronico' },
                     { data: 'fecha_asignacion_jurado', name: 'fecha_asignacion_jurado' },
                     { data: 'fecha_resultado_evaluacion', name: 'fecha_resultado_evaluacion' },
-                   
+                    { data: 'puntaje_total_eval_emprendi', name: 'puntaje_total_eval_emprendi' }
                 ],
                 order: [
                     [ 0, 'asc' ]
                 ],
                 columnDefs: [
                     {
+                        targets: 0,
+                        width: '10%'
+                    },
+                    {
+                        targets: 2,
+                        render: function ( data, type, full, row ) {
+                            return data + ' <br>' + full.correo_electronico;
+                        }
+                    },
+                    {
+                        targets: 3,
+                        visible: false
+                    },
+                    {
                         targets: [4],
                         width: '10%',
                         render: function ( data, type, full, row ) {
                             if(full.fecha_resultado_evaluacion !== null){
-                                return data + ' - ' + full.hora_resultado_evaluacion ;                                
+                                return data + ' ' + full.hora_resultado_evaluacion ;
                             }else{
                                 return '';
-                            }    
+                            }
                         }
+                    },
+                    {
+                        targets: [5,6],
+                        width: '10%'
                     }
                 ],
                 fnRowCallback: function( row, data ) {
