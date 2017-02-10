@@ -172,6 +172,85 @@ app || (app = {});
 })(this, this.document);
 
 /**
+* Class DiscussionCommentModel of Backbone Model
+* @author TuProyecto || Desarrollador : @xindykatalina
+* @link http://TuProyecto.com
+*/
+
+//Global App Backbone
+app || (app = {});
+
+(function (window, document, undefined) {
+
+    app.DiscussionCommentModel = Backbone.Model.extend({
+
+        urlRoot: function () {
+            return window.Misc.urlFull( Route.route('discusion.comentario.index') );
+        },
+        idAttribute: 'codigo_comentario',
+        defaults: {
+            'codigo_discucion': 0,
+            'texto_comentario': '',
+            'imagen_usuario': '',
+            'nickname_usuario': '',
+            'contador_like': 0,            
+            'fecha_comentario': '',
+            'hora_comentario': '',
+            'srcparams': '',
+            'nombre_usuario': '',
+            'owner': false,
+            'id_comentario': 0,
+            'url_profile': ''
+        },
+
+        /**
+        * Constructor Method
+        */
+        initialize: function(attrs, opts){
+
+        },
+    });
+
+})(this, this.document);
+
+/**
+* Class DiscussionSaleAgreementModel extends of Backbone Model
+* @author TuProyecto || Desarrollador : @krobing
+* @link http://TuProyecto.com
+*/
+
+//Global App Backbone
+app || (app = {});
+
+(function (window, document, undefined) {
+
+    app.DiscussionSaleAgreementModel = Backbone.Model.extend({
+
+        urlRoot: function () {
+            return window.Misc.urlFull( Route.route('marketplace.transacciones.discusion.index') );
+        },
+        idAttribute: 'codigo_discucion',
+        defaults: {
+            'id_discucion': 0,
+            'codigo_estado': 0,
+            'codigo_usuario': 0,
+            'texto_discucion': '',
+            'contador_comentarios_discucion': 0,
+            'contador_like': 0,
+            'nickname_usuario': '',
+            'imagen_usuario': '',
+            'nombre_usuario': '',
+            'fecha_discusion': '',
+            'srcparams': '',
+            'url_profile': '',
+            'origin': '',
+            'url_discusion': ''
+        }
+    });
+
+})(this, this.document);
+
+/**
 * Class DocumenterModel of Backbone Model
 * @author TuProyecto || Desarrollador : @xindykatalina
 * @link http://TuProyecto.com
@@ -779,6 +858,126 @@ app || (app = {});
         */
         initialize : function(){
         }
+   });
+
+})(this, this.document);
+
+/**
+* Class DiscussionCommentsList extend of Backbone Collection
+* @author TuProyecto || Desarrollador : @xindykatalina
+* @link http://TuProyecto.com
+*/
+
+//Global App Backbone
+app || (app = {});
+
+(function (window, document, undefined) {
+
+	app.DiscussionCommentsList = Backbone.PageableCollection.extend({
+
+		mode: 'server',
+		url: function (){
+		   return window.Misc.urlFull( Route.route('discusion.comentario.index') );
+		},
+		model: app.DiscussionCommentModel,
+
+		state: {
+			firstPage: 0,
+			pageSize: 15 //number of records to show by page
+		},
+
+		queryParams: {
+			totalPages: null,
+			totalRecords: null,
+			pageSize: "limit",
+			currentPage: null,
+			offset: function () { return this.state.currentPage * this.state.pageSize; }
+		},
+
+		/**
+		* Constructor Method
+		*/
+		initialize : function(){
+		},
+
+		/**
+		* order by
+		*/
+		comparator: function(){
+			// ordenamos por el atributo nombre
+			// return cliente.get('nombre');
+		},
+
+		/**
+		* parse state of the paginator collection
+		*/
+		parseState: function (resp, queryParams, state, options) {
+			return {totalRecords: resp.total_entries};
+		},
+
+		/**
+		* Return all the posts
+		* @param Object resp, response of the server
+		*/
+		parseRecords: function (resp) {
+			return resp.items;
+		}
+   });
+
+})(this, this.document);
+
+/**
+* Class DiscussionSaleAgreementList extends of Backbone Collection
+* @author TuProyecto || Desarrollador : @krobing
+* @link http://TuProyecto.com
+*/
+
+//Global App Backbone
+app || (app = {});
+
+(function (window, document, undefined) {
+
+	app.DiscussionSaleAgreementList = Backbone.PageableCollection.extend({
+
+		mode: 'server',
+		url: function (){
+		   return window.Misc.urlFull( Route.route('marketplace.transacciones.discusion.index') );
+		},
+		model: app.DiscussionSaleAgreementModel,
+
+		state: {
+			firstPage: 0,
+			pageSize: 15 //number of records to show by page
+		},
+
+		queryParams: {
+			totalPages: null,
+			totalRecords: null,
+			pageSize: "limit",
+			currentPage: null,
+			offset: function () { return this.state.currentPage * this.state.pageSize; }
+		},
+
+		/**
+		* Constructor Method
+		*/
+		initialize : function(){
+		},
+
+		/**
+		* parse state of the paginator collection
+		*/
+		parseState: function (resp, queryParams, state, options) {
+			return {totalRecords: resp.total_entries};
+		},
+
+		/**
+		* Return all the posts
+		* @param Object resp, response of the server
+		*/
+		parseRecords: function (resp) {
+			return resp.items;
+		}
    });
 
 })(this, this.document);
@@ -1996,6 +2195,1056 @@ app || (app = {});
             this.mentorModel.save( data, {patch: true, wait: true} );
         }
 
+   });
+
+})(jQuery, this, this.document);
+
+/**
+* Class DiscussionView of Backbone View
+* @author TuProyecto || Desarrollador : @xindykatalina
+* @link http://TuProyecto.com
+*/
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+
+    app.DiscussionView = Backbone.View.extend({
+        el: '#discussion-content',
+        tagName: 'article',
+        className: 'discussion-post-box',
+        template: _.template( ($('#discussion-tpl').html() || '') ),
+        templateComments: _.template( ($('#discussion-item-tpl').html() || '') ),
+        events: {
+            'submit .form-comment-discussion': 'onStoreComment',
+            'click .discussion-post-hide': 'onHide',
+            'click .post-footer-box .show-user-likes': 'onShowUserLikes'
+        },
+        parameters: {
+            //
+        },
+
+        /**
+        * Constructor Method
+        */
+        initialize : function(opts){
+
+            _.bindAll(this, 'beforeRender', 'render', 'afterRender');
+
+            // Extend options parameters
+            if( opts.parameters !== undefined && _.isObject(opts.parameters) ){
+                this.parameters = _.extend({}, this.parameters, opts.parameters);
+            }
+
+            //Init Attributes
+            this.$wrapperPosts = $('#wrapper-posts-discussion');
+            this.collectionComments = new app.DiscussionCommentsList();
+            this.discussionParticipantsList = new app.DiscussionParticipantsList();
+            this.likeList = new app.LikeList();
+            this.$modalBase = $('#modal-base-tp');
+
+            var _this = this;
+            this.render = _.wrap(this.render, function(render) {
+
+                _this.trigger('beforeRender');
+
+                render();
+
+                _this.trigger('afterRender');
+
+                return _this;
+            });
+
+            this.configAlert = {
+                'wrapper': '#main-wrap',
+                'closeTime': 6000,
+                'speedOpen': 500,
+                'speedClose': 500
+            };
+            // Events Listener
+            this.listenTo( this.model, 'change:id_discucion', this.render );
+            this.listenTo( this.model, "change:contador_comentarios_discucion", this.incrementComments );
+            this.listenTo( this.model, 'destroy', this.remove );
+            this.listenTo( this.model, 'sync', this.responseServer );
+            this.listenTo( this.collectionComments, 'add', this.countNewComment );
+
+            // Events Listener custome
+            this.on( 'beforeRender', this.beforeRender );
+            this.on( 'afterRender', this.afterRender );
+        },
+
+        /*
+        * Render View Element
+        */
+        render: function () {
+
+            this.attributes = this.model.toJSON();
+
+            this.$el.html( this.template(this.attributes ) )
+
+            // link show more
+            window.Misc.showMore({'container': this.$containerMore, 'maxlen': 260});
+
+            // overwrite model id attribute
+            if( this.model.changed.id_discucion !== undefined ) {
+                // Overwrite id attribute of the model
+                this.model.idAttribute = 'codigo_discucion';
+                this.model.set( {'codigo_discucion': this.model.get('codigo_discucion')}, {'silent':true} );
+
+                // reference to views
+                this.renderDiscussionComments();
+                this.referenceViews();
+            }
+        },
+
+        /**
+        * Fires before of run render function
+        */
+        beforeRender: function () {
+            //
+        },
+
+        /**
+        * Fires before of run render function
+        */
+        afterRender: function () {
+            this.ready();
+        },
+
+        /**
+        * fires libraries js
+        */
+        ready: function () {
+
+            var _this = this;
+
+            // trigger libraries
+            if( _.has($.fn, 'foundation') ) {
+            	$(document).foundation('abide', 'reflow');
+            }
+
+            // reload plugins
+            if( typeof window.initComponent.initConfigForm == 'function' )
+            	window.initComponent.initConfigForm();
+        },
+
+        /**
+        * Reference to views
+        */
+        referenceViews: function () {
+
+            this.$wrapperParticipants = this.$('#participant-discussion');
+            this.$formComment = this.$('.form-comment-discussion');
+            this.$commentsList = this.$('.comments-discussion-list');
+            this.$dataCountComments = this.$('.data-count-comments');
+            this.$containerMore = this.$('.container-more');
+            this.$likeLink = this.$('.post-footer-box .TPlikelink');
+
+            this.$countLikes = this.$('.post-footer-box .data-count-likes');
+
+            this.$el.find('.discussion-comments-box').slideToggle(100);
+            this.$el.find('.comments-discussion-list').slideToggle(100);
+
+            // instance of user participants discussion view
+            this.discussionParticipantsListView = new app.DiscussionParticipantsListView({
+                el: this.$wrapperParticipants,
+                collection: this.discussionParticipantsList,
+                parameters: {
+                    'discussion': this.model.get('codigo_discucion')
+                }
+            });
+
+            //to render like link for post
+            this.likeLinkView = new app.LikeView({
+                el: this.$likeLink,
+                collection: this.likeList,
+                attributes: {
+                    'data-srcparams': this.model.get('srcparams')
+                }
+            });
+            this.likeLinkView.$countLikes = this.$countLikes;
+
+            // to render view of the comment list
+            this.viewComments = new app.DiscussionCommentListView({
+                el: this.$commentsList,
+                collection: this.collectionComments,
+                parameters: {
+                    fecha_discusion: this.model.get('fecha_discusion'),
+                    unique_view: true,
+                    dataFilter: {
+                        'codigo_discucion': this.model.get('codigo_discucion')
+                    }
+                }
+            });
+
+            if( !this.collectionComments.length ){
+                this.viewComments.render();
+                this.viewComments.trigger('getdata');
+                return;
+            }
+        },
+
+        /*
+        * Remove View Element
+        */
+        remove: function(){
+
+            var _this = this;
+            this.$el.fadeOut('normal', function (){
+                _this.$el.remove();
+            });
+            url = document.url + this.attributes['origin']['url_origen'];
+            return window.Misc.redirect(url);
+        },
+
+        /**
+        * Load spinner on the request
+        */
+        loadSpinner: function () {
+
+            window.Misc.setSpinner( this.$el );
+        },
+
+        /**
+        * response of the server
+        */
+        responseServer: function ( model, resp, opts) {
+
+            window.Misc.removeSpinner({
+                'wrap': this.$el,
+                'direct': true
+            });
+        },
+
+        /**
+        * hides discussion post
+        */
+        onHide: function (e) {
+            e.preventDefault();
+
+            var _this = this,
+            	cancelConfirm = new app.ConfirmWindow({
+            		model: this.model,
+	                parameters: {
+	                    template: _.template($("#discussion-confirm-hide-tpl").html() || ""),
+	                    titleConfirm: "Eliminar Entrada"
+	                }
+	            });
+
+            cancelConfirm.render();
+        },
+
+        /**
+        * show user likes
+        */
+        onShowUserLikes: function (e) {
+            e.preventDefault();
+
+            // to render view user likes
+            this.viewUserLikes = new window.app.UserLikesListView({
+                attributes: {
+                    'data-srcparams': this.model.get('srcparams')
+                }
+            });
+            this.$modalBase.find('.content-modal').html( this.viewUserLikes.render().el );
+            this.$modalBase.find('.content-modal').append( this.viewUserLikes.$wrapViewMore );
+
+            this.$modalBase.foundation('reveal','open');
+        },
+
+        /**
+        * Count the new commnet
+        */
+        countNewComment: function () {
+            var count = parseInt( this.model.get('contador_comentarios_discucion') );
+            count++;
+
+            this.model.set( {'contador_comentarios_discucion': count} );
+        },
+
+        /**
+        *  increment comments value
+        */
+        incrementComments: function (model, value) {
+            this.$dataCountComments.html( value );
+        },
+
+        /**
+        * Event for store a comment
+        */
+        onStoreComment: function (e) {
+            e.preventDefault();
+
+            var data = window.Misc.formToJson( e.target );
+
+            data.texto_comentario_discucion = window.Misc.stripTags(data.texto_comentario_discucion, 'a');
+            data.texto_comentario_discucion = data.texto_comentario_discucion.replace(/(\&nbsp;|<[a-z\?\!\/]([a-z0-9\_\:\.])*(\s[^>]*)?(>|$))/gi, ' $&');
+            data.texto_comentario_discucion = window.Misc.urlWrapLink(data.texto_comentario_discucion);
+
+            this.collectionComments.trigger('store', data, e.target);
+        },
+
+        /**
+        * render info Discussion Comments
+        */
+        renderDiscussionComments: function (model, value, opts) {
+
+            this.$('#discussion-posts-wrap').html( this.templateComments(this.model.toJSON()) );
+            this.ready();
+        }
+    });
+
+})(jQuery, this, this.document);
+
+
+/**
+* Class DiscussionCommentItemView of Backbone View
+* @author TuProyecto || Desarrollador : @xindykatalina
+* @link http://TuProyecto.com
+*/
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+
+    app.DiscussionCommentItemView = Backbone.View.extend({
+
+        tagName: 'article',
+        className: 'user-comment',
+        template: _.template( ($('#comment-discussion-tpl').html() || '') ),
+        events: {
+            // 
+        },
+
+        /**
+        * Constructor Method
+        */
+        initialize : function(){
+           
+            //Init Attributes
+            this.configAlert = {
+                'wrapper': '#main-wrap',
+                'closeTime': 6000,
+                'speedOpen': 500,
+                'speedClose': 500
+            };
+
+            // Events Listener
+            this.listenTo( this.model, "change", this.render );
+            this.listenTo( this.model, 'destroy', this.remove );
+            this.listenTo( this.model, 'request', this.loadSpinner );
+            this.listenTo( this.model, 'sync', this.responseServer );
+        },
+
+        /*
+        * Render View Element
+        */
+        render: function () {
+
+            var attributes = this.model.toJSON();
+            this.$el.html( this.template(attributes) );
+
+            //Initialize Reference to elements
+            this.$containerMore = this.$('.container-more');
+
+            // link show more
+            window.Misc.showMore({'container': this.$containerMore, 'maxlen': 150});
+
+            return this;
+        },
+
+        /*
+        * Remove View Element
+        */
+        remove: function(){
+            var _this = this;
+            this.$el.fadeOut('normal', function (){
+                _this.$el.remove();
+            });
+        },
+
+        /**
+        * Load spinner on the request
+        */
+        loadSpinner: function () {
+
+            window.Misc.setSpinner( this.$el );
+        },
+
+        /**
+        * response of the server
+        */
+        responseServer: function (model, resp, opts) {
+
+            var $formComment = this.$el.parents('.discussion-comments-box').find('.form-comment-discussion');
+
+            // response success or error
+            var text = !resp.success ? resp.errors: '',
+                type = resp.success ? 'success' : 'alert';
+
+
+            if( _.isObject(resp.errors) ){
+
+                var listError = '<ul>';
+
+                $.each(resp.errors, function(field, item) {
+                     listError += '<li>'+ item[0] +'</li>';
+                });
+                listError += '</ul>';
+
+                text = listError;
+            }
+
+            var config = {
+                'text': text,
+                'type': type
+            };
+            _.extend( this.configAlert, config );
+
+            //complete proccess
+            window.Misc.removeSpinner({
+                'wrap': this.$el,
+                'direct': true,
+                'callback': (function (conf, re, $formReset) {
+                    return function () {
+
+                        if( !re.success )
+                            window.Misc.showAlertBox( conf );
+
+                        if( re.success ){
+                            $formReset[0].reset();
+                            $formReset.find(':submit').removeClass('disabled');
+                        }
+                    }
+                })(this.configAlert, resp, $formComment)
+            });
+        }
+    });
+
+})(jQuery, this, this.document);
+
+/**
+* Class DiscussionCommentListView of Backbone View
+* @author TuProyecto || Desarrollador : @xindykatalina
+* @link http://TuProyecto.com
+*/
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+
+    app.DiscussionCommentListView = Backbone.View.extend({
+
+        className: 'comments-discussion-list',
+        templateBtnMore: _.template( ($('#btn-view-more-tpl').html() || '') ),
+        events: {
+        },
+        parameters: {
+           dataFilter: {
+            codigo_discucion: '',
+            unique_view: false
+           }
+        },
+
+        /**
+        * Constructor Method
+        */
+        initialize : function(opts){
+
+            _.bindAll(this, 'showMore');
+
+            // Extend options parameters
+            if( opts !== undefined && _.isObject(opts.parameters) ){
+                this.parameters = _.extend({},this.parameters, opts.parameters);
+            }
+
+            //Init Attributes
+            this.$wrapViewMore = $( this.templateBtnMore() );
+            this.$spinnerComments = $('<div>').attr('id','spinner-load-comments');
+
+            // Events Listener
+            this.listenTo( this.collection, 'add', this.addOne );
+            this.listenTo( this.collection, 'reset', this.addAll );
+            this.listenTo( this.collection, 'store', this.storeOne );
+            this.listenTo( this.collection, 'request', this.loadSpinner);
+            this.listenTo( this.collection, 'sync', this.responseServer);
+            // this.listenTo( this.collection, 'all', this.render);
+
+            this.$wrapViewMore.on( 'click', '.btn-view-more', this.showMore);
+
+            this.on('getdata', this.getFirstData);
+            this.collection.setSorting('id_comentario', '1');
+        },
+
+        /*
+        * Render View Element
+        */
+        render: function(){
+            if(!this.parameters['unique_view']){
+                this.$el.slideToggle('normal');
+            }
+            this.$el.parent().append( this.$wrapViewMore );
+        },
+
+        /**
+        * Render view comment by model
+        * @param Object commentDiscussionModel Model instance
+        */
+        addOne: function (commentDiscussionModel) {
+
+            var view = new app.DiscussionCommentItemView({
+                model: commentDiscussionModel
+            });
+            
+            if( commentDiscussionModel.isNew() || commentDiscussionModel.changed.id_comentario !== undefined ) {
+                //anteponer
+                this.$el.prepend( view.render().el );
+            }else{
+                //adjuntar
+                this.$el.append( view.render().el );
+            }
+        },
+
+        /**
+        * Render all view comment of the collection
+        */
+        addAll: function () {
+
+            this.$el.html('');
+            this.collection.forEach( this.addOne, this );
+        },
+
+        /**
+        * stores a forum comment
+        * @param form element
+        */
+        storeOne: function ( data, form ) {
+            this.collection.create( data, {patch:true, wait:true} );
+            $(form).find(':submit').addClass('disabled');
+
+        },
+
+        /**
+        * Load spinner on the request
+        */
+        loadSpinner: function ( target, xhr, opts ) {
+
+            this.$elmSpinner = this.$wrapViewMore;
+
+            if( target instanceof Backbone.Collection ){
+                this.$spinnerComments.appendTo( this.$elmSpinner );
+            }else{
+                this.$spinnerComments.prependTo( this.$elmSpinner );
+            }
+
+            window.Misc.setSpinner( this.$elmSpinner );
+        },
+
+        /**
+        * response of the server
+        */
+        responseServer: function ( target, resp, opts ) {
+            //complete process
+            window.Misc.removeSpinner({
+                'wrap': this.$elmSpinner,
+                'direct': false,
+                'callback': (function ($spinner) {
+                    return function () {
+                        $spinner.remove();
+                    };
+                })(this.$spinnerComments)
+            });
+
+            if( this.collection.state.currentPage >= this.collection.state.lastPage){
+                this.$wrapViewMore.hide();
+            }else{
+                this.$wrapViewMore.show();
+            }
+        },
+
+        /**
+        * get reset data
+        *
+        */
+        getFirstData: function  (dataFilter) {
+
+            dataFilter || (dataFilter = {});
+
+            _.extend(this.parameters.dataFilter, dataFilter);
+
+            this.$wrapViewMore.hide();
+            this.collection.getFirstPage( {reset:true, data: this.parameters.dataFilter} );
+        },
+
+        /**
+        * Show more comments
+        */
+        showMore: function (e) {
+            e.preventDefault();
+
+            if( this.collection.hasNextPage() ){
+                this.collection.getNextPage( {wait:true, data: this.parameters.dataFilter} );
+            }
+        }
+   });
+
+})(jQuery, this, this.document);
+
+
+
+/**
+* Class DiscussionItemView extends of Backbone View
+* @author TuProyecto || Desarrollador : @krobing
+* @link http://TuProyecto.com
+*/
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+
+    app.DiscussionItemView = Backbone.View.extend({
+
+        tagName: 'article',
+        className: 'discussion-post-box',
+        template: _.template( ($('#discussion-item-tpl').html() || '') ),
+        events: {
+            'submit .form-comment-discussion': 'onStoreComment',
+            // 'click .discussion-post-hide': 'onHide',
+            'click .show-comment-field': 'onShowField'
+        },
+        parameters: {
+            //
+        },
+
+        /**
+        * Constructor Method
+        */
+        initialize : function(opts){
+
+            // Extend options parameters
+            if( opts.parameters !== undefined && _.isObject(opts.parameters) ){
+                this.parameters = _.extend({}, this.parameters, opts.parameters);
+            }
+
+            //Init attributes & references
+            this.$wrapperPosts = $('#wrapper-posts-discussion');
+            this.collectionComments = new app.DiscussionCommentsList();
+            this.$modalBase = $('#modal-base-tp');
+
+            this.configAlert = {
+                'wrapper': '#main-wrap',
+                'closeTime': 6000,
+                'speedOpen': 500,
+                'speedClose': 500
+            };
+
+            // Events Listener
+            this.listenTo( this.model, "change", this.render );
+            this.listenTo( this.model, "change:contador_comentarios_discucion", this.incrementComments );
+            this.listenTo( this.model, 'destroy', this.remove );
+            this.listenTo( this.model, 'sync', this.responseServer );
+            this.listenTo( this.collectionComments, 'add', this.countNewComment );
+        },
+
+        /*
+        * Render View Element
+        */
+        render: function () {
+
+            if( this.model.id === undefined || this.model.changed.contador_comentarios_discucion !== undefined )
+                return this;
+
+            var attributes = this.model.toJSON();
+            this.$el.html( this.template(attributes) )
+
+            this.$formComment = this.$('.form-comment-discussion');
+            this.$commentsList = this.$('.comments-discussion-list');
+
+            this.$dataCountComments = this.$('.data-count-comments');
+            this.$containerMore = this.$('.container-more');
+
+            // link show more
+            window.Misc.showMore({'container': this.$containerMore, 'maxlen': 260});
+
+            // to render view of the comment list
+            this.viewComments = new window.app.DiscussionCommentListView({
+                el: this.$commentsList,
+                collection: this.collectionComments,
+                parameters: {
+                    dataFilter: {
+                        'codigo_discucion': this.model.get('codigo_discucion')
+                    }
+                }
+            });
+
+            return this;
+        },
+
+        /**
+        * Show comment field
+        */
+        onShowField: function (e) {
+
+            e.preventDefault();
+
+            this.showField();
+            this.$formComment.find('.comment-discussion').focus();
+        },
+        /**
+        * Show comments
+        */
+        showField: function () {
+
+            this.$el.find('.discussion-comments-box').slideToggle(100);
+
+            if( !this.collectionComments.length ){
+                this.viewComments.render();
+                this.viewComments.trigger('getdata');
+                return;
+            }
+
+            this.viewComments.render();
+        },
+
+        /*
+        * Remove View Element
+        */
+        remove: function(){
+
+            var _this = this;
+            this.$el.fadeOut('normal', function (){
+                _this.$el.remove();
+            });
+        },
+
+        /**
+        * Load spinner on the request
+        */
+        loadSpinner: function () {
+
+            window.Misc.setSpinner( this.$el );
+        },
+
+        /**
+        * response of the server
+        */
+        responseServer: function (target, resp, opts) {
+
+            // response success or error
+            var text = !resp.success ? resp.errors: '',
+                type = resp.success ? 'success' : 'alert';
+
+
+            if( _.isObject(resp.errors) ){
+
+                var listError = '<ul>';
+
+                $.each(resp.errors, function(field, item) {
+                     listError += '<li>'+ item[0] +'</li>';
+                });
+                listError += '</ul>';
+
+                text = listError;
+            }
+
+            var config = {
+                'text': text,
+                'type': type
+            };
+            _.extend( this.configAlert, config );
+
+            //complete proccess
+            window.Misc.removeSpinner({
+                'wrap': this.$wrapperPosts,
+                'direct': false,
+                'callback': (function (conf, re, $wrap) {
+                    return function () {
+                        $wrap.find('#spinner-load-posts').remove();
+
+                        if( !re.success )
+                            window.Misc.showAlertBox( conf );
+
+                        if( re.success ){
+                        	$wrap.find('#spinner-load-posts').remove();
+                        }
+                    }
+                })(this.configAlert, resp, this.$wrapperPosts)
+            });
+        },
+
+        /**
+        * hides discussion post
+        */
+        onHide: function (e) {
+            e.preventDefault();
+
+            var _this = this,
+            	cancelConfirm = new app.ConfirmWindow({
+            		model: this.model,
+	                parameters: {
+	                    template: _.template($("#discussion-confirm-hide-tpl").html() || ""),
+	                    titleConfirm: "Eliminar Entrada"
+	                }
+	            });
+
+            cancelConfirm.render();
+        },
+
+        /**
+        * Count the new commnet
+        */
+        countNewComment: function () {
+            var count = parseInt( this.model.get('contador_comentarios_discucion') );
+            count++;
+
+            this.model.set( {'contador_comentarios_discucion': count} );
+        },
+
+        /**
+        *  increment comments value
+        */
+        incrementComments: function (model, value) {
+            this.$dataCountComments.html( value );
+        },
+
+        /**
+        * Event for store a comment
+        */
+        onStoreComment: function (e) {
+            e.preventDefault();
+
+            var data = window.Misc.formToJson( e.target );
+
+            data.texto_comentario_discucion = window.Misc.stripTags(data.texto_comentario_discucion, 'a');
+            data.texto_comentario_discucion = data.texto_comentario_discucion.replace(/(\&nbsp;|<[a-z\?\!\/]([a-z0-9\_\:\.])*(\s[^>]*)?(>|$))/gi, ' $&');
+            data.texto_comentario_discucion = window.Misc.urlWrapLink(data.texto_comentario_discucion);
+
+            this.collectionComments.trigger('store', data, e.target);
+        }
+    });
+
+})(jQuery, this, this.document);
+
+/**
+* Class DiscussionListView extends of Backbone View
+* @author TuProyecto || Desarrollador : @krobing
+* @link http://TuProyecto.com
+*/
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+
+    app.DiscussionListView = Backbone.View.extend({
+
+        el: '#wrapper-posts-discussion',
+        templateBtnMore: _.template( ($('#btn-view-more-tpl').html() || '') ),
+        events: {
+            //
+        },
+        parameters: {
+        	formDiscussion: '',
+        	postsWrap: '#discussion-posts-wrap',
+            dataFilter: {}
+        },
+
+        /**
+        * Constructor Method
+        */
+        initialize : function(opts){
+            _.bindAll(this, 'showMore');
+
+            // Extend options parameters
+            if( opts.parameters !== undefined && _.isObject(opts.parameters) ){
+                this.parameters = _.extend({}, this.parameters, opts.parameters);
+            }
+
+            //Init attributes and references
+            this.$wrapViewMore = $( this.templateBtnMore() );
+            this.$postsWrap = this.$( this.parameters['postsWrap'] );
+
+            this.$textDiscussion = this.$('#texto_discucion');
+            this.$noResults = this.$('.no-results-filter');
+            this.$spinnerPosts = $('<div>').attr('id','spinner-load-posts');
+            this.pageOld = this.collection.state.currentPage;
+
+            // Events Listener
+            this.listenTo( this.collection, 'add', this.addOne );
+            this.listenTo( this.collection, 'reset', this.addAll );
+            this.listenTo( this.collection, 'store', this.storeOne );
+            this.listenTo( this.collection, 'request', this.loadSpinner);
+            this.listenTo( this.collection, 'sync', this.responseServer);
+            this.listenTo( this.collection, 'all', this.render);
+
+            // customize events
+            this.on('getdata', this.getFirstData);
+            this.$wrapViewMore.on( 'click', '.btn-view-more', this.showMore);
+
+            this.trigger('getdata');
+        },
+
+        /*
+        * Render View Element
+        */
+        render: function(){
+
+            if( this.collection.length )
+                this.$noResults.css('display', 'none');
+
+            this.$el.append( this.$wrapViewMore );
+
+            // renference to elements
+            this.$formDiscussion = this.$(this.parameters['formDiscussion']);
+
+            console.log( 'form', this.$formDiscussion );
+
+            // delegate events
+            var delegatesEvents = {};
+            delegatesEvents[ 'submit '+ this.parameters['formDiscussion'] ] = 'onStore';
+            this.delegateEvents(delegatesEvents);
+
+            return this;
+        },
+
+        /**
+        * get reset data
+        *
+        */
+        getFirstData: function  (dataFilter, replace) {
+            dataFilter || (dataFilter = {});
+			replace || (replace = false);
+
+            this.$wrapViewMore.hide();
+
+			if(replace) {
+				this.parameters.dataFilter = dataFilter;
+			}else{
+				_.extend( this.parameters.dataFilter, dataFilter );
+			}
+
+			this.collection.getFirstPage( {reset:true, data:_.clone(this.parameters.dataFilter)} );
+			this.pageOld = this.collection.state.currentPage;
+        },
+
+        /**
+        * Render view comment by model
+        * @param Object discussionModel Model instance
+        */
+        addOne: function (discussionModel) {
+
+            var view = new app.DiscussionItemView({
+                model: discussionModel,
+                parameters: {
+                	//
+                }
+            });
+
+            if( discussionModel.isNew() ) {
+                this.$postsWrap.prepend( view.render().el );
+            }else{
+                this.$postsWrap.append( view.render().el );
+            }
+        },
+
+        /**
+        * Render all view comment of the collection
+        */
+        addAll: function () {
+
+            this.$postsWrap.html('');
+            this.collection.forEach( this.addOne, this );
+        },
+
+        /**
+        * stores a forum comment
+        * @param form element
+        */
+        storeOne: function ( data ) {
+
+            this.collection.create( data, {patch:true, wait:false} );
+            // window.Misc.setSpinner( this.$formDiscussion );
+        },
+
+        /**
+        * Store posts
+        */
+        onStore: function (e) {
+            e.preventDefault();
+
+            var data = window.Misc.formToJson( e.target );
+            
+            // extend with data filters
+            _.extend(data, this.parameters.dataFilter);
+
+            data.texto_discucion = window.Misc.stripTags( data.texto_discucion, 'a' );
+            data.texto_discucion = data.texto_discucion.replace(/(\&nbsp;|<[a-z\?\!\/]([a-z0-9\_\:\.])*(\s[^>]*)?(>|$))/gi, ' $&');
+            data.texto_discucion = window.Misc.urlWrapLink( data.texto_discucion );
+
+            this.collection.trigger('store', data);
+        },
+
+        /**
+        * Load spinner on the request
+        */
+        loadSpinner: function ( target, xhr, opts ) {
+
+            this.$noResults.css('display', 'none');
+
+            this.$elmSpinner = this.$wrapViewMore;
+
+            if( target instanceof Backbone.Collection ){
+
+                this.$spinnerPosts.appendTo( this.$elmSpinner );
+            }else{
+
+                this.$spinnerPosts.prependTo( this.$elmSpinner );
+            }
+
+            window.Misc.setSpinner( this.$elmSpinner );
+        },
+
+        /**
+        * response of the server
+        */
+        responseServer: function ( target, resp, opts ) {
+
+            if( !target.length )
+                this.$noResults.fadeIn('fast');
+
+            // complete process
+            window.Misc.removeSpinner({
+                'wrap': this.$elmSpinner,
+                'direct': false,
+                'callback': (function ($formDiscussion, $elSpinner) {
+                    return function () {
+                        $formDiscussion.find( '[name="texto_discucion"]' ).val('');
+                        $elSpinner.remove();
+                    };
+                })(this.$formDiscussion, this.$spinnerPosts)
+            });
+
+            if( this.collection.state.currentPage >= this.collection.state.lastPage){
+                this.$wrapViewMore.hide();
+            }else{
+                this.$wrapViewMore.show();
+            }
+        },
+
+        /**
+        * Show more discussion program
+        */
+        showMore: function (e) {
+            e.preventDefault();
+
+            if( this.collection.hasNextPage() ){
+                this.collection.getNextPage( {wait:true, data: this.parameters['dataFilter']} );
+            }
+        }
    });
 
 })(jQuery, this, this.document);
@@ -3425,6 +4674,7 @@ app || (app = {});
                 this.parameters = $.extend({}, this.parameters, opts.parameters);
 
             //Init Attribute
+            this.discussionList = new app.DiscussionSaleAgreementList();
 
             var _this = this;
             this.render = _.wrap(this.render, function(render) {
@@ -3456,6 +4706,20 @@ app || (app = {});
             var attributes = this.model.toJSON();
             attributes.dataFilter = this.parameters['dataFilter'];
             this.$el.html( this.template(attributes) );
+
+            this.$wrapperDiscussion = this.$('#wrapper-sale-agreement-discussion');
+
+            // reference to views
+            this.discussionListView = new app.DiscussionListView({
+                el: this.$wrapperDiscussion,
+                collection: this.discussionList,
+                parameters: {
+                    formDiscussion: '#form-discussion-sale-greement',
+                    dataFilter: {
+                        'codigo_acuerdo_compra' : this.model.get('codigo_acuerdo_compra')
+                    }
+                }
+            });
         },
 
         /**
@@ -3858,6 +5122,7 @@ app || (app = {});
                 columnDefs: [
                     {
                         targets: [4],
+                        orderable: false,
                         width: '5%',
                         render: function ( data, type, full, row ) {
                             if(full.codigo_acuerdo_compra !== null){
@@ -7486,7 +8751,7 @@ app || (app = {});
 
             absolute: false,
             rootUrl: 'http://localhost',
-            routes : [{"host":null,"methods":["POST"],"uri":"auth\/login","name":"auth.login","action":"App\Http\Controllers\Auth\AuthController@postLogin"},{"host":null,"methods":["GET","HEAD"],"uri":"auth\/logout","name":"auth.logout","action":"App\Http\Controllers\Auth\AuthController@getLogout"},{"host":null,"methods":["GET","HEAD"],"uri":"auth\/login","name":"login","action":"App\Http\Controllers\Auth\AuthController@getLogin"},{"host":null,"methods":["GET","HEAD"],"uri":"\/","name":"dashboard","action":"App\Http\Controllers\Auth\AuthController@dashboard"},{"host":null,"methods":["GET","HEAD"],"uri":"menu","name":"menu.index","action":"App\Http\Controllers\MenuController@index"},{"host":null,"methods":["DELETE"],"uri":"menu\/{menu}","name":"menu.destroy","action":"App\Http\Controllers\MenuController@destroy"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria\/fase\/documentador\/exportar\/{register}","name":"documentador.exportar","action":"App\Http\Controllers\DocumentadorController@exportar"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria\/fase\/documentador","name":"convocatoria.fase.documentador.index","action":"App\Http\Controllers\DocumentadorController@index"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria\/fase\/documentador\/{documentador}","name":"convocatoria.fase.documentador.show","action":"App\Http\Controllers\DocumentadorController@show"},{"host":null,"methods":["PUT"],"uri":"convocatoria\/fase\/documentador\/{documentador}","name":"convocatoria.fase.documentador.update","action":"App\Http\Controllers\DocumentadorController@update"},{"host":null,"methods":["PATCH"],"uri":"convocatoria\/fase\/documentador\/{documentador}","name":null,"action":"App\Http\Controllers\DocumentadorController@update"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria\/fase","name":"convocatoria.fase.index","action":"App\Http\Controllers\FaseController@index"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria\/usuario","name":"convocatoria.usuario.index","action":"App\Http\Controllers\FaseUsuarioController@index"},{"host":null,"methods":["PUT"],"uri":"convocatoria\/usuario\/{usuario}","name":"convocatoria.usuario.update","action":"App\Http\Controllers\FaseUsuarioController@update"},{"host":null,"methods":["PATCH"],"uri":"convocatoria\/usuario\/{usuario}","name":null,"action":"App\Http\Controllers\FaseUsuarioController@update"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria\/reporte","name":"convocatoria.reporte.index","action":"App\Http\Controllers\ConvocatoriaReporteController@index"},{"host":null,"methods":["POST"],"uri":"convocatoria\/reporte","name":"convocatoria.reporte.store","action":"App\Http\Controllers\ConvocatoriaReporteController@store"},{"host":null,"methods":["PUT"],"uri":"convocatoria\/reporte\/{reporte}","name":"convocatoria.reporte.update","action":"App\Http\Controllers\ConvocatoriaReporteController@update"},{"host":null,"methods":["PATCH"],"uri":"convocatoria\/reporte\/{reporte}","name":null,"action":"App\Http\Controllers\ConvocatoriaReporteController@update"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria\/reporteinnova","name":"convocatoria.reporteinnova","action":"App\Http\Controllers\ConvocatoriaReporteController@reporteInnova"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria","name":"convocatoria.index","action":"App\Http\Controllers\ConvocatoriaController@index"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria\/{convocatoria}","name":"convocatoria.show","action":"App\Http\Controllers\ConvocatoriaController@show"},{"host":null,"methods":["GET","HEAD"],"uri":"evaluacion\/asignacion\/exportar","name":"evaluacion.asignacion.exportar","action":"App\Http\Controllers\AsignacionJuradoController@exportar"},{"host":null,"methods":["GET","HEAD"],"uri":"evaluacion\/asignacion","name":"evaluacion.asignacion.index","action":"App\Http\Controllers\AsignacionJuradoController@index"},{"host":null,"methods":["GET","HEAD"],"uri":"evaluacion\/asignacion\/{asignacion}","name":"evaluacion.asignacion.show","action":"App\Http\Controllers\AsignacionJuradoController@show"},{"host":null,"methods":["GET","HEAD"],"uri":"evaluacion","name":"evaluacion.index","action":"App\Http\Controllers\EvaluacionEmprendimientoController@index"},{"host":null,"methods":["GET","HEAD"],"uri":"evaluacion\/{evaluacion}","name":"evaluacion.show","action":"App\Http\Controllers\EvaluacionEmprendimientoController@show"},{"host":null,"methods":["GET","HEAD"],"uri":"encuesta","name":"encuesta.index","action":"App\Http\Controllers\EncuestaController@index"},{"host":null,"methods":["GET","HEAD"],"uri":"encuesta\/{encuesta}","name":"encuesta.show","action":"App\Http\Controllers\EncuestaController@show"},{"host":null,"methods":["GET","HEAD"],"uri":"contenido","name":"contenido.index","action":"App\Http\Controllers\ContenidoController@index"},{"host":null,"methods":["GET","HEAD"],"uri":"contenido\/create","name":"contenido.create","action":"App\Http\Controllers\ContenidoController@create"},{"host":null,"methods":["POST"],"uri":"contenido","name":"contenido.store","action":"App\Http\Controllers\ContenidoController@store"},{"host":null,"methods":["GET","HEAD"],"uri":"categoriaproducto","name":"categoriaproducto.index","action":"App\Http\Controllers\CategoriaProductoController@index"},{"host":null,"methods":["GET","HEAD"],"uri":"resultadoevaluacion","name":"resultadoevaluacion.index","action":"App\Http\Controllers\ResultadoEvaluacionController@index"},{"host":null,"methods":["POST"],"uri":"file\/temp","name":"file.temp","action":"App\Http\Controllers\FileController@temp"},{"host":null,"methods":["GET","HEAD"],"uri":"marketplace\/transacciones\/acuerdo","name":"marketplace.transacciones.acuerdo.index","action":"App\Http\Controllers\AcuerdoCompraController@index"},{"host":null,"methods":["GET","HEAD"],"uri":"marketplace\/transacciones\/acuerdo\/{acuerdo}","name":"marketplace.transacciones.acuerdo.show","action":"App\Http\Controllers\AcuerdoCompraController@show"},{"host":null,"methods":["GET","HEAD"],"uri":"marketplace\/transacciones","name":"marketplace.transacciones.index","action":"App\Http\Controllers\TransaccionController@index"},{"host":null,"methods":["GET","HEAD"],"uri":"marketplace\/exportar","name":"marketplace.exportar","action":"App\Http\Controllers\ProductoController@exportar"},{"host":null,"methods":["GET","HEAD"],"uri":"marketplace","name":"marketplace.index","action":"App\Http\Controllers\ProductoController@index"},{"host":null,"methods":["GET","HEAD"],"uri":"asignacion","name":"asignacion.index","action":"App\Http\Controllers\AsignacionController@index"},{"host":null,"methods":["POST"],"uri":"asignacion","name":"asignacion.store","action":"App\Http\Controllers\AsignacionController@store"},{"host":null,"methods":["PUT"],"uri":"asignacion\/{asignacion}","name":"asignacion.update","action":"App\Http\Controllers\AsignacionController@update"},{"host":null,"methods":["PATCH"],"uri":"asignacion\/{asignacion}","name":null,"action":"App\Http\Controllers\AsignacionController@update"},{"host":null,"methods":["DELETE"],"uri":"asignacion\/{asignacion}","name":"asignacion.destroy","action":"App\Http\Controllers\AsignacionController@destroy"},{"host":null,"methods":["GET","HEAD"],"uri":"valid","name":"usuario.valid.email","action":"App\Http\Controllers\UsuarioController@verifyEmail"}],
+            routes : [{"host":null,"methods":["POST"],"uri":"auth\/login","name":"auth.login","action":"App\Http\Controllers\Auth\AuthController@postLogin"},{"host":null,"methods":["GET","HEAD"],"uri":"auth\/logout","name":"auth.logout","action":"App\Http\Controllers\Auth\AuthController@getLogout"},{"host":null,"methods":["GET","HEAD"],"uri":"auth\/login","name":"login","action":"App\Http\Controllers\Auth\AuthController@getLogin"},{"host":null,"methods":["GET","HEAD"],"uri":"\/","name":"dashboard","action":"App\Http\Controllers\Auth\AuthController@dashboard"},{"host":null,"methods":["GET","HEAD"],"uri":"menu","name":"menu.index","action":"App\Http\Controllers\MenuController@index"},{"host":null,"methods":["DELETE"],"uri":"menu\/{menu}","name":"menu.destroy","action":"App\Http\Controllers\MenuController@destroy"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria\/fase\/documentador\/exportar\/{register}","name":"documentador.exportar","action":"App\Http\Controllers\DocumentadorController@exportar"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria\/fase\/documentador","name":"convocatoria.fase.documentador.index","action":"App\Http\Controllers\DocumentadorController@index"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria\/fase\/documentador\/{documentador}","name":"convocatoria.fase.documentador.show","action":"App\Http\Controllers\DocumentadorController@show"},{"host":null,"methods":["PUT"],"uri":"convocatoria\/fase\/documentador\/{documentador}","name":"convocatoria.fase.documentador.update","action":"App\Http\Controllers\DocumentadorController@update"},{"host":null,"methods":["PATCH"],"uri":"convocatoria\/fase\/documentador\/{documentador}","name":null,"action":"App\Http\Controllers\DocumentadorController@update"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria\/fase","name":"convocatoria.fase.index","action":"App\Http\Controllers\FaseController@index"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria\/usuario","name":"convocatoria.usuario.index","action":"App\Http\Controllers\FaseUsuarioController@index"},{"host":null,"methods":["PUT"],"uri":"convocatoria\/usuario\/{usuario}","name":"convocatoria.usuario.update","action":"App\Http\Controllers\FaseUsuarioController@update"},{"host":null,"methods":["PATCH"],"uri":"convocatoria\/usuario\/{usuario}","name":null,"action":"App\Http\Controllers\FaseUsuarioController@update"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria\/reporte","name":"convocatoria.reporte.index","action":"App\Http\Controllers\ConvocatoriaReporteController@index"},{"host":null,"methods":["POST"],"uri":"convocatoria\/reporte","name":"convocatoria.reporte.store","action":"App\Http\Controllers\ConvocatoriaReporteController@store"},{"host":null,"methods":["PUT"],"uri":"convocatoria\/reporte\/{reporte}","name":"convocatoria.reporte.update","action":"App\Http\Controllers\ConvocatoriaReporteController@update"},{"host":null,"methods":["PATCH"],"uri":"convocatoria\/reporte\/{reporte}","name":null,"action":"App\Http\Controllers\ConvocatoriaReporteController@update"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria\/reporteinnova","name":"convocatoria.reporteinnova","action":"App\Http\Controllers\ConvocatoriaReporteController@reporteInnova"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria","name":"convocatoria.index","action":"App\Http\Controllers\ConvocatoriaController@index"},{"host":null,"methods":["GET","HEAD"],"uri":"convocatoria\/{convocatoria}","name":"convocatoria.show","action":"App\Http\Controllers\ConvocatoriaController@show"},{"host":null,"methods":["GET","HEAD"],"uri":"evaluacion\/asignacion\/exportar","name":"evaluacion.asignacion.exportar","action":"App\Http\Controllers\AsignacionJuradoController@exportar"},{"host":null,"methods":["GET","HEAD"],"uri":"evaluacion\/asignacion","name":"evaluacion.asignacion.index","action":"App\Http\Controllers\AsignacionJuradoController@index"},{"host":null,"methods":["GET","HEAD"],"uri":"evaluacion\/asignacion\/{asignacion}","name":"evaluacion.asignacion.show","action":"App\Http\Controllers\AsignacionJuradoController@show"},{"host":null,"methods":["GET","HEAD"],"uri":"evaluacion","name":"evaluacion.index","action":"App\Http\Controllers\EvaluacionEmprendimientoController@index"},{"host":null,"methods":["GET","HEAD"],"uri":"evaluacion\/{evaluacion}","name":"evaluacion.show","action":"App\Http\Controllers\EvaluacionEmprendimientoController@show"},{"host":null,"methods":["GET","HEAD"],"uri":"encuesta","name":"encuesta.index","action":"App\Http\Controllers\EncuestaController@index"},{"host":null,"methods":["GET","HEAD"],"uri":"encuesta\/{encuesta}","name":"encuesta.show","action":"App\Http\Controllers\EncuestaController@show"},{"host":null,"methods":["GET","HEAD"],"uri":"contenido","name":"contenido.index","action":"App\Http\Controllers\ContenidoController@index"},{"host":null,"methods":["GET","HEAD"],"uri":"contenido\/create","name":"contenido.create","action":"App\Http\Controllers\ContenidoController@create"},{"host":null,"methods":["POST"],"uri":"contenido","name":"contenido.store","action":"App\Http\Controllers\ContenidoController@store"},{"host":null,"methods":["GET","HEAD"],"uri":"categoriaproducto","name":"categoriaproducto.index","action":"App\Http\Controllers\CategoriaProductoController@index"},{"host":null,"methods":["GET","HEAD"],"uri":"resultadoevaluacion","name":"resultadoevaluacion.index","action":"App\Http\Controllers\ResultadoEvaluacionController@index"},{"host":null,"methods":["POST"],"uri":"file\/temp","name":"file.temp","action":"App\Http\Controllers\FileController@temp"},{"host":null,"methods":["GET","HEAD"],"uri":"marketplace\/transacciones\/discusion","name":"marketplace.transacciones.discusion.index","action":"App\Http\Controllers\DiscusionAcuerdoController@index"},{"host":null,"methods":["POST"],"uri":"marketplace\/transacciones\/discusion","name":"marketplace.transacciones.discusion.store","action":"App\Http\Controllers\DiscusionAcuerdoController@store"},{"host":null,"methods":["DELETE"],"uri":"marketplace\/transacciones\/discusion\/{discusion}","name":"marketplace.transacciones.discusion.destroy","action":"App\Http\Controllers\DiscusionAcuerdoController@destroy"},{"host":null,"methods":["GET","HEAD"],"uri":"marketplace\/transacciones\/acuerdo","name":"marketplace.transacciones.acuerdo.index","action":"App\Http\Controllers\AcuerdoCompraController@index"},{"host":null,"methods":["POST"],"uri":"marketplace\/transacciones\/acuerdo","name":"marketplace.transacciones.acuerdo.store","action":"App\Http\Controllers\AcuerdoCompraController@store"},{"host":null,"methods":["GET","HEAD"],"uri":"marketplace\/transacciones\/acuerdo\/{acuerdo}","name":"marketplace.transacciones.acuerdo.show","action":"App\Http\Controllers\AcuerdoCompraController@show"},{"host":null,"methods":["GET","HEAD"],"uri":"marketplace\/transacciones","name":"marketplace.transacciones.index","action":"App\Http\Controllers\TransaccionController@index"},{"host":null,"methods":["GET","HEAD"],"uri":"marketplace\/exportar","name":"marketplace.exportar","action":"App\Http\Controllers\ProductoController@exportar"},{"host":null,"methods":["GET","HEAD"],"uri":"marketplace","name":"marketplace.index","action":"App\Http\Controllers\ProductoController@index"},{"host":null,"methods":["GET","HEAD"],"uri":"asignacion","name":"asignacion.index","action":"App\Http\Controllers\AsignacionController@index"},{"host":null,"methods":["POST"],"uri":"asignacion","name":"asignacion.store","action":"App\Http\Controllers\AsignacionController@store"},{"host":null,"methods":["PUT"],"uri":"asignacion\/{asignacion}","name":"asignacion.update","action":"App\Http\Controllers\AsignacionController@update"},{"host":null,"methods":["PATCH"],"uri":"asignacion\/{asignacion}","name":null,"action":"App\Http\Controllers\AsignacionController@update"},{"host":null,"methods":["DELETE"],"uri":"asignacion\/{asignacion}","name":"asignacion.destroy","action":"App\Http\Controllers\AsignacionController@destroy"},{"host":null,"methods":["GET","HEAD"],"uri":"valid","name":"usuario.valid.email","action":"App\Http\Controllers\UsuarioController@verifyEmail"},{"host":null,"methods":["GET","HEAD"],"uri":"discusion\/comentario","name":"discusion.comentario.index","action":"App\Http\Controllers\ComentarioDiscusionController@index"},{"host":null,"methods":["POST"],"uri":"discusion\/comentario","name":"discusion.comentario.store","action":"App\Http\Controllers\ComentarioDiscusionController@store"},{"host":null,"methods":["DELETE"],"uri":"discusion\/comentario\/{comentario}","name":"discusion.comentario.destroy","action":"App\Http\Controllers\ComentarioDiscusionController@destroy"}],
             prefix: '',
 
             route : function (name, parameters, route) {

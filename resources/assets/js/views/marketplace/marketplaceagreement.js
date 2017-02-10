@@ -31,6 +31,7 @@ app || (app = {});
                 this.parameters = $.extend({}, this.parameters, opts.parameters);
 
             //Init Attribute
+            this.discussionList = new app.DiscussionSaleAgreementList();
 
             var _this = this;
             this.render = _.wrap(this.render, function(render) {
@@ -62,6 +63,20 @@ app || (app = {});
             var attributes = this.model.toJSON();
             attributes.dataFilter = this.parameters['dataFilter'];
             this.$el.html( this.template(attributes) );
+
+            this.$wrapperDiscussion = this.$('#wrapper-sale-agreement-discussion');
+
+            // reference to views
+            this.discussionListView = new app.DiscussionListView({
+                el: this.$wrapperDiscussion,
+                collection: this.discussionList,
+                parameters: {
+                    formDiscussion: '#form-discussion-sale-greement',
+                    dataFilter: {
+                        'codigo_acuerdo_compra' : this.model.get('codigo_acuerdo_compra')
+                    }
+                }
+            });
         },
 
         /**

@@ -162,198 +162,234 @@
 	                	<div class="clearfix"></div>
                 	</div>
                   	<div class="x_content">
-	                  	<div class="form-group">
-		                	<div class="col-md-12 col-sm-12 col-xs-12">
-		                		<h3 class="text-center"><%- nombre_producto %></h3>
-		                		<ul class="list-unstyled user_data text-center">
-			                        <li>
-			                        	<p><strong>Vendedor: </strong> <%- nombre_vendedor%> </p> 
-			                        </li>
-			                        <li>
-			                          <p><strong>Comprador: </strong> <%- nombre_comprador%> </p>
-			                        </li>
-			                        <li>
-			                          <p><strong>Fecha Compra: </strong> <%- fecha_compra%> </p>
-			                        </li>
-			                    </ul>
-		                	</div>
-		                </div>
-	                    <div class="col-md-12 col-sm-12 col-xs-12">
-		                    {!! Form::open(array('route' => null,'id' => 'form-documenter', 'class' =>'form-horizontal form-label-left')) !!}
-		                    	<!-- Table agreement purchase-->
-			            		<div class="form-group">
-			            			<label class="control-label col-md-1" for=""></label>
-		                    		<div class="col-md-10 col-sm-2 col-xs-12" >
-							            <div class="table-responsive">
-						                    <table class="table table-striped jambo_table bulk_action" ><!-- data table table-striped no-margin-->
-					                            <thead>
-					                            	<tr>
-														<th colspan="100%" class="text-center">Detalle</th>
-													</tr>
-													<tr>
-														<th class="text-left"> Alcance del servicio </th>
-														<th  class="text-left"> Resultados a lograr </th>
-													</tr>
-					                           	</thead>
-				                            	<tbody>
-													<tr>
-														<td class="text-left" >
-															<%- alcance_acuerdo_compra%>
-														</td>
-														<td class="text-left" >
-															<%- resultados_acuerdo_compra%>
-														</td>
-													</tr>
-												</tbody>
-						                    </table>
-			                  			</div>
-			                  		</div>
-				                </div>
-				                <!-- end Table agreement purchase-->
+                  		<div class="" role="tabpanel" data-example-id="togglable-tabs">
+	                    	<ul id="myTab" class="nav nav-tabs bar_tabs" role="tablist">
+		                        <li role="presentation" class="active">
+		                        	<a href="#tab_agreement" role="tab" id="general-tab" data-toggle="tab" aria-expanded="false">Acuerdo</a>
+		                        </li>
+		                        <li role="presentation">
+		                        	<a href="#tab_agreement_disscusion" role="tab" id="disscusion-tab" data-toggle="tab" aria-expanded="false">Comentarios</a>
+		                        </li>
+		                    </ul>  
+		                    <div id="myTabContent" class="tab-content">
+				                <div role="tabpanel" class="tab-pane fade active in " id="tab_agreement" aria-labelledby="profile-tab">
+				                  	<div class="form-group">
+					                	<div class="col-md-12 col-sm-12 col-xs-12">
+					                		<h3 class="text-center"><%- nombre_producto %></h3>
+					                		<ul class="list-unstyled user_data text-center">
+						                        <li>
+						                        	<p><strong>Vendedor: </strong> <%- nombre_vendedor%> </p> 
+						                        </li>
+						                        <li>
+						                          <p><strong>Comprador: </strong> <%- nombre_comprador%> </p>
+						                        </li>
+						                        <li>
+						                          <p><strong>Fecha Compra: </strong> <%- fecha_compra%> </p>
+						                        </li>
+						                    </ul>
+					                	</div>
+					                </div>
+				                    <div class="col-md-12 col-sm-12 col-xs-12">
+					                    {!! Form::open(array('route' => null,'id' => 'form-documenter', 'class' =>'form-horizontal form-label-left')) !!}
+					                    	<!-- Table agreement purchase-->
+						            		<div class="form-group">
+						            			<label class="control-label col-md-1" for=""></label>
+					                    		<div class="col-md-10 col-sm-2 col-xs-12" >
+										            <div class="table-responsive">
+									                    <table class="table table-striped jambo_table bulk_action" ><!-- data table table-striped no-margin-->
+								                            <thead>
+								                            	<tr>
+																	<th colspan="100%" class="text-center">Detalle</th>
+																</tr>
+																<tr>
+																	<th class="text-left"> Alcance del servicio </th>
+																	<th  class="text-left"> Resultados a lograr </th>
+																</tr>
+								                           	</thead>
+							                            	<tbody>
+																<tr>
+																	<td class="text-left" >
+																		<%- alcance_acuerdo_compra%>
+																	</td>
+																	<td class="text-left" >
+																		<%- resultados_acuerdo_compra%>
+																	</td>
+																</tr>
+															</tbody>
+									                    </table>
+						                  			</div>
+						                  		</div>
+							                </div>
+							                <!-- end Table agreement purchase-->
 
-			            		<!-- Table activity agreement-->
-			            		<div class="form-group">
-			            			<label class="control-label col-md-1" for=""></label>
-		                    		<div class="col-md-10 col-sm-2 col-xs-12" >
-							            <div class="table-responsive">
-						                    <table class="table table-striped jambo_table bulk_action" ><!-- data table table-striped no-margin-->
-					                            <thead>
-					                            	<tr>
-														<th colspan="100%" class="text-center">Actividades</th>
-													</tr>
-													<tr>
-														<th class="text-left"> Actividades a desarrollar </th>
-														<th  class="text-left"> Responsable </th>
-														<th class="text-center"> No. sesiones trabajo presencial </th>
-														<th class="text-center"> No. sesiones trabajo virtual </th>
-													</tr>
-					                           	</thead>
-				                            	<tbody>
-												<% _.each(actividad_acuerdo, function(activity){ %>
-													<tr>
-														<td class="text-left" >
-															<%- activity.desc_actividad_acuerdo %>
-														</td>
-														<td class="text-left" >
-														<% if( activity.resp_comprador_actividad) {  %>
-																Empresario
-														<% } else{%>
-																Proveedor
-														<% }%>	
-														</td>
-														<td class="text-center" >
-															<%- activity.sesiones_presencial %>
-														</td>
-														<td class="text-center" >
-															<%- activity.sesiones_virtual %>
-														</td>
-													</tr>
-												<% }) %>
-												</tbody>
-						                    </table>
-			                  			</div>
-			                  		</div>
-				                </div>
-				                <!-- end Table activity agreement-->
+						            		<!-- Table activity agreement-->
+						            		<div class="form-group">
+						            			<label class="control-label col-md-1" for=""></label>
+					                    		<div class="col-md-10 col-sm-2 col-xs-12" >
+										            <div class="table-responsive">
+									                    <table class="table table-striped jambo_table bulk_action" ><!-- data table table-striped no-margin-->
+								                            <thead>
+								                            	<tr>
+																	<th colspan="100%" class="text-center">Actividades</th>
+																</tr>
+																<tr>
+																	<th class="text-left"> Actividades a desarrollar </th>
+																	<th  class="text-left"> Responsable </th>
+																	<th class="text-center"> No. sesiones trabajo presencial </th>
+																	<th class="text-center"> No. sesiones trabajo virtual </th>
+																</tr>
+								                           	</thead>
+							                            	<tbody>
+															<% _.each(actividad_acuerdo, function(activity){ %>
+																<tr>
+																	<td class="text-left" >
+																		<%- activity.desc_actividad_acuerdo %>
+																	</td>
+																	<td class="text-left" >
+																	<% if( activity.resp_comprador_actividad) {  %>
+																			Empresario
+																	<% } else{%>
+																			Proveedor
+																	<% }%>	
+																	</td>
+																	<td class="text-center" >
+																		<%- activity.sesiones_presencial %>
+																	</td>
+																	<td class="text-center" >
+																		<%- activity.sesiones_virtual %>
+																	</td>
+																</tr>
+															<% }) %>
+															</tbody>
+									                    </table>
+						                  			</div>
+						                  		</div>
+							                </div>
+							                <!-- end Table activity agreement-->
 
-				                <!-- Table deliverable agreement-->
-				                <div class="form-group">
-				                	<label class="control-label col-md-1" for=""></label>
-		                    		<div class="col-md-10 col-sm-2 col-xs-12" >
-							            <div class="table-responsive">
-						                    <table class="table table-striped jambo_table bulk_action" ><!-- data table table-striped no-margin-->
-					                            <thead>
-					                            	<tr>
-														<th colspan="100%" class="text-center">Entregables</th>
-													</tr>
-													<tr>
-														<th class="text-left"> Entregables acordados</th>
-													</tr>
-					                           	</thead>
-				                            	<tbody>
-												<% _.each(entregable_acuerdo, function(deliverable){ %>
-													<tr>
-														<td class="text-left" >
-															<%- deliverable.descripcion_entregable %>
-														</td>
-													</tr>
-												<% }) %>
-												</tbody>
-						                    </table>
-			                  			</div>
-			                  		</div>
-				                </div>
-				                <!-- end Table deliverable agreement -->
+							                <!-- Table deliverable agreement-->
+							                <div class="form-group">
+							                	<label class="control-label col-md-1" for=""></label>
+					                    		<div class="col-md-10 col-sm-2 col-xs-12" >
+										            <div class="table-responsive">
+									                    <table class="table table-striped jambo_table bulk_action" ><!-- data table table-striped no-margin-->
+								                            <thead>
+								                            	<tr>
+																	<th colspan="100%" class="text-center">Entregables</th>
+																</tr>
+																<tr>
+																	<th class="text-left"> Entregables acordados</th>
+																</tr>
+								                           	</thead>
+							                            	<tbody>
+															<% _.each(entregable_acuerdo, function(deliverable){ %>
+																<tr>
+																	<td class="text-left" >
+																		<%- deliverable.descripcion_entregable %>
+																	</td>
+																</tr>
+															<% }) %>
+															</tbody>
+									                    </table>
+						                  			</div>
+						                  		</div>
+							                </div>
+							                <!-- end Table deliverable agreement -->
 
-				                <!-- Table user agreement-->
-				                <div class="form-group">
-				               		<label class="control-label col-md-1" for=""></label>
-		                    		<div class="col-md-10 col-sm-2 col-xs-12" >
-							            <div class="table-responsive">
-						                    <table class="table table-striped jambo_table bulk_action" >
-					                            <thead>
-					                            	<tr>
-														<th colspan="100%" class="text-center">Asesores</th>
-													</tr>
-													<tr>
-														<th style="width:40%" class="text-left"> Nombre</th>
-														<th style="width:30px" class="text-center"> Cargo</th>
-														<th style="width:30px" class="text-center"> Datos</th>
-													</tr>
-					                           	</thead>
-				                            	<tbody>
-												<% _.each(asesor_acuerdo, function(user_agreement){ %>
-													<tr>
-														<td class="text-left" >
-															<%- user_agreement.nombre_usuario_acuerdo %>
-														</td>
-														<td  class="text-center" >
-															<%- user_agreement.cargo_usuario_acuerdo %>
-														</td>
-														<td class="text-center" >
-															<%- user_agreement.correo_usuario_acuerdo %>
-														</td>
-													</tr>
-												<% }) %>
-												</tbody>
-						                    </table>
-			                  			</div>
-			                  		</div>
-				                </div>
-				                <!-- end Table user agreement -->
-				                <div class="form-group">
-				                	<label class="control-label col-md-1" for=""></label>
-		                    		<div class="col-md-10 col-sm-2 col-xs-12" >
-					                	<div class="table-responsive">
-							                <table class="table table-striped jambo_table bulk_action">
-												<thead>
-													<tr>
-														<th colspan="100%" class="text-center">Detalle Compra</th>
-													</tr>
-													<tr>
-														<th style="width:47%">Servicio</th>
-														<th class="text-left">Valor unidad</th>
-														<th class="text-right">Valor empresario</th>
-													</tr>
-												</thead>
-												<tbody>
-													<tr>
-														<td class="text-left"><%- nombre_producto %></td>
-														<td class="text-left">$ <%- valor_total_compra%></td>
-														<td class="text-right"> $ 0 </td>
-													</tr>
-													<tr>
-														<th class="dark-text">Total</th>
-														<td>&nbsp;</td>
-														<td class="text-right">$ <%- valor_total_compra %></td>
-													</tr>
-												</tbody>
-											</table>
+							                <!-- Table user agreement-->
+							                <div class="form-group">
+							               		<label class="control-label col-md-1" for=""></label>
+					                    		<div class="col-md-10 col-sm-2 col-xs-12" >
+										            <div class="table-responsive">
+									                    <table class="table table-striped jambo_table bulk_action" >
+								                            <thead>
+								                            	<tr>
+																	<th colspan="100%" class="text-center">Asesores</th>
+																</tr>
+																<tr>
+																	<th style="width:40%" class="text-left"> Nombre</th>
+																	<th style="width:30px" class="text-center"> Cargo</th>
+																	<th style="width:30px" class="text-center"> Datos</th>
+																</tr>
+								                           	</thead>
+							                            	<tbody>
+															<% _.each(asesor_acuerdo, function(user_agreement){ %>
+																<tr>
+																	<td class="text-left" >
+																		<%- user_agreement.nombre_usuario_acuerdo %>
+																	</td>
+																	<td  class="text-center" >
+																		<%- user_agreement.cargo_usuario_acuerdo %>
+																	</td>
+																	<td class="text-center" >
+																		<%- user_agreement.correo_usuario_acuerdo %>
+																	</td>
+																</tr>
+															<% }) %>
+															</tbody>
+									                    </table>
+						                  			</div>
+						                  		</div>
+							                </div>
+							                <!-- end Table user agreement -->
+							                <div class="form-group">
+							                	<label class="control-label col-md-1" for=""></label>
+					                    		<div class="col-md-10 col-sm-2 col-xs-12" >
+								                	<div class="table-responsive">
+										                <table class="table table-striped jambo_table bulk_action">
+															<thead>
+																<tr>
+																	<th colspan="100%" class="text-center">Detalle Compra</th>
+																</tr>
+																<tr>
+																	<th style="width:47%">Servicio</th>
+																	<th class="text-left">Valor unidad</th>
+																	<th class="text-right">Valor empresario</th>
+																</tr>
+															</thead>
+															<tbody>
+																<tr>
+																	<td class="text-left"><%- nombre_producto %></td>
+																	<td class="text-left">$ <%- valor_total_compra%></td>
+																	<td class="text-right"> $ 0 </td>
+																</tr>
+																<tr>
+																	<th class="dark-text">Total</th>
+																	<td>&nbsp;</td>
+																	<td class="text-right">$ <%- valor_total_compra %></td>
+																</tr>
+															</tbody>
+														</table>
+													</div>	
+												</div>	
+											</div>	
+							            {!! Form::close() !!}
+				                    </div>
+				                </div> 
+				                <div role="tabpanel" class="tab-pane fade" id="tab_agreement_disscusion" aria-labelledby="profile-tab">
+									<div class="col-md-6 col-sm-6 col-xs-12">
+										<div id="wrapper-sale-agreement-discussion" class="panel-content radius">
+											<ul class="messages-discussion">
+												{!! Form::open( array('action' => null, 'data-abide' => '', 'id' => 'form-discussion-sale-greement') ) !!}
+						                            <a>
+						                                <span>
+						                                 <textarea name="texto_discucion" id="texto_discucion" placeholder="comenta sobre el acuerdo" cols="50" rows="2" class="comment-discussion-initial" required autofocus></textarea>
+						                                </span>
+						                                <span>
+						                                 <button type="submit" class="btn btn-defaul btn-sm"> Comentar</button>
+						                                </span>
+						                            </a>
+						                        {!! Form::close() !!} 
+					                        </ul>
+											@include('public.noresults', ['message' => 'No hay comentarios'])
+											<section id="discussion-posts-wrap" class="">
+												{{-- Render Tasks template --}}
+											</section>
 										</div>	
 									</div>	
-								</div>	
-				            {!! Form::close() !!}
-	                    </div>
+				                </div>  
+			                </div>    
+		                </div>    
 	                </div>    
                 </div>
             </div>

@@ -1398,7 +1398,7 @@ abbr[data-original-title] {
 blockquote {
   padding: 10px 20px;
   margin: 0 0 20px;
-  font-size: 15.4px;
+  font-size: 17.5px;
   border-left: 5px solid #eeeeee; }
   blockquote p:last-child,
   blockquote ul:last-child,
@@ -9064,7 +9064,7 @@ ul.msg_list li {
   display: -ms-flexbox;
   display: flex;
   margin: 6px 6px 0;
-  width: 96% !important; }
+  width: 99% !important; }
 
 ul.msg_list li:last-child {
   margin-bottom: 6px;
@@ -9078,7 +9078,7 @@ ul.msg_list li a .image img {
   -webkit-border-radius: 2px 2px 2px 2px;
   float: left;
   margin-right: 10px;
-  width: 11%; }
+  width: 8%; }
 
 ul.msg_list li a .time {
   font-size: 11px;
@@ -9087,8 +9087,19 @@ ul.msg_list li a .time {
   position: absolute;
   right: 35px; }
 
+ul.msg_list li .time {
+  font-size: 11px;
+  font-style: italic;
+  font-weight: bold;
+  position: absolute;
+  right: 35px; }
+
 ul.msg_list li a .message {
   display: block !important;
+  font-size: 11px; }
+
+ul.msg_list li a .message-cosa {
+  display: inline-table;
   font-size: 11px; }
 
 .dropdown-menu.msg_list span {
@@ -10483,6 +10494,30 @@ ul.count2 li span {
 ul.messages {
   padding: 0;
   list-style: none; }
+
+ul.messages-discussion {
+  padding-left: 80px;
+  list-style: none;
+  padding-top: 0px; }
+
+ul.messages-discussion-comment {
+  padding-left: 60px;
+  list-style: none;
+  padding-top: 0px; }
+
+ul.messages-discussion li a .image img {
+  border-radius: 2px 2px 2px 2px;
+  -webkit-border-radius: 2px 2px 2px 2px;
+  float: left;
+  margin-right: 10px;
+  width: 7%; }
+
+ul.messages-discussion li a .image-comment img {
+  border-radius: 2px 2px 2px 2px;
+  -webkit-border-radius: 2px 2px 2px 2px;
+  float: left;
+  margin-right: 10px;
+  width: 5%; }
 
 ul.messages li, .tasks li {
   border-bottom: 1px dotted #e6e6e6;
@@ -12108,6 +12143,42 @@ ul.notifications {
   border: 1px solid #e5e5e5; }
 
 /** /Dropzone.js **/
+/** Hide**/
+.hidesoft {
+  display: none; }
+
+/** /Hide **/
+.comment-discussion {
+  padding: 10px;
+  vertical-align: top;
+  width: 78%; }
+
+.comment-discussion-initial {
+  padding: 10px;
+  vertical-align: top;
+  width: 90%;
+  margin-left: -60px;
+  margin-right: 10px; }
+
+.show-comment {
+  left: 130px;
+  top: 53px; }
+
+.discussion-post-box {
+  position: relative;
+  background-color: #fff;
+  padding: .9375rem 0;
+  border-bottom: 1px solid #ccc; }
+
+img.size45 {
+  max-width: 5.8125rem !important;
+  max-height: 24.8125rem !important;
+  width: 20.8125rem !important;
+  height: 4.8125rem !important; }
+
+.discussion-post-box .comment {
+  right: 0px; }
+
 /* -------------------------------------------------------------
   Sass CSS3 Mixins! The Cross-Browser CSS3 Sass Library
   By: Matthieu Aussaguel, http://www.mynameismatthieu.com, @matthieu_tweets
