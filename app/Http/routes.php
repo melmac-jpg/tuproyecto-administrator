@@ -88,7 +88,8 @@ Route::group(['middleware' => 'auth'], function()
 	{	
 		Route::group(['prefix' => 'transacciones'], function()
 		{
-			Route::resource('acuerdo', 'AcuerdoCompraController', ['only' => ['index', 'show']]);
+			Route::resource('discusion', 'DiscusionAcuerdoController', ['only' => ['index','store','destroy']]);
+			Route::resource('acuerdo', 'AcuerdoCompraController', ['only' => ['index', 'show', 'store']]);
 		});
 		Route::resource('transacciones', 'TransaccionController', ['only' => ['index']]);
 		Route::get('exportar', ['as' => 'marketplace.exportar', 'uses' => 'ProductoController@exportar']);
@@ -108,5 +109,11 @@ Route::group(['middleware' => 'auth'], function()
 	| Prefix Verify email user
 	*/
 	Route::get('valid', ['as' => 'usuario.valid.email', 'uses' => 'UsuarioController@verifyEmail']);
+
+	//Prefix Discusion
+	Route::group(['prefix' => 'discusion'], function()
+	{
+		Route::resource('comentario', 'ComentarioDiscusionController', ['only' => ['index','store','destroy']]);
+	});
 
 });

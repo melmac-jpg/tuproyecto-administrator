@@ -141,6 +141,7 @@ app || (app = {});
                 columnDefs: [
                     {
                         targets: [4],
+                        orderable: false,
                         width: '5%',
                         render: function ( data, type, full, row ) {
                             if(full.codigo_acuerdo_compra !== null){
