@@ -78,6 +78,10 @@ app || (app = {});
             this.$searchordenNumber = this.$('#number_register');
             this.$searchordenpDateAssignment = this.$('#fecha_asignacion');
             this.$searchordenpDateEvaluation = this.$('#fecha_evaluacion');
+            this.$searchordenSortby = this.$('#sortby');
+            this.$searchordenScoring = this.$('#scoring');
+            this.$searchordenSortby_2 = this.$('#sortby_2');
+            this.$searchordenScoring_2 = this.$('#scoring_2');
 
             this.$formFilters = this.$('#form-assignment-filter');
 
@@ -143,6 +147,10 @@ app || (app = {});
                         data.number_register = _this.$searchordenNumber.val();
                         data.fecha_asignacion = _this.$searchordenpDateAssignment.val();
                         data.fecha_evaluacion = _this.$searchordenpDateEvaluation.val();
+                        data.sortby = _this.$searchordenSortby.val();
+                        data.scoring = _this.$searchordenScoring.val();
+                        data.sortby_2 = _this.$searchordenSortby_2.val();
+                        data.scoring_2 = _this.$searchordenScoring_2.val();
                     }
                 },
                 columns: [
@@ -155,7 +163,7 @@ app || (app = {});
                     { data: 'puntaje_total_eval_emprendi', name: 'puntaje_total_eval_emprendi' }
                 ],
                 order: [
-                    [ 0, 'asc' ]
+                    [ 5, 'asc' ]
                 ],
                 columnDefs: [
                     {
@@ -174,14 +182,7 @@ app || (app = {});
                     },
                     {
                         targets: [4],
-                        width: '10%',
-                        render: function ( data, type, full, row ) {
-                            if(full.fecha_resultado_evaluacion !== null){
-                                return data + ' ' + full.hora_resultado_evaluacion ;
-                            }else{
-                                return '';
-                            }
-                        }
+                        width: '10%'
                     },
                     {
                         targets: [5,6],
@@ -228,6 +229,10 @@ app || (app = {});
             this.$searchordenpDateAssignment.val('');
             this.$searchordenpDateEvaluation.val('');
             this.$searchordenNumber.val('');
+            this.$searchordenSortby.val('');
+            this.$searchordenScoring.val('');
+            this.$searchordenSortby_2.val('');
+            this.$searchordenScoring_2.val('');
 
             this.evaluationsSearchTable.ajax.reload();
         },
