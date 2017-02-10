@@ -70,24 +70,58 @@
 				                            <option value="2">No</option>
 				                        </select>
 							        </div>
-							        <!--<div class="col-md-4 col-sm-12 col-xs-12 form-group">
-							        	<label>Fecha asignación</label>
-							            <input type="text" id="fecha_asignacion" name="fecha_asignacion" class="form-control datepicker">
-							        </div>
-							        <div class="col-md-4 col-sm-12 col-xs-12 form-group">
-							        	<label>Fecha evaluación</label>
-							            <input type="text" id="fecha_evaluacion" name="fecha_evaluacion" class="form-control datepicker" >
-							        </div>-->
 							    </div>
-		                        <input type="hidden" id="evaluation" name="evaluation" value="<%- codigo_evaluacion_emprendimiento %>">
-		                        <div class="col-md-7 col-md-offset-5">
-		                          	<button type="button" class="btn btn-default btn-search btn-sm"> Buscar</button>
-				                	<button type="button" class="btn btn-default btn-clear btn-sm"> Limpiar</button>
-				                	@if(Auth::user()->hasRole('admin'))
-					                	<button type="button" class="btn btn-success data-export btn-sm"> Exportar</button>
-						           	@endif
-		                        </div>
 
+							    <div class="row">
+								    <div class="col-md-offset-2 col-md-4 col-sm-12 col-xs-12 form-group">
+								        <label>Rango inferior</label>
+								        <div class="row">
+									        <div class="col-md-8 col-xs-12">
+										        <select id="sortby" name="sortby" class="form-control" tabindex="-1">
+				                            		<option value="">Selecciona un operador</option>
+					                            	<option value=">">Mayor</option>
+					                           		<option value="<">Menor</option>
+					                            	<option value="=">Igual</option>
+					                            	<option value=">=">Mayor igual</option>
+					                            	<option value="<=">Menor igual</option>
+					                           </select>
+				                          	</div>
+				                            <div class="col-md-4 col-xs-12">
+				                            	<input type="number" name="scoring" id="scoring" step="0.5" class="form-control">
+									    	</div>
+								    	</div>
+								    </div>
+
+								    <div class="col-md-4 col-sm-12 col-xs-12 form-group">
+								        <label>Rango superior</label>
+								        <div class="row">
+									        <div class="col-md-8 col-xs-12">
+										        <select id="sortby_2" name="sortby_2" class="form-control" tabindex="-1">
+				                            		<option value="">Selecciona un operador</option>
+					                            	<option value=">">Mayor</option>
+					                           		<option value="<">Menor</option>
+					                            	<option value="=">Igual</option>
+					                            	<option value=">=">Mayor igual</option>
+					                            	<option value="<=">Menor igual</option>
+					                           </select>
+				                          	</div>
+				                            <div class="col-md-4 col-xs-12">
+				                            	<input type="number" name="scoring_2" id="scoring_2" step="0.5" class="form-control">
+									    	</div>
+								    	</div>
+								    </div>
+							    </div>
+
+							    <div class="row">
+								    <input type="hidden" id="evaluation" name="evaluation" value="<%- codigo_evaluacion_emprendimiento %>">
+			                        <div class="col-md-7 col-md-offset-5">
+			                          	<button type="button" class="btn btn-default btn-search btn-sm"> Buscar</button>
+					                	<button type="button" class="btn btn-default btn-clear btn-sm"> Limpiar</button>
+					                	@if(Auth::user()->hasRole('admin'))
+						                	<button type="button" class="btn btn-success data-export btn-sm"> Exportar</button>
+							           	@endif
+			                        </div>
+		                        </div>
 					        {!! Form::close() !!}
 					    </div>
 						<br/>
@@ -100,15 +134,16 @@
 			                            <th>Emprendimiento</th>
 		                                <th>Evaluador</th>
 		                                <th>Correo electronico</th>
-		                                <th>Fecha asignación</th>
-		                                <th>Fecha evaluación</th>
+		                                <th nowrap="nowrap">Fecha asignación</th>
+		                                <th nowrap="nowrap">Fecha evaluación</th>
+		                                <th>Puntaje</th>
 	                                </tr>
 	                            </thead>
 								<tbody >
 									<!-- Render view  -->
 								</tbody>
 	                        </table>
-	                    </div>    
+	                    </div>
                         <!-- end evaluations -->
 	                </div>
 	           </div>
@@ -175,7 +210,7 @@
 								<!-- Render view  -->
 							</tbody>
 						</table>
-					</div>	
+					</div>
 				</div>
 			</div>
 		</div>

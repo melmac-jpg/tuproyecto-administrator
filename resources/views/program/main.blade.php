@@ -173,7 +173,7 @@
 														<!-- Render view  -->
 													</tbody>
 												</table>
-											</div>	
+											</div>
 			                          	</div>
 			                    	</div>
 			                    </div>

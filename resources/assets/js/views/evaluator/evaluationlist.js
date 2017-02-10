@@ -114,7 +114,7 @@ app || (app = {});
                 ajax: {
                     url: window.Misc.urlFull( Route.route('evaluacion.index') ),
                     data: function( data ) {
-                        // 
+                        //
                     }
                 },
                 columns: [
@@ -123,13 +123,13 @@ app || (app = {});
                     { data: 'contador_asignados', name: 'contador_asignados' },
                     { data: 'contador_evaluados', name: 'contador_evaluados' },
                     { data: 'pendientes', name: 'pendientes' },
-                   
+
                 ],
                 order: [
                     [ 1, 'desc' ], [ 2, 'desc' ]
                 ],
                 columnDefs: [
-                    {   
+                    {
                         targets: [0],
                         width: '30%',
                         searchable: false,
