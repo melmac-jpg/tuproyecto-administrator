@@ -47,7 +47,7 @@ class RegistroFaseUsuario extends Model
         $query->select("fase.codigo_evaluacion_emprendimiento", "observaciones_registro_fase_usuario", "registro_fase_usuario.codigo_registro_fase_usuario", "registro_fase_usuario.codigo_usuario",  DB::raw("CONCAT(fecha_registro_fase_usuario, ' ', hora_registro_fase_usuario) as fecha_registro_fase_usuario"), "registro_fase_usuario.codigo_fase", "entity.nombre_usuario as nombre_entidad", "registro_fase_usuario.visualizacion_usuario", "convocatoria.codigo_convocatoria", "codigo_orientacion_convocatoria", "entity.nickname_usuario", "person.correo_electronico as correo_electronico", 'url_encuesta', 'encuesta.codigo_encuesta',
             DB::raw('(CASE  WHEN observaciones_registro_fase_usuario IS NULL THEN false ELSE true END) as documentado'),
             DB::raw("(CASE person.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN person.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '') ELSE person.nombre_usuario END) as nombre_usuario"), 'nombre_fase', 'numero_registro_convocatoria',
-             DB::raw(
+            DB::raw(
                 "(CASE fase.codigo_fase WHEN 134 THEN (
                     SELECT
                     SUM(
@@ -184,6 +184,20 @@ class RegistroFaseUsuario extends Model
                     ) AS t
                 )
             END) AS total_evaluation")
+            // DB::raw("
+            //     (CASE fase.codigo_fase
+            //         WHEN 134
+            //             THEN (
+            //                 SELECT puntaje_total_encuesta FROM core.usuario_encuesta
+            //                 WHERE usuario_encuesta.codigo_encuesta = 49 AND usuario_encuesta.codigo_usuario = registro_fase_usuario.codigo_usuario
+            //             )
+            //         ELSE (
+            //                 SELECT puntaje_total_eval_emprendi FROM core.resultado_evaluacion_emprendimiento
+            //                 WHERE resultado_evaluacion_emprendimiento.codigo_evaluacion_emprendimiento = 9 AND resultado_evaluacion_emprendimiento.codigo_estado = 8
+            //                 AND resultado_evaluacion_emprendimiento.seg_codigo_usuario = registro_fase_usuario.codigo_usuario
+            //             )
+            //     END) AS total_puntaje"
+            // )
         );
 
         $query->join('core.fase', 'fase.codigo_fase', '=', 'registro_fase_usuario.codigo_fase');
@@ -384,7 +398,7 @@ class RegistroFaseUsuario extends Model
             ->addColumn('codigo_usuario', function ($data) {
                 return TuProyecto::encryptSrcParams([$data->codigo_usuario]);
             })
-            ->make(true);          
+            ->make(true);
     }
 
 

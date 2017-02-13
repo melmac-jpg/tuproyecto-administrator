@@ -153,16 +153,12 @@
 													<thead>
 														<tr>
 															<th>Aplicación</th>
-															<% if( codigo_orientacion_convocatoria == window._tp.orientationProgram['entity']) {  %>
-																<th>Emprendimiento</th>
-															<% } %>
+															<th>Emprendimiento</th>
 															<th>Usuario</th>
 															<th>Correo</th>
 															<th>Registro</th>
 															<th>Fase</th>
-															<% if( codigo_convocatoria == window._tp.getProgram['invitation_entrepreneurs']) {  %>
-																<th>Puntaje</th>
-															<% } %>
+															<th>Puntaje</th>
 															<th>&nbsp;</th>
 															<th>&nbsp;</th>
 															<th>&nbsp;</th>
