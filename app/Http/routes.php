@@ -116,4 +116,11 @@ Route::group(['middleware' => 'auth'], function()
 		Route::resource('comentario', 'ComentarioDiscusionController', ['only' => ['index','store','destroy']]);
 	});
 
+	//Prefix Voucher
+	Route::group(['prefix' => 'voucher'], function()
+	{
+		// 
+	});
+	Route::resource('voucher', 'VoucherController', ['only' => ['index','store']]);
+
 });
