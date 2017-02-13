@@ -67,6 +67,7 @@ app || (app = {});
             this.$searchordenpCategory = this.$('#category');
             this.$searchordenpNameProduct = this.$('#name_product');
             this.$searchordenpState = this.$('#state');
+            this.$searchordenpStatePurchase = this.$('#state_purchase');
             this.$searchordenNumber = this.$('#number_register');
 
             this.$formFilters = this.$('#form-transactions-filter');
@@ -125,6 +126,7 @@ app || (app = {});
                         data.category = _this.$searchordenpCategory.val();
                         data.name_product = _this.$searchordenpNameProduct.val();
                         data.state = _this.$searchordenpState.val();
+                        data.state_purchase = _this.$searchordenpStatePurchase.val();
                     }
                 },
                 columns: [
@@ -132,6 +134,7 @@ app || (app = {});
                     { data: 'nombre_comprador', name: 'nombre_comprador' },
                     { data: 'nombre_vendedor', name: 'nombre_vendedor' },
                     { data: 'nombre_producto', name: 'nombre_producto' },
+                    { data: 'state_purchase', name: 'state_purchase' },
                     { data: 'codigo_acuerdo_compra', name: 'codigo_acuerdo_compra' },
                    
                 ],
@@ -140,7 +143,7 @@ app || (app = {});
                 ],
                 columnDefs: [
                     {
-                        targets: [4],
+                        targets: [5],
                         orderable: false,
                         width: '5%',
                         render: function ( data, type, full, row ) {
@@ -151,7 +154,14 @@ app || (app = {});
                             }    
                         }
                     }
-                ]
+                ],
+                fnRowCallback: function( row, data ) {
+                    if ( data.state_agreement == window._tp.getStateAgreement['confirm'] ) {
+                        $(row).css( {"color":"#C9302C"} );
+                    }if(data.state_agreement == window._tp.getStateAgreement['confirmed']){
+                        $(row).css( {"color":"#3FC1A5"} );
+                    }
+                }
             });
         },
 
@@ -185,6 +195,7 @@ app || (app = {});
             this.$searchordenpNameProduct.val('');
             this.$searchordenpState.val('');         
             this.$searchordenNumber.val('');
+            this.$searchordenpStatePurchase.val('');
 
             this.productsSearchTable.ajax.reload();
         },

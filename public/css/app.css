@@ -9087,19 +9087,8 @@ ul.msg_list li a .time {
   position: absolute;
   right: 35px; }
 
-ul.msg_list li .time {
-  font-size: 11px;
-  font-style: italic;
-  font-weight: bold;
-  position: absolute;
-  right: 35px; }
-
 ul.msg_list li a .message {
   display: block !important;
-  font-size: 11px; }
-
-ul.msg_list li a .message-cosa {
-  display: inline-table;
   font-size: 11px; }
 
 .dropdown-menu.msg_list span {
@@ -10494,30 +10483,6 @@ ul.count2 li span {
 ul.messages {
   padding: 0;
   list-style: none; }
-
-ul.messages-discussion {
-  padding-left: 80px;
-  list-style: none;
-  padding-top: 0px; }
-
-ul.messages-discussion-comment {
-  padding-left: 60px;
-  list-style: none;
-  padding-top: 0px; }
-
-ul.messages-discussion li a .image img {
-  border-radius: 2px 2px 2px 2px;
-  -webkit-border-radius: 2px 2px 2px 2px;
-  float: left;
-  margin-right: 10px;
-  width: 7%; }
-
-ul.messages-discussion li a .image-comment img {
-  border-radius: 2px 2px 2px 2px;
-  -webkit-border-radius: 2px 2px 2px 2px;
-  float: left;
-  margin-right: 10px;
-  width: 5%; }
 
 ul.messages li, .tasks li {
   border-bottom: 1px dotted #e6e6e6;
@@ -12178,6 +12143,30 @@ img.size45 {
 
 .discussion-post-box .comment {
   right: 0px; }
+
+ul.msg_list li .time {
+  font-size: 11px;
+  font-style: italic;
+  font-weight: bold;
+  position: absolute;
+  right: 35px; }
+
+ul.messages-discussion {
+  padding-left: 80px;
+  list-style: none;
+  padding-top: 0px; }
+
+ul.messages-discussion-comment {
+  padding-left: 60px;
+  list-style: none;
+  padding-top: 0px; }
+
+ul.messages-discussion li a .image img {
+  border-radius: 2px 2px 2px 2px;
+  -webkit-border-radius: 2px 2px 2px 2px;
+  float: left;
+  margin-right: 10px;
+  width: 7%; }
 
 /* -------------------------------------------------------------
   Sass CSS3 Mixins! The Cross-Browser CSS3 Sass Library

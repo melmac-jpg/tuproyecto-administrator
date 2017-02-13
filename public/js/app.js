@@ -3044,8 +3044,6 @@ app || (app = {});
             // renference to elements
             this.$formDiscussion = this.$(this.parameters['formDiscussion']);
 
-            console.log( 'form', this.$formDiscussion );
-
             // delegate events
             var delegatesEvents = {};
             delegatesEvents[ 'submit '+ this.parameters['formDiscussion'] ] = 'onStore';
@@ -4622,7 +4620,7 @@ app || (app = {});
         el: '#marketplaces-content',
         template: _.template( ($('#marketplace-agreement-tpl').html() || '') ),
         events: {
-            // 
+            'click .btn-change': 'onConfirm'
         },
         parameters: {
             dataFilter: {}
@@ -4745,6 +4743,51 @@ app || (app = {});
                 'wrap': this.$el,
                 'direct': true
             });
+        },
+
+        /**
+        * Notification Close Confirm
+        */
+        onConfirm: function (e) {
+
+            e.preventDefault();
+
+            var _this = this;
+
+            (new PNotify({
+                title: 'Confirmación',
+                text: '¿Estas seguro de confirmar este acuerdo?',
+                icon: 'glyphicon glyphicon-question-sign',
+                type: "info",
+                hide: false,
+                addclass: 'dark',
+                confirm: {
+                    confirm: true
+                },
+                buttons: {
+                    closer: false,
+                    sticker: false
+                },
+                history: {
+                    history: false
+                },
+                addclass: 'stack-modal dark',
+                stack: {'dir1': 'down', 'dir2': 'right', 'modal': false}
+            })).get().on('pnotify.confirm', function() {
+                _this.onChangeState(e);
+            }).on('pnotify.cancel', function() {
+                // 
+            });
+        },
+
+        /**
+        * onChangeState
+        */
+        onChangeState: function (e) {
+            e.preventDefault();
+            var data = window.Misc.formToJson( e.target )
+            data.codigo_acuerdo_compra = this.model.get('codigo_acuerdo_compra');
+            this.model.save( data, {patch: true, wait: true} );
         }
    });
 
@@ -5013,6 +5056,7 @@ app || (app = {});
             this.$searchordenpCategory = this.$('#category');
             this.$searchordenpNameProduct = this.$('#name_product');
             this.$searchordenpState = this.$('#state');
+            this.$searchordenpStatePurchase = this.$('#state_purchase');
             this.$searchordenNumber = this.$('#number_register');
 
             this.$formFilters = this.$('#form-transactions-filter');
@@ -5071,6 +5115,7 @@ app || (app = {});
                         data.category = _this.$searchordenpCategory.val();
                         data.name_product = _this.$searchordenpNameProduct.val();
                         data.state = _this.$searchordenpState.val();
+                        data.state_purchase = _this.$searchordenpStatePurchase.val();
                     }
                 },
                 columns: [
@@ -5078,6 +5123,7 @@ app || (app = {});
                     { data: 'nombre_comprador', name: 'nombre_comprador' },
                     { data: 'nombre_vendedor', name: 'nombre_vendedor' },
                     { data: 'nombre_producto', name: 'nombre_producto' },
+                    { data: 'state_purchase', name: 'state_purchase' },
                     { data: 'codigo_acuerdo_compra', name: 'codigo_acuerdo_compra' },
                    
                 ],
@@ -5086,7 +5132,7 @@ app || (app = {});
                 ],
                 columnDefs: [
                     {
-                        targets: [4],
+                        targets: [5],
                         orderable: false,
                         width: '5%',
                         render: function ( data, type, full, row ) {
@@ -5097,7 +5143,14 @@ app || (app = {});
                             }    
                         }
                     }
-                ]
+                ],
+                fnRowCallback: function( row, data ) {
+                    if ( data.state_agreement == window._tp.getStateAgreement['confirm'] ) {
+                        $(row).css( {"color":"#C9302C"} );
+                    }if(data.state_agreement == window._tp.getStateAgreement['confirmed']){
+                        $(row).css( {"color":"#3FC1A5"} );
+                    }
+                }
             });
         },
 
@@ -5131,6 +5184,7 @@ app || (app = {});
             this.$searchordenpNameProduct.val('');
             this.$searchordenpState.val('');         
             this.$searchordenNumber.val('');
+            this.$searchordenpStatePurchase.val('');
 
             this.productsSearchTable.ajax.reload();
         },
@@ -9087,6 +9141,11 @@ app || (app = {});
 		        'invitation_entrepreneurs': 113,
 		        'award_innova': 121,
 		        'participants_only': 122
+		    },
+
+		    getStateAgreement: {
+		        'confirm': 6,
+		        'confirmed': 7
 		    }
 		};
 

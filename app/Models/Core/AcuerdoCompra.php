@@ -23,7 +23,7 @@ class AcuerdoCompra extends Model
    	{
    		$query = AcuerdoCompra::query();
 		$query->select('acuerdo_compra.codigo_acuerdo_compra', 'acuerdo_compra.codigo_compra', 'alcance_acuerdo_compra', 'resultados_acuerdo_compra', 'nombre_producto', 'imagen_producto', 'fecha_compra', 'valor_total_compra',
-			DB::raw("(CASE buyer.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN buyer.nombre_usuario || ' ' || COALESCE(pbuyer.primer_apellido_persona, '') || ' ' || COALESCE(pbuyer.segundo_apellido_persona, '') ELSE buyer.nombre_usuario END) as nombre_comprador"),
+			DB::raw("(CASE buyer.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN buyer.nombre_usuario || ' ' || COALESCE(pbuyer.primer_apellido_persona, '') || ' ' || COALESCE(pbuyer.segundo_apellido_persona, '') ELSE buyer.nombre_usuario END) as nombre_comprador"), 'acuerdo_compra.codigo_estado',
 			DB::raw("(CASE seller.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN seller.nombre_usuario || ' ' || COALESCE(pseller.primer_apellido_persona, '') || ' ' || COALESCE(pseller.segundo_apellido_persona, '') ELSE seller.nombre_usuario END) as nombre_vendedor"), 'acuerdo_compra.codigo_acuerdo_compra'
 		);
 		$query->join('core.compra', 'acuerdo_compra.codigo_compra', '=', 'compra.codigo_compra');
@@ -38,7 +38,7 @@ class AcuerdoCompra extends Model
 
 
 		$query->where('acuerdo_compra.codigo_acuerdo_compra', '=', $agreement);
-		$query->where('acuerdo_compra.codigo_estado', Estado::getState('active'));
+		// $query->where('acuerdo_compra.codigo_estado', Estado::getState('active'));
 
 		$query->orderBy('acuerdo_compra.codigo_acuerdo_compra','desc');
 
@@ -55,6 +55,7 @@ class AcuerdoCompra extends Model
 		$object->codigo_compra = TuProyecto::encryptSrcParams([$agreement->codigo_compra]);
 		$object->alcance_acuerdo_compra = $agreement->alcance_acuerdo_compra;
 		$object->resultados_acuerdo_compra = $agreement->resultados_acuerdo_compra;
+		$object->codigo_estado = $agreement->codigo_estado;
 		$object->nombre_producto = $agreement->nombre_producto;
 		$object->imagen_producto = $agreement->imagen_producto;
 		$object->nombre_comprador = $agreement->nombre_comprador;

@@ -264,7 +264,7 @@ class CronInnpulsa extends Command
                             $register->visualizacion_usuario = false;
                             $register->save();
 
-                            $jury = collect([157400, 81952, 154947]);
+                            $jury = collect([157400, 81952, 154947, 168384]);
 
                             // Insert Assignment
                             $assignment = new AsignacionJurado;
