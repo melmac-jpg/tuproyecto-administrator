@@ -105,10 +105,19 @@
 											</select>
 								        </div>
 								        <div class="col-md-4 col-sm-12 col-xs-12 form-group">
-								            <label>Estado</label>
+								            <label>Estado Acuerdo</label>
 								            <select name="state" id="state" class="form-control">
 							                    <option value="">Selecciona una opción</option>
-									            @foreach( App\Models\Core\Estado::getStatelist() as $value)
+									            @foreach( App\Models\Core\Estado::getStateAgreement() as $value)
+													<option value="{{ $value->codigo_estado }}">{{ $value->nombre_estado}}</option>
+												@endforeach
+											</select>
+								        </div>
+								        <div class="col-md-4 col-sm-12 col-xs-12 form-group">
+								            <label>Estado Compra</label>
+								            <select name="state_purchase" id="state_purchase" class="form-control">
+							                    <option value="">Selecciona una opción</option>
+									            @foreach( App\Models\Core\Estado::getStatePurchase() as $value)
 													<option value="{{ $value->codigo_estado }}">{{ $value->nombre_estado}}</option>
 												@endforeach
 											</select>
@@ -131,6 +140,7 @@
 				                            <th>Comprador</th>
 				                            <th>Vendedor</th>
 				                            <th>Producto</th>
+				                            <th>Estado compra</th>
 				                            <th></th>
 		                                </tr>
 	                                </thead>
@@ -186,6 +196,7 @@
 						                        <li>
 						                          <p><strong>Fecha Compra: </strong> <%- fecha_compra%> </p>
 						                        </li>
+					                          	
 						                    </ul>
 					                	</div>
 					                </div>
@@ -362,7 +373,19 @@
 														</table>
 													</div>	
 												</div>	
-											</div>	
+											</div>
+											
+											<div class="form-group">
+							                	<div class="col-md-2 col-md-offset-5">
+							                		<ul class="list-unstyled user_data text-center">
+							                			<% if( codigo_estado == window._tp.getStateAgreement['confirm']) {  %>
+								                       		<button type="button" class="btn btn-block btn-success data-filter btn-change"> Confirmar</button>
+								                       	<% }else if(codigo_estado == window._tp.getStateAgreement['confirmed']) { %>
+															 <h2> <i class="fa fa-check"></i> Acuerdo confirmado </h2>
+														<% } %>
+								                    </ul>
+							                	</div>
+							                </div>
 							            {!! Form::close() !!}
 				                    </div>
 				                </div> 

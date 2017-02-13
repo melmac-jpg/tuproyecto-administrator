@@ -190,6 +190,11 @@
 		        'invitation_entrepreneurs': 113,
 		        'award_innova': 121,
 		        'participants_only': 122
+		    },
+
+		    getStateAgreement: {
+		        'confirm': 6,
+		        'confirmed': 7
 		    }
 		};
 
