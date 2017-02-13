@@ -70,8 +70,6 @@ app || (app = {});
             // renference to elements
             this.$formDiscussion = this.$(this.parameters['formDiscussion']);
 
-            console.log( 'form', this.$formDiscussion );
-
             // delegate events
             var delegatesEvents = {};
             delegatesEvents[ 'submit '+ this.parameters['formDiscussion'] ] = 'onStore';

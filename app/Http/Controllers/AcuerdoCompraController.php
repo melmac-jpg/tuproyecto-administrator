@@ -11,7 +11,7 @@ use TuProyecto;
 
 use DB, Lang, Log, Auth;
 
-use App\Models\Core\AcuerdoCompra, App\Models\Core\ActividadAcuerdo, App\Models\Core\EntregableAcuerdo, App\Models\Core\UsuarioAcuerdo;
+use App\Models\Core\AcuerdoCompra, App\Models\Core\ActividadAcuerdo, App\Models\Core\EntregableAcuerdo, App\Models\Core\UsuarioAcuerdo, App\Models\Core\Estado;
 
 use App\Models\Seguridad\Usuario;
 
@@ -93,7 +93,37 @@ class AcuerdoCompraController extends Controller
      */
     public function update(Request $request, $id)
     {
-        //
+        if ($request->ajax()) {
+
+            DB::beginTransaction();
+            try {
+                // Decrypt src-params
+                list($codigo_acuerdo_compra) = TuProyecto::decryptSrcParams($id);
+                if(!$codigo_acuerdo_compra || !is_numeric($codigo_acuerdo_compra)) {
+                    DB::rollback();
+                    return response()->json(['success' => false, 'errors' => 'El código de acuerdo compra no es un número ']);
+                }
+
+                $purchaseAgreement = AcuerdoCompra::find($codigo_acuerdo_compra);
+                if(!$purchaseAgreement instanceof AcuerdoCompra) {
+                    DB::rollback();
+                    return response()->json(['success' => false, 'errors' => 'El código del acuerdo compra no se encuentra en el sistema ']);
+                }
+
+                // Set state
+                $purchaseAgreement->codigo_estado = Estado::getState('confirmed');
+                $purchaseAgreement->save();
+
+                // Commit Transaction
+                DB::commit();
+                return response()->json(['success' => true, 'message' => 'Cambiando estado', 'codigo_estado' => $purchaseAgreement->codigo_estado]);
+            }catch(\Exception $e){
+                DB::rollback();
+                Log::error(sprintf('%s:%s', 'Cmbio de estado acuerdo compra', $e->getMessage()));
+                return response()->json(['success' => false, 'errors' => 'Ocurrio un error al momento de cambiar el estado del acuerdo']);
+            }
+        }
+        abort(404);
     }
 
     /**

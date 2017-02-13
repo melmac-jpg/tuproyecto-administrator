@@ -28,7 +28,7 @@ class Compra extends Model
 	public static function getDataPurchases() {
 
 		$query = Compra::query();
-		$query->select('compra.codigo_compra','nombre_producto',
+		$query->select('compra.codigo_compra','nombre_producto','acuerdo_compra.codigo_estado as state_agreement','estado.nombre_estado as state_purchase',
 			DB::raw("(CASE buyer.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN buyer.nombre_usuario || ' ' || COALESCE(pbuyer.primer_apellido_persona, '') || ' ' || COALESCE(pbuyer.segundo_apellido_persona, '') ELSE buyer.nombre_usuario END) as nombre_comprador"),
 			DB::raw("(CASE seller.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN seller.nombre_usuario || ' ' || COALESCE(pseller.primer_apellido_persona, '') || ' ' || COALESCE(pseller.segundo_apellido_persona, '') ELSE seller.nombre_usuario END) as nombre_vendedor"), 'acuerdo_compra.codigo_acuerdo_compra'
 			);
@@ -82,7 +82,16 @@ class Compra extends Model
 		}
 
 		if(Input::has('state')){
-			$query->where('producto.codigo_estado', Input::get('state'));
+			if(Input::get('state') == Estado::getState('active')){
+				$query->where('acuerdo_compra.codigo_estado', Input::get('state'))
+  						->orwhereNull('acuerdo_compra.codigo_acuerdo_compra');
+			}else{
+				$query->where('acuerdo_compra.codigo_estado', Input::get('state'));
+			}
+		}
+
+		if(Input::has('state_purchase')){
+			$query->where('compra.codigo_estado', Input::get('state_purchase'));
 		}
 
 		if(Input::has('number_register') ){

@@ -53,4 +53,34 @@ class Estado extends Model
             return $query->get();
         });
     }
+
+    public static function getStateAgreement()
+    {
+        $cache = sprintf('_%s_%s', 'state_list_agreement', session('institution')->codigo_institucion);
+        if (Cache::has($cache)) {
+            return Cache::get($cache);    
+        }
+        return Cache::rememberForever($cache, function() {
+            $query = Estado::query();
+            $query->select('codigo_estado', 'nombre_estado');
+            $query->whereIn('codigo_estado', ['6','7','8']);
+            $query->orderby('nombre_estado','asc');
+            return $query->get();
+        });
+    }
+
+    public static function getStatePurchase()
+    {
+        $cache = sprintf('_%s_%s', 'state_list_purchase', session('institution')->codigo_institucion);
+        if (Cache::has($cache)) {
+            return Cache::get($cache);    
+        }
+        return Cache::rememberForever($cache, function() {
+            $query = Estado::query();
+            $query->select('codigo_estado', 'nombre_estado');
+            $query->whereIn('codigo_estado', ['3','6','7','13','14']);
+            $query->orderby('nombre_estado','asc');
+            return $query->get();
+        });
+    }
 }

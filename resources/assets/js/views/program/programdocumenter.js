@@ -15,7 +15,8 @@ app || (app = {});
         template: _.template( ($('#program-documenter-tpl').html() || '') ),
         events: {
             'submit #form-documenter': 'onStore',
-            'click .valid-checkbox': 'onValidCheck'
+            'click .valid-checkbox': 'onValidCheck',
+            'click .btn-access-key': 'onStoreVoucher'
         },
         parameters: {
             dataFilter: {}
@@ -34,7 +35,7 @@ app || (app = {});
             //Init Attribute
             this.categoryProductsList = new app.CategoryProductsList();
             this.resultEvaluationList = new app.ResultEvaluationList();
-
+            this.voucherModel = new app.VoucherModel();
             var _this = this;
             this.render = _.wrap(this.render, function(render) {
 
@@ -175,6 +176,17 @@ app || (app = {});
                 }
             });
 
+        },
+
+        /**
+        * StoreVoucher
+        */
+        onStoreVoucher: function (e) {
+            // e.preventDefault();
+            // var data = window.Misc.formToJson( e.target )
+            // data.codigo_usuario = this.model.get('codigo_usuario');
+            // data.llaves_acceso = this.model.get('llaves_acceso');
+            // this.voucherModel.save( data, {patch: true, wait: true} );
         }
    });
 

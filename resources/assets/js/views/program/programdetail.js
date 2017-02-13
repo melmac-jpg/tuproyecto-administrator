@@ -130,7 +130,7 @@ app || (app = {});
         */
         referenceViews: function () {
             // var _this = this;
-
+            console.log( 'Ingreso participants_only' );
             var data = {
             },
             _this = this
@@ -177,6 +177,23 @@ app || (app = {});
                 ],
                 columnDefs: [
                     {
+                        targets: 0,
+                        width: '10%'
+                    },
+                    {
+                        targets: 2,
+                        render: function ( data, type, full, row ) {
+                            return data + ' <br>' + full.correo_electronico;
+                        }
+                    },
+                    {
+                        targets: 6,
+                        render: function ( data, type, full, row ) {
+                            // return data + ' (' + full.total_puntaje + ')';
+                            return data;
+                        }
+                    },
+                    {
                         targets: 7,
                         orderable: false,
                         render: function ( data, type, full, row ) {
@@ -206,7 +223,7 @@ app || (app = {});
                         targets: 10,
                         orderable: false,
                         render: function ( data, type, full, row ) {
-                            
+
                             if(full.codigo_fase == window._tp.getPhases['two_challenge']) {
                                 return '<a href="' + window.Misc.urlFull(Route.route('convocatoria.fase.documentador.show', {'documentador': full.codigo_registro_fase_usuario})) + '" title="Documentador" class="btn btn-default btn-xs" target="_blank"><i class="fa fa-pencil-square-o"></i></a>';
                             }else{
@@ -362,7 +379,7 @@ app || (app = {});
             e.preventDefault();
             data = window.Misc.formToJson(this.$formFilters);
             data.program = this.model.get('codigo_convocatoria');
-            
+
             switch( this.model.get('codigo_convocatoria') ){
                 case window._tp.getProgram['invitation_entrepreneurs']:
                      window.Misc.redirect( window.Misc.urlFull( Route.route( 'convocatoria.reporte.index', data) ) );

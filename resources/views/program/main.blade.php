@@ -153,16 +153,12 @@
 													<thead>
 														<tr>
 															<th>Aplicación</th>
-															<% if( codigo_orientacion_convocatoria == window._tp.orientationProgram['entity']) {  %>
-																<th>Emprendimiento</th>
-															<% } %>
+															<th>Emprendimiento</th>
 															<th>Usuario</th>
 															<th>Correo</th>
 															<th>Registro</th>
 															<th>Fase</th>
-															<% if( codigo_convocatoria == window._tp.getProgram['invitation_entrepreneurs']) {  %>
-																<th>Puntaje</th>
-															<% } %>
+															<th>Puntaje</th>
 															<th>&nbsp;</th>
 															<th>&nbsp;</th>
 															<th>&nbsp;</th>
@@ -317,6 +313,13 @@
 		                	<div class="col-md-12 col-sm-12 col-xs-12">
 		                		<h3 class="text-center">Tipo llave de acceso</h3>
 		                		<h3 class="text-center"><%- llaves_acceso %></h3>
+		                		@if(Auth::user()->hasRole('admin'))
+			                		<% if( llaves_acceso != 0) {  %>
+				                		<div class="col-md-2 col-md-offset-5">
+				                			<button type="button" class="btn btn-block btn-success btn-access-key"> Cargar llave</button>
+				                		</div>
+				                	<% } %>
+				                @endif			
 		                	</div>
 		                </div>
 
