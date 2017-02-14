@@ -15,8 +15,8 @@ app || (app = {});
             return window.Misc.urlFull( Route.route('voucher.index') );
         },
         idAttribute: 'codigo_voucher',
-        defaults: { 
-            // 
+        defaults: {
+            'access_key': false
         },
 
         /**

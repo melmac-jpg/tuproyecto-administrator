@@ -13,6 +13,7 @@ app || (app = {});
 
         el: '#programs-content',
         template: _.template( ($('#program-detail-tpl').html() || '') ),
+        templateConfirm: _.template( ($('#turn-confirm-tpl').html() || '') ),
         events: {
             'click .btn-search': 'search',
             'click .btn-clear': 'clear',
@@ -31,7 +32,7 @@ app || (app = {});
             _.bindAll(this, 'beforeRender', 'render', 'afterRender');
 
             // extends parameters
-            if( opts.parameters !== undefined && _.isObject(opts.parameters) )
+            if(!_.isUndefined(opts) && _.isObject(opts.parameters))
                 this.parameters = $.extend({}, this.parameters, opts.parameters);
 
             //Init Attribute
@@ -256,51 +257,13 @@ app || (app = {});
         },
 
         /**
-        * Notification Close Confirm
+        * confirm turn
         */
         onConfirm: function (e) {
-
             e.preventDefault();
-
-            var _this = this;
-
-            turn = $(e.currentTarget).data('turn');
-
-            var msg = turn == true ? 'activar' : 'desactivar';
-            (new PNotify({
-                title: 'Confirmación',
-                text: '¿Estas seguro de '+msg+' la visualización?',
-                icon: 'glyphicon glyphicon-question-sign',
-                type: "info",
-                hide: false,
-                addclass: 'dark',
-                confirm: {
-                    confirm: true
-                },
-                buttons: {
-                    closer: false,
-                    sticker: false
-                },
-                history: {
-                    history: false
-                },
-                addclass: 'stack-modal dark',
-                stack: {'dir1': 'down', 'dir2': 'right', 'modal': false}
-            })).get().on('pnotify.confirm', function() {
-                _this.onSendEmail(e);
-            }).on('pnotify.cancel', function() {
-                //
-            });
-        },
-
-        /**
-        * render modal send mail
-        */
-        onSendEmail: function (e) {
 
             this.participantProgramModel = new app.ParticipantProgramModel();
 
-            e.preventDefault();
             var data = {
                 turn: $(e.currentTarget).data('turn'),
                 codigo_registro_fase_usuario: $(e.currentTarget).data('register'),
@@ -308,51 +271,68 @@ app || (app = {});
             },
             _this = this
 
-            this.participantProgramModel.save( data, {patch: true, wait:true,
-                success: function (model, resp) {
+            if( this.acceptConfirm instanceof Backbone.View ) {
+                this.acceptConfirm.stopListening();
+                this.acceptConfirm.undelegateEvents();
+            }
 
-                    // complete proccess
-                    window.Misc.removeSpinner({
-                        'wrap': this.$el,
-                        'direct': false
-                    });
+            this.acceptConfirm = new app.ConfirmWindow({
+                model: this.model,
+                parameters: {
+                    template: this.templateConfirm(this.model.toJSON()) ,
+                    titleConfirm: "Confirmación",
+                    onConfirm: function () {
+                        _this.participantProgramModel.save( data, {patch: true, wait:true,
+                            success: function (model, resp) {
 
-                    // response success or error
-                    var type = resp.success ? 'success' : 'alert',
-                        txt = resp.success ?
-                            (resp.message !== undefined ? resp.message : '...')
-                            : resp.errors;
+                                // complete proccess
+                                window.Misc.removeSpinner({
+                                    'wrap': _this.$el,
+                                    'direct': false
+                                });
 
-                    if( _.isObject( resp.errors ) ){
+                                // response success or error
+                                var type = resp.success ? 'success' : 'alert',
+                                    txt = resp.success ?
+                                        (resp.message !== undefined ? resp.message : '...')
+                                        : resp.errors;
 
-                        var listError = '<ul>';
+                                if( _.isObject( resp.errors ) ){
 
-                        $.each(resp.errors, function(field, item) {
-                             listError += '<li>'+ item[0] +'</li>';
+                                    var listError = '<ul>';
+
+                                    $.each(resp.errors, function(field, item) {
+                                         listError += '<li>'+ item[0] +'</li>';
+                                    });
+                                    listError += '</ul>';
+
+                                    txt = listError;
+                                }
+                                //complete proccess
+                                if( resp.success !== undefined ){
+                                    if( resp.success ){
+                                        new PNotify({
+                                            title: 'Estado...',
+                                            text:  txt,
+                                            type: 'success',
+                                            addclass: "stack-custom2"
+
+                                        });
+                                    _this.participantsSearchTable.ajax.reload( null, false );
+                                    }else{
+                                       new PNotify({
+                                            title: 'Error!',
+                                            text: txt
+                                        });
+                                    }
+                                }
+                            }
                         });
-                        listError += '</ul>';
-
-                        txt = listError;
                     }
-                    //complete proccess
-                    if( resp.success !== undefined ){
-                        if( resp.success ){
-                            new PNotify({
-                                title: 'Estado...',
-                                text:  txt,
-                                type: 'success',
-                                addclass: "stack-custom2"
+                }
+            });
 
-                            });
-                        _this.participantsSearchTable.ajax.reload( null, false );
-                        }else{
-                           new PNotify({
-                                title: 'Error!',
-                                text: txt
-                            });
-                        }
-                    }
-            }} );
+            this.acceptConfirm.render();
         },
 
         /**

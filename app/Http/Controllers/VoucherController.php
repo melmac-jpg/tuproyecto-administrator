@@ -9,7 +9,10 @@ use App\Http\Controllers\Controller;
 
 use TuProyecto;
 use DB, Lang, App, Log, View;
-use App\Models\Core\DetalleVoucher;
+
+use App\Models\Core\DetalleVoucher, App\Models\Core\RegistroFaseUsuario, App\Models\Core\Estado, App\Models\Core\ResultadoEvaluation;
+
+use App\Models\Seguridad\Usuario;
 
 class VoucherController extends Controller
 {
@@ -43,42 +46,53 @@ class VoucherController extends Controller
     {
         if($request->ajax()) {
 
-        //     // Decrypt src-params
-        //     list($codigo_usuario) = TuProyecto::decryptSrcParams($request->codigo_usuario);
-        //     if(!$codigo_usuario || !is_numeric($codigo_usuario)) {
-        //         abort(403);
-        //     }
+            // Decrypt src-params
+            list($codigo_registro_fase_usuario) = TuProyecto::decryptSrcParams($request->codigo_registro_fase_usuario);
+            if(!$codigo_registro_fase_usuario || !is_numeric($codigo_registro_fase_usuario)) {
+                abort(403);
+            }
 
-        //     DB::beginTransaction();
-        //     try {
-        //         $userEntity = Usuario::getUserByEntity($codigo_usuario);
+            DB::beginTransaction();
+            try {
 
-        //         // Insert Detail Voucher 
-        //         $assignmentJury = new DetalleVoucher;
-        //         $assignmentJury->codigo_usuario =  $user->codigo_usuario;
-        //         $assignmentJury->codigo_estado = Estado::getState('active');
-        //         $assignmentJury->codigo_voucher = 'codigo_voucher';
-        //         $assignmentJury->valor_detalle_voucher = 'valor_detalle_voucher';
-        //         $assignmentJury->saldo_detalle_voucher = 'saldo_detalle_voucher';
-        //         $assignmentJury->fecha_asignacion_jurado = date('Y-m-d');
+                $registerPhase = RegistroFaseUsuario::find($codigo_registro_fase_usuario);
+                if(!$registerPhase instanceof RegistroFaseUsuario) {
+                    DB::rollback();
+                    return response()->json(['success' => false, 'errors' => 'El código de registro fase no se encuentra en el sistema ']);
+                }
+                $userEntity = Usuario::getUserByEntity($registerPhase->codigo_usuario);
+
+                if(!$userEntity instanceof Usuario){
+                    DB::rollback();
+                    return response()->json(['success' => false, 'errors' => 'Entidad no asociada']);
+                }
+
+                // Insert Detail Voucher 
+                $detailVoucher = new DetalleVoucher;
+                $detailVoucher->codigo_usuario =  $userEntity->owner_id;
+                $detailVoucher->codigo_estado = Estado::getState('active');
+                $detailVoucher->codigo_voucher = 'V20180213-1';
+                $detailVoucher->valor_detalle_voucher = floatval($request->llaves_acceso);
+                $detailVoucher->saldo_detalle_voucher = floatval($request->llaves_acceso);
+                $detailVoucher->fecha_detalle_voucher = date('Y-m-d');
                
-        //         $assignmentJury->save();
+                $detailVoucher->save();
 
-        //         // Prepare response
-        //         $response = ResultadoEvaluation::buildResultEvaluation(RegistroFaseUsuario::getRegisterPhase($registerPhase->codigo_registro_fase_usuario));
-        //         $response->success = true;
+                // Prepare response
+                $response = ResultadoEvaluation::buildResultEvaluation(RegistroFaseUsuario::getRegisterPhase($registerPhase->codigo_registro_fase_usuario));
+                $response->success = true;
 
-        //         // Commit Transaction
-        //         DB::commit();
-        //         return response()->json($response);
+                // Commit Transaction
+                DB::commit();
+                return response()->json($response);
 
-        //     }catch(\Exception $e){
-        //         DB::rollback();
-        //         Log::error($e->getMessage());
-        //         return response()->json(['success' => false, 'errors' => Lang::get('app.exception')]);
-        //     }
-        // }
-        // abort(404);
+            }catch(\Exception $e){
+                DB::rollback();
+                Log::error($e->getMessage());
+                return response()->json(['success' => false, 'errors' => Lang::get('app.exception')]);
+            }
+        }
+        abort(404);
     }
 
     /**

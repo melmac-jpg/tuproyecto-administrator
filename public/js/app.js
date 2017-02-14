@@ -268,7 +268,7 @@ app || (app = {});
         },
         idAttribute: 'codigo_registro_fase_usuario',
         defaults: {
-        	// 
+        	'access_key': false
         },
 
         /**
@@ -777,8 +777,8 @@ app || (app = {});
             return window.Misc.urlFull( Route.route('voucher.index') );
         },
         idAttribute: 'codigo_voucher',
-        defaults: { 
-            // 
+        defaults: {
+            'access_key': false
         },
 
         /**
@@ -1371,6 +1371,129 @@ app || (app = {});
    });
 
 })(this, this.document);
+
+/**
+* Class ConfirmWindow extends of Backbone View
+* @author TuProyecto || Desarrollador : @krobing
+* @link http://TuProyecto.com
+*/
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+
+    app.ConfirmWindow = Backbone.View.extend({
+
+        el: '#modal-base-confirm-tp',
+        parameters: {
+            template: _.template( ($('#project-confirm-remove-tpl').html() || '') ),
+            titleConfirm: '',
+            onConfirm: null,
+            callBack: null,
+            dataFilter: {}
+        },
+
+        /**
+        * Constructor Method
+        */
+        initialize : function(opts) {
+            // extends attributtes
+            if( opts !== undefined && _.isObject(opts.parameters) )
+                this.parameters = _.extend({}, this.parameters, opts.parameters );
+
+            // Init Attributes
+            this.configAlert = {
+                'wrapper': '#main-wrap',
+                'closeTime': 6000,
+                'speedOpen': 500,
+                'speedClose': 500
+            };
+        },
+
+        /*
+        * Render View Element
+        */
+        render: function() {
+            this.setElement(this.el);
+
+            var attributes = {};
+
+            // extend attributes confirm window
+            if( this.modal instanceof Backbone.Model ) _.extend(attributes, this.modal.toJSON(), this.parameters.dataFilter);
+
+            // delegate events
+            this.stopListening();
+            this.undelegateEvents();
+            this.delegateEvents({
+                'click .confirm-action': 'onConfirm'
+            });
+
+            // Change modal title and content
+            this.$el.find('.content-modal').html( this.parameters.template );
+            this.$el.find('.inner-title-modal').html( this.parameters['titleConfirm'] );
+            this.$el.modal("show");
+
+
+            return this;
+        },
+
+        /**
+        * Project Close Confirm
+        */
+        onConfirm: function (e) {
+
+            e.preventDefault();
+            var _this = this;
+
+            this.$el.modal('hide');
+
+            if( typeof this.parameters.onConfirm == 'function' ) {
+                this.parameters.onConfirm.call(null, this.parameters.dataFilter );
+            }else {
+                this.model.destroy({
+                    processData: true,
+                    wait: true,
+                    data: _.extend({ '_token': $('meta[name="csrf-token"]').attr('content')}, this.parameters.dataFilter),
+                    success: function(model, resp) {
+
+                         // response success or error
+                        var type = resp.success ? 'success' : 'alert',
+                            text = resp.success ?
+                                (resp.message !== undefined ? resp.message : '...')
+                                : resp.errors;
+
+                        if( _.isObject( resp.errors ) ) {
+
+                            var listError = '<ul>';
+
+                            $.each(resp.errors, function(field, item) {
+                                 listError += '<li>'+ item[0] +'</li>';
+                            });
+                            listError += '</ul>';
+
+                            text = listError;
+                        }
+
+                        var config = {
+                            'text': text,
+                            'type': type
+                        };
+                        _.extend( _this.configAlert, config );
+
+                        if( resp.success ){
+                            if( typeof _this.parameters.callBack == 'function' ) _this.parameters.callBack.call(null, true, _this.parameters.dataFilter);
+                        }else{
+                            window.Misc.showAlertBox( _this.configAlert );
+                            if( typeof _this.parameters.callBack == 'function' ) _this.parameters.callBack.call(null, false, _this.parameters.dataFilter);
+                        }
+                    }
+                });
+            }
+        }
+   });
+
+})(jQuery, this, this.document);
 
 /**
 * Class GlobalView  of Backbone
@@ -6025,6 +6148,7 @@ app || (app = {});
 
         el: '#programs-content',
         template: _.template( ($('#program-detail-tpl').html() || '') ),
+        templateConfirm: _.template( ($('#turn-confirm-tpl').html() || '') ),
         events: {
             'click .btn-search': 'search',
             'click .btn-clear': 'clear',
@@ -6043,7 +6167,7 @@ app || (app = {});
             _.bindAll(this, 'beforeRender', 'render', 'afterRender');
 
             // extends parameters
-            if( opts.parameters !== undefined && _.isObject(opts.parameters) )
+            if(!_.isUndefined(opts) && _.isObject(opts.parameters))
                 this.parameters = $.extend({}, this.parameters, opts.parameters);
 
             //Init Attribute
@@ -6268,51 +6392,13 @@ app || (app = {});
         },
 
         /**
-        * Notification Close Confirm
+        * confirm turn
         */
         onConfirm: function (e) {
-
             e.preventDefault();
-
-            var _this = this;
-
-            turn = $(e.currentTarget).data('turn');
-
-            var msg = turn == true ? 'activar' : 'desactivar';
-            (new PNotify({
-                title: 'Confirmación',
-                text: '¿Estas seguro de '+msg+' la visualización?',
-                icon: 'glyphicon glyphicon-question-sign',
-                type: "info",
-                hide: false,
-                addclass: 'dark',
-                confirm: {
-                    confirm: true
-                },
-                buttons: {
-                    closer: false,
-                    sticker: false
-                },
-                history: {
-                    history: false
-                },
-                addclass: 'stack-modal dark',
-                stack: {'dir1': 'down', 'dir2': 'right', 'modal': false}
-            })).get().on('pnotify.confirm', function() {
-                _this.onSendEmail(e);
-            }).on('pnotify.cancel', function() {
-                //
-            });
-        },
-
-        /**
-        * render modal send mail
-        */
-        onSendEmail: function (e) {
 
             this.participantProgramModel = new app.ParticipantProgramModel();
 
-            e.preventDefault();
             var data = {
                 turn: $(e.currentTarget).data('turn'),
                 codigo_registro_fase_usuario: $(e.currentTarget).data('register'),
@@ -6320,51 +6406,68 @@ app || (app = {});
             },
             _this = this
 
-            this.participantProgramModel.save( data, {patch: true, wait:true,
-                success: function (model, resp) {
+            if( this.acceptConfirm instanceof Backbone.View ) {
+                this.acceptConfirm.stopListening();
+                this.acceptConfirm.undelegateEvents();
+            }
 
-                    // complete proccess
-                    window.Misc.removeSpinner({
-                        'wrap': this.$el,
-                        'direct': false
-                    });
+            this.acceptConfirm = new app.ConfirmWindow({
+                model: this.model,
+                parameters: {
+                    template: this.templateConfirm(this.model.toJSON()) ,
+                    titleConfirm: "Confirmación",
+                    onConfirm: function () {
+                        _this.participantProgramModel.save( data, {patch: true, wait:true,
+                            success: function (model, resp) {
 
-                    // response success or error
-                    var type = resp.success ? 'success' : 'alert',
-                        txt = resp.success ?
-                            (resp.message !== undefined ? resp.message : '...')
-                            : resp.errors;
+                                // complete proccess
+                                window.Misc.removeSpinner({
+                                    'wrap': _this.$el,
+                                    'direct': false
+                                });
 
-                    if( _.isObject( resp.errors ) ){
+                                // response success or error
+                                var type = resp.success ? 'success' : 'alert',
+                                    txt = resp.success ?
+                                        (resp.message !== undefined ? resp.message : '...')
+                                        : resp.errors;
 
-                        var listError = '<ul>';
+                                if( _.isObject( resp.errors ) ){
 
-                        $.each(resp.errors, function(field, item) {
-                             listError += '<li>'+ item[0] +'</li>';
+                                    var listError = '<ul>';
+
+                                    $.each(resp.errors, function(field, item) {
+                                         listError += '<li>'+ item[0] +'</li>';
+                                    });
+                                    listError += '</ul>';
+
+                                    txt = listError;
+                                }
+                                //complete proccess
+                                if( resp.success !== undefined ){
+                                    if( resp.success ){
+                                        new PNotify({
+                                            title: 'Estado...',
+                                            text:  txt,
+                                            type: 'success',
+                                            addclass: "stack-custom2"
+
+                                        });
+                                    _this.participantsSearchTable.ajax.reload( null, false );
+                                    }else{
+                                       new PNotify({
+                                            title: 'Error!',
+                                            text: txt
+                                        });
+                                    }
+                                }
+                            }
                         });
-                        listError += '</ul>';
-
-                        txt = listError;
                     }
-                    //complete proccess
-                    if( resp.success !== undefined ){
-                        if( resp.success ){
-                            new PNotify({
-                                title: 'Estado...',
-                                text:  txt,
-                                type: 'success',
-                                addclass: "stack-custom2"
+                }
+            });
 
-                            });
-                        _this.participantsSearchTable.ajax.reload( null, false );
-                        }else{
-                           new PNotify({
-                                title: 'Error!',
-                                text: txt
-                            });
-                        }
-                    }
-            }} );
+            this.acceptConfirm.render();
         },
 
         /**
@@ -6407,6 +6510,7 @@ app || (app = {});
 
         el: '#programs-content',
         template: _.template( ($('#program-documenter-tpl').html() || '') ),
+        templateAccessKey: _.template( ($('#access-key-tpl').html() || '') ),
         events: {
             'submit #form-documenter': 'onStore',
             'click .valid-checkbox': 'onValidCheck',
@@ -6444,7 +6548,8 @@ app || (app = {});
 
             // Events Listener
             this.listenTo( this.model, 'change', this.render );
-            // this.listenTo( this.model, 'request', this.loadSpinner );
+            this.listenTo( this.model, 'change:access_key', this.renderAccessKey );
+            // this.listenTo( this.voucherModel, 'change:access_key', this.renderAccessKey );
             this.listenTo( this.model, 'sync', this.responseServer );
 
             // Events Listener custome
@@ -6465,6 +6570,15 @@ app || (app = {});
             // Initialize attributes
             this.$wrapperCategory = this.$('#categories-list-product');
             this.$wrapperResult = this.$('#result-list-evaluation');
+
+            // overwrite model id attribute
+            if( this.model.changed.codigo_registro_fase_usuario !== undefined ) {
+                // Overwrite id attribute of the model
+                this.model.idAttribute = 'codigo_registro_fase_usuario';
+                this.model.set({'codigo_registro_fase_usuario': this.model.get('codigo_registro_fase_usuario')}, {'silent':true});
+
+                this.renderAccessKey();
+            }
 
             this.referenceViews();
         },
@@ -6531,7 +6645,6 @@ app || (app = {});
 
             this.resultEvaluationListView.render();
             this.resultEvaluationList.fetch({ data:{'evaluation':this.model.get('codigo_evaluacion_emprendimiento'), 'register':this.model.get('codigo_registro_fase_usuario')}, reset:true });
-
         },
 
         /**
@@ -6576,11 +6689,22 @@ app || (app = {});
         * StoreVoucher
         */
         onStoreVoucher: function (e) {
-            // e.preventDefault();
-            // var data = window.Misc.formToJson( e.target )
-            // data.codigo_usuario = this.model.get('codigo_usuario');
-            // data.llaves_acceso = this.model.get('llaves_acceso');
-            // this.voucherModel.save( data, {patch: true, wait: true} );
+            e.preventDefault();
+            var data = window.Misc.formToJson( e.target )
+            data.codigo_registro_fase_usuario = this.model.get('codigo_registro_fase_usuario');
+            data.llaves_acceso = this.model.get('llaves_acceso'); 
+            this.voucherModel.save( data, {patch: true, wait: true} );
+
+            this.render();
+        },
+
+        /**
+        * render access key
+        */
+        renderAccessKey: function (model, value, opts) {
+
+            this.$('#access-key-container').html( this.templateAccessKey(this.model.toJSON()) );
+            this.ready();
         }
    });
 

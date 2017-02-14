@@ -318,11 +318,9 @@
 		                		<h3 class="text-center">Tipo llave de acceso</h3>
 		                		<h3 class="text-center"><%- llaves_acceso %></h3>
 		                		@if(Auth::user()->hasRole('admin'))
-			                		<% if( llaves_acceso != 0) {  %>
-				                		<div class="col-md-2 col-md-offset-5">
-				                			<button type="button" class="btn btn-block btn-success btn-access-key"> Cargar llave</button>
-				                		</div>
-				                	<% } %>
+			                		<div id="access-key-container">
+										{{-- Render Total Evaluation  --}}
+									</div>
 				                @endif			
 		                	</div>
 		                </div>
@@ -385,6 +383,23 @@
 	<script type="text/template" id="result-evaluation-item-tpl">
 		<td><%- nombre_usuario %></td>
 		<td><%- comentario_resultado_evaluacion %></td>
+	</script>
+
+	{{-- Total Evaluation View --}}
+	<script type="text/template" id="access-key-tpl">
+		<% if( llaves_acceso != 0) {  %>
+        	<div class="col-md-2 col-md-offset-5">
+				<!--<% if( access_key) {  %>
+	        		<p>LLave de cargada</p>
+	        	<% }else{%>
+	        			<button type="button" class="btn btn-block btn-success btn-access-key"> Cargar llave</button>
+	        	<% }%>-->
+        	</div>
+    	<% } %>
+	</script>
+
+	<script type="text/template" id="turn-confirm-tpl">
+		<p>¿Estas seguro de activar la visualización?</p>
 	</script>
 
 @stop

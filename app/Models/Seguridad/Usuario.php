@@ -62,7 +62,8 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
                 'ciudad.nombre_ciudad',
                 'owner.correo_electronico',
                 'persona.genero_persona',
-                'owner.fecha_nacimiento_usuario'
+                'owner.fecha_nacimiento_usuario',
+                'owner.codigo_usuario as owner_id'
             )
             ->join('core.entidad','usuario.codigo_usuario','=','entidad.codigo_usuario')
             ->join('seguridad.usuario as owner','entidad.seg_codigo_usuario','=','owner.codigo_usuario')

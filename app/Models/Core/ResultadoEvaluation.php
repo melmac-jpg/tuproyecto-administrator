@@ -8,7 +8,7 @@ use Validator, Input, Auth, DB, Lang, App, URL, Request, Cache;
 
 use Tuproyecto;
 
-use App\Models\Core\Estado, App\Models\Core\GrupoItemEval;
+use App\Models\Core\Estado, App\Models\Core\GrupoItemEval, App\Models\Core\DetalleVoucher;
 
 use Illuminate\Support\Collection as Collection;
 
@@ -119,6 +119,16 @@ class ResultadoEvaluation extends Model
 		$query->where('resultado_evaluacion_emprendimiento.codigo_evaluacion_emprendimiento', $result->codigo_evaluacion_emprendimiento);
 		$query->where('registro_fase_usuario.codigo_usuario', $result->codigo_usuario);
 		$califications = $query->get();
+
+		$userEntity = Usuario::getUserByEntity($result->codigo_usuario);
+
+		$query = DetalleVoucher::query();
+		$query->select('codigo_voucher');
+		$query->where('detalle_voucher.codigo_usuario',  $userEntity->owner_id);
+		$query->where('detalle_voucher.codigo_voucher', '=', 'V20180213-1');
+		$detailvoucher = $query->first();
+
+		$object->access_key =  $detailvoucher instanceof DetalleVoucher ? true : false;
 
 		$query = AsignacionJurado::query();
 		$query->select('asignacion_jurado.codigo_usuario', 'usuario.nombre_usuario');

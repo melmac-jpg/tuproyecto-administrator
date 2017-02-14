@@ -173,11 +173,11 @@ class FaseUsuarioController extends Controller
                             $register->visualizacion_usuario = false;
                             $register->save();
 
-                            $jury = collect([157400, 81952, 154947, 168384]);
+                            $juries = collect([157400, 81952, 154947, 168384]);
 
                             // Insert Assignment
                             $assignment = new AsignacionJurado;
-                            $assignment->codigo_usuario =  $jury->random();
+                            $assignment->codigo_usuario =  $juries->random();
                             $assignment->codigo_estado = Estado::getState('active');
                             $assignment->fecha_asignacion_jurado = date('Y-m-d');
                             $assignment->hora_asignacion_jurado = date('H:i:s');

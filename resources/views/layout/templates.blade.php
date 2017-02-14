@@ -159,3 +159,8 @@
         </ul>
     </div>    
 </script>
+
+{{-- section Confirm --}}
+<script type="text/template" id="project-confirm-remove-tpl">
+    <p>Esta seguro </p>
+</script>
