@@ -53,7 +53,7 @@ class VoucherController extends Controller
         //     try {
         //         $userEntity = Usuario::getUserByEntity($codigo_usuario);
 
-        //         // Insert Detail Voucher 
+        //         // Insert Detail Voucher
         //         $assignmentJury = new DetalleVoucher;
         //         $assignmentJury->codigo_usuario =  $user->codigo_usuario;
         //         $assignmentJury->codigo_estado = Estado::getState('active');
@@ -61,7 +61,7 @@ class VoucherController extends Controller
         //         $assignmentJury->valor_detalle_voucher = 'valor_detalle_voucher';
         //         $assignmentJury->saldo_detalle_voucher = 'saldo_detalle_voucher';
         //         $assignmentJury->fecha_asignacion_jurado = date('Y-m-d');
-               
+
         //         $assignmentJury->save();
 
         //         // Prepare response
@@ -77,8 +77,8 @@ class VoucherController extends Controller
         //         Log::error($e->getMessage());
         //         return response()->json(['success' => false, 'errors' => Lang::get('app.exception')]);
         //     }
-        // }
-        // abort(404);
+        }
+        abort(404);
     }
 
     /**
