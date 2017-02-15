@@ -1,4 +1,4 @@
-@extends('reports.layout', ['title' => isset($title) ? $title: ''])
+@extends('reports.layout', ['type' => 'PDF', 'title' => isset($title) ? $title: ''])
 
 @section('content')
 	<table class="rtable" border="0" cellspacing="0" cellpadding="0">
@@ -51,7 +51,7 @@
 				</tr>
 				<tr>
 					<td>{{ $comment->comentario_resultado_evaluacion }}</td>
-				</tr>	
+				</tr>
 			@endforeach
 		</tbody>
 	</table>
@@ -92,7 +92,7 @@
 	</table>
 	<br/>
 
-	
+
 	<table class="rtable" border="0" cellspacing="0" cellpadding="0">
 		<thead>
 			<tr>
@@ -103,7 +103,7 @@
 			@foreach($categories as $category)
 				@if($category->cod_categoria != '')
 					<tr>
-						<td>{{ $category->nombre_categoria_producto }}</td>	
+						<td>{{ $category->nombre_categoria_producto }}</td>
 					</tr>
  				@endif
 			@endforeach

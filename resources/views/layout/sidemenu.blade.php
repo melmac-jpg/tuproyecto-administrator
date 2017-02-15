@@ -30,13 +30,22 @@
 						<li><a href="{{ route('evaluacion.asignacion.index') }}">Asignaciones</a></li>
 						<li><a>Marketplace<span class="fa fa-chevron-down"></span></a>
 	                        <ul class="nav child_menu">
-	                            <li class="sub_menu"><a href="{{ route('marketplace.index') }}">Productos</a>
+	                            <li class="sub_menu">
+	                            	<a href="{{ route('marketplace.index') }}">Productos</a>
 	                            </li>
-	                            <li><a href="{{ route('marketplace.transacciones.index') }}">Transacciones</a>
+	                            <li>
+	                            	<a href="{{ route('marketplace.transacciones.index') }}">Transacciones</a>
 	                            </li>
 	                        </ul>
                         </li>
-						<!--<li><a href="{{ route('contenido.index') }}">Contenido</a></li>-->
+                        <li>
+                        	<a>Reportes <span class="fa fa-chevron-down"></span> </a>
+	                        <ul class="nav child_menu">
+	                            <li class="sub_menu">
+	                            	<a href="{{ route('reportes.monitoreo12.index') }}">Monitoreo reto 1.2</a>
+	                            </li>
+	                        </ul>
+                        </li>
 					</ul>
 				</li>
 			</ul>
