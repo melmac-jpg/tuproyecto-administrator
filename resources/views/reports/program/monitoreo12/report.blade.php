@@ -17,7 +17,7 @@
 				<th>Puntaje Final (RETO 1.2)</th>
 				<th>Aprobado Reto 2</th>
 				<th>Fecha de registro</th>
-				<th>Fecha de Notificación</th>
+				{{-- <th>Fecha de Notificación</th> --}}
 				<th>Evaluador</th>
 			</tr>
 		</thead>
@@ -37,7 +37,7 @@
 					<td>{{ $item->puntaje_total_eval_emprendi }}</td>
 					<td>{{ $item->aprobado_reto12 }}</td>
 					<td>{{ $item->fecha_registro_convocatoria }}</td>
-					<td>{{ $item->notificacion_cambio_registro_fase }}</td>
+					{{-- <td>{{ $item->notificacion_cambio_registro_fase }}</td> --}}
 					<td>{{ $item->nombre_evaluador }}</td>
 				</tr>
 			@endforeach
