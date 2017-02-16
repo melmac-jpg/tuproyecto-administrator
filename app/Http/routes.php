@@ -26,6 +26,8 @@ Route::group(['prefix' => 'auth'], function()
 Route::group(['middleware' => 'auth'], function()
 {
 	Route::get('/', ['as' => 'dashboard', 'uses' => 'Auth\AuthController@dashboard']);
+	Route::get('valid', ['as' => 'usuario.valid.email', 'uses' => 'UsuarioController@verifyEmail']);
+
 	/*
 	|--------------------------------------------------------------------------
 	| Secure Routes Application
@@ -35,7 +37,7 @@ Route::group(['middleware' => 'auth'], function()
 	Route::resource('menu', 'MenuController', ['only' => ['index','destroy']]);
 
 	/*
-	| Prefix Programs
+	| Prefix convocatoria
 	*/
 	Route::group(['prefix' => 'convocatoria'], function()
 	{
@@ -56,7 +58,7 @@ Route::group(['middleware' => 'auth'], function()
 	Route::resource('convocatoria', 'ConvocatoriaController', ['only' => ['index', 'show']]);
 
 	/*
-	| Prefix Evaluations
+	| Prefix evaluacion
 	*/
 	Route::group(['prefix' => 'evaluacion'], function()
 	{
@@ -74,7 +76,7 @@ Route::group(['middleware' => 'auth'], function()
 	Route::resource('resultadoevaluacion', 'ResultadoEvaluacionController', ['only' => ['index']]);
 
 	/*
-	| Prefix File
+	| Prefix file
 	*/
 	Route::group(['prefix' => 'file'], function()
 	{
@@ -82,10 +84,10 @@ Route::group(['middleware' => 'auth'], function()
 	});
 
 	/*
-	| Prefix Marketplace
+	| Prefix marketplace
 	*/
 	Route::group(['prefix' => 'marketplace'], function()
-	{	
+	{
 		Route::group(['prefix' => 'transacciones'], function()
 		{
 			/*
@@ -105,30 +107,31 @@ Route::group(['middleware' => 'auth'], function()
 	Route::resource('marketplace', 'ProductoController', ['only' => ['index']]);
 
 	/*
-	| Prefix Asignaciones
+	| Prefix asignacion
 	*/
-	Route::group(['prefix' => 'asignacion'], function()
-	{
-		// 
-	});
 	Route::resource('asignacion', 'AsignacionController', ['only' => ['index', 'store', 'update', 'destroy']]);
 
-	/*
-	| Prefix Verify email user
-	*/
-	Route::get('valid', ['as' => 'usuario.valid.email', 'uses' => 'UsuarioController@verifyEmail']);
 
-	//Prefix Discusion
+	/*
+	| Prefix discusion
+	*/
 	Route::group(['prefix' => 'discusion'], function()
 	{
 		Route::resource('comentario', 'ComentarioDiscusionController', ['only' => ['index','store','destroy']]);
 	});
 
-	//Prefix Voucher
-	Route::group(['prefix' => 'voucher'], function()
-	{
-		// 
-	});
+	/*
+	| Prefix voucher
+	*/
 	Route::resource('voucher', 'VoucherController', ['only' => ['index','store']]);
 
+   	/*
+	|-------------------------
+	| Reports Routes
+	|-------------------------
+	*/
+	Route::group(['prefix' => 'reportes'], function()
+	{
+   		Route::resource('monitoreo12', 'Reportes\Monitoreo12Controller', ['only' => ['index', 'store']]);
+   	});
 });

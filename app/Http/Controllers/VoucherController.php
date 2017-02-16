@@ -45,7 +45,6 @@ class VoucherController extends Controller
     public function store(Request $request)
     {
         if($request->ajax()) {
-
             // Decrypt src-params
             list($codigo_registro_fase_usuario) = TuProyecto::decryptSrcParams($request->codigo_registro_fase_usuario);
             if(!$codigo_registro_fase_usuario || !is_numeric($codigo_registro_fase_usuario)) {

@@ -2,7 +2,7 @@
 	<head>
 		<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
 		{{-- Format title --}}
-		<title>{{ $title }}</title>
+		@if(isset($title)) <title>{{ $title }}</title> @endif
 		<style type="text/css">
 			body {
 				font-size: 9;
@@ -85,30 +85,33 @@
 		</style>
 	</head>
 	<body>
-		<table class="global">
-			<thead>
-				<tr>
-					<td class="center">
-						<img src="{{ session('institution')->logo_reporte_institucion ? session('institution')->logo_reporte_institucion : session('institution')->logo_institucion }}">
-					</td>
-				</tr>
-			</thead>
-		</table>
-
-		<table class="global">
-			<thead>
-				<tr>
-					<td class="company">{{ session('institution')->nombre_institucion }}</td>
-				</tr>
-				@if(isset($title) && trim($title) != '')
+		@if(isset($type) && $type == 'PDF')
+			<table class="global">
+				<thead>
 					<tr>
-						<td class="title">{{ $title }}</td>
+						<td class="center">
+							<img src="{{ session('institution')->logo_reporte_institucion ? session('institution')->logo_reporte_institucion : session('institution')->logo_institucion }}">
+						</td>
 					</tr>
-				@endif
-			</thead>
-		</table>
-		<br/>
+				</thead>
+			</table>
+		@endif
 
+		@if(isset($title))
+			<table class="global">
+				<thead>
+					<tr>
+						<td class="company">{{ session('institution')->nombre_institucion }}</td>
+					</tr>
+					@if(isset($title) && trim($title) != '')
+						<tr>
+							<td class="title">{{ $title }}</td>
+						</tr>
+					@endif
+				</thead>
+			</table>
+			<br/>
+		@endif
 
 		@yield('content')
 	</body>
