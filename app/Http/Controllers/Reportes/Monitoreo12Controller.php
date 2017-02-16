@@ -115,7 +115,8 @@ class Monitoreo12Controller extends Controller
             $query->where('registro_convocatoria.numero_registro_convocatoria', '=', $request->number_register);
         }
 
-        $query->where("registro_fase_usuario.codigo_fase", 150);
+        $query->where('registro_fase_usuario.codigo_estado', '!=', Estado::getState('inactive'));
+        $query->where('registro_fase_usuario.codigo_fase', 150);
         $query->orderBy('fecha_registro_convocatoria','asc');
         $query->orderBy('hora_registro_convocatoria','asc');
         $data = $query->get();
