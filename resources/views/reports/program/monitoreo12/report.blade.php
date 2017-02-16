@@ -1,23 +1,24 @@
 @extends('reports.layout')
 
 @section('content')
+	{{-- Número {{ $data->count() }} --}}
 	<table>
 		<thead>
 			<tr>
-				<th>No. Aplicación</th>
-				<th>Nombre del proyecto</th>
+				<th>No.</th>
+				<th>Entidad</th>
 				<th>Nit</th>
 				<th>Cédula</th>
 				<th>Ciudad/Departamento</th>
-				<th>Puntaje Inicial(RETO 1)</th>
+				<th>Puntaje Inicial</th>
 				<th>Criterio 1 Producto con Diferencial</th>
 				<th>Criterio 2 Proyección Comercial</th>
 				<th>Criterio 3 Validación Comercial</th>
 				<th>Criterio 4 Equipo de Trabajo</th>
-				<th>Puntaje Final (RETO 1.2)</th>
+				<th>Puntaje Final</th>
 				<th>Aprobado Reto 2</th>
 				<th>Fecha de registro</th>
-				{{-- <th>Fecha de Notificación</th> --}}
+				<th>Fecha de Notificación</th>
 				<th>Evaluador</th>
 			</tr>
 		</thead>
@@ -37,7 +38,7 @@
 					<td>{{ $item->puntaje_total_eval_emprendi }}</td>
 					<td>{{ $item->aprobado_reto12 }}</td>
 					<td>{{ $item->fecha_registro_convocatoria }}</td>
-					{{-- <td>{{ $item->notificacion_cambio_registro_fase }}</td> --}}
+					<td>{{ $item->notificacion_cambio_registro_fase }}</td>
 					<td>{{ $item->nombre_evaluador }}</td>
 				</tr>
 			@endforeach

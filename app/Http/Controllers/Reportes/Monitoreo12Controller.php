@@ -123,6 +123,8 @@ class Monitoreo12Controller extends Controller
         // Cities
         $cities = Ciudad::whereIn('codigo_ciudad', $data->pluck('ciudad_usuario')->all())->lists('nombre_ciudad', 'codigo_ciudad')->toArray();
 
+        // return View::make('reports.program.monitoreo12.report',  compact('data', 'cities'))->render();
+
         Excel::create(sprintf('%s_%s_%s', 'reporte_monitoreo_1_2', date('Y_m_d'), date('H_m_s')), function($excel) use($data, $cities) {
             $excel->sheet('Monitoreo reto 1.2', function($sheet) use($data, $cities) {
                 $sheet->loadView('reports.program.monitoreo12.report', compact('data', 'cities'));
