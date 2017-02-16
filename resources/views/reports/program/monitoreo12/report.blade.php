@@ -1,7 +1,6 @@
 @extends('reports.layout')
 
 @section('content')
-	{{-- Número {{ $data->count() }} --}}
 	<table>
 		<thead>
 			<tr>
@@ -9,6 +8,7 @@
 				<th>Entidad</th>
 				<th>Nit</th>
 				<th>Cédula</th>
+				<th>Sector o Industria</th>
 				<th>Ciudad/Departamento</th>
 				<th>Puntaje Inicial</th>
 				<th>Criterio 1 Producto con Diferencial</th>
@@ -29,6 +29,7 @@
 					<td>{{ $item->nombre_usuario }}</td>
 					<td>{{ $item->identificacion_usuario }}</td>
 					<td>{{ $item->cedula_usuario }}</td>
+					<td>{{ $item->nombre_categoria_proyecto }}</td>
 					<td>{{ isset($cities[$item->ciudad_usuario]) ? $cities[$item->ciudad_usuario]: '' }}</td>
 					<td>{{ $item->puntaje_reto1 }}</td>
 					<td>{{ $item->average_differential }}</td>

@@ -43,7 +43,7 @@ class Monitoreo12Controller extends Controller
     {
         // Data
         $query = RegistroFaseUsuario::query();
-        $query->select('numero_registro_convocatoria', 'usuario.nombre_usuario', 'usuario.identificacion_usuario', DB::raw("(fecha_registro_convocatoria || ' ' || hora_registro_convocatoria) as fecha_registro_convocatoria"), 'puntaje_total_eval_emprendi', 'evaluador.nombre_usuario as nombre_evaluador', 'notificacion_cambio_registro_fase',
+        $query->select('numero_registro_convocatoria', 'usuario.nombre_usuario', 'usuario.identificacion_usuario', DB::raw("(fecha_registro_convocatoria || ' ' || hora_registro_convocatoria) as fecha_registro_convocatoria"), 'puntaje_total_eval_emprendi', 'evaluador.nombre_usuario as nombre_evaluador', 'notificacion_cambio_registro_fase', 'nombre_categoria_proyecto',
             DB::raw("(SELECT puntaje_total_encuesta FROM core.usuario_encuesta
                 WHERE usuario_encuesta.codigo_encuesta = 49 AND usuario_encuesta.codigo_usuario = registro_fase_usuario.codigo_usuario) as puntaje_reto1"),
             DB::raw("(SELECT texto_respuesta_encuesta FROM core.respuesta_encuesta
@@ -99,7 +99,13 @@ class Monitoreo12Controller extends Controller
         $query->join('core.registro_convocatoria', 'registro_fase_usuario.codigo_registro_convocatoria', '=', 'registro_convocatoria.codigo_registro_convocatoria');
         $query->join('seguridad.usuario', 'registro_fase_usuario.codigo_usuario', '=', 'usuario.codigo_usuario');
         $query->join('core.entidad', 'usuario.codigo_usuario', '=', 'entidad.codigo_usuario');
-
+        $query->join('core.usuario_institucion', function($join) {
+            $join->on('usuario_institucion.codigo_usuario', '=', 'entidad.codigo_usuario')
+                ->where('usuario_institucion.codigo_institucion', '=', 51)
+                ->where('usuario_institucion.codigo_estado', '=', Estado::getState('active'));
+        });
+        $query->join('core.dato_entidad', 'usuario_institucion.codigo_usuario_institucion', '=', 'dato_entidad.codigo_usuario_institucion');
+        $query->join('core.categoria_proyecto', 'dato_entidad.codigo_categoria_proyecto', '=', 'categoria_proyecto.codigo_categoria_proyecto');
         $query->join('core.asignacion_jurado', function($join) {
             $join->on('registro_fase_usuario.codigo_registro_fase_usuario', '=', 'asignacion_jurado.codigo_registro_fase_usuario')
                 ->where('asignacion_jurado.codigo_estado', '!=', Estado::getState('removed'));
@@ -124,13 +130,11 @@ class Monitoreo12Controller extends Controller
         // Cities
         $cities = Ciudad::whereIn('codigo_ciudad', $data->pluck('ciudad_usuario')->all())->lists('nombre_ciudad', 'codigo_ciudad')->toArray();
 
-        // return View::make('reports.program.monitoreo12.report',  compact('data', 'cities'))->render();
-
         Excel::create(sprintf('%s_%s_%s', 'reporte_monitoreo_1_2', date('Y_m_d'), date('H_m_s')), function($excel) use($data, $cities) {
             $excel->sheet('Monitoreo reto 1.2', function($sheet) use($data, $cities) {
                 $sheet->loadView('reports.program.monitoreo12.report', compact('data', 'cities'));
             });
-        })->download('xls');
+        })->download('xlsx');
     }
 
     /**
