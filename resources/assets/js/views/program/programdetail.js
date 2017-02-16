@@ -36,7 +36,6 @@ app || (app = {});
                 this.parameters = $.extend({}, this.parameters, opts.parameters);
 
             //Init Attribute
-            this.participantProgramList = new app.ParticipantProgramList();
 
             var _this = this;
             this.render = _.wrap(this.render, function(render) {
@@ -79,6 +78,8 @@ app || (app = {});
             this.$searchordenNotified = this.$('#visualizacion');
             this.$searchordenSortby = this.$('#sortby');
             this.$searchordenScoring = this.$('#scoring');
+            this.$searchordenSortby_2 = this.$('#sortby_2');
+            this.$searchordenScoring_2 = this.$('#scoring_2');
             this.$searchordenNumber = this.$('#number_register');
 
             this.dataFilter = window.Misc.formToJson(this.$formFilters);
@@ -131,7 +132,6 @@ app || (app = {});
         */
         referenceViews: function () {
             // var _this = this;
-
             var data = {
             },
             _this = this
@@ -158,6 +158,8 @@ app || (app = {});
                         data.sortby = _this.$searchordenSortby.val();
                         data.scoring = _this.$searchordenScoring.val();
                         data.number_register = _this.$searchordenNumber.val();
+                        data.sortby_2 = _this.$searchordenSortby_2.val();
+                        data.scoring_2 = _this.$searchordenScoring_2.val();
                     }
                 },
                 columns: [
@@ -178,9 +180,19 @@ app || (app = {});
                 ],
                 columnDefs: [
                     {
+                        targets: 0,
+                        width: '10%'
+                    },
+                    {
+                        targets: 6,
+                        render: function ( data, type, full, row ) {
+                            return full.total_evaluation;
+                        }
+                    },
+                    {
                         targets: 7,
                         orderable: false,
-                        render: function ( data, type, full, row ) {
+                        render: function ( data, type, full, row ) { 
 
                             if( full.visualizacion_usuario ) {
                                 return '<a href="#" title="Desactivar notificación" class="btn btn-default btn-xs confirm-turn" data-turn="false" data-register="'+full.codigo_registro_fase_usuario+'" data-scoring="'+full.total_evaluation+'" > <i class="fa fa-toggle-on"></i></a>';
@@ -207,7 +219,7 @@ app || (app = {});
                         targets: 10,
                         orderable: false,
                         render: function ( data, type, full, row ) {
-                            
+
                             if(full.codigo_fase == window._tp.getPhases['two_challenge']) {
                                 return '<a href="' + window.Misc.urlFull(Route.route('convocatoria.fase.documentador.show', {'documentador': full.codigo_registro_fase_usuario})) + '" title="Documentador" class="btn btn-default btn-xs" target="_blank"><i class="fa fa-pencil-square-o"></i></a>';
                             }else{
@@ -252,6 +264,8 @@ app || (app = {});
             this.$searchordenSortby.val('');
             this.$searchordenScoring.val('');
             this.$searchordenNumber.val('');
+            this.$searchordenSortby_2.val('');
+            this.$searchordenScoring_2.val('');
 
             this.participantsSearchTable.ajax.reload();
         },
@@ -266,8 +280,7 @@ app || (app = {});
 
             var data = {
                 turn: $(e.currentTarget).data('turn'),
-                codigo_registro_fase_usuario: $(e.currentTarget).data('register'),
-                total_evaluation: $(e.currentTarget).data('scoring')
+                codigo_registro_fase_usuario: $(e.currentTarget).data('register')
             },
             _this = this
 
@@ -277,7 +290,7 @@ app || (app = {});
             }
 
             this.acceptConfirm = new app.ConfirmWindow({
-                model: this.model,
+                model: this.model, 
                 parameters: {
                     template: this.templateConfirm(this.model.toJSON()) ,
                     titleConfirm: "Confirmación",
@@ -286,7 +299,7 @@ app || (app = {});
                             success: function (model, resp) {
 
                                 // complete proccess
-                                window.Misc.removeSpinner({
+                                window.Misc.removeSpinner({ 
                                     'wrap': _this.$el,
                                     'direct': false
                                 });
@@ -342,7 +355,7 @@ app || (app = {});
             e.preventDefault();
             data = window.Misc.formToJson(this.$formFilters);
             data.program = this.model.get('codigo_convocatoria');
-            
+
             switch( this.model.get('codigo_convocatoria') ){
                 case window._tp.getProgram['invitation_entrepreneurs']:
                      window.Misc.redirect( window.Misc.urlFull( Route.route( 'convocatoria.reporte.index', data) ) );

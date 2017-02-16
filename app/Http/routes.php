@@ -88,6 +88,14 @@ Route::group(['middleware' => 'auth'], function()
 	{	
 		Route::group(['prefix' => 'transacciones'], function()
 		{
+			/*
+			| Prefix File
+			*/
+			Route::group(['prefix' => 'acuerdo'], function()
+			{
+				Route::get('exportar/{acuerdo}', ['as' => 'transacciones.acuerdo.exportar', 'uses' => 'AcuerdoCompraController@exportar']);
+			});
+
 			Route::resource('discusion', 'DiscusionAcuerdoController', ['only' => ['index','store','destroy']]);
 			Route::resource('acuerdo', 'AcuerdoCompraController', ['only' => ['index', 'show', 'store', 'update']]);
 		});

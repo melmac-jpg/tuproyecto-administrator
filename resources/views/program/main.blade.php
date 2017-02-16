@@ -112,30 +112,54 @@
 									                           <option value="false">No</option>
 										                  </select>
 												        </div>
-							                      		<div class="col-md-2 col-sm-12 col-xs-12 form-group">
-													        <label>Orden</label>
-													        <select id="sortby" name="sortby" class="form-control" tabindex="-1">
-							                            		<option value="">Selecciona un orden</option>
-								                            	<option value=">">Mayor</option>
-								                           		<option value="<">Menor</option>
-								                            	<option value="=">Igual</option>
-								                            	<option value=">=">Mayor igual</option>
-								                            	<option value="<=">Menor igual</option>
-								                           </select>
-													    </div>
-													    <div class="col-md-2 col-sm-12 col-xs-12 form-group">
-													        <label>Scoring</label>
-								                            <input type="number" name="scoring" id="scoring" step="0.5"   class="form-control">
-													    </div>
-													    <div class="col-md-4 col-sm-12 col-xs-12 form-group">
+							                      		
+													    <div class="col-md-1 col-sm-12 col-xs-12 form-group">
 													        <label>Aplicación</label>
-								                           <input type="number" name="number_register" id="number_register" class="form-control">
+								                            <input type="number" name="number_register" id="number_register" class="form-control">
 								                     	</div>
-								                     	<div class="col-md-4 col-sm-12 col-xs-12 form-group">
+										                <div class="col-md-3 col-sm-12 col-xs-12 form-group">
 												        	<label>Emprendimiento</label>
 												            <input type="text" id="emprendimiento" name="emprendimiento" class="form-control">
 												        </div>
+													    <div class="col-md-4 col-sm-12 col-xs-12 form-group">
+													        <label>Rango inferior</label>
+													        <div class="row">
+														        <div class="col-md-8 col-xs-12">
+															        <select id="sortby" name="sortby" class="form-control" tabindex="-1">
+									                            		<option value="">Selecciona un operador</option>
+										                            	<option value=">">Mayor</option>
+										                           		<option value="<">Menor</option>
+										                            	<option value="=">Igual</option>
+										                            	<option value=">=">Mayor igual</option>
+										                            	<option value="<=">Menor igual</option>
+										                           </select>
+									                          	</div>
+									                            <div class="col-md-4 col-xs-12">
+									                            	<input type="number" name="scoring" id="scoring" step="0.5" class="form-control">
+														    	</div>
+													    	</div>
+													    </div>
+
+													    <div class="col-md-4 col-sm-12 col-xs-12 form-group">
+													        <label>Rango superior</label>
+													        <div class="row">
+														        <div class="col-md-8 col-xs-12">
+															        <select id="sortby_2" name="sortby_2" class="form-control" tabindex="-1">
+									                            		<option value="">Selecciona un operador</option>
+										                            	<option value=">">Mayor</option>
+										                           		<option value="<">Menor</option>
+										                            	<option value="=">Igual</option>
+										                            	<option value=">=">Mayor igual</option>
+										                            	<option value="<=">Menor igual</option>
+										                           </select>
+									                          	</div>
+									                            <div class="col-md-4 col-xs-12">
+									                            	<input type="number" name="scoring_2" id="scoring_2" step="0.5" class="form-control">
+														    	</div>
+													    	</div>
+													    </div>
 								                    </div>
+								                
 								                    <input type="hidden" name="program" id="program" value="<%-codigo_convocatoria %>">
 							                        <div class="col-md-7 col-md-offset-5">
 							                          		<button type="button" class="btn btn-default btn-search btn-sm"> Buscar</button>
@@ -153,16 +177,12 @@
 													<thead>
 														<tr>
 															<th>Aplicación</th>
-															<% if( codigo_orientacion_convocatoria == window._tp.orientationProgram['entity']) {  %>
-																<th>Emprendimiento</th>
-															<% } %>
+															<th>Emprendimiento</th>
 															<th>Usuario</th>
 															<th>Correo</th>
 															<th>Registro</th>
 															<th>Fase</th>
-															<% if( codigo_convocatoria == window._tp.getProgram['invitation_entrepreneurs']) {  %>
-																<th>Puntaje</th>
-															<% } %>
+															<th>Puntaje</th>
 															<th>&nbsp;</th>
 															<th>&nbsp;</th>
 															<th>&nbsp;</th>
