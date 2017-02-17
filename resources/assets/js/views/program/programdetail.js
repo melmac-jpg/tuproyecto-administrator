@@ -13,6 +13,8 @@ app || (app = {});
 
         el: '#programs-content',
         template: _.template( ($('#program-detail-tpl').html() || '') ),
+        templateAldea: _.template( ($('#program-participants-tpl').html() || '') ),
+        templateProgramUser: _.template( ($('#program-user-tpl').html() || '') ),
         templateConfirm: _.template( ($('#turn-confirm-tpl').html() || '') ),
         events: {
             'click .btn-search': 'search',
@@ -51,7 +53,6 @@ app || (app = {});
 
             // Events Listener
             this.listenTo( this.model, 'change', this.render );
-            // this.listenTo( this.model, 'request', this.loadSpinner );
             this.listenTo( this.model, 'sync', this.responseServer );
 
             // Events Listener custome
@@ -70,31 +71,48 @@ app || (app = {});
             this.$el.html( this.template(attributes) );
 
             // Initialize attributes
-            this.$formFilters = this.$('#form-participants-filter');
-
-            this.$searchordenEntrepreneurship = this.$('#emprendimiento');
-            this.$searchordenEmail = this.$('#email');
-            this.$searchordenPhase = this.$('#phase');
-            this.$searchordenNotified = this.$('#visualizacion');
-            this.$searchordenSortby = this.$('#sortby');
-            this.$searchordenScoring = this.$('#scoring');
-            this.$searchordenSortby_2 = this.$('#sortby_2');
-            this.$searchordenScoring_2 = this.$('#scoring_2');
-            this.$searchordenNumber = this.$('#number_register');
-
-            this.dataFilter = window.Misc.formToJson(this.$formFilters);
-            this.dataFilter.program = this.model.get('codigo_convocatoria');
-            this.dataFilter.tab = this.parameters.dataFilter.tab;
 
             // overwrite model id attribute
             if( this.model.changed.codigo_convocatoria !== undefined ) {
                 // Overwrite id attribute of the model
                 this.model.idAttribute = 'codigo_convocatoria';
                 this.model.set( {'codigo_convocatoria': this.model.get('codigo_convocatoria')}, {'silent':true} );
-
-                // reference to views
-                this.referenceViews();
             }
+
+            switch(this.model.get('codigo_orientacion_convocatoria')){
+                case window._tp.orientationProgram['user']:
+                    switch(this.model.get('codigo_convocatoria')) {
+                        default: 
+                            this.$('#grid-container').html( this.templateProgramUser(this.model.toJSON()) );
+                            this.$searchordenEmail = this.$('#email');
+                            this.$searchordenPhase = this.$('#phase');
+                            this.$searchordenNumber = this.$('#number_register');
+                            this.renderProgramUser();
+                        break;
+                    }   
+
+                case window._tp.orientationProgram['entity']:
+                    switch(this.model.get('codigo_convocatoria')) {
+                        case window._tp.getProgram['invitation_entrepreneurs']:
+                            
+                            this.$('#grid-container').html( this.templateAldea(this.model.toJSON()) );
+                            this.$searchordenEmail = this.$('#email');
+                            this.$searchordenPhase = this.$('#phase');
+                            this.$searchordenNumber = this.$('#number_register');
+                            this.$searchordenEntrepreneurship = this.$('#emprendimiento');
+                            this.$searchordenNotified = this.$('#visualizacion');
+                            this.$searchordenSortby = this.$('#sortby');
+                            this.$searchordenScoring = this.$('#scoring');
+                            this.$searchordenSortby_2 = this.$('#sortby_2');
+                            this.$searchordenScoring_2 = this.$('#scoring_2');
+                            this.renderAldea();
+                        break;
+                       
+                        default: 
+                            //
+                        break;
+                    }
+            }        
         },
 
         /**
@@ -130,15 +148,11 @@ app || (app = {});
         /**
         * reference to views
         */
-        referenceViews: function () {
-            // var _this = this;
-            var data = {
-            },
-            _this = this
+        renderAldea: function () {
+            var _this = this;
 
-            this.$participantsSearchTable = this.$('#participants-search-table');
-
-            this.participantsSearchTable = this.$participantsSearchTable.DataTable({
+            this.$gridSearchTable = this.$('#participants-search-table');
+            this.gridSearchTable = this.$gridSearchTable.DataTable({
                 dom:"<'row'<'col-sm-5'i><'col-sm-7'p>>" +
                     "<'row'<'col-sm-12'tr>>" +
                     "<'row'<'col-sm-5'i><'col-sm-7'p>>",
@@ -232,6 +246,51 @@ app || (app = {});
         },
 
         /**
+        * render program user
+        */
+        renderProgramUser: function (data) {
+            var _this = this;
+
+            this.$gridSearchTable = this.$('#program-user-search-table');
+
+            this.gridSearchTable = this.$gridSearchTable.DataTable({
+                dom:"<'row'<'col-sm-5'i><'col-sm-7'p>>" +
+                    "<'row'<'col-sm-12'tr>>" +
+                    "<'row'<'col-sm-5'i><'col-sm-7'p>>",
+                processing: true,
+                serverSide: true,
+                language: window.Misc.dataTableES(),
+                // paging: false,
+                searching: false,
+                ajax: {
+                    url: window.Misc.urlFull( Route.route('convocatoria.usuario.index') ),
+                    data: function( data ) {
+                        data.program = _this.model.get('codigo_convocatoria');
+                        data.email = _this.$searchordenEmail.val();
+                        data.phase = _this.$searchordenPhase.val();
+                        data.number_register = _this.$searchordenNumber.val();
+                    }
+                },
+                columns: [
+                    { data: 'numero_registro_convocatoria', name: 'numero_registro_convocatoria' },
+                    { data: 'nombre_usuario', name: 'nombre_usuario' },
+                    { data: 'correo_electronico', name: 'correo_electronico' },
+                    { data: 'fecha_registro_fase_usuario', name: 'fecha_registro_fase_usuario' },
+                    { data: 'nombre_fase', name: 'nombre_fase' }
+                ],
+                order: [
+                    [ 0, 'asc' ]
+                ],
+                columnDefs: [
+                    {
+                        targets: 0,
+                        width: '10%'
+                    }
+                ]
+            });
+        },
+
+        /**
         * Load spinner on the request
         */
         loadSpinner: function () {
@@ -251,23 +310,33 @@ app || (app = {});
 
         search: function(e) {
             e.preventDefault();
-            this.participantsSearchTable.ajax.reload();
+            this.gridSearchTable.ajax.reload();
         },
 
         clear: function(e) {
             e.preventDefault();
 
-            this.$searchordenEntrepreneurship.val('');
             this.$searchordenEmail.val('');
             this.$searchordenPhase.val('');
-            this.$searchordenNotified.val('');
-            this.$searchordenSortby.val('');
-            this.$searchordenScoring.val('');
             this.$searchordenNumber.val('');
-            this.$searchordenSortby_2.val('');
-            this.$searchordenScoring_2.val('');
 
-            this.participantsSearchTable.ajax.reload();
+            switch(this.model.get('codigo_convocatoria')) {
+                case window._tp.getProgram['invitation_entrepreneurs']:
+
+                    this.$searchordenEntrepreneurship.val('');
+                    this.$searchordenNotified.val('');
+                    this.$searchordenSortby.val('');
+                    this.$searchordenScoring.val('');
+                    this.$searchordenSortby_2.val('');
+                    this.$searchordenScoring_2.val('');
+                break;
+               
+                default: 
+                    //
+                break;
+            }
+
+            this.gridSearchTable.ajax.reload();
         },
 
         /**
@@ -331,7 +400,7 @@ app || (app = {});
                                             addclass: "stack-custom2"
 
                                         });
-                                    _this.participantsSearchTable.ajax.reload( null, false );
+                                    _this.gridSearchTable.ajax.reload( null, false );
                                     }else{
                                        new PNotify({
                                             title: 'Error!',
@@ -349,25 +418,13 @@ app || (app = {});
         },
 
         /**
-        * on filter export
+        * Filter export
         */
         onFilterExport: function (e) {
             e.preventDefault();
-            data = window.Misc.formToJson(this.$formFilters);
+            data = window.Misc.formToJson(this.$('#form-filter-program'));
             data.program = this.model.get('codigo_convocatoria');
-
-            switch( this.model.get('codigo_convocatoria') ){
-                case window._tp.getProgram['invitation_entrepreneurs']:
-                     window.Misc.redirect( window.Misc.urlFull( Route.route( 'convocatoria.reporte.index', data) ) );
-                    break;
-                case window._tp.getProgram['award_innova']:
-                    window.Misc.redirect( window.Misc.urlFull( Route.route( 'convocatoria.reporteinnova', data) ) );
-                    break;
-                case window._tp.getProgram['participants_only']:
-                    window.Misc.redirect( window.Misc.urlFull( Route.route( 'convocatoria.reporteinnova', data) ) );
-                    break;
-                // default window._tp.getProgram['invitation_entrepreneurs'] break;
-            }
+            window.Misc.redirect( window.Misc.urlFull( Route.route( 'convocatoria.reporte.index', data) ) );
         }
    });
 

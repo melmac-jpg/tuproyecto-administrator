@@ -155,12 +155,9 @@ class RegistroFaseUsuario extends Model
         ->make(true);
     }
 
-
-    public static function getAwardInnova(Convocatoria $program)
+    public static function getProgramUser(Convocatoria $program)
     {
-        $participants = [];
         $query = RegistroFaseUsuario::query();
-
         $query->select("fase.codigo_evaluacion_emprendimiento","observaciones_registro_fase_usuario", "registro_fase_usuario.codigo_registro_fase_usuario", "registro_fase_usuario.codigo_usuario", "fecha_registro_fase_usuario", "hora_registro_fase_usuario", "registro_fase_usuario.codigo_fase", "registro_fase_usuario.visualizacion_usuario", "convocatoria.codigo_convocatoria", "codigo_orientacion_convocatoria", "usuario.correo_electronico as correo_electronico", 'url_encuesta', 'encuesta.codigo_encuesta','nombre_fase', 'numero_registro_convocatoria',
 
             DB::raw('(CASE  WHEN observaciones_registro_fase_usuario IS NULL THEN false ELSE true END) as documentado'),
@@ -181,42 +178,27 @@ class RegistroFaseUsuario extends Model
         });
 
         $query->leftJoin('core.encuesta', 'convocatoria.codigo_encuesta', '=', 'encuesta.codigo_encuesta');
-        
+
         $query->join('core.registro_convocatoria', 'registro_fase_usuario.codigo_registro_convocatoria', '=', 'registro_convocatoria.codigo_registro_convocatoria');
 
         if(Input::has('email')){
             $email = Input::get('email');
-            $query->whereRaw("trim(lower(person.correo_electronico)) = trim(lower('$email'))");
+            $query->whereRaw("trim(lower(usuario.correo_electronico)) = trim(lower('$email'))");
         }
 
-        if(Input::has('fecha_inicio')){
-            $query->whereBetween('fecha_registro_fase_usuario',[Input::get('fecha_inicio'), Input::get('fecha_fin')]);
-        }
-
-        if(Input::has('visualizacion') ){
-            $query->where('registro_fase_usuario.visualizacion_usuario', '=', Input::get('visualizacion'));
+        if(Input::has('number_register') ){
+            $query->where('registro_convocatoria.numero_registro_convocatoria', '=', Input::get('number_register'));
         }
 
         if(Input::has('phase') && Input::get('phase') != Fase::getIdPhase('general')) {
             $query->where('registro_fase_usuario.codigo_fase', '=', Input::get('phase'));
         }
 
-        if(Input::has('emprendimiento')) {
-            $query->whereRaw("entity.nombre_usuario ilike '%".trim(Input::get('emprendimiento'))."%'");
-        }
-
         $query-> where('convocatoria.codigo_convocatoria', $program->codigo_convocatoria);
         $query-> where('registro_fase_usuario.codigo_estado', Estado::getState('active'));
         $query-> where('convocatoria.codigo_estado', Estado::getState('active'));
 
-        // Get total posts
-        $total_entries = $query->count();
-
-        // Get posts
-        $query->orderBy('fecha_registro_fase_usuario','asc');
-        $query->orderBy('hora_registro_fase_usuario','asc');
-
-         return Datatables::of($query)
+        return Datatables::of($query)
             ->addColumn('codigo_registro_fase_usuario', function ($data) {
                 return TuProyecto::encryptSrcParams([$data->codigo_registro_fase_usuario]);
             })
@@ -224,19 +206,6 @@ class RegistroFaseUsuario extends Model
                 return TuProyecto::encryptSrcParams([$data->codigo_usuario]);
             })
         ->make(true);
-
-        // $data = $query->skip(Input::get('offset'))->take(Input::get('limit'))->get();
-
-        // if(count($data) > 0) {
-        //     foreach ($data as $participant) {
-        //         $participants[] = RegistroFaseUsuario::buildParticipant($participant);
-        //     }
-        // }
-
-        // $response = new \stdClass();
-        // $response->total_entries = $total_entries;
-        // $response->items = $participants;
-        // return $response;
     }
 
     public static function getRegisterPhase($registro)

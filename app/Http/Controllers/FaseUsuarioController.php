@@ -11,7 +11,7 @@ use Illuminate\Support\Collection as Collection;
 
 use DB, Lang, App, Log, SendEmail, Response;
 use TuProyecto;
-use App\Models\Core\Convocatoria, App\Models\Core\RegistroFaseUsuario, App\Models\Core\Estado, App\Models\Seguridad\Usuario, App\Models\Core\Fase, App\Models\Core\AsignacionJurado, App\Models\Core\ResultadoEvaluation, App\Models\Core\UsuarioEncuesta;
+use App\Models\Core\Convocatoria, App\Models\Core\RegistroFaseUsuario, App\Models\Core\Estado, App\Models\Seguridad\Usuario, App\Models\Core\Fase, App\Models\Core\AsignacionJurado, App\Models\Core\ResultadoEvaluation, App\Models\Core\UsuarioEncuesta, App\Models\Core\OrientacionConvocatoria;
 
 class FaseUsuarioController extends Controller
 {
@@ -29,21 +29,28 @@ class FaseUsuarioController extends Controller
                 if(!$program instanceof Convocatoria) {
                     abort(404);
                 }
-
                 $respuesta = null;
-                switch ($program->codigo_convocatoria){
-                    case Convocatoria::getProgram('invitation_entrepreneurs'):
-                        return RegistroFaseUsuario::getParticipants($program);
-                    break;
+                switch ($program->codigo_orientacion_convocatoria) {
+                    case OrientacionConvocatoria::getOrientation('user'):
+                        switch ($program->codigo_convocatoria){
+                            default :
+                                $respuesta = RegistroFaseUsuario::getProgramUser($program);
+                            break;
+                        }
+                        break;
 
-                    case Convocatoria::getProgram('award_innova'):
-                        $respuesta = response()->json(RegistroFaseUsuario::getAwardInnova($program));
-                    break;
-
-                    case Convocatoria::getProgram('participants_only'):
-                        $respuesta = response()->json(RegistroFaseUsuario::getAwardInnova($program));
-                    break;
-                }
+                    case OrientacionConvocatoria::getOrientation('entity'):
+                        switch ($program->codigo_convocatoria){
+                            case Convocatoria::getProgram('invitation_entrepreneurs'):
+                                $respuesta =  RegistroFaseUsuario::getParticipants($program);
+                            break;
+                            default :
+                                // 
+                            break;
+                        }
+                        break;    
+                }  
+                    
                 return $respuesta;
             }
         }
