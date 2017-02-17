@@ -13,6 +13,7 @@ app || (app = {});
 
         el: '#programs-content',
         template: _.template( ($('#program-documenter-tpl').html() || '') ),
+        templateAccessKey: _.template( ($('#access-key-tpl').html() || '') ),
         events: {
             'submit #form-documenter': 'onStore',
             'click .valid-checkbox': 'onValidCheck',
@@ -50,7 +51,8 @@ app || (app = {});
 
             // Events Listener
             this.listenTo( this.model, 'change', this.render );
-            // this.listenTo( this.model, 'request', this.loadSpinner );
+            this.listenTo( this.model, 'change:access_key', this.renderAccessKey );
+            // this.listenTo( this.voucherModel, 'change:access_key', this.renderAccessKey );
             this.listenTo( this.model, 'sync', this.responseServer );
 
             // Events Listener custome
@@ -71,6 +73,15 @@ app || (app = {});
             // Initialize attributes
             this.$wrapperCategory = this.$('#categories-list-product');
             this.$wrapperResult = this.$('#result-list-evaluation');
+
+            // overwrite model id attribute
+            if( this.model.changed.codigo_registro_fase_usuario !== undefined ) {
+                // Overwrite id attribute of the model
+                this.model.idAttribute = 'codigo_registro_fase_usuario';
+                this.model.set({'codigo_registro_fase_usuario': this.model.get('codigo_registro_fase_usuario')}, {'silent':true});
+
+                this.renderAccessKey();
+            }
 
             this.referenceViews();
         },
@@ -137,7 +148,6 @@ app || (app = {});
 
             this.resultEvaluationListView.render();
             this.resultEvaluationList.fetch({ data:{'evaluation':this.model.get('codigo_evaluacion_emprendimiento'), 'register':this.model.get('codigo_registro_fase_usuario')}, reset:true });
-
         },
 
         /**
@@ -182,11 +192,22 @@ app || (app = {});
         * StoreVoucher
         */
         onStoreVoucher: function (e) {
-            // e.preventDefault();
-            // var data = window.Misc.formToJson( e.target )
-            // data.codigo_usuario = this.model.get('codigo_usuario');
-            // data.llaves_acceso = this.model.get('llaves_acceso');
-            // this.voucherModel.save( data, {patch: true, wait: true} );
+            e.preventDefault();
+            var data = window.Misc.formToJson( e.target )
+            data.codigo_registro_fase_usuario = this.model.get('codigo_registro_fase_usuario');
+            data.llaves_acceso = this.model.get('llaves_acceso'); 
+            this.voucherModel.save( data, {patch: true, wait: true} );
+
+            this.render();
+        },
+
+        /**
+        * render access key
+        */
+        renderAccessKey: function (model, value, opts) {
+
+            this.$('#access-key-container').html( this.templateAccessKey(this.model.toJSON()) );
+            this.ready();
         }
    });
 

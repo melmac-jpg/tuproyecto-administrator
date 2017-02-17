@@ -374,18 +374,19 @@
 													</div>	
 												</div>	
 											</div>
-											
-											<div class="form-group">
-							                	<div class="col-md-2 col-md-offset-5">
-							                		<ul class="list-unstyled user_data text-center">
-							                			<% if( codigo_estado == window._tp.getStateAgreement['confirm']) {  %>
-								                       		<button type="button" class="btn btn-block btn-success data-filter btn-change"> Confirmar</button>
-								                       	<% }else if(codigo_estado == window._tp.getStateAgreement['confirmed']) { %>
-															 <h2> <i class="fa fa-check"></i> Acuerdo confirmado </h2>
-														<% } %>
-								                    </ul>
-							                	</div>
-							                </div>
+							                <div class="form-group">
+												<% if( codigo_estado == window._tp.getStateAgreement['confirm']) {  %>
+													<div class="col-md-2 col-md-offset-4">
+								                      	<button type="button" class="btn btn-block btn-success data-filter btn-change"> Confirmar</button>
+													</div>
+												<% }else if(codigo_estado == window._tp.getStateAgreement['confirmed']) { %>
+														<h2> <i class="fa fa-check"></i> Acuerdo confirmado </h2>
+												<% } %>
+												<div class="col-md-2">
+													<a href="<%- window.Misc.urlFull(Route.route('transacciones.acuerdo.exportar', {'acuerdo': codigo_acuerdo_compra })) %>" class="btn btn-block btn-primary"><i class="fa fa-download"></i> Generar PDF</a>
+												</div>
+											</div>
+
 							            {!! Form::close() !!}
 				                    </div>
 				                </div> 

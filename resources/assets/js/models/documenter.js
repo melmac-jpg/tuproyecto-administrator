@@ -16,7 +16,7 @@ app || (app = {});
         },
         idAttribute: 'codigo_registro_fase_usuario',
         defaults: {
-        	// 
+        	'access_key': false
         },
 
         /**

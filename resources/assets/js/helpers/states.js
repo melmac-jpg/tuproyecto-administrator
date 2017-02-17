@@ -188,6 +188,7 @@
 
 		    getProgram: {
 		        'invitation_entrepreneurs': 113,
+		        'club_best': 115,
 		        'award_innova': 121,
 		        'participants_only': 122
 		    },

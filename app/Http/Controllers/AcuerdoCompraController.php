@@ -9,7 +9,7 @@ use App\Http\Controllers\Controller;
 
 use TuProyecto;
 
-use DB, Lang, Log, Auth;
+use DB, Lang, Log, Auth, App;
 
 use App\Models\Core\AcuerdoCompra, App\Models\Core\ActividadAcuerdo, App\Models\Core\EntregableAcuerdo, App\Models\Core\UsuarioAcuerdo, App\Models\Core\Estado;
 
@@ -135,5 +135,35 @@ class AcuerdoCompraController extends Controller
     public function destroy($id)
     {
         //
+    }    
+
+    /**
+     * Export pdf the specified resource.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function exportar($id)
+    {
+        // Decrypt src-params
+        list($codigo_acuerdo_compra) = TuProyecto::decryptSrcParams($id);
+        if(!$codigo_acuerdo_compra || !is_numeric($codigo_acuerdo_compra)) {
+            abort(403);
+        }
+
+        $purchaseAgreement = AcuerdoCompra::find($codigo_acuerdo_compra);
+        if(!$purchaseAgreement instanceof AcuerdoCompra) {
+            abort(404);
+        }
+
+        $dataAgreement = AcuerdoCompra::buildPurchaseAgreement(AcuerdoCompra::getPurchaseAgreement($purchaseAgreement->codigo_acuerdo_compra));
+        $data = [];
+        $data['data'] = $dataAgreement;
+        $data['title'] = $dataAgreement->nombre_producto;
+        // Export pdf
+        $pdf = App::make('dompdf.wrapper');
+        $pdf->loadHTML(view('reports.marketplace.innpulsa.acuerdocompra', $data)->render());
+
+        return $pdf->download(sprintf('%s.pdf', 'Acuerdo Compra'));
     }
 }

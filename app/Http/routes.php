@@ -53,7 +53,6 @@ Route::group(['middleware' => 'auth'], function()
 
 		Route::resource('usuario', 'FaseUsuarioController', ['only' => ['index', 'update']]);
 		Route::resource('reporte', 'ConvocatoriaReporteController', ['only' => ['index', 'store', 'update']]);
-		Route::get('reporteinnova', ['as' => 'convocatoria.reporteinnova', 'uses' => 'ConvocatoriaReporteController@reporteInnova']);
 	});
 	Route::resource('convocatoria', 'ConvocatoriaController', ['only' => ['index', 'show']]);
 
@@ -90,6 +89,14 @@ Route::group(['middleware' => 'auth'], function()
 	{
 		Route::group(['prefix' => 'transacciones'], function()
 		{
+			/*
+			| Prefix Agreement
+			*/
+			Route::group(['prefix' => 'acuerdo'], function()
+			{
+				Route::get('exportar/{acuerdo}', ['as' => 'transacciones.acuerdo.exportar', 'uses' => 'AcuerdoCompraController@exportar']);
+			});
+
 			Route::resource('discusion', 'DiscusionAcuerdoController', ['only' => ['index','store','destroy']]);
 			Route::resource('acuerdo', 'AcuerdoCompraController', ['only' => ['index', 'show', 'store', 'update']]);
 		});

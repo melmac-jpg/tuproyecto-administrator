@@ -150,6 +150,8 @@ class AsignacionJurado extends Model
             $query->where('registro_convocatoria.numero_registro_convocatoria', '=', Input::get('number_register'));
         }
 
+        $query->where('registro_fase_usuario.codigo_estado', '!=',Estado::getState('inactive'));
+
         return Datatables::of($query)
             ->make(true);
     }

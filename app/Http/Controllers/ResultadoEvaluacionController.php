@@ -9,7 +9,7 @@ use App\Http\Controllers\Controller;
 
 use TuProyecto;
 
-use App\Models\Core\ResultadoEvaluation, App\Models\Core\RegistroFaseUsuario;
+use App\Models\Core\ResultadoEvaluation, App\Models\Core\RegistroFaseUsuario, App\Models\Core\DetalleVoucher;
 
 class ResultadoEvaluacionController extends Controller
 {
