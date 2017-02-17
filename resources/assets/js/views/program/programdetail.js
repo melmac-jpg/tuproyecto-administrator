@@ -24,7 +24,7 @@ app || (app = {});
         },
         parameters: {
             dataFilter: {},
-            tab: 'general'
+            tab: 'inscritos'
         },
 
         /**
@@ -180,7 +180,6 @@ app || (app = {});
                     { data: 'numero_registro_convocatoria', name: 'numero_registro_convocatoria' },
                     { data: 'nombre_entidad', name: 'nombre_entidad' },
                     { data: 'nombre_usuario', name: 'nombre_usuario' },
-                    { data: 'correo_electronico', name: 'correo_electronico' },
                     { data: 'fecha_registro_fase_usuario', name: 'fecha_registro_fase_usuario' },
                     { data: 'nombre_fase', name: 'nombre_fase' },
                     { data: 'total_evaluation', name: 'total_evaluation' },
@@ -198,13 +197,19 @@ app || (app = {});
                         width: '10%'
                     },
                     {
-                        targets: 6,
+                        targets: 2,
+                        render: function ( data, type, full, row ) {
+                            return data + ' <br>' + full.correo_electronico;
+                        }
+                    },
+                    {
+                        targets: 5,
                         render: function ( data, type, full, row ) {
                             return full.total_evaluation;
                         }
                     },
                     {
-                        targets: 7,
+                        targets: 6,
                         orderable: false,
                         render: function ( data, type, full, row ) { 
 
@@ -216,21 +221,21 @@ app || (app = {});
                         }
                     },
                     {
-                        targets: 8,
+                        targets: 7,
                         orderable: false,
                         render: function ( data, type, full, row ) {
                             return '<a href="' + window.Misc.urlPlatform('encuesta/revision/'+full.url_encuesta+'/'+full.codigo_usuario) + '" title="Ver aplicación" class="btn btn-default btn-xs" target="_blank"><i class="fa fa-file-text"></i></a>';
                         }
                     },
                     {
-                        targets: 9,
+                        targets: 8,
                         orderable: false,
                         render: function ( data, type, full, row ) {
                             return '<a href="' + window.Misc.urlPlatform('proyecto/'+full.nickname_usuario+'/convocatorias') + '" title="Ver resultado" class="btn btn-default btn-xs" target="_blank"><i class="fa fa-tachometer"></i></a>';
                         }
                     },
                     {
-                        targets: 10,
+                        targets: 9,
                         orderable: false,
                         render: function ( data, type, full, row ) {
 
