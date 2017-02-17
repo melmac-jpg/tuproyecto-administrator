@@ -194,7 +194,6 @@
 							<th>Aplicación</th>
 							<th>Emprendimiento</th>
 							<th>Usuario</th>
-							<th>Correo</th>
 							<th>Registro</th>
 							<th>Fase</th>
 							<th>Puntaje</th>

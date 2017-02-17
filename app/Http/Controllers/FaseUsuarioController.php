@@ -9,7 +9,7 @@ use App\Http\Controllers\Controller;
 
 use Illuminate\Support\Collection as Collection;
 
-use DB, Lang, App, Log, SendEmail, Response;
+use DB, Lang, App, Log, SendEmail, Response, Auth;
 use TuProyecto;
 use App\Models\Core\Convocatoria, App\Models\Core\RegistroFaseUsuario, App\Models\Core\Estado, App\Models\Seguridad\Usuario, App\Models\Core\Fase, App\Models\Core\AsignacionJurado, App\Models\Core\ResultadoEvaluation, App\Models\Core\UsuarioEncuesta, App\Models\Core\OrientacionConvocatoria;
 
@@ -168,6 +168,9 @@ class FaseUsuarioController extends Controller
                                     SendEmail::notification($data);
 
                                     $registerPhase->visualizacion_usuario = true;
+                                    $registerPhase->notificacion_cambio_registro_fase = date('Y-m-d H:m:s');
+                                    $registerPhase->notificacion_registro_fase_usuario = true;
+                                    $registerPhase->seg_codigo_usuario = Auth::user()->codigo_usuario;
                                     $registerPhase->rango_inferior_eval_fase = $phase->rango_inferior_evaluacion;  
                                 }
                             }else{
@@ -199,7 +202,10 @@ class FaseUsuarioController extends Controller
                                     $assignment->hora_asignacion_jurado = date('H:i:s');
                                     $assignment->codigo_registro_fase_usuario = $register->codigo_registro_fase_usuario;
                                     $assignment->save();
-                                    
+
+                                    $registerPhase->notificacion_cambio_registro_fase = date('Y-m-d H:m:s');
+                                    $registerPhase->notificacion_registro_fase_usuario = true;
+                                    $registerPhase->seg_codigo_usuario = Auth::user()->codigo_usuario;
                                     $registerPhase->rango_inferior_eval_fase = $phase->rango_inferior_evaluacion;
                                 }    
                             }
@@ -232,6 +238,7 @@ class FaseUsuarioController extends Controller
                                 $register->codigo_estado = Estado::getState('active');
                                 $register->codigo_registro_convocatoria = $registerPhase->codigo_registro_convocatoria;
                                 $register->visualizacion_usuario = false;
+
                                 $register->save();
                             }
 
@@ -251,6 +258,9 @@ class FaseUsuarioController extends Controller
                             $onePhase->save();
 
                             $registerPhase->visualizacion_usuario = true;
+                            $registerPhase->notificacion_cambio_registro_fase = date('Y-m-d H:m:s');
+                            $registerPhase->notificacion_registro_fase_usuario = true;
+                            $registerPhase->seg_codigo_usuario = Auth::user()->codigo_usuario;
                             $registerPhase->rango_inferior_eval_fase = $phase->rango_inferior_evaluacion;
                             $registerPhase->rango_superior_eval_fase = $phase->rango_superior_evaluacion;
                         }    

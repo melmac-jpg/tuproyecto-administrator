@@ -135,7 +135,7 @@ app || (app = {});
         getProgram: function (program, queryString) {
 
             var queries = this.parseQueryString(queryString);
-            queries.tab || (queries.tab = 'general');
+            queries.tab || (queries.tab = 'inscritos');
 
             var parameters = {
                 dataFilter: queries
