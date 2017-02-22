@@ -87,6 +87,7 @@ app || (app = {});
                             this.$searchordenEmail = this.$('#email');
                             this.$searchordenPhase = this.$('#phase');
                             this.$searchordenNumber = this.$('#number_register');
+                            this.$searchordenCity = this.$('#city');
                             this.renderProgramUser();
                         break;
                     }   
@@ -274,12 +275,14 @@ app || (app = {});
                         data.email = _this.$searchordenEmail.val();
                         data.phase = _this.$searchordenPhase.val();
                         data.number_register = _this.$searchordenNumber.val();
+                        data.city = _this.$searchordenCity.val();
                     }
                 },
                 columns: [
                     { data: 'numero_registro_convocatoria', name: 'numero_registro_convocatoria' },
                     { data: 'nombre_usuario', name: 'nombre_usuario' },
                     { data: 'correo_electronico', name: 'correo_electronico' },
+                    { data: 'nombre_ciudad', name: 'nombre_ciudad' },
                     { data: 'fecha_registro_fase_usuario', name: 'fecha_registro_fase_usuario' },
                     { data: 'nombre_fase', name: 'nombre_fase' }
                 ],
@@ -324,6 +327,8 @@ app || (app = {});
             this.$searchordenEmail.val('');
             this.$searchordenPhase.val('');
             this.$searchordenNumber.val('');
+            this.$searchordenCity.val('');
+            
 
             switch(this.model.get('codigo_convocatoria')) {
                 case window._tp.getProgram['invitation_entrepreneurs']:

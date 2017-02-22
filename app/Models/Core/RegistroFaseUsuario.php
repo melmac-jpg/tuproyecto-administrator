@@ -158,7 +158,7 @@ class RegistroFaseUsuario extends Model
     public static function getProgramUser(Convocatoria $program)
     {
         $query = RegistroFaseUsuario::query();
-        $query->select("fase.codigo_evaluacion_emprendimiento","observaciones_registro_fase_usuario", "registro_fase_usuario.codigo_registro_fase_usuario", "registro_fase_usuario.codigo_usuario", "fecha_registro_fase_usuario", "hora_registro_fase_usuario", "registro_fase_usuario.codigo_fase", "registro_fase_usuario.visualizacion_usuario", "convocatoria.codigo_convocatoria", "codigo_orientacion_convocatoria", "usuario.correo_electronico as correo_electronico", 'url_encuesta', 'encuesta.codigo_encuesta','nombre_fase', 'numero_registro_convocatoria',
+        $query->select("fase.codigo_evaluacion_emprendimiento","observaciones_registro_fase_usuario", "registro_fase_usuario.codigo_registro_fase_usuario", "registro_fase_usuario.codigo_usuario", "fecha_registro_fase_usuario", "hora_registro_fase_usuario", "registro_fase_usuario.codigo_fase", "registro_fase_usuario.visualizacion_usuario", "convocatoria.codigo_convocatoria", "codigo_orientacion_convocatoria", "usuario.correo_electronico as correo_electronico", 'url_encuesta', 'encuesta.codigo_encuesta','nombre_fase', 'numero_registro_convocatoria',  DB::raw("trim(initcap(nombre_ciudad) || ' - ' || COALESCE(initcap(distrito_ciudad), '') || ' - ' || COALESCE(pais.codigo_pais, '')) as nombre_ciudad"),
 
             DB::raw('(CASE  WHEN observaciones_registro_fase_usuario IS NULL THEN false ELSE true END) as documentado'),
 
@@ -181,6 +181,19 @@ class RegistroFaseUsuario extends Model
 
         $query->join('core.registro_convocatoria', 'registro_fase_usuario.codigo_registro_convocatoria', '=', 'registro_convocatoria.codigo_registro_convocatoria');
 
+        // City / Country
+        $query->leftjoin('core.ciudad', 'usuario.codigo_ciudad', '=', 'ciudad.codigo_ciudad');
+        $query->leftjoin('core.pais', 'ciudad.codigo_pais', '=', 'pais.codigo_pais');
+
+        $query->leftjoin('core.pais_institucion', function($join) {
+            $join->on('pais.codigo_pais', '=', 'pais_institucion.codigo_pais')
+                ->where('pais_institucion.codigo_institucion', '=', session('institution')->codigo_institucion)
+                ->where('pais_institucion.codigo_estado', '=', Estado::getState('active'));
+        });
+        $query->where('ciudad.codigo_estado', '=', Estado::getState('active'));
+        $query->whereNotNull('distrito_ciudad');
+        $query->whereRaw("distrito_ciudad != ''");
+
         if(Input::has('email')){
             $email = Input::get('email');
             $query->whereRaw("trim(lower(usuario.correo_electronico)) = trim(lower('$email'))");
@@ -192,6 +205,10 @@ class RegistroFaseUsuario extends Model
 
         if(Input::has('phase') && Input::get('phase') != Fase::getIdPhase('general')) {
             $query->where('registro_fase_usuario.codigo_fase', '=', Input::get('phase'));
+        }
+
+        if(Input::has('city')){
+            $query->where('usuario.codigo_ciudad', Input::get('city'));
         }
 
         $query-> where('convocatoria.codigo_convocatoria', $program->codigo_convocatoria);
