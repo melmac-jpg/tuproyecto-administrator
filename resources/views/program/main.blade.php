@@ -217,15 +217,24 @@
 		  	<div class="well">
 	            {!! Form::open(array('route' => null,'id' => 'form-filter-program', 'class' =>'')) !!}
 					<div class="row">
-						<div class="col-md-offset-2 col-md-1 col-sm-12 col-xs-12 form-group">
+						<div class="col-md-1 col-sm-12 col-xs-12 form-group">
 					        <label>Aplicación</label>
                             <input type="number" name="number_register" id="number_register" class="form-control">
                      	</div>
-		                <div class="col-md-4 col-sm-12 col-xs-12 form-group">
+		                <div class="col-md-3 col-sm-12 col-xs-12 form-group">
 				        	<label>Email</label>
 				            <input type="text" id="email" name="email" class="form-control">
 				        </div>
-				        <div class="col-md-3 col-sm-12 col-xs-12 form-group">
+				        <div class="col-md-4 col-sm-12 col-xs-12 form-group">
+				            <label>Ciudad</label>
+				            <select name="city" id="city" class="form-control"  data-placeholder="Selecciona una ciudad" placeholder="Selecciona una ciudad" tabindex="-1" required>
+									 <option value="">Selecciona una opción</option>
+						            @foreach( App\Models\Core\Ciudad::getCities() as $value)
+										<option value="{{ $value->key }}">{{ $value->value}}</option>
+									@endforeach
+							</select>
+				        </div>
+				        <div class="col-md-4 col-sm-12 col-xs-12 form-group">
 				            <label>Fase</label>
 				            <select name="phase" id="phase" class="form-control"  data-placeholder="Selecciona una fase" placeholder="Selecciona una fase" tabindex="-1" required>
 				             		<option value="1">General</option>
@@ -254,6 +263,7 @@
 							<th>Aplicación</th>
 							<th>Usuario</th>
 							<th>Correo</th>
+							<th>Ciudad</th>
 							<th>Registro</th>
 							<th>Fase</th>
 						</tr>

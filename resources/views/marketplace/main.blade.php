@@ -246,6 +246,8 @@
 																<tr>
 																	<th class="text-left"> Actividades a desarrollar </th>
 																	<th  class="text-left"> Responsable </th>
+																	<th class="text-center"> Fecha inicio </th>
+																	<th class="text-center"> Fecha fin</th>
 																	<th class="text-center"> No. sesiones trabajo presencial </th>
 																	<th class="text-center"> No. sesiones trabajo virtual </th>
 																</tr>
@@ -262,6 +264,12 @@
 																	<% } else{%>
 																			Proveedor
 																	<% }%>	
+																	</td>
+																	<td class="text-center" >
+																		<%- activity.fecha_inicial_actividad_acuerdo %>
+																	</td>
+																	<td class="text-center" >
+																		<%- activity.fecha_final_actividad_acuerdo %>
 																	</td>
 																	<td class="text-center" >
 																		<%- activity.sesiones_presencial %>
@@ -375,15 +383,15 @@
 												</div>	
 											</div>
 							                <div class="form-group">
-												<% if( codigo_estado == window._tp.getStateAgreement['confirm']) {  %>
-													<div class="col-md-2 col-md-offset-4">
-								                      	<button type="button" class="btn btn-block btn-success data-filter btn-change"> Confirmar</button>
-													</div>
-												<% }else if(codigo_estado == window._tp.getStateAgreement['confirmed']) { %>
-														<h2> <i class="fa fa-check"></i> Acuerdo confirmado </h2>
-												<% } %>
+												<div class="col-md-2 col-md-offset-4">
+													<% if( codigo_estado == window._tp.getStateAgreement['confirm']) {  %>
+									                      	<button type="button" class="btn btn-block btn-success data-filter btn-change"> Confirmar</button>
+													<% }else if(codigo_estado == window._tp.getStateAgreement['confirmed']) { %>
+															<h2> <i class="fa fa-check"></i> Acuerdo confirmado </h2>
+													<% } %>
+												</div>
 												<div class="col-md-2">
-													<a href="<%- window.Misc.urlFull(Route.route('transacciones.acuerdo.exportar', {'acuerdo': codigo_acuerdo_compra })) %>" class="btn btn-block btn-primary"><i class="fa fa-download"></i> Generar PDF</a>
+													<a href="<%- window.Misc.urlFull(Route.route('transacciones.acuerdo.exportar', {'acuerdo': codigo_acuerdo_compra })) %>" class="btn btn-block btn-primary" target="_blank" ><i class="fa fa-download"></i> Generar PDF</a>
 												</div>
 											</div>
 
