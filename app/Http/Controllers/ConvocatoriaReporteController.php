@@ -60,7 +60,7 @@ class ConvocatoriaReporteController extends Controller
                         default :
                             // Recuperar Usuarios
                             $query = RegistroFaseUsuario::query();
-                            $query->select('registro_fase_usuario.codigo_usuario', 'fecha_registro_fase_usuario', 'hora_registro_fase_usuario', 'registro_fase_usuario.codigo_fase', 'convocatoria.codigo_convocatoria','codigo_orientacion_convocatoria','numero_registro_convocatoria',
+                            $query->select('registro_fase_usuario.codigo_usuario', 'fecha_registro_fase_usuario', 'hora_registro_fase_usuario', 'registro_fase_usuario.codigo_fase', 'convocatoria.codigo_convocatoria','codigo_orientacion_convocatoria','numero_registro_convocatoria',  DB::raw("trim(initcap(nombre_ciudad) || ' - ' || COALESCE(initcap(distrito_ciudad), '') || ' - ' || COALESCE(pais.codigo_pais, '')) as nombre_ciudad"),
                             // Person data
                             DB::raw("(CASE usuario.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN usuario.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '') ELSE usuario.nombre_usuario END) as nombre_usuario"),
                             DB::raw("usuario.correo_electronico")
@@ -80,6 +80,20 @@ class ConvocatoriaReporteController extends Controller
                                     ->where('convocatoria_institucion.codigo_estado', '=', Estado::getState('active'));
                             });
                             $query->join('core.registro_convocatoria', 'registro_fase_usuario.codigo_registro_convocatoria', '=', 'registro_convocatoria.codigo_registro_convocatoria');
+
+                            // City / Country
+                            $query->leftjoin('core.ciudad', 'usuario.codigo_ciudad', '=', 'ciudad.codigo_ciudad');
+                            $query->leftjoin('core.pais', 'ciudad.codigo_pais', '=', 'pais.codigo_pais');
+
+
+                            $query->leftjoin('core.pais_institucion', function($join) {
+                                $join->on('pais.codigo_pais', '=', 'pais_institucion.codigo_pais')
+                                    ->where('pais_institucion.codigo_institucion', '=', session('institution')->codigo_institucion)
+                                    ->where('pais_institucion.codigo_estado', '=', Estado::getState('active'));
+                            });
+                            $query->where('ciudad.codigo_estado', '=', Estado::getState('active'));
+                            $query->whereNotNull('distrito_ciudad');
+                            $query->whereRaw("distrito_ciudad != ''");
 
                             $query-> where('convocatoria.codigo_convocatoria', $program->codigo_convocatoria);
 
@@ -107,6 +121,10 @@ class ConvocatoriaReporteController extends Controller
                                 $query->where('registro_convocatoria.numero_registro_convocatoria', '=', Input::get('number_register'));
                             }
 
+                            if(Input::has('city')){
+                                $query->where('usuario.codigo_ciudad', Input::get('city'));
+                            }
+
                             $query-> where('registro_fase_usuario.codigo_estado', Estado::getState('active'));
                             $query-> where('convocatoria.codigo_estado', Estado::getState('active'));
                             $query-> orderBy('numero_registro_convocatoria','asc');
@@ -117,6 +135,7 @@ class ConvocatoriaReporteController extends Controller
                             $header[] = 'Número';
                             $header[] = 'Email';
                             $header[] = 'Usuario';
+                            $header[] = 'Ciudad';
                             $header[] = 'Fecha registro';
 
                             foreach ($arQuestions as $question) {
@@ -196,6 +215,7 @@ class ConvocatoriaReporteController extends Controller
                                 $record[] = $usuario->numero_registro_convocatoria;
                                 $record[] = $usuario->correo_electronico;
                                 $record[] = $usuario->nombre_usuario;
+                                $record[] = $usuario->nombre_ciudad;
                                 $record[] = $usuario->fecha_registro_fase_usuario.' '.$usuario->hora_registro_fase_usuario;
 
                                 // Questions Survey

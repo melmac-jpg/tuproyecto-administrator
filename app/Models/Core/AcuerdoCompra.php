@@ -63,11 +63,11 @@ class AcuerdoCompra extends Model
 		$object->fecha_compra = $agreement->fecha_compra;
 		$object->valor_total_compra = number_format($agreement->valor_total_compra, 0,'.','.');
 		// Get activitys agreement
-		$object->actividad_acuerdo = $agreement->activityAgreement()->get();
+		$object->actividad_acuerdo = $agreement->activityAgreement()->where('codigo_estado', '=', Estado::getState('active'))->get();
 		// Get users agreement
-		$object->asesor_acuerdo = $agreement->userAgreement()->get();
+		$object->asesor_acuerdo = $agreement->userAgreement()->where('codigo_estado', '=', Estado::getState('active'))->get();
 		// Get deliverables agreement
-		$object->entregable_acuerdo = $agreement->deliverableAgreement()->get();
+		$object->entregable_acuerdo = $agreement->deliverableAgreement()->where('codigo_estado', '=', Estado::getState('active'))->get();
 
 		return $object;
    	}

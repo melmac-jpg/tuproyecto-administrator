@@ -52,8 +52,10 @@
 				<th colspan="12" class="text-center">ACTIVIDADES</th>
 			</tr>
 			<tr>
-				<th class="left" colspan="6"><h4> Actividades a desarrollar</h4></th>
+				<th class="left" colspan="4"><h4> Actividades a desarrollar</h4></th>
 				<th class="center" colspan="2">Responsable</th>
+				<th class="center"colspan="1" >Fecha inicio</th>
+				<th class="center"colspan="1" >Fecha fin</th>
 				<th class="center" colspan="2">No. sesiones trabajo presencial</th>
 				<th class="center"colspan="2" >No. sesiones trabajo virtua</th>
 			</tr>
@@ -61,10 +63,12 @@
 	   	<tbody>
 			@foreach($data->actividad_acuerdo as $activities)
 				<tr>
-					<td class="left" colspan="6">
+					<td class="left" colspan="4">
 						{{ $activities->desc_actividad_acuerdo }}
 					</td>
 					<td class="center" colspan="2">{{ $activities->resp_comprador_actividad == true ? 'Empresario' :  'Proveedor'}}</td>
+					<td class="center" colspan="1">{{ $activities->fecha_inicial_actividad_acuerdo}}</td>
+					<td class="center" colspan="1">{{ $activities->fecha_final_actividad_acuerdo}}</td>
 					<td class="center" colspan="2">{{ $activities->sesiones_presencial}}</td>
 					<td class="center" colspan="2">{{ $activities->sesiones_virtual}}</td>
 				</tr>
