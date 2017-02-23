@@ -24,7 +24,7 @@ class AcuerdoCompra extends Model
    		$query = AcuerdoCompra::query();
 		$query->select('acuerdo_compra.codigo_acuerdo_compra', 'acuerdo_compra.codigo_compra', 'alcance_acuerdo_compra', 'resultados_acuerdo_compra', 'nombre_producto', 'imagen_producto', 'fecha_compra', 'valor_total_compra',
 			DB::raw("(CASE buyer.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN buyer.nombre_usuario || ' ' || COALESCE(pbuyer.primer_apellido_persona, '') || ' ' || COALESCE(pbuyer.segundo_apellido_persona, '') ELSE buyer.nombre_usuario END) as nombre_comprador"), 'acuerdo_compra.codigo_estado',
-			DB::raw("(CASE seller.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN seller.nombre_usuario || ' ' || COALESCE(pseller.primer_apellido_persona, '') || ' ' || COALESCE(pseller.segundo_apellido_persona, '') ELSE seller.nombre_usuario END) as nombre_vendedor"), 'acuerdo_compra.codigo_acuerdo_compra'
+			DB::raw("(CASE seller.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN seller.nombre_usuario || ' ' || COALESCE(pseller.primer_apellido_persona, '') || ' ' || COALESCE(pseller.segundo_apellido_persona, '') ELSE seller.nombre_usuario END) as nombre_vendedor"), 'acuerdo_compra.codigo_acuerdo_compra', 'fecha_acuerdo_aceptacion_compra', 'fecha_acuerdo_aprobacion_compra'
 		);
 		$query->join('core.compra', 'acuerdo_compra.codigo_compra', '=', 'compra.codigo_compra');
 		$query->join('core.producto', 'compra.codigo_producto', '=', 'producto.codigo_producto');
@@ -61,6 +61,8 @@ class AcuerdoCompra extends Model
 		$object->nombre_comprador = $agreement->nombre_comprador;
 		$object->nombre_vendedor = $agreement->nombre_vendedor;
 		$object->fecha_compra = $agreement->fecha_compra;
+		$object->fecha_acuerdo_aceptacion_compra = $agreement->fecha_acuerdo_aceptacion_compra;
+		$object->fecha_acuerdo_aprobacion_compra = $agreement->fecha_acuerdo_aprobacion_compra;
 		$object->valor_total_compra = number_format($agreement->valor_total_compra, 0,'.','.');
 		// Get activitys agreement
 		$object->actividad_acuerdo = $agreement->activityAgreement()->where('codigo_estado', '=', Estado::getState('active'))->get();

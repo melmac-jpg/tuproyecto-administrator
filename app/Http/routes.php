@@ -99,6 +99,7 @@ Route::group(['middleware' => 'auth'], function()
 
 			Route::resource('discusion', 'DiscusionAcuerdoController', ['only' => ['index','store','destroy']]);
 			Route::resource('acuerdo', 'AcuerdoCompraController', ['only' => ['index', 'show', 'store', 'update']]);
+			Route::get('exportar', ['as' => 'marketplace.transacciones.exportar', 'uses' => 'TransaccionController@exportar']);
 		});
 		Route::resource('transacciones', 'TransaccionController', ['only' => ['index']]);
 		Route::get('exportar', ['as' => 'marketplace.exportar', 'uses' => 'ProductoController@exportar']);

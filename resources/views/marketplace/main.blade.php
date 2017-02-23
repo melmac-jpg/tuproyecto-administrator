@@ -104,7 +104,7 @@
 												@endforeach
 											</select>
 								        </div>
-								        <div class="col-md-4 col-sm-12 col-xs-12 form-group">
+								        <div class="col-md-2 col-sm-12 col-xs-12 form-group">
 								            <label>Estado Acuerdo</label>
 								            <select name="state" id="state" class="form-control">
 							                    <option value="">Selecciona una opción</option>
@@ -113,7 +113,7 @@
 												@endforeach
 											</select>
 								        </div>
-								        <div class="col-md-4 col-sm-12 col-xs-12 form-group">
+								        <div class="col-md-2 col-sm-12 col-xs-12 form-group">
 								            <label>Estado Compra</label>
 								            <select name="state_purchase" id="state_purchase" class="form-control">
 							                    <option value="">Selecciona una opción</option>
@@ -126,6 +126,9 @@
 			                        <div class="col-md-7 col-md-offset-5 ">
 			                          	<button type="button" class="btn btn-default btn-search btn-sm"> Buscar</button>
 			                			<button type="button" class="btn btn-default btn-clear btn-sm"> Limpiar</button>
+			                			@if(Auth::user()->hasRole('admin'))
+						                	<button type="button" class="btn btn-success data-export btn-sm"> Exportar</button>
+							           	@endif
 			                        </div>
 			                      	
 						        {!! Form::close() !!}
@@ -140,6 +143,7 @@
 				                            <th>Comprador</th>
 				                            <th>Vendedor</th>
 				                            <th>Producto</th>
+				                            <th>Categoría</th>
 				                            <th>Estado compra</th>
 				                            <th></th>
 		                                </tr>
@@ -184,7 +188,7 @@
 		                    <div id="myTabContent" class="tab-content">
 				                <div role="tabpanel" class="tab-pane fade active in " id="tab_agreement" aria-labelledby="profile-tab">
 				                  	<div class="form-group">
-					                	<div class="col-md-12 col-sm-12 col-xs-12">
+					                	<div class="col-md-2 col-md-offset-5">
 					                		<h3 class="text-center"><%- nombre_producto %></h3>
 					                		<ul class="list-unstyled user_data text-center">
 						                        <li>
@@ -196,10 +200,20 @@
 						                        <li>
 						                          <p><strong>Fecha Compra: </strong> <%- fecha_compra%> </p>
 						                        </li>
-					                          	
+						                        <li>
+						                          <p><strong>Fecha aceptación: </strong> <%- fecha_acuerdo_aceptacion_compra %> </p>
+						                        </li>
+						                        <li>
+						                          <p><strong>Fecha aprobación: </strong> <%- fecha_acuerdo_aprobacion_compra %> </p>
+						                        </li>
 						                    </ul>
 					                	</div>
 					                </div>
+					                <% if(codigo_estado == window._tp.getStateAgreement['confirmed']) { %>
+											<div class="col-md-2 col-md-offset-5">
+												<h2 class="text-center" style="color:#3FC1A5"> <i class="fa fa-check"></i> Acuerdo confirmado </h2>
+											</div>
+									<% } %>
 				                    <div class="col-md-12 col-sm-12 col-xs-12">
 					                    {!! Form::open(array('route' => null,'id' => 'form-documenter', 'class' =>'form-horizontal form-label-left')) !!}
 					                    	<!-- Table agreement purchase-->
@@ -386,11 +400,13 @@
 												<div class="col-md-2 col-md-offset-4">
 													<% if( codigo_estado == window._tp.getStateAgreement['confirm']) {  %>
 									                      	<button type="button" class="btn btn-block btn-success data-filter btn-change"> Confirmar</button>
-													<% }else if(codigo_estado == window._tp.getStateAgreement['confirmed']) { %>
-															<h2> <i class="fa fa-check"></i> Acuerdo confirmado </h2>
 													<% } %>
 												</div>
-												<div class="col-md-2">
+												<% if( codigo_estado == window._tp.getStateAgreement['confirm']) {  %>
+													<div class="col-md-2">
+												<% }else { %>
+													<div class="col-md-2 col-md-offset-5">
+												<% } %>	
 													<a href="<%- window.Misc.urlFull(Route.route('transacciones.acuerdo.exportar', {'acuerdo': codigo_acuerdo_compra })) %>" class="btn btn-block btn-primary" target="_blank" ><i class="fa fa-download"></i> Generar PDF</a>
 												</div>
 											</div>

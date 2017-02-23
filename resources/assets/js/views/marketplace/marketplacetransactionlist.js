@@ -134,6 +134,7 @@ app || (app = {});
                     { data: 'nombre_comprador', name: 'nombre_comprador' },
                     { data: 'nombre_vendedor', name: 'nombre_vendedor' },
                     { data: 'nombre_producto', name: 'nombre_producto' },
+                    { data: 'nombre_categoria_producto', name: 'nombre_categoria_producto' },
                     { data: 'state_purchase', name: 'state_purchase' },
                     { data: 'codigo_acuerdo_compra', name: 'codigo_acuerdo_compra' },
                    
@@ -143,7 +144,7 @@ app || (app = {});
                 ],
                 columnDefs: [
                     {
-                        targets: [5],
+                        targets: [6],
                         orderable: false,
                         width: '5%',
                         render: function ( data, type, full, row ) {
@@ -207,7 +208,7 @@ app || (app = {});
 
             e.preventDefault();
             data = window.Misc.formToJson(this.$formFilters);
-            window.Misc.redirect( window.Misc.urlFull( Route.route( 'marketplace.exportar', data) ) );
+            window.Misc.redirect( window.Misc.urlFull( Route.route( 'marketplace.transacciones.exportar', data) ) );
         }
    });
 
