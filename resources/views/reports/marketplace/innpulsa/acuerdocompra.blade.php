@@ -7,7 +7,9 @@
 			<tr>
 				<td class="title">Vendedor: {{ $data->nombre_vendedor }}</td>
 				<td class="title">Comprador: {{ $data->nombre_comprador }}</td>
-				<td class="title">Fecha Compra: {{ $data->fecha_compra }}</td>
+				<td class="title">Fecha compra: {{ $data->fecha_compra }}</td>
+				<td class="title">Fecha aceptación: {{ $data->fecha_acuerdo_aceptacion_compra }}</td>
+				<td class="title">Fecha aprobación: {{ $data->fecha_acuerdo_aprobacion_compra }}</td>
 			</tr>
 		</thead>
 	</table>
