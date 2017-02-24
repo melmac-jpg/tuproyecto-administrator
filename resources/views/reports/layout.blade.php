@@ -90,7 +90,7 @@
 				<thead>
 					<tr>
 						<td class="center">
-							<img src="{{ session('institution')->logo_reporte_institucion ? session('institution')->logo_reporte_institucion : session('institution')->logo_institucion }}">
+							
 						</td>
 					</tr>
 				</thead>
@@ -101,7 +101,7 @@
 			<table class="global">
 				<thead>
 					<tr>
-						<td class="company">{{ session('institution')->nombre_institucion }}</td>
+						<td class="company"></td>
 					</tr>
 					@if(isset($title) && trim($title) != '')
 						<tr>

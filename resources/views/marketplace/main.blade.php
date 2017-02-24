@@ -58,6 +58,7 @@
 				                            <th>Producto</th>
 				                            <th>Categoria</th>
 			                                <th>Estado</th>
+			                                <th>&nbsp;</th>
 		                                </tr>
 	                                </thead>
 									<tbody >
@@ -443,5 +444,10 @@
             </div>
         </div>
 	</script>
+
+	<script type="text/template" id="active-confirm-tpl">
+		<p>¿Estas seguro de activar el producto?</p>
+	</script>
+
 
 @stop

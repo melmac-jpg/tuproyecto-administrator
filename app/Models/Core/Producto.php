@@ -8,6 +8,8 @@ use Validator, Input, Auth, DB, Lang, App, URL, Request, Cache;
 
 use Datatables;
 
+use TuProyecto;
+
 use App\Models\Core\Estado;
 
 class Producto extends Model
@@ -23,12 +25,24 @@ class Producto extends Model
 
 	public $timestamps = false;
 
+	/**
+	 * SQL used to validate the state of product.
+	 *
+	 * @var string
+	 */
+	public static $raw_product = '(CASE
+			WHEN (COALESCE(producto.codigo_estado, 0) = 8)  THEN \'published\'
+			WHEN (COALESCE(producto.codigo_estado, 0) = 14) THEN \'pending\'
+			WHEN (COALESCE(producto.codigo_estado, 0) = 2)  THEN \'review\'
+		END)';
+
 
 	public static function getDataProducts() {
 
 		$products = [];
         $query = Producto::query();
-        $query->select('producto.*', 'nombre_estado', 'nombre_categoria_producto');
+        $query->select('producto.*', 'nombre_estado', 'nombre_categoria_producto',
+		(Auth::check() ? DB::raw(sprintf('%s %s', Producto::$raw_product, 'as state_product')) : DB::raw('\'\' as state_product')));
 
       	$query->join('core.producto_institucion', function($join) {
        		$join->on('producto.codigo_producto', '=', 'producto_institucion.codigo_producto')
@@ -47,9 +61,7 @@ class Producto extends Model
 
       	$query->join('core.estado', 'producto.codigo_estado', '=', 'estado.codigo_estado');
 
-		$query->where('producto.codigo_estado', '=', Estado::getState('active'));
-
-
+	
 		if(Input::has('name_product')) {
             $query->whereRaw("nombre_producto ilike '%".trim(Input::get('name_product'))."%'");
         }
@@ -63,8 +75,8 @@ class Producto extends Model
 		}
 		
 		return Datatables::of($query)
-            ->filter(function($query) {
-
+            ->addColumn('codigo_producto', function ($data) {
+                return TuProyecto::encryptSrcParams([$data->codigo_producto]);
             })
         ->make(true);
 	}

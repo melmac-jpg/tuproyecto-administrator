@@ -48,7 +48,7 @@ class Estado extends Model
         return Cache::rememberForever($cache, function() {
             $query = Estado::query();
             $query->select('codigo_estado', 'nombre_estado');
-            $query->whereIn('codigo_estado', ['3','6','7','8','9','11','12','13','14']);
+            $query->whereIn('codigo_estado', ['2','3','6','7','8','9','11','12','13','14']);
             $query->orderby('nombre_estado','asc');
             return $query->get();
         });

@@ -104,7 +104,7 @@ Route::group(['middleware' => 'auth'], function()
 		Route::resource('transacciones', 'TransaccionController', ['only' => ['index']]);
 		Route::get('exportar', ['as' => 'marketplace.exportar', 'uses' => 'ProductoController@exportar']);
 	});
-	Route::resource('marketplace', 'ProductoController', ['only' => ['index']]);
+	Route::resource('marketplace', 'ProductoController', ['only' => ['index', 'update']]);
 
 	/*
 	| Prefix asignacion
