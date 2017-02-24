@@ -188,7 +188,7 @@
 		                    <div id="myTabContent" class="tab-content">
 				                <div role="tabpanel" class="tab-pane fade active in " id="tab_agreement" aria-labelledby="profile-tab">
 				                  	<div class="form-group">
-					                	<div class="col-md-2 col-md-offset-5">
+					                	<div class="col-md-12 col-sm-12 col-xs-12">
 					                		<h3 class="text-center"><%- nombre_producto %></h3>
 					                		<ul class="list-unstyled user_data text-center">
 						                        <li>
@@ -210,9 +210,9 @@
 					                	</div>
 					                </div>
 					                <% if(codigo_estado == window._tp.getStateAgreement['confirmed']) { %>
-											<div class="col-md-2 col-md-offset-5">
-												<h2 class="text-center" style="color:#3FC1A5"> <i class="fa fa-check"></i> Acuerdo confirmado </h2>
-											</div>
+										<div class="col-md-2 col-md-offset-5">
+											<h2 class="text-center" style="color:#3FC1A5"> <i class="fa fa-check"></i> Acuerdo confirmado </h2>
+										</div>
 									<% } %>
 				                    <div class="col-md-12 col-sm-12 col-xs-12">
 					                    {!! Form::open(array('route' => null,'id' => 'form-documenter', 'class' =>'form-horizontal form-label-left')) !!}
