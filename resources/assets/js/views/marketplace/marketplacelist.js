@@ -129,30 +129,36 @@ app || (app = {});
                 columns: [
                     { data: 'nombre_producto', name: 'nombre_producto' },
                     { data: 'nombre_categoria_producto', name: 'nombre_categoria_producto' },
-                    { data: 'nombre_estado', name: 'nombre_estado' },
-                    { data: 'codigo_producto', name: 'codigo_producto' }
+                    { data: 'nombre_estado', name: 'nombre_estado' }
                    
                 ],
                 order: [
-                    [ 1, 'desc' ], [ 2, 'desc' ]
+                    [ 1, 'desc' ]
                 ],
                 columnDefs: [
                     {
                         targets: 0,
                         orderable: false,
                         render: function ( data, type, full, row ) {
-                            return '<a href="' + window.Misc.urlPlatform('marketplace/'+full.url_producto) + '" title="Ver producto" target="_blank">'+full.nombre_producto+'</a>';
+                            if( full.codigo_estado == window._tp.getState['review'] ) {
+                                return '<a href="' + window.Misc.urlPlatform('marketplace/'+full.url_producto) + '" title="Ver producto" target="_blank" style="color:#C9302C">'+full.nombre_producto+'</a>';
+                                
+                            }if(full.codigo_estado == window._tp.getState['active']){
+                                return '<a href="' + window.Misc.urlPlatform('marketplace/'+full.url_producto) + '" title="Ver producto" target="_blank" style="color:#3FC1A5">'+full.nombre_producto+'</a>';
+                            }else{
+                                return '<a href="' + window.Misc.urlPlatform('marketplace/'+full.url_producto) + '" title="Ver producto" target="_blank">'+full.nombre_producto+'</a>';
+                            }
                         }
                     },
                     {
-                        targets: 3,
+                        targets: 2,
                         orderable: false,
                         render: function ( data, type, full, row ) { 
                             if( full.codigo_estado == window._tp.getState['review'] ) {
-                                return '<button type="button" class="btn btn-success active-product" data-register="'+full.codigo_producto+'">Activar producto</button>';
+                                return '<button type="button" class="btn btn-default active-product" data-register="'+full.codigo_producto+'">Activar producto</button>';
                                 
                             }else {
-                                return '';
+                                return full.nombre_estado;
                             }
                         }
                     }
@@ -209,7 +215,6 @@ app || (app = {});
             this.productModel = new app.ProductModel();
 
             var data = {
-                turn: $(e.currentTarget).data('turn'),
                 codigo_producto: $(e.currentTarget).data('register')
             },
             _this = this

@@ -153,8 +153,6 @@ class ProductoController extends Controller
 
         $query->join('core.estado', 'producto.codigo_estado', '=', 'estado.codigo_estado');
 
-        $query->where('producto.codigo_estado', '=', Estado::getState('active'));
-
 
         if($request->has('name_product')) {
             $query->whereRaw("nombre_producto ilike '%".Input::get('name_product')."%'");
