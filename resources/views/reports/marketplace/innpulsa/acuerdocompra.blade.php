@@ -82,17 +82,21 @@
 	<table class="rtable" border="0" cellspacing="0" cellpadding="0">
 		<thead>
 			<tr>
-				<th class="text-center">ENTREGABLES</th>
+				<th colspan="12" class="text-center">ENTREGABLES</th>
 			</tr>
 			<tr>
-				<th class="left"><h4> Entregables acordados</h4></th>
+				<th colspan="6" class="left"><h4> Entregables acordados</h4></th>
+				<th colspan="6" class="right"><h4> Adjuntos</h4></th>
 			</tr>
 		</thead>
 		<tbody>
 			@foreach($data->entregable_acuerdo as $deliverable)
 				<tr>
-					<td class="left">
+					<td colspan="6" class="left">
 						{{ $deliverable->descripcion_entregable }}
+					</td>
+					<td  colspan="6" class="right">
+						<a href="{{ $deliverable->direccion_adjunto }}">{{ $deliverable->nombre_adjunto }}</a>
 					</td>
 				</tr>
 			@endforeach
@@ -108,7 +112,7 @@
 			<tr>
 				<th Class="left" colspan="8"><h4> Nombre</h4></th>
 				<th class="center" colspan="2"><h4> Cargo</h4></th>
-				<th class="right" colspan="2"><h4> Datos</h4></th>
+				<th class="center" colspan="2"><h4> Datos</h4></th>
 			</tr>
 		</thead>
 		<tbody>
@@ -120,7 +124,7 @@
 					<td class="center" colspan="2">
 						{{ $user_agreement->cargo_usuario_acuerdo }}
 					</td>
-					<td class="right" colspan="2">
+					<td class="center" colspan="2">
 						{{ $user_agreement->correo_usuario_acuerdo }}
 					</td>
 				</tr>

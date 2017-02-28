@@ -69,7 +69,7 @@ class AcuerdoCompra extends Model
 		// Get users agreement
 		$object->asesor_acuerdo = $agreement->userAgreement()->where('codigo_estado', '=', Estado::getState('active'))->get();
 		// Get deliverables agreement
-		$object->entregable_acuerdo = $agreement->deliverableAgreement()->where('codigo_estado', '=', Estado::getState('active'))->get();
+		$object->entregable_acuerdo = EntregableAcuerdo::getDeliverableAttachment($agreement->codigo_acuerdo_compra);
 
 		return $object;
    	}

@@ -35,6 +35,9 @@ class Estado extends Model
             case 'notified': return 20;
  		    case 'forward': return 21;
             case 'offer': return 22;
+            case 'no_linked': return 23;
+            case 'linked': return 24;
+            case 'rejected': return 25;
 			default: return 'Not state identified';
 		endswitch;
     }

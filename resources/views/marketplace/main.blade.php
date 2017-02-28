@@ -312,6 +312,7 @@
 																</tr>
 																<tr>
 																	<th class="text-left"> Entregables acordados</th>
+																	<th class="text-right"> Adjuntos</th>
 																</tr>
 								                           	</thead>
 							                            	<tbody>
@@ -319,6 +320,11 @@
 																<tr>
 																	<td class="text-left" >
 																		<%- deliverable.descripcion_entregable %>
+																	</td>
+																	<td class="text-right" >
+																		<% if( deliverable.direccion_adjunto != null) {  %>
+																	 		<a href="<%- deliverable.direccion_adjunto %>"> <%- deliverable.nombre_adjunto %> <span class="glyphicon glyphicon-download-alt" aria-hidden="true"></span></a>
+																	 	<% }%>	
 																	</td>
 																</tr>
 															<% }) %>

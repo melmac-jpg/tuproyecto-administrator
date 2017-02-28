@@ -201,6 +201,7 @@
 							<th>&nbsp;</th>
 							<th>&nbsp;</th>
 							<th>&nbsp;</th>
+							<th>&nbsp;</th>
 						</tr>
 					</thead>
 					<tbody>
@@ -491,6 +492,101 @@
 
 	<script type="text/template" id="turn-confirm-tpl">
 		<p>¿Estas seguro de activar la visualización?</p>
+	</script>
+
+	<script type="text/template" id="commitment-confirm-tpl">
+		<p>¿Estas seguro de cerrar esta carta de compromiso?</p>
+	</script>
+
+	{{-- Detail commitment view --}}
+	<script type="text/template" id="program-commitment-tpl">
+      	<div class="row">
+         	<div class="col-md-12 col-sm-12 col-xs-12">
+            	<div class="x_panel">
+	            <div class="x_title">
+                	<h2>Vista <small>Carta Compromiso</small></h2>
+                		<ul class="nav navbar-right panel_toolbox">
+	                      	<li>
+	                      	<a href="<%= window.Misc.urlFull(Route.route('convocatoria.show', {'convocatoria': codigo_convocatoria, 'tab': 'inscritos'}))%>"><i class="fa fa-chevron-left"></i> Atrás</a>
+	                      	</li>
+	                    </ul>
+                	<div class="clearfix"></div>
+                </div>
+	            <div class="x_content">
+	            	<form id="form-program-commitment" data-parsley-validate class="form-horizontal form-label-left">
+						<div class="form-group">
+							<label class="control-label col-md-3 col-sm-3 col-xs-12" for="nombre_empresa">Empresa </label>
+							<div class="col-md-6 col-sm-6 col-xs-12">
+							  <input type="text" id="empresa" name="empresa" required="required" class="form-control col-md-7 col-xs-12" value="<%- nombre_usuario %>" disabled="disabled">
+							  <input type="hidden" id="nombre_empresa" name="nombre_empresa" required="required" class="form-control col-md-7 col-xs-12" value="<%- nombre_usuario %>">
+							</div>
+						</div>
+						<div class="form-group">
+							<label class="control-label col-md-3 col-sm-3 col-xs-12" for="nit_empresa">Nit empresa </label>
+							<div class="col-md-6 col-sm-6 col-xs-12">
+							  <input type="text" id="nit_empresa" name="nit_empresa" required="required" class="form-control col-md-7 col-xs-12" value="<%- identificacion_usuario %>" disabled="disabled" >
+							  <input type="hidden" id="nit_empresa" name="nit_empresa" required="required" class="form-control col-md-7 col-xs-12" value="<%- identificacion_usuario %>">
+							</div>
+						</div>
+						<div class="form-group">
+							<label class="control-label col-md-3 col-sm-3 col-xs-12" for="nombre_representante_legal">Nombre representante <span class="required">*</span>
+							</label>
+							<div class="col-md-6 col-sm-6 col-xs-12">
+							  <input type="text" id="nombre_representante_legal" name="nombre_representante_legal" required="required" class="form-control col-md-7 col-xs-12" value="<%- nombre_representante_legal %>">
+							</div>
+						</div>
+						<div class="form-group">
+							<label class="control-label col-md-3 col-sm-3 col-xs-12" for="apellidos_representante_legal">Apellidos representante <span class="required">*</span>
+							</label>
+							<div class="col-md-6 col-sm-6 col-xs-12">
+							  <input type="text" id="apellidos_representante_legal" name="apellidos_representante_legal" required="required" class="form-control col-md-7 col-xs-12" value="<%- apellidos_representante_legal %>">
+							</div>
+						</div>
+						<div class="form-group">
+							<label class="control-label col-md-3 col-sm-3 col-xs-12" for="identificacion_rep_legal">Identificación representante <span class="required">*</span>
+							</label>
+							<div class="col-md-6 col-sm-6 col-xs-12">
+							  <input type="text" id="identificacion_rep_legal" name="identificacion_rep_legal" required="required" class="form-control col-md-7 col-xs-12" value="<%- identificacion_rep_legal %>">
+							</div>
+						</div>
+						<div class="form-group">
+							<label class="control-label col-md-3 col-sm-3 col-xs-12" for="ciudad_expedicion_id_rep_legal">Ciudad Expedición <span class="required">*</span>
+							</label>
+							<div class="col-md-6 col-sm-6 col-xs-12">
+							  <input type="text" id="ciudad_expedicion_id_rep_legal" name="ciudad_expedicion_id_rep_legal" required="required" class="form-control col-md-7 col-xs-12" value="<%- ciudad_expedicion_id_rep_legal %>">
+							</div>
+						</div>
+
+						<div class="form-group">
+							<label class="control-label col-md-3 col-sm-3 col-xs-12" for="ciudad_empresa">Ciudad empresa <span class="required">*</span>
+							</label>
+							<div class="col-md-6 col-sm-6 col-xs-12">
+							  <input type="text" id="ciudad_empresa" name="ciudad_empresa" required="required" class="form-control col-md-7 col-xs-12" value="<%- ciudad_empresa %>">
+							</div>
+						</div>
+
+						<div class="ln_solid"></div>
+							<div class="form-group">
+								<div class="col-md-2 col-md-offset-<%- codigo_estado == null ? 5 : 4 %> ">
+									<% if( codigo_estado != window._tp.getState['closed'] || codigo_estado == null) {  %>
+					                    	<button type="submit" class="btn btn-success btn btn-block">Guardar</button>
+									<% } %>
+								</div>
+								<% if( codigo_estado == window._tp.getState['closed']) {  %>
+									<div class="col-md-2 col-md-offset-5">
+										<p>Carta de compromiso Cerrada</p>
+									</div>
+								<% }else if(codigo_estado != null){ %>
+									<div class="col-md-2">
+										<button type="button" class="btn btn-primary btn btn-block closed-commitment">Cerrar carta</button>
+									</div>
+								<% } %>	
+							</div>
+						</div>
+                    </form>
+	            </div>
+	        </div>
+	    </div>
 	</script>
 
 @stop

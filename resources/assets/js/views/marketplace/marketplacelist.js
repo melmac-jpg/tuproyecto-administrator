@@ -48,8 +48,6 @@ app || (app = {});
                 return _this;
             });
 
-            // Events Listener
-
             // Events Listener custome
             this.on( 'beforeRender', this.beforeRender );
             this.on( 'afterRender', this.afterRender );

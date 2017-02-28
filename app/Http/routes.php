@@ -48,6 +48,7 @@ Route::group(['middleware' => 'auth'], function()
 				Route::get('exportar/{register}', ['as' => 'documentador.exportar', 'uses' => 'DocumentadorController@exportar']);
 			});
 			Route::resource('documentador', 'DocumentadorController', ['only' => ['index', 'show', 'update']]);
+			Route::resource('compromiso', 'CartaCompromisoController', ['only' => ['index', 'show', 'update']]);
 		});
 		Route::resource('fase', 'FaseController', ['only' => ['index']]);
 

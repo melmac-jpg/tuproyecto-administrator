@@ -15,6 +15,7 @@ app || (app = {});
             'convocatoria(/)': 'getProgramMain',
             'convocatoria/:convocatoria(?*queryString)': 'getProgram',
             'convocatoria/fase/documentador/:documentador': 'getDocumenter',
+            'convocatoria/fase/compromiso/:compromiso': 'getCommitment',
             'contenido(/)': 'getArticleMain',
             'contenido/create': 'getArticleCreate',
             'evaluacion(/)': 'getEvaluationMain',
@@ -302,6 +303,28 @@ app || (app = {});
 
             this.agreementView = new app.AgreementView({ model: this.agreementModel, parameters: parameters });
             this.agreementModel.fetch();
+        },
+
+        /**
+        * show view in Detail Letter of commitment
+        * @param String show
+        */
+        getCommitment: function (commitment) {
+            var parameters = {
+                dataFilter: {}
+            };
+
+            this.commitmentModel = new app.CommitmentModel();
+            this.commitmentModel.idAttribute = 'codigo_registro_fase_usuario';
+            this.commitmentModel.set( {'codigo_registro_fase_usuario': commitment}, {'silent':true} );
+
+            if ( this.programCommitmentView instanceof Backbone.View ){
+                this.programCommitmentView.stopListening();
+                this.programCommitmentView.undelegateEvents();
+            }
+
+            this.programCommitmentView = new app.ProgramCommitmentView({ model: this.commitmentModel, parameters: parameters });
+            this.commitmentModel.fetch();
         }
 
     }) );
