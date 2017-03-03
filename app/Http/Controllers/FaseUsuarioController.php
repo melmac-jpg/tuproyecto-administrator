@@ -11,7 +11,7 @@ use Illuminate\Support\Collection as Collection;
 
 use DB, Lang, App, Log, SendEmail, Response, Auth;
 use TuProyecto;
-use App\Models\Core\Convocatoria, App\Models\Core\RegistroFaseUsuario, App\Models\Core\Estado, App\Models\Seguridad\Usuario, App\Models\Core\Fase, App\Models\Core\AsignacionJurado, App\Models\Core\ResultadoEvaluation, App\Models\Core\UsuarioEncuesta, App\Models\Core\OrientacionConvocatoria, App\Models\Core\GrupoItemEval;
+use App\Models\Core\Convocatoria, App\Models\Core\RegistroFaseUsuario, App\Models\Core\Estado, App\Models\Seguridad\Usuario, App\Models\Core\Fase, App\Models\Core\AsignacionJurado, App\Models\Core\ResultadoEvaluation, App\Models\Core\UsuarioEncuesta, App\Models\Core\OrientacionConvocatoria, App\Models\Core\GrupoItemEval, App\Models\Core\DetalleVoucher, App\Models\Core\Voucher;
 
 class FaseUsuarioController extends Controller
 {
@@ -324,6 +324,15 @@ class FaseUsuarioController extends Controller
                             $register->codigo_registro_convocatoria = $registerPhase->codigo_registro_convocatoria;
                             $register->visualizacion_usuario = false;
                             $register->save();
+
+                            $detalleVoucher = new DetalleVoucher;
+                            $detalleVoucher->codigo_estado = Estado::getState('active');
+                            $detalleVoucher->codigo_usuario = $registerPhase->codigo_usuario;
+                            $detalleVoucher->codigo_voucher = Voucher::getVoucher('innpulsa');
+                            $detalleVoucher->valor_detalle_voucher = $llaves_acceso;
+                            $detalleVoucher->saldo_detalle_voucher = $llaves_acceso;
+                            $detalleVoucher->fecha_detalle_voucher = date('Y-m-d');
+                            $detalleVoucher->save();
                         }
 
                         $registerPhase->codigo_estado = Estado::getState('rejected');

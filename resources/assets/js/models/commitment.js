@@ -26,7 +26,8 @@ app || (app = {});
             'identificacion_rep_legal': 0,
             'ciudad_expedicion_id_rep_legal': '',
             'ciudad_empresa': '',
-        	'nit_empresa': 0
+        	'nit_empresa': 0,
+            'tipo_usuario': ''
         },
 
         /**

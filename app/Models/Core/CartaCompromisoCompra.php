@@ -29,7 +29,7 @@ class CartaCompromisoCompra extends Model
         $query = RegistroFaseUsuario::query();
         $query->select('registro_fase_usuario.codigo_registro_fase_usuario','registro_fase_usuario.codigo_usuario','fase.codigo_evaluacion_emprendimiento',
             DB::raw("(CASE usuario.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN usuario.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '') ELSE usuario.nombre_usuario END) as nombre_usuario"),'convocatoria.codigo_convocatoria','observaciones_registro_fase_usuario',
-            'nombre_representante_legal', 'apellidos_representante_legal', 'identificacion_rep_legal', 'ciudad_expedicion_id_rep_legal', 'ciudad_empresa', 'nit_empresa', 'codigo_carta_compormiso_compra', 'carta_compormiso_compra.codigo_estado', 'identificacion_usuario'
+            'nombre_representante_legal', 'apellidos_representante_legal', 'identificacion_rep_legal', 'ciudad_expedicion_id_rep_legal', 'ciudad_empresa', 'nit_empresa', 'codigo_carta_compormiso_compra', 'carta_compormiso_compra.codigo_estado', 'identificacion_usuario', 'usuario.tipo_usuario'
         );
         $query->join('core.fase', 'fase.codigo_fase', '=', 'registro_fase_usuario.codigo_fase');
         // User Program
@@ -69,6 +69,8 @@ class CartaCompromisoCompra extends Model
         $object->codigo_carta_compormiso_compra = $partcipant->codigo_carta_compormiso_compra;
         $object->codigo_estado = $partcipant->codigo_estado;
         $object->identificacion_usuario = $partcipant->identificacion_usuario;
+        $object->tipo_usuario = $partcipant->tipo_usuario;
+        // $object->tipo_usuario = 1;
 
         return $object;
     }

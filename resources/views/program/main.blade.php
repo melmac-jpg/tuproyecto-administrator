@@ -515,35 +515,35 @@
 	            <div class="x_content">
 	            	<form id="form-program-commitment" data-parsley-validate class="form-horizontal form-label-left">
 						<div class="form-group">
-							<label class="control-label col-md-3 col-sm-3 col-xs-12" for="nombre_empresa">Empresa </label>
+							<label class="control-label col-md-3 col-sm-3 col-xs-12" for="nombre_empresa"><%- tipo_usuario == window._tp.typeUser['entity'] ? 'Empresa' : 'Proyecto' %> </label>
 							<div class="col-md-6 col-sm-6 col-xs-12">
 							  <input type="text" id="empresa" name="empresa" required="required" class="form-control col-md-7 col-xs-12" value="<%- nombre_usuario %>" disabled="disabled">
 							  <input type="hidden" id="nombre_empresa" name="nombre_empresa" required="required" class="form-control col-md-7 col-xs-12" value="<%- nombre_usuario %>">
 							</div>
 						</div>
 						<div class="form-group">
-							<label class="control-label col-md-3 col-sm-3 col-xs-12" for="nit_empresa">Nit empresa </label>
+							<label class="control-label col-md-3 col-sm-3 col-xs-12" for="nit_empresa"><%- tipo_usuario == window._tp.typeUser['entity'] ? 'Nit empresa' : 'Identificación emprendedor' %> </label>
 							<div class="col-md-6 col-sm-6 col-xs-12">
 							  <input type="text" id="nit_empresa" name="nit_empresa" required="required" class="form-control col-md-7 col-xs-12" value="<%- identificacion_usuario %>" disabled="disabled" >
 							  <input type="hidden" id="nit_empresa" name="nit_empresa" required="required" class="form-control col-md-7 col-xs-12" value="<%- identificacion_usuario %>">
 							</div>
 						</div>
 						<div class="form-group">
-							<label class="control-label col-md-3 col-sm-3 col-xs-12" for="nombre_representante_legal">Nombre representante <span class="required">*</span>
+							<label class="control-label col-md-3 col-sm-3 col-xs-12" for="nombre_representante_legal">Nombre <%- tipo_usuario == window._tp.typeUser['entity'] ? 'representante legal' : 'emprededor' %> <span class="required">*</span>
 							</label>
 							<div class="col-md-6 col-sm-6 col-xs-12">
 							  <input type="text" id="nombre_representante_legal" name="nombre_representante_legal" required="required" class="form-control col-md-7 col-xs-12" value="<%- nombre_representante_legal %>">
 							</div>
 						</div>
 						<div class="form-group">
-							<label class="control-label col-md-3 col-sm-3 col-xs-12" for="apellidos_representante_legal">Apellidos representante <span class="required">*</span>
+							<label class="control-label col-md-3 col-sm-3 col-xs-12" for="apellidos_representante_legal">Apellidos <%- tipo_usuario == window._tp.typeUser['entity'] ? 'representante legal' : 'emprededor' %> <span class="required">*</span>
 							</label>
 							<div class="col-md-6 col-sm-6 col-xs-12">
 							  <input type="text" id="apellidos_representante_legal" name="apellidos_representante_legal" required="required" class="form-control col-md-7 col-xs-12" value="<%- apellidos_representante_legal %>">
 							</div>
 						</div>
 						<div class="form-group">
-							<label class="control-label col-md-3 col-sm-3 col-xs-12" for="identificacion_rep_legal">Identificación representante <span class="required">*</span>
+							<label class="control-label col-md-3 col-sm-3 col-xs-12" for="identificacion_rep_legal">Identificación <%- tipo_usuario == window._tp.typeUser['entity'] ? 'representante legal' : 'emprededor' %> <span class="required">*</span>
 							</label>
 							<div class="col-md-6 col-sm-6 col-xs-12">
 							  <input type="text" id="identificacion_rep_legal" name="identificacion_rep_legal" required="required" class="form-control col-md-7 col-xs-12" value="<%- identificacion_rep_legal %>">
@@ -558,13 +558,12 @@
 						</div>
 
 						<div class="form-group">
-							<label class="control-label col-md-3 col-sm-3 col-xs-12" for="ciudad_empresa">Ciudad empresa <span class="required">*</span>
+							<label class="control-label col-md-3 col-sm-3 col-xs-12" for="ciudad_empresa">Ciudad <%- tipo_usuario == window._tp.typeUser['entity'] ? 'empresa' : 'emprendimiento' %> <span class="required">*</span>
 							</label>
 							<div class="col-md-6 col-sm-6 col-xs-12">
 							  <input type="text" id="ciudad_empresa" name="ciudad_empresa" required="required" class="form-control col-md-7 col-xs-12" value="<%- ciudad_empresa %>">
 							</div>
 						</div>
-
 						<div class="ln_solid"></div>
 							<div class="form-group">
 								<div class="col-md-2 col-md-offset-<%- codigo_estado == null ? 5 : 4 %> ">
