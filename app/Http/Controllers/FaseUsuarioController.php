@@ -325,9 +325,11 @@ class FaseUsuarioController extends Controller
                             $register->visualizacion_usuario = false;
                             $register->save();
 
+                            $usuario_entidad = Usuario::getUserByEntity($registerPhase->codigo_usuario);
+
                             $detalleVoucher = new DetalleVoucher;
                             $detalleVoucher->codigo_estado = Estado::getState('active');
-                            $detalleVoucher->codigo_usuario = $registerPhase->codigo_usuario;
+                            $detalleVoucher->codigo_usuario = $usuario_entidad->owner_id;
                             $detalleVoucher->codigo_voucher = Voucher::getVoucher('innpulsa');
                             $detalleVoucher->valor_detalle_voucher = $llaves_acceso;
                             $detalleVoucher->saldo_detalle_voucher = $llaves_acceso;
