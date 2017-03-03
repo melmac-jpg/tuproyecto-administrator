@@ -33,7 +33,7 @@
 								            <label>Estado</label>
 								            <select name="state" id="state" class="form-control">
 							                    <option value="">Selecciona una opción</option>
-									            @foreach( App\Models\Core\Estado::getStatelist() as $value)
+									            @foreach( App\Models\Core\Estado::getStatelist('state_product') as $value)
 													<option value="{{ $value->codigo_estado }}">{{ $value->nombre_estado}}</option>
 												@endforeach
 											</select>
@@ -108,7 +108,7 @@
 								            <label>Estado Acuerdo</label>
 								            <select name="state" id="state" class="form-control">
 							                    <option value="">Selecciona una opción</option>
-									            @foreach( App\Models\Core\Estado::getStateAgreement() as $value)
+									            @foreach( App\Models\Core\Estado::getStatelist('state_agreement') as $value)
 													<option value="{{ $value->codigo_estado }}">{{ $value->nombre_estado}}</option>
 												@endforeach
 											</select>
@@ -117,7 +117,7 @@
 								            <label>Estado Compra</label>
 								            <select name="state_purchase" id="state_purchase" class="form-control">
 							                    <option value="">Selecciona una opción</option>
-									            @foreach( App\Models\Core\Estado::getStatePurchase() as $value)
+									            @foreach( App\Models\Core\Estado::getStatelist('state_purchase') as $value)
 													<option value="{{ $value->codigo_estado }}">{{ $value->nombre_estado}}</option>
 												@endforeach
 											</select>
@@ -188,7 +188,7 @@
 		                    <div id="myTabContent" class="tab-content">
 				                <div role="tabpanel" class="tab-pane fade active in " id="tab_agreement" aria-labelledby="profile-tab">
 				                  	<div class="form-group">
-					                	<div class="col-md-2 col-md-offset-5">
+					                	<div class="col-md-12 col-sm-12 col-xs-12">
 					                		<h3 class="text-center"><%- nombre_producto %></h3>
 					                		<ul class="list-unstyled user_data text-center">
 						                        <li>
@@ -210,9 +210,9 @@
 					                	</div>
 					                </div>
 					                <% if(codigo_estado == window._tp.getStateAgreement['confirmed']) { %>
-											<div class="col-md-2 col-md-offset-5">
-												<h2 class="text-center" style="color:#3FC1A5"> <i class="fa fa-check"></i> Acuerdo confirmado </h2>
-											</div>
+										<div class="col-md-2 col-md-offset-5">
+											<h2 class="text-center" style="color:#3FC1A5"> <i class="fa fa-check"></i> Acuerdo confirmado </h2>
+										</div>
 									<% } %>
 				                    <div class="col-md-12 col-sm-12 col-xs-12">
 					                    {!! Form::open(array('route' => null,'id' => 'form-documenter', 'class' =>'form-horizontal form-label-left')) !!}
@@ -312,6 +312,7 @@
 																</tr>
 																<tr>
 																	<th class="text-left"> Entregables acordados</th>
+																	<th class="text-right"> Adjuntos</th>
 																</tr>
 								                           	</thead>
 							                            	<tbody>
@@ -319,6 +320,11 @@
 																<tr>
 																	<td class="text-left" >
 																		<%- deliverable.descripcion_entregable %>
+																	</td>
+																	<td class="text-right" >
+																		<% if( deliverable.direccion_adjunto != null) {  %>
+																	 		<a href="<%- deliverable.direccion_adjunto %>"> <%- deliverable.nombre_adjunto %> <span class="glyphicon glyphicon-download-alt" aria-hidden="true"></span></a>
+																	 	<% }%>	
 																	</td>
 																</tr>
 															<% }) %>
@@ -443,5 +449,10 @@
             </div>
         </div>
 	</script>
+
+	<script type="text/template" id="active-confirm-tpl">
+		<p>¿Estas seguro de activar el producto?</p>
+	</script>
+
 
 @stop

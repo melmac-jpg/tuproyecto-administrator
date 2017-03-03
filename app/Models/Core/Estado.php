@@ -35,52 +35,33 @@ class Estado extends Model
             case 'notified': return 20;
  		    case 'forward': return 21;
             case 'offer': return 22;
+            case 'no_linked': return 23;
+            case 'linked': return 24;
+            case 'rejected': return 25;
 			default: return 'Not state identified';
 		endswitch;
     }
 
-    public static function getStatelist()
+    public static function getStatelist($filter)
     {
-        $cache = sprintf('_%s_%s', 'state_list', session('institution')->codigo_institucion);
-        if (Cache::has($cache)) {
-            return Cache::get($cache);    
-        }
-        return Cache::rememberForever($cache, function() {
-            $query = Estado::query();
-            $query->select('codigo_estado', 'nombre_estado');
-            $query->whereIn('codigo_estado', ['3','6','7','8','9','11','12','13','14']);
-            $query->orderby('nombre_estado','asc');
-            return $query->get();
-        });
-    }
+        $query = Estado::query();
+        $query->select('codigo_estado', 'nombre_estado');
 
-    public static function getStateAgreement()
-    {
-        $cache = sprintf('_%s_%s', 'state_list_agreement', session('institution')->codigo_institucion);
-        if (Cache::has($cache)) {
-            return Cache::get($cache);    
-        }
-        return Cache::rememberForever($cache, function() {
-            $query = Estado::query();
-            $query->select('codigo_estado', 'nombre_estado');
-            $query->whereIn('codigo_estado', ['6','7','8']);
-            $query->orderby('nombre_estado','asc');
-            return $query->get();
-        });
-    }
+        switch ($filter) {
+            case 'state_purchase':
+                 $query->whereIn('codigo_estado', ['3','6','7','13','14']);
+            break;
 
-    public static function getStatePurchase()
-    {
-        $cache = sprintf('_%s_%s', 'state_list_purchase', session('institution')->codigo_institucion);
-        if (Cache::has($cache)) {
-            return Cache::get($cache);    
+            case 'state_agreement':
+                 $query->whereIn('codigo_estado', ['6','7','8']);
+            break;
+
+            case 'state_product':
+                 $query->whereIn('codigo_estado', ['2','8','14']);
+            break;
         }
-        return Cache::rememberForever($cache, function() {
-            $query = Estado::query();
-            $query->select('codigo_estado', 'nombre_estado');
-            $query->whereIn('codigo_estado', ['3','6','7','13','14']);
-            $query->orderby('nombre_estado','asc');
-            return $query->get();
-        });
+        $query->orderby('nombre_estado','asc');
+
+        return $query->get();
     }
 }

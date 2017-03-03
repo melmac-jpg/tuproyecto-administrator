@@ -7,6 +7,8 @@ use Illuminate\Http\Request;
 use App\Http\Requests;
 use App\Http\Controllers\Controller;
 
+use Illuminate\Support\Collection as Collection;
+
 use TuProyecto;
 
 use DB, Lang, Log, Auth, App;
@@ -161,6 +163,7 @@ class AcuerdoCompraController extends Controller
         $data['data'] = $dataAgreement;
         $data['title'] = $dataAgreement->nombre_producto;
         $data['type'] = 'PDF';
+
         // Export pdf
         $pdf = App::make('dompdf.wrapper');
         $pdf->setPaper('letter', 'landscape');

@@ -59,7 +59,20 @@ class RegistroFaseUsuario extends Model
                             AND resultado_evaluacion_emprendimiento.seg_codigo_usuario = registro_fase_usuario.codigo_usuario), 0)
                         )
                 END) AS total_evaluation"
-            ));
+            ),
+            DB::raw("
+                (CASE fase.codigo_fase
+                    WHEN 137 THEN registro_fase_usuario.codigo_registro_fase_usuario
+                    ELSE (
+                        SELECT rfud.codigo_registro_fase_usuario
+                        FROM core.registro_fase_usuario as rfud
+                        WHERE rfud.codigo_usuario = registro_fase_usuario.codigo_usuario
+                            AND rfud.codigo_registro_convocatoria = registro_fase_usuario.codigo_registro_convocatoria
+                            AND rfud.codigo_fase = 137
+                    )
+                END) AS registro_fase_documentador"
+            )
+        );
 
         $query->join('core.registro_convocatoria', 'registro_fase_usuario.codigo_registro_convocatoria', '=', 'registro_convocatoria.codigo_registro_convocatoria');
         $query->join('core.fase', 'registro_fase_usuario.codigo_fase', '=', 'fase.codigo_fase');
@@ -78,8 +91,8 @@ class RegistroFaseUsuario extends Model
         $query->leftJoin('core.encuesta', 'convocatoria.codigo_encuesta', '=', 'encuesta.codigo_encuesta');
 
         $query-> where('convocatoria.codigo_convocatoria', $program->codigo_convocatoria);
-        $query-> where('registro_fase_usuario.codigo_estado', Estado::getState('active'));
         $query-> where('convocatoria.codigo_estado', Estado::getState('active'));
+        $query-> whereIn('registro_fase_usuario.codigo_estado', [Estado::getState('active'),Estado::getState('no_linked')]);
 
         if(Input::has('email')){
             $email = Input::get('email');
@@ -148,6 +161,9 @@ class RegistroFaseUsuario extends Model
         return Datatables::of($query)
             ->addColumn('codigo_registro_fase_usuario', function ($data) {
                 return TuProyecto::encryptSrcParams([$data->codigo_registro_fase_usuario]);
+            })
+            ->addColumn('registro_fase_documentador', function ($data) {
+                return TuProyecto::encryptSrcParams([$data->registro_fase_documentador]);
             })
             ->addColumn('codigo_usuario', function ($data) {
                 return TuProyecto::encryptSrcParams([$data->codigo_usuario]);

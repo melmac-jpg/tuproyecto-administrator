@@ -187,6 +187,7 @@ app || (app = {});
                     { data: 'codigo_registro_fase_usuario', name: 'codigo_registro_fase_usuario' },
                     { data: 'codigo_usuario', name: 'codigo_usuario' },
                     { data: 'codigo_registro_fase_usuario', name: 'codigo_registro_fase_usuario' },
+                    { data: 'registro_fase_documentador', name: 'registro_fase_documentador'},
                     { data: 'codigo_registro_fase_usuario', name: 'codigo_registro_fase_usuario'}
                 ],
                 order: [
@@ -240,8 +241,20 @@ app || (app = {});
                         orderable: false,
                         render: function ( data, type, full, row ) {
 
-                            if(full.codigo_fase == window._tp.getPhases['two_challenge']) {
-                                return '<a href="' + window.Misc.urlFull(Route.route('convocatoria.fase.documentador.show', {'documentador': full.codigo_registro_fase_usuario})) + '" title="Documentador" class="btn btn-default btn-xs" target="_blank"><i class="fa fa-pencil-square-o"></i></a>';
+                            if(full.codigo_fase == window._tp.getPhases['two_challenge'] || full.codigo_fase == window._tp.getPhases['three_challenge'] ) {
+                                return '<a href="' + window.Misc.urlFull(Route.route('convocatoria.fase.documentador.show', {'documentador': full.registro_fase_documentador})) + '" title="Documentador" class="btn btn-default btn-xs" target="_blank"><i class="fa fa-pencil-square-o"></i></a>';
+                            }else{
+                                return '';
+                            }
+                        }
+                    },
+                    {
+                        targets: 10,
+                        orderable: false,
+                        render: function ( data, type, full, row ) {
+
+                            if(full.codigo_fase == window._tp.getPhases['three_challenge']) {
+                                return '<a href="' + window.Misc.urlFull(Route.route('convocatoria.fase.compromiso.show', {'compromiso': full.codigo_registro_fase_usuario})) + '" title="Carta Compromiso" class="btn btn-default btn-xs" target="_blank"><i class="fa fa-envelope"></i></a>';
                             }else{
                                 return '';
                             }
@@ -327,24 +340,32 @@ app || (app = {});
             this.$searchordenEmail.val('');
             this.$searchordenPhase.val('');
             this.$searchordenNumber.val('');
-            this.$searchordenCity.val('');
             
 
-            switch(this.model.get('codigo_convocatoria')) {
-                case window._tp.getProgram['invitation_entrepreneurs']:
+            switch(this.model.get('codigo_orientacion_convocatoria')){
+                case window._tp.orientationProgram['user']:
+                    switch(this.model.get('codigo_convocatoria')) {
+                        default: 
+                            this.$searchordenCity.val('');
+                        break;
+                    }   
 
-                    this.$searchordenEntrepreneurship.val('');
-                    this.$searchordenNotified.val('');
-                    this.$searchordenSortby.val('');
-                    this.$searchordenScoring.val('');
-                    this.$searchordenSortby_2.val('');
-                    this.$searchordenScoring_2.val('');
-                break;
-               
-                default: 
-                    //
-                break;
-            }
+                case window._tp.orientationProgram['entity']:
+                    switch(this.model.get('codigo_convocatoria')) {
+                        case window._tp.getProgram['invitation_entrepreneurs']:
+                            this.$searchordenEntrepreneurship.val('');
+                            this.$searchordenNotified.val('');
+                            this.$searchordenSortby.val('');
+                            this.$searchordenScoring.val('');
+                            this.$searchordenSortby_2.val('');
+                            this.$searchordenScoring_2.val('');
+                        break;
+                       
+                        default: 
+                            //
+                        break;
+                    }
+            }    
 
             this.gridSearchTable.ajax.reload();
         },

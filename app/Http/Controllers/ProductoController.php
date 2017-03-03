@@ -9,7 +9,7 @@ use App\Http\Controllers\Controller;
 
 use Illuminate\Support\Collection as Collection;
 
-use Excel;
+use Excel, TuProyecto;
 use DB, Lang, App, Log, SendEmail, Response, Input;
 
 use App\Models\Core\Producto, App\Models\Core\Estado;
@@ -81,7 +81,37 @@ class ProductoController extends Controller
      */
     public function update(Request $request, $id)
     {
-        //
+        if ($request->ajax()) {
+
+            DB::beginTransaction();
+            try {
+                // Decrypt src-params
+                list($codigo_producto) = TuProyecto::decryptSrcParams($id);
+                if(!$codigo_producto || !is_numeric($codigo_producto)) {
+                    DB::rollback();
+                    return response()->json(['success' => false, 'errors' => 'El código de registro fase no es un número ']);
+                }
+
+                $product = Producto::find($codigo_producto);
+                if(!$product instanceof Producto) {
+                    DB::rollback();
+                    return response()->json(['success' => false, 'errors' => 'El código del producto no se encuentra en el sistema ']);
+                }
+
+                // Set state active product
+                $product->codigo_estado = Estado::getState('active');
+
+                $product->save();
+                // Commit Transaction
+                DB::commit();
+                return response()->json(['success' => true, 'message' => 'Cambiando visualización', 'codigo_estado' => $product->codigo_estado]);
+            }catch(\Exception $e){
+                DB::rollback();
+                Log::error(sprintf('%s:%s', 'Email reporte notification', $e->getMessage()));
+                return response()->json(['success' => false, 'errors' => 'Ocurrio un error al momento de activar el producto']);
+            }
+        }
+        abort(404);
     }
 
     /**
@@ -122,8 +152,6 @@ class ProductoController extends Controller
 
 
         $query->join('core.estado', 'producto.codigo_estado', '=', 'estado.codigo_estado');
-
-        $query->where('producto.codigo_estado', '=', Estado::getState('active'));
 
 
         if($request->has('name_product')) {

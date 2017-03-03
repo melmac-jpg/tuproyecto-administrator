@@ -13,10 +13,12 @@ app || (app = {});
 
         el: '#marketplaces-content',
         template: _.template( ($('#marketplace-list-tpl').html() || '') ),
+        templateConfirm: _.template( ($('#active-confirm-tpl').html() || '') ),
         events: {
             'click .btn-search': 'search',
             'click .btn-clear': 'clear',
-            'click .data-export': 'onFilterExport'
+            'click .data-export': 'onFilterExport',
+            'click .active-product': 'onConfirm'
         },
         parameters: {
             dataFilter: {}
@@ -45,8 +47,6 @@ app || (app = {});
 
                 return _this;
             });
-
-            // Events Listener
 
             // Events Listener custome
             this.on( 'beforeRender', this.beforeRender );
@@ -127,17 +127,47 @@ app || (app = {});
                 columns: [
                     { data: 'nombre_producto', name: 'nombre_producto' },
                     { data: 'nombre_categoria_producto', name: 'nombre_categoria_producto' },
-                    { data: 'nombre_estado', name: 'nombre_estado' },
+                    { data: 'nombre_estado', name: 'nombre_estado' }
                    
                 ],
                 order: [
-                    [ 1, 'desc' ], [ 2, 'desc' ]
+                    [ 1, 'desc' ]
                 ],
                 columnDefs: [
                     {
-                        // 
+                        targets: 0,
+                        orderable: false,
+                        render: function ( data, type, full, row ) {
+                            if( full.codigo_estado == window._tp.getState['review'] ) {
+                                return '<a href="' + window.Misc.urlPlatform('marketplace/'+full.url_producto) + '" title="Ver producto" target="_blank" style="color:#C9302C">'+full.nombre_producto+'</a>';
+                                
+                            }if(full.codigo_estado == window._tp.getState['active']){
+                                return '<a href="' + window.Misc.urlPlatform('marketplace/'+full.url_producto) + '" title="Ver producto" target="_blank" style="color:#3FC1A5">'+full.nombre_producto+'</a>';
+                            }else{
+                                return '<a href="' + window.Misc.urlPlatform('marketplace/'+full.url_producto) + '" title="Ver producto" target="_blank">'+full.nombre_producto+'</a>';
+                            }
+                        }
+                    },
+                    {
+                        targets: 2,
+                        orderable: false,
+                        render: function ( data, type, full, row ) { 
+                            if( full.codigo_estado == window._tp.getState['review'] ) {
+                                return '<button type="button" class="btn btn-default active-product" data-register="'+full.codigo_producto+'">Activar producto</button>';
+                                
+                            }else {
+                                return full.nombre_estado;
+                            }
+                        }
                     }
-                ]
+                ],
+                fnRowCallback: function( row, data ) {
+                    if ( data.codigo_estado == window._tp.getState['review'] ) {
+                        $(row).css( {"color":"#C9302C"} );
+                    }if(data.codigo_estado == window._tp.getState['active']){
+                        $(row).css( {"color":"#3FC1A5"} );
+                    }
+                }
             });
         },
 
@@ -172,6 +202,83 @@ app || (app = {});
             this.$searchordenpState.val('');
 
             this.productsSearchTable.ajax.reload();
+        },
+
+        /**
+        * confirm turn
+        */
+        onConfirm: function (e) {
+            e.preventDefault();
+
+            this.productModel = new app.ProductModel();
+
+            var data = {
+                codigo_producto: $(e.currentTarget).data('register')
+            },
+            _this = this
+
+            if( this.acceptConfirm instanceof Backbone.View ) {
+                this.acceptConfirm.stopListening();
+                this.acceptConfirm.undelegateEvents();
+            }
+
+            this.acceptConfirm = new app.ConfirmWindow({
+                model: this.productModel, 
+                parameters: {
+                    template: this.templateConfirm(this.productModel.toJSON()) ,
+                    titleConfirm: "Confirmación",
+                    onConfirm: function () {
+                        _this.productModel.save( data, {patch: true, wait:true,
+                            success: function (model, resp) {
+
+                                // complete proccess
+                                window.Misc.removeSpinner({ 
+                                    'wrap': _this.$el,
+                                    'direct': false
+                                });
+
+                                // response success or error
+                                var type = resp.success ? 'success' : 'alert',
+                                    txt = resp.success ?
+                                        (resp.message !== undefined ? resp.message : '...')
+                                        : resp.errors;
+
+                                if( _.isObject( resp.errors ) ){
+
+                                    var listError = '<ul>';
+
+                                    $.each(resp.errors, function(field, item) {
+                                         listError += '<li>'+ item[0] +'</li>';
+                                    });
+                                    listError += '</ul>';
+
+                                    txt = listError;
+                                }
+                                //complete proccess
+                                if( resp.success !== undefined ){
+                                    if( resp.success ){
+                                        new PNotify({
+                                            title: 'Estado...',
+                                            text:  txt,
+                                            type: 'success',
+                                            addclass: "stack-custom2"
+
+                                        });
+                                    _this.productsSearchTable.ajax.reload( null, false );
+                                    }else{
+                                       new PNotify({
+                                            title: 'Error!',
+                                            text: txt
+                                        });
+                                    }
+                                }
+                            }
+                        });
+                    }
+                }
+            });
+
+            this.acceptConfirm.render();
         },
 
         /**
