@@ -81,7 +81,7 @@
             </div>
         </div>
         <div id="editor" class="editor-wrapper"></div>
-          <textarea name="descr" id="descr" style="display:none;"></textarea>
+        <textarea name="descr" id="descr" style="display:none;"></textarea>
     </div>
 </script>
 
@@ -91,73 +91,75 @@
         <li>
             <a>
                 <span class="image">
-                  <img src="<%- imagen_usuario  %>" alt="img" class="size45"/>
+                    <img src="<%- imagen_usuario  %>" alt="img" />
                 </span>
                 <span>
-                  <span style="font-size:15px"><strong><%- nombre_usuario %></strong></span>
-                  <span ><%- window.moment([fecha_discusion].join(' '), "YYYY-MM-DD HH:mm:ss").format("MMMM DD YYYY, h:mm:ss a") %></span>
+                    <span><strong><%- nombre_usuario %></strong></span>
+                    <span class="time"><%- window.moment([fecha_discusion].join(' '), "YYYY-MM-DD HH:mm:ss").format("MMMM DD YYYY, h:mm:ss a") %></span>
                 </span>
                 <span class="message">
-                  <%= texto_discucion %>
+                    <%= texto_discucion %>
+                </span>
+                <span class="time">
+                    <span href="#" class="show-comment-field" title="Haz un comentario">
+                        <i class="fa fa-comment show-comment"><%- contador_comentarios_discucion %></i>
+                    </span>
                 </span>
             </a>
-            <span class="time">
-                <a href="#" class="show-comment-field" title="Haz un comentario">
-                    <i class="fa fa-comment show-comment"><%= contador_comentarios_discucion %></i>
-                </a>
-            </span>
         </li>
     </ul>
-
-   <div class="post-comments-box discussion-comments-box hidesoft">
+    <div class="post-comments-box discussion-comments-box hidesoft">
         @if( Auth::check() )
-            <ul class="messages-discussion">
-                <li>
-                    {!! Form::open( array('action' => null, 'data-abide' => '', 'class' => 'form-comment-discussion') ) !!}
-                        <a>
-                            <span class="image">
-                              <img src="{{{ Auth::user()->imagen_usuario ? Auth::user()->imagen_usuario :  Config::get('tuproyecto.avatar_image') }}}" alt="{{{ Auth::user()->nickname_usuario }}}" alt="img" />
-                            </span>
-                            <span>
-                             <textarea name="texto_comentario_discucion" placeholder="Escribe un comentario" rows="1" class="comment-discussion" required autofocus></textarea>
-                            </span>
-                            <span>
-                             <button type="submit" class="btn btn-defaul btn-sm"> Comentar</button>
-                            </span>
+            <div class="user-comment discussion-user-comment">
+                <ul class="post-user-card messages-discussion">
+                    <li>
+                        <a class="post-avatar">
+                            <img src="{{{ Auth::user()->imagen_usuario ? Auth::user()->imagen_usuario :  Config::get('tuproyecto.avatar_image') }}}" alt="{{{ Auth::user()->nickname_usuario }}}" alt="img" class="img-rounded" />
                         </a>
-                        <input type="hidden" name="codigo_discucion" value="<%- codigo_discucion %>">
-                    {!! Form::close() !!}    
-                </li>
-            </ul>
+                    </li>
+                    <li>
+                        <div class="comment-post-field textarea-post-discussion">
+                            {!! Form::open( array('action' => null, 'data-abide' => '', 'class' => 'form-comment-discussion') ) !!}
+                                <div class="row">
+                                    <div class="col-xs-9 col-md-10">
+                                        <textarea name="texto_comentario_discucion" placeholder="Escribe un comentario" rows="1" class="comment-discussion resizable_textarea form-control" required autofocus></textarea>
+                                        <input type="hidden" name="codigo_discucion" value="<%- codigo_discucion %>">
+                                    </div>
+                                    <div class="col-xs-3 col-md-2">
+                                        <button type="submit" class="btn btn-defaul btn-sm">Comentar</button>
+                                    </div>
+                                </div>
+                            {!! Form::close() !!}
+                        </div>
+
+                        <section class="comments-discussion-list hidesoft">
+                            {{-- Render user commnet--}}
+                        </section>
+                    </li>
+                </ul>
+            </div>
         @endif
 
-        <section class="comments-discussion-list hidesoft">
-            {{-- Render user commnet--}}
-        </section>
     </div>
-
 </script>
-
 {{-- comment discussion template --}}
 <script type="text/template" id="comment-discussion-tpl">
-    <div class="table-responsive">
-        <ul class="list-unstyled msg_list messages-discussion-comment">
-            <li>
-                <a>
-                    <span class="image">
-                        <img src="<%- imagen_usuario  %>" alt="img" />
-                    </span>
-                    <span>
-                        <span style="font-size:15px"><strong><%- nombre_usuario %></strong></span>
-                        <span ><%- window.moment([fecha_comentario, hora_comentario].join(' '), "YYYY-MM-DD HH:mm:ss").format("MMMM DD YYYY, h:mm:ss a") %></span>
-                    </span>
-                    <span class="message">
-                        <%= texto_comentario %>
-                    </span>
-                </a>
-            </li>
-        </ul>
-    </div>    
+    <ul class="list-unstyled msg_list messages-discussion-comment">
+        <li>
+            <a>
+                <span class="image">
+                    <img src="<%- imagen_usuario  %>" alt="img" />
+                </span>
+                <span>
+                    <span><strong><%- nombre_usuario %></strong></span>
+                    <span class="time"><%- window.moment([fecha_comentario, hora_comentario].join(' '), "YYYY-MM-DD HH:mm:ss").format("MMMM DD YYYY, h:mm:ss a") %></span>
+                </span>
+                <span class="message">
+                    <%= texto_comentario %>
+                </span>
+            </a>
+        </li>
+    </ul>
 </script>
 
 {{-- section Confirm --}}

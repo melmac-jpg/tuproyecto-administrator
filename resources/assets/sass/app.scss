@@ -1,6 +1,10 @@
 // Owerwrite fontawesome path iconfonts
 $icon-font-path: "fonts/" !default;
 
+// Import custom style on top
+@import "base/variables";
+
+
 // Import bootstrap sass
 @import 'bootstrap';
 
@@ -28,10 +32,13 @@ $fa-font-path: "fonts" !default;
 
 // Base
 // ------------------------------
-@import "base/variables";
 @import "base/css3-mixins";
-// @import "base/global"
+@import "base/global";
 
-// layout
+// Modules
+// ------------------------------
+@import "modules/posts";
+
+// Layout
 // ------------------------------
 @import "layout/side-nav-bar";
