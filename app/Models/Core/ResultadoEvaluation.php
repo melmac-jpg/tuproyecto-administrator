@@ -33,12 +33,14 @@ class ResultadoEvaluation extends Model
 
         $results = [];
         $query = AsignacionJurado::query();
-        $query->select('asignacion_jurado.codigo_usuario','codigo_resultado_evaluacion', 'comentario_resultado_evaluacion',
+        $query->select('asignacion_jurado.codigo_usuario','codigo_resultado_evaluacion', 'comentario_resultado_evaluacion', 'nombre_especialidad',
  		DB::raw("(CASE usuario.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN usuario.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '') ELSE usuario.nombre_usuario END) as nombre_usuario")
         	);
 
         $query->join('seguridad.usuario', 'asignacion_jurado.codigo_usuario', '=', 'usuario.codigo_usuario');
+        $query->leftJoin('core.especialidad', 'asignacion_jurado.codigo_especialidad', '=', 'especialidad.codigo_especialidad');
         $query->leftJoin('core.persona', 'usuario.codigo_usuario', '=', 'persona.codigo_usuario');
+
         // Get Results Evaluation
 		$query->leftjoin('core.resultado_evaluacion_emprendimiento', function($join) use($evaluation, $registro){
 			$join->on('resultado_evaluacion_emprendimiento.codigo_asignacion_jurado', '=', 'asignacion_jurado.codigo_asignacion_jurado')
@@ -60,6 +62,7 @@ class ResultadoEvaluation extends Model
 				$dataresult->codigo_resultado_evaluacion = $result->codigo_resultado_evaluacion;
 				$dataresult->comentario_resultado_evaluacion = $result->comentario_resultado_evaluacion;
 				$dataresult->nombre_usuario = $result->nombre_usuario;
+				$dataresult->nombre_especialidad = $result->nombre_especialidad;
 
 				$results[] = $dataresult;
 			}
@@ -77,6 +80,9 @@ class ResultadoEvaluation extends Model
 		$object->codigo_usuario = TuProyecto::encryptSrcParams([$result->codigo_usuario]);
         $object->codigo_registro_fase_usuario = TuProyecto::encryptSrcParams([$result->codigo_registro_fase_usuario]);
 		$object->nombre_usuario =  $result->nombre_usuario;
+		$object->biografia_usuario =  $result->biografia_usuario;
+		$object->fecha_registro_convocatoria =  $result->fecha_registro_convocatoria;
+		$object->hora_registro_convocatoria =  $result->hora_registro_convocatoria;
 		$object->codigo_convocatoria =  $result->codigo_convocatoria;
 		$object->codigo_evaluacion_emprendimiento = $result->codigo_evaluacion_emprendimiento;
 		$object->observaciones_registro_fase_usuario = $result->observaciones_registro_fase_usuario;
@@ -131,9 +137,10 @@ class ResultadoEvaluation extends Model
 		$object->access_key =  $detailvoucher instanceof DetalleVoucher ? true : false;
 
 		$query = AsignacionJurado::query();
-		$query->select('asignacion_jurado.codigo_usuario', 'usuario.nombre_usuario');
+		$query->select('asignacion_jurado.codigo_usuario', 'usuario.nombre_usuario', 'fecha_resultado_evaluacion', 'hora_resultado_evaluacion');
 		$query->join('core.registro_fase_usuario', 'registro_fase_usuario.codigo_registro_fase_usuario', '=', 'asignacion_jurado.codigo_registro_fase_usuario');
 		$query->join('seguridad.usuario', 'usuario.codigo_usuario', '=', 'asignacion_jurado.codigo_usuario');
+		$query->leftJoin('core.resultado_evaluacion_emprendimiento', 'resultado_evaluacion_emprendimiento.codigo_asignacion_jurado', '=', 'asignacion_jurado.codigo_asignacion_jurado');
 		$query->where('registro_fase_usuario.codigo_registro_fase_usuario',  $result->codigo_registro_fase_usuario);
 		$query->where('asignacion_jurado.codigo_estado', '!=',  Estado::getState('removed'));
 		$experts = $query->get();
@@ -145,7 +152,14 @@ class ResultadoEvaluation extends Model
 		foreach ($groups as $group) {
 			$itemgroup = new \stdClass();
 			$itemgroup->codigo_grupo_item_eval = $group->codigo_grupo_item_eval;
-			$itemgroup->nombre_grupo_item_eval = $group->nombre_grupo_item_eval;
+			switch ($itemgroup->codigo_grupo_item_eval) {
+				case GrupoItemEval::getGroup('enterprising_team'): $itemgroup->nombre_grupo_item_eval = "$group->nombre_grupo_item_eval - Peso en evaluación 40%"; break;
+				case GrupoItemEval::getGroup('market'): $itemgroup->nombre_grupo_item_eval = "$group->nombre_grupo_item_eval - Peso en evaluación 25%"; break;
+				case GrupoItemEval::getGroup('product'): $itemgroup->nombre_grupo_item_eval = "$group->nombre_grupo_item_eval - Peso en evaluación 25%"; break;
+				case GrupoItemEval::getGroup('productive_chains'): $itemgroup->nombre_grupo_item_eval = "$group->nombre_grupo_item_eval - Peso en evaluación 10%"; break;
+				default: $itemgroup->nombre_grupo_item_eval = $group->nombre_grupo_item_eval; break;
+			}
+
 			$itemgroup->texto_comentario_documentador = $group->texto_comentario_documentador;
 			$promedio_grupo = GrupoItemEval::generalAverageGroup($group, $result->codigo_usuario);
 			$itemgroup->promedio_total_grupo = sprintf('%s %s', $promedio_grupo, '%');;
@@ -221,7 +235,7 @@ class ResultadoEvaluation extends Model
 		}
 		$object->llaves_acceso = round($object->promedio_total) >= 70 ? $object->llaves_acceso : 0;
 		$object->grupos = $groupsItem;
-		$object->llaves_acceso = number_format($object->llaves_acceso, 0,'.',',');
+		$object->llaves_acceso = $object->llaves_acceso;
 
 		return $object;
    	}

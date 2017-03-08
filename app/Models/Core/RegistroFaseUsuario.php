@@ -51,7 +51,7 @@ class RegistroFaseUsuario extends Model
                     WHEN 134
                         THEN (
                             COALESCE((SELECT puntaje_total_encuesta FROM core.usuario_encuesta
-                            WHERE usuario_encuesta.codigo_encuesta = 49 AND usuario_encuesta.codigo_usuario = registro_fase_usuario.codigo_usuario), 0) 
+                            WHERE usuario_encuesta.codigo_encuesta = 49 AND usuario_encuesta.codigo_usuario = registro_fase_usuario.codigo_usuario), 0)
                         )
                     ELSE (
                          COALESCE((SELECT puntaje_total_eval_emprendi FROM core.resultado_evaluacion_emprendimiento
@@ -156,8 +156,8 @@ class RegistroFaseUsuario extends Model
                         )
                 END)$sortby_2 $scoring_2");
         }
-    
-        
+
+
         return Datatables::of($query)
             ->addColumn('codigo_registro_fase_usuario', function ($data) {
                 return TuProyecto::encryptSrcParams([$data->codigo_registro_fase_usuario]);
@@ -245,10 +245,11 @@ class RegistroFaseUsuario extends Model
     {
         $query = RegistroFaseUsuario::query();
         $query->select('registro_fase_usuario.codigo_registro_fase_usuario','registro_fase_usuario.codigo_usuario','fase.codigo_evaluacion_emprendimiento',
-            DB::raw("(CASE usuario.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN usuario.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '') ELSE usuario.nombre_usuario END) as nombre_usuario"),'convocatoria.codigo_convocatoria','observaciones_registro_fase_usuario',
+            DB::raw("(CASE usuario.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN usuario.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '') ELSE usuario.nombre_usuario END) as nombre_usuario"),'convocatoria.codigo_convocatoria','observaciones_registro_fase_usuario', 'usuario.biografia_usuario', 'registro_convocatoria.fecha_registro_convocatoria', 'registro_convocatoria.hora_registro_convocatoria',
             DB::raw('(CASE  WHEN observaciones_registro_fase_usuario IS NULL THEN false ELSE true END) as documentado')
         );
         $query->join('core.fase', 'fase.codigo_fase', '=', 'registro_fase_usuario.codigo_fase');
+        $query->join('core.registro_convocatoria', 'registro_fase_usuario.codigo_registro_convocatoria', '=', 'registro_convocatoria.codigo_registro_convocatoria');
         // User Program
         $query->join('seguridad.usuario', 'registro_fase_usuario.codigo_usuario', '=', 'usuario.codigo_usuario');
         $query->leftJoin('core.persona', 'usuario.codigo_usuario', '=', 'persona.codigo_usuario');

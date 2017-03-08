@@ -1,17 +1,50 @@
 @extends('reports.layout', ['type' => 'PDF', 'title' => isset($title) ? $title: ''])
 
 @section('content')
+	<table class="ntable">
+		<thead>
+			<tr>
+				<th>Fecha y hora de postulación: {{ "$data->fecha_registro_convocatoria $data->hora_registro_convocatoria" }}</th>
+			</tr>
+		</thead>
+	</table>
+
+	<br />
+	<table class="htable" border="0" cellspacing="0" cellpadding="0">
+		<thead>
+			<tr><th>DESCRIPCIÓN DEL EMPRENDIMIENTO</th></tr>
+		</thead>
+		<tbody>
+			<tr>
+				<td class="justify">
+					{!! $data->biografia_usuario !!}
+				</td>
+			</tr>
+		</tbody>
+	</table>
+	<br /> <br />
+
 	<table class="rtable" border="0" cellspacing="0" cellpadding="0">
 		<thead>
+			<tr>
+				<th colspan="5">Fecha de evaluación</th>
+				@foreach($data->experts as $expert)
+					<th class="size-7 right">{{ "$expert->fecha_resultado_evaluacion $expert->hora_resultado_evaluacion" }}</th>
+				@endforeach
+			</tr>
 			<tr>
 				<th colspan="8" class="text-center">TOTALIDAD COMPONENTES EVALUADOS</th>
 			</tr>
 			<tr>
-				<th class="left" colspan="4"><h4> {{ round($data->promedio_total) }}%</h4></th>
-				<th class="center">TOTAL</th>
+				<td colspan="3" class="border-left bold">Puntaje total:</td>
+				<td class="border-right bold center">{{ round($data->promedio_total) }}%</td>
+				<td class="center border-right bold" rowspan="2">TOTAL</td>
 				@foreach($data->experts as $expert)
-					<th class="center"> {{ strtoupper($expert->nombre_usuario) }}</th>
+					<td class="center border-right bold" rowspan="2"> {{ strtoupper($expert->nombre_usuario) }}</td>
 				@endforeach
+			</tr>
+			<tr>
+				<td colspan="4" class="border-left border-right border-top size-8">Para acceder al siguiente reto el puntaje minimo es 70,0%</td>
 			</tr>
 	   	</thead>
 	   	<tbody>
@@ -28,9 +61,11 @@
 						<td class="left" colspan="5">
 							{{ $item->nombre_grup_opc_eval_pregunta }}
 						</td>
-						@foreach($item->answers as $answer)
-							<td class="right">{{ $answer->valor_experto}}</td>
-						@endforeach
+						@if(isset($item->answers))
+							@foreach($item->answers as $answer)
+								<td class="right">{{ $answer->valor_experto}}</td>
+							@endforeach
+						@endif
 					</tr>
 				@endforeach
 			@endforeach
@@ -47,7 +82,7 @@
 		<tbody>
 			@foreach($recommendation as $comment)
 				<tr>
-					<th class="left">{{ strtoupper($comment->nombre_usuario) }}</th>
+					<th class="left">{{ strtoupper($comment->nombre_usuario) }} - {{ $comment->nombre_especialidad }}</th>
 				</tr>
 				<tr>
 					<td>{{ $comment->comentario_resultado_evaluacion }}</td>
@@ -86,12 +121,11 @@
 		</thead>
 		<tbody>
 			<tr>
-				<th colspan="2" class="center">{{ $data->llaves_acceso}}</th>
+				<th colspan="2" class="center">${{ number_format($data->llaves_acceso, 0,'.',',') }}</th>
 			</tr>
 		</tbody>
 	</table>
 	<br/>
-
 
 	<table class="rtable" border="0" cellspacing="0" cellpadding="0">
 		<thead>
@@ -109,6 +143,29 @@
 			@endforeach
 		</tbody>
 	</table>
-	<br/>
 
+	@if($data->llaves_acceso)
+		<br /> <br />
+		<table class="rtable" border="0" cellspacing="0" cellpadding="0">
+			<tbody>
+				<tr>
+					<td>
+						Con esta llave de acceso el empresario podrá adquirir servicios especializados por parte de asesores habilitados previamente por <strong>iNNpulsa Colombia</strong>.
+					</td>
+				</tr>
+			</tbody>
+		</table>
+	@endif
+
+	<br>
+	<table class="ntable">
+		<thead>
+			<tr>
+				<th class="size-8 right">Fecha de impresión: {{ date('Y-m-d H:m:s') }}</th>
+			</tr>
+			<tr>
+				<th class="size-8 right">Usuario: {{ Auth::user()->correo_electronico }}</th>
+			</tr>
+		</thead>
+	</table>
 @stop

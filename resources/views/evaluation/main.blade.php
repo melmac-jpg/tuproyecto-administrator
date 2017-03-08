@@ -259,14 +259,29 @@
 												    <span id='error-email' class="alert alert-danger"></span>
 												</div>
 												<div class="col-md-4 col-sm-12 col-xs-12 form-group">
-											     <label>Lugar evaluación (Campo opcional)</label>
+											     	<label>Lugar evaluación (Campo opcional)</label>
 						                           	<input type="text"  name="lugar_evaluacion_jurado" id="lugar_evaluacion_jurado"  class="form-control">
 						                     	</div>
+										    	<div class="col-md-4 col-sm-12 col-xs-12 form-group">
+											    	<label>Tipo experto</label>
+	    								            <select id="codigo_especialidad" name="codigo_especialidad" class="form-control" tabindex="-1" required="required">
+														<option value="" selected>Elige especialidad</option>
+														@foreach( App\Models\Core\Especialidad::getSpecialties(App\Models\Core\Especialidad::getType('theme')) as $value)
+															<option value="{{$value->codigo_especialidad}}">{{ $value->nombre_especialidad }}</option>
+														@endforeach
+													</select>
+											    </div>
+									    	</div>
+
+										    <div class="row">
 						                     	<div class="col-md-4 col-sm-12 col-xs-12 form-group">
 										        	<label>Fecha evaluación</label>
 										            <input type="text"  id="fecha_evaluacion_jurado" name="fecha_evaluacion_jurado" class="form-control datepicker">
 										             <p>(Si desea establecer una fecha fija para evaluar el emprendimiento, por favor diligencie este campo.)</p>
 										    	</div>
+									    	</div>
+
+									    	<div class="row">
 						                        <div class="col-md-7 col-md-offset-5">
 						                          	<button type="submit" class="btn btn-dark add-jury">Agregar</button>
 									         	</div>
@@ -313,11 +328,28 @@
 
 	{{-- jury assignment item --}}
 	<script type="text/template" id="assignment-jury-item-tpl">
-		<td><%- nombre_usuario %></td>
-		<td><%- correo_electronico %></td>
+		<td>
+			<%- nombre_usuario %> <br /> <%- correo_electronico %>
+
+		</td>
 		<td class="text-center"><%- fecha_asignacion_jurado %></td>
-		<td><input type="text" name="lugar_evaluacion_<%- codigo_asignacion_jurado %>" id="lugar_evaluacion_<%- codigo_asignacion_jurado %>"  class="form-control" value="<%- lugar_evaluacion_jurado %>" ></td>
-		<td><input type="text" id="fecha_evaluacion_<%- codigo_asignacion_jurado %>" name="fecha_evaluacion_<%- codigo_asignacion_jurado %>" class="form-control datepicker" value="<%- fecha_evaluacion_jurado %>"> </td>
+		<td>
+			<input type="text" name="lugar_evaluacion_<%- codigo_asignacion_jurado %>" id="lugar_evaluacion_<%- codigo_asignacion_jurado %>"  class="form-control" value="<%- lugar_evaluacion_jurado %>" >
+		</td>
+
+		<td nowrap="nowrap">
+			<input type="text" id="fecha_evaluacion_<%- codigo_asignacion_jurado %>" name="fecha_evaluacion_<%- codigo_asignacion_jurado %>" class="form-control datepicker" value="<%- fecha_evaluacion_jurado %>">
+		</td>
+
+		<td>
+			<select id="codigo_especialidad_<%- codigo_asignacion_jurado %>" name="codigo_especialidad_<%- codigo_asignacion_jurado %>" class="form-control" tabindex="-1">
+				<option value="" selected>Elige especialidad</option>
+				@foreach( App\Models\Core\Especialidad::getSpecialties(App\Models\Core\Especialidad::getType('theme')) as $value)
+					<option value="{{$value->codigo_especialidad}}" <%- codigo_especialidad == '{{ $value->codigo_especialidad }}' ? 'selected': ''%> >{{ $value->nombre_especialidad }}</option>
+				@endforeach
+			</select>
+		</td>
+
 		<td class="text-center" >
 			<a href="#" title="Editar" class="btn btn-default btn-xs edit-jury">
 	    	   <i class="fa fa-edit"></i>

@@ -183,7 +183,6 @@ class DocumentadorController extends Controller
      */
     public function exportar($id)
     {
-
         // Decrypt src-params
         list($codigo_registro_fase_usuario) = TuProyecto::decryptSrcParams($id);
         if(!$codigo_registro_fase_usuario || !is_numeric($codigo_registro_fase_usuario)) {
@@ -202,10 +201,12 @@ class DocumentadorController extends Controller
         $data['title'] = $dataEval->nombre_usuario;
         $data['recommendation'] = ResultadoEvaluation::getResultEvaluations($dataEval->codigo_evaluacion_emprendimiento, $register);
 
+        // return view('reports.program.innpulsa.registrofase', $data)->render();
+
         // Export pdf
         $pdf = App::make('dompdf.wrapper');
         $pdf->loadHTML(view('reports.program.innpulsa.registrofase', $data)->render());
 
-        return $pdf->download(sprintf('%s.pdf', 'documentador'));
+        return $pdf->stream(sprintf('%s.pdf', 'documentador'));
     }
 }

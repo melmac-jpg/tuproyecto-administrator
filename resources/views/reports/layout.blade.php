@@ -11,10 +11,10 @@
 			}
 
 			@page {
-				margin-top: 40px;
-				margin-right: 76px;
-				margin-left: 76px;
-				margin-bottom: 76px;
+				margin-top: 50px;
+				margin-right: 40px;
+				margin-left: 40px;
+				margin-bottom: 50px;
 			}
 
 			.left {
@@ -27,6 +27,10 @@
 
 			.center{
 				text-align: center;
+			}
+
+			.justify{
+				text-align: justify;
 			}
 
 			.global {
@@ -66,6 +70,57 @@
 				text-align: right;
 			}
 
+			.bold {
+				font-weight: bold;
+			}
+
+			.width-100 {
+				width: 100%;
+			}
+
+			.size-6 {
+				font-size: 6;
+			}
+
+			.size-7 {
+				font-size: 7;
+			}
+
+			.size-8 {
+				font-size: 8;
+			}
+
+			.border-left {
+				border-left: 1px solid black;
+				padding-left: 2px;
+			}
+
+			.border-right {
+				border-right: 1px solid black;
+				padding-left: 2px;
+			}
+
+			.border-top {
+				border-top: 1px solid black;
+				padding-top: 2px;
+			}
+
+			.height-40 {
+				height: 40px;
+			}
+
+			.height-19 {
+				height: 19px;
+			}
+
+			.margin-top-60 {
+				margin-top: 60px;
+			}
+
+			.margin-bottom-60 {
+				margin-bottom: 60px;
+			}
+
 			.rtable {
 				width: 100%;
 			}
@@ -82,6 +137,39 @@
 			.rtable tr:nth-child(even) {
 				background-color: #f2f2f2
 			}
+
+			.brtable {
+				width: 100%;
+			    border-collapse: collapse;
+			}
+
+			.brtable th {
+				border: 1px solid black;
+				padding-left: 2px;
+			}
+
+			.brtable td {
+				border: 1px solid black;
+				padding-left: 2px;
+			}
+
+			.htable {
+				width: 100%;
+			}
+
+			.htable th {
+				text-align: center;
+				border: 1px solid black;
+				padding-left: 2px;
+			}
+
+			.ntable {
+				width: 100%;
+			}
+
+			.ntable td, th {
+				text-align: left;
+			}
 		</style>
 	</head>
 	<body>
@@ -89,9 +177,7 @@
 			<table class="global">
 				<thead>
 					<tr>
-						<td class="center">
-							
-						</td>
+						<td class="company">{{ session('institution')->nombre_institucion }}</td>
 					</tr>
 				</thead>
 			</table>
@@ -100,9 +186,6 @@
 		@if(isset($title))
 			<table class="global">
 				<thead>
-					<tr>
-						<td class="company"></td>
-					</tr>
 					@if(isset($title) && trim($title) != '')
 						<tr>
 							<td class="title">{{ $title }}</td>

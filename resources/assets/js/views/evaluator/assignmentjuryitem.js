@@ -18,12 +18,12 @@ app || (app = {});
             'click .edit-jury': 'onEdit'
         },
         parameters: {
-          // 
+          //
         },
 
         /**
         * Constructor Method
-        */ 
+        */
         initialize : function(opts){
              _.bindAll(this, 'beforeRender', 'render', 'afterRender');
 
@@ -50,7 +50,7 @@ app || (app = {});
             this.listenTo( this.model, "change", this.render );
             this.listenTo( this.model, 'destroy', this.remove );
             this.listenTo( this.model, 'request', this.loadSpinner );
-            this.listenTo( this.model, 'sync', this.responseServer ); 
+            this.listenTo( this.model, 'sync', this.responseServer );
 
             // Events Listener custome
             this.on( 'beforeRender', this.beforeRender );
@@ -91,7 +91,7 @@ app || (app = {});
 
             // reload plugins
             if(typeof window.initComponent.select2Trigger == 'function' )
-                window.initComponent.select2Trigger(); 
+                window.initComponent.select2Trigger();
 
             if( typeof(window.initComponent.datepickerTrigger) == 'function')
                 window.initComponent.datepickerTrigger();
@@ -190,6 +190,7 @@ app || (app = {});
             data.codigo_usuario = this.model.get('codigo_usuario');
             data.lugar_evaluacion = this.$('#lugar_evaluacion_'+this.model.get('codigo_asignacion_jurado')).val();
             data.fecha_evaluacion = this.$('#fecha_evaluacion_'+this.model.get('codigo_asignacion_jurado')).val();
+            data.codigo_especialidad = this.$('#codigo_especialidad_'+this.model.get('codigo_asignacion_jurado')).val();
 
             this.model.save( data, {patch: true, wait:true} );
         }
