@@ -13,20 +13,22 @@ var elixir = require('laravel-elixir');
 
 var paths = {
     'bootstrap': './resources/assets/libs/bootstrap-sass/assets/',
-    'gentelella': './resources/assets/libs/gentelella/',
+    'gentelella': './resources/assets/libs/gentelella/'
 }
 
 elixir(function(mix) {
+    // Sass compile
+    // ------------
     mix.sass("app.scss", 'public/css/', {
-    	includePaths: [
-    		paths.bootstrap + 'stylesheets/',
-    		paths.gentelella + 'src/scss/',
-    		paths.gentelella + 'vendors/',
-    	]
-    })
-});
+        includePaths: [
+            paths.bootstrap + 'stylesheets/',
+            paths.gentelella + 'src/scss/',
+            paths.gentelella + 'vendors/',
+        ]
+    });
 
-elixir(function(mix) {
+    // Minify css
+    // ----------
     mix.styles([
         paths.gentelella + 'vendors/pnotify/dist/pnotify.css',
         paths.gentelella + 'vendors/pnotify/dist/pnotify.buttons.css',
@@ -44,9 +46,8 @@ elixir(function(mix) {
         paths.gentelella + 'vendors/datatables.net-responsive-bs/css/responsive.bootstrap.min.css',
         paths.gentelella + 'vendors/datatables.net-scroller-bs/css/scroller.bootstrap.min.css'
     ]);
-});
 
-elixir(function(mix) {
+    // Minify javascript
     mix.scripts([
         paths.gentelella + 'vendors/jquery/dist/jquery.js',
         paths.gentelella + 'vendors/bootstrap/dist/js/bootstrap.js',
@@ -87,6 +88,7 @@ elixir(function(mix) {
         '../libs/backbone/backbone.js',
         '../libs/underscore/underscore.js',
         '../libs/backbone.paginator/lib/backbone.paginator.js',
+        '../libs/wnumb/wNumb.js'
     ], 'public/js/vendor.js')
     .scripts([
         'models/*.js',
@@ -97,11 +99,14 @@ elixir(function(mix) {
         'helpers/routes.js',
         'helpers/states.js',
         'init.js'
-    ], 'public/js/app.js')
-});
+    ], 'public/js/app.js');
 
-elixir(function(mix) {
-    mix.copy(paths.gentelella + 'vendors/fontawesome/fonts', 'public/css/fonts');
-    mix.copy(paths.bootstrap + 'fonts/bootstrap', 'public/css/fonts');
-});
+    // Cache busting
+    // -------------
+    mix.version(['css/all.css', 'css/app.css', 'js/app.js', 'js/vendor.js']);
 
+    // Copy files
+    // ----------
+    mix.copy(paths.gentelella + 'vendors/fontawesome/fonts', 'public/build/css/fonts');
+    mix.copy(paths.bootstrap + 'fonts/bootstrap', 'public/build/css/fonts');
+});

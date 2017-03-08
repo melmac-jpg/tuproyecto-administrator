@@ -14,7 +14,7 @@ var app = app || {};
             cache: false,
             headers: {
                 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-            }  
+            }
         });
     }
 
@@ -24,7 +24,7 @@ var app = app || {};
         * Constructor or Initialize Method
         */
         initialize: function () {
-            //Initialize 
+            //Initialize
             this.initApp();
             this.select2Trigger();
             this.datepickerTrigger();
@@ -46,7 +46,7 @@ var app = app || {};
             var _this = this,
                 config = {
                     '.choice-select' : {
-                        language:"es", 
+                        language:"es",
                         placeholder:'Seleccione una opción'
                     }
                 };
@@ -102,7 +102,7 @@ var app = app || {};
         * Trigger autosize plugin
         */
         autosizeTrigger: function () {
-            
+
             autosize($('.resizable_textarea'));
         },
 
@@ -173,6 +173,25 @@ var app = app || {};
             prettyPrint();
         }
     };
+
+    // load plugin currency
+    // --------------------
+    !(function  (argument) {
+        window.copCurrencyF = wNumb({
+            mark: ',',
+            thousand: '.',
+            decimals: 0,
+            prefix: '$',
+            negativeBefore: '- '
+        });
+        window.dolarCurrencyF = wNumb({
+            mark: '.',
+            thousand: ',',
+            decimals: 0,
+            prefix: 'USD ',
+            negativeBefore: '- '
+        });
+    })();
 
     //Init App Components
     //-----------------------
