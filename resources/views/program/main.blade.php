@@ -127,7 +127,7 @@
 	                           <option value="false">No</option>
 		                  </select>
 				        </div>
-                  		
+
 					    <div class="col-md-1 col-sm-12 col-xs-12 form-group">
 					        <label>Aplicación</label>
                             <input type="number" name="number_register" id="number_register" class="form-control">
@@ -174,7 +174,7 @@
 					    	</div>
 					    </div>
                     </div>
-                
+
                     <input type="hidden" name="program" id="program" value="<%-codigo_convocatoria %>">
                     <div class="col-md-7 col-md-offset-5">
                       		<button type="button" class="btn btn-default btn-search btn-sm"> Buscar</button>
@@ -413,7 +413,7 @@
 			                		<div id="access-key-container">
 										{{-- Render Total Evaluation  --}}
 									</div>
-				                @endif			
+				                @endif
 		                	</div>
 		                </div>
 
@@ -449,7 +449,7 @@
 		                      	<button type="submit" class="btn btn-block btn-success data-filter">Guardar</button>
 							</div>
 							<div class="col-md-2">
-								<a href="<%- window.Misc.urlFull(Route.route('documentador.exportar', {'register': codigo_registro_fase_usuario })) %>" class="btn btn-block btn-primary"><i class="fa fa-download"></i> Generar PDF</a>
+								<a href="<%- window.Misc.urlFull(Route.route('documentador.exportar', {'register': codigo_registro_fase_usuario })) %>" class="btn btn-block btn-primary" target="_blank"><i class="fa fa-download"></i> Generar PDF</a>
 							</div>
 						</div>
 
@@ -475,19 +475,6 @@
 	<script type="text/template" id="result-evaluation-item-tpl">
 		<td><%- nombre_usuario %></td>
 		<td><%- comentario_resultado_evaluacion %></td>
-	</script>
-
-	{{-- Total Evaluation View --}}
-	<script type="text/template" id="access-key-tpl">
-		<% if( llaves_acceso != 0) {  %>
-        	<div class="col-md-2 col-md-offset-5">
-				<!--<% if( access_key) {  %>
-	        		<p>LLave de cargada</p>
-	        	<% }else{%>
-	        			<button type="button" class="btn btn-block btn-success btn-access-key"> Cargar llave</button>
-	        	<% }%>-->
-        	</div>
-    	<% } %>
 	</script>
 
 	<script type="text/template" id="turn-confirm-tpl">
@@ -579,7 +566,7 @@
 									<div class="col-md-2">
 										<button type="button" class="btn btn-primary btn btn-block closed-commitment">Cerrar carta</button>
 									</div>
-								<% } %>	
+								<% } %>
 							</div>
 						</div>
                     </form>

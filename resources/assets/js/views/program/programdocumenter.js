@@ -13,11 +13,9 @@ app || (app = {});
 
         el: '#programs-content',
         template: _.template( ($('#program-documenter-tpl').html() || '') ),
-        templateAccessKey: _.template( ($('#access-key-tpl').html() || '') ),
         events: {
             'submit #form-documenter': 'onStore',
-            'click .valid-checkbox': 'onValidCheck',
-            'click .btn-access-key': 'onStoreVoucher'
+            'click .valid-checkbox': 'onValidCheck'
         },
         parameters: {
             dataFilter: {}
@@ -51,8 +49,6 @@ app || (app = {});
 
             // Events Listener
             this.listenTo( this.model, 'change', this.render );
-            this.listenTo( this.model, 'change:access_key', this.renderAccessKey );
-            // this.listenTo( this.voucherModel, 'change:access_key', this.renderAccessKey );
             this.listenTo( this.model, 'sync', this.responseServer );
 
             // Events Listener custome
@@ -79,8 +75,6 @@ app || (app = {});
                 // Overwrite id attribute of the model
                 this.model.idAttribute = 'codigo_registro_fase_usuario';
                 this.model.set({'codigo_registro_fase_usuario': this.model.get('codigo_registro_fase_usuario')}, {'silent':true});
-
-                this.renderAccessKey();
             }
 
             this.referenceViews();
@@ -111,7 +105,7 @@ app || (app = {});
 
             // reload plugins
             if(typeof window.initComponent.select2Trigger == 'function' )
-                window.initComponent.select2Trigger(); 
+                window.initComponent.select2Trigger();
 
             if( typeof(window.initComponent.datepickerTrigger) == 'function')
                 window.initComponent.datepickerTrigger();
@@ -186,28 +180,6 @@ app || (app = {});
                 }
             });
 
-        },
-
-        /**
-        * StoreVoucher
-        */
-        onStoreVoucher: function (e) {
-            e.preventDefault();
-            var data = window.Misc.formToJson( e.target )
-            data.codigo_registro_fase_usuario = this.model.get('codigo_registro_fase_usuario');
-            data.llaves_acceso = this.model.get('llaves_acceso'); 
-            this.voucherModel.save( data, {patch: true, wait: true} );
-
-            this.render();
-        },
-
-        /**
-        * render access key
-        */
-        renderAccessKey: function (model, value, opts) {
-
-            this.$('#access-key-container').html( this.templateAccessKey(this.model.toJSON()) );
-            this.ready();
         }
    });
 

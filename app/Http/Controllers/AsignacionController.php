@@ -57,9 +57,8 @@ class AsignacionController extends Controller
     {
         if($request->ajax()) {
             $user = Usuario::getUserMail($request->email);
-
             if(!$user instanceof Usuario) {
-                abort(404);
+                return response()->json(['success' => false, 'errors' => 'No existe evaluador asociado a esta dirección de correo electrónico.']);
             }
 
             // Decrypt src-params
@@ -79,6 +78,7 @@ class AsignacionController extends Controller
                     $assignmentJury->codigo_estado = Estado::getState('active');
                     $assignmentJury->fecha_asignacion_jurado = date('Y-m-d');
                     $assignmentJury->hora_asignacion_jurado = date('H:i:s');
+                    $assignmentJury->codigo_especialidad = $request->codigo_especialidad;
                     $assignmentJury->codigo_registro_fase_usuario = $codigo_registro_fase_usuario;
                     if($request->has('lugar_evaluacion_jurado') && $request->get('lugar_evaluacion_jurado') != ''){
                         $assignmentJury->lugar_evaluacion_jurado = $request->lugar_evaluacion_jurado;
@@ -150,6 +150,10 @@ class AsignacionController extends Controller
             try {
 
                 // Insert Assignment
+                if($request->has('codigo_especialidad') && $request->get('codigo_especialidad') != ''){
+                    $assignmentJury->codigo_especialidad = $request->codigo_especialidad;
+                }
+
                 if($request->has('lugar_evaluacion') && $request->get('lugar_evaluacion') != ''){
                     $assignmentJury->lugar_evaluacion_jurado = $request->lugar_evaluacion;
                 }
@@ -158,7 +162,7 @@ class AsignacionController extends Controller
                 }else{
                     $assignmentJury->fecha_evaluacion_jurado = null;
                 }
-                $assignmentJury->save(); 
+                $assignmentJury->save();
 
                 // Prepare response
                 $response = AsignacionJurado::buildAssignment(AsignacionJurado::getDataJury($assignmentJury));

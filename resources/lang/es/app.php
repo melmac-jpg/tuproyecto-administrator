@@ -6,5 +6,8 @@ return [
     'profile' => 'Mi cuenta',
     'home' => 'Inicio',
     'welcome' => 'Bienvenido',
-    'hello' => 'Hola'
+    'hello' => 'Hola',
+
+   	'exception' => 'Ha ocurrido un error inesperado por favor recarga tu navegador.',
+   	'exception.srcparams' => 'Se ha producido un error inesperado validando src-params [:field].'
 ];

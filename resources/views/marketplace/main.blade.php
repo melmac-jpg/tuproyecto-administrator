@@ -46,9 +46,9 @@
 						                	<button type="button" class="btn btn-success data-export btn-sm"> Exportar</button>
 							           	@endif
 			                        </div>
-			                      	
+
 						        {!! Form::close() !!}
-						    </div>  
+						    </div>
    						 	<br/>
                             <!-- start products -->
               				<div class="table-responsive">
@@ -64,13 +64,13 @@
 										<!-- Render view  -->
 									</tbody>
 	                            </table>
-	                        </div>    
+	                        </div>
                             <!-- end user products -->
                   		</div>
 	                </div>
 	           </div>
         	</div>
-    	</div>            
+    	</div>
 	</script>
 
 	{{-- template marketplace aside filter --}}
@@ -130,9 +130,9 @@
 						                	<button type="button" class="btn btn-success data-export btn-sm"> Exportar</button>
 							           	@endif
 			                        </div>
-			                      	
+
 						        {!! Form::close() !!}
-						    </div>  
+						    </div>
    						 	<br/>
                             <!-- start transactions -->
               				<div class="table-responsive">
@@ -152,13 +152,13 @@
 										<!-- Render view  -->
 									</tbody>
 	                            </table>
-	                        </div>    
+	                        </div>
                             <!-- end user transactions -->
                   		</div>
 	                </div>
 	           </div>
         	</div>
-    	</div>            
+    	</div>
 	</script>
 
 	{{-- Detail agreement view --}}
@@ -184,15 +184,15 @@
 		                        <li role="presentation">
 		                        	<a href="#tab_agreement_disscusion" role="tab" id="disscusion-tab" data-toggle="tab" aria-expanded="false">Comentarios</a>
 		                        </li>
-		                    </ul>  
+		                    </ul>
 		                    <div id="myTabContent" class="tab-content">
-				                <div role="tabpanel" class="tab-pane fade active in " id="tab_agreement" aria-labelledby="profile-tab">
+				                <div role="tabpanel" class="tab-pane fade active in" id="tab_agreement" aria-labelledby="profile-tab">
 				                  	<div class="form-group">
 					                	<div class="col-md-12 col-sm-12 col-xs-12">
 					                		<h3 class="text-center"><%- nombre_producto %></h3>
 					                		<ul class="list-unstyled user_data text-center">
 						                        <li>
-						                        	<p><strong>Vendedor: </strong> <%- nombre_vendedor%> </p> 
+						                        	<p><strong>Vendedor: </strong> <%- nombre_vendedor%> </p>
 						                        </li>
 						                        <li>
 						                          <p><strong>Comprador: </strong> <%- nombre_comprador%> </p>
@@ -277,7 +277,7 @@
 																			Empresario
 																	<% } else{%>
 																			Proveedor
-																	<% }%>	
+																	<% }%>
 																	</td>
 																	<td class="text-center" >
 																		<%- activity.fecha_inicial_actividad_acuerdo %>
@@ -324,7 +324,7 @@
 																	<td class="text-right" >
 																		<% if( deliverable.direccion_adjunto != null) {  %>
 																	 		<a href="<%- deliverable.direccion_adjunto %>"> <%- deliverable.nombre_adjunto %> <span class="glyphicon glyphicon-download-alt" aria-hidden="true"></span></a>
-																	 	<% }%>	
+																	 	<% }%>
 																	</td>
 																</tr>
 															<% }) %>
@@ -399,8 +399,8 @@
 																</tr>
 															</tbody>
 														</table>
-													</div>	
-												</div>	
+													</div>
+												</div>
 											</div>
 							                <div class="form-group">
 												<div class="col-md-2 col-md-offset-4">
@@ -412,39 +412,42 @@
 													<div class="col-md-2">
 												<% }else { %>
 													<div class="col-md-2 col-md-offset-5">
-												<% } %>	
+												<% } %>
 													<a href="<%- window.Misc.urlFull(Route.route('transacciones.acuerdo.exportar', {'acuerdo': codigo_acuerdo_compra })) %>" class="btn btn-block btn-primary" target="_blank" ><i class="fa fa-download"></i> Generar PDF</a>
 												</div>
 											</div>
 
 							            {!! Form::close() !!}
 				                    </div>
-				                </div> 
+				                </div>
+
 				                <div role="tabpanel" class="tab-pane fade" id="tab_agreement_disscusion" aria-labelledby="profile-tab">
-									<div class="col-md-6 col-sm-6 col-xs-12">
-										<div id="wrapper-sale-agreement-discussion" class="panel-content radius">
-											<ul class="messages-discussion">
+
+									<div class="col-lg-6 col-md-10 col-sm-10 col-xs-12">
+										<div id="wrapper-sale-agreement-discussion" class="panel panel-default">
+											<div class="panel-body">
 												{!! Form::open( array('action' => null, 'data-abide' => '', 'id' => 'form-discussion-sale-greement') ) !!}
-						                            <a>
-						                                <span>
-						                                 <textarea name="texto_discucion" id="texto_discucion" placeholder="comenta sobre el acuerdo" cols="50" rows="2" class="comment-discussion-initial" required autofocus></textarea>
-						                                </span>
-						                                <span>
-						                                 <button type="submit" class="btn btn-defaul btn-sm"> Comentar</button>
-						                                </span>
-						                            </a>
-						                        {!! Form::close() !!} 
-					                        </ul>
-											@include('public.noresults', ['message' => 'No hay comentarios'])
-											<section id="discussion-posts-wrap" class="">
-												{{-- Render Tasks template --}}
-											</section>
-										</div>	
-									</div>	
-				                </div>  
-			                </div>    
-		                </div>    
-	                </div>    
+													<div class="row">
+														<div class="col-md-10 col-xs-10">
+								                            <textarea name="texto_discucion" id="texto_discucion" placeholder="comenta sobre el acuerdo" cols="50" rows="2" class="comment-discussion-initial resizable_textarea form-control" required autofocus></textarea>
+														</div>
+														<div class="col-md-2 col-xs-2">
+								                            <button type="submit" class="btn btn-defaul btn-md">Comentar</button>
+														</div>
+													</div>
+						                        {!! Form::close() !!}
+												@include('public.noresults', ['message' => 'No hay comentarios'])
+												<section id="discussion-posts-wrap" class="">
+													{{-- Render Tasks template --}}
+												</section>
+											</div>
+										</div>
+									</div>
+
+				                </div>
+			                </div>
+		                </div>
+	                </div>
                 </div>
             </div>
         </div>

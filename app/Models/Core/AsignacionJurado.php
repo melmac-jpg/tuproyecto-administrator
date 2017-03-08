@@ -160,7 +160,7 @@ class AsignacionJurado extends Model
     {
         $assignments = [];
         $query = AsignacionJurado::query();
-        $query->select('asignacion_jurado.codigo_asignacion_jurado','asignacion_jurado.codigo_usuario', 'fecha_asignacion_jurado', 'registro_fase_usuario.codigo_fase','fase.codigo_evaluacion_emprendimiento', 'asignacion_jurado.codigo_registro_fase_usuario', 'fase.url_fase', 'fase.nombre_fase', DB::raw("(CASE person.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN person.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '') ELSE person.nombre_usuario END) as nombre_usuario"),
+        $query->select('asignacion_jurado.codigo_asignacion_jurado','asignacion_jurado.codigo_usuario', 'asignacion_jurado.codigo_especialidad', 'fecha_asignacion_jurado', 'registro_fase_usuario.codigo_fase','fase.codigo_evaluacion_emprendimiento', 'asignacion_jurado.codigo_registro_fase_usuario', 'fase.url_fase', 'fase.nombre_fase', DB::raw("(CASE person.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN person.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '') ELSE person.nombre_usuario END) as nombre_usuario"),
             // Project data
             DB::raw("usuario.nombre_usuario as nombre_usuario_proyecto"),'person.correo_electronico', 'registro_fase_usuario.visualizacion_usuario','fecha_evaluacion_jurado','lugar_evaluacion_jurado'
         );
@@ -202,7 +202,7 @@ class AsignacionJurado extends Model
     public static function getDataJury($register)
     {
         $query = AsignacionJurado::query();
-        $query->select('asignacion_jurado.codigo_asignacion_jurado','asignacion_jurado.codigo_usuario', 'fecha_asignacion_jurado', 'registro_fase_usuario.codigo_fase','fase.codigo_evaluacion_emprendimiento', 'asignacion_jurado.codigo_registro_fase_usuario', 'fase.url_fase', 'fase.nombre_fase', DB::raw("(CASE person.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN person.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '') ELSE person.nombre_usuario END) as nombre_usuario"),
+        $query->select('asignacion_jurado.codigo_asignacion_jurado','asignacion_jurado.codigo_usuario', 'asignacion_jurado.codigo_especialidad', 'fecha_asignacion_jurado', 'registro_fase_usuario.codigo_fase','fase.codigo_evaluacion_emprendimiento', 'asignacion_jurado.codigo_registro_fase_usuario', 'fase.url_fase', 'fase.nombre_fase', DB::raw("(CASE person.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN person.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '') ELSE person.nombre_usuario END) as nombre_usuario"),
             // Project data
             DB::raw("usuario.nombre_usuario as nombre_usuario_proyecto"),'person.correo_electronico', 'registro_fase_usuario.visualizacion_usuario','fecha_evaluacion_jurado','lugar_evaluacion_jurado','registro_fase_usuario.codigo_registro_fase_usuario'
         );
@@ -239,7 +239,8 @@ class AsignacionJurado extends Model
         $object = new \stdClass();
         $object->codigo_registro_fase_usuario = $assignment->codigo_registro_fase_usuario;
         $object->codigo_usuario = $assignment->codigo_usuario;
-		$object->codigo_fase = $assignment->codigo_fase;
+        $object->codigo_fase = $assignment->codigo_fase;
+		$object->codigo_especialidad = $assignment->codigo_especialidad;
 		$object->codigo_asignacion_jurado = $assignment->codigo_asignacion_jurado;
 		$object->codigo_evaluacion_emprendimiento = $assignment->codigo_evaluacion_emprendimiento;
 		$object->nombre_usuario_proyecto = $assignment->nombre_usuario_proyecto;
