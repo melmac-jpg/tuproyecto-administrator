@@ -298,11 +298,11 @@
 																<th colspan="7" class="text-center"><%- codigo_fase == window._tp.getPhases['challenge_1.2'] ? 'Evaluadores' : 'Expertos' %> asignados</th>
 															</tr>
 															<tr>
-																<th>Nombre</th>
-																<th>Correo</th>
+																<th>Evaluador</th>
 																<th class="text-center">Fecha asignación</th>
 																<th>Lugar evaluación</th>
 																<th>Fecha evaluación</th>
+																<th>Tipo experto</th>
 																<th class="text-center">Editar</th>
 																<th class="text-center">Eliminar</th>
 															</tr>
