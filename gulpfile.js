@@ -103,10 +103,10 @@ elixir(function(mix) {
 
     // Cache busting
     // -------------
-    // mix.version(['css/all.css', 'css/app.css', 'js/app.js', 'js/vendor.js']);
+    mix.version(['css/all.css', 'css/app.css', 'js/app.js', 'js/vendor.js']);
 
     // Copy files
     // ----------
-    mix.copy(paths.gentelella + 'vendors/fontawesome/fonts', 'public/css/fonts');
-    mix.copy(paths.bootstrap + 'fonts/bootstrap', 'public/css/fonts');
+    mix.copy(paths.gentelella + 'vendors/fontawesome/fonts', 'public/build/css/fonts');
+    mix.copy(paths.bootstrap + 'fonts/bootstrap', 'public/build/css/fonts');
 });

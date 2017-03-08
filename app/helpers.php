@@ -17,7 +17,7 @@ function elixir($file, $buildPath = 'build/')
     }
 
     if (isset($manifest[$file])) {
-        return $buildPath . $manifest[$file];
+        return url($buildPath . $manifest[$file]);
     }
 
     throw new InvalidArgumentException("File {$file} not defined in asset manifest.");
