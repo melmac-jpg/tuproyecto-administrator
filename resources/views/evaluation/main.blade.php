@@ -262,7 +262,17 @@
 											     	<label>Lugar evaluación (Campo opcional)</label>
 						                           	<input type="text"  name="lugar_evaluacion_jurado" id="lugar_evaluacion_jurado"  class="form-control">
 						                     	</div>
-										    	<div class="col-md-4 col-sm-12 col-xs-12 form-group">
+											    <div class="row">
+							                     	<div class="col-md-4 col-sm-12 col-xs-12 form-group">
+											        	<label>Fecha evaluación</label>
+											            <input type="text"  id="fecha_evaluacion_jurado" name="fecha_evaluacion_jurado" class="form-control datepicker">
+											             <p>(Si desea establecer una fecha fija para evaluar el emprendimiento, por favor diligencie este campo.)</p>
+											    	</div>
+										    	</div>
+									    	</div>
+
+									    	<% if(asignacion_especialidad) { %>
+											    <div class="col-md-4 col-sm-12 col-xs-12 form-group">
 											    	<label>Tipo experto</label>
 	    								            <select id="codigo_especialidad" name="codigo_especialidad" class="form-control" tabindex="-1" required="required">
 														<option value="" selected>Elige especialidad</option>
@@ -271,15 +281,7 @@
 														@endforeach
 													</select>
 											    </div>
-									    	</div>
-
-										    <div class="row">
-						                     	<div class="col-md-4 col-sm-12 col-xs-12 form-group">
-										        	<label>Fecha evaluación</label>
-										            <input type="text"  id="fecha_evaluacion_jurado" name="fecha_evaluacion_jurado" class="form-control datepicker">
-										             <p>(Si desea establecer una fecha fija para evaluar el emprendimiento, por favor diligencie este campo.)</p>
-										    	</div>
-									    	</div>
+									    	<% } %>
 
 									    	<div class="row">
 						                        <div class="col-md-7 col-md-offset-5">
@@ -302,8 +304,8 @@
 																<th class="text-center">Fecha asignación</th>
 																<th>Lugar evaluación</th>
 																<th>Fecha evaluación</th>
-																<th>Tipo experto</th>
-																<th class="text-center">Editar</th>
+									    						<th>Tipo experto</th>
+										    					<th class="text-center">Editar</th>
 																<th class="text-center">Eliminar</th>
 															</tr>
 							                            </thead>
