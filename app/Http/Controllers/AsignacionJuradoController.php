@@ -44,7 +44,7 @@ class AsignacionJuradoController extends Controller
      */
     public function create()
     {
-        // 
+        //
     }
 
     /**
@@ -67,9 +67,8 @@ class AsignacionJuradoController extends Controller
     public function show(Request $request,$id)
     {
         $assignment = RegistroFaseUsuario::getRegisterjury($id);
-
         if(!$assignment instanceof RegistroFaseUsuario) {
-            abort(404);  
+            abort(404);
         }
 
         if ($request->ajax()) {
@@ -219,7 +218,7 @@ class AsignacionJuradoController extends Controller
             $query->join('seguridad.usuario', 'registro_fase_usuario.codigo_usuario', '=', 'usuario.codigo_usuario');
             $query->leftJoin('core.persona', 'asignacion_jurado.codigo_usuario', '=', 'persona.codigo_usuario');
             $query->join('core.convocatoria', 'fase.codigo_convocatoria', '=', 'convocatoria.codigo_convocatoria');
-            
+
             $query->join('core.entidad', 'registro_fase_usuario.codigo_usuario', '=', 'entidad.codigo_usuario');
             $query->join('seguridad.usuario as person', 'asignacion_jurado.codigo_usuario', '=', 'person.codigo_usuario');
 
@@ -238,7 +237,7 @@ class AsignacionJuradoController extends Controller
             });
 
             $query->join('core.registro_convocatoria', 'registro_fase_usuario.codigo_registro_convocatoria', '=', 'registro_convocatoria.codigo_registro_convocatoria');
-            
+
             if($request->has('evaluated')){
                 if(Input::get('evaluated') == AsignacionJurado::getEvaluated('evaluated')){
                     $query->whereNotNull('codigo_resultado_evaluacion');
