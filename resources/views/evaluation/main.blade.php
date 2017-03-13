@@ -222,20 +222,20 @@
 	        <div class="col-md-12 col-sm-12 col-xs-12">
 	            <div class="x_panel">
 		            <div class="x_title">
-	                	<h2> Detalle de la asignación </h2>
-	                		<ul class="nav navbar-right panel_toolbox">
-		                      	<li>
-		                      	<a href="<%= window.Misc.urlFull(Route.route('evaluacion.asignacion.index'))%>"><i class="fa fa-chevron-left"></i> Atrás</a>
-		                      	</li>
-		                    </ul>
+	                	<h2>Detalle de la asignación </h2>
+                		<ul class="nav navbar-right panel_toolbox">
+	                      	<li>
+	                      		<a href="<%= window.Misc.urlFull(Route.route('evaluacion.asignacion.index'))%>"><i class="fa fa-chevron-left"></i> Atrás</a>
+	                      	</li>
+	                    </ul>
 	                    <div class="clearfix"></div>
 	                </div>
 	                <div class="x_content">
 	                	<section class="panel">
 		                	<div id="assignment-list-jury">
-	                			{!! Form::open(array('route' => null,'id' => 'form-assignment-list-jury', 'class' =>'form-horizontal form-label-left')) !!}
+	                			{!! Form::open(array('route' => null,'id' => 'form-assignment-list-jury', 'class' =>'form-horizontal form-label-left', 'novalidate' => '')) !!}
 			                        <div class="panel-body">
-			                        	<div class="col-md-12 col-sm-12 col-xs-12">
+					                    <div class="well">
 					                        <h3 class="green"> <%- nombre_entidad %></h3>
 					                        <br />
 					                        <div class="project_detail">
@@ -250,21 +250,19 @@
 							                        <p><%- fecha_registro %></p>
 							                    </div>
 					                        </div>
-					                    </div>
-					                    <div class="well">
 											<div class="row">
-						                      	<div class="col-md-4 col-sm-12 col-xs-12 form-group">
-												    <label>Correo</label>
-												    <input type="text" required="required" class="form-control" placeholder="Email" id="email" name="email">
+						                      	<div class="col-md-4 col-sm-12 col-xs-12 item form-group">
+													<label>Correo <span class="required">*</span></label>
+												    <input type="email" required="required" class="form-control" placeholder="Email" id="email" name="email">
 												    <span id='error-email' class="alert alert-danger"></span>
 												</div>
-												<div class="col-md-4 col-sm-12 col-xs-12 form-group">
+												<div class="col-md-4 col-sm-12 col-xs-12 item form-group">
 											     	<label>Lugar evaluación (Campo opcional)</label>
 						                           	<input type="text"  name="lugar_evaluacion_jurado" id="lugar_evaluacion_jurado"  class="form-control">
 						                     	</div>
-										    	<div class="col-md-4 col-sm-12 col-xs-12 form-group">
-											    	<label>Tipo experto</label>
-	    								            <select id="codigo_especialidad" name="codigo_especialidad" class="form-control" tabindex="-1" required="required">
+										    	<div class="col-md-4 col-sm-12 col-xs-12 item form-group">
+										    		<label>Tipo experto <span class="required">*</span></label>
+	    								            <select id="codigo_especialidad" name="codigo_especialidad" class="form-control" required="required">
 														<option value="" selected>Elige especialidad</option>
 														@foreach( App\Models\Core\Especialidad::getSpecialties(App\Models\Core\Especialidad::getType('theme')) as $value)
 															<option value="{{$value->codigo_especialidad}}">{{ $value->nombre_especialidad }}</option>
@@ -276,8 +274,8 @@
 										    <div class="row">
 						                     	<div class="col-md-4 col-sm-12 col-xs-12 form-group">
 										        	<label>Fecha evaluación</label>
-										            <input type="text"  id="fecha_evaluacion_jurado" name="fecha_evaluacion_jurado" class="form-control datepicker">
-										             <p>(Si desea establecer una fecha fija para evaluar el emprendimiento, por favor diligencie este campo.)</p>
+										            <input type="text" id="fecha_evaluacion_jurado" name="fecha_evaluacion_jurado" class="form-control datepicker" data-inputmask="'mask':'99-99-9999'">
+										            <p>(Si desea establecer una fecha fija para evaluar el emprendimiento, por favor diligencie este campo.)</p>
 										    	</div>
 									    	</div>
 
@@ -291,8 +289,8 @@
 			                          	<div class="col-md-12 col-sm-12 col-xs-12">
 				                          	<div class="form-group">
 						                    	<!-- start Jury Assignment -->
-							                  	<div class="table-responsive">
-								                    <table class="table table-striped jambo_table bulk_action" ><!-- data table table-striped no-margin-->
+							                  	<div id="wrapper-assignment-jury" class="table-responsive">
+								                    <table id="list-assignment-jury" class="table table-striped jambo_table bulk_action" ><!-- data table table-striped no-margin-->
 							                            <thead>
 															<tr>
 																<th colspan="7" class="text-center"><%- codigo_fase == window._tp.getPhases['challenge_1.2'] ? 'Evaluadores' : 'Expertos' %> asignados</th>
@@ -307,11 +305,11 @@
 																<th class="text-center">Eliminar</th>
 															</tr>
 							                            </thead>
-						                               @include('public.noresults', ['message' => 'No hay Evaluadores'])
-														<tbody >
+														<tbody>
 															<!-- Render view  -->
 														</tbody>
 								                    </table>
+						                            @include('public.noresults', ['message' => 'No hay evaluadores'])
 						                            <!-- end Jury Assignment -->
 					                  			</div>
 						                  	</div>

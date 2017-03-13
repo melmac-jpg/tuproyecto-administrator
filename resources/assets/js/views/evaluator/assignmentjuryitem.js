@@ -110,13 +110,6 @@ app || (app = {});
         * @param Object res
         */
         responseServer: function ( model, resp, opts) {
-
-            //complete proccess
-            window.Misc.removeSpinner({
-                'wrap': this.$el,
-                'direct': false
-            });
-
             var _this = this;
 
             // response success or error
@@ -144,7 +137,6 @@ app || (app = {});
                         text:  txt,
                         type: 'success',
                         addclass: "stack-custom2"
-
                     });
                 }else{
                    new PNotify({
@@ -153,6 +145,12 @@ app || (app = {});
                     });
                 }
             }
+
+            //complete proccess
+            window.Misc.removeSpinner({
+                'wrap': this.$el,
+                'direct': false
+            });
         },
 
         /*
@@ -169,13 +167,17 @@ app || (app = {});
         * Remove element
         */
         onRemove: function (e) {
-
             e.preventDefault();
+
             this.model.destroy({
                 'processData': true,
                 wait: true,
                 patch: true,
-                data: { '_token': $('meta[name="csrf-token"]').attr('content'), codigo_asignacion_jurado: this.model.get('codigo_asignacion_jurado'), codigo_usuario: this.model.get('codigo_usuario') }
+                data: {
+                    '_token': $('meta[name="csrf-token"]').attr('content'),
+                    codigo_asignacion_jurado: this.model.get('codigo_asignacion_jurado'),
+                    codigo_usuario: this.model.get('codigo_usuario')
+                }
             });
         },
 

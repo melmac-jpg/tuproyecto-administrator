@@ -1,7 +1,7 @@
 /**
-* Class AppRouter  of Backbone Router
-* @author KOI || @dropecamargo
-* @link http://koi-ti.com
+* Class AppRouter of Backbone Router
+* @author TuProyecto || @dropecamargo
+* @link http://tuproyecto.com
 */
 
 //Global App Backbone
@@ -233,22 +233,6 @@ app || (app = {});
         },
 
         /**
-        * get product for marketplace
-        */
-        getProductMain : function() {
-
-            if ( this.MarketplaceListView instanceof Backbone.View ){
-                this.MarketplaceListView.stopListening();
-                this.MarketplaceListView.undelegateEvents();
-            }
-
-            this.MarketplaceListView = new app.MarketplaceListView( {parameters: ''} );
-
-            // Render list product
-            this.MarketplaceListView.render();
-        },
-
-        /**
         * show view in DetailAssigment
         * @param String show
         */
@@ -265,6 +249,22 @@ app || (app = {});
 
             this.assignmentDetailView = new app.AssignmentDetailView({ model: this.evaluationAssignmentModel, parameters: '' });
             this.evaluationAssignmentModel.fetch();
+        },
+
+        /**
+        * get product for marketplace
+        */
+        getProductMain : function() {
+
+            if ( this.MarketplaceListView instanceof Backbone.View ){
+                this.MarketplaceListView.stopListening();
+                this.MarketplaceListView.undelegateEvents();
+            }
+
+            this.MarketplaceListView = new app.MarketplaceListView( {parameters: ''} );
+
+            // Render list product
+            this.MarketplaceListView.render();
         },
 
         /**

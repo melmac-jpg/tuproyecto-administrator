@@ -44,7 +44,8 @@ elixir(function(mix) {
         paths.gentelella + 'vendors/datatables.net-buttons-bs/css/buttons.bootstrap.min.css',
         paths.gentelella + 'vendors/datatables.net-fixedheader-bs/css/fixedHeader.bootstrap.min.css',
         paths.gentelella + 'vendors/datatables.net-responsive-bs/css/responsive.bootstrap.min.css',
-        paths.gentelella + 'vendors/datatables.net-scroller-bs/css/scroller.bootstrap.min.css'
+        paths.gentelella + 'vendors/datatables.net-scroller-bs/css/scroller.bootstrap.min.css',
+        paths.gentelella + 'build/css/custom.css'
     ]);
 
     // Minify javascript
@@ -83,6 +84,8 @@ elixir(function(mix) {
         paths.gentelella + 'vendors/nprogress/nprogress.js',
         paths.gentelella + 'vendors/dropzone/dist/min/dropzone.min.js',
         paths.gentelella + 'vendors/autosize/dist/autosize.min.js',
+        paths.gentelella + 'vendors/validator/validator.min.js',
+        paths.gentelella + 'vendors/jquery.inputmask/dist/min/jquery.inputmask.bundle.min.js',
         paths.gentelella + 'build/js/custom.js',
         '../libs/underscore/underscore.js',
         '../libs/backbone/backbone.js',
