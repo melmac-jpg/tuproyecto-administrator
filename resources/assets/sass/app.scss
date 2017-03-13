@@ -2,8 +2,8 @@
 $icon-font-path: "fonts/" !default;
 
 // Import custom style on top
+// --------------------------
 @import "base/variables";
-
 
 // Import bootstrap sass
 @import 'bootstrap';
@@ -38,7 +38,8 @@ $fa-font-path: "fonts" !default;
 // Modules
 // ------------------------------
 @import "modules/posts";
+@import "modules/forms";
 
 // Layout
 // ------------------------------
-@import "layout/side-nav-bar";
+@import "layout/sidenav-bar";
