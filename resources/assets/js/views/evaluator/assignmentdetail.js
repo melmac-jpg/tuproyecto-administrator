@@ -125,13 +125,13 @@ app || (app = {});
         * reference to views
         */
         referenceViews: function () {
-
             // instance of jury assignment view
             this.assignmentJuryListView = new app.AssignmentJuryListView({
                 el: this.$wrapperJury,
                 collection: this.assignmentList,
                 parameters: {
-                    codigo_registro_fase_usuario: this.model.get('codigo_registro_fase_usuario'),
+                    asignacion_especialidad: this.model.get('asignacion_especialidad'),
+                    codigo_registro_fase_usuario: this.model.get('codigo_registro_fase_usuario')
                 }
             });
 

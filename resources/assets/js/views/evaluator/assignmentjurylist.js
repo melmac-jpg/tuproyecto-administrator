@@ -15,7 +15,7 @@ app || (app = {});
             //
         },
         parameters: {
-            data: {}
+            asignacion_especialidad: false
         },
 
         /**
@@ -108,7 +108,7 @@ app || (app = {});
             var view = new app.AssignmentJuryItemView({
                 model: AssignmentModel,
                 parameters: {
-                  //
+                    asignacion_especialidad: this.parameters.asignacion_especialidad
                 }
             });
 

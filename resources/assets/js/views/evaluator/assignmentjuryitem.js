@@ -18,7 +18,7 @@ app || (app = {});
             'click .edit-jury': 'onEdit'
         },
         parameters: {
-          //
+            asignacion_especialidad: false
         },
 
         /**
@@ -27,10 +27,9 @@ app || (app = {});
         initialize : function(opts){
              _.bindAll(this, 'beforeRender', 'render', 'afterRender');
 
-            // Extend options parameters
-            if( _.isObject(opts.parameters) ){
-                _.extend(this.parameters, opts.parameters);
-            }
+            // extends parameters
+            if( opts.parameters !== undefined && _.isObject(opts.parameters) )
+                this.parameters = $.extend({}, this.parameters, opts.parameters);
 
             var _this = this;
             this.render = _.wrap(this.render, function(render) {
@@ -64,6 +63,8 @@ app || (app = {});
 
             if( this.model.id !== undefined ) {
                 var attributes = this.model.toJSON();
+                attributes.asignacion_especialidad = this.parameters.asignacion_especialidad
+
                 this.$el.html( this.template(attributes) );
             }
 

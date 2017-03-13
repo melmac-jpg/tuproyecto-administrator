@@ -302,7 +302,9 @@
 																<th class="text-center">Fecha asignación</th>
 																<th>Lugar evaluación</th>
 																<th>Fecha evaluación</th>
-									    						<th>Tipo experto</th>
+																<% if(asignacion_especialidad) { %>
+								    								<th>Tipo experto</th>
+										    					<% } %>
 										    					<th class="text-center">Editar</th>
 																<th class="text-center">Eliminar</th>
 															</tr>
@@ -341,14 +343,16 @@
 			<input type="text" id="fecha_evaluacion_<%- codigo_asignacion_jurado %>" name="fecha_evaluacion_<%- codigo_asignacion_jurado %>" class="form-control datepicker" value="<%- fecha_evaluacion_jurado %>">
 		</td>
 
-		<td>
-			<select id="codigo_especialidad_<%- codigo_asignacion_jurado %>" name="codigo_especialidad_<%- codigo_asignacion_jurado %>" class="form-control" tabindex="-1">
-				<option value="" selected>Elige especialidad</option>
-				@foreach( App\Models\Core\Especialidad::getSpecialties(App\Models\Core\Especialidad::getType('theme')) as $value)
-					<option value="{{$value->codigo_especialidad}}" <%- codigo_especialidad == '{{ $value->codigo_especialidad }}' ? 'selected': ''%> >{{ $value->nombre_especialidad }}</option>
-				@endforeach
-			</select>
-		</td>
+		<% if(asignacion_especialidad) { %>
+			<td>
+				<select id="codigo_especialidad_<%- codigo_asignacion_jurado %>" name="codigo_especialidad_<%- codigo_asignacion_jurado %>" class="form-control" tabindex="-1">
+					<option value="" selected>Elige especialidad</option>
+					@foreach( App\Models\Core\Especialidad::getSpecialties(App\Models\Core\Especialidad::getType('theme')) as $value)
+						<option value="{{$value->codigo_especialidad}}" <%- codigo_especialidad == '{{ $value->codigo_especialidad }}' ? 'selected': ''%> >{{ $value->nombre_especialidad }}</option>
+					@endforeach
+				</select>
+			</td>
+		<% } %>
 
 		<td class="text-center" >
 			<a href="#" title="Editar" class="btn btn-default btn-xs edit-jury">
