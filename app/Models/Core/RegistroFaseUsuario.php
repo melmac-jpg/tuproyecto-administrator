@@ -268,13 +268,12 @@ class RegistroFaseUsuario extends Model
     {
         $query = RegistroFaseUsuario::query();
 
-        $query->select('registro_fase_usuario.codigo_registro_fase_usuario','registro_fase_usuario.codigo_usuario','fase.codigo_evaluacion_emprendimiento',"entity.nombre_usuario as nombre_entidad",
+        $query->select('registro_fase_usuario.codigo_registro_fase_usuario','registro_fase_usuario.codigo_usuario','fase.codigo_evaluacion_emprendimiento',"entity.nombre_usuario as nombre_entidad", 'asignacion_especialidad',
             DB::raw("(CASE person.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN person.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '') ELSE person.nombre_usuario END) as nombre_usuario"),'convocatoria.codigo_convocatoria','observaciones_registro_fase_usuario',
             DB::raw('(CASE  WHEN observaciones_registro_fase_usuario IS NULL THEN false ELSE true END) as documentado'),'convocatoria.nombre_convocatoria', 'nombre_fase', 'fecha_registro_fase_usuario', 'fase.codigo_fase'
         );
 
         $query->join('core.fase', 'fase.codigo_fase', '=', 'registro_fase_usuario.codigo_fase');
-
         $query->join('seguridad.usuario as entity', 'registro_fase_usuario.codigo_usuario', '=', 'entity.codigo_usuario');
         $query->join('core.entidad', 'entity.codigo_usuario', '=', 'entidad.codigo_usuario');
         $query->join('seguridad.usuario as person', 'entidad.seg_codigo_usuario', '=', 'person.codigo_usuario');
@@ -330,6 +329,7 @@ class RegistroFaseUsuario extends Model
         $object->observaciones_registro_fase_usuario = $partcipant->observaciones_registro_fase_usuario;
         $object->documentado = $partcipant->documentado;
         $object->codigo_evaluacion_emprendimiento = $partcipant->codigo_evaluacion_emprendimiento;
+        $object->asignacion_especialidad = $partcipant->asignacion_especialidad;
 
         $object->nombre_convocatoria = $partcipant->nombre_convocatoria;
 
