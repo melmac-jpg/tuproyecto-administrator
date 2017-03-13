@@ -12419,6 +12419,20 @@ ul.notifications {
 .show-comment-field {
   cursor: pointer; }
 
+.item .alert {
+  margin-left: 0px;
+  max-width: 300px;
+  white-space: normal;
+  margin-top: 10px;
+  display: inline-block;
+  float: none; }
+  .item .alert:after {
+    left: 5px;
+    bottom: 100%;
+    top: auto;
+    border-color: transparent transparent #CE5454 transparent;
+    border-width: 10px 11px; }
+
 .navbar {
   background: #EDEDED; }
 
