@@ -14,10 +14,11 @@ app || (app = {});
         el: '#evaluations-content',
         template: _.template( ($('#assigment-detail-tpl').html() || '') ),
         events: {
-            'blur #email': 'onValidateEmail'
+            'submit #form-assignment-list-jury': 'onAddJury',
+            'focusout #email': 'onValidateEmail'
         },
         parameters: {
-            dataFilter: {},  
+            dataFilter: {},
             tab: 'general'
         },
 
@@ -32,9 +33,8 @@ app || (app = {});
                 this.parameters = $.extend({}, this.parameters, opts.parameters);
 
             //Init Attribute
+            this.emailOld = '';
             this.assignmentList = new app.AssignmentList();
-
-            //Init Attributes
             this.configAlert = {
                 'wrapper': '#main-wrap',
                 'closeTime': 15000,
@@ -56,10 +56,10 @@ app || (app = {});
 
             // Events Listener
             this.listenTo( this.model, 'change', this.render );
-            // this.listenTo( this.model, 'request', this.loadSpinner );
+            this.listenTo( this.model, 'request', this.loadSpinner );
             this.listenTo( this.model, 'sync', this.responseServer );
 
-            // Events Listener custome
+            // Events listener custom
             this.on( 'beforeRender', this.beforeRender );
             this.on( 'afterRender', this.afterRender );
         },
@@ -76,7 +76,9 @@ app || (app = {});
             this.$("#error-email").css('display', 'none');
 
             // Initialize attributes
-            this.$wrapperJury = this.$('#assignment-list-jury');
+            this.$wrapperJury = this.$('#wrapper-assignment-jury');
+            this.$formJury = this.$('#form-assignment-list-jury');
+            this.$fldEmail = this.$('#email');
 
             // overwrite model id attribute
             if( this.model.changed.codigo_usuario !== undefined ) {
@@ -110,28 +112,31 @@ app || (app = {});
 
             // reload plugins
             if(typeof window.initComponent.select2Trigger == 'function' )
-                window.initComponent.select2Trigger(); 
+                window.initComponent.select2Trigger();
 
             if( typeof(window.initComponent.datepickerTrigger) == 'function')
                 window.initComponent.datepickerTrigger();
+
+            // input mask
+            this.$(":input").inputmask();
         },
 
         /**
         * reference to views
         */
         referenceViews: function () {
-
             // instance of jury assignment view
             this.assignmentJuryListView = new app.AssignmentJuryListView({
                 el: this.$wrapperJury,
                 collection: this.assignmentList,
                 parameters: {
-                    codigo_registro_fase_usuario: this.model.get('codigo_registro_fase_usuario'),
+                    asignacion_especialidad: this.model.get('asignacion_especialidad'),
+                    codigo_registro_fase_usuario: this.model.get('codigo_registro_fase_usuario')
                 }
             });
 
-            this.assignmentList.fetch({ data:{'register':this.model.get('codigo_registro_fase_usuario')}, reset:true });
             this.assignmentJuryListView.render();
+            this.assignmentList.fetch({ data:{'register':this.model.get('codigo_registro_fase_usuario')}, reset:true });
         },
 
         /**
@@ -153,34 +158,53 @@ app || (app = {});
         },
 
         /**
+        * add jury to the assignment evaluation
+        */
+        onAddJury: function (e) {
+            e.preventDefault();
+
+            // evaluate the form using generic validaing
+            if( !validator.checkAll($(e.target)) )
+                return false;
+
+            // validate email exits
+            $.when( this.onValidateEmail() ).done(function (resp) {
+                var data = window.Misc.formToJson(e.target);
+
+                if(resp.success) this.assignmentList.trigger('store', data, $(e.target));
+
+            }.bind(this));
+        },
+
+        /**
         * validate email
         */
         onValidateEmail: function (e) {
 
             var _this = this,
-                email = (e !== undefined && e.type != 'opened' && $(e.currentTarget).length) ? 
-                            $(e.currentTarget).val() : 
-                                (!this.$fldEmail.length && e !== undefined ) ? 
-                                        this.$('#email').val() : this.$fldEmail.val(),
+                $elField = e !== undefined ? $(e.currentTarget) : this.$('#email'),
+                email = $elField.val(),
                 sendData = {
-                    'email': this.$('#email').val()
+                    'email': email
                 };
 
-            this.validateEmail(sendData, function (respState, respAlert, resp) {
+            // if( $.trim(email) != $.trim(this.emailOld) ) {
+                return this.validateEmail(sendData, function (respState, respAlert, resp) {
 
-                window.Misc.removeSpinner({ 
-                    'wrap': _this.$formEdit,
-                    'direct': true
+                    window.Misc.removeSpinner({
+                        'wrap': _this.$formJury,
+                        'direct': true
+                    });
+
+                    if( !respState ){
+                        validator.mark($elField, 'El email ingresado no existe');
+                    }else{
+                        validator.unmark($elField);
+                    }
+
+                    this.emailOld = email;
                 });
-                
-                if( !respState ){
-                    _this.$("#error-email").css('display', 'block');
-                    _this.$('#error-email').html('El email ingresado no existe');
-                }else{
-                    _this.$("#error-email").css('display', 'none');
-                }
-
-            });
+            // }
         },
 
         /**
@@ -200,16 +224,15 @@ app || (app = {});
             if( _.isObject(sendData) )
                 _.extend(_data, sendData);
 
-
             if( window.Misc.isEmail(_data['email']) ) {
 
-                window.Misc.setSpinner( _this.$formEdit);
-                $.get(document.url + Route.route('usuario.valid.email'), _data, function (resp) {
+                window.Misc.setSpinner(_this.$formJury);
+                return $.get(document.url + Route.route('usuario.valid.email'), _data, function (resp) {
 
-                    if( resp.success !== undefined ){
+                    if( resp.success !== undefined ) {
 
                         var type = resp.success ? 'success' : 'alert',
-                            text = resp.success ? 
+                            text = resp.success ?
                                    (resp.message !== undefined ? resp.message : '')
                                    : resp.errors;
 
@@ -224,7 +247,7 @@ app || (app = {});
 
                             text = listError;
                         }
-                        
+
                         var conf = {
                             'text': text,
                             'type': type
@@ -235,7 +258,6 @@ app || (app = {});
                         if (!resp.success) {
 
                             respReturn = false;
-
                         }
                     }
 
@@ -250,7 +272,7 @@ app || (app = {});
         * clean fields View Element
         */
         cleanfields: function(){
-            
+
             this.$('#email').val('');
             this.$('#codigo_usuario').val('');
         }

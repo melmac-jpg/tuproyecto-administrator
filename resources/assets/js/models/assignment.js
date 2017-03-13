@@ -40,7 +40,12 @@ app || (app = {});
         * @param Object. modified attributes model
         */
         validate: function (attrs) {
-            
+            // var err = new Error();
+
+            // if( _.isUndefined(attrs.codigo_especialidad) ){
+            //     err.message = "No hay tareas.";
+            //     return err;
+            // }
         }
     });
 

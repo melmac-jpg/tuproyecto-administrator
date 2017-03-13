@@ -408,7 +408,7 @@
 		                <div class="form-group">
 		                	<div class="col-md-12 col-sm-12 col-xs-12">
 		                		<h3 class="text-center">Tipo llave de acceso</h3>
-		                		<h3 class="text-center"><%- llaves_acceso %></h3>
+		                		<h3 class="text-center"><%- window.copCurrencyF.to(llaves_acceso) %></h3>
 		                		@if(Auth::user()->hasRole('admin'))
 			                		<div id="access-key-container">
 										{{-- Render Total Evaluation  --}}

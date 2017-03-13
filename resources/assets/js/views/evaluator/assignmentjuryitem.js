@@ -18,7 +18,7 @@ app || (app = {});
             'click .edit-jury': 'onEdit'
         },
         parameters: {
-          //
+            asignacion_especialidad: false
         },
 
         /**
@@ -27,10 +27,9 @@ app || (app = {});
         initialize : function(opts){
              _.bindAll(this, 'beforeRender', 'render', 'afterRender');
 
-            // Extend options parameters
-            if( _.isObject(opts.parameters) ){
-                _.extend(this.parameters, opts.parameters);
-            }
+            // extends parameters
+            if( opts.parameters !== undefined && _.isObject(opts.parameters) )
+                this.parameters = $.extend({}, this.parameters, opts.parameters);
 
             var _this = this;
             this.render = _.wrap(this.render, function(render) {
@@ -62,8 +61,12 @@ app || (app = {});
         */
         render: function () {
 
-            var attributes = this.model.toJSON();
-            this.$el.html( this.template(attributes) );
+            if( this.model.id !== undefined ) {
+                var attributes = this.model.toJSON();
+                attributes.asignacion_especialidad = this.parameters.asignacion_especialidad
+
+                this.$el.html( this.template(attributes) );
+            }
 
             return this;
         },
@@ -95,6 +98,9 @@ app || (app = {});
 
             if( typeof(window.initComponent.datepickerTrigger) == 'function')
                 window.initComponent.datepickerTrigger();
+
+            // input mask
+            this.$(":input").inputmask();
         },
 
         /**
@@ -110,13 +116,6 @@ app || (app = {});
         * @param Object res
         */
         responseServer: function ( model, resp, opts) {
-
-            //complete proccess
-            window.Misc.removeSpinner({
-                'wrap': this.$el,
-                'direct': false
-            });
-
             var _this = this;
 
             // response success or error
@@ -144,7 +143,6 @@ app || (app = {});
                         text:  txt,
                         type: 'success',
                         addclass: "stack-custom2"
-
                     });
                 }else{
                    new PNotify({
@@ -153,6 +151,12 @@ app || (app = {});
                     });
                 }
             }
+
+            //complete proccess
+            window.Misc.removeSpinner({
+                'wrap': this.$el,
+                'direct': false
+            });
         },
 
         /*
@@ -169,13 +173,17 @@ app || (app = {});
         * Remove element
         */
         onRemove: function (e) {
-
             e.preventDefault();
+
             this.model.destroy({
                 'processData': true,
                 wait: true,
                 patch: true,
-                data: { '_token': $('meta[name="csrf-token"]').attr('content'), codigo_asignacion_jurado: this.model.get('codigo_asignacion_jurado'), codigo_usuario: this.model.get('codigo_usuario') }
+                data: {
+                    '_token': $('meta[name="csrf-token"]').attr('content'),
+                    codigo_asignacion_jurado: this.model.get('codigo_asignacion_jurado'),
+                    codigo_usuario: this.model.get('codigo_usuario')
+                }
             });
         },
 

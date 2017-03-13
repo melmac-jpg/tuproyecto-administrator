@@ -30,6 +30,7 @@ var app = app || {};
             this.datepickerTrigger();
             this.wysiwygTrigger();
             this.autosizeTrigger();
+            this.validateForm();
         },
 
         /**
@@ -107,6 +108,39 @@ var app = app || {};
         },
 
         /**
+        * validate forms
+        */
+        validateForm: function () {
+            // initialize the validator function
+            _.extend(validator.message, {
+                invalid         : 'campo incorrecto',
+                empty           : 'campo obligatorio',
+                min             : 'el campo es muy corto',
+                max             : 'el campo es muy largo',
+                number_min      : 'demasiado bajo',
+                number_max      : 'demasiado alto',
+                url             : 'URL incorrecta',
+                number          : 'no es un numero',
+                email           : 'dirección de email incorrecta',
+                email_repeat    : 'los emails no coinciden',
+                password_repeat : 'las contraseñas no coinciden',
+                repeat          : 'no coincide',
+                complete        : 'El campo no esta completo',
+                select          : 'por favor seleccione una opción'
+            });
+
+            // validate a field on "blur" event, a 'select' on 'change' event & a '.reuired' classed multifield on 'keyup':
+            $(document)
+                .on('blur', 'form input[required], form input.optional, form select.required', validator.checkField)
+                .on('change', 'form select.required', validator.checkField)
+                .on('keypress', 'form input[required][pattern]', validator.checkField);
+
+            $(document).on('keyup blur', '.multi.required input', function() {
+                validator.checkField.apply( $(this).siblings().last()[0] );
+            });
+        },
+
+        /**
         * Trigger wysiwyg plugin
         */
         wysiwygTrigger: function () {
@@ -176,7 +210,7 @@ var app = app || {};
 
     // load plugin currency
     // --------------------
-    !(function  (argument) {
+    !(function () {
         window.copCurrencyF = wNumb({
             mark: ',',
             thousand: '.',

@@ -88,6 +88,7 @@ class AsignacionController extends Controller
                     }
                     $assignmentJury->save();
                 }else{
+                    DB::rollback();
                     return response()->json(['success' => false, 'errors' => 'Este jurado ya esta asignado.']);
                 }
 
