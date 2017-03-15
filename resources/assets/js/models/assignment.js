@@ -17,7 +17,6 @@ app || (app = {});
         idAttribute: 'codigo_asignacion_jurado',
         defaults: {
             'codigo_registro_fase_usuario': 0,
-            'codigo_asignacion_jurado': 0,
             'codigo_convocatoria': 0,
             'nombre_usuario': '',
             'fecha_asignacion_jurado': '',
