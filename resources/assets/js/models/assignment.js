@@ -14,13 +14,13 @@ app || (app = {});
         urlRoot: function () {
             return window.Misc.urlFull( Route.route('asignacion.index') );
         },
-        idAttribute: 'codigo_usuario',
+        idAttribute: 'codigo_asignacion_jurado',
         defaults: {
             'codigo_registro_fase_usuario': 0,
-            'codigo_asignacion_jurado': 0,
             'codigo_convocatoria': 0,
             'nombre_usuario': '',
             'fecha_asignacion_jurado': '',
+            'nombre_estado': '',
             'correo_electronico': '',
             'fecha_evaluacion_jurado': '',
             'lugar_evaluacion_jurado': ''
@@ -33,19 +33,6 @@ app || (app = {});
         */
         initialize: function(attrs, opts){
             //
-        },
-
-        /**
-        * validate attributes model in the change
-        * @param Object. modified attributes model
-        */
-        validate: function (attrs) {
-            // var err = new Error();
-
-            // if( _.isUndefined(attrs.codigo_especialidad) ){
-            //     err.message = "No hay tareas.";
-            //     return err;
-            // }
         }
     });
 

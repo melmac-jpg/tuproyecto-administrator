@@ -64,38 +64,55 @@ class AsignacionController extends Controller
             // Decrypt src-params
             list($codigo_registro_fase_usuario) = TuProyecto::decryptSrcParams($request->codigo_registro_fase_usuario);
             if(!$codigo_registro_fase_usuario || !is_numeric($codigo_registro_fase_usuario)) {
-                abort(403);
+                return response()->json(['success' => false, 'errors' => trans('app.exception')]);
+            }
+
+            // Valid fase
+            $registroFase = RegistroFaseUsuario::join('core.fase', 'registro_fase_usuario.codigo_fase', '=', 'fase.codigo_fase')->find($codigo_registro_fase_usuario);
+            if(!$registroFase instanceof RegistroFaseUsuario) {
+            	return response()->json(['success' => false, 'errors' => trans('app.exception')]);
+            }
+
+            $evaluators = AsignacionJurado::where('codigo_registro_fase_usuario', '=', $registroFase->codigo_registro_fase_usuario)->where('codigo_estado', '!=', Estado::getState('removed'))->count();
+            if($evaluators >= $registroFase->numero_maximo_evaluadores) {
+            	return response()->json(['success' => false, 'errors' => "No es posible asignar evaluador; ya se encuentran asignados el numero máximo ($registroFase->numero_maximo_evaluadores) de jurados permitidos para esta fase."]);
             }
 
             DB::beginTransaction();
             try {
-                $assignmentJury = AsignacionJurado::where('codigo_usuario', '=', $user->codigo_usuario)->where('codigo_registro_fase_usuario','=', $codigo_registro_fase_usuario)->where('codigo_estado', '!=', Estado::getState('removed'))->first();
+                $assignmentJury = AsignacionJurado::where('codigo_usuario', '=', $user->codigo_usuario)->where('codigo_registro_fase_usuario', '=', $registroFase->codigo_registro_fase_usuario)->first();
 
-                if(!$assignmentJury instanceof AsignacionJurado) {
-                    // Insert Assignment
+                if( ($assignmentJury instanceof AsignacionJurado) && in_array($assignmentJury->codigo_estado, [Estado::getState('active'), Estado::getState('evaluated')]) ) {
+                    DB::rollback();
+                    return response()->json(['success' => false, 'errors' => 'Este jurado ya se encuentra asignado.']);
+                }
+
+                if(!$assignmentJury instanceof AsignacionJurado)
+                {
                     $assignmentJury = new AsignacionJurado;
                     $assignmentJury->codigo_usuario =  $user->codigo_usuario;
-                    $assignmentJury->codigo_estado = Estado::getState('active');
-                    $assignmentJury->fecha_asignacion_jurado = date('Y-m-d');
-                    $assignmentJury->hora_asignacion_jurado = date('H:i:s');
-                    $assignmentJury->codigo_especialidad = $request->codigo_especialidad;
-                    $assignmentJury->codigo_registro_fase_usuario = $codigo_registro_fase_usuario;
-                    if($request->has('lugar_evaluacion_jurado') && $request->get('lugar_evaluacion_jurado') != ''){
-                        $assignmentJury->lugar_evaluacion_jurado = $request->lugar_evaluacion_jurado;
-                    }
-                    if($request->has('fecha_evaluacion_jurado') && $request->get('fecha_evaluacion_jurado') != '' ){
-                        $assignmentJury->fecha_evaluacion_jurado = $request->fecha_evaluacion_jurado;
-                    }
-                    $assignmentJury->save();
-                }else{
-                    DB::rollback();
-                    return response()->json(['success' => false, 'errors' => 'Este jurado ya esta asignado.']);
+                    $assignmentJury->codigo_registro_fase_usuario = $registroFase->codigo_registro_fase_usuario;
                 }
+
+                if($request->has('codigo_especialidad')) {
+                    $assignmentJury->codigo_especialidad = $request->codigo_especialidad;
+                }
+                if($request->has('lugar_evaluacion_jurado')) {
+                    $assignmentJury->lugar_evaluacion_jurado = $request->lugar_evaluacion_jurado;
+                }
+                if($request->has('fecha_evaluacion_jurado')) {
+                    $assignmentJury->fecha_evaluacion_jurado = $request->fecha_evaluacion_jurado;
+                }
+
+                $assignmentJury->codigo_estado = Estado::getState('active');
+                $assignmentJury->fecha_asignacion_jurado = date('Y-m-d');
+                $assignmentJury->hora_asignacion_jurado = date('H:i:s');
+              	$assignmentJury->save();
 
                 // Prepare response
                 $response = AsignacionJurado::buildAssignment(AsignacionJurado::getDataJury($assignmentJury));
                 $response->success = true;
-                $response->message = 'Su asignación se ha realizada con éxito.';
+                $response->message = 'Asignación se ha realizada con éxito.';
 
                 // Commit Transaction
                 DB::commit();
@@ -104,7 +121,7 @@ class AsignacionController extends Controller
             }catch(\Exception $e){
                 DB::rollback();
                 Log::error($e->getMessage());
-                return response()->json(['success' => false, 'errors' => Lang::get('app.exception')]);
+                return response()->json(['success' => false, 'errors' => trans('app.exception')]);
             }
         }
         abort(404);
@@ -197,15 +214,24 @@ class AsignacionController extends Controller
                 // Set removed state
                 $assignmentJury = AsignacionJurado::find($request->codigo_asignacion_jurado);
                 if(!$assignmentJury instanceof AsignacionJurado) {
-                    abort(404);
+	                DB::rollback();
+	                return response()->json(['success' => false, 'errors' => trans('app.exception')]);
                 }
 
-                if( $assignmentJury->asignacion_cerrada == false ){
-                    $assignmentJury->codigo_estado = Estado::getState('removed');
-                    $assignmentJury->save();
-                }else{
-                    return response()->json(['success' => false, 'errors' => 'El proyecto ya ha sido evaluado por lo tanto no se puede asignar a otro jurado.']);
+                // Valid remove
+                if( $assignmentJury->asignacion_cerrada ) {
+                	DB::rollback();
+	                return response()->json(['success' => false, 'errors' => 'No es posible eliminar asignación, ya se encuentra cerrada esta fase para este emprendimiento.']);
                 }
+
+                if(in_array($assignmentJury->codigo_estado, [Estado::getState('evaluated')])){
+					DB::rollback();
+	                return response()->json(['success' => false, 'errors' => 'No es posible eliminar asignación porque ya fue realizada la evaluación.']);
+                }
+
+                $assignmentJury->codigo_estado = Estado::getState('removed');
+                $assignmentJury->save();
+
                 DB::commit();
                 return response()->json(['success' => true, 'message' => 'Se eliminio el jurado con exito.']);
 
