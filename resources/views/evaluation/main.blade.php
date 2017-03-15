@@ -299,7 +299,8 @@
 															</tr>
 															<tr>
 																<th>Evaluador</th>
-																<th class="text-center">Fecha asignación</th>
+																<th>Fecha asignación</th>
+																<th>Estado</th>
 																<th>Lugar evaluación</th>
 																<th>Fecha evaluación</th>
 																<% if(asignacion_especialidad) { %>
@@ -334,11 +335,11 @@
 			<%- nombre_usuario %> <br /> <%- correo_electronico %>
 
 		</td>
-		<td class="text-center"><%- fecha_asignacion_jurado %></td>
+		<td class="text-center"><%- fecha_asignacion_jurado %><%- hora_asignacion_jurado %></td>
+		<td class="text-center"><%- nombre_estado %></td>
 		<td>
 			<input type="text" name="lugar_evaluacion_<%- codigo_asignacion_jurado %>" id="lugar_evaluacion_<%- codigo_asignacion_jurado %>"  class="form-control" value="<%- lugar_evaluacion_jurado %>" >
 		</td>
-
 		<td nowrap="nowrap">
 			<input type="text" id="fecha_evaluacion_<%- codigo_asignacion_jurado %>" name="fecha_evaluacion_<%- codigo_asignacion_jurado %>" class="form-control datepicker" value="<%- fecha_evaluacion_jurado %>" data-inputmask="'mask':'9999-99-99'">
 		</td>

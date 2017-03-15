@@ -136,7 +136,7 @@ app || (app = {});
             });
 
             this.assignmentJuryListView.render();
-            this.assignmentList.fetch({ data:{'register':this.model.get('codigo_registro_fase_usuario')}, reset:true });
+            this.assignmentList.fetch({ data: {'register':this.model.get('codigo_registro_fase_usuario')}, reset:true });
         },
 
         /**
