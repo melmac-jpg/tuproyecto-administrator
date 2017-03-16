@@ -925,7 +925,7 @@ class Innpulsa
 			$record[] = $usuario->numero_registro_convocatoria;
 			$record[] = $usuario->correo_electronico;
 			$record[] = $usuario->nombre_usuario;
-			$record[] = Usuario::$gender[$usuario->genero_persona];
+			$record[] =  isset(Usuario::$gender[$usuario->genero_persona]) ? Usuario::$gender[$usuario->genero_persona]: '';
 			$record[] = $usuario->fecha_nacimiento_usuario;
 			$record[] = $usuario->nombre_proyecto;
 			$record[] = $usuario->nombre_clase_emprendimiento;
