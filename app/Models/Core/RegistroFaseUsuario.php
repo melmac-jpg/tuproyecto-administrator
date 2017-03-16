@@ -174,10 +174,24 @@ class RegistroFaseUsuario extends Model
     public static function getProgramUser(Convocatoria $program)
     {
         $query = RegistroFaseUsuario::query();
-        $query->select("fase.codigo_evaluacion_emprendimiento","observaciones_registro_fase_usuario", "registro_fase_usuario.codigo_registro_fase_usuario", "registro_fase_usuario.codigo_usuario", "fecha_registro_fase_usuario", "hora_registro_fase_usuario", "registro_fase_usuario.codigo_fase", "registro_fase_usuario.visualizacion_usuario", "convocatoria.codigo_convocatoria", "codigo_orientacion_convocatoria", "usuario.correo_electronico as correo_electronico", 'url_encuesta', 'encuesta.codigo_encuesta','nombre_fase', 'numero_registro_convocatoria',  DB::raw("trim(initcap(nombre_ciudad) || ' - ' || COALESCE(initcap(distrito_ciudad), '') || ' - ' || COALESCE(pais.codigo_pais, '')) as nombre_ciudad"),
-
+        $query->select(
+        	"fase.codigo_evaluacion_emprendimiento",
+			"observaciones_registro_fase_usuario",
+			"registro_fase_usuario.codigo_registro_fase_usuario",
+			"registro_fase_usuario.codigo_usuario",
+			"fecha_registro_fase_usuario",
+			"hora_registro_fase_usuario",
+			"registro_fase_usuario.codigo_fase",
+			"registro_fase_usuario.visualizacion_usuario",
+			"convocatoria.codigo_convocatoria",
+			"codigo_orientacion_convocatoria",
+			"usuario.correo_electronico as correo_electronico",
+			'url_encuesta',
+			'encuesta.codigo_encuesta',
+			'nombre_fase',
+			'numero_registro_convocatoria',
+			DB::raw("trim(initcap(nombre_ciudad) || ' - ' || COALESCE(initcap(distrito_ciudad), '') || ' - ' || COALESCE(pais.codigo_pais, '')) as nombre_ciudad"),
             DB::raw('(CASE  WHEN observaciones_registro_fase_usuario IS NULL THEN false ELSE true END) as documentado'),
-
             DB::raw("(CASE usuario.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN usuario.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '') ELSE usuario.nombre_usuario END) as nombre_usuario")
         );
 

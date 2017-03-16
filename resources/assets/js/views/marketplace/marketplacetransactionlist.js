@@ -137,7 +137,7 @@ app || (app = {});
                     { data: 'nombre_categoria_producto', name: 'nombre_categoria_producto' },
                     { data: 'state_purchase', name: 'state_purchase' },
                     { data: 'codigo_acuerdo_compra', name: 'codigo_acuerdo_compra' },
-                   
+
                 ],
                 order: [
                     [ 0, 'desc' ]
@@ -149,10 +149,10 @@ app || (app = {});
                         width: '5%',
                         render: function ( data, type, full, row ) {
                             if(full.codigo_acuerdo_compra !== null){
-                                return '<a href="' + window.Misc.urlFull(Route.route('marketplace.transacciones.acuerdo.show', {'acuerdo': full.codigo_acuerdo_compra})) + '" title="Acuerdo" class="btn btn-default btn-xs" target="_blank"><i class="fa fa-file-text-o"></i></a>';                               
+                                return '<a href="' + window.Misc.urlFull(Route.route('marketplace.transacciones.acuerdo.show', {'acuerdo': full.codigo_acuerdo_compra})) + '" title="Acuerdo" class="btn btn-default btn-xs" target="_blank"><i class="fa fa-file-text-o"></i></a>';
                             }else{
                                 return '';
-                            }    
+                            }
                         }
                     }
                 ],
@@ -194,7 +194,7 @@ app || (app = {});
 
             this.$searchordenpCategory.val('');
             this.$searchordenpNameProduct.val('');
-            this.$searchordenpState.val('');         
+            this.$searchordenpState.val('');
             this.$searchordenNumber.val('');
             this.$searchordenpStatePurchase.val('');
 

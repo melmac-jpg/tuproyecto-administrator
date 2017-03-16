@@ -10,7 +10,7 @@ use Illuminate\Contracts\Auth\CanResetPassword as CanResetPasswordContract;
 
 use Zizaco\Entrust\Traits\EntrustUserTrait;
 
-use DB;
+use DB, Input;
 
 class Usuario extends Model implements AuthenticatableContract, CanResetPasswordContract
 {
@@ -53,7 +53,6 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
     public static function getUserByEntity($user_code)
     {
         return Usuario::select(
-                'usuario.nombre_usuario as entity_name',
                 'usuario.identificacion_usuario as entity_id',
                 'usuario.biografia_usuario as entity_description',
                 DB::raw("(owner.nombre_usuario || ' ' || persona.primer_apellido_persona || ' ' || persona.segundo_apellido_persona) as user_name"),
@@ -72,7 +71,7 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
             ->where('usuario.codigo_usuario', '=', $user_code)
             ->first();
     }
-
+		
     public static function getPersonByUser($user_code)
     {
         return Usuario::select(
@@ -101,4 +100,45 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
         return $this->belongsToMany(config('entrust.role'), config('entrust.role_user_table'), 'user_id', 'role_id')
             ->where('codigo_institucion', '=', session('institution')->codigo_institucion);
     }
+
+
+    public static function getUserAll()
+	{
+		$query =  Usuario::query();
+		$query->select(
+			'usuario.correo_electronico',
+			'usuario.nickname_usuario',
+			'usuario.fecha_nacimiento_usuario', DB::raw('initcap(nombre_ciudad) as nombre_ciudad'), DB::raw('initcap(distrito_ciudad) nombre_departamento') ,
+			DB::raw("(usuario.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '')) as nombre_usuario"),
+			DB::raw("trim(initcap(nombre_ciudad) || ' - ' || COALESCE(initcap(distrito_ciudad), '') || ' - ' || COALESCE(pais.codigo_pais, '')) as ciudad"))
+			->join('core.persona','usuario.codigo_usuario','=','persona.codigo_usuario')
+			->join('core.ciudad', 'usuario.codigo_ciudad', '=', 'ciudad.codigo_ciudad')
+			->leftjoin('core.pais', 'ciudad.codigo_pais', '=', 'pais.codigo_pais');
+
+		//	User institution
+		$query->join('core.usuario_institucion', function($join) {
+			$join->on('usuario_institucion.codigo_usuario', '=', 'usuario.codigo_usuario')
+				->where('usuario_institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
+		});
+
+		if(Input::has('nombre_usuario')) {
+			$query->whereRaw("usuario.nombre_usuario ilike '%".Input::get('nombre_usuario')."%'");
+		}
+
+		if(Input::has('correo_electronico')) {
+			$query->whereRaw("usuario.correo_electronico ilike '%".trim(Input::get('correo_electronico'))."%'");
+		}
+
+		if(Input::has('nombre_ciudad')) {
+			$query->where("usuario.codigo_ciudad", '=', Input::get('nombre_ciudad'));
+		}
+
+		if(Input::has('nickname_usuario')) {
+			$query->whereRaw("usuario.nickname_usuario ilike '%".trim(Input::get('nickname_usuario'))."%'");
+		}
+
+		$query->where('usuario.tipo_usuario', '=',  self::typeUser('person'));
+		return $query;
+	}
+
 }

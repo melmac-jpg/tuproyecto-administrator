@@ -46,6 +46,7 @@
 	                            </li>
 	                        </ul>
                         </li>
+						<li><a href="{{ route('usuario.index') }}">Usuarios</a></li>
 					</ul>
 				</li>
 			</ul>
