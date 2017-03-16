@@ -45,12 +45,12 @@ class FaseUsuarioController extends Controller
                                 $respuesta =  RegistroFaseUsuario::getParticipants($program);
                             break;
                             default :
-                                // 
+                                //
                             break;
                         }
-                        break;    
-                }  
-                    
+                        break;
+                }
+
                 return $respuesta;
             }
         }
@@ -151,7 +151,7 @@ class FaseUsuarioController extends Controller
                     case Fase::getIdPhase('one_challenge'):
 
                         // Scoring of the survey
-                        $scoringSurvey = UsuarioEncuesta::where('codigo_encuesta', 49 )->where('codigo_usuario',$registerPhase->codigo_usuario)->first();  
+                        $scoringSurvey = UsuarioEncuesta::where('codigo_encuesta', 49 )->where('codigo_usuario',$registerPhase->codigo_usuario)->first();
 
                         if($scoringSurvey instanceof UsuarioEncuesta){
                             if($scoringSurvey->puntaje_total_encuesta <= $phase->rango_inferior_evaluacion) {
@@ -171,7 +171,7 @@ class FaseUsuarioController extends Controller
                                     $registerPhase->notificacion_cambio_registro_fase = date('Y-m-d H:m:s');
                                     $registerPhase->notificacion_registro_fase_usuario = true;
                                     $registerPhase->seg_codigo_usuario = Auth::user()->codigo_usuario;
-                                    $registerPhase->rango_inferior_eval_fase = $phase->rango_inferior_evaluacion;  
+                                    $registerPhase->rango_inferior_eval_fase = $phase->rango_inferior_evaluacion;
                                 }
                             }else{
                                 // phase 1 complete
@@ -207,16 +207,16 @@ class FaseUsuarioController extends Controller
                                     $registerPhase->notificacion_registro_fase_usuario = true;
                                     $registerPhase->seg_codigo_usuario = Auth::user()->codigo_usuario;
                                     $registerPhase->rango_inferior_eval_fase = $phase->rango_inferior_evaluacion;
-                                }    
+                                }
                             }
-                        }    
+                        }
 
                     break;
 
                     case Fase::getIdPhase('challenge_1.2'):
 
                         // Scoring of the evaluation
-                        $scoringEvaluation = ResultadoEvaluation::where('codigo_evaluacion_emprendimiento', $phase->codigo_evaluacion_emprendimiento)->where('codigo_estado',Estado::getState('active'))->where('seg_codigo_usuario',$registerPhase->codigo_usuario)->first();  
+                        $scoringEvaluation = ResultadoEvaluation::where('codigo_evaluacion_emprendimiento', $phase->codigo_evaluacion_emprendimiento)->where('codigo_estado',Estado::getState('active'))->where('seg_codigo_usuario',$registerPhase->codigo_usuario)->first();
                         if(!$scoringEvaluation instanceof ResultadoEvaluation) {
                             DB::rollback();
                             return response()->json(['success' => true, 'message' => 'El emprendimiento no ha sido evaluado en reto 1.2']);
@@ -263,8 +263,8 @@ class FaseUsuarioController extends Controller
                             $registerPhase->seg_codigo_usuario = Auth::user()->codigo_usuario;
                             $registerPhase->rango_inferior_eval_fase = $phase->rango_inferior_evaluacion;
                             $registerPhase->rango_superior_eval_fase = $phase->rango_superior_evaluacion;
-                        }    
-                        
+                        }
+
                     break;
 
                     case Fase::getIdPhase('two_challenge'):
@@ -310,7 +310,7 @@ class FaseUsuarioController extends Controller
                         $llaves_acceso = round($promedio_total) >= 70 ? $llaves_acceso : 0;
 
                         if($llaves_acceso > 0){
-                            
+
                             // phase 2 complete
                             $registerPhase->codigo_estado = Estado::getState('forward');
 
