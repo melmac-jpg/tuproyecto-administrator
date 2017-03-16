@@ -200,6 +200,6 @@ class ProductoController extends Controller
                 $sheet->rows($data);
             });
         })->export('xlsx');
-        
+
     }
 }
