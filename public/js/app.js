@@ -98,13 +98,13 @@ app || (app = {});
         urlRoot: function () {
             return window.Misc.urlFull( Route.route('asignacion.index') );
         },
-        idAttribute: 'codigo_usuario',
+        idAttribute: 'codigo_asignacion_jurado',
         defaults: {
             'codigo_registro_fase_usuario': 0,
-            'codigo_asignacion_jurado': 0,
             'codigo_convocatoria': 0,
             'nombre_usuario': '',
             'fecha_asignacion_jurado': '',
+            'nombre_estado': '',
             'correo_electronico': '',
             'fecha_evaluacion_jurado': '',
             'lugar_evaluacion_jurado': ''
@@ -117,23 +117,11 @@ app || (app = {});
         */
         initialize: function(attrs, opts){
             //
-        },
-
-        /**
-        * validate attributes model in the change
-        * @param Object. modified attributes model
-        */
-        validate: function (attrs) {
-            // var err = new Error();
-
-            // if( _.isUndefined(attrs.codigo_especialidad) ){
-            //     err.message = "No hay tareas.";
-            //     return err;
-            // }
         }
     });
 
 })(this, this.document);
+
 /**
 * Class CategoryProductModel of Backbone Model
 * @author TuProyecto || Desarrollador : @xindykatalina
@@ -3549,7 +3537,7 @@ app || (app = {});
             });
 
             this.assignmentJuryListView.render();
-            this.assignmentList.fetch({ data:{'register':this.model.get('codigo_registro_fase_usuario')}, reset:true });
+            this.assignmentList.fetch({ data: {'register':this.model.get('codigo_registro_fase_usuario')}, reset:true });
         },
 
         /**
@@ -3585,7 +3573,6 @@ app || (app = {});
                 var data = window.Misc.formToJson(e.target);
 
                 if(resp.success) this.assignmentList.trigger('store', data, $(e.target));
-
             }.bind(this));
         },
 
@@ -3601,23 +3588,21 @@ app || (app = {});
                     'email': email
                 };
 
-            // if( $.trim(email) != $.trim(this.emailOld) ) {
-                return this.validateEmail(sendData, function (respState, respAlert, resp) {
+            return this.validateEmail(sendData, function (respState, respAlert, resp) {
 
-                    window.Misc.removeSpinner({
-                        'wrap': _this.$formJury,
-                        'direct': true
-                    });
-
-                    if( !respState ){
-                        validator.mark($elField, 'El email ingresado no existe');
-                    }else{
-                        validator.unmark($elField);
-                    }
-
-                    this.emailOld = email;
+                window.Misc.removeSpinner({
+                    'wrap': _this.$formJury,
+                    'direct': true
                 });
-            // }
+
+                if( !respState ){
+                    validator.mark($elField, 'El email ingresado no existe');
+                }else{
+                    validator.unmark($elField);
+                }
+
+                this.emailOld = email;
+            });
         },
 
         /**
@@ -8018,7 +8003,9 @@ app || (app = {});
                 this.assignmentDetailView.undelegateEvents();
             }
 
-            this.assignmentDetailView = new app.AssignmentDetailView({ model: this.evaluationAssignmentModel, parameters: '' });
+            this.assignmentDetailView = new app.AssignmentDetailView({
+                model: this.evaluationAssignmentModel
+            });
             this.evaluationAssignmentModel.fetch();
         },
 

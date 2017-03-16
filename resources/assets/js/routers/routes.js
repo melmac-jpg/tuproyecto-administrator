@@ -247,7 +247,9 @@ app || (app = {});
                 this.assignmentDetailView.undelegateEvents();
             }
 
-            this.assignmentDetailView = new app.AssignmentDetailView({ model: this.evaluationAssignmentModel, parameters: '' });
+            this.assignmentDetailView = new app.AssignmentDetailView({
+                model: this.evaluationAssignmentModel
+            });
             this.evaluationAssignmentModel.fetch();
         },
 
