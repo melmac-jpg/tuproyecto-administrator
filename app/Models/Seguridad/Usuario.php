@@ -71,7 +71,7 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
             ->where('usuario.codigo_usuario', '=', $user_code)
             ->first();
     }
-
+		
     public static function getPersonByUser($user_code)
     {
         return Usuario::select(
