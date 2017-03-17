@@ -52,35 +52,83 @@ class Monitoreo12Controller extends Controller
                 WHERE codigo_pregunta_encuesta = 1228 AND respuesta_encuesta.codigo_usuario = registro_fase_usuario.codigo_usuario) as ciudad_usuario"),
             DB::raw("(CASE WHEN (puntaje_total_eval_emprendi >= 60 AND puntaje_total_eval_emprendi <= 85) THEN 'SI' ELSE 'NO' END) as aprobado_reto12"),
 
-            DB::raw("( SELECT SUM(puntaje_respuesta_encuesta)
-                    FROM core.respuesta_encuesta
-                    INNER JOIN core.pregunta_encuesta ON respuesta_encuesta.codigo_pregunta_encuesta = pregunta_encuesta.codigo_pregunta_encuesta
-                    WHERE pregunta_encuesta.codigo_encuesta = 49 AND respuesta_encuesta.codigo_estado = 8
-                    AND respuesta_encuesta.codigo_usuario = registro_fase_usuario.codigo_usuario
-                    AND pregunta_encuesta.codigo_pregunta_encuesta IN (1245, 1249, 1246, 1247) ) as average_differential"),
+            DB::raw("
+        	(
+        		SELECT ROUND(SUM( ( t.evaluacion + t.scoring ) / 2 ), 2)
+					FROM (
+						SELECT codigo_grupo_item_eval,
+						SUM( COALESCE(puntaje_resul_eval_empren, 0) ) AS evaluacion,
+						(
+							SELECT SUM(puntaje_respuesta_encuesta)
+							FROM core.respuesta_encuesta
+							INNER JOIN core.pregunta_encuesta ON respuesta_encuesta.codigo_pregunta_encuesta = pregunta_encuesta.codigo_pregunta_encuesta
+							WHERE pregunta_encuesta.codigo_encuesta = 49
+							AND respuesta_encuesta.codigo_usuario = 149092
+							AND pregunta_encuesta.codigo_pregunta_encuesta in (1245, 1249, 1246, 1247)
+							AND respuesta_encuesta.codigo_estado = 8
+						) AS scoring
 
-            DB::raw("( SELECT
-                        SUM((CASE pregunta_encuesta.codigo_pregunta_encuesta
-                            WHEN 1395
-                            THEN (
-                                (CASE WHEN (pregunta_encuesta.codigo_pregunta_encuesta = 1395 and respuesta_encuesta.codigo_opcion_encuesta = 1851)
-                                    THEN ( CASE
-                                        WHEN (
-                                            (SELECT COALESCE(r1260.texto_respuesta_encuesta::double precision, 0)
-                                                FROM core.respuesta_encuesta as r1260
-                                                WHERE r1260.codigo_usuario = respuesta_encuesta.codigo_usuario and r1260.codigo_pregunta_encuesta = 1260
-                                            ) >= 300000
-                                        )
-                                    THEN 7.5 ELSE -7.5 END)
-                                ELSE 0 END)
-                            )
-                            ELSE puntaje_respuesta_encuesta
-                        END))
-                    FROM core.respuesta_encuesta
-                    INNER JOIN core.pregunta_encuesta ON respuesta_encuesta.codigo_pregunta_encuesta = pregunta_encuesta.codigo_pregunta_encuesta
-                    WHERE pregunta_encuesta.codigo_encuesta = 49 AND respuesta_encuesta.codigo_estado = 8
-                    AND respuesta_encuesta.codigo_usuario = registro_fase_usuario.codigo_usuario
-                    AND pregunta_encuesta.codigo_pregunta_encuesta IN (1395, 1252, 1253, 1248) ) as average_commercial"),
+						FROM core.item_evaluacion_emprendimiento
+						LEFT JOIN core.evaluacion_item_emprendimiento ON evaluacion_item_emprendimiento.codigo_item_evaluacion = item_evaluacion_emprendimiento.codigo_item_evaluacion
+						LEFT JOIN core.resultado_evaluacion_emprendimiento ON resultado_evaluacion_emprendimiento.codigo_resultado_evaluacion = evaluacion_item_emprendimiento.codigo_resultado_evaluacion
+
+						WHERE
+						item_evaluacion_emprendimiento.codigo_evaluacion_emprendimiento = 9
+						AND codigo_grupo_item_eval = 1
+						AND (resultado_evaluacion_emprendimiento.seg_codigo_usuario = registro_fase_usuario.codigo_usuario OR resultado_evaluacion_emprendimiento.seg_codigo_usuario IS NULL)
+
+						GROUP BY codigo_grupo_item_eval
+						ORDER BY codigo_grupo_item_eval
+					) as t
+                ) as average_differential"
+            ),
+
+			DB::raw("
+        	(
+        		SELECT ROUND(SUM( ( t.evaluacion + t.scoring ) / 2 ), 2)
+					FROM (
+						SELECT codigo_grupo_item_eval,
+						SUM( COALESCE(puntaje_resul_eval_empren, 0) ) AS evaluacion,
+						(
+							( SELECT
+		                        SUM((CASE pregunta_encuesta.codigo_pregunta_encuesta
+		                            WHEN 1395
+		                            THEN (
+		                                (CASE WHEN (pregunta_encuesta.codigo_pregunta_encuesta = 1395 and respuesta_encuesta.codigo_opcion_encuesta = 1851)
+		                                    THEN ( CASE
+		                                        WHEN (
+		                                            (SELECT COALESCE(r1260.texto_respuesta_encuesta::double precision, 0)
+		                                                FROM core.respuesta_encuesta as r1260
+		                                                WHERE r1260.codigo_usuario = respuesta_encuesta.codigo_usuario and r1260.codigo_pregunta_encuesta = 1260
+		                                            ) >= 300000
+		                                        )
+		                                    THEN 7.5 ELSE -7.5 END)
+		                                ELSE 0 END)
+		                            )
+		                            ELSE puntaje_respuesta_encuesta
+		                        END))
+		                    FROM core.respuesta_encuesta
+		                    INNER JOIN core.pregunta_encuesta ON respuesta_encuesta.codigo_pregunta_encuesta = pregunta_encuesta.codigo_pregunta_encuesta
+		                    WHERE pregunta_encuesta.codigo_encuesta = 49 AND respuesta_encuesta.codigo_estado = 8
+		                    AND respuesta_encuesta.codigo_usuario = registro_fase_usuario.codigo_usuario
+		                    AND pregunta_encuesta.codigo_pregunta_encuesta IN (1395, 1252, 1253, 1248) )
+
+						) AS scoring
+
+						FROM core.item_evaluacion_emprendimiento
+						LEFT JOIN core.evaluacion_item_emprendimiento ON evaluacion_item_emprendimiento.codigo_item_evaluacion = item_evaluacion_emprendimiento.codigo_item_evaluacion
+						LEFT JOIN core.resultado_evaluacion_emprendimiento ON resultado_evaluacion_emprendimiento.codigo_resultado_evaluacion = evaluacion_item_emprendimiento.codigo_resultado_evaluacion
+
+						WHERE
+						item_evaluacion_emprendimiento.codigo_evaluacion_emprendimiento = 9
+						AND codigo_grupo_item_eval = 2
+						AND (resultado_evaluacion_emprendimiento.seg_codigo_usuario = registro_fase_usuario.codigo_usuario OR resultado_evaluacion_emprendimiento.seg_codigo_usuario IS NULL)
+
+						GROUP BY codigo_grupo_item_eval
+						ORDER BY codigo_grupo_item_eval
+					) as t
+                ) as average_commercial"
+            ),
 
             DB::raw("( SELECT SUM(puntaje_respuesta_encuesta)
                     FROM core.respuesta_encuesta
