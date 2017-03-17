@@ -63,7 +63,7 @@ class Monitoreo12Controller extends Controller
 							FROM core.respuesta_encuesta
 							INNER JOIN core.pregunta_encuesta ON respuesta_encuesta.codigo_pregunta_encuesta = pregunta_encuesta.codigo_pregunta_encuesta
 							WHERE pregunta_encuesta.codigo_encuesta = 49
-							AND respuesta_encuesta.codigo_usuario = 149092
+							AND respuesta_encuesta.codigo_usuario = registro_fase_usuario.codigo_usuario
 							AND pregunta_encuesta.codigo_pregunta_encuesta in (1245, 1249, 1246, 1247)
 							AND respuesta_encuesta.codigo_estado = 8
 						) AS scoring
