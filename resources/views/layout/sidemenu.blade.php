@@ -45,7 +45,7 @@
 	                            	<a href="{{ route('reportes.monitoreo12.index') }}">Monitoreo reto 1.2</a>
 	                            </li>
 	                            <li class="sub_menu">
-	                            	<a href="{{ route('reportes.monitoreo.index') }}">Reporte Único</a>
+	                            	<a href="{{ route('reportes.monitoreo.index') }}">Reporte único</a>
 	                            </li>
 	                        </ul>
                         </li>
