@@ -310,6 +310,7 @@ class ConvocatoriaReporteController extends Controller
 							$result = Innpulsa::getResultExportAldea($arQuestions, $program);
 							$header = $result->headers;
 							$data = $result->data;
+
 						break;
 						default :
 							//
