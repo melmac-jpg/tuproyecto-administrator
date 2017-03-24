@@ -134,6 +134,7 @@ Route::group(['middleware' => 'auth'], function()
 	Route::group(['prefix' => 'reportes'], function()
 	{
    		Route::resource('monitoreo12', 'Reportes\Monitoreo12Controller', ['only' => ['index', 'store']]);
+   		Route::resource('monitoreo', 'Reportes\MonitoreoController', ['only' => ['index', 'store']]);
    	});
 
 	/*

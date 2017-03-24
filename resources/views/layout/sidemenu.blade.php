@@ -44,6 +44,9 @@
 	                            <li class="sub_menu">
 	                            	<a href="{{ route('reportes.monitoreo12.index') }}">Monitoreo reto 1.2</a>
 	                            </li>
+	                            <li class="sub_menu">
+	                            	<a href="{{ route('reportes.monitoreo.index') }}">Reporte único</a>
+	                            </li>
 	                        </ul>
                         </li>
 						<li><a href="{{ route('usuario.index') }}">Usuarios</a></li>
