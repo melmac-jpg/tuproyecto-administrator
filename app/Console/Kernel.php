@@ -13,8 +13,7 @@ class Kernel extends ConsoleKernel
      * @var array
      */
     protected $commands = [
-        Commands\Inspire::class,
-        Commands\CronInnpulsa::class,
+        Commands\InnpulsaNotAbsolute::class,
     ];
 
     /**
@@ -25,10 +24,7 @@ class Kernel extends ConsoleKernel
      */
     protected function schedule(Schedule $schedule)
     {
-        $schedule->command('inspire')
-                 ->hourly();
-
-        // $schedule->command('croninnpulsa')
+        // $schedule->command('innpulsa')
         //          ->everyMinute();
     }
 }
