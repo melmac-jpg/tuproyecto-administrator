@@ -12,1025 +12,1028 @@ use DB, App, Input;
 
 class Innpulsa
 {
-    public static $challenge_reto1 = 113;
-    // public static $collectJury = collect([157400, 81952, 164873, 165254]);
-
-    public static function getResultScoreAdminManagement(Collection $answers)
-    {    	
-    	
-    	$result = new \stdClass();
-    	$score_admin_management = $answers->where('question_id', 1261)->first()->score_option+$answers->where('question_id', 1262)->first()->score_option+$answers->where('question_id', 1263)->first()->score_option+$answers->where('question_id', 1264)->first()->score_option;
-    	$texto_respuesta = "";
-    	if($score_admin_management<8){
-    		$texto_respuesta = "<p>Para el crecimiento de una compañía es muy importante definir un norte claro y una meta de hacia donde quiere llevar su empresa, el cual debe ser comunicado e interiorizado por cada uno de los colaboradores de la compañía.</p><p>Estar en contacto con sus clientes permanentemente es primordial, para identificar que les “duele” y como el producto o servicio desarrollado por su empresa ayuda a resolver ese dolor,  preparare un discurso de su propuesta de valor, claro y contundente, que le permita explicarle a sus clientes por qué deben comprarle su producto o servicio y no el de la competencia. Fortalecer esta área de la compañía le permitirá aprovechar de mejor manera las oportunidades y amenazas que constantemente influirán en el desempeño de su compañía.</p>";
-    	}
-    	else if($score_admin_management<16){
-    		$texto_respuesta = "<p>Es importante revisar las metas de crecimiento de mediano plazo de su empresa, teniendo en cuenta  el diferencial, el potencial de mercado, y la retroalimentación que realizan los clientes de su producto o servicio.</p><p>Fortalecer constantemente esta área de la compañía le permitirá aprovechar de mejor manera las oportunidades y amenazas que constantemente influirán en el desempeño de su compañía.</p>";
-    	}
-    	else{
-    		$texto_respuesta = "<p>Su empresa tiene claramente definido el norte y las metas a alcanzar en el mediano plazo, es importante asegurarse que este norte y las metas sean conocidas y acogidas por cada uno de los colaboradores de su empresa, que cada uno de ellos se sienta identificado con la razón de ser de la compañía, y  que este sentido de pertenencia se trasmita a sus clientes y aliados.</p><p>Es primordial seguir fortaleciendo las relaciones con sus clientes, pues ellos son la fuente de potenciales mejoras a sus productos y servicios actuales, y junto con información del entorno ofrecerán insumos para desarrollar nuevos productos o servicios.</p>";
-    	}
-    	$result->texto_respuesta = $texto_respuesta;
-    	$result->score = round($score_admin_management/4);
-    	$result->title = "Gestión Administrativa";
-    	return $result;
-    }
-
-    public static function getResultScoreHumanManagement(Collection $answers)
-    {
-    	$result = new \stdClass();
-    	$score_human_management = $answers->where('question_id', 1265)->first()->score_option+$answers->where('question_id', 1266)->first()->score_option+$answers->where('question_id', 1267)->first()->score_option+$answers->where('question_id', 1268)->first()->score_option;
-    	$texto_respuesta = "";
-    	if($score_human_management<8){
-    		$texto_respuesta = "<p>La empresa cuenta con oportunidades de crecer y ser mas competitiva en el mercado si empieza a innovar en su interior, estas innovaciones puede ser enfocadas en productos/servicios, procesos o modelo de negocio. Es importante que, en primera medida, la compañía establezca mecanismos para que los colaboradores planteen sus ideas; y procesos para evaluar, seleccionar y ejecutar las ideas con mayor potencial, y de esta manera comenzar a crear una cultura innovadora dentro la compañía.</p><p>Para esto es primordial ejecutar acciones encaminadas a fortalecer el desarrollo del capital humano de la empresa, en pro de un mayor sentido de pertenencia, una mayor motivación y un clima laboral optimo para el libre desarrollo profesional.</p>";
-    	}
-    	else if($score_human_management<16){
-    		$texto_respuesta = "La empresa cuenta con oportunidades de crecer y ser mas competitiva en el mercado si fortalece la innovación en su interior, estas innovaciones puede ser enfocadas en productos, procesos o modelo de negocio. Es importante acelerar las acciones que están implementando para fortalecer el desarrollo del capital humano de la empresa, y hacer de las innovaciones una realidad en la compañía.";
-    	}
-    	else{
-    		$texto_respuesta = "La empresa ya implementa innovaciones al interior de la compañía, es recomendable que fortalezcan su articulación con el ecosistema de innovación y emprendimiento, y se apalanquen en instrumentos de fomento a la Ciencia, tecnología e innovación, lo cual les permitirá acelerar este proceso innovador y mantenerse a la vanguardia en su industria.";
-    	}
-    	$result->texto_respuesta = $texto_respuesta;
-    	$result->score = round($score_human_management/4);
-    	$result->title = "Gestión humana y cultura de la innovación";
-    	return $result;
-    }
-
-    public static function getResultScoreFinancialManagement(Collection $answers)
-    {
-    	$result = new \stdClass();
-    	$score_financial_management = $answers->where('question_id', 1269)->first()->score_option+$answers->where('question_id', 1270)->first()->score_option+$answers->where('question_id', 1271)->first()->score_option+$answers->where('question_id', 1272)->first()->score_option;
-    	$texto_respuesta = "";
-    	if($score_financial_management<8){
-    		$texto_respuesta = "<p>Es primordial que siempre la compañía maneje cuentas separadas de las cuentas personales de sus dueños, pues esto le permite conocer,  analizar y tomar los correctivos necesarios para tener una buena salud financiera de la empresa.</p><p>Es importante implementar un mecanismo financiero en su empresa que le permita identificar de manera clara cuáles son sus ingresos, costos  y gastos,  para establecer si su negocio es rentable o no, es decir, saber si está perdiendo o ganando dinero.</p><p>Es recomendable construir estados financieros como balance, estado de resultados y flujo de caja, los cuales le permitirán organizar la información financiera de su empresa de manera periódica para tomar decisiones estratégicas e inteligentes que lo lleven al crecimiento económico de su empresa.</p>";
-    	}
-    	else if($score_financial_management<16){
-    		$texto_respuesta = "<p>La organización de la información financiera en una empresa es un factor determinante para el funcionamiento de la misma, llevar un control diario de los costos, gastos, ingresos  es imprescindible para estar al tanto de todas las transacciones y poder solventar de forma rápida los problemas de liquidez que puedan darse durante la operación de la empresa.</p><p>Es recomendable implementar al interior de su empresa procedimientos, normas o políticas para el manejo de las diferentes transacciones como: compras, ventas, entradas y salidas de caja, pagos, etc.; esto le permitirá mantener unificada la información.</p>";
-    	}
-    	else{
-    		$texto_respuesta = "Su empresa cuenta con una organización financiera que le permite estar al tanto de las transacciones realizadas por su empresa, se recomienda hacer una revisión y comparación periódica de estos y utilizar y analizar  indicadores  que le permitan determinar el estado de su empresa en términos de crecimiento,  liquidez, eficiencia, desempeño, productividad, entre otros. Se recomienda hacer una revisión periódica de los indicadores financieros para medir la efectividad de sus acciones en el mercado y de su negocio en el tiempo.";
-    	}
-    	$result->texto_respuesta = $texto_respuesta;
-    	$result->score = round($score_financial_management/4);
-    	$result->title = "Gestión Financiera";
-    	return $result;
-    }
-
-    public static function getResultScoreCommercialManagement(Collection $answers)
-    {
-    	$result = new \stdClass();
-    	$score_comercial_management = $answers->where('question_id', 1273)->first()->score_option+$answers->where('question_id', 1274)->first()->score_option+$answers->where('question_id', 1275)->first()->score_option+$answers->where('question_id', 1276)->first()->score_option;
-    	$texto_respuesta = "";
-    	if($score_comercial_management<8){
-    		$texto_respuesta = "<p>Su empresa debe concentrar esfuerzos en definir e identificar con claridad a su cliente, sus necesidades, sus gustos y sus patrones de comportamiento, de manera que pueda garantizar que su oferta de productos y/o servicios es adecuada para su cliente objetivo. Una vez usted conoce a su cliente, es importante diseñar estrategias adecuadas para encontrar los canales para poder llegar a él y de ésta manera aumentar la probabilidad de incrementar  sus ventas.</p><p>Es importante  estar en constante contacto con su cliente validando que sus productos y/o servicios sean adecuados para él, pues es por éste que su compañía se mantiene en el mercado.</p>";
-    	}
-    	else if($score_comercial_management<16){
-    		$texto_respuesta = "La empresa debe fortalecer su estrategia  para llegar a sus clientes, utilizando los canales óptimos y manteniendo un diferencial claro de sus productos y/o servicios frente a los de su competencia. Es importante  estar en constante contacto con su cliente validando que sus productos y/o servicios sean adecuados para él, pues es por éste que su compañía se mantiene en el mercado.";
-    	}
-    	else{
-    		$texto_respuesta = "Su empresa se encuentra en un nivel óptimo en el  área de mercadeo y ventas dado que tiene plenamente identificado a su cliente objetivo y su diferencial vs la competencia. No obstante, es importante que la empresa alimente el deseo de ser la número uno en el mercado que atiende, para lo cual se le recomienda que desarrolle plan de expansión de mercado, en dónde contemple nuevos nichos de mercado, posibilidades de internacionalización y su potencial de desarrollar nuevos productos y/o servicios.";
-    	}
-    	$result->texto_respuesta = $texto_respuesta;
-    	$result->score = round($score_comercial_management/4);
-    	$result->title = "Gestión Comercial";
-    	return $result;
-    }
-
-    public static function getResultScoreProductionManagement(Collection $answers)
-    {
-    	$result = new \stdClass();
-    	$score_production_management = $answers->where('question_id', 1277)->first()->score_option+$answers->where('question_id', 1278)->first()->score_option+$answers->where('question_id', 1279)->first()->score_option+$answers->where('question_id', 1280)->first()->score_option;
-    	$texto_respuesta = "";
-    	if($score_production_management<8){
-    		$texto_respuesta = "<p>La empresa debe conocer en detalle cómo calcular los precios de venta de sus productos y servicios, partiendo del calculo de los costos y gastos de producción como pueden ser las materias primas, mano de obra, infraestructura, entre otros; y la rentabilidad que esperan obtener, sin dejar de lado que esta información debe ser contrastada con los precios de mercado y de la competencia.</p><p>El ciclo productivo y la capacidad instalada de la compañía debe ser estimada adecuadamente por la empresa, pues esta información es útil para gestionar mejoras que le permitan capturar eficiencias de producción que redunden en una mayor productividad.</p>";
-    	}
-    	else if($score_production_management<16){
-    		$texto_respuesta = "La empresa debe identificar oportunidades de mejora dentro de su proceso productivo que le permitan  ser más eficiente y alcanzar las metas futuras de la compañia,  partiendo del conocimiento de los precios de venta de sus productos y servicios, así como del cumplimiento de la normatividad vigente. 
-";
-    	}
-    	else{
-    		$texto_respuesta = "<p>Su empresa se encuentra en un nivel óptimo en el área de producción, puesto que tiene plenamente definido un proceso de calculo de precio de venta de sus productos y servicios, determinada su capacidad instalada, y cumple con la normatividad vigente.</p><p>Es importante, gestionar una comunicación eficiente entre las áreas de mercadeo y la de producción para incorporar mejora a sus procesos de cara a la satisfacción de los clientes.</p>";
-    	}
-    	$result->texto_respuesta = $texto_respuesta;
-    	$result->score = round($score_production_management/4);
-    	$result->title = "Gestión de la producción";
-    	return $result;
-    }
-
-    public static function getCashFlow(Collection $answers){
-        $cash_flow = new \stdClass();
-
-        @$disminucion_cartera2014 = $answers->where('question_id', 1390)->where('option_code_x', 1824)->where('option_code_y', 1813)->first()->answer - $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1813)->first()->answer;
-        @$disminucion_cartera2015 = $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1813)->first()->answer - $answers->where('question_id', 1390)->where('option_code_x', 1826)->where('option_code_y', 1813)->first()->answer;
-
-        @$disminucion_inventarios2014 = $answers->where('question_id', 1390)->where('option_code_x', 1824)->where('option_code_y', 1814)->first()->answer - $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1814)->first()->answer;
-        @$disminucion_inventarios2015 = $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1814)->first()->answer - $answers->where('question_id', 1390)->where('option_code_x', 1826)->where('option_code_y', 1814)->first()->answer;
-
-        @$disminucion_otros_activos_corrientes2014 = $answers->where('question_id', 1390)->where('option_code_x', 1824)->where('option_code_y', 1815)->first()->answer - $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1815)->first()->answer;
-        @$disminucion_otros_activos_corrientes2015 = $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1815)->first()->answer - $answers->where('question_id', 1390)->where('option_code_x', 1826)->where('option_code_y', 1815)->first()->answer;
-
-        @$disminucion_proveedores2014 = $answers->where('question_id', 1391)->where('option_code_x', 1834)->where('option_code_y', 1828)->first()->answer - $answers->where('question_id', 1391)->where('option_code_x', 1833)->where('option_code_y', 1828)->first()->answer;
-        @$disminucion_proveedores2015 = $answers->where('question_id', 1391)->where('option_code_x', 1835)->where('option_code_y', 1828)->first()->answer - $answers->where('question_id', 1391)->where('option_code_x', 1834)->where('option_code_y', 1828)->first()->answer;
-
-        @$disminucion_otros_pasivos_corrientes2014 = $answers->where('question_id', 1391)->where('option_code_x', 1834)->where('option_code_y', 1830)->first()->answer - $answers->where('question_id', 1391)->where('option_code_x', 1833)->where('option_code_y', 1830)->first()->answer;
-        @$disminucion_otros_pasivos_corrientes2015 = $answers->where('question_id', 1391)->where('option_code_x', 1835)->where('option_code_y', 1830)->first()->answer - $answers->where('question_id', 1391)->where('option_code_x', 1834)->where('option_code_y', 1830)->first()->answer;
-
-        @$inversion_capital_trabajo2014 = $disminucion_cartera2014 + $disminucion_inventarios2014 + $disminucion_otros_activos_corrientes2014 + $disminucion_proveedores2014 + $disminucion_otros_pasivos_corrientes2014;
-        @$inversion_capital_trabajo2015 = $disminucion_cartera2015 + $disminucion_inventarios2015 + $disminucion_otros_activos_corrientes2015 + $disminucion_proveedores2015 + $disminucion_otros_pasivos_corrientes2015;
-
-        @$impuestos2014 = $answers->where('question_id', 1391)->where('option_code_x', 1834)->where('option_code_y', 1829)->first()->answer - $answers->where('question_id', 1391)->where('option_code_x', 1833)->where('option_code_y', 1829)->first()->answer - $answers->where('question_id', 1393)->where('option_code_x', 1857)->where('option_code_y', 1855)->first()->answer;
-        @$impuestos2015 = $answers->where('question_id', 1391)->where('option_code_x', 1835)->where('option_code_y', 1829)->first()->answer - $answers->where('question_id', 1391)->where('option_code_x', 1834)->where('option_code_y', 1829)->first()->answer - $answers->where('question_id', 1393)->where('option_code_x', 1858)->where('option_code_y', 1855)->first()->answer;
-
-        @$efectivo_neto_operacional2014 = $answers->where('question_id', 1393)->where('option_code_x', 1857)->where('option_code_y', 1934)->first()->answer + $inversion_capital_trabajo2014 + $impuestos2014;
-        @$efectivo_neto_operacional2015 = $answers->where('question_id', 1393)->where('option_code_x', 1858)->where('option_code_y', 1934)->first()->answer + $inversion_capital_trabajo2015 + $impuestos2015;
-    
-        @$ventas_activos_fijos_2014 = $answers->where('question_id', 1390)->where('option_code_x', 1824)->where('option_code_y', 1820)->first()->answer - $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1820)->first()->answer;
-        @$ventas_activos_fijos_2015 = $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1820)->first()->answer - $answers->where('question_id', 1390)->where('option_code_x', 1826)->where('option_code_y', 1820)->first()->answer;
-
-        @$disminuciones_inversiones_permanentes2014 = $answers->where('question_id', 1390)->where('option_code_x', 1824)->where('option_code_y', 1819)->first()->answer - $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1819)->first()->answer;
-        @$disminuciones_inversiones_permanentes2015 = $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1819)->first()->answer - $answers->where('question_id', 1390)->where('option_code_x', 1826)->where('option_code_y', 1819)->first()->answer;
-
-        @$disminuciones_activos_diferidos2014 = $answers->where('question_id', 1390)->where('option_code_x', 1824)->where('option_code_y', 1817)->first()->answer - $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1817)->first()->answer;
-        @$disminuciones_activos_diferidos2015 = $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1817)->first()->answer - $answers->where('question_id', 1390)->where('option_code_x', 1826)->where('option_code_y', 1817)->first()->answer;
-
-        @$efectivo_neto_actividdes_inversion2014 = $ventas_activos_fijos_2014+$disminuciones_inversiones_permanentes2014+$disminuciones_activos_diferidos2014;
-        @$efectivo_neto_actividdes_inversion2015 = $ventas_activos_fijos_2015+$disminuciones_inversiones_permanentes2015+$disminuciones_activos_diferidos2015;
-
-        @$flujo_caja_libre2014 = $efectivo_neto_operacional2014 + $efectivo_neto_actividdes_inversion2014;
-        @$flujo_caja_libre2015 = $efectivo_neto_operacional2015 + $efectivo_neto_actividdes_inversion2015;
-
-        @$gastos_financieros2014 = $answers->where('question_id', 1393)->where('option_code_x', 1857)->where('option_code_y', 1849)->first()->answer * -1;
-        @$gastos_financieros2015 = $answers->where('question_id', 1393)->where('option_code_x', 1858)->where('option_code_y', 1849)->first()->answer * -1;
-
-        @$amortizacion_bancos_bonos_cp2014 = $answers->where('question_id', 1391)->where('option_code_x', 1834)->where('option_code_y', 1827)->first()->answer - $answers->where('question_id', 1391)->where('option_code_x', 1833)->where('option_code_y', 1827)->first()->answer;
-        @$amortizacion_bancos_bonos_cp2015 = $answers->where('question_id', 1391)->where('option_code_x', 1835)->where('option_code_y', 1827)->first()->answer - $answers->where('question_id', 1391)->where('option_code_x', 1834)->where('option_code_y', 1827)->first()->answer;
-
-        @$amortizacion_bancos_bonos_lp2014 = $answers->where('question_id', 1391)->where('option_code_x', 1834)->where('option_code_y', 1831)->first()->answer - $answers->where('question_id', 1391)->where('option_code_x', 1833)->where('option_code_y', 1831)->first()->answer;
-        @$amortizacion_bancos_bonos_lp2015 = $answers->where('question_id', 1391)->where('option_code_x', 1835)->where('option_code_y', 1831)->first()->answer - $answers->where('question_id', 1391)->where('option_code_x', 1834)->where('option_code_y', 1831)->first()->answer;
-
-        $efectivo_neto_actividades_financiacion2014 = $gastos_financieros2014 + $amortizacion_bancos_bonos_cp2014 + $amortizacion_bancos_bonos_lp2014;
-        $efectivo_neto_actividades_financiacion2015 = $gastos_financieros2015 + $amortizacion_bancos_bonos_cp2015 + $amortizacion_bancos_bonos_lp2015;
-
-        $flujo_caja_libre_despues_financiacion2014 = $flujo_caja_libre2014 + $efectivo_neto_actividades_financiacion2014;
-        $flujo_caja_libre_despues_financiacion2015 = $flujo_caja_libre2015 + $efectivo_neto_actividades_financiacion2015;
-
-        
-        $cash_flow->disminucion_cartera2014 = $disminucion_cartera2014;
-        $cash_flow->disminucion_cartera2015 = $disminucion_cartera2015;
-        $cash_flow->disminucion_inventarios2014 = $disminucion_inventarios2014;
-        $cash_flow->disminucion_inventarios2015 = $disminucion_inventarios2015;
-        $cash_flow->disminucion_otros_activos_corrientes2014 = $disminucion_otros_activos_corrientes2014;
-        $cash_flow->disminucion_otros_activos_corrientes2015 = $disminucion_otros_activos_corrientes2015;
-        $cash_flow->disminucion_proveedores2014 = $disminucion_proveedores2014;
-        $cash_flow->disminucion_proveedores2015 = $disminucion_proveedores2015;
-        $cash_flow->disminucion_otros_pasivos_corrientes2014 = $disminucion_otros_pasivos_corrientes2014;
-        $cash_flow->disminucion_otros_pasivos_corrientes2015 = $disminucion_otros_pasivos_corrientes2015;
-        $cash_flow->inversion_capital_trabajo2014 = $inversion_capital_trabajo2014;
-        $cash_flow->inversion_capital_trabajo2015 = $inversion_capital_trabajo2015;
-        $cash_flow->impuestos2014 = $impuestos2014;
-        $cash_flow->impuestos2015 = $impuestos2015;
-        $cash_flow->efectivo_neto_operacional2014 = $efectivo_neto_operacional2014;
-        $cash_flow->efectivo_neto_operacional2015 = $efectivo_neto_operacional2015;
-        $cash_flow->ventas_activos_fijos_2014 = $ventas_activos_fijos_2014;
-        $cash_flow->ventas_activos_fijos_2015 = $ventas_activos_fijos_2015;
-        $cash_flow->disminuciones_inversiones_permanentes2014 = $disminuciones_inversiones_permanentes2014;
-        $cash_flow->disminuciones_inversiones_permanentes2015 = $disminuciones_inversiones_permanentes2015;
-        $cash_flow->disminuciones_activos_diferidos2014 = $disminuciones_activos_diferidos2014;
-        $cash_flow->disminuciones_activos_diferidos2015 = $disminuciones_activos_diferidos2015;
-        $cash_flow->efectivo_neto_actividdes_inversion2014 = $efectivo_neto_actividdes_inversion2014;
-        $cash_flow->efectivo_neto_actividdes_inversion2015 = $efectivo_neto_actividdes_inversion2015;
-        $cash_flow->flujo_caja_libre2014 = $flujo_caja_libre2014;
-        $cash_flow->flujo_caja_libre2015 = $flujo_caja_libre2015;
-        $cash_flow->gastos_financieros2014 = $gastos_financieros2014;
-        $cash_flow->gastos_financieros2015 = $gastos_financieros2015;
-        $cash_flow->amortizacion_bancos_bonos_cp2014 = $amortizacion_bancos_bonos_cp2014;
-        $cash_flow->amortizacion_bancos_bonos_cp2015 = $amortizacion_bancos_bonos_cp2015;
-        $cash_flow->amortizacion_bancos_bonos_lp2014 = $amortizacion_bancos_bonos_lp2014;
-        $cash_flow->amortizacion_bancos_bonos_lp2015 = $amortizacion_bancos_bonos_lp2015;        
-        $cash_flow->efectivo_neto_actividades_financiacion2014 = $efectivo_neto_actividades_financiacion2014;
-        $cash_flow->efectivo_neto_actividades_financiacion2015 = $efectivo_neto_actividades_financiacion2015;        
-        $cash_flow->flujo_caja_libre_despues_financiacion2014 = $flujo_caja_libre_despues_financiacion2014;
-        $cash_flow->flujo_caja_libre_despues_financiacion2015 = $flujo_caja_libre_despues_financiacion2015;
-
-        
-        @$ingresos_financieros2014 = $answers->where('question_id', 1393)->where('option_code_x', 1857)->where('option_code_y', 1848)->first()->answer;
-        @$ingresos_financieros2015 = $answers->where('question_id', 1393)->where('option_code_x', 1858)->where('option_code_y', 1848)->first()->answer;
-
-        @$otros_neto_no_operacional2014 = $answers->where('question_id', 1393)->where('option_code_x', 1857)->where('option_code_y', 1850)->first()->answer;        
-        @$otros_neto_no_operacional2015 = $answers->where('question_id', 1393)->where('option_code_x', 1858)->where('option_code_y', 1850)->first()->answer;
-        
-        @$aumento_disminucion_otros_activos2014 = ($answers->where('question_id', 1390)->where('option_code_x', 1824)->where('option_code_y', 1816)->first()->answer + $answers->where('question_id', 1390)->where('option_code_x', 1824)->where('option_code_y', 1818)->first()->answer) - ($answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1816)->first()->answer + $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1818)->first()->answer);    
-        @$aumento_disminucion_otros_activos2015 = ($answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1816)->first()->answer + $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1818)->first()->answer) - ($answers->where('question_id', 1390)->where('option_code_x', 1826)->where('option_code_y', 1816)->first()->answer + $answers->where('question_id', 1390)->where('option_code_x', 1826)->where('option_code_y', 1818)->first()->answer);
-        
-        @$aumento_disminucion_otros_pasivos2014 = $answers->where('question_id', 1391)->where('option_code_x', 1834)->where('option_code_y', 1832)->first()->answer - $answers->where('question_id', 1391)->where('option_code_x', 1833)->where('option_code_y', 1832)->first()->answer;        
-        @$aumento_disminucion_otros_pasivos2015 = $answers->where('question_id', 1391)->where('option_code_x', 1835)->where('option_code_y', 1832)->first()->answer - $answers->where('question_id', 1391)->where('option_code_x', 1834)->where('option_code_y', 1832)->first()->answer;
-        
-        @$capital_social2014 = $answers->where('question_id', 1392)->where('option_code_x', 1840)->where('option_code_y', 1836)->first()->answer - $answers->where('question_id', 1392)->where('option_code_x', 1839)->where('option_code_y', 1836)->first()->answer;        
-        @$capital_social2015 = $answers->where('question_id', 1392)->where('option_code_x', 1841)->where('option_code_y', 1836)->first()->answer - $answers->where('question_id', 1392)->where('option_code_x', 1840)->where('option_code_y', 1836)->first()->answer;        
-
-        @$aumento_disminucion_patrimonio_accionistas2014 = -1*($answers->where('question_id', 1393)->where('option_code_x', 1857)->where('option_code_y', 1846)->first()->answer + $answers->where('question_id', 1393)->where('option_code_x', 1857)->where('option_code_y', 1847)->first()->answer + $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1819)->first()->answer - $answers->where('question_id', 1390)->where('option_code_x', 1824)->where('option_code_y', 1819)->first()->answer + $disminuciones_inversiones_permanentes2014 + $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1919)->first()->answer - $answers->where('question_id', 1390)->where('option_code_x', 1824)->where('option_code_y', 1919)->first()->answer + $ventas_activos_fijos_2014 + $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1823)->first()->answer - $answers->where('question_id', 1390)->where('option_code_x', 1824)->where('option_code_y', 1823)->first()->answer + $answers->where('question_id', 1392)->where('option_code_x', 1839)->where('option_code_y', 1928)->first()->answer - $answers->where('question_id', 1392)->where('option_code_x', 1840)->where('option_code_y', 1928)->first()->answer + $capital_social2014 + $answers->where('question_id', 1393)->where('option_code_x', 1857)->where('option_code_y', 1937)->first()->answer);
-
-        @$aumento_disminucion_patrimonio_accionistas2015 = -1*($answers->where('question_id', 1393)->where('option_code_x', 1858)->where('option_code_y', 1846)->first()->answer + $answers->where('question_id', 1393)->where('option_code_x', 1858)->where('option_code_y', 1847)->first()->answer + $answers->where('question_id', 1390)->where('option_code_x', 1826)->where('option_code_y', 1819)->first()->answer - $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1819)->first()->answer + $disminuciones_inversiones_permanentes2015 + $answers->where('question_id', 1390)->where('option_code_x', 1826)->where('option_code_y', 1919)->first()->answer - $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1919)->first()->answer + $ventas_activos_fijos_2015 + $answers->where('question_id', 1390)->where('option_code_x', 1826)->where('option_code_y', 1823)->first()->answer - $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1823)->first()->answer + $answers->where('question_id', 1392)->where('option_code_x', 1840)->where('option_code_y', 1928)->first()->answer - $answers->where('question_id', 1392)->where('option_code_x', 1841)->where('option_code_y', 1928)->first()->answer + $capital_social2015 + $answers->where('question_id', 1393)->where('option_code_x', 1858)->where('option_code_y', 1937)->first()->answer);
-
-        @$efectivo_neto_otros2014 = $ingresos_financieros2014 + $otros_neto_no_operacional2014 + $aumento_disminucion_otros_activos2014 + $aumento_disminucion_otros_pasivos2014 + $capital_social2014 + $aumento_disminucion_patrimonio_accionistas2014;
-        @$efectivo_neto_otros2015 = $ingresos_financieros2015 + $otros_neto_no_operacional2015 + $aumento_disminucion_otros_activos2015 + $aumento_disminucion_otros_pasivos2015 + $capital_social2015 + $aumento_disminucion_patrimonio_accionistas2015;
-
-        @$flujo_caja_neto_2014 = $flujo_caja_libre_despues_financiacion2014 + $efectivo_neto_otros2014;
-        @$flujo_caja_neto_2015 = $flujo_caja_libre_despues_financiacion2015 + $efectivo_neto_otros2015;
-
-        @$saldo_inicial_disponible_inv_termporales2014 = $answers->where('question_id', 1390)->where('option_code_x', 1824)->where('option_code_y', 1812)->first()->answer;
-        @$saldo_inicial_disponible_inv_termporales2015 = $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1812)->first()->answer;
-        @$saldo_final_disponible_inv_termporales2014 = $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1812)->first()->answer;
-        @$saldo_final_disponible_inv_termporales2015 = $answers->where('question_id', 1390)->where('option_code_x', 1826)->where('option_code_y', 1812)->first()->answer;
-
-        @$aumento_disminucion_disponibles_2014 = $saldo_final_disponible_inv_termporales2014 - $saldo_inicial_disponible_inv_termporales2014;
-        @$aumento_disminucion_disponibles_2015 = $saldo_final_disponible_inv_termporales2015 - $saldo_inicial_disponible_inv_termporales2015;
-
-        $cash_flow->ingresos_financieros2014 = $ingresos_financieros2014;
-        $cash_flow->ingresos_financieros2015 = $ingresos_financieros2015;
-
-        $cash_flow->otros_neto_no_operacional2014 = $otros_neto_no_operacional2014;
-        $cash_flow->otros_neto_no_operacional2015 = $otros_neto_no_operacional2015;
-
-        $cash_flow->aumento_disminucion_otros_activos2014 = $aumento_disminucion_otros_activos2014;
-        $cash_flow->aumento_disminucion_otros_activos2015 = $aumento_disminucion_otros_activos2015;
-
-        $cash_flow->aumento_disminucion_otros_pasivos2014 = $aumento_disminucion_otros_pasivos2014;
-        $cash_flow->aumento_disminucion_otros_pasivos2015 = $aumento_disminucion_otros_pasivos2015;
-
-        $cash_flow->capital_social2014 = $capital_social2014;
-        $cash_flow->capital_social2015 = $capital_social2015;
-
-        $cash_flow->aumento_disminucion_patrimonio_accionistas2014 = $aumento_disminucion_patrimonio_accionistas2014;
-        $cash_flow->aumento_disminucion_patrimonio_accionistas2015 = $aumento_disminucion_patrimonio_accionistas2015;
-
-        $cash_flow->efectivo_neto_otros2014 = $efectivo_neto_otros2014;
-        $cash_flow->efectivo_neto_otros2015 = $efectivo_neto_otros2015;
-
-        $cash_flow->flujo_caja_neto_2014 = $flujo_caja_neto_2014;
-        $cash_flow->flujo_caja_neto_2015 = $flujo_caja_neto_2015; 
-
-        $cash_flow->saldo_inicial_disponible_inv_termporales2014 = $saldo_inicial_disponible_inv_termporales2014;
-        $cash_flow->saldo_inicial_disponible_inv_termporales2015 = $saldo_inicial_disponible_inv_termporales2015;
-
-        $cash_flow->saldo_final_disponible_inv_termporales2014 = $saldo_final_disponible_inv_termporales2014;
-        $cash_flow->saldo_final_disponible_inv_termporales2015 = $saldo_final_disponible_inv_termporales2015;
-
-        $cash_flow->aumento_disminucion_disponibles_2014 = $aumento_disminucion_disponibles_2014;
-        $cash_flow->aumento_disminucion_disponibles_2015 = $aumento_disminucion_disponibles_2015;
-
-
-        return $cash_flow;
-    }    
-
-    public static function getInterpretationCashFlow(Collection $answers, $cash_flow){
-        
-        $date = "diciembre de 2015";
-        $ebitda_2015 = $answers->where('question_id', 1393)->where('option_code_x', 1858)->where('option_code_y', 1934)->first()->answer;
-        $efectivo_neto_operacional_2015 = $cash_flow->efectivo_neto_operacional2015;
-        $efectivo_neto_actividades_inversion_2015 = $cash_flow->efectivo_neto_actividdes_inversion2015;
-        $flujo_caja_libre_2015 = $cash_flow->flujo_caja_libre2015;
-        $efectivo_neto_Actividades_financiacion_2015 = $cash_flow->efectivo_neto_actividades_financiacion2015;
-        $caja_libre_despues_financiacion_2015 = $cash_flow->flujo_caja_libre_despues_financiacion2015;
-        $efectivo_neto_otros_2015 = $cash_flow->efectivo_neto_otros2015;
-        $flujo_caja_neto_2015 = $cash_flow->flujo_caja_neto_2015;
-
-        $interpretation_cash_flow = new \stdClass();
-        
-        $interpretation_cash_flow->definition_ebitda = "El EBITDA (por sus siglas en ingles, se traduce como Utilidades antes de intereses, impuestos, depreciación y amortización) es un indicador del desempeño financiero de la empresa y se utiliza para medir el potencial de ingresos del negocio. Generalmente se utiliza para analizar la rentabilidad de una empresa, y compararla frente a otras y a la industria.";
-        $interpretation_cash_flow->interpretation_ebitda = "Para ".$date." la empresa generó un EBITDA de $ ".number_format($ebitda_2015,2,'.',',').", es decir que, después de restarle a las ventas / ingresos de la empresa los costos y gastos de operación, y sin tener en cuenta los gastos que no implican salida de efectivo  como son las depreciaciones y amortizaciones, la empresa cuenta con $ ".number_format($ebitda_2015,2,'.',',')." para atender los requerimientos de efectivo del negocio.";
-        $interpretation_cash_flow->plan_ebitda = "ESTRATÉGICO";
-
-
-        $interpretation_cash_flow->definition_efectivo_neto_operacional = "El efectivo neto operacional, está relacionado con la adquisición, gestión y disposición de activos de corto plazo (inferiores a un año). Muestra cómo, operativamente, se esta gestionando la compañía.";
-        $interpretation_cash_flow->interpretation_efectivo_neto_operacional = "Luego de descontar los requerimientos operativos del negocio la empresa cuenta en ".$date." con $ ".number_format($efectivo_neto_operacional_2015,2,'.',',').", para atender los requerimientos de efectivo para activos de largo plazo y atención de actividades de financiación.";
-        $interpretation_cash_flow->plan_efectivo_neto_operacional = "TÁCTICO";
-
-        $interpretation_cash_flow->definition_efectivo_actividades_inversion = "El flujo de efectivo en actividades de inversión, está relacionado con la adquisición y disposición de activos a largo plazo, no relacionadas con el equivalente a efectivo";
-        if($efectivo_neto_actividades_inversion_2015>0){            
-            $interpretation_cash_flow->interpretation_efectivo_actividades_inversion = "Para ".$date." hubo una aumento en los activos  por un valor de $ ".number_format($efectivo_neto_actividades_inversion_2015,2,'.',',').", catalogados como inversión a largo plazo.";            
-        }
-        else{            
-            $interpretation_cash_flow->interpretation_efectivo_actividades_inversion = "Para ".$date." hubo una disminución en los activos  por un valor de $ ".number_format($efectivo_neto_actividades_inversion_2015,2,'.',',').", catalogados como inversión a largo plazo.";            
-        }
-        $interpretation_cash_flow->plan_efectivo_actividades_inversion = "ESTRATÉGICO";   
-
-        $interpretation_cash_flow->definition_flujo_caja_libre = "El flujo de caja libre es un indicador que muestra la cantidad de dinero disponible que tiene la empresa  para pagar los accionistas y para cubrir el servicio de deuda";
-        if($flujo_caja_libre_2015>0){            
-            $interpretation_cash_flow->interpretation_flujo_caja_libre = "Para ".$date." se tuvo un monto de $ ".number_format($flujo_caja_libre_2015,2,'.',',')." para atender la deuda y pagar a los accionistas.";
-        }
-        else{
-            $interpretation_cash_flow->interpretation_flujo_caja_libre = "Para ".$date." se tuvo un monto de $ ".number_format($flujo_caja_libre_2015,2,'.',',')." para atender la deuda y pagar a los accionistas.";
-        }
-        $interpretation_cash_flow->plan_flujo_caja_libre = "ESTRATÉGICO";
-        
-
-        $interpretation_cash_flow->definition_efectivo_actividades_financiacion = "El flujo de efectivo en actividades de financiación está relacionado con el endeudamiento financiero de la empresa.";
-        if($efectivo_neto_Actividades_financiacion_2015>0){
-            $interpretation_cash_flow->interpretation_efectivo_actividades_financiacion = "Para ".$date." se requirío un monto de $ ".number_format($efectivo_neto_Actividades_financiacion_2015,2,'.',',')." para atender la deuda y pagar a los accionistas";    
-        }
-        else{
-            $interpretation_cash_flow->interpretation_efectivo_actividades_financiacion = "Para ".$date." no se requirió apalancar la operación con fuentes externas";
-        }
-        
-        $interpretation_cash_flow->plan_efectivo_actividades_financiacion = "TÁCTICO";
-
-
-        $interpretation_cash_flow->definition_caja_libre_despues_financiacion = "El flujo de caja libre despues de financiación muestra de manera clara la cantidad de efectivo que posee la empresa, incluyendo el que proviene de fuentes externas, es un índice que sirve para medir la liquidez de la empresa ";        
-        $interpretation_cash_flow->interpretation_caja_libre_despues_financiacion = "Para ".$date." el monto disponible es de $ ".number_format($caja_libre_despues_financiacion_2015,2,'.',',');        
-        $interpretation_cash_flow->plan_caja_libre_despues_financiacion = "TÁCTICO";
-
-
-        $interpretation_cash_flow->definition_efectivo_neto_otros = "El efectivo neto en otros, refleja el ingreso o salida de efectivo por el comportamiento de otras cuentas no corrientes del activo, pasivo o patrimonio de la empresa, adicionando los ingresos financieros. ";
-        $interpretation_cash_flow->interpretation_efectivo_neto_otros = "Los requerimientos no operativos de la empresa a ".$date." son $ ".number_format($efectivo_neto_otros_2015,2,'.',',');
-        $interpretation_cash_flow->plan_efectivo_neto_otros = "TÁCTICO";
-
-
-        $interpretation_cash_flow->definition_flujo_caja_neto = "Flujo de caja neto es el efectivo disponible después de atender deuda y requerimientos operativos";
-        $interpretation_cash_flow->interpretation_flujo_caja_neto = "Para ".$date." generó disponibilidad de recursos por un monto de $ ".number_format($flujo_caja_neto_2015,2,'.',',');
-        $interpretation_cash_flow->plan_flujo_caja_neto = "ESTRATÉGICO";
-
-        return $interpretation_cash_flow;
-    }
-
-    public static function getFinancialReasons(Collection $answers, $cash_flow){
-        
-        $financial_reasons = new \stdClass();
-
-        @$evolucion_ventas2014 = ($answers->where('question_id', 1393)->where('option_code_x', 1857)->where('option_code_y', 1842)->first()->answer / $answers->where('question_id', 1393)->where('option_code_x', 1856)->where('option_code_y', 1842)->first()->answer) - 1;
-        
-        @$evolucion_ventas2015 = ($answers->where('question_id', 1393)->where('option_code_x', 1858)->where('option_code_y', 1842)->first()->answer / $answers->where('question_id', 1393)->where('option_code_x', 1857)->where('option_code_y', 1842)->first()->answer) - 1;
-        
-        @$evolucion_ebitda2014 = ($answers->where('question_id', 1393)->where('option_code_x', 1857)->where('option_code_y', 1934)->first()->answer / $answers->where('question_id', 1393)->where('option_code_x', 1856)->where('option_code_y', 1934)->first()->answer) - 1;
-
-        @$evolucion_ebitda2015 = ($answers->where('question_id', 1393)->where('option_code_x', 1858)->where('option_code_y', 1934)->first()->answer / $answers->where('question_id', 1393)->where('option_code_x', 1857)->where('option_code_y', 1934)->first()->answer) - 1;        
-        
-        $capex_ventas2014 = 0;
-        if($answers->where('question_id', 1393)->where('option_code_x', 1857)->where('option_code_y', 1842)->first()->answer == 0){
-            $capex_ventas2014 = 0;
-        }
-        else{
-            @$capex_ventas2014 = (-1*$cash_flow->ventas_activos_fijos_2014)/$answers->where('question_id', 1393)->where('option_code_x', 1857)->where('option_code_y', 1842)->first()->answer;
-        }        
-
-        $capex_ventas2015 = 0;
-        if($answers->where('question_id', 1393)->where('option_code_x', 1858)->where('option_code_y', 1842)->first()->answer == 0){
-            $capex_ventas2015 = 0;
-        }
-        else{
-            @$capex_ventas2015 = (-1*$cash_flow->ventas_activos_fijos_2015)/$answers->where('question_id', 1393)->where('option_code_x', 1858)->where('option_code_y', 1842)->first()->answer;
-        }        
-        
-        @$roa2014 = 0;        
-        if($answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1921)->first()->answer == 0){
-            $roa2014 = 0;
-        }
-        else{
-            @$roa2014 = $answers->where('question_id', 1393)->where('option_code_x', 1857)->where('option_code_y', 1937)->first()->answer / $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1921)->first()->answer;
-        }        
-        
-        @$roa2015 = 0;
-        if($answers->where('question_id', 1390)->where('option_code_x', 1826)->where('option_code_y', 1921)->first()->answer == 0){
-            $roa2015 = 0;
-        }
-        else{
-            @$roa2015 = $answers->where('question_id', 1393)->where('option_code_x', 1858)->where('option_code_y', 1937)->first()->answer / $answers->where('question_id', 1390)->where('option_code_x', 1826)->where('option_code_y', 1921)->first()->answer;
-        }        
-        
-        @$roe2014 = 0;
-        if($answers->where('question_id', 1392)->where('option_code_x', 1840)->where('option_code_y', 1928)->first()->answer == 0){
-            $roe2014 = 0;
-        }
-        else{
-            @$roe2014 = $answers->where('question_id', 1393)->where('option_code_x', 1857)->where('option_code_y', 1937)->first()->answer / $answers->where('question_id', 1392)->where('option_code_x', 1840)->where('option_code_y', 1928)->first()->answer;
-        }
-        
-        @$roe2015 = 0;
-        if($answers->where('question_id', 1392)->where('option_code_x', 1841)->where('option_code_y', 1928)->first()->answer == 0){
-            $roe2015 = 0;
-        }
-        else{
-            @$roe2015 = $answers->where('question_id', 1393)->where('option_code_x', 1858)->where('option_code_y', 1937)->first()->answer / $answers->where('question_id', 1392)->where('option_code_x', 1841)->where('option_code_y', 1928)->first()->answer;
-        }
-        
-        @$grado_endeudamiento2014 = 0;
-        if($answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1921)->first()->answer == 0){
-            $grado_endeudamiento2014 = 0;
-        }
-        else{
-            @$grado_endeudamiento2014 = $answers->where('question_id', 1391)->where('option_code_x', 1834)->where('option_code_y', 1924)->first()->answer / $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1921)->first()->answer;
-        }        
-
-        @$grado_endeudamiento2015 = 0;
-        if($answers->where('question_id', 1390)->where('option_code_x', 1826)->where('option_code_y', 1921)->first()->answer == 0){
-            $grado_endeudamiento2015 = 0;
-        }
-        else{
-            @$grado_endeudamiento2015 = $answers->where('question_id', 1391)->where('option_code_x', 1835)->where('option_code_y', 1924)->first()->answer / $answers->where('question_id', 1390)->where('option_code_x', 1826)->where('option_code_y', 1921)->first()->answer;
-        }        
-
-        @$obligaciones_financieras_ventas2014 = 0;
-        if($answers->where('question_id', 1393)->where('option_code_x', 1857)->where('option_code_y', 1842)->first()->answer == 0){
-            $obligaciones_financieras_ventas2014 = 0;
-        }
-        else{
-            @$obligaciones_financieras_ventas2014 = ($answers->where('question_id', 1391)->where('option_code_x', 1834)->where('option_code_y', 1827)->first()->answer + $answers->where('question_id', 1391)->where('option_code_x', 1834)->where('option_code_y', 1831)->first()->answer) / $answers->where('question_id', 1393)->where('option_code_x', 1857)->where('option_code_y', 1842)->first()->answer;
-        }        
-
-        @$obligaciones_financieras_ventas2015 = 0;
-        if($answers->where('question_id', 1393)->where('option_code_x', 1858)->where('option_code_y', 1842)->first()->answer == 0){
-            $obligaciones_financieras_ventas2015 = 0;
-        }
-        else{
-            @$obligaciones_financieras_ventas2015 = ($answers->where('question_id', 1391)->where('option_code_x', 1835)->where('option_code_y', 1827)->first()->answer + $answers->where('question_id', 1391)->where('option_code_x', 1835)->where('option_code_y', 1831)->first()->answer) / $answers->where('question_id', 1393)->where('option_code_x', 1858)->where('option_code_y', 1842)->first()->answer;
-        }
-
-        @$obligaciones_financieras_ebitda2014 = 0;
-        if($answers->where('question_id', 1393)->where('option_code_x', 1857)->where('option_code_y', 1934)->first()->answer == 0){
-            $obligaciones_financieras_ebitda2014 = 0;
-        }
-        else{
-            @$obligaciones_financieras_ebitda2014 = ($answers->where('question_id', 1391)->where('option_code_x', 1834)->where('option_code_y', 1827)->first()->answer + $answers->where('question_id', 1391)->where('option_code_x', 1834)->where('option_code_y', 1831)->first()->answer) / $answers->where('question_id', 1393)->where('option_code_x', 1857)->where('option_code_y', 1934)->first()->answer;
-        }        
-
-        @$obligaciones_financieras_ebitda2015 = 0;
-        if($answers->where('question_id', 1393)->where('option_code_x', 1858)->where('option_code_y', 1934)->first()->answer == 0){
-            $obligaciones_financieras_ebitda2015 = 0;
-        }
-        else{
-            @$obligaciones_financieras_ebitda2015 = ($answers->where('question_id', 1391)->where('option_code_x', 1835)->where('option_code_y', 1827)->first()->answer + $answers->where('question_id', 1391)->where('option_code_x', 1835)->where('option_code_y', 1831)->first()->answer) / $answers->where('question_id', 1393)->where('option_code_x', 1858)->where('option_code_y', 1934)->first()->answer;
-        }
-
-        @$ebitda_gastos_financieros2014 = 0;
-        if($answers->where('question_id', 1393)->where('option_code_x', 1857)->where('option_code_y', 1849)->first()->answer == 0){
-            $ebitda_gastos_financieros2014 = 0;
-        }
-        else{
-            @$ebitda_gastos_financieros2014 = $answers->where('question_id', 1393)->where('option_code_x', 1857)->where('option_code_y', 1934)->first()->answer / $answers->where('question_id', 1393)->where('option_code_x', 1857)->where('option_code_y', 1849)->first()->answer;
-        }
-        
-        @$ebitda_gastos_financieros2015 = 0;
-        if($answers->where('question_id', 1393)->where('option_code_x', 1858)->where('option_code_y', 1849)->first()->answer == 0){
-            $ebitda_gastos_financieros2015 = 0;
-        }
-        else{
-            @$ebitda_gastos_financieros2015 = $answers->where('question_id', 1393)->where('option_code_x', 1858)->where('option_code_y', 1934)->first()->answer / $answers->where('question_id', 1393)->where('option_code_x', 1858)->where('option_code_y', 1849)->first()->answer;
-        }        
-
-        @$ebitda_gastos_tdcp_gf2014 = 0;
-        if(($answers->where('question_id', 1393)->where('option_code_x', 1857)->where('option_code_y', 1849)->first()->answer + $answers->where('question_id', 1391)->where('option_code_x', 1834)->where('option_code_y', 1827)->first()->answer) == 0){
-            $ebitda_gastos_tdcp_gf2014 = 0;
-        }
-        else{
-            @$ebitda_gastos_tdcp_gf2014 = $answers->where('question_id', 1393)->where('option_code_x', 1857)->where('option_code_y', 1934)->first()->answer / ($answers->where('question_id', 1393)->where('option_code_x', 1857)->where('option_code_y', 1849)->first()->answer + $answers->where('question_id', 1391)->where('option_code_x', 1834)->where('option_code_y', 1827)->first()->answer);
-        }
-
-        @$ebitda_gastos_tdcp_gf2015 = 0;
-        if(($answers->where('question_id', 1393)->where('option_code_x', 1858)->where('option_code_y', 1849)->first()->answer + $answers->where('question_id', 1391)->where('option_code_x', 1835)->where('option_code_y', 1827)->first()->answer) == 0){
-            $ebitda_gastos_tdcp_gf2015 = 0;
-        }
-        else{
-            @$ebitda_gastos_tdcp_gf2015 = $answers->where('question_id', 1393)->where('option_code_x', 1858)->where('option_code_y', 1934)->first()->answer / ($answers->where('question_id', 1393)->where('option_code_x', 1858)->where('option_code_y', 1849)->first()->answer + $answers->where('question_id', 1391)->where('option_code_x', 1835)->where('option_code_y', 1827)->first()->answer);
-        }
-
-        @$flujo_caja_libre2014 = 0;
-        if($answers->where('question_id', 1393)->where('option_code_x', 1857)->where('option_code_y', 1849)->first()->answer == 0){
-            $flujo_caja_libre2014 = 0;
-        }
-        else{
-            @$flujo_caja_libre2014 = $cash_flow->flujo_caja_libre2014/$answers->where('question_id', 1393)->where('option_code_x', 1857)->where('option_code_y', 1849)->first()->answer;
-        }        
-
-        @$flujo_caja_libre2015 = 0;
-        if($answers->where('question_id', 1393)->where('option_code_x', 1858)->where('option_code_y', 1849)->first()->answer == 0){
-            $flujo_caja_libre2015 = 0;
-        }
-        else{
-            @$flujo_caja_libre2015 = $cash_flow->flujo_caja_libre2015/$answers->where('question_id', 1393)->where('option_code_x', 1858)->where('option_code_y', 1849)->first()->answer;
-        }
-                
-        @$dias_plazo_cobro2014 = 0;
-        if($answers->where('question_id', 1393)->where('option_code_x', 1857)->where('option_code_y', 1842)->first()->answer == 0){
-            $dias_plazo_cobro2014 = 0;
-        }
-        else{
-            @$dias_plazo_cobro2014 = ($answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1813)->first()->answer / $answers->where('question_id', 1393)->where('option_code_x', 1857)->where('option_code_y', 1842)->first()->answer)*(12*30);
-        }        
-
-        @$dias_plazo_cobro2015 = 0;
-        if($answers->where('question_id', 1393)->where('option_code_x', 1858)->where('option_code_y', 1842)->first()->answer == 0){
-            $dias_plazo_cobro2015 = 0;
-        }
-        else{
-            @$dias_plazo_cobro2015 = ($answers->where('question_id', 1390)->where('option_code_x', 1826)->where('option_code_y', 1813)->first()->answer / $answers->where('question_id', 1393)->where('option_code_x', 1858)->where('option_code_y', 1842)->first()->answer)*(12*30);
-        }   
-
-        @$dias_inventario2014 = 0;
-        if($answers->where('question_id', 1393)->where('option_code_x', 1857)->where('option_code_y', 1843)->first()->answer == 0){
-            $dias_inventario2014 = 0;
-        }
-        else{
-            @$dias_inventario2014 = ($answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1814)->first()->answer / $answers->where('question_id', 1393)->where('option_code_x', 1857)->where('option_code_y', 1843)->first()->answer)*(12*30);
-        }   
-
-        @$dias_inventario2015 = 0;
-        if($answers->where('question_id', 1393)->where('option_code_x', 1858)->where('option_code_y', 1843)->first()->answer == 0){
-            $dias_inventario2015 = 0;
-        }
-        else{
-            @$dias_inventario2015 = ($answers->where('question_id', 1390)->where('option_code_x', 1826)->where('option_code_y', 1814)->first()->answer / $answers->where('question_id', 1393)->where('option_code_x', 1858)->where('option_code_y', 1843)->first()->answer)*(12*30);
-        }
-
-        @$dias_plazo_pago2014 = 0;
-        if($answers->where('question_id', 1393)->where('option_code_x', 1857)->where('option_code_y', 1843)->first()->answer == 0){
-            $dias_plazo_pago2014 = 0;
-        }
-        else{
-            @$dias_plazo_pago2014 = ($answers->where('question_id', 1391)->where('option_code_x', 1834)->where('option_code_y', 1828)->first()->answer / $answers->where('question_id', 1393)->where('option_code_x', 1857)->where('option_code_y', 1843)->first()->answer)*(12*30);
-        }        
-
-        @$dias_plazo_pago2015 = 0;
-        if($answers->where('question_id', 1393)->where('option_code_x', 1858)->where('option_code_y', 1843)->first()->answer == 0){
-            $dias_plazo_pago2015 = 0;
-        }
-        else{
-            @$dias_plazo_pago2015 = ($answers->where('question_id', 1391)->where('option_code_x', 1835)->where('option_code_y', 1828)->first()->answer / $answers->where('question_id', 1393)->where('option_code_x', 1858)->where('option_code_y', 1843)->first()->answer)*(12*30);
-        }
-
-        $ciclo_operacional2014 = $dias_plazo_cobro2014 + $dias_inventario2014 - $dias_plazo_pago2014;
-        $ciclo_operacional2015 = $dias_plazo_cobro2015 + $dias_inventario2015 - $dias_plazo_pago2015;
-
-        $financial_reasons->evolucion_ventas2014 = $evolucion_ventas2014*100;
-        $financial_reasons->evolucion_ventas2015 = $evolucion_ventas2015*100;
-        $financial_reasons->evolucion_ebitda2014 = $evolucion_ebitda2014*100;
-        $financial_reasons->evolucion_ebitda2015 = $evolucion_ebitda2015*100;
-        $financial_reasons->capex_ventas2014 = $capex_ventas2014*100;
-        $financial_reasons->capex_ventas2015 = $capex_ventas2015*100;
-        $financial_reasons->roa2014 = $roa2014*100;
-        $financial_reasons->roa2015 = $roa2015*100;
-        $financial_reasons->roe2014 = $roe2014*100;
-        $financial_reasons->roe2015 = $roe2015*100;
-        $financial_reasons->grado_endeudamiento2014 = $grado_endeudamiento2014*100;
-        $financial_reasons->grado_endeudamiento2015 = $grado_endeudamiento2015*100;
-        $financial_reasons->obligaciones_financieras_ventas2014 = $obligaciones_financieras_ventas2014;
-        $financial_reasons->obligaciones_financieras_ventas2015 = $obligaciones_financieras_ventas2015;
-        $financial_reasons->obligaciones_financieras_ebitda2014 = $obligaciones_financieras_ebitda2014;
-        $financial_reasons->obligaciones_financieras_ebitda2015 = $obligaciones_financieras_ebitda2015;
-        $financial_reasons->ebitda_gastos_financieros2014 = $ebitda_gastos_financieros2014;
-        $financial_reasons->ebitda_gastos_financieros2015 = $ebitda_gastos_financieros2015;
-        $financial_reasons->ebitda_gastos_tdcp_gf2014 = $ebitda_gastos_tdcp_gf2014;
-        $financial_reasons->ebitda_gastos_tdcp_gf2015 = $ebitda_gastos_tdcp_gf2015;
-        $financial_reasons->flujo_caja_libre2014 = $flujo_caja_libre2014;
-        $financial_reasons->flujo_caja_libre2015 = $flujo_caja_libre2015;
-        $financial_reasons->dias_plazo_cobro2014 = $dias_plazo_cobro2014;
-        $financial_reasons->dias_plazo_cobro2015 = $dias_plazo_cobro2015;
-        $financial_reasons->dias_inventario2014 = $dias_inventario2014;
-        $financial_reasons->dias_inventario2015 = $dias_inventario2015;
-        $financial_reasons->dias_plazo_pago2014 = $dias_plazo_pago2014;
-        $financial_reasons->dias_plazo_pago2015 = $dias_plazo_pago2015;
-        $financial_reasons->ciclo_operacional2014 = $ciclo_operacional2014;
-        $financial_reasons->ciclo_operacional2015 = $ciclo_operacional2015;
-        return $financial_reasons;
-    }
-
-    public static function getInterpretationFinancialReasons(Collection $answers, $financial_reasons){
-        $interpretation_financial_reasons = new \stdClass();
-            
-        $date = "diciembre de 2015";
-
-        $interpretation_financial_reasons->concepto_interpretacion_evluacion_ventas = "Evolución de Ventas";        
-        if($financial_reasons->evolucion_ventas2015 > 0){
-            $interpretation_financial_reasons->interpretacion_evluacion_ventas = "Para ".$date." existe un crecimiento en ventas del ".number_format($financial_reasons->evolucion_ventas2015,2,'.',',')."%";
-        }
-        else{
-            $interpretation_financial_reasons->interpretacion_evluacion_ventas = "Para ".$date." existe una disminución de las ventas del ".number_format($financial_reasons->evolucion_ventas2015,2,'.',',')."%";
-        }
-        $interpretation_financial_reasons->plan_interpretacion_evluacion_ventas = "OPERATIVO";        
-
-        $interpretation_financial_reasons->concepto_evolucion_ebitda = "Evolución EBITDA";
-        if($financial_reasons->evolucion_ebitda2015 > 0){
-            $interpretation_financial_reasons->interpretacion_evolucion_ebitda = "Para ".$date." existe un crecimiento en el ebitda de ".number_format($financial_reasons->evolucion_ebitda2015,2,'.',',')."%";
-        }
-        else{
-            $interpretation_financial_reasons->interpretacion_evolucion_ebitda = "Para ".$date." existe una disminución del ebitda en ".number_format($financial_reasons->evolucion_ebitda2015,2,'.',',')."%";
-        }        
-        $interpretation_financial_reasons->plan_interpretacion_evolucion_ebitda = "OPERATIVO";
-    
-        $interpretation_financial_reasons->concepto_roa = "ROA";
-        $interpretation_financial_reasons->interpretacion_roa = "Para ".$date." hubo una rentabilidad de ".number_format($financial_reasons->roa2015,2,'.',',')."% con respecto al activo total de la empresa.";
-        $interpretation_financial_reasons->plan_roa = "OPERATIVO";
-        
-        $interpretation_financial_reasons->concepto_roe = "ROE";        
-        $interpretation_financial_reasons->interpretacion_roe = "Para ".$date." hubo una rentabilidad de ".number_format($financial_reasons->roe2015,2,'.',',')."% del patrimonio de la empresa.";
-        $interpretation_financial_reasons->plan_roe = "OPERATIVO";
-
-        $interpretation_financial_reasons->concepto_grado_endeudamiento = "Grado de Endeudamiento (Total Pasivo / Total Activo)";        
-        $interpretation_financial_reasons->interpretacion_grado_endeudamiento = "Para ".$date." el nivel de endeudamiento de la empresa es de ".number_format($financial_reasons->grado_endeudamiento2015,2,'.',',')."%";
-        $interpretation_financial_reasons->plan_grado_endeudamiento = "OPERATIVO";        
-
-        $interpretation_financial_reasons->concepto_obligaciones_financieras_ventas = "Obligaciones Financieras / Ventas";        
-        if($financial_reasons->obligaciones_financieras_ventas2015 > 0){
-            $interpretation_financial_reasons->interpretacion_obligaciones_financieras_ventas = "Para ".$date." las obligaciones financieras representa ".number_format($financial_reasons->obligaciones_financieras_ventas2015,2,'.',',')." veces las ventas";
-        }
-        else{
-            $interpretation_financial_reasons->interpretacion_obligaciones_financieras_ventas = "Para ".$date." las obligaciones financieras son menores en ".number_format($financial_reasons->obligaciones_financieras_ventas2015,2,'.',',')." veces las ventas";
-        }
-        $interpretation_financial_reasons->plan_obligaciones_financieras_ventas = "OPERATIVO";
-        
-        $interpretation_financial_reasons->concepto_obligaciones_financieras_ebitda = "Obligaciones Financieras / EBITDA";        
-        if($financial_reasons->obligaciones_financieras_ebitda2015 > 0){
-            $interpretation_financial_reasons->interpretacion_obligaciones_financieras_ventas = "Para ".$date." las obligaciones financieras representa ".number_format($financial_reasons->obligaciones_financieras_ebitda2015,2,'.',',')." veces el ebitda";
-        }
-        else{
-            $interpretation_financial_reasons->interpretacion_obligaciones_financieras_ebitda = "Para ".$date." las obligaciones financieras son menores en ".number_format($financial_reasons->obligaciones_financieras_ebitda2015,2,'.',',')." veces el ebitda";
-        }
-        $interpretation_financial_reasons->plan_obligaciones_financieras_ebitda = "OPERATIVO";        
-
-        $interpretation_financial_reasons->concepto_ebitda_gf = "Ebitda / Gastos Financieros";        
-        $interpretation_financial_reasons->interpretacion_ebitda_gf = "Para ".$date." el ebitda que atiende la deuda ".number_format($financial_reasons->ebitda_gastos_financieros2015,2,'.',',')." veces";
-        $interpretation_financial_reasons->plan_ebitda_gf = "OPERATIVO";
-        
-        $interpretation_financial_reasons->concepto_ebitda_gf_dt = "Ebitda / (Total Deuda CP + Gastos Financieros)";        
-        $interpretation_financial_reasons->interpretacion_ebitda_gf_dt = "Para ".$date." el ebitda da cobertura a la deuda de corto plazo más sus gastos financieros ".number_format($financial_reasons->ebitda_gastos_tdcp_gf2015,2,'.',',')." veces";
-        $interpretation_financial_reasons->plan_ebitda_gf_dt = "OPERATIVO";
-        
-        $interpretation_financial_reasons->concepto_flujo_caja_libre = "Flujo Caja Libre / Gastos Financieros";        
-        $interpretation_financial_reasons->interpretacion_flujo_caja_libre = "Para ".$date." el flujo de caja para atender la deuda es de ".number_format($financial_reasons->flujo_caja_libre2015,2,'.',',')." veces";
-        $interpretation_financial_reasons->plan_flujo_caja_libre = "OPERATIVO";        
-        
-        $interpretation_financial_reasons->concepto_dias_plazo_cobro = "Días Plazo Cobro (Cartera)";        
-        $interpretation_financial_reasons->interpretacion_dias_plazo_cobro = "Para ".$date." el promedio de días de cobro de la cartera es de ".number_format($financial_reasons->dias_plazo_cobro2015,2,'.',',')." veces";
-        $interpretation_financial_reasons->plan_dias_plazo_cobro = "OPERATIVO";        
-        
-        $interpretation_financial_reasons->concepto_dias_inventario = "Días de Inventarios";        
-        $interpretation_financial_reasons->interpretacion_dias_inventario = "Para ".$date." los días de inventario acumulados son ".number_format($financial_reasons->dias_inventario2015,2,'.',',')." veces";
-        $interpretation_financial_reasons->plan_dias_inventario = "OPERATIVO";        
-        
-        $interpretation_financial_reasons->concepto_dias_plazo_pago = "Días Plazo Pago (Proveedores)";        
-        $interpretation_financial_reasons->interpretacion_dias_plazo_pago = "Para ".$date." el pago promedio de proveedores en días es de ".number_format($financial_reasons->dias_plazo_pago2015,2,'.',',');
-        $interpretation_financial_reasons->plan_dias_plazo_pago = "OPERATIVO";        
-        
-        $interpretation_financial_reasons->concepto_ciclo_operacional = "Ciclo Operacional";        
-        if($financial_reasons->ciclo_operacional2015 < 0){
-            $interpretation_financial_reasons->interpretacion_ciclo_operacional = "Para ".$date." el pago a proveedores está tomando mayor tiempo que la recolección de cartera, indicando mayor liquidez (deseable)";
-        }
-        else{
-            $interpretation_financial_reasons->interpretacion_ciclo_operacional = "Para ".$date." el cobro de cartera toma más tiempo que el pago a proveedores poniéndolo en riesgo de liquidez";
-        }
-        $interpretation_financial_reasons->plan_ciclo_operacional = "OPERATIVO";  
-              
-        return $interpretation_financial_reasons;
-    }
-
-    public static function getResultExportAldea(Collection $arQuestions, $program){
-
-        $object = new \stdClass();
-
-        $query = RegistroFaseUsuario::query();
-        $query->select('registro_fase_usuario.codigo_usuario', 'fecha_registro_fase_usuario', 'hora_registro_fase_usuario', 'registro_fase_usuario.codigo_fase', 'convocatoria.codigo_convocatoria','codigo_orientacion_convocatoria', 'entity.nombre_usuario as nombre_proyecto', 'entity.identificacion_usuario as nit', 'nombre_clase_emprendimiento', 'numero_registro_convocatoria',
-
-        // Person data
-        DB::raw("(CASE person.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN person.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '') ELSE person.nombre_usuario END) as nombre_usuario"),
-        DB::raw("person.correo_electronico as correo_electronico"),
-
-        DB::raw('
-                COALESCE((SELECT puntaje_total_encuesta FROM core.usuario_encuesta
-                        WHERE usuario_encuesta.codigo_encuesta = 49 AND usuario_encuesta.codigo_usuario = registro_fase_usuario.codigo_usuario), 0) AS total_reto1
-            '),
-        DB::raw('
-                COALESCE((SELECT puntaje_total_eval_emprendi  FROM core.resultado_evaluacion_emprendimiento
-                 WHERE resultado_evaluacion_emprendimiento.codigo_evaluacion_emprendimiento = 9 AND resultado_evaluacion_emprendimiento.codigo_estado = 8
-                    AND resultado_evaluacion_emprendimiento.seg_codigo_usuario = registro_fase_usuario.codigo_usuario), 0)AS total_reto1_2
-            ')
-        );
-
-        $query->join('core.fase', 'registro_fase_usuario.codigo_fase', '=', 'fase.codigo_fase');
-
-        // User Program
-        $query->join('seguridad.usuario as entity', 'registro_fase_usuario.codigo_usuario', '=', 'entity.codigo_usuario');
-        $query->join('core.entidad', 'entity.codigo_usuario', '=', 'entidad.codigo_usuario');
-
-        $query->join('seguridad.usuario as person', 'entidad.seg_codigo_usuario', '=', 'person.codigo_usuario');
-        $query->leftJoin('core.persona', 'person.codigo_usuario', '=', 'persona.codigo_usuario');
-
-        $query->join('core.convocatoria', 'fase.codigo_convocatoria', '=', 'convocatoria.codigo_convocatoria');
-
-        $query->join('core.convocatoria_institucion', function($join) {
-            $join->on('convocatoria.codigo_convocatoria', '=', 'convocatoria_institucion.codigo_convocatoria')
-                ->where('convocatoria_institucion.codigo_institucion', '=', session('institution')->codigo_institucion)
-                ->where('convocatoria_institucion.codigo_estado', '=', Estado::getState('active'));
-        });
-
-        $query->join('core.clase_emprendimiento_insti', 'entidad.codigo_clase_empre_insti', '=', 'clase_emprendimiento_insti.codigo_clase_empre_insti');
-        $query->join('core.clase_emprendimiento', 'clase_emprendimiento_insti.codigo_clase_emprendimiento', '=', 'clase_emprendimiento.codigo_clase_emprendimiento');
-        $query->join('core.registro_convocatoria', 'registro_fase_usuario.codigo_registro_convocatoria', '=', 'registro_convocatoria.codigo_registro_convocatoria');
-
-        $query-> where('convocatoria.codigo_convocatoria', $program->codigo_convocatoria);
-        if(Input::has('email')){
-            $email = Input::get('email');
-            $query->whereRaw("trim(lower(person.correo_electronico)) = trim(lower('{$email}'))");
-        }
-
-        if(Input::has('fecha_inicio')){
-            $query->whereBetween('fecha_registro_fase_usuario',[Input::get('fecha_inicio'), Input::get('fecha_fin')]);
-        }
-
-        if(Input::has('visualizacion')){
-            $query->where('registro_fase_usuario.visualizacion_usuario', '=', Input::get('visualizacion'));
-        }
-
-        if(Input::has('phase') && Input::get('phase') != Fase::getIdPhase('general')) {
-            $query->where('registro_fase_usuario.codigo_fase', '=', Input::get('phase'));
-        }
-
-        if(Input::has('emprendimiento')) {
-            $query->whereRaw("entity.nombre_usuario ilike '%".Input::get('emprendimiento')."%'");
-        }
-
-        if(Input::has('number_register') ){
-            $query->where('registro_convocatoria.numero_registro_convocatoria', '=', Input::get('number_register'));
-        }
-
-        if(Input::has('sortby') && Input::has('scoring') )
-        {
-            $sortby = Input::get('sortby');
-            $scoring = Input::get('scoring');
-            $query->whereRaw("
-                (CASE fase.codigo_fase
-                    WHEN 134
-                        THEN (
-                            COALESCE((SELECT puntaje_total_encuesta FROM core.usuario_encuesta
-                            WHERE usuario_encuesta.codigo_encuesta = 49 AND usuario_encuesta.codigo_usuario = registro_fase_usuario.codigo_usuario), 0)
-                        )
-                    ELSE (
-                        COALESCE((SELECT puntaje_total_eval_emprendi FROM core.resultado_evaluacion_emprendimiento
-                            WHERE resultado_evaluacion_emprendimiento.codigo_evaluacion_emprendimiento = 9 AND resultado_evaluacion_emprendimiento.codigo_estado = 8
-                            AND resultado_evaluacion_emprendimiento.seg_codigo_usuario = registro_fase_usuario.codigo_usuario), 0)
-                        )
-                END)$sortby $scoring");
-        }
-
-        if(Input::has('sortby_2') && Input::has('scoring_2') )
-        {
-            $sortby_2 = Input::get('sortby_2');
-            $scoring_2 = Input::get('scoring_2');
-            $query->whereRaw("
-                (CASE fase.codigo_fase
-                    WHEN 134
-                        THEN (
-                            COALESCE((SELECT puntaje_total_encuesta FROM core.usuario_encuesta
-                            WHERE usuario_encuesta.codigo_encuesta = 49 AND usuario_encuesta.codigo_usuario = registro_fase_usuario.codigo_usuario), 0)
-                        )
-                    ELSE (
-                        COALESCE((SELECT puntaje_total_eval_emprendi FROM core.resultado_evaluacion_emprendimiento
-                            WHERE resultado_evaluacion_emprendimiento.codigo_evaluacion_emprendimiento = 9 AND resultado_evaluacion_emprendimiento.codigo_estado = 8
-                            AND resultado_evaluacion_emprendimiento.seg_codigo_usuario = registro_fase_usuario.codigo_usuario), 0)
-                        )
-                END)$sortby_2 $scoring_2");
-        }
-
-        $query-> where('registro_fase_usuario.codigo_estado', Estado::getState('active'));
-        $query-> where('convocatoria.codigo_estado', Estado::getState('active'));
-        $query->orderBy('numero_registro_convocatoria','asc');
-        $usuarios = $query->get();
-        // Prepare header
-        $matriz = [];
-        $header = [];
-        $header[] = 'Aplicación';
-        $header[] = 'Email';
-        $header[] = 'Usuario';
-        $header[] = 'Proyecto / Empresa';
-        $header[] = 'Tipo';
-        $header[] = 'Nit';
-        $header[] = 'Fecha registro';
-
-        foreach ($arQuestions as $question) {
-            if(!in_array($question->tipo_campo_pregunta, [6, 7])) {
-
-                switch ($question->tipo_pregunta_encuesta) {
-
-                    case PreguntaEncuesta::getType('open'):
-                        $header[] = strip_tags($question->texto_pregunta_encuesta);
-                        // Tipo ciudad
-                        if($question->tipo_campo_pregunta == 5){
-                            $header[] = 'Departamento';
-                        }
-                    break;
-
-                    case PreguntaEncuesta::getType('single'):
-                        $header[] = strip_tags($question->texto_pregunta_encuesta);
-                        if($question->puntaje_pregunta_encuesta) {
-                            $header[] = 'Puntaje';
-                        }
-
-                    break;
-
-                    case PreguntaEncuesta::getType('matriz'):
-
-                        // Choices closed questions
-                        $matriz["{$question->codigo_pregunta_encuesta}_x"] = OpcionPreguntaEncuesta::select('opcion_encuesta.*')
-                            ->join('core.pregunta_encuesta', 'opcion_encuesta.codigo_pregunta_encuesta', '=', 'pregunta_encuesta.codigo_pregunta_encuesta')
-                            ->join('core.encuesta', 'pregunta_encuesta.codigo_encuesta', '=', 'encuesta.codigo_encuesta')
-                            ->where('encuesta.codigo_encuesta', $question->codigo_encuesta)
-                            ->where('pregunta_encuesta.codigo_pregunta_encuesta', $question->codigo_pregunta_encuesta)
-                            ->where('eje_opcion', OpcionPreguntaEncuesta::getAxis('x'))
-                            ->where('opcion_encuesta.codigo_estado', Estado::getState('active'))
-                            ->orderBy('orden_opcion_encuesta', 'asc')
-                            ->orderBy('codigo_opcion_encuesta', 'asc')
-                            ->get();
-
-                        $matriz["{$question->codigo_pregunta_encuesta}_y"] = OpcionPreguntaEncuesta::select('opcion_encuesta.*')
-                            ->join('core.pregunta_encuesta', 'opcion_encuesta.codigo_pregunta_encuesta', '=', 'pregunta_encuesta.codigo_pregunta_encuesta')
-                            ->join('core.encuesta', 'pregunta_encuesta.codigo_encuesta', '=', 'encuesta.codigo_encuesta')
-                            ->where('encuesta.codigo_encuesta', $question->codigo_encuesta)
-                            ->where('pregunta_encuesta.codigo_pregunta_encuesta', $question->codigo_pregunta_encuesta)
-                            ->where('eje_opcion', OpcionPreguntaEncuesta::getAxis('y'))
-                            ->where('opcion_encuesta.codigo_estado', Estado::getState('active'))
-                            ->orderBy('orden_opcion_encuesta', 'asc')
-                            ->orderBy('codigo_opcion_encuesta', 'asc')
-                            ->get();
-
-                        if($matriz["{$question->codigo_pregunta_encuesta}_x"]->count() > 0) {
-                            foreach ($matriz["{$question->codigo_pregunta_encuesta}_x"] as $choice) {
-                               foreach ($matriz["{$question->codigo_pregunta_encuesta}_y"] as $choicey) {
-                                    $header[] = strip_tags("{$question->texto_pregunta_encuesta} {$choice->texto_opcion_encuesta} {$choicey->texto_opcion_encuesta}");
-                                }
-                            }
-                        }
-                    break;
-
-                    default:
-                        $header[] = strip_tags($question->texto_pregunta_encuesta);
-                    break;
-                }
-            }
-        }
-
-        $header[] ="Puntaje primer reto";
-        $header[] ="Puntaje reto 1.2";
-
-        // Preparar Respuestas
-        $query = RespuestaEncuesta::query();
-        $query->select('texto_opcion_encuesta','puntaje_opcion_encuesta','pregunta_encuesta.codigo_pregunta_encuesta', 'respuesta_encuesta.texto_respuesta_encuesta', 'respuesta_encuesta.codigo_opcion_encuesta', 'respuesta_encuesta.cor_codigo_opcion_encuesta', 'respuesta_encuesta.codigo_usuario', 'tipo_pregunta_encuesta');
-        $query->join('core.pregunta_encuesta', 'respuesta_encuesta.codigo_pregunta_encuesta', '=', 'pregunta_encuesta.codigo_pregunta_encuesta');
-        $query->leftjoin('core.opcion_encuesta','respuesta_encuesta.codigo_opcion_encuesta','=','opcion_encuesta.codigo_opcion_encuesta');
-        $query->where('pregunta_encuesta.codigo_encuesta', $question->codigo_encuesta);
-        $query->whereIn('respuesta_encuesta.codigo_usuario', $usuarios->pluck('codigo_usuario')->all());
-        $query->where('respuesta_encuesta.codigo_estado', Estado::getState('active'));
-        $allAnswers = $query->get();
-
-        $answers = [];
-        foreach ($allAnswers as $answer) {
-            switch ($answer->tipo_pregunta_encuesta) {
-                case PreguntaEncuesta::getType('open'):
-                    $answers["{$answer->codigo_usuario}_{$answer->codigo_pregunta_encuesta}"] = $answer;
-                break;
-
-                case PreguntaEncuesta::getType('single'):
-                    $answers["{$answer->codigo_usuario}_{$answer->codigo_pregunta_encuesta}"] = $answer;
-                break;
-
-                case PreguntaEncuesta::getType('multiple'):
-                    $answers["{$answer->codigo_usuario}_{$answer->codigo_pregunta_encuesta}"][$answer->codigo_opcion_encuesta] = $answer;
-                break;
-
-                case PreguntaEncuesta::getType('upload'):
-                    $answers["{$answer->codigo_usuario}_{$answer->codigo_pregunta_encuesta}"] = $answer;
-                break;
-
-                case PreguntaEncuesta::getType('matriz'):
-                    $answers["{$answer->codigo_usuario}_{$answer->codigo_pregunta_encuesta}_x{$answer->cor_codigo_opcion_encuesta}_y{$answer->codigo_opcion_encuesta}"] = $answer;
-                break;
-            }
-        }
-
-        $cities = [];
-        $citys = Ciudad::select('ciudad.*')->where('ciudad.codigo_estado', Estado::getState('active'))->get();
-        foreach ($citys as $city) {
-             $cities["{$city->codigo_ciudad}"] = $city;
-        }
-        // Preparar sectores
-        $sectors = SectorInteres::lists('nombre_sector_interes', 'codigo_sector_interes')->toArray();
-
-        // Preparar Nivel de educación
-        $levels = NivelEducacion::lists('nombre_nivel_educacion', 'codigo_nivel_educacion')->toArray();
-
-        $item = 1;
-        $data = collect([]);
-        foreach ($usuarios as $usuario)
-        {
-            unset($record);
-            $record[] = $usuario->numero_registro_convocatoria;
-            $record[] = $usuario->correo_electronico;
-            $record[] = $usuario->nombre_usuario;
-            $record[] = $usuario->nombre_proyecto;
-            $record[] = $usuario->nombre_clase_emprendimiento;
-            $record[] = $usuario->nit;
-            $record[] = $usuario->fecha_registro_fase_usuario.' '.$usuario->hora_registro_fase_usuario;
-
-            // Questions Survey
-            foreach ($arQuestions as $question)
-            {
-                if(!in_array($question->tipo_campo_pregunta, [TipoCampoPregunta::getTypeQuestion('password'),TipoCampoPregunta::getTypeQuestion('terms_conditions')]))
-                {
-                    switch ($question->tipo_pregunta_encuesta)
-                    {
-                        case PreguntaEncuesta::getType('open'):
-
-                            $respuesta = '';
-                            $key = "{$usuario->codigo_usuario}_{$question->codigo_pregunta_encuesta}";
-                            $answer = isset($answers[$key]) ? $answers[$key] : '';
-                            if($answer instanceof RespuestaEncuesta){
-                                $respuesta = $answer->texto_respuesta_encuesta;
-                            }
-                            // Tipo ciudad
-                            if($question->tipo_campo_pregunta == TipoCampoPregunta::getTypeQuestion('municipality')){
-                                $key = "{$answer->texto_respuesta_encuesta}";
-                                $city = isset($cities[$key]) ? $cities[$key] : '';
-                                if($city instanceof Ciudad){
-                                    $respuesta = $city->distrito_ciudad;
-                                    $record[] = $city->nombre_ciudad;
-                                }
-                            }
-                            // Tipo Sector interes
-                            if($question->tipo_campo_pregunta == TipoCampoPregunta::getTypeQuestion('ciiu')){
-                                $respuesta = isset($sectors[$answer->texto_respuesta_encuesta]) ? $sectors[$answer->texto_respuesta_encuesta] : '';
-                            }
-                            // Tipo nivel educación
-                            if($question->tipo_campo_pregunta == TipoCampoPregunta::getTypeQuestion('level_study')){
-                                $respuesta = isset($levels[$answer->texto_respuesta_encuesta]) ? $levels[$answer->texto_respuesta_encuesta] : '';
-                            }
-                            $record[] = $respuesta;
-                        break;
-
-                        case PreguntaEncuesta::getType('single'):
-
-                            $respuesta = '';
-                            $key = "{$usuario->codigo_usuario}_{$question->codigo_pregunta_encuesta}";
-                            $answer = isset($answers[$key]) ? $answers[$key] : '';
-                            if($answer instanceof RespuestaEncuesta){
-                                $respuesta = $answer->texto_opcion_encuesta;
-                            }
-                            $record[] = $respuesta;
-                            if($question->puntaje_pregunta_encuesta) {
-                                $puntajeOpcion = "";
-                                if($answer instanceof RespuestaEncuesta) {
-                                    $puntajeOpcion = $answer->puntaje_opcion_encuesta;
-                                }
-                                $record[] = $puntajeOpcion;
-                            }
-
-                        break;
-
-                        case PreguntaEncuesta::getType('multiple'):
-                            $respuesta = '';
-                            $key = "{$usuario->codigo_usuario}_{$question->codigo_pregunta_encuesta}";
-                            $answerop = isset($answers[$key]) ? $answers[$key] : [];
-                            foreach ($answerop as $option) {
-                                if($option instanceof RespuestaEncuesta){
-                                    $respuesta.= "{$option->texto_opcion_encuesta} ";
-                                }
-                            }
-                            $record[] = $respuesta;
-                        break;
-
-                        case PreguntaEncuesta::getType('upload'):
-                            $respuesta = '';
-                            $key = "{$usuario->codigo_usuario}_{$question->codigo_pregunta_encuesta}";
-                            $answer = isset($answers[$key]) ? $answers[$key] : '';
-                            if($answer instanceof RespuestaEncuesta){
-                                $respuesta = $answer->texto_respuesta_encuesta;
-                            }
-                            $record[] = $respuesta;
-                        break;
-
-                        case PreguntaEncuesta::getType('matriz'):
-
-                            if($matriz["{$question->codigo_pregunta_encuesta}_x"]->count() > 0) {
-                                foreach ($matriz["{$question->codigo_pregunta_encuesta}_x"] as $choice) {
-                                   foreach ($matriz["{$question->codigo_pregunta_encuesta}_y"] as $choicey) {
-                                        $respuesta = '';
-                                        $key = "{$usuario->codigo_usuario}_{$question->codigo_pregunta_encuesta}_x{$choice->codigo_opcion_encuesta}_y{$choicey->codigo_opcion_encuesta}";
-                                        $answer = isset($answers[$key]) ? $answers[$key] : '';
-                                        if($answer instanceof RespuestaEncuesta){
-                                            $respuesta = $answer->texto_respuesta_encuesta;
-                                        }
-                                        $record[] = $respuesta;
-                                    }
-                                }
-                            }
-                        break;
-                    }
-                }
-            }
-            $record[] = $usuario->total_reto1;
-            $record[] = $usuario->total_reto1_2;
-            $data[] = $record;
-        }    
-        $object->headers = $header;
-        $object->data = $data;
-
-        return $object;
-    }
+	public static $challenge_reto1 = 113;
+	// public static $collectJury = collect([157400, 81952, 154947, 168384, 162998]);
+
+	public static function getResultScoreAdminManagement(Collection $answers)
+	{
+
+		$result = new \stdClass();
+		$score_admin_management = $answers->where('question_id', 1261)->first()->score_option+$answers->where('question_id', 1262)->first()->score_option+$answers->where('question_id', 1263)->first()->score_option+$answers->where('question_id', 1264)->first()->score_option;
+		$texto_respuesta = "";
+		if($score_admin_management<8){
+			$texto_respuesta = "<p>Para el crecimiento de una compañía es muy importante definir un norte claro y una meta de hacia donde quiere llevar su empresa, el cual debe ser comunicado e interiorizado por cada uno de los colaboradores de la compañía.</p><p>Estar en contacto con sus clientes permanentemente es primordial, para identificar que les “duele” y como el producto o servicio desarrollado por su empresa ayuda a resolver ese dolor,  preparare un discurso de su propuesta de valor, claro y contundente, que le permita explicarle a sus clientes por qué deben comprarle su producto o servicio y no el de la competencia. Fortalecer esta área de la compañía le permitirá aprovechar de mejor manera las oportunidades y amenazas que constantemente influirán en el desempeño de su compañía.</p>";
+		}
+		else if($score_admin_management<16){
+			$texto_respuesta = "<p>Es importante revisar las metas de crecimiento de mediano plazo de su empresa, teniendo en cuenta  el diferencial, el potencial de mercado, y la retroalimentación que realizan los clientes de su producto o servicio.</p><p>Fortalecer constantemente esta área de la compañía le permitirá aprovechar de mejor manera las oportunidades y amenazas que constantemente influirán en el desempeño de su compañía.</p>";
+		}
+		else{
+			$texto_respuesta = "<p>Su empresa tiene claramente definido el norte y las metas a alcanzar en el mediano plazo, es importante asegurarse que este norte y las metas sean conocidas y acogidas por cada uno de los colaboradores de su empresa, que cada uno de ellos se sienta identificado con la razón de ser de la compañía, y  que este sentido de pertenencia se trasmita a sus clientes y aliados.</p><p>Es primordial seguir fortaleciendo las relaciones con sus clientes, pues ellos son la fuente de potenciales mejoras a sus productos y servicios actuales, y junto con información del entorno ofrecerán insumos para desarrollar nuevos productos o servicios.</p>";
+		}
+		$result->texto_respuesta = $texto_respuesta;
+		$result->score = round($score_admin_management/4);
+		$result->title = "Gestión Administrativa";
+		return $result;
+	}
+
+	public static function getResultScoreHumanManagement(Collection $answers)
+	{
+		$result = new \stdClass();
+		$score_human_management = $answers->where('question_id', 1265)->first()->score_option+$answers->where('question_id', 1266)->first()->score_option+$answers->where('question_id', 1267)->first()->score_option+$answers->where('question_id', 1268)->first()->score_option;
+		$texto_respuesta = "";
+		if($score_human_management<8){
+			$texto_respuesta = "<p>La empresa cuenta con oportunidades de crecer y ser mas competitiva en el mercado si empieza a innovar en su interior, estas innovaciones puede ser enfocadas en productos/servicios, procesos o modelo de negocio. Es importante que, en primera medida, la compañía establezca mecanismos para que los colaboradores planteen sus ideas; y procesos para evaluar, seleccionar y ejecutar las ideas con mayor potencial, y de esta manera comenzar a crear una cultura innovadora dentro la compañía.</p><p>Para esto es primordial ejecutar acciones encaminadas a fortalecer el desarrollo del capital humano de la empresa, en pro de un mayor sentido de pertenencia, una mayor motivación y un clima laboral optimo para el libre desarrollo profesional.</p>";
+		}
+		else if($score_human_management<16){
+			$texto_respuesta = "La empresa cuenta con oportunidades de crecer y ser mas competitiva en el mercado si fortalece la innovación en su interior, estas innovaciones puede ser enfocadas en productos, procesos o modelo de negocio. Es importante acelerar las acciones que están implementando para fortalecer el desarrollo del capital humano de la empresa, y hacer de las innovaciones una realidad en la compañía.";
+		}
+		else{
+			$texto_respuesta = "La empresa ya implementa innovaciones al interior de la compañía, es recomendable que fortalezcan su articulación con el ecosistema de innovación y emprendimiento, y se apalanquen en instrumentos de fomento a la Ciencia, tecnología e innovación, lo cual les permitirá acelerar este proceso innovador y mantenerse a la vanguardia en su industria.";
+		}
+		$result->texto_respuesta = $texto_respuesta;
+		$result->score = round($score_human_management/4);
+		$result->title = "Gestión humana y cultura de la innovación";
+		return $result;
+	}
+
+	public static function getResultScoreFinancialManagement(Collection $answers)
+	{
+		$result = new \stdClass();
+		$score_financial_management = $answers->where('question_id', 1269)->first()->score_option+$answers->where('question_id', 1270)->first()->score_option+$answers->where('question_id', 1271)->first()->score_option+$answers->where('question_id', 1272)->first()->score_option;
+		$texto_respuesta = "";
+		if($score_financial_management<8){
+			$texto_respuesta = "<p>Es primordial que siempre la compañía maneje cuentas separadas de las cuentas personales de sus dueños, pues esto le permite conocer,  analizar y tomar los correctivos necesarios para tener una buena salud financiera de la empresa.</p><p>Es importante implementar un mecanismo financiero en su empresa que le permita identificar de manera clara cuáles son sus ingresos, costos  y gastos,  para establecer si su negocio es rentable o no, es decir, saber si está perdiendo o ganando dinero.</p><p>Es recomendable construir estados financieros como balance, estado de resultados y flujo de caja, los cuales le permitirán organizar la información financiera de su empresa de manera periódica para tomar decisiones estratégicas e inteligentes que lo lleven al crecimiento económico de su empresa.</p>";
+		}
+		else if($score_financial_management<16){
+			$texto_respuesta = "<p>La organización de la información financiera en una empresa es un factor determinante para el funcionamiento de la misma, llevar un control diario de los costos, gastos, ingresos  es imprescindible para estar al tanto de todas las transacciones y poder solventar de forma rápida los problemas de liquidez que puedan darse durante la operación de la empresa.</p><p>Es recomendable implementar al interior de su empresa procedimientos, normas o políticas para el manejo de las diferentes transacciones como: compras, ventas, entradas y salidas de caja, pagos, etc.; esto le permitirá mantener unificada la información.</p>";
+		}
+		else{
+			$texto_respuesta = "Su empresa cuenta con una organización financiera que le permite estar al tanto de las transacciones realizadas por su empresa, se recomienda hacer una revisión y comparación periódica de estos y utilizar y analizar  indicadores  que le permitan determinar el estado de su empresa en términos de crecimiento,  liquidez, eficiencia, desempeño, productividad, entre otros. Se recomienda hacer una revisión periódica de los indicadores financieros para medir la efectividad de sus acciones en el mercado y de su negocio en el tiempo.";
+		}
+		$result->texto_respuesta = $texto_respuesta;
+		$result->score = round($score_financial_management/4);
+		$result->title = "Gestión Financiera";
+		return $result;
+	}
+
+	public static function getResultScoreCommercialManagement(Collection $answers)
+	{
+		$result = new \stdClass();
+		$score_comercial_management = $answers->where('question_id', 1273)->first()->score_option+$answers->where('question_id', 1274)->first()->score_option+$answers->where('question_id', 1275)->first()->score_option+$answers->where('question_id', 1276)->first()->score_option;
+		$texto_respuesta = "";
+		if($score_comercial_management<8){
+			$texto_respuesta = "<p>Su empresa debe concentrar esfuerzos en definir e identificar con claridad a su cliente, sus necesidades, sus gustos y sus patrones de comportamiento, de manera que pueda garantizar que su oferta de productos y/o servicios es adecuada para su cliente objetivo. Una vez usted conoce a su cliente, es importante diseñar estrategias adecuadas para encontrar los canales para poder llegar a él y de ésta manera aumentar la probabilidad de incrementar  sus ventas.</p><p>Es importante  estar en constante contacto con su cliente validando que sus productos y/o servicios sean adecuados para él, pues es por éste que su compañía se mantiene en el mercado.</p>";
+		}
+		else if($score_comercial_management<16){
+			$texto_respuesta = "La empresa debe fortalecer su estrategia  para llegar a sus clientes, utilizando los canales óptimos y manteniendo un diferencial claro de sus productos y/o servicios frente a los de su competencia. Es importante  estar en constante contacto con su cliente validando que sus productos y/o servicios sean adecuados para él, pues es por éste que su compañía se mantiene en el mercado.";
+		}
+		else{
+			$texto_respuesta = "Su empresa se encuentra en un nivel óptimo en el  área de mercadeo y ventas dado que tiene plenamente identificado a su cliente objetivo y su diferencial vs la competencia. No obstante, es importante que la empresa alimente el deseo de ser la número uno en el mercado que atiende, para lo cual se le recomienda que desarrolle plan de expansión de mercado, en dónde contemple nuevos nichos de mercado, posibilidades de internacionalización y su potencial de desarrollar nuevos productos y/o servicios.";
+		}
+		$result->texto_respuesta = $texto_respuesta;
+		$result->score = round($score_comercial_management/4);
+		$result->title = "Gestión Comercial";
+		return $result;
+	}
+
+	public static function getResultScoreProductionManagement(Collection $answers)
+	{
+		$result = new \stdClass();
+		$score_production_management = $answers->where('question_id', 1277)->first()->score_option+$answers->where('question_id', 1278)->first()->score_option+$answers->where('question_id', 1279)->first()->score_option+$answers->where('question_id', 1280)->first()->score_option;
+		$texto_respuesta = "";
+		if($score_production_management<8){
+			$texto_respuesta = "<p>La empresa debe conocer en detalle cómo calcular los precios de venta de sus productos y servicios, partiendo del calculo de los costos y gastos de producción como pueden ser las materias primas, mano de obra, infraestructura, entre otros; y la rentabilidad que esperan obtener, sin dejar de lado que esta información debe ser contrastada con los precios de mercado y de la competencia.</p><p>El ciclo productivo y la capacidad instalada de la compañía debe ser estimada adecuadamente por la empresa, pues esta información es útil para gestionar mejoras que le permitan capturar eficiencias de producción que redunden en una mayor productividad.</p>";
+		}
+		else if($score_production_management<16){
+			$texto_respuesta = "La empresa debe identificar oportunidades de mejora dentro de su proceso productivo que le permitan  ser más eficiente y alcanzar las metas futuras de la compañia,  partiendo del conocimiento de los precios de venta de sus productos y servicios, así como del cumplimiento de la normatividad vigente.";
+		}
+		else{
+			$texto_respuesta = "<p>Su empresa se encuentra en un nivel óptimo en el área de producción, puesto que tiene plenamente definido un proceso de calculo de precio de venta de sus productos y servicios, determinada su capacidad instalada, y cumple con la normatividad vigente.</p><p>Es importante, gestionar una comunicación eficiente entre las áreas de mercadeo y la de producción para incorporar mejora a sus procesos de cara a la satisfacción de los clientes.</p>";
+		}
+		$result->texto_respuesta = $texto_respuesta;
+		$result->score = round($score_production_management/4);
+		$result->title = "Gestión de la producción";
+		return $result;
+	}
+
+	public static function getCashFlow(Collection $answers){
+		$cash_flow = new \stdClass();
+
+		@$disminucion_cartera2014 = $answers->where('question_id', 1390)->where('option_code_x', 1824)->where('option_code_y', 1813)->first()->answer - $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1813)->first()->answer;
+		@$disminucion_cartera2015 = $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1813)->first()->answer - $answers->where('question_id', 1390)->where('option_code_x', 1826)->where('option_code_y', 1813)->first()->answer;
+
+		@$disminucion_inventarios2014 = $answers->where('question_id', 1390)->where('option_code_x', 1824)->where('option_code_y', 1814)->first()->answer - $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1814)->first()->answer;
+		@$disminucion_inventarios2015 = $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1814)->first()->answer - $answers->where('question_id', 1390)->where('option_code_x', 1826)->where('option_code_y', 1814)->first()->answer;
+
+		@$disminucion_otros_activos_corrientes2014 = $answers->where('question_id', 1390)->where('option_code_x', 1824)->where('option_code_y', 1815)->first()->answer - $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1815)->first()->answer;
+		@$disminucion_otros_activos_corrientes2015 = $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1815)->first()->answer - $answers->where('question_id', 1390)->where('option_code_x', 1826)->where('option_code_y', 1815)->first()->answer;
+
+		@$disminucion_proveedores2014 = $answers->where('question_id', 1391)->where('option_code_x', 1834)->where('option_code_y', 1828)->first()->answer - $answers->where('question_id', 1391)->where('option_code_x', 1833)->where('option_code_y', 1828)->first()->answer;
+		@$disminucion_proveedores2015 = $answers->where('question_id', 1391)->where('option_code_x', 1835)->where('option_code_y', 1828)->first()->answer - $answers->where('question_id', 1391)->where('option_code_x', 1834)->where('option_code_y', 1828)->first()->answer;
+
+		@$disminucion_otros_pasivos_corrientes2014 = $answers->where('question_id', 1391)->where('option_code_x', 1834)->where('option_code_y', 1830)->first()->answer - $answers->where('question_id', 1391)->where('option_code_x', 1833)->where('option_code_y', 1830)->first()->answer;
+		@$disminucion_otros_pasivos_corrientes2015 = $answers->where('question_id', 1391)->where('option_code_x', 1835)->where('option_code_y', 1830)->first()->answer - $answers->where('question_id', 1391)->where('option_code_x', 1834)->where('option_code_y', 1830)->first()->answer;
+
+		@$inversion_capital_trabajo2014 = $disminucion_cartera2014 + $disminucion_inventarios2014 + $disminucion_otros_activos_corrientes2014 + $disminucion_proveedores2014 + $disminucion_otros_pasivos_corrientes2014;
+		@$inversion_capital_trabajo2015 = $disminucion_cartera2015 + $disminucion_inventarios2015 + $disminucion_otros_activos_corrientes2015 + $disminucion_proveedores2015 + $disminucion_otros_pasivos_corrientes2015;
+
+		@$impuestos2014 = $answers->where('question_id', 1391)->where('option_code_x', 1834)->where('option_code_y', 1829)->first()->answer - $answers->where('question_id', 1391)->where('option_code_x', 1833)->where('option_code_y', 1829)->first()->answer - $answers->where('question_id', 1393)->where('option_code_x', 1857)->where('option_code_y', 1855)->first()->answer;
+		@$impuestos2015 = $answers->where('question_id', 1391)->where('option_code_x', 1835)->where('option_code_y', 1829)->first()->answer - $answers->where('question_id', 1391)->where('option_code_x', 1834)->where('option_code_y', 1829)->first()->answer - $answers->where('question_id', 1393)->where('option_code_x', 1858)->where('option_code_y', 1855)->first()->answer;
+
+		@$efectivo_neto_operacional2014 = $answers->where('question_id', 1393)->where('option_code_x', 1857)->where('option_code_y', 1934)->first()->answer + $inversion_capital_trabajo2014 + $impuestos2014;
+		@$efectivo_neto_operacional2015 = $answers->where('question_id', 1393)->where('option_code_x', 1858)->where('option_code_y', 1934)->first()->answer + $inversion_capital_trabajo2015 + $impuestos2015;
+
+		@$ventas_activos_fijos_2014 = $answers->where('question_id', 1390)->where('option_code_x', 1824)->where('option_code_y', 1820)->first()->answer - $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1820)->first()->answer;
+		@$ventas_activos_fijos_2015 = $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1820)->first()->answer - $answers->where('question_id', 1390)->where('option_code_x', 1826)->where('option_code_y', 1820)->first()->answer;
+
+		@$disminuciones_inversiones_permanentes2014 = $answers->where('question_id', 1390)->where('option_code_x', 1824)->where('option_code_y', 1819)->first()->answer - $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1819)->first()->answer;
+		@$disminuciones_inversiones_permanentes2015 = $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1819)->first()->answer - $answers->where('question_id', 1390)->where('option_code_x', 1826)->where('option_code_y', 1819)->first()->answer;
+
+		@$disminuciones_activos_diferidos2014 = $answers->where('question_id', 1390)->where('option_code_x', 1824)->where('option_code_y', 1817)->first()->answer - $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1817)->first()->answer;
+		@$disminuciones_activos_diferidos2015 = $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1817)->first()->answer - $answers->where('question_id', 1390)->where('option_code_x', 1826)->where('option_code_y', 1817)->first()->answer;
+
+		@$efectivo_neto_actividdes_inversion2014 = $ventas_activos_fijos_2014+$disminuciones_inversiones_permanentes2014+$disminuciones_activos_diferidos2014;
+		@$efectivo_neto_actividdes_inversion2015 = $ventas_activos_fijos_2015+$disminuciones_inversiones_permanentes2015+$disminuciones_activos_diferidos2015;
+
+		@$flujo_caja_libre2014 = $efectivo_neto_operacional2014 + $efectivo_neto_actividdes_inversion2014;
+		@$flujo_caja_libre2015 = $efectivo_neto_operacional2015 + $efectivo_neto_actividdes_inversion2015;
+
+		@$gastos_financieros2014 = $answers->where('question_id', 1393)->where('option_code_x', 1857)->where('option_code_y', 1849)->first()->answer * -1;
+		@$gastos_financieros2015 = $answers->where('question_id', 1393)->where('option_code_x', 1858)->where('option_code_y', 1849)->first()->answer * -1;
+
+		@$amortizacion_bancos_bonos_cp2014 = $answers->where('question_id', 1391)->where('option_code_x', 1834)->where('option_code_y', 1827)->first()->answer - $answers->where('question_id', 1391)->where('option_code_x', 1833)->where('option_code_y', 1827)->first()->answer;
+		@$amortizacion_bancos_bonos_cp2015 = $answers->where('question_id', 1391)->where('option_code_x', 1835)->where('option_code_y', 1827)->first()->answer - $answers->where('question_id', 1391)->where('option_code_x', 1834)->where('option_code_y', 1827)->first()->answer;
+
+		@$amortizacion_bancos_bonos_lp2014 = $answers->where('question_id', 1391)->where('option_code_x', 1834)->where('option_code_y', 1831)->first()->answer - $answers->where('question_id', 1391)->where('option_code_x', 1833)->where('option_code_y', 1831)->first()->answer;
+		@$amortizacion_bancos_bonos_lp2015 = $answers->where('question_id', 1391)->where('option_code_x', 1835)->where('option_code_y', 1831)->first()->answer - $answers->where('question_id', 1391)->where('option_code_x', 1834)->where('option_code_y', 1831)->first()->answer;
+
+		$efectivo_neto_actividades_financiacion2014 = $gastos_financieros2014 + $amortizacion_bancos_bonos_cp2014 + $amortizacion_bancos_bonos_lp2014;
+		$efectivo_neto_actividades_financiacion2015 = $gastos_financieros2015 + $amortizacion_bancos_bonos_cp2015 + $amortizacion_bancos_bonos_lp2015;
+
+		$flujo_caja_libre_despues_financiacion2014 = $flujo_caja_libre2014 + $efectivo_neto_actividades_financiacion2014;
+		$flujo_caja_libre_despues_financiacion2015 = $flujo_caja_libre2015 + $efectivo_neto_actividades_financiacion2015;
+
+
+		$cash_flow->disminucion_cartera2014 = $disminucion_cartera2014;
+		$cash_flow->disminucion_cartera2015 = $disminucion_cartera2015;
+		$cash_flow->disminucion_inventarios2014 = $disminucion_inventarios2014;
+		$cash_flow->disminucion_inventarios2015 = $disminucion_inventarios2015;
+		$cash_flow->disminucion_otros_activos_corrientes2014 = $disminucion_otros_activos_corrientes2014;
+		$cash_flow->disminucion_otros_activos_corrientes2015 = $disminucion_otros_activos_corrientes2015;
+		$cash_flow->disminucion_proveedores2014 = $disminucion_proveedores2014;
+		$cash_flow->disminucion_proveedores2015 = $disminucion_proveedores2015;
+		$cash_flow->disminucion_otros_pasivos_corrientes2014 = $disminucion_otros_pasivos_corrientes2014;
+		$cash_flow->disminucion_otros_pasivos_corrientes2015 = $disminucion_otros_pasivos_corrientes2015;
+		$cash_flow->inversion_capital_trabajo2014 = $inversion_capital_trabajo2014;
+		$cash_flow->inversion_capital_trabajo2015 = $inversion_capital_trabajo2015;
+		$cash_flow->impuestos2014 = $impuestos2014;
+		$cash_flow->impuestos2015 = $impuestos2015;
+		$cash_flow->efectivo_neto_operacional2014 = $efectivo_neto_operacional2014;
+		$cash_flow->efectivo_neto_operacional2015 = $efectivo_neto_operacional2015;
+		$cash_flow->ventas_activos_fijos_2014 = $ventas_activos_fijos_2014;
+		$cash_flow->ventas_activos_fijos_2015 = $ventas_activos_fijos_2015;
+		$cash_flow->disminuciones_inversiones_permanentes2014 = $disminuciones_inversiones_permanentes2014;
+		$cash_flow->disminuciones_inversiones_permanentes2015 = $disminuciones_inversiones_permanentes2015;
+		$cash_flow->disminuciones_activos_diferidos2014 = $disminuciones_activos_diferidos2014;
+		$cash_flow->disminuciones_activos_diferidos2015 = $disminuciones_activos_diferidos2015;
+		$cash_flow->efectivo_neto_actividdes_inversion2014 = $efectivo_neto_actividdes_inversion2014;
+		$cash_flow->efectivo_neto_actividdes_inversion2015 = $efectivo_neto_actividdes_inversion2015;
+		$cash_flow->flujo_caja_libre2014 = $flujo_caja_libre2014;
+		$cash_flow->flujo_caja_libre2015 = $flujo_caja_libre2015;
+		$cash_flow->gastos_financieros2014 = $gastos_financieros2014;
+		$cash_flow->gastos_financieros2015 = $gastos_financieros2015;
+		$cash_flow->amortizacion_bancos_bonos_cp2014 = $amortizacion_bancos_bonos_cp2014;
+		$cash_flow->amortizacion_bancos_bonos_cp2015 = $amortizacion_bancos_bonos_cp2015;
+		$cash_flow->amortizacion_bancos_bonos_lp2014 = $amortizacion_bancos_bonos_lp2014;
+		$cash_flow->amortizacion_bancos_bonos_lp2015 = $amortizacion_bancos_bonos_lp2015;
+		$cash_flow->efectivo_neto_actividades_financiacion2014 = $efectivo_neto_actividades_financiacion2014;
+		$cash_flow->efectivo_neto_actividades_financiacion2015 = $efectivo_neto_actividades_financiacion2015;
+		$cash_flow->flujo_caja_libre_despues_financiacion2014 = $flujo_caja_libre_despues_financiacion2014;
+		$cash_flow->flujo_caja_libre_despues_financiacion2015 = $flujo_caja_libre_despues_financiacion2015;
+
+
+		@$ingresos_financieros2014 = $answers->where('question_id', 1393)->where('option_code_x', 1857)->where('option_code_y', 1848)->first()->answer;
+		@$ingresos_financieros2015 = $answers->where('question_id', 1393)->where('option_code_x', 1858)->where('option_code_y', 1848)->first()->answer;
+
+		@$otros_neto_no_operacional2014 = $answers->where('question_id', 1393)->where('option_code_x', 1857)->where('option_code_y', 1850)->first()->answer;
+		@$otros_neto_no_operacional2015 = $answers->where('question_id', 1393)->where('option_code_x', 1858)->where('option_code_y', 1850)->first()->answer;
+
+		@$aumento_disminucion_otros_activos2014 = ($answers->where('question_id', 1390)->where('option_code_x', 1824)->where('option_code_y', 1816)->first()->answer + $answers->where('question_id', 1390)->where('option_code_x', 1824)->where('option_code_y', 1818)->first()->answer) - ($answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1816)->first()->answer + $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1818)->first()->answer);
+		@$aumento_disminucion_otros_activos2015 = ($answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1816)->first()->answer + $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1818)->first()->answer) - ($answers->where('question_id', 1390)->where('option_code_x', 1826)->where('option_code_y', 1816)->first()->answer + $answers->where('question_id', 1390)->where('option_code_x', 1826)->where('option_code_y', 1818)->first()->answer);
+
+		@$aumento_disminucion_otros_pasivos2014 = $answers->where('question_id', 1391)->where('option_code_x', 1834)->where('option_code_y', 1832)->first()->answer - $answers->where('question_id', 1391)->where('option_code_x', 1833)->where('option_code_y', 1832)->first()->answer;
+		@$aumento_disminucion_otros_pasivos2015 = $answers->where('question_id', 1391)->where('option_code_x', 1835)->where('option_code_y', 1832)->first()->answer - $answers->where('question_id', 1391)->where('option_code_x', 1834)->where('option_code_y', 1832)->first()->answer;
+
+		@$capital_social2014 = $answers->where('question_id', 1392)->where('option_code_x', 1840)->where('option_code_y', 1836)->first()->answer - $answers->where('question_id', 1392)->where('option_code_x', 1839)->where('option_code_y', 1836)->first()->answer;
+		@$capital_social2015 = $answers->where('question_id', 1392)->where('option_code_x', 1841)->where('option_code_y', 1836)->first()->answer - $answers->where('question_id', 1392)->where('option_code_x', 1840)->where('option_code_y', 1836)->first()->answer;
+
+		@$aumento_disminucion_patrimonio_accionistas2014 = -1*($answers->where('question_id', 1393)->where('option_code_x', 1857)->where('option_code_y', 1846)->first()->answer + $answers->where('question_id', 1393)->where('option_code_x', 1857)->where('option_code_y', 1847)->first()->answer + $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1819)->first()->answer - $answers->where('question_id', 1390)->where('option_code_x', 1824)->where('option_code_y', 1819)->first()->answer + $disminuciones_inversiones_permanentes2014 + $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1919)->first()->answer - $answers->where('question_id', 1390)->where('option_code_x', 1824)->where('option_code_y', 1919)->first()->answer + $ventas_activos_fijos_2014 + $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1823)->first()->answer - $answers->where('question_id', 1390)->where('option_code_x', 1824)->where('option_code_y', 1823)->first()->answer + $answers->where('question_id', 1392)->where('option_code_x', 1839)->where('option_code_y', 1928)->first()->answer - $answers->where('question_id', 1392)->where('option_code_x', 1840)->where('option_code_y', 1928)->first()->answer + $capital_social2014 + $answers->where('question_id', 1393)->where('option_code_x', 1857)->where('option_code_y', 1937)->first()->answer);
+
+		@$aumento_disminucion_patrimonio_accionistas2015 = -1*($answers->where('question_id', 1393)->where('option_code_x', 1858)->where('option_code_y', 1846)->first()->answer + $answers->where('question_id', 1393)->where('option_code_x', 1858)->where('option_code_y', 1847)->first()->answer + $answers->where('question_id', 1390)->where('option_code_x', 1826)->where('option_code_y', 1819)->first()->answer - $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1819)->first()->answer + $disminuciones_inversiones_permanentes2015 + $answers->where('question_id', 1390)->where('option_code_x', 1826)->where('option_code_y', 1919)->first()->answer - $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1919)->first()->answer + $ventas_activos_fijos_2015 + $answers->where('question_id', 1390)->where('option_code_x', 1826)->where('option_code_y', 1823)->first()->answer - $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1823)->first()->answer + $answers->where('question_id', 1392)->where('option_code_x', 1840)->where('option_code_y', 1928)->first()->answer - $answers->where('question_id', 1392)->where('option_code_x', 1841)->where('option_code_y', 1928)->first()->answer + $capital_social2015 + $answers->where('question_id', 1393)->where('option_code_x', 1858)->where('option_code_y', 1937)->first()->answer);
+
+		@$efectivo_neto_otros2014 = $ingresos_financieros2014 + $otros_neto_no_operacional2014 + $aumento_disminucion_otros_activos2014 + $aumento_disminucion_otros_pasivos2014 + $capital_social2014 + $aumento_disminucion_patrimonio_accionistas2014;
+		@$efectivo_neto_otros2015 = $ingresos_financieros2015 + $otros_neto_no_operacional2015 + $aumento_disminucion_otros_activos2015 + $aumento_disminucion_otros_pasivos2015 + $capital_social2015 + $aumento_disminucion_patrimonio_accionistas2015;
+
+		@$flujo_caja_neto_2014 = $flujo_caja_libre_despues_financiacion2014 + $efectivo_neto_otros2014;
+		@$flujo_caja_neto_2015 = $flujo_caja_libre_despues_financiacion2015 + $efectivo_neto_otros2015;
+
+		@$saldo_inicial_disponible_inv_termporales2014 = $answers->where('question_id', 1390)->where('option_code_x', 1824)->where('option_code_y', 1812)->first()->answer;
+		@$saldo_inicial_disponible_inv_termporales2015 = $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1812)->first()->answer;
+		@$saldo_final_disponible_inv_termporales2014 = $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1812)->first()->answer;
+		@$saldo_final_disponible_inv_termporales2015 = $answers->where('question_id', 1390)->where('option_code_x', 1826)->where('option_code_y', 1812)->first()->answer;
+
+		@$aumento_disminucion_disponibles_2014 = $saldo_final_disponible_inv_termporales2014 - $saldo_inicial_disponible_inv_termporales2014;
+		@$aumento_disminucion_disponibles_2015 = $saldo_final_disponible_inv_termporales2015 - $saldo_inicial_disponible_inv_termporales2015;
+
+		$cash_flow->ingresos_financieros2014 = $ingresos_financieros2014;
+		$cash_flow->ingresos_financieros2015 = $ingresos_financieros2015;
+
+		$cash_flow->otros_neto_no_operacional2014 = $otros_neto_no_operacional2014;
+		$cash_flow->otros_neto_no_operacional2015 = $otros_neto_no_operacional2015;
+
+		$cash_flow->aumento_disminucion_otros_activos2014 = $aumento_disminucion_otros_activos2014;
+		$cash_flow->aumento_disminucion_otros_activos2015 = $aumento_disminucion_otros_activos2015;
+
+		$cash_flow->aumento_disminucion_otros_pasivos2014 = $aumento_disminucion_otros_pasivos2014;
+		$cash_flow->aumento_disminucion_otros_pasivos2015 = $aumento_disminucion_otros_pasivos2015;
+
+		$cash_flow->capital_social2014 = $capital_social2014;
+		$cash_flow->capital_social2015 = $capital_social2015;
+
+		$cash_flow->aumento_disminucion_patrimonio_accionistas2014 = $aumento_disminucion_patrimonio_accionistas2014;
+		$cash_flow->aumento_disminucion_patrimonio_accionistas2015 = $aumento_disminucion_patrimonio_accionistas2015;
+
+		$cash_flow->efectivo_neto_otros2014 = $efectivo_neto_otros2014;
+		$cash_flow->efectivo_neto_otros2015 = $efectivo_neto_otros2015;
+
+		$cash_flow->flujo_caja_neto_2014 = $flujo_caja_neto_2014;
+		$cash_flow->flujo_caja_neto_2015 = $flujo_caja_neto_2015;
+
+		$cash_flow->saldo_inicial_disponible_inv_termporales2014 = $saldo_inicial_disponible_inv_termporales2014;
+		$cash_flow->saldo_inicial_disponible_inv_termporales2015 = $saldo_inicial_disponible_inv_termporales2015;
+
+		$cash_flow->saldo_final_disponible_inv_termporales2014 = $saldo_final_disponible_inv_termporales2014;
+		$cash_flow->saldo_final_disponible_inv_termporales2015 = $saldo_final_disponible_inv_termporales2015;
+
+		$cash_flow->aumento_disminucion_disponibles_2014 = $aumento_disminucion_disponibles_2014;
+		$cash_flow->aumento_disminucion_disponibles_2015 = $aumento_disminucion_disponibles_2015;
+
+
+		return $cash_flow;
+	}
+
+	public static function getInterpretationCashFlow(Collection $answers, $cash_flow){
+
+		$date = "diciembre de 2015";
+		$ebitda_2015 = $answers->where('question_id', 1393)->where('option_code_x', 1858)->where('option_code_y', 1934)->first()->answer;
+		$efectivo_neto_operacional_2015 = $cash_flow->efectivo_neto_operacional2015;
+		$efectivo_neto_actividades_inversion_2015 = $cash_flow->efectivo_neto_actividdes_inversion2015;
+		$flujo_caja_libre_2015 = $cash_flow->flujo_caja_libre2015;
+		$efectivo_neto_Actividades_financiacion_2015 = $cash_flow->efectivo_neto_actividades_financiacion2015;
+		$caja_libre_despues_financiacion_2015 = $cash_flow->flujo_caja_libre_despues_financiacion2015;
+		$efectivo_neto_otros_2015 = $cash_flow->efectivo_neto_otros2015;
+		$flujo_caja_neto_2015 = $cash_flow->flujo_caja_neto_2015;
+
+		$interpretation_cash_flow = new \stdClass();
+
+		$interpretation_cash_flow->definition_ebitda = "El EBITDA (por sus siglas en ingles, se traduce como Utilidades antes de intereses, impuestos, depreciación y amortización) es un indicador del desempeño financiero de la empresa y se utiliza para medir el potencial de ingresos del negocio. Generalmente se utiliza para analizar la rentabilidad de una empresa, y compararla frente a otras y a la industria.";
+		$interpretation_cash_flow->interpretation_ebitda = "Para ".$date." la empresa generó un EBITDA de $ ".number_format($ebitda_2015,2,'.',',').", es decir que, después de restarle a las ventas / ingresos de la empresa los costos y gastos de operación, y sin tener en cuenta los gastos que no implican salida de efectivo  como son las depreciaciones y amortizaciones, la empresa cuenta con $ ".number_format($ebitda_2015,2,'.',',')." para atender los requerimientos de efectivo del negocio.";
+		$interpretation_cash_flow->plan_ebitda = "ESTRATÉGICO";
+
+
+		$interpretation_cash_flow->definition_efectivo_neto_operacional = "El efectivo neto operacional, está relacionado con la adquisición, gestión y disposición de activos de corto plazo (inferiores a un año). Muestra cómo, operativamente, se esta gestionando la compañía.";
+		$interpretation_cash_flow->interpretation_efectivo_neto_operacional = "Luego de descontar los requerimientos operativos del negocio la empresa cuenta en ".$date." con $ ".number_format($efectivo_neto_operacional_2015,2,'.',',').", para atender los requerimientos de efectivo para activos de largo plazo y atención de actividades de financiación.";
+		$interpretation_cash_flow->plan_efectivo_neto_operacional = "TÁCTICO";
+
+		$interpretation_cash_flow->definition_efectivo_actividades_inversion = "El flujo de efectivo en actividades de inversión, está relacionado con la adquisición y disposición de activos a largo plazo, no relacionadas con el equivalente a efectivo";
+		if($efectivo_neto_actividades_inversion_2015>0){
+			$interpretation_cash_flow->interpretation_efectivo_actividades_inversion = "Para ".$date." hubo una aumento en los activos  por un valor de $ ".number_format($efectivo_neto_actividades_inversion_2015,2,'.',',').", catalogados como inversión a largo plazo.";
+		}
+		else{
+			$interpretation_cash_flow->interpretation_efectivo_actividades_inversion = "Para ".$date." hubo una disminución en los activos  por un valor de $ ".number_format($efectivo_neto_actividades_inversion_2015,2,'.',',').", catalogados como inversión a largo plazo.";
+		}
+		$interpretation_cash_flow->plan_efectivo_actividades_inversion = "ESTRATÉGICO";
+
+		$interpretation_cash_flow->definition_flujo_caja_libre = "El flujo de caja libre es un indicador que muestra la cantidad de dinero disponible que tiene la empresa  para pagar los accionistas y para cubrir el servicio de deuda";
+		if($flujo_caja_libre_2015>0){
+			$interpretation_cash_flow->interpretation_flujo_caja_libre = "Para ".$date." se tuvo un monto de $ ".number_format($flujo_caja_libre_2015,2,'.',',')." para atender la deuda y pagar a los accionistas.";
+		}
+		else{
+			$interpretation_cash_flow->interpretation_flujo_caja_libre = "Para ".$date." se tuvo un monto de $ ".number_format($flujo_caja_libre_2015,2,'.',',')." para atender la deuda y pagar a los accionistas.";
+		}
+		$interpretation_cash_flow->plan_flujo_caja_libre = "ESTRATÉGICO";
+
+
+		$interpretation_cash_flow->definition_efectivo_actividades_financiacion = "El flujo de efectivo en actividades de financiación está relacionado con el endeudamiento financiero de la empresa.";
+		if($efectivo_neto_Actividades_financiacion_2015>0){
+			$interpretation_cash_flow->interpretation_efectivo_actividades_financiacion = "Para ".$date." se requirío un monto de $ ".number_format($efectivo_neto_Actividades_financiacion_2015,2,'.',',')." para atender la deuda y pagar a los accionistas";
+		}
+		else{
+			$interpretation_cash_flow->interpretation_efectivo_actividades_financiacion = "Para ".$date." no se requirió apalancar la operación con fuentes externas";
+		}
+
+		$interpretation_cash_flow->plan_efectivo_actividades_financiacion = "TÁCTICO";
+
+
+		$interpretation_cash_flow->definition_caja_libre_despues_financiacion = "El flujo de caja libre despues de financiación muestra de manera clara la cantidad de efectivo que posee la empresa, incluyendo el que proviene de fuentes externas, es un índice que sirve para medir la liquidez de la empresa ";
+		$interpretation_cash_flow->interpretation_caja_libre_despues_financiacion = "Para ".$date." el monto disponible es de $ ".number_format($caja_libre_despues_financiacion_2015,2,'.',',');
+		$interpretation_cash_flow->plan_caja_libre_despues_financiacion = "TÁCTICO";
+
+
+		$interpretation_cash_flow->definition_efectivo_neto_otros = "El efectivo neto en otros, refleja el ingreso o salida de efectivo por el comportamiento de otras cuentas no corrientes del activo, pasivo o patrimonio de la empresa, adicionando los ingresos financieros. ";
+		$interpretation_cash_flow->interpretation_efectivo_neto_otros = "Los requerimientos no operativos de la empresa a ".$date." son $ ".number_format($efectivo_neto_otros_2015,2,'.',',');
+		$interpretation_cash_flow->plan_efectivo_neto_otros = "TÁCTICO";
+
+
+		$interpretation_cash_flow->definition_flujo_caja_neto = "Flujo de caja neto es el efectivo disponible después de atender deuda y requerimientos operativos";
+		$interpretation_cash_flow->interpretation_flujo_caja_neto = "Para ".$date." generó disponibilidad de recursos por un monto de $ ".number_format($flujo_caja_neto_2015,2,'.',',');
+		$interpretation_cash_flow->plan_flujo_caja_neto = "ESTRATÉGICO";
+
+		return $interpretation_cash_flow;
+	}
+
+	public static function getFinancialReasons(Collection $answers, $cash_flow){
+
+		$financial_reasons = new \stdClass();
+
+		@$evolucion_ventas2014 = ($answers->where('question_id', 1393)->where('option_code_x', 1857)->where('option_code_y', 1842)->first()->answer / $answers->where('question_id', 1393)->where('option_code_x', 1856)->where('option_code_y', 1842)->first()->answer) - 1;
+
+		@$evolucion_ventas2015 = ($answers->where('question_id', 1393)->where('option_code_x', 1858)->where('option_code_y', 1842)->first()->answer / $answers->where('question_id', 1393)->where('option_code_x', 1857)->where('option_code_y', 1842)->first()->answer) - 1;
+
+		@$evolucion_ebitda2014 = ($answers->where('question_id', 1393)->where('option_code_x', 1857)->where('option_code_y', 1934)->first()->answer / $answers->where('question_id', 1393)->where('option_code_x', 1856)->where('option_code_y', 1934)->first()->answer) - 1;
+
+		@$evolucion_ebitda2015 = ($answers->where('question_id', 1393)->where('option_code_x', 1858)->where('option_code_y', 1934)->first()->answer / $answers->where('question_id', 1393)->where('option_code_x', 1857)->where('option_code_y', 1934)->first()->answer) - 1;
+
+		$capex_ventas2014 = 0;
+		if($answers->where('question_id', 1393)->where('option_code_x', 1857)->where('option_code_y', 1842)->first()->answer == 0){
+			$capex_ventas2014 = 0;
+		}
+		else{
+			@$capex_ventas2014 = (-1*$cash_flow->ventas_activos_fijos_2014)/$answers->where('question_id', 1393)->where('option_code_x', 1857)->where('option_code_y', 1842)->first()->answer;
+		}
+
+		$capex_ventas2015 = 0;
+		if($answers->where('question_id', 1393)->where('option_code_x', 1858)->where('option_code_y', 1842)->first()->answer == 0){
+			$capex_ventas2015 = 0;
+		}
+		else{
+			@$capex_ventas2015 = (-1*$cash_flow->ventas_activos_fijos_2015)/$answers->where('question_id', 1393)->where('option_code_x', 1858)->where('option_code_y', 1842)->first()->answer;
+		}
+
+		@$roa2014 = 0;
+		if($answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1921)->first()->answer == 0){
+			$roa2014 = 0;
+		}
+		else{
+			@$roa2014 = $answers->where('question_id', 1393)->where('option_code_x', 1857)->where('option_code_y', 1937)->first()->answer / $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1921)->first()->answer;
+		}
+
+		@$roa2015 = 0;
+		if($answers->where('question_id', 1390)->where('option_code_x', 1826)->where('option_code_y', 1921)->first()->answer == 0){
+			$roa2015 = 0;
+		}
+		else{
+			@$roa2015 = $answers->where('question_id', 1393)->where('option_code_x', 1858)->where('option_code_y', 1937)->first()->answer / $answers->where('question_id', 1390)->where('option_code_x', 1826)->where('option_code_y', 1921)->first()->answer;
+		}
+
+		@$roe2014 = 0;
+		if($answers->where('question_id', 1392)->where('option_code_x', 1840)->where('option_code_y', 1928)->first()->answer == 0){
+			$roe2014 = 0;
+		}
+		else{
+			@$roe2014 = $answers->where('question_id', 1393)->where('option_code_x', 1857)->where('option_code_y', 1937)->first()->answer / $answers->where('question_id', 1392)->where('option_code_x', 1840)->where('option_code_y', 1928)->first()->answer;
+		}
+
+		@$roe2015 = 0;
+		if($answers->where('question_id', 1392)->where('option_code_x', 1841)->where('option_code_y', 1928)->first()->answer == 0){
+			$roe2015 = 0;
+		}
+		else{
+			@$roe2015 = $answers->where('question_id', 1393)->where('option_code_x', 1858)->where('option_code_y', 1937)->first()->answer / $answers->where('question_id', 1392)->where('option_code_x', 1841)->where('option_code_y', 1928)->first()->answer;
+		}
+
+		@$grado_endeudamiento2014 = 0;
+		if($answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1921)->first()->answer == 0){
+			$grado_endeudamiento2014 = 0;
+		}
+		else{
+			@$grado_endeudamiento2014 = $answers->where('question_id', 1391)->where('option_code_x', 1834)->where('option_code_y', 1924)->first()->answer / $answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1921)->first()->answer;
+		}
+
+		@$grado_endeudamiento2015 = 0;
+		if($answers->where('question_id', 1390)->where('option_code_x', 1826)->where('option_code_y', 1921)->first()->answer == 0){
+			$grado_endeudamiento2015 = 0;
+		}
+		else{
+			@$grado_endeudamiento2015 = $answers->where('question_id', 1391)->where('option_code_x', 1835)->where('option_code_y', 1924)->first()->answer / $answers->where('question_id', 1390)->where('option_code_x', 1826)->where('option_code_y', 1921)->first()->answer;
+		}
+
+		@$obligaciones_financieras_ventas2014 = 0;
+		if($answers->where('question_id', 1393)->where('option_code_x', 1857)->where('option_code_y', 1842)->first()->answer == 0){
+			$obligaciones_financieras_ventas2014 = 0;
+		}
+		else{
+			@$obligaciones_financieras_ventas2014 = ($answers->where('question_id', 1391)->where('option_code_x', 1834)->where('option_code_y', 1827)->first()->answer + $answers->where('question_id', 1391)->where('option_code_x', 1834)->where('option_code_y', 1831)->first()->answer) / $answers->where('question_id', 1393)->where('option_code_x', 1857)->where('option_code_y', 1842)->first()->answer;
+		}
+
+		@$obligaciones_financieras_ventas2015 = 0;
+		if($answers->where('question_id', 1393)->where('option_code_x', 1858)->where('option_code_y', 1842)->first()->answer == 0){
+			$obligaciones_financieras_ventas2015 = 0;
+		}
+		else{
+			@$obligaciones_financieras_ventas2015 = ($answers->where('question_id', 1391)->where('option_code_x', 1835)->where('option_code_y', 1827)->first()->answer + $answers->where('question_id', 1391)->where('option_code_x', 1835)->where('option_code_y', 1831)->first()->answer) / $answers->where('question_id', 1393)->where('option_code_x', 1858)->where('option_code_y', 1842)->first()->answer;
+		}
+
+		@$obligaciones_financieras_ebitda2014 = 0;
+		if($answers->where('question_id', 1393)->where('option_code_x', 1857)->where('option_code_y', 1934)->first()->answer == 0){
+			$obligaciones_financieras_ebitda2014 = 0;
+		}
+		else{
+			@$obligaciones_financieras_ebitda2014 = ($answers->where('question_id', 1391)->where('option_code_x', 1834)->where('option_code_y', 1827)->first()->answer + $answers->where('question_id', 1391)->where('option_code_x', 1834)->where('option_code_y', 1831)->first()->answer) / $answers->where('question_id', 1393)->where('option_code_x', 1857)->where('option_code_y', 1934)->first()->answer;
+		}
+
+		@$obligaciones_financieras_ebitda2015 = 0;
+		if($answers->where('question_id', 1393)->where('option_code_x', 1858)->where('option_code_y', 1934)->first()->answer == 0){
+			$obligaciones_financieras_ebitda2015 = 0;
+		}
+		else{
+			@$obligaciones_financieras_ebitda2015 = ($answers->where('question_id', 1391)->where('option_code_x', 1835)->where('option_code_y', 1827)->first()->answer + $answers->where('question_id', 1391)->where('option_code_x', 1835)->where('option_code_y', 1831)->first()->answer) / $answers->where('question_id', 1393)->where('option_code_x', 1858)->where('option_code_y', 1934)->first()->answer;
+		}
+
+		@$ebitda_gastos_financieros2014 = 0;
+		if($answers->where('question_id', 1393)->where('option_code_x', 1857)->where('option_code_y', 1849)->first()->answer == 0){
+			$ebitda_gastos_financieros2014 = 0;
+		}
+		else{
+			@$ebitda_gastos_financieros2014 = $answers->where('question_id', 1393)->where('option_code_x', 1857)->where('option_code_y', 1934)->first()->answer / $answers->where('question_id', 1393)->where('option_code_x', 1857)->where('option_code_y', 1849)->first()->answer;
+		}
+
+		@$ebitda_gastos_financieros2015 = 0;
+		if($answers->where('question_id', 1393)->where('option_code_x', 1858)->where('option_code_y', 1849)->first()->answer == 0){
+			$ebitda_gastos_financieros2015 = 0;
+		}
+		else{
+			@$ebitda_gastos_financieros2015 = $answers->where('question_id', 1393)->where('option_code_x', 1858)->where('option_code_y', 1934)->first()->answer / $answers->where('question_id', 1393)->where('option_code_x', 1858)->where('option_code_y', 1849)->first()->answer;
+		}
+
+		@$ebitda_gastos_tdcp_gf2014 = 0;
+		if(($answers->where('question_id', 1393)->where('option_code_x', 1857)->where('option_code_y', 1849)->first()->answer + $answers->where('question_id', 1391)->where('option_code_x', 1834)->where('option_code_y', 1827)->first()->answer) == 0){
+			$ebitda_gastos_tdcp_gf2014 = 0;
+		}
+		else{
+			@$ebitda_gastos_tdcp_gf2014 = $answers->where('question_id', 1393)->where('option_code_x', 1857)->where('option_code_y', 1934)->first()->answer / ($answers->where('question_id', 1393)->where('option_code_x', 1857)->where('option_code_y', 1849)->first()->answer + $answers->where('question_id', 1391)->where('option_code_x', 1834)->where('option_code_y', 1827)->first()->answer);
+		}
+
+		@$ebitda_gastos_tdcp_gf2015 = 0;
+		if(($answers->where('question_id', 1393)->where('option_code_x', 1858)->where('option_code_y', 1849)->first()->answer + $answers->where('question_id', 1391)->where('option_code_x', 1835)->where('option_code_y', 1827)->first()->answer) == 0){
+			$ebitda_gastos_tdcp_gf2015 = 0;
+		}
+		else{
+			@$ebitda_gastos_tdcp_gf2015 = $answers->where('question_id', 1393)->where('option_code_x', 1858)->where('option_code_y', 1934)->first()->answer / ($answers->where('question_id', 1393)->where('option_code_x', 1858)->where('option_code_y', 1849)->first()->answer + $answers->where('question_id', 1391)->where('option_code_x', 1835)->where('option_code_y', 1827)->first()->answer);
+		}
+
+		@$flujo_caja_libre2014 = 0;
+		if($answers->where('question_id', 1393)->where('option_code_x', 1857)->where('option_code_y', 1849)->first()->answer == 0){
+			$flujo_caja_libre2014 = 0;
+		}
+		else{
+			@$flujo_caja_libre2014 = $cash_flow->flujo_caja_libre2014/$answers->where('question_id', 1393)->where('option_code_x', 1857)->where('option_code_y', 1849)->first()->answer;
+		}
+
+		@$flujo_caja_libre2015 = 0;
+		if($answers->where('question_id', 1393)->where('option_code_x', 1858)->where('option_code_y', 1849)->first()->answer == 0){
+			$flujo_caja_libre2015 = 0;
+		}
+		else{
+			@$flujo_caja_libre2015 = $cash_flow->flujo_caja_libre2015/$answers->where('question_id', 1393)->where('option_code_x', 1858)->where('option_code_y', 1849)->first()->answer;
+		}
+
+		@$dias_plazo_cobro2014 = 0;
+		if($answers->where('question_id', 1393)->where('option_code_x', 1857)->where('option_code_y', 1842)->first()->answer == 0){
+			$dias_plazo_cobro2014 = 0;
+		}
+		else{
+			@$dias_plazo_cobro2014 = ($answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1813)->first()->answer / $answers->where('question_id', 1393)->where('option_code_x', 1857)->where('option_code_y', 1842)->first()->answer)*(12*30);
+		}
+
+		@$dias_plazo_cobro2015 = 0;
+		if($answers->where('question_id', 1393)->where('option_code_x', 1858)->where('option_code_y', 1842)->first()->answer == 0){
+			$dias_plazo_cobro2015 = 0;
+		}
+		else{
+			@$dias_plazo_cobro2015 = ($answers->where('question_id', 1390)->where('option_code_x', 1826)->where('option_code_y', 1813)->first()->answer / $answers->where('question_id', 1393)->where('option_code_x', 1858)->where('option_code_y', 1842)->first()->answer)*(12*30);
+		}
+
+		@$dias_inventario2014 = 0;
+		if($answers->where('question_id', 1393)->where('option_code_x', 1857)->where('option_code_y', 1843)->first()->answer == 0){
+			$dias_inventario2014 = 0;
+		}
+		else{
+			@$dias_inventario2014 = ($answers->where('question_id', 1390)->where('option_code_x', 1825)->where('option_code_y', 1814)->first()->answer / $answers->where('question_id', 1393)->where('option_code_x', 1857)->where('option_code_y', 1843)->first()->answer)*(12*30);
+		}
+
+		@$dias_inventario2015 = 0;
+		if($answers->where('question_id', 1393)->where('option_code_x', 1858)->where('option_code_y', 1843)->first()->answer == 0){
+			$dias_inventario2015 = 0;
+		}
+		else{
+			@$dias_inventario2015 = ($answers->where('question_id', 1390)->where('option_code_x', 1826)->where('option_code_y', 1814)->first()->answer / $answers->where('question_id', 1393)->where('option_code_x', 1858)->where('option_code_y', 1843)->first()->answer)*(12*30);
+		}
+
+		@$dias_plazo_pago2014 = 0;
+		if($answers->where('question_id', 1393)->where('option_code_x', 1857)->where('option_code_y', 1843)->first()->answer == 0){
+			$dias_plazo_pago2014 = 0;
+		}
+		else{
+			@$dias_plazo_pago2014 = ($answers->where('question_id', 1391)->where('option_code_x', 1834)->where('option_code_y', 1828)->first()->answer / $answers->where('question_id', 1393)->where('option_code_x', 1857)->where('option_code_y', 1843)->first()->answer)*(12*30);
+		}
+
+		@$dias_plazo_pago2015 = 0;
+		if($answers->where('question_id', 1393)->where('option_code_x', 1858)->where('option_code_y', 1843)->first()->answer == 0){
+			$dias_plazo_pago2015 = 0;
+		}
+		else{
+			@$dias_plazo_pago2015 = ($answers->where('question_id', 1391)->where('option_code_x', 1835)->where('option_code_y', 1828)->first()->answer / $answers->where('question_id', 1393)->where('option_code_x', 1858)->where('option_code_y', 1843)->first()->answer)*(12*30);
+		}
+
+		$ciclo_operacional2014 = $dias_plazo_cobro2014 + $dias_inventario2014 - $dias_plazo_pago2014;
+		$ciclo_operacional2015 = $dias_plazo_cobro2015 + $dias_inventario2015 - $dias_plazo_pago2015;
+
+		$financial_reasons->evolucion_ventas2014 = $evolucion_ventas2014*100;
+		$financial_reasons->evolucion_ventas2015 = $evolucion_ventas2015*100;
+		$financial_reasons->evolucion_ebitda2014 = $evolucion_ebitda2014*100;
+		$financial_reasons->evolucion_ebitda2015 = $evolucion_ebitda2015*100;
+		$financial_reasons->capex_ventas2014 = $capex_ventas2014*100;
+		$financial_reasons->capex_ventas2015 = $capex_ventas2015*100;
+		$financial_reasons->roa2014 = $roa2014*100;
+		$financial_reasons->roa2015 = $roa2015*100;
+		$financial_reasons->roe2014 = $roe2014*100;
+		$financial_reasons->roe2015 = $roe2015*100;
+		$financial_reasons->grado_endeudamiento2014 = $grado_endeudamiento2014*100;
+		$financial_reasons->grado_endeudamiento2015 = $grado_endeudamiento2015*100;
+		$financial_reasons->obligaciones_financieras_ventas2014 = $obligaciones_financieras_ventas2014;
+		$financial_reasons->obligaciones_financieras_ventas2015 = $obligaciones_financieras_ventas2015;
+		$financial_reasons->obligaciones_financieras_ebitda2014 = $obligaciones_financieras_ebitda2014;
+		$financial_reasons->obligaciones_financieras_ebitda2015 = $obligaciones_financieras_ebitda2015;
+		$financial_reasons->ebitda_gastos_financieros2014 = $ebitda_gastos_financieros2014;
+		$financial_reasons->ebitda_gastos_financieros2015 = $ebitda_gastos_financieros2015;
+		$financial_reasons->ebitda_gastos_tdcp_gf2014 = $ebitda_gastos_tdcp_gf2014;
+		$financial_reasons->ebitda_gastos_tdcp_gf2015 = $ebitda_gastos_tdcp_gf2015;
+		$financial_reasons->flujo_caja_libre2014 = $flujo_caja_libre2014;
+		$financial_reasons->flujo_caja_libre2015 = $flujo_caja_libre2015;
+		$financial_reasons->dias_plazo_cobro2014 = $dias_plazo_cobro2014;
+		$financial_reasons->dias_plazo_cobro2015 = $dias_plazo_cobro2015;
+		$financial_reasons->dias_inventario2014 = $dias_inventario2014;
+		$financial_reasons->dias_inventario2015 = $dias_inventario2015;
+		$financial_reasons->dias_plazo_pago2014 = $dias_plazo_pago2014;
+		$financial_reasons->dias_plazo_pago2015 = $dias_plazo_pago2015;
+		$financial_reasons->ciclo_operacional2014 = $ciclo_operacional2014;
+		$financial_reasons->ciclo_operacional2015 = $ciclo_operacional2015;
+		return $financial_reasons;
+	}
+
+	public static function getInterpretationFinancialReasons(Collection $answers, $financial_reasons){
+		$interpretation_financial_reasons = new \stdClass();
+
+		$date = "diciembre de 2015";
+
+		$interpretation_financial_reasons->concepto_interpretacion_evluacion_ventas = "Evolución de Ventas";
+		if($financial_reasons->evolucion_ventas2015 > 0){
+			$interpretation_financial_reasons->interpretacion_evluacion_ventas = "Para ".$date." existe un crecimiento en ventas del ".number_format($financial_reasons->evolucion_ventas2015,2,'.',',')."%";
+		}
+		else{
+			$interpretation_financial_reasons->interpretacion_evluacion_ventas = "Para ".$date." existe una disminución de las ventas del ".number_format($financial_reasons->evolucion_ventas2015,2,'.',',')."%";
+		}
+		$interpretation_financial_reasons->plan_interpretacion_evluacion_ventas = "OPERATIVO";
+
+		$interpretation_financial_reasons->concepto_evolucion_ebitda = "Evolución EBITDA";
+		if($financial_reasons->evolucion_ebitda2015 > 0){
+			$interpretation_financial_reasons->interpretacion_evolucion_ebitda = "Para ".$date." existe un crecimiento en el ebitda de ".number_format($financial_reasons->evolucion_ebitda2015,2,'.',',')."%";
+		}
+		else{
+			$interpretation_financial_reasons->interpretacion_evolucion_ebitda = "Para ".$date." existe una disminución del ebitda en ".number_format($financial_reasons->evolucion_ebitda2015,2,'.',',')."%";
+		}
+		$interpretation_financial_reasons->plan_interpretacion_evolucion_ebitda = "OPERATIVO";
+
+		$interpretation_financial_reasons->concepto_roa = "ROA";
+		$interpretation_financial_reasons->interpretacion_roa = "Para ".$date." hubo una rentabilidad de ".number_format($financial_reasons->roa2015,2,'.',',')."% con respecto al activo total de la empresa.";
+		$interpretation_financial_reasons->plan_roa = "OPERATIVO";
+
+		$interpretation_financial_reasons->concepto_roe = "ROE";
+		$interpretation_financial_reasons->interpretacion_roe = "Para ".$date." hubo una rentabilidad de ".number_format($financial_reasons->roe2015,2,'.',',')."% del patrimonio de la empresa.";
+		$interpretation_financial_reasons->plan_roe = "OPERATIVO";
+
+		$interpretation_financial_reasons->concepto_grado_endeudamiento = "Grado de Endeudamiento (Total Pasivo / Total Activo)";
+		$interpretation_financial_reasons->interpretacion_grado_endeudamiento = "Para ".$date." el nivel de endeudamiento de la empresa es de ".number_format($financial_reasons->grado_endeudamiento2015,2,'.',',')."%";
+		$interpretation_financial_reasons->plan_grado_endeudamiento = "OPERATIVO";
+
+		$interpretation_financial_reasons->concepto_obligaciones_financieras_ventas = "Obligaciones Financieras / Ventas";
+		if($financial_reasons->obligaciones_financieras_ventas2015 > 0){
+			$interpretation_financial_reasons->interpretacion_obligaciones_financieras_ventas = "Para ".$date." las obligaciones financieras representa ".number_format($financial_reasons->obligaciones_financieras_ventas2015,2,'.',',')." veces las ventas";
+		}
+		else{
+			$interpretation_financial_reasons->interpretacion_obligaciones_financieras_ventas = "Para ".$date." las obligaciones financieras son menores en ".number_format($financial_reasons->obligaciones_financieras_ventas2015,2,'.',',')." veces las ventas";
+		}
+		$interpretation_financial_reasons->plan_obligaciones_financieras_ventas = "OPERATIVO";
+
+		$interpretation_financial_reasons->concepto_obligaciones_financieras_ebitda = "Obligaciones Financieras / EBITDA";
+		if($financial_reasons->obligaciones_financieras_ebitda2015 > 0){
+			$interpretation_financial_reasons->interpretacion_obligaciones_financieras_ventas = "Para ".$date." las obligaciones financieras representa ".number_format($financial_reasons->obligaciones_financieras_ebitda2015,2,'.',',')." veces el ebitda";
+		}
+		else{
+			$interpretation_financial_reasons->interpretacion_obligaciones_financieras_ebitda = "Para ".$date." las obligaciones financieras son menores en ".number_format($financial_reasons->obligaciones_financieras_ebitda2015,2,'.',',')." veces el ebitda";
+		}
+		$interpretation_financial_reasons->plan_obligaciones_financieras_ebitda = "OPERATIVO";
+
+		$interpretation_financial_reasons->concepto_ebitda_gf = "Ebitda / Gastos Financieros";
+		$interpretation_financial_reasons->interpretacion_ebitda_gf = "Para ".$date." el ebitda que atiende la deuda ".number_format($financial_reasons->ebitda_gastos_financieros2015,2,'.',',')." veces";
+		$interpretation_financial_reasons->plan_ebitda_gf = "OPERATIVO";
+
+		$interpretation_financial_reasons->concepto_ebitda_gf_dt = "Ebitda / (Total Deuda CP + Gastos Financieros)";
+		$interpretation_financial_reasons->interpretacion_ebitda_gf_dt = "Para ".$date." el ebitda da cobertura a la deuda de corto plazo más sus gastos financieros ".number_format($financial_reasons->ebitda_gastos_tdcp_gf2015,2,'.',',')." veces";
+		$interpretation_financial_reasons->plan_ebitda_gf_dt = "OPERATIVO";
+
+		$interpretation_financial_reasons->concepto_flujo_caja_libre = "Flujo Caja Libre / Gastos Financieros";
+		$interpretation_financial_reasons->interpretacion_flujo_caja_libre = "Para ".$date." el flujo de caja para atender la deuda es de ".number_format($financial_reasons->flujo_caja_libre2015,2,'.',',')." veces";
+		$interpretation_financial_reasons->plan_flujo_caja_libre = "OPERATIVO";
+
+		$interpretation_financial_reasons->concepto_dias_plazo_cobro = "Días Plazo Cobro (Cartera)";
+		$interpretation_financial_reasons->interpretacion_dias_plazo_cobro = "Para ".$date." el promedio de días de cobro de la cartera es de ".number_format($financial_reasons->dias_plazo_cobro2015,2,'.',',')." veces";
+		$interpretation_financial_reasons->plan_dias_plazo_cobro = "OPERATIVO";
+
+		$interpretation_financial_reasons->concepto_dias_inventario = "Días de Inventarios";
+		$interpretation_financial_reasons->interpretacion_dias_inventario = "Para ".$date." los días de inventario acumulados son ".number_format($financial_reasons->dias_inventario2015,2,'.',',')." veces";
+		$interpretation_financial_reasons->plan_dias_inventario = "OPERATIVO";
+
+		$interpretation_financial_reasons->concepto_dias_plazo_pago = "Días Plazo Pago (Proveedores)";
+		$interpretation_financial_reasons->interpretacion_dias_plazo_pago = "Para ".$date." el pago promedio de proveedores en días es de ".number_format($financial_reasons->dias_plazo_pago2015,2,'.',',');
+		$interpretation_financial_reasons->plan_dias_plazo_pago = "OPERATIVO";
+
+		$interpretation_financial_reasons->concepto_ciclo_operacional = "Ciclo Operacional";
+		if($financial_reasons->ciclo_operacional2015 < 0){
+			$interpretation_financial_reasons->interpretacion_ciclo_operacional = "Para ".$date." el pago a proveedores está tomando mayor tiempo que la recolección de cartera, indicando mayor liquidez (deseable)";
+		}
+		else{
+			$interpretation_financial_reasons->interpretacion_ciclo_operacional = "Para ".$date." el cobro de cartera toma más tiempo que el pago a proveedores poniéndolo en riesgo de liquidez";
+		}
+		$interpretation_financial_reasons->plan_ciclo_operacional = "OPERATIVO";
+
+		return $interpretation_financial_reasons;
+	}
+
+	public static function getResultExportAldea(Collection $arQuestions, $program){
+
+		$object = new \stdClass();
+
+		$query = RegistroFaseUsuario::query();
+		$query->select('registro_fase_usuario.codigo_usuario', 'fecha_registro_fase_usuario', 'hora_registro_fase_usuario', 'registro_fase_usuario.codigo_fase', 'convocatoria.codigo_convocatoria','codigo_orientacion_convocatoria', 'entity.nombre_usuario as nombre_proyecto', 'entity.identificacion_usuario as nit', 'nombre_clase_emprendimiento', 'numero_registro_convocatoria', 'genero_persona', 'person.fecha_nacimiento_usuario',
+
+		// Person data
+		DB::raw("(CASE person.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN person.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '') ELSE person.nombre_usuario END) as nombre_usuario"),
+		DB::raw("person.correo_electronico as correo_electronico"),
+
+		DB::raw('
+				COALESCE((SELECT puntaje_total_encuesta FROM core.usuario_encuesta
+						WHERE usuario_encuesta.codigo_encuesta = 49 AND usuario_encuesta.codigo_usuario = registro_fase_usuario.codigo_usuario), 0) AS total_reto1
+			'),
+		DB::raw('
+				COALESCE((SELECT puntaje_total_eval_emprendi  FROM core.resultado_evaluacion_emprendimiento
+				 WHERE resultado_evaluacion_emprendimiento.codigo_evaluacion_emprendimiento = 9 AND resultado_evaluacion_emprendimiento.codigo_estado = 8
+					AND resultado_evaluacion_emprendimiento.seg_codigo_usuario = registro_fase_usuario.codigo_usuario), 0)AS total_reto1_2
+			')
+		);
+
+		$query->join('core.fase', 'registro_fase_usuario.codigo_fase', '=', 'fase.codigo_fase');
+
+		// User Program
+		$query->join('seguridad.usuario as entity', 'registro_fase_usuario.codigo_usuario', '=', 'entity.codigo_usuario');
+		$query->join('core.entidad', 'entity.codigo_usuario', '=', 'entidad.codigo_usuario');
+
+		$query->join('seguridad.usuario as person', 'entidad.seg_codigo_usuario', '=', 'person.codigo_usuario');
+		$query->leftJoin('core.persona', 'person.codigo_usuario', '=', 'persona.codigo_usuario');
+
+		$query->join('core.convocatoria', 'fase.codigo_convocatoria', '=', 'convocatoria.codigo_convocatoria');
+
+		$query->join('core.convocatoria_institucion', function($join) {
+			$join->on('convocatoria.codigo_convocatoria', '=', 'convocatoria_institucion.codigo_convocatoria')
+				->where('convocatoria_institucion.codigo_institucion', '=', session('institution')->codigo_institucion)
+				->where('convocatoria_institucion.codigo_estado', '=', Estado::getState('active'));
+		});
+
+		$query->join('core.clase_emprendimiento_insti', 'entidad.codigo_clase_empre_insti', '=', 'clase_emprendimiento_insti.codigo_clase_empre_insti');
+		$query->join('core.clase_emprendimiento', 'clase_emprendimiento_insti.codigo_clase_emprendimiento', '=', 'clase_emprendimiento.codigo_clase_emprendimiento');
+		$query->join('core.registro_convocatoria', 'registro_fase_usuario.codigo_registro_convocatoria', '=', 'registro_convocatoria.codigo_registro_convocatoria');
+
+		$query-> where('convocatoria.codigo_convocatoria', $program->codigo_convocatoria);
+		if(Input::has('email')){
+			$email = Input::get('email');
+			$query->whereRaw("trim(lower(person.correo_electronico)) = trim(lower('{$email}'))");
+		}
+
+		if(Input::has('fecha_inicio')){
+			$query->whereBetween('fecha_registro_fase_usuario',[Input::get('fecha_inicio'), Input::get('fecha_fin')]);
+		}
+
+		if(Input::has('visualizacion')){
+			$query->where('registro_fase_usuario.visualizacion_usuario', '=', Input::get('visualizacion'));
+		}
+
+		if(Input::has('phase') && Input::get('phase') != Fase::getIdPhase('general')) {
+			$query->where('registro_fase_usuario.codigo_fase', '=', Input::get('phase'));
+		}
+
+		if(Input::has('emprendimiento')) {
+			$query->whereRaw("entity.nombre_usuario ilike '%".Input::get('emprendimiento')."%'");
+		}
+
+		if(Input::has('number_register') ){
+			$query->where('registro_convocatoria.numero_registro_convocatoria', '=', Input::get('number_register'));
+		}
+
+		if(Input::has('sortby') && Input::has('scoring') )
+		{
+			$sortby = Input::get('sortby');
+			$scoring = Input::get('scoring');
+			$query->whereRaw("
+				(CASE fase.codigo_fase
+					WHEN 134
+						THEN (
+							COALESCE((SELECT puntaje_total_encuesta FROM core.usuario_encuesta
+							WHERE usuario_encuesta.codigo_encuesta = 49 AND usuario_encuesta.codigo_usuario = registro_fase_usuario.codigo_usuario), 0)
+						)
+					ELSE (
+						COALESCE((SELECT puntaje_total_eval_emprendi FROM core.resultado_evaluacion_emprendimiento
+							WHERE resultado_evaluacion_emprendimiento.codigo_evaluacion_emprendimiento = 9 AND resultado_evaluacion_emprendimiento.codigo_estado = 8
+							AND resultado_evaluacion_emprendimiento.seg_codigo_usuario = registro_fase_usuario.codigo_usuario), 0)
+						)
+				END)$sortby $scoring");
+		}
+
+		if(Input::has('sortby_2') && Input::has('scoring_2') )
+		{
+			$sortby_2 = Input::get('sortby_2');
+			$scoring_2 = Input::get('scoring_2');
+			$query->whereRaw("
+				(CASE fase.codigo_fase
+					WHEN 134
+						THEN (
+							COALESCE((SELECT puntaje_total_encuesta FROM core.usuario_encuesta
+							WHERE usuario_encuesta.codigo_encuesta = 49 AND usuario_encuesta.codigo_usuario = registro_fase_usuario.codigo_usuario), 0)
+						)
+					ELSE (
+						COALESCE((SELECT puntaje_total_eval_emprendi FROM core.resultado_evaluacion_emprendimiento
+							WHERE resultado_evaluacion_emprendimiento.codigo_evaluacion_emprendimiento = 9 AND resultado_evaluacion_emprendimiento.codigo_estado = 8
+							AND resultado_evaluacion_emprendimiento.seg_codigo_usuario = registro_fase_usuario.codigo_usuario), 0)
+						)
+				END)$sortby_2 $scoring_2");
+		}
+
+		$query-> where('registro_fase_usuario.codigo_estado', Estado::getState('active'));
+		$query-> where('convocatoria.codigo_estado', Estado::getState('active'));
+		$query->orderBy('numero_registro_convocatoria','asc');
+		$usuarios = $query->get();
+		// Prepare header
+		$matriz = [];
+		$header = [];
+		$header[] = 'Aplicación';
+		$header[] = 'Email';
+		$header[] = 'Usuario';
+		$header[] = 'Genero';
+		$header[] = 'Fecha de nacimiento';
+		$header[] = 'Proyecto / Empresa';
+		$header[] = 'Tipo';
+		$header[] = 'Nit';
+		$header[] = 'Fecha registro';
+
+		foreach ($arQuestions as $question) {
+			if(!in_array($question->tipo_campo_pregunta, [6, 7])) {
+
+				switch ($question->tipo_pregunta_encuesta) {
+
+					case PreguntaEncuesta::getType('open'):
+						$header[] = strip_tags($question->texto_pregunta_encuesta);
+						// Tipo ciudad
+						if($question->tipo_campo_pregunta == 5){
+							$header[] = 'Departamento';
+						}
+					break;
+
+					case PreguntaEncuesta::getType('single'):
+						$header[] = strip_tags($question->texto_pregunta_encuesta);
+						if($question->puntaje_pregunta_encuesta) {
+							$header[] = 'Puntaje';
+						}
+
+					break;
+
+					case PreguntaEncuesta::getType('matriz'):
+
+						// Choices closed questions
+						$matriz["{$question->codigo_pregunta_encuesta}_x"] = OpcionPreguntaEncuesta::select('opcion_encuesta.*')
+							->join('core.pregunta_encuesta', 'opcion_encuesta.codigo_pregunta_encuesta', '=', 'pregunta_encuesta.codigo_pregunta_encuesta')
+							->join('core.encuesta', 'pregunta_encuesta.codigo_encuesta', '=', 'encuesta.codigo_encuesta')
+							->where('encuesta.codigo_encuesta', $question->codigo_encuesta)
+							->where('pregunta_encuesta.codigo_pregunta_encuesta', $question->codigo_pregunta_encuesta)
+							->where('eje_opcion', OpcionPreguntaEncuesta::getAxis('x'))
+							->where('opcion_encuesta.codigo_estado', Estado::getState('active'))
+							->orderBy('orden_opcion_encuesta', 'asc')
+							->orderBy('codigo_opcion_encuesta', 'asc')
+							->get();
+
+						$matriz["{$question->codigo_pregunta_encuesta}_y"] = OpcionPreguntaEncuesta::select('opcion_encuesta.*')
+							->join('core.pregunta_encuesta', 'opcion_encuesta.codigo_pregunta_encuesta', '=', 'pregunta_encuesta.codigo_pregunta_encuesta')
+							->join('core.encuesta', 'pregunta_encuesta.codigo_encuesta', '=', 'encuesta.codigo_encuesta')
+							->where('encuesta.codigo_encuesta', $question->codigo_encuesta)
+							->where('pregunta_encuesta.codigo_pregunta_encuesta', $question->codigo_pregunta_encuesta)
+							->where('eje_opcion', OpcionPreguntaEncuesta::getAxis('y'))
+							->where('opcion_encuesta.codigo_estado', Estado::getState('active'))
+							->orderBy('orden_opcion_encuesta', 'asc')
+							->orderBy('codigo_opcion_encuesta', 'asc')
+							->get();
+
+						if($matriz["{$question->codigo_pregunta_encuesta}_x"]->count() > 0) {
+							foreach ($matriz["{$question->codigo_pregunta_encuesta}_x"] as $choice) {
+							   foreach ($matriz["{$question->codigo_pregunta_encuesta}_y"] as $choicey) {
+									$header[] = strip_tags("{$question->texto_pregunta_encuesta} {$choice->texto_opcion_encuesta} {$choicey->texto_opcion_encuesta}");
+								}
+							}
+						}
+					break;
+
+					default:
+						$header[] = strip_tags($question->texto_pregunta_encuesta);
+					break;
+				}
+			}
+		}
+
+		$header[] ="Puntaje primer reto";
+		$header[] ="Puntaje reto 1.2";
+
+		// Preparar Respuestas
+		$query = RespuestaEncuesta::query();
+		$query->select('texto_opcion_encuesta','puntaje_opcion_encuesta','pregunta_encuesta.codigo_pregunta_encuesta', 'respuesta_encuesta.texto_respuesta_encuesta', 'respuesta_encuesta.codigo_opcion_encuesta', 'respuesta_encuesta.cor_codigo_opcion_encuesta', 'respuesta_encuesta.codigo_usuario', 'tipo_pregunta_encuesta');
+		$query->join('core.pregunta_encuesta', 'respuesta_encuesta.codigo_pregunta_encuesta', '=', 'pregunta_encuesta.codigo_pregunta_encuesta');
+		$query->leftjoin('core.opcion_encuesta','respuesta_encuesta.codigo_opcion_encuesta','=','opcion_encuesta.codigo_opcion_encuesta');
+		$query->where('pregunta_encuesta.codigo_encuesta', $question->codigo_encuesta);
+		$query->whereIn('respuesta_encuesta.codigo_usuario', $usuarios->pluck('codigo_usuario')->all());
+		$query->where('respuesta_encuesta.codigo_estado', Estado::getState('active'));
+		$allAnswers = $query->get();
+
+		$answers = [];
+		foreach ($allAnswers as $answer) {
+			switch ($answer->tipo_pregunta_encuesta) {
+				case PreguntaEncuesta::getType('open'):
+					$answers["{$answer->codigo_usuario}_{$answer->codigo_pregunta_encuesta}"] = $answer;
+				break;
+
+				case PreguntaEncuesta::getType('single'):
+					$answers["{$answer->codigo_usuario}_{$answer->codigo_pregunta_encuesta}"] = $answer;
+				break;
+
+				case PreguntaEncuesta::getType('multiple'):
+					$answers["{$answer->codigo_usuario}_{$answer->codigo_pregunta_encuesta}"][$answer->codigo_opcion_encuesta] = $answer;
+				break;
+
+				case PreguntaEncuesta::getType('upload'):
+					$answers["{$answer->codigo_usuario}_{$answer->codigo_pregunta_encuesta}"] = $answer;
+				break;
+
+				case PreguntaEncuesta::getType('matriz'):
+					$answers["{$answer->codigo_usuario}_{$answer->codigo_pregunta_encuesta}_x{$answer->cor_codigo_opcion_encuesta}_y{$answer->codigo_opcion_encuesta}"] = $answer;
+				break;
+			}
+		}
+
+		$cities = [];
+		$citys = Ciudad::select('ciudad.*')->where('ciudad.codigo_estado', Estado::getState('active'))->get();
+		foreach ($citys as $city) {
+			 $cities["{$city->codigo_ciudad}"] = $city;
+		}
+		// Preparar sectores
+		$sectors = SectorInteres::lists('nombre_sector_interes', 'codigo_sector_interes')->toArray();
+
+		// Preparar Nivel de educación
+		$levels = NivelEducacion::lists('nombre_nivel_educacion', 'codigo_nivel_educacion')->toArray();
+
+		$item = 1;
+		$data = collect([]);
+		foreach ($usuarios as $usuario)
+		{
+			unset($record);
+			$record[] = $usuario->numero_registro_convocatoria;
+			$record[] = $usuario->correo_electronico;
+			$record[] = $usuario->nombre_usuario;
+			$record[] =  isset(Usuario::$gender[$usuario->genero_persona]) ? Usuario::$gender[$usuario->genero_persona]: '';
+			$record[] = $usuario->fecha_nacimiento_usuario;
+			$record[] = $usuario->nombre_proyecto;
+			$record[] = $usuario->nombre_clase_emprendimiento;
+			$record[] = $usuario->nit;
+			$record[] = $usuario->fecha_registro_fase_usuario.' '.$usuario->hora_registro_fase_usuario;
+
+			// Questions Survey
+			foreach ($arQuestions as $question)
+			{
+				if(!in_array($question->tipo_campo_pregunta, [TipoCampoPregunta::getTypeQuestion('password'),TipoCampoPregunta::getTypeQuestion('terms_conditions')]))
+				{
+					switch ($question->tipo_pregunta_encuesta)
+					{
+						case PreguntaEncuesta::getType('open'):
+
+							$respuesta = '';
+							$key = "{$usuario->codigo_usuario}_{$question->codigo_pregunta_encuesta}";
+							$answer = isset($answers[$key]) ? $answers[$key] : '';
+							if($answer instanceof RespuestaEncuesta){
+								$respuesta = $answer->texto_respuesta_encuesta;
+							}
+							// Tipo ciudad
+							if($question->tipo_campo_pregunta == TipoCampoPregunta::getTypeQuestion('municipality')){
+								$key = "{$answer->texto_respuesta_encuesta}";
+								$city = isset($cities[$key]) ? $cities[$key] : '';
+								if($city instanceof Ciudad){
+									$respuesta = $city->distrito_ciudad;
+									$record[] = $city->nombre_ciudad;
+								}
+							}
+							// Tipo Sector interes
+							if($question->tipo_campo_pregunta == TipoCampoPregunta::getTypeQuestion('ciiu')){
+								$respuesta = isset($sectors[$answer->texto_respuesta_encuesta]) ? $sectors[$answer->texto_respuesta_encuesta] : '';
+							}
+							// Tipo nivel educación
+							if($question->tipo_campo_pregunta == TipoCampoPregunta::getTypeQuestion('level_study')){
+								$respuesta = isset($levels[$answer->texto_respuesta_encuesta]) ? $levels[$answer->texto_respuesta_encuesta] : '';
+							}
+							$record[] = $respuesta;
+						break;
+
+						case PreguntaEncuesta::getType('single'):
+
+							$respuesta = '';
+							$key = "{$usuario->codigo_usuario}_{$question->codigo_pregunta_encuesta}";
+							$answer = isset($answers[$key]) ? $answers[$key] : '';
+							if($answer instanceof RespuestaEncuesta){
+								$respuesta = $answer->texto_opcion_encuesta;
+							}
+							$record[] = $respuesta;
+							if($question->puntaje_pregunta_encuesta) {
+								$puntajeOpcion = "";
+								if($answer instanceof RespuestaEncuesta) {
+									$puntajeOpcion = $answer->puntaje_opcion_encuesta;
+								}
+								$record[] = $puntajeOpcion;
+							}
+
+						break;
+
+						case PreguntaEncuesta::getType('multiple'):
+							$respuesta = '';
+							$key = "{$usuario->codigo_usuario}_{$question->codigo_pregunta_encuesta}";
+							$answerop = isset($answers[$key]) ? $answers[$key] : [];
+							foreach ($answerop as $option) {
+								if($option instanceof RespuestaEncuesta){
+									$respuesta.= "{$option->texto_opcion_encuesta} ";
+								}
+							}
+							$record[] = $respuesta;
+						break;
+
+						case PreguntaEncuesta::getType('upload'):
+							$respuesta = '';
+							$key = "{$usuario->codigo_usuario}_{$question->codigo_pregunta_encuesta}";
+							$answer = isset($answers[$key]) ? $answers[$key] : '';
+							if($answer instanceof RespuestaEncuesta){
+								$respuesta = $answer->texto_respuesta_encuesta;
+							}
+							$record[] = $respuesta;
+						break;
+
+						case PreguntaEncuesta::getType('matriz'):
+
+							if($matriz["{$question->codigo_pregunta_encuesta}_x"]->count() > 0) {
+								foreach ($matriz["{$question->codigo_pregunta_encuesta}_x"] as $choice) {
+								   foreach ($matriz["{$question->codigo_pregunta_encuesta}_y"] as $choicey) {
+										$respuesta = '';
+										$key = "{$usuario->codigo_usuario}_{$question->codigo_pregunta_encuesta}_x{$choice->codigo_opcion_encuesta}_y{$choicey->codigo_opcion_encuesta}";
+										$answer = isset($answers[$key]) ? $answers[$key] : '';
+										if($answer instanceof RespuestaEncuesta){
+											$respuesta = $answer->texto_respuesta_encuesta;
+										}
+										$record[] = $respuesta;
+									}
+								}
+							}
+						break;
+					}
+				}
+			}
+			$record[] = $usuario->total_reto1;
+			$record[] = $usuario->total_reto1_2;
+			$data[] = $record;
+		}
+		$object->headers = $header;
+		$object->data = $data;
+
+		return $object;
+	}
 
 }

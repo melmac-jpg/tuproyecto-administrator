@@ -1,9 +1,10 @@
 /vendor
 /node_modules
 /resources/assets/libs
-/storage/temp
+/storage/exports
 npm-debug.log
 Homestead.yaml
 Homestead.json
 .env
+.idea
 

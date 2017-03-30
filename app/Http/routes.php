@@ -134,5 +134,16 @@ Route::group(['middleware' => 'auth'], function()
 	Route::group(['prefix' => 'reportes'], function()
 	{
    		Route::resource('monitoreo12', 'Reportes\Monitoreo12Controller', ['only' => ['index', 'store']]);
+   		Route::resource('monitoreo', 'Reportes\MonitoreoController', ['only' => ['index', 'store']]);
    	});
+
+	/*
+	 * Usuarios
+	 */
+
+	Route::group(['prefix' => 'usuario'], function() {
+		Route::get('exportar/excel', ['as' => 'usuario.exportar.excel', 'uses' => 'UsuarioController@excel']);
+	});
+
+	Route::resource('usuario', 'UsuarioController');
 });

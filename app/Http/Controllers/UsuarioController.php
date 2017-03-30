@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 use App\Http\Requests;
 use App\Http\Controllers\Controller;
 
-use DB, Lang, App, Log;
+use DB, Lang, App, Log, Input, Excel, Datatables;
 
 use App\Models\Core\Persona;
 use App\Models\Seguridad\Usuario;
@@ -19,10 +19,14 @@ class UsuarioController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function index()
+    public function index(Request $request)
     {
-        //
+		if($request->ajax()) {
+			return Datatables::of( Usuario::getUserAll() )->make(true);
+		}
+	    return view('users.main');
     }
+
 
     /**
      * Show the form for creating a new resource.
@@ -122,4 +126,50 @@ class UsuarioController extends Controller
         }
         abort(404);
     }
+
+    /*
+     * Export data to excel
+     *
+     * @return Response
+     */
+
+    public function excel()
+	{
+		$usuarios = Usuario::getUserAll()->get();
+
+		// Prepare header
+		$header = [];
+		$header[] = 'Nombre';
+		$header[] = 'Correo Electrónico';
+		$header[] = 'Nick Name';
+		$header[] = 'Fecha de Nacimiento';
+		$header[] = 'Departamento';
+		$header[] = 'Ciudad';
+
+		$data = collect([]);
+		foreach ($usuarios as $usuario)
+		{
+			unset($record);
+			$record[] = $usuario->nombre_usuario;
+			$record[] = $usuario->nickname_usuario;
+			$record[] = $usuario->correo_electronico;
+			$record[] = $usuario->fecha_nacimiento_usuario;
+			$record[] = $usuario->nombre_departamento;
+			$record[] = $usuario->nombre_ciudad;
+			$data[] = $record;
+		}
+
+		Excel::create("Usuarios", function($excel) use($header, $data)
+		{
+			$excel->sheet('Usuarios', function($sheet) use($header, $data)
+			{
+				// Titles
+				$sheet->appendRow($header);
+				// Auto Filters
+				$sheet->setAutoFilter($range = false);
+				// Data
+				$sheet->rows($data);
+			});
+		})->export('xlsx');
+	}
 }

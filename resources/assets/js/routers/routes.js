@@ -24,7 +24,8 @@ app || (app = {});
             'evaluacion/:evaluacion(?*queryString)': 'getEvaluation',
             'marketplace(/)': 'getProductMain',
             'marketplace/transacciones(/)': 'getTransactionsMain',
-            'marketplace/transacciones/acuerdo/:acuerdo': 'getAgreement'
+            'marketplace/transacciones/acuerdo/:acuerdo': 'getAgreement',
+            'usuario(/)' : 'getUserMain',
         },
 
         /**
@@ -116,7 +117,6 @@ app || (app = {});
         * get program for institution
         */
         getProgramMain : function() {
-
             if ( this.programListView instanceof Backbone.View ){
                 this.programListView.stopListening();
                 this.programListView.undelegateEvents();
@@ -247,7 +247,9 @@ app || (app = {});
                 this.assignmentDetailView.undelegateEvents();
             }
 
-            this.assignmentDetailView = new app.AssignmentDetailView({ model: this.evaluationAssignmentModel, parameters: '' });
+            this.assignmentDetailView = new app.AssignmentDetailView({
+                model: this.evaluationAssignmentModel
+            });
             this.evaluationAssignmentModel.fetch();
         },
 
@@ -261,7 +263,7 @@ app || (app = {});
                 this.MarketplaceListView.undelegateEvents();
             }
 
-            this.MarketplaceListView = new app.MarketplaceListView( {parameters: ''} );
+            this.MarketplaceListView = new app.MarketplaceListView();
 
             // Render list product
             this.MarketplaceListView.render();
@@ -325,6 +327,22 @@ app || (app = {});
 
             this.programCommitmentView = new app.ProgramCommitmentView({ model: this.commitmentModel, parameters: parameters });
             this.commitmentModel.fetch();
+        },
+
+        /**
+         * get User for marketplace
+         */
+
+        getUserMain: function(){
+            if ( this.userListView instanceof Backbone.View ){
+                this.userListView.stopListening();
+                this.userListView.undelegateEvents();
+            }
+
+            this.userListView = new app.UserListView();
+
+            // Render list user
+            this.userListView.render();
         }
 
     }) );

@@ -233,23 +233,24 @@
 	                <div class="x_content">
 	                	<section class="panel">
 		                	<div id="assignment-list-jury">
-	                			{!! Form::open(array('route' => null,'id' => 'form-assignment-list-jury', 'class' =>'form-horizontal form-label-left', 'novalidate' => '')) !!}
-			                        <div class="panel-body">
-					                    <div class="well">
-					                        <h3 class="green"> <%- nombre_entidad %></h3>
-					                        <br />
-					                        <div class="project_detail">
-					                         	<div class="form-group">
-						                         	<p class="title">Usuario</p>
-							                        <p><%-nombre_usuario %></p>
-						                         	<p class="title">Convocatoria</p>
-							                        <p><%-nombre_convocatoria %></p>
-							                        <p class="title">Fase</p>
-							                        <p><%- nombre_fase %></p>
-							                        <p class="title">Fecha Registro</p>
-							                        <p><%- fecha_registro %></p>
-							                    </div>
-					                        </div>
+		                        <div class="panel-body">
+				                    <div class="well">
+				                        <h3 class="green"> <%- nombre_entidad %></h3>
+				                        <br />
+				                        <div class="project_detail">
+				                         	<div class="form-group">
+					                         	<p class="title">Usuario</p>
+						                        <p><%-nombre_usuario %></p>
+					                         	<p class="title">Convocatoria</p>
+						                        <p><%-nombre_convocatoria %></p>
+						                        <p class="title">Fase</p>
+						                        <p><%- nombre_fase %></p>
+						                        <p class="title">Fecha Registro</p>
+						                        <p><%- fecha_registro %></p>
+						                    </div>
+				                        </div>
+
+        	                			{!! Form::open(array('route' => null,'id' => 'form-assignment-list-jury', 'class' =>'form-horizontal form-label-left', 'novalidate' => '')) !!}
 											<div class="row">
 						                      	<div class="col-md-4 col-sm-12 col-xs-12 item form-group">
 													<label>Correo <span class="required">*</span></label>
@@ -286,40 +287,42 @@
 						                          	<button type="submit" class="btn btn-dark add-jury">Agregar</button>
 									         	</div>
 						                    </div>
-								   		</div>
-			                          	<br /><br />
-			                          	<div class="col-md-12 col-sm-12 col-xs-12">
-				                          	<div class="form-group">
-						                    	<!-- start Jury Assignment -->
-							                  	<div id="wrapper-assignment-jury" class="table-responsive">
-								                    <table id="list-assignment-jury" class="table table-striped jambo_table bulk_action" ><!-- data table table-striped no-margin-->
-							                            <thead>
-															<tr>
-																<th colspan="7" class="text-center"><%- codigo_fase == window._tp.getPhases['challenge_1.2'] ? 'Evaluadores' : 'Expertos' %> asignados</th>
-															</tr>
-															<tr>
-																<th>Evaluador</th>
-																<th class="text-center">Fecha asignación</th>
-																<th>Lugar evaluación</th>
-																<th>Fecha evaluación</th>
-																<% if(asignacion_especialidad) { %>
-								    								<th>Tipo experto</th>
-										    					<% } %>
-										    					<th class="text-center">Editar</th>
-																<th class="text-center">Eliminar</th>
-															</tr>
-							                            </thead>
-														<tbody>
-															<!-- Render view  -->
-														</tbody>
-								                    </table>
-						                            @include('public.noresults', ['message' => 'No hay evaluadores'])
-						                            <!-- end Jury Assignment -->
-					                  			</div>
-						                  	</div>
-						                </div>
-			                        </div>
-			               		{!! Form::close() !!}
+							   			{!! Form::close() !!}
+							   		</div>
+
+		                          	<br /><br />
+		                          	<div class="col-md-12 col-sm-12 col-xs-12">
+			                          	<div class="form-group">
+					                    	<!-- start Jury Assignment -->
+						                  	<div id="wrapper-assignment-jury" class="table-responsive">
+							                    <table id="list-assignment-jury" class="table table-striped jambo_table bulk_action" ><!-- data table table-striped no-margin-->
+						                            <thead>
+														<tr>
+															<th colspan="8" class="text-center"><%- codigo_fase == window._tp.getPhases['challenge_1.2'] ? 'Evaluadores' : 'Expertos' %> asignados</th>
+														</tr>
+														<tr>
+															<th>Evaluador</th>
+															<th>Fecha asignación</th>
+															<th>Estado</th>
+															<th>Lugar evaluación</th>
+															<th>Fecha evaluación</th>
+															<% if(asignacion_especialidad) { %>
+							    								<th>Tipo experto</th>
+									    					<% } %>
+									    					<th class="text-center">Editar</th>
+															<th class="text-center">Eliminar</th>
+														</tr>
+						                            </thead>
+													<tbody>
+														<!-- Render view  -->
+													</tbody>
+							                    </table>
+					                            @include('public.noresults', ['message' => 'No hay evaluadores'])
+					                            <!-- end Jury Assignment -->
+				                  			</div>
+					                  	</div>
+					                </div>
+		                        </div>
 			                </div>
                       	</section>
 		            </div>
@@ -334,11 +337,11 @@
 			<%- nombre_usuario %> <br /> <%- correo_electronico %>
 
 		</td>
-		<td class="text-center"><%- fecha_asignacion_jurado %></td>
+		<td class="text-center"><%- window.moment([fecha_asignacion_jurado, hora_asignacion_jurado].join(' '), "YYYY-MM-DD HH:mm:ss").format("YYYY-MM-DD HH:mm") %></td>
+		<td class="text-center"><%- nombre_estado %></td>
 		<td>
 			<input type="text" name="lugar_evaluacion_<%- codigo_asignacion_jurado %>" id="lugar_evaluacion_<%- codigo_asignacion_jurado %>"  class="form-control" value="<%- lugar_evaluacion_jurado %>" >
 		</td>
-
 		<td nowrap="nowrap">
 			<input type="text" id="fecha_evaluacion_<%- codigo_asignacion_jurado %>" name="fecha_evaluacion_<%- codigo_asignacion_jurado %>" class="form-control datepicker" value="<%- fecha_evaluacion_jurado %>" data-inputmask="'mask':'9999-99-99'">
 		</td>
@@ -354,15 +357,18 @@
 			</td>
 		<% } %>
 
-		<td class="text-center" >
+		<td class="text-center">
 			<a href="#" title="Editar" class="btn btn-default btn-xs edit-jury">
 	    	   <i class="fa fa-edit"></i>
 	    	</a>
 		</td>
-		<td class="text-center" >
-			<a href="#" title="Elimnar" class="btn btn-default btn-xs remove-jury" data-turn="true">
-	    		<i class="fa fa-eraser"></i>
-	    	</a>
+
+		<td class="text-center">
+			<% if(codigo_estado == window._tp.getState['active']) { %>
+				<a href="#" title="Elimnar" class="btn btn-default btn-xs remove-jury" data-turn="true">
+		    		<i class="fa fa-eraser"></i>
+		    	</a>
+	    	<% } %>
 		</td>
 	</script>
 
