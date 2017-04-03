@@ -8,7 +8,7 @@ use App\Http\Requests;
 use App\Http\Controllers\Controller;
 
 use TuProyecto;
-use DB, Lang, App, Log, View, Auth;
+use DB, Lang, App, Log, View, Auth, Input;
 use App\Models\Core\RegistroFaseUsuario, App\Models\Core\Estado, App\Models\Core\CartaCompromisoCompra;
 
 class CartaCompromisoController extends Controller
@@ -18,7 +18,7 @@ class CartaCompromisoController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function index()
+    public function index(Request $request)
     {
         //
     }
@@ -91,7 +91,6 @@ class CartaCompromisoController extends Controller
     public function update(Request $request, $id)
     {
         if ($request->ajax()) {
-
             // Decrypt src-params
             list($codigo_registro_fase_usuario) = TuProyecto::decryptSrcParams($request->codigo_registro_fase_usuario);
             if(!$codigo_registro_fase_usuario || !is_numeric($codigo_registro_fase_usuario)) {

@@ -25,7 +25,8 @@ app || (app = {});
             'marketplace(/)': 'getProductMain',
             'marketplace/transacciones(/)': 'getTransactionsMain',
             'marketplace/transacciones/acuerdo/:acuerdo': 'getAgreement',
-            'usuario(/)' : 'getUserMain',
+            'marketplace/transacciones/evaluacion/:compra': 'getMarketplaceEvaluation',
+            'usuario(/)' : 'getUserMain'
         },
 
         /**
@@ -343,9 +344,26 @@ app || (app = {});
 
             // Render list user
             this.userListView.render();
+        },
+
+        /**
+        * get Evaluation
+        */
+
+        getMarketplaceEvaluation: function(compra){
+            this.evaluationPurchaseModel = new app.EvaluationPurchaseModel();
+            this.evaluationPurchaseModel.idAttribute = 'codigo_compra';
+            this.evaluationPurchaseModel.set({'codigo_compra': compra}, {'silent': true});
+
+            if(this.marketplaceEvaluationView instanceof Backbone.View){
+                this.marketplaceEvaluationView.stopListening();
+                this.marketplaceEvaluationView.undelegateEvents();
+            }
+
+            this.marketplaceEvaluationView = new app.MarketplaceEvaluationView({model: this.evaluationPurchaseModel});
+            this.evaluationPurchaseModel.fetch();
         }
 
     }) );
 
 })(jQuery, this, this.document);
-

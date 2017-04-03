@@ -422,7 +422,6 @@
 				                </div>
 
 				                <div role="tabpanel" class="tab-pane fade" id="tab_agreement_disscusion" aria-labelledby="profile-tab">
-
 									<div class="col-lg-6 col-md-10 col-sm-10 col-xs-12">
 										<div id="wrapper-sale-agreement-discussion" class="panel panel-default">
 											<div class="panel-body">
@@ -443,7 +442,6 @@
 											</div>
 										</div>
 									</div>
-
 				                </div>
 			                </div>
 		                </div>

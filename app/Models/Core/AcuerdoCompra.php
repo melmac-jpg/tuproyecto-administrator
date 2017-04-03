@@ -4,8 +4,9 @@ namespace App\Models\Core;
 
 use Illuminate\Database\Eloquent\Model;
 
-Use Tuproyecto, DB;
-use App\Models\Seguridad\Usuario;
+Use TuProyecto, DB;
+use App\Models\Seguridad\Usuario, App\Models\Core\ItemEvaluacionCompra;
+
 class AcuerdoCompra extends Model
 {
     /**
@@ -22,17 +23,20 @@ class AcuerdoCompra extends Model
 	public static function getPurchaseAgreement($agreement)
    	{
    		$query = AcuerdoCompra::query();
-		$query->select('acuerdo_compra.codigo_acuerdo_compra', 'acuerdo_compra.codigo_compra', 'alcance_acuerdo_compra', 'resultados_acuerdo_compra', 'nombre_producto', 'imagen_producto', 'fecha_compra', 'valor_total_compra',
+		$query->select('acuerdo_compra.codigo_acuerdo_compra', 'acuerdo_compra.codigo_compra', 'alcance_acuerdo_compra', 'resultados_acuerdo_compra', 'nombre_producto', 'imagen_producto', 'fecha_compra', 'valor_total_compra', 'resumen_producto',
 			DB::raw("(CASE buyer.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN buyer.nombre_usuario || ' ' || COALESCE(pbuyer.primer_apellido_persona, '') || ' ' || COALESCE(pbuyer.segundo_apellido_persona, '') ELSE buyer.nombre_usuario END) as nombre_comprador"), 'acuerdo_compra.codigo_estado',
 			DB::raw("(CASE seller.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN seller.nombre_usuario || ' ' || COALESCE(pseller.primer_apellido_persona, '') || ' ' || COALESCE(pseller.segundo_apellido_persona, '') ELSE seller.nombre_usuario END) as nombre_vendedor"), 'acuerdo_compra.codigo_acuerdo_compra', 'fecha_acuerdo_aceptacion_compra', 'fecha_acuerdo_aprobacion_compra'
 		);
 		$query->join('core.compra', 'acuerdo_compra.codigo_compra', '=', 'compra.codigo_compra');
 		$query->join('core.producto', 'compra.codigo_producto', '=', 'producto.codigo_producto');
 
+		// $query->leftJoin('core.evaluacion_compra', 'acuerdo_compra.codigo_compra', '=', 'evaluacion_compra.codigo_compra');
+		// $query->leftJoin('core.respuesta_eval_compra', 'evaluacion_compra.codigo_evaluacion_compra', '=', 'respuesta_eval_compra.codigo_evaluacion_compra');
+
 		// Users buy and sell
 		$query->join('seguridad.usuario as buyer', 'compra.codigo_usuario', '=', 'buyer.codigo_usuario');
 		$query->leftJoin('core.persona as pbuyer', 'buyer.codigo_usuario', '=', 'pbuyer.codigo_usuario');
-		
+
 		$query->join('seguridad.usuario as seller', 'compra.seg_codigo_usuario', '=', 'seller.codigo_usuario');
 		$query->leftJoin('core.persona as pseller', 'seller.codigo_usuario', '=', 'pseller.codigo_usuario');
 
@@ -64,12 +68,15 @@ class AcuerdoCompra extends Model
 		$object->fecha_acuerdo_aceptacion_compra = $agreement->fecha_acuerdo_aceptacion_compra;
 		$object->fecha_acuerdo_aprobacion_compra = $agreement->fecha_acuerdo_aprobacion_compra;
 		$object->valor_total_compra = number_format($agreement->valor_total_compra, 0,'.','.');
+		$object->resumen_producto = $agreement->resumen_producto;
 		// Get activitys agreement
 		$object->actividad_acuerdo = $agreement->activityAgreement()->where('codigo_estado', '=', Estado::getState('active'))->get();
 		// Get users agreement
 		$object->asesor_acuerdo = $agreement->userAgreement()->where('codigo_estado', '=', Estado::getState('active'))->get();
 		// Get deliverables agreement
 		$object->entregable_acuerdo = EntregableAcuerdo::getDeliverableAttachment($agreement->codigo_acuerdo_compra);
+		// Get request agreement
+		$object->respuesta_eval_compra = ItemEvaluacionCompra::getItemEvalPurchaseList();
 
 		return $object;
    	}
