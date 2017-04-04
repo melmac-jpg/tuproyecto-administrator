@@ -137,7 +137,7 @@ class AcuerdoCompraController extends Controller
     public function destroy($id)
     {
         //
-    }    
+    }
 
     /**
      * Export pdf the specified resource.

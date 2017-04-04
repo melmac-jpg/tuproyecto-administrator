@@ -12185,6 +12185,95 @@ ul.notifications {
 .hidesoft {
   display: none; }
 
+.stars-rating:not(old) {
+  display: inline-block;
+  width: 5em;
+  height: 1em;
+  overflow: hidden;
+  vertical-align: bottom;
+  font-size: 24px; }
+  .stars-rating:not(old) > input[type="radio"] {
+    position: absolute;
+    left: -9999px;
+    filter: alpha(opacity=0);
+    -ms-filter: "progid:DXImageTransform.Microsoft.Alpha(Opacity=0)";
+    -webkit-opacity: 0;
+    -khtml-opacity: 0;
+    -moz-opacity: 0;
+    -ms-opacity: 0;
+    -o-opacity: 0;
+    opacity: 0; }
+  .stars-rating:not(old) > label {
+    font-size: 1.5rem;
+    display: block;
+    float: right;
+    background-size: contain;
+    padding: 0 !important;
+    line-height: 1;
+    width: auto;
+    height: auto; }
+    .stars-rating:not(old) > label i[class*=star] {
+      display: inline-block;
+      font: normal normal normal 14px/1 FontAwesome;
+      font-size: inherit;
+      text-rendering: auto;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      color: #AAAAAA;
+      transition: all 0.2s linear; }
+      .stars-rating:not(old) > label i[class*=star]:before {
+        content: ""; }
+    .stars-rating:not(old) > label:after, .stars-rating:not(old) > label:before {
+      display: none; }
+  .stars-rating:not(old).error i[class*=star] {
+    color: #d9534f; }
+  .stars-rating:not(old).stars-18 {
+    font-size: 1.125rem !important; }
+    .stars-rating:not(old).stars-18 label {
+      font-size: 1.125rem !important; }
+  .stars-rating:not(old).stars-21 {
+    font-size: 1.3125rem !important; }
+    .stars-rating:not(old).stars-21 label {
+      font-size: 1.3125rem !important; }
+  .stars-rating:not(old).stars-24 {
+    font-size: 1.5rem !important; }
+    .stars-rating:not(old).stars-24 label {
+      font-size: 1.5rem !important; }
+  .stars-rating:not(old).stars-30 {
+    font-size: 1.875rem !important; }
+    .stars-rating:not(old).stars-30 label {
+      font-size: 1.875rem !important; }
+  .stars-rating:not(old).stars-36 {
+    font-size: 2.25rem !important; }
+    .stars-rating:not(old).stars-36 label {
+      font-size: 2.25rem !important; }
+  .stars-rating:not(old).stars-42 {
+    font-size: 2.625rem !important; }
+    .stars-rating:not(old).stars-42 label {
+      font-size: 2.625rem !important; }
+  .stars-rating:not(old).stars-48 {
+    font-size: 3rem !important; }
+    .stars-rating:not(old).stars-48 label {
+      font-size: 3rem !important; }
+  .stars-rating:not(old):not(:hover) > :checked ~ label i[class*=star] {
+    color: #5A738E; }
+    .stars-rating:not(old):not(:hover) > :checked ~ label i[class*=star]:before {
+      content: ""; }
+  .stars-rating:not(old):not(:hover) > :checked ~ label.star-half i[class*=star]:before {
+    content: ""; }
+  .stars-rating:not(old):not(.readonly) > label:hover i[class*=star], .stars-rating:not(old):not(.readonly) > label:hover ~ label i[class*=star] {
+    color: #5A738E; }
+    .stars-rating:not(old):not(.readonly) > label:hover i[class*=star]:before, .stars-rating:not(old):not(.readonly) > label:hover ~ label i[class*=star]:before {
+      content: ""; }
+  .stars-rating:not(old).readonly > label {
+    cursor: default; }
+  .stars-rating:not(old).readonly > :checked ~ label i[class*=star] {
+    color: #5A738E; }
+    .stars-rating:not(old).readonly > :checked ~ label i[class*=star]:before {
+      content: ""; }
+  .stars-rating:not(old).readonly > :checked ~ label.star-half i[class*=star]:before {
+    content: ""; }
+
 .wall-post-box, .comment-post-box {
   position: relative;
   background-color: #FFFFFF;

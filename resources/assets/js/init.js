@@ -44,25 +44,79 @@ var app = app || {};
         * init select2 plugin
         */
         select2Trigger: function () {
-            var _this = this,
-                config = {
-                    '.choice-select' : {
-                        language:"es",
-                        placeholder:'Seleccione una opción'
-                    }
-                };
+			var _this = this,
+				config = {
+				  '.choice-select' : {language:"es", placeholder:'Seleccione una opción'},
+				  '.choice-select-deselect'  : {language:"es", placeholder:'Seleccione una opción', allowClear: true},
+				  '.choice-select-no-single' : {},
+				  '.choice-select-multiple': {},
+				  '.choice-select-autocomplete': {
+					language: "es",
+					placeholder:'Seleccione una opción',
+					ajax: {
+						delay: 250,
+						data: function (params) {
+							return {
+								q: params.term,
+								page: params.page
+							};
+						},
+						processResults: function (data, params) {
+							params.page = params.page || 1;
+							return {
+								results: data,
+								pagination: {
+									more: (params.page * 30) < data.total_count
+								}
+							};
+						},
+						escapeMarkup: function (markup) { return markup; },
+						cache: true,
+						minimumInputLength: 1
+					}
+				  }
+				};
 
-            // Instance selects to choice plugin
-            for (var selector in config){
+			// Instance selects to choice plugin
+			for (var selector in config){
 
-                $(selector).each(function(index, el) {
-                    var $el = $(el);
-                    if( $el.data('select2') == undefined ){
-                        $el.select2(config[selector]);
-                    }
-                });
-            }
-        },
+				$(selector).each(function(index, el) {
+					var $el = $(el);
+
+					if( $el.data('select2') == undefined ){
+						$el.select2(config[selector]);
+
+						$el.on('select2:open', function (evt) {
+							var elSelect = $(evt.target);
+							var w = elSelect.next('.select2-container').css('width');
+
+							$('.select2-dropdown').css('min-width', w);
+						});
+
+                        // set default option
+                        if(selector == '.choice-select-autocomplete') {
+
+                            var initialId = $el.data('initial-value');
+                            var $option = null;
+
+                            if(initialId) {
+                                var ajaxOptions = $el.data('select2').dataAdapter.ajaxOptions;
+
+                                $option = $('<option selected>Loading...</option>').val(initialId);
+                                $el.append($option).trigger('change');
+
+                                $.get( ajaxOptions.url, {id:initialId}, function(data) {
+                                    $option.text(data[0].text).val(data[0].id);
+                                    $option.removeData();
+                                    $el.trigger('change');
+                                });
+                            }
+                        }
+					}
+				});
+			}
+		},
+
 
         /**
         * Trigger datepicker plugin

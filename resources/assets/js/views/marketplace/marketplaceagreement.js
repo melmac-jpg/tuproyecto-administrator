@@ -14,7 +14,7 @@ app || (app = {});
         el: '#marketplaces-content',
         template: _.template( ($('#marketplace-agreement-tpl').html() || '') ),
         events: {
-            'click .btn-change': 'onConfirm'
+            'click .btn-change': 'onConfirm',
         },
         parameters: {
             dataFilter: {}
@@ -103,7 +103,7 @@ app || (app = {});
 
             // reload plugins
             if(typeof window.initComponent.select2Trigger == 'function' )
-                window.initComponent.select2Trigger(); 
+                window.initComponent.select2Trigger();
 
             if( typeof(window.initComponent.datepickerTrigger) == 'function')
                 window.initComponent.datepickerTrigger();
@@ -117,7 +117,7 @@ app || (app = {});
         */
         referenceViews: function () {
 
-            // 
+            //
 
         },
 
@@ -170,7 +170,7 @@ app || (app = {});
             })).get().on('pnotify.confirm', function() {
                 _this.onChangeState(e);
             }).on('pnotify.cancel', function() {
-                // 
+                //
             });
         },
 

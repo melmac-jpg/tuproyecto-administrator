@@ -100,9 +100,11 @@ Route::group(['middleware' => 'auth'], function()
 
 			Route::resource('discusion', 'DiscusionAcuerdoController', ['only' => ['index','store','destroy']]);
 			Route::resource('acuerdo', 'AcuerdoCompraController', ['only' => ['index', 'show', 'store', 'update']]);
-			Route::get('exportar', ['as' => 'marketplace.transacciones.exportar', 'uses' => 'TransaccionController@exportar']);
+			Route::resource('evaluacion', 'EvaluacionCompraController', ['only' => ['index', 'update', 'show']]);
+			Route::get('exportar', ['as' => 'marketplace.transacciones.exportar', 'uses' => 'CompraController@exportar']);
 		});
-		Route::resource('transacciones', 'TransaccionController', ['only' => ['index']]);
+		Route::resource('transacciones', 'CompraController', ['only' => ['index']]);
+		Route::resource('compra', 'CompraController', ['only' => ['index', 'show', 'store']]);
 		Route::get('exportar', ['as' => 'marketplace.exportar', 'uses' => 'ProductoController@exportar']);
 	});
 	Route::resource('marketplace', 'ProductoController', ['only' => ['index', 'update']]);
@@ -146,4 +148,10 @@ Route::group(['middleware' => 'auth'], function()
 	});
 
 	Route::resource('usuario', 'UsuarioController');
+
+	/*
+	* Ciudades
+	*/
+
+	Route::resource('ciudades', 'CiudadController', ['only' => ['index']]);
 });

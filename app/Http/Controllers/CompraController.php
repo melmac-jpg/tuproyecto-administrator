@@ -1,0 +1,219 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+
+use App\Http\Requests;
+use App\Http\Controllers\Controller;
+
+use Excel;
+
+use DB, Lang, App, Log, SendEmail, Response, Input;
+
+use App\Models\Core\Compra, App\Models\Core\Estado, App\Models\Seguridad\Usuario;
+
+class CompraController extends Controller
+{
+    /**
+     * Display a listing of the resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function index(Request $request)
+    {
+		if($request->ajax()) {
+			return Compra::getDataPurchases();
+		}
+		return view('marketplace.main');
+    }
+
+    /**
+     * Show the form for creating a new resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function create()
+    {
+        //
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Response
+     */
+    public function store(Request $request)
+    {
+        //
+    }
+
+    /**
+     * Display the specified resource.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function show(Request $request, $id)
+    {
+		if($request->ajax()){
+			$purchase = Compra::getPurchase($id);
+			return response()->json($purchase);
+		}
+    }
+
+    /**
+     * Show the form for editing the specified resource.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function edit($id)
+    {
+        //
+    }
+
+    /**
+     * Update the specified resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function update(Request $request, $id)
+    {
+        //
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function destroy($id)
+    {
+        //
+    }
+
+	/**
+	 * Export pdf the specified resource.
+	 *
+	 * @param  int  $id
+	 * @return \Illuminate\Http\Response
+	 */
+	public function exportar(Request $request)
+	{
+		$query = Compra::query();
+		$query->select('compra.codigo_compra','nombre_producto','acuerdo_compra.codigo_estado as state_agreement','estado.nombre_estado as state_purchase',
+			DB::raw("(CASE buyer.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN buyer.nombre_usuario || ' ' || COALESCE(pbuyer.primer_apellido_persona, '') || ' ' || COALESCE(pbuyer.segundo_apellido_persona, '') ELSE buyer.nombre_usuario END) as nombre_comprador"),
+			DB::raw("(CASE seller.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN seller.nombre_usuario || ' ' || COALESCE(pseller.primer_apellido_persona, '') || ' ' || COALESCE(pseller.segundo_apellido_persona, '') ELSE seller.nombre_usuario END) as nombre_vendedor"), 'acuerdo_compra.codigo_acuerdo_compra','nombre_categoria_producto',
+			DB::raw('(CASE WHEN acuerdo_compra.codigo_acuerdo_compra IS NOT NULL THEN true ELSE false END) as acuerdo_compra')
+			);
+
+		$query->join('core.estado', 'compra.codigo_estado', '=', 'estado.codigo_estado');
+		$query->join('core.producto', 'compra.codigo_producto', '=', 'producto.codigo_producto');
+
+		// Users buy and sell
+		$query->join('seguridad.usuario as buyer', 'compra.codigo_usuario', '=', 'buyer.codigo_usuario');
+		$query->leftJoin('core.persona as pbuyer', 'buyer.codigo_usuario', '=', 'pbuyer.codigo_usuario');
+
+		$query->join('seguridad.usuario as seller', 'compra.seg_codigo_usuario', '=', 'seller.codigo_usuario');
+		$query->leftJoin('core.persona as pseller', 'seller.codigo_usuario', '=', 'pseller.codigo_usuario');
+
+
+		$query->leftJoin('core.producto_entidad', 'producto.codigo_producto', '=', 'producto_entidad.codigo_producto');
+		$query->leftJoin('core.entidad', 'producto_entidad.codigo_usuario', '=', 'entidad.codigo_usuario');
+		$query->leftJoin('seguridad.usuario as entity', 'entidad.codigo_usuario', '=', 'entity.codigo_usuario');
+
+
+		$query->join('core.producto_institucion', function($join) {
+			$join->on('producto.codigo_producto', '=', 'producto_institucion.codigo_producto')
+				->where('producto_institucion.codigo_institucion', '=', session('institution')->codigo_institucion)
+				->where('producto_institucion.codigo_estado', '=', Estado::getState('active'));
+		});
+
+		$query->join('core.categoria_producto_insti', function($join) {
+			$join->on('producto.codigo_categoria_prod_insti', '=', 'categoria_producto_insti.codigo_categoria_prod_insti')
+				->where('categoria_producto_insti.codigo_institucion', '=', session('institution')->codigo_institucion)
+				->where('categoria_producto_insti.codigo_estado', '=', Estado::getState('active'));
+		});
+
+		$query->join('core.categoria_producto', 'categoria_producto_insti.codigo_categoria_producto', '=', 'categoria_producto.codigo_categoria_producto');
+
+		$query->join('core.clase_emprendimiento_insti', function($join) {
+			$join->on('entidad.codigo_clase_empre_insti', '=', 'clase_emprendimiento_insti.codigo_clase_empre_insti')
+				->where('clase_emprendimiento_insti.codigo_institucion', '=', session('institution')->codigo_institucion)
+				->where('clase_emprendimiento_insti.codigo_estado', '=', Estado::getState('active'));
+		});
+
+		$query->leftJoin('core.clase_emprendimiento', 'clase_emprendimiento_insti.codigo_clase_emprendimiento', '=', 'clase_emprendimiento.codigo_clase_emprendimiento');
+
+		$query->leftJoin('core.acuerdo_compra', 'compra.codigo_compra', '=', 'acuerdo_compra.codigo_compra');
+
+		if(Input::has('name_product')) {
+			$query->whereRaw("nombre_producto ilike '%".trim(Input::get('name_product'))."%'");
+		}
+
+		if(Input::has('category')){
+			$query->where('categoria_producto_insti.codigo_categoria_prod_insti', Input::get('category'));
+		}
+
+		if(Input::has('state')){
+			if(Input::get('state') == Estado::getState('active')){
+				$query->where('acuerdo_compra.codigo_estado', Input::get('state'))
+						->orwhereNull('acuerdo_compra.codigo_acuerdo_compra');
+			}else{
+				$query->where('acuerdo_compra.codigo_estado', Input::get('state'));
+			}
+		}
+
+		if(Input::has('state_purchase')){
+			$query->where('compra.codigo_estado', Input::get('state_purchase'));
+		}
+
+		if(Input::has('number_register') ){
+			$query->where('compra.codigo_compra', '=', Input::get('number_register'));
+		}
+
+		$transacciones = $query->get();
+
+		// Prepare header
+		$header = [];
+		$header[] = 'Número';
+		$header[] = 'Comprador';
+		$header[] = 'Vendedor';
+		$header[] = 'Producto';
+		$header[] = 'Categoria';
+		$header[] = 'Estado compra';
+		$header[] = 'Acuerdo';
+
+		$data = collect([]);
+		foreach ($transacciones as $transaction)
+		{
+			unset($record);
+			$record[] = $transaction->codigo_compra;
+			$record[] = $transaction->nombre_comprador;
+			$record[] = $transaction->nombre_vendedor;
+			$record[] = $transaction->nombre_producto;
+			$record[] = $transaction->nombre_categoria_producto;
+			$record[] = $transaction->state_purchase;
+			$record[] = $transaction->acuerdo_compra == true ? 'Si' : 'No';
+			$data[] = $record;
+		}
+
+		Excel::create("Transacciones", function($excel) use($header, $data)
+		{
+			$excel->sheet('Transacciones', function($sheet) use($header, $data)
+			{
+				// Titles
+				$sheet->appendRow($header);
+				// Auto Filters
+				$sheet->setAutoFilter($range = false);
+				// Data
+				$sheet->rows($data);
+			});
+		})->export('xlsx');
+	}
+}

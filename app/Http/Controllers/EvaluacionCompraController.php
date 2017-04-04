@@ -1,0 +1,149 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+
+use App\Http\Requests;
+use App\Http\Controllers\Controller;
+
+use TuProyecto;
+use DB, Log, Auth, Lang, Validator;
+
+use App\Models\Core\Compra, App\Models\Core\EvaluacionCompra, App\Models\Core\RespuestaEvalCompra, App\Models\Core\ItemEvaluacionCompra, App\Models\Core\Estado, App\Models\Core\EntregableAcuerdo;
+
+class EvaluacionCompraController extends Controller
+{
+    /**
+     * Display a listing of the resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function index()
+    {
+        //
+    }
+
+    /**
+     * Show the form for creating a new resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function create()
+    {
+        //
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Response
+     */
+    public function store(Request $request)
+    {
+		//
+    }
+
+    /**
+     * Display the specified resource.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function show(Request $request, $id)
+    {
+		if($request->ajax()) {
+			$evaluation = EvaluacionCompra::getEvalPurchase($id);
+			return response()->json(EvaluacionCompra::buildEval($evaluation));
+		}
+
+		$purchase = Compra::getPurchase($id);
+		if($purchase instanceof Compra) {
+			$entregables = EntregableAcuerdo::getDeliverableAttachment($purchase->codigo_acuerdo_compra);
+			return view('marketplace.evaluation.main', compact('purchase', 'entregables'));
+		}
+		abort(404);
+    }
+
+    /**
+     * Show the form for editing the specified resource.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function edit($id)
+    {
+        //
+    }
+
+    /**
+     * Update the specified resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function update(Request $request, $id)
+    {
+		if($request->ajax()){
+			$data = $request->all();
+
+			$evaluacionCompra = EvaluacionCompra::getEvalPurchase($id);
+			if(!$evaluacionCompra instanceof EvaluacionCompra) {
+				$evaluacionCompra = new EvaluacionCompra;
+			}
+
+			if ($evaluacionCompra->isValid($data))
+			{
+				DB::beginTransaction();
+				try {
+					// Purchase Evaluation
+					$evaluacionCompra->fill($data);
+					$evaluacionCompra->codigo_compra 				= $request->codigo_compra;
+					$evaluacionCompra->codigo_estado 				= Estado::getState('active');
+					$evaluacionCompra->fecha_evaluacion_compra 		= date("Y-m-d H:i:s");
+					$evaluacionCompra->tipo_comentario_evaluacion 	= EvaluacionCompra::getType('internal');
+					$evaluacionCompra->tipo_evaluacion_compra 		= Compra::getTypeUser('admin');
+					$evaluacionCompra->save();
+
+					$items = ItemEvaluacionCompra::getItemEvalSeller();
+					foreach($items as $itemeval)
+					{
+						if($request->has("evaluacion_item_compra_$itemeval->codigo_item_evaluacion_compra")) {
+							$respuestaEvalCompra = RespuestaEvalCompra::getResEval($evaluacionCompra->codigo_evaluacion_compra, $itemeval->codigo_item_evaluacion_compra);
+							if(!$respuestaEvalCompra instanceof RespuestaEvalCompra){
+								$respuestaEvalCompra = new RespuestaEvalCompra();
+							}
+
+							$respuestaEvalCompra->codigo_item_evaluacion_compra	= $itemeval->codigo_item_evaluacion_compra;
+							$respuestaEvalCompra->codigo_evaluacion_compra 		= $evaluacionCompra->codigo_evaluacion_compra;
+							$respuestaEvalCompra->valor_respuesta_eval_compra 	= $request->get("evaluacion_item_compra_$itemeval->codigo_item_evaluacion_compra");
+							$respuestaEvalCompra->save();
+						}
+					}
+
+					// Commit Transaction
+					DB::commit();
+					return response()->json(['success' => true]);
+				} catch (Exception $e) {
+					DB::rollback();
+					Log::error($e->getMessage());
+					return response()->json(['success' => false, 'errors' => trans('app.exception')]);
+				}
+			}
+			return response()->json(['success' => false, 'errors' => $evaluacionCompra->errors]);
+		}
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function destroy($id)
+    {
+        //
+    }
+}
