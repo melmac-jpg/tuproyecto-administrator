@@ -10,7 +10,7 @@
 							<h2>Detalle<small>Evaluación</small></h2>
 							<ul class="nav navbar-right panel_toolbox">
 								<li>
-									<a href="<%= window.Misc.urlFull(Route.route('marketplace.transacciones.index'))%>"><i class="fa fa-chevron-left"></i> Atrás</a>
+									<a href="{{route('marketplace.transacciones.index')}}"><i class="fa fa-chevron-left"></i> Atrás</a>
 								</li>
 							</ul>
 							<div class="clearfix"></div>
@@ -116,11 +116,96 @@
 									</div>
 
 									<div role="tabpanel" class="tab-pane fade" id="tab_agreement_proveedor" aria-labelledby="profile-tab">
+										<div class="row">
+											@if(!is_null($proveedor))
+											<div class="col-md-12 col-sm-6 col-xs-12">
+												<div class="row">
+													<div class="col-md-12">
+														<ul id="items-purchase-evaluation" class="list-highlighted no-bullet">
+															@foreach ($proveedor->respuestaevalcompra as $seller)
+																<li>
+																	<div class="clearfix" data-dropdown="drop-evaluation-{{$seller->codigo_item_evaluacion_compra}}" aria-controls="drop-evaluation-{{$seller->codigo_item_evaluacion_compra}}" data-options="align:top;is_hover:true;" aria-expanded="false">
+																		<a  class="text-md gray-dark-text is-hovered">{{ $seller->nombre_item_evaluacion_compra }}</a>
+																		<div id="drop-evaluation-{{$seller->codigo_item_evaluacion_compra}}" class="md-dropdown content radius" data-dropdown-content aria-hidden="true" >
+																			{{ $seller->descripcion_item_eval_compra }}
+																		</div>
+																		<div class="right stars-rating stars-30">
+																			<input type="radio" name="evaluacion_item_compra_{{$seller->codigo_item_evaluacion_compra}}" id="evaluacion_item_compra_{{$seller->codigo_item_evaluacion_compra}}_1" value="1" @if($seller->valor_respuesta_eval_compra == 1) checked @endif disabled="disabled" class="check-star">
+																			<label for="evaluacion_item_compra_{{$seller->codigo_item_evaluacion_compra}}_1" class="label-terms"><i class="mdi mdi-star"></i></label>
 
+																			<input type="radio" name="evaluacion_item_compra_{{$seller->codigo_item_evaluacion_compra}}" id="evaluacion_item_compra_{{$seller->codigo_item_evaluacion_compra}}_2" value="2" @if($seller->valor_respuesta_eval_compra == 2) checked @endif disabled="disabled" class="check-star">
+																			<label for="evaluacion_item_compra_{{$seller->codigo_item_evaluacion_compra}}_2" class="label-terms"><i class="mdi mdi-star"></i></label>
+
+																			<input type="radio" name="evaluacion_item_compra_{{$seller->codigo_item_evaluacion_compra}}" id="evaluacion_item_compra_{{$seller->codigo_item_evaluacion_compra}}_3" value="3" @if($seller->valor_respuesta_eval_compra == 3) checked @endif disabled="disabled" class="check-star">
+																			<label for="evaluacion_item_compra_{{$seller->codigo_item_evaluacion_compra}}_3" class="label-terms"><i class="mdi mdi-star"></i></label>
+
+																			<input type="radio" name="evaluacion_item_compra_{{$seller->codigo_item_evaluacion_compra}}" id="evaluacion_item_compra_{{$seller->codigo_item_evaluacion_compra}}_4" value="4" @if($seller->valor_respuesta_eval_compra == 4) checked @endif disabled="disabled" class="check-star">
+																			<label for="evaluacion_item_compra_{{$seller->codigo_item_evaluacion_compra}}_4" class="label-terms"><i class="mdi mdi-star"></i></label>
+
+																			<input type="radio" name="evaluacion_item_compra_{{$seller->codigo_item_evaluacion_compra}}" id="evaluacion_item_compra_{{$seller->codigo_item_evaluacion_compra}}_5" value="5" @if($seller->valor_respuesta_eval_compra == 5) checked @endif disabled="disabled" class="check-star">
+																			<label for="evaluacion_item_compra_{{$seller->codigo_item_evaluacion_compra}}_5" class="label-terms"><i class="mdi mdi-star"></i></label>
+																		</div>
+																	</div>
+																</li>
+															@endforeach
+														</ul>
+
+													</div>
+												</div>
+												<div class="row col-equal-height align-bottom">
+													<div class="col-md-12">
+														<label for="cometario_evaluacion_compra">Comentario Evaluación Compra: {{ $proveedor->evaluacioncompra->cometario_evaluacion_compra }}</label>
+													</div>
+												</div>
+											</div>
+											@endif
+										</div>
 									</div>
 
 									<div role="tabpanel" class="tab-pane fade" id="tab_agreement_comprador" aria-labelledby="profile-tab">
+										<div class="row">
+											@if(!is_null($comprador))
+											<div class="col-md-12 col-sm-6 col-xs-12">
+												<div class="row">
+													<div class="col-md-12">
+														<ul id="items-purchase-evaluation" class="list-highlighted no-bullet">
+															@foreach ($comprador->respuestaevalcompra as $seller)
+																<li>
+																	<div class="clearfix" data-dropdown="drop-evaluation-{{$seller->codigo_item_evaluacion_compra}}" aria-controls="drop-evaluation-{{$seller->codigo_item_evaluacion_compra}}" data-options="align:top;is_hover:true;" aria-expanded="false">
+																		<a  class="text-md gray-dark-text is-hovered">{{ $seller->nombre_item_evaluacion_compra }}</a>
+																		<div id="drop-evaluation-{{$seller->codigo_item_evaluacion_compra}}" class="md-dropdown content radius" data-dropdown-content aria-hidden="true" >
+																			{{ $seller->descripcion_item_eval_compra }}
+																		</div>
+																		<div class="right stars-rating stars-30">
+																			<input type="radio" name="evaluacion_item_compra_{{$seller->codigo_item_evaluacion_compra}}" id="evaluacion_item_compra_{{$seller->codigo_item_evaluacion_compra}}_1" value="1" @if($seller->valor_respuesta_eval_compra == 1) checked @endif disabled="disabled" class="check-star">
+																			<label for="evaluacion_item_compra_{{$seller->codigo_item_evaluacion_compra}}_1" class="label-terms"><i class="mdi mdi-star"></i></label>
 
+																			<input type="radio" name="evaluacion_item_compra_{{$seller->codigo_item_evaluacion_compra}}" id="evaluacion_item_compra_{{$seller->codigo_item_evaluacion_compra}}_2" value="2" @if($seller->valor_respuesta_eval_compra == 2) checked @endif disabled="disabled" class="check-star">
+																			<label for="evaluacion_item_compra_{{$seller->codigo_item_evaluacion_compra}}_2" class="label-terms"><i class="mdi mdi-star"></i></label>
+
+																			<input type="radio" name="evaluacion_item_compra_{{$seller->codigo_item_evaluacion_compra}}" id="evaluacion_item_compra_{{$seller->codigo_item_evaluacion_compra}}_3" value="3" @if($seller->valor_respuesta_eval_compra == 3) checked @endif disabled="disabled" class="check-star">
+																			<label for="evaluacion_item_compra_{{$seller->codigo_item_evaluacion_compra}}_3" class="label-terms"><i class="mdi mdi-star"></i></label>
+
+																			<input type="radio" name="evaluacion_item_compra_{{$seller->codigo_item_evaluacion_compra}}" id="evaluacion_item_compra_{{$seller->codigo_item_evaluacion_compra}}_4" value="4" @if($seller->valor_respuesta_eval_compra == 4) checked @endif disabled="disabled" class="check-star">
+																			<label for="evaluacion_item_compra_{{$seller->codigo_item_evaluacion_compra}}_4" class="label-terms"><i class="mdi mdi-star"></i></label>
+
+																			<input type="radio" name="evaluacion_item_compra_{{$seller->codigo_item_evaluacion_compra}}" id="evaluacion_item_compra_{{$seller->codigo_item_evaluacion_compra}}_5" value="5" @if($seller->valor_respuesta_eval_compra == 5) checked @endif disabled="disabled" class="check-star">
+																			<label for="evaluacion_item_compra_{{$seller->codigo_item_evaluacion_compra}}_5" class="label-terms"><i class="mdi mdi-star"></i></label>
+																		</div>
+																	</div>
+																</li>
+															@endforeach
+														</ul>
+													</div>
+												</div>
+												<div class="row col-equal-height align-bottom">
+													<div class="col-md-12">
+														<label for="cometario_evaluacion_compra">Comentario Evaluación Compra: {{ $comprador->evaluacioncompra->cometario_evaluacion_compra }}</label>
+													</div>
+												</div>
+											</div>
+											@endif
+										</div>
 									</div>
 								</div>
 							</div>

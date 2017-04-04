@@ -7253,7 +7253,7 @@ app || (app = {});
                     { data: 'nombre_producto', name: 'nombre_producto' },
                     { data: 'nombre_categoria_producto', name: 'nombre_categoria_producto' },
                     { data: 'nombre_estado', name: 'nombre_estado' }
-                   
+
                 ],
                 order: [
                     [ 1, 'desc' ]
@@ -7265,7 +7265,7 @@ app || (app = {});
                         render: function ( data, type, full, row ) {
                             if( full.codigo_estado == window._tp.getState['review'] ) {
                                 return '<a href="' + window.Misc.urlPlatform('marketplace/'+full.url_producto) + '" title="Ver producto" target="_blank" style="color:#C9302C">'+full.nombre_producto+'</a>';
-                                
+
                             }if(full.codigo_estado == window._tp.getState['active']){
                                 return '<a href="' + window.Misc.urlPlatform('marketplace/'+full.url_producto) + '" title="Ver producto" target="_blank" style="color:#3FC1A5">'+full.nombre_producto+'</a>';
                             }else{
@@ -7276,10 +7276,10 @@ app || (app = {});
                     {
                         targets: 2,
                         orderable: false,
-                        render: function ( data, type, full, row ) { 
+                        render: function ( data, type, full, row ) {
                             if( full.codigo_estado == window._tp.getState['review'] ) {
                                 return '<button type="button" class="btn btn-default active-product" data-register="'+full.codigo_producto+'">Activar producto</button>';
-                                
+
                             }else {
                                 return full.nombre_estado;
                             }
@@ -7348,7 +7348,7 @@ app || (app = {});
             }
 
             this.acceptConfirm = new app.ConfirmWindow({
-                model: this.productModel, 
+                model: this.productModel,
                 parameters: {
                     template: this.templateConfirm(this.productModel.toJSON()) ,
                     titleConfirm: "Confirmación",
@@ -7357,7 +7357,7 @@ app || (app = {});
                             success: function (model, resp) {
 
                                 // complete proccess
-                                window.Misc.removeSpinner({ 
+                                window.Misc.removeSpinner({
                                     'wrap': _this.$el,
                                     'direct': false
                                 });
@@ -7418,11 +7418,6 @@ app || (app = {});
    });
 
 })(jQuery, this, this.document);
-
-
-
-
-
 
 /**
 * Class MarketplaceTransactionListView extends of Backbone View
@@ -7575,8 +7570,8 @@ app || (app = {});
                         width: '5%',
                         render: function ( data, type, full, row ) {
                             if(full.codigo_acuerdo_compra !== null){
-                                return '<a href="' + window.Misc.urlFull(Route.route('marketplace.transacciones.acuerdo.show', {'acuerdo': full.codigo_acuerdo_compra})) + '" title="Acuerdo" class="btn btn-default btn-xs" target="_blank"><i class="fa fa-file-text-o"></i></a>'+
-                                '<a href="' + window.Misc.urlFull(Route.route('marketplace.transacciones.evaluacion.show', {'evaluacion': full.codigo_compra})) + '" title="Evaluación" class="btn btn-default btn-xs" target="_blank"><i class="fa fa-file-text"></i></a>';
+                                return '<a href="' + window.Misc.urlFull(Route.route('marketplace.transacciones.acuerdo.show', {'acuerdo': full.codigo_acuerdo_compra})) + '" title="Acuerdo" class="btn btn-default btn-xs"><i class="fa fa-file-text-o"></i></a>'+
+                                '<a href="' + window.Misc.urlFull(Route.route('marketplace.transacciones.evaluacion.show', {'evaluacion': full.codigo_compra})) + '" title="Evaluación" class="btn btn-default btn-xs"><i class="fa fa-file-text"></i></a>';
                             }else{
                                 return '';
                             }
@@ -8202,6 +8197,75 @@ app || (app = {});
             });
         }
 
+   });
+
+})(jQuery, this, this.document);
+
+/**
+* Class SurveyView extends of Backbone View
+* @author TuProyecto || Desarrolladora : @xindykatalina
+* @link http://TuProyecto.com
+*/
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+
+    app.SurveyView = Backbone.View.extend({
+
+        el: '#surveys-content',
+        template: _.template( ($('#survey-detail-tpl').html() || '') ),
+        events: {
+            // 
+        },
+        parameters: {
+            // 
+        },
+
+        /**
+        * Constructor Method
+        */
+        initialize : function(opts) {
+
+            // extends parameters
+            if( opts.parameters !== undefined && _.isObject(opts.parameters) )
+                this.parameters = $.extend({}, this.parameters, opts.parameters);
+
+            //Init Attribute
+
+            // Events Listener
+            this.listenTo( this.model, 'change:codigo_encuesta', this.render);
+            // this.listenTo( this.model, 'request', this.loadSpinner );
+            this.listenTo( this.model, 'sync', this.responseServer );
+        },
+
+        /*
+        * Render View Element
+        */
+        render: function() {
+
+            var attributes = this.model.toJSON();
+            this.$el.html( this.template(attributes) );
+        },
+
+        /**
+        * Load spinner on the request
+        */
+        loadSpinner: function () {
+             window.Misc.setSpinner( this.$el );
+        },
+
+        /**
+        * response of the server
+        */
+        responseServer: function ( model, resp, opts ) {
+
+            window.Misc.removeSpinner({
+                'wrap': this.$el,
+                'direct': true
+            });
+        }
    });
 
 })(jQuery, this, this.document);
@@ -9723,75 +9787,6 @@ app || (app = {});
 
 
 
-
-/**
-* Class SurveyView extends of Backbone View
-* @author TuProyecto || Desarrolladora : @xindykatalina
-* @link http://TuProyecto.com
-*/
-
-//Global App Backbone
-app || (app = {});
-
-(function ($, window, document, undefined) {
-
-    app.SurveyView = Backbone.View.extend({
-
-        el: '#surveys-content',
-        template: _.template( ($('#survey-detail-tpl').html() || '') ),
-        events: {
-            // 
-        },
-        parameters: {
-            // 
-        },
-
-        /**
-        * Constructor Method
-        */
-        initialize : function(opts) {
-
-            // extends parameters
-            if( opts.parameters !== undefined && _.isObject(opts.parameters) )
-                this.parameters = $.extend({}, this.parameters, opts.parameters);
-
-            //Init Attribute
-
-            // Events Listener
-            this.listenTo( this.model, 'change:codigo_encuesta', this.render);
-            // this.listenTo( this.model, 'request', this.loadSpinner );
-            this.listenTo( this.model, 'sync', this.responseServer );
-        },
-
-        /*
-        * Render View Element
-        */
-        render: function() {
-
-            var attributes = this.model.toJSON();
-            this.$el.html( this.template(attributes) );
-        },
-
-        /**
-        * Load spinner on the request
-        */
-        loadSpinner: function () {
-             window.Misc.setSpinner( this.$el );
-        },
-
-        /**
-        * response of the server
-        */
-        responseServer: function ( model, resp, opts ) {
-
-            window.Misc.removeSpinner({
-                'wrap': this.$el,
-                'direct': true
-            });
-        }
-   });
-
-})(jQuery, this, this.document);
 
 /**
  * Created by root on 14/03/17.
