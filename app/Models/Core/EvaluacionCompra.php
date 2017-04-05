@@ -4,7 +4,7 @@ namespace App\Models\Core;
 
 use Illuminate\Database\Eloquent\Model;
 use Validator;
-use App\Models\Core\Compra;
+use App\Models\Core\Compra, App\Models\Core\RespuestaEvalCompra;
 
 class EvaluacionCompra extends Model
 {
@@ -49,7 +49,7 @@ class EvaluacionCompra extends Model
 	public static function getEvalPurchase($purchase)
 	{
 		$query = self::query();
-		$query->where('tipo_evaluacion_compra', '=',Compra::getTypeUser('admin'));
+		$query->where('tipo_evaluacion_compra', '=', Compra::getTypeUser('admin'));
 		$query->where('evaluacion_compra.codigo_compra', '=', $purchase);
 		return $query->first();
 	}
@@ -66,8 +66,37 @@ class EvaluacionCompra extends Model
 			$object->answers = $evaluation->answer()->get();
 		}
 
-		$object->itemsevaluacion = ItemEvaluacionCompra::getItemEvalSeller();
+		$object->itemsevaluacion = ItemEvaluacionCompra::getItemEval(Compra::getTypeUser('purchaser'));
 		return $object;
+	}
+
+	public static function getEvalPurchaseItem($purchase, $type)
+	{
+		$object = new \stdClass();
+
+		$query = self::query();
+		$query->where('codigo_compra', '=', $purchase);
+
+		if($type == Compra::getTypeUser('seller')) {
+			$query->where('tipo_evaluacion_compra', '=', Compra::getTypeUser('seller'));
+		}
+
+		if($type == Compra::getTypeUser('purchaser')) {
+			$query->where('tipo_evaluacion_compra', '=', Compra::getTypeUser('purchaser'));
+		}
+
+		$evaluacionCompra = $query->first();
+
+		if($evaluacionCompra instanceof EvaluacionCompra){
+			// Items
+			$query = $evaluacionCompra->answer();
+			$query->join('core.item_evaluacion_compra', 'respuesta_eval_compra.codigo_item_evaluacion_compra', '=', 'item_evaluacion_compra.codigo_item_evaluacion_compra');
+
+			$object->evaluacioncompra = $evaluacionCompra;
+			$object->respuestaevalcompra = $query->get();
+
+			return $object;
+		}
 	}
 
 	public function answer()

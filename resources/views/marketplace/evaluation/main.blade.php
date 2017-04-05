@@ -9,14 +9,14 @@
 			<div class="col-md-12 col-sm-6 col-xs-12">
 				<div class="row">
 					<div class="col-md-12">
-						<ul id="items-purchase-evaluation" class="list-unstyled">
+						<dl id="items-purchase-evaluation" class="list-unstyled">
 
 							<% _.each(itemsevaluacion, function(itemeval){
 								var answerItem = _.find(answers, function(itemResp){ return itemResp.codigo_item_evaluacion_compra == itemeval.codigo_item_evaluacion_compra; });
 							%>
-							<li>
+							<dt><%- itemeval.nombre_item_evaluacion_compra %></dt>
+							<dd>
 								<div class="clearfix">
-									<h6 class=""><%- itemeval.nombre_item_evaluacion_compra %></h6>
 									<p class="pull-left"><%- itemeval.descripcion_item_eval_compra %></p>
 									<div class="pull-right stars-rating stars-30">
 										<input type="radio" name="evaluacion_item_compra_<%- itemeval.codigo_item_evaluacion_compra %>" id="evaluacion_item_compra_<%- itemeval.codigo_item_evaluacion_compra %>_5" value="5" <%- !_.isUndefined(answerItem) && answerItem.valor_respuesta_eval_compra == 5 ? 'checked' : '' %> required="required" class="check-star">
@@ -36,9 +36,9 @@
 
 									</div>
 								</div>
-							</li>
+							</dd>
 							<% }) %>
-						</ul>
+						</dl>
 					</div>
 				</div>
 				<div class="row">

@@ -40,8 +40,8 @@ class ItemEvaluacionCompra extends Model
         });
     }
 
-	public static function getItemEvalSeller()
+	public static function getItemEval($type)
 	{
-		return self::getItemEvalPurchaseList()->where('tipo_item_evaluacion_compra', 2);
+		return self::getItemEvalPurchaseList()->where('tipo_item_evaluacion_compra', $type);
 	}
 }
