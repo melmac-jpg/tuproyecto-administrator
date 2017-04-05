@@ -6720,8 +6720,12 @@ app || (app = {});
 
         el: '#marketplaces-content',
         template: _.template( ($('#marketplace-agreement-tpl').html() || '') ),
+        templateForm: _.template( ($('#marketplace-form-agreement-tpl').html() || '') ),
         events: {
             'click .btn-change': 'onConfirm',
+            'click #add-agreement-activity'     : 'onAddActivity',
+            'click #add-agreement-deliverable'  : 'onAddDeliverable',
+			'click #add-agreement-adviser'      : 'onAddAdviser',
         },
         parameters: {
             dataFilter: {}
@@ -6768,8 +6772,14 @@ app || (app = {});
         render: function() {
 
             var attributes = this.model.toJSON();
-            attributes.dataFilter = this.parameters['dataFilter'];
-            this.$el.html( this.template(attributes) );
+
+            if(attributes.codigo_estado == window._tp.getStateAgreement['confirm']){
+                attributes.dataFilter = this.parameters['dataFilter'];
+                this.$el.html( this.templateForm(attributes) );
+            }else{
+                attributes.dataFilter = this.parameters['dataFilter'];
+                this.$el.html( this.template(attributes) );
+            }
 
             this.$wrapperDiscussion = this.$('#wrapper-sale-agreement-discussion');
 
@@ -6879,6 +6889,20 @@ app || (app = {});
             }).on('pnotify.cancel', function() {
                 //
             });
+        },
+
+        onAddActivity: function(){
+            console.log('entra activity');
+        },
+
+
+        onAddDeliverable: function(){
+            console.log('entra deliverable');
+        },
+
+
+        onAddAdviser: function(){
+            console.log('entra adviser');
         },
 
         /**
@@ -8197,75 +8221,6 @@ app || (app = {});
             });
         }
 
-   });
-
-})(jQuery, this, this.document);
-
-/**
-* Class SurveyView extends of Backbone View
-* @author TuProyecto || Desarrolladora : @xindykatalina
-* @link http://TuProyecto.com
-*/
-
-//Global App Backbone
-app || (app = {});
-
-(function ($, window, document, undefined) {
-
-    app.SurveyView = Backbone.View.extend({
-
-        el: '#surveys-content',
-        template: _.template( ($('#survey-detail-tpl').html() || '') ),
-        events: {
-            // 
-        },
-        parameters: {
-            // 
-        },
-
-        /**
-        * Constructor Method
-        */
-        initialize : function(opts) {
-
-            // extends parameters
-            if( opts.parameters !== undefined && _.isObject(opts.parameters) )
-                this.parameters = $.extend({}, this.parameters, opts.parameters);
-
-            //Init Attribute
-
-            // Events Listener
-            this.listenTo( this.model, 'change:codigo_encuesta', this.render);
-            // this.listenTo( this.model, 'request', this.loadSpinner );
-            this.listenTo( this.model, 'sync', this.responseServer );
-        },
-
-        /*
-        * Render View Element
-        */
-        render: function() {
-
-            var attributes = this.model.toJSON();
-            this.$el.html( this.template(attributes) );
-        },
-
-        /**
-        * Load spinner on the request
-        */
-        loadSpinner: function () {
-             window.Misc.setSpinner( this.$el );
-        },
-
-        /**
-        * response of the server
-        */
-        responseServer: function ( model, resp, opts ) {
-
-            window.Misc.removeSpinner({
-                'wrap': this.$el,
-                'direct': true
-            });
-        }
    });
 
 })(jQuery, this, this.document);
@@ -9787,6 +9742,75 @@ app || (app = {});
 
 
 
+
+/**
+* Class SurveyView extends of Backbone View
+* @author TuProyecto || Desarrolladora : @xindykatalina
+* @link http://TuProyecto.com
+*/
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+
+    app.SurveyView = Backbone.View.extend({
+
+        el: '#surveys-content',
+        template: _.template( ($('#survey-detail-tpl').html() || '') ),
+        events: {
+            // 
+        },
+        parameters: {
+            // 
+        },
+
+        /**
+        * Constructor Method
+        */
+        initialize : function(opts) {
+
+            // extends parameters
+            if( opts.parameters !== undefined && _.isObject(opts.parameters) )
+                this.parameters = $.extend({}, this.parameters, opts.parameters);
+
+            //Init Attribute
+
+            // Events Listener
+            this.listenTo( this.model, 'change:codigo_encuesta', this.render);
+            // this.listenTo( this.model, 'request', this.loadSpinner );
+            this.listenTo( this.model, 'sync', this.responseServer );
+        },
+
+        /*
+        * Render View Element
+        */
+        render: function() {
+
+            var attributes = this.model.toJSON();
+            this.$el.html( this.template(attributes) );
+        },
+
+        /**
+        * Load spinner on the request
+        */
+        loadSpinner: function () {
+             window.Misc.setSpinner( this.$el );
+        },
+
+        /**
+        * response of the server
+        */
+        responseServer: function ( model, resp, opts ) {
+
+            window.Misc.removeSpinner({
+                'wrap': this.$el,
+                'direct': true
+            });
+        }
+   });
+
+})(jQuery, this, this.document);
 
 /**
  * Created by root on 14/03/17.

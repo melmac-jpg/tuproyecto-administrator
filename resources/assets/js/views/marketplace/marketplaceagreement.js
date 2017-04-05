@@ -13,8 +13,12 @@ app || (app = {});
 
         el: '#marketplaces-content',
         template: _.template( ($('#marketplace-agreement-tpl').html() || '') ),
+        templateForm: _.template( ($('#marketplace-form-agreement-tpl').html() || '') ),
         events: {
             'click .btn-change': 'onConfirm',
+            'click #add-agreement-activity'     : 'onAddActivity',
+            'click #add-agreement-deliverable'  : 'onAddDeliverable',
+			'click #add-agreement-adviser'      : 'onAddAdviser',
         },
         parameters: {
             dataFilter: {}
@@ -61,8 +65,14 @@ app || (app = {});
         render: function() {
 
             var attributes = this.model.toJSON();
-            attributes.dataFilter = this.parameters['dataFilter'];
-            this.$el.html( this.template(attributes) );
+
+            if(attributes.codigo_estado == window._tp.getStateAgreement['confirm']){
+                attributes.dataFilter = this.parameters['dataFilter'];
+                this.$el.html( this.templateForm(attributes) );
+            }else{
+                attributes.dataFilter = this.parameters['dataFilter'];
+                this.$el.html( this.template(attributes) );
+            }
 
             this.$wrapperDiscussion = this.$('#wrapper-sale-agreement-discussion');
 
@@ -172,6 +182,20 @@ app || (app = {});
             }).on('pnotify.cancel', function() {
                 //
             });
+        },
+
+        onAddActivity: function(){
+            console.log('entra activity');
+        },
+
+
+        onAddDeliverable: function(){
+            console.log('entra deliverable');
+        },
+
+
+        onAddAdviser: function(){
+            console.log('entra adviser');
         },
 
         /**
