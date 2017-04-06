@@ -8210,75 +8210,6 @@ app || (app = {});
 })(jQuery, this, this.document);
 
 /**
-* Class SurveyView extends of Backbone View
-* @author TuProyecto || Desarrolladora : @xindykatalina
-* @link http://TuProyecto.com
-*/
-
-//Global App Backbone
-app || (app = {});
-
-(function ($, window, document, undefined) {
-
-    app.SurveyView = Backbone.View.extend({
-
-        el: '#surveys-content',
-        template: _.template( ($('#survey-detail-tpl').html() || '') ),
-        events: {
-            // 
-        },
-        parameters: {
-            // 
-        },
-
-        /**
-        * Constructor Method
-        */
-        initialize : function(opts) {
-
-            // extends parameters
-            if( opts.parameters !== undefined && _.isObject(opts.parameters) )
-                this.parameters = $.extend({}, this.parameters, opts.parameters);
-
-            //Init Attribute
-
-            // Events Listener
-            this.listenTo( this.model, 'change:codigo_encuesta', this.render);
-            // this.listenTo( this.model, 'request', this.loadSpinner );
-            this.listenTo( this.model, 'sync', this.responseServer );
-        },
-
-        /*
-        * Render View Element
-        */
-        render: function() {
-
-            var attributes = this.model.toJSON();
-            this.$el.html( this.template(attributes) );
-        },
-
-        /**
-        * Load spinner on the request
-        */
-        loadSpinner: function () {
-             window.Misc.setSpinner( this.$el );
-        },
-
-        /**
-        * response of the server
-        */
-        responseServer: function ( model, resp, opts ) {
-
-            window.Misc.removeSpinner({
-                'wrap': this.$el,
-                'direct': true
-            });
-        }
-   });
-
-})(jQuery, this, this.document);
-
-/**
 * Class CategoryProductItemView of Backbone View
 * @author TuProyecto || Desarrollador : @xindykatalina
 * @link http://TuProyecto.com
@@ -9797,6 +9728,75 @@ app || (app = {});
 
 
 /**
+* Class SurveyView extends of Backbone View
+* @author TuProyecto || Desarrolladora : @xindykatalina
+* @link http://TuProyecto.com
+*/
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+
+    app.SurveyView = Backbone.View.extend({
+
+        el: '#surveys-content',
+        template: _.template( ($('#survey-detail-tpl').html() || '') ),
+        events: {
+            // 
+        },
+        parameters: {
+            // 
+        },
+
+        /**
+        * Constructor Method
+        */
+        initialize : function(opts) {
+
+            // extends parameters
+            if( opts.parameters !== undefined && _.isObject(opts.parameters) )
+                this.parameters = $.extend({}, this.parameters, opts.parameters);
+
+            //Init Attribute
+
+            // Events Listener
+            this.listenTo( this.model, 'change:codigo_encuesta', this.render);
+            // this.listenTo( this.model, 'request', this.loadSpinner );
+            this.listenTo( this.model, 'sync', this.responseServer );
+        },
+
+        /*
+        * Render View Element
+        */
+        render: function() {
+
+            var attributes = this.model.toJSON();
+            this.$el.html( this.template(attributes) );
+        },
+
+        /**
+        * Load spinner on the request
+        */
+        loadSpinner: function () {
+             window.Misc.setSpinner( this.$el );
+        },
+
+        /**
+        * response of the server
+        */
+        responseServer: function ( model, resp, opts ) {
+
+            window.Misc.removeSpinner({
+                'wrap': this.$el,
+                'direct': true
+            });
+        }
+   });
+
+})(jQuery, this, this.document);
+
+/**
  * Created by root on 14/03/17.
  */
 
@@ -10183,7 +10183,7 @@ app || (app = {});
 
 			var data = window.Misc.formToJson(this.$formCreate),
 				newData = _.pick(data, 'desc_actividad_acuerdo', 'sesiones_presencial', 'sesiones_virtual', 'resp_actividad_acuerdo', 'fecha_inicial_actividad_acuerdo', 'fecha_final_actividad_acuerdo');
-
+console.log(data);
 			// add responsible
 			newData[data['resp_actividad_acuerdo']] = true;
 
@@ -11009,12 +11009,31 @@ var app = app || {};
 
                     validateFront($parentForm);
                 });
-                $(document).on('click', 'form :submit', function (event) {
-                    var $parentForm = $(event.target).closest('form');
+                $(document)
+                    .on('click', 'form:submit', function (event) {
+                        var $parentForm = $(event.target).closest('form');
 
-                    $parentForm.parsley().validate();
-                    validateFront($parentForm);
-                });
+                        $parentForm.parsley().validate();
+                        validateFront($parentForm);
+                    })
+                    .on('blur', 'form input[required], form input.optional, form select.required', function (event) {
+                        var $parentForm = $(event.target).closest('form');
+
+                        $parentForm.parsley().validate();
+                        validateFront($parentForm);
+                    })
+                    .on('change', 'form select.required', function (event) {
+                        var $parentForm = $(event.target).closest('form');
+
+                        $parentForm.parsley().validate();
+                        validateFront($parentForm);
+                    })
+                    .on('keypress', 'form input[required][pattern]', function (event) {
+                        var $parentForm = $(event.target).closest('form');
+
+                        $parentForm.parsley().validate();
+                        validateFront($parentForm);
+                    });
 
                 var validateFront = function($form) {
                     if ( true === $form.parsley().isValid() ) {

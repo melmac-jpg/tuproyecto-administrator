@@ -481,7 +481,7 @@
 						{!! Form::open( array('action' => null, 'data-abide' => '', 'id' => 'form-edit-sale-agreement', 'data-parsley-validate' => '') ) !!}
 							<div class="form-group">
 							  <label for="ex3">Descripción</label>
-							  <textarea class="form-control" rows="3" placeholder=""><%- alcance_acuerdo_compra %></textarea>
+							  <textarea class="form-control" rows="3" required><%- alcance_acuerdo_compra %></textarea>
 							</div>
 							<div class="row">
 								<div class="col-md-12">
@@ -505,7 +505,7 @@
 															  Selecciona el número de sesiones del trabajo presencial requeridos.</b>
 															</p>
 															<div class="col-md-3">
-																<input type="number" name="sesiones_presencial"  class="form-control" placeholder=" " data-parsley-value="0" data-parsley-min="0" data-parsley-group="fields_agreement_activities">
+																<input type="number" name="sesiones_presencial"  class="form-control" placeholder=" " data-parsley-value="0" data-parsley-min="0" data-parsley-group="fields_agreement_activities" required>
 															</div>
 														</div>
 													</div>
@@ -518,12 +518,12 @@
 														</p>
 														<div class="row">
 															<div class="form-group">
-																<div class="col-md-4">
-																	<input type="radio" value="resp_comprador_actividad" id="resp_comprador_actividad" name="resp_actividad_acuerdo" data-parsley-group="fields_agreement_activities"> Empresario
-																</div>
-																<div class="col-md-4">
-																	<input type="radio" value="resp_proveedor_actividad" id="resp_proveedor_actividad" name="resp_actividad_acuerdo" data-parsley-group="fields_agreement_activities"> Proveedor
-																</div>
+																<p>
+																	<input type="radio" value="resp_comprador_actividad" id="resp_comprador_actividad" name="resp_actividad_acuerdo"> Empresario
+																<!-- </div>
+																<div class="col-md-4"> -->
+																	<input type="radio" value="resp_proveedor_actividad" id="resp_proveedor_actividad" name="resp_actividad_acuerdo"  required=""> Proveedor
+																</p>
 															</div>
 														</div>
 														<div class="row">
@@ -551,7 +551,7 @@
 														  Selecciona el número de sesiones del trabajo virtual requeridos.</b>
 														</p>
 														<div class="col-md-3">
-															<input type="number" name="sesiones_virtual" class="form-control" placeholder=" " data-parsley-value="0" data-parsley-min="0" data-parsley-group="fields_agreement_activities">
+															<input type="number" name="sesiones_virtual" class="form-control" placeholder=" " data-parsley-value="0" data-parsley-min="0" data-parsley-group="fields_agreement_activities" required>
 														</div>
 													</div>
 												</div>
@@ -721,11 +721,11 @@
 		<td><%- desc_actividad_acuerdo %></td>
 		<td>
 			<% if(resp_comprador_actividad === true) { %>
-				<i class="mdi mdi-briefcase mdi-24 gray-light vcenter"></i> Empresario
+				<i class="fa fa-briefcase"></i> Empresario
 			<% }
 
 		 	if(resp_proveedor_actividad === true) { %>
-				<i class="mdi mdi-truck mdi-24 gray-light vcenter"></i> Proveedor
+				<i class="fa fa-truck"></i> Proveedor
 			<% } %>
 		</td>
 		<td><%- window.moment(fecha_inicial_actividad_acuerdo, 'YYYY-MM-DD').format('DD/MM/YYYY') %></td>
@@ -738,8 +738,8 @@
 	</script>
 	<script type="text/template" id="item-agreement-sale-adviser-tpl">
 		<td><%- nombre_usuario_acuerdo %></td>
-		<td><%- cargo_usuario_acuerdo %></td>
-		<td><%- correo_usuario_acuerdo %></td>
+		<td class="text-center"><%- cargo_usuario_acuerdo %></td>
+		<td class="text-center"><%- correo_usuario_acuerdo %></td>
 		<td class="text-center">
 			<a href="#" title="Quitar elemento" class="btn btn-danger remove-item-agreement close-hover-circle"><i class="fa fa-trash"></i></a>
 		</td>

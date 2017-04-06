@@ -201,12 +201,31 @@ var app = app || {};
 
                     validateFront($parentForm);
                 });
-                $(document).on('click', 'form :submit', function (event) {
-                    var $parentForm = $(event.target).closest('form');
+                $(document)
+                    .on('click', 'form:submit', function (event) {
+                        var $parentForm = $(event.target).closest('form');
 
-                    $parentForm.parsley().validate();
-                    validateFront($parentForm);
-                });
+                        $parentForm.parsley().validate();
+                        validateFront($parentForm);
+                    })
+                    .on('blur', 'form input[required], form input.optional, form select.required', function (event) {
+                        var $parentForm = $(event.target).closest('form');
+
+                        $parentForm.parsley().validate();
+                        validateFront($parentForm);
+                    })
+                    .on('change', 'form select.required', function (event) {
+                        var $parentForm = $(event.target).closest('form');
+
+                        $parentForm.parsley().validate();
+                        validateFront($parentForm);
+                    })
+                    .on('keypress', 'form input[required][pattern]', function (event) {
+                        var $parentForm = $(event.target).closest('form');
+
+                        $parentForm.parsley().validate();
+                        validateFront($parentForm);
+                    });
 
                 var validateFront = function($form) {
                     if ( true === $form.parsley().isValid() ) {
