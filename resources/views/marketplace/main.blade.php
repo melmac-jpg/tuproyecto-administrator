@@ -478,7 +478,7 @@
 						  Describe de manera clara y concisa las actividades a desarrollar para la prestación del servicio.</b>
 						</p>
 
-						{!! Form::open( array('action' => null, 'data-abide' => '', 'id' => 'form-edit-sale-agreement') ) !!}
+						{!! Form::open( array('action' => null, 'data-abide' => '', 'id' => 'form-edit-sale-agreement', 'data-parsley-validate' => '') ) !!}
 							<div class="form-group">
 							  <label for="ex3">Descripción</label>
 							  <textarea class="form-control" rows="3" placeholder=""><%- alcance_acuerdo_compra %></textarea>
@@ -486,198 +486,198 @@
 							<div class="row">
 								<div class="col-md-12">
 									<!-- Table activity agreement -->
-									<fieldset class="panel-section-form" name="fields_agreement_activities">
-									<div class="form-group">
-										<div class="col-md-12 col-sm-2 col-xs-12" >
-											<div class="row">
-												<div class="form-group">
-													<div class="col-md-6">
-														<h2>Actividades a desarrollar</h2>
-														<p class="font-gray-dark">
-														  Describir de manera clara y concisa cada una de las actividades a desarrollar con prestación del servicio.</b>
-														</p>
-														<label for="ex4">Descripción</label>
-														<textarea class="form-control" rows="3" placeholder="" name="desc_actividad_acuerdo" id="desc_actividad_acuerdo"></textarea>
-													</div>
-													<div class="col-md-6">
-														<h2>No. de sesiones de trabajo presenciales</h2>
-														<p class="font-gray-dark">
-														  Selecciona el número de sesiones del trabajo presencial requeridos.</b>
-														</p>
-														<div class="col-md-3">
-															<input type="number" name="sesiones_presencial"  class="form-control" placeholder=" " value="0" min="0">
+									<fieldset class="panel-section-form" name="fields_agreement_activities" id="fields_agreement_activities" data-parsley-group="fields_agreement_activities">
+										<div class="form-group">
+											<div class="col-md-12 col-sm-2 col-xs-12" >
+												<div class="row">
+													<div class="form-group">
+														<div class="col-md-6">
+															<h2>Actividades a desarrollar</h2>
+															<p class="font-gray-dark">
+															  Describir de manera clara y concisa cada una de las actividades a desarrollar con prestación del servicio.</b>
+															</p>
+															<label for="ex4">Descripción</label>
+															<textarea class="form-control" rows="3" placeholder="" name="desc_actividad_acuerdo" id="desc_actividad_acuerdo" data-parsley-group="fields_agreement_activities" required></textarea>
+														</div>
+														<div class="col-md-6">
+															<h2>No. de sesiones de trabajo presenciales</h2>
+															<p class="font-gray-dark">
+															  Selecciona el número de sesiones del trabajo presencial requeridos.</b>
+															</p>
+															<div class="col-md-3">
+																<input type="number" name="sesiones_presencial"  class="form-control" placeholder=" " data-parsley-value="0" data-parsley-min="0" data-parsley-group="fields_agreement_activities">
+															</div>
 														</div>
 													</div>
 												</div>
-											</div>
-											<div class="row">
-												<div class="col-md-6">
-													<h2>Responsable</h2>
-													<p class="font-gray-dark">
-													  Indique si el responsable de la actividad es el empresario/emprendedor o el asesor/provedor.</b>
-													</p>
-													<div class="row">
-														<div class="form-group">
-															<div class="col-md-4">
-																<input type="radio" value="resp_comprador_actividad" id="resp_comprador_actividad" name="resp_comprador_actividad"> Empresario
-															</div>
-															<div class="col-md-4">
-																<input type="radio" value="resp_proveedor_actividad" id="resp_proveedor_actividad" name="resp_proveedor_actividad"> Proveedor
-															</div>
-														</div>
-													</div>
-													<div class="row">
-														<div class="row">
-															<h2>Fechas</h2>
-														</div>
+												<div class="row">
+													<div class="col-md-6">
+														<h2>Responsable</h2>
+														<p class="font-gray-dark">
+														  Indique si el responsable de la actividad es el empresario/emprendedor o el asesor/provedor.</b>
+														</p>
 														<div class="row">
 															<div class="form-group">
 																<div class="col-md-4">
-																	<label>Fecha inicio</label>
-																	<input type="date" id="fecha_inicial_actividad_acuerdo" name="fecha_inicial_actividad_acuerdo" class="form-control datepicker" data-inputmask="'mask':'9999-99-99'">
+																	<input type="radio" value="resp_comprador_actividad" id="resp_comprador_actividad" name="resp_actividad_acuerdo" data-parsley-group="fields_agreement_activities"> Empresario
 																</div>
-
 																<div class="col-md-4">
-																	<label>Fecha fin</label>
-																	<input type="date" id="fecha_final_actividad_acuerdo" name="fecha_final_actividad_acuerdo" class="form-control datepicker" data-inputmask="'mask':'9999-99-99'">
+																	<input type="radio" value="resp_proveedor_actividad" id="resp_proveedor_actividad" name="resp_actividad_acuerdo" data-parsley-group="fields_agreement_activities"> Proveedor
+																</div>
+															</div>
+														</div>
+														<div class="row">
+															<div class="row">
+																<h2>Fechas</h2>
+															</div>
+															<div class="row">
+																<div class="form-group">
+																	<div class="col-md-4">
+																		<label>Fecha inicio</label>
+																		<input type="date" id="fecha_inicial_actividad_acuerdo" name="fecha_inicial_actividad_acuerdo" class="form-control datepicker" data-inputmask="'mask':'9999-99-99'" data-parsley-group="fields_agreement_activities" required="">
+																	</div>
+
+																	<div class="col-md-4">
+																		<label>Fecha fin</label>
+																		<input type="date" id="fecha_final_actividad_acuerdo" name="fecha_final_actividad_acuerdo" class="form-control datepicker" data-inputmask="'mask':'9999-99-99'" data-parsley-group="fields_agreement_activities" required="">
+																	</div>
 																</div>
 															</div>
 														</div>
 													</div>
+													<div class="col-md-6">
+														<h2>No. de sesiones de trabajo virtuales</h2>
+														<p class="font-gray-dark">
+														  Selecciona el número de sesiones del trabajo virtual requeridos.</b>
+														</p>
+														<div class="col-md-3">
+															<input type="number" name="sesiones_virtual" class="form-control" placeholder=" " data-parsley-value="0" data-parsley-min="0" data-parsley-group="fields_agreement_activities">
+														</div>
+													</div>
 												</div>
-												<div class="col-md-6">
-													<h2>No. de sesiones de trabajo virtuales</h2>
-													<p class="font-gray-dark">
-													  Selecciona el número de sesiones del trabajo virtual requeridos.</b>
-													</p>
-													<div class="col-md-3">
-														<input type="number" name="sesiones_virtual" class="form-control" placeholder=" " value="0" min="0">
+												<div class="ln_solid"></div>
+												<div class="row">
+													<div class="col-md-12 col-sm-12 col-xs-12 col-md-offset-5">
+														<a id="add-agreement-activity" class="btn btn-primary"><i class="fa fa-plus"></i> Agregar</a>
+													</div>
+												</div>
+												<div class="row">
+													<div class="table-responsive">
+														<table class="table table-hover" id="sale-agreement-activities"><!-- data table table-striped no-margin-->
+															<thead>
+																<tr>
+																	<th class="text-left">Actividades a desarrollar </th>
+																	<th  class="text-left">Responsable </th>
+																	<th class="text-center">Fecha inicio </th>
+																	<th class="text-center">Fecha fin</th>
+																	<th class="text-center">No. sesiones trabajo presencial </th>
+																	<th class="text-center">No. sesiones trabajo virtual </th>
+																	<th class="text-center">Acción </th>
+																</tr>
+															</thead>
+															<tbody>
+																<!-- Render template id::item-agreement-sale-activity-tpl -->
+															</tbody>
+														</table>
 													</div>
 												</div>
 											</div>
-											<div class="ln_solid"></div>
-											<div class="row">
-												<div class="col-md-12 col-sm-12 col-xs-12 col-md-offset-5">
-													<a id="add-agreement-activity" class="btn btn-primary"><i class="fa fa-plus"></i> Agregar</a>
-												</div>
-											</div>
-											<div class="row">
-												<div class="table-responsive">
-													<table class="table table-hover" id="sale-agreement-activities"><!-- data table table-striped no-margin-->
-														<thead>
-															<tr>
-																<th class="text-left">Actividades a desarrollar </th>
-																<th  class="text-left">Responsable </th>
-																<th class="text-center">Fecha inicio </th>
-																<th class="text-center">Fecha fin</th>
-																<th class="text-center">No. sesiones trabajo presencial </th>
-																<th class="text-center">No. sesiones trabajo virtual </th>
-																<th class="text-center">Acción </th>
-															</tr>
-														</thead>
-														<tbody>
-															<!-- Render template id::item-agreement-sale-activity-tpl -->
-														</tbody>
-													</table>
-												</div>
-											</div>
 										</div>
-									</div>
 									</fieldset>
 									<!-- end Table activity agreement-->
 
 									<!-- Table deliverable agreement-->
 									<fieldset class="panel-section-form" name="fields_agreement_deliverables">
-									<div class="form-group">
-										<label class="control-label col-md-1" for=""></label>
-										<div class="col-md-12 col-sm-2 col-xs-12" >
-											<div class="row">
-												<h2>Entregables acordados <small>* Agrega mínimo un entregable</small></h2>
-												<p>
-													Describir de manera clara y concisa cada uno de los entregables para la presentación del servicio.
-												</p>
-												<label for="ex4">Descripción</label>
-												<textarea class="form-control" name="descripcion_entregable" id="descripcion_entregable" rows="3" placeholder=""></textarea>
-											</div>
-											<div class="ln_solid"></div>
-											<div class="row">
-												<div class="col-md-12 col-sm-12 col-xs-12 col-md-offset-5">
-													<a id="add-agreement-deliverable" class="btn btn-primary"><i class="fa fa-plus"></i> Agregar</a>
+										<div class="form-group">
+											<label class="control-label col-md-1" for=""></label>
+											<div class="col-md-12 col-sm-2 col-xs-12" >
+												<div class="row">
+													<h2>Entregables acordados <small>* Agrega mínimo un entregable</small></h2>
+													<p>
+														Describir de manera clara y concisa cada uno de los entregables para la presentación del servicio.
+													</p>
+													<label for="ex4">Descripción</label>
+													<textarea class="form-control" name="descripcion_entregable" id="descripcion_entregable" rows="3" placeholder=""></textarea>
 												</div>
-											</div>
-											<div class="row">
-												<div class="table-responsive">
-													<table class="table table-hover" id="sale-agreement-deliverables"><!-- data table table-striped no-margin-->
-														<thead>
-															<tr>
-																<th class="text-left"> Entregables acordados</th>
-																<th class="text-right"> Adjuntos</th>
-																<th class="text-right"> Acción</th>
-															</tr>
-														</thead>
-														<tbody>
-															<!-- Render template id::item-agreement-sale-deliverable-tpl -->
-														</tbody>
-													</table>
+												<div class="ln_solid"></div>
+												<div class="row">
+													<div class="col-md-12 col-sm-12 col-xs-12 col-md-offset-5">
+														<a id="add-agreement-deliverable" class="btn btn-primary"><i class="fa fa-plus"></i> Agregar</a>
+													</div>
+												</div>
+												<div class="row">
+													<div class="table-responsive">
+														<table class="table table-hover" id="sale-agreement-deliverables"><!-- data table table-striped no-margin-->
+															<thead>
+																<tr>
+																	<th class="text-left"> Entregables acordados</th>
+																	<th class="text-right"> Adjuntos</th>
+																	<th class="text-right"> Acción</th>
+																</tr>
+															</thead>
+															<tbody>
+																<!-- Render template id::item-agreement-sale-deliverable-tpl -->
+															</tbody>
+														</table>
+													</div>
 												</div>
 											</div>
 										</div>
-									</div>
 									</fieldset>
 									<!-- end Table deliverable agreement -->
 
 									<!-- Table user agreement-->
 									<fieldset class="panel-section-form" name="fields_agreement_advisors">
-									<div class="form-group">
-										<label class="control-label col-md-1" for=""></label>
-										<div class="col-md-12 col-sm-2 col-xs-12" >
-											<div class="row">
-												<h2>Resultados a lograr</h2>
-												<p>
-													Describir de manera clara y concisa cada uno de los resultados a lograr por la empresa con la prestación del servicio.
-												</p>
-												<textarea class="form-control" rows="3" placeholder=""><%- resultados_acuerdo_compra%></textarea>
-											</div>
-											<div class="row">
-												<h2>Por parte del asesor</h2>
-												<div class="col-md-4">
-													<label for="nombre_usuario_acuerdo">Nombre :</label>
-													<input type="text" name="nombre_usuario_acuerdo" id="nombre_usuario_acuerdo" class="form-control" required="">
+										<div class="form-group">
+											<label class="control-label col-md-1" for=""></label>
+											<div class="col-md-12 col-sm-2 col-xs-12" >
+												<div class="row">
+													<h2>Resultados a lograr</h2>
+													<p>
+														Describir de manera clara y concisa cada uno de los resultados a lograr por la empresa con la prestación del servicio.
+													</p>
+													<textarea class="form-control" rows="3" placeholder=""><%- resultados_acuerdo_compra%></textarea>
 												</div>
-												<div class="col-md-4">
-													<label for="cargo_usuario_acuerdo">Cargo :</label>
-													<input type="text" name="cargo_usuario_acuerdo" id="cargo_usuario_acuerdo" class="form-control"  required="">
+												<div class="row">
+													<h2>Por parte del asesor</h2>
+													<div class="col-md-4">
+														<label for="nombre_usuario_acuerdo">Nombre :</label>
+														<input type="text" name="nombre_usuario_acuerdo" id="nombre_usuario_acuerdo" class="form-control" required="">
+													</div>
+													<div class="col-md-4">
+														<label for="cargo_usuario_acuerdo">Cargo :</label>
+														<input type="text" name="cargo_usuario_acuerdo" id="cargo_usuario_acuerdo" class="form-control"  required="">
+													</div>
+													<div class="col-md-4">
+														<label for="correo_usuario_acuerdo">Correo electrónico :</label>
+														<input type="email" name="correo_usuario_acuerdo" id="correo_usuario_acuerdo" class="form-control" data-parsley-trigger="change" required="">
+													</div>
 												</div>
-												<div class="col-md-4">
-													<label for="correo_usuario_acuerdo">Correo electrónico :</label>
-													<input type="email" name="correo_usuario_acuerdo" id="correo_usuario_acuerdo" class="form-control" data-parsley-trigger="change" required="">
+												<div class="ln_solid"></div>
+												<div class="row">
+													<div class="col-md-12 col-sm-12 col-xs-12 col-md-offset-5">
+														<a id="add-agreement-adviser" class="btn btn-primary"><i class="fa fa-plus"></i> Agregar</a>
+													</div>
 												</div>
-											</div>
-											<div class="ln_solid"></div>
-											<div class="row">
-												<div class="col-md-12 col-sm-12 col-xs-12 col-md-offset-5">
-													<a id="add-agreement-adviser" class="btn btn-primary"><i class="fa fa-plus"></i> Agregar</a>
-												</div>
-											</div>
-											<div class="row">
-												<div class="table-responsive">
-													<table class="table table-hover" id="sale-agreement-advisors">
-														<thead>
-															<tr>
-																<th style="width:40%" class="text-left"> Nombre</th>
-																<th style="width:30px" class="text-center"> Cargo</th>
-																<th style="width:30px" class="text-center"> Datos</th>
-																<th style="width:30px" class="text-center"> Acción</th>
-															</tr>
-														</thead>
-														<tbody>
-															{{-- Render template id::item-agreement-sale-adviser-tpl --}}
-														</tbody>
-													</table>
+												<div class="row">
+													<div class="table-responsive">
+														<table class="table table-hover" id="sale-agreement-advisors">
+															<thead>
+																<tr>
+																	<th style="width:40%" class="text-left"> Nombre</th>
+																	<th style="width:30px" class="text-center"> Cargo</th>
+																	<th style="width:30px" class="text-center"> Datos</th>
+																	<th style="width:30px" class="text-center"> Acción</th>
+																</tr>
+															</thead>
+															<tbody>
+																{{-- Render template id::item-agreement-sale-adviser-tpl --}}
+															</tbody>
+														</table>
+													</div>
 												</div>
 											</div>
 										</div>
-									</div>
 									</fieldset>
 									<!-- end Table user agreement -->
 
@@ -722,7 +722,9 @@
 		<td>
 			<% if(resp_comprador_actividad === true) { %>
 				<i class="mdi mdi-briefcase mdi-24 gray-light vcenter"></i> Empresario
-			<% }else if(resp_proveedor_actividad === true) { %>
+			<% }
+
+		 	if(resp_proveedor_actividad === true) { %>
 				<i class="mdi mdi-truck mdi-24 gray-light vcenter"></i> Proveedor
 			<% } %>
 		</td>

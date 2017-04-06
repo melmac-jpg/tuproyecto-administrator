@@ -250,7 +250,7 @@
 						                    </div>
 				                        </div>
 
-        	                			{!! Form::open(array('route' => null,'id' => 'form-assignment-list-jury', 'class' =>'form-horizontal form-label-left', 'novalidate' => '')) !!}
+        	                			{!! Form::open(array('route' => null,'id' => 'form-assignment-list-jury', 'class' =>'form-horizontal form-label-left', 'novalidate' => '', 'data-parsley-validate' => '')) !!}
 											<div class="row">
 						                      	<div class="col-md-4 col-sm-12 col-xs-12 item form-group">
 													<label>Correo <span class="required">*</span></label>

@@ -248,7 +248,7 @@ app || (app = {});
 			newData[data['resp_actividad_acuerdo']] = true;
 
 			// validate fieldset inputs
-			// if( this.validateFields('[name="fields_agreement_activities"]') )
+			if( this.validateFields($('#fields_agreement_activities').data('parsley-group')) )
 				this.activitiesList.add(newData);
 		},
 
@@ -340,9 +340,10 @@ app || (app = {});
 		* @param fieldSet String|Element
 		* @param e Event|Object with property type
 		*/
-		// validateFields: function (fieldSet, e) {
-		// 	return Foundation.libs.abide.validate($(fieldSet, this.$formCreate).find('input, textarea, select').get(), {type:'submit'}, false);
-		// },
+		validateFields: function (groupValid) {
+            this.$formCreate.parsley().validate({group: groupValid, force: true });
+			return this.$formCreate.parsley().isValid({group: groupValid, force: true });
+		},
 
 		/**
 		* store sale agreement

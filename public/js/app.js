@@ -8210,6 +8210,75 @@ app || (app = {});
 })(jQuery, this, this.document);
 
 /**
+* Class SurveyView extends of Backbone View
+* @author TuProyecto || Desarrolladora : @xindykatalina
+* @link http://TuProyecto.com
+*/
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+
+    app.SurveyView = Backbone.View.extend({
+
+        el: '#surveys-content',
+        template: _.template( ($('#survey-detail-tpl').html() || '') ),
+        events: {
+            // 
+        },
+        parameters: {
+            // 
+        },
+
+        /**
+        * Constructor Method
+        */
+        initialize : function(opts) {
+
+            // extends parameters
+            if( opts.parameters !== undefined && _.isObject(opts.parameters) )
+                this.parameters = $.extend({}, this.parameters, opts.parameters);
+
+            //Init Attribute
+
+            // Events Listener
+            this.listenTo( this.model, 'change:codigo_encuesta', this.render);
+            // this.listenTo( this.model, 'request', this.loadSpinner );
+            this.listenTo( this.model, 'sync', this.responseServer );
+        },
+
+        /*
+        * Render View Element
+        */
+        render: function() {
+
+            var attributes = this.model.toJSON();
+            this.$el.html( this.template(attributes) );
+        },
+
+        /**
+        * Load spinner on the request
+        */
+        loadSpinner: function () {
+             window.Misc.setSpinner( this.$el );
+        },
+
+        /**
+        * response of the server
+        */
+        responseServer: function ( model, resp, opts ) {
+
+            window.Misc.removeSpinner({
+                'wrap': this.$el,
+                'direct': true
+            });
+        }
+   });
+
+})(jQuery, this, this.document);
+
+/**
 * Class CategoryProductItemView of Backbone View
 * @author TuProyecto || Desarrollador : @xindykatalina
 * @link http://TuProyecto.com
@@ -9728,75 +9797,6 @@ app || (app = {});
 
 
 /**
-* Class SurveyView extends of Backbone View
-* @author TuProyecto || Desarrolladora : @xindykatalina
-* @link http://TuProyecto.com
-*/
-
-//Global App Backbone
-app || (app = {});
-
-(function ($, window, document, undefined) {
-
-    app.SurveyView = Backbone.View.extend({
-
-        el: '#surveys-content',
-        template: _.template( ($('#survey-detail-tpl').html() || '') ),
-        events: {
-            // 
-        },
-        parameters: {
-            // 
-        },
-
-        /**
-        * Constructor Method
-        */
-        initialize : function(opts) {
-
-            // extends parameters
-            if( opts.parameters !== undefined && _.isObject(opts.parameters) )
-                this.parameters = $.extend({}, this.parameters, opts.parameters);
-
-            //Init Attribute
-
-            // Events Listener
-            this.listenTo( this.model, 'change:codigo_encuesta', this.render);
-            // this.listenTo( this.model, 'request', this.loadSpinner );
-            this.listenTo( this.model, 'sync', this.responseServer );
-        },
-
-        /*
-        * Render View Element
-        */
-        render: function() {
-
-            var attributes = this.model.toJSON();
-            this.$el.html( this.template(attributes) );
-        },
-
-        /**
-        * Load spinner on the request
-        */
-        loadSpinner: function () {
-             window.Misc.setSpinner( this.$el );
-        },
-
-        /**
-        * response of the server
-        */
-        responseServer: function ( model, resp, opts ) {
-
-            window.Misc.removeSpinner({
-                'wrap': this.$el,
-                'direct': true
-            });
-        }
-   });
-
-})(jQuery, this, this.document);
-
-/**
  * Created by root on 14/03/17.
  */
 
@@ -10188,7 +10188,7 @@ app || (app = {});
 			newData[data['resp_actividad_acuerdo']] = true;
 
 			// validate fieldset inputs
-			// if( this.validateFields('[name="fields_agreement_activities"]') )
+			if( this.validateFields($('#fields_agreement_activities').data('parsley-group')) )
 				this.activitiesList.add(newData);
 		},
 
@@ -10280,9 +10280,10 @@ app || (app = {});
 		* @param fieldSet String|Element
 		* @param e Event|Object with property type
 		*/
-		// validateFields: function (fieldSet, e) {
-		// 	return Foundation.libs.abide.validate($(fieldSet, this.$formCreate).find('input, textarea, select').get(), {type:'submit'}, false);
-		// },
+		validateFields: function (groupValid) {
+            this.$formCreate.parsley().validate({group: groupValid, force: true });
+			return this.$formCreate.parsley().isValid({group: groupValid, force: true });
+		},
 
 		/**
 		* store sale agreement
@@ -10992,13 +10993,42 @@ var app = app || {};
 
             // validate a field on "blur" event, a 'select' on 'change' event & a '.reuired' classed multifield on 'keyup':
             $(document)
-                .on('blur', 'form input[required], form input.optional, form select.required', validator.checkField)
-                .on('change', 'form select.required', validator.checkField)
-                .on('keypress', 'form input[required][pattern]', validator.checkField);
+                .on('blur', 'form:not([data-parsley-validate]) input[required], form:not([data-parsley-validate]) input.optional, form:not([data-parsley-validate]) select.required', validator.checkField)
+                .on('change', 'form:not([data-parsley-validate]) select.required', validator.checkField)
+                .on('keypress', 'form:not([data-parsley-validate]) input[required][pattern]', validator.checkField);
 
             $(document).on('keyup blur', '.multi.required input', function() {
                 validator.checkField.apply( $(this).siblings().last()[0] );
             });
+
+            // validate with parsleyjs
+            if( _.has($.fn, 'parsley') ) {
+
+                $.listen('parsley:field:validate', function(event) {
+                    var $parentForm = event.$element.closest('form');
+
+                    validateFront($parentForm);
+                });
+                $(document).on('click', 'form :submit', function (event) {
+                    var $parentForm = $(event.target).closest('form');
+
+                    $parentForm.parsley().validate();
+                    validateFront($parentForm);
+                });
+
+                var validateFront = function($form) {
+                    if ( true === $form.parsley().isValid() ) {
+                        $('.bs-callout-info').removeClass('hidden');
+                        $('.bs-callout-warning').addClass('hidden');
+                    } else {
+                        $('.bs-callout-info').addClass('hidden');
+                        $('.bs-callout-warning').removeClass('hidden');
+                    }
+                };
+                try {
+                    hljs.initHighlightingOnLoad();
+                } catch (err) {}
+            }
         },
 
         /**

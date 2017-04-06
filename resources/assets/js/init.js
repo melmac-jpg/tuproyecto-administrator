@@ -185,13 +185,42 @@ var app = app || {};
 
             // validate a field on "blur" event, a 'select' on 'change' event & a '.reuired' classed multifield on 'keyup':
             $(document)
-                .on('blur', 'form input[required], form input.optional, form select.required', validator.checkField)
-                .on('change', 'form select.required', validator.checkField)
-                .on('keypress', 'form input[required][pattern]', validator.checkField);
+                .on('blur', 'form:not([data-parsley-validate]) input[required], form:not([data-parsley-validate]) input.optional, form:not([data-parsley-validate]) select.required', validator.checkField)
+                .on('change', 'form:not([data-parsley-validate]) select.required', validator.checkField)
+                .on('keypress', 'form:not([data-parsley-validate]) input[required][pattern]', validator.checkField);
 
             $(document).on('keyup blur', '.multi.required input', function() {
                 validator.checkField.apply( $(this).siblings().last()[0] );
             });
+
+            // validate with parsleyjs
+            if( _.has($.fn, 'parsley') ) {
+
+                $.listen('parsley:field:validate', function(event) {
+                    var $parentForm = event.$element.closest('form');
+
+                    validateFront($parentForm);
+                });
+                $(document).on('click', 'form :submit', function (event) {
+                    var $parentForm = $(event.target).closest('form');
+
+                    $parentForm.parsley().validate();
+                    validateFront($parentForm);
+                });
+
+                var validateFront = function($form) {
+                    if ( true === $form.parsley().isValid() ) {
+                        $('.bs-callout-info').removeClass('hidden');
+                        $('.bs-callout-warning').addClass('hidden');
+                    } else {
+                        $('.bs-callout-info').addClass('hidden');
+                        $('.bs-callout-warning').removeClass('hidden');
+                    }
+                };
+                try {
+                    hljs.initHighlightingOnLoad();
+                } catch (err) {}
+            }
         },
 
         /**
