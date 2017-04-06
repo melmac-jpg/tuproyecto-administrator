@@ -165,7 +165,7 @@ var app = app || {};
         * validate forms
         */
         validateForm: function () {
-            // initialize the validator function
+            // initialize the  function
             _.extend(validator.message, {
                 invalid         : 'campo incorrecto',
                 empty           : 'campo obligatorio',
@@ -208,13 +208,13 @@ var app = app || {};
                         $parentForm.parsley().validate();
                         validateFront($parentForm);
                     })
-                    .on('blur', 'form input[required], form input.optional, form select.required', function (event) {
+                    .on('blur', 'form input[required], form textarea[required], form select[required]', function (event) {
                         var $parentForm = $(event.target).closest('form');
 
                         $parentForm.parsley().validate();
                         validateFront($parentForm);
                     })
-                    .on('change', 'form select.required', function (event) {
+                    .on('change', 'form select[required]', function (event) {
                         var $parentForm = $(event.target).closest('form');
 
                         $parentForm.parsley().validate();
