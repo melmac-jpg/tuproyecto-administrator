@@ -149,8 +149,14 @@ app || (app = {});
                         width: '5%',
                         render: function ( data, type, full, row ) {
                             if(full.codigo_acuerdo_compra !== null){
-                                return '<a href="' + window.Misc.urlFull(Route.route('marketplace.transacciones.acuerdo.show', {'acuerdo': full.codigo_acuerdo_compra})) + '" title="Acuerdo" class="btn btn-default btn-xs"><i class="fa fa-file-text-o"></i></a>'+
-                                '<a href="' + window.Misc.urlFull(Route.route('marketplace.transacciones.evaluacion.show', {'evaluacion': full.codigo_compra})) + '" title="Evaluación" class="btn btn-default btn-xs"><i class="fa fa-file-text"></i></a>';
+                                var rutaHtml = "";
+                                if ( full.state_agreement == window._tp.getStateAgreement['confirm'] ) {
+                                    rutaHtml +='<a href="' + window.Misc.urlFull(Route.route('marketplace.transacciones.acuerdo.edit', {'acuerdo': full.codigo_acuerdo_compra})) + '" title="Acuerdo" class="btn btn-default btn-xs"><i class="fa fa-file-text-o"></i></a>';
+                                }else{
+                                    rutaHtml += '<a href="' + window.Misc.urlFull(Route.route('marketplace.transacciones.acuerdo.show', {'acuerdo': full.codigo_acuerdo_compra})) + '" title="Acuerdo" class="btn btn-default btn-xs"><i class="fa fa-file-text-o"></i></a>';
+                                }
+
+                                return rutaHtml += '<a href="' + window.Misc.urlFull(Route.route('marketplace.transacciones.evaluacion.show', {'evaluacion': full.codigo_compra})) + '" title="Evaluación" class="btn btn-default btn-xs"><i class="fa fa-file-text"></i></a>';
                             }else{
                                 return '';
                             }

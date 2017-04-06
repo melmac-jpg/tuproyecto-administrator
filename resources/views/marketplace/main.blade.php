@@ -455,7 +455,6 @@
 		<p>¿Estas seguro de activar el producto?</p>
 	</script>
 
-
 	{{-- Detail form agreement view --}}
 	<script type="text/template" id="marketplace-form-agreement-tpl">
 		<div class="row">
@@ -479,142 +478,126 @@
 						  Describe de manera clara y concisa las actividades a desarrollar para la prestación del servicio.</b>
 						</p>
 
-						{!! Form::open( array('action' => null, 'data-abide' => '', 'id' => 'form-create-sale-agreement') ) !!}
+						{!! Form::open( array('action' => null, 'data-abide' => '', 'id' => 'form-edit-sale-agreement') ) !!}
 							<div class="form-group">
 							  <label for="ex3">Descripción</label>
 							  <textarea class="form-control" rows="3" placeholder=""><%- alcance_acuerdo_compra %></textarea>
 							</div>
 							<div class="row">
 								<div class="col-md-12">
-									<div class="form-group">
-										<div class="row">
-											<div class="col-md-6">
-												<h2>Actividades a desarrollar</h2>
-												<p class="font-gray-dark">
-												  Describir de manera clara y concisa cada una de las actividades a desarrollar con prestación del servicio.</b>
-												</p>
-												<label for="ex4">Descripción</label>
-												<textarea class="form-control" rows="3" placeholder=""></textarea>
-											</div>
-											<div class="col-md-6">
-												<h2>No. de sesiones de trabajo presenciales</h2>
-												<p class="font-gray-dark">
-												  Selecciona el número de sesiones del trabajo presencial requeridos.</b>
-												</p>
-												<div class="col-md-3">
-													<input type="number" id="ex4" class="form-control" placeholder=" " value="0" min="0">
-												</div>
-											</div>
-										</div>
-										<div class="row">
-											<div class="col-md-6">
-												<h2>Responsable</h2>
-												<p class="font-gray-dark">
-												  Indique si el responsable de la actividad es el empresario/emprendedor o el asesor/provedor.</b>
-												</p>
-												<div class="row">
-													<p>
-														<div class="col-md-4">
-															<input type="radio" value="option1" id="optionsRadios1" name="optionsRadios"> Empresario
-														</div>
-														<div class="col-md-4">
-															<input type="radio" value="option1" id="optionsRadios1" name="optionsRadios"> Proveedor
-														</div>
-													</p>
-												</div>
-												<div class="row">
-													<div class="row">
-														<label for="ex4">Fechas</label>
-													</div>
-													<div class="row">
-														<div class="col-md-4">
-															<input type="text" id="fecha_evaluacion_jurado" name="fecha_evaluacion_jurado" class="form-control datepicker" data-inputmask="'mask':'9999-99-99'">
-														</div>
-														<div class="col-md-4">
-															<input type="text" id="fecha_evaluacion_jurado" name="fecha_evaluacion_jurado" class="form-control datepicker" data-inputmask="'mask':'9999-99-99'">
-														</div>
-													</div>
-												</div>
-											</div>
-											<div class="col-md-6">
-												<h2>No. de sesiones de trabajo virtuales</h2>
-												<p class="font-gray-dark">
-												  Selecciona el número de sesiones del trabajo virtual requeridos.</b>
-												</p>
-												<div class="col-md-3">
-													<input type="number" id="ex4" class="form-control" placeholder=" " value="0" min="0">
-												</div>
-											</div>
-										</div>
-										<div class="ln_solid"></div>
-										<div class="row">
-											<div class="col-md-12 col-sm-12 col-xs-12 col-md-offset-5">
-												<a id="add-agreement-activity" class="btn btn-primary"><i class="fa fa-plus"></i> Agregar</a>
-											</div>
-										</div>
-									</div>
-
+									<!-- Table activity agreement -->
+									<fieldset class="panel-section-form" name="fields_agreement_activities">
 									<div class="form-group">
 										<div class="col-md-12 col-sm-2 col-xs-12" >
-											<div class="table-responsive">
-												<table class="table table-hover" ><!-- data table table-striped no-margin-->
-													<thead>
-														<tr>
-															<th class="text-left"> Actividades a desarrollar </th>
-															<th  class="text-left"> Responsable </th>
-															<th class="text-center"> Fecha inicio </th>
-															<th class="text-center"> Fecha fin</th>
-															<th class="text-center"> No. sesiones trabajo presencial </th>
-															<th class="text-center"> No. sesiones trabajo virtual </th>
-															<th class="text-center"> Acción </th>
-														</tr>
-													</thead>
-													<tbody>
-													<% _.each(actividad_acuerdo, function(activity){ %>
-														<tr>
-															<td class="text-left" >
-																<%- activity.desc_actividad_acuerdo %>
-															</td>
-															<td class="text-left" >
-															<% if( activity.resp_comprador_actividad) {  %>
-																	Empresario
-															<% } else{%>
-																	Proveedor
-															<% }%>
-															</td>
-															<td class="text-center" >
-																<%- activity.fecha_inicial_actividad_acuerdo %>
-															</td>
-															<td class="text-center" >
-																<%- activity.fecha_final_actividad_acuerdo %>
-															</td>
-															<td class="text-center" >
-																<%- activity.sesiones_presencial %>
-															</td>
-															<td class="text-center" >
-																<%- activity.sesiones_virtual %>
-															</td>
-															<td class="text-center" >
-																<a class="btn btn-danger" data-toggle="tooltip" data-placement="a" title="" data-original-title="Eliminar"><i class="fa fa-trash"></i></a>
-															</td>
-														</tr>
-													<% }) %>
-													</tbody>
-												</table>
+											<div class="row">
+												<div class="form-group">
+													<div class="col-md-6">
+														<h2>Actividades a desarrollar</h2>
+														<p class="font-gray-dark">
+														  Describir de manera clara y concisa cada una de las actividades a desarrollar con prestación del servicio.</b>
+														</p>
+														<label for="ex4">Descripción</label>
+														<textarea class="form-control" rows="3" placeholder="" name="desc_actividad_acuerdo" id="desc_actividad_acuerdo"></textarea>
+													</div>
+													<div class="col-md-6">
+														<h2>No. de sesiones de trabajo presenciales</h2>
+														<p class="font-gray-dark">
+														  Selecciona el número de sesiones del trabajo presencial requeridos.</b>
+														</p>
+														<div class="col-md-3">
+															<input type="number" name="sesiones_presencial"  class="form-control" placeholder=" " value="0" min="0">
+														</div>
+													</div>
+												</div>
+											</div>
+											<div class="row">
+												<div class="col-md-6">
+													<h2>Responsable</h2>
+													<p class="font-gray-dark">
+													  Indique si el responsable de la actividad es el empresario/emprendedor o el asesor/provedor.</b>
+													</p>
+													<div class="row">
+														<div class="form-group">
+															<div class="col-md-4">
+																<input type="radio" value="resp_comprador_actividad" id="resp_comprador_actividad" name="resp_comprador_actividad"> Empresario
+															</div>
+															<div class="col-md-4">
+																<input type="radio" value="resp_proveedor_actividad" id="resp_proveedor_actividad" name="resp_proveedor_actividad"> Proveedor
+															</div>
+														</div>
+													</div>
+													<div class="row">
+														<div class="row">
+															<h2>Fechas</h2>
+														</div>
+														<div class="row">
+															<div class="form-group">
+																<div class="col-md-4">
+																	<label>Fecha inicio</label>
+																	<input type="date" id="fecha_inicial_actividad_acuerdo" name="fecha_inicial_actividad_acuerdo" class="form-control datepicker" data-inputmask="'mask':'9999-99-99'">
+																</div>
+
+																<div class="col-md-4">
+																	<label>Fecha fin</label>
+																	<input type="date" id="fecha_final_actividad_acuerdo" name="fecha_final_actividad_acuerdo" class="form-control datepicker" data-inputmask="'mask':'9999-99-99'">
+																</div>
+															</div>
+														</div>
+													</div>
+												</div>
+												<div class="col-md-6">
+													<h2>No. de sesiones de trabajo virtuales</h2>
+													<p class="font-gray-dark">
+													  Selecciona el número de sesiones del trabajo virtual requeridos.</b>
+													</p>
+													<div class="col-md-3">
+														<input type="number" name="sesiones_virtual" class="form-control" placeholder=" " value="0" min="0">
+													</div>
+												</div>
+											</div>
+											<div class="ln_solid"></div>
+											<div class="row">
+												<div class="col-md-12 col-sm-12 col-xs-12 col-md-offset-5">
+													<a id="add-agreement-activity" class="btn btn-primary"><i class="fa fa-plus"></i> Agregar</a>
+												</div>
+											</div>
+											<div class="row">
+												<div class="table-responsive">
+													<table class="table table-hover" id="sale-agreement-activities"><!-- data table table-striped no-margin-->
+														<thead>
+															<tr>
+																<th class="text-left">Actividades a desarrollar </th>
+																<th  class="text-left">Responsable </th>
+																<th class="text-center">Fecha inicio </th>
+																<th class="text-center">Fecha fin</th>
+																<th class="text-center">No. sesiones trabajo presencial </th>
+																<th class="text-center">No. sesiones trabajo virtual </th>
+																<th class="text-center">Acción </th>
+															</tr>
+														</thead>
+														<tbody>
+															<!-- Render template id::item-agreement-sale-activity-tpl -->
+														</tbody>
+													</table>
+												</div>
 											</div>
 										</div>
 									</div>
+									</fieldset>
+									<!-- end Table activity agreement-->
 
 									<!-- Table deliverable agreement-->
+									<fieldset class="panel-section-form" name="fields_agreement_deliverables">
 									<div class="form-group">
 										<label class="control-label col-md-1" for=""></label>
 										<div class="col-md-12 col-sm-2 col-xs-12" >
 											<div class="row">
-												<h2 for="ex3">Entregables acordados <small>* Agrega mínimo un entregable</small></h2>
+												<h2>Entregables acordados <small>* Agrega mínimo un entregable</small></h2>
 												<p>
 													Describir de manera clara y concisa cada uno de los entregables para la presentación del servicio.
 												</p>
-												<textarea class="form-control" rows="3" placeholder=""></textarea>
+												<label for="ex4">Descripción</label>
+												<textarea class="form-control" name="descripcion_entregable" id="descripcion_entregable" rows="3" placeholder=""></textarea>
 											</div>
 											<div class="ln_solid"></div>
 											<div class="row">
@@ -624,7 +607,7 @@
 											</div>
 											<div class="row">
 												<div class="table-responsive">
-													<table class="table table-hover" ><!-- data table table-striped no-margin-->
+													<table class="table table-hover" id="sale-agreement-deliverables"><!-- data table table-striped no-margin-->
 														<thead>
 															<tr>
 																<th class="text-left"> Entregables acordados</th>
@@ -633,30 +616,18 @@
 															</tr>
 														</thead>
 														<tbody>
-														<% _.each(entregable_acuerdo, function(deliverable){ %>
-															<tr>
-																<td class="text-left" >
-																	<%- deliverable.descripcion_entregable %>
-																</td>
-																<td class="text-right" >
-																	<% if( deliverable.direccion_adjunto != null) {  %>
-																		<a href="<%- deliverable.direccion_adjunto %>"> <%- deliverable.nombre_adjunto %> <span class="glyphicon glyphicon-download-alt" aria-hidden="true"></span></a>
-																	<% }%>
-																</td>
-																<td>
-																	<a class="btn  btn-danger"><i class="fa fa-trash"></i></a>
-																</td>
-															</tr>
-														<% }) %>
+															<!-- Render template id::item-agreement-sale-deliverable-tpl -->
 														</tbody>
 													</table>
 												</div>
 											</div>
 										</div>
 									</div>
+									</fieldset>
 									<!-- end Table deliverable agreement -->
 
 									<!-- Table user agreement-->
+									<fieldset class="panel-section-form" name="fields_agreement_advisors">
 									<div class="form-group">
 										<label class="control-label col-md-1" for=""></label>
 										<div class="col-md-12 col-sm-2 col-xs-12" >
@@ -670,16 +641,16 @@
 											<div class="row">
 												<h2>Por parte del asesor</h2>
 												<div class="col-md-4">
-													<label for="fullname">Nombre :</label>
-													<input type="text" id="fullname" class="form-control" name="fullname" required="">
+													<label for="nombre_usuario_acuerdo">Nombre :</label>
+													<input type="text" name="nombre_usuario_acuerdo" id="nombre_usuario_acuerdo" class="form-control" required="">
 												</div>
 												<div class="col-md-4">
-													<label for="fullname">Cargo :</label>
-													<input type="text" id="fullname" class="form-control" name="fullname" required="">
+													<label for="cargo_usuario_acuerdo">Cargo :</label>
+													<input type="text" name="cargo_usuario_acuerdo" id="cargo_usuario_acuerdo" class="form-control"  required="">
 												</div>
 												<div class="col-md-4">
-													<label for="email">Correo electrónico :</label>
-													<input type="email" id="email" class="form-control" name="email" data-parsley-trigger="change" required="">
+													<label for="correo_usuario_acuerdo">Correo electrónico :</label>
+													<input type="email" name="correo_usuario_acuerdo" id="correo_usuario_acuerdo" class="form-control" data-parsley-trigger="change" required="">
 												</div>
 											</div>
 											<div class="ln_solid"></div>
@@ -690,7 +661,7 @@
 											</div>
 											<div class="row">
 												<div class="table-responsive">
-													<table class="table table-hover" >
+													<table class="table table-hover" id="sale-agreement-advisors">
 														<thead>
 															<tr>
 																<th style="width:40%" class="text-left"> Nombre</th>
@@ -700,28 +671,14 @@
 															</tr>
 														</thead>
 														<tbody>
-														<% _.each(asesor_acuerdo, function(user_agreement){ %>
-															<tr>
-																<td class="text-left" >
-																	<%- user_agreement.nombre_usuario_acuerdo %>
-																</td>
-																<td  class="text-center" >
-																	<%- user_agreement.cargo_usuario_acuerdo %>
-																</td>
-																<td class="text-center" >
-																	<%- user_agreement.correo_usuario_acuerdo %>
-																</td>
-																<td class="text-center" >
-																	<a class="btn  btn-danger"><i class="fa fa-trash"></i></a>
-																</td>
-															</tr>
-														<% }) %>
+															{{-- Render template id::item-agreement-sale-adviser-tpl --}}
 														</tbody>
 													</table>
 												</div>
 											</div>
 										</div>
 									</div>
+									</fieldset>
 									<!-- end Table user agreement -->
 
 									<div class="form-group">
@@ -759,6 +716,42 @@
 				</div>
             </div>
         </div>
+	</script>
+	<script type="text/template" id="item-agreement-sale-activity-tpl">
+		<td><%- desc_actividad_acuerdo %></td>
+		<td>
+			<% if(resp_comprador_actividad === true) { %>
+				<i class="mdi mdi-briefcase mdi-24 gray-light vcenter"></i> Empresario
+			<% }else if(resp_proveedor_actividad === true) { %>
+				<i class="mdi mdi-truck mdi-24 gray-light vcenter"></i> Proveedor
+			<% } %>
+		</td>
+		<td><%- window.moment(fecha_inicial_actividad_acuerdo, 'YYYY-MM-DD').format('DD/MM/YYYY') %></td>
+		<td><%- window.moment(fecha_final_actividad_acuerdo, 'YYYY-MM-DD').format('DD/MM/YYYY') %></td>
+		<td><%- sesiones_presencial %></td>
+		<td><%- sesiones_virtual %></td>
+		<td class="text-center">
+			<a href="#" title="Quitar elemento" class="btn btn-danger remove-item-agreement close-hover-circle"><i class="fa fa-trash"></i></a>
+		</td>
+	</script>
+	<script type="text/template" id="item-agreement-sale-adviser-tpl">
+		<td><%- nombre_usuario_acuerdo %></td>
+		<td><%- cargo_usuario_acuerdo %></td>
+		<td><%- correo_usuario_acuerdo %></td>
+		<td class="text-center">
+			<a href="#" title="Quitar elemento" class="btn btn-danger remove-item-agreement close-hover-circle"><i class="fa fa-trash"></i></a>
+		</td>
+	</script>
+	<script type="text/template" id="item-agreement-sale-deliverable-tpl">
+		<td style="width:90%"><%- descripcion_entregable %></td>
+		<td class="text-right" >
+			{{-- <% if( direccion_adjunto != null) {  %>
+				<a href="<%- direccion_adjunto %>"> <%- nombre_adjunto %> <span class="glyphicon glyphicon-download-alt" aria-hidden="true"></span></a>
+			<% }%> --}}
+		</td>
+		<td class="text-center">
+			<a href="#" title="Quitar elemento" class="btn btn-danger remove-item-agreement close-hover-circle"><i class="fa fa-trash"></i></a>
+		</td>
 	</script>
 
 @stop

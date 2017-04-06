@@ -1,4 +1,5 @@
-var elixir = require('laravel-elixir');
+var elixir = require('laravel-elixir'),
+	bourbon = require('node-bourbon').includePaths;
 
 /*
  |--------------------------------------------------------------------------
@@ -23,8 +24,8 @@ elixir(function(mix) {
         includePaths: [
             paths.bootstrap + 'stylesheets/',
             paths.gentelella + 'src/scss/',
-            paths.gentelella + 'vendors/',
-        ]
+            paths.gentelella + 'vendors/'
+        ].concat(bourbon)
     });
 
     // Minify css

@@ -83,7 +83,7 @@ class AcuerdoCompraController extends Controller
      */
     public function edit($id)
     {
-        //
+        return view('marketplace.main');
     }
 
     /**
