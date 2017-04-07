@@ -1,7 +1,7 @@
 {
   "name": "tuproyecto-admin-frontend",
   "version": "1.0.0",
-  "description": "aplicación front-end base administrator",
+  "description": "aplicación front-end base administrador",
   "dependencies": {
     "backbone": "~1.3.3",
     "bootstrap-sass": "~3.3.6",

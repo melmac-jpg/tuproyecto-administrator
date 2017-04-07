@@ -4,10 +4,169 @@
 // Global styles
 //
 
+// Table of Contents
+// 01. Styles for starts rating
+//
+
 .img-rounded {
   border-radius: 2px;
 }
 
 .hidesoft {
 	display: none;
+}
+
+
+// ============================
+// 01. Styles for starts rating
+// ============================
+// .assessment-stars {
+// 	padding: 5px 0;
+// 	line-height: 1;
+//
+// 	ul.list-stars-assessment {
+// 		margin: 0px;
+//
+// 		> li {
+// 			list-style: outside none none;
+// 			display: inline-block;
+// 			vertical-align: middle;
+//
+// 			> i[class*='star'] {
+// 				font: {
+// 					size: rem-calc(20);
+// 				}
+// 				color: $sky-blue;
+// 			}
+// 		}
+// 	}
+// }
+
+.stars-rating:not(old) {
+  display        : inline-block;
+  width          : 5em; //7.5em;
+  height  			 : 1em;
+  overflow       : hidden;
+  vertical-align : bottom;
+  font-size: 24px;
+
+  > input[type="radio"] {
+		position: absolute;
+		left: -9999px;
+		@include opacity(0);
+  }
+
+  > label {
+  	font-size: rem(24);
+		display: block;
+		// vertical-align: middle;
+		float           : right;
+	  background-size : contain;
+	  padding: 0 !important;
+	  line-height: 1;
+		width: auto;
+	  height: auto;
+
+		i[class*=star] {
+			@include fa-icon;
+			&:before {
+				content: $fa-var-star-o;
+			}
+			color: $base;
+			transition : all 0.2s linear;
+		}
+
+		&:after, &:before {
+			display: none;
+		}
+  }
+
+	&.error {
+		i[class*=star] {
+			color: $brand-danger;
+		}
+	}
+
+	&.stars-18 {
+		font-size: rem(18) !important;
+		label{ font-size: rem(18) !important; }
+	}
+	&.stars-21 {
+		font-size: rem(21) !important;
+		label{ font-size: rem(21) !important; }
+	}
+	&.stars-24 {
+		font-size: rem(24) !important;
+		label{ font-size: rem(24) !important; }
+	}
+	&.stars-30 {
+		font-size: rem(30) !important;
+		label{ font-size: rem(30) !important; }
+	}
+	&.stars-36 {
+		font-size: rem(36) !important;
+		label{ font-size: rem(36) !important; }
+	}
+	&.stars-42 {
+		font-size: rem(42) !important;
+		label{ font-size: rem(42) !important; }
+	}
+	&.stars-48 {
+		font-size: rem(48) !important;
+		label{ font-size: rem(48) !important; }
+	}
+
+	&:not(:hover) > :checked ~ label {
+
+		i[class*=star] {
+			color: $primary-color;
+
+			&:before {
+				content: $fa-var-star;
+			}
+		}
+
+		&.star-half {
+			i[class*=star] {
+				&:before {
+					content: $fa-var-star-half-o;
+				}
+			}
+		}
+	}
+
+	&:not(.readonly) {
+		> label {
+			&:hover, &:hover ~ label {
+				i[class*=star] {
+					color: $primary-color;
+
+					&:before {
+						content: $fa-var-star;
+					}
+				}
+			}
+		}
+	}
+	&.readonly {
+		> label { cursor: default; }
+		> :checked ~ label {
+
+			i[class*=star] {
+				color: $primary-color;
+
+				&:before {
+					content: $fa-var-star;
+				}
+			}
+
+			&.star-half {
+				i[class*=star] {
+					&:before {
+						content: $fa-var-star-half-o;
+					}
+				}
+			}
+		}
+	}
 }

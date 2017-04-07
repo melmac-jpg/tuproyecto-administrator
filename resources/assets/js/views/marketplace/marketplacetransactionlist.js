@@ -149,7 +149,8 @@ app || (app = {});
                         width: '5%',
                         render: function ( data, type, full, row ) {
                             if(full.codigo_acuerdo_compra !== null){
-                                return '<a href="' + window.Misc.urlFull(Route.route('marketplace.transacciones.acuerdo.show', {'acuerdo': full.codigo_acuerdo_compra})) + '" title="Acuerdo" class="btn btn-default btn-xs" target="_blank"><i class="fa fa-file-text-o"></i></a>';
+                                return '<a href="' + window.Misc.urlFull(Route.route('marketplace.transacciones.acuerdo.show', {'acuerdo': full.codigo_acuerdo_compra})) + '" title="Acuerdo" class="btn btn-default btn-xs"><i class="fa fa-file-text-o"></i></a>'+
+                                '<a href="' + window.Misc.urlFull(Route.route('marketplace.transacciones.evaluacion.show', {'evaluacion': full.codigo_compra})) + '" title="Evaluación" class="btn btn-default btn-xs"><i class="fa fa-file-text"></i></a>';
                             }else{
                                 return '';
                             }
@@ -213,8 +214,3 @@ app || (app = {});
    });
 
 })(jQuery, this, this.document);
-
-
-
-
-

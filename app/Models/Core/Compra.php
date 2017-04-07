@@ -8,7 +8,7 @@ use Datatables;
 
 Use TuProyecto;
 
-Use DB, Input;
+Use DB, Input, Auth;
 
 use App\Models\Seguridad\Usuario;
 
@@ -25,6 +25,21 @@ class Compra extends Model
 
 	public $timestamps = false;
 
+	/**
+	 * Domain 1 Vendedor, 2 comprador.
+	 *
+	 * @var string $type
+	 */
+    public static function getTypeUser($type) {
+        switch ($type):
+            case 'seller': return 1;
+            case 'purchaser': return 2;
+            case 'admin': return 3;
+            default: return 'Not type identified';
+        endswitch;
+    }
+
+
 	public static function getDataPurchases() {
 
 		$query = Compra::query();
@@ -39,7 +54,7 @@ class Compra extends Model
 		// Users buy and sell
 		$query->join('seguridad.usuario as buyer', 'compra.codigo_usuario', '=', 'buyer.codigo_usuario');
 		$query->leftJoin('core.persona as pbuyer', 'buyer.codigo_usuario', '=', 'pbuyer.codigo_usuario');
-		
+
 		$query->join('seguridad.usuario as seller', 'compra.seg_codigo_usuario', '=', 'seller.codigo_usuario');
 		$query->leftJoin('core.persona as pseller', 'seller.codigo_usuario', '=', 'pseller.codigo_usuario');
 
@@ -97,13 +112,24 @@ class Compra extends Model
 		if(Input::has('number_register') ){
             $query->where('compra.codigo_compra', '=', Input::get('number_register'));
         }
-		
+
 		return Datatables::of($query)
             ->addColumn('codigo_acuerdo_compra', function ($data) {
-                if($data->codigo_acuerdo_compra != null){	
+                if($data->codigo_acuerdo_compra != null){
                 	return TuProyecto::encryptSrcParams([$data->codigo_acuerdo_compra]);
-                }	
+                }
             })
-        ->make(true);        
+        ->make(true);
+	}
+
+	public static function getPurchase($purchase){
+		$query = Compra::query();
+		$query->select('compra.codigo_usuario', 'compra.seg_codigo_usuario', 'compra.codigo_compra', 'compra.valor_total_compra', 'compra.valor_total_iva', 'compra.fecha_compra', 'compra.hora_compra', 'compra.codigo_estado', 'imagen_producto', 'nombre_producto', 'unidad_producto', 'resumen_producto', 'acuerdo_compra.codigo_acuerdo_compra');
+
+		$query->join('core.producto', 'compra.codigo_producto', '=', 'producto.codigo_producto');
+		$query->leftJoin('core.acuerdo_compra', 'compra.codigo_compra', '=', 'acuerdo_compra.codigo_compra');
+
+		$query->where('compra.codigo_compra', '=', $purchase);
+		return $query->first();
 	}
 }

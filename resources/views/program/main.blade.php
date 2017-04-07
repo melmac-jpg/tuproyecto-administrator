@@ -187,7 +187,7 @@
 		   	</div>
 			<br/>
             <!-- start user participants -->
-            <div class="table-responsive">
+            <div class="table-responsive">1280almas
 				<table id="participants-search-table" class="table table-striped table-bordered" data-page-length="15">
 					<thead>
 						<tr>
@@ -540,7 +540,8 @@
 							<label class="control-label col-md-3 col-sm-3 col-xs-12" for="ciudad_expedicion_id_rep_legal">Ciudad Expedición <span class="required">*</span>
 							</label>
 							<div class="col-md-6 col-sm-6 col-xs-12">
-							  <input type="text" id="ciudad_expedicion_id_rep_legal" name="ciudad_expedicion_id_rep_legal" required="required" class="form-control col-md-7 col-xs-12" value="<%- ciudad_expedicion_id_rep_legal %>">
+								<select name="ciudad_expedicion_id_rep_legal" id="ciudad_expedicion_id_rep_legal" class="form-control choice-select-autocomplete" data-ajax--url="<%- window.Misc.urlFull(Route.route('ciudades.index'))%>" data-placeholder="Selecciona una ciudad" placeholder="Selecciona una ciudad" data-initial-value="<%- ciudad_expedicion_id_rep_legal %>">
+								</select>
 							</div>
 						</div>
 
@@ -548,7 +549,8 @@
 							<label class="control-label col-md-3 col-sm-3 col-xs-12" for="ciudad_empresa">Ciudad <%- tipo_usuario == window._tp.typeUser['entity'] ? 'empresa' : 'emprendimiento' %> <span class="required">*</span>
 							</label>
 							<div class="col-md-6 col-sm-6 col-xs-12">
-							  <input type="text" id="ciudad_empresa" name="ciudad_empresa" required="required" class="form-control col-md-7 col-xs-12" value="<%- ciudad_empresa %>">
+								<select name="ciudad_empresa" id="ciudad_empresa" class="form-control choice-select-autocomplete" data-ajax--url="<%- window.Misc.urlFull(Route.route('ciudades.index'))%>" data-placeholder="Selecciona una ciudad" placeholder="Selecciona una ciudad" data-initial-value="<%- ciudad_empresa %>">
+								</select>
 							</div>
 						</div>
 						<div class="ln_solid"></div>

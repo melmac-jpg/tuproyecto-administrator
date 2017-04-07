@@ -67,13 +67,16 @@ app || (app = {});
 
             // Initialize attributes
          	this.$formCommitment = this.$('#form-program-commitment');
+         // 	this.$city = this.$('#ciudad_empresa');
+            //
+            // console.log(this.$city);
 
             // overwrite model id attribute
-            if( this.model.changed.codigo_registro_fase_usuario !== undefined ) {
-                // Overwrite id attribute of the model
-                this.model.idAttribute = 'codigo_registro_fase_usuario';
-                this.model.set({'codigo_registro_fase_usuario': this.model.get('codigo_registro_fase_usuario')}, {'silent':true});
-            }
+            // if( this.model.changed.codigo_registro_fase_usuario !== undefined ) {
+            //     // Overwrite id attribute of the model
+            //     this.model.idAttribute = 'codigo_registro_fase_usuario';
+            //     this.model.set({'codigo_registro_fase_usuario': this.model.get('codigo_registro_fase_usuario')}, {'silent':true});
+            // }
 
             this.referenceViews();
         },
@@ -101,8 +104,8 @@ app || (app = {});
             var _this = this;
 
             // reload plugins
-            if(typeof window.initComponent.select2Trigger == 'function' )
-                window.initComponent.select2Trigger(); 
+            if( typeof window.initComponent.select2Trigger == 'function' && _.has($.fn, 'select2') )
+                window.initComponent.select2Trigger();
 
             if( typeof(window.initComponent.datepickerTrigger) == 'function')
                 window.initComponent.datepickerTrigger();
@@ -117,7 +120,7 @@ app || (app = {});
         referenceViews: function () {
 
             // instance of Category product view
-        
+            // this.$city.select2({ data: [{id: this.model.get('ciudad_empresa'), text: 'Hola mundo'}] }).trigger('change');
         },
 
         /**
@@ -205,7 +208,7 @@ app || (app = {});
             }
 
             this.acceptConfirm = new app.ConfirmWindow({
-                model: this.model, 
+                model: this.model,
                 parameters: {
                     template: this.templateConfirm(this.model.toJSON()) ,
                     titleConfirm: "Confirmación",
@@ -214,7 +217,7 @@ app || (app = {});
                             success: function (model, resp) {
 
                                 // complete proccess
-                                window.Misc.removeSpinner({ 
+                                window.Misc.removeSpinner({
                                     'wrap': _this.$el,
                                     'direct': false
                                 });

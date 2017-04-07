@@ -1,6 +1,9 @@
 // Owerwrite fontawesome path iconfonts
 $icon-font-path: "fonts/" !default;
 
+// Import Bourbon 4.3.4 library
+@import "bourbon";
+
 // Import custom style on top
 // --------------------------
 @import "base/variables";

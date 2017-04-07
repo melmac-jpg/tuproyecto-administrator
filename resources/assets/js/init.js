@@ -44,25 +44,79 @@ var app = app || {};
         * init select2 plugin
         */
         select2Trigger: function () {
-            var _this = this,
-                config = {
-                    '.choice-select' : {
-                        language:"es",
-                        placeholder:'Seleccione una opción'
-                    }
-                };
+			var _this = this,
+				config = {
+				  '.choice-select' : {language:"es", placeholder:'Seleccione una opción'},
+				  '.choice-select-deselect'  : {language:"es", placeholder:'Seleccione una opción', allowClear: true},
+				  '.choice-select-no-single' : {},
+				  '.choice-select-multiple': {},
+				  '.choice-select-autocomplete': {
+					language: "es",
+					placeholder:'Seleccione una opción',
+					ajax: {
+						delay: 250,
+						data: function (params) {
+							return {
+								q: params.term,
+								page: params.page
+							};
+						},
+						processResults: function (data, params) {
+							params.page = params.page || 1;
+							return {
+								results: data,
+								pagination: {
+									more: (params.page * 30) < data.total_count
+								}
+							};
+						},
+						escapeMarkup: function (markup) { return markup; },
+						cache: true,
+						minimumInputLength: 1
+					}
+				  }
+				};
 
-            // Instance selects to choice plugin
-            for (var selector in config){
+			// Instance selects to choice plugin
+			for (var selector in config){
 
-                $(selector).each(function(index, el) {
-                    var $el = $(el);
-                    if( $el.data('select2') == undefined ){
-                        $el.select2(config[selector]);
-                    }
-                });
-            }
-        },
+				$(selector).each(function(index, el) {
+					var $el = $(el);
+
+					if( $el.data('select2') == undefined ){
+						$el.select2(config[selector]);
+
+						$el.on('select2:open', function (evt) {
+							var elSelect = $(evt.target);
+							var w = elSelect.next('.select2-container').css('width');
+
+							$('.select2-dropdown').css('min-width', w);
+						});
+
+                        // set default option
+                        if(selector == '.choice-select-autocomplete') {
+
+                            var initialId = $el.data('initial-value');
+                            var $option = null;
+
+                            if(initialId) {
+                                var ajaxOptions = $el.data('select2').dataAdapter.ajaxOptions;
+
+                                $option = $('<option selected>Loading...</option>').val(initialId);
+                                $el.append($option).trigger('change');
+
+                                $.get( ajaxOptions.url, {id:initialId}, function(data) {
+                                    $option.text(data[0].text).val(data[0].id);
+                                    $option.removeData();
+                                    $el.trigger('change');
+                                });
+                            }
+                        }
+					}
+				});
+			}
+		},
+
 
         /**
         * Trigger datepicker plugin
@@ -111,7 +165,7 @@ var app = app || {};
         * validate forms
         */
         validateForm: function () {
-            // initialize the validator function
+            // initialize the  function
             _.extend(validator.message, {
                 invalid         : 'campo incorrecto',
                 empty           : 'campo obligatorio',
@@ -131,13 +185,61 @@ var app = app || {};
 
             // validate a field on "blur" event, a 'select' on 'change' event & a '.reuired' classed multifield on 'keyup':
             $(document)
-                .on('blur', 'form input[required], form input.optional, form select.required', validator.checkField)
-                .on('change', 'form select.required', validator.checkField)
-                .on('keypress', 'form input[required][pattern]', validator.checkField);
+                .on('blur', 'form:not([data-parsley-validate]) input[required], form:not([data-parsley-validate]) input.optional, form:not([data-parsley-validate]) select.required', validator.checkField)
+                .on('change', 'form:not([data-parsley-validate]) select.required', validator.checkField)
+                .on('keypress', 'form:not([data-parsley-validate]) input[required][pattern]', validator.checkField);
 
             $(document).on('keyup blur', '.multi.required input', function() {
                 validator.checkField.apply( $(this).siblings().last()[0] );
             });
+
+            // validate with parsleyjs
+            if( _.has($.fn, 'parsley') ) {
+
+                $.listen('parsley:field:validate', function(event) {
+                    var $parentForm = event.$element.closest('form');
+
+                    validateFront($parentForm);
+                });
+                $(document)
+                    .on('click', 'form:submit', function (event) {
+                        var $parentForm = $(event.target).closest('form');
+
+                        $parentForm.parsley().validate();
+                        validateFront($parentForm);
+                    })
+                    .on('blur', 'form input[required], form textarea[required], form select[required]', function (event) {
+                        var $parentForm = $(event.target).closest('form');
+
+                        $parentForm.parsley().validate();
+                        validateFront($parentForm);
+                    })
+                    .on('change', 'form select[required]', function (event) {
+                        var $parentForm = $(event.target).closest('form');
+
+                        $parentForm.parsley().validate();
+                        validateFront($parentForm);
+                    })
+                    .on('keypress', 'form input[required][pattern]', function (event) {
+                        var $parentForm = $(event.target).closest('form');
+
+                        $parentForm.parsley().validate();
+                        validateFront($parentForm);
+                    });
+
+                var validateFront = function($form) {
+                    if ( true === $form.parsley().isValid() ) {
+                        $('.bs-callout-info').removeClass('hidden');
+                        $('.bs-callout-warning').addClass('hidden');
+                    } else {
+                        $('.bs-callout-info').addClass('hidden');
+                        $('.bs-callout-warning').removeClass('hidden');
+                    }
+                };
+                try {
+                    hljs.initHighlightingOnLoad();
+                } catch (err) {}
+            }
         },
 
         /**

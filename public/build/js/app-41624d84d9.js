@@ -4974,7 +4974,7 @@ app || (app = {});
             _.bindAll(this, 'beforeRender', 'render', 'afterRender');
 
             // extends parameters
-            if( opts.parameters !== undefined && _.isObject(opts.parameters) )
+            if( opts !== undefined && _.isObject(opts.parameters) )
                 this.parameters = $.extend({}, this.parameters, opts.parameters);
 
             //Init Attribute
@@ -5071,7 +5071,7 @@ app || (app = {});
                     { data: 'nombre_producto', name: 'nombre_producto' },
                     { data: 'nombre_categoria_producto', name: 'nombre_categoria_producto' },
                     { data: 'nombre_estado', name: 'nombre_estado' }
-                   
+
                 ],
                 order: [
                     [ 1, 'desc' ]
@@ -5083,7 +5083,7 @@ app || (app = {});
                         render: function ( data, type, full, row ) {
                             if( full.codigo_estado == window._tp.getState['review'] ) {
                                 return '<a href="' + window.Misc.urlPlatform('marketplace/'+full.url_producto) + '" title="Ver producto" target="_blank" style="color:#C9302C">'+full.nombre_producto+'</a>';
-                                
+
                             }if(full.codigo_estado == window._tp.getState['active']){
                                 return '<a href="' + window.Misc.urlPlatform('marketplace/'+full.url_producto) + '" title="Ver producto" target="_blank" style="color:#3FC1A5">'+full.nombre_producto+'</a>';
                             }else{
@@ -5094,10 +5094,10 @@ app || (app = {});
                     {
                         targets: 2,
                         orderable: false,
-                        render: function ( data, type, full, row ) { 
+                        render: function ( data, type, full, row ) {
                             if( full.codigo_estado == window._tp.getState['review'] ) {
                                 return '<button type="button" class="btn btn-default active-product" data-register="'+full.codigo_producto+'">Activar producto</button>';
-                                
+
                             }else {
                                 return full.nombre_estado;
                             }
@@ -5166,7 +5166,7 @@ app || (app = {});
             }
 
             this.acceptConfirm = new app.ConfirmWindow({
-                model: this.productModel, 
+                model: this.productModel,
                 parameters: {
                     template: this.templateConfirm(this.productModel.toJSON()) ,
                     titleConfirm: "Confirmación",
@@ -5175,7 +5175,7 @@ app || (app = {});
                             success: function (model, resp) {
 
                                 // complete proccess
-                                window.Misc.removeSpinner({ 
+                                window.Misc.removeSpinner({
                                     'wrap': _this.$el,
                                     'direct': false
                                 });

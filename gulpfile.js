@@ -1,4 +1,5 @@
-var elixir = require('laravel-elixir');
+var elixir = require('laravel-elixir'),
+		bourbon = require('node-bourbon').includePaths;
 
 /*
  |--------------------------------------------------------------------------
@@ -12,95 +13,97 @@ var elixir = require('laravel-elixir');
  */
 
 var paths = {
-    'bootstrap': './resources/assets/libs/bootstrap-sass/assets/',
-    'gentelella': './resources/assets/libs/gentelella/'
+  'bootstrap': './resources/assets/libs/bootstrap-sass/assets/',
+  'gentelella': './resources/assets/libs/gentelella/'
 }
 
 elixir(function(mix) {
     // Sass compile
     // ------------
     mix.sass("app.scss", 'public/css/', {
-        includePaths: [
-            paths.bootstrap + 'stylesheets/',
-            paths.gentelella + 'src/scss/',
-            paths.gentelella + 'vendors/',
-        ]
+      includePaths: [
+        paths.bootstrap + 'stylesheets/',
+        paths.gentelella + 'src/scss/',
+        paths.gentelella + 'vendors/'
+      ].concat(bourbon)
     });
 
     // Minify css
     // ----------
     mix.styles([
-        paths.gentelella + 'vendors/pnotify/dist/pnotify.css',
-        paths.gentelella + 'vendors/pnotify/dist/pnotify.buttons.css',
-        paths.gentelella + 'vendors/pnotify/dist/pnotify.nonblock.css',
-        paths.gentelella + 'vendors/pnotify/dist/pnotify.brighttheme.css',
-        paths.gentelella + 'vendors/pnotify/dist/pnotify.mobile.css',
-        paths.gentelella + 'vendors/bootstrap/dist/css/bootstrap.min.css',
-        paths.gentelella + 'vendors/bootstrap-daterangepicker/daterangepicker.css',
-        paths.gentelella + 'vendors/select2/dist/css/select2.min.css',
-        paths.gentelella + 'vendors/google-code-prettify/bin/prettify.min.css',
-        paths.gentelella + 'vendors/dropzone/dist/min/dropzone.min.css',
-        paths.gentelella + 'vendors/datatables.net-bs/css/dataTables.bootstrap.min.css',
-        paths.gentelella + 'vendors/datatables.net-buttons-bs/css/buttons.bootstrap.min.css',
-        paths.gentelella + 'vendors/datatables.net-fixedheader-bs/css/fixedHeader.bootstrap.min.css',
-        paths.gentelella + 'vendors/datatables.net-responsive-bs/css/responsive.bootstrap.min.css',
-        paths.gentelella + 'vendors/datatables.net-scroller-bs/css/scroller.bootstrap.min.css',
-        paths.gentelella + 'build/css/custom.css'
+      paths.gentelella + 'vendors/pnotify/dist/pnotify.css',
+      paths.gentelella + 'vendors/pnotify/dist/pnotify.buttons.css',
+      paths.gentelella + 'vendors/pnotify/dist/pnotify.nonblock.css',
+      paths.gentelella + 'vendors/pnotify/dist/pnotify.brighttheme.css',
+      paths.gentelella + 'vendors/pnotify/dist/pnotify.mobile.css',
+      paths.gentelella + 'vendors/bootstrap/dist/css/bootstrap.min.css',
+      paths.gentelella + 'vendors/bootstrap-daterangepicker/daterangepicker.css',
+      paths.gentelella + 'vendors/select2/dist/css/select2.css',
+      paths.gentelella + 'vendors/google-code-prettify/bin/prettify.min.css',
+      paths.gentelella + 'vendors/dropzone/dist/min/dropzone.min.css',
+      paths.gentelella + 'vendors/datatables.net-bs/css/dataTables.bootstrap.min.css',
+      paths.gentelella + 'vendors/datatables.net-buttons-bs/css/buttons.bootstrap.min.css',
+      paths.gentelella + 'vendors/datatables.net-fixedheader-bs/css/fixedHeader.bootstrap.min.css',
+      paths.gentelella + 'vendors/datatables.net-responsive-bs/css/responsive.bootstrap.min.css',
+      paths.gentelella + 'vendors/datatables.net-scroller-bs/css/scroller.bootstrap.min.css',
+      paths.gentelella + 'vendors/parsleyjs/src/parsley.css',
+      paths.gentelella + 'build/css/custom.css'
     ]);
 
     // Minify javascript
     mix.scripts([
-        paths.gentelella + 'vendors/jquery/dist/jquery.js',
-        paths.gentelella + 'vendors/bootstrap/dist/js/bootstrap.js',
-        paths.gentelella + 'vendors/datatables.net/js/jquery.dataTables.min.js',
-        paths.gentelella + 'vendors/datatables.net-bs/js/dataTables.bootstrap.min.js',
-        paths.gentelella + 'vendors/datatables.net-buttons/js/dataTables.buttons.min.js',
-        paths.gentelella + 'vendors/datatables.net-buttons-bs/js/buttons.bootstrap.min.js',
-        paths.gentelella + 'vendors/datatables.net-buttons/js/buttons.flash.min.js',
-        paths.gentelella + 'vendors/datatables.net-buttons/js/buttons.html5.min.js',
-        paths.gentelella + 'vendors/datatables.net-buttons/js/buttons.print.min.js',
-        paths.gentelella + 'vendors/datatables.net-fixedheader/js/dataTables.fixedHeader.min.js',
-        paths.gentelella + 'vendors/datatables.net-keytable/js/dataTables.keyTable.min.js',
-        paths.gentelella + 'vendors/datatables.net-responsive/js/dataTables.responsive.min.js',
-        paths.gentelella + 'vendors/datatables.net-responsive-bs/js/responsive.bootstrap.js',
-        paths.gentelella + 'vendors/datatables.net-scroller/js/dataTables.scroller.min.js',
-        paths.gentelella + 'vendors/pnotify/dist/pnotify.js',
-        paths.gentelella + 'vendors/pnotify/dist/pnotify.buttons.js',
-        paths.gentelella + 'vendors/pnotify/dist/pnotify.nonblock.js',
-        paths.gentelella + 'vendors/pnotify/dist/pnotify.animate.js',
-        paths.gentelella + 'vendors/pnotify/dist/pnotify.mobile.js',
-        paths.gentelella + 'vendors/pnotify/dist/pnotify.confirm.js',
-        paths.gentelella + 'vendors/fastclick/lib/fastclick.js',
-        paths.gentelella + 'vendors/bootstrap-progressbar/bootstrap-progressbar.js',
-        paths.gentelella + 'vendors/iCheck/icheck.js',
-        paths.gentelella + 'vendors/moment/moment.js',
-        paths.gentelella + 'vendors/moment/locale/es.js',
-        paths.gentelella + 'vendors/bootstrap-daterangepicker/daterangepicker.js',
-        paths.gentelella + 'vendors/select2/dist/js/select2.full.min.js',
-        paths.gentelella + 'vendors/bootstrap-wysiwyg/js/bootstrap-wysiwyg.min.js',
-        paths.gentelella + 'vendors/google-code-prettify/src/prettify.js',
-        paths.gentelella + 'vendors/jquery.hotkeys/jquery.hotkeys.js',
-        paths.gentelella + 'vendors/fastclick/lib/fastclick.js',
-        paths.gentelella + 'vendors/nprogress/nprogress.js',
-        paths.gentelella + 'vendors/dropzone/dist/min/dropzone.min.js',
-        paths.gentelella + 'vendors/autosize/dist/autosize.min.js',
-        paths.gentelella + 'vendors/validator/validator.min.js',
-        paths.gentelella + 'vendors/jquery.inputmask/dist/min/jquery.inputmask.bundle.min.js',
-        paths.gentelella + 'build/js/custom.js',
-        '../libs/underscore/underscore.js',
-        '../libs/backbone/backbone.js',
-        '../libs/underscore/underscore.js',
-        '../libs/backbone.paginator/lib/backbone.paginator.js',
-        '../libs/wnumb/wNumb.js'
+			paths.gentelella + 'vendors/jquery/dist/jquery.js',
+			paths.gentelella + 'vendors/bootstrap/dist/js/bootstrap.js',
+			'../libs/underscore/underscore.js',
+			'../libs/backbone/backbone.js',
+			'../libs/backbone.paginator/lib/backbone.paginator.js',
+			paths.gentelella + 'vendors/datatables.net/js/jquery.dataTables.min.js',
+      paths.gentelella + 'vendors/datatables.net-bs/js/dataTables.bootstrap.min.js',
+      paths.gentelella + 'vendors/datatables.net-buttons/js/dataTables.buttons.min.js',
+      paths.gentelella + 'vendors/datatables.net-buttons-bs/js/buttons.bootstrap.min.js',
+      paths.gentelella + 'vendors/datatables.net-buttons/js/buttons.flash.min.js',
+      paths.gentelella + 'vendors/datatables.net-buttons/js/buttons.html5.min.js',
+      paths.gentelella + 'vendors/datatables.net-buttons/js/buttons.print.min.js',
+      paths.gentelella + 'vendors/datatables.net-fixedheader/js/dataTables.fixedHeader.min.js',
+      paths.gentelella + 'vendors/datatables.net-keytable/js/dataTables.keyTable.min.js',
+      paths.gentelella + 'vendors/datatables.net-responsive/js/dataTables.responsive.min.js',
+      paths.gentelella + 'vendors/datatables.net-responsive-bs/js/responsive.bootstrap.js',
+      paths.gentelella + 'vendors/datatables.net-scroller/js/dataTables.scroller.min.js',
+      paths.gentelella + 'vendors/pnotify/dist/pnotify.js',
+      paths.gentelella + 'vendors/pnotify/dist/pnotify.buttons.js',
+      paths.gentelella + 'vendors/pnotify/dist/pnotify.nonblock.js',
+      paths.gentelella + 'vendors/pnotify/dist/pnotify.animate.js',
+      paths.gentelella + 'vendors/pnotify/dist/pnotify.mobile.js',
+      paths.gentelella + 'vendors/pnotify/dist/pnotify.confirm.js',
+      paths.gentelella + 'vendors/fastclick/lib/fastclick.js',
+      paths.gentelella + 'vendors/bootstrap-progressbar/bootstrap-progressbar.js',
+      paths.gentelella + 'vendors/iCheck/icheck.js',
+      paths.gentelella + 'vendors/moment/moment.js',
+      paths.gentelella + 'vendors/moment/locale/es.js',
+      paths.gentelella + 'vendors/bootstrap-daterangepicker/daterangepicker.js',
+      paths.gentelella + 'vendors/select2/dist/js/select2.full.js',
+      paths.gentelella + 'vendors/bootstrap-wysiwyg/js/bootstrap-wysiwyg.min.js',
+      paths.gentelella + 'vendors/google-code-prettify/src/prettify.js',
+      paths.gentelella + 'vendors/jquery.hotkeys/jquery.hotkeys.js',
+      paths.gentelella + 'vendors/fastclick/lib/fastclick.js',
+      paths.gentelella + 'vendors/nprogress/nprogress.js',
+      paths.gentelella + 'vendors/dropzone/dist/min/dropzone.min.js',
+      paths.gentelella + 'vendors/autosize/dist/autosize.min.js',
+      paths.gentelella + 'vendors/validator/validator.min.js',
+      paths.gentelella + 'vendors/parsleyjs/dist/parsley.min.js',
+      paths.gentelella + 'vendors/parsleyjs/dist/i18n/es.js',
+      paths.gentelella + 'vendors/jquery.inputmask/dist/min/jquery.inputmask.bundle.min.js',
+      paths.gentelella + 'build/js/custom.js',
+      '../libs/wnumb/wNumb.js'
     ], 'public/js/vendor.js')
     .scripts([
-        'models/*.js',
-        'collections/*.js',
-        'views/**/*.js',
-        'routers/*.js',
-        'helpers/misc.js',
-        'helpers/routes.js',
-        'helpers/states.js',
+			'helpers/misc.js',
+			'helpers/routes.js',
+			'helpers/states.js',
+			'models/*.js',
+			'collections/*.js',
+			'views/**/*.js',
+			'routers/*.js',
         'init.js'
     ], 'public/js/app.js');
 
