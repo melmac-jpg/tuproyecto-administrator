@@ -297,10 +297,10 @@
 	                		<h3 class="text-center"><%- nombre_usuario %></h3>
 	                	</div>
 	                </div>
-	            	{!! Form::open(array('route' => null,'id' => 'form-documenter', 'class' =>'form-horizontal form-label-left')) !!}
+	            	{!! Form::open(array('route' => null,'id' => 'form-documenter', 'class' =>'form-horizontal form-label-left dropzone')) !!}
 	            		<div class="form-group">
 	            			<label class="control-label col-md-1" for=""></label>
-		                    <div class="col-md-10 col-sm-2 col-xs-12" >
+		                    <div class="col-md-10 col-sm-12 col-xs-12" >
 				  			  	<div class="table-responsive">
 				                    <table class="table table-striped jambo_table bulk_action" ><!-- data table table-striped no-margin-->
 			                            <thead>
@@ -318,14 +318,14 @@
 			                           	<tbody>
 											<% _.each(grupos, function(group){ %>
 												<thead>
-												<tr>
-													<th class="text-left"><%- group.nombre_grupo_item_eval %></th>
-													<th class="text-center"><%- group.promedio_total_grupo %></th>
-													<!-- Totales -->
-													<% _.each(group.totales, function(total){ %>
-														<th class="text-right"><%- total.valor_experto %></th>
-													<% }) %>
-												</tr>
+													<tr>
+														<th class="text-left"><%- group.nombre_grupo_item_eval %></th>
+														<th class="text-center"><%- group.promedio_total_grupo %></th>
+														<!-- Totales -->
+														<% _.each(group.totales, function(total){ %>
+															<th class="text-right"><%- total.valor_experto %></th>
+														<% }) %>
+													</tr>
 												</thead>
 												<% _.each(group.items, function(item){ %>
 													<tr>
@@ -347,7 +347,7 @@
 		                <div class="form-group">
 		                	<label class="control-label col-md-1" for="">
 		                    </label>
-		                    <div class="col-md-10 col-sm-2 col-xs-12" >
+		                    <div class="col-md-10 col-sm-12 col-xs-12" >
 			                    <div id="result-list-evaluation">
 			                    	<!-- start Categories Product -->
 				                  	<div class="table-responsive">
@@ -374,7 +374,7 @@
 
 	                  	<div class="form-group">
 	            			<label class="control-label col-md-1" for=""></label>
-		                    <div class="col-md-10 col-sm-2 col-xs-12" >
+		                    <div class="col-md-10 col-sm-12 col-xs-12" >
 					            <div class="table-responsive">
 				                    <table class="table table-striped jambo_table bulk_action" ><!-- data table table-striped no-margin-->
 			                            <thead>
@@ -417,9 +417,15 @@
 		                	</div>
 		                </div>
 
+						<div class="form-group">
+							<div class="col-md-10 col-sm-12 col-xs-12 col-md-offset-1">
+								<div id="attach-file-program-documenter" class="uploader-attachments"></div>
+							</div>
+						</div>
+
 		                <div class="form-group">
 		                	<label class="control-label col-md-1" for=""></label>
-		                    <div class="col-md-10 col-sm-2 col-xs-12" >
+		                    <div class="col-md-10 col-sm-12 col-xs-12" >
 			                    <div id="categories-list-product">
 			                    	<!-- start Categories Product -->
 				                  	<div class="table-responsive">

@@ -209,22 +209,19 @@ var app = app || {};
                         validateFront($parentForm);
                     })
                     .on('blur', 'form input[required], form textarea[required], form select[required]', function (event) {
-                        var $parentForm = $(event.target).closest('form');
+                        var $fieldValid = $(event.target);
 
-                        $parentForm.parsley().validate();
-                        validateFront($parentForm);
+                        $fieldValid.parsley().validate();
                     })
                     .on('change', 'form select[required]', function (event) {
-                        var $parentForm = $(event.target).closest('form');
+                        var $fieldValid = $(event.target);
 
-                        $parentForm.parsley().validate();
-                        validateFront($parentForm);
+                        $fieldValid.parsley().validate();
                     })
                     .on('keypress', 'form input[required][pattern]', function (event) {
-                        var $parentForm = $(event.target).closest('form');
+                        var $fieldValid = $(event.target);
 
-                        $parentForm.parsley().validate();
-                        validateFront($parentForm);
+                        $fieldValid.parsley().validate();
                     });
 
                 var validateFront = function($form) {
