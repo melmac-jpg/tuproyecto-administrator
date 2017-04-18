@@ -146,6 +146,7 @@ return [
         App\Providers\EventServiceProvider::class,
         App\Providers\RouteServiceProvider::class,
 
+        Aws\Laravel\AwsServiceProvider::class,
         Lord\Laroute\LarouteServiceProvider::class,
         Barryvdh\DomPDF\ServiceProvider::class,
         Maatwebsite\Excel\ExcelServiceProvider::class,
@@ -203,7 +204,8 @@ return [
         'Form'      => Collective\Html\FormFacade::class,
         'HTML'      => Collective\Html\HtmlFacade::class,
         'Entrust'   => Zizaco\Entrust\EntrustFacade::class,
-        'Datatables' => Yajra\Datatables\Datatables::class
+        'Datatables' => Yajra\Datatables\Datatables::class,
+        'AWS'       => Aws\Laravel\AwsFacade::class
     ],
 
 ];
