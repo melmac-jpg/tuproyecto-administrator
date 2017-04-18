@@ -947,12 +947,16 @@ class Innpulsa
 								$respuesta = $answer->texto_respuesta_encuesta;
 							}
 							// Tipo ciudad
-							if($question->tipo_campo_pregunta == TipoCampoPregunta::getTypeQuestion('municipality')){
-								$key = "{$answer->texto_respuesta_encuesta}";
-								$city = isset($cities[$key]) ? $cities[$key] : '';
-								if($city instanceof Ciudad){
-									$respuesta = $city->distrito_ciudad;
-									$record[] = $city->nombre_ciudad;
+							if($question->tipo_campo_pregunta == TipoCampoPregunta::getTypeQuestion('municipality')) {
+								if($answer instanceof RespuestaEncuesta) {
+									$key = "{$answer->texto_respuesta_encuesta}";
+									$city = isset($cities[$key]) ? $cities[$key] : '';
+									if($city instanceof Ciudad){
+										$respuesta = $city->distrito_ciudad;
+										$record[] = $city->nombre_ciudad;
+									}
+								}else{
+									$record[] = '';
 								}
 							}
 							// Tipo Sector interes
