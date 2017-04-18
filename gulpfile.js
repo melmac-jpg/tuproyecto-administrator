@@ -109,7 +109,7 @@ elixir(function(mix) {
 			'collections/*.js',
 			'views/**/*.js',
 			'routers/*.js',
-        'init.js'
+      'init.js'
     ], 'public/js/app.js');
 
     // Cache busting
@@ -121,7 +121,7 @@ elixir(function(mix) {
     mix.copy(paths.gentelella + 'vendors/fontawesome/fonts', 'public/build/css/fonts');
     mix.copy(paths.bootstrap + 'fonts/bootstrap', 'public/build/css/fonts');
 
-		// fineuploader images
+		// copy fineuploader images
 		mix.copy('resources/assets/libs/fine-uploader/dist/placeholders/**.{png,gif}', 'public/img/');
 		mix.copy('resources/assets/libs/fine-uploader/dist/loading.gif', 'public/img/loading.gif');
 		mix.copy('resources/assets/libs/fine-uploader/dist/processing.gif', 'public/img/processing.gif');
