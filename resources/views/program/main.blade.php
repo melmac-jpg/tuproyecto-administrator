@@ -187,7 +187,7 @@
 		   	</div>
 			<br/>
             <!-- start user participants -->
-            <div class="table-responsive">1280almas
+            <div class="table-responsive">
 				<table id="participants-search-table" class="table table-striped table-bordered" data-page-length="15">
 					<thead>
 						<tr>
@@ -417,11 +417,11 @@
 		                	</div>
 		                </div>
 
-						<div class="form-group">
+						<!-- div class="form-group">
 							<div class="col-md-10 col-sm-12 col-xs-12 col-md-offset-1">
 								<div id="attach-file-program-documenter" class="uploader-attachments"></div>
 							</div>
-						</div>
+						</div -->
 
 		                <div class="form-group">
 		                	<label class="control-label col-md-1" for=""></label>
