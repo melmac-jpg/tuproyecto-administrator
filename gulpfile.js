@@ -47,7 +47,9 @@ elixir(function(mix) {
       paths.gentelella + 'vendors/datatables.net-responsive-bs/css/responsive.bootstrap.min.css',
       paths.gentelella + 'vendors/datatables.net-scroller-bs/css/scroller.bootstrap.min.css',
       paths.gentelella + 'vendors/parsleyjs/src/parsley.css',
-      paths.gentelella + 'build/css/custom.css'
+			paths.gentelella + 'vendors/dropzone/dist/dropzone.css',
+      paths.gentelella + 'build/css/custom.css',
+			'../libs/fine-uploader/dist/fine-uploader-new.css'
     ]);
 
     // Minify javascript
@@ -93,8 +95,11 @@ elixir(function(mix) {
       paths.gentelella + 'vendors/parsleyjs/dist/parsley.min.js',
       paths.gentelella + 'vendors/parsleyjs/dist/i18n/es.js',
       paths.gentelella + 'vendors/jquery.inputmask/dist/min/jquery.inputmask.bundle.min.js',
+      paths.gentelella + 'vendors/dropzone/dist/dropzone.js',
       paths.gentelella + 'build/js/custom.js',
-      '../libs/wnumb/wNumb.js'
+			// '../libs/fine-uploader/dist/all.fine-uploader.js',
+			'../libs/fine-uploader/dist/jquery.fine-uploader.js',
+			'../libs/wnumb/wNumb.js'
     ], 'public/js/vendor.js')
     .scripts([
 			'helpers/misc.js',
@@ -104,7 +109,7 @@ elixir(function(mix) {
 			'collections/*.js',
 			'views/**/*.js',
 			'routers/*.js',
-        'init.js'
+      'init.js'
     ], 'public/js/app.js');
 
     // Cache busting
@@ -115,4 +120,9 @@ elixir(function(mix) {
     // ----------
     mix.copy(paths.gentelella + 'vendors/fontawesome/fonts', 'public/build/css/fonts');
     mix.copy(paths.bootstrap + 'fonts/bootstrap', 'public/build/css/fonts');
+
+		// copy fineuploader images
+		mix.copy('resources/assets/libs/fine-uploader/dist/placeholders/**.{png,gif}', 'public/img/');
+		mix.copy('resources/assets/libs/fine-uploader/dist/loading.gif', 'public/img/loading.gif');
+		mix.copy('resources/assets/libs/fine-uploader/dist/processing.gif', 'public/img/processing.gif');
 });

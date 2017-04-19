@@ -1,0 +1,100 @@
+/**
+* Class MarketplaceAssignmentListView extends of Backbone View
+* @author TuProyecto || Desarrollador : @krobing
+* @link http://TuProyecto.com
+*/
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+
+    app.MarketplaceAssignmentListView = Backbone.View.extend({
+        el: '#marketplace-assignment-content',
+        // template: _.template(),
+        events: {
+            //
+        },
+        parameters: {
+            dataFilter: {}
+        },
+
+        /**
+        * Constructor Method
+        */
+        initialize: function (opts) {
+            // extends parameters
+            if( opts !== undefined && _.isObject(opts.parameters) )
+                this.parameters = _.extend({}, this.parameters, opts.parameters);
+
+            // Initialize attributes
+        },
+
+        /*
+        * Render View Element
+        */
+        render: function () {
+            // references to elements
+            this.$assignmentsTable = this.$('#assignments-marketplace-table');
+
+            // get references to views
+            this.referenceViews();
+        },
+
+        /**
+        * reference to views
+        */
+        referenceViews: function () {
+            var _this = this;
+
+            this.gridAssignments = this.$assignmentsTable.DataTable({
+                dom:"<'row'<'col-sm-5'i><'col-sm-7'p>>" +
+                    "<'row'<'col-sm-12'tr>>" +
+                    "<'row'<'col-sm-5'i><'col-sm-7'p>>",
+                processing: true,
+                serverSide: true,
+                language: window.Misc.dataTableES(),
+                ajax: {
+                    url: window.Misc.urlFull( Route.route('convocatoria.usuario.index') ),
+                    data: function( data ) {
+                        data.program = window._tp.getProgram['invitation_entrepreneurs'];
+                        data.phase = window._tp.getPhases['three_challenge'];
+                        // data.category = _this.$searchordenpCategory.val();
+                        // data.name_product = _this.$searchordenpNameProduct.val();
+                        // data.state = _this.$searchordenpState.val();
+                    }
+                },
+                columns: [
+                    { data: 'numero_registro_convocatoria', name: 'numero_registro_convocatoria' },
+                    { data: 'nombre_entidad', name: 'nombre_entidad' },
+                    { data: 'nombre_usuario', name: 'nombre_usuario' },
+                ],
+                order: [
+                    [ 0, 'asc' ]
+                ],
+                columnDefs: [
+                    {
+                        targets: 0,
+                        width: '10%'
+                    },
+                    {
+                        targets: 3,
+                        width: '10%',
+                        orderable: false,
+                        render: function ( data, type, full, row ) {
+                            return '<a href="'+ window.Misc.urlFull(Route.route('marketplace.asignaciones.show', {asignaciones:full.codigo_registro_fase})) +'" title="Asignar integrantes" class="btn btn-default btn-xs" data-turn="false"><i class="fa fa-file-text-o"></i></a>';
+                        }
+                    }
+                ],
+                fnRowCallback: function( row, data ) {
+                    // if ( data.codigo_estado == window._tp.getState['review'] ) {
+                    //     $(row).css( {"color":"#C9302C"} );
+                    // }if(data.codigo_estado == window._tp.getState['active']){
+                    //     $(row).css( {"color":"#3FC1A5"} );
+                    // }
+                }
+            });
+        }
+    });
+
+})(jQuery, this, this.document);

@@ -109,6 +109,8 @@ Route::group(['middleware' => 'auth'], function()
 		Route::resource('transacciones', 'CompraController', ['only' => ['index']]);
 		Route::resource('compra', 'CompraController', ['only' => ['index', 'show', 'store']]);
 		Route::get('exportar', ['as' => 'marketplace.exportar', 'uses' => 'ProductoController@exportar']);
+
+		Route::resource('asignaciones', 'AsignacionMarketplaceController', ['only' => ['index', 'show', 'store', 'update', 'destroy']]);
 	});
 	Route::resource('marketplace', 'ProductoController', ['only' => ['index', 'update']]);
 
@@ -116,7 +118,6 @@ Route::group(['middleware' => 'auth'], function()
 	| Prefix asignacion
 	*/
 	Route::resource('asignacion', 'AsignacionController', ['only' => ['index', 'store', 'update', 'destroy']]);
-
 
 	/*
 	| Prefix discusion

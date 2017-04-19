@@ -82,7 +82,7 @@ app || (app = {});
             switch(this.model.get('codigo_orientacion_convocatoria')){
                 case window._tp.orientationProgram['user']:
                     switch(this.model.get('codigo_convocatoria')) {
-                        default: 
+                        default:
                             this.$('#grid-container').html( this.templateProgramUser(this.model.toJSON()) );
                             this.$searchordenEmail = this.$('#email');
                             this.$searchordenPhase = this.$('#phase');
@@ -90,12 +90,12 @@ app || (app = {});
                             this.$searchordenCity = this.$('#city');
                             this.renderProgramUser();
                         break;
-                    }   
+                    }
 
                 case window._tp.orientationProgram['entity']:
                     switch(this.model.get('codigo_convocatoria')) {
                         case window._tp.getProgram['invitation_entrepreneurs']:
-                            
+
                             this.$('#grid-container').html( this.templateAldea(this.model.toJSON()) );
                             this.$searchordenEmail = this.$('#email');
                             this.$searchordenPhase = this.$('#phase');
@@ -108,12 +108,12 @@ app || (app = {});
                             this.$searchordenScoring_2 = this.$('#scoring_2');
                             this.renderAldea();
                         break;
-                       
-                        default: 
+
+                        default:
                             //
                         break;
                     }
-            }        
+            }
         },
 
         /**
@@ -213,7 +213,7 @@ app || (app = {});
                     {
                         targets: 6,
                         orderable: false,
-                        render: function ( data, type, full, row ) { 
+                        render: function ( data, type, full, row ) {
 
                             if( full.visualizacion_usuario ) {
                                 return '<a href="#" title="Desactivar notificación" class="btn btn-default btn-xs confirm-turn" data-turn="false" data-register="'+full.codigo_registro_fase_usuario+'" data-scoring="'+full.total_evaluation+'" > <i class="fa fa-toggle-on"></i></a>';
@@ -340,15 +340,15 @@ app || (app = {});
             this.$searchordenEmail.val('');
             this.$searchordenPhase.val('');
             this.$searchordenNumber.val('');
-            
+
 
             switch(this.model.get('codigo_orientacion_convocatoria')){
                 case window._tp.orientationProgram['user']:
                     switch(this.model.get('codigo_convocatoria')) {
-                        default: 
+                        default:
                             this.$searchordenCity.val('');
                         break;
-                    }   
+                    }
 
                 case window._tp.orientationProgram['entity']:
                     switch(this.model.get('codigo_convocatoria')) {
@@ -360,12 +360,12 @@ app || (app = {});
                             this.$searchordenSortby_2.val('');
                             this.$searchordenScoring_2.val('');
                         break;
-                       
-                        default: 
+
+                        default:
                             //
                         break;
                     }
-            }    
+            }
 
             this.gridSearchTable.ajax.reload();
         },
@@ -390,7 +390,7 @@ app || (app = {});
             }
 
             this.acceptConfirm = new app.ConfirmWindow({
-                model: this.model, 
+                model: this.model,
                 parameters: {
                     template: this.templateConfirm(this.model.toJSON()) ,
                     titleConfirm: "Confirmación",
@@ -399,7 +399,7 @@ app || (app = {});
                             success: function (model, resp) {
 
                                 // complete proccess
-                                window.Misc.removeSpinner({ 
+                                window.Misc.removeSpinner({
                                     'wrap': _this.$el,
                                     'direct': false
                                 });
@@ -431,7 +431,7 @@ app || (app = {});
                                             addclass: "stack-custom2"
 
                                         });
-                                    _this.gridSearchTable.ajax.reload( null, false );
+                                        _this.gridSearchTable.ajax.reload( null, false );
                                     }else{
                                        new PNotify({
                                             title: 'Error!',
