@@ -1,6 +1,6 @@
 /**
 * Class EditSaleAgreementView extends of Backbone View
-* @author TuProyecto || Desarrollador : @krobing
+* @author TuProyecto || Desarrollador : @danielortegon
 * @link http://TuProyecto.com
 */
 
@@ -14,11 +14,13 @@ app || (app = {});
 		el: '#marketplaces-content',
 		template: _.template( ($('#marketplace-form-agreement-tpl').html() || '') ),
 		events: {
-			'click #add-agreement-activity': 'onAddActivity',
-			'click #add-agreement-adviser': 'onAddAdviser',
-			'click #add-agreement-deliverable': 'onAddDeliverable',
-            'submit #form-create-sale-agreement': 'onStore',
-			'click #confirm-sale-agreement': 'onConfirm'
+			'click #add-agreement-activity'      : 'onAddActivity',
+			'click #add-agreement-adviser'       : 'onAddAdviser',
+			'click #add-agreement-deliverable'   : 'onAddDeliverable',
+			'click #enviar-revision'             : 'onSendReview',
+			'click #confirmar'                   : 'onConfirm',
+            'submit #form-edit-sale-agreement'   : 'onStore',
+			'click #confirm-sale-agreement'      : 'onConfirm'
         },
         parameters: {
            sale: null,
@@ -32,19 +34,23 @@ app || (app = {});
         	_.bindAll(this, 'beforeRender', 'render', 'afterRender');
 
             // extend parameters
-            if(!_.isUndefined(opts) && _.isObject(opts.parameters))
-            	this.parameters = $.extend({}, this.parameters, opts.parameters);
+            if(!_.isUndefined(opts) && _.isObject(opts.parameters)){
+                this.parameters = $.extend({}, this.parameters, opts.parameters);
+            }
 
             //Init attributes
             this.activitiesList = new ( Backbone.Collection.extend({
-            	model: Backbone.Model.extend({ idAttribute: 'codigo_actividad_acuerdo' })
+            	model: Backbone.Model.extend({ idAttribute: 'codigo_actividad_acuerdo', urlRoot: window.Misc.urlFull( Route.route('marketplace.transacciones.acuerdo.actividad.index'))})
             }) );
+
             this.advisorsList = new ( Backbone.Collection.extend({
-            	model: Backbone.Model.extend({ idAttribute: 'codigo_usuario_acuerdo' })
+            	model: Backbone.Model.extend({ idAttribute: 'codigo_usuario_acuerdo', urlRoot: window.Misc.urlFull( Route.route('marketplace.transacciones.acuerdo.usuario.index'))})
             }) );
+
             this.deliverablesList = new ( Backbone.Collection.extend({
-            	model: Backbone.Model.extend({ idAttribute: 'codigo_entregable_acuerdo' })
+            	model: Backbone.Model.extend({ idAttribute: 'codigo_entregable_acuerdo', urlRoot: window.Misc.urlFull( Route.route('marketplace.transacciones.acuerdo.entregable.index'))})
             }) );
+
             this.configAlert = {
                 'wrapper': '#main-wrap',
                 'closeTime': 20000,
@@ -135,23 +141,11 @@ app || (app = {});
 
 			var _this = this;
 
-			// trigger libraries
-			if( _.has($.fn, 'foundation') ){
-				$(document).foundation('abide', 'reflow');
-			}
-
 			// reload plugins
-			if( typeof window.initComponent.initConfigForm == 'function' )
-				window.initComponent.initConfigForm();
-
-			if( typeof window.initComponent.spinnerTrigger == 'function' && _.has($.fn, 'sspinner') )
-				window.initComponent.spinnerTrigger();
-
-			if( typeof window.initComponent.configInputMask == 'function' && _.has($.fn, 'inputmask') )
-				window.initComponent.configInputMask();
-
-			if( typeof window.initComponent.datepickerTrigger == 'function' && _.has($.fn, 'datetimepicker') )
+			if( typeof window.initComponent.datepickerTrigger == 'function' && _.has($.fn, 'daterangepicker') )
 				window.initComponent.datepickerTrigger();
+
+            this.$(':input[data-inputmask]').inputmask();
 		},
 
 		/**
@@ -230,9 +224,6 @@ app || (app = {});
 			});
 
 			this.$wrapperActivities.append( view.render().el );
-
-			// reset fieldset inputs
-			this.resetFields( this.$formCreate.find('[name="fields_agreement_activities"]') );
 		},
 
 		/**
@@ -243,13 +234,18 @@ app || (app = {});
 
 			var data = window.Misc.formToJson(this.$formCreate),
 				newData = _.pick(data, 'desc_actividad_acuerdo', 'sesiones_presencial', 'sesiones_virtual', 'resp_actividad_acuerdo', 'fecha_inicial_actividad_acuerdo', 'fecha_final_actividad_acuerdo');
-console.log(data);
+
 			// add responsible
 			newData[data['resp_actividad_acuerdo']] = true;
+			newData['codigo_acuerdo_compra'] = this.model.get('codigo_acuerdo_compra');
 
 			// validate fieldset inputs
-			if( this.validateFields($('#fields_agreement_activities').data('parsley-group')) )
-				this.activitiesList.add(newData);
+			if( this.validateFields($('#fields_agreement_activities').data('parsley-group')) ) {
+
+                this.activitiesList.add(newData);
+                // reset fieldset inputs
+    			this.resetFields( this.$formCreate.find('[name="fields_agreement_activities"]') );
+            }
 		},
 
 		/**
@@ -266,9 +262,6 @@ console.log(data);
 			});
 
 			this.$wrapperAdvisors.append( view.render().el );
-
-			// reset fieldset inputs
-			// this.resetFields( this.$formCreate.find('[name="fields_agreement_advisors"]') );
 		},
 
 		/**
@@ -279,10 +272,14 @@ console.log(data);
 
 			var data = window.Misc.formToJson(this.$formCreate),
 				newData = _.pick(data, 'nombre_usuario_acuerdo', 'cargo_usuario_acuerdo', 'correo_usuario_acuerdo');
-
+                newData['codigo_acuerdo_compra'] = this.model.get('codigo_acuerdo_compra');
 			// validate fieldset inputs
-			// if( this.validateFields('[name="fields_agreement_advisors"]') )
-				this.advisorsList.add(newData);
+			if( this.validateFields($('#fields_agreement_advisors').data('parsley-group')) ) {
+                this.advisorsList.add(newData);
+
+                // reset fieldset inputs
+    			this.resetFields( this.$formCreate.find('[name="fields_agreement_advisors"]') );
+            }
 		},
 
 		/**
@@ -299,16 +296,6 @@ console.log(data);
 
 			this.$wrapperDeliverables.append( view.render().el );
 			this.$('#deliverables_required').val( this.deliverablesList.length || '' );
-
-			// reset fieldset inputs
-			// this.resetFields( this.$formCreate.find('[name="fields_agreement_deliverables"]') );
-		},
-
-		/**
-		* run when it's remove a deliverable
-		*/
-		removeDeliverable: function () {
-			this.$('#deliverables_required').val( this.deliverablesList.length || '' );
 		},
 
 		/**
@@ -319,11 +306,22 @@ console.log(data);
 
 			var data = window.Misc.formToJson(this.$formCreate),
 				newData = _.pick(data, 'descripcion_entregable');
-
+                newData['codigo_acuerdo_compra'] = this.model.get('codigo_acuerdo_compra');
 			// validate fieldset inputs
-			// if( this.validateFields('[name="fields_agreement_deliverables"]') )
-				this.deliverablesList.add(newData);
+			if( this.validateFields($('#fields_agreement_deliverables').data('parsley-group')) ) {
+                this.deliverablesList.add(newData);
+
+                // reset fieldset inputs
+    			this.resetFields( this.$formCreate.find('[name="fields_agreement_deliverables"]') );
+            }
 		},
+
+        /**
+        * run when it's remove a deliverable
+        */
+        removeDeliverable: function () {
+            this.$('#deliverables_required').val( this.deliverablesList.length || '' );
+        },
 
 		/**
 		* reset form fields
@@ -331,7 +329,7 @@ console.log(data);
 		*/
 		resetFields: function (parentForm) {
 			// reset inputs
-            $(':input', parentForm).not(':button, :submit, :reset, :hidden, :checkbox').val('').removeAttr();
+            $(':input', parentForm).not(':button, :submit, :reset, :hidden, :checkbox, :radio').val('').removeAttr();
 
 			this.ready();
 		},
@@ -350,60 +348,25 @@ console.log(data);
 		*/
 		onStore: function (e) {
 			e.preventDefault();
+            var _this = this;
 
-			var data = window.Misc.formToJson(this.$formCreate),
-				storeData = _.pick(data, 'alcance_acuerdo_compra', 'resultados_acuerdo_compra', '_token');
-
-			this.model.get('codigo_compra') || (storeData['codigo_compra'] = this.parameters['sale']);
-			storeData['actividad_acuerdo'] = this.activitiesList.toJSON();
-			storeData['asesor_acuerdo'] = this.advisorsList.toJSON();
-			storeData['entregable_acuerdo'] = this.deliverablesList.toJSON();
-
-			this.model.save(storeData, {patch: true, wait:true});
-		},
-
-		/**
-		* confirm sale agreement
-		*/
-		onConfirm: function (e) {
-			e.preventDefault();
-
-			var _this = this;
-
-			if( this.acceptConfirm instanceof Backbone.View ) {
-				this.acceptConfirm.stopListening();
-				this.acceptConfirm.undelegateEvents();
-			}
-
-			this.acceptConfirm = new app.ConfirmWindow({
-        		model: this.model,
+            this.acceptConfirm = new app.ConfirmWindow({
+                model: this.model,
                 parameters: {
-                    template: _.template($("#sale-agreement-confirm-tpl").html() || ""),
+                    template: _.template($("#edit-agreement-confirm-tpl").html() || ""),
                     titleConfirm: "Confirmar acuerdo de negociación",
-	                onConfirm: function () {
-						var data = {
-							'codigo_acuerdo_compra': _this.model.get('codigo_acuerdo_compra'),
-							'_token': $('meta[name="csrf-token"]').attr('content')
-						};
+                    onConfirm: function () {
 
-						window.Misc.setSpinner( e.currentTarget );
-						$.post(window.Misc.urlFull(Route.route('marketplace.compras.acuerdo.confirmar')), data, function(resp, textStatus, xhr) {
+                        var data = window.Misc.formToJson(_this.$formCreate),
+            				storeData = _.pick(data, 'alcance_acuerdo_compra', 'resultados_acuerdo_compra', '_token');
 
-							if( resp.success !== undefined ) {
-								_this.model.trigger('sync', _this.model, resp);
+                        storeData['codigo_compra']       = _this.model.get('codigo_acuerdo_compra');
+            			storeData['actividad_acuerdo']   = _this.activitiesList.toJSON();
+            			storeData['asesor_acuerdo']      = _this.advisorsList.toJSON();
+                        storeData['entregable_acuerdo']  = _this.deliverablesList.toJSON();
 
-								if( resp.success ) {
-									app.AppRouter.navigate( Route.route('marketplace.compras.index'), { trigger: true } );
-								}
-							}
-
-						}).always(function () {
-							window.Misc.removeSpinner({
-								'wrap': e.currentTarget,
-								'direct': true
-							});
-						});
-	                }
+                        _this.model.save(storeData, {patch: true, wait:true});
+                    }
                 }
             });
 

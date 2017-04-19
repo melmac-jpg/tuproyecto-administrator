@@ -1,5 +1,5 @@
 /**
-* Class SaleAgreementActivityView extends of Backbone View
+* Class SaleAgreementCarView extends of Backbone View
 * @author TuProyecto || Desarrollador : @krobing
 * @link http://TuProyecto.com
 */
@@ -16,7 +16,8 @@ app || (app = {});
 		templateAdviser: _.template( ($('#item-agreement-sale-adviser-tpl').html() || '') ),
 		templateDeliverable: _.template( ($('#item-agreement-sale-deliverable-tpl').html() || '') ),
 		events: {
-			'click .remove-item-agreement': 'onRemove'
+			'click .remove-item-agreement'   : 'onRemove',
+			'click #confirm-sale-agreement'  : 'onConfirm'
 		},
 		parameters: {
 		   tab: '',
@@ -43,17 +44,31 @@ app || (app = {});
 
 			this.$el.html( this[this.parameters.template](attributes) );
 
+            // instance editing view
+            this.editingView = new app.EditingView({ el: this.el, model: this.model });
+
 			return this;
 		},
 
 		onRemove: function (e) {
 			e.preventDefault();
+            var _this = this;
+            this.acceptConfirm = new app.ConfirmWindow({
+                model: this.model,
+                parameters: {
+                    template: _.template($("#remove-item-agreement-confirm-tpl").html() || ""),
+                    titleConfirm: "Confirmar acuerdo de negociación",
+                    onConfirm: function () {
+                        !({}).hasOwnProperty.call(_this.model, 'collection') || _this.model.collection.remove(_this.model);
 
-			!({}).hasOwnProperty.call(this.model, 'collection') || this.model.collection.remove(this.model);
+            			_this.$el.fadeOut('fast', function() {
+            			   _this.remove();
+                       }.bind(_this));
+                    }
+                }
+            });
 
-			this.$el.fadeOut('fast', function() {
-			   this.remove();
-			}.bind(this));
+            this.acceptConfirm.render();
 		}
 	});
 
