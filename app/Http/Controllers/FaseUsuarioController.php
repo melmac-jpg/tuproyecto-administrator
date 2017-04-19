@@ -215,12 +215,16 @@ class FaseUsuarioController extends Controller
 
                     case Fase::getIdPhase('challenge_1.2'):
 
-                        // Scoring of the evaluation
-                        $scoringEvaluation = ResultadoEvaluation::where('codigo_evaluacion_emprendimiento', $phase->codigo_evaluacion_emprendimiento)->where('codigo_estado',Estado::getState('active'))->where('seg_codigo_usuario',$registerPhase->codigo_usuario)->first();
+                    	// Scoring of the evaluation
+                        $scoringEvaluation = ResultadoEvaluation::join('core.asignacion_jurado', 'asignacion_jurado.codigo_asignacion_jurado', '=', 'resultado_evaluacion_emprendimiento.codigo_asignacion_jurado')
+                        	->where('asignacion_jurado.codigo_registro_fase_usuario', $registerPhase->codigo_registro_fase_usuario)
+                        	->where('resultado_evaluacion_emprendimiento.codigo_estado', Estado::getState('active'))->first();
+
                         if(!$scoringEvaluation instanceof ResultadoEvaluation) {
                             DB::rollback();
                             return response()->json(['success' => true, 'message' => 'El emprendimiento no ha sido evaluado en reto 1.2']);
                         }
+
                         // Previous Insert Register
                         $register = RegistroFaseUsuario::where('codigo_usuario', $registerPhase->codigo_usuario)->where('codigo_fase',Fase::getIdPhase('two_challenge'))->where('codigo_registro_convocatoria',$registerPhase->codigo_registro_convocatoria)->first();
 
