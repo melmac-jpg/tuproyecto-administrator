@@ -84,6 +84,14 @@ Route::group(['middleware' => 'auth'], function()
 	});
 
 	/*
+	| Prefix Attached
+	*/
+	Route::group(['prefix' => 'adjunto'], function()
+	{
+		Route::resource('documentador', 'AdjuntoDocumentadorController', ['only' => ['index', 'store']]);
+	});
+
+	/*
 	| Prefix marketplace
 	*/
 	Route::group(['prefix' => 'marketplace'], function()

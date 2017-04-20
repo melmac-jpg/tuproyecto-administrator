@@ -191,7 +191,6 @@ app || (app = {});
 		* render files uploader
 		*/
 		renderUploaderFile: function () {
-
 			var _this = this;
 			this.$uploaderFile.fineUploader({
 				debug: false,
@@ -206,13 +205,14 @@ app || (app = {});
 				// },
 				request: {
 					inputName: 'file',
-					endpoint: window.Misc.urlFull(Route.route('adjunto.encuesta.index')),
+					endpoint: window.Misc.urlFull(Route.route('adjunto.documentador.index')),
 					customHeaders: {
 						'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
 						'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
 					},
 					params: {
-						'_token': $('meta[name="csrf-token"]').attr('content')
+						'_token': $('meta[name="csrf-token"]').attr('content'),
+                        'codigo_registro_fase_usuario': _this.model.get('codigo_registro_fase_usuario')
 					}
 				},
 				// deleteFile: {
