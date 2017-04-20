@@ -64,7 +64,7 @@ class AdjuntoDocumentadorController extends Controller
 					$result = Adjunto::upload($file->getRealPath(), $file->getClientOriginalName(), 'document');
 
 					if(is_object($result) && $result->success === true) {
-						Adjunto
+						// Adjunto
 						$attached = new Adjunto();
 						$attached->codigo_tipo_adjunto = TipoAdjunto::getTypeAttached('document');
 						$attached->direccion_adjunto = $result->file_path;
