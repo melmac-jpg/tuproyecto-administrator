@@ -26,9 +26,8 @@ class ResultadoEvaluation extends Model
 	public $timestamps = false;
 
 
-	public static function getResultEvaluations($evaluation, $registro)
+	public static function getResultEvaluations(RegistroFaseUsuario $registro)
     {
-
         $results = [];
         $query = AsignacionJurado::query();
         $query->select('asignacion_jurado.codigo_usuario','codigo_resultado_evaluacion', 'comentario_resultado_evaluacion', 'nombre_especialidad',
@@ -36,16 +35,18 @@ class ResultadoEvaluation extends Model
         	);
 
         $query->join('seguridad.usuario', 'asignacion_jurado.codigo_usuario', '=', 'usuario.codigo_usuario');
+        $query->join('core.registro_fase_usuario', 'asignacion_jurado.codigo_registro_fase_usuario', '=', 'registro_fase_usuario.codigo_registro_fase_usuario');
+        $query->join('core.fase', 'registro_fase_usuario.codigo_fase', '=', 'fase.codigo_fase');
         $query->leftJoin('core.especialidad', 'asignacion_jurado.codigo_especialidad', '=', 'especialidad.codigo_especialidad');
         $query->leftJoin('core.persona', 'usuario.codigo_usuario', '=', 'persona.codigo_usuario');
 
         // Get Results Evaluation
-		$query->leftjoin('core.resultado_evaluacion_emprendimiento', function($join) use($evaluation, $registro){
+		$query->leftjoin('core.resultado_evaluacion_emprendimiento', function($join) use($registro) {
 			$join->on('resultado_evaluacion_emprendimiento.codigo_asignacion_jurado', '=', 'asignacion_jurado.codigo_asignacion_jurado')
-				->where('resultado_evaluacion_emprendimiento.codigo_estado', '=', Estado::getState('active'))
-				->where('resultado_evaluacion_emprendimiento.codigo_evaluacion_emprendimiento', '=', $evaluation)
-				->where('resultado_evaluacion_emprendimiento.seg_codigo_usuario', '=', $registro->codigo_usuario);
+				->on('resultado_evaluacion_emprendimiento.codigo_evaluacion_emprendimiento', '=', 'fase.codigo_evaluacion_emprendimiento')
+				->where('resultado_evaluacion_emprendimiento.codigo_estado', '=', Estado::getState('active'));
         });
+
         $query-> where('asignacion_jurado.codigo_registro_fase_usuario', $registro->codigo_registro_fase_usuario );
         $query-> where('asignacion_jurado.codigo_estado', '!=', Estado::getState('removed') );
 
