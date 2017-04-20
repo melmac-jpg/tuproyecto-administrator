@@ -129,6 +129,7 @@ app || (app = {});
         * reference to views
         */
         referenceViews: function () {
+
             var _this = this;
             this.evaluationsSearchTable = this.$evaluationsSearchTable.DataTable({
                 dom:"<'row'<'col-sm-5'i><'col-sm-7'p>>" +

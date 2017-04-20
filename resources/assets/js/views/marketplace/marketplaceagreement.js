@@ -61,8 +61,10 @@ app || (app = {});
         render: function() {
 
             var attributes = this.model.toJSON();
+
             attributes.dataFilter = this.parameters['dataFilter'];
             this.$el.html( this.template(attributes) );
+
 
             this.$wrapperDiscussion = this.$('#wrapper-sale-agreement-discussion');
 

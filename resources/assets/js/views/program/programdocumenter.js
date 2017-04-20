@@ -34,7 +34,6 @@ app || (app = {});
             //Init Attribute
             this.categoryProductsList = new app.CategoryProductsList();
             this.resultEvaluationList = new app.ResultEvaluationList();
-            this.voucherModel = new app.VoucherModel();
             var _this = this;
             this.render = _.wrap(this.render, function(render) {
 
@@ -143,7 +142,7 @@ app || (app = {});
             });
 
             this.resultEvaluationListView.render();
-            this.resultEvaluationList.fetch({ data:{'evaluation':this.model.get('codigo_evaluacion_emprendimiento'), 'register':this.model.get('codigo_registro_fase_usuario')}, reset:true });
+            this.resultEvaluationList.fetch({ data:{'register':this.model.get('codigo_registro_fase_usuario')}, reset:true });
         },
 
         /**
@@ -191,7 +190,6 @@ app || (app = {});
 		* render files uploader
 		*/
 		renderUploaderFile: function () {
-
 			var _this = this;
 			this.$uploaderFile.fineUploader({
 				debug: false,
@@ -206,29 +204,30 @@ app || (app = {});
 				// },
 				request: {
 					inputName: 'file',
-					endpoint: window.Misc.urlFull(Route.route('adjunto.encuesta.index')),
-					customHeaders: {
-						'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
-						'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
-					},
-					params: {
-						'_token': $('meta[name="csrf-token"]').attr('content')
-					}
-				},
-				deleteFile: {
-					enabled: false,
-					endpoint: window.Misc.urlFull(Route.route('adjunto.encuesta.index')),
+					endpoint: window.Misc.urlFull(Route.route('adjunto.documentador.index')),
 					customHeaders: {
 						'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
 						'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
 					},
 					params: {
 						'_token': $('meta[name="csrf-token"]').attr('content'),
-						'codigo_encuesta': this.parameters['codigo_encuesta'],
-						'codigo_pregunta_encuesta': _this.model.get('codigo_pregunta_encuesta')
-					},
-					forceConfirm: true
+                        'codigo_registro_fase_usuario': _this.model.get('codigo_registro_fase_usuario')
+					}
 				},
+				// deleteFile: {
+				// 	enabled: false,
+				// 	endpoint: window.Misc.urlFull(Route.route('adjunto.encuesta.index')),
+				// 	customHeaders: {
+				// 		'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+				// 		'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
+				// 	},
+				// 	params: {
+				// 		'_token': $('meta[name="csrf-token"]').attr('content'),
+				// 		'codigo_encuesta': this.parameters['codigo_encuesta'],
+				// 		'codigo_pregunta_encuesta': _this.model.get('codigo_pregunta_encuesta')
+				// 	},
+				// 	forceConfirm: true
+				// },
 				// form: {
 				//     element: 'form-survey-base',
 				//     interceptSubmit: false
@@ -252,6 +251,24 @@ app || (app = {});
 					// onSubmitted: _this.onReadyFile,
 					// onComplete: _this.onCompleteLoadFile,
 					// onSessionRequestComplete: _this.onCompleteFetchFiles
+                    // onStatusChange: function (id, oldStatus, newStatus) {
+                    //
+                    //     if(newStatus == qq.status['UPLOAD_SUCCESSFUL']) {
+                    //
+                    //         if( _this.parameters.tab == 'compras') {
+                    //             $element.find('.qq-upload-button-selector').addClass('qq-hide');
+                    //             $element.find('.qq-download-button')
+                    //                     .removeClass('qq-hide')
+                    //                     .attr('href', dataDeliverable.direccion_adjunto);
+                    //         }
+                    //
+                    //         $element.find('.qq-attachment-required').val(dataDeliverable.direccion_adjunto);
+                    //         window.setTimeout(function () {
+                    //             var $itemFile = $element.fineUploader('getItemByFileId', id);
+                    //             _this.itemWasLoaded( $itemFile, dataDeliverable );
+                    //         }, 500);
+                    //     }
+                    // }
 				},
 				dragAndDrop: {
 					extraDropzones: []

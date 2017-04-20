@@ -25,7 +25,10 @@ app || (app = {});
             'marketplace(/)': 'getProductMain',
             'marketplace/transacciones(/)': 'getTransactionsMain',
             'marketplace/transacciones/acuerdo/:acuerdo': 'getAgreement',
+            'marketplace/transacciones/acuerdo/:acuerdo/edit': 'getAgreementEdit',
             'marketplace/transacciones/evaluacion/:compra': 'getMarketplaceEvaluation',
+            'marketplace/asignaciones(/)': 'getMarketplaceAssignmentsMain',
+            'marketplace/asignaciones/:assignment': 'getMarketplaceAssignment',
             'usuario(/)' : 'getUserMain'
         },
 
@@ -44,6 +47,9 @@ app || (app = {});
 
             // Evaluation Resources
             this.evaluationList = new app.EvaluationList();
+
+            // Marketplace resources
+            this.marketplaceAssignmentsListView = new app.MarketplaceAssignmentListView();
         },
 
         /**
@@ -309,6 +315,27 @@ app || (app = {});
         },
 
         /**
+        * Edit agreement
+        */
+        getAgreementEdit: function (agreement) {
+            var parameters = {
+                dataFilter: {}
+            };
+
+            this.agreementEditModel = new app.AgreementModel();
+            this.agreementEditModel.idAttribute = 'codigo_acuerdo_compra';
+            this.agreementEditModel.set( {'codigo_acuerdo_compra': agreement}, {'silent':true} );
+
+            if ( this.agreementEditView instanceof Backbone.View ){
+                this.agreementEditView.stopListening();
+                this.agreementEditView.undelegateEvents();
+            }
+
+            this.agreementEditView = new app.EditSaleAgreementView({ model: this.agreementEditModel, parameters: parameters });
+            this.agreementEditModel.fetch();
+        },
+
+        /**
         * show view in Detail Letter of commitment
         * @param String show
         */
@@ -333,7 +360,6 @@ app || (app = {});
         /**
          * get User for marketplace
          */
-
         getUserMain: function(){
             if ( this.userListView instanceof Backbone.View ){
                 this.userListView.stopListening();
@@ -349,7 +375,6 @@ app || (app = {});
         /**
         * get Evaluation
         */
-
         getMarketplaceEvaluation: function(compra){
             this.evaluationPurchaseModel = new app.EvaluationPurchaseModel();
             this.evaluationPurchaseModel.idAttribute = 'codigo_compra';
@@ -362,8 +387,23 @@ app || (app = {});
 
             this.marketplaceEvaluationView = new app.MarketplaceEvaluationView({model: this.evaluationPurchaseModel});
             this.evaluationPurchaseModel.fetch();
-        }
+        },
 
+        /**
+        * get marketplace assignments
+        */
+        getMarketplaceAssignmentsMain: function () {
+
+            this.marketplaceAssignmentsListView.render();
+        },
+
+        /**
+        * get marketplace assignment detail
+        */
+        getMarketplaceAssignment: function (assignment) {
+
+            // this.MarketplaceAssignmentView = new app.MarketplaceAssignmentDetailView({});
+        }
     }) );
 
 })(jQuery, this, this.document);

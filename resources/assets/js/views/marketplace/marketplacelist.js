@@ -10,7 +10,6 @@ app || (app = {});
 (function ($, window, document, undefined) {
 
     app.MarketplaceListView = Backbone.View.extend({
-
         el: '#marketplaces-content',
         template: _.template( ($('#marketplace-list-tpl').html() || '') ),
         templateConfirm: _.template( ($('#active-confirm-tpl').html() || '') ),
@@ -51,7 +50,6 @@ app || (app = {});
             // Events Listener custome
             this.on( 'beforeRender', this.beforeRender );
             this.on( 'afterRender', this.afterRender );
-
         },
 
         /*

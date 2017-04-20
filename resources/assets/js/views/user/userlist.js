@@ -11,7 +11,6 @@ app || (app = {});
 
         el: '#user-content',
         template: _.template( ($('#user-list-tpl').html() || '') ),
-        // templateConfirm: _.template( ($('#active-confirm-tpl').html() || '') ),
         events: {
             'click .btn-search': 'search',
             'click .btn-clear': 'clear',
@@ -26,25 +25,6 @@ app || (app = {});
          * Constructor Method
          */
         initialize : function(opts) {
-            // _.bindAll(this, 'beforeRender', 'render', 'afterRender');
-            //
-            // // extends parameters
-            // if( opts.parameters !== undefined && _.isObject(opts.parameters) )
-            //     this.parameters = $.extend({}, this.parameters, opts.parameters);
-            //
-            // //Init Attribute
-            //
-            // var _this = this;
-            // this.render = _.wrap(this.render, function(render) {
-            //
-            //     _this.trigger('beforeRender');
-            //
-            //     render();
-            //
-            //     _this.trigger('afterRender');
-            //
-            //     return _this;
-            // });
 
             // Events Listener custome
             this.on( 'beforeRender', this.beforeRender );

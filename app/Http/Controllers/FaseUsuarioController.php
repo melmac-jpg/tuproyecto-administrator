@@ -11,7 +11,7 @@ use Illuminate\Support\Collection as Collection;
 
 use DB, Lang, App, Log, SendEmail, Response, Auth;
 use TuProyecto;
-use App\Models\Core\Convocatoria, App\Models\Core\RegistroFaseUsuario, App\Models\Core\Estado, App\Models\Seguridad\Usuario, App\Models\Core\Fase, App\Models\Core\AsignacionJurado, App\Models\Core\ResultadoEvaluation, App\Models\Core\UsuarioEncuesta, App\Models\Core\OrientacionConvocatoria, App\Models\Core\GrupoItemEval, App\Models\Core\DetalleVoucher, App\Models\Core\Voucher;
+use App\Models\Core\Convocatoria, App\Models\Core\RegistroFaseUsuario, App\Models\Core\Estado, App\Models\Seguridad\Usuario, App\Models\Core\Fase, App\Models\Core\AsignacionJurado, App\Models\Core\ResultadoEvaluation, App\Models\Core\UsuarioEncuesta, App\Models\Core\OrientacionConvocatoria, App\Models\Core\GrupoItemEval, App\Models\Core\DetalleVoucher, App\Models\Core\Voucher, App\Models\Core\AdjuntoRegistroFaseUsuario;
 
 class FaseUsuarioController extends Controller
 {
@@ -215,12 +215,16 @@ class FaseUsuarioController extends Controller
 
                     case Fase::getIdPhase('challenge_1.2'):
 
-                        // Scoring of the evaluation
-                        $scoringEvaluation = ResultadoEvaluation::where('codigo_evaluacion_emprendimiento', $phase->codigo_evaluacion_emprendimiento)->where('codigo_estado',Estado::getState('active'))->where('seg_codigo_usuario',$registerPhase->codigo_usuario)->first();
+                    	// Scoring of the evaluation
+                        $scoringEvaluation = ResultadoEvaluation::join('core.asignacion_jurado', 'asignacion_jurado.codigo_asignacion_jurado', '=', 'resultado_evaluacion_emprendimiento.codigo_asignacion_jurado')
+                        	->where('asignacion_jurado.codigo_registro_fase_usuario', $registerPhase->codigo_registro_fase_usuario)
+                        	->where('resultado_evaluacion_emprendimiento.codigo_estado', Estado::getState('active'))->first();
+
                         if(!$scoringEvaluation instanceof ResultadoEvaluation) {
                             DB::rollback();
                             return response()->json(['success' => true, 'message' => 'El emprendimiento no ha sido evaluado en reto 1.2']);
                         }
+
                         // Previous Insert Register
                         $register = RegistroFaseUsuario::where('codigo_usuario', $registerPhase->codigo_usuario)->where('codigo_fase',Fase::getIdPhase('two_challenge'))->where('codigo_registro_convocatoria',$registerPhase->codigo_registro_convocatoria)->first();
 
@@ -268,48 +272,15 @@ class FaseUsuarioController extends Controller
                     break;
 
                     case Fase::getIdPhase('two_challenge'):
-                        // Groups Item Evaluation
-                        $query = GrupoItemEval::query();
-                        $query->select('texto_comentario_documentador','item_evaluacion_emprendimiento.codigo_grupo_item_eval','nombre_grupo_item_eval', 'promedio_conmutado');
-                        $query->join('core.item_evaluacion_emprendimiento', 'grupo_item_eval.codigo_grupo_item_eval', '=', 'item_evaluacion_emprendimiento.codigo_grupo_item_eval');
 
-                        $query->leftjoin('core.comen_documentador', function($join) use($registerPhase, $phase ){
-                            $join->on('comen_documentador.codigo_grupo_item_eval', '=', 'grupo_item_eval.codigo_grupo_item_eval')
-                                ->where('comen_documentador.codigo_estado', '=', Estado::getState('active'))
-                                ->where('comen_documentador.codigo_registro_fase_usuario', '=', $registerPhase->codigo_registro_fase_usuario);
-                        });
-
-                        $query->where('codigo_evaluacion_emprendimiento', $phase->codigo_evaluacion_emprendimiento);
-                        $query->where('item_evaluacion_emprendimiento.codigo_estado', Estado::getState('active'));
-                        $query->orderBy('grupo_item_eval.orden_grupo_item_eval','asc');
-                        $query->groupBy('grupo_item_eval.codigo_grupo_item_eval','item_evaluacion_emprendimiento.codigo_grupo_item_eval','nombre_grupo_item_eval','texto_comentario_documentador');
-                        $groups = $query->get();
-
-
-                        $promedio_total = 0;
-                        $llaves_acceso = 0;
-                        foreach ($groups as $group) {
-                            $promedio_grupo = GrupoItemEval::generalAverageGroup($group, $registerPhase->codigo_usuario);
-
-                            if( in_array($group->codigo_grupo_item_eval, [GrupoItemEval::getGroup('enterprising_team')]) ) {
-                                $promedio_total += ( ($promedio_grupo / 100) * 40);
-                            }elseif ( in_array($group->codigo_grupo_item_eval, [GrupoItemEval::getGroup('market'), GrupoItemEval::getGroup('product')]) ) {
-                                $promedio_total += ( ($promedio_grupo / 100) * 25);
-                            }elseif ( in_array($group->codigo_grupo_item_eval, [GrupoItemEval::getGroup('productive_chains')]) ) {
-                                $promedio_total += ( ($promedio_grupo / 100) * 10);
-                            }
-
-                            // Llaves de acceso
-                            if($promedio_grupo >= 70){
-                                if( in_array($group->codigo_grupo_item_eval, [GrupoItemEval::getGroup('enterprising_team'), GrupoItemEval::getGroup('market'), GrupoItemEval::getGroup('product')]) ) {
-                                    $llaves_acceso += 20000000;
-                                }
-                            }
-                        }
-
-                        $llaves_acceso = round($promedio_total) >= 70 ? $llaves_acceso : 0;
-
-                        if($llaves_acceso > 0){
+                        $registerPhase->codigo_estado = Estado::getState('rejected');
+                    	if(doubleval($registerPhase->valor_asignacion_rfu) > 0) {
+                    		// Validar adjunto
+                    		$attachedrfu = AdjuntoRegistroFaseUsuario::where('codigo_registro_fase_usuario', $registerPhase->codigo_registro_fase_usuario)->first();
+                    		if(!$attachedrfu instanceof AdjuntoRegistroFaseUsuario) {
+								DB::rollback();
+								return response()->json(['success' => false, 'errors' => "Debe adjuntar carta de notificatión. $registerPhase->codigo_registro_fase_usuario"]);
+                    		}
 
                             // phase 2 complete
                             $registerPhase->codigo_estado = Estado::getState('forward');
@@ -323,6 +294,7 @@ class FaseUsuarioController extends Controller
                             $register->codigo_estado = Estado::getState('no_linked');
                             $register->codigo_registro_convocatoria = $registerPhase->codigo_registro_convocatoria;
                             $register->visualizacion_usuario = false;
+                           	$register->valor_asignacion_rfu = $registerPhase->valor_asignacion_rfu;
                             $register->save();
 
                             $usuario_entidad = Usuario::getUserByEntity($registerPhase->codigo_usuario);
@@ -331,18 +303,16 @@ class FaseUsuarioController extends Controller
                             $detalleVoucher->codigo_estado = Estado::getState('active');
                             $detalleVoucher->codigo_usuario = $usuario_entidad->owner_id;
                             $detalleVoucher->codigo_voucher = Voucher::getVoucher('innpulsa');
-                            $detalleVoucher->valor_detalle_voucher = $llaves_acceso;
-                            $detalleVoucher->saldo_detalle_voucher = $llaves_acceso;
+                            $detalleVoucher->valor_detalle_voucher = $registerPhase->valor_asignacion_rfu;
+                            $detalleVoucher->saldo_detalle_voucher = $registerPhase->valor_asignacion_rfu;
                             $detalleVoucher->fecha_detalle_voucher = date('Y-m-d');
                             $detalleVoucher->save();
-                        }
+                    	}
 
-                        $registerPhase->codigo_estado = Estado::getState('rejected');
                         $registerPhase->visualizacion_usuario = true;
                         $registerPhase->notificacion_cambio_registro_fase = date('Y-m-d H:m:s');
                         $registerPhase->notificacion_registro_fase_usuario = true;
                         $registerPhase->seg_codigo_usuario = Auth::user()->codigo_usuario;
-
                     break;
 
                     case Fase::getIdPhase('three_challenge'):

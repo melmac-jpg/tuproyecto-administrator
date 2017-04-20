@@ -114,20 +114,20 @@ app || (app = {});
                 ajax: {
                     url: window.Misc.urlFull( Route.route('convocatoria.index') ),
                     data: function( data ) {
-                        // 
+                        //
                     }
                 },
                 columns: [
                     { data: 'nombre_convocatoria', name: 'nombre_convocatoria' },
                     { data: 'url_convocatoria', name: 'url_convocatoria' },
                     { data: 'contador_inscritos', name: 'contador_inscritos' },
-                   
+
                 ],
                 order: [
-                    [ 1, 'desc' ], [ 2, 'desc' ] 
+                    [ 1, 'desc' ], [ 2, 'desc' ]
                 ],
                 columnDefs: [
-                    {   
+                    {
                         targets: [0],
                         width: '60%',
                         searchable: false,
@@ -135,7 +135,7 @@ app || (app = {});
                             return '<a href="'+ window.Misc.urlFull( Route.route('convocatoria.show', {convocatoria: full.codigo_convocatoria }) )  +'">' + data + '</a>';
 
                         }
-                        
+
                     },
                     {
                         targets: [2],
@@ -183,9 +183,3 @@ app || (app = {});
    });
 
 })(jQuery, this, this.document);
-
-
-
-
-
-

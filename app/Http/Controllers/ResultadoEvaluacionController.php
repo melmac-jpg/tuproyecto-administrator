@@ -21,22 +21,18 @@ class ResultadoEvaluacionController extends Controller
     public function index(Request $request)
     {
          if($request->ajax()) {
-
-            if($request->has('evaluation')) {
-
-                // Decrypt src-params
-                list($codigo_registro) = TuProyecto::decryptSrcParams($request->register);
-                if(!$codigo_registro || !is_numeric($codigo_registro)) {
-                    abort(403);
-                }
-
-                $register = RegistroFaseUsuario::find($codigo_registro);
-                if(!$register instanceof RegistroFaseUsuario) {
-                    abort(404);
-                }
-
-                return response()->json(ResultadoEvaluation::getResultEvaluations($request->evaluation, $register));
+            // Decrypt src-params
+            list($codigo_registro) = TuProyecto::decryptSrcParams($request->register);
+            if(!$codigo_registro || !is_numeric($codigo_registro)) {
+                abort(403);
             }
+
+            $register = RegistroFaseUsuario::find($codigo_registro);
+            if(!$register instanceof RegistroFaseUsuario) {
+                abort(404);
+            }
+
+            return response()->json(ResultadoEvaluation::getResultEvaluations($register));
         }
         return view('program.main');
     }

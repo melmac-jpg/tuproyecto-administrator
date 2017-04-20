@@ -409,46 +409,43 @@
 		                	<div class="col-md-12 col-sm-12 col-xs-12">
 		                		<h3 class="text-center">Tipo llave de acceso</h3>
 		                		<h3 class="text-center"><%- window.copCurrencyF.to(llaves_acceso) %></h3>
-		                		@if(Auth::user()->hasRole('admin'))
-			                		<div id="access-key-container">
-										{{-- Render Total Evaluation  --}}
-									</div>
-				                @endif
 		                	</div>
 		                </div>
 
-						<!-- div class="form-group">
-							<div class="col-md-10 col-sm-12 col-xs-12 col-md-offset-1">
-								<div id="attach-file-program-documenter" class="uploader-attachments"></div>
+		                <% if(llaves_acceso > 0) { %>
+							<div class="form-group">
+								<div class="col-md-10 col-sm-12 col-xs-12 col-md-offset-1">
+									<div id="attach-file-program-documenter" class="uploader-attachments"></div>
+								</div>
 							</div>
-						</div -->
 
-		                <div class="form-group">
-		                	<label class="control-label col-md-1" for=""></label>
-		                    <div class="col-md-10 col-sm-12 col-xs-12" >
-			                    <div id="categories-list-product">
-			                    	<!-- start Categories Product -->
-				                  	<div class="table-responsive">
-					                    <table class="table table-striped jambo_table bulk_action" ><!-- data table table-striped no-margin-->
-				                            <thead>
-												<tr>
-													<th colspan="2" class="text-center">Categorias de servicios especializados</th>
-												</tr>
-												<tr>
-													<th class="text-center">Seleccionar</th>
-													<th>Categoria</th>
-												</tr>
-				                            </thead>
-			                               @include('public.noresults', ['message' => 'No hay Categorias'])
-											<tbody >
-												<!-- Render view  -->
-											</tbody>
-					                    </table>
-			                            <!-- end Categories Product -->
-		                  			</div>
-		                  		</div>
+			                <div class="form-group">
+			                	<label class="control-label col-md-1" for=""></label>
+			                    <div class="col-md-10 col-sm-12 col-xs-12" >
+				                    <div id="categories-list-product">
+				                    	<!-- start Categories Product -->
+					                  	<div class="table-responsive">
+						                    <table class="table table-striped jambo_table bulk_action" ><!-- data table table-striped no-margin-->
+					                            <thead>
+													<tr>
+														<th colspan="2" class="text-center">Categorias de servicios especializados</th>
+													</tr>
+													<tr>
+														<th class="text-center">Seleccionar</th>
+														<th>Categoria</th>
+													</tr>
+					                            </thead>
+				                               @include('public.noresults', ['message' => 'No hay Categorias'])
+												<tbody >
+													<!-- Render view  -->
+												</tbody>
+						                    </table>
+				                            <!-- end Categories Product -->
+			                  			</div>
+			                  		</div>
+			                  	</div>
 		                  	</div>
-	                  	</div>
+	                  	<% } %>
 
 	                  	<div class="form-group">
 							<div class="col-md-2 col-md-offset-4">

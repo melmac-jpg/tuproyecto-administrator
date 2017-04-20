@@ -7,6 +7,12 @@ use Illuminate\Http\Request;
 use App\Http\Requests;
 use App\Http\Controllers\Controller;
 
+use TuProyecto;
+
+use DB, Log;
+
+use App\Models\Core\RegistroFaseUsuario, App\Models\Core\Adjunto, App\Models\Core\TipoAdjunto, App\Models\Core\AdjuntoRegistroFaseUsuario, App\Models\Core\Estado;
+
 class AdjuntoDocumentadorController extends Controller
 {
     /**
@@ -16,7 +22,7 @@ class AdjuntoDocumentadorController extends Controller
      */
     public function index()
     {
-        //
+       	abort(404);
     }
 
     /**
@@ -37,7 +43,70 @@ class AdjuntoDocumentadorController extends Controller
      */
     public function store(Request $request)
     {
-        //
+		if ($request->ajax())
+		{
+			// Decrypt src-params
+			list($codigo_registro_fase_usuario) = TuProyecto::decryptSrcParams($request->codigo_registro_fase_usuario);
+			if(!$codigo_registro_fase_usuario || !is_numeric($codigo_registro_fase_usuario)) {
+				abort(403);
+			}
+
+			$register = RegistroFaseUsuario::find($codigo_registro_fase_usuario);
+			if(!$register instanceof RegistroFaseUsuario) {
+				abort(404);
+			}
+
+			DB::beginTransaction();
+			try {
+				if ($request->hasFile('file'))
+				{
+					$file = $request->file('file');
+					$result = Adjunto::upload($file->getRealPath(), $file->getClientOriginalName(), 'document');
+
+					if(is_object($result) && $result->success === true) {
+						// Adjunto
+						$attached = new Adjunto();
+						$attached->codigo_tipo_adjunto = TipoAdjunto::getTypeAttached('document');
+						$attached->direccion_adjunto = $result->file_path;
+						$attached->nombre_adjunto = $file->getClientOriginalName();
+						$attached->save();
+
+						// Adjunto registro fase
+						$attachedrfu = AdjuntoRegistroFaseUsuario::where('codigo_registro_fase_usuario', $register->codigo_registro_fase_usuario)->first();
+						if(!$attachedrfu instanceof AdjuntoRegistroFaseUsuario) {
+							$attachedrfu = new AdjuntoRegistroFaseUsuario;
+							$attachedrfu->codigo_estado = Estado::getState('active');
+							$attachedrfu->codigo_registro_fase_usuario = $register->codigo_registro_fase_usuario;
+							$attachedrfu->fecha_adjunto_rfu = date('Y-m-d');
+						}
+
+						$attachedrfu->codigo_adjunto = $attached->codigo_adjunto;
+						$attachedrfu->save();
+
+						// Prepare response
+						$response = new \stdClass();
+						$response->uuid = TuProyecto::encryptSrcParams([$attached->codigo_adjunto]);
+						$response->codigo_tipo_adjunto = $attached->codigo_tipo_adjunto;
+						$response->direccion_adjunto = $attached->direccion_adjunto;
+						$response->name = $attached->nombre_adjunto;
+						$response->success = true;
+
+						// Commit Transaction
+						DB::commit();
+						return response()->json($response);
+					}
+				}
+				DB::rollback();
+				return response()->json(['success' => false, 'errors' => trans('app.exception')]);
+			}catch(\Exception $e){
+				DB::rollback();
+				Log::error($e->getMessage());
+				return response()->json(['success' => false, 'errors' => trans('app.exception')]);
+			}
+
+			dd("OK", $register);
+		}
+		abort(404);
     }
 
     /**

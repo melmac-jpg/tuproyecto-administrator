@@ -12,7 +12,7 @@ app || (app = {});
      app.EvaluationModel = Backbone.Model.extend({
 
         urlRoot: function () {
-            return window.Misc.urlFull( Route.route('marketplace.transacciones.evaluacion.index') );
+            return window.Misc.urlFull( Route.route('evaluacion.index') );
         },
         idAttribute: 'codigo_evaluacion_emprendimiento',
         defaults: {
