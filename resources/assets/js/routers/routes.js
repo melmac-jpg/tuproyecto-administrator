@@ -48,7 +48,7 @@ app || (app = {});
             this.evaluationList = new app.EvaluationList();
 
             // Marketplace resources
-            this.marketplaceAssignmentsListView = new app.MarketplaceAssignmentListView();
+            this.marketplaceAssignmentsView = new app.MarketplaceAssignmentsView();
         },
 
         /**
@@ -372,7 +372,7 @@ app || (app = {});
         */
         getMarketplaceAssignmentsMain: function () {
 
-            this.marketplaceAssignmentsListView.render();
+            this.marketplaceAssignmentsView.render();
         },
 
         /**
@@ -380,7 +380,12 @@ app || (app = {});
         */
         getMarketplaceAssignment: function (assignment) {
 
-            // this.MarketplaceAssignmentView = new app.MarketplaceAssignmentDetailView({});
+            this.MarketplaceAssignmentView = new app.MarketplaceAssignmentDetailView({
+                parameters: {
+                    codigo_registro_fase: assignment
+                }
+            });
+            this.MarketplaceAssignmentView.render();
         }
     }) );
 
