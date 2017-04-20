@@ -510,12 +510,14 @@
 							  <input type="text" id="nombre_empresa" name="nombre_empresa" required="required" class="form-control col-md-7 col-xs-12" value="<%- nombre_usuario %>">
 							</div>
 						</div>
-						<div class="form-group">
-							<label class="control-label col-md-3 col-sm-3 col-xs-12" for="nit_empresa"><%- codigo_clase_emprendimiento == window._tp.getClassEntrepreneurship['company'] ? 'Nit empresa' : 'Identificación emprendedor' %> </label>
-							<div class="col-md-6 col-sm-6 col-xs-12">
-							  <input type="text" id="nit_empresa" name="nit_empresa" required="required" class="form-control col-md-7 col-xs-12" value="<%- identificacion_usuario %>">
+						<% if (codigo_clase_emprendimiento == window._tp.getClassEntrepreneurship['company']) { %>
+							<div class="form-group">
+								<label class="control-label col-md-3 col-sm-3 col-xs-12" for="nit_empresa">Nit empresa</label>
+								<div class="col-md-6 col-sm-6 col-xs-12">
+								  <input type="text" id="nit_empresa" name="nit_empresa" required="required" class="form-control col-md-7 col-xs-12" value="<%- identificacion_usuario %>">
+								</div>
 							</div>
-						</div>
+						<% } %>
 						<div class="form-group">
 							<label class="control-label col-md-3 col-sm-3 col-xs-12" for="nombre_representante_legal">Nombre <%- codigo_clase_emprendimiento == window._tp.getClassEntrepreneurship['company'] ? 'representante legal' : 'emprededor' %> <span class="required">*</span>
 							</label>
