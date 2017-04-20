@@ -554,6 +554,34 @@
 								</select>
 							</div>
 						</div>
+
+						<div class="form-group">
+							<div class="table-responsive">
+								<table class="table table-striped jambo_table bulk_action">
+									<thead>
+										<tr class="headings">
+											<th></th>
+											<th class="column-title">Tipo</th>
+											<th class="column-title">Documento</th>
+											<th class="column-title">Fecha</th>
+										</tr>
+									</thead>
+									<tbody>
+										<% _.each(documents, function (file) { %>
+											<tr>
+												<td class="a-center">
+													<input class="flat" <%- file.check ? 'checked="checked"' : '' %> type="checkbox" id="document_<%- file.codigo_documento %>" name="document_<%- file.codigo_documento %>">
+												</td>
+												<td><%- file.nombre_documento %></label></td>
+												<td><a href="<%- file.direccion_adjunto %>" title="Descargar"><%- file.nombre_adjunto %></a></td>
+												<td><%- file.fecha_adjunto %></td>
+											</tr>
+										<% }); %>
+									<tbody>
+								</table>
+							</div>
+						</div>
+
 						<div class="ln_solid"></div>
 							<div class="form-group">
 								<div class="col-md-2 col-md-offset-<%- codigo_estado == null ? 5 : 4 %> ">
@@ -562,8 +590,8 @@
 									<% } %>
 								</div>
 								<% if( codigo_estado == window._tp.getState['closed']) {  %>
-									<div class="col-md-2 col-md-offset-5">
-										<p>Carta de compromiso Cerrada</p>
+									<div class="col-md-6 col-md-offset-3 text-center">
+										<h1>Carta de compromiso cerrada.</h1>
 									</div>
 								<% }else if(codigo_estado != null){ %>
 									<div class="col-md-2">
