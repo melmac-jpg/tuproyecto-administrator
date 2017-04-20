@@ -58,10 +58,10 @@ class ActividadAcuerdoController extends Controller
 
 				// Insert Activity Agreement
 				$activityAgreement = new ActividadAcuerdo();
-				$activityAgreement->codigo_acuerdo_compra            = $purchaseAgreement->codigo_acuerdo_compra;
-				$activityAgreement->codigo_estado                    = Estado::getState('active');
-				$activityAgreement->resp_comprador_actividad         = $act_agreement['resp_actividad_acuerdo'] == 'resp_comprador_actividad' ? true : false;
-				$activityAgreement->resp_proveedor_actividad         = $act_agreement['resp_actividad_acuerdo'] == 'resp_proveedor_actividad' ? true : false;
+				$activityAgreement->codigo_acuerdo_compra = $purchaseAgreement->codigo_acuerdo_compra;
+				$activityAgreement->codigo_estado = Estado::getState('active');
+				$activityAgreement->resp_comprador_actividad = $act_agreement['resp_actividad_acuerdo'] == 'resp_comprador_actividad' ? true : false;
+				$activityAgreement->resp_proveedor_actividad = $act_agreement['resp_actividad_acuerdo'] == 'resp_proveedor_actividad' ? true : false;
 
                 $activityAgreement->fill($act_agreement)->save();
 

@@ -229,13 +229,11 @@ app || (app = {});
 
                         if(newStatus == qq.status['UPLOAD_SUCCESSFUL']) {
 
-                            console.log('onStatusChange::', newStatus );
-                            //
                             // $element.find('.qq-attachment-required').val(dataDeliverable.direccion_adjunto);
-                            // window.setTimeout(function () {
-                            //     var $itemFile = $element.fineUploader('getItemByFileId', id);
-                            //     _this.itemWasLoaded( $itemFile, dataDeliverable );
-                            // }, 500);
+                            window.setTimeout(function () {
+                                var $itemFile = _this.$uploaderFile.fineUploader('getItemByFileId', id);
+                                _this.itemWasLoaded( $itemFile, {'direccion_adjunto': _this.model.get('adjunto_carta_notificacion').direccion_adjunto} );
+                            }, 500);
                         }
                     }
 				},
@@ -296,6 +294,7 @@ app || (app = {});
         * @param String name
         */
         onReadyFile: function (id, name) {
+            console.log('onReadyFile::', id, name );
         	this.ready();
         },
 

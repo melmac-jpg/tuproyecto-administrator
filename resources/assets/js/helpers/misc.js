@@ -1469,6 +1469,7 @@
                 text: settings.text,
                 icon: 'glyphicon glyphicon-info-sign',
                 hide: false,
+                type: 'info',
                 confirm: {
                     confirm: true,
                     buttons: [{
@@ -1513,6 +1514,7 @@
                 text: settings.text,
                 icon: 'glyphicon glyphicon-question-sign',
                 hide: false,
+                type: 'info',
                 confirm: {
                     confirm: true
                 },
@@ -1555,6 +1557,7 @@
                 text: settings.text,
                 icon: 'glyphicon glyphicon-question-sign',
                 hide: false,
+                type: 'info',
                 confirm: {
                     prompt: true,
                     prompt_default: settings.prompt_default
