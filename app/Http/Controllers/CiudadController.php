@@ -8,7 +8,9 @@ use App\Http\Requests;
 use App\Http\Controllers\Controller;
 
 use TuProyecto;
+
 use DB, Lang, App, Log, View, Auth, Input;
+
 use App\Models\Core\Ciudad, App\Models\Core\Estado;
 
 class CiudadController extends Controller
@@ -21,14 +23,14 @@ class CiudadController extends Controller
     public function index(Request $request)
     {
 		if($request->ajax()){
-			$formatted = [];
+			$data = [];
 
 			if(empty($request->q) && empty($request->id)) {
-				return \Response::json([]);
+				return response()->json($data);
 			}
 
 			$query = Ciudad::query();
-            $query->select('codigo_ciudad as key', DB::raw("trim(initcap(nombre_ciudad) || ' - ' || COALESCE(initcap(distrito_ciudad), '') || ' - ' || COALESCE(pais.codigo_pais, '')) as value"));
+            $query->select('codigo_ciudad as id', DB::raw("trim(initcap(nombre_ciudad) || ' - ' || COALESCE(initcap(distrito_ciudad), '') || ' - ' || COALESCE(pais.codigo_pais, '')) as text"));
             $query->join('core.pais', 'ciudad.codigo_pais', '=', 'pais.codigo_pais');
 
             $query->join('core.pais_institucion', function($join) {
@@ -41,24 +43,21 @@ class CiudadController extends Controller
 				$query->where("ciudad.codigo_ciudad", "=", $request->id);
 			}
 
-			if($request->has('q')){
-				$query->whereRaw("nombre_ciudad ilike '%".$request->q."%'");
-				$query->orWhereRaw("distrito_ciudad ilike '%".$request->q."%'");
+			if($request->has('q')) {
+				$query->where( function($query) use($request) {
+					$query->whereRaw("nombre_ciudad ilike '%".$request->q."%'");
+					$query->orWhereRaw("distrito_ciudad ilike '%".$request->q."%'");
+				});
 			}
 
-            $query->where('ciudad.codigo_estado', '=', Estado::getState('active'));
             $query->whereNotNull('distrito_ciudad');
             $query->whereRaw("distrito_ciudad != ''");
+            $query->where('ciudad.codigo_estado', Estado::getState('active'));
 
             $query->orderby('distrito_ciudad','asc');
             $query->orderby('nombre_ciudad','asc');
-            $datos = $query->get();
-
-	        foreach ($datos as $data) {
-	            $formatted[] = ['id' => $data->key, 'text' => $data->value];
-	        }
-
-	        return \Response::json($formatted);
+            $data = $query->get();
+            return response()->json($data);
 		}
     }
 

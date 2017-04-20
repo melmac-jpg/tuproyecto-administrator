@@ -27,14 +27,15 @@ class CartaCompromisoCompra extends Model
 	public static function getRegisterCommitment($registro)
     {
         $query = RegistroFaseUsuario::query();
-        $query->select('registro_fase_usuario.codigo_registro_fase_usuario','registro_fase_usuario.codigo_usuario','fase.codigo_evaluacion_emprendimiento',
-            DB::raw("(CASE usuario.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN usuario.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '') ELSE usuario.nombre_usuario END) as nombre_usuario"),'convocatoria.codigo_convocatoria','observaciones_registro_fase_usuario',
-            'nombre_representante_legal', 'apellidos_representante_legal', 'identificacion_rep_legal', 'ciudad_expedicion_id_rep_legal', 'ciudad_empresa', 'nit_empresa', 'codigo_carta_compormiso_compra', 'carta_compormiso_compra.codigo_estado', 'identificacion_usuario', 'usuario.tipo_usuario'
+        $query->select('registro_fase_usuario.codigo_registro_fase_usuario','registro_fase_usuario.codigo_usuario','fase.codigo_evaluacion_emprendimiento', 'nombre_usuario', 'convocatoria.codigo_convocatoria','observaciones_registro_fase_usuario',
+            'nombre_representante_legal', 'apellidos_representante_legal', 'identificacion_rep_legal', 'ciudad_expedicion_id_rep_legal', 'ciudad_empresa', 'nit_empresa', 'codigo_carta_compormiso_compra', 'carta_compormiso_compra.codigo_estado', 'identificacion_usuario', 'codigo_clase_emprendimiento'
         );
         $query->join('core.fase', 'fase.codigo_fase', '=', 'registro_fase_usuario.codigo_fase');
-        // User Program
         $query->join('seguridad.usuario', 'registro_fase_usuario.codigo_usuario', '=', 'usuario.codigo_usuario');
-        $query->leftJoin('core.persona', 'usuario.codigo_usuario', '=', 'persona.codigo_usuario');
+        $query->join('core.entidad', 'entidad.codigo_usuario', '=', 'usuario.codigo_usuario');
+        $query->join('core.clase_emprendimiento_insti', 'clase_emprendimiento_insti.codigo_clase_empre_insti', '=', 'entidad.codigo_clase_empre_insti');
+
+        // User Program
         $query->join('core.convocatoria', 'fase.codigo_convocatoria', '=', 'convocatoria.codigo_convocatoria');
         $query->join('core.convocatoria_institucion', function($join) {
             $join->on('convocatoria.codigo_convocatoria', '=', 'convocatoria_institucion.codigo_convocatoria')
@@ -69,9 +70,7 @@ class CartaCompromisoCompra extends Model
         $object->codigo_carta_compormiso_compra = $partcipant->codigo_carta_compormiso_compra;
         $object->codigo_estado = $partcipant->codigo_estado;
         $object->identificacion_usuario = $partcipant->identificacion_usuario;
-        $object->tipo_usuario = $partcipant->tipo_usuario;
-        // $object->tipo_usuario = 1;
-
+        $object->codigo_clase_emprendimiento = $partcipant->codigo_clase_emprendimiento;
         return $object;
     }
 
