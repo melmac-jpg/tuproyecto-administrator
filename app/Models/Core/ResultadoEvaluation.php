@@ -8,8 +8,6 @@ use Validator, Input, Auth, DB, Lang, App, URL, Request, Cache;
 
 use Tuproyecto;
 
-use App\Models\Core\Estado, App\Models\Core\GrupoItemEval, App\Models\Core\DetalleVoucher;
-
 use Illuminate\Support\Collection as Collection;
 
 use App\Models\Seguridad\Usuario;
@@ -28,9 +26,8 @@ class ResultadoEvaluation extends Model
 	public $timestamps = false;
 
 
-	public static function getResultEvaluations($evaluation, $registro)
+	public static function getResultEvaluations(RegistroFaseUsuario $registro)
     {
-
         $results = [];
         $query = AsignacionJurado::query();
         $query->select('asignacion_jurado.codigo_usuario','codigo_resultado_evaluacion', 'comentario_resultado_evaluacion', 'nombre_especialidad',
@@ -38,16 +35,18 @@ class ResultadoEvaluation extends Model
         	);
 
         $query->join('seguridad.usuario', 'asignacion_jurado.codigo_usuario', '=', 'usuario.codigo_usuario');
+        $query->join('core.registro_fase_usuario', 'asignacion_jurado.codigo_registro_fase_usuario', '=', 'registro_fase_usuario.codigo_registro_fase_usuario');
+        $query->join('core.fase', 'registro_fase_usuario.codigo_fase', '=', 'fase.codigo_fase');
         $query->leftJoin('core.especialidad', 'asignacion_jurado.codigo_especialidad', '=', 'especialidad.codigo_especialidad');
         $query->leftJoin('core.persona', 'usuario.codigo_usuario', '=', 'persona.codigo_usuario');
 
         // Get Results Evaluation
-		$query->leftjoin('core.resultado_evaluacion_emprendimiento', function($join) use($evaluation, $registro){
+		$query->leftjoin('core.resultado_evaluacion_emprendimiento', function($join) use($registro) {
 			$join->on('resultado_evaluacion_emprendimiento.codigo_asignacion_jurado', '=', 'asignacion_jurado.codigo_asignacion_jurado')
-				->where('resultado_evaluacion_emprendimiento.codigo_estado', '=', Estado::getState('active'))
-				->where('resultado_evaluacion_emprendimiento.codigo_evaluacion_emprendimiento', '=', $evaluation)
-				->where('resultado_evaluacion_emprendimiento.seg_codigo_usuario', '=', $registro->codigo_usuario);
+				->on('resultado_evaluacion_emprendimiento.codigo_evaluacion_emprendimiento', '=', 'fase.codigo_evaluacion_emprendimiento')
+				->where('resultado_evaluacion_emprendimiento.codigo_estado', '=', Estado::getState('active'));
         });
+
         $query-> where('asignacion_jurado.codigo_registro_fase_usuario', $registro->codigo_registro_fase_usuario );
         $query-> where('asignacion_jurado.codigo_estado', '!=', Estado::getState('removed') );
 
@@ -76,7 +75,7 @@ class ResultadoEvaluation extends Model
 	*/
    	public static function buildResultEvaluation($result)
    	{
-		$object = new \stdClass();
+   		$object = new \stdClass();
 		$object->codigo_usuario = TuProyecto::encryptSrcParams([$result->codigo_usuario]);
         $object->codigo_registro_fase_usuario = TuProyecto::encryptSrcParams([$result->codigo_registro_fase_usuario]);
 		$object->nombre_usuario =  $result->nombre_usuario;
@@ -88,6 +87,14 @@ class ResultadoEvaluation extends Model
 		$object->observaciones_registro_fase_usuario = $result->observaciones_registro_fase_usuario;
 		$object->documentado = $result->documentado;
 		$object->llaves_acceso = doubleval($result->valor_asignacion_rfu);
+
+		$attachedrfu = AdjuntoRegistroFaseUsuario::join('core.adjunto', 'adjunto.codigo_adjunto', '=', 'adjunto_rfu.codigo_adjunto')->where('codigo_registro_fase_usuario', $result->codigo_registro_fase_usuario)->first();
+		if($attachedrfu instanceof AdjuntoRegistroFaseUsuario) {
+			$object->uuid = TuProyecto::encryptSrcParams([$attachedrfu->codigo_adjunto]);
+			$object->codigo_tipo_adjunto = $attachedrfu->codigo_tipo_adjunto;
+			$object->direccion_adjunto = $attachedrfu->direccion_adjunto;
+			$object->name = $attachedrfu->nombre_adjunto;
+		}
 
 		// Get Items Evatualition
 		$query = ItemEvaluacionEmprendimiento::query();
@@ -126,16 +133,6 @@ class ResultadoEvaluation extends Model
 		$query->where('resultado_evaluacion_emprendimiento.codigo_evaluacion_emprendimiento', $result->codigo_evaluacion_emprendimiento);
 		$query->where('registro_fase_usuario.codigo_usuario', $result->codigo_usuario);
 		$califications = $query->get();
-
-		$userEntity = Usuario::getUserByEntity($result->codigo_usuario);
-
-		$query = DetalleVoucher::query();
-		$query->select('codigo_voucher');
-		$query->where('detalle_voucher.codigo_usuario',  $userEntity->owner_id);
-		$query->where('detalle_voucher.codigo_voucher', '=', 'V20180213-1');
-		$detailvoucher = $query->first();
-
-		$object->access_key =  $detailvoucher instanceof DetalleVoucher ? true : false;
 
 		$query = AsignacionJurado::query();
 		$query->select('asignacion_jurado.codigo_usuario', 'usuario.nombre_usuario', 'fecha_resultado_evaluacion', 'hora_resultado_evaluacion');

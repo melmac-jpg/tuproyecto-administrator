@@ -1473,7 +1473,7 @@
                     confirm: true,
                     buttons: [{
                         text: 'Ok',
-                        addClass: 'btn-primary',
+                        addClass: 'btn-default',
                         click: function(notice) {
                             notice.remove();
                         }
@@ -1489,7 +1489,7 @@
                 },
                 addclass: 'stack-modal',
                 styling: 'bootstrap3',
-                stack: {'dir1': 'down', 'dir2': 'right', 'modal': true}
+                stack: {'dir1': 'down', 'dir2': 'right', 'modal': false, 'overlay_close': true}
             });
         }
 
@@ -1525,7 +1525,7 @@
                 },
                 addclass: 'stack-modal',
                 styling: 'bootstrap3',
-                stack: {'dir1': 'down', 'dir2': 'right', 'modal': true}
+                stack: {'dir1': 'down', 'dir2': 'right', 'modal': false, 'overlay_close': true}
 
             })).get().on('pnotify.confirm', function(notice) {
                 settings.onConfirm.call(null, notice, true);
@@ -1568,7 +1568,7 @@
                 },
                 addclass: 'stack-modal',
                 styling: 'bootstrap3',
-                stack: {'dir1': 'down', 'dir2': 'right', 'modal': true}
+                stack: {'dir1': 'down', 'dir2': 'right', 'modal': false, 'overlay_close': true}
 
             })).get().on('pnotify.confirm', function(e, notice, val) {
                 settings.onConfirm.call(null, notice, val)

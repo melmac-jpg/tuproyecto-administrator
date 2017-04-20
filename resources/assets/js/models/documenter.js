@@ -16,7 +16,6 @@ app || (app = {});
         },
         idAttribute: 'codigo_registro_fase_usuario',
         defaults: {
-        	'access_key': false
         },
 
         /**
@@ -33,7 +32,7 @@ app || (app = {});
         * @param Object. modified attributes model
         */
         validate: function (attrs) {
-            
+
         }
     });
 

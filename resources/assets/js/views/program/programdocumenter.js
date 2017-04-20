@@ -25,7 +25,7 @@ app || (app = {});
         * Constructor Method
         */
         initialize : function(opts) {
-            _.bindAll(this, 'beforeRender', 'render', 'afterRender');
+            _.bindAll(this, 'beforeRender', 'render', 'afterRender', 'onReadyFile', 'onCompleteLoadFile');
 
             // extends parameters
             if( opts.parameters !== undefined && _.isObject(opts.parameters) )
@@ -34,7 +34,6 @@ app || (app = {});
             //Init Attribute
             this.categoryProductsList = new app.CategoryProductsList();
             this.resultEvaluationList = new app.ResultEvaluationList();
-            this.voucherModel = new app.VoucherModel();
             var _this = this;
             this.render = _.wrap(this.render, function(render) {
 
@@ -143,7 +142,7 @@ app || (app = {});
             });
 
             this.resultEvaluationListView.render();
-            this.resultEvaluationList.fetch({ data:{'evaluation':this.model.get('codigo_evaluacion_emprendimiento'), 'register':this.model.get('codigo_registro_fase_usuario')}, reset:true });
+            this.resultEvaluationList.fetch({ data:{'register':this.model.get('codigo_registro_fase_usuario')}, reset:true });
         },
 
         /**
@@ -192,17 +191,10 @@ app || (app = {});
 		*/
 		renderUploaderFile: function () {
 			var _this = this;
+
 			this.$uploaderFile.fineUploader({
 				debug: false,
 				template: 'qq-attachments-template',
-				// session: {
-				// 	endpoint: window.Misc.urlFull(Route.route('adjunto.encuesta.index')),
-				// 	params: {
-				// 		'codigo_encuesta': this.parameters['codigo_encuesta'],
-				// 		'codigo_pregunta_encuesta': _this.model.get('codigo_pregunta_encuesta')
-				// 	},
-				// 	refreshOnRequest: false
-				// },
 				request: {
 					inputName: 'file',
 					endpoint: window.Misc.urlFull(Route.route('adjunto.documentador.index')),
@@ -215,24 +207,6 @@ app || (app = {});
                         'codigo_registro_fase_usuario': this.model.get('codigo_registro_fase_usuario')
 					}
 				},
-				// deleteFile: {
-				// 	enabled: false,
-				// 	endpoint: window.Misc.urlFull(Route.route('adjunto.encuesta.index')),
-				// 	customHeaders: {
-				// 		'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
-				// 		'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
-				// 	},
-				// 	params: {
-				// 		'_token': $('meta[name="csrf-token"]').attr('content'),
-				// 		'codigo_encuesta': this.parameters['codigo_encuesta'],
-				// 		'codigo_pregunta_encuesta': _this.model.get('codigo_pregunta_encuesta')
-				// 	},
-				// 	forceConfirm: true
-				// },
-				// form: {
-				//     element: 'form-survey-base',
-				//     interceptSubmit: false
-				// },
 				thumbnails: {
 					placeholders: {
 						waitingPath: window.Misc.urlFull('img/waiting-generic.png'),
@@ -249,31 +223,31 @@ app || (app = {});
 				},
 				// Events handlers
 				callbacks: {
-					// onSubmitted: _this.onReadyFile,
-					// onComplete: _this.onCompleteLoadFile,
-					// onSessionRequestComplete: _this.onCompleteFetchFiles
-                    // onStatusChange: function (id, oldStatus, newStatus) {
-                    //
-                    //     if(newStatus == qq.status['UPLOAD_SUCCESSFUL']) {
-                    //
-                    //         if( _this.parameters.tab == 'compras') {
-                    //             $element.find('.qq-upload-button-selector').addClass('qq-hide');
-                    //             $element.find('.qq-download-button')
-                    //                     .removeClass('qq-hide')
-                    //                     .attr('href', dataDeliverable.direccion_adjunto);
-                    //         }
-                    //
-                    //         $element.find('.qq-attachment-required').val(dataDeliverable.direccion_adjunto);
-                    //         window.setTimeout(function () {
-                    //             var $itemFile = $element.fineUploader('getItemByFileId', id);
-                    //             _this.itemWasLoaded( $itemFile, dataDeliverable );
-                    //         }, 500);
-                    //     }
-                    // }
+					onSubmitted: _this.onReadyFile,
+					onComplete: _this.onCompleteLoadFile,
+                    onStatusChange: function (id, oldStatus, newStatus) {
+
+                        if(newStatus == qq.status['UPLOAD_SUCCESSFUL']) {
+
+                            console.log('onStatusChange::', newStatus );
+                            //
+                            // $element.find('.qq-attachment-required').val(dataDeliverable.direccion_adjunto);
+                            // window.setTimeout(function () {
+                            //     var $itemFile = $element.fineUploader('getItemByFileId', id);
+                            //     _this.itemWasLoaded( $itemFile, dataDeliverable );
+                            // }, 500);
+                        }
+                    }
 				},
 				dragAndDrop: {
 					extraDropzones: []
 				},
+                text: {
+                    fileInputTitle: 'Carga un archivo',
+                    failUpload: 'La carga falló',
+                    paused: 'Pausado',
+                    waitingForResponse: 'Procesando...'
+                },
 				showMessage: function (message) {
                     return window.Misc.alertDialog({
                         text: message
@@ -309,6 +283,57 @@ app || (app = {});
 					return promise;
 				}
 			});
+
+            // add initial file
+			if( !_.isEmpty(this.model.get('adjunto_carta_notificacion')) ) {
+				this.$uploaderFile.fineUploader('addInitialFiles', [this.model.get('adjunto_carta_notificacion')]);
+			}
+		},
+
+        /**
+        * when the file is put over loader
+        * @param Number id
+        * @param String name
+        */
+        onReadyFile: function (id, name) {
+        	this.ready();
+        },
+
+        /**
+		* complete upload of file
+		* @param Number id
+		* @param Strinf name
+		* @param Object resp
+		*/
+		onCompleteLoadFile: function (id, name, resp) {
+
+			var $itemFile = this.$uploaderFile.fineUploader('getItemByFileId', id);
+			this.$uploaderFile.fineUploader('setUuid', id, resp.uuid);
+			this.itemWasLoaded($itemFile, resp);
+		},
+
+        /**
+		* when item was loaded
+        * @param $itemFile Element
+        * @param fileObj Object
+		*/
+		itemWasLoaded: function ($itemFile, fileObj) {
+
+			$itemFile.find('.preview-link').attr('href', fileObj.direccion_adjunto);
+
+			// var $fieldFile = $('<input type="hidden" name="pregunta_'+ this.model.get('codigo_pregunta_encuesta') +'">');
+            //
+			// $fieldFile.val( fileObj.direccion_adjunto );
+            //
+			// if( !this.model.get('opcional_pregunta_encuesta') ) {
+            //
+			// 	$fieldFile.attr('data-abide-validator', 'oneDataMinimun');
+			// 	$fieldFile.attr('data-reldata', 'pregunta_'+ this.model.get('codigo_pregunta_encuesta'));
+			// }
+            //
+			// $fieldFile.appendTo($itemFile);
+			// $('#form-survey-base').foundation('abide');
+			// $fieldFile.trigger('change');
 		}
    });
 
