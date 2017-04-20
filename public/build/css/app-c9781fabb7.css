@@ -12522,6 +12522,217 @@ ul.notifications {
     border-color: transparent transparent #CE5454 transparent;
     border-width: 10px 11px; }
 
+.editable-item {
+  display: block; }
+  .editable-item .close {
+    visibility: hidden;
+    display: none; }
+
+.edit-field {
+  display: inline-block; }
+
+.edit-no-result {
+  display: inline-block;
+  vertical-align: middle;
+  font-size: inherit;
+  font-style: italic;
+  font-weight: 200;
+  color: #999999 !important; }
+
+.edit-field-button {
+  display: none;
+  visibility: hidden;
+  height: 0;
+  margin: 0 5px 0 5px; }
+  .edit-field-button:focus {
+    outline: none; }
+
+.field-for-edit {
+  width: 100%; }
+  .field-for-edit > p, .field-for-edit .prepared-to-edit {
+    float: left;
+    width: 100%; }
+
+.field-text {
+  display: inline;
+  vertical-align: middle; }
+
+ul.field-and-button-edit > li:not(:last-of-type) {
+  padding-right: 0; }
+
+.field-editing {
+  display: none; }
+  .field-editing.content-form-editing {
+    background-color: #615e5d;
+    padding: 20px;
+    margin-bottom: 20px;
+    -khtml-border-radius: 4px;
+    border-radius: 4px; }
+  .field-editing .edit-field-text {
+    border: 1px solid #EFEFEF;
+    padding: 10px 0 15px;
+    -khtml-box-shadow: 1px 1px 4px #CCCCCC inset 2px 5px rgba(0, 0, 0, 0.4);
+    -ms-box-shadow: 1px 1px 4px #CCCCCC inset 2px 5px rgba(0, 0, 0, 0.4);
+    -o-box-shadow: 1px 1px 4px #CCCCCC inset 2px 5px rgba(0, 0, 0, 0.4);
+    box-shadow: 1px 1px 4px #CCCCCC inset 2px 5px rgba(0, 0, 0, 0.4); }
+  .field-editing:not(.content-form-editing) .col-equal-height.valign-bottom [type="submit"] {
+    margin-bottom: 20px; }
+
+ul.list-data-editing > li, ul.list-info-editing > li {
+  position: relative; }
+  ul.list-data-editing > li .close, ul.list-info-editing > li .close {
+    position: absolute;
+    right: 10px;
+    top: 0px;
+    line-height: 1.7em;
+    list-style: normal;
+    font-size: 24px;
+    font-weight: 200px;
+    color: #AAAAAA;
+    cursor: pointer; }
+    ul.list-data-editing > li .close:hover, ul.list-data-editing > li .close:focus, ul.list-info-editing > li .close:hover, ul.list-info-editing > li .close:focus {
+      color: inherit;
+      text-decoration: none; }
+
+ul.list-info-editing:not(:last-of-type) {
+  padding: 0 0 10px; }
+
+.editable .edit-field-button {
+  visibility: visible;
+  height: auto;
+  vertical-align: middle;
+  border: 1px solid transparent; }
+  .editable .edit-field-button.vtop {
+    vertical-align: top !important; }
+  .editable .edit-field-button.vcenter {
+    vertical-align: middle !important; }
+  .editable .edit-field-button.vbottom {
+    vertical-align: bottom !important; }
+  .editable .edit-field-button > i {
+    color: inherit; }
+
+.editable:hover .edit-field-button, .editable:focus .edit-field-button {
+  border: 1px solid #5A738E; }
+  .editable:hover .edit-field-button.invert-edit-button, .editable:hover .edit-field-button.invert-edit-button:hover, .editable:hover .edit-field-button.invert-edit-button:focus, .editable:focus .edit-field-button.invert-edit-button, .editable:focus .edit-field-button.invert-edit-button:hover, .editable:focus .edit-field-button.invert-edit-button:focus {
+    color: white;
+    border-color: white; }
+
+.editable .editing {
+  width: 100%; }
+  .editable .editing .field-for-edit {
+    display: none; }
+  .editable .editing .field-editing {
+    display: block; }
+  .editable .editing .close {
+    display: inline-block;
+    visibility: visible; }
+
+/* Equal height box grid */
+.inside {
+  margin-top: 20px;
+  margin-bottom: 20px;
+  background: #ededed;
+  background: -ms-linear-gradient(top, #f4f4f4 0%, #ededed 100%); }
+
+.inside-full-height {
+  /*
+  // if you want to give content full height give him height: 100%;
+  // with content full height you can't apply margins to the content
+  // content full height does not work in ie http://stackoverflow.com/questions/27384433/ie-display-table-cell-child-ignores-height-100
+  */
+  height: 100%;
+  margin-top: 0;
+  margin-bottom: 0; }
+
+/* columns of same height styles */
+.row-height {
+  display: table;
+  table-layout: fixed;
+  height: 100%;
+  width: 100%; }
+
+.col-height {
+  display: table-cell;
+  float: none;
+  height: 100%; }
+
+.col-top {
+  vertical-align: top; }
+
+.col-middle {
+  vertical-align: middle; }
+
+.col-bottom {
+  vertical-align: bottom; }
+
+@media (min-width: 480px) {
+  .row-xs-height {
+    display: table;
+    table-layout: fixed;
+    height: 100%;
+    width: 100%; }
+  .col-xs-height {
+    display: table-cell;
+    float: none;
+    height: 100%; }
+  .col-xs-top {
+    vertical-align: top; }
+  .col-xs-middle {
+    vertical-align: middle; }
+  .col-xs-bottom {
+    vertical-align: bottom; } }
+
+@media (min-width: 768px) {
+  .row-sm-height {
+    display: table;
+    table-layout: fixed;
+    height: 100%;
+    width: 100%; }
+  .col-sm-height {
+    display: table-cell;
+    float: none;
+    height: 100%; }
+  .col-sm-top {
+    vertical-align: top; }
+  .col-sm-middle {
+    vertical-align: middle; }
+  .col-sm-bottom {
+    vertical-align: bottom; } }
+
+@media (min-width: 992px) {
+  .row-md-height {
+    display: table;
+    table-layout: fixed;
+    height: 100%;
+    width: 100%; }
+  .col-md-height {
+    display: table-cell;
+    float: none;
+    height: 100%; }
+  .col-md-top {
+    vertical-align: top; }
+  .col-md-middle {
+    vertical-align: middle; }
+  .col-md-bottom {
+    vertical-align: bottom; } }
+
+@media (min-width: 1200px) {
+  .row-lg-height {
+    display: table;
+    table-layout: fixed;
+    height: 100%;
+    width: 100%; }
+  .col-lg-height {
+    display: table-cell;
+    float: none;
+    height: 100%; }
+  .col-lg-top {
+    vertical-align: top; }
+  .col-lg-middle {
+    vertical-align: middle; }
+  .col-lg-bottom {
+    vertical-align: bottom; } }
+
 .navbar {
   background: #EDEDED; }
 

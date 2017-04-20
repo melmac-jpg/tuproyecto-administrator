@@ -84,6 +84,14 @@ Route::group(['middleware' => 'auth'], function()
 	});
 
 	/*
+	| Prefix Attached
+	*/
+	Route::group(['prefix' => 'adjunto'], function()
+	{
+		Route::resource('documentador', 'AdjuntoDocumentadorController', ['only' => ['index', 'store']]);
+	});
+
+	/*
 	| Prefix marketplace
 	*/
 	Route::group(['prefix' => 'marketplace'], function()
@@ -96,10 +104,13 @@ Route::group(['middleware' => 'auth'], function()
 			Route::group(['prefix' => 'acuerdo'], function()
 			{
 				Route::get('exportar/{acuerdo}', ['as' => 'transacciones.acuerdo.exportar', 'uses' => 'AcuerdoCompraController@exportar']);
+				Route::resource('actividad', 'ActividadAcuerdoController', ['only' => ['index', 'store', 'update']]);
+				Route::resource('usuario', 'UsuarioAcuerdoController', ['only' => ['index', 'store', 'update']]);
+				Route::resource('entregable', 'EntregableAcuerdoController', ['only' => ['index', 'store', 'update']]);
 			});
 
 			Route::resource('discusion', 'DiscusionAcuerdoController', ['only' => ['index','store','destroy']]);
-			Route::resource('acuerdo', 'AcuerdoCompraController', ['only' => ['index', 'show', 'store', 'update']]);
+			Route::resource('acuerdo', 'AcuerdoCompraController', ['only' => ['index', 'show', 'store', 'edit', 'update']]);
 			Route::resource('evaluacion', 'EvaluacionCompraController', ['only' => ['index', 'update', 'show']]);
 			Route::get('exportar', ['as' => 'marketplace.transacciones.exportar', 'uses' => 'CompraController@exportar']);
 		});

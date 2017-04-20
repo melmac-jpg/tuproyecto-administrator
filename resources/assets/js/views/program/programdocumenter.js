@@ -191,7 +191,6 @@ app || (app = {});
 		* render files uploader
 		*/
 		renderUploaderFile: function () {
-
 			var _this = this;
 			this.$uploaderFile.fineUploader({
 				debug: false,
@@ -206,13 +205,14 @@ app || (app = {});
 				// },
 				request: {
 					inputName: 'file',
-					endpoint: window.Misc.urlFull(Route.route('adjunto.encuesta.index')),
+					endpoint: window.Misc.urlFull(Route.route('adjunto.documentador.index')),
 					customHeaders: {
 						'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
 						'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
 					},
 					params: {
-						'_token': $('meta[name="csrf-token"]').attr('content')
+						'_token': $('meta[name="csrf-token"]').attr('content'),
+                        'codigo_registro_fase_usuario': this.model.get('codigo_registro_fase_usuario')
 					}
 				},
 				// deleteFile: {
@@ -245,7 +245,7 @@ app || (app = {});
 					allowedExtensions: ['pdf'],
 					itemLimit: 0,
 					stopOnFirstInvalidFile: false,
-					sizeLimit: (8 * 1024) * 1024 // 50 kB = 50 * 1024 bytes
+					sizeLimit: (8 * 1024) * 1024 // 8 MB = (8 * 1024) * 1024 bytes
 				},
 				// Events handlers
 				callbacks: {
@@ -275,30 +275,37 @@ app || (app = {});
 					extraDropzones: []
 				},
 				showMessage: function (message) {
-					return alertify.alert(message);
+                    return window.Misc.alertDialog({
+                        text: message
+                    });
 				},
 				showConfirm: function (message) {
 					var promise = new qq.Promise();
 
-					alertify.confirm(message, function(result) {
-						if (result) {
-							return promise.success(result);
-						} else {
-							return promise.failure();
-						}
-					});
+                    window.Misc.confirmDialog({
+                        text: message,
+                        onConfirm: function (notice, result) {
+                            return promise.success(result);
+                        },
+                        onCancel: function () {
+                            return promise.failure();
+                        }
+                    });
 					return promise;
 				},
 				showPrompt: function (message, defaultValue) {
 					var promise = new qq.Promise();
 
-					alertify.prompt(message, function(result, inStr) {
-						if (result) {
-							return promise.success(inStr);
-						} else {
-							return promise.failure(inStr);
-						}
-					}, defaultValue);
+                    window.Misc.promptDialog({
+                        text: message,
+                        prompt_default: defaultValue,
+                        onConfirm: function (notice, val) {
+                            return promise.success(val);
+                        },
+                        onCancel: function () {
+                            return promise.failure('');
+                        }
+                    });
 					return promise;
 				}
 			});

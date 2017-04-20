@@ -83,7 +83,7 @@ class AcuerdoCompraController extends Controller
      */
     public function edit($id)
     {
-        //
+        return view('marketplace.main');
     }
 
     /**
@@ -112,16 +112,93 @@ class AcuerdoCompraController extends Controller
                     return response()->json(['success' => false, 'errors' => 'El código del acuerdo compra no se encuentra en el sistema ']);
                 }
 
-                // Set state
-                $purchaseAgreement->codigo_estado = Estado::getState('confirmed');
-                $purchaseAgreement->save();
+				if($request->has('actividad_acuerdo')){
+					// Purchase agreement
+					$purchaseAgreement->alcance_acuerdo_compra 		= $request->input('alcance_acuerdo_compra');
+					$purchaseAgreement->resultados_acuerdo_compra 	= $request->input('resultados_acuerdo_compra');
+					$purchaseAgreement->save();
+
+					$activities = collect($request->input('actividad_acuerdo'));
+					$arActivities = $activities->pluck('codigo_actividad_acuerdo');
+					foreach ($activities as $act_agreement) {
+						if(!isset($act_agreement['codigo_actividad_acuerdo'])) {
+							// Insert Activity Agreement
+							$activityAgreement = new ActividadAcuerdo();
+							$activityAgreement->codigo_acuerdo_compra            = $purchaseAgreement->codigo_acuerdo_compra;
+							$activityAgreement->codigo_estado                    = Estado::getState('active');
+							$activityAgreement->desc_actividad_acuerdo           = $act_agreement['desc_actividad_acuerdo'];
+							$activityAgreement->sesiones_presencial              = $act_agreement['sesiones_presencial'];
+							$activityAgreement->sesiones_virtual                 = $act_agreement['sesiones_virtual'];
+							$activityAgreement->resp_comprador_actividad         = $act_agreement['resp_actividad_acuerdo'] == 'resp_comprador_actividad' ? true : false;
+							$activityAgreement->resp_proveedor_actividad         = $act_agreement['resp_actividad_acuerdo'] == 'resp_proveedor_actividad' ? true : false;
+							$activityAgreement->fecha_inicial_actividad_acuerdo  = $act_agreement['fecha_inicial_actividad_acuerdo'];
+							$activityAgreement->fecha_final_actividad_acuerdo    = $act_agreement['fecha_final_actividad_acuerdo'];
+							$activityAgreement->save();
+
+							$arActivities[] = $activityAgreement->codigo_actividad_acuerdo;
+						}
+					}
+					$filteredAct = $arActivities->filter(function ($item) { return $item != NULL; });
+					// Set removed activity
+	                ActividadAcuerdo::whereNotIn('codigo_actividad_acuerdo', $filteredAct->all())->where('codigo_acuerdo_compra', $purchaseAgreement->codigo_acuerdo_compra )
+	                    ->update(['codigo_estado' => Estado::getState('removed')]);
+
+	                // User agreement
+					$users = collect($request->input('asesor_acuerdo'));
+					$arUsers = $users->pluck('codigo_usuario_acuerdo');
+					foreach ($users as $user_agreement) {
+
+						if(!isset($user_agreement['codigo_usuario_acuerdo'])){
+							// Insert User Agreement
+							$userAgreement = new UsuarioAcuerdo();
+							$userAgreement->codigo_acuerdo_compra    = $purchaseAgreement->codigo_acuerdo_compra;
+							$userAgreement->codigo_estado            = Estado::getState('active');
+							$userAgreement->nombre_usuario_acuerdo   = $user_agreement['nombre_usuario_acuerdo'];
+							$userAgreement->cargo_usuario_acuerdo    = $user_agreement['cargo_usuario_acuerdo'];
+							$userAgreement->correo_usuario_acuerdo   = $user_agreement['correo_usuario_acuerdo'];
+							$userAgreement->save();
+
+							$arUsers[] = $userAgreement->codigo_usuario_acuerdo;
+						}
+					}
+
+					$filteredUser = $arUsers->filter(function ($item) { return $item != NULL; });
+					// Set removed users
+	                UsuarioAcuerdo::whereNotIn('codigo_usuario_acuerdo', $filteredUser->all())->where('codigo_acuerdo_compra', $purchaseAgreement->codigo_acuerdo_compra )
+	                    ->update(['codigo_estado' => Estado::getState('removed')]);
+
+					// Deliverable agreement
+					$deliverables = collect($request->input('entregable_acuerdo'));
+					$ardeliverables = $deliverables->pluck('codigo_entregable_acuerdo');
+					foreach ($deliverables as $deliverable_agreement) {
+						if(!isset($deliverable_agreement['codigo_entregable_acuerdo'])){
+							// Insert Deliverable Agreement
+							$deliverableAgreement = new EntregableAcuerdo();
+							$deliverableAgreement->codigo_acuerdo_compra     = $purchaseAgreement->codigo_acuerdo_compra;
+							$deliverableAgreement->codigo_estado             = Estado::getState('active');
+							$deliverableAgreement->descripcion_entregable    = $deliverable_agreement['descripcion_entregable'];
+							$deliverableAgreement->save();
+
+							$ardeliverables[] = $deliverableAgreement->codigo_entregable_acuerdo;
+						}
+					}
+
+					$filteredDeliverable = $ardeliverables->filter(function ($item) { return $item != NULL; });
+					// Set removed users
+	                EntregableAcuerdo::whereNotIn('codigo_entregable_acuerdo', $filteredDeliverable->all())->where('codigo_acuerdo_compra', $purchaseAgreement->codigo_acuerdo_compra )
+	                    ->update(['codigo_estado' => Estado::getState('removed')]);
+				}else{
+					// Set state
+	                $purchaseAgreement->codigo_estado = Estado::getState('confirmed');
+					$purchaseAgreement->save();
+				}
 
                 // Commit Transaction
                 DB::commit();
                 return response()->json(['success' => true, 'message' => 'Cambiando estado', 'codigo_estado' => $purchaseAgreement->codigo_estado]);
             }catch(\Exception $e){
                 DB::rollback();
-                Log::error(sprintf('%s:%s', 'Cmbio de estado acuerdo compra', $e->getMessage()));
+                Log::error(sprintf('%s:%s', 'Cambio de estado acuerdo compra', $e->getMessage()));
                 return response()->json(['success' => false, 'errors' => 'Ocurrio un error al momento de cambiar el estado del acuerdo']);
             }
         }

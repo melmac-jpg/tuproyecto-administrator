@@ -1,0 +1,150 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+
+use App\Http\Requests;
+use DB, Log, TuProyecto;
+use App\Http\Controllers\Controller;
+use App\Models\Core\UsuarioAcuerdo, App\Models\Core\AcuerdoCompra, App\Models\Core\Estado;
+
+class UsuarioAcuerdoController extends Controller
+{
+    /**
+     * Display a listing of the resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function index()
+    {
+        //
+    }
+
+    /**
+     * Show the form for creating a new resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function create()
+    {
+        //
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Response
+     */
+    public function store(Request $request)
+    {
+		if($request->ajax()){
+			$user_agreement = $request->all();
+			DB::beginTransaction();
+            try {
+                // Decrypt src-params
+                list($codigo_acuerdo_compra) = TuProyecto::decryptSrcParams($user_agreement['codigo_acuerdo_compra']);
+                if(!$codigo_acuerdo_compra || !is_numeric($codigo_acuerdo_compra)) {
+                    DB::rollback();
+                    return response()->json(['success' => false, 'errors' => 'El código de acuerdo compra no es un número ']);
+                }
+
+                $purchaseAgreement = UsuarioAcuerdo::find($codigo_acuerdo_compra);
+                if(!$purchaseAgreement instanceof UsuarioAcuerdo) {
+                    DB::rollback();
+                    return response()->json(['success' => false, 'errors' => 'El código del acuerdo compra no se encuentra en el sistema ']);
+                }
+
+				// Insert User Agreement
+				$userAgreement = new UsuarioAcuerdo();
+				$userAgreement->codigo_acuerdo_compra    = $purchaseAgreement->codigo_acuerdo_compra;
+				$userAgreement->codigo_estado            = Estado::getState('active');
+				$userAgreement->nombre_usuario_acuerdo   = $user_agreement['nombre_usuario_acuerdo'];
+				$userAgreement->cargo_usuario_acuerdo    = $user_agreement['cargo_usuario_acuerdo'];
+				$userAgreement->correo_usuario_acuerdo   = $user_agreement['correo_usuario_acuerdo'];
+				$userAgreement->save();
+
+                // Commit Transaction
+                DB::commit();
+                return response()->json(['success' => true, 'message' => 'Se ha creado satisfactoriamente el asesor', 'codigo_usuario_acuerdo' => $userAgreement->codigo_usuario_acuerdo]);
+            }catch(\Exception $e){
+                DB::rollback();
+                Log::error(sprintf('%s:%s', 'Nueva actividad acuerdo', $e->getMessage()));
+                return response()->json(['success' => false, 'errors' => 'Ocurrio un error al momento de crear un asesor de acuerdo']);
+            }
+        }
+        abort(404);
+    }
+
+    /**
+     * Display the specified resource.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function show($id)
+    {
+        //
+    }
+
+    /**
+     * Show the form for editing the specified resource.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function edit($id)
+    {
+        //
+    }
+
+    /**
+     * Update the specified resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function update(Request $request, $id)
+    {
+		if($request->ajax()){
+
+			$usuarioacuerdo = UsuarioAcuerdo::find($id);
+			if(!$usuarioacuerdo instanceof UsuarioAcuerdo){
+				return response()->json(['success' => false, 'errors' => 'El código del acuerdo compra no se encuentra en el sistema ']);
+			}
+
+			$data = $request->all();
+
+			if ($usuarioacuerdo->isValid($data)) {
+				DB::beginTransaction();
+	            try {
+					$usuarioacuerdo->fill($data)->save();
+					// Commit Transaction
+					DB::commit();
+					return response()->json(['success' => true, 'message' => 'Usuario editado correctamente.']);
+
+				}catch(\Exception $e){
+					DB::rollback();
+					Log::error(sprintf('%s:%s', 'Edición cambio de usuario acuerdo', $e->getMessage()));
+					return response()->json(['success' => false, 'errors' => 'Ocurrio un error al momento de de editar el usuario']);
+				}
+			}
+			return response()->json(['success' => false, 'errors' => $usuarioacuerdo->errors]);
+		}
+		abort(404);
+
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function destroy($id)
+    {
+        //
+    }
+}

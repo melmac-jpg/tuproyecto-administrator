@@ -31,6 +31,8 @@ var app = app || {};
             this.wysiwygTrigger();
             this.autosizeTrigger();
             this.validateForm();
+			this.editingForm();
+
         },
 
         /**
@@ -147,8 +149,13 @@ var app = app || {};
             for (var selector in config){
                 $(selector).each(function(index, el) {
                     var $el = $(el);
-                    if( $el.data('daterangepicker') === undefined )
+                    if( $el.data('daterangepicker') === undefined ){
                         $el.daterangepicker(config[selector]);
+
+                        $el.on('apply.daterangepicker', function (ev, picker) {
+                            $el.parsley().validate();
+                        });
+                    }
                 });
             }
         },
@@ -304,7 +311,45 @@ var app = app || {};
 
             window.prettyPrint;
             prettyPrint();
-        }
+        },
+
+        /**
+		* functionality of editable form
+		*/
+		editingForm: function () {
+
+			$(document).on('click', '.editable-item .field-for-edit > p, .editable-item .field-for-edit .prepared-to-edit', function (event) {
+				event.preventDefault();
+
+				var $fieldEditing = $(event.currentTarget);
+				$fieldEditing.parents('.editable-item').addClass('editing');
+				$fieldEditing.parents('.editable-item').find('.edit-field-text').focus();
+			});
+
+            $(document).on('click', '.editable-item .edit-field-button', function(event) {
+				event.preventDefault();
+
+				var $fieldButton = $(event.currentTarget);
+				$fieldButton.parents('.editable-item').addClass('editing');
+				$fieldButton.parents('.editable-item').find('.edit-field-text').focus();
+			});
+
+			$(document).on('keydown', '.field-editing .edit-field-text', function(event) {
+
+				if (event.which === 27 || event.type == 'focusout' ) {
+
+					var $fieldOut = $(event.target);
+					$fieldOut.parents('.editable-item').removeClass('editing');
+				}
+			});
+
+			$(document).on('click', '.editable-item .close-editing', function (event) {
+				event.preventDefault();
+
+				var $fieldOut = $(event.currentTarget);
+				$fieldOut.parents('.editable-item').removeClass('editing');
+			});
+		},
     };
 
     // load plugin currency

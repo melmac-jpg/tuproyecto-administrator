@@ -2,6 +2,7 @@
 
 namespace App\Models\Core;
 
+use Validator;
 use Illuminate\Database\Eloquent\Model;
 
 class EntregableAcuerdo extends Model
@@ -16,6 +17,30 @@ class EntregableAcuerdo extends Model
 	protected $primaryKey = 'codigo_entregable_acuerdo';
 
 	public $timestamps = false;
+
+	/**
+     * The attributes that are mass assignable.
+     *
+     * @var array
+     */
+	protected $fillable = ['descripcion_entregable'];
+
+	/**
+	* Valid create agreement.
+	*/
+	public function isValid($data)
+	{
+		$rules = [
+			'descripcion_entregable' => 'required',
+		];
+
+		$validator = Validator::make($data, $rules);
+		if ($validator->passes()) {
+			return true;
+		}
+		$this->errors = $validator->errors();
+		return false;
+	}
 
 	public static function getDeliverableAttachment($agreement)
    	{

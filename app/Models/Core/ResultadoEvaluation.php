@@ -87,6 +87,7 @@ class ResultadoEvaluation extends Model
 		$object->codigo_evaluacion_emprendimiento = $result->codigo_evaluacion_emprendimiento;
 		$object->observaciones_registro_fase_usuario = $result->observaciones_registro_fase_usuario;
 		$object->documentado = $result->documentado;
+		$object->llaves_acceso = doubleval($result->valor_asignacion_rfu);
 
 		// Get Items Evatualition
 		$query = ItemEvaluacionEmprendimiento::query();
@@ -147,7 +148,6 @@ class ResultadoEvaluation extends Model
 		$object->experts = $experts;
 
 		$object->promedio_total = 0;
-		$object->llaves_acceso = 0;
 		$groupsItem = collect([]);
 		foreach ($groups as $group) {
 			$itemgroup = new \stdClass();
@@ -181,13 +181,6 @@ class ResultadoEvaluation extends Model
 				$itemt->codigo_usuario = $expert->codigo_usuario;
 				$itemt->valor_experto = sprintf('%s %s', GrupoItemEval::averageGroup($group, $result->codigo_usuario, $expert->codigo_usuario), '%');
 				$itemgroup->totales[] = $itemt;
-			}
-
-			// Llaves de acceso
-			if($promedio_grupo >= 70){
-				if( in_array($group->codigo_grupo_item_eval, [GrupoItemEval::getGroup('enterprising_team'), GrupoItemEval::getGroup('market'), GrupoItemEval::getGroup('product')]) ) {
-					$object->llaves_acceso += 20000000;
-				}
 			}
 
 			$itemgroup->items = [];
@@ -233,10 +226,7 @@ class ResultadoEvaluation extends Model
 			// Add itemgroup
 			$groupsItem[] = $itemgroup;
 		}
-		$object->llaves_acceso = round($object->promedio_total) >= 70 ? $object->llaves_acceso : 0;
 		$object->grupos = $groupsItem;
-		$object->llaves_acceso = $object->llaves_acceso;
-
 		return $object;
    	}
 
