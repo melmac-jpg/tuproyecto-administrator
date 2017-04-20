@@ -8,8 +8,6 @@ use Validator, Input, Auth, DB, Lang, App, URL, Request, Cache;
 
 use Tuproyecto;
 
-use App\Models\Core\Estado, App\Models\Core\GrupoItemEval, App\Models\Core\DetalleVoucher;
-
 use Illuminate\Support\Collection as Collection;
 
 use App\Models\Seguridad\Usuario;
@@ -76,7 +74,7 @@ class ResultadoEvaluation extends Model
 	*/
    	public static function buildResultEvaluation($result)
    	{
-		$object = new \stdClass();
+   		$object = new \stdClass();
 		$object->codigo_usuario = TuProyecto::encryptSrcParams([$result->codigo_usuario]);
         $object->codigo_registro_fase_usuario = TuProyecto::encryptSrcParams([$result->codigo_registro_fase_usuario]);
 		$object->nombre_usuario =  $result->nombre_usuario;
@@ -88,6 +86,14 @@ class ResultadoEvaluation extends Model
 		$object->observaciones_registro_fase_usuario = $result->observaciones_registro_fase_usuario;
 		$object->documentado = $result->documentado;
 		$object->llaves_acceso = doubleval($result->valor_asignacion_rfu);
+
+		$attachedrfu = AdjuntoRegistroFaseUsuario::join('core.adjunto', 'adjunto.codigo_adjunto', '=', 'adjunto_rfu.codigo_adjunto')->where('codigo_registro_fase_usuario', $result->codigo_registro_fase_usuario)->first();
+		if($attachedrfu instanceof AdjuntoRegistroFaseUsuario) {
+			$object->uuid = TuProyecto::encryptSrcParams([$attachedrfu->codigo_adjunto]);
+			$object->codigo_tipo_adjunto = $attachedrfu->codigo_tipo_adjunto;
+			$object->direccion_adjunto = $attachedrfu->direccion_adjunto;
+			$object->name = $attachedrfu->nombre_adjunto;
+		}
 
 		// Get Items Evatualition
 		$query = ItemEvaluacionEmprendimiento::query();
