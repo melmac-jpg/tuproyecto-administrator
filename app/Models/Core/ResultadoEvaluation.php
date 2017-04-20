@@ -88,12 +88,16 @@ class ResultadoEvaluation extends Model
 		$object->documentado = $result->documentado;
 		$object->llaves_acceso = doubleval($result->valor_asignacion_rfu);
 
+		$object->adjunto_carta_notificacion = null;
 		$attachedrfu = AdjuntoRegistroFaseUsuario::join('core.adjunto', 'adjunto.codigo_adjunto', '=', 'adjunto_rfu.codigo_adjunto')->where('codigo_registro_fase_usuario', $result->codigo_registro_fase_usuario)->first();
 		if($attachedrfu instanceof AdjuntoRegistroFaseUsuario) {
-			$object->uuid = TuProyecto::encryptSrcParams([$attachedrfu->codigo_adjunto]);
-			$object->codigo_tipo_adjunto = $attachedrfu->codigo_tipo_adjunto;
-			$object->direccion_adjunto = $attachedrfu->direccion_adjunto;
-			$object->name = $attachedrfu->nombre_adjunto;
+			$attached = new \stdClass();
+			$attached->uuid = TuProyecto::encryptSrcParams([$attachedrfu->codigo_adjunto]);
+			$attached->codigo_tipo_adjunto = $attachedrfu->codigo_tipo_adjunto;
+			$attached->direccion_adjunto = $attachedrfu->direccion_adjunto;
+			$attached->name = $attachedrfu->nombre_adjunto;
+
+			$object->adjunto_carta_notificacion = $attached;
 		}
 
 		// Get Items Evatualition
