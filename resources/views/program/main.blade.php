@@ -417,11 +417,11 @@
 		                	</div>
 		                </div>
 
-						<!-- div class="form-group">
+						<div class="form-group">
 							<div class="col-md-10 col-sm-12 col-xs-12 col-md-offset-1">
 								<div id="attach-file-program-documenter" class="uploader-attachments"></div>
 							</div>
-						</div -->
+						</div
 
 		                <div class="form-group">
 		                	<label class="control-label col-md-1" for=""></label>
