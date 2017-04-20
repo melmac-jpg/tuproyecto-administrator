@@ -2190,7 +2190,6 @@ app || (app = {});
         },
         idAttribute: 'codigo_registro_fase_usuario',
         defaults: {
-        	'access_key': false
         },
 
         /**
@@ -2207,7 +2206,7 @@ app || (app = {});
         * @param Object. modified attributes model
         */
         validate: function (attrs) {
-            
+
         }
     });
 
@@ -10093,7 +10092,6 @@ app || (app = {});
             //Init Attribute
             this.categoryProductsList = new app.CategoryProductsList();
             this.resultEvaluationList = new app.ResultEvaluationList();
-            this.voucherModel = new app.VoucherModel();
             var _this = this;
             this.render = _.wrap(this.render, function(render) {
 

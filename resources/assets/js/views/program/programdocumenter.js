@@ -34,7 +34,6 @@ app || (app = {});
             //Init Attribute
             this.categoryProductsList = new app.CategoryProductsList();
             this.resultEvaluationList = new app.ResultEvaluationList();
-            this.voucherModel = new app.VoucherModel();
             var _this = this;
             this.render = _.wrap(this.render, function(render) {
 

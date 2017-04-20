@@ -127,16 +127,6 @@ class ResultadoEvaluation extends Model
 		$query->where('registro_fase_usuario.codigo_usuario', $result->codigo_usuario);
 		$califications = $query->get();
 
-		$userEntity = Usuario::getUserByEntity($result->codigo_usuario);
-
-		$query = DetalleVoucher::query();
-		$query->select('codigo_voucher');
-		$query->where('detalle_voucher.codigo_usuario',  $userEntity->owner_id);
-		$query->where('detalle_voucher.codigo_voucher', '=', 'V20180213-1');
-		$detailvoucher = $query->first();
-
-		$object->access_key =  $detailvoucher instanceof DetalleVoucher ? true : false;
-
 		$query = AsignacionJurado::query();
 		$query->select('asignacion_jurado.codigo_usuario', 'usuario.nombre_usuario', 'fecha_resultado_evaluacion', 'hora_resultado_evaluacion');
 		$query->join('core.registro_fase_usuario', 'registro_fase_usuario.codigo_registro_fase_usuario', '=', 'asignacion_jurado.codigo_registro_fase_usuario');
