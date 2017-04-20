@@ -69,6 +69,7 @@ app || (app = {});
             // Initialize attributes
             this.$wrapperCategory = this.$('#categories-list-product');
             this.$wrapperResult = this.$('#result-list-evaluation');
+            this.$uploaderFile = this.$('#attach-file-program-documenter');
 
             // overwrite model id attribute
             if( this.model.changed.codigo_registro_fase_usuario !== undefined ) {
@@ -94,6 +95,7 @@ app || (app = {});
 
             this.ready();
             this.onValidCheck();
+            this.renderUploaderFile();
         },
 
         /**
@@ -180,7 +182,109 @@ app || (app = {});
                 }
             });
 
-        }
+        },
+
+        // ==============================================
+		//           start attachment uploader
+		// ==============================================
+		/**
+		* render files uploader
+		*/
+		renderUploaderFile: function () {
+
+			var _this = this;
+			this.$uploaderFile.fineUploader({
+				debug: false,
+				template: 'qq-attachments-template',
+				// session: {
+				// 	endpoint: window.Misc.urlFull(Route.route('adjunto.encuesta.index')),
+				// 	params: {
+				// 		'codigo_encuesta': this.parameters['codigo_encuesta'],
+				// 		'codigo_pregunta_encuesta': _this.model.get('codigo_pregunta_encuesta')
+				// 	},
+				// 	refreshOnRequest: false
+				// },
+				request: {
+					inputName: 'file',
+					endpoint: window.Misc.urlFull(Route.route('adjunto.encuesta.index')),
+					customHeaders: {
+						'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+						'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
+					},
+					params: {
+						'_token': $('meta[name="csrf-token"]').attr('content')
+					}
+				},
+				deleteFile: {
+					enabled: false,
+					endpoint: window.Misc.urlFull(Route.route('adjunto.encuesta.index')),
+					customHeaders: {
+						'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+						'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
+					},
+					params: {
+						'_token': $('meta[name="csrf-token"]').attr('content'),
+						'codigo_encuesta': this.parameters['codigo_encuesta'],
+						'codigo_pregunta_encuesta': _this.model.get('codigo_pregunta_encuesta')
+					},
+					forceConfirm: true
+				},
+				// form: {
+				//     element: 'form-survey-base',
+				//     interceptSubmit: false
+				// },
+				thumbnails: {
+					placeholders: {
+						waitingPath: window.Misc.urlFull('img/waiting-generic.png'),
+						notAvailablePath: window.Misc.urlFull('img/not_available-generic.png')
+					}
+				},
+				autoUpload: true,
+				multiple: false,
+				validation: {
+					allowedExtensions: ['pdf'],
+					itemLimit: 0,
+					stopOnFirstInvalidFile: false,
+					sizeLimit: (8 * 1024) * 1024 // 50 kB = 50 * 1024 bytes
+				},
+				// Events handlers
+				callbacks: {
+					// onSubmitted: _this.onReadyFile,
+					// onComplete: _this.onCompleteLoadFile,
+					// onSessionRequestComplete: _this.onCompleteFetchFiles
+				},
+				dragAndDrop: {
+					extraDropzones: []
+				},
+				showMessage: function (message) {
+					return alertify.alert(message);
+				},
+				showConfirm: function (message) {
+					var promise = new qq.Promise();
+
+					alertify.confirm(message, function(result) {
+						if (result) {
+							return promise.success(result);
+						} else {
+							return promise.failure();
+						}
+					});
+					return promise;
+				},
+				showPrompt: function (message, defaultValue) {
+					var promise = new qq.Promise();
+
+					alertify.prompt(message, function(result, inStr) {
+						if (result) {
+							return promise.success(inStr);
+						} else {
+							return promise.failure(inStr);
+						}
+					}, defaultValue);
+					return promise;
+				}
+			});
+		}
    });
 
 })(jQuery, this, this.document);
