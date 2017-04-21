@@ -135,16 +135,17 @@ class ActividadAcuerdoController extends Controller
 				return response()->json(['success' => false, 'errors' => 'El código del acuerdo compra no se encuentra en el sistema ']);
 			}
 
+			if( !empty($data['resp_actividad_acuerdo']) ){
+				$data['resp_comprador_actividad'] = ( $data['resp_actividad_acuerdo'] == 'resp_comprador_actividad' ) ? true : false;
+
+				$data['resp_proveedor_actividad'] = ($data['resp_actividad_acuerdo'] == 'resp_proveedor_actividad') ? true : false;
+			}
+
 			if ($actividadacuerdo->isValid($data)) {
 				DB::beginTransaction();
 	            try {
 					$actividadacuerdo->fill($data);
 
-					if( !empty($data['resp_actividad_acuerdo']) ){
-						$actividadacuerdo->resp_comprador_actividad = ( $data['resp_actividad_acuerdo'] == 'resp_comprador_actividad' ) ? true : false;
-
-						$actividadacuerdo->resp_proveedor_actividad = ($data['resp_actividad_acuerdo'] == 'resp_proveedor_actividad') ? true : false;
-					}
 
 					$actividadacuerdo->save();
 
@@ -206,6 +207,6 @@ class ActividadAcuerdoController extends Controller
 		$purchaseAgreement->codigo_estado = Estado::getState('correction');
 		$purchaseAgreement->save();
 
-		return response()->json(['success' => true, 'message' => 'Actividad eliminada satisfactoriamente.', 'codigo_actividad_acuerdo' => $activityAgreement->codigo_actividad_acuerdo, 'codigo_acuerdo_compra' => $purchaseAgreement->codigo_acuerdo_compra, 'codigo_estado_compra' => $purchaseAgreement->codigo_estado]);
+		return response()->json(['success' => true, 'message' => 'Actividad eliminada satisfactoriamente.', 'codigo_actividad_acuerdo' => $actividadacuerdo->codigo_actividad_acuerdo, 'codigo_acuerdo_compra' => $purchaseAgreement->codigo_acuerdo_compra, 'codigo_estado_compra' => $purchaseAgreement->codigo_estado]);
     }
 }

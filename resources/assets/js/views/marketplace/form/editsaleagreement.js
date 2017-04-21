@@ -15,14 +15,14 @@ app || (app = {});
 		template: _.template( ($('#marketplace-form-agreement-tpl').html() || '') ),
 		templateActionsBtn: _.template( ($('#btn-actions-agreement-purchase-tpl').html() || '') ),
 		events: {
-			'click #add-agreement-activity'      : 'onAddActivity',
-			'click #add-agreement-adviser'       : 'onAddAdviser',
-			'click #add-agreement-deliverable'   : 'onAddDeliverable',
-			'click #enviar-revision'             : 'onSendReviewAgreement',
-			'click #confirmar'                   : 'onConfirmAgreement',
-			'click #confirm-sale-agreement'      : 'onConfirm',
-            'change #descripcionagreement'       : 'onChangeField',
-            'change #resultadosagreement'        : 'onChangeField'
+			'click #add-agreement-activity'         : 'onAddActivity',
+			'click #add-agreement-adviser'          : 'onAddAdviser',
+			'click #add-agreement-deliverable'      : 'onAddDeliverable',
+			'click #enviar-revision'                : 'onSendReviewAgreement',
+			'click #confirmar'                      : 'onConfirmAgreement',
+			'click #confirm-sale-agreement'         : 'onConfirm',
+            'change #descripcionagreement'          : 'onChangeField',
+            'change #resultadosagreement'           : 'onChangeField',
         },
         parameters: {
            sale: null,
@@ -62,6 +62,9 @@ app || (app = {});
                 'speedOpen': 500,
                 'speedClose': 500
             };
+
+            //Init Attribute
+            this.discussionList = new app.DiscussionSaleAgreementList();
 
             var _this = this;
 			this.render = _.wrap(this.render, function(render) {
@@ -107,11 +110,25 @@ app || (app = {});
         	this.$el.html( this.template(attributes) );
 
         	// Reference to elements
-        	this.$formCreate = this.$('#form-edit-sale-agreement');
-        	this.$wrapperActivities = this.$('#sale-agreement-activities');
-        	this.$wrapperAdvisors = this.$('#sale-agreement-advisors');
-        	this.$wrapperDeliverables = this.$('#sale-agreement-deliverables');
-            this.$actionsBtnWrap = this.$('#btn-actions-agreement-purchase');
+        	this.$formCreate           = this.$('#form-edit-sale-agreement');
+        	this.$wrapperActivities    = this.$('#sale-agreement-activities');
+        	this.$wrapperAdvisors      = this.$('#sale-agreement-advisors');
+        	this.$wrapperDeliverables  = this.$('#sale-agreement-deliverables');
+            this.$actionsBtnWrap       = this.$('#btn-actions-agreement-purchase');
+            this.$formDiscussion       = this.$('#form-discussion-sale-greement');
+            this.$wrapperDiscussion    = this.$('#wrapper-sale-agreement-discussion');
+
+            // reference to views
+            this.discussionListView = new app.DiscussionListView({
+                el: this.$wrapperDiscussion,
+                collection: this.discussionList,
+                parameters: {
+                    formDiscussion: this.$formDiscussion,
+                    dataFilter: {
+                        'codigo_acuerdo_compra' : this.model.get('codigo_acuerdo_compra')
+                    }
+                }
+            });
 
             // render actions buttons
             this.renderActionsBtn();
@@ -520,6 +537,17 @@ app || (app = {});
             this.model.save(storeData, {patch: true, wait:true});
 
             this.$actionsBtnWrap.html( this.templateActionsBtn(attributes) );
+        },
+
+        /**
+        * submit new discussion
+        */
+        onSubmitDiscussion: function(e){
+            e.preventDefault();
+
+            var data = window.Misc.formToJson(this.$formDiscussion);
+            console.log(data)
+
         }
 	});
 
