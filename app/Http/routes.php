@@ -84,6 +84,14 @@ Route::group(['middleware' => 'auth'], function()
 	});
 
 	/*
+	| Prefix Attached
+	*/
+	Route::group(['prefix' => 'adjunto'], function()
+	{
+		Route::resource('documentador', 'AdjuntoDocumentadorController', ['only' => ['index', 'store']]);
+	});
+
+	/*
 	| Prefix marketplace
 	*/
 	Route::group(['prefix' => 'marketplace'], function()
@@ -110,7 +118,7 @@ Route::group(['middleware' => 'auth'], function()
 		Route::resource('compra', 'CompraController', ['only' => ['index', 'show', 'store']]);
 		Route::get('exportar', ['as' => 'marketplace.exportar', 'uses' => 'ProductoController@exportar']);
 
-		Route::resource('asignaciones', 'AsignacionMarketplaceController', ['only' => ['index', 'show', 'store', 'update', 'destroy']]);
+		Route::resource('asignaciones', 'AsignacionMarketplaceController', ['only' => ['index', 'show', 'store', 'destroy']]);
 	});
 	Route::resource('marketplace', 'ProductoController', ['only' => ['index', 'update']]);
 

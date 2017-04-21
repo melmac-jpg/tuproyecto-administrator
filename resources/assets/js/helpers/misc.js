@@ -1403,12 +1403,12 @@
             });
 
             return list;
-        },
+        }
 
         /**
         * Display the DataTables interface in Spanish
         */
-        dataTableES: function(){
+        ,   dataTableES: function (){
             return {
                 "sProcessing":     "<div class=\"overlay\"><i class=\"fa fa-refresh fa-spin\"></i></div>",
                 "sLengthMenu":     "Mostrar _MENU_ registros",
@@ -1433,6 +1433,134 @@
                     "sSortDescending": ": Activar para ordenar la columna de manera descendente"
                 }
             }
+        }
+        /**
+        * alert dialog
+        * @param options Object
+        */
+        ,   alertDialog: function (options) {
+            options || (options = {});
+
+            var defaults = {
+                title: false,
+                text: ''
+            };
+            var settings = $.extend({}, defaults, options);
+
+            new PNotify({
+                title: settings.title,
+                text: settings.text,
+                icon: 'glyphicon glyphicon-info-sign',
+                hide: false,
+                type: 'info',
+                confirm: {
+                    confirm: true,
+                    buttons: [{
+                        text: 'Ok',
+                        addClass: 'btn-default',
+                        click: function(notice) {
+                            notice.remove();
+                        }
+                    },
+                    null]
+                },
+                buttons: {
+                    closer: false,
+                    sticker: false
+                },
+                history: {
+                    history: false
+                },
+                addclass: 'stack-modal',
+                styling: 'bootstrap3',
+                stack: {'dir1': 'down', 'dir2': 'right', 'modal': false, 'overlay_close': true}
+            });
+        }
+
+        /**
+        * confirm dialog
+        * @param options Object
+        */
+        ,   confirmDialog: function (options) {
+            options || (options = {});
+
+            var defaults = {
+                title: false,
+                text: '',
+                onConfirm: function () {},
+                onCancel: function () {}
+            };
+            var settings = $.extend({}, defaults, options);
+
+            (new PNotify({
+                title: settings.title,
+                text: settings.text,
+                icon: 'glyphicon glyphicon-question-sign',
+                hide: false,
+                type: 'info',
+                confirm: {
+                    confirm: true
+                },
+                buttons: {
+                    closer: false,
+                    sticker: false
+                },
+                history: {
+                    history: false
+                },
+                addclass: 'stack-modal',
+                styling: 'bootstrap3',
+                stack: {'dir1': 'down', 'dir2': 'right', 'modal': false, 'overlay_close': true}
+
+            })).get().on('pnotify.confirm', function(notice) {
+                settings.onConfirm.call(null, notice, true);
+            }).on('pnotify.cancel', function(notice) {
+                settings.onCancel.call(null, notice, false);
+            });
+        }
+
+        /**
+        * prompt dialog
+        * @param options Object
+        */
+        ,   promptDialog: function (options) {
+            options || (options = {});
+
+            var defaults = {
+                title: false,
+                text: '',
+                prompt_default: '',
+                onConfirm: function () {},
+                onCancel: function () {}
+            };
+            var settings = $.extend({}, defaults, options);
+
+            (new PNotify({
+                title: settings.title,
+                text: settings.text,
+                icon: 'glyphicon glyphicon-question-sign',
+                hide: false,
+                type: 'info',
+                confirm: {
+                    prompt: true,
+                    prompt_default: settings.prompt_default
+                },
+                buttons: {
+                    closer: false,
+                    sticker: false
+                },
+                history: {
+                    history: false
+                },
+                addclass: 'stack-modal',
+                styling: 'bootstrap3',
+                stack: {'dir1': 'down', 'dir2': 'right', 'modal': false, 'overlay_close': true}
+
+            })).get().on('pnotify.confirm', function(e, notice, val) {
+                settings.onConfirm.call(null, notice, val)
+            }).on('pnotify.cancel', function(e, notice) {
+                settings.onCancel.call(null, notice);
+            });
         }
     };
 

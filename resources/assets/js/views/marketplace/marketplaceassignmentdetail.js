@@ -10,16 +10,13 @@ app || (app = {});
 (function ($, window, document, undefined) {
 
     app.MarketplaceAssignmentDetailView = Backbone.View.extend({
-
         el: '#marketplace-assignment-content',
-        template: _.template( ($('#assigment-detail-tpl').html() || '') ),
         events: {
-            // 'submit #form-assignment-list-jury': 'onAddJury',
+            'submit #form-assignment-marketplace-member': 'onAddAssignment',
             'focusout #email': 'onValidateEmail'
         },
         parameters: {
-            dataFilter: {},
-            tab: 'general'
+            codigo_registro_fase: null
         },
 
         /**
@@ -34,7 +31,7 @@ app || (app = {});
 
             //Init Attribute
             this.emailOld = '';
-            // this.assignmentList = new app.AssignmentList();
+            this.assignmentList = new app.MarketplaceAssignmentList();
             this.configAlert = {
                 'wrapper': '#main-wrap',
                 'closeTime': 15000,
@@ -69,23 +66,21 @@ app || (app = {});
         */
         render: function() {
 
-            var attributes = this.model.toJSON();
-            attributes.dataFilter = this.parameters['dataFilter'];
-            this.$el.html( this.template(attributes) );
-
-            this.$("#error-email").css('display', 'none');
+            // var attributes = this.model.toJSON();
+            // attributes.dataFilter = this.parameters['dataFilter'];
+            // this.$el.html( this.template(attributes) );
 
             // Initialize attributes
-            this.$wrapperJury = this.$('#wrapper-assignment-jury');
-            this.$formJury = this.$('#form-assignment-list-jury');
+            this.$wrapperAssignments = this.$('#data-marketplace-assignments-members');
+            this.$formAssignment = this.$('#form-assignment-marketplace-member');
             this.$fldEmail = this.$('#email');
 
             // overwrite model id attribute
-            if( this.model.changed.codigo_usuario !== undefined ) {
-                // Overwrite id attribute of the model
-                this.model.idAttribute = 'codigo_usuario';
-                this.model.set({'codigo_usuario': this.model.get('codigo_usuario')},{'silent':true});
-            }
+            // if( this.model.changed.codigo_usuario !== undefined ) {
+            //     // Overwrite id attribute of the model
+            //     this.model.idAttribute = 'codigo_usuario';
+            //     this.model.set({'codigo_usuario': this.model.get('codigo_usuario')},{'silent':true});
+            // }
             this.referenceViews();
         },
 
@@ -111,11 +106,6 @@ app || (app = {});
             var _this = this;
 
             // reload plugins
-            if(typeof window.initComponent.select2Trigger == 'function' )
-                window.initComponent.select2Trigger();
-
-            if( typeof(window.initComponent.datepickerTrigger) == 'function')
-                window.initComponent.datepickerTrigger();
 
             // input mask
             this.$(":input").inputmask();
@@ -125,18 +115,16 @@ app || (app = {});
         * reference to views
         */
         referenceViews: function () {
-            // instance of jury assignment view
-            this.assignmentJuryListView = new app.AssignmentJuryListView({
-                el: this.$wrapperJury,
+            // instance of member assignment view
+            this.assignmentListView = new app.MarketplaceAssignmentListView({
+                el: this.$wrapperAssignments,
                 collection: this.assignmentList,
                 parameters: {
-                    asignacion_especialidad: this.model.get('asignacion_especialidad'),
-                    codigo_registro_fase_usuario: this.model.get('codigo_registro_fase_usuario')
+                    codigo_registro_fase: this.parameters['codigo_registro_fase']
                 }
             });
-
-            this.assignmentJuryListView.render();
-            this.assignmentList.fetch({ data: {'register':this.model.get('codigo_registro_fase_usuario')}, reset:true });
+            this.assignmentListView.render();
+            this.assignmentList.fetch({reset:true});
         },
 
         /**
@@ -160,7 +148,7 @@ app || (app = {});
         /**
         * add jury to the assignment evaluation
         */
-        onAddJury: function (e) {
+        onAddAssignment: function (e) {
             e.preventDefault();
 
             // evaluate the form using generic validaing
@@ -169,7 +157,9 @@ app || (app = {});
 
             // validate email exits
             $.when( this.onValidateEmail() ).done(function (resp) {
-                var data = window.Misc.formToJson(e.target);
+                var data = {};
+                // var data = window.Misc.formToJson(e.target);
+                data['codigo_usuario'] = resp.codigo_usuario;
 
                 if(resp.success) this.assignmentList.trigger('store', data, $(e.target));
             }.bind(this));
@@ -190,7 +180,7 @@ app || (app = {});
             return this.validateEmail(sendData, function (respState, respAlert, resp) {
 
                 window.Misc.removeSpinner({
-                    'wrap': _this.$formJury,
+                    'wrap': _this.$formAssignment,
                     'direct': true
                 });
 
@@ -206,7 +196,8 @@ app || (app = {});
 
         /**
         * validate E-mail of the team project
-        * @param String email
+        * @param sendData Object, email
+        * @param callback Function
         * @return Array | [Boolean, Object]
         */
         validateEmail: function (sendData, callback) {
@@ -223,7 +214,7 @@ app || (app = {});
 
             if( window.Misc.isEmail(_data['email']) ) {
 
-                window.Misc.setSpinner(_this.$formJury);
+                window.Misc.setSpinner(_this.$formAssignment);
                 return $.get(document.url + Route.route('usuario.valid.email'), _data, function (resp) {
 
                     if( resp.success !== undefined ) {

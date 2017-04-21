@@ -8,71 +8,99 @@ use DB, Auth, Input, Validator;
 
 use TuProyecto, Datatables;
 
-use App\Models\Seguridad\Usuario;
+use App\Models\Seguridad\Usuario, App\Models\Param\Documento;
 
 class CartaCompromisoCompra extends Model
 {
-    /**
+	/**
 	 * The database table used by the model.
 	 *
 	 * @var string
 	 */
-    protected $table = 'core.carta_compormiso_compra';
+	protected $table = 'core.carta_compormiso_compra';
 
-   	protected $primaryKey = 'codigo_carta_compormiso_compra';
+	protected $primaryKey = 'codigo_carta_compormiso_compra';
 
 	public $timestamps = false;
 
 
 	public static function getRegisterCommitment($registro)
-    {
-        $query = RegistroFaseUsuario::query();
-        $query->select('registro_fase_usuario.codigo_registro_fase_usuario','registro_fase_usuario.codigo_usuario','fase.codigo_evaluacion_emprendimiento',
-            DB::raw("(CASE usuario.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN usuario.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '') ELSE usuario.nombre_usuario END) as nombre_usuario"),'convocatoria.codigo_convocatoria','observaciones_registro_fase_usuario',
-            'nombre_representante_legal', 'apellidos_representante_legal', 'identificacion_rep_legal', 'ciudad_expedicion_id_rep_legal', 'ciudad_empresa', 'nit_empresa', 'codigo_carta_compormiso_compra', 'carta_compormiso_compra.codigo_estado', 'identificacion_usuario', 'usuario.tipo_usuario'
-        );
-        $query->join('core.fase', 'fase.codigo_fase', '=', 'registro_fase_usuario.codigo_fase');
-        // User Program
-        $query->join('seguridad.usuario', 'registro_fase_usuario.codigo_usuario', '=', 'usuario.codigo_usuario');
-        $query->leftJoin('core.persona', 'usuario.codigo_usuario', '=', 'persona.codigo_usuario');
-        $query->join('core.convocatoria', 'fase.codigo_convocatoria', '=', 'convocatoria.codigo_convocatoria');
-        $query->join('core.convocatoria_institucion', function($join) {
-            $join->on('convocatoria.codigo_convocatoria', '=', 'convocatoria_institucion.codigo_convocatoria')
-                ->where('convocatoria_institucion.codigo_institucion', '=', session('institution')->codigo_institucion)
-                ->where('convocatoria_institucion.codigo_estado', '=', Estado::getState('active'));
-        });
+	{
+		$query = RegistroFaseUsuario::query();
+		$query->select('registro_fase_usuario.codigo_registro_fase_usuario','registro_fase_usuario.codigo_usuario','fase.codigo_evaluacion_emprendimiento', 'nombre_usuario', 'convocatoria.codigo_convocatoria','observaciones_registro_fase_usuario',
+			'nombre_representante_legal', 'apellidos_representante_legal', 'identificacion_rep_legal', 'ciudad_expedicion_id_rep_legal', 'ciudad_empresa', 'nit_empresa', 'codigo_carta_compormiso_compra', 'carta_compormiso_compra.codigo_estado', 'identificacion_usuario', 'codigo_clase_emprendimiento'
+		);
+		$query->join('core.fase', 'fase.codigo_fase', '=', 'registro_fase_usuario.codigo_fase');
+		$query->join('seguridad.usuario', 'registro_fase_usuario.codigo_usuario', '=', 'usuario.codigo_usuario');
+		$query->join('core.entidad', 'entidad.codigo_usuario', '=', 'usuario.codigo_usuario');
+		$query->join('core.clase_emprendimiento_insti', 'clase_emprendimiento_insti.codigo_clase_empre_insti', '=', 'entidad.codigo_clase_empre_insti');
 
-        $query->leftJoin('core.carta_compormiso_compra', 'registro_fase_usuario.codigo_registro_fase_usuario', '=', 'carta_compormiso_compra.codigo_registro_fase_usuario');
+		// User Program
+		$query->join('core.convocatoria', 'fase.codigo_convocatoria', '=', 'convocatoria.codigo_convocatoria');
+		$query->join('core.convocatoria_institucion', function($join) {
+			$join->on('convocatoria.codigo_convocatoria', '=', 'convocatoria_institucion.codigo_convocatoria')
+				->where('convocatoria_institucion.codigo_institucion', '=', session('institution')->codigo_institucion)
+				->where('convocatoria_institucion.codigo_estado', '=', Estado::getState('active'));
+		});
 
-        $query-> where('registro_fase_usuario.codigo_registro_fase_usuario', $registro);
-        $query-> where('convocatoria.codigo_estado', Estado::getState('active'));
-        return  $query->first();
-    }
+		$query->leftJoin('core.carta_compormiso_compra', 'registro_fase_usuario.codigo_registro_fase_usuario', '=', 'carta_compormiso_compra.codigo_registro_fase_usuario');
 
+		$query-> where('registro_fase_usuario.codigo_registro_fase_usuario', $registro);
+		$query-> where('convocatoria.codigo_estado', Estado::getState('active'));
+		return  $query->first();
+	}
+
+	public static function getDocuments($codigo_usuario, $carta_compormiso_compra = null)
+	{
+		$query = Documento::query();
+		$query->select('documento.codigo_documento', 'nombre_adjunto', 'direccion_adjunto', 'nombre_documento', DB::raw("(fecha_adjunto_usuario || ' ' || hora_adjunto_usuario) as fecha_adjunto"), ($carta_compormiso_compra != null ? DB::raw('(CASE WHEN carta_institucion_doc.codigo_carta_compormiso_compra IS NULL THEN false ELSE true END) as check') : DB::raw("false as check")));
+
+		$query->join('param.institucion_documento', 'institucion_documento.codigo_documento', '=', 'documento.codigo_documento');
+		$query->leftJoin('core.adjunto_usuario', function($join) use($codigo_usuario) {
+			$join->on('adjunto_usuario.codigo_documento', '=', 'documento.codigo_documento')
+				->where('adjunto_usuario.codigo_institucion', '=', session('institution')->codigo_institucion)
+				->where('adjunto_usuario.codigo_usuario', '=', $codigo_usuario);
+		});
+		$query->leftJoin('core.adjunto', 'adjunto.codigo_adjunto', '=', 'adjunto_usuario.codigo_adjunto');
+
+		if(!is_null($carta_compormiso_compra)) {
+			$query->leftJoin('core.carta_institucion_doc', function($join) use($carta_compormiso_compra) {
+			    $join->on('carta_institucion_doc.codigo_documento', '=', 'documento.codigo_documento')
+			        ->where('carta_institucion_doc.codigo_estado', '=', Estado::getState('active'))
+			        ->where('carta_institucion_doc.codigo_institucion', '=', session('institution')->codigo_institucion)
+			        ->where('carta_institucion_doc.codigo_carta_compormiso_compra', '=', $carta_compormiso_compra);
+			});
+		}
+
+		$query->where('institucion_documento.codigo_institucion', session('institution')->codigo_institucion);
+		$query->where('institucion_documento.clasificacion_documento_institucion', Documento::getClass('entity'));
+		return $query->get();
+	}
 
 	/**
-    * Build Commitment Purchase.
-    */
-    public static function buildCommitmentPurchase($partcipant)
-    {
-        $object = new \stdClass();
-        $object->codigo_usuario = TuProyecto::encryptSrcParams([$partcipant->codigo_usuario]);
-        $object->codigo_registro_fase_usuario = TuProyecto::encryptSrcParams([$partcipant->codigo_registro_fase_usuario]);
-        $object->nombre_usuario = $partcipant->nombre_usuario;
-        $object->codigo_convocatoria = $partcipant->codigo_convocatoria;
-        $object->nombre_representante_legal = $partcipant->nombre_representante_legal;
-        $object->apellidos_representante_legal = $partcipant->apellidos_representante_legal;
-        $object->identificacion_rep_legal = $partcipant->identificacion_rep_legal;
-        $object->ciudad_expedicion_id_rep_legal = $partcipant->ciudad_expedicion_id_rep_legal;
-        $object->ciudad_empresa = $partcipant->ciudad_empresa;
-        $object->nit_empresa = $partcipant->nit_empresa;
-        $object->codigo_carta_compormiso_compra = $partcipant->codigo_carta_compormiso_compra;
-        $object->codigo_estado = $partcipant->codigo_estado;
-        $object->identificacion_usuario = $partcipant->identificacion_usuario;
-        $object->tipo_usuario = $partcipant->tipo_usuario;
-        // $object->tipo_usuario = 1;
+	* Build Commitment Purchase.
+	*/
+	public static function buildCommitmentPurchase($partcipant)
+	{
+		$object = new \stdClass();
+		$object->codigo_usuario = TuProyecto::encryptSrcParams([$partcipant->codigo_usuario]);
+		$object->codigo_registro_fase_usuario = TuProyecto::encryptSrcParams([$partcipant->codigo_registro_fase_usuario]);
+		$object->nombre_usuario = $partcipant->nombre_usuario;
+		$object->codigo_convocatoria = $partcipant->codigo_convocatoria;
+		$object->nombre_representante_legal = $partcipant->nombre_representante_legal;
+		$object->apellidos_representante_legal = $partcipant->apellidos_representante_legal;
+		$object->identificacion_rep_legal = $partcipant->identificacion_rep_legal;
+		$object->ciudad_expedicion_id_rep_legal = $partcipant->ciudad_expedicion_id_rep_legal;
+		$object->ciudad_empresa = $partcipant->ciudad_empresa;
+		$object->nit_empresa = $partcipant->nit_empresa;
+		$object->codigo_carta_compormiso_compra = $partcipant->codigo_carta_compormiso_compra;
+		$object->codigo_estado = $partcipant->codigo_estado;
+		$object->identificacion_usuario = $partcipant->identificacion_usuario;
+		$object->codigo_clase_emprendimiento = $partcipant->codigo_clase_emprendimiento;
 
-        return $object;
-    }
+		// Documents
+		$object->documents = self::getDocuments($partcipant->codigo_usuario, $partcipant->codigo_carta_compormiso_compra);
 
+		return $object;
+	}
 }

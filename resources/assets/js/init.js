@@ -30,9 +30,9 @@ var app = app || {};
             this.datepickerTrigger();
             this.wysiwygTrigger();
             this.autosizeTrigger();
+            this.icheckTrigger();
             this.validateForm();
-			this.editingForm();
-
+            this.editingForm();
         },
 
         /**
@@ -40,6 +40,16 @@ var app = app || {};
         */
         initApp: function () {
             window.app.AppRouter.start();
+        },
+
+        /**
+        * icheck trigger plugin
+        */
+        icheckTrigger: function () {
+            $('input.flat').iCheck({
+                checkboxClass: 'icheckbox_flat-green',
+                radioClass: 'iradio_flat-green'
+            });
         },
 
         /**
