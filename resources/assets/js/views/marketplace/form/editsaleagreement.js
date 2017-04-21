@@ -500,6 +500,9 @@ app || (app = {});
             }
         },
 
+        /**
+        * change text fields
+        */
         onChangeField: function(e) {
             e.preventDefault();
             var attributes = this.model.toJSON();
