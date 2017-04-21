@@ -1004,6 +1004,7 @@
                 options || (options = {});
 
                 var defaults = {
+                    'title': false,
                     'text': '',
                     'wrapper': 'body',
                     'type': '',
@@ -1015,34 +1016,16 @@
 
                 settings = $.extend({}, defaults, options);
 
-                var $alertBox = $( '.validation-errors' ),
-                    contentHtml = '<i class="fa fa-exclamation-triangle"></i> <span>'+ settings.text +'</span>';
-
-                $alertBox.attr( {'class': 'alert-box-tp alert alert-warning ', 'tabindex':0, 'data-alert':''} )
-                         .css( {'display': 'none'} )
-                         .addClass( settings.type);
-
-                if( settings.close ) contentHtml += '<a href="#" class="close">&times;</a>';
-
-                $alertBox.html( contentHtml );
-
-                //comprobar si ya existe la alerta en el elemento wrapper
-                if( $( settings.wrapper ).find('> .alert-box-tp').length ){
-                    $alertBox = $( settings.wrapper ).find( '> .alert-box-tp' );
-                    $alertBox.find( '> span' ).html( settings.text )
-                             .end()
-                             .addClass( settings.type )
-                             .slideDown( settings.speedOpen );
-                } else{
-                    $( settings.wrapper ).prepend( $alertBox );
-                    $alertBox.slideDown( settings.speedOpen );
-                }
-
-                if( settings.closeTime > 0 && $.isNumeric(settings.closeTime) ){
-                    $alertBox.delay( settings.closeTime ).slideUp( settings.speedClose );
-                }
-
-                // $alertBox.foundation('alert', 'reflow');
+                new PNotify({
+                    title: settings.title,
+                    text: settings.text,
+                    type: settings.type,
+                    hide: settings.close,
+                    styling: 'bootstrap3',
+                    onShow: function (e, notice) {
+                        setTimeout(notice.remove, settings.closeTime);
+                    }
+                });
         }
 
         /**

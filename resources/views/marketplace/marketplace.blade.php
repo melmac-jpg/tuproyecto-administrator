@@ -8,7 +8,13 @@
 		</section>
 
 		{{-- Confirm edit agreement --}}
-		<script type="text/template" id="edit-agreement-confirm-tpl">
+		<script type="text/template" id="confirm-agreement-confirm-tpl">
+			<p>¿Estas seguro que deseas confirmar éste acuerdo?</p>
+		</script>
+
+		{{-- Confirm send review agreement --}}
+		<script type="text/template" id="send-review-agreement-confirm-tpl">
+			<p>Se enviará un correo para la revisión de los ajustes realizados</p>
 			<p>¿Estas seguro que deseas realizar éstos cambios?</p>
 		</script>
 

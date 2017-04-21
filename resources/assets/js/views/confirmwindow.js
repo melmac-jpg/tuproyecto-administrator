@@ -49,11 +49,12 @@ app || (app = {});
             if( this.modal instanceof Backbone.Model ) _.extend(attributes, this.modal.toJSON(), this.parameters.dataFilter);
 
             // delegate events
-            this.stopListening();
-            this.undelegateEvents();
-            this.delegateEvents({
-                'click .confirm-action': 'onConfirm'
-            });
+			this.stopListening();
+			this.undelegateEvents();
+			this.$el.off('click');
+			this.delegateEvents({
+				'click .confirm-action': 'onConfirm'
+			});
 
             // Change modal title and content
             this.$el.find('.content-modal').html( this.parameters.template );
@@ -75,7 +76,7 @@ app || (app = {});
             this.$el.modal('hide');
 
             if( typeof this.parameters.onConfirm == 'function' ) {
-                this.parameters.onConfirm.call(null, this.parameters.dataFilter );
+                this.parameters.onConfirm.call(this, this.parameters.dataFilter );
             }else {
                 this.model.destroy({
                     processData: true,
@@ -108,10 +109,10 @@ app || (app = {});
                         _.extend( _this.configAlert, config );
 
                         if( resp.success ){
-                            if( typeof _this.parameters.callBack == 'function' ) _this.parameters.callBack.call(null, true, _this.parameters.dataFilter);
+                            if( typeof _this.parameters.callBack == 'function' ) _this.parameters.callBack.call(null, true, resp, _this.parameters.dataFilter);
                         }else{
                             window.Misc.showAlertBox( _this.configAlert );
-                            if( typeof _this.parameters.callBack == 'function' ) _this.parameters.callBack.call(null, false, _this.parameters.dataFilter);
+                            if( typeof _this.parameters.callBack == 'function' ) _this.parameters.callBack.call(null, false, resp, _this.parameters.dataFilter);
                         }
                     }
                 });

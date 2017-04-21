@@ -481,7 +481,7 @@
 									</p>
 
 									<label for="ex3">Descripción</label>
-									<textarea class="form-control" rows="3" required name="alcance_acuerdo_compra"><%- alcance_acuerdo_compra %></textarea>
+									<textarea class="form-control" rows="3" name="alcance_acuerdo_compra" id="descripcionagreement" required><%- alcance_acuerdo_compra %></textarea>
 
 									<!-- Table activity agreement -->
 									<fieldset class="panel-section-form" name="fields_agreement_activities" id="fields_agreement_activities" data-parsley-group="fields_agreement_activities">
@@ -628,7 +628,7 @@
 													<p>
 														Describir de manera clara y concisa cada uno de los resultados a lograr por la empresa con la prestación del servicio.
 													</p>
-													<textarea class="form-control" rows="3" placeholder="" name="resultados_acuerdo_compra"><%- resultados_acuerdo_compra %></textarea>
+													<textarea class="form-control" rows="3" name="resultados_acuerdo_compra" id="resultadosagreement" required><%- resultados_acuerdo_compra %></textarea>
 													<h2>Por parte del asesor</h2>
 													<div class="row">
 														<div class="col-md-4">
@@ -669,7 +669,6 @@
 									</fieldset>
 									<!-- end Table user agreement -->
 
-
 									<label class="control-label col-md-1" for=""></label>
 									<div class="row">
 										<div class="col-md-12 col-sm-2 col-xs-12" >
@@ -699,10 +698,8 @@
 										</div>
 									</div>
 
-									<div class="text-center">
-										<a href="<%- window.Misc.urlFull(Route.route('marketplace.transacciones.index')) %>" class="btn btn-default">Volver atrás</a>
-										<a href="#" formnovalidate class="btn btn-primary" id="enviar-revision">Enviar a Revisión</a>
-										<a href="#" formnovalidate class="btn btn-success" id="confirmar" >Confirmar</a>
+									<div id="btn-actions-agreement-purchase" class="text-center">
+										<!-- Render template actions buttons - id:btn-actions-agreement-purchase-tpl-->
 									</div>
 								</div>
 							</div>
@@ -711,6 +708,16 @@
 				</div>
             </div>
         </div>
+	</script>
+	<script type="text/template" id="btn-actions-agreement-purchase-tpl">
+		<a href="<%- window.Misc.urlFull(Route.route('marketplace.transacciones.index')) %>" class="btn btn-default">Volver atrás</a>
+		<% if( codigo_estado == window._tp.getStateAgreement['correction']) {  %>
+			<a href="#" formnovalidate class="btn btn-success" id="enviar-revision">Enviar a Revisión</a>
+		<% } %>
+
+		<% if( codigo_estado == window._tp.getStateAgreement['confirm']) {  %>
+			<a href="#" formnovalidate class="btn btn-primary" id="confirmar">Confirmar</a>
+		<% } %>
 	</script>
 	<script type="text/template" id="item-agreement-sale-activity-tpl">
 		<% typeof(codigo_actividad_acuerdo) !== "undefined" || (codigo_actividad_acuerdo = this.model.cid);  %>

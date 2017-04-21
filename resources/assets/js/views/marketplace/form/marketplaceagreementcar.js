@@ -50,24 +50,39 @@ app || (app = {});
 			return this;
 		},
 
+        /**
+        * Remove item Agreement
+        */
 		onRemove: function (e) {
 			e.preventDefault();
+
             var _this = this;
+
             this.acceptConfirm = new app.ConfirmWindow({
                 model: this.model,
                 parameters: {
+                    dataFilter: {
+                        'codigo_acuerdo_compra': this.model.get('codigo_acuerdo_compra')
+                    },
                     template: _.template($("#remove-item-agreement-confirm-tpl").html() || ""),
-                    titleConfirm: "Confirmar acuerdo de negociación",
-                    onConfirm: function () {
-                        !({}).hasOwnProperty.call(_this.model, 'collection') || _this.model.collection.remove(_this.model);
+                    titleConfirm: "Eliminar item de acuerdo",
+                    callBack: function(stateResp, resp) {
 
-            			_this.$el.fadeOut('fast', function() {
-            			   _this.remove();
-                       }.bind(_this));
-                    }
+                        // if response is success
+                        if(stateResp) {
+                            window.Misc.showAlertBox({
+                                text: resp.message,
+                                type: 'success',
+                                closeTime: 5000
+                            });
+
+                            this.$el.fadeOut('fast', function() {
+                			   this.remove();
+                            }.bind(this));
+                        }
+                    }.bind(this)
                 }
             });
-
             this.acceptConfirm.render();
 		}
 	});

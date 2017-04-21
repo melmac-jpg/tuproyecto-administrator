@@ -96,9 +96,9 @@ Route::group(['middleware' => 'auth'], function()
 			Route::group(['prefix' => 'acuerdo'], function()
 			{
 				Route::get('exportar/{acuerdo}', ['as' => 'transacciones.acuerdo.exportar', 'uses' => 'AcuerdoCompraController@exportar']);
-				Route::resource('actividad', 'ActividadAcuerdoController', ['only' => ['index', 'store', 'update']]);
-				Route::resource('usuario', 'UsuarioAcuerdoController', ['only' => ['index', 'store', 'update']]);
-				Route::resource('entregable', 'EntregableAcuerdoController', ['only' => ['index', 'store', 'update']]);
+				Route::resource('actividad', 'ActividadAcuerdoController', ['only' => ['index', 'store', 'update', 'destroy']]);
+				Route::resource('usuario', 'UsuarioAcuerdoController', ['only' => ['index', 'store', 'update', 'destroy']]);
+				Route::resource('entregable', 'EntregableAcuerdoController', ['only' => ['index', 'store', 'update', 'destroy']]);
 			});
 
 			Route::resource('discusion', 'DiscusionAcuerdoController', ['only' => ['index','store','destroy']]);
