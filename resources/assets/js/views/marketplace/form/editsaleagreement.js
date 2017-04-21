@@ -11,8 +11,8 @@ app || (app = {});
 
 	app.EditSaleAgreementView = Backbone.View.extend({
 
-		el: '#marketplaces-content',
-		template: _.template( ($('#marketplace-form-agreement-tpl').html() || '') ),
+		el: '#wrapper-render-agreement',
+		template: _.template( ($('#marketplace-agreement-edit-tpl').html() || '') ),
 		templateActionsBtn: _.template( ($('#btn-actions-agreement-purchase-tpl').html() || '') ),
 		events: {
 			'click #add-agreement-activity'         : 'onAddActivity',
@@ -102,12 +102,10 @@ app || (app = {});
         /**
 		* view render
         */
-        render: function (model, value) {
-
+        render: function () {
+            // render
         	var attributes = this.model.toJSON();
-        	attributes['tab'] = this.parameters.tab;
-
-        	this.$el.html( this.template(attributes) );
+            this.$el.html( this.template(attributes) );
 
         	// Reference to elements
         	this.$formCreate           = this.$('#form-edit-sale-agreement');
@@ -115,20 +113,6 @@ app || (app = {});
         	this.$wrapperAdvisors      = this.$('#sale-agreement-advisors');
         	this.$wrapperDeliverables  = this.$('#sale-agreement-deliverables');
             this.$actionsBtnWrap       = this.$('#btn-actions-agreement-purchase');
-            this.$formDiscussion       = this.$('#form-discussion-sale-greement');
-            this.$wrapperDiscussion    = this.$('#wrapper-sale-agreement-discussion');
-
-            // reference to views
-            this.discussionListView = new app.DiscussionListView({
-                el: this.$wrapperDiscussion,
-                collection: this.discussionList,
-                parameters: {
-                    formDiscussion: this.$formDiscussion,
-                    dataFilter: {
-                        'codigo_acuerdo_compra' : this.model.get('codigo_acuerdo_compra')
-                    }
-                }
-            });
 
             // render actions buttons
             this.renderActionsBtn();
