@@ -176,13 +176,13 @@ class AcuerdoCompraController extends Controller
         $dataAgreement = AcuerdoCompra::buildPurchaseAgreement(AcuerdoCompra::getPurchaseAgreement($purchaseAgreement->codigo_acuerdo_compra));
         $data = [];
         $data['data'] = $dataAgreement;
-        $data['title'] = $dataAgreement->nombre_producto;
+        $data['title'] = "ACUERDO DE NEGOCIACIÓN ENTRE EL EMPRESARIO Y EL ASESOR";
         $data['type'] = 'PDF';
 
         // Export pdf
         $pdf = App::make('dompdf.wrapper');
-        $pdf->setPaper('letter', 'landscape');
+        // $pdf->setPaper('letter', 'landscape');
         $pdf->loadHTML(view('reports.marketplace.innpulsa.acuerdocompra', $data)->render());
-        return $pdf->stream(sprintf('%s.pdf', 'Acuerdo Compra'));
+        return $pdf->stream(sprintf('%s.pdf', 'Acuerdo de negociación'));
     }
 }
