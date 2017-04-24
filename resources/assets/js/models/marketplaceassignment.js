@@ -16,8 +16,10 @@ app || (app = {});
         },
         idAttribute: 'codigo_asignacion_mp',
         defaults: {
-            'codigo_registro_fase_usuario': 0,
-            'fecha_asignacion_mp': ''
+            'codigo_registro_fase_usuario' : 0,
+            'fecha_asignacion_mp' : '',
+            'nombre_usuario' : '',
+            'codigo_registro_fase_usuario': 0
         },
 
         /**

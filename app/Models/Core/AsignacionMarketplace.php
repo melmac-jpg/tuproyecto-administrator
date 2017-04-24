@@ -41,6 +41,29 @@ class AsignacionMarketplace extends Model
         return false;
     }
 
+	public static function userExists($codigo_usuario)
+	{
+		$query = AsignacionMarketplace::query();
+		$query->where('codigo_usuario', $codigo_usuario);
+		return $query->first();
+	}
+
+	/**
+	*
+	*/
+	public static function getAssignmentsMember()
+	{
+		$query = AsignacionMarketplace::query();
+
+		$query->select('codigo_asignacion_mp', 'asignacion_marketplace.codigo_estado', 'codigo_registro_fase_usuario', 'fecha_asignacion_mp',
+			DB::raw("(usuario.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '')) as nombre_usuario"));
+
+		$query->join('seguridad.usuario', 'asignacion_marketplace.codigo_usuario', '=', 'usuario.codigo_usuario')
+				->join('core.persona','usuario.codigo_usuario','=','persona.codigo_usuario');
+
+		return $query->get();
+	}
+
 	/**
     * Build Assignment.
 	* @param App\Models\Core\AsignacionMarketplace $assignment

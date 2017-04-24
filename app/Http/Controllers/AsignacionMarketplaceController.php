@@ -20,6 +20,11 @@ class AsignacionMarketplaceController extends Controller
      */
     public function index(Request $request)
     {
+        if($request->ajax()) {
+			// get query marketplace assignments
+			$asignacionMarketplace = AsignacionMarketplace::getAssignmentsMember();
+			return response()->json($asignacionMarketplace);
+        }
 		return view('marketplace.assignment.index');
     }
 
@@ -45,11 +50,22 @@ class AsignacionMarketplaceController extends Controller
 			$data = $request->all();
 			$assignmentMarketplace = new AsignacionMarketplace;
 
+			$user = Usuario::getUserMail($request->email);
+            if(!$user instanceof Usuario) {
+                return response()->json(['success' => false, 'errors' => 'No existe evaluador asociado a esta dirección de correo electrónico.']);
+            }
+
 			$usuario = Usuario::find($data['codigo_usuario']);
 			if(!$usuario instanceof Usuario){
-				return 	response()->json(['success' => false, 'error' => 'El usuario no existe, verifique!!']);
+				return 	response()->json(['success' => false, 'errors' => 'El usuario no existe, verifique!!']);
 			}
 
+			// validate if user exists as assigment member
+			if(AsignacionMarketplace::userExists($usuario->codigo_usuario) instanceof AsignacionMarketplace){
+				return response()->json(['success' => false, 'errors' => 'El usuario ya se encuentra asignado con este correo!!']);
+			}
+
+			// validate retrived data
 			if( $assignmentMarketplace->isValid($data) ){
 
 				DB::beginTransaction();
@@ -73,7 +89,7 @@ class AsignacionMarketplaceController extends Controller
 					return response()->json(['success' => false, 'errors' => trans('app.exception')]);
 				}
 			}
-			return response()->json(['success' => false, 'error' => $assignmentMarketplace->errors]);
+			return response()->json(['success' => false, 'errors' => $assignmentMarketplace->errors]);
 		}
 		abort(404);
     }

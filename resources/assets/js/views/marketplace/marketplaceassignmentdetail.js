@@ -146,7 +146,7 @@ app || (app = {});
         },
 
         /**
-        * add jury to the assignment evaluation
+        * add member to the assignment marketplace
         */
         onAddAssignment: function (e) {
             e.preventDefault();
@@ -157,8 +157,8 @@ app || (app = {});
 
             // validate email exits
             $.when( this.onValidateEmail() ).done(function (resp) {
-                var data = {};
-                // var data = window.Misc.formToJson(e.target);
+                // var data = {};
+                var data = window.Misc.formToJson(e.target);
                 data['codigo_usuario'] = resp.codigo_usuario;
 
                 if(resp.success) this.assignmentList.trigger('store', data, $(e.target));

@@ -71,9 +71,11 @@
 
 	{{-- template marketplace assignment member --}}
 	<script type="text/template" id="marketplace-assignment-member-tpl">
-		<th></th>
-		<th></th>
-		<th></th>
-		<th></th>
+		<th><%- nombre_usuario %></th>
+		<th><%- fecha_asignacion_mp %></th>
+		<th><%- '' %></th>
+		<th>
+			<a href="#" class="btn btn-default btn-xs" title="Quitar integrante"><i class="fa fa-trash-o"></i></a>
+		</th>
 	</script>
 @stop

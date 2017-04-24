@@ -2476,8 +2476,10 @@ app || (app = {});
         },
         idAttribute: 'codigo_asignacion_mp',
         defaults: {
-            'codigo_registro_fase_usuario': 0,
-            'fecha_asignacion_mp': ''
+            'codigo_registro_fase_usuario' : 0,
+            'fecha_asignacion_mp' : '',
+            'nombre_usuario' : '',
+            'codigo_registro_fase_usuario': 0
         },
 
         /**
@@ -7887,7 +7889,7 @@ app || (app = {});
         },
 
         /**
-        * add jury to the assignment evaluation
+        * add member to the assignment marketplace
         */
         onAddAssignment: function (e) {
             e.preventDefault();
@@ -7898,8 +7900,8 @@ app || (app = {});
 
             // validate email exits
             $.when( this.onValidateEmail() ).done(function (resp) {
-                var data = {};
-                // var data = window.Misc.formToJson(e.target);
+                // var data = {};
+                var data = window.Misc.formToJson(e.target);
                 data['codigo_usuario'] = resp.codigo_usuario;
 
                 if(resp.success) this.assignmentList.trigger('store', data, $(e.target));
@@ -10498,7 +10500,7 @@ app || (app = {});
 
 /**
 * Class ProgramDocumenterView extends of Backbone View
-* @author TuProyecto || Desarrolladora : @xindykatalina
+* @author TuProyecto || Desarrolladores : @xindykatalina | @krobing
 * @link http://TuProyecto.com
 */
 
@@ -10792,7 +10794,6 @@ app || (app = {});
         * @param String name
         */
         onReadyFile: function (id, name) {
-            console.log('onReadyFile::', id, name );
         	this.ready();
         },
 
@@ -10817,20 +10818,6 @@ app || (app = {});
 		itemWasLoaded: function ($itemFile, fileObj) {
 
 			$itemFile.find('.preview-link').attr('href', fileObj.direccion_adjunto);
-
-			// var $fieldFile = $('<input type="hidden" name="pregunta_'+ this.model.get('codigo_pregunta_encuesta') +'">');
-            //
-			// $fieldFile.val( fileObj.direccion_adjunto );
-            //
-			// if( !this.model.get('opcional_pregunta_encuesta') ) {
-            //
-			// 	$fieldFile.attr('data-abide-validator', 'oneDataMinimun');
-			// 	$fieldFile.attr('data-reldata', 'pregunta_'+ this.model.get('codigo_pregunta_encuesta'));
-			// }
-            //
-			// $fieldFile.appendTo($itemFile);
-			// $('#form-survey-base').foundation('abide');
-			// $fieldFile.trigger('change');
 		}
    });
 
