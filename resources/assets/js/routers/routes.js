@@ -25,7 +25,6 @@ app || (app = {});
             'marketplace(/)': 'getProductMain',
             'marketplace/transacciones(/)': 'getTransactionsMain',
             'marketplace/transacciones/acuerdo/:acuerdo': 'getAgreement',
-            'marketplace/transacciones/acuerdo/:acuerdo/edit': 'getAgreementEdit',
             'marketplace/transacciones/evaluacion/:compra': 'getMarketplaceEvaluation',
             'marketplace/asignaciones(/)': 'getMarketplaceAssignmentsMain',
             'marketplace/asignaciones/:assignment': 'getMarketplaceAssignment',
@@ -312,27 +311,6 @@ app || (app = {});
 
             this.agreementView = new app.AgreementView({ model: this.agreementModel, parameters: parameters });
             this.agreementModel.fetch();
-        },
-
-        /**
-        * Edit agreement
-        */
-        getAgreementEdit: function (agreement) {
-            var parameters = {
-                dataFilter: {}
-            };
-
-            this.agreementEditModel = new app.AgreementModel();
-            this.agreementEditModel.idAttribute = 'codigo_acuerdo_compra';
-            this.agreementEditModel.set( {'codigo_acuerdo_compra': agreement}, {'silent':true} );
-
-            if ( this.agreementEditView instanceof Backbone.View ){
-                this.agreementEditView.stopListening();
-                this.agreementEditView.undelegateEvents();
-            }
-
-            this.agreementEditView = new app.EditSaleAgreementView({ model: this.agreementEditModel, parameters: parameters });
-            this.agreementEditModel.fetch();
         },
 
         /**
