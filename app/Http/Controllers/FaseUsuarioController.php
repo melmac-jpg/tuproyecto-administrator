@@ -192,7 +192,7 @@ class FaseUsuarioController extends Controller
 									$register->visualizacion_usuario = false;
 									$register->save();
 
-									$juries = collect([157400, 81952, 154947, 168384, 81274]);
+									$juries = collect([157400, 81952, 154947, 168384, 81274, 171766]);
 
 									// Insert Assignment
 									$assignment = new AsignacionJurado;
