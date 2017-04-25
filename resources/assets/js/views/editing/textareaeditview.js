@@ -85,14 +85,12 @@ app || (app = {});
                         typeMessage = 'error';
                     }
 
-                    var notification = new PNotify({
+					window.Misc.showAlertBox({
                         title: 'Información',
                         text: message,
                         type: typeMessage,
-                        styling: 'bootstrap3'
+                        closeTime: 5000
                     });
-
-                    notification.onshow = function() { setTimeout(notification.close, 15000) }
                 }});
 
             }

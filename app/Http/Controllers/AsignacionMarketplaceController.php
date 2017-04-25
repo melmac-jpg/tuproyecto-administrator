@@ -7,7 +7,9 @@ use Illuminate\Http\Request;
 use App\Http\Requests;
 use App\Http\Controllers\Controller;
 
-use App\Models\Core\RegistroFaseUsuario, App\Models\Core\Estado;
+use DB, Lang, App, Log;
+
+use App\Models\Core\RegistroFaseUsuario, App\Models\Core\Estado, App\Models\Core\AsignacionMarketplace, App\Models\Seguridad\Usuario;
 
 class AsignacionMarketplaceController extends Controller
 {
@@ -39,7 +41,41 @@ class AsignacionMarketplaceController extends Controller
      */
     public function store(Request $request)
     {
-        //
+		if($request->ajax()) {
+			$data = $request->all();
+			$assignmentMarketplace = new AsignacionMarketplace;
+
+			$usuario = Usuario::find($data['codigo_usuario']);
+			if(!$usuario instanceof Usuario){
+				return 	response()->json(['success' => false, 'error' => 'El usuario no existe, verifique!!']);
+			}
+
+			if( $assignmentMarketplace->isValid($data) ){
+
+				DB::beginTransaction();
+				try {
+					$assignmentMarketplace->codigo_estado 		= Estado::getState('active');
+					$assignmentMarketplace->fecha_asignacion_mp = date('Y-m-d');
+
+					$assignmentMarketplace->fill($data)->save();
+
+					// Prepare response
+					$response = AsignacionMarketplace::buildAssignment($assignmentMarketplace, Usuario::getPersonByUser($data['codigo_usuario']));
+					$response->success = true;
+					$response->message = 'El usuario ha sido creado satisfactoriamente.';
+
+					// // Commit Transaction
+					DB::commit();
+					return response()->json($response);
+				} catch (\Exception $e) {
+					DB::rollback();
+					Log::error($e->getMessage());
+					return response()->json(['success' => false, 'errors' => trans('app.exception')]);
+				}
+			}
+			return response()->json(['success' => false, 'error' => $assignmentMarketplace->errors]);
+		}
+		abort(404);
     }
 
     /**

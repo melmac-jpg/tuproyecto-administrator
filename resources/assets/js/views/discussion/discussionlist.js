@@ -103,7 +103,6 @@ app || (app = {});
         * @param Object discussionModel Model instance
         */
         addOne: function (discussionModel) {
-
             var view = new app.DiscussionItemView({
                 model: discussionModel,
                 parameters: {
@@ -144,7 +143,8 @@ app || (app = {});
             e.preventDefault();
 
             var data = window.Misc.formToJson( e.target );
-            
+
+
             // extend with data filters
             _.extend(data, this.parameters.dataFilter);
 

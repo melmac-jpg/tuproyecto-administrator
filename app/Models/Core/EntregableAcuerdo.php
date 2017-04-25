@@ -45,7 +45,7 @@ class EntregableAcuerdo extends Model
 	public static function getDeliverableAttachment($agreement)
    	{
    		$query = EntregableAcuerdo::query();
-		$query->select('descripcion_entregable', 'direccion_adjunto', 'privacidad_adjunto', 'nombre_adjunto', 'codigo_entregable_acuerdo');
+		$query->select('codigo_acuerdo_compra', 'descripcion_entregable', 'direccion_adjunto', 'privacidad_adjunto', 'nombre_adjunto', 'codigo_entregable_acuerdo');
 		$query->leftjoin('core.adjunto', 'entregable_acuerdo.codigo_adjunto', '=', 'adjunto.codigo_adjunto');
 
         $query->where('entregable_acuerdo.codigo_acuerdo_compra', '=', $agreement);

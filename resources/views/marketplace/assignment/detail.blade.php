@@ -30,22 +30,50 @@
 							</dd>
 						</dl>
 
-						{!! Form::open(array('route' => null, 'id' => 'form-product-filter', 'data-parsley-validate' => '')) !!}
+						{!! Form::open(array('route' => null, 'id' => 'form-assignment-marketplace-member', 'data-parsley-validate' => '')) !!}
 							<div class="row">
 								<div class="col-md-4 col-xs-12 item form-group">
 									<label>Correo <span class="required">*</span></label>
 									<input type="email" required="required" class="form-control" placeholder="Email" id="email" name="email">
 								</div>
 							</div>
+							<div class="ln_solid"></div>
 							<div class="row">
-								<div class="col-md-7 col-md-offset-5">
-									{!! Form::submit('Agregar', array('class' => 'btn btn-dark add-jury')); !!}
+								<div class="col-md-2 col-md-offset-5col-md-2 col-md-offset-5">
+									{!! Form::submit('Agregar', array('class' => 'btn btn-dark btn-block')); !!}
 								</div>
 							</div>
 						{!! Form::close() !!}
+					</div>
+
+					<div id="wrapper-assignment-members" class="table-responsive">
+						<table id="data-marketplace-assignments-members" class="table table-striped jambo_table bulk_action">
+							<thead>
+								<tr>
+									<th colspan="4" class="text-center">Integrantes asignados</th>
+								</tr>
+								<tr>
+									<th>Integrante</th>
+									<th>Fecha asignación</th>
+									<th>Estado</th>
+									<th>Eliminar</th>
+								</tr>
+							</thead>
+							<tbody>
+								{{-- Render template assignment member - id:marketplace-assignment-member-tpl --}}
+							</tbody>
+						</table>
 					</div>
 				</section>
 			</div>
 		</div>
 	</div>
+
+	{{-- template marketplace assignment member --}}
+	<script type="text/template" id="marketplace-assignment-member-tpl">
+		<th></th>
+		<th></th>
+		<th></th>
+		<th></th>
+	</script>
 @stop

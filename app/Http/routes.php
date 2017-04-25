@@ -104,13 +104,13 @@ Route::group(['middleware' => 'auth'], function()
 			Route::group(['prefix' => 'acuerdo'], function()
 			{
 				Route::get('exportar/{acuerdo}', ['as' => 'transacciones.acuerdo.exportar', 'uses' => 'AcuerdoCompraController@exportar']);
-				Route::resource('actividad', 'ActividadAcuerdoController', ['only' => ['index', 'store', 'update']]);
-				Route::resource('usuario', 'UsuarioAcuerdoController', ['only' => ['index', 'store', 'update']]);
-				Route::resource('entregable', 'EntregableAcuerdoController', ['only' => ['index', 'store', 'update']]);
+				Route::resource('actividad', 'ActividadAcuerdoController', ['only' => ['index', 'store', 'update', 'destroy']]);
+				Route::resource('usuario', 'UsuarioAcuerdoController', ['only' => ['index', 'store', 'update', 'destroy']]);
+				Route::resource('entregable', 'EntregableAcuerdoController', ['only' => ['index', 'store', 'update', 'destroy']]);
 			});
 
 			Route::resource('discusion', 'DiscusionAcuerdoController', ['only' => ['index','store','destroy']]);
-			Route::resource('acuerdo', 'AcuerdoCompraController', ['only' => ['index', 'show', 'store', 'edit', 'update']]);
+			Route::resource('acuerdo', 'AcuerdoCompraController', ['only' => ['index', 'show', 'store', 'update']]);
 			Route::resource('evaluacion', 'EvaluacionCompraController', ['only' => ['index', 'update', 'show']]);
 			Route::get('exportar', ['as' => 'marketplace.transacciones.exportar', 'uses' => 'CompraController@exportar']);
 		});
@@ -118,7 +118,7 @@ Route::group(['middleware' => 'auth'], function()
 		Route::resource('compra', 'CompraController', ['only' => ['index', 'show', 'store']]);
 		Route::get('exportar', ['as' => 'marketplace.exportar', 'uses' => 'ProductoController@exportar']);
 
-		Route::resource('asignaciones', 'AsignacionMarketplaceController', ['only' => ['index', 'show', 'store', 'update', 'destroy']]);
+		Route::resource('asignaciones', 'AsignacionMarketplaceController', ['only' => ['index', 'show', 'store', 'destroy']]);
 	});
 	Route::resource('marketplace', 'ProductoController', ['only' => ['index', 'update']]);
 

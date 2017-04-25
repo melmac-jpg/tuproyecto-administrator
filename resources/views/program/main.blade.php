@@ -505,35 +505,35 @@
 	            <div class="x_content">
 	            	<form id="form-program-commitment" data-parsley-validate class="form-horizontal form-label-left">
 						<div class="form-group">
-							<label class="control-label col-md-3 col-sm-3 col-xs-12" for="nombre_empresa"><%- tipo_usuario == window._tp.typeUser['entity'] ? 'Empresa' : 'Proyecto' %> </label>
+							<label class="control-label col-md-3 col-sm-3 col-xs-12" for="nombre_empresa"><%- codigo_clase_emprendimiento == window._tp.getClassEntrepreneurship['company'] ? 'Empresa' : 'Proyecto' %> </label>
 							<div class="col-md-6 col-sm-6 col-xs-12">
-							  <input type="text" id="empresa" name="empresa" required="required" class="form-control col-md-7 col-xs-12" value="<%- nombre_usuario %>" disabled="disabled">
-							  <input type="hidden" id="nombre_empresa" name="nombre_empresa" required="required" class="form-control col-md-7 col-xs-12" value="<%- nombre_usuario %>">
+							  <input type="text" id="nombre_empresa" name="nombre_empresa" required="required" class="form-control col-md-7 col-xs-12" value="<%- nombre_usuario %>">
 							</div>
 						</div>
-						<div class="form-group">
-							<label class="control-label col-md-3 col-sm-3 col-xs-12" for="nit_empresa"><%- tipo_usuario == window._tp.typeUser['entity'] ? 'Nit empresa' : 'Identificación emprendedor' %> </label>
-							<div class="col-md-6 col-sm-6 col-xs-12">
-							  <input type="text" id="nit_empresa" name="nit_empresa" required="required" class="form-control col-md-7 col-xs-12" value="<%- identificacion_usuario %>" disabled="disabled" >
-							  <input type="hidden" id="nit_empresa" name="nit_empresa" required="required" class="form-control col-md-7 col-xs-12" value="<%- identificacion_usuario %>">
+						<% if (codigo_clase_emprendimiento == window._tp.getClassEntrepreneurship['company']) { %>
+							<div class="form-group">
+								<label class="control-label col-md-3 col-sm-3 col-xs-12" for="nit_empresa">Nit empresa</label>
+								<div class="col-md-6 col-sm-6 col-xs-12">
+								  <input type="text" id="nit_empresa" name="nit_empresa" required="required" class="form-control col-md-7 col-xs-12" value="<%- identificacion_usuario %>">
+								</div>
 							</div>
-						</div>
+						<% } %>
 						<div class="form-group">
-							<label class="control-label col-md-3 col-sm-3 col-xs-12" for="nombre_representante_legal">Nombre <%- tipo_usuario == window._tp.typeUser['entity'] ? 'representante legal' : 'emprededor' %> <span class="required">*</span>
+							<label class="control-label col-md-3 col-sm-3 col-xs-12" for="nombre_representante_legal">Nombre <%- codigo_clase_emprendimiento == window._tp.getClassEntrepreneurship['company'] ? 'representante legal' : 'emprededor' %> <span class="required">*</span>
 							</label>
 							<div class="col-md-6 col-sm-6 col-xs-12">
 							  <input type="text" id="nombre_representante_legal" name="nombre_representante_legal" required="required" class="form-control col-md-7 col-xs-12" value="<%- nombre_representante_legal %>">
 							</div>
 						</div>
 						<div class="form-group">
-							<label class="control-label col-md-3 col-sm-3 col-xs-12" for="apellidos_representante_legal">Apellidos <%- tipo_usuario == window._tp.typeUser['entity'] ? 'representante legal' : 'emprededor' %> <span class="required">*</span>
+							<label class="control-label col-md-3 col-sm-3 col-xs-12" for="apellidos_representante_legal">Apellidos <%- codigo_clase_emprendimiento == window._tp.getClassEntrepreneurship['company'] ? 'representante legal' : 'emprededor' %> <span class="required">*</span>
 							</label>
 							<div class="col-md-6 col-sm-6 col-xs-12">
 							  <input type="text" id="apellidos_representante_legal" name="apellidos_representante_legal" required="required" class="form-control col-md-7 col-xs-12" value="<%- apellidos_representante_legal %>">
 							</div>
 						</div>
 						<div class="form-group">
-							<label class="control-label col-md-3 col-sm-3 col-xs-12" for="identificacion_rep_legal">Identificación <%- tipo_usuario == window._tp.typeUser['entity'] ? 'representante legal' : 'emprededor' %> <span class="required">*</span>
+							<label class="control-label col-md-3 col-sm-3 col-xs-12" for="identificacion_rep_legal">Identificación <%- codigo_clase_emprendimiento == window._tp.getClassEntrepreneurship['company'] ? 'representante legal' : 'emprededor' %> <span class="required">*</span>
 							</label>
 							<div class="col-md-6 col-sm-6 col-xs-12">
 							  <input type="text" id="identificacion_rep_legal" name="identificacion_rep_legal" required="required" class="form-control col-md-7 col-xs-12" value="<%- identificacion_rep_legal %>">
@@ -549,13 +549,41 @@
 						</div>
 
 						<div class="form-group">
-							<label class="control-label col-md-3 col-sm-3 col-xs-12" for="ciudad_empresa">Ciudad <%- tipo_usuario == window._tp.typeUser['entity'] ? 'empresa' : 'emprendimiento' %> <span class="required">*</span>
+							<label class="control-label col-md-3 col-sm-3 col-xs-12" for="ciudad_empresa">Ciudad <%- codigo_clase_emprendimiento == window._tp.getClassEntrepreneurship['company'] ? 'empresa' : 'emprendimiento' %> <span class="required">*</span>
 							</label>
 							<div class="col-md-6 col-sm-6 col-xs-12">
 								<select name="ciudad_empresa" id="ciudad_empresa" class="form-control choice-select-autocomplete" data-ajax--url="<%- window.Misc.urlFull(Route.route('ciudades.index'))%>" data-placeholder="Selecciona una ciudad" placeholder="Selecciona una ciudad" data-initial-value="<%- ciudad_empresa %>">
 								</select>
 							</div>
 						</div>
+
+						<div class="form-group">
+							<div class="table-responsive">
+								<table class="table table-striped jambo_table bulk_action">
+									<thead>
+										<tr class="headings">
+											<th></th>
+											<th class="column-title">Tipo</th>
+											<th class="column-title">Documento</th>
+											<th class="column-title">Fecha</th>
+										</tr>
+									</thead>
+									<tbody>
+										<% _.each(documents, function (file) { %>
+											<tr>
+												<td class="a-center">
+													<input class="flat" <%- file.check ? 'checked="checked"' : '' %> type="checkbox" id="document_<%- file.codigo_documento %>" name="document_<%- file.codigo_documento %>">
+												</td>
+												<td><%- file.nombre_documento %></label></td>
+												<td><a href="<%- file.direccion_adjunto %>" title="Descargar"><%- file.nombre_adjunto %></a></td>
+												<td><%- file.fecha_adjunto %></td>
+											</tr>
+										<% }); %>
+									<tbody>
+								</table>
+							</div>
+						</div>
+
 						<div class="ln_solid"></div>
 							<div class="form-group">
 								<div class="col-md-2 col-md-offset-<%- codigo_estado == null ? 5 : 4 %> ">
@@ -564,8 +592,8 @@
 									<% } %>
 								</div>
 								<% if( codigo_estado == window._tp.getState['closed']) {  %>
-									<div class="col-md-2 col-md-offset-5">
-										<p>Carta de compromiso Cerrada</p>
+									<div class="col-md-6 col-md-offset-3 text-center">
+										<h1>Carta de compromiso cerrada.</h1>
 									</div>
 								<% }else if(codigo_estado != null){ %>
 									<div class="col-md-2">

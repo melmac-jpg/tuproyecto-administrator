@@ -194,8 +194,11 @@
 		    },
 
 		    getStateAgreement: {
+                'correction': 5,
 		        'confirm': 6,
-		        'confirmed': 7
+		        'confirmed': 7 ,
+		        'active': 8,
+		        'removed': 13,
 		    }
 		};
 

@@ -13,6 +13,7 @@ app || (app = {});
 
         el: '#marketplaces-content',
         template: _.template( ($('#marketplace-agreement-tpl').html() || '') ),
+        templateShow: _.template( ($('#marketplace-agreement-show-tpl').html() || '') ),
         events: {
             'click .btn-change': 'onConfirm',
         },
@@ -59,16 +60,14 @@ app || (app = {});
         * Render View Element
         */
         render: function() {
+            // render
+            this.$el.html( this.template({ }) );
 
-            var attributes = this.model.toJSON();
-
-            attributes.dataFilter = this.parameters['dataFilter'];
-            this.$el.html( this.template(attributes) );
-
-
+            // references
             this.$wrapperDiscussion = this.$('#wrapper-sale-agreement-discussion');
+            this.$wrapperAgreement = this.$('#wrapper-render-agreement');
 
-            // reference to views
+            // instance to discussion
             this.discussionListView = new app.DiscussionListView({
                 el: this.$wrapperDiscussion,
                 collection: this.discussionList,
@@ -79,6 +78,9 @@ app || (app = {});
                     }
                 }
             });
+
+            // reference to views
+            this.referenceViews();
         },
 
         /**
@@ -119,8 +121,23 @@ app || (app = {});
         */
         referenceViews: function () {
 
-            //
+            if(this.model.get('codigo_estado') == window._tp.getStateAgreement['confirmed']) {
+                var attributes = this.model.toJSON();
+                attributes.dataFilter = this.parameters['dataFilter'];
 
+                this.$wrapperAgreement.html( this.templateShow(attributes) );
+            }else{
+                // undelegate events
+                if ( this.agreementEditView instanceof Backbone.View ){
+                    this.agreementEditView.stopListening();
+                    this.agreementEditView.undelegateEvents();
+                }
+
+                this.agreementEditView = new app.EditSaleAgreementView({
+                    model: this.model
+                });
+                this.agreementEditView.render();
+            }
         },
 
         /**

@@ -41,33 +41,40 @@ class ActividadAcuerdoController extends Controller
     {
 		if($request->ajax()){
 			$act_agreement = $request->all();
+			// Decrypt src-params
+			list($codigo_acuerdo_compra) = TuProyecto::decryptSrcParams($act_agreement['codigo_acuerdo_compra']);
+			if(!$codigo_acuerdo_compra || !is_numeric($codigo_acuerdo_compra)) {
+				DB::rollback();
+				return response()->json(['success' => false, 'errors' => 'El código de acuerdo compra no es un número ']);
+			}
+
+			$purchaseAgreement = AcuerdoCompra::find($codigo_acuerdo_compra);
+			if(!$purchaseAgreement instanceof AcuerdoCompra) {
+				DB::rollback();
+				return response()->json(['success' => false, 'errors' => 'El código del acuerdo compra no se encuentra en el sistema ']);
+			}
+
 			DB::beginTransaction();
             try {
-                // Decrypt src-params
-                list($codigo_acuerdo_compra) = TuProyecto::decryptSrcParams($act_agreement['codigo_acuerdo_compra']);
-                if(!$codigo_acuerdo_compra || !is_numeric($codigo_acuerdo_compra)) {
-                    DB::rollback();
-                    return response()->json(['success' => false, 'errors' => 'El código de acuerdo compra no es un número ']);
-                }
-
-                $purchaseAgreement = AcuerdoCompra::find($codigo_acuerdo_compra);
-                if(!$purchaseAgreement instanceof AcuerdoCompra) {
-                    DB::rollback();
-                    return response()->json(['success' => false, 'errors' => 'El código del acuerdo compra no se encuentra en el sistema ']);
-                }
-
 				// Insert Activity Agreement
 				$activityAgreement = new ActividadAcuerdo();
-				$activityAgreement->codigo_acuerdo_compra = $purchaseAgreement->codigo_acuerdo_compra;
-				$activityAgreement->codigo_estado = Estado::getState('active');
-				$activityAgreement->resp_comprador_actividad = $act_agreement['resp_actividad_acuerdo'] == 'resp_comprador_actividad' ? true : false;
-				$activityAgreement->resp_proveedor_actividad = $act_agreement['resp_actividad_acuerdo'] == 'resp_proveedor_actividad' ? true : false;
 
-                $activityAgreement->fill($act_agreement)->save();
+				$activityAgreement->fill($act_agreement);
+
+				$activityAgreement->codigo_acuerdo_compra            = $purchaseAgreement->codigo_acuerdo_compra;
+				$activityAgreement->codigo_estado                    = Estado::getState('active');
+				$activityAgreement->resp_comprador_actividad         = $act_agreement['resp_actividad_acuerdo'] == 'resp_comprador_actividad' ? true : false;
+				$activityAgreement->resp_proveedor_actividad         = $act_agreement['resp_actividad_acuerdo'] == 'resp_proveedor_actividad' ? true : false;
+
+				$activityAgreement->save();
+
+				// update state agreement
+				$purchaseAgreement->codigo_estado = Estado::getState('correction');
+				$purchaseAgreement->save();
 
                 // Commit Transaction
                 DB::commit();
-                return response()->json(['success' => true, 'message' => 'Se ha creado satisfactoriamente la actividad', 'codigo_actividad_acuerdo' => $activityAgreement->codigo_actividad_acuerdo]);
+                return response()->json(['success' => true, 'message' => 'Se ha creado satisfactoriamente la actividad', 'codigo_actividad_acuerdo' => $activityAgreement->codigo_actividad_acuerdo, 'codigo_acuerdo_compra' => $purchaseAgreement->codigo_acuerdo_compra, 'codigo_estado_compra' => $purchaseAgreement->codigo_estado]);
             }catch(\Exception $e){
                 DB::rollback();
                 Log::error(sprintf('%s:%s', 'Nueva actividad acuerdo', $e->getMessage()));
@@ -109,33 +116,46 @@ class ActividadAcuerdoController extends Controller
     public function update(Request $request, $id)
     {
 		if($request->ajax()){
+			$data = $request->all();
+
+			$codigo_acuerdo_compra = $data['codigo_acuerdo_compra'];
+			if(!$codigo_acuerdo_compra || !is_numeric($codigo_acuerdo_compra)) {
+				DB::rollback();
+				return response()->json(['success' => false, 'errors' => 'El código de acuerdo compra no es un número ']);
+			}
+
+			$purchaseAgreement = AcuerdoCompra::find($codigo_acuerdo_compra);
+			if(!$purchaseAgreement instanceof AcuerdoCompra) {
+				DB::rollback();
+				return response()->json(['success' => false, 'errors' => 'El código del acuerdo compra no se encuentra en el sistema ']);
+			}
+
 			$actividadacuerdo = ActividadAcuerdo::find($id);
 			if(!$actividadacuerdo instanceof ActividadAcuerdo){
 				return response()->json(['success' => false, 'errors' => 'El código del acuerdo compra no se encuentra en el sistema ']);
 			}
 
-			$data = $request->all();
+			if( !empty($data['resp_actividad_acuerdo']) ){
+				$data['resp_comprador_actividad'] = ( $data['resp_actividad_acuerdo'] == 'resp_comprador_actividad' ) ? true : false;
+
+				$data['resp_proveedor_actividad'] = ($data['resp_actividad_acuerdo'] == 'resp_proveedor_actividad') ? true : false;
+			}
+
 			if ($actividadacuerdo->isValid($data)) {
 				DB::beginTransaction();
 	            try {
+					$actividadacuerdo->fill($data);
 
-					if( !empty($data['resp_actividad_acuerdo']) ){
 
-						if($data['resp_actividad_acuerdo'] == 'resp_comprador_actividad'){
-							$data['resp_comprador_actividad'] = true;
-							$data['resp_proveedor_actividad'] = false;
-						}
+					$actividadacuerdo->save();
 
-						if($data['resp_actividad_acuerdo'] == 'resp_proveedor_actividad'){
-							$data['resp_comprador_actividad'] = false;
-							$data['resp_proveedor_actividad'] = true;
-						}
-					}
+					// update state agreement
+					$purchaseAgreement->codigo_estado = Estado::getState('correction');
+					$purchaseAgreement->save();
 
-					$actividadacuerdo->fill($data)->save();
 					// Commit Transaction
 					DB::commit();
-					return response()->json(['success' => true, 'message' => 'Actividad editada correctamente.']);
+					return response()->json(['success' => true, 'message' => 'Actividad editada correctamente.', 'codigo_actividad_acuerdo' => $actividadacuerdo->codigo_actividad_acuerdo, 'codigo_acuerdo_compra' => $purchaseAgreement->codigo_acuerdo_compra, 'codigo_estado_compra' => $purchaseAgreement->codigo_estado]);
 
 				}catch(\Exception $e){
 					DB::rollback();
@@ -151,11 +171,42 @@ class ActividadAcuerdoController extends Controller
     /**
      * Remove the specified resource from storage.
      *
+	 * @param  \Illuminate\Http\Request  $request
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function destroy($id)
+    public function destroy(Request $request, $id)
     {
-        //
+		$codigo_acuerdo_compra = $request->codigo_acuerdo_compra;
+		if(!$codigo_acuerdo_compra || !is_numeric($codigo_acuerdo_compra)) {
+			DB::rollback();
+			return response()->json(['success' => false, 'errors' => 'El código de acuerdo compra no es un número ']);
+		}
+
+		$purchaseAgreement = AcuerdoCompra::find($codigo_acuerdo_compra);
+		if(!$purchaseAgreement instanceof AcuerdoCompra) {
+			DB::rollback();
+			return response()->json(['success' => false, 'errors' => 'El código del acuerdo compra no se encuentra en el sistema ']);
+		}
+
+		if(!$id || !is_numeric($id)) {
+			DB::rollback();
+			return response()->json(['success' => false, 'errors' => 'El código de la actividad no es un número ']);
+		}
+
+		$actividadacuerdo = ActividadAcuerdo::find($id);
+		if(!$actividadacuerdo instanceof ActividadAcuerdo){
+			return response()->json(['success' => false, 'errors' => 'El código de la actividad no se encuentra en el sistema ']);
+		}
+
+		// update state activity
+		$actividadacuerdo->codigo_estado = Estado::getState('removed');
+		$actividadacuerdo->save();
+
+		// update state agreement
+		$purchaseAgreement->codigo_estado = Estado::getState('correction');
+		$purchaseAgreement->save();
+
+		return response()->json(['success' => true, 'message' => 'Actividad eliminada satisfactoriamente.', 'codigo_actividad_acuerdo' => $actividadacuerdo->codigo_actividad_acuerdo, 'codigo_acuerdo_compra' => $purchaseAgreement->codigo_acuerdo_compra, 'codigo_estado_compra' => $purchaseAgreement->codigo_estado]);
     }
 }
