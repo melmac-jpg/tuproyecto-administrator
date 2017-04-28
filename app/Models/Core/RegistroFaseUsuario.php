@@ -43,8 +43,7 @@ class RegistroFaseUsuario extends Model
 	{
 		$participants = [];
 		$query = RegistroFaseUsuario::query();
-		$query->select('registro_fase_usuario.codigo_registro_fase_usuario as codigo_registro_fase', 'registro_convocatoria.codigo_usuario_encuesta', "fase.codigo_evaluacion_emprendimiento", "observaciones_registro_fase_usuario", "registro_fase_usuario.codigo_registro_fase_usuario", "registro_fase_usuario.codigo_usuario",  DB::raw("CONCAT(fecha_registro_fase_usuario, ' ', hora_registro_fase_usuario) as fecha_registro_fase_usuario"), "registro_fase_usuario.codigo_fase", "entity.nombre_usuario as nombre_entidad", "registro_fase_usuario.visualizacion_usuario", "convocatoria.codigo_convocatoria", "codigo_orientacion_convocatoria", "entity.nickname_usuario", "person.correo_electronico as correo_electronico", 'url_encuesta', 'encuesta.codigo_encuesta',
-			DB::raw('(CASE  WHEN observaciones_registro_fase_usuario IS NULL THEN false ELSE true END) as documentado'),
+		$query->select('registro_fase_usuario.codigo_registro_fase_usuario as codigo_registro_fase', 'registro_convocatoria.codigo_usuario_encuesta', "fase.codigo_evaluacion_emprendimiento", "observaciones_registro_fase_usuario", "registro_fase_usuario.codigo_registro_fase_usuario", "registro_fase_usuario.codigo_usuario",  DB::raw("CONCAT(fecha_registro_fase_usuario, ' ', hora_registro_fase_usuario) as fecha_registro_fase_usuario"), "registro_fase_usuario.codigo_fase", "entity.nombre_usuario as nombre_entidad", "registro_fase_usuario.visualizacion_usuario", "convocatoria.codigo_convocatoria", "codigo_orientacion_convocatoria", "entity.nickname_usuario", "person.correo_electronico as correo_electronico", 'url_encuesta', 'encuesta.codigo_encuesta', 'nombre_estado', DB::raw('(CASE  WHEN observaciones_registro_fase_usuario IS NULL THEN false ELSE true END) as documentado'),
 			DB::raw("(CASE person.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN person.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '') ELSE person.nombre_usuario END) as nombre_usuario"), 'nombre_fase', 'numero_registro_convocatoria',
 			DB::raw("
 				(CASE fase.codigo_fase
@@ -82,6 +81,7 @@ class RegistroFaseUsuario extends Model
 			)
 		);
 
+		$query->join('core.estado', 'registro_fase_usuario.codigo_estado', '=', 'estado.codigo_estado');
 		$query->join('core.registro_convocatoria', 'registro_fase_usuario.codigo_registro_convocatoria', '=', 'registro_convocatoria.codigo_registro_convocatoria');
 		$query->join('core.fase', 'registro_fase_usuario.codigo_fase', '=', 'fase.codigo_fase');
 
@@ -100,7 +100,10 @@ class RegistroFaseUsuario extends Model
 
 		$query-> where('convocatoria.codigo_convocatoria', $program->codigo_convocatoria);
 		$query-> where('convocatoria.codigo_estado', Estado::getState('active'));
-		$query-> whereIn('registro_fase_usuario.codigo_estado', [Estado::getState('active'),Estado::getState('no_linked')]);
+		// States filter
+		$query-> whereIn('registro_fase_usuario.codigo_estado', [
+			Estado::getState('active'), Estado::getState('no_linked'), Estado::getState('returned')
+		]);
 
 		if(Input::has('email')){
 			$email = Input::get('email');
