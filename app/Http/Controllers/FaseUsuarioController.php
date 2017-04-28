@@ -120,10 +120,10 @@ class FaseUsuarioController extends Controller
 					return response()->json(['success' => false, 'errors' => 'El código de registro fase no es un número ']);
 				}
 
-				$registerPhase = RegistroFaseUsuario::find($codigo_registro_fase_usuario);
+				$registerPhase = RegistroFaseUsuario::join('core.registro_convocatoria', 'registro_convocatoria.codigo_registro_convocatoria', '=', 'registro_fase_usuario.codigo_registro_convocatoria')->find($codigo_registro_fase_usuario);
 				if(!$registerPhase instanceof RegistroFaseUsuario) {
 					DB::rollback();
-					return response()->json(['success' => false, 'errors' => 'El código de registro fase no se encuentra en el sistema ']);
+					return response()->json(['success' => false, 'errors' => "El código de registro fase ($codigo_registro_fase_usuario) no se encuentra en el sistema."]);
 				}
 
 				$dataUser = Usuario::getUserByEntity($registerPhase->codigo_usuario);
@@ -151,8 +151,7 @@ class FaseUsuarioController extends Controller
 					case Fase::getIdPhase('one_challenge'):
 
 						// Scoring of the survey
-						$scoringSurvey = UsuarioEncuesta::where('codigo_encuesta', 49 )->where('codigo_usuario',$registerPhase->codigo_usuario)->first();
-
+						$scoringSurvey = UsuarioEncuesta::find($registerPhase->codigo_usuario_encuesta);
 						if($scoringSurvey instanceof UsuarioEncuesta){
 							if($scoringSurvey->puntaje_total_encuesta <= $phase->rango_inferior_evaluacion) {
 								if($request->turn){
@@ -176,7 +175,7 @@ class FaseUsuarioController extends Controller
 							}else{
 								// phase 1 complete
 								// Previous Insert Register
-								$register = RegistroFaseUsuario::where('codigo_usuario', $registerPhase->codigo_usuario)->where('codigo_fase',Fase::getIdPhase('challenge_1.2'))->where('codigo_registro_convocatoria',$registerPhase->codigo_registro_convocatoria)->first();
+								$register = RegistroFaseUsuario::where('codigo_usuario', $registerPhase->codigo_usuario)->where('codigo_fase', Fase::getIdPhase('challenge_1.2'))->where('codigo_registro_convocatoria', $registerPhase->codigo_registro_convocatoria)->first();
 
 								if(!$register instanceof RegistroFaseUsuario ){
 									$registerPhase->codigo_estado = Estado::getState('forward');
@@ -203,6 +202,7 @@ class FaseUsuarioController extends Controller
 									$assignment->codigo_registro_fase_usuario = $register->codigo_registro_fase_usuario;
 									$assignment->save();
 
+									$registerPhase->visualizacion_usuario = false;
 									$registerPhase->notificacion_cambio_registro_fase = date('Y-m-d H:m:s');
 									$registerPhase->notificacion_registro_fase_usuario = true;
 									$registerPhase->seg_codigo_usuario = Auth::user()->codigo_usuario;
@@ -219,7 +219,6 @@ class FaseUsuarioController extends Controller
 						$scoringEvaluation = ResultadoEvaluation::join('core.asignacion_jurado', 'asignacion_jurado.codigo_asignacion_jurado', '=', 'resultado_evaluacion_emprendimiento.codigo_asignacion_jurado')
 							->where('asignacion_jurado.codigo_registro_fase_usuario', $registerPhase->codigo_registro_fase_usuario)
 							->where('resultado_evaluacion_emprendimiento.codigo_estado', Estado::getState('active'))->first();
-
 						if(!$scoringEvaluation instanceof ResultadoEvaluation) {
 							DB::rollback();
 							return response()->json(['success' => true, 'message' => 'El emprendimiento no ha sido evaluado en reto 1.2']);
@@ -242,7 +241,6 @@ class FaseUsuarioController extends Controller
 								$register->codigo_estado = Estado::getState('active');
 								$register->codigo_registro_convocatoria = $registerPhase->codigo_registro_convocatoria;
 								$register->visualizacion_usuario = false;
-
 								$register->save();
 							}
 
@@ -325,6 +323,7 @@ class FaseUsuarioController extends Controller
 					break;
 
 				}
+
 				$registerPhase->save();
 				// Commit Transaction
 				DB::commit();
