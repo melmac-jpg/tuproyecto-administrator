@@ -271,10 +271,16 @@ class FaseUsuarioController extends Controller
 
 					case Fase::getIdPhase('two_challenge'):
 
+						// Prepare email notification
+						$data = [];
+						$data['promoted'] = false;
+
+						// Valid promoted
 						$registerPhase->codigo_estado = Estado::getState('rejected');
-						if(doubleval($registerPhase->valor_asignacion_rfu) > 0) {
+						if(doubleval($registerPhase->valor_asignacion_rfu) > 0)
+						{
 							// Validar adjunto
-							$attachedrfu = AdjuntoRegistroFaseUsuario::where('codigo_registro_fase_usuario', $registerPhase->codigo_registro_fase_usuario)->first();
+							$attachedrfu = AdjuntoRegistroFaseUsuario::join('core.adjunto', 'adjunto_rfu.codigo_adjunto', '=', 'adjunto.codigo_adjunto')->where('codigo_registro_fase_usuario', $registerPhase->codigo_registro_fase_usuario)->first();
 							if(!$attachedrfu instanceof AdjuntoRegistroFaseUsuario) {
 								DB::rollback();
 								return response()->json(['success' => false, 'errors' => "Debe adjuntar carta de notificatión. $registerPhase->codigo_registro_fase_usuario"]);
@@ -306,6 +312,12 @@ class FaseUsuarioController extends Controller
 							$detalleVoucher->fecha_detalle_voucher = date('Y-m-d');
 							$detalleVoucher->codigo_registro_fase_usuario = $register->codigo_registro_fase_usuario;
 							$detalleVoucher->save();
+
+							// Prepare email notification
+							$data['promoted'] = true;
+							$data['date_documents'] = date('Y-m-d', strtotime("+3 day", strtotime(date('Y-m-d'))));
+
+							$data['_attach'] = [$attachedrfu->direccion_adjunto];
 						}
 
 						$registerPhase->visualizacion_usuario = true;
@@ -313,17 +325,17 @@ class FaseUsuarioController extends Controller
 						$registerPhase->notificacion_registro_fase_usuario = true;
 						$registerPhase->seg_codigo_usuario = Auth::user()->codigo_usuario;
 
-
-						$data = [];
+						// Send email notification
 						$data['_template'] = 'emails.program.innpulsa.reto3';
 						$data['_subject'] = 'Conoce los resultados reto2 "Conversa con Expertos" - ALDEA';
 						// $data['_to'] = $dataUser->correo_electronico;
 						$data['_to'] = 'desarrollo@tuproyecto.com';
 						$data['_to_name'] = ucwords(strtolower($dataUser->user_name));
 						$data['_inst'] = session('institution')->codigo_institucion;
-						// // Data Template
-						// $data['comment'] = Lang::get('program.mail.body');
-						// $data['_url_action'] = sprintf("/%s/%s/%s", 'proyecto',$dataUser->nickname_usuario,'convocatorias');
+						// Data Template
+						$data['url_action'] = sprintf("/%s/%s/%s", 'proyecto', $dataUser->nickname_usuario, 'documentos');
+						$data['date_documents'] = date('Y-m-d', strtotime("+3 day", strtotime(date('Y-m-d'))));
+
 						SendEmail::notification($data);
 
 					break;
