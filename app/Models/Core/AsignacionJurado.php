@@ -130,7 +130,6 @@ class AsignacionJurado extends Model
         });
 
         $query->join('core.registro_convocatoria', 'registro_fase_usuario.codigo_registro_convocatoria', '=', 'registro_convocatoria.codigo_registro_convocatoria');
-
         $query->whereNotNull('fase.codigo_evaluacion_emprendimiento');
 
         if(Input::has('program')) {
@@ -149,7 +148,7 @@ class AsignacionJurado extends Model
             $query->where('registro_convocatoria.numero_registro_convocatoria', '=', Input::get('number_register'));
         }
 
-        $query->where('registro_fase_usuario.codigo_estado', '!=',Estado::getState('inactive'));
+        $query->where('registro_fase_usuario.codigo_estado', '!=', Estado::getState('inactive'));
 
         return Datatables::of($query)
             ->make(true);

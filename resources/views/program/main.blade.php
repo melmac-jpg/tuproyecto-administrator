@@ -196,6 +196,7 @@
 							<th>Usuario</th>
 							<th>Registro</th>
 							<th>Fase</th>
+							<th>Momento</th>
 							<th>Puntaje</th>
 							<th>&nbsp;</th>
 							<th>&nbsp;</th>

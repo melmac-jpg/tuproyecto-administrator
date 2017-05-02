@@ -10196,6 +10196,7 @@ app || (app = {});
                     { data: 'nombre_usuario', name: 'nombre_usuario' },
                     { data: 'fecha_registro_fase_usuario', name: 'fecha_registro_fase_usuario' },
                     { data: 'nombre_fase', name: 'nombre_fase' },
+                    { data: 'nombre_estado', name: 'nombre_estado' },
                     { data: 'total_evaluation', name: 'total_evaluation' },
                     { data: 'codigo_registro_fase_usuario', name: 'codigo_registro_fase_usuario' },
                     { data: 'codigo_usuario', name: 'codigo_usuario' },
@@ -10218,13 +10219,7 @@ app || (app = {});
                         }
                     },
                     {
-                        targets: 5,
-                        render: function ( data, type, full, row ) {
-                            return full.total_evaluation;
-                        }
-                    },
-                    {
-                        targets: 6,
+                        targets: 7,
                         orderable: false,
                         render: function ( data, type, full, row ) {
 
@@ -10236,21 +10231,21 @@ app || (app = {});
                         }
                     },
                     {
-                        targets: 7,
+                        targets: 8,
                         orderable: false,
                         render: function ( data, type, full, row ) {
                             return '<a href="' + window.Misc.urlPlatform('encuesta/revision/'+full.url_encuesta+'/'+full.codigo_usuario_encuesta) + '" title="Ver aplicación" class="btn btn-default btn-xs" target="_blank"><i class="fa fa-file-text"></i></a>';
                         }
                     },
                     {
-                        targets: 8,
+                        targets: 9,
                         orderable: false,
                         render: function ( data, type, full, row ) {
                             return '<a href="' + window.Misc.urlPlatform('proyecto/'+full.nickname_usuario+'/convocatorias') + '" title="Ver resultado" class="btn btn-default btn-xs" target="_blank"><i class="fa fa-tachometer"></i></a>';
                         }
                     },
                     {
-                        targets: 9,
+                        targets: 10,
                         orderable: false,
                         render: function ( data, type, full, row ) {
 
@@ -10262,7 +10257,7 @@ app || (app = {});
                         }
                     },
                     {
-                        targets: 10,
+                        targets: 11,
                         orderable: false,
                         render: function ( data, type, full, row ) {
 
@@ -10351,7 +10346,7 @@ app || (app = {});
             e.preventDefault();
 
             this.$searchordenEmail.val('');
-            this.$searchordenPhase.val('');
+            this.$searchordenPhase.val('1');
             this.$searchordenNumber.val('');
 
 
