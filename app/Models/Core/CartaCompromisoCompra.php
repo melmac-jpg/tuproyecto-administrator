@@ -60,7 +60,7 @@ class CartaCompromisoCompra extends Model
 			$join->on('adjunto_usuario.codigo_documento', '=', 'documento.codigo_documento')
 				->where('adjunto_usuario.codigo_institucion', '=', session('institution')->codigo_institucion)
 				->where('adjunto_usuario.codigo_usuario', '=', $codigo_usuario)
-				->where('adjunto_usuario.codigo_estado', Estado::getState('active'));
+				->where('adjunto_usuario.codigo_estado', '=', Estado::getState('active'));
 		});
 		$query->leftJoin('core.adjunto', 'adjunto.codigo_adjunto', '=', 'adjunto_usuario.codigo_adjunto');
 
