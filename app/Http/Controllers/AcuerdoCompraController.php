@@ -11,7 +11,7 @@ use Illuminate\Support\Collection as Collection;
 
 use TuProyecto;
 
-use DB, Lang, Log, Auth, App;
+use DB, Lang, Log, Auth, App, SendEmail;
 
 use App\Models\Core\AcuerdoCompra, App\Models\Core\ActividadAcuerdo, App\Models\Core\EntregableAcuerdo, App\Models\Core\UsuarioAcuerdo, App\Models\Core\Estado;
 
@@ -106,6 +106,10 @@ class AcuerdoCompraController extends Controller
                     return response()->json(['success' => false, 'errors' => 'El código de acuerdo compra no es un número ']);
                 }
 
+				// get all data purchase agreement
+                $purchaseAgreementCode = AcuerdoCompra::getPurchaseAgreement($codigo_acuerdo_compra);
+
+				// get purchase agreement for validation
                 $purchaseAgreement = AcuerdoCompra::find($codigo_acuerdo_compra);
                 if(!$purchaseAgreement instanceof AcuerdoCompra) {
                     DB::rollback();
@@ -113,23 +117,52 @@ class AcuerdoCompraController extends Controller
                 }
 
 				// State send review
-				if($request->has('codigo_estado')){
+				if($request->has('codigo_estado')) {
 					$purchaseAgreement->codigo_estado = $request->codigo_estado;
+
+                    if($request->has('alcance_acuerdo_compra')) {
+						$purchaseAgreement->alcance_acuerdo_compra 		= $request->alcance_acuerdo_compra;
+						$purchaseAgreement->resultados_acuerdo_compra 	= $request->resultados_acuerdo_compra;
+						$message = 'Se ha modificado satisfactoriamente la descripción';
+					}else{
+						$message = 'El acuerdo se ha enviado a revisón correctamente';
+
+						// data for email
+						$data = [];
+                        $data['_subject'] 	  = 'Acuerdo de negociación';
+						$data['comment'] 	  = trans('program.mail.body.agreement.restore');
+                        $data['_to'] 		  = $purchaseAgreementCode->correo_vendedor;
+                        $data['_to_name'] 	  = ucwords(strtolower($purchaseAgreementCode->nombre_vendedor));
+					}
+
 					$purchaseAgreement->save();
-
-                	$purchaseAgreement->alcance_acuerdo_compra 		= $request->input('alcance_acuerdo_compra');
-					$purchaseAgreement->resultados_acuerdo_compra 	= $request->input('resultados_acuerdo_compra');
-					$purchaseAgreement->save();
-
-					$message = 'Se ha modificado satisfactoriamente la descripción';
-
 				}else{
+
 					// Set state
 	                $purchaseAgreement->codigo_estado = Estado::getState('confirmed');
 					$purchaseAgreement->save();
-
 					$message = 'Cambiando estado';
+
+					// data for email
+					$data = [];
+                    $data['_subject'] 		= 'Acuerdo de negociación';
+					$data['comment'] 		= trans('program.mail.body.agreement.confirm');
+                    $data['_to'] 			= $purchaseAgreementCode->correo_vendedor;
+                    $data['_to_name'] 		= ucwords(strtolower($purchaseAgreementCode->nombre_vendedor));
+					$data['to_copy'] 		= $purchaseAgreementCode->correo_comprador;
+                    $data['to_copy_name'] 	= ucwords(strtolower($purchaseAgreementCode->nombre_comprador));
 				}
+
+				if(!empty($data)){
+					// data for email
+					$data['_template']    = 'emails.program.notification';
+					$data['_inst'] 	      = session('institution')->codigo_institucion;
+					$data['_url_action']  = sprintf("/%s/%s/%s", 'marketplace/ventas/acuerdo',TuProyecto::encryptSrcParams([$purchaseAgreement->codigo_acuerdo_compra]),'edit');
+					$data['label_action'] = 'Ver acuerdo de negociación';
+
+					SendEmail::notification($data);
+				}
+
 
                 // Commit Transaction
                 DB::commit();
