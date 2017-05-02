@@ -74,6 +74,8 @@ class CartaCompromisoCompra extends Model
 
 		$query->where('institucion_documento.codigo_institucion', session('institution')->codigo_institucion);
 		$query->where('institucion_documento.clasificacion_documento_institucion', Documento::getClass('entity'));
+		$query->where('adjunto_usuario.codigo_estado', Estado::getState('active'));
+		$query->where('adjunto.codigo_estado', Estado::getState('active'));
 		return $query->get();
 	}
 

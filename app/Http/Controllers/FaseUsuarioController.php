@@ -316,12 +316,13 @@ class FaseUsuarioController extends Controller
 
 						$data = [];
 						$data['_template'] = 'emails.program.innpulsa.reto3';
-						$data['_subject'] = 'Conoce los resultados de tu aplicación Reto1 - ALDEA';
+						$data['_subject'] = 'Conoce los resultados reto2 "Conversa con Expertos" - ALDEA';
+						// $data['_to'] = $dataUser->correo_electronico;
+						$data['_to'] = 'desarrollo@tuproyecto.com';
+						$data['_to_name'] = ucwords(strtolower($dataUser->user_name));
+						$data['_inst'] = session('institution')->codigo_institucion;
 						// // Data Template
 						// $data['comment'] = Lang::get('program.mail.body');
-						// $data['_to'] = $dataUser->correo_electronico;
-						// $data['_to_name'] = ucwords(strtolower($dataUser->user_name));
-						// $data['_inst'] = session('institution')->codigo_institucion;
 						// $data['_url_action'] = sprintf("/%s/%s/%s", 'proyecto',$dataUser->nickname_usuario,'convocatorias');
 						SendEmail::notification($data);
 
