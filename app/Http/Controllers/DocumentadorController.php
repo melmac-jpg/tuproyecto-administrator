@@ -199,9 +199,7 @@ class DocumentadorController extends Controller
 		$data['data'] = $dataEval;
 		$data['categories'] = CategoriaProducto::getCategories($codigo_registro_fase_usuario);
 		$data['title'] = $dataEval->nombre_usuario;
-		$data['recommendation'] = ResultadoEvaluation::getResultEvaluations($dataEval->codigo_evaluacion_emprendimiento, $register);
-
-		// return view('reports.program.innpulsa.registrofase', $data)->render();
+		$data['recommendation'] = ResultadoEvaluation::getResultEvaluations($register);
 
 		// Export pdf
 		$pdf = App::make('dompdf.wrapper');
