@@ -312,6 +312,19 @@ class FaseUsuarioController extends Controller
 						$registerPhase->notificacion_cambio_registro_fase = date('Y-m-d H:m:s');
 						$registerPhase->notificacion_registro_fase_usuario = true;
 						$registerPhase->seg_codigo_usuario = Auth::user()->codigo_usuario;
+
+
+						$data = [];
+						$data['_template'] = 'emails.program.innpulsa.reto3';
+						$data['_subject'] = 'Conoce los resultados de tu aplicación Reto1 - ALDEA';
+						// // Data Template
+						// $data['comment'] = Lang::get('program.mail.body');
+						// $data['_to'] = $dataUser->correo_electronico;
+						// $data['_to_name'] = ucwords(strtolower($dataUser->user_name));
+						// $data['_inst'] = session('institution')->codigo_institucion;
+						// $data['_url_action'] = sprintf("/%s/%s/%s", 'proyecto',$dataUser->nickname_usuario,'convocatorias');
+						SendEmail::notification($data);
+
 					break;
 
 					case Fase::getIdPhase('three_challenge'):
