@@ -13,8 +13,9 @@ app || (app = {});
 
 		tagName: 'tr',
 		templateActivity: _.template( ($('#item-agreement-sale-activity-tpl').html() || '') ),
-		templateAdviser: _.template( ($('#item-agreement-sale-adviser-tpl').html() || '') ),
 		templateDeliverable: _.template( ($('#item-agreement-sale-deliverable-tpl').html() || '') ),
+        templateAdviser: _.template( ($('#item-agreement-sale-adviser-tpl').html() || '') ),
+        templateMember: _.template( ($('#item-agreement-sale-businessman-tpl').html() || '') ),
 		events: {
 			'click .remove-item-agreement'   : 'onRemove',
 			'click #confirm-sale-agreement'  : 'onConfirm'
