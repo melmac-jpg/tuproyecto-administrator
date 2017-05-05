@@ -573,7 +573,7 @@
 										<% _.each(documents, function (file) { %>
 											<tr>
 												<td class="a-center">
-													<input class="flat" <%- file.check ? 'checked="checked"' : '' %> type="checkbox" id="document_<%- file.codigo_documento %>" name="document_<%- file.codigo_documento %>">
+													<input <%- file.check ? 'checked="checked"' : '' %> type="checkbox" id="document_<%- file.codigo_documento %>" name="document_<%- file.codigo_documento %>">
 												</td>
 												<td><%- file.nombre_documento %></label></td>
 												<td><a href="<%- file.direccion_adjunto %>" title="Descargar"><%- file.nombre_adjunto %></a></td>
