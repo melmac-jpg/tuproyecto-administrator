@@ -221,7 +221,7 @@
 					<div class="row">
 						<div class="col-md-1 col-sm-12 col-xs-12 form-group">
 					        <label>Aplicación</label>
-                            <input type="number" name="number_register" id="number_register" class="form-control">
+                            <input type="number" name="number_register" id="number_register" min="1" class="form-control">
                      	</div>
 		                <div class="col-md-3 col-sm-12 col-xs-12 form-group">
 				        	<label>Email</label>

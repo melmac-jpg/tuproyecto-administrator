@@ -71,8 +71,6 @@ app || (app = {});
             attributes.dataFilter = this.parameters['dataFilter'];
             this.$el.html( this.template(attributes) );
 
-            // Initialize attributes
-
             // overwrite model id attribute
             if( this.model.changed.codigo_convocatoria !== undefined ) {
                 // Overwrite id attribute of the model
@@ -80,45 +78,43 @@ app || (app = {});
                 this.model.set( {'codigo_convocatoria': this.model.get('codigo_convocatoria')}, {'silent':true} );
             }
 
-            switch(this.model.get('codigo_orientacion_convocatoria')) {
-                case window._tp.orientationProgram['user']:
-                    switch(this.model.get('codigo_convocatoria')) {
-                        default:
-                            this.$('#grid-container').html( this.templateProgramUser( this.model.toJSON()) );
-                            this.$searchordenEmail = this.$('#email');
-                            this.$searchordenPhase = this.$('#phase');
-                            this.$searchordenNumber = this.$('#number_register');
-                            this.$searchordenCity = this.$('#city');
-                            this.renderProgramUser();
-                        break;
-                    }
+            if (this.model.get('codigo_orientacion_convocatoria') == window._tp.orientationProgram['user']) {
+                switch(this.model.get('codigo_convocatoria')) {
+                    default:
+                        this.$('#grid-container').html( this.templateProgramUser( this.model.toJSON()) );
+                        this.$searchordenEmail = this.$('#email');
+                        this.$searchordenPhase = this.$('#phase');
+                        this.$searchordenNumber = this.$('#number_register');
+                        this.$searchordenCity = this.$('#city');
+                        this.renderProgramUser();
+                    break;
+                }
+            }else {
+                switch(this.model.get('codigo_convocatoria')) {
+                    case window._tp.getProgram['invitation_entrepreneurs']:
 
-                case window._tp.orientationProgram['entity']:
-                    switch(this.model.get('codigo_convocatoria')) {
-                        case window._tp.getProgram['invitation_entrepreneurs']:
+                        this.$('#grid-container').html( this.templateAldea( this.model.toJSON()) );
+                        this.$searchordenEmail = this.$('#email');
+                        this.$searchordenPhase = this.$('#phase');
+                        this.$searchordenNumber = this.$('#number_register');
+                        this.$searchordenEntrepreneurship = this.$('#emprendimiento');
+                        this.$searchordenNotified = this.$('#visualizacion');
+                        this.$searchordenSortby = this.$('#sortby');
+                        this.$searchordenScoring = this.$('#scoring');
+                        this.$searchordenSortby_2 = this.$('#sortby_2');
+                        this.$searchordenScoring_2 = this.$('#scoring_2');
+                        this.renderAldea();
+                    break;
 
-                            this.$('#grid-container').html( this.templateAldea( this.model.toJSON()) );
-                            this.$searchordenEmail = this.$('#email');
-                            this.$searchordenPhase = this.$('#phase');
-                            this.$searchordenNumber = this.$('#number_register');
-                            this.$searchordenEntrepreneurship = this.$('#emprendimiento');
-                            this.$searchordenNotified = this.$('#visualizacion');
-                            this.$searchordenSortby = this.$('#sortby');
-                            this.$searchordenScoring = this.$('#scoring');
-                            this.$searchordenSortby_2 = this.$('#sortby_2');
-                            this.$searchordenScoring_2 = this.$('#scoring_2');
-                            this.renderAldea();
-                        break;
-
-                        default:
-                            this.$('#grid-container').html( this.templateProgramEntity( this.model.toJSON()) );
-                            this.$searchordenNumber = this.$('#number_register');
-                            this.$searchordenEmail = this.$('#email');
-                            this.$searchordenEntrepreneurship = this.$('#emprendimiento');
-                            this.$searchordenCity = this.$('#city');
-                            this.renderProgramEntity();
-                        break;
-                    }
+                    default:
+                        this.$('#grid-container').html( this.templateProgramEntity( this.model.toJSON()) );
+                        this.$searchordenNumber = this.$('#number_register');
+                        this.$searchordenEmail = this.$('#email');
+                        this.$searchordenEntrepreneurship = this.$('#emprendimiento');
+                        this.$searchordenCity = this.$('#city');
+                        this.renderProgramEntity();
+                    break;
+                }
             }
         },
 
@@ -304,13 +300,7 @@ app || (app = {});
                     {
                         targets: 0,
                         width: '10%'
-                    },
-                    {
-                        targets: 2,
-                        render: function ( data, type, full, row ) {
-                            return data + ' <br>' + full.correo_electronico;
-                        }
-                    },
+                    }
                 ]
             });
         },
@@ -403,32 +393,30 @@ app || (app = {});
             this.$searchordenNumber.val('');
 
 
-            switch(this.model.get('codigo_orientacion_convocatoria')){
-                case window._tp.orientationProgram['user']:
-                    switch(this.model.get('codigo_convocatoria')) {
-                        default:
-                            this.$searchordenPhase.val('1');
-                            this.$searchordenCity.val('');
-                        break;
-                    }
+            if (this.model.get('codigo_orientacion_convocatoria') == window._tp.orientationProgram['user']) {
+                switch(this.model.get('codigo_convocatoria')) {
+                    default:
+                        this.$searchordenPhase.val('1');
+                        this.$searchordenCity.val('');
+                    break;
+                }
+            }else {
+                switch(this.model.get('codigo_convocatoria')) {
+                    case window._tp.getProgram['invitation_entrepreneurs']:
+                        this.$searchordenEntrepreneurship.val('');
+                        this.$searchordenPhase.val('1');
+                        this.$searchordenNotified.val('');
+                        this.$searchordenSortby.val('');
+                        this.$searchordenScoring.val('');
+                        this.$searchordenSortby_2.val('');
+                        this.$searchordenScoring_2.val('');
+                    break;
 
-                case window._tp.orientationProgram['entity']:
-                    switch(this.model.get('codigo_convocatoria')) {
-                        case window._tp.getProgram['invitation_entrepreneurs']:
-                            this.$searchordenEntrepreneurship.val('');
-                            this.$searchordenPhase.val('1');
-                            this.$searchordenNotified.val('');
-                            this.$searchordenSortby.val('');
-                            this.$searchordenScoring.val('');
-                            this.$searchordenSortby_2.val('');
-                            this.$searchordenScoring_2.val('');
-                        break;
-
-                        default:
-                            this.$searchordenEntrepreneurship.val('');
-                            this.$searchordenCity.val('');
-                        break;
-                    }
+                    default:
+                        this.$searchordenEntrepreneurship.val('');
+                        this.$searchordenCity.val('');
+                    break;
+                }
             }
 
             this.gridSearchTable.ajax.reload();
