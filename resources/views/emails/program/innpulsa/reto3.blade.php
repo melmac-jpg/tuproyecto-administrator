@@ -3,7 +3,7 @@
 @section('content')
 	@if( $promoted )
 		<p style="text-align:justify">
-			Nos emociona mucho informarte que has superado el Segundo Reto de Aldea  "Conversa con Expertos" y por tanto has sido seleccionado(a) para participar en el Tercer Reto "Conéctate con tu Asesor".
+			Nos emociona mucho informarte que <strong>has superado</strong> el Segundo Reto de Aldea  "Conversa con Expertos" y por tanto has sido seleccionado(a) para participar en el Tercer Reto "Conéctate con tu Asesor".
 		</p>
 
 		<p style="text-align:justify">

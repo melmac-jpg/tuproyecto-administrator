@@ -61,6 +61,7 @@ class RegistroFaseUsuario extends Model
 					 			JOIN core.registro_fase_usuario as rfe ON rfe.codigo_registro_fase_usuario = asignacion_jurado.codigo_registro_fase_usuario
 								WHERE resultado_evaluacion_emprendimiento.codigo_evaluacion_emprendimiento = 9
 								AND resultado_evaluacion_emprendimiento.codigo_estado = 8
+								AND asignacion_jurado.codigo_estado = 15
 								AND rfe.codigo_registro_convocatoria = registro_convocatoria.codigo_registro_convocatoria
 								AND rfe.codigo_fase = 150
 							), 0)
