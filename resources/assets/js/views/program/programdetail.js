@@ -84,7 +84,7 @@ app || (app = {});
                 case window._tp.orientationProgram['user']:
                     switch(this.model.get('codigo_convocatoria')) {
                         default:
-                            this.$('#grid-container').html( this.templateProgramUser(this.model.toJSON()) );
+                            this.$('#grid-container').html( this.templateProgramUser( this.model.toJSON()) );
                             this.$searchordenEmail = this.$('#email');
                             this.$searchordenPhase = this.$('#phase');
                             this.$searchordenNumber = this.$('#number_register');
@@ -97,7 +97,7 @@ app || (app = {});
                     switch(this.model.get('codigo_convocatoria')) {
                         case window._tp.getProgram['invitation_entrepreneurs']:
 
-                            this.$('#grid-container').html( this.templateAldea(this.model.toJSON()) );
+                            this.$('#grid-container').html( this.templateAldea( this.model.toJSON()) );
                             this.$searchordenEmail = this.$('#email');
                             this.$searchordenPhase = this.$('#phase');
                             this.$searchordenNumber = this.$('#number_register');
@@ -111,7 +111,7 @@ app || (app = {});
                         break;
 
                         default:
-                            this.$('#grid-container').html( this.templateProgramEntity(this.model.toJSON()) );
+                            this.$('#grid-container').html( this.templateProgramEntity( this.model.toJSON()) );
                             this.$searchordenNumber = this.$('#number_register');
                             this.$searchordenEmail = this.$('#email');
                             this.$searchordenEntrepreneurship = this.$('#emprendimiento');
@@ -291,10 +291,11 @@ app || (app = {});
                 },
                 columns: [
                     { data: 'numero_registro_convocatoria', name: 'numero_registro_convocatoria' },
-                    { data: 'nombre_entidad', name: 'nombre_entidad' },
                     { data: 'nombre_usuario', name: 'nombre_usuario' },
+                    { data: 'correo_electronico', name: 'correo_electronico' },
                     { data: 'nombre_ciudad', name: 'nombre_ciudad' },
-                    { data: 'fecha_registro_fase_usuario', name: 'fecha_registro_fase_usuario' }
+                    { data: 'fecha_registro_fase_usuario', name: 'fecha_registro_fase_usuario' },
+                    { data: 'nombre_fase', name: 'nombre_fase' }
                 ],
                 order: [
                     [ 0, 'asc' ]
