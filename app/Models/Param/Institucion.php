@@ -32,7 +32,6 @@ class Institucion extends Model
     {
    		$institution = self::institution('innpulsa');
 		if (strpos(Request::getHost(), 'terpel') !== false) {
-			dd('ingreso');
 			$institution = self::institution('terpel');
   		}elseif (strpos(Request::getHost(), 'innpulsa') !== false) {
 			$institution = self::institution('innpulsa');
