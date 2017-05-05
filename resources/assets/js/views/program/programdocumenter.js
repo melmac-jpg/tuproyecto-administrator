@@ -14,8 +14,7 @@ app || (app = {});
         el: '#programs-content',
         template: _.template( ($('#program-documenter-tpl').html() || '') ),
         events: {
-            'submit #form-documenter': 'onStore',
-            'click .valid-checkbox': 'onValidCheck'
+            'submit #form-documenter': 'onStore'
         },
         parameters: {
             dataFilter: {}
@@ -93,7 +92,6 @@ app || (app = {});
         afterRender: function () {
 
             this.ready();
-            this.onValidCheck();
             this.renderUploaderFile();
         },
 
@@ -171,16 +169,6 @@ app || (app = {});
             var data = window.Misc.formToJson( e.target )
             data.codigo_registro_fase_usuario = this.model.get('codigo_registro_fase_usuario');
             this.model.save( data, {patch: true, wait: true} );
-        },
-
-        onValidCheck: function () {
-
-            $('input[type=checkbox]').on('change', function (e) {
-                if ($('input[type=checkbox]:checked').length > 3) {
-                    $(this).prop('checked', false);
-                }
-            });
-
         },
 
         // ==============================================
@@ -294,7 +282,6 @@ app || (app = {});
         * @param String name
         */
         onReadyFile: function (id, name) {
-            console.log('onReadyFile::', id, name );
         	this.ready();
         },
 
@@ -319,20 +306,6 @@ app || (app = {});
 		itemWasLoaded: function ($itemFile, fileObj) {
 
 			$itemFile.find('.preview-link').attr('href', fileObj.direccion_adjunto);
-
-			// var $fieldFile = $('<input type="hidden" name="pregunta_'+ this.model.get('codigo_pregunta_encuesta') +'">');
-            //
-			// $fieldFile.val( fileObj.direccion_adjunto );
-            //
-			// if( !this.model.get('opcional_pregunta_encuesta') ) {
-            //
-			// 	$fieldFile.attr('data-abide-validator', 'oneDataMinimun');
-			// 	$fieldFile.attr('data-reldata', 'pregunta_'+ this.model.get('codigo_pregunta_encuesta'));
-			// }
-            //
-			// $fieldFile.appendTo($itemFile);
-			// $('#form-survey-base').foundation('abide');
-			// $fieldFile.trigger('change');
 		}
    });
 
