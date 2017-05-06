@@ -680,8 +680,8 @@ class Innpulsa
 		return $interpretation_financial_reasons;
 	}
 
-	public static function getResultExportAldea(Collection $arQuestions, $program){
-
+	public static function getResultExportAldea(Collection $arQuestions, $program)
+	{
 		$object = new \stdClass();
 
 		$query = RegistroFaseUsuario::query();
