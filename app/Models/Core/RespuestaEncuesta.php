@@ -14,7 +14,7 @@ class RespuestaEncuesta extends Model
     protected $primaryKey = 'codigo_respuesta_encuesta';
 
     public static function buildAnswer(Collection $arAnswers, $tipo_pregunta, $codigo_pregunta)
-    {       
+    {
         $respuesta = null;
         switch ($tipo_pregunta) {
             case PreguntaEncuesta::getType('open'):
@@ -75,5 +75,209 @@ class RespuestaEncuesta extends Model
             ->where('pe.codigo_estado', '=', Estado::getState('active'))
             ->orderby('pe.numero_pregunta_encuesta','ASC')
             ->get();
+    }
+
+    public static function buildReportHeaders(Collection $arQuestions, $header, $matriz)
+    {
+		$object = new \stdClass();
+
+    	foreach ($arQuestions as $question) {
+			if(!in_array($question->tipo_campo_pregunta, [TipoCampoPregunta::getTypeQuestion('password'),TipoCampoPregunta::getTypeQuestion('terms_conditions')])) {
+
+				switch ($question->tipo_pregunta_encuesta) {
+
+					case PreguntaEncuesta::getType('open'):
+						$header[] = strip_tags($question->texto_pregunta_encuesta);
+						// Tipo ciudad
+						if($question->tipo_campo_pregunta == TipoCampoPregunta::getTypeQuestion('municipality')){
+							$header[] = 'Departamento';
+						}
+					break;
+
+					case PreguntaEncuesta::getType('single'):
+						$header[] = strip_tags($question->texto_pregunta_encuesta);
+					break;
+
+					case PreguntaEncuesta::getType('matriz'):
+						// Choices closed questions
+						$matriz["{$question->codigo_pregunta_encuesta}_x"] = OpcionPreguntaEncuesta::select('opcion_encuesta.*')
+							->join('core.pregunta_encuesta', 'opcion_encuesta.codigo_pregunta_encuesta', '=', 'pregunta_encuesta.codigo_pregunta_encuesta')
+							->join('core.encuesta', 'pregunta_encuesta.codigo_encuesta', '=', 'encuesta.codigo_encuesta')
+							->where('encuesta.codigo_encuesta', $question->codigo_encuesta)
+							->where('pregunta_encuesta.codigo_pregunta_encuesta', $question->codigo_pregunta_encuesta)
+							->where('eje_opcion', OpcionPreguntaEncuesta::getAxis('x'))
+							->where('opcion_encuesta.codigo_estado', Estado::getState('active'))
+							->orderBy('orden_opcion_encuesta', 'asc')
+							->orderBy('codigo_opcion_encuesta', 'asc')
+							->get();
+
+						$matriz["{$question->codigo_pregunta_encuesta}_y"] = OpcionPreguntaEncuesta::select('opcion_encuesta.*')
+							->join('core.pregunta_encuesta', 'opcion_encuesta.codigo_pregunta_encuesta', '=', 'pregunta_encuesta.codigo_pregunta_encuesta')
+							->join('core.encuesta', 'pregunta_encuesta.codigo_encuesta', '=', 'encuesta.codigo_encuesta')
+							->where('encuesta.codigo_encuesta', $question->codigo_encuesta)
+							->where('pregunta_encuesta.codigo_pregunta_encuesta', $question->codigo_pregunta_encuesta)
+							->where('eje_opcion', OpcionPreguntaEncuesta::getAxis('y'))
+							->where('opcion_encuesta.codigo_estado', Estado::getState('active'))
+							->orderBy('orden_opcion_encuesta', 'asc')
+							->orderBy('codigo_opcion_encuesta', 'asc')
+							->get();
+
+						if($matriz["{$question->codigo_pregunta_encuesta}_x"]->count() > 0) {
+							foreach ($matriz["{$question->codigo_pregunta_encuesta}_x"] as $choice) {
+							   foreach ($matriz["{$question->codigo_pregunta_encuesta}_y"] as $choicey) {
+									$header[] = strip_tags("{$question->texto_pregunta_encuesta} {$choice->texto_opcion_encuesta} {$choicey->texto_opcion_encuesta}");
+								}
+							}
+						}
+					break;
+
+					default:
+						$header[] = strip_tags($question->texto_pregunta_encuesta);
+					break;
+				}
+			}
+		}
+
+		$object->header = $header;
+		$object->matriz = $matriz;
+
+		return $object;
+    }
+
+    public static function buildReportAnswers($users)
+    {
+    	$query = RespuestaEncuesta::query();
+		$query->select('texto_opcion_encuesta','puntaje_opcion_encuesta','pregunta_encuesta.codigo_pregunta_encuesta', 'respuesta_encuesta.texto_respuesta_encuesta', 'respuesta_encuesta.codigo_opcion_encuesta', 'respuesta_encuesta.cor_codigo_opcion_encuesta', 'respuesta_encuesta.codigo_usuario', 'tipo_pregunta_encuesta', 'codigo_usuario_encuesta');
+		$query->join('core.pregunta_encuesta', 'respuesta_encuesta.codigo_pregunta_encuesta', '=', 'pregunta_encuesta.codigo_pregunta_encuesta');
+		$query->leftjoin('core.opcion_encuesta','respuesta_encuesta.codigo_opcion_encuesta','=','opcion_encuesta.codigo_opcion_encuesta');
+		$query->whereIn('respuesta_encuesta.codigo_usuario_encuesta', $users );
+		$query->where('respuesta_encuesta.codigo_estado', Estado::getState('active'));
+		$allAnswers = $query->get();
+
+		$answers = [];
+		foreach ($allAnswers as $answer) {
+			switch ($answer->tipo_pregunta_encuesta) {
+				case PreguntaEncuesta::getType('open'):
+					$answers["{$answer->codigo_usuario_encuesta}_{$answer->codigo_pregunta_encuesta}"] = $answer;
+				break;
+
+				case PreguntaEncuesta::getType('single'):
+					$answers["{$answer->codigo_usuario_encuesta}_{$answer->codigo_pregunta_encuesta}"] = $answer;
+				break;
+
+				case PreguntaEncuesta::getType('multiple'):
+					$answers["{$answer->codigo_usuario_encuesta}_{$answer->codigo_pregunta_encuesta}"][$answer->codigo_opcion_encuesta] = $answer;
+				break;
+
+				case PreguntaEncuesta::getType('upload'):
+					$answers["{$answer->codigo_usuario_encuesta}_{$answer->codigo_pregunta_encuesta}"] = $answer;
+				break;
+
+				case PreguntaEncuesta::getType('matriz'):
+					$answers["{$answer->codigo_usuario_encuesta}_{$answer->codigo_pregunta_encuesta}_x{$answer->cor_codigo_opcion_encuesta}_y{$answer->codigo_opcion_encuesta}"] = $answer;
+				break;
+			}
+		}
+		return $answers;
+    }
+
+    public static function buildAnswers(Collection $arQuestions, $answers, $matriz, $cities, $sectors, $levels, RegistroFaseUsuario $register, $record)
+    {
+		// Questions Survey
+		foreach ($arQuestions as $question)
+		{
+			if(!in_array($question->tipo_campo_pregunta, [TipoCampoPregunta::getTypeQuestion('password'),TipoCampoPregunta::getTypeQuestion('terms_conditions')]))
+			{
+				switch ($question->tipo_pregunta_encuesta)
+				{
+					case PreguntaEncuesta::getType('open'):
+
+						$respuesta = '';
+						$key = "{$register->codigo_usuario_encuesta}_{$question->codigo_pregunta_encuesta}";
+						$answer = isset($answers[$key]) ? $answers[$key] : '';
+						if($answer instanceof RespuestaEncuesta){
+							$respuesta = $answer->texto_respuesta_encuesta;
+						}
+						// Tipo ciudad
+						if($question->tipo_campo_pregunta == TipoCampoPregunta::getTypeQuestion('municipality')){
+							$key = "{$answer->texto_respuesta_encuesta}";
+							$city = isset($cities[$key]) ? $cities[$key] : '';
+							if($city instanceof Ciudad){
+								$respuesta = $city->distrito_ciudad;
+								$record[] = $city->nombre_ciudad;
+							}
+						}
+						// Tipo Sector interes
+						if($question->tipo_campo_pregunta == TipoCampoPregunta::getTypeQuestion('ciiu')){
+							$respuesta = isset($sectors[$answer->texto_respuesta_encuesta]) ? $sectors[$answer->texto_respuesta_encuesta] : '';
+						}
+						// Tipo nivel educación
+						if($question->tipo_campo_pregunta == TipoCampoPregunta::getTypeQuestion('level_study')){
+							$respuesta = isset($levels[$answer->texto_respuesta_encuesta]) ? $levels[$answer->texto_respuesta_encuesta] : '';
+						}
+						$record[] = $respuesta;
+					break;
+
+					case PreguntaEncuesta::getType('single'):
+
+						$respuesta = '';
+						$key = "{$register->codigo_usuario_encuesta}_{$question->codigo_pregunta_encuesta}";
+						$answer = isset($answers[$key]) ? $answers[$key] : '';
+						if($answer instanceof RespuestaEncuesta){
+							$respuesta = $answer->texto_opcion_encuesta;
+						}
+						$record[] = $respuesta;
+						if($question->puntaje_pregunta_encuesta) {
+							$puntajeOpcion = "";
+							if($answer instanceof RespuestaEncuesta) {
+								$puntajeOpcion = $answer->puntaje_opcion_encuesta;
+							}
+							$record[] = $puntajeOpcion;
+						}
+
+					break;
+
+					case PreguntaEncuesta::getType('multiple'):
+						$respuesta = '';
+						$key = "{$register->codigo_usuario_encuesta}_{$question->codigo_pregunta_encuesta}";
+						$answerop = isset($answers[$key]) ? $answers[$key] : [];
+						foreach ($answerop as $option) {
+							if($option instanceof RespuestaEncuesta){
+								$respuesta.= "{$option->texto_opcion_encuesta} ";
+							}
+						}
+						$record[] = $respuesta;
+					break;
+
+					case PreguntaEncuesta::getType('upload'):
+						$respuesta = '';
+						$key = "{$register->codigo_usuario_encuesta}_{$question->codigo_pregunta_encuesta}";
+						$answer = isset($answers[$key]) ? $answers[$key] : '';
+						if($answer instanceof RespuestaEncuesta){
+							$respuesta = $answer->texto_respuesta_encuesta;
+						}
+						$record[] = $respuesta;
+					break;
+
+					case PreguntaEncuesta::getType('matriz'):
+						if($matriz["{$question->codigo_pregunta_encuesta}_x"]->count() > 0) {
+							foreach ($matriz["{$question->codigo_pregunta_encuesta}_x"] as $choice) {
+							   foreach ($matriz["{$question->codigo_pregunta_encuesta}_y"] as $choicey) {
+									$respuesta = '';
+									$key = "{$register->codigo_usuario_encuesta}_{$question->codigo_pregunta_encuesta}_x{$choice->codigo_opcion_encuesta}_y{$choicey->codigo_opcion_encuesta}";
+									$answer = isset($answers[$key]) ? $answers[$key] : '';
+									if($answer instanceof RespuestaEncuesta){
+										$respuesta = $answer->texto_respuesta_encuesta;
+									}
+									$record[] = $respuesta;
+								}
+							}
+						}
+					break;
+				}
+			}
+		}
+
+		return $record;
     }
 }
