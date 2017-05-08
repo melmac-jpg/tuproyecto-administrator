@@ -48,6 +48,7 @@ elixir(function(mix) {
       paths.gentelella + 'vendors/datatables.net-scroller-bs/css/scroller.bootstrap.min.css',
       paths.gentelella + 'vendors/parsleyjs/src/parsley.css',
 			paths.gentelella + 'vendors/dropzone/dist/dropzone.css',
+      paths.gentelella + 'vendors/iCheck/skins/flat/green.css',
       paths.gentelella + 'build/css/custom.css',
 			'../libs/fine-uploader/dist/fine-uploader-new.css'
     ]);
@@ -119,6 +120,7 @@ elixir(function(mix) {
     // Copy files
     // ----------
     mix.copy(paths.gentelella + 'vendors/fontawesome/fonts', 'public/build/css/fonts');
+    mix.copy(paths.gentelella + 'vendors/iCheck/skins/flat/green**.png', 'public/build/css');
     mix.copy(paths.bootstrap + 'fonts/bootstrap', 'public/build/css/fonts');
 
 		// copy fineuploader images

@@ -13,7 +13,8 @@ app || (app = {});
         el: '#marketplace-assignment-content',
         // template: _.template(),
         events: {
-            //
+            'submit #form-assignments-members-filter': 'onFilter',
+            'click .btn-clear-filter': 'onClearFilter'
         },
         parameters: {
             dataFilter: {}
@@ -36,6 +37,7 @@ app || (app = {});
         render: function () {
             // references to elements
             this.$assignmentsTable = this.$('#assignments-marketplace-table');
+            this.$formFilter = this.$('#form-assignments-members-filter');
 
             // get references to views
             this.referenceViews();
@@ -59,15 +61,14 @@ app || (app = {});
                     data: function( data ) {
                         data.program = window._tp.getProgram['invitation_entrepreneurs'];
                         data.phase = window._tp.getPhases['three_challenge'];
-                        // data.category = _this.$searchordenpCategory.val();
-                        // data.name_product = _this.$searchordenpNameProduct.val();
-                        // data.state = _this.$searchordenpState.val();
+                        data.number_register = _this.$formFilter.find('#number_register').val();
+                        data.emprendimiento = _this.$formFilter.find('#emprendimiento').val();
                     }
                 },
                 columns: [
                     { data: 'numero_registro_convocatoria', name: 'numero_registro_convocatoria' },
                     { data: 'nombre_entidad', name: 'nombre_entidad' },
-                    { data: 'nombre_usuario', name: 'nombre_usuario' },
+                    { data: 'nombre_usuario', name: 'nombre_usuario' }
                 ],
                 order: [
                     [ 0, 'asc' ]
@@ -94,6 +95,22 @@ app || (app = {});
                     // }
                 }
             });
+        },
+
+        onFilter: function(e) {
+            e.preventDefault();
+
+            this.gridAssignments.ajax.reload();
+        },
+
+        onClearFilter: function(e) {
+            e.preventDefault();
+
+            // reset inputs
+            this.$formFilter.find(':input').not(':button, :submit, :reset, :hidden, :checkbox, :radio').val('');
+            this.$formFilter[0].reset();
+
+            this.gridAssignments.ajax.reload();
         }
     });
 

@@ -112,6 +112,9 @@ app || (app = {});
 
             if( typeof(window.initComponent.autosizeTrigger) == 'function')
                 window.initComponent.autosizeTrigger();
+
+            if( typeof(window.initComponent.icheckTrigger) == 'function')
+                window.initComponent.icheckTrigger();
         },
 
         /**
@@ -198,7 +201,7 @@ app || (app = {});
 
             var  data = window.Misc.formToJson(this.$formCommitment);
             data.codigo_registro_fase_usuario = this.model.get('codigo_registro_fase_usuario');
-            data.codigo_estado = 16;
+            data.action = 'close';
 
             _this = this
 
@@ -263,18 +266,6 @@ app || (app = {});
             });
 
             this.acceptConfirm.render();
-        },
-
-        /**
-        * Closed Commitment
-        */
-        onChangeState: function (e) {
-            e.preventDefault();
-
-            var  data = window.Misc.formToJson(this.$formCommitment);
-            data.codigo_registro_fase_usuario = this.model.get('codigo_registro_fase_usuario');
-            data.codigo_estado = 16;
-            this.model.save( data, {patch: true, wait: true} );
         }
    });
 

@@ -71,7 +71,7 @@ app || (app = {});
             var view = new app.DiscussionCommentItemView({
                 model: commentDiscussionModel
             });
-            
+
             if( commentDiscussionModel.isNew() || commentDiscussionModel.changed.id_comentario !== undefined ) {
                 //anteponer
                 this.$el.prepend( view.render().el );
@@ -165,5 +165,3 @@ app || (app = {});
    });
 
 })(jQuery, this, this.document);
-
-

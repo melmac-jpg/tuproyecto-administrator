@@ -49,14 +49,17 @@ app || (app = {});
             if( this.modal instanceof Backbone.Model ) _.extend(attributes, this.modal.toJSON(), this.parameters.dataFilter);
 
             // delegate events
-            this.stopListening();
-            this.undelegateEvents();
-            this.delegateEvents({
-                'click .confirm-action': 'onConfirm'
-            });
+			this.stopListening();
+			this.undelegateEvents();
+			this.$el.off('click');
+			this.delegateEvents({
+				'click .confirm-action': 'onConfirm'
+			});
 
             // Change modal title and content
-            this.$el.find('.content-modal').html( this.parameters.template );
+            this.$el.find('.content-modal').html( this.model instanceof Backbone.Model && typeof this.parameters.template == 'function' ?
+                this.parameters.template(this.model.toJSON())
+                : ( typeof this.parameters.template == 'function' ? this.parameters.template({}) : this.parameters.template) );
             this.$el.find('.inner-title-modal').html( this.parameters['titleConfirm'] );
             this.$el.modal("show");
 
@@ -75,15 +78,16 @@ app || (app = {});
             this.$el.modal('hide');
 
             if( typeof this.parameters.onConfirm == 'function' ) {
-                this.parameters.onConfirm.call(null, this.parameters.dataFilter );
+                this.parameters.onConfirm.call(this, this.parameters.dataFilter );
             }else {
                 this.model.destroy({
                     processData: true,
                     wait: true,
                     data: _.extend({ '_token': $('meta[name="csrf-token"]').attr('content')}, this.parameters.dataFilter),
                     success: function(model, resp) {
+                        resp || (resp = {});
 
-                         // response success or error
+                        // response success or error
                         var type = resp.success ? 'success' : 'alert',
                             text = resp.success ?
                                 (resp.message !== undefined ? resp.message : '...')
@@ -108,10 +112,10 @@ app || (app = {});
                         _.extend( _this.configAlert, config );
 
                         if( resp.success ){
-                            if( typeof _this.parameters.callBack == 'function' ) _this.parameters.callBack.call(null, true, _this.parameters.dataFilter);
+                            if( typeof _this.parameters.callBack == 'function' ) _this.parameters.callBack.call(_this, true, resp, _this.parameters.dataFilter);
                         }else{
                             window.Misc.showAlertBox( _this.configAlert );
-                            if( typeof _this.parameters.callBack == 'function' ) _this.parameters.callBack.call(null, false, _this.parameters.dataFilter);
+                            if( typeof _this.parameters.callBack == 'function' ) _this.parameters.callBack.call(_this, false, resp, _this.parameters.dataFilter);
                         }
                     }
                 });

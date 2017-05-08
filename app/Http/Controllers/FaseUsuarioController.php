@@ -306,6 +306,7 @@ class FaseUsuarioController extends Controller
 							$detalleVoucher->valor_detalle_voucher = $registerPhase->valor_asignacion_rfu;
 							$detalleVoucher->saldo_detalle_voucher = $registerPhase->valor_asignacion_rfu;
 							$detalleVoucher->fecha_detalle_voucher = date('Y-m-d');
+							$detalleVoucher->codigo_registro_fase_usuario = $register->codigo_registro_fase_usuario;
 							$detalleVoucher->save();
 						}
 

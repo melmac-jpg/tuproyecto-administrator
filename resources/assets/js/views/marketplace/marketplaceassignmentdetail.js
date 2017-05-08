@@ -71,7 +71,7 @@ app || (app = {});
             // this.$el.html( this.template(attributes) );
 
             // Initialize attributes
-            this.$wrapperAssignments = this.$('#data-marketplace-assignments-members');
+            this.$wrapperAssignments = this.$('#wrapper-assignment-members');
             this.$formAssignment = this.$('#form-assignment-marketplace-member');
             this.$fldEmail = this.$('#email');
 
@@ -185,7 +185,7 @@ app || (app = {});
                 });
 
                 if( !respState ){
-                    validator.mark($elField, 'El email ingresado no existe');
+                    validator.mark($elField, 'El email ingresado no se encuentra registrado');
                 }else{
                     validator.unmark($elField);
                 }
@@ -240,7 +240,6 @@ app || (app = {});
                             'text': text,
                             'type': type
                         };
-
                         _.extend(configAlert, conf);
 
                         if (!resp.success) {

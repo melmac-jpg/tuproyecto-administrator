@@ -34,6 +34,12 @@ app || (app = {});
                 this.parameters = $.extend({}, this.parameters, opts.parameters);
 
             //Init Attribute
+            this.configAlert = {
+                'wrapper': '#main-wrap',
+                'closeTime': 6000,
+                'speedOpen': 500,
+                'speedClose': 500
+            };
 
             var _this = this;
             this.render = _.wrap(this.render, function(render) {
@@ -210,10 +216,10 @@ app || (app = {});
 
             this.productModel = new app.ProductModel();
 
-            var data = {
-                codigo_producto: $(e.currentTarget).data('register')
-            },
-            _this = this
+            var _this = this,
+                data = {
+                    codigo_producto: $(e.currentTarget).data('register')
+                };
 
             if( this.acceptConfirm instanceof Backbone.View ) {
                 this.acceptConfirm.stopListening();
@@ -223,12 +229,11 @@ app || (app = {});
             this.acceptConfirm = new app.ConfirmWindow({
                 model: this.productModel,
                 parameters: {
-                    template: this.templateConfirm(this.productModel.toJSON()) ,
+                    template: this.templateConfirm,
                     titleConfirm: "Confirmación",
                     onConfirm: function () {
                         _this.productModel.save( data, {patch: true, wait:true,
                             success: function (model, resp) {
-
                                 // complete proccess
                                 window.Misc.removeSpinner({
                                     'wrap': _this.$el,
@@ -237,7 +242,7 @@ app || (app = {});
 
                                 // response success or error
                                 var type = resp.success ? 'success' : 'alert',
-                                    txt = resp.success ?
+                                    text = resp.success ?
                                         (resp.message !== undefined ? resp.message : '...')
                                         : resp.errors;
 
@@ -250,24 +255,22 @@ app || (app = {});
                                     });
                                     listError += '</ul>';
 
-                                    txt = listError;
+                                    text = listError;
                                 }
+
+                                var config = {
+                                    'text': text,
+                                    'type': type
+                                }
+                                _.extend(_this.configAlert, config);
+
                                 //complete proccess
                                 if( resp.success !== undefined ){
                                     if( resp.success ){
-                                        new PNotify({
-                                            title: 'Estado...',
-                                            text:  txt,
-                                            type: 'success',
-                                            addclass: "stack-custom2"
-
-                                        });
-                                    _this.productsSearchTable.ajax.reload( null, false );
+                                        window.Misc.showAlertBox( _.extend({title:'Estado...'}, _this.configAlert) );
+                                        _this.productsSearchTable.ajax.reload( null, false );
                                     }else{
-                                       new PNotify({
-                                            title: 'Error!',
-                                            text: txt
-                                        });
+                                        window.Misc.showAlertBox( _.extend({title:'Error!'}, _this.configAlert) );
                                     }
                                 }
                             }

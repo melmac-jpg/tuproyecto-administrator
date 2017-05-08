@@ -9,7 +9,7 @@ use App\Http\Controllers\Controller;
 
 use TuProyecto;
 use DB, Lang, App, Log, View, Auth, Input;
-use App\Models\Core\RegistroFaseUsuario, App\Models\Core\Estado, App\Models\Core\CartaCompromisoCompra;
+use App\Models\Core\RegistroFaseUsuario, App\Models\Core\Estado, App\Models\Core\CartaCompromisoCompra, App\Models\Core\CartaInstitucionDocumento;
 
 class CartaCompromisoController extends Controller
 {
@@ -97,37 +97,64 @@ class CartaCompromisoController extends Controller
                 abort(403);
             }
 
-
             $registerPhase = RegistroFaseUsuario::find($codigo_registro_fase_usuario);
             if(!$registerPhase instanceof RegistroFaseUsuario) {
                 abort(404);
             }
+
             DB::beginTransaction();
             try {
+                // Valid documents
+                $documents = CartaCompromisoCompra::getDocuments($registerPhase->codigo_usuario);
+            	if($request->has('action') && $request->action == 'close') {
+            		foreach ($documents as $document) {
+			            if(!$request->has("document_{$document->codigo_documento}")) {
+				            DB::rollback();
+		                	return response()->json(['success' => false, 'errors' => 'Para cerrar la carta de compromiso es necesaria la aprobación de todos los documentos en la lista.']);
+	                	}
+            		}
+            	}
 
+            	// Carta compromiso
                 $commitmentPurchase = CartaCompromisoCompra::where('codigo_registro_fase_usuario', $registerPhase->codigo_registro_fase_usuario)->first();
-
                 if(!$commitmentPurchase instanceof CartaCompromisoCompra) {
-                   // commitment Purchase
-                    $commitmentPurchase = new CartaCompromisoCompra();
+	                $commitmentPurchase = new CartaCompromisoCompra();
                 }
                 $commitmentPurchase->codigo_registro_fase_usuario = $registerPhase->codigo_registro_fase_usuario;
                 $commitmentPurchase->codigo_usuario = Auth::user()->codigo_usuario;
-                $commitmentPurchase->codigo_estado = $request->codigo_estado != null && $request->codigo_estado == Estado::getState('closed') ? Estado::getState('closed') : Estado::getState('active');
+                $commitmentPurchase->codigo_estado = ($request->has('action') && $request->action == 'close') ? Estado::getState('closed') : Estado::getState('active');
                 $commitmentPurchase->fecha_carta_compormiso_compra = date('Y-m-d');
-                $commitmentPurchase->nombre_empresa = $request->input('nombre_empresa');
-                $commitmentPurchase->nombre_representante_legal = $request->input('nombre_representante_legal');
-                $commitmentPurchase->apellidos_representante_legal = $request->input('apellidos_representante_legal');
-                $commitmentPurchase->identificacion_rep_legal = $request->input('identificacion_rep_legal');
-                $commitmentPurchase->ciudad_expedicion_id_rep_legal = $request->input('ciudad_expedicion_id_rep_legal');
-                $commitmentPurchase->ciudad_empresa = $request->input('ciudad_empresa');
-                $commitmentPurchase->nit_empresa = $request->input('nit_empresa');
+                $commitmentPurchase->nombre_empresa = $request->nombre_empresa;
+                $commitmentPurchase->nombre_representante_legal = $request->nombre_representante_legal;
+                $commitmentPurchase->apellidos_representante_legal = $request->apellidos_representante_legal;
+                $commitmentPurchase->identificacion_rep_legal = $request->identificacion_rep_legal;
+                $commitmentPurchase->ciudad_expedicion_id_rep_legal = $request->ciudad_expedicion_id_rep_legal;
+                $commitmentPurchase->ciudad_empresa = $request->ciudad_empresa;
+                $commitmentPurchase->nit_empresa = $request->nit_empresa;
                 $commitmentPurchase->save();
+
+                // Documents
+                $documents = CartaCompromisoCompra::getDocuments($registerPhase->codigo_usuario);
+                foreach ($documents as $document)
+                {
+                	$attachedletter = CartaInstitucionDocumento::where('codigo_documento', $document->codigo_documento)->where('codigo_carta_compormiso_compra', $commitmentPurchase->codigo_carta_compormiso_compra)->where('codigo_institucion', session('institution')->codigo_institucion)->first();
+                	if(!$attachedletter instanceof CartaInstitucionDocumento){
+                		$attachedletter = new CartaInstitucionDocumento;
+						$attachedletter->codigo_carta_compormiso_compra = $commitmentPurchase->codigo_carta_compormiso_compra;
+						$attachedletter->codigo_institucion = session('institution')->codigo_institucion;
+						$attachedletter->codigo_documento = $document->codigo_documento;
+
+                	}
+
+					$attachedletter->codigo_estado = $request->has("document_{$document->codigo_documento}") ? Estado::getState('active') : Estado::getState('inactive');
+                	$attachedletter->save();
+                }
 
                 // Prepare response
                 $response = CartaCompromisoCompra::buildCommitmentPurchase(CartaCompromisoCompra::getRegisterCommitment($registerPhase->codigo_registro_fase_usuario));
                 $response->success = true;
-                $response->message = 'actualizando carta compromiso';
+                $response->message = 'Carta de compromiso actualizada con exito.';
+
                 // Commit Transaction
                 DB::commit();
                 return response()->json($response);

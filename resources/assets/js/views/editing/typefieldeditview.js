@@ -86,7 +86,6 @@ app || (app = {});
             }
 
             if( this.$formEdit.parsley().isValid() ) {
-
                 this.model.save(data, {patch:false, wait:true, success: function(model, resp, opts){
                     if(resp.success) {
                         message = resp.message;
@@ -96,16 +95,13 @@ app || (app = {});
                         typeMessage = 'error';
                     }
 
-                    var notification = new PNotify({
+                    window.Misc.showAlertBox({
                         title: 'Información',
                         text: message,
                         type: typeMessage,
-                        styling: 'bootstrap3'
+                        closeTime: 5000
                     });
-
-                    notification.onshow = function() { setTimeout(notification.close, 15000) }
                 }});
-
             }
         },
 
@@ -120,7 +116,6 @@ app || (app = {});
         * response of server
         */
         responseServer: function ( target, resp, opts ) {
-
             if( resp.success ) {
                 this.close();
             }
@@ -130,7 +125,6 @@ app || (app = {});
         * revert with scape key
         */
         revertOnEscape: function  (e) {
-
             if( e.which === 27 ){
                 this.close();
                 this.$editFieldTxt.blur();
@@ -141,7 +135,6 @@ app || (app = {});
         * close text edit form
         */
         close: function () {
-
             this.$el.parents('.editable-item').removeClass('editing');
             this.$editFieldTxt.val( this.model.get(this.parameters.attrField) );
             this.$editFieldTxt.trigger('autoresize');

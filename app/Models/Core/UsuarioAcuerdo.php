@@ -31,9 +31,9 @@ class UsuarioAcuerdo extends Model
 	public function isValid($data)
 	{
 		$rules = [
-			'nombre_usuario_acuerdo' 			=> 'required',
-			'cargo_usuario_acuerdo' 			=> 'required',
-			'correo_usuario_acuerdo' 			=> 'required|email',
+			'nombre_usuario_acuerdo' => 'required',
+			'cargo_usuario_acuerdo' => 'required',
+			'correo_usuario_acuerdo' => 'required|email',
 		];
 
 		$validator = Validator::make($data, $rules);

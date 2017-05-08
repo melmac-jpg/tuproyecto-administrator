@@ -23,7 +23,7 @@ class Ciudad extends Model
     {
         $cache = sprintf('_%s_%s', '_cities_institucion_', session('institution')->codigo_institucion);
         if (Cache::has($cache)) {
-            return Cache::get($cache);    
+            return Cache::get($cache);
         }
 
         return Cache::rememberForever($cache, function() {
@@ -41,9 +41,9 @@ class Ciudad extends Model
             $query->whereRaw("distrito_ciudad != ''");
 
             $query->orderby('distrito_ciudad','asc');
-            $query->orderby('nombre_ciudad','asc'); 
-            return $query->get();  
+            $query->orderby('nombre_ciudad','asc');
+            return $query->get();
 
-        }); 
+        });
     }
 }
