@@ -9,6 +9,26 @@
 				<div class="clearfix"></div>
 			</div>
 			<div class="x_content">
+				<div class="well">
+					{!! Form::open(array('route' => null,'id' => 'form-assignments-members-filter', 'class' =>'form-horizontal')) !!}
+						<div class="row">
+							<div class="col-md-1 col-sm-12 col-xs-12 form-group">
+								<label>Aplicación</label>
+								<input type="number" name="number_register" id="number_register" class="form-control">
+							</div>
+							<div class="col-md-3 col-sm-12 col-xs-12 form-group">
+								<label>Emprendimiento</label>
+								<input type="text" id="emprendimiento" name="emprendimiento" class="form-control">
+							</div>
+						</div>
+						<div class="col-md-7 col-md-offset-5">
+							<button type="submit" class="btn btn-default btn-sm">Buscar</button>
+							<button type="button" class="btn btn-default btn-sm btn-clear-filter">Limpiar</button>
+						</div>
+					{!! Form::close() !!}
+				</div>
+				<br/>
+
 				<!-- start projects -->
 				<div class="table-responsive">
 					<table id="assignments-marketplace-table" class="table table-striped table-bordered" data-page-length="15">

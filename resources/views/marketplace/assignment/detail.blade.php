@@ -63,6 +63,7 @@
 								{{-- Render template assignment member - id:marketplace-assignment-member-tpl --}}
 							</tbody>
 						</table>
+						@include('public.noresults', ['message' => 'No hay integrantes'])
 					</div>
 				</section>
 			</div>
@@ -71,9 +72,19 @@
 
 	{{-- template marketplace assignment member --}}
 	<script type="text/template" id="marketplace-assignment-member-tpl">
-		<th></th>
-		<th></th>
-		<th></th>
-		<th></th>
+		<td>
+			<%- nombre_usuario %></br>
+			<%- correo_electronico %>
+		</td>
+		<td><%- window.moment(fecha_asignacion_mp).format('YYYY/MM/DD') %></td>
+		<td><%- nombre_estado %></td>
+		<td>
+			<a href="#" class="btn btn-default btn-xs remove-member" title="Quitar integrante"><i class="fa fa-trash-o"></i></a>
+		</td>
+	</script>
+
+	{{-- template confirm delete member --}}
+	<script type="text/template" id="msg-confirm-remove-member-tpl">
+		<p>¿Desea quitar al integrante <strong><%- nombre_usuario || correo_electronico %></strong> de la asignación?</p>
 	</script>
 @stop
