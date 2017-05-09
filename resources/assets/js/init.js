@@ -46,10 +46,27 @@ var app = app || {};
         * icheck trigger plugin
         */
         icheckTrigger: function () {
-            $('input.flat').iCheck({
-                checkboxClass: 'icheckbox_flat-green',
-                radioClass: 'iradio_flat-green'
-            });
+            var config = {
+                'input[type=checkbox], input[type=radio]': {
+                    checkboxClass: 'icheckbox_flat-green',
+                    radioClass: 'iradio_flat-green'
+                },
+                'input.flat': {
+                    checkboxClass: 'icheckbox_flat-green',
+                    radioClass: 'iradio_flat-green'
+                }
+            };
+
+            for (var selector in config) {
+
+                $(selector).each(function (index, el) {
+                    var $el = $(el);
+
+                    if($el.data('iCheck') == undefined) {
+                        $el.iCheck(config[selector]);
+                    }
+                });
+            }
         },
 
         /**

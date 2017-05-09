@@ -14,7 +14,7 @@ app || (app = {});
         tagName: 'tr',
         template: _.template( ($('#category-product-item-tpl').html() || '') ),
         events: {
-            // 
+            //
         },
         parameters: {
             dataFilter: {}
@@ -22,7 +22,7 @@ app || (app = {});
 
         /**
         * Constructor Method
-        */ 
+        */
         initialize : function(opts){
 
             // Extend options parameters
@@ -60,7 +60,7 @@ app || (app = {});
         * response of the server
         */
         responseServer: function (target, resp, opts) {
-            
+
             window.Misc.removeSpinner({
                 'wrap': this.$el,
                 'direct': false
@@ -80,4 +80,3 @@ app || (app = {});
     });
 
 })(jQuery, this, this.document);
-

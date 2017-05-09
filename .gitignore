@@ -2,6 +2,7 @@
 /node_modules
 /resources/assets/libs
 /storage/exports
+/storage/temp
 npm-debug.log
 Homestead.yaml
 Homestead.json

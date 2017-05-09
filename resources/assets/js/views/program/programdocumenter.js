@@ -14,8 +14,7 @@ app || (app = {});
         el: '#programs-content',
         template: _.template( ($('#program-documenter-tpl').html() || '') ),
         events: {
-            'submit #form-documenter': 'onStore',
-            'click .valid-checkbox': 'onValidCheck'
+            'submit #form-documenter': 'onStore'
         },
         parameters: {
             dataFilter: {}
@@ -93,7 +92,6 @@ app || (app = {});
         afterRender: function () {
 
             this.ready();
-            this.onValidCheck();
             this.renderUploaderFile();
         },
 
@@ -171,16 +169,6 @@ app || (app = {});
             var data = window.Misc.formToJson( e.target )
             data.codigo_registro_fase_usuario = this.model.get('codigo_registro_fase_usuario');
             this.model.save( data, {patch: true, wait: true} );
-        },
-
-        onValidCheck: function () {
-
-            $('input[type=checkbox]').on('change', function (e) {
-                if ($('input[type=checkbox]:checked').length > 3) {
-                    $(this).prop('checked', false);
-                }
-            });
-
         },
 
         // ==============================================

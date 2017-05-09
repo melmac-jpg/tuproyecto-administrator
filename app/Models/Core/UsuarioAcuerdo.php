@@ -32,7 +32,7 @@ class UsuarioAcuerdo extends Model
 	{
 		$rules = [
 			'nombre_usuario_acuerdo' => 'required',
-			'cargo_usuario_acuerdo' => 'required',
+			'cargo_usuario_acuerdo'  => 'required',
 			'correo_usuario_acuerdo' => 'required|email',
 		];
 

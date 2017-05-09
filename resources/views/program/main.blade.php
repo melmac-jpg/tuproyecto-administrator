@@ -196,6 +196,7 @@
 							<th>Usuario</th>
 							<th>Registro</th>
 							<th>Fase</th>
+							<th>Momento</th>
 							<th>Puntaje</th>
 							<th>&nbsp;</th>
 							<th>&nbsp;</th>
@@ -220,7 +221,7 @@
 					<div class="row">
 						<div class="col-md-1 col-sm-12 col-xs-12 form-group">
 					        <label>Aplicación</label>
-                            <input type="number" name="number_register" id="number_register" class="form-control">
+                            <input type="number" name="number_register" id="number_register" min="1" class="form-control">
                      	</div>
 		                <div class="col-md-3 col-sm-12 col-xs-12 form-group">
 				        	<label>Email</label>
@@ -267,6 +268,66 @@
 							<th>Ciudad</th>
 							<th>Registro</th>
 							<th>Fase</th>
+						</tr>
+					</thead>
+					<tbody>
+						<!-- Render view  -->
+					</tbody>
+				</table>
+			</div>
+      	</div>
+	</script>
+
+	{{-- Grid Program entity view --}}
+	<script type="text/template" id="program-entity-tpl">
+		<div id="program-user-list">
+		  	<div class="well">
+	            {!! Form::open(array('route' => null,'id' => 'form-filter-program', 'class' =>'')) !!}
+					<div class="row">
+						<div class="col-md-1 col-sm-12 col-xs-12 form-group">
+					        <label>Aplicación</label>
+                            <input type="number" name="number_register" id="number_register" class="form-control">
+                     	</div>
+		                <div class="col-md-3 col-sm-12 col-xs-12 form-group">
+				        	<label>Email</label>
+				            <input type="text" id="email" name="email" class="form-control">
+				        </div>
+				        <div class="col-md-4 col-sm-12 col-xs-12 form-group">
+				         	<label>Emprendimiento</label>
+				            <input type="text" id="emprendimiento" name="emprendimiento" class="form-control">
+				        </div>
+				        <div class="col-md-4 col-sm-12 col-xs-12 form-group">
+				            <label>Ciudad</label>
+				            <select name="city" id="city" class="form-control"  data-placeholder="Selecciona una ciudad" placeholder="Selecciona una ciudad" tabindex="-1">
+									 <option value="">Selecciona una opción</option>
+						            @foreach( App\Models\Core\Ciudad::getCities() as $value)
+										<option value="{{ $value->key }}">{{ $value->value}}</option>
+									@endforeach
+							</select>
+				        </div>
+				    </div>
+                    <input type="hidden" name="program" id="program" value="<%-codigo_convocatoria %>">
+                    <div class="col-md-7 col-md-offset-5">
+                      		<button type="button" class="btn btn-default btn-search btn-sm"> Buscar</button>
+							<button type="button" class="btn btn-default btn-clear btn-sm"> Limpiar</button>
+	                	@if(Auth::user()->hasRole('admin'))
+	                		<button type="button" class="btn btn-success data-export btn-sm"> Exportar</button>
+		           		@endif
+		            </div>
+			    {!! Form::close() !!}
+		   	</div>
+			<br/>
+            <!-- start user club -->
+            <div class="table-responsive">
+				<table id="participants-search-table" class="table table-striped table-bordered" data-page-length="15">
+					<thead>
+						<tr>
+							<th>Aplicación</th>
+							<th>Emprendimiento</th>
+							<th>Usuario</th>
+							<th>Ciudad</th>
+							<th>Registro</th>
+							<th>&nbsp;</th>
 						</tr>
 					</thead>
 					<tbody>
@@ -572,7 +633,7 @@
 										<% _.each(documents, function (file) { %>
 											<tr>
 												<td class="a-center">
-													<input class="flat" <%- file.check ? 'checked="checked"' : '' %> type="checkbox" id="document_<%- file.codigo_documento %>" name="document_<%- file.codigo_documento %>">
+													<input <%- file.check ? 'checked="checked"' : '' %> type="checkbox" id="document_<%- file.codigo_documento %>" name="document_<%- file.codigo_documento %>">
 												</td>
 												<td><%- file.nombre_documento %></label></td>
 												<td><a href="<%- file.direccion_adjunto %>" title="Descargar"><%- file.nombre_adjunto %></a></td>

@@ -13,7 +13,6 @@ use DB, App, Input;
 class Innpulsa
 {
 	public static $challenge_reto1 = 113;
-	// public static $collectJury = collect([157400, 81952, 154947, 168384, 81274]);
 
 	public static function getResultScoreAdminManagement(Collection $answers)
 	{
@@ -681,8 +680,8 @@ class Innpulsa
 		return $interpretation_financial_reasons;
 	}
 
-	public static function getResultExportAldea(Collection $arQuestions, $program){
-
+	public static function getResultExportAldea(Collection $arQuestions, $program)
+	{
 		$object = new \stdClass();
 
 		$query = RegistroFaseUsuario::query();

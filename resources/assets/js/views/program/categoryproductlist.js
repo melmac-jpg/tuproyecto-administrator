@@ -13,7 +13,8 @@ app || (app = {});
 
         tagName: 'ul',
         events: {
-            //
+            'change .valid-checkbox': 'onValidCheck',
+            'ifChecked .valid-checkbox': 'onValidCheck'
         },
         parameters: {
             //dataFilter: {}
@@ -35,7 +36,7 @@ app || (app = {});
             this.listenTo( this.collection, 'reset', this.addAll );
             this.listenTo( this.collection, 'request', this.loadSpinner );
             this.listenTo( this.collection, 'sync', this.responseServer );
-            this.listenTo( this.collection, 'all', this.render ); 
+            this.listenTo( this.collection, 'all', this.render );
 
         },
 
@@ -67,6 +68,10 @@ app || (app = {});
             });
 
             this.$el.find('tbody').append( view.render().el );
+
+            // reload plugins
+            if( typeof window.initComponent.icheckTrigger == 'function' && _.has($.fn, 'iCheck'))
+            window.initComponent.icheckTrigger();
         },
 
         /**
@@ -101,12 +106,24 @@ app || (app = {});
                 'wrap': this.$('table'),
                 'direct': false
             });
+        },
+
+        /*
+        * validate check multiples
+        */
+        onValidCheck: function (e) {
+            var $elCheck = $(e.target);
+            if ( $('.valid-checkbox:checked').length > 3 ) {
+
+                if( $elCheck.data('iCheck') != undefined ) {
+                    setTimeout(function(){ $elCheck.iCheck('uncheck'); }, 1);
+
+                    return;
+                }
+
+                $elCheck.prop('checked', false);
+            }
         }
    });
 
 })(jQuery, this, this.document);
-
-
-
-
-

@@ -183,7 +183,6 @@ class Encuesta extends Model
    	/**
 	 * Defining Relations
 	*/
-
     public function questions()
     {
         return $this->hasMany('App\Models\Core\PreguntaEncuesta','codigo_encuesta','codigo_encuesta');

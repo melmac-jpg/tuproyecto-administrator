@@ -6,9 +6,14 @@ use Illuminate\Database\Eloquent\Model;
 
 class UsuarioEncuesta extends Model
 {
-    protected $table = 'core.usuario_encuesta';
+	/**
+	 * The database table used by the model.
+	 *
+	 * @var string
+	 */
+	protected $table = 'core.usuario_encuesta';
 
-    public $incrementing = false;
+   	protected $primaryKey = 'codigo_usuario_encuesta';
 
 	public $timestamps = false;
 
