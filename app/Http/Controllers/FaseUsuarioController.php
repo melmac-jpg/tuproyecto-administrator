@@ -45,7 +45,7 @@ class FaseUsuarioController extends Controller
 								$respuesta =  RegistroFaseUsuario::getParticipants($program);
 							break;
 							default :
-								//
+								$respuesta = RegistroFaseUsuario::getProgramEntity($program);
 							break;
 						}
 						break;
