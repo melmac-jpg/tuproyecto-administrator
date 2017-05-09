@@ -71,7 +71,7 @@ class ConvocatoriaReporteController extends Controller
 						default :
 							// Recuperar Usuarios
 							$query = RegistroFaseUsuario::query();
-							$query->select('registro_fase_usuario.codigo_usuario', 'fecha_registro_fase_usuario', 'hora_registro_fase_usuario', 'registro_fase_usuario.codigo_fase', 'convocatoria.codigo_convocatoria','codigo_orientacion_convocatoria','numero_registro_convocatoria',  DB::raw("trim(initcap(nombre_ciudad)) as nombre_ciudad"), DB::raw("trim(initcap(distrito_ciudad)) as distrito_ciudad"),
+							$query->select('registro_fase_usuario.codigo_usuario', 'fecha_registro_fase_usuario', 'codigo_usuario_encuesta', 'hora_registro_fase_usuario', 'registro_fase_usuario.codigo_fase', 'convocatoria.codigo_convocatoria','codigo_orientacion_convocatoria','numero_registro_convocatoria',  DB::raw("trim(initcap(nombre_ciudad)) as nombre_ciudad"), DB::raw("trim(initcap(distrito_ciudad)) as distrito_ciudad"),
 							// Person data
 							DB::raw("(CASE usuario.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN usuario.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '') ELSE usuario.nombre_usuario END) as nombre_usuario"),
 							DB::raw("usuario.correo_electronico")
@@ -150,165 +150,28 @@ class ConvocatoriaReporteController extends Controller
 							$header[] = 'Departamento';
 							$header[] = 'Fecha registro';
 
-							foreach ($arQuestions as $question) {
-								if(!in_array($question->tipo_campo_pregunta, [TipoCampoPregunta::getTypeQuestion('password'),TipoCampoPregunta::getTypeQuestion('terms_conditions')])) {
+							$result = RespuestaEncuesta::buildReportHeaders($arQuestions, $header, $matriz);
+							$header = $result->header;
+							$matriz = $result->matriz;
 
-									switch ($question->tipo_pregunta_encuesta) {
+							// Prepare answers
+							$answers = RespuestaEncuesta::buildReportAnswers($usuarios->pluck('codigo_usuario_encuesta')->all());
 
-										case PreguntaEncuesta::getType('open'):
-											$header[] = strip_tags($question->texto_pregunta_encuesta);
-											// Tipo ciudad
-											if($question->tipo_campo_pregunta == TipoCampoPregunta::getTypeQuestion('municipality')){
-												$header[] = 'Departamento';
-											}
-										break;
-
-										case PreguntaEncuesta::getType('single'):
-											$header[] = strip_tags($question->texto_pregunta_encuesta);
-
-										break;
-
-										default:
-											$header[] = strip_tags($question->texto_pregunta_encuesta);
-										break;
-									}
-								}
-							}
-							// Preparar Respuestas
-							$query = RespuestaEncuesta::query();
-							$query->select('texto_opcion_encuesta','puntaje_opcion_encuesta','pregunta_encuesta.codigo_pregunta_encuesta', 'respuesta_encuesta.texto_respuesta_encuesta', 'respuesta_encuesta.codigo_opcion_encuesta', 'respuesta_encuesta.cor_codigo_opcion_encuesta', 'respuesta_encuesta.codigo_usuario', 'tipo_pregunta_encuesta');
-							$query->join('core.pregunta_encuesta', 'respuesta_encuesta.codigo_pregunta_encuesta', '=', 'pregunta_encuesta.codigo_pregunta_encuesta');
-							$query->leftjoin('core.opcion_encuesta','respuesta_encuesta.codigo_opcion_encuesta','=','opcion_encuesta.codigo_opcion_encuesta');
-							$query->where('pregunta_encuesta.codigo_encuesta', $survey->codigo_encuesta);
-							$query->whereIn('respuesta_encuesta.codigo_usuario', $usuarios->pluck('codigo_usuario')->all());
-							$query->where('respuesta_encuesta.codigo_estado', Estado::getState('active'));
-							$allAnswers = $query->get();
-
-							$answers = [];
-							foreach ($allAnswers as $answer) {
-								switch ($answer->tipo_pregunta_encuesta) {
-									case PreguntaEncuesta::getType('open'):
-										$answers["{$answer->codigo_usuario}_{$answer->codigo_pregunta_encuesta}"] = $answer;
-									break;
-
-									case PreguntaEncuesta::getType('single'):
-										$answers["{$answer->codigo_usuario}_{$answer->codigo_pregunta_encuesta}"] = $answer;
-									break;
-
-									case PreguntaEncuesta::getType('multiple'):
-										$answers["{$answer->codigo_usuario}_{$answer->codigo_pregunta_encuesta}"][$answer->codigo_opcion_encuesta] = $answer;
-									break;
-
-									case PreguntaEncuesta::getType('upload'):
-										$answers["{$answer->codigo_usuario}_{$answer->codigo_pregunta_encuesta}"] = $answer;
-									break;
-
-									case PreguntaEncuesta::getType('matriz'):
-										$answers["{$answer->codigo_usuario}_{$answer->codigo_pregunta_encuesta}_x{$answer->cor_codigo_opcion_encuesta}_y{$answer->codigo_opcion_encuesta}"] = $answer;
-									break;
-								}
-							}
-
-							$cities = [];
-							$citys = Ciudad::select('ciudad.*')->where('ciudad.codigo_estado', Estado::getState('active'))->get();
-							foreach ($citys as $city) {
-								 $cities["{$city->codigo_ciudad}"] = $city;
-							}
-							// Preparar sectores
-							$sectors = SectorInteres::lists('nombre_sector_interes', 'codigo_sector_interes')->toArray();
-
-							// Preparar Nivel de educación
-							$levels = NivelEducacion::lists('nombre_nivel_educacion', 'codigo_nivel_educacion')->toArray();
-
+							//Prepare data
 							$data = collect([]);
-							foreach ($usuarios as $usuario)
+							foreach ($usuarios as $register)
 							{
 								unset($record);
-								$record[] = $usuario->numero_registro_convocatoria;
-								$record[] = $usuario->correo_electronico;
-								$record[] = $usuario->nombre_usuario;
-								$record[] = $usuario->nombre_ciudad;
-								$record[] = $usuario->distrito_ciudad;
-								$record[] = $usuario->fecha_registro_fase_usuario.' '.$usuario->hora_registro_fase_usuario;
+								$record[] = $register->numero_registro_convocatoria;
+								$record[] = $register->correo_electronico;
+								$record[] = $register->nombre_usuario;
+								$record[] = $register->nombre_ciudad;
+								$record[] = $register->distrito_ciudad;
+								$record[] = $register->fecha_registro_fase_usuario.' '.$register->hora_registro_fase_usuario;
 
-								// Questions Survey
-								foreach ($arQuestions as $question)
-								{
-									if(!in_array($question->tipo_campo_pregunta, [TipoCampoPregunta::getTypeQuestion('password'),TipoCampoPregunta::getTypeQuestion('terms_conditions')]))
-									{
-										switch ($question->tipo_pregunta_encuesta)
-										{
-											case PreguntaEncuesta::getType('open'):
+								// Prepare survey answers
+								$record = RespuestaEncuesta::buildAnswers($arQuestions, $answers, $matriz, $cities, $sectors, $levels, $register, $record);
 
-												$respuesta = '';
-												$key = "{$usuario->codigo_usuario}_{$question->codigo_pregunta_encuesta}";
-												$answer = isset($answers[$key]) ? $answers[$key] : '';
-												if($answer instanceof RespuestaEncuesta){
-													$respuesta = $answer->texto_respuesta_encuesta;
-												}
-												// Tipo ciudad
-												if($question->tipo_campo_pregunta == TipoCampoPregunta::getTypeQuestion('municipality')){
-													$key = "{$answer->texto_respuesta_encuesta}";
-													$city = isset($cities[$key]) ? $cities[$key] : '';
-													if($city instanceof Ciudad){
-														$respuesta = $city->distrito_ciudad;
-														$record[] = $city->nombre_ciudad;
-													}
-												}
-												// Tipo Sector interes
-												if($question->tipo_campo_pregunta == TipoCampoPregunta::getTypeQuestion('ciiu')){
-													$respuesta = isset($sectors[$answer->texto_respuesta_encuesta]) ? $sectors[$answer->texto_respuesta_encuesta] : '';
-												}
-												// Tipo nivel educación
-												if($question->tipo_campo_pregunta == TipoCampoPregunta::getTypeQuestion('level_study')){
-													$respuesta = isset($levels[$answer->texto_respuesta_encuesta]) ? $levels[$answer->texto_respuesta_encuesta] : '';
-												}
-												$record[] = $respuesta;
-											break;
-
-											case PreguntaEncuesta::getType('single'):
-
-												$respuesta = '';
-												$key = "{$usuario->codigo_usuario}_{$question->codigo_pregunta_encuesta}";
-												$answer = isset($answers[$key]) ? $answers[$key] : '';
-												if($answer instanceof RespuestaEncuesta){
-													$respuesta = $answer->texto_opcion_encuesta;
-												}
-												$record[] = $respuesta;
-												if($question->puntaje_pregunta_encuesta) {
-													$puntajeOpcion = "";
-													if($answer instanceof RespuestaEncuesta) {
-														$puntajeOpcion = $answer->puntaje_opcion_encuesta;
-													}
-													$record[] = $puntajeOpcion;
-												}
-
-											break;
-
-											case PreguntaEncuesta::getType('multiple'):
-												$respuesta = '';
-												$key = "{$usuario->codigo_usuario}_{$question->codigo_pregunta_encuesta}";
-												$answerop = isset($answers[$key]) ? $answers[$key] : [];
-												foreach ($answerop as $option) {
-													if($option instanceof RespuestaEncuesta){
-														$respuesta.= "{$option->texto_opcion_encuesta} ";
-													}
-												}
-												$record[] = $respuesta;
-											break;
-
-											case PreguntaEncuesta::getType('upload'):
-												$respuesta = '';
-												$key = "{$usuario->codigo_usuario}_{$question->codigo_pregunta_encuesta}";
-												$answer = isset($answers[$key]) ? $answers[$key] : '';
-												if($answer instanceof RespuestaEncuesta){
-													$respuesta = $answer->texto_respuesta_encuesta;
-												}
-												$record[] = $respuesta;
-											break;
-										}
-									}
-								}
 								$data[] = $record;
 							}
 						break;
@@ -389,6 +252,7 @@ class ConvocatoriaReporteController extends Controller
 							$header[] = 'Genero';
 							$header[] = 'Proyecto';
 							$header[] = 'Fecha registro';
+
 							$result = RespuestaEncuesta::buildReportHeaders($arQuestions, $header, $matriz);
 							$header = $result->header;
 							$matriz = $result->matriz;
