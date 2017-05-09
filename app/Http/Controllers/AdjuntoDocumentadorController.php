@@ -103,8 +103,6 @@ class AdjuntoDocumentadorController extends Controller
 				Log::error($e->getMessage());
 				return response()->json(['success' => false, 'errors' => trans('app.exception')]);
 			}
-
-			dd("OK", $register);
 		}
 		abort(404);
     }
