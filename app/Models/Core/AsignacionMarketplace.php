@@ -41,16 +41,66 @@ class AsignacionMarketplace extends Model
         return false;
     }
 
+	public static function userExists($codigo_usuario)
+	{
+		$query = AsignacionMarketplace::query();
+		$query->where('codigo_usuario', $codigo_usuario)
+			  ->where('codigo_estado', Estado::getState('active'));
+
+		return $query->first();
+	}
+
+	public static function getDataMember($assignment)
+	{
+		$query = AsignacionMarketplace::query();
+
+		$query->select('codigo_asignacion_mp', 'codigo_registro_fase_usuario', 'fecha_asignacion_mp', 'estado.codigo_estado', 'estado.nombre_estado', 'usuario.correo_electronico',
+			DB::raw("(usuario.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '')) as nombre_usuario"));
+
+		$query->join('core.estado', 'asignacion_marketplace.codigo_estado', '=', 'estado.codigo_estado');
+		$query->join('seguridad.usuario', 'asignacion_marketplace.codigo_usuario', '=', 'usuario.codigo_usuario');
+		$query->join('core.persona','usuario.codigo_usuario','=','persona.codigo_usuario');
+
+		// conditions for user and states
+		$query->where('asignacion_marketplace.codigo_registro_fase_usuario', $assignment->codigo_registro_fase_usuario);
+        $query->where('asignacion_marketplace.codigo_usuario', $assignment->codigo_usuario);
+		$query->whereIn('asignacion_marketplace.codigo_estado', [Estado::getState('active')]);
+
+		return $query->first();
+	}
+
+	/**
+	*
+	*/
+	public static function getAssignmentsMember()
+	{
+		$query = AsignacionMarketplace::query();
+
+		$query->select('codigo_asignacion_mp', 'codigo_registro_fase_usuario', 'fecha_asignacion_mp', 'estado.codigo_estado', 'estado.nombre_estado', 'usuario.correo_electronico',
+			DB::raw("(usuario.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '')) as nombre_usuario"));
+
+		$query->join('core.estado', 'asignacion_marketplace.codigo_estado', '=', 'estado.codigo_estado');
+		$query->join('seguridad.usuario', 'asignacion_marketplace.codigo_usuario', '=', 'usuario.codigo_usuario')
+				->join('core.persona','usuario.codigo_usuario','=','persona.codigo_usuario');
+
+		$query->whereIn('asignacion_marketplace.codigo_estado', [Estado::getState('active')]);
+
+		return $query->get();
+	}
+
 	/**
     * Build Assignment.
 	* @param App\Models\Core\AsignacionMarketplace $assignment
 	* @param App\Models\Seguridad\Usuario $persona
 	* @return $object stdClass
     */
-    public static function buildAssignment($assignment, $person)
+    public static function buildAssignment($assignment)
     {
         $object = new \stdClass();
-        $object->nombre_usuario 				= $person->user_fullname;
+        $object->nombre_usuario 				= $assignment->nombre_usuario;
+		$object->correo_electronico				= $assignment->correo_electronico;
+		$object->codigo_estado					= $assignment->codigo_estado;
+		$object->nombre_estado					= $assignment->nombre_estado;
 		$object->codigo_asignacion_mp 			= $assignment->codigo_asignacion_mp;
 		$object->codigo_registro_fase_usuario 	= $assignment->codigo_registro_fase_usuario;
 		$object->fecha_asignacion_mp 			= $assignment->fecha_asignacion_mp;

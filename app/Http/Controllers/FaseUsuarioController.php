@@ -271,6 +271,13 @@ class FaseUsuarioController extends Controller
 
 					case Fase::getIdPhase('two_challenge'):
 
+						// Validar adjunto
+						$attachedrfu = AdjuntoRegistroFaseUsuario::join('core.adjunto', 'adjunto_rfu.codigo_adjunto', '=', 'adjunto.codigo_adjunto')->where('codigo_registro_fase_usuario', $registerPhase->codigo_registro_fase_usuario)->first();
+						if(!$attachedrfu instanceof AdjuntoRegistroFaseUsuario) {
+							DB::rollback();
+							return response()->json(['success' => false, 'errors' => "Debe adjuntar carta de notificatión. {$registerPhase->codigo_registro_fase_usuario}"]);
+						}
+
 						// Prepare email notification
 						$data = [];
 						$data['promoted'] = false;
@@ -279,13 +286,6 @@ class FaseUsuarioController extends Controller
 						$registerPhase->codigo_estado = Estado::getState('rejected');
 						if(doubleval($registerPhase->valor_asignacion_rfu) > 0)
 						{
-							// Validar adjunto
-							$attachedrfu = AdjuntoRegistroFaseUsuario::join('core.adjunto', 'adjunto_rfu.codigo_adjunto', '=', 'adjunto.codigo_adjunto')->where('codigo_registro_fase_usuario', $registerPhase->codigo_registro_fase_usuario)->first();
-							if(!$attachedrfu instanceof AdjuntoRegistroFaseUsuario) {
-								DB::rollback();
-								return response()->json(['success' => false, 'errors' => "Debe adjuntar carta de notificatión. $registerPhase->codigo_registro_fase_usuario"]);
-							}
-
 							// phase 2 complete
 							$registerPhase->codigo_estado = Estado::getState('forward');
 
@@ -316,8 +316,6 @@ class FaseUsuarioController extends Controller
 							// Prepare email notification
 							$data['promoted'] = true;
 							$data['date_documents'] = date('Y-m-d', strtotime("+3 day", strtotime(date('Y-m-d'))));
-
-							$data['_attach'] = [$attachedrfu->direccion_adjunto];
 						}
 
 						$registerPhase->visualizacion_usuario = true;
@@ -328,10 +326,10 @@ class FaseUsuarioController extends Controller
 						// Send email notification
 						$data['_template'] = 'emails.program.innpulsa.reto3';
 						$data['_subject'] = 'Conoce los resultados reto2 "Conversa con Expertos" - ALDEA';
-						// $data['_to'] = $dataUser->correo_electronico;
-						$data['_to'] = 'desarrollo@tuproyecto.com';
+						$data['_to'] = $dataUser->correo_electronico;
 						$data['_to_name'] = ucwords(strtolower($dataUser->user_name));
 						$data['_inst'] = session('institution')->codigo_institucion;
+						$data['_attach'] = [$attachedrfu->direccion_adjunto];
 						// Data Template
 						$data['url_action'] = sprintf("/%s/%s/%s", 'proyecto', $dataUser->nickname_usuario, 'documentos');
 						$data['date_documents'] = date('Y-m-d', strtotime("+3 day", strtotime(date('Y-m-d'))));

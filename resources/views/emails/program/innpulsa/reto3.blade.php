@@ -23,7 +23,7 @@
 		@include('emails.calltoaction', ['label' => 'Carga aquí los documentos', 'action' => "$_inst_url$url_action", 'color' => $_inst_color])
 
 		<p style="text-align:justify">
-			Una vez envíes surtas el proceso de vinculación de clientes te informaremos los pasos siguientes.
+			Una vez se surta el proceso de vinculación de clientes te informaremos los pasos siguientes.
 		</p>
 
 		<p style="text-align:justify">
@@ -40,6 +40,10 @@
 
 		<p style="text-align:justify">
 			Después de haber conocido tu empresa durante el Reto 1 "Conozcámonos" y el Reto 2 "Conversa con Expertos", queremos informarte que de acuerdo con los criterios de evaluación establecidos en los términos de la invitación a participar en el programa ALDEA, tu emprendimiento obtuvo una calificación inferior a los 70 puntos mínimos requeridos, por lo cual debemos informarte que no has superado el reto 2 "Conversa con Expertos".
+		</p>
+
+		<p style="text-align:justify">
+			En la comunicación adjunta podrás encontrar las recomendaciones dadas por nuestra terna de expertos, las cuales te serán de ayuda para fortalecer tu negocio y poder identificar las áreas en las cuales debes trabajar.
 		</p>
 
 		<p style="text-align:justify">

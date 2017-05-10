@@ -71,7 +71,7 @@ app || (app = {});
             // this.$el.html( this.template(attributes) );
 
             // Initialize attributes
-            this.$wrapperAssignments = this.$('#data-marketplace-assignments-members');
+            this.$wrapperAssignments = this.$('#wrapper-assignment-members');
             this.$formAssignment = this.$('#form-assignment-marketplace-member');
             this.$fldEmail = this.$('#email');
 
@@ -146,7 +146,7 @@ app || (app = {});
         },
 
         /**
-        * add jury to the assignment evaluation
+        * add member to the assignment marketplace
         */
         onAddAssignment: function (e) {
             e.preventDefault();
@@ -157,8 +157,8 @@ app || (app = {});
 
             // validate email exits
             $.when( this.onValidateEmail() ).done(function (resp) {
-                var data = {};
-                // var data = window.Misc.formToJson(e.target);
+                // var data = {};
+                var data = window.Misc.formToJson(e.target);
                 data['codigo_usuario'] = resp.codigo_usuario;
 
                 if(resp.success) this.assignmentList.trigger('store', data, $(e.target));
@@ -185,7 +185,7 @@ app || (app = {});
                 });
 
                 if( !respState ){
-                    validator.mark($elField, 'El email ingresado no existe');
+                    validator.mark($elField, 'El email ingresado no se encuentra registrado');
                 }else{
                     validator.unmark($elField);
                 }
@@ -240,7 +240,6 @@ app || (app = {});
                             'text': text,
                             'type': type
                         };
-
                         _.extend(configAlert, conf);
 
                         if (!resp.success) {

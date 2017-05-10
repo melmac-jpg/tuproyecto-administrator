@@ -1,6 +1,6 @@
 /**
 * Class ProgramDocumenterView extends of Backbone View
-* @author TuProyecto || Desarrolladora : @xindykatalina
+* @author TuProyecto || Desarrolladores : @xindykatalina | @krobing
 * @link http://TuProyecto.com
 */
 

@@ -323,8 +323,9 @@
 
                 if( time != 0 ){
                     setTimeout( function(){
-                            $( '.global-notification' ).fadeOut( 'normal', function(){ $(this).remove(); } );
-                        }, time);
+                        $( '.global-notification' ).fadeOut( 'normal', function(){ $(this).remove(); } );
+                    }, time);
+
                     return;
                 }
             }

@@ -20,6 +20,10 @@ class AsignacionMarketplaceController extends Controller
      */
     public function index(Request $request)
     {
+        if($request->ajax()) {
+			// get marketplace assignments
+			return response()->json(AsignacionMarketplace::getAssignmentsMember());
+        }
 		return view('marketplace.assignment.index');
     }
 
@@ -45,24 +49,35 @@ class AsignacionMarketplaceController extends Controller
 			$data = $request->all();
 			$assignmentMarketplace = new AsignacionMarketplace;
 
+			$user = Usuario::getUserMail($request->email);
+            if(!$user instanceof Usuario) {
+                return response()->json(['success' => false, 'errors' => 'No existe un usuario asociado a esta dirección de correo electrónico.']);
+            }
+
 			$usuario = Usuario::find($data['codigo_usuario']);
 			if(!$usuario instanceof Usuario){
-				return 	response()->json(['success' => false, 'error' => 'El usuario no existe, verifique!!']);
+				return 	response()->json(['success' => false, 'errors' => 'El usuario no existe, verifique!!']);
 			}
 
+			// validate if user exists as assigment member
+			if(AsignacionMarketplace::userExists($usuario->codigo_usuario) instanceof AsignacionMarketplace){
+				return response()->json(['success' => false, 'errors' => '¡El usuario con este correo electrónico, ya se encuentra asignado!']);
+			}
+
+			// validate retrived data
 			if( $assignmentMarketplace->isValid($data) ){
 
 				DB::beginTransaction();
 				try {
-					$assignmentMarketplace->codigo_estado 		= Estado::getState('active');
+					$assignmentMarketplace->codigo_estado = Estado::getState('active');
 					$assignmentMarketplace->fecha_asignacion_mp = date('Y-m-d');
 
 					$assignmentMarketplace->fill($data)->save();
 
 					// Prepare response
-					$response = AsignacionMarketplace::buildAssignment($assignmentMarketplace, Usuario::getPersonByUser($data['codigo_usuario']));
+					$response = AsignacionMarketplace::buildAssignment(AsignacionMarketplace::getDataMember($assignmentMarketplace));
 					$response->success = true;
-					$response->message = 'El usuario ha sido creado satisfactoriamente.';
+					$response->message = 'El usuario ha sido asignado correctamente.';
 
 					// // Commit Transaction
 					DB::commit();
@@ -73,7 +88,7 @@ class AsignacionMarketplaceController extends Controller
 					return response()->json(['success' => false, 'errors' => trans('app.exception')]);
 				}
 			}
-			return response()->json(['success' => false, 'error' => $assignmentMarketplace->errors]);
+			return response()->json(['success' => false, 'errors' => $assignmentMarketplace->errors]);
 		}
 		abort(404);
     }
@@ -122,8 +137,29 @@ class AsignacionMarketplaceController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function destroy($id)
+    public function destroy(Request $request, $id)
     {
-        //
+        if($request->ajax()) {
+			DB::beginTransaction();
+			try {
+				// check out if register exists
+				$assignmentMarketplace = AsignacionMarketplace::find($id);
+				if(!$assignmentMarketplace instanceof AsignacionMarketplace) {
+					DB::rollback();
+					return response()->json(['success' => false, 'errors' => trans('app.exception')]);
+				}
+
+				$assignmentMarketplace->codigo_estado = Estado::getState('removed');
+				$assignmentMarketplace->save();
+
+				DB::commit();
+                return response()->json(['success' => true, 'message' => 'Se quito el integrante con éxito.']);
+
+			} catch (\Exception $e) {
+				DB::rollback();
+                Log::error($e->getMessage());
+                return response()->json(['success' => false, 'errors' => Lang::get('app.exception')]);
+			}
+		}
     }
 }
