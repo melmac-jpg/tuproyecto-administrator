@@ -31,6 +31,12 @@ app || (app = {});
 
             // Initialize attributes
             this.$formData = null;
+            this.configAlert = {
+                'wrapper': '#main-wrap',
+                'closeTime': 6000,
+                'speedOpen': 500,
+                'speedClose': 500
+            };
 
             var _this = this;
             this.render = _.wrap(this.render, function(render) {
@@ -94,15 +100,17 @@ app || (app = {});
 
         /**
         * Render view comment by model
-        * @param Object AssignmentModel Model instance
+        * @param Object assignmentModel Model instance
         */
-        addOne: function (AssignmentModel) {
+        addOne: function (assignmentModel, collection, opts) {
+            if( _.isUndefined(assignmentModel.id) )
+                return;
+
             var view = new app.MarketplaceAssignmentMemberView({
-                model: AssignmentModel
+                model: assignmentModel
             });
 
             this.$el.find('tbody').append( view.render().el );
-
             this.ready();
         },
 
@@ -139,7 +147,7 @@ console.log('hola mundo');
             this.$noResults.css('display', 'none');
 
             if( target instanceof Backbone.Collection )
-                window.Misc.setSpinner( this.$el.find('table') );
+                window.Misc.setSpinner( this.$el );
         },
 
         /**
@@ -155,7 +163,7 @@ console.log('hola mundo');
 
             // response success or error
             var type = resp.success ? 'success' : 'alert',
-                txt = resp.success ?
+                text = resp.success ?
                         (resp.message !== undefined ? resp.message : '...')
                             : resp.errors;
 
@@ -168,32 +176,35 @@ console.log('hola mundo');
                 });
                 listError += '</ul>';
 
-                txt = listError;
+                text = listError;
             }
 
-            //complete proccess
-            if( resp.success !== undefined ){
-                if( resp.success ){
-
-                    if( this.$formData ){
-                        this.clearForm( this.$formData );
-                    }
-                }else {
-                    new PNotify({
-                        // title: 'Error de asignaciones',
-                        text:  txt,
-                        type: type,
-                        addclass: "stack-custom2",
-                        styling: 'bootstrap3'
-                    });
-                }
-            }
+            var conf = {
+                'text': text,
+                'type': type
+            };
+            _.extend(this.configAlert, conf);
 
             // remove spinner
             window.Misc.removeSpinner({
                 'wrap': this.$el,
                 'direct': false
             });
+
+            //complete proccess
+            if( resp.success !== undefined ) {
+                if( resp.success ){
+
+                    window.Misc.showAlertBox(this.configAlert);
+
+                    if( this.$formData ){
+                        this.clearForm( this.$formData );
+                    }
+                }else {
+                    window.Misc.showAlertBox(this.configAlert);
+                    return false;
+                }
+            }
         },
 
         /**

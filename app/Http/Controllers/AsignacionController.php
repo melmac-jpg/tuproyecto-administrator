@@ -233,7 +233,7 @@ class AsignacionController extends Controller
                 $assignmentJury->save();
 
                 DB::commit();
-                return response()->json(['success' => true, 'message' => 'Se eliminio el jurado con exito.']);
+                return response()->json(['success' => true, 'message' => 'Se eliminó el integrante con éxito.']);
 
             }catch(\Exception $e){
                 DB::rollback();
