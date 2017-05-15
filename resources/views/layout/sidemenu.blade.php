@@ -36,6 +36,9 @@
 	                            <li>
 	                            	<a href="{{ route('marketplace.transacciones.index') }}">Transacciones</a>
 	                            </li>
+	                            <li>
+	                            	<a href="{{ route('marketplace.vouchers.index') }}">Vouchers</a>
+	                            </li>
 								<li>
 									<a href="{{ route('marketplace.asignaciones.index') }}">Asignaciones</a>
 								</li>

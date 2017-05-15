@@ -2,6 +2,7 @@
 
 namespace App\Models\Core;
 
+use DB, Input, Datatables;
 use Illuminate\Database\Eloquent\Model;
 
 class DetalleVoucher extends Model
@@ -16,4 +17,39 @@ class DetalleVoucher extends Model
    	protected $primaryKey = 'codigo_detalle_voucher';
 
    	public $timestamps = false;
+
+	// get vouchers details institution
+	public static function getVoucherDetailInstitution($voucher = null){
+		$query = DetalleVoucher::query();
+		$query->select('detalle_voucher.codigo_detalle_voucher', 'valor_detalle_voucher', 'saldo_detalle_voucher', DB::raw("(usuario.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '')) as nombre_usuario"), 'usuario.correo_electronico', DB::raw("(enterprise.nombre_usuario || ' ' || COALESCE(business.primer_apellido_persona, '') || ' ' || COALESCE(business.segundo_apellido_persona, '')) as nombre_emprendimiento"));
+
+		$query->leftJoin('core.registro_fase_usuario', 'detalle_voucher.codigo_registro_fase_usuario', '=', 'registro_fase_usuario.codigo_registro_fase_usuario');
+		$query->leftJoin('core.registro_convocatoria', 'registro_fase_usuario.codigo_registro_convocatoria', '=', 'registro_convocatoria.codigo_registro_convocatoria');
+
+		// get data user
+		$query->leftJoin('seguridad.usuario', 'detalle_voucher.codigo_usuario', '=', 'usuario.codigo_usuario');
+		$query->leftJoin('core.persona','usuario.codigo_usuario','=','persona.codigo_usuario');
+
+		// get data enterprise
+		$query->leftJoin('seguridad.usuario as enterprise', 'registro_convocatoria.codigo_usuario', '=', 'enterprise.codigo_usuario');
+		$query->leftJoin('core.persona as business','enterprise.codigo_usuario','=','business.codigo_usuario');
+
+		if(Input::has('correo_electronico')){
+            $query->whereRaw("trim(lower(usuario.correo_electronico)) = trim(lower('".Input::get('correo_electronico')."'))");
+        }
+
+       	if(Input::has('emprendimiento')) {
+			$query->whereRaw("enterprise.nombre_usuario ilike '%".trim(Input::get('emprendimiento'))."%'");
+ 		}
+
+		if(!empty($voucher)){
+			$query->where('detalle_voucher.codigo_detalle_voucher', '=', $voucher);
+			return $query->first();
+		}
+
+		return Datatables::of($query)
+            ->filter(function($query) {
+
+        })->make(true);
+	}
 }

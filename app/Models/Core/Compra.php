@@ -40,7 +40,7 @@ class Compra extends Model
     }
 
 
-	public static function getDataPurchases() {
+	public static function getDataPurchases($id = null) {
 
 		$query = Compra::query();
 		$query->select('compra.codigo_compra','nombre_producto','acuerdo_compra.codigo_estado as state_agreement','estado.nombre_estado as state_purchase',
@@ -84,9 +84,18 @@ class Compra extends Model
                 ->where('clase_emprendimiento_insti.codigo_estado', '=', Estado::getState('active'));
         });
 
+
         $query->leftJoin('core.clase_emprendimiento', 'clase_emprendimiento_insti.codigo_clase_emprendimiento', '=', 'clase_emprendimiento.codigo_clase_emprendimiento');
 
         $query->leftJoin('core.acuerdo_compra', 'compra.codigo_compra', '=', 'acuerdo_compra.codigo_compra');
+
+		if(isset($id) && !is_null($id)){
+			$query->leftJoin('core.consumo_voucher', 'compra.codigo_compra', '=', 'consumo_voucher.codigo_compra');
+			$query->leftJoin('core.detalle_voucher', 'consumo_voucher.codigo_detalle_voucher', '=', 'detalle_voucher.codigo_detalle_voucher');
+			$query->where('detalle_voucher.codigo_detalle_voucher', '=', $id);
+
+			return $query->get();
+		}
 
         if(Input::has('name_product')) {
             $query->whereRaw("nombre_producto ilike '%".trim(Input::get('name_product'))."%'");

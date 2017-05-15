@@ -10,7 +10,7 @@ use App\Http\Controllers\Controller;
 use TuProyecto;
 use DB, Lang, App, Log, View;
 
-use App\Models\Core\DetalleVoucher, App\Models\Core\RegistroFaseUsuario, App\Models\Core\Estado, App\Models\Core\ResultadoEvaluation;
+use App\Models\Core\DetalleVoucher, App\Models\Core\RegistroFaseUsuario, App\Models\Core\Estado, App\Models\Core\ResultadoEvaluation, App\Models\Core\Compra;
 
 use App\Models\Seguridad\Usuario;
 
@@ -21,9 +21,16 @@ class VoucherController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function index()
+    public function index(Request $request)
     {
-        //
+		if ($request->ajax()) {
+			if($request->has('codeDetail')){
+				return Compra::getDataPurchases($request->codeDetail);
+			}
+			return DetalleVoucher::getVoucherDetailInstitution();
+		}
+
+        return view('marketplace.voucher.index');
     }
 
     /**
@@ -66,7 +73,7 @@ class VoucherController extends Controller
                     return response()->json(['success' => false, 'errors' => 'Entidad no asociada']);
                 }
 
-                // Insert Detail Voucher 
+                // Insert Detail Voucher
                 $detailVoucher = new DetalleVoucher;
                 $detailVoucher->codigo_usuario =  $userEntity->owner_id;
                 $detailVoucher->codigo_estado = Estado::getState('active');
@@ -74,7 +81,7 @@ class VoucherController extends Controller
                 $detailVoucher->valor_detalle_voucher = floatval($request->llaves_acceso);
                 $detailVoucher->saldo_detalle_voucher = floatval($request->llaves_acceso);
                 $detailVoucher->fecha_detalle_voucher = date('Y-m-d');
-               
+
                 $detailVoucher->save();
 
                 // Prepare response
@@ -102,7 +109,9 @@ class VoucherController extends Controller
      */
     public function show($id)
     {
-        //
+        $detalleVoucher = DetalleVoucher::getVoucherDetailInstitution($id);
+
+        return view('marketplace.voucher.detail', compact('detalleVoucher'));
     }
 
     /**

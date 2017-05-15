@@ -119,6 +119,7 @@ Route::group(['middleware' => 'auth'], function()
 		Route::resource('compra', 'CompraController', ['only' => ['index', 'show', 'store']]);
 		Route::get('exportar', ['as' => 'marketplace.exportar', 'uses' => 'ProductoController@exportar']);
 
+		Route::resource('vouchers', 'VoucherController', ['only' => ['index', 'show']]);
 		Route::resource('asignaciones', 'AsignacionMarketplaceController', ['only' => ['index', 'show', 'store', 'destroy']]);
 	});
 	Route::resource('marketplace', 'ProductoController', ['only' => ['index', 'update']]);
