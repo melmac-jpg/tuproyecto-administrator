@@ -1,5 +1,5 @@
 /**
-* Class MarketplaceVouchersList extends of Backbone Collection
+* Class PurchasesList extends of Backbone Collection
 * @author TuProyecto || Desarrollador : @dortegon
 * @link http://TuProyecto.com
 */
@@ -9,12 +9,12 @@ app || (app = {});
 
 (function (window, document, undefined) {
 
-    app.MarketplaceVouchersList = Backbone.Collection.extend({
+    app.PurchasesList = Backbone.Collection.extend({
 
         url: function () {
-            return window.Misc.urlFull( Route.route('marketplace.vouchers.index') );
+            return window.Misc.urlFull( Route.route('marketplace.compra.index') );
         },
-        model: app.MarketplaceVoucherModel,
+        model: app.PurchaseModel,
 
         /**
         * Constructor Method

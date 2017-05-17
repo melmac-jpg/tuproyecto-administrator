@@ -23,14 +23,7 @@ class VoucherController extends Controller
      */
     public function index(Request $request)
     {
-		if ($request->ajax()) {
-			if($request->has('codeDetail')){
-				return Compra::getDataPurchases($request->codeDetail);
-			}
-			return DetalleVoucher::getVoucherDetailInstitution();
-		}
-
-        return view('marketplace.voucher.index');
+		//
     }
 
     /**
@@ -109,9 +102,7 @@ class VoucherController extends Controller
      */
     public function show($id)
     {
-        $detalleVoucher = DetalleVoucher::getVoucherDetailInstitution($id);
-
-        return view('marketplace.voucher.detail', compact('detalleVoucher'));
+        //
     }
 
     /**

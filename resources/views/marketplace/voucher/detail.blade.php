@@ -17,15 +17,15 @@
 
 				<section id="marketplace-voucher-info" class="panel">
 					<div class="well">
-						<h3 class="green">{{ $detalleVoucher->nombre_usuario }}</h3>
+						<h3><strong>{{ $detalleVoucher->nombre_emprendimiento }}</strong></h3>
 						<dl class="">
-							<dt>Emprendimiento</dt>
+							<dt>Nombre</dt>
 							<dd>
-								<p>{{ $detalleVoucher->nombre_emprendimiento }}</p>
+								<p>{{ $detalleVoucher->nombre_usuario }}</p>
 							</dd>
-							<dt>Fecha registro</dt>
+							<dt>Valor</dt>
 							<dd>
-								<p>{{ $detalleVoucher->valor_detalle_voucher }}</p>
+								<p>$ {{ number_format($detalleVoucher->valor_detalle_voucher,0,',','.') }}</p>
 							</dd>
 						</dl>
 					</div>
@@ -33,12 +33,14 @@
 						<table id="data-marketplace-voucher-detail" class="table table-striped jambo_table bulk_action">
 							<thead>
 								<tr>
-									<th colspan="4" class="text-center">Compras realizadas</th>
+									<th colspan="5" class="text-center">Compras realizadas</th>
 								</tr>
 								<tr>
 									<th>Codigo compra</th>
-									<th>Nombre producto</th>
-									<th>Estado compra</th>
+									<th>Producto</th>
+									<th>Valor</th>
+									<th>Fecha y hora</th>
+									<th>Estado</th>
 								</tr>
 							</thead>
 							<tbody>
@@ -55,7 +57,9 @@
 	{{-- template marketplace voucher purchase --}}
 	<script type="text/template" id="marketplace-voucher-purchase-tpl">
 		<td><%- codigo_compra %></td>
-		<td><%- nombre_producto %></td>
+		<td><a href="<%- window.Misc.urlFull( Route.route('marketplace.show', {marketplace: url_producto }) ) %>" title="Ver producto"><%- nombre_producto %></a></td>
+		<td><%- window.copCurrencyF.to(parseFloat(valor_total_compra)) %></td>
+		<td><%- fecha_compra %> <%- hora_compra %></td>
 		<td><%- state_purchase %></td>
 	</script>
 @stop

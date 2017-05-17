@@ -14,7 +14,7 @@ app || (app = {});
         events: {
         },
         parameters: {
-            codigo_detalle_voucher: null
+            codigo_compra: null
         },
 
         /**

@@ -15,7 +15,7 @@ app || (app = {});
         events: {
         },
         parameters: {
-            codigo_detalle_voucher: null
+            codigo_compra: null
         },
 
         /**
@@ -29,7 +29,7 @@ app || (app = {});
                 this.parameters = $.extend({}, this.parameters, opts.parameters);
 
             //Init Attribute
-            this.voucherList = new app.MarketplaceVouchersList();
+            this.voucherList = new app.PurchasesList();
             this.configAlert = {
                 'wrapper': '#main-wrap',
                 'closeTime': 15000,
@@ -101,11 +101,11 @@ app || (app = {});
                 el: this.$wrapperVouchers,
                 collection: this.voucherList,
                 parameters: {
-                    codigo_detalle_voucher: this.parameters['codigo_detalle_voucher']
+                    codigo_compra: this.parameters['codigo_compra']
                 }
             });
             this.voucherListView.render();
-            this.voucherList.fetch({data: {codeDetail : this.parameters['codigo_detalle_voucher']},reset:true});
+            this.voucherList.fetch({data: {voucher : this.parameters['codigo_detalle_voucher']},reset:true});
         },
 
         /**

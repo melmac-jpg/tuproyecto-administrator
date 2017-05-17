@@ -13,7 +13,6 @@ app || (app = {});
         tagName: 'tr',
         template: _.template( ($('#marketplace-voucher-purchase-tpl').html() || '') ),
         events: {
-            'click .remove-member': 'onRemove'
         },
         parameters: {
             //

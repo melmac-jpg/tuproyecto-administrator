@@ -16,6 +16,14 @@
 	display: none;
 }
 
+table {
+  td {
+    a {
+      color: $secondary-color;
+    }
+  }
+}
+
 
 // ============================
 // 01. Styles for starts rating

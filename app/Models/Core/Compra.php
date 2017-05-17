@@ -40,10 +40,10 @@ class Compra extends Model
     }
 
 
-	public static function getDataPurchases($id = null) {
+	public static function getDataPurchases() {
 
 		$query = Compra::query();
-		$query->select('compra.codigo_compra','nombre_producto','acuerdo_compra.codigo_estado as state_agreement','estado.nombre_estado as state_purchase',
+		$query->select('compra.codigo_compra', 'nombre_producto', 'url_producto', 'fecha_compra', 'hora_compra', 'valor_total_compra', 'acuerdo_compra.codigo_estado as state_agreement', 'estado.nombre_estado as state_purchase',
 			DB::raw("(CASE buyer.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN buyer.nombre_usuario || ' ' || COALESCE(pbuyer.primer_apellido_persona, '') || ' ' || COALESCE(pbuyer.segundo_apellido_persona, '') ELSE buyer.nombre_usuario END) as nombre_comprador"),
 			DB::raw("(CASE seller.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN seller.nombre_usuario || ' ' || COALESCE(pseller.primer_apellido_persona, '') || ' ' || COALESCE(pseller.segundo_apellido_persona, '') ELSE seller.nombre_usuario END) as nombre_vendedor"), 'acuerdo_compra.codigo_acuerdo_compra','nombre_categoria_producto'
 			);
@@ -89,14 +89,6 @@ class Compra extends Model
 
         $query->leftJoin('core.acuerdo_compra', 'compra.codigo_compra', '=', 'acuerdo_compra.codigo_compra');
 
-		if(isset($id) && !is_null($id)){
-			$query->leftJoin('core.consumo_voucher', 'compra.codigo_compra', '=', 'consumo_voucher.codigo_compra');
-			$query->leftJoin('core.detalle_voucher', 'consumo_voucher.codigo_detalle_voucher', '=', 'detalle_voucher.codigo_detalle_voucher');
-			$query->where('detalle_voucher.codigo_detalle_voucher', '=', $id);
-
-			return $query->get();
-		}
-
         if(Input::has('name_product')) {
             $query->whereRaw("nombre_producto ilike '%".trim(Input::get('name_product'))."%'");
         }
@@ -122,13 +114,27 @@ class Compra extends Model
             $query->where('compra.codigo_compra', '=', Input::get('number_register'));
         }
 
-		return Datatables::of($query)
-            ->addColumn('codigo_acuerdo_compra', function ($data) {
-                if($data->codigo_acuerdo_compra != null){
-                	return TuProyecto::encryptSrcParams([$data->codigo_acuerdo_compra]);
-                }
-            })
-        ->make(true);
+		if(Input::has('voucher')) {
+			$query->leftJoin('core.consumo_voucher', 'compra.codigo_compra', '=', 'consumo_voucher.codigo_compra');
+			$query->leftJoin('core.detalle_voucher', 'consumo_voucher.codigo_detalle_voucher', '=', 'detalle_voucher.codigo_detalle_voucher');
+			$query->where('detalle_voucher.codigo_detalle_voucher', '=', Input::get('voucher'));
+			$query->orderby('compra.fecha_compra', 'desc');
+			$query->orderby('compra.hora_compra', 'desc');
+		}
+
+		$query->where('core.compra.codigo_institucion', '=', session('institution')->codigo_institucion);
+
+		if(Input::has('datatables')) {
+			return Datatables::of($query)
+			->addColumn('codigo_acuerdo_compra', function ($data) {
+				if($data->codigo_acuerdo_compra != null){
+					return TuProyecto::encryptSrcParams([$data->codigo_acuerdo_compra]);
+				}
+			})
+			->make(true);
+		}
+
+		return $query->get();
 	}
 
 	public static function getPurchase($purchase){
@@ -144,7 +150,7 @@ class Compra extends Model
 
 	public static function getPurchaseTotal(){
 		$query = Compra::query();
-		$query->where('codigo_usuario', '=', session('institution')->codigo_institucion);
+		$query->where('codigo_institucion', '=', session('institution')->codigo_institucion);
 		$query->where('codigo_estado', '=', Estado::getState('confirmed'));
 		return $query->sum('valor_total_compra');
 	}

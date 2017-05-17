@@ -88,11 +88,6 @@ app || (app = {});
                     }
                 ],
                 fnRowCallback: function( row, data ) {
-                    // if ( data.codigo_estado == window._tp.getState['review'] ) {
-                    //     $(row).css( {"color":"#C9302C"} );
-                    // }if(data.codigo_estado == window._tp.getState['active']){
-                    //     $(row).css( {"color":"#3FC1A5"} );
-                    // }
                 }
             });
         },

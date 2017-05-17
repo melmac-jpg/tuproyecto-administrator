@@ -40,6 +40,7 @@
 								<th>Emprendimiento</th>
 								<th>Valor inicial</th>
 								<th>Valor saldo</th>
+								<th>Estado</th>
 							</tr>
 						</thead>
 						<tbody >

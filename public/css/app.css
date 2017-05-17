@@ -12185,6 +12185,9 @@ ul.notifications {
 .hidesoft {
   display: none; }
 
+table td a {
+  color: #3FC1A5; }
+
 .stars-rating:not(old) {
   display: inline-block;
   width: 5em;
