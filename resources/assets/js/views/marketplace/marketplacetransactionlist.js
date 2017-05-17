@@ -127,6 +127,7 @@ app || (app = {});
                         data.name_product = _this.$searchordenpNameProduct.val();
                         data.state = _this.$searchordenpState.val();
                         data.state_purchase = _this.$searchordenpStatePurchase.val();
+                        data.datatables = true;
                     }
                 },
                 columns: [
