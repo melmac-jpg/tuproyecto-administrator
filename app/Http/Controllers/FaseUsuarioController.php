@@ -275,7 +275,7 @@ class FaseUsuarioController extends Controller
 						$attachedrfu = AdjuntoRegistroFaseUsuario::join('core.adjunto', 'adjunto_rfu.codigo_adjunto', '=', 'adjunto.codigo_adjunto')->where('codigo_registro_fase_usuario', $registerPhase->codigo_registro_fase_usuario)->first();
 						if(!$attachedrfu instanceof AdjuntoRegistroFaseUsuario) {
 							DB::rollback();
-							return response()->json(['success' => false, 'errors' => "Debe adjuntar carta de notificatión."]);
+							return response()->json(['success' => false, 'errors' => "Debe adjuntar carta de notificatión. {$registerPhase->codigo_registro_fase_usuario}"]);
 						}
 
 						// Prepare email notification

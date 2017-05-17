@@ -132,4 +132,11 @@ class Compra extends Model
 		$query->where('compra.codigo_compra', '=', $purchase);
 		return $query->first();
 	}
+
+	public static function getPurchaseTotal(){
+		$query = Compra::query();
+		$query->where('codigo_usuario', '=', session('institution')->codigo_institucion);
+		$query->where('codigo_estado', '=', Estado::getState('confirmed'));
+		return $query->sum('valor_total_compra');
+	}
 }

@@ -118,7 +118,7 @@ app || (app = {});
         * Render all view jury of the collection
         */
         addAll: function () {
-
+console.log('hola mundo');
             this.$el.find('tbody').html('');
             this.collection.forEach( this.addOne, this );
         },

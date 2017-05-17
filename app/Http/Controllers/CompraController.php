@@ -11,7 +11,7 @@ use Excel;
 
 use DB, Lang, App, Log, SendEmail, Response, Input;
 
-use App\Models\Core\Compra, App\Models\Core\Estado, App\Models\Seguridad\Usuario;
+use App\Models\Core\Compra, App\Models\Core\Estado, App\Models\Seguridad\Usuario, App\Models\Core\Voucher;
 
 class CompraController extends Controller
 {
@@ -25,7 +25,10 @@ class CompraController extends Controller
 		if($request->ajax()) {
 			return Compra::getDataPurchases();
 		}
-		return view('marketplace.main');
+
+		$totals = Voucher::getTotalAllocatedBudgetPurchase(Voucher::getTotalAllocatedBudget(), Compra::getPurchaseTotal());
+
+		return view('marketplace.main', compact('totals'));
     }
 
     /**

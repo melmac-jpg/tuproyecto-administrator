@@ -52,7 +52,7 @@ class SendEmail {
  			$message->subject($data['_subject']);
         	$message->to($data['_to'], $data['_to_name']);
 
-            if(isset($data['to_copy'])){
+            if(isset($data['to_copy'])) {
                 $message->cc($data['to_copy'], $data['to_copy_name']);
             }
 
