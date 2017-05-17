@@ -12,7 +12,7 @@
 				<div class="well">
 					{!! Form::open(array('route' => null,'id' => 'form-vouchers-detail-filter', 'class' =>'form-horizontal')) !!}
 						<div class="row">
-							<div class="col-md-2 col-sm-12 col-xs-12 form-group">
+							<div class="col-md-3 col-sm-12 col-xs-12 form-group">
 								<label>Correo</label>
 								<input type="email" name="correo_electronico" id="correo_electronico" class="form-control">
 							</div>
