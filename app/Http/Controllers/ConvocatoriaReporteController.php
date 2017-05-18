@@ -170,7 +170,7 @@ class ConvocatoriaReporteController extends Controller
 								$record[] = $register->fecha_registro_fase_usuario.' '.$register->hora_registro_fase_usuario;
 
 								// Prepare survey answers
-								$record = RespuestaEncuesta::buildAnswers($arQuestions, $answers, $matriz, $cities, $sectors, $levels, $register, $record);
+								$record = RespuestaEncuesta::buildAnswers($arQuestions, $answers, $matriz, $cities, $sectors, $levels, $register->codigo_usuario_encuesta, $record);
 
 								$data[] = $record;
 							}
@@ -273,7 +273,7 @@ class ConvocatoriaReporteController extends Controller
 								$record[] = "$register->fecha_registro_fase_usuario $register->hora_registro_fase_usuario";
 
 								// Prepare survey answers
-								$record = RespuestaEncuesta::buildAnswers($arQuestions, $answers, $matriz, $cities, $sectors, $levels, $register, $record);
+								$record = RespuestaEncuesta::buildAnswers($arQuestions, $answers, $matriz, $cities, $sectors, $levels, $register->codigo_usuario_encuesta, $record);
 
 								$data[] = $record;
 							}

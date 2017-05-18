@@ -27,6 +27,10 @@
 							<dd>
 								<p>$ {{ number_format($detalleVoucher->valor_detalle_voucher,0,',','.') }}</p>
 							</dd>
+							<dt>Saldo</dt>
+							<dd>
+								<p>$ {{ number_format($detalleVoucher->saldo_detalle_voucher,0,',','.') }}</p>
+							</dd>
 						</dl>
 					</div>
 					<div id="wrapper-voucher-detail" class="table-responsive">
