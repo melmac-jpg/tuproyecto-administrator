@@ -12,8 +12,20 @@
 	                </div>
 	                <div class="x_content">
 					  	<div class="well">
-			                {!! Form::open(['route' => 'reportes.seguimiento.store','id' => 'form-tracing-filter', 'class' =>'']) !!}
-							    <div class="row">
+			                {!! Form::open(['route' => 'reportes.seguimiento.index','id' => 'form-tracing-filter', 'class' =>'']) !!}
+								<div class="row">
+									<div class="col-md-4 col-md-offset-4 form-group">
+										<label>Convocatoria</label>
+										<select name="convocatoria" id="convocatoria" class="form-control select-convocatoria" required data-placeholder="Selecciona una convocatoria" placeholder="Selecciona una convocatoria">
+											<option value="">Selecciona una convocatoria</option>
+											@foreach( App\Models\Core\Convocatoria::getProgramList() as $value)
+
+												<option value="{{ $value->key }}">{{ $value->value}}</option>
+											@endforeach
+										</select>
+									</div>
+								</div>
+								<div class="row">
 							    	<div class="col-md-2 col-md-offset-5">
 	                      				<button type="submit" class="btn btn-block btn-success">Generar</button>
 									</div>

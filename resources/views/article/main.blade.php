@@ -29,10 +29,10 @@
 	                          	<button type="button" class="btn btn-default data-filter btn-sm"> Buscar</button>
 			                	<button type="button" class="btn btn-default data-clean btn-sm"> Limpiar</button>
 			                	<a href="{{ route('contenido.create') }}" class="btn btn-default btn-sm" >Agregar</a>
-	                        </div> 
-	                      	
+	                        </div>
+
 				        {!! Form::close() !!}
-				    </div> 
+				    </div>
 					<div class="table-responsive">
 						<table class="table table-striped jambo_table bulk_action" id="browse-list-article">
 							<thead>
@@ -80,8 +80,7 @@
 					{!! Form::open(array('action' => null, 'id' => 'form-create-articles', 'class' => 'form-horizontal form-label-left')) !!}
 						 <div class="col-md-7 col-md-offset-5">
                           	<button type="button" class="btn btn-default data-filter btn-md"> Crear</button>
-                          	<>
-                        </div> 
+                        </div>
 						<div class="item form-group">
 		                    <label class="control-label col-md-3 col-sm-3 col-xs-12" for="nombre_contenido">Nombre contenido <span class="required">*</span>
 		                    </label>
@@ -146,7 +145,7 @@
 		                </div>
 
 
-		            {!! Form::close() !!}    
+		            {!! Form::close() !!}
 				</div>
                 <div class="item form-group">
                 	 <label class="control-label col-md-3 col-sm-3 col-xs-12" for="texto_contenido">Contenido <span class="required">*</span>

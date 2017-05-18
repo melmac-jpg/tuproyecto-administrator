@@ -181,7 +181,7 @@ class RespuestaEncuesta extends Model
 		return $answers;
     }
 
-    public static function buildAnswers(Collection $arQuestions, $answers, $matriz, $cities, $sectors, $levels, RegistroFaseUsuario $register, $record)
+    public static function buildAnswers(Collection $arQuestions, $answers, $matriz, $cities, $sectors, $levels, $codigo_usuario_encuesta, $record)
     {
 		// Questions Survey
 		foreach ($arQuestions as $question)
@@ -193,18 +193,21 @@ class RespuestaEncuesta extends Model
 					case PreguntaEncuesta::getType('open'):
 
 						$respuesta = '';
-						$key = "{$register->codigo_usuario_encuesta}_{$question->codigo_pregunta_encuesta}";
+						$key = "{$codigo_usuario_encuesta}_{$question->codigo_pregunta_encuesta}";
 						$answer = isset($answers[$key]) ? $answers[$key] : '';
 						if($answer instanceof RespuestaEncuesta){
 							$respuesta = $answer->texto_respuesta_encuesta;
 						}
+
 						// Tipo ciudad
 						if($question->tipo_campo_pregunta == TipoCampoPregunta::getTypeQuestion('municipality')){
-							$key = "{$answer->texto_respuesta_encuesta}";
+							$key = $answer instanceof RespuestaEncuesta ? "{$answer->texto_respuesta_encuesta}" : '';
 							$city = isset($cities[$key]) ? $cities[$key] : '';
-							if($city instanceof Ciudad){
+							if($city instanceof Ciudad) {
 								$respuesta = $city->distrito_ciudad;
 								$record[] = $city->nombre_ciudad;
+							}else{
+								$record[] = '';
 							}
 						}
 						// Tipo Sector interes
@@ -221,7 +224,7 @@ class RespuestaEncuesta extends Model
 					case PreguntaEncuesta::getType('single'):
 
 						$respuesta = '';
-						$key = "{$register->codigo_usuario_encuesta}_{$question->codigo_pregunta_encuesta}";
+						$key = "{$codigo_usuario_encuesta}_{$question->codigo_pregunta_encuesta}";
 						$answer = isset($answers[$key]) ? $answers[$key] : '';
 						if($answer instanceof RespuestaEncuesta){
 							$respuesta = $answer->texto_opcion_encuesta;
@@ -239,7 +242,7 @@ class RespuestaEncuesta extends Model
 
 					case PreguntaEncuesta::getType('multiple'):
 						$respuesta = '';
-						$key = "{$register->codigo_usuario_encuesta}_{$question->codigo_pregunta_encuesta}";
+						$key = "{$codigo_usuario_encuesta}_{$question->codigo_pregunta_encuesta}";
 						$answerop = isset($answers[$key]) ? $answers[$key] : [];
 						foreach ($answerop as $option) {
 							if($option instanceof RespuestaEncuesta){
@@ -251,7 +254,7 @@ class RespuestaEncuesta extends Model
 
 					case PreguntaEncuesta::getType('upload'):
 						$respuesta = '';
-						$key = "{$register->codigo_usuario_encuesta}_{$question->codigo_pregunta_encuesta}";
+						$key = "{$codigo_usuario_encuesta}_{$question->codigo_pregunta_encuesta}";
 						$answer = isset($answers[$key]) ? $answers[$key] : '';
 						if($answer instanceof RespuestaEncuesta){
 							$respuesta = $answer->texto_respuesta_encuesta;
@@ -264,7 +267,7 @@ class RespuestaEncuesta extends Model
 							foreach ($matriz["{$question->codigo_pregunta_encuesta}_x"] as $choice) {
 							   foreach ($matriz["{$question->codigo_pregunta_encuesta}_y"] as $choicey) {
 									$respuesta = '';
-									$key = "{$register->codigo_usuario_encuesta}_{$question->codigo_pregunta_encuesta}_x{$choice->codigo_opcion_encuesta}_y{$choicey->codigo_opcion_encuesta}";
+									$key = "{$codigo_usuario_encuesta}_{$question->codigo_pregunta_encuesta}_x{$choice->codigo_opcion_encuesta}_y{$choicey->codigo_opcion_encuesta}";
 									$answer = isset($answers[$key]) ? $answers[$key] : '';
 									if($answer instanceof RespuestaEncuesta){
 										$respuesta = $answer->texto_respuesta_encuesta;
