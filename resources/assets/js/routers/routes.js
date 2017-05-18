@@ -26,6 +26,8 @@ app || (app = {});
             'marketplace/transacciones(/)': 'getTransactionsMain',
             'marketplace/transacciones/acuerdo/:acuerdo': 'getAgreement',
             'marketplace/transacciones/evaluacion/:compra': 'getMarketplaceEvaluation',
+            'marketplace/vouchers(/)': 'getMarketplaceVouchers',
+            'marketplace/vouchers/:vouchers': 'getMarketplaceVoucher',
             'marketplace/asignaciones(/)': 'getMarketplaceAssignmentsMain',
             'marketplace/asignaciones/:assignment': 'getMarketplaceAssignment',
             'usuario(/)' : 'getUserMain'
@@ -46,6 +48,9 @@ app || (app = {});
 
             // Evaluation Resources
             this.evaluationList = new app.EvaluationList();
+
+            // Voucher resources
+            this.marketplaceVouchersView = new app.MarketplaceVouchersView();
 
             // Marketplace resources
             this.marketplaceAssignmentsView = new app.MarketplaceAssignmentsView();
@@ -386,6 +391,27 @@ app || (app = {});
                 }
             });
             this.MarketplaceAssignmentView.render();
+        },
+
+        /**
+        * get marketplace assignments
+        */
+        getMarketplaceVouchers: function () {
+
+            this.marketplaceVouchersView.render();
+        },
+
+        /**
+        * get marketplace voucher detail
+        */
+        getMarketplaceVoucher: function (vouchers) {
+
+            this.MarketplaceVoucherView = new app.MarketplaceVoucherDetailView({
+                parameters: {
+                    codigo_detalle_voucher: vouchers
+                }
+            });
+            this.MarketplaceVoucherView.render();
         }
     }) );
 

@@ -8,7 +8,7 @@
 
 	<div class="clearfix"></div>
 
-	<div class="profile">
+	<div class="profile clearfix">
 		<div class="profile_pic">
 			<img src="{{ Auth::user()->imagen_usuario }}" alt="{{ Auth::user()->nombre_usuario }}" class="img-circle profile_img">
 		</div>
@@ -23,37 +23,47 @@
 		<div class="menu_section">
 			<h3>General</h3>
 			<ul class="nav side-menu">
-				<li><a><i class="fa fa-home"></i> {{ trans('app.home') }} <span class="fa fa-chevron-down"></span></a>
+				<li>
+					<a href="{{ route('dashboard') }}"><i class="fa fa-home"></i> {{ trans('app.home') }}</a></li>
+				<li>
+					<a href="{{ route('convocatoria.index') }}"><i class="fa fa-bullhorn"></i>Convocatorias</span></a></li>
+				<li>
+					<a href="{{ route('evaluacion.index') }}"><i class="fa fa-pencil-square-o"></i>Evaluaciones</a></li>
+				<li>
+					<a href="{{ route('evaluacion.asignacion.index') }}"><i class="fa fa-clipboard"></i>Asignaciones</span></a></li>
+				<li>
+					<a><i class="fa fa-shopping-cart"></i>Marketplace<span class="fa fa-chevron-down"></span></a>
 					<ul class="nav child_menu">
-						<li><a href="{{ route('convocatoria.index') }}">Convocatorias</a></li>
-						<li><a href="{{ route('evaluacion.index') }}">Evaluaciones</a></li>
-						<li><a href="{{ route('evaluacion.asignacion.index') }}">Asignaciones</a></li>
-						<li><a>Marketplace<span class="fa fa-chevron-down"></span></a>
-	                        <ul class="nav child_menu">
-	                            <li class="sub_menu">
-	                            	<a href="{{ route('marketplace.index') }}">Productos</a>
-	                            </li>
-	                            <li>
-	                            	<a href="{{ route('marketplace.transacciones.index') }}">Transacciones</a>
-	                            </li>
-								<li>
-									<a href="{{ route('marketplace.asignaciones.index') }}">Asignaciones</a>
-								</li>
-	                        </ul>
-                        </li>
-                        <li>
-                        	<a>Reportes <span class="fa fa-chevron-down"></span> </a>
-	                        <ul class="nav child_menu">
-	                            <li class="sub_menu">
-	                            	<a href="{{ route('reportes.monitoreo12.index') }}">Monitoreo reto 1.2</a>
-	                            </li>
-	                            <li class="sub_menu">
-	                            	<a href="{{ route('reportes.monitoreo.index') }}">Reporte único</a>
-	                            </li>
-	                        </ul>
-                        </li>
-						<li><a href="{{ route('usuario.index') }}">Usuarios</a></li>
+						<li>
+							<a href="{{ route('marketplace.index') }}">Productos</a>
+						</li>
+						<li>
+							<a href="{{ route('marketplace.transacciones.index') }}">Transacciones</a>
+						</li>
+						<li>
+							<a href="{{ route('marketplace.vouchers.index') }}">Vouchers</a>
+						</li>
+						<li>
+							<a href="{{ route('marketplace.asignaciones.index') }}">Asignaciones</a>
+						</li>
 					</ul>
+				</li>
+				<li>
+					<a><i class="fa fa-file-text-o"></i>Reportes <span class="fa fa-chevron-down"></span> </a>
+					<ul class="nav child_menu">
+						<li>
+							<a href="{{ route('reportes.monitoreo12.index') }}">Monitoreo reto 1.2</a>
+						</li>
+						<li>
+							<a href="{{ route('reportes.monitoreo.index') }}">Reporte único</a>
+						</li>
+						<li>
+							<a href="{{ route('reportes.seguimiento.index') }}">Seguimiento convocatoria</a>
+						</li>
+					</ul>
+				</li>
+				<li>
+					<a href="{{ route('usuario.index') }}"><i class="fa fa-users"></i>Usuarios</a>
 				</li>
 			</ul>
 		</div>

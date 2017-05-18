@@ -61,7 +61,7 @@ class Producto extends Model
 
       	$query->join('core.estado', 'producto.codigo_estado', '=', 'estado.codigo_estado');
 
-	
+
 		if(Input::has('name_product')) {
             $query->whereRaw("nombre_producto ilike '%".trim(Input::get('name_product'))."%'");
         }
@@ -73,11 +73,28 @@ class Producto extends Model
 		if(Input::has('state')){
 			$query->where('producto.codigo_estado', Input::get('state'));
 		}
-		
+
 		return Datatables::of($query)
             ->addColumn('codigo_producto', function ($data) {
                 return TuProyecto::encryptSrcParams([$data->codigo_producto]);
             })
         ->make(true);
+	}
+
+	// get product for url product
+	public static function getProduct($product){
+		$query = Producto::query();
+		$query->select('producto.*', 'nombre_estado',
+		(Auth::check() ? DB::raw(sprintf('%s %s', Producto::$raw_product, 'as state_product')) : DB::raw('\'\' as state_product')));
+
+		$query->join('core.producto_institucion', function($join) {
+       		$join->on('producto.codigo_producto', '=', 'producto_institucion.codigo_producto')
+				->where('producto_institucion.codigo_institucion', '=', session('institution')->codigo_institucion)
+				->where('producto_institucion.codigo_estado', '=', Estado::getState('active'));
+      	});
+
+		$query->join('core.estado', 'producto.codigo_estado', '=', 'estado.codigo_estado');
+		$query->where('core.producto.url_producto', '=', $product);
+		return $query->first();
 	}
 }

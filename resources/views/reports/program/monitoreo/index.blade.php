@@ -11,34 +11,19 @@
 	                    <div class="clearfix"></div>
 	                </div>
 	                <div class="x_content">
-								  	<div class="well">
+					  	<div class="well">
 			                {!! Form::open(['route' => 'reportes.monitoreo.store','id' => 'form-assignment-filter', 'class' =>'']) !!}
-				                <div class="row">
-				                	<!-- <div class="col-md-offset-4  col-md-1 col-sm-12 col-xs-12 form-group">
-								        		<label>Aplicación</label>
-	                            <input type="number" name="number_register" id="number_register" class="form-control">
-		                     	</div>
-									        <div class="col-md-3 col-sm-12 col-xs-12 form-group">
-									            <label>Notificado</label>
-									            <select id="notified" name="notified" class=" form-control" tabindex="-1">
-				                        	<option value="">Selecciona una opción</option>
-			                            <option value="true">Si</option>
-			                            <option value="false">No</option>
-			                        </select>
-									        </div>
-												</div> -->
-
-										    <div class="row">
-										    	<div class="col-md-2 col-md-offset-5">
-		                      	<button type="submit" class="btn btn-block btn-success">Generar</button>
-													</div>
-                        </div>
-							        {!! Form::close() !!}
-							    </div>
-                </div>
-	           </div>
-        	</div>
-    	</div>
+							    <div class="row">
+							    	<div class="col-md-2 col-md-offset-5">
+	                      				<button type="submit" class="btn btn-block btn-success">Generar</button>
+									</div>
+                    			</div>
+							{!! Form::close() !!}
+                		</div>
+	           		</div>
+        		</div>
+    		</div>
+		</div>
 	</section>
 
 @stop

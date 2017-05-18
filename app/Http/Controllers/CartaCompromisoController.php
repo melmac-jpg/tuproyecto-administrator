@@ -8,8 +8,10 @@ use App\Http\Requests;
 use App\Http\Controllers\Controller;
 
 use TuProyecto;
-use DB, Lang, App, Log, View, Auth, Input;
-use App\Models\Core\RegistroFaseUsuario, App\Models\Core\Estado, App\Models\Core\CartaCompromisoCompra, App\Models\Core\CartaInstitucionDocumento;
+
+use DB, Lang, App, Log, View, Auth, Input, SendEmail;
+
+use App\Models\Seguridad\Usuario, App\Models\Core\RegistroFaseUsuario, App\Models\Core\Estado, App\Models\Core\CartaCompromisoCompra, App\Models\Core\CartaInstitucionDocumento;
 
 class CartaCompromisoController extends Controller
 {
@@ -102,6 +104,11 @@ class CartaCompromisoController extends Controller
                 abort(404);
             }
 
+			$user = Usuario::getUserByEntity($registerPhase->codigo_usuario);
+			if(!$user instanceof Usuario) {
+				abort(404);
+			}
+
             DB::beginTransaction();
             try {
                 // Valid documents
@@ -154,6 +161,20 @@ class CartaCompromisoController extends Controller
                 $response = CartaCompromisoCompra::buildCommitmentPurchase(CartaCompromisoCompra::getRegisterCommitment($registerPhase->codigo_registro_fase_usuario));
                 $response->success = true;
                 $response->message = 'Carta de compromiso actualizada con exito.';
+
+                // Notify
+                if(in_array($commitmentPurchase->codigo_estado, [Estado::getState('closed')]))
+                {
+            		$data = [];
+					$data['_template'] = 'emails.program.innpulsa.cartacompromiso';
+					$data['_inst'] = session('institution')->codigo_institucion;
+                	$data['_subject'] = 'Proceso de vinculación reto3 "Conéctate con tus aliados" - ALDEA';
+                    $data['_to'] = $user->correo_electronico;
+					$data['_to_name'] = ucwords(strtolower($user->user_name));
+					$data['_url_action'] = '/marketplace';
+
+					SendEmail::notification($data);
+                }
 
                 // Commit Transaction
                 DB::commit();

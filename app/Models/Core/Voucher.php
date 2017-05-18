@@ -2,6 +2,8 @@
 
 namespace App\Models\Core;
 
+use DB;
+use Datatables;
 use Illuminate\Database\Eloquent\Model;
 
 class Voucher extends Model
@@ -23,4 +25,23 @@ class Voucher extends Model
 			default: return 'Not voucher identified';
 		endswitch;
     }
+
+	// get total allocated budget
+	public static function getTotalAllocatedBudget(){
+		$query = Voucher::query();
+		$query->select(DB::raw("sum(valor_voucher) as valor_voucher"), DB::raw("sum(valor_voucher - saldo_voucher) as llave_acceso_entregada"));
+		$query->where('codigo_institucion', '=', session('institution')->codigo_institucion);
+		$query->where('codigo_estado', '=', Estado::getState('active'));
+		return $query->first();
+	}
+
+	// new object total allocated budget with purchase
+    public static function getTotalAllocatedBudgetPurchase($totalVoucher, $totalPurchase){
+		$total = new  \stdClass();
+		$total->valor_voucher 		   = $totalVoucher->valor_voucher;
+		$total->llave_acceso_entregada = $totalVoucher->llave_acceso_entregada;
+		$total->valor_total_compra	   = $totalPurchase;
+		return $total;
+    }
+
 }

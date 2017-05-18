@@ -58,7 +58,8 @@ class ProductoController extends Controller
      */
     public function show($id)
     {
-        //
+        $producto = Producto::getProduct($id);
+        return view('marketplace.detail', compact('producto'));
     }
 
     /**

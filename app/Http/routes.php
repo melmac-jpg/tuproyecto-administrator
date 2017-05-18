@@ -119,9 +119,10 @@ Route::group(['middleware' => 'auth'], function()
 		Route::resource('compra', 'CompraController', ['only' => ['index', 'show', 'store']]);
 		Route::get('exportar', ['as' => 'marketplace.exportar', 'uses' => 'ProductoController@exportar']);
 
+		Route::resource('vouchers', 'DetalleVoucherController', ['only' => ['index', 'show']]);
 		Route::resource('asignaciones', 'AsignacionMarketplaceController', ['only' => ['index', 'show', 'store', 'destroy']]);
 	});
-	Route::resource('marketplace', 'ProductoController', ['only' => ['index', 'update']]);
+	Route::resource('marketplace', 'ProductoController', ['only' => ['index', 'show', 'update']]);
 
 	/*
 	| Prefix asignacion
@@ -150,6 +151,7 @@ Route::group(['middleware' => 'auth'], function()
 	{
    		Route::resource('monitoreo12', 'Reportes\Monitoreo12Controller', ['only' => ['index', 'store']]);
    		Route::resource('monitoreo', 'Reportes\MonitoreoController', ['only' => ['index', 'store']]);
+   		Route::resource('seguimiento', 'Reportes\SeguimientoConvocatoriaController', ['only' => ['index', 'store']]);
    	});
 
 	/*
