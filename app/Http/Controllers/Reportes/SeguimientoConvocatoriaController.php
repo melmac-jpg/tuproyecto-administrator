@@ -96,6 +96,11 @@ class SeguimientoConvocatoriaController extends Controller
 			$query->where('codigo_encuesta', '=', $survey->codigo_encuesta);
 			$query->where('id_recurso', '=', $program->codigo_convocatoria);
 			$query->where('codigo_modulo', '=', Modulo::getModule('calls'));
+			$query->where(function($query)
+        	{
+				$query->whereNull('registro_convocatoria.codigo_estado');
+				$query->orWhere('registro_convocatoria.codigo_estado', Estado::getState('active'));
+    		});
 			$query->orderBy('numero_registro_convocatoria', 'asc');
 			$usuarios = $query->get();
 
