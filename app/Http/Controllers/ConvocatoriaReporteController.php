@@ -239,9 +239,9 @@ class ConvocatoriaReporteController extends Controller
 							if($request->has('city')){
 								$query->where('person.codigo_ciudad', $request->city);
 							}
-							$query-> where('registro_fase_usuario.codigo_estado', Estado::getState('active'));
-							$query-> where('convocatoria.codigo_estado', Estado::getState('active'));
-							$query-> orderBy('numero_registro_convocatoria','asc');
+							$query->where('registro_fase_usuario.codigo_estado', Estado::getState('active'));
+							$query->where('convocatoria.codigo_estado', Estado::getState('active'));
+							$query->orderBy('numero_registro_convocatoria','asc');
 							$usuarios = $query->get();
 
 							// Prepare headers
