@@ -191,7 +191,7 @@ class RegistroFaseUsuario extends Model
 				return TuProyecto::encryptSrcParams([$data->codigo_registro_fase_usuario]);
 			})
 			->addColumn('registro_fase_documentador', function ($data) {
-				return TuProyecto::encryptSrcParams([$data->registro_fase_documentador]);
+				return $data->registro_fase_documentador;
 			})
 			->addColumn('codigo_usuario', function ($data) {
 				return TuProyecto::encryptSrcParams([$data->codigo_usuario]);

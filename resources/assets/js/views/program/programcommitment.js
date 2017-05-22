@@ -48,6 +48,7 @@ app || (app = {});
 
             // Events Listener
             this.listenTo( this.model, 'change', this.render );
+            this.listenTo(this.model, 'request', this.loadSpinner);
             this.listenTo( this.model, 'sync', this.responseServer );
 
             // Events Listener custome
@@ -67,18 +68,7 @@ app || (app = {});
 
             // Initialize attributes
          	this.$formCommitment = this.$('#form-program-commitment');
-         // 	this.$city = this.$('#ciudad_empresa');
-            //
-            // console.log(this.$city);
 
-            // overwrite model id attribute
-            // if( this.model.changed.codigo_registro_fase_usuario !== undefined ) {
-            //     // Overwrite id attribute of the model
-            //     this.model.idAttribute = 'codigo_registro_fase_usuario';
-            //     this.model.set({'codigo_registro_fase_usuario': this.model.get('codigo_registro_fase_usuario')}, {'silent':true});
-            // }
-
-            this.referenceViews();
         },
 
         /**
@@ -94,6 +84,15 @@ app || (app = {});
         afterRender: function () {
 
             this.ready();
+        },
+
+        /**
+        * Load spinner on the request
+        */
+        loadSpinner: function ( target, xhr, opts ) {
+
+            if( target instanceof Backbone.Model )
+                window.Misc.setSpinner( this.$el );
         },
 
         /**
@@ -122,15 +121,6 @@ app || (app = {});
         */
         referenceViews: function () {
 
-            // instance of Category product view
-            // this.$city.select2({ data: [{id: this.model.get('ciudad_empresa'), text: 'Hola mundo'}] }).trigger('change');
-        },
-
-        /**
-        * Load spinner on the request
-        */
-        loadSpinner: function () {
-             window.Misc.setSpinner( this.$el );
         },
 
         /**
@@ -142,6 +132,8 @@ app || (app = {});
                 'wrap': this.$el,
                 'direct': true
             });
+
+            this.$formCommitment.find(':submit').removeClass('disabled');
         },
 
         /**
@@ -149,6 +141,7 @@ app || (app = {});
         */
         onStore: function (e) {
             e.preventDefault();
+            this.$formCommitment.find(':submit').addClass('disabled');
             var data = window.Misc.formToJson( e.target )
             data.codigo_registro_fase_usuario = this.model.get('codigo_registro_fase_usuario');
             this.model.save( data, {patch: true, wait: true,
@@ -196,7 +189,6 @@ app || (app = {});
         * Notification Close Confirm
         */
         onConfirm: function (e) {
-
 			e.preventDefault();
 
             var  data = window.Misc.formToJson(this.$formCommitment);

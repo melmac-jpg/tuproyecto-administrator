@@ -33,6 +33,7 @@ var app = app || {};
             this.icheckTrigger();
             this.validateForm();
             this.editingForm();
+			this.disabledButton();
         },
 
         /**
@@ -47,7 +48,7 @@ var app = app || {};
         */
         icheckTrigger: function () {
             var config = {
-                'input[type=checkbox], input[type=radio]': {
+                'table input[type=checkbox], table input[type=radio]': {
                     checkboxClass: 'icheckbox_flat-green',
                     radioClass: 'iradio_flat-green'
                 },
@@ -375,6 +376,20 @@ var app = app || {};
 
 				var $fieldOut = $(event.currentTarget);
 				$fieldOut.parents('.editable-item').removeClass('editing');
+			});
+		},
+
+        /**
+		* disabled button
+		*/
+		disabledButton: function () {
+			$(document).on('click focus', 'button.disabled, .button.disabled, a.disabled', null, function(e) {
+
+				e.preventDefault();
+				e.stopPropagation();
+				e.stopImmediatePropagation();
+
+				return false;
 			});
 		},
     };
