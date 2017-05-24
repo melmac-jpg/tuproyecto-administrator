@@ -3,6 +3,7 @@
 namespace App\Models\Core;
 
 use DB;
+use Datatables;
 use Illuminate\Database\Eloquent\Model;
 
 class Voucher extends Model
@@ -25,6 +26,7 @@ class Voucher extends Model
 		endswitch;
     }
 
+	// get total allocated budget
 	public static function getTotalAllocatedBudget(){
 		$query = Voucher::query();
 		$query->select(DB::raw("sum(valor_voucher) as valor_voucher"), DB::raw("sum(valor_voucher - saldo_voucher) as llave_acceso_entregada"));
@@ -33,6 +35,7 @@ class Voucher extends Model
 		return $query->first();
 	}
 
+	// new object total allocated budget with purchase
     public static function getTotalAllocatedBudgetPurchase($totalVoucher, $totalPurchase){
 		$total = new  \stdClass();
 		$total->valor_voucher 		   = $totalVoucher->valor_voucher;
@@ -40,4 +43,5 @@ class Voucher extends Model
 		$total->valor_total_compra	   = $totalPurchase;
 		return $total;
     }
+
 }

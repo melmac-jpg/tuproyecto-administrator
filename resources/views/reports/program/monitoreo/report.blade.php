@@ -1,42 +1,5 @@
 @extends('reports.layout')
 @section('content')
-	<!-- /*<style>
-		table, th, td {
-			border: 2px solid #000000;
-		}
-
-		.base-style {
-			text-align: center;
-		}
-
-		.transversal{
-			background-color: #CBE1EB;
-		}
-
-		.reto1-4{
-			background-color: #FAD8B6;
-		}
-
-		.reto2-4{
-			background-color: #FABCB6;
-		}
-
-		.reto2-3-4{
-			background-color: #A3A2FA;
-		}
-
-		.transversal2{
-			background-color: #CAF1FB;
-		}
-
-		.reto3-4{
-			background-color: #B4ECCC;
-		}
-
-		.reto4{
-			background-color: #C0565D;
-		}
-	</style>*/ -->
 	<table border="1">
 		<thead>
 			<tr>

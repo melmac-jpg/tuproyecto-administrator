@@ -1,0 +1,52 @@
+{{-- views/marketplace/detail.blade.php --}}
+@extends('marketplace.marketplace')
+
+@section('marketplace.content')
+	<div class="col-xs-12">
+		<div class="x_panel">
+			<div class="x_title">
+				<h2>Producto</h2>
+				<ul class="nav navbar-right panel_toolbox">
+					<li>
+						<a href="{{ route('marketplace.index') }}"><i class="fa fa-chevron-left"></i> Atrás</a>
+					</li>
+				</ul>
+				<div class="clearfix"></div>
+			</div>
+			<div class="x_content">
+				<section id="marketplace-info" class="panel">
+	                <div class="bs-example" data-example-id="simple-jumbotron">
+	                    <div class="jumbotron">
+							<div class="row">
+								<div class="col-xs-3">
+									<div class="profile_img">
+				                        <div id="crop-avatar">
+				                            <!-- Current avatar -->
+				                            <img src="{{ $producto->imagen_producto }}" alt="{{ $producto->nombre_producto }}" />
+				                        </div>
+				                    </div>
+			                    </div>
+		                        <h3><strong>{{ $producto->nombre_producto }}</strong></h3>
+								<div class="text-justify">
+		                        	<span>{{ $producto->descripcion_producto }}</span>
+								</div>
+							</div>
+							<br>
+							<div class="row">
+								<div class="col-xs-1">
+									<span>${{ number_format($producto->precio_producto,0,',','.') }} + {{ $producto->iva_producto }}%</span>
+								</div>
+								<div class="col-xs-1 text-right">
+									<span>Estado: {{ $producto->nombre_estado }}</span>
+								</div>
+								<div class="col-xs-1 text-right">
+									<span><i class="glyphicon glyphicon-thumbs-up"></i>{{ $producto->contador_like }}</span>
+								</div>
+							</div>
+	                    </div>
+	                </div>
+				</section>
+			</div>
+		</div>
+	</div>
+@stop

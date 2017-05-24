@@ -33,6 +33,7 @@ var app = app || {};
             this.icheckTrigger();
             this.validateForm();
             this.editingForm();
+            this.configSidemenu();
         },
 
         /**
@@ -377,6 +378,15 @@ var app = app || {};
 				$fieldOut.parents('.editable-item').removeClass('editing');
 			});
 		},
+
+        /**
+        * config side menu
+        */
+        configSidemenu: function () {
+            if(Backbone && Backbone.history) {
+                window.CURRENT_URL = window.Misc.urlFull( Backbone.history.fragment.split('/', 2).join('/') );
+            }
+        }
     };
 
     // load plugin currency

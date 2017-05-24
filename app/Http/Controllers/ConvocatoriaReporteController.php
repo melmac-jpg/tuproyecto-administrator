@@ -170,7 +170,7 @@ class ConvocatoriaReporteController extends Controller
 								$record[] = $register->fecha_registro_fase_usuario.' '.$register->hora_registro_fase_usuario;
 
 								// Prepare survey answers
-								$record = RespuestaEncuesta::buildAnswers($arQuestions, $answers, $matriz, $cities, $sectors, $levels, $register, $record);
+								$record = RespuestaEncuesta::buildAnswers($arQuestions, $answers, $matriz, $cities, $sectors, $levels, $register->codigo_usuario_encuesta, $record);
 
 								$data[] = $record;
 							}
@@ -239,9 +239,9 @@ class ConvocatoriaReporteController extends Controller
 							if($request->has('city')){
 								$query->where('person.codigo_ciudad', $request->city);
 							}
-							$query-> where('registro_fase_usuario.codigo_estado', Estado::getState('active'));
-							$query-> where('convocatoria.codigo_estado', Estado::getState('active'));
-							$query-> orderBy('numero_registro_convocatoria','asc');
+							$query->where('registro_fase_usuario.codigo_estado', Estado::getState('active'));
+							$query->where('convocatoria.codigo_estado', Estado::getState('active'));
+							$query->orderBy('numero_registro_convocatoria','asc');
 							$usuarios = $query->get();
 
 							// Prepare headers
@@ -273,7 +273,7 @@ class ConvocatoriaReporteController extends Controller
 								$record[] = "$register->fecha_registro_fase_usuario $register->hora_registro_fase_usuario";
 
 								// Prepare survey answers
-								$record = RespuestaEncuesta::buildAnswers($arQuestions, $answers, $matriz, $cities, $sectors, $levels, $register, $record);
+								$record = RespuestaEncuesta::buildAnswers($arQuestions, $answers, $matriz, $cities, $sectors, $levels, $register->codigo_usuario_encuesta, $record);
 
 								$data[] = $record;
 							}

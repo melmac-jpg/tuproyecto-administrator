@@ -36,7 +36,7 @@
 							<tr>
 								<th>Aplicación</th>
 								<th>Emprendimiento</th>
-								<th>Usiario</th>
+								<th>Usuario</th>
 								<th>Asignación</th>
 							</tr>
 						</thead>

@@ -54,7 +54,7 @@
 			               	</div>
 			            </div>
 			            <div class="col-md-9 col-sm-9 col-xs-12">
-			                <h3><%- nombre_convocatoria %></h3>
+			                <h3><strong><%- nombre_convocatoria %></strong></h3>
 			                    <ul class="list-unstyled user_data">
 									<li>
 										<i class="fa fa-users"></i> Total inscritos <strong> <%- contador_inscritos %></strong>

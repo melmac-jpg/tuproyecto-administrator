@@ -18,7 +18,7 @@
 				{{-- <h1>Detalle de la asignación {{ $register->codigo_registro_fase_usuario }}</h1> --}}
 				<section id="marketplace-assignment-info" class="panel">
 					<div class="well">
-						<h3 class="green">{{ $register->nombre_usuario }}</h3>
+						<h3><strong>{{ $register->nombre_usuario }}</strong></h3>
 						<dl class="">
 							<dt>Usuario</dt>
 							<dd>
@@ -63,7 +63,7 @@
 								{{-- Render template assignment member - id:marketplace-assignment-member-tpl --}}
 							</tbody>
 						</table>
-						@include('public.noresults', ['message' => 'No hay integrantes'])
+						@include('public.noresults', ['message' => 'No hay integrantes asignados'])
 					</div>
 				</section>
 			</div>
