@@ -27,7 +27,7 @@
 		</p>
 
 		<p style="text-align:justify">
-			Si tienes alguna duda puedes comunicarte al número 7491000 Ext. 1127, 1137, 1066, 1056.
+			Si tienes alguna duda puedes comunicarte al número 7491000 Ext. 1127, 1137, 1130.
 		</p>
 
 		<p style="text-align:justify">
@@ -47,7 +47,7 @@
 		</p>
 
 		<p style="text-align:justify">
-			Muchos éxitos con tu negocio y  gracias por mostrar interés en ser parte de Aldea. Estamos listos para contarle a toda Colombia que Aldea es una realidad que transformará a nuestras empresas y al país.
+			Muchos éxitos con tu negocio y  gracias por mostrar interés en ser parte de Aldea.
 		</p>
 	@endif
 @stop
