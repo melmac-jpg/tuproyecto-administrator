@@ -7,5 +7,5 @@ return [
 
 	'mail.body.agreement.restore' => 'Este acuerdo de negociación requiere ser modificado, revisa los ajustes aquí:',
 
-	'mail.body.agreement.confirm' => 'Este acuerdo de negociación ha sido aceptado por iNNpulsa Colombia, ya puedes iniciar las actividades correspondientes a este servicio.'
+	'mail.body.agreement.confirm' => 'Este acuerdo de negociación ha sido revisado por iNNpulsa Colombia, ya puedes iniciar las actividades correspondientes a este servicio.'
 ];

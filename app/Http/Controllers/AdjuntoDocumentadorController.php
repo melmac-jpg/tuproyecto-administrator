@@ -45,13 +45,7 @@ class AdjuntoDocumentadorController extends Controller
     {
 		if ($request->ajax())
 		{
-			// Decrypt src-params
-			list($codigo_registro_fase_usuario) = TuProyecto::decryptSrcParams($request->codigo_registro_fase_usuario);
-			if(!$codigo_registro_fase_usuario || !is_numeric($codigo_registro_fase_usuario)) {
-				abort(403);
-			}
-
-			$register = RegistroFaseUsuario::find($codigo_registro_fase_usuario);
+			$register = RegistroFaseUsuario::find($request->codigo_registro_fase_usuario);
 			if(!$register instanceof RegistroFaseUsuario) {
 				abort(404);
 			}

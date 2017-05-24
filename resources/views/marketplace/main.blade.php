@@ -519,7 +519,7 @@
 											<div class="col-md-6">
 												<h2>Responsable</h2>
 												<p class="font-gray-dark">
-												  Indique si el responsable de la actividad es el empresario/emprendedor o el asesor/provedor.</b>
+												  Indique si el responsable de la actividad es el empresario/emprendedor o el asesor/proveedor.</b>
 												</p>
 												<div class="row">
 													<div class="col-md-6">

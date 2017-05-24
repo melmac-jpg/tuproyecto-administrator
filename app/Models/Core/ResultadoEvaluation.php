@@ -47,7 +47,7 @@ class ResultadoEvaluation extends Model
 				->where('resultado_evaluacion_emprendimiento.codigo_estado', '=', Estado::getState('active'));
         });
 
-        $query-> where('asignacion_jurado.codigo_registro_fase_usuario', $registro->codigo_registro_fase_usuario );
+        $query->where('asignacion_jurado.codigo_registro_fase_usuario', $registro->codigo_registro_fase_usuario );
         $query-> where('asignacion_jurado.codigo_estado', '!=', Estado::getState('removed') );
 
         // Get posts
@@ -76,8 +76,8 @@ class ResultadoEvaluation extends Model
    	public static function buildResultEvaluation($result)
    	{
    		$object = new \stdClass();
-		$object->codigo_usuario = TuProyecto::encryptSrcParams([$result->codigo_usuario]);
-        $object->codigo_registro_fase_usuario = TuProyecto::encryptSrcParams([$result->codigo_registro_fase_usuario]);
+		$object->codigo_usuario = $result->codigo_usuario;
+        $object->codigo_registro_fase_usuario = $result->codigo_registro_fase_usuario;
 		$object->nombre_usuario =  $result->nombre_usuario;
 		$object->biografia_usuario =  $result->biografia_usuario;
 		$object->fecha_registro_convocatoria =  $result->fecha_registro_convocatoria;
@@ -92,7 +92,7 @@ class ResultadoEvaluation extends Model
 		$attachedrfu = AdjuntoRegistroFaseUsuario::join('core.adjunto', 'adjunto.codigo_adjunto', '=', 'adjunto_rfu.codigo_adjunto')->where('codigo_registro_fase_usuario', $result->codigo_registro_fase_usuario)->first();
 		if($attachedrfu instanceof AdjuntoRegistroFaseUsuario) {
 			$attached = new \stdClass();
-			$attached->uuid = TuProyecto::encryptSrcParams([$attachedrfu->codigo_adjunto]);
+			$attached->uuid = $attachedrfu->codigo_adjunto;
 			$attached->codigo_tipo_adjunto = $attachedrfu->codigo_tipo_adjunto;
 			$attached->direccion_adjunto = $attachedrfu->direccion_adjunto;
 			$attached->name = $attachedrfu->nombre_adjunto;

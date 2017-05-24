@@ -15,37 +15,29 @@
 			$font_size_text_2 = "font-size:18px;";
 			$font_weight_light = "font-weight:lighter;";
 			$font_color_white = "color:$color_white;";
-
 			$color_inst_alt = $bgcolor_inst; // #ff5656
 			$bgcolor_inst_alt = "background-color:$color_inst_alt;";
 			$font_color_inst_alt = "color:$color_inst_alt;";
 			$color_inst_alt_dark = $bgcolor_inst; // #f23d3d
-
 			$gray_1 = "#f7f7f7";
 			$gray_2 = "#ededed";
 			$gray_3 = "#727272";
 			$gray_4 = "#3a3a3a";
-
 			$text_color_1 = "color:$gray_4;";
 			$text_color_2 = "color:$gray_3";
-
 			$bg_gray_1 = "background-color:$gray_1;";
 			$header_border_top = "border-top:7px solid $bgcolor_inst;";
 			$borders = "border-left:1px solid $gray_2;border-right:1px solid $gray_2;";
 			$border_bottom = "border-bottom:1px solid $gray_2;";
-
 			$padding_10 = "padding:10px;";
-
 			$table_wrap_width = '100%';
 			$table_wrap_height = '100%';
 			$table_wrap_style = "background-color:#ffffff";
-
 			$table_inner_width = 600;
 			$table_inner_border = 0;
 			$table_inner_cellspacing = 0;
 			$table_inner_cellpadding = 0;
 			$table_inner_align = 'center';
-
 			$table_inner_width_content = 520;
 			$table_msg_style = "$font_family font-size: 9px; padding: 9px 7px;";
 			$table_content_style = "background-color:$color_white; $font_color_white $font-family $font_size_text $font_weight_light padding:54px 38px 63px;";

@@ -23,12 +23,7 @@ class CategoriaProductoController extends Controller
 
             if($request->has('register')) {
 
-                // Decrypt src-params
-                list($codigo_registro_fase_usuario) = TuProyecto::decryptSrcParams($request->register);
-                if(!$codigo_registro_fase_usuario || !is_numeric($codigo_registro_fase_usuario)) {
-                    abort(403);
-                }
-                return response()->json(CategoriaProducto::getCategories($codigo_registro_fase_usuario));
+                return response()->json(CategoriaProducto::getCategories($request->register));
             }
         }
         return view('program.main');
