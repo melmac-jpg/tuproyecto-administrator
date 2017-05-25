@@ -33,6 +33,7 @@ var app = app || {};
             this.icheckTrigger();
             this.validateForm();
             this.editingForm();
+            this.configSidemenu();
 			this.disabledButton();
         },
 
@@ -380,6 +381,15 @@ var app = app || {};
 		},
 
         /**
+        * config side menu
+        */
+        configSidemenu: function () {
+            if(Backbone && Backbone.history) {
+                window.CURRENT_URL = window.Misc.urlFull( Backbone.history.fragment.split('/', 2).join('/') );
+            }
+        },
+
+        /**
 		* disabled button
 		*/
 		disabledButton: function () {
@@ -391,7 +401,7 @@ var app = app || {};
 
 				return false;
 			});
-		},
+		}
     };
 
     // load plugin currency

@@ -57,14 +57,16 @@ app || (app = {});
                 ajax: {
                     url: window.Misc.urlFull( Route.route('contenido.index') ),
                     data: function( data ) {
-                        data.correo_electronico = _this.getArticle.val();
+                        data.nombre_contenido = _this.getArticle.val();
                     }
                 },
                 columns: [
-                    { data: 'codigo_detalle_voucher',   name: 'codigo_detalle_voucher' }
+                    { data: 'nombre_contenido',   name: 'nombre_contenido' },
                 ],
                 order: [
                     [ 0, 'asc' ]
+                ],
+                columnDefs: [
                 ],
                 fnRowCallback: function( row, data ) {
                 }

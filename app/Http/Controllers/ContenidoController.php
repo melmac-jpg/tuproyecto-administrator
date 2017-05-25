@@ -20,8 +20,7 @@ class ContenidoController extends Controller
     public function index(Request $request)
     {
         if($request->ajax()) {
-			return 'llega';
-            // return response()->json(Contenido::getArticles($request));
+            return Contenido::getArticles();
         }
         return view('article.index');
     }

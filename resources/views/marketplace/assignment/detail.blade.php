@@ -63,7 +63,7 @@
 								{{-- Render template assignment member - id:marketplace-assignment-member-tpl --}}
 							</tbody>
 						</table>
-						@include('public.noresults', ['message' => 'No hay integrantes'])
+						@include('public.noresults', ['message' => 'No hay integrantes asignados'])
 					</div>
 				</section>
 			</div>

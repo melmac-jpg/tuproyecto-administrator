@@ -30,7 +30,7 @@
 					<table id="article-table" class="table table-striped table-bordered" data-page-length="15">
 						<thead>
 							<tr>
-								<th>Titulo</th>
+								<th>Título</th>
 							</tr>
 						</thead>
 						<tbody >
