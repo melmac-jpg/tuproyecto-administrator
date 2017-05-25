@@ -2033,7 +2033,7 @@ app || (app = {});
 
 /**
 * Class ArticleModel of Backbone Model
-* @author TuProyecto || Desarrollador : @xindykatalina
+* @author TuProyecto || Desarrollador : @danielo
 * @link http://TuProyecto.com
 */
 
@@ -2049,9 +2049,7 @@ app || (app = {});
         },
         idAttribute: 'codigo_contenido',
         defaults: {
-            'nombre_contenido': '',
-            'url_contenido': '',
-            'fecha_contenido' : ''
+            'nombre_contenido': ''
         },
 
         /**
@@ -2068,7 +2066,7 @@ app || (app = {});
         * @param Object. modified attributes model
         */
         validate: function (attrs) {
-            
+
         }
     });
 
@@ -2970,7 +2968,7 @@ app || (app = {});
 
 /**
 * Class VoucherModel of Backbone Model
-* @author TuProyecto || Desarrollador : @xindykatalina
+* @author TuProyecto || Desarrollador : @danielo
 * @link http://TuProyecto.com
 */
 
@@ -3003,15 +3001,15 @@ app || (app = {});
         * @param Object. modified attributes model
         */
         validate: function (attrs) {
-            
+
         }
     });
 
 })(this, this.document);
 
 /**
-* Class ArticlesList extend of Backbone Collection
-* @author TuProyecto || Desarrollador : @xindykatalina
+* Class ArticleView extend of Backbone Collection
+* @author TuProyecto || Desarrollador : @danielo
 * @link http://TuProyecto.com
 */
 
@@ -3020,50 +3018,16 @@ app || (app = {});
 
 (function (window, document, undefined) {
 
-    app.ArticlesList = Backbone.PageableCollection.extend({
-        mode: 'server',
+    app.ArticleView = Backbone.PageableCollection.extend({
         url: function() {
             return window.Misc.urlFull( Route.route('contenido.index') );
         },
         model: app.ArticleModel,
-        state: {
-            firstPage: 0,
-            pageSize: 15 //number of records to show by page
-        },
-
-        queryParams: {
-            totalPages: null,
-            totalRecords: null,
-            pageSize: "limit",
-            currentPage: null,
-            offset: function () { return this.state.currentPage * this.state.pageSize; }
-        },
 
         /**
         * Constructor Method
         */
         initialize : function(){
-        },
-
-        /**
-        * order by
-        */
-        // comparator: function(){
-        // },
-
-        /**
-        * parse state of the paginator collection
-        */
-        parseState: function (resp, queryParams, state, options) {
-            return {totalRecords: resp.total_entries};
-        },
-
-        /**
-        * Return all the posts
-        * @param Object resp, response of the server
-        */
-        parseRecords: function (resp) {
-            return resp.items;
         }
    });
 
@@ -4130,6 +4094,96 @@ app || (app = {});
 })(jQuery, this, this.document);
 
 /**
+* Class ArticleView extends of Backbone View
+* @author TuProyecto || Desarrollador : @dortegon
+* @link http://TuProyecto.com
+*/
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+
+    app.ArticleView = Backbone.View.extend({
+        el: '#articles-content',
+        events: {
+            'click .btn-search': 'search',
+            'click .btn-clear': 'clear',
+        },
+        parameters: {
+            dataFilter: {}
+        },
+
+        /**
+        * Constructor Method
+        */
+        initialize: function (opts) {
+            // extends parameters
+            if( opts !== undefined && _.isObject(opts.parameters) )
+                this.parameters = _.extend({}, this.parameters, opts.parameters);
+        },
+
+        /*
+        * Render View Element
+        */
+        render: function () {
+            // references to elements
+            this.$articlesTable = this.$('#article-table');
+
+            this.getArticle = this.$('#article_title');
+
+            // get references to views
+            this.referenceViews();
+        },
+
+        /**
+        * reference to views
+        */
+        referenceViews: function () {
+            var _this = this;
+
+            this.gridArticles = this.$articlesTable.DataTable({
+                dom:"<'row'<'col-sm-5'i><'col-sm-7'p>>" +
+                    "<'row'<'col-sm-12'tr>>" +
+                    "<'row'<'col-sm-5'i><'col-sm-7'p>>",
+                processing: true,
+                serverSide: true,
+                language: window.Misc.dataTableES(),
+                ajax: {
+                    url: window.Misc.urlFull( Route.route('contenido.index') ),
+                    data: function( data ) {
+                        data.correo_electronico = _this.getArticle.val();
+                    }
+                },
+                columns: [
+                    { data: 'codigo_detalle_voucher',   name: 'codigo_detalle_voucher' }
+                ],
+                order: [
+                    [ 0, 'asc' ]
+                ],
+                fnRowCallback: function( row, data ) {
+                }
+            });
+        },
+
+        search: function(e) {
+            e.preventDefault();
+
+            this.gridArticles.ajax.reload();
+        },
+
+        clear: function(e) {
+            e.preventDefault();
+
+            this.getArticle.val('');
+            this.gridArticles.ajax.reload();
+        }
+
+    });
+
+})(jQuery, this, this.document);
+
+/**
 * Class ArticleItemView extend of Backbone View
 * @author TuProyecto || Desarrollador : @krobing
 * @link http://TuProyecto.com
@@ -4361,215 +4415,6 @@ app || (app = {});
             e.preventDefault();
             this.articleCreateView.render();
         }
-   });
-
-})(jQuery, this, this.document);
-
-/**
-* Class ArticleCreateView extends of Backbone View
-* @author TuProyecto || Desarrollador: @xindykatalina
-* @link http://TuProyecto.com
-*/
-
-//Global App Backbone
-app || (app = {});
-
-(function ($, window, document, undefined) {
-
-    app.ArticleCreateView = Backbone.View.extend({
-
-        el: '#articles-content',
-        template: _.template( ($('#create-article-tpl').html() || '') ),
-        events: {
-        	'submit #form-mentor-profile': 'onStore'
-        },
-        parameters: {
-           //
-        },
-
-        /**
-        * Constructor Method
-        */
-        initialize : function(opts) {
-            _.bindAll(this, 'beforeRender', 'render', 'afterRender');
-
-            // extends parameters
-            if( opts.parameters !== undefined && _.isObject(opts.parameters) )
-                _.extend(this.parameters, opts.parameters);
-
-            //Init Attribute
-
-            this.configAlert = {
-                'wrapper': this.$el,
-                'closeTime': 6000,
-                'speedOpen': 500,
-                'speedClose': 500
-            };
-
-            var _this = this;
-            this.render = _.wrap(this.render, function(render) {
-
-                _this.trigger('beforeRender');
-
-                render();
-
-                _this.trigger('afterRender');
-
-                return _this;
-            });
-
-            // Events Listener
-            this.listenTo( this.model, 'change' , this.render );
-            this.listenTo( this.model, 'request', this.loadSpinner );
-
-            // Events Listener custome
-            this.on( 'beforeRender', this.beforeRender );
-            this.on( 'afterRender', this.afterRender );
-        },
-
-        /*
-        * Render View Element
-        */
-        render: function() {
-
-            var attributes = {},
-            _this = this;
-
-            this.$el.html( this.template(attributes) );
-
-            // Initialize attributes
-            this.wysiwygView = this.$('#wysiwygView-text');
-
-            this.wysiwyg = new app.WysiwygView({
-                el: this.wysiwygView,
-                model: this.model,
-                parameters: {
-                    // 
-                }
-            });
-
-            Dropzone.options.myDropzone = {
-                autoProcessQueue: false,
-                uploadMultiple: false,
-                maxFilezise: 10,
-                maxFiles: 2,
-                
-                init: function() {
-                    var submitBtn = document.querySelector("#submit");
-                    myDropzone = this;
-                    
-                    submitBtn.addEventListener("click", function(e){
-                        e.preventDefault();
-                        e.stopPropagation();
-                        myDropzone.processQueue();
-                    });
-                    this.on("addedfile", function(file) {
-                        alert("file entro");
-                    });
-                    
-                    this.on("complete", function(file) {
-                        console.log( 'complete' );
-                        myDropzone.removeFile(file);
-                    });
-
-                    this.on("success", 
-                        myDropzone.processQueue.bind(myDropzone)
-                    );
-                }
-            }
-        },
-
-        /**
-        * Fires before of run render function
-        */
-        beforeRender: function () {
-            //
-        },
-
-        /**
-        * Fires before of run render function
-        */
-        afterRender: function () {
-
-            this.ready();
-        },
-
-        /**
-        * fires libraries js
-        */
-        ready: function () {
-            var _this = this;
-
-            // trigger libraries
-            if(typeof window.initComponent.select2Trigger == 'function' )
-                window.initComponent.select2Trigger(); 
-
-            if( typeof(window.initComponent.wysiwygTrigger) == 'function')
-                window.initComponent.wysiwygTrigger();
-
-        },
-
-        /**
-        * Load spinner on the request
-        */
-        loadSpinner: function () {
-             window.Misc.setSpinner( this.$el );
-        },
-
-        /**
-        * response of the server
-        */
-        responseServer: function ( model, resp, opts ) {
-
-            // response success or error
-            var text = resp.success ? '' : resp.errors,
-                type = resp.success ? 'success' : 'alert';
-
-            if( _.isObject( resp.errors ) ){
-
-                var listError = '<ul>';
-
-                $.each(resp.errors, function(field, item) {
-                     listError += '<li>'+ item[0] +'</li>';
-                });
-                listError += '</ul>';
-
-                text = listError;
-            }
-
-            var config = {
-                'text': text,
-                'type': type
-            };
-            _.extend( this.configAlert, config );
-
-            //complete proccess
-            window.Misc.removeSpinner({
-                'wrap': this.$el,
-                'direct': false,
-                'callback': (function (conf, re, _this) {
-                    return function () {
-                        if(re.success != undefined) {
-                            if( re.success ){
-                                // Redirect to Content Questions Mentoring
-                                url = document.url + Route.route('mentoria.mentores.show', {'mentores': _this.model.get('nickname_usuario')});
-                                    return window.Misc.redirect(url);
-                            }else{
-                                window.Misc.showAlertBox( conf );
-                            }
-                        }
-                    }
-                })(this.configAlert, resp, this)
-            });
-        },
-
-        onStore: function (e) {
-
-            e.preventDefault();
-            var data = window.Misc.formToJson( e.target );
-            this.mentorModel.save( data, {patch: true, wait: true} );
-        }
-
    });
 
 })(jQuery, this, this.document);
@@ -9551,7 +9396,7 @@ app || (app = {});
 
 /**
 * Class MarketplaceAssignmentListView extends of Backbone View
-* @author TuProyecto || Desarrollador : @krobing
+* @author TuProyecto || Desarrollador : @dortegon
 * @link http://TuProyecto.com
 */
 
@@ -12879,8 +12724,7 @@ app || (app = {});
             'convocatoria/:convocatoria(?*queryString)': 'getProgram',
             'convocatoria/fase/documentador/:documentador': 'getDocumenter',
             'convocatoria/fase/compromiso/:compromiso': 'getCommitment',
-            'contenido(/)': 'getArticleMain',
-            'contenido/create': 'getArticleCreate',
+            'contenido(/)': 'getArticle',
             'evaluacion(/)': 'getEvaluationMain',
             'evaluacion/asignacion': 'getAssignmentMain',
             'evaluacion/asignacion/:asignacion': 'getAssignment',
@@ -12907,7 +12751,7 @@ app || (app = {});
             this.programList = new app.ProgramList();
 
             // Article Resources
-            this.articlesList = new app.ArticlesList();
+            this.article = new app.ArticleView();
 
             // Evaluation Resources
             this.evaluationList = new app.EvaluationList();
@@ -13032,28 +12876,18 @@ app || (app = {});
         /**
         * get articles for institution
         */
-        getArticleMain : function() {
+        getArticle : function() {
 
-            if ( this.articleListView instanceof Backbone.View ){
-                this.articleListView.stopListening();
-                this.articleListView.undelegateEvents();
+            if ( this.articleView instanceof Backbone.View ){
+                this.articleView.stopListening();
+                this.articleView.undelegateEvents();
             }
 
-            this.articleListView = new app.ArticleListView( {collection:this.articlesList} );
+            this.articleView = new app.ArticleView( {collection:this.article} );
 
             // Render list program
-            this.articleListView.render();
-            this.articleListView.trigger('getdata');
-        },
-
-        /**
-        * Create article
-        */
-        getArticleCreate : function() {
-
-            // Instance create article form for Content
-            this.aticleCreateView = new app.ArticleCreateView({parameters:  ''});
-            this.aticleCreateView.render();
+            this.articleView.render();
+            this.articleView.trigger('getdata');
         },
 
         /**

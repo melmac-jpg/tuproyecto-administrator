@@ -20,9 +20,10 @@ class ContenidoController extends Controller
     public function index(Request $request)
     {
         if($request->ajax()) {
-            return response()->json(Contenido::getArticles($request));
+			return 'llega';
+            // return response()->json(Contenido::getArticles($request));
         }
-        return view('article.main');
+        return view('article.index');
     }
 
     /**
@@ -32,7 +33,7 @@ class ContenidoController extends Controller
      */
     public function create()
     {
-        return view('article.main');
+        //
     }
 
     /**

@@ -1,6 +1,6 @@
 /**
 * Class VoucherModel of Backbone Model
-* @author TuProyecto || Desarrollador : @xindykatalina
+* @author TuProyecto || Desarrollador : @danielo
 * @link http://TuProyecto.com
 */
 
@@ -33,7 +33,7 @@ app || (app = {});
         * @param Object. modified attributes model
         */
         validate: function (attrs) {
-            
+
         }
     });
 
