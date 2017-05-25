@@ -235,7 +235,7 @@
 		                	<div id="assignment-list-jury">
 		                        <div class="panel-body">
 				                    <div class="well">
-				                        <h3 class="green"> <%- nombre_entidad %></h3>
+				                        <h3><strong> <%- nombre_entidad %></strong></h3>
 				                        <br />
 				                        <div class="project_detail">
 				                         	<div class="form-group">

@@ -130,7 +130,7 @@ app || (app = {});
                     { data: 'nombre_convocatoria', name: 'nombre_convocatoria' },
                     { data: 'nombre_fase', name: 'nombre_fase' },
                     { data: 'codigo_registro', name: 'codigo_registro' },
-                   
+
                 ],
                 order: [
                     [ 0, 'desc' ]
@@ -140,9 +140,9 @@ app || (app = {});
                         targets: [4],
                         orderable: false,
                         width: '5%',
-                        searchable: false, 
+                        searchable: false,
                         render: function ( data, type, full, row ) {
-                            return '<a href="' + window.Misc.urlFull(Route.route('evaluacion.asignacion.show', {asignacion: full.codigo_registro})) + '" title="Ver" class="btn btn-default btn-xs text-center" target="_blank"><i class="fa fa-list-alt"></i></a>'; 
+                            return '<a href="' + window.Misc.urlFull(Route.route('evaluacion.asignacion.show', {asignacion: full.codigo_registro})) + '" title="Ver" class="btn btn-default btn-xs text-center"><i class="fa fa-list-alt"></i></a>';
                         }
                     }
                 ]

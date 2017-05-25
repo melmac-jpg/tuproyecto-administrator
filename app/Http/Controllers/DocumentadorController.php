@@ -52,13 +52,7 @@ class DocumentadorController extends Controller
 	 */
 	public function show(Request $request, $id)
 	{
-		// Decrypt src-params
-		list($codigo_registro_fase_usuario) = TuProyecto::decryptSrcParams($id);
-		if(!$codigo_registro_fase_usuario || !is_numeric($codigo_registro_fase_usuario)) {
-			abort(403);
-		}
-
-		$register = RegistroFaseUsuario::getRegisterPhase($codigo_registro_fase_usuario);
+		$register = RegistroFaseUsuario::getRegisterPhase($id);
 		if(!$register instanceof RegistroFaseUsuario) {
 			abort(404);
 		}
@@ -95,13 +89,7 @@ class DocumentadorController extends Controller
 			DB::beginTransaction();
 			try {
 
-				// Decrypt src-params
-				list($codigo_registro_fase_usuario) = TuProyecto::decryptSrcParams($request->codigo_registro_fase_usuario);
-				if(!$codigo_registro_fase_usuario || !is_numeric($codigo_registro_fase_usuario)) {
-					abort(403);
-				}
-
-				$registerPhase = RegistroFaseUsuario::find($codigo_registro_fase_usuario);
+				$registerPhase = RegistroFaseUsuario::find($request->codigo_registro_fase_usuario);
 				if(!$registerPhase instanceof RegistroFaseUsuario) {
 					abort(404);
 				}
@@ -151,6 +139,8 @@ class DocumentadorController extends Controller
 				// Prepare response
 				$response = ResultadoEvaluation::buildResultEvaluation(RegistroFaseUsuario::getRegisterPhase($registerPhase->codigo_registro_fase_usuario));
 				$response->success = true;
+                $response->message = 'Documentador actualizado con exito.';
+
 				// Commit Transaction
 				DB::commit();
 				return response()->json($response);
@@ -183,13 +173,7 @@ class DocumentadorController extends Controller
 	 */
 	public function exportar($id)
 	{
-		// Decrypt src-params
-		list($codigo_registro_fase_usuario) = TuProyecto::decryptSrcParams($id);
-		if(!$codigo_registro_fase_usuario || !is_numeric($codigo_registro_fase_usuario)) {
-			abort(403);
-		}
-
-		$register = RegistroFaseUsuario::getRegisterPhase($codigo_registro_fase_usuario);
+		$register = RegistroFaseUsuario::getRegisterPhase($id);
 		if(!$register instanceof RegistroFaseUsuario) {
 			abort(404);
 		}
@@ -197,7 +181,7 @@ class DocumentadorController extends Controller
 		$dataEval = ResultadoEvaluation::buildResultEvaluation($register);
 		$data = [];
 		$data['data'] = $dataEval;
-		$data['categories'] = CategoriaProducto::getCategories($codigo_registro_fase_usuario);
+		$data['categories'] = CategoriaProducto::getCategories($id);
 		$data['title'] = $dataEval->nombre_usuario;
 		$data['recommendation'] = ResultadoEvaluation::getResultEvaluations($register);
 

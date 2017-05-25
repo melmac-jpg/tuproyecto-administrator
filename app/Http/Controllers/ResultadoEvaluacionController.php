@@ -21,13 +21,7 @@ class ResultadoEvaluacionController extends Controller
     public function index(Request $request)
     {
          if($request->ajax()) {
-            // Decrypt src-params
-            list($codigo_registro) = TuProyecto::decryptSrcParams($request->register);
-            if(!$codigo_registro || !is_numeric($codigo_registro)) {
-                abort(403);
-            }
-
-            $register = RegistroFaseUsuario::find($codigo_registro);
+            $register = RegistroFaseUsuario::find($request->register);
             if(!$register instanceof RegistroFaseUsuario) {
                 abort(404);
             }

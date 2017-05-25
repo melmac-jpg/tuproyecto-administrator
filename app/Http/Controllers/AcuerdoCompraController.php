@@ -129,7 +129,7 @@ class AcuerdoCompraController extends Controller
 
 						// data for email
 						$data = [];
-                        $data['_subject'] 	  = 'Acuerdo de negociación';
+                        $data['_subject'] 	  = 'Devolución de acuerdo';
 						$data['comment'] 	  = trans('program.mail.body.agreement.restore');
                         $data['_to'] 		  = $purchaseAgreementCode->correo_vendedor;
                         $data['_to_name'] 	  = ucwords(strtolower($purchaseAgreementCode->nombre_vendedor));
@@ -145,7 +145,7 @@ class AcuerdoCompraController extends Controller
 
 					// data for email
 					$data = [];
-                    $data['_subject'] 		= 'Acuerdo de negociación';
+                    $data['_subject'] 		= 'Aprobación de acuerdo';
 					$data['comment'] 		= trans('program.mail.body.agreement.confirm');
                     $data['_to'] 			= $purchaseAgreementCode->correo_vendedor;
                     $data['_to_name'] 		= ucwords(strtolower($purchaseAgreementCode->nombre_vendedor));

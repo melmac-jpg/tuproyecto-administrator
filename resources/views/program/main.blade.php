@@ -87,9 +87,9 @@
 					                    <p><%= terminos_convocatoria %></p>
 					                </div>
 				                    <div role="tabpanel" class="tab-pane fade <%- dataFilter.tab == 'inscritos' ? 'active in' : '' %>" id="tab_inscritos" aria-labelledby="profile-tab">
-			                      			<div id="grid-container">
-												{{-- Render Grid Container  --}}
-											</div>
+		                      			<div id="grid-container">
+											{{-- Render Grid Container  --}}
+										</div>
 			                    	</div>
 			                    </div>
 		                	</div>
@@ -496,7 +496,7 @@
 														<th>Categoria</th>
 													</tr>
 					                            </thead>
-				                               @include('public.noresults', ['message' => 'No hay Categorias'])
+				                                @include('public.noresults', ['message' => 'No hay Categorias'])
 												<tbody >
 													<!-- Render view  -->
 												</tbody>
@@ -649,7 +649,7 @@
 							<div class="form-group">
 								<div class="col-md-2 col-md-offset-<%- codigo_estado == null ? 5 : 4 %> ">
 									<% if( codigo_estado != window._tp.getState['closed'] || codigo_estado == null) {  %>
-					                    	<button type="submit" class="btn btn-success btn btn-block">Guardar</button>
+				                    	<button type="submit" class="btn btn-success btn btn-block">Guardar</button>
 									<% } %>
 								</div>
 								<% if( codigo_estado == window._tp.getState['closed']) {  %>

@@ -33,6 +33,7 @@ app || (app = {});
             //Init Attribute
             this.categoryProductsList = new app.CategoryProductsList();
             this.resultEvaluationList = new app.ResultEvaluationList();
+
             var _this = this;
             this.render = _.wrap(this.render, function(render) {
 
@@ -46,7 +47,8 @@ app || (app = {});
             });
 
             // Events Listener
-            this.listenTo( this.model, 'change', this.render );
+            this.listenTo( this.model, 'change:codigo_registro_fase_usuario', this.render );
+            this.listenTo(this.model, 'request', this.loadSpinner);
             this.listenTo( this.model, 'sync', this.responseServer );
 
             // Events Listener custome
@@ -75,6 +77,9 @@ app || (app = {});
                 this.model.idAttribute = 'codigo_registro_fase_usuario';
                 this.model.set({'codigo_registro_fase_usuario': this.model.get('codigo_registro_fase_usuario')}, {'silent':true});
             }
+
+            // Initialize attributes
+         	this.$formDocumenter = this.$('#form-documenter');
 
             this.referenceViews();
         },
@@ -146,8 +151,9 @@ app || (app = {});
         /**
         * Load spinner on the request
         */
-        loadSpinner: function () {
-             window.Misc.setSpinner( this.$el );
+        loadSpinner: function ( target, xhr, opts ) {
+            if( target instanceof Backbone.Model )
+                window.Misc.setSpinner( this.$el );
         },
 
         /**
@@ -159,6 +165,8 @@ app || (app = {});
                 'wrap': this.$el,
                 'direct': true
             });
+
+            this.$formDocumenter.find(':submit').removeClass('disabled');
         },
 
         /**
@@ -166,9 +174,48 @@ app || (app = {});
         */
         onStore: function (e) {
             e.preventDefault();
+            this.$formDocumenter.find(':submit').addClass('disabled');
             var data = window.Misc.formToJson( e.target )
             data.codigo_registro_fase_usuario = this.model.get('codigo_registro_fase_usuario');
-            this.model.save( data, {patch: true, wait: true} );
+            this.model.save( data, {patch: true, wait: true,
+                success: function (model, resp) {
+
+                    // response success or error
+                    var type = resp.success ? 'success' : 'alert',
+                        txt = resp.success ?
+                            (resp.message !== undefined ? resp.message : '...')
+                            : resp.errors;
+
+                    if( _.isObject( resp.errors ) ){
+
+                        var listError = '<ul>';
+
+                        $.each(resp.errors, function(field, item) {
+                             listError += '<li>'+ item[0] +'</li>';
+                        });
+                        listError += '</ul>';
+
+                        txt = listError;
+                    }
+                    //complete proccess
+                    if( resp.success !== undefined ){
+                        if( resp.success ){
+                            new PNotify({
+                                title: 'Estado...',
+                                text:  txt,
+                                type: 'success',
+                                addclass: "stack-custom2"
+
+                            });
+                        }else{
+                           new PNotify({
+                                title: 'Error!',
+                                text: txt
+                            });
+                        }
+                    }
+                }
+            });
         },
 
         // ==============================================

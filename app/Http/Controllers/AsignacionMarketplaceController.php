@@ -153,7 +153,7 @@ class AsignacionMarketplaceController extends Controller
 				$assignmentMarketplace->save();
 
 				DB::commit();
-                return response()->json(['success' => true, 'message' => 'Se quito el integrante con éxito.']);
+                return response()->json(['success' => true, 'message' => 'El integrante se quito con éxito.']);
 
 			} catch (\Exception $e) {
 				DB::rollback();
