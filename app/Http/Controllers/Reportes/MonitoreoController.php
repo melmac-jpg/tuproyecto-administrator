@@ -94,6 +94,7 @@ class MonitoreoController extends Controller
 		$header[] = 'Fecha Evaluación Reto 1.2';
 		$header[] = 'Fecha de asignación de la postulación al evaluador';
 		$header[] = 'Fecha de Notificación';
+		$header[] = 'Valor de la Llave en Números';
 		$header[] = 'Fecha y hora de emisión del reporte';
 		$header[] = 'Fecha del Conversatorio Experto 1';
 		$header[] = 'Fecha del Conversatorio Experto 2';
@@ -116,7 +117,6 @@ class MonitoreoController extends Controller
 		$header[] = 'Recomendación 4';
 		$header[] = 'Recomendación 5';
 		$header[] = 'Recomendación 6';
-		$header[] = 'Valor de la Llave en Números';
 		$header[] = 'Valor de la Llave en Letras';
 		$header[] = 'Categoría de Servicio  1';
 		$header[] = 'Categoría de Servicio  2';
@@ -396,6 +396,7 @@ class MonitoreoController extends Controller
 			$record[] = $value->fecha_asignacion_jurado;
 			$record[] = $value->notificacion_cambio_registro_fase;
 			$record[] = '';
+			$record[] = $value->llaves_de_acceso;
 
 			unset($reto2);
 			if(isset($value->crfu_reto2) && !is_null($value->crfu_reto2)) {
@@ -420,15 +421,6 @@ class MonitoreoController extends Controller
 			$record[] = '';
 			$record[] = '';
 			$record[] = $value->notificacion_cambio_registro_fase2;
-			$record[] = '';
-			$record[] = '';
-			$record[] = '';
-			$record[] = '';
-			$record[] = '';
-			$record[] = '';
-			$record[] = '';
-			$record[] = $value->llaves_de_acceso;
-
 			$datos[] = $record;
 		}
 
