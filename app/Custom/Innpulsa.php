@@ -879,8 +879,6 @@ class Innpulsa
 		$query->where('respuesta_encuesta.codigo_estado', Estado::getState('active'));
 		$allAnswers = $query->get();
 
-		return $usuarios->pluck('codigo_usuario')->all();
-
 		$answers = [];
 		foreach ($allAnswers as $answer) {
 			switch ($answer->tipo_pregunta_encuesta) {
