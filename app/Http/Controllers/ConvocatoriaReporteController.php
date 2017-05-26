@@ -183,6 +183,9 @@ class ConvocatoriaReporteController extends Controller
 					{
 						case Convocatoria::getProgram('invitation_entrepreneurs'):
 							$result = Innpulsa::getResultExportAldea($arQuestions, $program);
+
+							dd( $result );
+
 							$header = $result->headers;
 							$data = $result->data;
 

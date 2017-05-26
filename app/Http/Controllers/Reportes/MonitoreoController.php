@@ -174,7 +174,7 @@ class MonitoreoController extends Controller
 		$header[] = 'POR FAVOR INCLUIR TODOS LOS CAMPOS DEL NUEVO FORMULARIO';
 
 		$query = RegistroConvocatoria::query();
-		$query->select('registro_convocatoria.numero_registro_convocatoria', 'rfu_reto2.codigo_registro_fase_usuario as crfu_reto2', 'fecha_registro_convocatoria', 'ue.nombre_usuario as nombre_proyecto', 'uo.nombre_usuario','persona.genero_persona',
+		$query->select('registro_convocatoria.numero_registro_convocatoria', 'rfu_reto2.codigo_registro_fase_usuario as crfu_reto2', 'rfu_reto2.valor_asignacion_rfu as llaves_de_acceso', 'fecha_registro_convocatoria', 'ue.nombre_usuario as nombre_proyecto', 'uo.nombre_usuario','persona.genero_persona',
 		DB::raw("(CASE uo.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '') ELSE uo.nombre_usuario END) as apellido_persona"), 'uo.identificacion_usuario', 'uo.telefono_usuario', 'uo.movil_usuario', 'uo.correo_electronico',
 		DB::raw("trim(initcap(nombre_ciudad)) as ciudad"),
 		DB::raw("trim(COALESCE(initcap(distrito_ciudad), '')) as departamento"), 'uo.direccion_usuario', 'categoria_proyecto.nombre_categoria_proyecto',
@@ -396,6 +396,12 @@ class MonitoreoController extends Controller
 			$record[] = $value->fecha_asignacion_jurado;
 			$record[] = $value->notificacion_cambio_registro_fase;
 			$record[] = '';
+			$record[] = '';
+			$record[] = '';
+			$record[] = '';
+			$record[] = '';
+			$record[] = '';
+			$record[] = $value->llaves_de_acceso;
 
 			unset($reto2);
 			if(isset($value->crfu_reto2) && !is_null($value->crfu_reto2)) {
