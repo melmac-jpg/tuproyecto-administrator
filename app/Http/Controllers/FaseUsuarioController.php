@@ -349,6 +349,7 @@ class FaseUsuarioController extends Controller
 				}
 
 				$registerPhase->save();
+
 				// Commit Transaction
 				DB::commit();
 				return response()->json(['success' => true, 'message' => 'Cambiando visualización', 'visualizacion_usuario' => $request->turn, 'codigo_estado' => $registerPhase->codigo_estado]);
