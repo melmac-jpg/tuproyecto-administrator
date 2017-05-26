@@ -396,12 +396,6 @@ class MonitoreoController extends Controller
 			$record[] = $value->fecha_asignacion_jurado;
 			$record[] = $value->notificacion_cambio_registro_fase;
 			$record[] = '';
-			$record[] = '';
-			$record[] = '';
-			$record[] = '';
-			$record[] = '';
-			$record[] = '';
-			$record[] = $value->llaves_de_acceso;
 
 			unset($reto2);
 			if(isset($value->crfu_reto2) && !is_null($value->crfu_reto2)) {
@@ -426,6 +420,14 @@ class MonitoreoController extends Controller
 			$record[] = '';
 			$record[] = '';
 			$record[] = $value->notificacion_cambio_registro_fase2;
+			$record[] = '';
+			$record[] = '';
+			$record[] = '';
+			$record[] = '';
+			$record[] = '';
+			$record[] = '';
+			$record[] = '';
+			$record[] = $value->llaves_de_acceso;
 
 			$datos[] = $record;
 		}
