@@ -395,8 +395,8 @@ class MonitoreoController extends Controller
 			$record[] = $value->fecha_resultado_evaluacion;
 			$record[] = $value->fecha_asignacion_jurado;
 			$record[] = $value->notificacion_cambio_registro_fase;
-			$record[] = '';
 			$record[] = $value->llaves_de_acceso;
+			$record[] = '';
 
 			unset($reto2);
 			if(isset($value->crfu_reto2) && !is_null($value->crfu_reto2)) {
