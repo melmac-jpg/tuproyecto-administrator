@@ -51,7 +51,7 @@ class RegistroFaseUsuario extends Model
 						THEN (
 							COALESCE((SELECT puntaje_total_encuesta FROM core.usuario_encuesta
 							WHERE usuario_encuesta.codigo_usuario_encuesta = registro_convocatoria.codigo_usuario_encuesta
-							AND usuario_encuesta.codigo_usuario = registro_fase_usuario.codigo_usuario), 0)
+							AND usuario_encuesta.codigo_usuario_encuesta = registro_convocatoria.codigo_usuario_encuesta), 0)
 						)
 					ELSE (
 					 	COALESCE(
@@ -141,7 +141,7 @@ class RegistroFaseUsuario extends Model
 						THEN (
 							COALESCE((SELECT puntaje_total_encuesta FROM core.usuario_encuesta
 							WHERE usuario_encuesta.codigo_usuario_encuesta = registro_convocatoria.codigo_usuario_encuesta
-							AND usuario_encuesta.codigo_usuario = registro_fase_usuario.codigo_usuario), 0)
+							AND usuario_encuesta.codigo_usuario_encuesta = registro_convocatoria.codigo_usuario_encuesta), 0)
 						)
 					ELSE (
 					 	COALESCE(
