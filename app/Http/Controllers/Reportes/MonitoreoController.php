@@ -94,6 +94,7 @@ class MonitoreoController extends Controller
 		$header[] = 'Fecha Evaluación Reto 1.2';
 		$header[] = 'Fecha de asignación de la postulación al evaluador';
 		$header[] = 'Fecha de Notificación';
+		$header[] = 'Valor de la Llave en Números';
 		$header[] = 'Fecha y hora de emisión del reporte';
 		$header[] = 'Fecha del Conversatorio Experto 1';
 		$header[] = 'Fecha del Conversatorio Experto 2';
@@ -116,7 +117,6 @@ class MonitoreoController extends Controller
 		$header[] = 'Recomendación 4';
 		$header[] = 'Recomendación 5';
 		$header[] = 'Recomendación 6';
-		$header[] = 'Valor de la Llave en Números';
 		$header[] = 'Valor de la Llave en Letras';
 		$header[] = 'Categoría de Servicio  1';
 		$header[] = 'Categoría de Servicio  2';
@@ -174,7 +174,7 @@ class MonitoreoController extends Controller
 		$header[] = 'POR FAVOR INCLUIR TODOS LOS CAMPOS DEL NUEVO FORMULARIO';
 
 		$query = RegistroConvocatoria::query();
-		$query->select('registro_convocatoria.numero_registro_convocatoria', 'rfu_reto2.codigo_registro_fase_usuario as crfu_reto2', 'fecha_registro_convocatoria', 'ue.nombre_usuario as nombre_proyecto', 'uo.nombre_usuario','persona.genero_persona',
+		$query->select('registro_convocatoria.numero_registro_convocatoria', 'rfu_reto2.codigo_registro_fase_usuario as crfu_reto2', 'rfu_reto2.valor_asignacion_rfu as llaves_de_acceso', 'fecha_registro_convocatoria', 'ue.nombre_usuario as nombre_proyecto', 'uo.nombre_usuario','persona.genero_persona',
 		DB::raw("(CASE uo.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '') ELSE uo.nombre_usuario END) as apellido_persona"), 'uo.identificacion_usuario', 'uo.telefono_usuario', 'uo.movil_usuario', 'uo.correo_electronico',
 		DB::raw("trim(initcap(nombre_ciudad)) as ciudad"),
 		DB::raw("trim(COALESCE(initcap(distrito_ciudad), '')) as departamento"), 'uo.direccion_usuario', 'categoria_proyecto.nombre_categoria_proyecto',
@@ -395,6 +395,7 @@ class MonitoreoController extends Controller
 			$record[] = $value->fecha_resultado_evaluacion;
 			$record[] = $value->fecha_asignacion_jurado;
 			$record[] = $value->notificacion_cambio_registro_fase;
+			$record[] = $value->llaves_de_acceso;
 			$record[] = '';
 
 			unset($reto2);
@@ -420,7 +421,6 @@ class MonitoreoController extends Controller
 			$record[] = '';
 			$record[] = '';
 			$record[] = $value->notificacion_cambio_registro_fase2;
-
 			$datos[] = $record;
 		}
 

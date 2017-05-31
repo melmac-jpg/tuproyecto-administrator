@@ -16,8 +16,7 @@ app || (app = {});
             'convocatoria/:convocatoria(?*queryString)': 'getProgram',
             'convocatoria/fase/documentador/:documentador': 'getDocumenter',
             'convocatoria/fase/compromiso/:compromiso': 'getCommitment',
-            'contenido(/)': 'getArticleMain',
-            'contenido/create': 'getArticleCreate',
+            'contenido(/)': 'getArticle',
             'evaluacion(/)': 'getEvaluationMain',
             'evaluacion/asignacion': 'getAssignmentMain',
             'evaluacion/asignacion/:asignacion': 'getAssignment',
@@ -44,7 +43,7 @@ app || (app = {});
             this.programList = new app.ProgramList();
 
             // Article Resources
-            this.articlesList = new app.ArticlesList();
+            this.article = new app.ArticleView();
 
             // Evaluation Resources
             this.evaluationList = new app.EvaluationList();
@@ -169,28 +168,18 @@ app || (app = {});
         /**
         * get articles for institution
         */
-        getArticleMain : function() {
+        getArticle : function() {
 
-            if ( this.articleListView instanceof Backbone.View ){
-                this.articleListView.stopListening();
-                this.articleListView.undelegateEvents();
+            if ( this.articleView instanceof Backbone.View ){
+                this.articleView.stopListening();
+                this.articleView.undelegateEvents();
             }
 
-            this.articleListView = new app.ArticleListView( {collection:this.articlesList} );
+            this.articleView = new app.ArticleView( {collection:this.article} );
 
             // Render list program
-            this.articleListView.render();
-            this.articleListView.trigger('getdata');
-        },
-
-        /**
-        * Create article
-        */
-        getArticleCreate : function() {
-
-            // Instance create article form for Content
-            this.aticleCreateView = new app.ArticleCreateView({parameters:  ''});
-            this.aticleCreateView.render();
+            this.articleView.render();
+            this.articleView.trigger('getdata');
         },
 
         /**

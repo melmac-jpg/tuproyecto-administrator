@@ -1,6 +1,6 @@
 /**
-* Class ArticlesList extend of Backbone Collection
-* @author TuProyecto || Desarrollador : @xindykatalina
+* Class ArticleView extend of Backbone Collection
+* @author TuProyecto || Desarrollador : @danielo
 * @link http://TuProyecto.com
 */
 
@@ -9,7 +9,7 @@ app || (app = {});
 
 (function (window, document, undefined) {
 
-    app.ArticlesList = Backbone.PageableCollection.extend({
+    app.ArticleView = Backbone.PageableCollection.extend({
         mode: 'server',
         url: function() {
             return window.Misc.urlFull( Route.route('contenido.index') );
@@ -33,12 +33,6 @@ app || (app = {});
         */
         initialize : function(){
         },
-
-        /**
-        * order by
-        */
-        // comparator: function(){
-        // },
 
         /**
         * parse state of the paginator collection
