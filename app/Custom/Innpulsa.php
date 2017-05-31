@@ -696,9 +696,16 @@ class Innpulsa
 						AND usuario_encuesta.codigo_usuario_encuesta = registro_convocatoria.codigo_usuario_encuesta), 0) AS total_reto1
 			'),
 		DB::raw('
-				COALESCE((SELECT puntaje_total_eval_emprendi  FROM core.resultado_evaluacion_emprendimiento
-				 WHERE resultado_evaluacion_emprendimiento.codigo_evaluacion_emprendimiento = 9 AND resultado_evaluacion_emprendimiento.codigo_estado = 8
-					AND resultado_evaluacion_emprendimiento.seg_codigo_usuario = registro_fase_usuario.codigo_usuario), 0)AS total_reto1_2
+				COALESCE(
+			 		(
+			 			SELECT puntaje_total_eval_emprendi FROM core.resultado_evaluacion_emprendimiento
+			 			JOIN core.asignacion_jurado ON asignacion_jurado.codigo_asignacion_jurado = resultado_evaluacion_emprendimiento.codigo_asignacion_jurado
+			 			JOIN core.registro_fase_usuario as rfe ON rfe.codigo_registro_fase_usuario = asignacion_jurado.codigo_registro_fase_usuario
+						WHERE resultado_evaluacion_emprendimiento.codigo_evaluacion_emprendimiento = 9
+						AND resultado_evaluacion_emprendimiento.codigo_estado = 8
+						AND rfe.codigo_registro_convocatoria = registro_convocatoria.codigo_registro_convocatoria
+						AND rfe.codigo_fase = 150
+					), 0) AS total_reto1_2
 			')
 		);
 
@@ -761,9 +768,16 @@ class Innpulsa
 								AND usuario_encuesta.codigo_usuario_encuesta = registro_convocatoria.codigo_registro_convocatoria), 0)
 						)
 					ELSE (
-						COALESCE((SELECT puntaje_total_eval_emprendi FROM core.resultado_evaluacion_emprendimiento
-							WHERE resultado_evaluacion_emprendimiento.codigo_evaluacion_emprendimiento = 9 AND resultado_evaluacion_emprendimiento.codigo_estado = 8
-							AND resultado_evaluacion_emprendimiento.seg_codigo_usuario = registro_fase_usuario.codigo_usuario), 0)
+						COALESCE(
+					 		(
+					 			SELECT puntaje_total_eval_emprendi FROM core.resultado_evaluacion_emprendimiento
+					 			JOIN core.asignacion_jurado ON asignacion_jurado.codigo_asignacion_jurado = resultado_evaluacion_emprendimiento.codigo_asignacion_jurado
+					 			JOIN core.registro_fase_usuario as rfe ON rfe.codigo_registro_fase_usuario = asignacion_jurado.codigo_registro_fase_usuario
+								WHERE resultado_evaluacion_emprendimiento.codigo_evaluacion_emprendimiento = 9
+								AND resultado_evaluacion_emprendimiento.codigo_estado = 8
+								AND rfe.codigo_registro_convocatoria = registro_convocatoria.codigo_registro_convocatoria
+								AND rfe.codigo_fase = 150
+							), 0)
 						)
 				END)$sortby $scoring");
 		}
@@ -780,9 +794,16 @@ class Innpulsa
 								AND usuario_encuesta.codigo_usuario_encuesta = registro_convocatoria.codigo_usuario_encuesta), 0)
 						)
 					ELSE (
-						COALESCE((SELECT puntaje_total_eval_emprendi FROM core.resultado_evaluacion_emprendimiento
-							WHERE resultado_evaluacion_emprendimiento.codigo_evaluacion_emprendimiento = 9 AND resultado_evaluacion_emprendimiento.codigo_estado = 8
-							AND resultado_evaluacion_emprendimiento.seg_codigo_usuario = registro_fase_usuario.codigo_usuario), 0)
+						COALESCE(
+					 		(
+					 			SELECT puntaje_total_eval_emprendi FROM core.resultado_evaluacion_emprendimiento
+					 			JOIN core.asignacion_jurado ON asignacion_jurado.codigo_asignacion_jurado = resultado_evaluacion_emprendimiento.codigo_asignacion_jurado
+					 			JOIN core.registro_fase_usuario as rfe ON rfe.codigo_registro_fase_usuario = asignacion_jurado.codigo_registro_fase_usuario
+								WHERE resultado_evaluacion_emprendimiento.codigo_evaluacion_emprendimiento = 9
+								AND resultado_evaluacion_emprendimiento.codigo_estado = 8
+								AND rfe.codigo_registro_convocatoria = registro_convocatoria.codigo_registro_convocatoria
+								AND rfe.codigo_fase = 150
+							), 0)
 						)
 				END)$sortby_2 $scoring_2");
 		}
