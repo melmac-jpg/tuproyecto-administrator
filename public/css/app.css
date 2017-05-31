@@ -12770,4 +12770,20 @@ ul.list-info-editing:not(:last-of-type) {
     -khtml-transform: rotate(360deg);
     transform: rotate(360deg); } }
 
+@media (min-width: 768px) {
+  #marketplaces-content .tile_count .tile_stats_count .count {
+    font-size: 30px; } }
+
+@media (min-width: 992px) and (max-width: 1200px) {
+  #marketplaces-content .tile_count .tile_stats_count .count {
+    font-size: 25px; } }
+
+@media (min-width: 1201px) {
+  #marketplaces-content .tile_count .tile_stats_count .count {
+    font-size: 30px; } }
+
+@media (min-width: 1201px) and (max-width: 1440px) {
+  #marketplaces-content .tile_count .tile_stats_count .count {
+    font-size: 25px; } }
+
 /*# sourceMappingURL=app.css.map */

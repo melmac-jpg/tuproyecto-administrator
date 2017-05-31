@@ -1,11 +1,19 @@
 // Table of content
 // a. overwrite varibles bootstrap
+// b. media queries customize
 // 1. Colors
 
 // ===============================
 // a. overwrite varibles bootstrap
 // ===============================
 
+// ===============================
+// b. media queries customize
+// ===============================
+$screen-sm-up : "(min-width: 768px)" !default;
+$screen-lg-only : "(min-width: 992px) and (max-width: 1200px)" !default;
+$screen-xlg-only : "(min-width: 1201px) and (max-width: 1440px)" !default;
+$screen-xlg-up : "(min-width: 1201px)" !default;
 // ================================
 // 1. Colors
 // ================================
