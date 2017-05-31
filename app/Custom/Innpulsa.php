@@ -961,12 +961,12 @@ class Innpulsa
 								}
 							}
 							// Tipo Sector interes
-							if($question->tipo_campo_pregunta == TipoCampoPregunta::getTypeQuestion('ciiu')){
+							if($question->tipo_campo_pregunta == TipoCampoPregunta::getTypeQuestion('ciiu')) {
 								$respuesta = isset($sectors[$answer->texto_respuesta_encuesta]) ? $sectors[$answer->texto_respuesta_encuesta] : '';
 							}
 							// Tipo nivel educación
-							if($question->tipo_campo_pregunta == TipoCampoPregunta::getTypeQuestion('level_study')){
-								$respuesta = isset($levels[$answer->texto_respuesta_encuesta]) ? $levels[$answer->texto_respuesta_encuesta] : '';
+							if($question->tipo_campo_pregunta == TipoCampoPregunta::getTypeQuestion('level_study')) {
+								$respuesta = ($answer instanceof RespuestaEncuesta && isset($levels[$answer->texto_respuesta_encuesta])) ? $levels[$answer->texto_respuesta_encuesta] : '';
 							}
 							$record[] = $respuesta;
 						break;
