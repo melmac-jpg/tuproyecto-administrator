@@ -885,23 +885,23 @@ class Innpulsa
 		foreach ($allAnswers as $answer) {
 			switch ($answer->tipo_pregunta_encuesta) {
 				case PreguntaEncuesta::getType('open'):
-					$answers["{$answer->codigo_usuario}_{$answer->codigo_pregunta_encuesta}"] = $answer;
+					$answers["{$answer->codigo_usuario_encuesta}_{$answer->codigo_pregunta_encuesta}"] = $answer;
 				break;
 
 				case PreguntaEncuesta::getType('single'):
-					$answers["{$answer->codigo_usuario}_{$answer->codigo_pregunta_encuesta}"] = $answer;
+					$answers["{$answer->codigo_usuario_encuesta}_{$answer->codigo_pregunta_encuesta}"] = $answer;
 				break;
 
 				case PreguntaEncuesta::getType('multiple'):
-					$answers["{$answer->codigo_usuario}_{$answer->codigo_pregunta_encuesta}"][$answer->codigo_opcion_encuesta] = $answer;
+					$answers["{$answer->codigo_usuario_encuesta}_{$answer->codigo_pregunta_encuesta}"][$answer->codigo_opcion_encuesta] = $answer;
 				break;
 
 				case PreguntaEncuesta::getType('upload'):
-					$answers["{$answer->codigo_usuario}_{$answer->codigo_pregunta_encuesta}"] = $answer;
+					$answers["{$answer->codigo_usuario_encuesta}_{$answer->codigo_pregunta_encuesta}"] = $answer;
 				break;
 
 				case PreguntaEncuesta::getType('matriz'):
-					$answers["{$answer->codigo_usuario}_{$answer->codigo_pregunta_encuesta}_x{$answer->cor_codigo_opcion_encuesta}_y{$answer->codigo_opcion_encuesta}"] = $answer;
+					$answers["{$answer->codigo_usuario_encuesta}_{$answer->codigo_pregunta_encuesta}_x{$answer->cor_codigo_opcion_encuesta}_y{$answer->codigo_opcion_encuesta}"] = $answer;
 				break;
 			}
 		}
