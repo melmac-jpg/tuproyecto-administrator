@@ -685,15 +685,15 @@ class Innpulsa
 		$object = new \stdClass();
 
 		$query = RegistroFaseUsuario::query();
-		$query->select('registro_fase_usuario.codigo_usuario', 'fecha_registro_fase_usuario', 'hora_registro_fase_usuario', 'registro_fase_usuario.codigo_fase', 'convocatoria.codigo_convocatoria','codigo_orientacion_convocatoria', 'entity.nombre_usuario as nombre_proyecto', 'entity.identificacion_usuario as nit', 'nombre_clase_emprendimiento', 'numero_registro_convocatoria', 'genero_persona', 'person.fecha_nacimiento_usuario',
+		$query->select('registro_fase_usuario.codigo_usuario', 'registro_convocatoria.codigo_usuario_encuesta', 'fecha_registro_fase_usuario', 'hora_registro_fase_usuario', 'registro_fase_usuario.codigo_fase', 'convocatoria.codigo_convocatoria','codigo_orientacion_convocatoria', 'entity.nombre_usuario as nombre_proyecto', 'entity.identificacion_usuario as nit', 'nombre_clase_emprendimiento', 'numero_registro_convocatoria', 'genero_persona', 'person.fecha_nacimiento_usuario',
 
 		// Person data
 		DB::raw("(CASE person.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN person.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '') ELSE person.nombre_usuario END) as nombre_usuario"),
 		DB::raw("person.correo_electronico as correo_electronico"),
 
 		DB::raw('
-				COALESCE((SELECT puntaje_total_encuesta FROM core.usuario_encuesta
-						WHERE usuario_encuesta.codigo_encuesta = 49 AND usuario_encuesta.codigo_usuario = registro_fase_usuario.codigo_usuario), 0) AS total_reto1
+				COALESCE((SELECT puntaje_total_encuesta FROM core.usuario_encuesta WHERE usuario_encuesta.codigo_encuesta = 49
+						AND usuario_encuesta.codigo_usuario_encuesta = registro_convocatoria.codigo_usuario_encuesta), 0) AS total_reto1
 			'),
 		DB::raw('
 				COALESCE((SELECT puntaje_total_eval_emprendi  FROM core.resultado_evaluacion_emprendimiento
@@ -757,8 +757,8 @@ class Innpulsa
 				(CASE fase.codigo_fase
 					WHEN 134
 						THEN (
-							COALESCE((SELECT puntaje_total_encuesta FROM core.usuario_encuesta
-							WHERE usuario_encuesta.codigo_encuesta = 49 AND usuario_encuesta.codigo_usuario = registro_fase_usuario.codigo_usuario), 0)
+							COALESCE((SELECT puntaje_total_encuesta FROM core.usuario_encuesta WHERE usuario_encuesta.codigo_encuesta = 49
+								AND usuario_encuesta.codigo_usuario_encuesta = registro_convocatoria.codigo_registro_convocatoria), 0)
 						)
 					ELSE (
 						COALESCE((SELECT puntaje_total_eval_emprendi FROM core.resultado_evaluacion_emprendimiento
@@ -776,8 +776,8 @@ class Innpulsa
 				(CASE fase.codigo_fase
 					WHEN 134
 						THEN (
-							COALESCE((SELECT puntaje_total_encuesta FROM core.usuario_encuesta
-							WHERE usuario_encuesta.codigo_encuesta = 49 AND usuario_encuesta.codigo_usuario = registro_fase_usuario.codigo_usuario), 0)
+							COALESCE((SELECT puntaje_total_encuesta FROM core.usuario_encuesta WHERE usuario_encuesta.codigo_encuesta = 49
+								AND usuario_encuesta.codigo_usuario_encuesta = registro_convocatoria.codigo_usuario_encuesta), 0)
 						)
 					ELSE (
 						COALESCE((SELECT puntaje_total_eval_emprendi FROM core.resultado_evaluacion_emprendimiento
@@ -787,10 +787,12 @@ class Innpulsa
 				END)$sortby_2 $scoring_2");
 		}
 
-		$query-> where('registro_fase_usuario.codigo_estado', Estado::getState('active'));
-		$query-> where('convocatoria.codigo_estado', Estado::getState('active'));
-		$query->orderBy('numero_registro_convocatoria','asc');
+		$query->where('registro_fase_usuario.codigo_estado', Estado::getState('active'));
+		$query->where('convocatoria.codigo_estado', Estado::getState('active'));
+		$query->orderBy('numero_registro_convocatoria', 'asc');
 		$usuarios = $query->get();
+
+
 		// Prepare header
 		$matriz = [];
 		$header = [];
@@ -804,6 +806,7 @@ class Innpulsa
 		$header[] = 'Nit';
 		$header[] = 'Fecha registro';
 
+		// Build headers
 		foreach ($arQuestions as $question) {
 			if(!in_array($question->tipo_campo_pregunta, [6, 7])) {
 
@@ -870,12 +873,11 @@ class Innpulsa
 		$header[] ="Puntaje reto 1.2";
 
 		// Preparar Respuestas
-		$query = RespuestaEncuesta::query();
-		$query->select('texto_opcion_encuesta','puntaje_opcion_encuesta','pregunta_encuesta.codigo_pregunta_encuesta', 'respuesta_encuesta.texto_respuesta_encuesta', 'respuesta_encuesta.codigo_opcion_encuesta', 'respuesta_encuesta.cor_codigo_opcion_encuesta', 'respuesta_encuesta.codigo_usuario', 'tipo_pregunta_encuesta');
+    	$query = RespuestaEncuesta::query();
+		$query->select('texto_opcion_encuesta','puntaje_opcion_encuesta','pregunta_encuesta.codigo_pregunta_encuesta', 'respuesta_encuesta.texto_respuesta_encuesta', 'respuesta_encuesta.codigo_opcion_encuesta', 'respuesta_encuesta.cor_codigo_opcion_encuesta', 'respuesta_encuesta.codigo_usuario', 'tipo_pregunta_encuesta', 'codigo_usuario_encuesta');
 		$query->join('core.pregunta_encuesta', 'respuesta_encuesta.codigo_pregunta_encuesta', '=', 'pregunta_encuesta.codigo_pregunta_encuesta');
 		$query->leftjoin('core.opcion_encuesta','respuesta_encuesta.codigo_opcion_encuesta','=','opcion_encuesta.codigo_opcion_encuesta');
-		$query->where('pregunta_encuesta.codigo_encuesta', $question->codigo_encuesta);
-		$query->whereIn('respuesta_encuesta.codigo_usuario', $usuarios->pluck('codigo_usuario')->all());
+		$query->whereIn('respuesta_encuesta.codigo_usuario_encuesta', $usuarios->pluck('codigo_usuario_encuesta')->all() );
 		$query->where('respuesta_encuesta.codigo_estado', Estado::getState('active'));
 		$allAnswers = $query->get();
 
@@ -940,7 +942,7 @@ class Innpulsa
 						case PreguntaEncuesta::getType('open'):
 
 							$respuesta = '';
-							$key = "{$usuario->codigo_usuario}_{$question->codigo_pregunta_encuesta}";
+							$key = "{$usuario->codigo_usuario_encuesta}_{$question->codigo_pregunta_encuesta}";
 							$answer = isset($answers[$key]) ? $answers[$key] : '';
 							if($answer instanceof RespuestaEncuesta){
 								$respuesta = $answer->texto_respuesta_encuesta;
@@ -972,7 +974,7 @@ class Innpulsa
 						case PreguntaEncuesta::getType('single'):
 
 							$respuesta = '';
-							$key = "{$usuario->codigo_usuario}_{$question->codigo_pregunta_encuesta}";
+							$key = "{$usuario->codigo_usuario_encuesta}_{$question->codigo_pregunta_encuesta}";
 							$answer = isset($answers[$key]) ? $answers[$key] : '';
 							if($answer instanceof RespuestaEncuesta){
 								$respuesta = $answer->texto_opcion_encuesta;
@@ -990,7 +992,7 @@ class Innpulsa
 
 						case PreguntaEncuesta::getType('multiple'):
 							$respuesta = '';
-							$key = "{$usuario->codigo_usuario}_{$question->codigo_pregunta_encuesta}";
+							$key = "{$usuario->codigo_usuario_encuesta}_{$question->codigo_pregunta_encuesta}";
 							$answerop = isset($answers[$key]) ? $answers[$key] : [];
 							foreach ($answerop as $option) {
 								if($option instanceof RespuestaEncuesta){
@@ -1002,7 +1004,7 @@ class Innpulsa
 
 						case PreguntaEncuesta::getType('upload'):
 							$respuesta = '';
-							$key = "{$usuario->codigo_usuario}_{$question->codigo_pregunta_encuesta}";
+							$key = "{$usuario->codigo_usuario_encuesta}_{$question->codigo_pregunta_encuesta}";
 							$answer = isset($answers[$key]) ? $answers[$key] : '';
 							if($answer instanceof RespuestaEncuesta){
 								$respuesta = $answer->texto_respuesta_encuesta;
@@ -1016,7 +1018,7 @@ class Innpulsa
 								foreach ($matriz["{$question->codigo_pregunta_encuesta}_x"] as $choice) {
 								   foreach ($matriz["{$question->codigo_pregunta_encuesta}_y"] as $choicey) {
 										$respuesta = '';
-										$key = "{$usuario->codigo_usuario}_{$question->codigo_pregunta_encuesta}_x{$choice->codigo_opcion_encuesta}_y{$choicey->codigo_opcion_encuesta}";
+										$key = "{$usuario->codigo_usuario_encuesta}_{$question->codigo_pregunta_encuesta}_x{$choice->codigo_opcion_encuesta}_y{$choicey->codigo_opcion_encuesta}";
 										$answer = isset($answers[$key]) ? $answers[$key] : '';
 										if($answer instanceof RespuestaEncuesta){
 											$respuesta = $answer->texto_respuesta_encuesta;
