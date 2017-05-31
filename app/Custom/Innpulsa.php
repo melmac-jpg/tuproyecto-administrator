@@ -962,7 +962,7 @@ class Innpulsa
 							}
 							// Tipo Sector interes
 							if($question->tipo_campo_pregunta == TipoCampoPregunta::getTypeQuestion('ciiu')) {
-								$respuesta = isset($sectors[$answer->texto_respuesta_encuesta]) ? $sectors[$answer->texto_respuesta_encuesta] : '';
+								$respuesta = ($answer instanceof RespuestaEncuesta && isset($sectors[$answer->texto_respuesta_encuesta])) ? $sectors[$answer->texto_respuesta_encuesta] : '';
 							}
 							// Tipo nivel educación
 							if($question->tipo_campo_pregunta == TipoCampoPregunta::getTypeQuestion('level_study')) {
