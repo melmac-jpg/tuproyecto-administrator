@@ -319,8 +319,6 @@ class MonitoreoController extends Controller
 		$query->where('registro_convocatoria.codigo_convocatoria', '=', 113);
 		$query->orderBy('fecha_registro_convocatoria','asc');
 		$query->orderBy('hora_registro_convocatoria','asc');
-
-		$query->where('registro_convocatoria.codigo_registro_convocatoria', '=', 319);
 		$data = $query->get();
 
 		// Reto ll
