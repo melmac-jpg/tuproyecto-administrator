@@ -225,7 +225,8 @@ class MonitoreoController extends Controller
 											WHEN (
 												(SELECT COALESCE(r1260.texto_respuesta_encuesta::double precision, 0)
 													FROM core.respuesta_encuesta as r1260
-													WHERE r1260.codigo_usuario = respuesta_encuesta.codigo_usuario and r1260.codigo_pregunta_encuesta = 1260
+													WHERE r1260.codigo_usuario_encuesta = respuesta_encuesta.codigo_usuario_encuesta
+													AND r1260.codigo_pregunta_encuesta = 1260
 												) >= 300000
 											)
 										THEN 7.5 ELSE -7.5 END)
@@ -236,7 +237,7 @@ class MonitoreoController extends Controller
 						FROM core.respuesta_encuesta
 						INNER JOIN core.pregunta_encuesta ON respuesta_encuesta.codigo_pregunta_encuesta = pregunta_encuesta.codigo_pregunta_encuesta
 						WHERE pregunta_encuesta.codigo_encuesta = 49 AND respuesta_encuesta.codigo_estado = 8
-						AND respuesta_encuesta.codigo_usuario = rfu_reto12.codigo_usuario
+						AND respuesta_encuesta.codigo_usuario_encuesta = registro_convocatoria.codigo_usuario_encuesta
 						AND pregunta_encuesta.codigo_pregunta_encuesta IN (1395, 1252, 1253, 1248) )
 
 					) AS scoring
