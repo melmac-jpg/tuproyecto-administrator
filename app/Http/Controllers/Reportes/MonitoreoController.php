@@ -177,9 +177,8 @@ class MonitoreoController extends Controller
 		$query->select('registro_convocatoria.numero_registro_convocatoria', 'rfu_reto2.codigo_registro_fase_usuario as crfu_reto2', 'rfu_reto2.valor_asignacion_rfu as llaves_de_acceso', 'fecha_registro_convocatoria', 'ue.nombre_usuario as nombre_proyecto', 'uo.nombre_usuario','persona.genero_persona',
 		DB::raw("(CASE uo.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '') ELSE uo.nombre_usuario END) as apellido_persona"), 'uo.identificacion_usuario', 'uo.telefono_usuario', 'uo.movil_usuario', 'uo.correo_electronico',
 		DB::raw("trim(initcap(nombre_ciudad)) as ciudad"),
-		DB::raw("trim(COALESCE(initcap(distrito_ciudad), '')) as departamento"), 'uo.direccion_usuario', 'categoria_proyecto.nombre_categoria_proyecto',
-		'usuario_encuesta.puntaje_total_encuesta',
-		'resultado_evaluacion_emprendimiento.puntaje_total_eval_emprendi',
+		DB::raw("trim(COALESCE(initcap(distrito_ciudad), '')) as departamento"), 'uo.direccion_usuario', 'categoria_proyecto.nombre_categoria_proyecto', 'usuario_encuesta.puntaje_total_encuesta', 'resultado_evaluacion_emprendimiento.puntaje_total_eval_emprendi',
+		DB::raw("0 as average_differential"),
 		DB::raw("
 		(
 			SELECT ROUND(SUM( ( t.evaluacion + t.scoring ) / 2 ), 2)
@@ -191,7 +190,7 @@ class MonitoreoController extends Controller
 						FROM core.respuesta_encuesta
 						INNER JOIN core.pregunta_encuesta ON respuesta_encuesta.codigo_pregunta_encuesta = pregunta_encuesta.codigo_pregunta_encuesta
 						WHERE pregunta_encuesta.codigo_encuesta = 49
-						AND respuesta_encuesta.codigo_usuario = rfu_reto12.codigo_usuario
+						AND respuesta_encuesta.codigo_usuario_encuesta = registro_convocatoria.codigo_usuario_encuesta
 						AND pregunta_encuesta.codigo_pregunta_encuesta in (1245, 1249, 1246, 1247)
 						AND respuesta_encuesta.codigo_estado = 8
 					) AS scoring
@@ -199,11 +198,11 @@ class MonitoreoController extends Controller
 					FROM core.item_evaluacion_emprendimiento
 					LEFT JOIN core.evaluacion_item_emprendimiento ON evaluacion_item_emprendimiento.codigo_item_evaluacion = item_evaluacion_emprendimiento.codigo_item_evaluacion
 					LEFT JOIN core.resultado_evaluacion_emprendimiento ON resultado_evaluacion_emprendimiento.codigo_resultado_evaluacion = evaluacion_item_emprendimiento.codigo_resultado_evaluacion
+                    LEFT JOIN core.asignacion_jurado ON resultado_evaluacion_emprendimiento.codigo_asignacion_jurado = asignacion_jurado.codigo_asignacion_jurado
 
 					WHERE
-					item_evaluacion_emprendimiento.codigo_evaluacion_emprendimiento = 9
-					AND codigo_grupo_item_eval = 1
-					AND (resultado_evaluacion_emprendimiento.seg_codigo_usuario = rfu_reto12.codigo_usuario OR resultado_evaluacion_emprendimiento.seg_codigo_usuario IS NULL)
+					item_evaluacion_emprendimiento.codigo_evaluacion_emprendimiento = 9 AND codigo_grupo_item_eval = 1
+					AND (asignacion_jurado.codigo_registro_fase_usuario = rfu_reto12.codigo_registro_fase_usuario OR asignacion_jurado.codigo_registro_fase_usuario IS NULL)
 
 					GROUP BY codigo_grupo_item_eval
 					ORDER BY codigo_grupo_item_eval
@@ -245,11 +244,11 @@ class MonitoreoController extends Controller
 					FROM core.item_evaluacion_emprendimiento
 					LEFT JOIN core.evaluacion_item_emprendimiento ON evaluacion_item_emprendimiento.codigo_item_evaluacion = item_evaluacion_emprendimiento.codigo_item_evaluacion
 					LEFT JOIN core.resultado_evaluacion_emprendimiento ON resultado_evaluacion_emprendimiento.codigo_resultado_evaluacion = evaluacion_item_emprendimiento.codigo_resultado_evaluacion
+                    LEFT JOIN core.asignacion_jurado ON resultado_evaluacion_emprendimiento.codigo_asignacion_jurado = asignacion_jurado.codigo_asignacion_jurado
 
 					WHERE
-					item_evaluacion_emprendimiento.codigo_evaluacion_emprendimiento = 9
-					AND codigo_grupo_item_eval = 2
-					AND (resultado_evaluacion_emprendimiento.seg_codigo_usuario = rfu_reto12.codigo_usuario OR resultado_evaluacion_emprendimiento.seg_codigo_usuario IS NULL)
+					item_evaluacion_emprendimiento.codigo_evaluacion_emprendimiento = 9 AND codigo_grupo_item_eval = 2
+					AND (asignacion_jurado.codigo_registro_fase_usuario = rfu_reto12.codigo_registro_fase_usuario OR asignacion_jurado.codigo_registro_fase_usuario IS NULL)
 
 					GROUP BY codigo_grupo_item_eval
 					ORDER BY codigo_grupo_item_eval
@@ -260,13 +259,13 @@ class MonitoreoController extends Controller
 				FROM core.respuesta_encuesta
 				INNER JOIN core.pregunta_encuesta ON respuesta_encuesta.codigo_pregunta_encuesta = pregunta_encuesta.codigo_pregunta_encuesta
 				WHERE pregunta_encuesta.codigo_encuesta = 49 AND respuesta_encuesta.codigo_estado = 8
-				AND respuesta_encuesta.codigo_usuario = rfu_reto12.codigo_usuario
+				AND respuesta_encuesta.codigo_usuario_encuesta = registro_convocatoria.codigo_usuario_encuesta
 				AND pregunta_encuesta.codigo_pregunta_encuesta IN (1254, 1395, 1256) ) as validation_commercial"),
 		DB::raw("( SELECT SUM(puntaje_respuesta_encuesta)
 				FROM core.respuesta_encuesta
 				INNER JOIN core.pregunta_encuesta ON respuesta_encuesta.codigo_pregunta_encuesta = pregunta_encuesta.codigo_pregunta_encuesta
 				WHERE pregunta_encuesta.codigo_encuesta = 49 AND respuesta_encuesta.codigo_estado = 8
-				AND respuesta_encuesta.codigo_usuario = rfu_reto12.codigo_usuario
+				AND respuesta_encuesta.codigo_usuario_encuesta = registro_convocatoria.codigo_usuario_encuesta
 				AND pregunta_encuesta.codigo_pregunta_encuesta IN (1250, 1251) ) as average_work_team"),
 		'resultado_evaluacion_emprendimiento.comentario_resultado_evaluacion',
 		DB::raw("(CASE uev.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN uev.nombre_usuario || ' ' || COALESCE(puev.primer_apellido_persona, '') || ' ' || COALESCE(puev.segundo_apellido_persona, '') ELSE uev.nombre_usuario END) as nombre_evaluador"),
@@ -320,15 +319,16 @@ class MonitoreoController extends Controller
 		$query->where('registro_convocatoria.codigo_convocatoria', '=', 113);
 		$query->orderBy('fecha_registro_convocatoria','asc');
 		$query->orderBy('hora_registro_convocatoria','asc');
+
+		$query->where('registro_convocatoria.codigo_registro_convocatoria', '=', 319);
 		$data = $query->get();
 
 		// Reto ll
 		$query = AsignacionJurado::query();
-		$query->select('asignacion_jurado.fecha_evaluacion_jurado', 'arfu_reto2.codigo_registro_fase_usuario',
-		DB::raw("(CASE uaj.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN uaj.nombre_usuario || ' ' || COALESCE(paj.primer_apellido_persona, '') || ' ' || COALESCE(paj.segundo_apellido_persona, '') ELSE uaj.nombre_usuario END) as nombre_jurado"));
+		$query->select('asignacion_jurado.fecha_evaluacion_jurado', 'arfu_reto2.codigo_registro_fase_usuario', DB::raw("(CASE uaj.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN uaj.nombre_usuario || ' ' || COALESCE(paj.primer_apellido_persona, '') || ' ' || COALESCE(paj.segundo_apellido_persona, '') ELSE uaj.nombre_usuario END) as nombre_jurado"));
 		$query->join('core.registro_fase_usuario as arfu_reto2', function($join) {
-			$join->on('asignacion_jurado.codigo_registro_fase_usuario', '=', 'arfu_reto2.codigo_registro_fase_usuario')
-				->where('arfu_reto2.codigo_fase', '=', 137);
+			$join->on('asignacion_jurado.codigo_registro_fase_usuario', '=', 'arfu_reto2.codigo_registro_fase_usuario');
+			$join->where('arfu_reto2.codigo_fase', '=', 137);
 		});
 
 		$query->join('seguridad.usuario as uaj', 'asignacion_jurado.codigo_usuario', '=', 'uaj.codigo_usuario');
