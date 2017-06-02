@@ -14,18 +14,18 @@
 						<div class="row">
 							<div class="col-md-4 col-md-offset-4 form-group">
 								<label>Título</label>
-								<input type="text" name="article_title" id="article_title" class="form-control">
+								<input type="text" name="nombre_contenido" id="nombre_contenido" class="form-control">
 							</div>
 						</div>
 						<div class="col-md-7 col-md-offset-5">
-							<button type="submit" class="btn btn-default btn-sm">Buscar</button>
-							<button type="button" class="btn btn-default btn-sm btn-clear-filter">Limpiar</button>
+							<button type="submit" class="btn btn-default btn-search">Buscar</button>
+							<button type="button" class="btn btn-default btn-clear">Limpiar</button>
 						</div>
 					{!! Form::close() !!}
 				</div>
 				<br/>
 
-				<!-- start projects -->
+				<!-- start articles -->
 				<div class="table-responsive">
 					<table id="article-table" class="table table-striped table-bordered" data-page-length="15">
 						<thead>
@@ -38,7 +38,7 @@
 						</tbody>
 					</table>
 				</div>
-				<!-- end projects -->
+				<!-- end articles -->
 			</div>
 		</div>
 	</div>

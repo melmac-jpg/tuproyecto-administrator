@@ -12,8 +12,8 @@ app || (app = {});
     app.ArticleView = Backbone.View.extend({
         el: '#articles-content',
         events: {
-            'click .btn-search': 'search',
-            'click .btn-clear': 'clear',
+            'submit #form-article-filter': 'search',
+            'click .btn-clear': 'clear'
         },
         parameters: {
             dataFilter: {}
@@ -35,7 +35,7 @@ app || (app = {});
             // references to elements
             this.$articlesTable = this.$('#article-table');
 
-            this.getArticle = this.$('#article_title');
+            this.$formFilter = this.$('#form-article-filter');
 
             // get references to views
             this.referenceViews();
@@ -57,32 +57,41 @@ app || (app = {});
                 ajax: {
                     url: window.Misc.urlFull( Route.route('contenido.index') ),
                     data: function( data ) {
-                        data.nombre_contenido = _this.getArticle.val();
+                        data.nombre_contenido = _this.$formFilter.find('#nombre_contenido').val();
                     }
                 },
                 columns: [
-                    { data: 'nombre_contenido',   name: 'nombre_contenido' },
+                    { data: 'nombre_contenido',   name: 'nombre_contenido' }
                 ],
                 order: [
                     [ 0, 'asc' ]
                 ],
                 columnDefs: [
+                    {
+                        targets: 0,
+                        width: '10%',
+                        render: function ( data, type, full, row ) {
+                            return '<a href="' + window.Misc.urlFull( Route.route('contenido.show', {contenido: full.codigo_contenido }) )  + '" title="Ver contenido">'+full.nombre_contenido+'</a>';
+                        }
+                    }
                 ],
                 fnRowCallback: function( row, data ) {
                 }
             });
+
         },
 
         search: function(e) {
             e.preventDefault();
-
             this.gridArticles.ajax.reload();
         },
 
         clear: function(e) {
             e.preventDefault();
 
-            this.getArticle.val('');
+            // reset inputs
+            this.$formFilter.find(':input').not(':button, :submit, :reset, :hidden, :checkbox, :radio').val('');
+            this.$formFilter[0].reset();
             this.gridArticles.ajax.reload();
         }
 

@@ -54,7 +54,16 @@ class ContenidoController extends Controller
      */
     public function show($id)
     {
-        //
+		if(!$id || !is_numeric($id)) {
+            abort(403);
+        }
+
+		$content = Contenido::find($id);
+		if(!$content instanceof Contenido){
+			abort(404);
+		}
+
+		return response()->json($content);
     }
 
     /**

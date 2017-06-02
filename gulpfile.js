@@ -14,7 +14,8 @@ var elixir = require('laravel-elixir'),
 
 var paths = {
 	'bootstrap': './resources/assets/libs/bootstrap-sass/assets/',
-	'gentelella': './resources/assets/libs/gentelella/'
+	'gentelella': './resources/assets/libs/gentelella/',
+	'modules': './node_modules/'
 }
 
 elixir(function(mix) {
@@ -98,7 +99,9 @@ elixir(function(mix) {
 			paths.gentelella + 'vendors/jquery.inputmask/dist/min/jquery.inputmask.bundle.min.js',
 			paths.gentelella + 'vendors/dropzone/dist/dropzone.js',
 			'../libs/fine-uploader/dist/jquery.fine-uploader.js',
-			'../libs/wnumb/wNumb.js'
+			'../libs/wnumb/wNumb.js',
+			paths.modules + 'react/dist/react.js',
+			paths.modules + 'react/dist/react-with-addons.js'
 		], 'public/js/vendor.js')
 		.scripts([
 			'helpers/misc.js',

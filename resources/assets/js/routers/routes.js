@@ -16,7 +16,8 @@ app || (app = {});
             'convocatoria/:convocatoria(?*queryString)': 'getProgram',
             'convocatoria/fase/documentador/:documentador': 'getDocumenter',
             'convocatoria/fase/compromiso/:compromiso': 'getCommitment',
-            'contenido(/)': 'getArticle',
+            'contenido(/)': 'getArticleMain',
+            'contenido:article': 'getArticle',
             'evaluacion(/)': 'getEvaluationMain',
             'evaluacion/asignacion': 'getAssignmentMain',
             'evaluacion/asignacion/:asignacion': 'getAssignment',
@@ -165,21 +166,26 @@ app || (app = {});
             this.programModel.fetch();
         },
 
+
+        /**
+        * get articles detail
+        */
+        getArticleMain: function (articles) {
+            this.article.render();
+        },
+
         /**
         * get articles for institution
         */
         getArticle : function() {
 
-            if ( this.articleView instanceof Backbone.View ){
-                this.articleView.stopListening();
-                this.articleView.undelegateEvents();
-            }
-
-            this.articleView = new app.ArticleView( {collection:this.article} );
-
-            // Render list program
-            this.articleView.render();
-            this.articleView.trigger('getdata');
+            // Render list article
+            this.ArticleDetailView = new app.ArticleDetailView({
+                parameters: {
+                    codigo_contenido: articles
+                }
+            });
+            this.ArticleDetailView.render();
         },
 
         /**

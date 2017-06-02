@@ -35,36 +35,18 @@ class Contenido extends Model
 	public static function getArticles()
    	{
 		$query = Contenido::query();
-		$query->select('codigo_contenido','nombre_contenido');
-		$query->where('codigo_institucion', '=', session('institution')->codigo_institucion);
+		$query->select('contenido.codigo_contenido','nombre_contenido');
+		$query->join('core.contenido_institucion', function($join){
+			$join->on('contenido.codigo_contenido', '=', 'contenido_institucion.codigo_contenido')
+				->where('contenido_institucion.codigo_institucion', '=', session('institution')->codigo_institucion)
+				->where('contenido_institucion.codigo_estado', '=', Estado::getState('active'));
+		});
 
 		if(Input::has('nombre_contenido')){
 			$query->whereRaw("nombre_contenido ilike '%".trim(Input::get('nombre_contenido'))."%'");
 		}
 
 		return Datatables::of($query)
-			->addColumn('codigo_contenido', function ($data) {
-				return $data->codigo_contenido;
-			})
 		->make(true);
-   	}
-
-	/**
-	 * Build Article.
-	 */
-   	public static function buildArticle($article)
-   	{
-		$object = new \stdClass();
-
-		$object->codigo_contenido = TuProyecto::encryptSrcParams([$article->codigo_contenido]);
-		$object->nombre_contenido = $article->nombre_contenido;
-		// $object->codigo_tipo_contenido = $article->codigo_tipo_contenido;
-		$object->url_contenido = $article->url_contenido;
-		// $object->texto_contenido = $article->texto_contenido;
-		$object->fecha_contenido = $article->fecha_contenido;
-		// $object->url_tipo_contenido = $article->categoria->url_tipo_contenido;
-		// $object->nombre_tipo_contenido = $article->categoria->nombre_tipo_contenido;;
-
-		return $object;
    	}
 }

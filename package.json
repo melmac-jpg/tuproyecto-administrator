@@ -6,6 +6,9 @@
   },
   "dependencies": {
     "bourbon": "^4.3.4",
-    "laravel-elixir": "^4.0.0"
+    "laravel-elixir": "^4.0.0",
+    "pulse-editor": "^1.0.0",
+    "react": "^15.5.4",
+    "react-dom": "^15.5.4"
   }
 }
