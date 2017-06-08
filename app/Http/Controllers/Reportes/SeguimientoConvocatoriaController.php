@@ -67,8 +67,11 @@ class SeguimientoConvocatoriaController extends Controller
 
 			$query = $survey->questions();
 			$query->select('pregunta_encuesta.*', 'pregunta.cor_codigo_pregunta_encuesta as pregunta_padre', 'pregunta.codigo_opcion_encuesta');
-			$query->leftJoin('core.subpregunta_encuesta as pregunta', 'pregunta_encuesta.codigo_pregunta_encuesta', '=', 'pregunta.codigo_pregunta_encuesta');
 			$query->leftJoin('core.grupo_pregunta_encuesta', 'pregunta_encuesta.codigo_grupo_pregunta_encuesta', '=', 'grupo_pregunta_encuesta.codigo_grupo_pregunta_encuesta');
+			$query->leftJoin(DB::raw('(SELECT * FROM core.subpregunta_encuesta ORDER BY codigo_version_encuesta DESC LIMIT 1) AS pregunta'), function($join)
+	        {
+            	$join->on('pregunta_encuesta.codigo_pregunta_encuesta', '=', 'pregunta.codigo_pregunta_encuesta');
+	        });
 			$query->where('pregunta_encuesta.codigo_estado', Estado::getState('active'));
 			$query->where('pregunta_encuesta.visibilidad_pregunta_encuesta', true);
 			$query->orderBy('grupo_pregunta_encuesta.pagina_grupo_pregunta', 'asc');
