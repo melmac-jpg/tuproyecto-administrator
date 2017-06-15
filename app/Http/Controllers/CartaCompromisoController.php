@@ -135,8 +135,8 @@ class CartaCompromisoController extends Controller
                 $commitmentPurchase->nombre_representante_legal = $request->nombre_representante_legal;
                 $commitmentPurchase->apellidos_representante_legal = $request->apellidos_representante_legal;
                 $commitmentPurchase->identificacion_rep_legal = $request->identificacion_rep_legal;
-                $commitmentPurchase->ciudad_expedicion_id_rep_legal = $request->ciudad_expedicion_id_rep_legal;
-                $commitmentPurchase->ciudad_empresa = $request->ciudad_empresa;
+                $commitmentPurchase->codigo_ciudad = $request->ciudad_expedicion_id_rep_legal;
+                $commitmentPurchase->cor_codigo_ciudad = $request->ciudad_empresa;
                 $commitmentPurchase->nit_empresa = $request->nit_empresa;
                 $commitmentPurchase->save();
 
