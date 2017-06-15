@@ -34,6 +34,8 @@ class Adjunto extends Model
 
 				// Dynamic bucket
 				$bucket = 'static.tuproyecto.com';
+				dd($s3->doesBucketExist($bucket));
+
 				if(!$s3->doesBucketExist($bucket)) {
 				    $s3->createBucket(['Bucket' => $bucket]);
 				}
