@@ -28,7 +28,7 @@ class CartaCompromisoCompra extends Model
 	{
 		$query = RegistroFaseUsuario::query();
 		$query->select('registro_fase_usuario.codigo_registro_fase_usuario','registro_fase_usuario.codigo_usuario','fase.codigo_evaluacion_emprendimiento', 'nombre_usuario', 'convocatoria.codigo_convocatoria','observaciones_registro_fase_usuario',
-			'nombre_representante_legal', 'apellidos_representante_legal', 'identificacion_rep_legal', 'ciudad_expedicion_id_rep_legal', 'ciudad_empresa', 'nit_empresa', 'codigo_carta_compormiso_compra', 'carta_compormiso_compra.codigo_estado', 'identificacion_usuario', 'codigo_clase_emprendimiento'
+			'nombre_representante_legal', 'apellidos_representante_legal', 'identificacion_rep_legal', 'codigo_ciudad', 'cor_codigo_ciudad', 'nit_empresa', 'codigo_carta_compormiso_compra', 'carta_compormiso_compra.codigo_estado', 'identificacion_usuario', 'codigo_clase_emprendimiento'
 		);
 		$query->join('core.fase', 'fase.codigo_fase', '=', 'registro_fase_usuario.codigo_fase');
 		$query->join('seguridad.usuario', 'registro_fase_usuario.codigo_usuario', '=', 'usuario.codigo_usuario');
@@ -91,8 +91,8 @@ class CartaCompromisoCompra extends Model
 		$object->nombre_representante_legal = $partcipant->nombre_representante_legal;
 		$object->apellidos_representante_legal = $partcipant->apellidos_representante_legal;
 		$object->identificacion_rep_legal = $partcipant->identificacion_rep_legal;
-		$object->ciudad_expedicion_id_rep_legal = $partcipant->ciudad_expedicion_id_rep_legal;
-		$object->ciudad_empresa = $partcipant->ciudad_empresa;
+		$object->ciudad_expedicion_id_rep_legal = $partcipant->codigo_ciudad;
+		$object->ciudad_empresa = $partcipant->cor_codigo_ciudad;
 		$object->nit_empresa = $partcipant->nit_empresa;
 		$object->codigo_carta_compormiso_compra = $partcipant->codigo_carta_compormiso_compra;
 		$object->codigo_estado = $partcipant->codigo_estado;
