@@ -68,7 +68,9 @@ class AcuerdoCompraController extends Controller
         if(!$purchaseAgreement instanceof AcuerdoCompra) {
             abort(404);
         }
-
+        
+        $acuerdo = AcuerdoCompra::getPurchaseAgreement($purchaseAgreement->codigo_acuerdo_compra);
+        // dd($acuerdo->codigo_compra);
         if ($request->ajax()) {
             return response()->json(AcuerdoCompra::buildPurchaseAgreement(AcuerdoCompra::getPurchaseAgreement($purchaseAgreement->codigo_acuerdo_compra)));
         }
