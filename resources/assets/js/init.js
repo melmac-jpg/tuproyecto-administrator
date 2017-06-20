@@ -231,6 +231,9 @@ var app = app || {};
 
             // validate with parsleyjs
             if( _.has($.fn, 'parsley') ) {
+                // excluded and include fields for validation
+                window.Parsley.options['excluded'] = 'input[type=button], input[type=submit], input[type=reset]';
+                window.Parsley.options['inputs'] = 'input, textarea, select, input[type=hidden], :hidden';
 
                 $.listen('parsley:field:validate', function(event) {
                     var $parentForm = event.$element.closest('form');

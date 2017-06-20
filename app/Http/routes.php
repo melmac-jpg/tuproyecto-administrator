@@ -71,7 +71,7 @@ Route::group(['middleware' => 'auth'], function()
 	Route::resource('evaluacion', 'EvaluacionEmprendimientoController', ['only' => ['index', 'show']]);
 
 	Route::resource('encuesta', 'EncuestaController', ['only' => ['index', 'show']]);
-	Route::resource('contenido', 'ContenidoController', ['only' => ['index', 'create', 'store', 'show']]);
+	Route::resource('contenido', 'ContenidoController', ['only' => ['index', 'create', 'store', 'show', 'edit', 'update']]);
 	Route::resource('categoriaproducto', 'CategoriaProductoController', ['only' => ['index']]);
 	Route::resource('resultadoevaluacion', 'ResultadoEvaluacionController', ['only' => ['index']]);
 
@@ -81,6 +81,7 @@ Route::group(['middleware' => 'auth'], function()
 	Route::group(['prefix' => 'file'], function()
 	{
 		Route::post('temp', ['as' => 'file.temp', 'uses' => 'FileController@temp']);
+		Route::post('crop', ['as' => 'file.crop', 'uses' => 'FileController@crop']);
 	});
 
 	/*

@@ -236,3 +236,8 @@ ul.list-info-editing {
 		}
 	}
 }
+
+input.parsley-success, select.parsley-success, textarea.parsley-success {
+    background-color: $white;
+    border: 1px solid $iron;
+}

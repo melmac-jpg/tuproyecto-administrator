@@ -12,10 +12,12 @@
         "maatwebsite/excel": "~2.1.0",
         "dompdf/dompdf": "~0.6.1",
         "barryvdh/laravel-dompdf": "0.6.*",
+		"intervention/image": "^2.3",
         "laravelcollective/html": "5.1.*",
         "zizaco/entrust": "5.2.x-dev",
         "guzzlehttp/guzzle": "~5.3|~6.0",
-        "yajra/laravel-datatables-oracle": "^6.8"
+        "yajra/laravel-datatables-oracle": "^6.8",
+        "graham-campbell/markdown": "^7.1"
     },
     "require-dev": {
         "fzaninotto/faker": "~1.4",

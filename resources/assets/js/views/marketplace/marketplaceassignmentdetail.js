@@ -51,11 +51,6 @@ app || (app = {});
                 return _this;
             });
 
-            // Events Listener
-            // this.listenTo( this.model, 'change', this.render );
-            // this.listenTo( this.model, 'request', this.loadSpinner );
-            // this.listenTo( this.model, 'sync', this.responseServer );
-
             // Events listener custom
             this.on( 'beforeRender', this.beforeRender );
             this.on( 'afterRender', this.afterRender );
@@ -66,21 +61,11 @@ app || (app = {});
         */
         render: function() {
 
-            // var attributes = this.model.toJSON();
-            // attributes.dataFilter = this.parameters['dataFilter'];
-            // this.$el.html( this.template(attributes) );
-
             // Initialize attributes
             this.$wrapperAssignments = this.$('#wrapper-assignment-members');
             this.$formAssignment = this.$('#form-assignment-marketplace-member');
             this.$fldEmail = this.$('#email');
 
-            // overwrite model id attribute
-            // if( this.model.changed.codigo_usuario !== undefined ) {
-            //     // Overwrite id attribute of the model
-            //     this.model.idAttribute = 'codigo_usuario';
-            //     this.model.set({'codigo_usuario': this.model.get('codigo_usuario')},{'silent':true});
-            // }
             this.referenceViews();
         },
 
@@ -157,7 +142,7 @@ app || (app = {});
 
             // validate email exits
             $.when( this.onValidateEmail() ).done(function (resp) {
-                // var data = {};
+
                 var data = window.Misc.formToJson(e.target);
                 data['codigo_usuario'] = resp.codigo_usuario;
 

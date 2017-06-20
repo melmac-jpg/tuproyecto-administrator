@@ -1,11 +1,19 @@
 // Table of content
 // a. overwrite varibles bootstrap
+// b. media queries customize
 // 1. Colors
 
 // ===============================
 // a. overwrite varibles bootstrap
 // ===============================
 
+// ===============================
+// b. media queries customize
+// ===============================
+$screen-sm-up : "(min-width: 768px)" !default;
+$screen-lg-only : "(min-width: 992px) and (max-width: 1200px)" !default;
+$screen-xlg-only : "(min-width: 1201px) and (max-width: 1440px)" !default;
+$screen-xlg-up : "(min-width: 1201px)" !default;
 // ================================
 // 1. Colors
 // ================================
@@ -34,8 +42,43 @@ $black       : #000000;
 
 $primary-color: #5A738E;
 $secondary-color: #3FC1A5;
+$tertiary-color: #3199D3;
 
 // base colors
 // -----------
-
+$light-yellow: #FBD57F !default;
+$lighter-blue: #EEF3F6 !default;
+$light-blue: #EEF3F6 !default;
+$water-blue: #D6E3E5 !default;
+$light-purple-blue: #646F93 !default;
+$sky-blue: $tertiary-color !default;
+$purple-blue: #2A3670 !default;
+$deep-blue: #0E1332 !default;
+$gray-base: #8E8E8E !default;
+$gray-light: scale_color($gray-base, $lightness: 35%) !default;
+$gray-dark: scale_color($gray-base, $lightness: -35%) !default;
+$gray-lighter-alt: scale_color($gray-light, $lightness: 35%) !default;
+$gray-lighter: #FBFBFB !default;
+$gray-light-alt: #F7F7F7 !default;
+$gray-cloud: #F2F2F2 !default;
+$gray-rain: #EDEDED !default;
+$gray-concrete: #E5E5E5 !default;
 $color-main-wrap-alt : #615e5d !default;
+
+// ==========
+// 2. Fonts
+// ==========
+$font-family-sanfrancisco: "San Francisco", "Helvetica Neue", Helvetica, Roboto, Arial, sans-serif !default;
+$font-family-frutiger: Frutiger, "Helvetica Neue", Helvetica, Roboto, Arial, sans-serif !default;
+$font-family-frutiger-roman: 'Frutiger Roman' !default;
+$font-family-crimsontext: 'Crimson Text', serif;
+$icon-css-prefix: "icon" !default;
+$social-css-prefix: "social" !default;
+$icon-fontsize-base: 14px !default;
+$facebook-logotype: "f" !default;
+$twitter-logo: "M" !default;
+$youtube-logo: "w" !default;
+
+$text-small: 13px !default;
+$text-medium: 15px !default;
+$text-large: 17px !default;

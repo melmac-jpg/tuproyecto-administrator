@@ -10,12 +10,12 @@ app || (app = {});
 (function ($, window, document, undefined) {
 
     app.ArticleDetailView = Backbone.View.extend({
-        el: '#marketplace-voucher-content',
-        template: _.template( ($('#marketplace-voucher-tpl').html() || '') ),
+        el: '#articles-content',
         events: {
+            'submit #form-article': 'addArticle'
         },
         parameters: {
-            codigo_compra: null
+            codigo_contenido: null
         },
 
         /**
@@ -30,12 +30,6 @@ app || (app = {});
 
             //Init Attribute
             // this.voucherList = new app.PurchasesList();
-            // this.configAlert = {
-            //     'wrapper': '#main-wrap',
-            //     'closeTime': 15000,
-            //     'speedOpen': 500,
-            //     'speedClose': 500
-            // };
 
             var _this = this;
             this.render = _.wrap(this.render, function(render) {
@@ -49,6 +43,10 @@ app || (app = {});
                 return _this;
             });
 
+            // Events Listener
+            this.listenTo( this.model, 'change', this.render );
+            this.listenTo( this.model, 'sync', this.responseServer );
+
             // Events listener custom
             this.on( 'beforeRender', this.beforeRender );
             this.on( 'afterRender', this.afterRender );
@@ -60,8 +58,6 @@ app || (app = {});
         render: function() {
 
             // Initialize attributes
-            // this.$wrapperVouchers = this.$('#wrapper-voucher-detail');
-
             this.referenceViews();
         },
 
@@ -86,8 +82,6 @@ app || (app = {});
         ready: function () {
             var _this = this;
 
-            // reload plugins
-
             // input mask
             this.$(":input").inputmask();
         },
@@ -96,23 +90,14 @@ app || (app = {});
         * reference to views
         */
         referenceViews: function () {
-            // instance of member assignment view
-            // this.voucherListView = new app.MarketplaceVoucherListView({
-            //     el: this.$wrapperVouchers,
-            //     collection: this.voucherList,
-            //     parameters: {
-            //         codigo_compra: this.parameters['codigo_compra']
-            //     }
-            // });
-            // this.voucherListView.render();
-            // this.voucherList.fetch({data: {voucher : this.parameters['codigo_detalle_voucher']},reset:true});
+            //
         },
 
         /**
         * Load spinner on the request
         */
         loadSpinner: function () {
-             window.Misc.setSpinner( this.$el );
+            window.Misc.setSpinner( this.$el );
         },
 
         /**
@@ -124,6 +109,14 @@ app || (app = {});
                 'wrap': this.$el,
                 'direct': true
             });
+        },
+
+        addArticle: function (e) {
+            e.preventDefault();
+
+            var data = window.Misc.formToJson( e.target )
+            data.codigo_contenido = this.model.get('codigo_contenido');
+            this.model.save( data, {patch: true, wait: true} );
         }
    });
 

@@ -5,39 +5,48 @@
 	<div class="col-xs-12">
 		<div class="x_panel">
 			<div class="x_title">
-				<h2>Contenido <small>Lsita</small></h2>
+				<h2>Contenido <small>Lista</small></h2>
 				<div class="clearfix"></div>
 			</div>
 			<div class="x_content">
-				<div class="well">
+				<div id="content-form-article-filter" class="well">
 					{!! Form::open(array('route' => null,'id' => 'form-article-filter', 'class' =>'form-horizontal')) !!}
 						<div class="row">
-							<div class="col-md-4 col-md-offset-4 form-group">
+							<div class="col-md-4 col-md-offset-4">
 								<label>Título</label>
 								<input type="text" name="nombre_contenido" id="nombre_contenido" class="form-control">
 							</div>
 						</div>
+						<br>
 						<div class="col-md-7 col-md-offset-5">
-							<button type="submit" class="btn btn-default btn-search">Buscar</button>
-							<button type="button" class="btn btn-default btn-clear">Limpiar</button>
+							<button type="button" class="btn btn-default btn-search">Buscar</button>
+							<button type="button" class="btn btn-default clean-filters">Limpiar</button>
+							<a href="{{ route('contenido.create') }}" class="btn btn-success btn-create">Crear</a>
 						</div>
 					{!! Form::close() !!}
 				</div>
 				<br/>
 
 				<!-- start articles -->
-				<div class="table-responsive">
-					<table id="article-table" class="table table-striped table-bordered" data-page-length="15">
-						<thead>
-							<tr>
-								<th>Título</th>
-							</tr>
-						</thead>
-						<tbody >
-							<!-- Render view  -->
-						</tbody>
-					</table>
-				</div>
+
+				<div id="article-list">
+					<ul id="list-content" class="list-unstyled msg_list">
+						{{-- Render article list --}}
+					</ul>
+                </div>
+				<ul class="inline-list-grid no-bullet align-center">
+					<li>
+						<div class="wrap-result-count">
+							{{-- Render browse result count template --}}
+						</div>
+					</li>
+					<li>
+						<div class="wrap-pagination">
+							{{-- Render Pagination--}}
+						</div>
+					</li>
+				</ul>
+
 				<!-- end articles -->
 			</div>
 		</div>

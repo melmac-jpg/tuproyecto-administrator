@@ -6,6 +6,8 @@
   },
   "dependencies": {
     "bourbon": "^4.3.4",
+    "image-uploader-crop": "0.0.1",
+    "jquery": "^3.2.1",
     "laravel-elixir": "^4.0.0",
     "pulse-editor": "^1.0.0",
     "react": "^15.5.4",

@@ -9,6 +9,8 @@
     "underscore": "~1.8.3",
     "backbone.paginator": "~2.0.5",
     "wnumb": "^1.1.0",
-    "fine-uploader": "^5.13.0"
+    "fine-uploader": "^5.13.0",
+    "image-uploader-crop": "^0.1.0",
+    "jcrop": "~0.9.12"
   }
 }
