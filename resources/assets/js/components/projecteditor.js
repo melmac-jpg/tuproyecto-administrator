@@ -48,18 +48,27 @@ class ProjectEditor extends Component {
             converters: [
                 { //block elements
                     filter: ['div'],
-                    replacement: function(innerHTML, node) {
-                        let nodeName = node.nodeName.toLowerCase();
-                        Misc.htmlEntities(innerHeight, nodeName);
+                    replacement: function (innerHTML, node) {
                         return innerHTML + '\n';
                     }
                 },
                 { //line elements
                     filter: ['span'],
-                    replacement: function(innerHTML, node) {
-                        let nodeName = node.nodeName.toLowerCase();
-                        Misc.htmlEntities(innerHeight, nodeName);
+                    replacement: function (innerHTML, node) {
                         return innerHTML;
+                    }
+                },
+                {
+                    filter: function (node) {
+                        return node.nodeName === 'IFRAME' && node.getAttribute('src').search(/youtube|youtu\.be/gi) !== -1;
+                    },
+                    replacement: function (innerHTML, node) {
+                        var mdVideo = '';
+                        if( node.getAttribute('src').search(/youtube|youtu\.be/gi) !== -1 ) {
+                            mdVideo = '@[youtube]('+ Misc.convertVideoEmbed( node.getAttribute('src'), node.getAttribute('src').match(/youtube|youtu\.be/gi)[0] ) +')';
+                        }
+                        console.log( mdVideo );
+                        return mdVideo +'\n'+ innerHTML;
                     }
                 }
             ]
