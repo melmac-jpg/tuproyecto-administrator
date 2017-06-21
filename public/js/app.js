@@ -4971,6 +4971,13 @@ app || (app = {});
 							'wrap': $uploaderImg,
 							'direct': false
 						});
+
+                        if(res.success){
+                            window.Misc.showAlertBox({
+                                text: 'La imagen ha sido cargada correctamente, por favor recortela antes de enviar el formulario!!',
+                                type: 'info'
+                            });
+                        }
 					},
 					onCropping: function (jcrop_img) {
 						window.Misc.setSpinner( this.$element.find('.iuc__content-image-to-crop') );
@@ -5006,6 +5013,7 @@ app || (app = {});
 							if( resp.success ){
 								_this.model.set('imagen_contenido', resp.file_path);
                                 _this.$('[name="imagen_contenido"]').val(resp.file_path);
+                                window.Misc.showAlertBox( confCrop );
 							}else{
 								window.Misc.showAlertBox( confCrop );
 							}

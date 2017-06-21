@@ -13072,8 +13072,8 @@ input.parsley-success, select.parsley-success, textarea.parsley-success {
   font-weight: 200;
   color: #3199D3; }
   .qq-upload-btn-picture.qq-upload-button-hover {
-    background: transparent !important;
-    text-decoration: underline !important; }
+    background: transparent;
+    text-decoration: underline; }
 
 .navbar {
   background: #EDEDED; }

@@ -69,7 +69,7 @@
 									<div id="wrap-article-uploader-tocrop" class="content-area-crop-image">
 										<div class="__fx-main-content">
 											<div class="__fx-column">
-												<h5>Ajustar la imagen:</h5>
+												<h5 class="green">Ajustar la imagen:</h5>
 												<div class="clearfix">
 													<p class="pull-left">Arrastra el cuadrado para cambiar la posición y el tamaño.</p>
 													<div id="uploader-article-image" class="uploader-article-img iuc__image-uploader">
@@ -82,7 +82,7 @@
 											</div>
 
 											<div class="__fx-column" style="width:50%">
-												<h5>Vista previa:</h5>
+												<h5 class="green">Vista previa:</h5>
 												<p class="">Tamaño real de la imagen (770px X 460px)</p>
 												<div id="preview-article-img" class="iuc__content-image-preview" style="max-width:100%">
 													<img id="article-preview-tocrop" src="" class="" />

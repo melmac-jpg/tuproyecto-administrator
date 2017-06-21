@@ -55976,9 +55976,9 @@ var FormatOptions = [
 				// outerImage: settings.imgSet
 			});
 
-			this.jcrop_img.setSelect( [settings.ix, settings.iy, settings.dimSelect[0], settings.dimSelect[1]] );
-
 			this.settings.previewImg.attr('src', settings.imgSet);
+
+			this.jcrop_img.setSelect( [settings.ix, settings.iy, settings.dimSelect[0], settings.dimSelect[1]] );
 
 			//run callback
 			if (typeof callback == 'function') {
