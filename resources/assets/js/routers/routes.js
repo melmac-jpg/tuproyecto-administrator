@@ -201,7 +201,11 @@ app || (app = {});
             });
             this.ArticleCreateEditView.render();
 
-            ReactDOM.render(React.createElement(ProjectEditor, {content: this.articleModel, formCreate: this.ArticleCreateEditView.$formCreate, nameField: "texto_contenido"}, null), document.getElementById('article-project-editor'));
+            ReactDOM.render(React.createElement(ProjectEditor, {
+                content: this.articleModel,
+                formCreate: this.ArticleCreateEditView.$formCreate,
+                nameField: "texto_contenido"
+            }, null), document.getElementById('article-project-editor'));
         },
 
         /**
