@@ -98,7 +98,7 @@
 						</div>
 						<div class="row">
 							<div class="col-md-12 form-group">
-								<label>Texto</label>
+								<label>Contenido</label>
 								<section id="article-project-editor">
 									{{-- Render component pulse-editor --}}
 									<input type="hidden" name="texto_contenido" value="{{ (isset($content)) ? $content->texto_contenido : '' }}" required>

@@ -53,7 +53,11 @@ elixir(function(mix) {
 			paths.gentelella + 'build/css/custom.css',
 			'../libs/fine-uploader/dist/fine-uploader-new.css',
 			'../libs/jcrop/css/jquery.Jcrop.css',
-			'../libs/image-uploader-crop/src/image-uploader-crop.css'
+			'../libs/image-uploader-crop/src/image-uploader-crop.css',
+			paths.modules + 'codemirror/lib/codemirror.css',
+			paths.modules + 'codemirror/theme/monokai.css',
+			paths.modules + 'froala-editor/css/froala_editor.pkgd.css',
+			paths.modules + 'froala-editor/css/froala_style.css'
 		]);
 
 		// Minify javascript
@@ -106,8 +110,9 @@ elixir(function(mix) {
 			'../libs/jcrop/js/jquery.Jcrop.js',
 			'../libs/image-uploader-crop/src/image-uploader-crop.js',
 			'../libs/jQuery.dotdotdot/src/jquery.dotdotdot.js',
-			paths.modules + 'react/dist/react.js',
-			paths.modules + 'react-dom/dist/react-dom.js'
+			paths.modules + 'codemirror/lib/codemirror.js',
+			paths.modules + 'froala-editor/js/froala_editor.pkgd.min.js',
+			paths.modules + 'froala-editor/js/languages/es.js'
 		], 'public/js/vendor.js')
 		.scripts([
 			'helpers/misc.js',
@@ -126,7 +131,6 @@ elixir(function(mix) {
 		// Cache busting
 		// -------------
 		mix.version(['css/all.css', 'css/app.css', 'js/app.js', 'js/vendor.js', 'js/component.js']);
-
 
 		// Copy files
 		// ----------

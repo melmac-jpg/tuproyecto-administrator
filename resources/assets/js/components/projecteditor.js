@@ -1,126 +1,98 @@
-import React, { Component } from 'react'
-import toMarkdown from 'to-markdown'
-import { Editor, ButtonBar, ButtonGroup, Field, Preview, EmojiBar } from 'pulse-editor'
-import jQuery from 'jquery/dist/jquery'
-import Misc from '../helpers/misc.js'
-// import Expand from './expand'
-import {
-  Base,
-  Bold,
-  Italic,
-  Underline,
-  Code,
-  Link,
-  Image,
-  OrderedList,
-  UnorderedList,
-  Quote,
-  Heading,
-  Youtube,
-} from 'pulse-editor/buttons'
+import React, { Component } from 'react';
+import PropTypes from 'prop-types';
+import FroalaEditor from 'react-froala-wysiwyg';
+import FroalaEditorView from 'react-froala-wysiwyg/FroalaEditorView';
+import Backbone from '../../libs/backbone/backbone';
+import Misc from '../helpers/misc.js';
 
-class ProjectEditor extends Component {
+class ProjectEditor extends React.Component {
+
     constructor(props) {
         super(props);
 
         // initialize attributes
         let data = Misc.formToJson( props.formCreate );
+        this.defaultValue = props.content.get(props.nameField) || data[props.nameField] || '';
+
+        // set default states
+        this.state = {
+            value: ''
+        };
 
         // events handler
-        this.setRef = this.setRef.bind(this);
-        props.content.on('change:texto_contenido', this.writeValue, this );
-
-        this.state = {
-            value: data.texto_contenido
-        }
+        this.handleModelChange = this.handleModelChange.bind(this);
+        props.content.on(`change:${props.nameField}`, this.writeValue, this);
     }
 
     componentDidMount() {
-        this.props.content.set('texto_contenido', this.state.value);
+        this.props.content.set(this.props.nameField, this.defaultValue);
     }
 
     componentWillUnmount() {
-        this.props.content.off('change', null, this );
+        this.props.content.off(`change`, this.writeValue, this);
     }
 
+    /**
+    * @param content
+    * @param value
+    * write value for state
+    */
     writeValue(content, value) {
-        this.editor.writeValue({ target: { value: toMarkdown(value, {
-            converters: [
-                { //block elements
-                    filter: ['div'],
-                    replacement: function(innerHTML, node) {
-                        let nodeName = node.nodeName.toLowerCase();
-                        Misc.htmlEntities(innerHeight, nodeName);
-                        return innerHTML + '\n';
-                    }
-                },
-                { //line elements
-                    filter: ['span'],
-                    replacement: function(innerHTML, node) {
-                        let nodeName = node.nodeName.toLowerCase();
-                        Misc.htmlEntities(innerHeight, nodeName);
-                        return innerHTML;
-                    }
-                }
-            ]
-        }) } });
+        this.setState({value: value});
     }
 
-    handleChange({ selected, selection, markdown, html, native }) {
-        //
-    }
-
-    handleDrop(event) {
-        //
-    }
-
-    handleSubmit(event) {
-        //
-    }
-
-    setRef(editor) {
-        this.editor = editor;
+    /**
+    * @param model
+    * handler when editor model change
+    */
+    handleModelChange(model) {
+        this.setState({value: model});
     }
 
     render() {
+        let config = {
+            placeholderText: '¡Edita tu contenido aquí!',
+            language: 'es',
+            toolbarButtons: ['bold', 'italic', 'underline', 'strikeThrough', 'subscript', 'superscript', '|', 'paragraphStyle', 'paragraphFormat', 'align', 'formatOL', 'formatUL', 'outdent', 'indent', 'quote', '-', 'insertLink', 'insertImage', 'insertVideo', 'insertTable', '|', 'emoticons', 'specialCharacters', 'insertHR', 'selectAll', 'clearFormatting', '|', 'spellChecker', 'help', 'html', '|', 'undo', 'redo', 'fullscreen'],
+            charCounterCount: true,
+            events: {
+                'froalaEditor.initialized': (e, editor) => {
+                    //
+                }
+            }
+        };
         return (
-            <main>
-                <Editor
-                name="main-editor"
-                defaultValue={this.state.value}
-                onChange={this.handleChange}
-                onDrop={this.handleDrop}
-                editorRef={this.setRef}
-                >
-                    <ButtonBar>
-                        <ButtonGroup>
-                            <Bold><i className='fa fa-bold' aria-hidden='true' /></Bold>
-                            <Italic><i className='fa fa-italic' aria-hidden='true' /></Italic>
-                            <Underline><i className='fa fa-underline' aria-hidden='true' /></Underline>
-                        </ButtonGroup>
-                        <ButtonGroup>
-                            <Code><span><i className='fa fa-code' aria-hidden='true' /> Insert code</span></Code>
-                            <Link><span><i className='fa fa-link' aria-hidden='true' /> Link</span></Link>
-                            <Image><span><i className='fa fa-image' aria-hidden='true' /> Image</span></Image>
-                        </ButtonGroup>
-                        <ButtonGroup>
-                            <OrderedList><i className='fa fa-list-ol' aria-hidden='true' /></OrderedList>
-                            <UnorderedList><i className='fa fa-list-ul' aria-hidden='true' /></UnorderedList>
-                            <Quote><i className='fa fa-quote-left' aria-hidden='true' /></Quote>
-                            <Heading><i className='fa fa-header' aria-hidden='true' /></Heading>
-                            <Youtube><i className='fa fa-youtube-play' aria-hidden='true' /></Youtube>
-                        </ButtonGroup>
-
-                    </ButtonBar>
-                    <div className='PulseEditor-content'>
-                        <Field required name={this.props.nameField} style={{ height: '30px' }} />
-                        <Preview />
-                    </div>
-                    <EmojiBar />
-                </Editor>
-            </main>
-        )
+            <div className="row">
+                <div className="col-md-6">
+                    <FroalaEditor
+                        name={this.props.nameField}
+                        tag="textarea"
+                        config={config}
+                        model={this.state.value}
+                        onModelChange={this.handleModelChange}
+                    />
+                </div>
+                <div className="col-md-6">
+                    <FroalaEditorView
+                        model={this.state.value}
+                        defaultValue={this.state.value}
+                    />
+                </div>
+            </div>
+        );
     }
 }
+
+ProjectEditor.propTypes = {
+    formCreate: PropTypes.any.isRequired,
+    content: PropTypes.object.isRequired,
+    nameField: PropTypes.string.isRequired
+};
+
+ProjectEditor.defaultProps = {
+    formCreate: '',
+    content: {},
+    nameField: ''
+};
 
 export default ProjectEditor

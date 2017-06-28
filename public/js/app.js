@@ -860,7 +860,6 @@
         * convierte por el momento links de youtube a url embed
         * @param { String } url video
         * @return { String } url video embed
-        *
         */
         ,   convertVideoEmbed: function( urlVideo, type ) {
                 urlVideo = this.trim(urlVideo);
@@ -898,6 +897,31 @@
                             'videoid': '',
                             'default': 'embed/',
                             'watch': 'watch?v='
+                        };
+
+                        urlVideo = urlVideo.replace( patt, typeEmbed[type] );
+                    },
+                    'youtu.be' : function (type) {
+                        patt = /^http[s]?:\/\/youtu\.be\/([\w]+)/gi;
+
+                        switch( type.toLowerCase() ) {
+                            case 'videoid':
+                                patt = /^(http[s]?:\/\/youtu\.be\/)/gi;
+                            break;
+
+                            case 'embed':
+                                patt || (patt = patt);
+                            break;
+
+                            default: patt = ''; break;
+                        }
+
+                        var typeEmbed = {
+                            'embed': 'https://www.youtube.com/embed/$1',
+                            'swfobject': 'https://www.youtube.com/v/$1',
+                            'videoid': '',
+                            'default': 'https://www.youtube.com/embed/$1',
+                            'watch': 'https://www.youtube.com/watch?v=$1'
                         };
 
                         urlVideo = urlVideo.replace( patt, typeEmbed[type] );
@@ -13628,7 +13652,11 @@ app || (app = {});
             });
             this.ArticleCreateEditView.render();
 
-            ReactDOM.render(React.createElement(ProjectEditor, {content: this.articleModel, formCreate: this.ArticleCreateEditView.$formCreate, nameField: "texto_contenido"}, null), document.getElementById('article-project-editor'));
+            ReactDOM.render(React.createElement(ProjectEditor, {
+                content: this.articleModel,
+                formCreate: this.ArticleCreateEditView.$formCreate,
+                nameField: "texto_contenido"
+            }, null), document.getElementById('article-project-editor'));
         },
 
         /**
