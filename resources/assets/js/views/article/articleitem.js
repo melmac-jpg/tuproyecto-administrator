@@ -40,6 +40,7 @@ app || (app = {});
         render: function () {
             var attributes = this.model.toJSON();
             this.$el.html( this.template(attributes) );
+            console.log(this.model);
             return this;
         },
 
@@ -123,6 +124,7 @@ app || (app = {});
                                 if( resp.success !== undefined ){
                                     if( resp.success ){
                                         window.Misc.showAlertBox( _.extend({title:resp.message}, _this.configAlert) );
+
                                     }else{
                                         window.Misc.showAlertBox( _.extend({title:resp.errors}, _this.configAlert) );
                                     }
