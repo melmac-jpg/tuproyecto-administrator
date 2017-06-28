@@ -1,6 +1,6 @@
 /**
-* Class ArticleListView of Backbone View
-* @author TuProyecto || Desarrollador : @xindykatalina
+* Class ArticleListView extends of Backbone View
+* @author TuProyecto || Desarrollador : @dortegon
 * @link http://TuProyecto.com
 */
 
@@ -10,85 +10,76 @@ app || (app = {});
 (function ($, window, document, undefined) {
 
     app.ArticleListView = Backbone.View.extend({
-
         el: '#articles-content',
-        template: _.template( ($('#list-article-tpl').html() || '') ),
+        templateResultCount: _.template( ($('#browse-result-count-tpl').html() || '') ),
         events: {
-            'click .data-filter': 'onFilterArticles',
-            'click .data-clean': 'onFilterClean',
-            'click .data-create': 'onCreateArticle'
+            //
         },
         parameters: {
-            dataFilter: {}
+			dataFilter: {}
         },
 
         /**
         * Constructor Method
         */
-        initialize : function(opts){
+        initialize: function (opts) {
+            var _this = this;
 
             // extends parameters
-            if( opts !== undefined && _.isObject(opts.parameters) )
-                this.parameters = $.extend({},this.parameters, opts.parameters);
+            if( opts !== undefined && _.isObject(opts.parameters) ){
 
-            //Init Attributes
-            this.$spinnerPosts = $('<div>').attr('id','spinner-load-posts');
+                this.parameters = _.extend({}, this.parameters, opts.parameters);
+            }
 
-            this.articleCreateView = new app.ArticleCreateView({ model:this.model }); 
+            // initialize reference to elements
+            this.$formFilter = this.$('#form-article-filter');
+            this.$postsWrap = this.$('#list-content');
+            this.$wrapPagination = this.$('.wrap-pagination');
+            this.$blockFiltersMenu = this.$('#content-form-article-filter');
+
+			// set paginations
+			this.$wrapPagination.each(function(index, el) {
+
+				var pagination = new app.Paginator({
+					className: 'right pagination tablet-text-right',
+					collection: _this.collection,
+					parameters: {
+						'nameForm': '#form-filters-marketplace',
+						'data': _this.parameters.dataFilter
+					}
+				});
+				$(el).html( pagination.render().el );
+
+			}.bind(this));
+
+    		this.pageOld = this.collection.state.currentPage;
+
+            var _this = this;
+			// set block filter
+			this.$blockFiltersMenu.each(function(index, el) {
+				var blockFilterMenu = new app.FilterData({
+					el: el,
+					collection: _this.collection,
+					parameters: {
+						'nameForm': _this.$formFilter,
+						'callBackFilter': function (newDataFilter) {
+
+							// navigate to route
+							app.AppRouter.navigate( Route.route('contenido.index', newDataFilter), {trigger: false, replace: true} );
+                            _this.getFirstData(newDataFilter, true)
+						},
+						'dataFilter': _.extend({}, _this.parameters.dataFilter)
+					}
+				});
+			});
 
             // Events Listeners
-			this.listenTo( this.collection, 'change', this.render );
-            this.listenTo( this.collection, 'add', this.addOne );
-            this.listenTo( this.collection, 'reset', this.addAll );
-            this.listenTo( this.collection, 'request', this.loadSpinner);
-            this.listenTo( this.collection, 'sync', this.responseServer);
+			this.listenTo( this.collection, 'reset', this.render );
+			this.listenTo( this.collection, 'add', this.addOne );
+			this.listenTo( this.collection, 'reset', this.addAll );
+			this.listenTo( this.collection, 'request', this.loadSpinner);
+			this.listenTo( this.collection, 'sync', this.responseServer);
             this.on('getdata', this.getFirstData);
-        },
-
-        /*
-        * Render View Element
-        */
-        render: function(){
-
-            var attributes = {},
-                _this = this;
-
-            attributes.dataFilter = this.parameters['dataFilter'];
-
-            this.$el.html( this.template(attributes) );
-
-            // initialize reference
-            this.$wrapPagination = this.$('.wrap-pagination');
-            this.$postsWrap = this.$('#browse-list-article');
-            this.$formFilters = this.$('#form-articles-filter');
-            this.$noResults = this.$('.no-results-filter');
-
-            // set paginations
-            this.$wrapPagination.each(function(index, el) {
-                var pagination = new app.Paginator({
-                    className: 'right pagination inner-title-section',
-                    collection: _this.collection,
-                    parameters: {
-                    	'nameForm': '#form-articles-filter',
-                        data: _this.parameters.dataFilter
-                    }
-                });
-                $(el).html( pagination.render().el );
-            });
-        },
-
-        /**
-        * on clean filter articles
-
-        */
-        onFilterClean: function (e) {
-            e.preventDefault();
-            
-            this.$formFilters[0].reset();
-            this.$formFilters.find('[class*=choice-select]')
-                      .select2("val", "");
-            var dataFilter = {};
-            this.getFirstData(dataFilter, replace = true);   
         },
 
         /**
@@ -107,84 +98,92 @@ app || (app = {});
                 _.extend( this.parameters.dataFilter, dataFilter );
             }
 
-            this.collection.getFirstPage( {reset:true, data:_.clone(this.parameters.dataFilter)} ); 
+            this.collection.getFirstPage( {reset:true, data:_.clone(this.parameters.dataFilter)} );
             this.pageOld = this.collection.state.currentPage;
         },
 
         /**
-        * Render view comment by model
-        * @param Object articleModel Model instance
-        */
-        addOne: function (articleModel) {
+		* Render view comment by model
+		* @param Object marketPlaceModel Model instance
+		*/
+		addOne: function (articleModel) {
 
-           var view = new app.ArticleItemView({
-                model: articleModel,
-                attributes: this.dataFilter
-            });
+		   var view = new app.ArticleItemView({
+				model: articleModel,
+				parameters: {
+					dataFilter: this.parameters.dataFilter
+				}
+			});
 
-            this.$postsWrap.find('tbody').append( view.render().el );
-        },
+			this.$postsWrap.append( view.render().el );
+		},
 
-        /**
-        * Render all view Calls of the collection
-        */
-        addAll: function () {
-            this.$postsWrap.find('tbody').html('');
-            this.collection.forEach( this.addOne, this );
-        },
-
-        /**
-        * Load spinner on the request
-        */
-        loadSpinner: function ( target, xhr, opts ) {
-
-            if( Backbone.Collection.prototype.isPrototypeOf(target) ){
-                this.$spinnerPosts.appendTo( this.$postsWrap.find('tbody') );
-                window.Misc.setSpinner( this.$spinnerPosts );
-            }
-        },
+		/**
+		* Render all view Marketplace of the collection
+		*/
+		addAll: function () {
+			this.$postsWrap.html('');
+			this.collection.forEach( this.addOne, this );
+		},
 
         /**
-        * response of the server
-        */
-        responseServer: function ( target, resp, opts ) {
+		* Load spinner on the request
+		*/
+		loadSpinner: function ( target, xhr, opts ) {
 
-            if( target instanceof Backbone.Collection && !target.length ){
-                this.$noResults.fadeIn('fast');
-            }else {
-                this.$noResults.css('display', 'none');
-            }
-
-            window.Misc.removeSpinner({
-                'wrap': this.$el,
-                'direct': false,
-                'callback': (function ($elSpinner) {
-                    return function () {
-                        $elSpinner.remove();
-                    };
-                })(this.$spinnerPosts)
-            });
-
-            window.Misc.removeSpinner({'wrap': this.$postsWrap})
-        },
+			window.Misc.setSpinner( this.$postsWrap );
+		},
 
         /**
-        * on filter articles
-        */
-        onFilterArticles: function (e) {
-            e.preventDefault();
+		* response of the server
+		*/
+		responseServer: function ( target, resp, opts ) {
+			// if( target instanceof Backbone.Collection && !target.length ) {
+			// 	this.$noResults.fadeIn('fast');
+			// }else {
+			// 	this.$noResults.css('display', 'none');
+			// }
 
-            var dataFilter = window.Misc.formToJson(this.$formFilters);
-            this.getFirstData(dataFilter);
-        },
+			window.Misc.removeSpinner({
+				'wrap': this.$el,
+				'direct': false
+			});
 
-        /**
-        * on create article
-        */
-        onCreateArticle: function (e) {
-            e.preventDefault();
-            this.articleCreateView.render();
-        }
-   });
+			window.Misc.removeSpinner({'wrap': this.$postsWrap})
+
+			// set result count
+			this.resultCount(this.collection.state);
+		},
+
+		/**
+		* set result count
+		* @param Object states
+		*/
+		resultCount: function (states) {
+
+			if( !(this.collection instanceof Backbone.PageableCollection) )
+				return;
+
+			var fromResult = this.collection.state.currentPage <= this.collection.state.firstPage ? 1 : (this.collection.state.currentPage * this.collection.state.pageSize) + 1,
+				toResult = (this.collection.state.firstPage ? this.collection.state.currentPage : this.collection.state.currentPage + 1) * this.collection.state.pageSize;
+
+			this.$('.wrap-result-count').html(this.templateResultCount({
+				'from': fromResult,
+				'to': toResult > this.collection.state.totalRecords ? this.collection.state.totalRecords : toResult,
+				'totalRecords': this.collection.state.totalRecords
+			}));
+		},
+
+		/**
+		* change order by
+		*/
+		onOrdering: function (e) {
+			var orderBy = $(e.target).find('option:selected').val();
+			// filter new data
+			this.trigger('getdata', {
+				orderBy: orderBy
+			});
+		}
+    });
 
 })(jQuery, this, this.document);

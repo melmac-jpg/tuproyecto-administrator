@@ -1,6 +1,6 @@
 /**
-* Class ArticleItemView extend of Backbone View
-* @author TuProyecto || Desarrollador : @krobing
+* Class ArticleItemView extends of Backbone View
+* @author TuProyecto || Desarrollador : @dortegon
 * @link http://TuProyecto.com
 */
 
@@ -10,35 +10,68 @@ app || (app = {});
 (function ($, window, document, undefined) {
 
     app.ArticleItemView = Backbone.View.extend({
-
-        tagName: 'tr',
-        template: _.template( ($('#item-article-list-tpl').html() || '') ),
+        template: _.template( ($('#content-list-tpl').html() || '') ),
         events: {
-        	// 
+            //
+        },
+        parameters: {
+            dataFilter: {}
         },
 
         /**
         * Constructor Method
         */
-        initialize: function(){
+        initialize: function (opts) {
+            // extends parameters
+            if( opts !== undefined && _.isObject(opts.parameters) ) {
 
-            //Init Attributes
+                this.parameters = _.extend({}, this.parameters, opts.parameters);
+            }
 
             // Events Listener
-            this.listenTo( this.model, "change", this.render );
+			this.listenTo( this.model, "change", this.render );
         },
 
         /*
         * Render View Element
         */
-        render: function(){
-        	
+        render: function () {
             var attributes = this.model.toJSON();
-
             this.$el.html( this.template(attributes) );
+            return this;
+        },
 
-            return this; 
-        }
+        /**
+        * reference to views
+        */
+        referenceViews: function () {
+
+        },
+
+        /**
+		* Render view comment by model
+		* @param Object articleModel Model instance
+		*/
+		addOne: function (articleModel) {
+
+		   var view = new app.ArticleListView({
+				model: articleModel,
+				parameters: {
+					dataFilter: this.parameters.dataFilter
+				}
+			});
+
+			this.$postsWrap.append( view.render().el );
+
+		},
+
+		/**
+		* Render all view Marketplace of the collection
+		*/
+		addAll: function () {
+			this.$postsWrap.html('');
+			this.collection.forEach( this.addOne, this );
+		}
     });
 
 })(jQuery, this, this.document);

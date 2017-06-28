@@ -1,24 +1,27 @@
-/**
- * Utilities for seg component
- *
- *
- */
-( function( $, window, document, undefined ){
+ /**
+  * Utilities for seg component
+  *
+  */
+ (function (factory) {
+ 	if (typeof define === 'function' && define.amd) {
+ 		// AMD. Register as an anonymous module.
+ 		define(['jquery', window, window.document], factory);
+ 	} else if (typeof module === 'object' && module.exports) {
+ 		// Node/CommonJS
+ 		if(window) {
+            exports = module.exports = factory(window.jQuery, window, window.document);
+ 		}else if(global) {
+            exports = module.exports = factory({}, this, this.document);
+ 		}else {
+            exports = module.exports = factory({}, this, {});
+        }
 
-    var Misc = function( a ){
-
-        // attributes or global vars here
-
-    }
-
-    Misc.prototype = {
-
-            /**
-            * Inializes the functions when DOM ready
-            */
-            initialize: function(){
-            }
-
+ 	} else {
+ 		// Browser globals
+ 		window.Misc = factory(jQuery, window, window.document);
+ 	}
+}(function( $, window, document, undefined ){
+    var Misc = {
             /**
              *  Serialize form into json format
              *
@@ -26,8 +29,7 @@
              *  @return { object } form into json
              *
              */
-        ,   formToJson: function( selector ){
-
+            formToJson: function( selector ){
                 var o = {}, a = [];
                 if( $.prototype.isPrototypeOf(selector) ){
                     a = selector.serializeArray();
@@ -1565,7 +1567,6 @@
         }
     };
 
-    window.Misc = new Misc();
-    window.Misc.initialize();
+    return Misc;
 
-})( jQuery, this, this.document );
+}));

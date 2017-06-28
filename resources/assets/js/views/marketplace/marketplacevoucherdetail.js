@@ -1,5 +1,5 @@
 /**
-* Class MarketplaceAssignmentDetailView extends of Backbone View
+* Class MarketplaceVoucherDetailView extends of Backbone View
 * @author TuProyecto || Desarrollador : @dortegon
 * @link http://TuProyecto.com
 */
@@ -96,7 +96,7 @@ app || (app = {});
         * reference to views
         */
         referenceViews: function () {
-            // instance of member assignment view
+            // instance of voucher view
             this.voucherListView = new app.MarketplaceVoucherListView({
                 el: this.$wrapperVouchers,
                 collection: this.voucherList,

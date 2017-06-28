@@ -7,14 +7,20 @@ use Illuminate\Http\Request;
 use App\Http\Requests;
 use App\Http\Controllers\Controller;
 
-use TuProyecto;
+use TuProyecto, Response, App, Lang, Log, Input, URL, File, Image;
 
-use Lang, Log, Input, URL, File, Image;
-
-// use App\Adjunto;
+use App\Models\Core\Adjunto;
 
 class FileController extends Controller
 {
+	/**
+     * Instantiate a new FileController instance.
+     */
+    public function __construct()
+    {
+       $this->middleware('auth');
+    }
+
     /**
      * Display a listing of the resource.
      *
@@ -43,7 +49,7 @@ class FileController extends Controller
      */
     public function store(Request $request)
     {
-        // 
+        //
     }
 
     /**
@@ -91,6 +97,70 @@ class FileController extends Controller
         //
     }
 
+	/**
+	 * Cropping resource.
+	 *
+	 * @return Response
+	 */
+	public function crop(Request $request)
+	{
+		if ($request->ajax()) {
+			try {
+				// Output file
+				$output_file_path = sprintf('%s/temp/%s', public_path(), rand().'.jpg');
+				$file_name = rand().'.jpg';
+
+				if(Input::has('file_name'))
+				{
+					switch (Input::get('crop_type')) {
+						case 'name':
+							// Local file
+							$input_file_path = sprintf('%s/temp/%s', public_path(), Input::get('file_name'));
+							if(!File::exists($input_file_path)) {
+								throw new \Exception('file crop is undefined');
+							}
+							// open file a image resource
+							$img = Image::make($input_file_path);
+							break;
+
+						case 'url':
+							// Remote Input
+							$input_file_path = sprintf('%s/temp/%s', public_path(), rand().'.'.Input::get('file_type'));
+							copy(Input::get('file_name'), $input_file_path);
+
+							// open file a image resource
+							$img = Image::make($input_file_path);
+							break;
+
+						default:
+							throw new \Exception('crop type is undefined');
+					}
+				}else{
+					throw new \Exception('file crop is undefined');
+				}
+
+				// crop image
+				$img->crop( intval(Input::get('w')), intval(Input::get('h')), intval(Input::get('x')), intval(Input::get('y')) );
+				if(Input::has('targ_w') && Input::has('targ_h')) {
+					// now you are able to resize the instance
+					$img->resize(Input::get('targ_w'), Input::get('targ_h'));
+				}
+				$img->save($output_file_path, 100);
+
+				// Upload File
+				$result = Adjunto::upload($output_file_path, $file_name, 'image');
+				if(is_object($result) && $result->success === true) {
+					return response()->json(['success' => true, 'message' => 'La imagen ha sido recortada correctamente!!', 'file_path' => $result->file_path]);
+				}
+			}catch (\Exception $e) {
+				Log::error($e->getMessage());
+				return response()->json(['success' => false, 'errors' => Lang::get('app.exception')]);
+			}
+		}
+    	App::abort(404);
+	}
+
+
     /**
      * Temporary resource.
      *
@@ -99,12 +169,11 @@ class FileController extends Controller
     public function temp(Request $request)
     {
         if ($request->ajax()) {
-            if ($request->hasFile('file'))
-            {
+            if ($request->hasFile('file')) {
                 try {
                     $destinationPath = public_path().'/temp';
 
-                    $file = Input::file('file');
+                    $file = $request->file('file');
                     $fileName = rand().'.'.$file->getClientOriginalExtension();
                     $mimeType = $file->getMimeType();
 
@@ -113,8 +182,9 @@ class FileController extends Controller
                     $file->move($destinationPath, $fileName);
                     $file_path = sprintf('%s/temp/%s', URL::to('/'), $fileName);
 
-                    return response()->json(['success' => true, 'file_name' => $fileName, 'file_path' => $file_path, 'file_type' => $mimeType,
-                        'file_width' => $width, 'file_height' => $height]);
+					return response()->json(['success' => true, 'file_name' => $fileName, 'file_path' => $file_path, 'file_type' => $mimeType,
+					    'file_width' => $width, 'file_height' => $height]);
+
                 } catch (\Exception $e) {
                     Log::error($e->getMessage());
                     return response()->json(['success' => false, 'errors' => Lang::get('app.exception')]);

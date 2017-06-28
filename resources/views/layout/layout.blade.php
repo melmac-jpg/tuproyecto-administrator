@@ -40,6 +40,8 @@
 		<script>window.document.platform = "{{ URL::to(session('institution')->url_institucion) }}";</script>
 		{{-- Libraries so: foundation, underscore, backbone, etc --}}
 		<script src="{{ elixir('js/vendor.js') }}"></script>
+		{{-- Components --}}
+		<script src="{{ elixir('js/component.js') }}"></script>
 		{{-- App --}}
 		<script src="{{ elixir('js/app.js') }}"></script>
 	</body>

@@ -1,5 +1,5 @@
 /**
-* Class ArticleView extend of Backbone Collection
+* Class ArticleList extend of Backbone Collection
 * @author TuProyecto || Desarrollador : @danielo
 * @link http://TuProyecto.com
 */
@@ -9,7 +9,7 @@ app || (app = {});
 
 (function (window, document, undefined) {
 
-    app.ArticleView = Backbone.PageableCollection.extend({
+    app.ArticleList = Backbone.PageableCollection.extend({
         mode: 'server',
         url: function() {
             return window.Misc.urlFull( Route.route('contenido.index') );
