@@ -284,7 +284,7 @@
 						<a href="<%= window.Misc.urlFull(Route.route('contenido.edit', {contenido: codigo_contenido}) ) %>" title="Editar contenido" class="btn btn-primary btn-xs primary">
 							<i class="glyphicon glyphicon-pencil"></i> Editar
 						</a>
-						<% if(nombre_estado === 'ACTIVO') { %>
+						<% if(nombre_estado == 'ACTIVO') { %>
 							<a href="" title="Inactivar contenido" class="btn btn-danger btn-xs danger">
 								<i class="glyphicon glyphicon-remove"></i> Inactivar
 							</a>
@@ -298,18 +298,7 @@
 					</div>
 				</div>
 			</div>
-			<!-- <div class="row">
-				<div class="col-xs-12"> -->
-				<!-- </div>
-			</div> -->
-			<!-- <div class="row">
-				<div class="col-xs-12">
-
-				</div>
-			</div> -->
 		</div>
-		<!-- <div id="tp_article-right-box">
-		</div> -->
 	</li>
 </script>
 

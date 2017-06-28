@@ -254,13 +254,13 @@ input.parsley-success, select.parsley-success, textarea.parsley-success {
 		vertical-align: middle;
 		float: none;
 
-		@media #{$screen-xs-up} {
-			display: inline;
-		}
-
-		@media #{$screen-sm-up} {
-			display: table-cell;
-		}
+		// @media #{$screen-xs-up} {
+		// 	display: inline;
+		// }
+		//
+		// @media #{$screen-sm-up} {
+		// 	display: table-cell;
+		// }
 	}
 
 	.wrap-pagination {
@@ -273,26 +273,26 @@ input.parsley-success, select.parsley-success, textarea.parsley-success {
 			@media #{$screen-xs-up} {
 				display: none;
 			}
-
-			@media #{$screen-sm-up} {
-				display: block;
-			}
+			//
+			// @media #{$screen-sm-up} {
+			// 	display: block;
+			// }
 		}
 
 		.next-page {
 			@media #{$screen-xs-up} {
 				display: none;
 			}
-
-			@media #{$screen-sm-up} {
-				display: block;
-			}
+			//
+			// @media #{$screen-sm-up} {
+			// 	display: block;
+			// }
 		}
 	}
 
-	@media #{$screen-xs-up} {
-		padding: 0;
-	}
+	// @media #{$screen-xs-up} {
+	// 	padding: 0;
+	// }
 }
 
 .bold-text {

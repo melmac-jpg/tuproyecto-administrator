@@ -144,21 +144,18 @@ class ContenidoController extends Controller
      */
     public function update(Request $request, $id)
     {
-		// dd($id);
 		if($request->ajax()){
 			$data = $request->all();
 
 			$content = Contenido::find($id);
 			if(!$content instanceof Contenido){
-				DB::rollback();
 				return response()->json(['success' => false, 'errors' => 'El código del contenido no se encuentra en el sistema ']);
 			}
 
 			$institutionContent = $content->institutions->where('codigo_institucion', session('institution')->codigo_institucion)->first();
 
 			if(!$institutionContent instanceof ContenidoInstitucion){
-				DB::rollback();
-				return response()->json(['success' => false, 'errors' => 'El contenido no se encuentra en el sistema ']);
+				return response()->json(['success' => false, 'errors' => 'El contenido no se encuentra en el sistema']);
 			}
 
 			if ($content->isValid($data)) {
