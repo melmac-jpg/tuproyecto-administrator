@@ -8,6 +8,10 @@ Homestead.yaml
 Homestead.json
 .env
 .idea
+*.sass-cache*
+*.log
+.DS_Store
+package-lock.json
 
 # Public
 /public/temp
