@@ -27,11 +27,11 @@ class AcuerdoCompra extends Model
 			'eseller.numero_contrato',
 			'useller.nombre_usuario as nombre_proveedor',
 			DB::raw("(CASE buyer.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN buyer.nombre_usuario || ' ' || COALESCE(pbuyer.primer_apellido_persona, '') || ' ' || COALESCE(pbuyer.segundo_apellido_persona, '') ELSE buyer.nombre_usuario END) as nombre_comprador"), 'acuerdo_compra.codigo_estado',
-			DB::raw("(CASE seller.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN seller.nombre_usuario || ' ' || COALESCE(pseller.primer_apellido_persona, '') || ' ' || COALESCE(pseller.segundo_apellido_persona, '') ELSE seller.nombre_usuario END) as nombre_vendedor"), 'acuerdo_compra.codigo_acuerdo_compra', 'fecha_acuerdo_aceptacion_compra', 'fecha_acuerdo_aprobacion_compra',			
+			DB::raw("(CASE seller.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN seller.nombre_usuario || ' ' || COALESCE(pseller.primer_apellido_persona, '') || ' ' || COALESCE(pseller.segundo_apellido_persona, '') ELSE seller.nombre_usuario END) as nombre_vendedor"), 'acuerdo_compra.codigo_acuerdo_compra', 'fecha_acuerdo_aceptacion_compra', 'fecha_acuerdo_aprobacion_compra',
 			'carta_compormiso_compra.nombre_empresa as comprador',
 			'carta_compormiso_compra.nombre_representante_legal as nombre_representante_legal_comprador',
 			'carta_compormiso_compra.apellidos_representante_legal as apellido_representante_legal_comprador',
-			'carta_compormiso_compra.identificacion_rep_legal as identificador_representante_legal_comprador',			
+			'carta_compormiso_compra.identificacion_rep_legal as identificador_representante_legal_comprador',
 			'carta_compormiso_compra.nit_empresa as nit_comprador',
 			'expedicion_id_rl.nombre_ciudad as ciudad_id_representante_legal_comprador',
 			'ciudad_empresa.nombre_ciudad as ciudad_comprador'
@@ -65,7 +65,7 @@ class AcuerdoCompra extends Model
 	* Build Purchase Agreement.
 	*/
    	public static function buildPurchaseAgreement($agreement)
-   	{   		
+   	{
 		$object = new \stdClass();
 		$object->codigo_acuerdo_compra = TuProyecto::encryptSrcParams([$agreement->codigo_acuerdo_compra]);
 		$object->numero_acuerdo_compra = $agreement->codigo_acuerdo_compra;
@@ -92,7 +92,7 @@ class AcuerdoCompra extends Model
 		$object->ciudad_comprador = $agreement->ciudad_comprador;
 		$object->nit_comprador = $agreement->nit_comprador;
 		$object->comprador = $agreement->comprador;
-		
+
 		// Get activitys agreement
 		$object->actividad_acuerdo = $agreement->activityAgreement()->where('codigo_estado', '=', Estado::getState('active'))->get();
 		// Get users agreement

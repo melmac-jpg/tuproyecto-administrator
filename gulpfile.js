@@ -105,6 +105,7 @@ elixir(function(mix) {
 			'../libs/wnumb/wNumb.js',
 			'../libs/jcrop/js/jquery.Jcrop.js',
 			'../libs/image-uploader-crop/src/image-uploader-crop.js',
+			'../libs/jQuery.dotdotdot/src/jquery.dotdotdot.js',
 			paths.modules + 'react/dist/react.js',
 			paths.modules + 'react-dom/dist/react-dom.js'
 		], 'public/js/vendor.js')

@@ -26,6 +26,10 @@ If you discover a security vulnerability within Laravel, please send an e-mail t
 
 The Laravel framework is open-sourced software licensed under the [MIT license](http://opensource.org/licenses/MIT)
 
+### Back-end
+
+Ejecutar desde la terminal (consola) en la ruta del proyecto **-- composer update --**.
+
 ### Front-end
 
 1. Image Uploader Crop:

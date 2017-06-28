@@ -33,7 +33,7 @@ app || (app = {});
 
             // initialize reference to elements
             this.$formFilter = this.$('#form-article-filter');
-            this.$postsWrap = this.$('#list-content');
+            this.$postsWrap = this.$('#list-content-article');
             this.$wrapPagination = this.$('.wrap-pagination');
             this.$blockFiltersMenu = this.$('#content-form-article-filter');
 
@@ -48,6 +48,7 @@ app || (app = {});
 						'data': _this.parameters.dataFilter
 					}
 				});
+
 				$(el).html( pagination.render().el );
 
 			}.bind(this));
@@ -103,6 +104,16 @@ app || (app = {});
         },
 
         /**
+		* fires libraries js and functions
+		*/
+        ready: function () {
+            if( typeof window.initComponent.configEllipsis == 'function' ){
+                window.initComponent.configEllipsis();
+            }
+        },
+
+
+        /**
 		* Render view comment by model
 		* @param Object marketPlaceModel Model instance
 		*/
@@ -116,6 +127,10 @@ app || (app = {});
 			});
 
 			this.$postsWrap.append( view.render().el );
+
+            if( (this.collection.indexOf(articleModel) + 1) >= this.collection.length ) {
+                this.ready();
+            }
 		},
 
 		/**
@@ -138,11 +153,6 @@ app || (app = {});
 		* response of the server
 		*/
 		responseServer: function ( target, resp, opts ) {
-			// if( target instanceof Backbone.Collection && !target.length ) {
-			// 	this.$noResults.fadeIn('fast');
-			// }else {
-			// 	this.$noResults.css('display', 'none');
-			// }
 
 			window.Misc.removeSpinner({
 				'wrap': this.$el,

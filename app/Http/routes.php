@@ -71,7 +71,11 @@ Route::group(['middleware' => 'auth'], function()
 	Route::resource('evaluacion', 'EvaluacionEmprendimientoController', ['only' => ['index', 'show']]);
 
 	Route::resource('encuesta', 'EncuestaController', ['only' => ['index', 'show']]);
-	Route::resource('contenido', 'ContenidoController', ['only' => ['index', 'create', 'store', 'show', 'edit', 'update']]);
+
+	/*
+	| Prefix content
+	*/
+	Route::resource('contenido', 'ContenidoController', ['except' => ['destroy']]);
 	Route::resource('categoriaproducto', 'CategoriaProductoController', ['only' => ['index']]);
 	Route::resource('resultadoevaluacion', 'ResultadoEvaluacionController', ['only' => ['index']]);
 

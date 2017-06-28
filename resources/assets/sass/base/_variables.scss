@@ -10,6 +10,7 @@
 // ===============================
 // b. media queries customize
 // ===============================
+$screen-xs-up : "(min-width: 320px)" !default;
 $screen-sm-up : "(min-width: 768px)" !default;
 $screen-lg-only : "(min-width: 992px) and (max-width: 1200px)" !default;
 $screen-xlg-only : "(min-width: 1201px) and (max-width: 1440px)" !default;
@@ -46,23 +47,10 @@ $tertiary-color: #3199D3;
 
 // base colors
 // -----------
-$light-yellow: #FBD57F !default;
-$lighter-blue: #EEF3F6 !default;
-$light-blue: #EEF3F6 !default;
-$water-blue: #D6E3E5 !default;
-$light-purple-blue: #646F93 !default;
+$primary-btn: #337AB7 !default;
+$danger-btn: #D9534F !default;
+$success-btn: #449D44 !default;
 $sky-blue: $tertiary-color !default;
-$purple-blue: #2A3670 !default;
-$deep-blue: #0E1332 !default;
-$gray-base: #8E8E8E !default;
-$gray-light: scale_color($gray-base, $lightness: 35%) !default;
-$gray-dark: scale_color($gray-base, $lightness: -35%) !default;
-$gray-lighter-alt: scale_color($gray-light, $lightness: 35%) !default;
-$gray-lighter: #FBFBFB !default;
-$gray-light-alt: #F7F7F7 !default;
-$gray-cloud: #F2F2F2 !default;
-$gray-rain: #EDEDED !default;
-$gray-concrete: #E5E5E5 !default;
 $color-main-wrap-alt : #615e5d !default;
 
 // ==========

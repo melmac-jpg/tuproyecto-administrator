@@ -17,41 +17,35 @@
 				<div class="well">
 					{!! Form::open(array('route' => null,'id' => 'form-article', 'class' =>'form-horizontal', 'data-parsley-validate'=>'')) !!}
 						<div class="row">
-							<div class="col-md-4 form-group">
+							<div class="col-md-4 col-sm-4 col-xs-12">
 								<label>Título</label>
 								<input type="text" name="nombre_contenido" id="nombre_contenido" class="form-control" value="{{ (isset($content)) ? $content->nombre_contenido : '' }}" required>
 							</div>
-							<div class="col-md-4 form-group">
-								<label>Resumen</label>
-								<input type="text" name="resumen_contenido" id="resumen_contenido" class="form-control" value="{{ (isset($content)) ? $content->resumen_contenido : '' }}" required>
-							</div>
-							<div class="col-md-4 form-group">
+							<div class="col-md-4 col-sm-4 col-xs-12">
 								<label>URL</label>
 								<input type="text" name="url_contenido" id="url_contenido" class="form-control" value="{{ (isset($content)) ? $content->url_contenido : '' }}" required>
 							</div>
-						</div>
-						<div class="row">
-							<div class="col-md-4 form-group">
+							<div class="col-md-4 col-sm-4 col-xs-12">
 								<label>Fuente</label>
 								<input type="text" name="fuente_contenido" id="fuente_contenido" class="form-control" value="{{ (isset($content)) ? $content->fuente_contenido : '' }}">
 							</div>
-							<div class="col-md-4 form-group">
+						</div>
+						<div class="row">
+							<div class="col-md-4 col-sm-4 col-xs-12">
 								<label>Landing</label>
 								<select type="text" name="landing_contenido" id="landing_contenido" class="form-control" required>
 									<option value="1" {{ (isset($content)) ? ($content->landing_contenido == 1) ? 'selected' : '' : '' }} >Si</option>
 									<option value="0" {{ (isset($content)) ? ($content->landing_contenido == 0) ? 'selected' : '' : 'selected' }} >No</option>
 								</select>
 							</div>
-							<div class="col-md-4 form-group">
+							<div class="col-md-4 col-sm-4 col-xs-12">
 								<label>Privacidad</label>
 								<select type="text" name="privacidad_contenido" id="privacidad_contenido" class="form-control" required>
 									<option value="1" {{ (isset($content)) ? ($content->privacidad_contenido == 1) ? 'selected' : '' : '' }} >Privado</option>
 									<option value="2" {{ (isset($content)) ? ($content->privacidad_contenido == 2) ? 'selected' : '' : 'selected' }} >Público</option>
 								</select>
 							</div>
-						</div>
-						<div class="row">
-							<div class="col-md-4 form-group">
+							<div class="col-md-4 col-sm-4 col-xs-12">
 								<label>Tipo contenido</label>
 								<select type="text" name="codigo_tipo_cont_institucion" id="codigo_tipo_cont_institucion" class="form-control" required>
 									<option value="">Seleccione...</option>
@@ -59,6 +53,12 @@
 											<option value="{{ $contentType->codigo_tipo_cont_institucion }}" {{  isset($content) ? $content->codigo_tipo_cont_institucion == $contentType->codigo_tipo_cont_institucion ? 'selected' : '' : '' }}>{{ $contentType->nombre_tipo_contenido }}</option>
 										@endforeach
 								</select>
+							</div>
+						</div>
+						<div class="row">
+							<div class="col-md-12 col-xs-12">
+								<label>Resumen</label>
+								<textarea name="resumen_contenido" id="resumen_contenido" class="form-control" value="{{ (isset($content)) ? $content->resumen_contenido : '' }}" required>{{ (isset($content)) ? $content->resumen_contenido : '' }}</textarea>
 							</div>
 						</div>
 						<div class="row">
@@ -107,7 +107,7 @@
 						</div>
 
 						<div class="text-center">
-							<button type="submit" class="btn btn-success">Guardar</button>
+							<button type="submit" class="btn btn-success">{{ (isset($content)) ? 'Editar' : 'Guardar' }}</button>
 						</div>
 					{!! Form::close() !!}
 				</div>
