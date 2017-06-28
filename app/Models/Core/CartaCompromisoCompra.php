@@ -28,7 +28,7 @@ class CartaCompromisoCompra extends Model
 	{
 		$query = RegistroFaseUsuario::query();
 		$query->select('registro_fase_usuario.codigo_registro_fase_usuario','registro_fase_usuario.codigo_usuario','fase.codigo_evaluacion_emprendimiento', 'nombre_usuario', 'convocatoria.codigo_convocatoria','observaciones_registro_fase_usuario',
-			'nombre_representante_legal', 'apellidos_representante_legal', 'identificacion_rep_legal', 'codigo_ciudad', 'cor_codigo_ciudad', 'nit_empresa', 'codigo_carta_compormiso_compra', 'carta_compormiso_compra.codigo_estado', 'identificacion_usuario', 'codigo_clase_emprendimiento'
+			'carta_compormiso_compra.nombre_representante_legal', 'carta_compormiso_compra.apellidos_representante_legal', 'identificacion_rep_legal', 'carta_compormiso_compra.codigo_ciudad', 'carta_compormiso_compra.cor_codigo_ciudad', 'nit_empresa', 'codigo_carta_compormiso_compra', 'carta_compormiso_compra.codigo_estado', 'identificacion_usuario', 'codigo_clase_emprendimiento'
 		);
 		$query->join('core.fase', 'fase.codigo_fase', '=', 'registro_fase_usuario.codigo_fase');
 		$query->join('seguridad.usuario', 'registro_fase_usuario.codigo_usuario', '=', 'usuario.codigo_usuario');
