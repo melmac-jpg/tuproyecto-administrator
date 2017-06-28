@@ -42,6 +42,7 @@ class Contenido extends Model
 			'imagen_contenido' 		=> 'required',
 			'url_contenido' 		=> 'required',
 			'privacidad_contenido'	=> 'required',
+			'codigo_tipo_cont_institucion'	=> 'required',
 			'landing_contenido' 	=> 'required|boolean'
 		];
 

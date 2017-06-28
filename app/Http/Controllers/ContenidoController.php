@@ -64,15 +64,13 @@ class ContenidoController extends Controller
 					$content->hora_contenido = date('H:m:s');
 					$content->save();
 
-					if($content instanceof Contenido){
-						$institutionContent = new ContenidoInstitucion;
-						$institutionContent->codigo_institucion = session('institution')->codigo_institucion;
-						$institutionContent->codigo_estado = Estado::getState('active');
-						$institutionContent->codigo_contenido = $content->codigo_contenido;
-						$institutionContent->landing_contenido = $content->landing_contenido;
-						$institutionContent->codigo_tipo_cont_institucion = $request->codigo_tipo_cont_institucion;
-						$institutionContent->save();
-					}
+					$institutionContent = new ContenidoInstitucion;
+					$institutionContent->codigo_institucion = session('institution')->codigo_institucion;
+					$institutionContent->codigo_estado = Estado::getState('active');
+					$institutionContent->codigo_contenido = $content->codigo_contenido;
+					$institutionContent->landing_contenido = $content->landing_contenido;
+					$institutionContent->codigo_tipo_cont_institucion = $request->codigo_tipo_cont_institucion;
+					$institutionContent->save();
 
                     // Commit Transaction
                     DB::commit();
@@ -144,20 +142,16 @@ class ContenidoController extends Controller
      */
     public function update(Request $request, $id)
     {
-		// dd($id);
-		if($request->ajax()){
+		if($request->ajax()) {
 			$data = $request->all();
 
 			$content = Contenido::find($id);
-			if(!$content instanceof Contenido){
-				DB::rollback();
+			if(!$content instanceof Contenido) {
 				return response()->json(['success' => false, 'errors' => 'El código del contenido no se encuentra en el sistema ']);
 			}
 
 			$institutionContent = $content->institutions->where('codigo_institucion', session('institution')->codigo_institucion)->first();
-
-			if(!$institutionContent instanceof ContenidoInstitucion){
-				DB::rollback();
+			if(!$institutionContent instanceof ContenidoInstitucion) {
 				return response()->json(['success' => false, 'errors' => 'El contenido no se encuentra en el sistema ']);
 			}
 
@@ -170,12 +164,13 @@ class ContenidoController extends Controller
 		            $content->hora_contenido = date('H:m:s');
 					$content->save();
 
-					$institutionContent->landing_contenido = $request->landing_contenido;
-					$institutionContent->codigo_tipo_cont_institucion = $request->codigo_tipo_cont_institucion;
-					if( $request->has('change_state') ) {
-						$institutionContent->codigo_estado = $request->codigo_estado == Estado::getState('active') ? Estado::getState('inactive') : Estado::getState('active');
-					}
-					$institutionContent->save();
+					ContenidoInstitucion::where('codigo_institucion', $institutionContent->codigo_institucion)
+						->where('codigo_contenido', $institutionContent->codigo_contenido)
+						->update([
+							'landing_contenido' => $request->landing_contenido,
+							'codigo_tipo_cont_institucion' => $request->codigo_tipo_cont_institucion,
+							'codigo_estado' => $request->has('change_state') ? ($institutionContent->codigo_estado == Estado::getState('active') ? Estado::getState('inactive') : Estado::getState('active')) : $institutionContent->codigo_estado
+						]);
 
                     // Commit Transaction
                     DB::commit();
