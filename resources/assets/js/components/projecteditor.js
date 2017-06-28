@@ -57,7 +57,8 @@ class ProjectEditor extends React.Component {
             charCounterCount: true,
             events: {
                 'froalaEditor.initialized': (e, editor) => {
-                    //
+                    e.target.setAttribute('name', this.props.nameField);
+                    console.log( 'editor instance::', e, editor );
                 }
             }
         };
@@ -65,8 +66,7 @@ class ProjectEditor extends React.Component {
             <div className="row">
                 <div className="col-md-6">
                     <FroalaEditor
-                        name={this.props.nameField}
-                        tag="textarea"
+                        tag="texarea"
                         config={config}
                         model={this.state.value}
                         onModelChange={this.handleModelChange}
@@ -75,7 +75,6 @@ class ProjectEditor extends React.Component {
                 <div className="col-md-6">
                     <FroalaEditorView
                         model={this.state.value}
-                        defaultValue={this.state.value}
                     />
                 </div>
             </div>
