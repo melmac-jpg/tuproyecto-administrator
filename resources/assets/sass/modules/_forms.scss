@@ -241,3 +241,60 @@ input.parsley-success, select.parsley-success, textarea.parsley-success {
     background-color: $white;
     border: 1px solid $iron;
 }
+
+.inline-list-grid {
+	width: 100%;
+	display: table;
+	list-style: outside none none;
+	margin: 0;
+
+	li {
+		display: table-cell;
+		width: auto;
+		vertical-align: middle;
+		float: none;
+
+		// @media #{$screen-xs-up} {
+		// 	display: inline;
+		// }
+		//
+		// @media #{$screen-sm-up} {
+		// 	display: table-cell;
+		// }
+	}
+
+	.wrap-pagination {
+		.right {
+			float: right;
+ 			margin-right: 10px;
+		}
+
+		.prev-page {
+			@media #{$screen-xs-up} {
+				display: none;
+			}
+			//
+			// @media #{$screen-sm-up} {
+			// 	display: block;
+			// }
+		}
+
+		.next-page {
+			@media #{$screen-xs-up} {
+				display: none;
+			}
+			//
+			// @media #{$screen-sm-up} {
+			// 	display: block;
+			// }
+		}
+	}
+
+	// @media #{$screen-xs-up} {
+	// 	padding: 0;
+	// }
+}
+
+.bold-text {
+  font-weight: 600;
+}

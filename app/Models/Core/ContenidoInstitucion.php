@@ -13,20 +13,7 @@ class ContenidoInstitucion extends Model
 	 */
 	protected $table = 'core.contenido_institucion';
 
-	protected $primaryKey = 'codigo_institucion';
+	public $incrementing = false;
 
 	public $timestamps = false;
-
-	/**
-     * The attributes that are mass assignable.
-     *
-     * @var array
-     */
-	protected $fillable = ['codigo_institucion', 'codigo_estado', 'codigo_contenido', 'landing_contenido', 'codigo_tipo_cont_institucion'];
-
-	public static function getInstitutionContent($codigo_contenido){
-		$query = ContenidoInstitucion::query();
-		$query->where('codigo_contenido', '=', $codigo_contenido);
-		return $query->first();
-	}
 }

@@ -126,6 +126,11 @@ app || (app = {});
         */
         responseServer: function ( model, resp, opts ) {
 
+            window.Misc.removeSpinner({
+                wrap: this.$el,
+                direct: false
+            });
+
             // response success or error
             var type = resp.success ? 'success' : 'alert',
                 text = resp.success ?

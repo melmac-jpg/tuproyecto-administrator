@@ -35,6 +35,7 @@ var app = app || {};
             this.editingForm();
             this.configSidemenu();
 			this.disabledButton();
+			this.configEllipsis();
         },
 
         /**
@@ -404,7 +405,27 @@ var app = app || {};
 
 				return false;
 			});
-		}
+		},
+
+        /**
+		* Trigger Ellipsis plugin config
+		*/
+		configEllipsis: function () {
+			var config = {
+				'.ellipsis': {}
+			};
+
+			for (var selector in config) {
+
+				$(selector).each(function(index, el) {
+					var $el = $(el);
+
+					if( $el.data('dotdotdot') == undefined ){
+						$el.dotdotdot(config[selector]);
+					}
+				});
+			}
+		},
     };
 
     // load plugin currency

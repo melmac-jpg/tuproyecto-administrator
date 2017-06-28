@@ -108,6 +108,7 @@ elixir(function(mix) {
 			'../libs/wnumb/wNumb.js',
 			'../libs/jcrop/js/jquery.Jcrop.js',
 			'../libs/image-uploader-crop/src/image-uploader-crop.js',
+			'../libs/jQuery.dotdotdot/src/jquery.dotdotdot.js',
 			paths.modules + 'codemirror/lib/codemirror.js',
 			paths.modules + 'codemirror/mode/xml/xml.js',
 			paths.modules + 'froala-editor/js/froala_editor.pkgd.min.js',

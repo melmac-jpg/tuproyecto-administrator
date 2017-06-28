@@ -25,7 +25,7 @@ class CategoriaProducto extends Model
     {
         $cache = sprintf('_%s_%s', 'categories_product_list', session('institution')->codigo_institucion);
         if (Cache::has($cache)) {
-            return Cache::get($cache);    
+            return Cache::get($cache);
         }
         return Cache::rememberForever($cache, function() {
             $query = CategoriaProducto::query();
@@ -34,7 +34,7 @@ class CategoriaProducto extends Model
                 $join->on('categoria_producto.codigo_categoria_producto', '=', 'categoria_producto_insti.codigo_categoria_producto')
                     ->where('categoria_producto_insti.codigo_institucion', '=', session('institution')->codigo_institucion)
                     ->where('categoria_producto_insti.codigo_estado', '=', Estado::getState('active'));
-            }); 
+            });
             $query->orderby('nombre_categoria_producto','asc');
             return $query->get();
         });
@@ -50,14 +50,12 @@ class CategoriaProducto extends Model
             $join->on('categoria_producto.codigo_categoria_producto', '=', 'categoria_producto_insti.codigo_categoria_producto')
                 ->where('categoria_producto_insti.codigo_institucion', '=', session('institution')->codigo_institucion)
                 ->where('categoria_producto_insti.codigo_estado', '=', Estado::getState('active'));
-        }); 
-
+        });
 
         $query->leftjoin('core.recom_producto_eval', function($join) use($register){
 			$join->on('recom_producto_eval.codigo_categoria_producto', '=', 'categoria_producto_insti.codigo_categoria_producto')
 				->where('recom_producto_eval.codigo_registro_fase_usuario', '=', $register);
         });
-
 
         // Get total posts
         $query->orderby('codigo_categoria_prod_insti','asc');
@@ -70,7 +68,7 @@ class CategoriaProducto extends Model
 			}
 		}
 		return $categories;
-    
+
     }
 
     /**

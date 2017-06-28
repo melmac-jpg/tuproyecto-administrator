@@ -57,11 +57,12 @@ class ProjectEditor extends React.Component {
             charCounterCount: true,
             events: {
                 'froalaEditor.initialized': (e, editor) => {
-                    e.target.setAttribute('name', this.props.nameField);
-                    console.log( 'editor instance::', e, editor );
+                    // e.target.setAttribute('name', this.props.nameField);
+                    // console.log( 'editor instance::', e, editor );
                 }
             }
         };
+
         return (
             <div className="row">
                 <div className="col-md-6">

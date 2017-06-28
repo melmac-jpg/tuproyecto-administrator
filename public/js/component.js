@@ -33198,8 +33198,6 @@ var ProjectEditor = function (_React$Component) {
     }, {
         key: 'render',
         value: function render() {
-            var _this2 = this;
-
             var config = {
                 placeholderText: '¡Edita tu contenido aquí!',
                 language: 'es',
@@ -33207,11 +33205,12 @@ var ProjectEditor = function (_React$Component) {
                 charCounterCount: true,
                 events: {
                     'froalaEditor.initialized': function froalaEditorInitialized(e, editor) {
-                        e.target.setAttribute('name', _this2.props.nameField);
-                        console.log('editor instance::', e, editor);
+                        // e.target.setAttribute('name', this.props.nameField);
+                        // console.log( 'editor instance::', e, editor );
                     }
                 }
             };
+
             return _react2.default.createElement(
                 'div',
                 { className: 'row' },
