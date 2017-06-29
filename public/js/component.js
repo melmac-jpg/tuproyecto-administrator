@@ -33205,8 +33205,7 @@ var ProjectEditor = function (_React$Component) {
                 charCounterCount: true,
                 events: {
                     'froalaEditor.initialized': function froalaEditorInitialized(e, editor) {
-                        // e.target.setAttribute('name', this.props.nameField);
-                        // console.log( 'editor instance::', e, editor );
+                        //
                     }
                 }
             };
@@ -33222,7 +33221,8 @@ var ProjectEditor = function (_React$Component) {
                         config: config,
                         model: this.state.value,
                         onModelChange: this.handleModelChange
-                    })
+                    }),
+                    _react2.default.createElement('input', { type: 'hidden', name: this.props.nameField, value: this.state.value, required: true })
                 ),
                 _react2.default.createElement(
                     'div',

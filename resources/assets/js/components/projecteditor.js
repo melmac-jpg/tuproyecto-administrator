@@ -57,8 +57,7 @@ class ProjectEditor extends React.Component {
             charCounterCount: true,
             events: {
                 'froalaEditor.initialized': (e, editor) => {
-                    // e.target.setAttribute('name', this.props.nameField);
-                    // console.log( 'editor instance::', e, editor );
+                    //
                 }
             }
         };
@@ -72,6 +71,7 @@ class ProjectEditor extends React.Component {
                         model={this.state.value}
                         onModelChange={this.handleModelChange}
                     />
+                    <input type="hidden" name={this.props.nameField} value={this.state.value} required />
                 </div>
                 <div className="col-md-6">
                     <FroalaEditorView
