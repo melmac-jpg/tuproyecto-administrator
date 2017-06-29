@@ -16,8 +16,7 @@
         "laravelcollective/html": "5.1.*",
         "zizaco/entrust": "5.2.x-dev",
         "guzzlehttp/guzzle": "~5.3|~6.0",
-        "yajra/laravel-datatables-oracle": "^6.8",
-        "graham-campbell/markdown": "^7.1"
+        "yajra/laravel-datatables-oracle": "^6.8"
     },
     "require-dev": {
         "fzaninotto/faker": "~1.4",
