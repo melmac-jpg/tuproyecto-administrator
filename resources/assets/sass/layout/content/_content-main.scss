@@ -59,14 +59,14 @@
 			}
 		}
 
-		@media #{$screen-xs-up} {
-			.content-item-list {
+		.content-item-list {
+			@media #{$screen-xs-up} {
     		display: inline-table;
 				margin: 6px 6px;
+				width: auto;
 
 				.title-item-list {
 					height: 18px;
-
 					overflow: hidden;
 				}
 
@@ -76,10 +76,10 @@
 					height: 40px;
 				}
 			}
-		}
 
-		@media #{$screen-sm-up} {
-			.content-item-list {
+			@media #{$screen-sm-up} {
+				width: 70%;
+
 				.title-item-list {
 					height: auto;
 					padding-left: 10px;

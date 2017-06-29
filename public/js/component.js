@@ -12508,10 +12508,6 @@ process.off = noop;
 process.removeListener = noop;
 process.removeAllListeners = noop;
 process.emit = noop;
-process.prependListener = noop;
-process.prependOnceListener = noop;
-
-process.listeners = function (name) { return [] }
 
 process.binding = function (name) {
     throw new Error('process.binding is not supported');
@@ -33333,9 +33329,10 @@ var _typeof = typeof Symbol === "function" && typeof Symbol.iterator === "symbol
                 error: function error(XMLHttpRequest, textStatus, errorThrown) {
                     console.log("error :" + XMLHttpRequest.responseText);
                 }
+            };
 
-                // Merge defaults and options
-            };options = $.extend({}, defaults, options);
+            // Merge defaults and options
+            options = $.extend({}, defaults, options);
 
             // Do the ajax request
             $.ajax(options);
