@@ -48,7 +48,7 @@ class ContenidoController extends Controller
      * @return \Illuminate\Http\Response
      */
     public function store(Request $request)
-    {
+    {return $request->all();
 		if($request->ajax()){
 			$data = $request->all();
 
