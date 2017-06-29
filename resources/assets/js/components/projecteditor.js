@@ -61,21 +61,21 @@ class ProjectEditor extends React.Component {
                 }
             }
         };
+
         return (
             <div className="row">
                 <div className="col-md-6">
                     <FroalaEditor
-                        name={this.props.nameField}
-                        tag="textarea"
+                        tag="texarea"
                         config={config}
                         model={this.state.value}
                         onModelChange={this.handleModelChange}
                     />
+                    <input type="hidden" name={this.props.nameField} value={this.state.value} required />
                 </div>
                 <div className="col-md-6">
                     <FroalaEditorView
                         model={this.state.value}
-                        defaultValue={this.state.value}
                     />
                 </div>
             </div>

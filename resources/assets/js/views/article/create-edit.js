@@ -173,6 +173,7 @@ app || (app = {});
             e.preventDefault();
 
             var data = window.Misc.formToJson( e.target )
+            console.log( 'addArticle::', data );
             this.model.save( data, {wait: true} );
         },
 

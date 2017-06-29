@@ -12508,6 +12508,10 @@ process.off = noop;
 process.removeListener = noop;
 process.removeAllListeners = noop;
 process.emit = noop;
+process.prependListener = noop;
+process.prependOnceListener = noop;
+
+process.listeners = function (name) { return [] }
 
 process.binding = function (name) {
     throw new Error('process.binding is not supported');
@@ -33205,6 +33209,7 @@ var ProjectEditor = function (_React$Component) {
                     }
                 }
             };
+
             return _react2.default.createElement(
                 'div',
                 { className: 'row' },
@@ -33212,19 +33217,18 @@ var ProjectEditor = function (_React$Component) {
                     'div',
                     { className: 'col-md-6' },
                     _react2.default.createElement(_reactFroalaWysiwyg2.default, {
-                        name: this.props.nameField,
-                        tag: 'textarea',
+                        tag: 'texarea',
                         config: config,
                         model: this.state.value,
                         onModelChange: this.handleModelChange
-                    })
+                    }),
+                    _react2.default.createElement('input', { type: 'hidden', name: this.props.nameField, value: this.state.value, required: true })
                 ),
                 _react2.default.createElement(
                     'div',
                     { className: 'col-md-6' },
                     _react2.default.createElement(_FroalaEditorView2.default, {
-                        model: this.state.value,
-                        defaultValue: this.state.value
+                        model: this.state.value
                     })
                 )
             );
@@ -33329,10 +33333,9 @@ var _typeof = typeof Symbol === "function" && typeof Symbol.iterator === "symbol
                 error: function error(XMLHttpRequest, textStatus, errorThrown) {
                     console.log("error :" + XMLHttpRequest.responseText);
                 }
-            };
 
-            // Merge defaults and options
-            options = $.extend({}, defaults, options);
+                // Merge defaults and options
+            };options = $.extend({}, defaults, options);
 
             // Do the ajax request
             $.ajax(options);

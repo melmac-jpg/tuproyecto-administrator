@@ -12789,10 +12789,10 @@ input.parsley-success, select.parsley-success, textarea.parsley-success {
     background: transparent;
     text-decoration: underline; }
 
-.nav-md .navbar {
+.nav-md .navbar, .nav-sm .navbar {
   background: #EDEDED; }
 
-.nav-md .left_col {
+.nav-md .left_col, .nav-sm .left_col {
   z-index: 9990 !important; }
 
 .site_title {

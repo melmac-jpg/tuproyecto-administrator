@@ -67,8 +67,8 @@
 								<div class="x_panel">
 									{{-- Content crop and uploader image --}}
 									<div id="wrap-article-uploader-tocrop" class="content-area-crop-image">
-										<div class="__fx-main-content">
-											<div class="__fx-column">
+										<div class="row __fx-main-content">
+											<div class="col-sm-12 col-md-6 __fx-column">
 												<h5 class="green">Ajustar la imagen:</h5>
 												<div class="clearfix">
 													<p class="pull-left">Arrastra el cuadrado para cambiar la posición y el tamaño.</p>
@@ -76,15 +76,15 @@
 														<!-- Render image uploader -->
 													</div>
 												</div>
-												<div id="image-crop-article" class="iuc__content-image-to-crop image-area-drop" iuc__drop-area-text="Arrastra una imagen aquí">
+												<div id="image-crop-article" class="iuc__content-image-to-crop image-area-drop" iuc__drop-area-text="Arrastra una imagen aquí" style="width:100%">
 													<img id="img-article-tocrop" src="{{ isset($content) ? $content->imagen_contenido : '' }}" class="iuc__image-to-crop" />
 												</div>
 											</div>
 
-											<div class="__fx-column" style="width:50%">
+											<div class="col-sm-12 col-md-6 __fx-column">
 												<h5 class="green">Vista previa:</h5>
 												<p class="">Tamaño real de la imagen (770px X 460px)</p>
-												<div id="preview-article-img" class="iuc__content-image-preview" style="max-width:100%">
+												<div id="preview-article-img" class="iuc__content-image-preview" style="width:100%">
 													<img id="article-preview-tocrop" src="" class="" />
 												</div>
 											</div>
