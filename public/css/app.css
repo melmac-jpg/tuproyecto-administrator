@@ -12793,7 +12793,7 @@ input.parsley-success, select.parsley-success, textarea.parsley-success {
   background: #EDEDED; }
 
 .nav-md .left_col, .nav-sm .left_col {
-  z-index: 9990 !important; }
+  z-index: 9989 !important; }
 
 .site_title {
   color: #5A738E !important; }
