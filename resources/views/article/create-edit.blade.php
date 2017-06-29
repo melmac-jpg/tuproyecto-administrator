@@ -58,7 +58,7 @@
 						<div class="row">
 							<div class="col-md-12 col-xs-12">
 								<label>Resumen</label>
-								<textarea name="resumen_contenido" id="resumen_contenido" class="form-control" value="{{ (isset($content)) ? $content->resumen_contenido : '' }}" required>{{ (isset($content)) ? $content->resumen_contenido : '' }}</textarea>
+								<textarea name="resumen_contenido" id="resumen_contenido" class="form-control" data-parsley-maxlength="200" value="{{ (isset($content)) ? $content->resumen_contenido : '' }}" required>{{ (isset($content)) ? $content->resumen_contenido : '' }}</textarea>
 							</div>
 						</div>
 						<div class="row">

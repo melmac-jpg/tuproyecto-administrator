@@ -153,7 +153,6 @@ return [
         Zizaco\Entrust\EntrustServiceProvider::class,
         Yajra\Datatables\DatatablesServiceProvider::class,
         Intervention\Image\ImageServiceProvider::class,
-        GrahamCampbell\Markdown\MarkdownServiceProvider::class
     ],
 
     /*
@@ -209,7 +208,6 @@ return [
         'Datatables'=> Yajra\Datatables\Datatables::class,
         'AWS'       => Aws\Laravel\AwsFacade::class,
         'Image'     => Intervention\Image\Facades\Image::class,
-        'Markdown'  => GrahamCampbell\Markdown\Facades\Markdown::class
     ],
 
 ];
