@@ -68,7 +68,7 @@
 									{{-- Content crop and uploader image --}}
 									<div id="wrap-article-uploader-tocrop" class="content-area-crop-image">
 										<div class="row __fx-main-content">
-											<div class="col-sm-12 col-md-6 __fx-column">
+											<div class="col-xs-12 col-md-6 __fx-column">
 												<h5 class="green">Ajustar la imagen:</h5>
 												<div class="clearfix">
 													<p class="pull-left">Arrastra el cuadrado para cambiar la posición y el tamaño.</p>
@@ -81,7 +81,7 @@
 												</div>
 											</div>
 
-											<div class="col-sm-12 col-md-6 __fx-column">
+											<div class="col-xs-12 col-md-6 __fx-column">
 												<h5 class="green">Vista previa:</h5>
 												<p class="">Tamaño real de la imagen (770px X 460px)</p>
 												<div id="preview-article-img" class="iuc__content-image-preview" style="width:100%">

@@ -202,7 +202,7 @@ var app = app || {};
         * validate forms
         */
         validateForm: function () {
-            // initialize the  function
+            // initialize the function
             _.extend(validator.message, {
                 invalid         : 'campo incorrecto',
                 empty           : 'campo obligatorio',
@@ -233,7 +233,7 @@ var app = app || {};
             // validate with parsleyjs
             if( _.has($.fn, 'parsley') ) {
                 // excluded and include fields for validation
-                window.Parsley.options['excluded'] = 'input[type=button], input[type=submit], input[type=reset]';
+                window.Parsley.options['excluded'] = 'input[type=button], input[type=submit], input[type=reset], :not([name])';
                 window.Parsley.options['inputs'] = 'input, textarea, select, input[type=hidden], :hidden';
 
                 $.listen('parsley:field:validate', function(event) {
