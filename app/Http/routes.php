@@ -157,6 +157,7 @@ Route::group(['middleware' => 'auth'], function()
    		Route::resource('monitoreo12', 'Reportes\Monitoreo12Controller', ['only' => ['index', 'store']]);
    		Route::resource('monitoreo', 'Reportes\MonitoreoController', ['only' => ['index', 'store']]);
    		Route::resource('seguimiento', 'Reportes\SeguimientoConvocatoriaController', ['only' => ['index', 'store']]);
+   		Route::resource('votos', 'Reportes\VotoController', ['only' => ['index', 'store']]);
    	});
 
 	/*
