@@ -6,7 +6,6 @@ use Illuminate\Http\Request;
 
 use App\Http\Requests;
 use App\Http\Controllers\Controller;
-use GrahamCampbell\Markdown\Facades\Markdown;
 
 use TuProyecto;
 use DB, Lang, Log, Auth, App;

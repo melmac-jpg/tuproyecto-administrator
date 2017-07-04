@@ -14,7 +14,6 @@
     "prop-types": "^15.5.10",
     "react": "^15.6.1",
     "react-dom": "^15.6.1",
-    "react-froala-wysiwyg": "^2.6.1",
-    "to-markdown": "^3.0.4"
+    "react-froala-wysiwyg": "^2.6.1"
   }
 }

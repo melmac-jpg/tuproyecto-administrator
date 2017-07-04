@@ -12508,10 +12508,6 @@ process.off = noop;
 process.removeListener = noop;
 process.removeAllListeners = noop;
 process.emit = noop;
-process.prependListener = noop;
-process.prependOnceListener = noop;
-
-process.listeners = function (name) { return [] }
 
 process.binding = function (name) {
     throw new Error('process.binding is not supported');
@@ -33202,7 +33198,19 @@ var ProjectEditor = function (_React$Component) {
                 placeholderText: '¡Edita tu contenido aquí!',
                 language: 'es',
                 toolbarButtons: ['bold', 'italic', 'underline', 'strikeThrough', 'subscript', 'superscript', '|', 'paragraphStyle', 'paragraphFormat', 'align', 'formatOL', 'formatUL', 'outdent', 'indent', 'quote', '-', 'insertLink', 'insertImage', 'insertVideo', 'insertTable', '|', 'emoticons', 'specialCharacters', 'insertHR', 'selectAll', 'clearFormatting', '|', 'spellChecker', 'help', 'html', '|', 'undo', 'redo', 'fullscreen'],
+                toolbarButtonsSM: ['bold', 'italic', 'underline', 'paragraphFormat', 'align', 'insertLink', 'insertImage', 'insertTable', 'undo', 'redo'],
+                toolbarButtonsXS: ['bold', 'italic', 'underline', 'paragraphFormat', 'align', 'undo', 'redo'],
                 charCounterCount: true,
+                codeMirrorOptions: {
+                    indentWithTabs: true,
+                    lineNumbers: true,
+                    lineWrapping: true,
+                    mode: 'text/html',
+                    tabMode: 'indent',
+                    tabSize: 2,
+                    theme: 'mdn-like',
+                    extraKeys: { "Ctrl-Space": "autocomplete" }
+                },
                 events: {
                     'froalaEditor.initialized': function froalaEditorInitialized(e, editor) {
                         //
@@ -33333,9 +33341,10 @@ var _typeof = typeof Symbol === "function" && typeof Symbol.iterator === "symbol
                 error: function error(XMLHttpRequest, textStatus, errorThrown) {
                     console.log("error :" + XMLHttpRequest.responseText);
                 }
+            };
 
-                // Merge defaults and options
-            };options = $.extend({}, defaults, options);
+            // Merge defaults and options
+            options = $.extend({}, defaults, options);
 
             // Do the ajax request
             $.ajax(options);

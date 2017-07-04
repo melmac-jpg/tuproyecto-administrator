@@ -37,7 +37,7 @@ class Contenido extends Model
 	{
 		$rules = [
 			'nombre_contenido'		=> 'required',
-			'resumen_contenido'		=> 'required',
+			'resumen_contenido'		=> 'required|max:200',
 			'texto_contenido' 		=> 'required',
 			'imagen_contenido' 		=> 'required',
 			'url_contenido' 		=> 'required',

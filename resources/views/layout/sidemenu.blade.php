@@ -60,6 +60,9 @@
 						<li>
 							<a href="{{ route('reportes.seguimiento.index') }}">Seguimiento convocatoria</a>
 						</li>
+						<li>
+							<a href="{{ route('reportes.votos.index') }}">Votos</a>
+						</li>
 					</ul>
 				</li>
 				<li>
