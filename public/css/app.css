@@ -12631,6 +12631,7 @@ ul.list-info-editing:not(:last-of-type) {
     visibility: visible; }
 
 input.parsley-success, select.parsley-success, textarea.parsley-success {
+  color: #000000;
   background-color: #FFFFFF;
   border: 1px solid #CCCCCC; }
 
@@ -12889,16 +12890,14 @@ input.parsley-success, select.parsley-success, textarea.parsley-success {
         overflow: hidden;
         height: 40px; } }
   @media (min-width: 768px) {
-    #list-content-article #tp_article-left-box .content-item-list {
-      width: 70%; }
-      #list-content-article #tp_article-left-box .content-item-list .title-item-list {
-        height: auto;
-        padding-left: 10px;
-        overflow: none; }
-      #list-content-article #tp_article-left-box .content-item-list .description-project-item {
-        margin-bottom: 0;
-        padding-left: 10px;
-        overflow: none; } }
+    #list-content-article #tp_article-left-box .content-item-list .title-item-list {
+      height: auto;
+      padding-left: 10px;
+      overflow: none; }
+    #list-content-article #tp_article-left-box .content-item-list .description-project-item {
+      margin-bottom: 0;
+      padding-left: 10px;
+      overflow: none; } }
   #list-content-article #tp_article-left-box a {
     padding: 0px !important;
     font-size: 16px;

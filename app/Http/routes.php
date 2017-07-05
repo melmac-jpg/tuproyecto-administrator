@@ -76,6 +76,7 @@ Route::group(['middleware' => 'auth'], function()
 	| Prefix content
 	*/
 	Route::resource('contenido', 'ContenidoController', ['except' => ['destroy']]);
+	Route::resource('curso', 'CursoController', ['except' => ['destroy']]);
 	Route::resource('categoriaproducto', 'CategoriaProductoController', ['only' => ['index']]);
 	Route::resource('resultadoevaluacion', 'ResultadoEvaluacionController', ['only' => ['index']]);
 

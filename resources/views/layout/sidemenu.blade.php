@@ -69,6 +69,9 @@
 					<a href="{{ route('contenido.index') }}"><i class="fa fa-newspaper-o"></i>Contenido</a>
 				</li>
 				<li>
+					<a href="{{ route('curso.index') }}"><i class="fa fa-graduation-cap"></i>Cursos</a>
+				</li>
+				<li>
 					<a href="{{ route('usuario.index') }}"><i class="fa fa-users"></i>Usuarios</a>
 				</li>
 			</ul>
