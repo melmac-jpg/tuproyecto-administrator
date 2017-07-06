@@ -22,3 +22,9 @@ function elixir($file, $buildPath = 'build/')
 
     throw new InvalidArgumentException("File {$file} not defined in asset manifest.");
 }
+
+function after($this, $inthat)
+{
+    if (!is_bool(strpos($inthat, $this)))
+    return substr($inthat, strpos($inthat,$this)+strlen($this));
+}

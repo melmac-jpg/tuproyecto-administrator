@@ -10,6 +10,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Support\Collection as Collection;
 
 use DB, Lang, App, Log, SendEmail, Response, Auth;
+
 use TuProyecto;
 use App\Models\Core\Convocatoria, App\Models\Core\RegistroFaseUsuario, App\Models\Core\Estado, App\Models\Seguridad\Usuario, App\Models\Core\Fase, App\Models\Core\AsignacionJurado, App\Models\Core\ResultadoEvaluation, App\Models\Core\UsuarioEncuesta, App\Models\Core\OrientacionConvocatoria, App\Models\Core\GrupoItemEval, App\Models\Core\DetalleVoucher, App\Models\Core\Voucher, App\Models\Core\AdjuntoRegistroFaseUsuario;
 
@@ -326,10 +327,11 @@ class FaseUsuarioController extends Controller
 						// Send email notification
 						$data['_template'] = 'emails.program.innpulsa.reto3';
 						$data['_subject'] = 'Conoce los resultados reto2 "Conversa con Expertos" - ALDEA';
-						$data['_to'] = $dataUser->correo_electronico;
+						// $data['_to'] = $dataUser->correo_electronico;
+						$data['_to'] = 'desarrollo@tuproyecto.com';
 						$data['_to_name'] = ucwords(strtolower($dataUser->user_name));
 						$data['_inst'] = session('institution')->codigo_institucion;
-						$data['_attach'] = [$attachedrfu->direccion_adjunto];
+						$data['_attach'] = [ $attachedrfu->direccion_adjunto => $attachedrfu->nombre_adjunto ];
 						// Data Template
 						$data['url_action'] = sprintf("/%s/%s/%s", 'proyecto', $dataUser->nickname_usuario, 'documentos');
 						$data['date_documents'] = date('Y-m-d', strtotime("+3 day", strtotime(date('Y-m-d'))));
@@ -349,6 +351,10 @@ class FaseUsuarioController extends Controller
 				}
 
 				$registerPhase->save();
+
+				DB::rollback();
+				return response()->json(['success' => false, 'errors' => 'TODO OK PCAMARGO']);
+
 
 				// Commit Transaction
 				DB::commit();
