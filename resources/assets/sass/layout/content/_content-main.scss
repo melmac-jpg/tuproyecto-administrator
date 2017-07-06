@@ -78,7 +78,7 @@
 			}
 
 			@media #{$screen-sm-up} {
-				width: 70%;
+				// width: 70%;
 
 				.title-item-list {
 					height: auto;
@@ -142,7 +142,6 @@
 			float: left;
 			margin-right: 0px;
 
-			// max-width: 250px;
 			@media #{$screen-xs-up} {
 				width: 100%;
 			}

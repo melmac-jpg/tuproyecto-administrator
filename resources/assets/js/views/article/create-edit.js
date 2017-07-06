@@ -64,7 +64,6 @@ app || (app = {});
         render: function() {
 
             // Initialize attributes
-            // this.$wrapperVouchers = this.$('#wrapper-voucher-detail');
             this.$wrapperImgToCrop = this.$('#wrap-article-uploader-tocrop');
             this.$formCreate = this.$('#form-article');
 
@@ -173,7 +172,6 @@ app || (app = {});
             e.preventDefault();
 
             var data = window.Misc.formToJson( e.target )
-            console.log( 'addArticle::', data );
             this.model.save( data, {wait: true} );
         },
 
@@ -196,10 +194,10 @@ app || (app = {});
 				templateImgUploader: 'qq-img-uploader-crop-template',
                 btnToCrop: this.$('#btn-to-crop'),
 				configImg: {
-					maxWidthImg : 646 * 4,
-					maxHeightImg : 374 * 4,
-					minWidthImg : 646,
-					minHeightImg : 374
+					maxWidthImg : 780 * 4,
+					maxHeightImg : 520 * 4,
+					minWidthImg : 780,
+					minHeightImg : 520
 				},
 				uploadding: {
 					inputName: 'file',

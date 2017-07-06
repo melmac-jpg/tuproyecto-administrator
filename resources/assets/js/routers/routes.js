@@ -19,6 +19,7 @@ app || (app = {});
             'contenido(/)': 'getArticleMain',
             'contenido/create': 'getArticleCreate',
             'contenido/:article/edit': 'getArticleCreate',
+            'curso(/)': 'getCourseMain',
             'evaluacion(/)': 'getEvaluationMain',
             'evaluacion/asignacion': 'getAssignmentMain',
             'evaluacion/asignacion/:asignacion': 'getAssignment',
@@ -46,6 +47,9 @@ app || (app = {});
 
             // Article Resources
             this.articleList = new app.ArticleList();
+
+            // Course Resources
+            this.courseList = new app.CourseList();
 
             // Evaluation Resources
             this.evaluationList = new app.EvaluationList();
@@ -206,6 +210,23 @@ app || (app = {});
                 formCreate: this.ArticleCreateEditView.$formCreate,
                 nameField: "texto_contenido"
             }, null), document.getElementById('article-project-editor'));
+        },
+
+        /**
+        * get all courses
+        */
+        getCourseMain: function () {
+            if ( this.courseListView instanceof Backbone.View ){
+                this.courseListView.stopListening();
+                this.courseListView.undelegateEvents();
+            }
+
+            this.courseListView = new app.CourseListView( {collection:this.courseList} );
+
+            // Render list program
+            this.courseListView.render();
+            this.courseListView.trigger('getdata');
+
         },
 
         /**

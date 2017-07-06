@@ -1,0 +1,91 @@
+{{-- views/course/index.blade.php --}}
+@extends('course.course')
+
+@section('course.content')
+	<div class="col-xs-12">
+		<div class="x_panel">
+			<div class="x_title">
+				<h2>Contenido <small>Lista</small></h2>
+				<div class="clearfix"></div>
+			</div>
+			<div class="x_content">
+				<div id="content-form-course-filter" class="well">
+					{!! Form::open(array('route' => null,'id' => 'form-course-filter', 'class' =>'form-horizontal')) !!}
+						<div class="row">
+							<div class="col-md-6 col-sm-6 col-xs-12">
+								<label>Título</label>
+								<input type="text" name="nombre_curso" id="nombre_curso" class="form-control">
+							</div>
+							<div class="col-md-6 col-sm-6 col-xs-12">
+								<label>Tipo</label>
+								<select type="text" name="tipo_curso" id="tipo_curso" class="form-control">
+									<option value="">Seleccione...</option>
+									@foreach ($courseTypes as $courseType)
+										<option value="{{ $courseType->codigo_tipo_curso }}">{{ $courseType->nombre_tipo_curso }}</option>
+									@endforeach
+								</select>
+							</div>
+							<div class="col-md-6 col-sm-6 col-xs-12">
+								<label>Categoría</label>
+								<select type="text" name="codigo_categoria_curso" id="codigo_categoria_curso" class="form-control">
+									<option value="">Seleccione...</option>
+									@foreach ($courseCategories as $courseCategory)
+										<option value="{{ $courseCategory->codigo_categoria_curso }}">{{ $courseCategory->nombre_categoria_curso }}</option>
+									@endforeach
+								</select>
+							</div>
+							<div class="col-md-6 col-sm-6 col-xs-12">
+								<label>Estado</label>
+								<select type="text" name="codigo_estado" id="codigo_estado" class="form-control">
+									<option value="">Seleccione...</option>
+									<option value="{{ $activo }}">Activo</option>
+									<option value="{{ $inactivo }}">Inactivo</option>
+								</select>
+							</div>
+						</div>
+						<br>
+						<div class="text-center">
+							<button type="button" class="btn btn-default btn-search">Buscar</button>
+							<button type="button" class="btn btn-default clean-filters">Limpiar</button>
+							<a href="{{ route('curso.create') }}" class="btn btn-success btn-create">Crear</a>
+						</div>
+					{!! Form::close() !!}
+				</div>
+				<br/>
+
+				<!-- start courses -->
+				<ul class="inline-list-grid">
+					<li>
+						<div class="wrap-result-count">
+							{{-- Render browse result count template --}}
+						</div>
+					</li>
+					<li>
+						<div class="wrap-pagination">
+							{{-- Render Pagination--}}
+						</div>
+					</li>
+				</ul>
+				<div id="article-list">
+					<ul id="list-content-article" class="list-unstyled msg_list">
+						{{-- Render course list --}}
+					</ul>
+                </div>
+				<ul class="inline-list-grid">
+					<li>
+						<div class="wrap-result-count">
+							{{-- Render browse result count template --}}
+						</div>
+					</li>
+					<li>
+						<div class="wrap-pagination">
+							{{-- Render Pagination--}}
+						</div>
+					</li>
+				</ul>
+
+				<!-- end articles -->
+			</div>
+		</div>
+	</div>
+@stop
