@@ -16,7 +16,9 @@ app || (app = {});
             'convocatoria/:convocatoria(?*queryString)': 'getProgram',
             'convocatoria/fase/documentador/:documentador': 'getDocumenter',
             'convocatoria/fase/compromiso/:compromiso': 'getCommitment',
-            'contenido(/)': 'getArticle',
+            'contenido(/)': 'getArticleMain',
+            'contenido/create': 'getArticleCreate',
+            'contenido/:article/edit': 'getArticleCreate',
             'evaluacion(/)': 'getEvaluationMain',
             'evaluacion/asignacion': 'getAssignmentMain',
             'evaluacion/asignacion/:asignacion': 'getAssignment',
@@ -43,7 +45,7 @@ app || (app = {});
             this.programList = new app.ProgramList();
 
             // Article Resources
-            this.article = new app.ArticleView();
+            this.articleList = new app.ArticleList();
 
             // Evaluation Resources
             this.evaluationList = new app.EvaluationList();
@@ -165,21 +167,45 @@ app || (app = {});
             this.programModel.fetch();
         },
 
-        /**
-        * get articles for institution
-        */
-        getArticle : function() {
 
-            if ( this.articleView instanceof Backbone.View ){
-                this.articleView.stopListening();
-                this.articleView.undelegateEvents();
+        /**
+        * get all articles
+        */
+        getArticleMain: function () {
+            if ( this.articleListView instanceof Backbone.View ){
+                this.articleListView.stopListening();
+                this.articleListView.undelegateEvents();
             }
 
-            this.articleView = new app.ArticleView( {collection:this.article} );
+            this.articleListView = new app.ArticleListView( {collection:this.articleList} );
 
             // Render list program
-            this.articleView.render();
-            this.articleView.trigger('getdata');
+            this.articleListView.render();
+            this.articleListView.trigger('getdata');
+
+        },
+
+        /**
+        * article create
+        */
+        getArticleCreate : function(article) {
+            this.articleModel = new app.ArticleModel();
+            this.articleModel.set( {'codigo_contenido': article}, {'silent':true} );
+
+            // Render list article
+            this.ArticleCreateEditView = new app.ArticleCreateEditView({
+                model: this.articleModel,
+                parameters: {
+                    codigo_contenido: article
+                }
+            });
+            this.ArticleCreateEditView.render();
+
+            ReactDOM.render(React.createElement(ProjectEditor, {
+                content: this.articleModel,
+                formCreate: this.ArticleCreateEditView.$formCreate,
+                nameField: "texto_contenido"
+            }, null), document.getElementById('article-project-editor'));
         },
 
         /**

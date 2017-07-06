@@ -43,9 +43,12 @@ $fa-font-path: "fonts" !default;
 @import "modules/posts";
 @import "modules/forms";
 @import "modules/grid";
+@import "modules/editors";
+@import "modules/crop-uploader";
 
 // Layout
 // ------------------------------
 @import "layout/sidenav-bar";
 // marketplace
 @import "layout/marketplace/marketplace-main";
+@import "layout/content/content-main";

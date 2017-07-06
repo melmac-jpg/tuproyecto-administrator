@@ -5,40 +5,93 @@
 	<div class="col-xs-12">
 		<div class="x_panel">
 			<div class="x_title">
-				<h2>Contenido <small>Lsita</small></h2>
+				<h2>Contenido <small>Lista</small></h2>
 				<div class="clearfix"></div>
 			</div>
 			<div class="x_content">
-				<div class="well">
+				<div id="content-form-article-filter" class="well">
 					{!! Form::open(array('route' => null,'id' => 'form-article-filter', 'class' =>'form-horizontal')) !!}
 						<div class="row">
-							<div class="col-md-4 col-md-offset-4 form-group">
+							<div class="col-md-4 col-sm-6 col-xs-12">
 								<label>Título</label>
-								<input type="text" name="article_title" id="article_title" class="form-control">
+								<input type="text" name="nombre_contenido" id="nombre_contenido" class="form-control">
+							</div>
+							<div class="col-md-4 col-sm-6 col-xs-12">
+								<label>Landing</label>
+								<select type="text" name="landing_contenido" id="landing_contenido" class="form-control">
+									<option value="">Seleccione...</option>
+									<option value="1">Si</option>
+									<option value="0">No</option>
+								</select>
+							</div>
+							<div class="col-md-4 col-sm-6 col-xs-12">
+								<label>Privacidad</label>
+								<select type="text" name="privacidad_contenido" id="privacidad_contenido" class="form-control">
+									<option value="">Seleccione...</option>
+									<option value="1">Privado</option>
+									<option value="2">Público</option>
+								</select>
+							</div>
+							<div class="col-md-4 col-sm-6 col-xs-12">
+								<label>Tipo contenido</label>
+								<select type="text" name="codigo_tipo_cont_institucion" id="codigo_tipo_cont_institucion" class="form-control">
+									<option value="">Seleccione...</option>
+										@foreach ($contentTypes as $contentType)
+											<option value="{{ $contentType->codigo_tipo_cont_institucion }}" {{  isset($content) ? $content->codigo_tipo_cont_institucion == $contentType->codigo_tipo_cont_institucion ? 'selected' : '' : '' }}>{{ $contentType->nombre_tipo_contenido }}</option>
+										@endforeach
+								</select>
+							</div>
+							<div class="col-md-4 col-sm-6 col-xs-12">
+								<label>Estado</label>
+								<select type="text" name="codigo_estado" id="codigo_estado" class="form-control">
+									<option value="">Seleccione...</option>
+									<option value="{{ $activo }}">Activo</option>
+									<option value="{{ $inactivo }}">Inactivo</option>
+								</select>
 							</div>
 						</div>
-						<div class="col-md-7 col-md-offset-5">
-							<button type="submit" class="btn btn-default btn-sm">Buscar</button>
-							<button type="button" class="btn btn-default btn-sm btn-clear-filter">Limpiar</button>
+						<br>
+						<div class="text-center">
+							<button type="button" class="btn btn-default btn-search">Buscar</button>
+							<button type="button" class="btn btn-default clean-filters">Limpiar</button>
+							<a href="{{ route('contenido.create') }}" class="btn btn-success btn-create">Crear</a>
 						</div>
 					{!! Form::close() !!}
 				</div>
 				<br/>
 
-				<!-- start projects -->
-				<div class="table-responsive">
-					<table id="article-table" class="table table-striped table-bordered" data-page-length="15">
-						<thead>
-							<tr>
-								<th>Título</th>
-							</tr>
-						</thead>
-						<tbody >
-							<!-- Render view  -->
-						</tbody>
-					</table>
-				</div>
-				<!-- end projects -->
+				<!-- start articles -->
+				<ul class="inline-list-grid">
+					<li>
+						<div class="wrap-result-count">
+							{{-- Render browse result count template --}}
+						</div>
+					</li>
+					<li>
+						<div class="wrap-pagination">
+							{{-- Render Pagination--}}
+						</div>
+					</li>
+				</ul>
+				<div id="article-list">
+					<ul id="list-content-article" class="list-unstyled msg_list">
+						{{-- Render article list --}}
+					</ul>
+                </div>
+				<ul class="inline-list-grid">
+					<li>
+						<div class="wrap-result-count">
+							{{-- Render browse result count template --}}
+						</div>
+					</li>
+					<li>
+						<div class="wrap-pagination">
+							{{-- Render Pagination--}}
+						</div>
+					</li>
+				</ul>
+
+				<!-- end articles -->
 			</div>
 		</div>
 	</div>

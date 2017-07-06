@@ -215,3 +215,94 @@
 		</div>
 	</div>
 </script>
+
+{{-- Template for image loader --}}
+<script type="text/template" id="qq-img-uploader-crop-template">
+	<div class="qq-uploader-selector iuc__qq-uploader">
+		<div class="qq-total-progress-bar-container-selector qq-total-progress-bar-container">
+			<div role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" class="qq-total-progress-bar-selector qq-progress-bar qq-total-progress-bar"></div>
+		</div>
+		<div class="qq-upload-drop-area-selector qq-upload-drop-area" qq-hide-dropzone>
+			<span class="qq-upload-drop-area-text-selector"></span>
+		</div>
+		<div class="qq-upload-button-selector qq-upload-btn-picture">
+			<div>Cambiar imagen</div>
+		</div>
+		<span class="qq-drop-processing-selector qq-drop-processing">
+			<span>Processing dropped files...</span>
+			<span class="qq-drop-processing-spinner-selector qq-drop-processing-spinner"></span>
+		</span>
+		<ul class="qq-upload-list-selector" aria-live="polite" aria-relevant="additions removals">
+			<li></li>
+		</ul>
+		<input type="hidden" id="crop_type" name="crop_type" />
+		<input type="hidden" id="file_name" name="file_name" />
+		<input type="hidden" id="file_type" name="file_type" />
+		<input type="hidden" class="crop-x" name="x" />
+		<input type="hidden" class="crop-y" name="y" />
+		<input type="hidden" class="crop-w" name="w" />
+		<input type="hidden" class="crop-h" name="h" />
+
+		<dialog class="qq-alert-dialog-selector">
+			<div class="qq-dialog-message-selector"></div>
+			<div class="qq-dialog-buttons">
+				<button class="qq-cancel-button-selector">Close</button>
+			</div>
+		</dialog>
+		<dialog class="qq-confirm-dialog-selector">
+			<div class="qq-dialog-message-selector"></div>
+			<div class="qq-dialog-buttons">
+				<button class="qq-cancel-button-selector">No</button>
+				<button class="qq-ok-button-selector">Yes</button>
+			</div>
+		</dialog>
+		<dialog class="qq-prompt-dialog-selector">
+			<div class="qq-dialog-message-selector"></div>
+			<input type="text">
+			<div class="qq-dialog-buttons">
+				<button class="qq-cancel-button-selector">Cancel</button>
+				<button class="qq-ok-button-selector">Continue</button>
+			</div>
+		</dialog>
+	</div>
+</script>
+
+<script type="text/template" id="content-list-tpl">
+	<li>
+		<div id="tp_article-left-box">
+			<div class="row">
+				<div class="col-xs-12">
+					<img src="<%= imagen_contenido %>" alt="img" />
+					<div class="content-item-list">
+						<h5 class="title-item-list ellipsis">
+							<a href="<%= window.Misc.urlFull( Route.route('contenido.show', {contenido: codigo_contenido }) ) %>" title="Ver contenido"><%- nombre_contenido %>
+							</a>
+						</h5>
+						<p class="description-project-item text-justify ellipsis"><%- resumen_contenido %></p>
+					</div>
+					<div class="tp_btn-content-edit">
+						<a href="<%= window.Misc.urlFull(Route.route('contenido.edit', {contenido: codigo_contenido}) ) %>" title="Editar contenido" class="btn btn-primary btn-xs primary">
+							<i class="glyphicon glyphicon-pencil"></i> Editar
+						</a>
+						<% if(codigo_estado == window._tp.getState['active']) { %>
+							<a href="" title="Inactivar contenido" class="btn btn-danger btn-xs danger">
+								<i class="glyphicon glyphicon-remove"></i> Inactivar
+							</a>
+						<% }else{ %>
+							<a href="" title="Ativar contenido" class="btn btn-success btn-xs success">
+								<i class="glyphicon glyphicon-ok"></i> Activar
+							</a>
+						<% } %>
+					</div>
+					<div class="tp_article-list time text-right"><%- moment(fecha_contenido+' '+hora_contenido).format("L h:mm:ss a") %>
+					</div>
+				</div>
+			</div>
+		</div>
+	</li>
+</script>
+
+{{-- browse result count --}}
+<script type="text/template" id="browse-result-count-tpl">
+	<span class="bold-text"><%- from %> - <%- to %> <span class="lighter-text">de</span> <%- totalRecords %></span>
+</script>

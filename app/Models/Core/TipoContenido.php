@@ -25,7 +25,7 @@ class TipoContenido extends Model
     {
         $cache = sprintf('_%s_%s', 'blog_content_type', session('institution')->codigo_institucion);
         if (Cache::has($cache)) {
-            return Cache::get($cache);    
+            return Cache::get($cache);
         }
 
         return Cache::rememberForever($cache, function() {
@@ -35,9 +35,9 @@ class TipoContenido extends Model
                     ->where('tipo_contenido_insti.codigo_institucion', '=', session('institution')->codigo_institucion)
                     ->where('tipo_contenido_insti.codigo_estado', '=', Estado::getState('active'));
             });
-            
+
             $query->orderby('nombre_tipo_contenido', 'asc');
-            return $query->get();      
+            return $query->get();
         });
     }
 }

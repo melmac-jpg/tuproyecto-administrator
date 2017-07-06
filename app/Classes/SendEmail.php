@@ -53,7 +53,7 @@ class SendEmail {
         	$message->to($data['_to'], $data['_to_name']);
 
             if(isset($data['to_copy'])) {
-                $message->cc($data['to_copy'], $data['to_copy_name']);
+                $message->bcc($data['to_copy'], $data['to_copy_name']);
             }
 
         	if(isset($data['_attach']) && is_array($data['_attach'])) {

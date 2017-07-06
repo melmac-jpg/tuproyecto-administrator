@@ -151,7 +151,8 @@ return [
         Barryvdh\DomPDF\ServiceProvider::class,
         Maatwebsite\Excel\ExcelServiceProvider::class,
         Zizaco\Entrust\EntrustServiceProvider::class,
-        Yajra\Datatables\DatatablesServiceProvider::class
+        Yajra\Datatables\DatatablesServiceProvider::class,
+        Intervention\Image\ImageServiceProvider::class,
     ],
 
     /*
@@ -204,8 +205,9 @@ return [
         'Form'      => Collective\Html\FormFacade::class,
         'HTML'      => Collective\Html\HtmlFacade::class,
         'Entrust'   => Zizaco\Entrust\EntrustFacade::class,
-        'Datatables' => Yajra\Datatables\Datatables::class,
-        'AWS'       => Aws\Laravel\AwsFacade::class
+        'Datatables'=> Yajra\Datatables\Datatables::class,
+        'AWS'       => Aws\Laravel\AwsFacade::class,
+        'Image'     => Intervention\Image\Facades\Image::class,
     ],
 
 ];

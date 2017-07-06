@@ -8,8 +8,9 @@ use App\Http\Requests;
 use App\Http\Controllers\Controller;
 
 use TuProyecto;
-use App\Models\Core\Contenido, App\Models\Core\TipoContenido;
-use App\Models\Seguridad\Usuario;
+use DB, Lang, Log, Auth, App;
+use App\Models\Core\Contenido, App\Models\Core\TipoContenido, App\Models\Seguridad\Usuario, App\Models\Core\Estado, App\Models\Core\ContenidoInstitucion;
+
 class ContenidoController extends Controller
 {
     /**
@@ -19,10 +20,13 @@ class ContenidoController extends Controller
      */
     public function index(Request $request)
     {
+        $activo = Estado::getState('active');
+        $inactivo = Estado::getState('inactive');
+		$contentTypes = TipoContenido::getTypes();
         if($request->ajax()) {
-            return Contenido::getArticles();
+            return response()->json(Contenido::getArticles());
         }
-        return view('article.index');
+        return view('article.index', compact('contentTypes', 'activo', 'inactivo'));
     }
 
     /**
@@ -32,7 +36,8 @@ class ContenidoController extends Controller
      */
     public function create()
     {
-        //
+		$contentTypes = TipoContenido::getTypes();
+        return view('article.create-edit', compact('contentTypes'));
     }
 
     /**
@@ -43,7 +48,42 @@ class ContenidoController extends Controller
      */
     public function store(Request $request)
     {
-        //
+		if($request->ajax()){
+			$data = $request->all();
+
+			$content = new Contenido;
+			if ($content->isValid($data)) {
+				DB::beginTransaction();
+	            try {
+					$content->fill($data);
+					$content->codigo_institucion = session('institution')->codigo_institucion;
+					$content->codigo_estado = Estado::getState('active');
+					$content->codigo_usuario = Auth::user()->codigo_usuario;
+					$content->fecha_contenido = date('Y-m-d');
+					$content->hora_contenido = date('H:m:s');
+					$content->save();
+
+					$institutionContent = new ContenidoInstitucion;
+					$institutionContent->codigo_institucion = session('institution')->codigo_institucion;
+					$institutionContent->codigo_estado = Estado::getState('active');
+					$institutionContent->codigo_contenido = $content->codigo_contenido;
+					$institutionContent->landing_contenido = $content->landing_contenido;
+					$institutionContent->codigo_tipo_cont_institucion = $request->codigo_tipo_cont_institucion;
+					$institutionContent->save();
+
+                    // Commit Transaction
+                    DB::commit();
+                    return response()->json(['success' => true, 'message' => 'El contenido ha sido creado correctamente!!', 'codigo_contenido' => $content->codigo_contenido]);
+
+				}catch(\Exception $e){
+	                DB::rollback();
+	                Log::error(sprintf('%s:%s', 'ContenidoController:store', $e->getMessage()));
+	                return response()->json(['success' => false, 'errors' => trans('app.exception')]);
+	            }
+			}
+			return response()->json(['success' => false, 'errors' => $content->errors]);
+		}
+		abort(404);
     }
 
     /**
@@ -52,9 +92,23 @@ class ContenidoController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function show($id)
+    public function show(Request $request, $id)
     {
-        //
+		if(!is_numeric($id)) {
+            abort(404);
+        }
+
+		$content = Contenido::getArticle($id);
+		if(!$content instanceof Contenido){
+			abort(404);
+		}
+
+		if($request->ajax()){
+			return response()->json($content);
+		}
+
+		$contentTypes = TipoContenido::getTypes();
+		return view('article.detail', compact('content', 'contentTypes'));
     }
 
     /**
@@ -65,7 +119,17 @@ class ContenidoController extends Controller
      */
     public function edit($id)
     {
-        //
+        if(!is_numeric($id)) {
+            abort(404);
+        }
+
+		$content = Contenido::getArticle($id);
+		if(!$content instanceof Contenido){
+			abort(404);
+		}
+
+		$contentTypes = TipoContenido::getTypes();
+        return view('article.create-edit', compact('content', 'contentTypes'));
     }
 
     /**
@@ -77,7 +141,52 @@ class ContenidoController extends Controller
      */
     public function update(Request $request, $id)
     {
-        //
+		if($request->ajax()) {
+			$data = $request->all();
+
+			$content = Contenido::find($id);
+			if(!$content instanceof Contenido) {
+				return response()->json(['success' => false, 'errors' => 'El código del contenido no se encuentra en el sistema ']);
+			}
+
+			$institutionContent = $content->institutions->where('codigo_institucion', session('institution')->codigo_institucion)->first();
+
+			if(!$institutionContent instanceof ContenidoInstitucion) {
+				return response()->json(['success' => false, 'errors' => 'El contenido no se encuentra en el sistema ']);
+			}
+
+			if ($content->isValid($data)) {
+				DB::beginTransaction();
+	            try {
+					$content->fill($data);
+					$content->codigo_usuario = Auth::user()->codigo_usuario;
+					$content->fecha_contenido = date('Y-m-d');
+		            $content->hora_contenido = date('H:m:s');
+					$content->save();
+
+					$codigo_estado = $request->has('change_state') ? ($institutionContent->codigo_estado == Estado::getState('active') ? Estado::getState('inactive') : Estado::getState('active')) : $institutionContent->codigo_estado;
+
+					ContenidoInstitucion::where('codigo_institucion', $institutionContent->codigo_institucion)
+						->where('codigo_contenido', $institutionContent->codigo_contenido)
+						->update([
+							'landing_contenido' => $request->landing_contenido,
+							'codigo_tipo_cont_institucion' => $request->codigo_tipo_cont_institucion,
+							'codigo_estado' => $codigo_estado
+						]);
+
+                    // Commit Transaction
+                    DB::commit();
+                    return response()->json(['success' => true, 'message' => 'Contenido actualizado correctamente!!', 'codigo_contenido' => $content->codigo_contenido, 'codigo_estado' => $codigo_estado]);
+
+				}catch(\Exception $e){
+	                DB::rollback();
+	                Log::error(sprintf('%s:%s', 'ContenidoController:update', $e->getMessage()));
+	                return response()->json(['success' => false, 'errors' => trans('app.exception')]);
+	            }
+			}
+			return response()->json(['success' => false, 'errors' => $content->errors]);
+		}
+		abort(404);
     }
 
     /**

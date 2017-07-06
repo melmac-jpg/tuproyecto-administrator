@@ -35,6 +35,7 @@ var app = app || {};
             this.editingForm();
             this.configSidemenu();
 			this.disabledButton();
+			this.configEllipsis();
         },
 
         /**
@@ -201,7 +202,7 @@ var app = app || {};
         * validate forms
         */
         validateForm: function () {
-            // initialize the  function
+            // initialize the function
             _.extend(validator.message, {
                 invalid         : 'campo incorrecto',
                 empty           : 'campo obligatorio',
@@ -231,6 +232,9 @@ var app = app || {};
 
             // validate with parsleyjs
             if( _.has($.fn, 'parsley') ) {
+                // excluded and include fields for validation
+                window.Parsley.options['excluded'] = 'input[type=button], input[type=submit], input[type=reset], :not([name])';
+                window.Parsley.options['inputs'] = 'input, textarea, select, input[type=hidden], :hidden';
 
                 $.listen('parsley:field:validate', function(event) {
                     var $parentForm = event.$element.closest('form');
@@ -401,7 +405,27 @@ var app = app || {};
 
 				return false;
 			});
-		}
+		},
+
+        /**
+		* Trigger Ellipsis plugin config
+		*/
+		configEllipsis: function () {
+			var config = {
+				'.ellipsis': {}
+			};
+
+			for (var selector in config) {
+
+				$(selector).each(function(index, el) {
+					var $el = $(el);
+
+					if( $el.data('dotdotdot') == undefined ){
+						$el.dotdotdot(config[selector]);
+					}
+				});
+			}
+		},
     };
 
     // load plugin currency

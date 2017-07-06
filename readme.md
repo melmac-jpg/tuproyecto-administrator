@@ -25,3 +25,17 @@ If you discover a security vulnerability within Laravel, please send an e-mail t
 ### License
 
 The Laravel framework is open-sourced software licensed under the [MIT license](http://opensource.org/licenses/MIT)
+
+### Back-end
+
+Ejecutar desde la terminal (consola) en la ruta del proyecto **-- composer update --**.
+
+### Front-end
+
+1. Image Uploader Crop:
+
+Ejecutar desde la terminal (consola) en la ruta del proyecto **-- bower install --** (se instala las dependencias para el front-end en la ruta **-- /administrador/resources/assets/libs**).
+
+2. Pulse Editor React:
+
+Ejecutar desde la terminal (consola) en la ruta del proyecto **-- npm install --** (se instala las dependencias para el front-end en la ruta **-- /administrador/node_modules --**).

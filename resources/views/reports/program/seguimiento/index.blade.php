@@ -14,7 +14,7 @@
 					  	<div class="well">
 			                {!! Form::open(['route' => 'reportes.seguimiento.index','id' => 'form-tracing-filter', 'class' =>'']) !!}
 								<div class="row">
-									<div class="col-md-4 col-md-offset-4 form-group">
+									<div class="col-md-4 col-md-offset-4 col-sm-4 col-sm-offset-4 form-group">
 										<label>Convocatoria</label>
 										<select name="convocatoria" id="convocatoria" class="form-control select-convocatoria" required data-placeholder="Selecciona una convocatoria" placeholder="Selecciona una convocatoria">
 											<option value="">Selecciona una convocatoria</option>
@@ -26,8 +26,8 @@
 									</div>
 								</div>
 								<div class="row">
-							    	<div class="col-md-2 col-md-offset-5">
-	                      				<button type="submit" class="btn btn-block btn-success">Generar</button>
+							    	<div class="col-md-2 col-md-offset-5 col-sm-4 col-sm-offset-4 col-xs-12">
+	                      				<button type="submit" class="btn btn-success btn-block">Generar</button>
 									</div>
                     			</div>
 							{!! Form::close() !!}

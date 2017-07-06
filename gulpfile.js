@@ -14,7 +14,8 @@ var elixir = require('laravel-elixir'),
 
 var paths = {
 	'bootstrap': './resources/assets/libs/bootstrap-sass/assets/',
-	'gentelella': './resources/assets/libs/gentelella/'
+	'gentelella': './resources/assets/libs/gentelella/',
+	'modules': './node_modules/'
 }
 
 elixir(function(mix) {
@@ -50,7 +51,14 @@ elixir(function(mix) {
 			paths.gentelella + 'vendors/dropzone/dist/dropzone.css',
 			paths.gentelella + 'vendors/iCheck/skins/flat/green.css',
 			paths.gentelella + 'build/css/custom.css',
-			'../libs/fine-uploader/dist/fine-uploader-new.css'
+			'../libs/fine-uploader/dist/fine-uploader-new.css',
+			'../libs/jcrop/css/jquery.Jcrop.css',
+			'../libs/image-uploader-crop/src/image-uploader-crop.css',
+			paths.modules + 'codemirror/lib/codemirror.css',
+			paths.modules + 'codemirror/theme/mdn-like.css',
+			paths.modules + 'codemirror/addon/hint/show-hint.css',
+			paths.modules + 'froala-editor/css/froala_editor.pkgd.css',
+			paths.modules + 'froala-editor/css/froala_style.css'
 		]);
 
 		// Minify javascript
@@ -97,8 +105,19 @@ elixir(function(mix) {
 			paths.gentelella + 'vendors/parsleyjs/dist/i18n/es.js',
 			paths.gentelella + 'vendors/jquery.inputmask/dist/min/jquery.inputmask.bundle.min.js',
 			paths.gentelella + 'vendors/dropzone/dist/dropzone.js',
+			'../libs/fine-uploader/dist/all.fine-uploader.js',
 			'../libs/fine-uploader/dist/jquery.fine-uploader.js',
-			'../libs/wnumb/wNumb.js'
+			'../libs/wnumb/wNumb.js',
+			'../libs/jcrop/js/jquery.Jcrop.js',
+			'../libs/image-uploader-crop/src/image-uploader-crop.js',
+			'../libs/jQuery.dotdotdot/src/jquery.dotdotdot.js',
+			paths.modules + 'codemirror/lib/codemirror.js',
+			paths.modules + 'codemirror/addon/hint/show-hint.js',
+			paths.modules + 'codemirror/addon/hint/xml-hint.js',
+			paths.modules + 'codemirror/addon/hint/html-hint.js',
+			paths.modules + 'codemirror/mode/xml/xml.js',
+			paths.modules + 'froala-editor/js/froala_editor.pkgd.min.js',
+			paths.modules + 'froala-editor/js/languages/es.js'
 		], 'public/js/vendor.js')
 		.scripts([
 			'helpers/misc.js',
@@ -112,9 +131,11 @@ elixir(function(mix) {
 			paths.gentelella + 'build/js/custom.js'
 		], 'public/js/app.js');
 
+		mix.browserify('/js/components/main.js', elixir.config.publicPath +'/js/component.js', elixir.config.assetsPath);
+
 		// Cache busting
 		// -------------
-		mix.version(['css/all.css', 'css/app.css', 'js/app.js', 'js/vendor.js']);
+		mix.version(['css/all.css', 'css/app.css', 'js/app.js', 'js/vendor.js', 'js/component.js']);
 
 		// Copy files
 		// ----------

@@ -16,7 +16,15 @@ app || (app = {});
         },
         idAttribute: 'codigo_contenido',
         defaults: {
-            'nombre_contenido': ''
+            'nombre_contenido': '',
+            'imagen_contenido': '',
+            'texto_contenido' : '',
+            'resumen_contenido': '',
+            'url_contenido': '',
+            'imagen_contenido': '',
+            'fuente_contenido': '',
+            'landing_contenido': '',
+            'privacidad_contenido': ''
         },
 
         /**

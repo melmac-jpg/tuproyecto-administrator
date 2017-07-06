@@ -60,11 +60,14 @@
 						<li>
 							<a href="{{ route('reportes.seguimiento.index') }}">Seguimiento convocatoria</a>
 						</li>
+						<li>
+							<a href="{{ route('reportes.votos.index') }}">Votos</a>
+						</li>
 					</ul>
 				</li>
-				{{-- <li>
+				<li>
 					<a href="{{ route('contenido.index') }}"><i class="fa fa-newspaper-o"></i>Contenido</a>
-				</li> --}}
+				</li>
 				<li>
 					<a href="{{ route('usuario.index') }}"><i class="fa fa-users"></i>Usuarios</a>
 				</li>

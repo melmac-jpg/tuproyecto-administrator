@@ -1,5 +1,12 @@
-.navbar {
-	background: #EDEDED;
+.nav-md, .nav-sm {
+
+	.navbar {
+		background: #EDEDED;
+	}
+
+	.left_col {
+		z-index: 9989 !important;
+	}
 }
 
 .site_title {

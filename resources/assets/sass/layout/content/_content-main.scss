@@ -1,0 +1,177 @@
+//
+// @author tuproyecto.com
+// @frontend @dortegon
+// Content styles
+//
+
+#list-content-article {
+	#tp_article-left-box {
+		width: 100%;
+		// margin-right: 12px;
+
+		h5 {
+			margin-top: 0px;
+		}
+
+		.tp_btn-content-edit {
+			float: right;
+			margin: 6px 6px;
+
+			a {
+				font-size: 16px;
+				padding: 3px 5px !important;
+			}
+
+			.primary {
+				color: $primary-btn;
+				background-color: $white;
+				border-color: #2e6da4;
+			}
+			.primary:hover {
+				color: $white;
+				background-color: $primary-btn;
+			}
+
+			.danger {
+				color: $danger-btn;
+				background-color: $white;
+				border-color: #d43f3a;
+			}
+			.danger:hover {
+				color: $white;
+				background-color: $danger-btn;
+			}
+
+			.success {
+				color: $success-btn;
+				background-color: $white;
+				border-color: #4cae4c;
+			}
+			.success:hover {
+				color: $white;
+				background-color: $success-btn;
+			}
+
+			@media #{$screen-xs-up} {
+				a {
+					margin-right: 0px;
+				}
+			}
+		}
+
+		.content-item-list {
+			@media #{$screen-xs-up} {
+    		display: inline-table;
+				margin: 6px 6px;
+				width: auto;
+
+				.title-item-list {
+					height: 18px;
+					overflow: hidden;
+				}
+
+				.description-project-item {
+					margin-bottom: 0;
+					overflow: hidden;
+					height: 40px;
+				}
+			}
+
+			@media #{$screen-sm-up} {
+				width: 70%;
+
+				.title-item-list {
+					height: auto;
+					padding-left: 10px;
+					overflow: none;
+				}
+
+				.description-project-item {
+					margin-bottom: 0;
+					padding-left: 10px;
+					overflow: none;
+				}
+			}
+		}
+
+		a {
+			padding: 0px !important;
+			font-size: 16px;
+			font-weight: 600;
+			text-align: justify;
+		}
+	}
+
+	// #tp_article-right-box {
+	// 	.tp_btn-content-edit {
+	// 		margin-bottom: 62px;
+	//
+	// 		a {
+	// 			color: $primary-btn;
+	// 			background-color: $white;
+	// 			border-color: #2e6da4;
+	// 		}
+	//
+	// 		@media #{$screen-xs-up} {
+	// 			a {
+	// 				margin-right: 0px;
+	// 			}
+	// 		}
+	// 	}
+	//
+	// 	@media #{$screen-xs-up} {
+	// 		.tp_btn-content-edit {
+	// 			margin-left: 40px;
+	// 			margin-bottom: 62px;
+	// 		}
+	// 	}
+	//
+	// 	@media #{$screen-sm-up} {
+	// 		.tp_btn-content-edit {
+	// 			margin-left: 70px;
+	// 		}
+	// 	}
+	// }
+
+	li {
+		width: 99% !important;
+
+		#tp_article-left-box img {
+			border-radius: 2px;
+			-webkit-border-radius: 2px;
+			float: left;
+			margin-right: 0px;
+
+			// max-width: 250px;
+			@media #{$screen-xs-up} {
+				width: 100%;
+			}
+
+			@media #{$screen-xlg-up} {
+				max-width: 250px;
+			}
+		}
+
+		@media #{$screen-xs-up} {
+			margin-bottom: 6px;
+			padding: 0;
+	    display: flex;
+		}
+
+	}
+
+	@media #{$screen-xs-up} {
+		.time {
+			float: right;
+			margin-right: 6px;
+			font-size: 9px;
+			min-width: 100%;
+		}
+	}
+
+	@media #{$screen-sm-up} {
+		.time {
+			font-size: 12px;
+		}
+	}
+}

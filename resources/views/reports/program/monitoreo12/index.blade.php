@@ -29,7 +29,7 @@
 								</div>
 
 							    <div class="row">
-							    	<div class="col-md-2 col-md-offset-5">
+							    	<div class="col-md-2 col-md-offset-5 col-sm-12 col-xs-12 text-center">
 				                      	<button type="submit" class="btn btn-block btn-success">Generar</button>
 									</div>
 		                        </div>

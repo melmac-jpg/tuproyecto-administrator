@@ -1,5 +1,12 @@
 {
 	"versioning": {
 		"buildFolder": "build"
+	},
+	"js" : {
+		"browserify": {
+			"watchify": {
+                "enabled": true
+            }
+		}
 	}
 }

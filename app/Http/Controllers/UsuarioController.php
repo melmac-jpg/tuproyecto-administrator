@@ -145,17 +145,19 @@ class UsuarioController extends Controller
 		$header[] = 'Fecha de Nacimiento';
 		$header[] = 'Departamento';
 		$header[] = 'Ciudad';
+		$header[] = 'Fecha Aceptación de Términos';
 
 		$data = collect([]);
 		foreach ($usuarios as $usuario)
 		{
 			unset($record);
 			$record[] = $usuario->nombre_usuario;
-			$record[] = $usuario->nickname_usuario;
 			$record[] = $usuario->correo_electronico;
+            $record[] = $usuario->nickname_usuario;
 			$record[] = $usuario->fecha_nacimiento_usuario;
 			$record[] = $usuario->nombre_departamento;
 			$record[] = $usuario->nombre_ciudad;
+			$record[] = $usuario->fecha_aceptacion_terminos;
 			$data[] = $record;
 		}
 
