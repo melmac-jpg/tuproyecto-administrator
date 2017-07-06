@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
 
 use App\Models\Param\Institucion;
 
@@ -57,8 +58,13 @@ class SendEmail {
             }
 
         	if(isset($data['_attach']) && is_array($data['_attach'])) {
-        		foreach ($data['_attach'] as $attach) {
-        			$message->attach($attach);
+        		foreach ($data['_attach'] as $url => $name) {
+        			$key = after(config('filesystems.disks.s3.bucket'), $url);
+        			if(!Storage::has($key)) {
+        				throw new \Exception("SendEmail Can not attach file $name: $url");
+        			}
+					$content = Storage::get($key);
+        			$message->attachData($content, $name);
         		}
         	}
 		});
