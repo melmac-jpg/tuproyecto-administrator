@@ -352,12 +352,7 @@ class FaseUsuarioController extends Controller
 					break;
 
 				}
-
 				$registerPhase->save();
-
-				DB::rollback();
-				return response()->json(['success' => false, 'errors' => 'TODO OK PCAMARGO']);
-
 
 				// Commit Transaction
 				DB::commit();
