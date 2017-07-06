@@ -327,15 +327,18 @@ class FaseUsuarioController extends Controller
 						// Send email notification
 						$data['_template'] = 'emails.program.innpulsa.reto3';
 						$data['_subject'] = 'Conoce los resultados reto2 "Conversa con Expertos" - ALDEA';
-						// $data['_to'] = $dataUser->correo_electronico;
-						$data['_to'] = 'desarrollo@tuproyecto.com';
+						$data['_to'] = $dataUser->correo_electronico;
 						$data['_to_name'] = ucwords(strtolower($dataUser->user_name));
 						$data['_inst'] = session('institution')->codigo_institucion;
-						$data['_attach'] = [ $attachedrfu->direccion_adjunto => $attachedrfu->nombre_adjunto ];
+						$data['_attach'] = [
+							$attachedrfu->direccion_adjunto => $attachedrfu->nombre_adjunto
+						];
 						// Data Template
 						$data['url_action'] = sprintf("/%s/%s/%s", 'proyecto', $dataUser->nickname_usuario, 'documentos');
 						$data['date_documents'] = date('Y-m-d', strtotime("+3 day", strtotime(date('Y-m-d'))));
-
+						// Copy
+						$data['to_copy'] = 'desarrollo@tuproyecto.com';
+						$data['to_copy_name'] = 'Desarrollo - TuProyecto';
 						SendEmail::notification($data);
 
 					break;

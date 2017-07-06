@@ -429,6 +429,7 @@ app || (app = {});
             e.preventDefault();
 
             this.participantProgramModel = new app.ParticipantProgramModel();
+            this.listenToOnce( this.participantProgramModel, 'request', this.loadSpinner );
 
             var data = {
                 turn: $(e.currentTarget).data('turn'),
@@ -442,7 +443,7 @@ app || (app = {});
             }
 
             this.acceptConfirm = new app.ConfirmWindow({
-                model: this.model,
+                // model: this.model,
                 parameters: {
                     template: this.templateConfirm(this.model.toJSON()) ,
                     titleConfirm: "Confirmación",
