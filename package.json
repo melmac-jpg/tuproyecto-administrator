@@ -46,7 +46,6 @@
     "babel-preset-react": "^6.23.0",
     "bourbon": "^4.3.4",
     "codemirror": "^5.27.4",
-    "codemirror-formatting": "^1.0.0",
     "laravel-elixir": "^4.0.0",
     "prop-types": "^15.5.10",
     "react": "^15.6.1",

@@ -19,6 +19,7 @@ app || (app = {});
             'contenido(/)': 'getArticleMain',
             'contenido/create': 'getArticleCreate',
             'contenido/:article/edit': 'getArticleCreate',
+            'curso(/)': 'getCourseMain',
             'evaluacion(/)': 'getEvaluationMain',
             'evaluacion/asignacion': 'getAssignmentMain',
             'evaluacion/asignacion/:asignacion': 'getAssignment',
@@ -47,6 +48,9 @@ app || (app = {});
             // Article Resources
             this.articleList = new app.ArticleList();
 
+            // Course Resources
+            this.courseList = new app.CourseList();
+
             // Evaluation Resources
             this.evaluationList = new app.EvaluationList();
 
@@ -63,7 +67,7 @@ app || (app = {});
         start: function () {
             var config = { pushState: true };
 
-            if( document.domain.search("localhost") != '-1')
+            if( document.domain.search("localhost|192.168.0.3") != '-1')
                 config.root = '/administrator/public/';
 
             Backbone.history.start( config );
@@ -192,20 +196,41 @@ app || (app = {});
             this.articleModel = new app.ArticleModel();
             this.articleModel.set( {'codigo_contenido': article}, {'silent':true} );
 
+            if( this.articleCreateEditView instanceof Backbone.View ) {
+                this.articleCreateEditView.stopListening;
+                this.articleCreateEditView.undelegateEvents;
+            }
             // Render list article
-            this.ArticleCreateEditView = new app.ArticleCreateEditView({
+            this.articleCreateEditView = new app.ArticleCreateEditView({
                 model: this.articleModel,
                 parameters: {
                     codigo_contenido: article
                 }
             });
-            this.ArticleCreateEditView.render();
+            this.articleCreateEditView.render();
 
             ReactDOM.render(React.createElement(ProjectEditor, {
                 content: this.articleModel,
-                formCreate: this.ArticleCreateEditView.$formCreate,
+                formCreate: this.articleCreateEditView.$formCreate,
                 nameField: "texto_contenido"
             }, null), document.getElementById('article-project-editor'));
+        },
+
+        /**
+        * get all courses
+        */
+        getCourseMain: function () {
+            if ( this.courseListView instanceof Backbone.View ){
+                this.courseListView.stopListening();
+                this.courseListView.undelegateEvents();
+            }
+
+            this.courseListView = new app.CourseListView( {collection:this.courseList} );
+
+            // Render list program
+            this.courseListView.render();
+            this.courseListView.trigger('getdata');
+
         },
 
         /**

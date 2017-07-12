@@ -20,12 +20,14 @@ class ContenidoController extends Controller
      */
     public function index(Request $request)
     {
-        $activo = Estado::getState('active');
-        $inactivo = Estado::getState('inactive');
-		$contentTypes = TipoContenido::getTypes();
         if($request->ajax()) {
             return response()->json(Contenido::getArticles());
         }
+
+		$activo = Estado::getState('active');
+		$inactivo = Estado::getState('inactive');
+		$contentTypes = TipoContenido::getTypes();
+
         return view('article.index', compact('contentTypes', 'activo', 'inactivo'));
     }
 

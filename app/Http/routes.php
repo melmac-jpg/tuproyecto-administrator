@@ -76,6 +76,7 @@ Route::group(['middleware' => 'auth'], function()
 	| Prefix content
 	*/
 	Route::resource('contenido', 'ContenidoController', ['except' => ['destroy']]);
+	Route::resource('curso', 'CursoController', ['except' => ['destroy']]);
 	Route::resource('categoriaproducto', 'CategoriaProductoController', ['only' => ['index']]);
 	Route::resource('resultadoevaluacion', 'ResultadoEvaluacionController', ['only' => ['index']]);
 
@@ -157,6 +158,7 @@ Route::group(['middleware' => 'auth'], function()
    		Route::resource('monitoreo12', 'Reportes\Monitoreo12Controller', ['only' => ['index', 'store']]);
    		Route::resource('monitoreo', 'Reportes\MonitoreoController', ['only' => ['index', 'store']]);
    		Route::resource('seguimiento', 'Reportes\SeguimientoConvocatoriaController', ['only' => ['index', 'store']]);
+   		Route::resource('votos', 'Reportes\VotoController', ['only' => ['index', 'store']]);
    	});
 
 	/*

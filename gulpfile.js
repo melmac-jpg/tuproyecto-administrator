@@ -37,6 +37,7 @@ elixir(function(mix) {
 			paths.gentelella + 'vendors/pnotify/dist/pnotify.nonblock.css',
 			paths.gentelella + 'vendors/pnotify/dist/pnotify.brighttheme.css',
 			paths.gentelella + 'vendors/pnotify/dist/pnotify.mobile.css',
+			paths.gentelella + 'vendors/bootstrap/dist/css/bootstrap.min.css',
 			paths.gentelella + 'vendors/bootstrap-daterangepicker/daterangepicker.css',
 			paths.gentelella + 'vendors/select2/dist/css/select2.css',
 			paths.gentelella + 'vendors/google-code-prettify/bin/prettify.min.css',
@@ -59,10 +60,10 @@ elixir(function(mix) {
 			paths.modules + 'react-summernote/dist/react-summernote.css'
 		]);
 
-		// Minify vendor javascript
+		// Minify javascript
 		mix.scripts([
 			paths.gentelella + 'vendors/jquery/dist/jquery.js',
-			paths.bootstrap + 'javascripts/bootstrap.js',
+			paths.gentelella + 'vendors/bootstrap/dist/js/bootstrap.js',
 			'../libs/underscore/underscore.js',
 			'../libs/backbone/backbone.js',
 			'../libs/backbone.paginator/lib/backbone.paginator.js',
@@ -91,7 +92,7 @@ elixir(function(mix) {
 			paths.gentelella + 'vendors/moment/locale/es.js',
 			paths.gentelella + 'vendors/bootstrap-daterangepicker/daterangepicker.js',
 			paths.gentelella + 'vendors/select2/dist/js/select2.full.js',
-			// paths.gentelella + 'vendors/bootstrap-wysiwyg/js/bootstrap-wysiwyg.min.js',
+			paths.gentelella + 'vendors/bootstrap-wysiwyg/js/bootstrap-wysiwyg.min.js',
 			paths.gentelella + 'vendors/google-code-prettify/src/prettify.js',
 			paths.gentelella + 'vendors/jquery.hotkeys/jquery.hotkeys.js',
 			paths.gentelella + 'vendors/fastclick/lib/fastclick.js',
@@ -114,29 +115,26 @@ elixir(function(mix) {
 			paths.modules + 'codemirror/addon/hint/xml-hint.js',
 			paths.modules + 'codemirror/addon/hint/html-hint.js',
 			paths.modules + 'codemirror/mode/xml/xml.js'
-		], 'public/js/vendor.js');
-
-		// Minify app javascript
-		mix.scripts([
+		], 'public/js/vendor.js')
+		.scripts([
 			'helpers/misc.js',
 			'helpers/routes.js',
 			'helpers/states.js',
 			'models/*.js',
 			'collections/*.js',
-			'views/**/*.js',
+			'views/**/**.js',
 			'routers/*.js',
 			'init.js',
 			paths.gentelella + 'build/js/custom.js'
 		], 'public/js/app.js');
 
-		// bundle with browserify
+		// browserify bundle
 		elixir.config.js.browserify.transformers.push({
 			name: 'browserify-shim',
 			options: {
 				global: true
 			}
 		});
-
 		if(elixir.config.production) {
 			elixir.config.js.browserify.transformers.push({
 				name: 'envify',
@@ -145,7 +143,7 @@ elixir(function(mix) {
 				}
 			});
 			elixir.config.js.browserify.transformers.push({ name: 'uglifyify' });
-			elixir.config.js.browserify.plugins.push({ name: 'bundle-collapser/plugin' });
+			elixir.config.js.browserify.plugis.push({ name: 'bundle-collapser/plugin' });
 		}
 		mix.browserify('/js/components/main.js', elixir.config.publicPath +'/js/component.js', elixir.config.assetsPath);
 

@@ -15,7 +15,7 @@
 			</div>
 			<div class="x_content">
 				<div class="well">
-					{!! Form::open(array('route' => null,'id' => 'form-article', 'class' =>'form-horizontal', 'data-parsley-validate'=>'')) !!}
+					{!! Form::open(array('route' => null, 'id' => 'form-article', 'class' =>'form-horizontal', 'data-parsley-validate'=>'')) !!}
 						<div class="row">
 							<div class="col-md-4 col-sm-4 col-xs-12">
 								<label>Título</label>
@@ -83,7 +83,7 @@
 
 											<div class="col-xs-12 col-md-6 __fx-column">
 												<h5 class="green">Vista previa:</h5>
-												<p class="">Tamaño real de la imagen (770px X 460px)</p>
+												<p class="">Tamaño real de la imagen (780px X 520px)</p>
 												<div id="preview-article-img" class="iuc__content-image-preview" style="width:100%">
 													<img id="article-preview-tocrop" src="" class="" />
 												</div>
@@ -105,7 +105,6 @@
 								</section>
 							</div>
 						</div>
-
 						<div class="text-center">
 							<button type="submit" class="btn btn-success">{{ (isset($content)) ? 'Editar' : 'Guardar' }}</button>
 						</div>

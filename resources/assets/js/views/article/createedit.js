@@ -11,7 +11,6 @@ app || (app = {});
 
     app.ArticleCreateEditView = Backbone.View.extend({
         el: '#articles-content',
-		templateMainImg: _.template( ($('#main-image-product-create-tpl').html() || '') ),
         events: {
             'submit #form-article': 'addArticle'
         },
@@ -64,7 +63,6 @@ app || (app = {});
         render: function() {
 
             // Initialize attributes
-            // this.$wrapperVouchers = this.$('#wrapper-voucher-detail');
             this.$wrapperImgToCrop = this.$('#wrap-article-uploader-tocrop');
             this.$formCreate = this.$('#form-article');
 
@@ -105,14 +103,6 @@ app || (app = {});
         referenceViews: function () {
             //
         },
-
-        /**
-		* render main image
-		*/
-		renderMainImage: function (model, value, opts) {
-			this.$('#uploader-image-gallery').html( this.templateMainImg(this.model.toJSON()) );
-			this.ready();
-		},
 
         /**
         * Load spinner on the request
@@ -160,11 +150,10 @@ app || (app = {});
                 if( resp.success ){
 
                     window.Misc.showAlertBox(this.configAlert);
-
                     app.AppRouter.navigate( Route.route('contenido.edit',{contenido: this.model.get('codigo_contenido')}) );
+
                 }else {
                     window.Misc.showAlertBox(this.configAlert);
-                    return false;
                 }
             }
         },
@@ -195,10 +184,10 @@ app || (app = {});
 				templateImgUploader: 'qq-img-uploader-crop-template',
                 btnToCrop: this.$('#btn-to-crop'),
 				configImg: {
-					maxWidthImg : 646 * 4,
-					maxHeightImg : 374 * 4,
-					minWidthImg : 646,
-					minHeightImg : 374
+					maxWidthImg : 780 * 4,
+					maxHeightImg : 520 * 4,
+					minWidthImg : 780,
+					minHeightImg : 520
 				},
 				uploadding: {
 					inputName: 'file',
