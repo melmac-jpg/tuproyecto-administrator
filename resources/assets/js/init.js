@@ -28,7 +28,7 @@ var app = app || {};
             this.initApp();
             this.select2Trigger();
             this.datepickerTrigger();
-            this.wysiwygTrigger();
+            // this.wysiwygTrigger();
             this.autosizeTrigger();
             this.icheckTrigger();
             this.validateForm();

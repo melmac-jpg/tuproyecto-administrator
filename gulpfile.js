@@ -37,7 +37,6 @@ elixir(function(mix) {
 			paths.gentelella + 'vendors/pnotify/dist/pnotify.nonblock.css',
 			paths.gentelella + 'vendors/pnotify/dist/pnotify.brighttheme.css',
 			paths.gentelella + 'vendors/pnotify/dist/pnotify.mobile.css',
-			paths.gentelella + 'vendors/bootstrap/dist/css/bootstrap.min.css',
 			paths.gentelella + 'vendors/bootstrap-daterangepicker/daterangepicker.css',
 			paths.gentelella + 'vendors/select2/dist/css/select2.css',
 			paths.gentelella + 'vendors/google-code-prettify/bin/prettify.min.css',
@@ -57,14 +56,13 @@ elixir(function(mix) {
 			paths.modules + 'codemirror/lib/codemirror.css',
 			paths.modules + 'codemirror/theme/mdn-like.css',
 			paths.modules + 'codemirror/addon/hint/show-hint.css',
-			paths.modules + 'froala-editor/css/froala_editor.pkgd.css',
-			paths.modules + 'froala-editor/css/froala_style.css'
+			paths.modules + 'react-summernote/dist/react-summernote.css'
 		]);
 
-		// Minify javascript
+		// Minify vendor javascript
 		mix.scripts([
 			paths.gentelella + 'vendors/jquery/dist/jquery.js',
-			paths.gentelella + 'vendors/bootstrap/dist/js/bootstrap.js',
+			paths.bootstrap + 'javascripts/bootstrap.js',
 			'../libs/underscore/underscore.js',
 			'../libs/backbone/backbone.js',
 			'../libs/backbone.paginator/lib/backbone.paginator.js',
@@ -93,7 +91,7 @@ elixir(function(mix) {
 			paths.gentelella + 'vendors/moment/locale/es.js',
 			paths.gentelella + 'vendors/bootstrap-daterangepicker/daterangepicker.js',
 			paths.gentelella + 'vendors/select2/dist/js/select2.full.js',
-			paths.gentelella + 'vendors/bootstrap-wysiwyg/js/bootstrap-wysiwyg.min.js',
+			// paths.gentelella + 'vendors/bootstrap-wysiwyg/js/bootstrap-wysiwyg.min.js',
 			paths.gentelella + 'vendors/google-code-prettify/src/prettify.js',
 			paths.gentelella + 'vendors/jquery.hotkeys/jquery.hotkeys.js',
 			paths.gentelella + 'vendors/fastclick/lib/fastclick.js',
@@ -115,11 +113,11 @@ elixir(function(mix) {
 			paths.modules + 'codemirror/addon/hint/show-hint.js',
 			paths.modules + 'codemirror/addon/hint/xml-hint.js',
 			paths.modules + 'codemirror/addon/hint/html-hint.js',
-			paths.modules + 'codemirror/mode/xml/xml.js',
-			paths.modules + 'froala-editor/js/froala_editor.pkgd.min.js',
-			paths.modules + 'froala-editor/js/languages/es.js'
-		], 'public/js/vendor.js')
-		.scripts([
+			paths.modules + 'codemirror/mode/xml/xml.js'
+		], 'public/js/vendor.js');
+
+		// Minify app javascript
+		mix.scripts([
 			'helpers/misc.js',
 			'helpers/routes.js',
 			'helpers/states.js',
@@ -131,6 +129,24 @@ elixir(function(mix) {
 			paths.gentelella + 'build/js/custom.js'
 		], 'public/js/app.js');
 
+		// bundle with browserify
+		elixir.config.js.browserify.transformers.push({
+			name: 'browserify-shim',
+			options: {
+				global: true
+			}
+		});
+
+		if(elixir.config.production) {
+			elixir.config.js.browserify.transformers.push({
+				name: 'envify',
+				options: {
+					NODE_ENV: 'production'
+				}
+			});
+			elixir.config.js.browserify.transformers.push({ name: 'uglifyify' });
+			elixir.config.js.browserify.plugins.push({ name: 'bundle-collapser/plugin' });
+		}
 		mix.browserify('/js/components/main.js', elixir.config.publicPath +'/js/component.js', elixir.config.assetsPath);
 
 		// Cache busting
@@ -142,6 +158,7 @@ elixir(function(mix) {
 		mix.copy(paths.gentelella + 'vendors/fontawesome/fonts', 'public/build/css/fonts');
 		mix.copy(paths.gentelella + 'vendors/iCheck/skins/flat/green**.png', 'public/build/css');
 		mix.copy(paths.bootstrap + 'fonts/bootstrap', 'public/build/css/fonts');
+		mix.copy(paths.modules + 'summernote/dist/font', 'public/build/css/fonts');
 
 		// copy fineuploader images
 		mix.copy('resources/assets/libs/fine-uploader/dist/placeholders/**.{png,gif}', 'public/img/');
