@@ -11,7 +11,6 @@ app || (app = {});
 
     app.ArticleCreateEditView = Backbone.View.extend({
         el: '#articles-content',
-		templateMainImg: _.template( ($('#main-image-product-create-tpl').html() || '') ),
         events: {
             'submit #form-article': 'addArticle'
         },
@@ -109,7 +108,6 @@ app || (app = {});
 		* render main image
 		*/
 		renderMainImage: function (model, value, opts) {
-			this.$('#uploader-image-gallery').html( this.templateMainImg(this.model.toJSON()) );
 			this.ready();
 		},
 

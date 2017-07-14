@@ -68,6 +68,7 @@ app || (app = {});
 			this.collection.forEach( this.addOne, this );
 		},
 
+        // Modal confirm
         onModalConfirm: function (e) {
             e.preventDefault();
 

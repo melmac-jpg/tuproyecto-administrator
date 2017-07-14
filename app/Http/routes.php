@@ -73,8 +73,12 @@ Route::group(['middleware' => 'auth'], function()
 	Route::resource('encuesta', 'EncuestaController', ['only' => ['index', 'show']]);
 
 	/*
-	| Prefix content
+	| Prefix course
 	*/
+	Route::group(['prefix' => 'curso'], function()
+	{
+		Route::resource('tema', 'TemaCursoController', ['only' => ['index', 'store', 'update']]);
+	});
 	Route::resource('contenido', 'ContenidoController', ['except' => ['destroy']]);
 	Route::resource('curso', 'CursoController', ['except' => ['destroy']]);
 	Route::resource('categoriaproducto', 'CategoriaProductoController', ['only' => ['index']]);
@@ -96,6 +100,7 @@ Route::group(['middleware' => 'auth'], function()
 	{
 		Route::resource('documentador', 'AdjuntoDocumentadorController', ['only' => ['index', 'store']]);
 	});
+	Route::resource('adjunto', 'AdjuntoController', ['only' => ['index', 'store', 'update']]);
 
 	/*
 	| Prefix marketplace

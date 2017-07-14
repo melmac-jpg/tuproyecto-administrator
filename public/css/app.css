@@ -12935,4 +12935,7 @@ input.parsley-success, select.parsley-success, textarea.parsley-success {
   #list-content-article .time {
     font-size: 12px; } }
 
+.title {
+  border-bottom: 0; }
+
 /*# sourceMappingURL=app.css.map */

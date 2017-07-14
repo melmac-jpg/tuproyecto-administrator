@@ -96,7 +96,12 @@
 		        'xls',
 		        'xlsx',
 		        'ppt',
-		        'pptx'
+		        'pptx',
+                'csv',
+                'zip',
+                'jpg',
+                'jpeg',
+                'png'
 		    ],
 
 		    inVideos: [

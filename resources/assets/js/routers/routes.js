@@ -20,6 +20,8 @@ app || (app = {});
             'contenido/create': 'getArticleCreate',
             'contenido/:article/edit': 'getArticleCreate',
             'curso(/)': 'getCourseMain',
+            'curso/create': 'getCourseCreate',
+            'curso/:course/edit': 'getCourseCreate',
             'evaluacion(/)': 'getEvaluationMain',
             'evaluacion/asignacion': 'getAssignmentMain',
             'evaluacion/asignacion/:asignacion': 'getAssignment',
@@ -50,6 +52,9 @@ app || (app = {});
 
             // Course Resources
             this.courseList = new app.CourseList();
+
+            // Course Themes Resources
+            this.courseThemesList = new app.CourseThemeList();
 
             // Evaluation Resources
             this.evaluationList = new app.EvaluationList();
@@ -227,6 +232,29 @@ app || (app = {});
             this.courseListView.render();
             this.courseListView.trigger('getdata');
 
+        },
+
+        /**
+        * course create
+        */
+        getCourseCreate : function(course) {
+            this.courseModel = new app.CourseModel();
+            this.courseModel.set( {'codigo_curso': course}, {'silent':true} );
+
+            // Collection themes
+            this.courseThemesList.fetch( {data: {course: course}} );
+
+            // Render list course
+            this.CourseCreateEditView = new app.CourseCreateEditView({
+                model: this.courseModel,
+                collection: this.courseThemesList,
+                parameters: {
+                    codigo_curso: course
+                }
+            });
+
+
+            this.CourseCreateEditView.render();
         },
 
         /**

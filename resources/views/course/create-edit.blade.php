@@ -1,98 +1,352 @@
-{{-- views/course/coursedetail.blade.php --}}
+{{-- views/course/create-edit.blade.php --}}
 @extends('course.course')
 
 @section('course.content')
 	<div class="col-xs-12">
 		<div class="x_panel">
-			<div class="x_title">
-				<h2>Curso</h2>
-				<ul class="nav navbar-right panel_toolbox">
-					<li>
-					<a href="{{route('curso.index')}}"><i class="fa fa-chevron-left"></i> Atrás</a>
-					</li>
-				</ul>
-				<div class="clearfix"></div>
-			</div>
 			<div class="x_content">
-				<div class="well">
-					{!! Form::open(array('route' => null,'id' => 'form-course', 'class' =>'form-horizontal', 'data-parsley-validate'=>'')) !!}
-						<div class="row">
-							<div class="col-md-6 col-sm-6 col-xs-12">
-								<label>Título</label>
-								<input type="text" name="nombre_curso" id="nombre_curso" class="form-control" value="{{ (isset($course)) ? $course->nombre_curso : '' }}" required>
-							</div>
-							<div class="col-md-6 col-sm-6 col-xs-12">
-								<label>URL</label>
-								<input type="text" name="url_curso" id="url_curso" class="form-control" value="{{ (isset($course)) ? $course->url_curso : '' }}" required>
-							</div>
+				<div class="" role="tabpanel" data-example-id="togglable-tabs">
+					@if(isset($course))
+					<div class="x_title title">
+						<ul class="nav navbar-right panel_toolbox">
+							<li>
+								<a href="{{route('curso.index')}}"><i class="fa fa-chevron-left"></i> Atrás</a>
+							</li>
+						</ul>
+					</div>
+                    <ul id="myTab" class="nav nav-tabs bar_tabs" role="tablist">
+                    	<li role="presentation" class=""><a href="#tab_course" id="home-tab" role="tab" data-toggle="tab" aria-expanded="true">Curso</a>
+                        </li>
+                        <li role="presentation" class="active"><a href="#tab_themes" role="tab" id="profile-tab" data-toggle="tab" aria-expanded="false">Temas</a>
+                        </li>
+                  	</ul>
+					@else
+						<div class="x_title">
+							<h2>Curso</h2>
+							<ul class="nav navbar-right panel_toolbox">
+								<li>
+									<a href="{{route('curso.index')}}"><i class="fa fa-chevron-left"></i> Atrás</a>
+								</li>
+							</ul>
+							<div class="clearfix"></div>
 						</div>
-						<div class="row">
-							<div class="col-md-6 col-sm-6 col-xs-12">
-								<label>Tipo</label>
-								<select type="text" name="landing_contenido" id="landing_contenido" class="form-control" required>
-									<<option value="">Seleccione...</option>>
-									@foreach ($coursesType as $courseType)
-										<option value="{{ $courseType->codigo_tipo_curso }}" {{ (isset($course)) ? ($course->tipo_curso == $courseType->codigo_tipo_curso) ? 'selected' : '' : '' }} >{{ $courseType->nombre_tipo_curso }}</option>
-									@endforeach
-								</select>
-							</div>
-							<div class="col-md-6 col-sm-6 col-xs-12">
-								<label>Categoría</label>
-								<select type="text" name="codigo_categoria_curso" id="codigo_categoria_curso" class="form-control">
-									<option value="">Seleccione...</option>
-									@foreach ($courseCategories as $courseCategory)
-										<option value="{{ $courseCategory->codigo_categoria_curso }}" {{ (isset($course)) ? ($course->codigo_categoria_curso == $courseCategory->codigo_categoria_curso) ? 'selected' : '' : '' }}>{{ $courseCategory->nombre_categoria_curso }}</option>
-									@endforeach
-								</select>
-							</div>
-						</div>
-						<div class="row">
-							<div class="col-md-12 col-xs-12">
-								<label>Descripción</label>
-								<textarea name="descripcion_curso" id="descripcion_curso" class="form-control" data-parsley-maxlength="200" value="{{ (isset($course)) ? $course->descripcion_curso : '' }}" required>{{ (isset($course)) ? $course->descripcion_curso : '' }}</textarea>
-							</div>
-						</div>
-						<div class="row">
-							<div class="col-md-12">
-								<label>Imágen</label>
-								<div class="x_panel">
-									{{-- Content crop and uploader image --}}
-									<div id="wrap-course-uploader-tocrop" class="content-area-crop-image">
-										<div class="row __fx-main-content">
-											<div class="col-xs-12 col-md-6 __fx-column">
-												<h5 class="green">Ajustar la imagen:</h5>
-												<div class="clearfix">
-													<p class="pull-left">Arrastra el cuadrado para cambiar la posición y el tamaño.</p>
-													<div id="uploader-article-img" class="uploader-article-img iuc__image-uploader">
-														<!-- Render image uploader -->
-													</div>
-												</div>
-												<div id="image-crop-course" class="iuc__content-image-to-crop image-area-drop" iuc__drop-area-text="Arrastra una imagen aquí" style="width:100%">
-													<img id="img-course-tocrop" src="{{ isset($course) ? $course->imagen_curso : '' }}" class="iuc__image-to-crop" />
-												</div>
-											</div>
+					@endif
+					<div id="myTabContent" class="tab-content">
+				  		<div role="tabpanel" class="tab-pane fade" id="tab_course" aria-labelledby="home-tab">
+							<div class="well">
+								{!! Form::open(array('route' => null,'id' => 'form-course', 'class' =>'form-horizontal', 'data-parsley-validate'=>'')) !!}
+									<div class="row">
+										<div class="col-md-4 col-sm-4 col-xs-12">
+											<label>Título</label>
+											<input type="text" name="nombre_curso" id="nombre_curso" class="form-control" value="{{ (isset($course)) ? $course->nombre_curso : '' }}" required>
+										</div>
+										<div class="col-md-4 col-sm-4 col-xs-12">
+											<label>URL</label>
+											<input type="text" name="url_curso" id="url_curso" class="form-control" value="{{ (isset($course)) ? $course->url_curso : '' }}" required>
+										</div>
+										<div class="col-md-4 col-sm-4 col-xs-12">
+											<label>Tipo</label>
+											<select type="text" name="tipo_curso" id="tipo_curso" class="form-control" required>
+												<<option value="">Seleccione...</option>>
+												@foreach ($coursesType as $courseType)
+													<option value="{{ $courseType->codigo_tipo_curso }}" {{ (isset($course)) ? ($course->tipo_curso == $courseType->codigo_tipo_curso) ? 'selected' : '' : '' }} >{{ $courseType->nombre_tipo_curso }}</option>
+												@endforeach
+											</select>
+										</div>
+									</div>
+									<div class="row">
+										<div class="col-md-4 col-sm-4 col-xs-12">
+											<label>Orientación</label>
+											<select type="text" name="codigo_orientacion_curso" id="codigo_orientacion_curso" class="form-control" required>
+												<<option value="">Seleccione...</option>>
+												@foreach ($courseOrientation as $value)
+													<option value="{{ $value->codigo_orientacion_curso }}" {{ (isset($course)) ? ($course->codigo_orientacion_curso == $value->codigo_orientacion_curso) ? 'selected' : '' : '' }} >{{ $value->nombre_orientacion_curso }}</option>
+												@endforeach
+											</select>
+										</div>
+										<div class="col-md-4 col-sm-4 col-xs-12">
+											<label>Categoría</label>
+											<select type="text" name="codigo_categoria_curso" id="codigo_categoria_curso" class="form-control">
+												<option value="">Seleccione...</option>
+												@foreach ($courseCategories as $courseCategory)
+													<option value="{{ $courseCategory->codigo_categoria_curso }}" {{ (isset($course)) ? ($course->codigo_categoria_curso == $courseCategory->codigo_categoria_curso) ? 'selected' : '' : '' }}>{{ $courseCategory->nombre_categoria_curso }}</option>
+												@endforeach
+											</select>
+										</div>
+										<div class="col-md-4 col-sm-4 col-xs-12">
+											<label>Privacidad</label>
+											<select type="text" name="codigo_privacidad_contenido" id="codigo_privacidad_contenido" class="form-control">
+												<option value="">Seleccione...</option>
+												@foreach ($privacyContent as $value)
+													<option value="{{ $value->codigo_privacidad_contenido }}" {{ (isset($course)) ? ($course->codigo_privacidad_contenido == $value->codigo_privacidad_contenido) ? 'selected' : '' : 'selected' }}>{{ $value->nombre_privacidad_contenido }}</option>
+												@endforeach
+											</select>
+										</div>
+									</div>
+									<div class="row">
+										<div class="col-md-4 col-sm-4 col-xs-12">
+											<label>Fecha apertura</label>
+											<input type="text" name="fecha_apertura_curso" id="fecha_apertura_curso" class="form-control datepicker"  data-inputmask="'mask':'9999-99-99'" value="{{ (isset($course)) ? $course->fecha_apertura_curso : '' }}" required>
+										</div>
+										<div class="col-md-4 col-sm-4 col-xs-12">
+											<label>Fecha cierre</label>
+											<input type="text" name="fecha_cierre_curso" id="fecha_cierre_curso" class="form-control datepicker"  data-inputmask="'mask':'9999-99-99'" value="{{ (isset($course)) ? $course->fecha_cierre_curso : '' }}" required>
+										</div>
+									</div>
+									<div class="row">
+										<div class="col-md-12 col-xs-12">
+											<label>Descripción</label>
+											<textarea name="descripcion_curso" id="descripcion_curso" class="form-control" data-parsley-maxlength="200" value="{{ (isset($course)) ? $course->descripcion_curso : '' }}" required>{{ (isset($course)) ? $course->descripcion_curso : '' }}</textarea>
+										</div>
+									</div>
+									<div class="row">
+										<div class="col-md-12">
+											<label>Imágen</label>
+											<div class="x_panel">
+												{{-- Content crop and uploader image --}}
+												<div id="wrap-course-uploader-tocrop" class="content-area-crop-image">
+													<div class="row __fx-main-content">
+														<div class="col-xs-12 col-md-6 __fx-column">
+															<h5 class="green">Ajustar la imagen:</h5>
+															<div class="clearfix">
+																<p class="pull-left">Arrastra el cuadrado para cambiar la posición y el tamaño.</p>
+																<div id="uploader-course-image" class="uploader-article-img iuc__image-uploader">
+																	<!-- Render image uploader -->
+																</div>
+															</div>
+															<div id="image-crop-course" class="iuc__content-image-to-crop image-area-drop" iuc__drop-area-text="Arrastra una imagen aquí" style="width:100%">
+																<img id="img-course-tocrop" src="{{ isset($course) ? $course->imagen_curso : '' }}" class="iuc__image-to-crop" />
+															</div>
+														</div>
 
-											<div class="col-xs-12 col-md-6 __fx-column">
-												<h5 class="green">Vista previa:</h5>
-												<p class="">Tamaño real de la imagen (651px X 423px)</p>
-												<div id="preview-article-img" class="iuc__content-image-preview" style="width:100%">
-													<img id="course-preview-tocrop" src="" class="" />
+														<div class="col-xs-12 col-md-6 __fx-column">
+															<h5 class="green">Vista previa:</h5>
+															<p class="">Tamaño real de la imagen (651px X 453px)</p>
+															<div id="preview-article-img" class="iuc__content-image-preview" style="width:100%">
+																<img id="course-preview-tocrop" src="" class="" />
+															</div>
+														</div>
+													</div>
+
+													<input type="hidden" name="imagen_curso" value="{{ isset($course) ? $course->imagen_curso : '' }}" required>
+													<button id="btn-to-crop" class="btn btn-primary pull-right"><i class="fa fa-scissors fa-lg fa-fw"></i> Recortar imagen</button>
 												</div>
 											</div>
 										</div>
-
-										<input type="hidden" name="imagen_curso" value="{{ isset($course) ? $course->imagen_curso : '' }}" required>
-										<button id="btn-to-crop" class="btn btn-primary pull-right"><i class="fa fa-scissors fa-lg fa-fw"></i> Recortar imagen</button>
 									</div>
-								</div>
+									<div class="text-center">
+										<button type="submit" class="btn btn-success">{{ (isset($course)) ? 'Editar' : 'Guardar' }}</button>
+									</div>
+								{!! Form::close() !!}
 							</div>
 						</div>
-						<div class="text-center">
-							<button type="submit" class="btn btn-success">{{ (isset($course)) ? 'Editar' : 'Guardar' }}</button>
+						<div role="tabpanel" class="tab-pane fade active in" id="tab_themes" aria-labelledby="profile-tab">
+							<div id="wrapper-render-themes">
+								{!! Form::open( array('action' => null, 'data-abide' => '', 'id' => 'form-add-themes-course', 'data-parsley-validate' => '') ) !!}
+									<div class="row">
+										<div class="col-xs-12">
+											<div class="form-group">
+												<!-- Table themes course -->
+												<fieldset class="well panel-section-form" name="fields_themes_course" id="fields_themes_course">
+													<div class="form-group">
+														<div class="row">
+															<div class="col-md-12 col-xs-12" >
+																<div class="x_panel">
+																	<div class="row">
+																		<div class="col-md-4 col-sm-6 col-xs-12">
+																			<label for="nombre_tema_curso">Nombre</label>
+																			<input type="text" name="nombre_tema_curso" class="form-control">
+																		</div>
+																		<div class="col-md-4 col-sm-6 col-xs-12">
+																			<label for="objetivo_tema_curso">Objetivo</label>
+																			<input type="text" name="objetivo_tema_curso" class="form-control">
+																		</div>
+																		<div class="col-md-4 col-sm-6 col-xs-12">
+																			<label for="url_tema_curso">Url</label>
+																			<input type="text" name="url_tema_curso" class="form-control">
+																		</div>
+																	</div>
+																	<br>
+																	<div class="text-center">
+																		<a id="add-course-theme" class="btn btn-primary"><i class="fa fa-plus"></i> Agregar</a>
+																	</div>
+																</div>
+																<br>
+																<div class="x_panel">
+																	<div class="x_panel">
+																		<div class="row">
+																			<div class="col-md-4 col-sm-3 col-xs-12">
+																				<h4 class="panel-title"><strong>Nombre</strong></h4>
+																			</div>
+																			<div class="col-md-4 col-sm-4 col-xs-12">
+																				<h4 class="panel-title"><strong>Objetivo</strong></h4>
+																			</div>
+																			<div class="col-md-3 col-sm-3 col-xs-12">
+																				<h4 class="panel-title"><strong>Url</strong></h4>
+																			</div>
+																			<div class="col-md-1 col-sm-2 col-xs-12">
+																				<div class="text-center">
+																					<h4 class="panel-title"><strong>Acción</strong></h4>
+																				</div>
+																			</div>
+																		</div>
+																	</div>
+																	<div class="accordion" id="accordion" role="tablist" aria-multiselectable="true">
+
+																	</div>
+																</div>
+															</div>
+														</div>
+													</div>
+												</fieldset>
+												<!-- end Table themes coruse-->
+											</div>
+										</div>
+									</div>
+								{!! Form::close() !!}
+							</div>
 						</div>
-					{!! Form::close() !!}
+					</div>
 				</div>
 			</div>
 		</div>
 	</div>
+	<div id="modal-attachment-type" class="modal fade" tabindex="-1" role="dialog" data-backdrop="static">
+		<div class="modal-dialog">
+			<div class="modal-content">
+				{!! Form::open(array('route' => null,'id' => 'form-attachment-type', 'class' =>'form-horizontal', 'data-parsley-validate'=>'')) !!}
+				<div class="modal-header">
+					<h4 class="inner-title-modal modal-title">Adjuntar archivo</h4>
+				</div>
+				<div class="modal-body content-modal">
+					{{-- Render Template js --}}
+				</div>
+				{{-- Footer modal --}}
+				<div class="modal-footer">
+					<button type="button" class="btn btn-default cancel-action" data-dismiss="modal">Cancelar</button>
+					<button type="submit" class="btn btn-success confirm-action">Enviar</button>
+				</div>
+			{!! Form::close() !!}
+			</div><!-- /.modal-content -->
+		</div><!-- /.modal-dialog -->
+	</div><!-- /.modal -->
+
+	{{-- template theme course --}}
+	<script type="text/template" id="item-theme-course-tpl">
+		<% typeof(codigo_tema_curso) !== "undefined" || (codigo_tema_curso = this.model.cid);  %>
+		<div class="panel">
+			<a class="panel-heading collapsed attachment-accordion" role="tab" id="heading<%- codigo_tema_curso %>" data-toggle="collapse" data-parent="#accordion" href="#collapse<%- codigo_tema_curso %>" aria-expanded="false" aria-controls="collapseOne">
+				<div class="row">
+					<div class="col-md-4 col-sm-3">
+						<h4 class="panel-title">
+							<span>
+								<i class="fa fa-chevron-down"></i>
+							</span>
+							<span class="text-justify">
+							<%- nombre_tema_curso %>
+							</span>
+						</h4>
+					</div>
+					<div class="col-md-4 col-sm-4">
+						<h4 class="panel-title"><%- objetivo_tema_curso %></h4>
+					</div>
+					<div class="col-md-3 col-sm-3">
+						<h4 class="panel-title"><%- url_tema_curso %></h4>
+					</div>
+					<div class="col-md-1 col-sm-2">
+						<div class="text-center">
+							<% if(codigo_estado == window._tp.getState['active']) { %>
+								<button title="Inactivar tema" class="btn btn-default btn-xs inactive-theme close-hover-circle"><i class="glyphicon glyphicon-remove red"></i></button>
+							<% }else{ %>
+								<button title="Activar tema" class="btn btn-default btn-xs active-theme close-hover-circle"><i class="glyphicon glyphicon-ok green"></i></button>
+							<% } %>
+						</div>
+					</div>
+				</div>
+			</a>
+			<div id="collapse<%- codigo_tema_curso %>" class="panel-collapse collapse" role="tabpanel" aria-labelledby="heading<%- codigo_tema_curso %>" aria-expanded="false" style="height: 0px;">
+				<div class="panel-body">
+					<div class="text-left">
+						<button title="Agregar adjunto" class="btn btn-default btn-xs add-attachment-theme close-hover-circle"><i class="glyphicon glyphicon-plus green"></i> Agregar</button>
+					</div>
+					<!-- <div class="table-responsive"> -->
+						<table class="table table-hover list-attachment-theme">
+							<caption><h3 class="text-center">Adjuntos</h3></caption>
+							<thead>
+								<tr>
+									<th>Nombre</th>
+									<th>Url</th>
+									<th class="text-right">Acción</th>
+								</tr>
+							</thead>
+				  			<tbody>
+
+							</tbody>
+						</table>
+					<!-- </div> -->
+				</div>
+			</div>
+		</div>
+	</script>
+
+	{{-- template item attachment --}}
+	<script type="text/template" id="item-attachment-theme-tpl">
+		<td><%- nombre_adjunto %></td>
+		<td><%- direccion_adjunto %></td>
+		<td class="text-right">
+			<% if( typeof(codigo_estado) === "undefined" || (codigo_estado == window._tp.getState['active']) ) { %>
+				<button title="Inactivar tema" class="btn btn-default btn-xs inactive-attachment-theme close-hover-circle"><i class="glyphicon glyphicon-remove red"></i></button>
+			<% }else{ %>
+				<button title="Activar adjunto" class="btn btn-default btn-xs active-attachment-theme close-hover-circle"><i class="glyphicon glyphicon-ok green"></i></button>
+			<% } %>
+		</td>
+	</script>
+
+	{{-- section option attachment --}}
+	<script type="text/template" id="attachment-type-modal-tpl">
+		<label>Tipo</label>
+		<select type="text" name="codigo_tipo_adjunto" id="codigo_tipo_adjunto" class="form-control type-attachment" required>
+			<option value="">Seleccione...</option>
+			<option value="<%= window._tp.getTypeAttached['pdf']%>">Documento</option>
+			<option value="<%= window._tp.getTypeAttached['youtube']%>">Youtube</option>
+			<option value="<%= window._tp.getTypeAttached['vimeo']%>">Vimeo</option>
+		</select>
+		<div id="attachment-type">
+
+		</div>
+	</script>
+
+	{{-- section attachment type video --}}
+	<script type="text/template" id="attachment-type-video-tpl">
+		<label>Nombre vídeo</label>
+		<input type="text" name="nombre_adjunto" id="nombre_adjunto" class="form-control" required>
+		<label>Url vídeo</label>
+		<input type="text" name="direccion_adjunto" id="direccion_adjunto" class="form-control" required>
+	</script>
+
+	{{-- section attachment type file --}}
+	<script type="text/template" id="attachment-type-file-tpl">
+		<div class="row">
+			<div class="col-md-12">
+				<label>Nombre archivo</label>
+				<input type="text" name="nombre_adjunto" id="nombre_adjunto" class="form-control" required>
+				<label>Url archivo</label>
+				<input type="text" name="direccion_adjunto" id="direccion_adjunto" class="form-control" required>
+				<label>Archivo</label>
+				<div id="attachment-course-themes" class="uploader-attachments">
+					{{-- Render file uploader --}}
+				</div>
+			</div>
+		</div>
+	</script>
+
+	{{-- section course theme delete --}}
+	<script type="text/template" id="course-theme-delete-tpl">
+		<p>Realmente desea realizar esta acción para este tema?</p>
+	</script>
+
+	{{-- section theme attachments delete --}}
+	<script type="text/template" id="course-attachment-delete-tpl">
+		<p>Realmente desea realizar esta acción para este adjunto?</p>
+	</script>
 @stop

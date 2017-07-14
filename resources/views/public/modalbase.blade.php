@@ -11,7 +11,7 @@
           	{{-- Footer modal --}}
     		<div class="modal-footer">
     	        <button type="button" class="btn btn-default cancel-action" data-dismiss="modal">Cancelar</button>
-    	        <button type="button" class="btn btn-primary confirm-action">Confirmar</button>
+    	        <button type="button" class="btn btn-success confirm-action">Confirmar</button>
             </div>
         </div><!-- /.modal-content -->
     </div><!-- /.modal-dialog -->

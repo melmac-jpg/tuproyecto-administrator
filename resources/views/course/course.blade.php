@@ -1,7 +1,7 @@
 @extends('layout.layout')
 
 @section('content')
-	<section id="articles-wrapper">
+	<section id="courses-wrapper">
 		<section id="course-content" class="course-content clearfix">
 			{{-- course dinamic content  --}}
 			@yield('course.content')

@@ -31,7 +31,7 @@ class Contenido extends Model
 	protected $fillable = ['codigo_institucion', 'codigo_usuario', 'nombre_contenido', 'resumen_contenido', 'texto_contenido', 'imagen_contenido', 'url_contenido', 'fuente_contenido', 'privacidad_contenido', 'landing_contenido'];
 
 	/**
-	* Valid create agreement.
+	* Valid create content.
 	*/
 	public function isValid($data)
 	{

@@ -2,7 +2,7 @@
 
 namespace App\Models\Aprende;
 
-use DB, Auth, Input;
+use DB, Auth, Input, Validator;
 
 use Illuminate\Database\Eloquent\Model, App\Models\Core\Estado, App\Models\Core\PrivacidadContenido;
 
@@ -19,6 +19,39 @@ class Curso extends Model
 
 	public $timestamps = false;
 
+	/**
+     * The attributes that are mass assignable.
+     *
+     * @var array
+     */
+	protected $fillable = ['nombre_curso', 'descripcion_curso', 'fecha_apertura_curso', 'fecha_cierre_curso', 'codigo_categoria_curso', 'url_curso', 'imagen_curso', 'codigo_orientacion_curso',  'codigo_privacidad_contenido', 'tipo_curso'];
+
+	/**
+	* Valid create content.
+	*/
+	public function isValid($data)
+	{
+		$rules = [
+			'nombre_curso'					=> 'required',
+			'descripcion_curso'				=> 'required|max:200',
+			'fecha_apertura_curso' 			=> 'required',
+			'fecha_cierre_curso' 			=> 'required',
+			'codigo_categoria_curso' 		=> 'required',
+			'url_curso'						=> 'required',
+			'imagen_curso'					=> 'required',
+			'codigo_orientacion_curso'		=> 'required',
+			'codigo_privacidad_contenido'	=> 'required',
+			'tipo_curso' 					=> 'required',
+		];
+
+		$validator = Validator::make($data, $rules);
+		if ($validator->passes()) {
+			return true;
+		}
+		$this->errors = $validator->errors();
+		return false;
+	}
+
 	public static function typeCourse($type) {
     	switch ($type) :
 		    case 'course': return 1;
@@ -32,7 +65,7 @@ class Curso extends Model
    	{
    		$courses = [];
 		$query = Curso::query();
-		$query->select('curso.codigo_curso', 'nombre_curso', 'imagen_curso', 'descripcion_curso', 'url_curso', 'url_categoria_curso', 'url_tipo_curso', 'url_externa_curso', 'fecha_apertura_curso', 'fecha_cierre_curso', 'codigo_orientacion_curso', 'curso.tipo_curso');
+		$query->select('curso.codigo_curso', 'nombre_curso', 'imagen_curso', 'descripcion_curso', 'url_curso', 'url_categoria_curso', 'url_tipo_curso', 'url_externa_curso', 'fecha_apertura_curso', 'fecha_cierre_curso', 'codigo_orientacion_curso', 'curso.tipo_curso', 'codigo_privacidad_contenido', 'curso.codigo_categoria_curso', 'curso_institucion.codigo_estado');
     	$query->join('aprende.categoria_curso', 'curso.codigo_categoria_curso', '=', 'categoria_curso.codigo_categoria_curso');
     	$query->join('aprende.tipo_curso', 'curso.tipo_curso', '=', 'tipo_curso.codigo_tipo_curso');
 		$query->join('aprende.curso_institucion', function($join) {
@@ -68,30 +101,46 @@ class Curso extends Model
 
 		$data = $query->skip(Input::get('offset'))->take(Input::get('limit'))->get();
 
-		if(count($data) > 0) {
-			foreach ($data as $course) {
-				$curso = new \stdClass();
-				$curso->codigo_curso = $course->codigo_curso;
-				$curso->nombre_curso = $course->nombre_curso;
-				$curso->descripcion_curso = $course->descripcion_curso;
-				$curso->imagen_curso = $course->imagen_curso;
-				$curso->url_curso = $course->url_curso;
-				$curso->url_categoria_curso = $course->url_categoria_curso;
-				$curso->url_tipo_curso = $course->url_tipo_curso;
-				$curso->url_externa_curso = $course->url_externa_curso;
-				$curso->codigo_orientacion_curso = $course->codigo_orientacion_curso;
-				$curso->fecha_apertura_curso = $course->fecha_apertura_curso;
-				$curso->fecha_cierre_curso = $course->fecha_cierre_curso;
-				$curso->inscripcion = $course->inscripcion;
-				$curso->porcentaje_progreso = $course->porcentaje_progreso;
-				$curso->tipo_curso = $course->tipo_curso;
-				$courses[] = $curso;
-			}
-		}
-
 		$response = new \stdClass();
 		$response->total_entries = $total_entries;
-		$response->items = $courses;
+		$response->items = $data;
    		return $response;
    	}
+
+	public static function getCourse($course_code)
+   	{
+   		$courses = [];
+		$query = Curso::query();
+		$query->select('curso.codigo_curso', 'nombre_curso', 'imagen_curso', 'descripcion_curso', 'url_curso', 'url_categoria_curso', 'url_tipo_curso', 'url_externa_curso', 'fecha_apertura_curso', 'fecha_cierre_curso', 'codigo_orientacion_curso', 'curso.tipo_curso', 'codigo_privacidad_contenido', 'curso.codigo_categoria_curso', 'curso_institucion.codigo_estado', 'curso_institucion.codigo_institucion');
+    	$query->join('aprende.categoria_curso', 'curso.codigo_categoria_curso', '=', 'categoria_curso.codigo_categoria_curso');
+    	$query->join('aprende.tipo_curso', 'curso.tipo_curso', '=', 'tipo_curso.codigo_tipo_curso');
+		$query->join('aprende.curso_institucion', function($join) {
+       		$join->on('curso.codigo_curso', '=', 'curso_institucion.codigo_curso')
+				->where('curso_institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
+      	});
+
+ 		// Privacy
+		$query->where('curso.codigo_privacidad_contenido', PrivacidadContenido::getPrivacy('public'));
+
+		$query->where('curso.codigo_curso', $course_code);
+
+   		return $query->first();
+   	}
+
+
+	/**
+	 * Get the institutions course for the blog post.
+	 */
+	public function institutions()
+	{
+		return $this->hasMany('App\Models\Aprende\CursoInstitucion', 'codigo_curso', 'codigo_curso');
+	}
+
+	/**
+	 * Get the institutions course for the blog post.
+	 */
+	public function themes()
+	{
+		return $this->hasMany('App\Models\Aprende\TemaCurso', 'codigo_curso', 'codigo_curso');
+	}
 }
