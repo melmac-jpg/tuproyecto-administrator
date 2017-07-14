@@ -143,7 +143,7 @@ elixir(function(mix) {
 				}
 			});
 			elixir.config.js.browserify.transformers.push({ name: 'uglifyify' });
-			elixir.config.js.browserify.plugis.push({ name: 'bundle-collapser/plugin' });
+			elixir.config.js.browserify.plugins.push({ name: 'bundle-collapser/plugin' });
 		}
 		mix.browserify('/js/components/main.js', elixir.config.publicPath +'/js/component.js', elixir.config.assetsPath);
 
