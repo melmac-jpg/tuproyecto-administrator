@@ -339,7 +339,7 @@ class FaseUsuarioController extends Controller
 						// Copy
 						$data['to_copy'] = 'desarrollo@tuproyecto.com';
 						$data['to_copy_name'] = 'Desarrollo - TuProyecto';
-						SendEmail::notification($data);
+						// SendEmail::notification($data);
 
 					break;
 
