@@ -28,7 +28,6 @@ var app = app || {};
             this.initApp();
             this.select2Trigger();
             this.datepickerTrigger();
-            this.wysiwygTrigger();
             this.autosizeTrigger();
             this.icheckTrigger();
             this.validateForm();
@@ -36,6 +35,8 @@ var app = app || {};
             this.configSidemenu();
 			this.disabledButton();
 			this.configEllipsis();
+			this.configCollapse();
+			this.configNestable();
         },
 
         /**
@@ -426,6 +427,28 @@ var app = app || {};
 				});
 			}
 		},
+
+        /**
+        * Trigger Collapse config
+        */
+        configCollapse: function () {
+            $(document).on('show.bs.collapse', function (e) {
+                $(e.target).parent().find('.collaps-arrow').removeClass('fa-chevron-right')
+                $(e.target).parent().find('.collaps-arrow').addClass('fa-chevron-down')
+			});
+
+            $(document).on('hide.bs.collapse', function (e) {
+                $(e.target).parent().find('.collaps-arrow').removeClass('fa-chevron-down')
+                $(e.target).parent().find('.collaps-arrow').addClass('fa-chevron-right')
+			});
+        },
+
+        /*
+        * Nestable config
+        */
+        configNestable: function () {
+            $('.dd').nestable();
+        }
     };
 
     // load plugin currency

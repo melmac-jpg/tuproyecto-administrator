@@ -21,7 +21,7 @@ app || (app = {});
             'contenido/:article/edit': 'getArticleCreate',
             'curso(/)': 'getCourseMain',
             'curso/create': 'getCourseCreate',
-            'curso/:course/edit': 'getCourseCreate',
+            'curso/:course/edit': 'getCourseEdit',
             'evaluacion(/)': 'getEvaluationMain',
             'evaluacion/asignacion': 'getAssignmentMain',
             'evaluacion/asignacion/:asignacion': 'getAssignment',
@@ -72,7 +72,7 @@ app || (app = {});
         start: function () {
             var config = { pushState: true };
 
-            if( document.domain.search("localhost") != '-1')
+            if( document.domain.search("localhost|192.168.0.3") != '-1')
                 config.root = '/administrator/public/';
 
             Backbone.history.start( config );
@@ -201,18 +201,22 @@ app || (app = {});
             this.articleModel = new app.ArticleModel();
             this.articleModel.set( {'codigo_contenido': article}, {'silent':true} );
 
+            if( this.articleCreateEditView instanceof Backbone.View ) {
+                this.articleCreateEditView.stopListening;
+                this.articleCreateEditView.undelegateEvents;
+            }
             // Render list article
-            this.ArticleCreateEditView = new app.ArticleCreateEditView({
+            this.articleCreateEditView = new app.ArticleCreateEditView({
                 model: this.articleModel,
                 parameters: {
                     codigo_contenido: article
                 }
             });
-            this.ArticleCreateEditView.render();
+            this.articleCreateEditView.render();
 
             ReactDOM.render(React.createElement(ProjectEditor, {
                 content: this.articleModel,
-                formCreate: this.ArticleCreateEditView.$formCreate,
+                formCreate: this.articleCreateEditView.$formCreate,
                 nameField: "texto_contenido"
             }, null), document.getElementById('article-project-editor'));
         },
@@ -237,7 +241,24 @@ app || (app = {});
         /**
         * course create
         */
-        getCourseCreate : function(course) {
+        getCourseCreate : function() {
+            this.courseModel = new app.CourseModel();
+
+            // Render create view course
+            this.CourseCreateEditView = new app.CourseCreateEditView({
+                model: this.courseModel,
+                parameters: {
+                    codigo_curso: ''
+                }
+            });
+
+            this.CourseCreateEditView.render();
+        },
+
+        /**
+        * course edit
+        */
+        getCourseEdit : function(course) {
             this.courseModel = new app.CourseModel();
             this.courseModel.set( {'codigo_curso': course}, {'silent':true} );
 

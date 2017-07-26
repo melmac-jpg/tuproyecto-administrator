@@ -18,16 +18,14 @@ app || (app = {});
         defaults: {
             'nombre_curso': '',
             'descripcion_curso': '',
-            'imagen_curso' : '',
-            'url_curso': '',
-            'url_categoria_curso': '',
-            'url_tipo_curso': '',
-            'url_externa_curso': '',
-            'codigo_orientacion_curso': '',
             'fecha_apertura_curso': '',
             'fecha_cierre_curso': '',
-            'inscripcion': '',
-            'porcentaje_progreso': ''
+            'codigo_categoria_curso': '',
+            'imagen_curso' : '',
+            'codigo_orientacion_curso': '',
+            'codigo_privacidad_contenido': '',
+            'tipo_curso': '',
+            'url_curso': '',
         },
 
         /**

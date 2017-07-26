@@ -25,7 +25,7 @@ class TemaCurso extends Model
      *
      * @var array
      */
-	protected $fillable = ['codigo_curso', 'nombre_tema_curso', 'objetivo_tema_curso', 'url_tema_curso'];
+	protected $fillable = ['codigo_curso', 'nombre_tema_curso', 'objetivo_tema_curso'];
 
 	/**
 	* Valid create content.
@@ -36,7 +36,6 @@ class TemaCurso extends Model
 			'codigo_curso'					=> 'required',
 			'nombre_tema_curso'				=> 'required',
 			'objetivo_tema_curso' 			=> 'required',
-			'url_tema_curso' 				=> 'required',
 		];
 
 		$validator = Validator::make($data, $rules);
@@ -47,32 +46,12 @@ class TemaCurso extends Model
 		return false;
 	}
 
-	public static function urlValidation()
-	{
-		$query = TemaCurso::query();
-		$query->where('codigo_curso', Input::get('codigo_curso'));
-		$query->where('url_tema_curso', '=', Input::get('url_tema_curso'));
-		// $query->where('codigo_estado', '=', Estado::getState('active'));
-		return $query->first();
-	}
-
 	public static function getThemesCourse($course)
 	{
 		$query = TemaCurso::query();
 		$query->where('codigo_curso', $course);
-		// $query->where('codigo_estado', '=', Estado::getState('active'));
 		$query->orderby('nombre_tema_curso', 'asc');
 		$data = $query->get();
 		return $data;
-
-		// Get total posts
-		$total_entries = $query->get()->count();
-
-		$data = $query->skip(Input::get('offset'))->take(Input::get('limit'))->get();
-
-		// $response = new \stdClass();
-		// $response->total_entries = $total_entries;
-		// $response->items = $data;
-  //  		return $response;
 	}
 }

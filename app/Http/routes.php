@@ -77,12 +77,25 @@ Route::group(['middleware' => 'auth'], function()
 	*/
 	Route::group(['prefix' => 'curso'], function()
 	{
+		Route::group(['prefix' => 'tema'], function()
+		{
+			Route::group(['prefix' => 'contenido'], function()
+			{
+				Route::post('orden', ['as' => 'curso.tema.contenido.orden', 'uses' => 'ContenidoCursoController@order']);
+			});
+			Route::resource('contenido', 'ContenidoCursoController', ['only' => ['index', 'store', 'update']]);
+		});
 		Route::resource('tema', 'TemaCursoController', ['only' => ['index', 'store', 'update']]);
 	});
-	Route::resource('contenido', 'ContenidoController', ['except' => ['destroy']]);
+
 	Route::resource('curso', 'CursoController', ['except' => ['destroy']]);
 	Route::resource('categoriaproducto', 'CategoriaProductoController', ['only' => ['index']]);
 	Route::resource('resultadoevaluacion', 'ResultadoEvaluacionController', ['only' => ['index']]);
+
+	/*
+	| Prefix blog
+	*/
+	Route::resource('contenido', 'ContenidoController', ['except' => ['destroy']]);
 
 	/*
 	| Prefix file
@@ -91,6 +104,7 @@ Route::group(['middleware' => 'auth'], function()
 	{
 		Route::post('temp', ['as' => 'file.temp', 'uses' => 'FileController@temp']);
 		Route::post('crop', ['as' => 'file.crop', 'uses' => 'FileController@crop']);
+		Route::post('upload', ['as' => 'file.upload', 'uses' => 'FileController@upload']);
 	});
 
 	/*
@@ -100,7 +114,6 @@ Route::group(['middleware' => 'auth'], function()
 	{
 		Route::resource('documentador', 'AdjuntoDocumentadorController', ['only' => ['index', 'store']]);
 	});
-	Route::resource('adjunto', 'AdjuntoController', ['only' => ['index', 'store', 'update']]);
 
 	/*
 	| Prefix marketplace

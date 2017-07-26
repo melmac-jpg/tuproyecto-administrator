@@ -274,8 +274,8 @@ app || (app = {});
 						confCrop = $.extend({}, _this.configAlert, conf);
 
 						if( resp.success !== undefined ) {
-							if( resp.success ){
-								_this.model.set('imagen_curso', resp.file_path);
+
+                            if( resp.success ){
                                 _this.$('[name="imagen_curso"]').val(resp.file_path);
                                 window.Misc.showAlertBox( confCrop );
 							}else{
@@ -341,11 +341,7 @@ app || (app = {});
 					return promise;
 				}
 			});
-		},
-
-        changeAttachmentType: function (e){
-            console.log('e--', e);
-        }
+		}
    });
 
 })(jQuery, this, this.document);

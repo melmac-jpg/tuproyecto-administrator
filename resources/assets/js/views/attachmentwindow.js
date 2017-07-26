@@ -11,15 +11,17 @@ app || (app = {});
 
     app.AttachmentWindow = Backbone.View.extend({
 
-        el: '#modal-attachment-type',
+        el: '#modal-form',
         events: {
-            'change #codigo_tipo_adjunto': 'onChangeTypeAttachment',
-            'submit #form-attachment-type': 'onSubmit'
+            'change .data-option': 'onChangeTypeCourseContent',
+            'change .type-attachment': 'onChangeTypeAttachment',
+            'submit #form-modal-all': 'onSubmit',
+            'click .cancel-action': 'onModalDestroy'
 		},
         parameters: {
-            template: _.template( ($('#attachment-type-modal-tpl').html() || '') ),
-            codigo_tema_curso: '',
-            dataFilter: {}
+            template: _.template( ($('#form-modal-tpl').html() || '') ),
+            dataFilter: { },
+            data: { },
         },
 
         /**
@@ -46,7 +48,7 @@ app || (app = {});
             });
 
             // Init attributes
-            this.$formAttachmentType = this.$('#form-attachment-type');
+            this.$formModal = this.$('#form-modal-all');
 
             // Init Attributes
             this.configAlert = {
@@ -102,7 +104,42 @@ app || (app = {});
         */
         loadSpinner: function () {
 
-            window.Misc.setSpinner( this.$formAttachmentType );
+            window.Misc.setSpinner( this.$formModal );
+        },
+
+        /*
+        * Value selected data option
+        */
+        onChangeTypeCourseContent: function (e) {
+            e.preventDefault();
+
+            var optionChange = $(e.target).find('option:selected').val(),
+                dataOption = this.$el.find('#course-content-type');
+
+            if(optionChange == 1){
+                var templateAttachment = _.template( ($('#attachment-type-tpl').html() || '') );
+                dataOption.html( templateAttachment );
+            }
+
+            if(optionChange == 2){
+                var templateArticle = _.template( ($('#article-tpl').html() || '') );
+                dataOption.html( templateArticle );
+                ReactDOM.render(React.createElement(ProjectEditor, {
+                    content: this.model,
+                    formCreate: this.$formModal,
+                    nameField: "descripcion_contenido_curso"
+                }, null), document.getElementById('course-content-project-editor'));
+            }
+
+            if(optionChange == 3){
+                var templateEvaluation = _.template( ($('#evaluation-tpl').html() || '') );
+                dataOption.html( templateEvaluation );
+            }
+
+            if(optionChange == 5){
+                var templateHomework = _.template( ($('#homework-tpl').html() || '') );
+                dataOption.html( templateAttachmentFile );
+            }
         },
 
         /*
@@ -143,14 +180,13 @@ app || (app = {});
 				template: 'qq-attachments-template',
 				request: {
 					inputName: 'file',
-					endpoint: window.Misc.urlFull(Route.route('adjunto.index')),
+					endpoint: window.Misc.urlFull(Route.route('file.upload')),
 					customHeaders: {
 						'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
 						'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
 					},
 					params: {
 						'_token': $('meta[name="csrf-token"]').attr('content'),
-                        'codigo_tema_curso': _this.parameters.codigo_tema_curso
 					}
 				},
 				thumbnails: {
@@ -177,7 +213,6 @@ app || (app = {});
 
                             window.setTimeout(function () {
                                 var $itemFile = _this.$uploaderFile.fineUploader('getItemByFileId', id);
-                                _this.itemWasLoaded( $itemFile, {'direccion_adjunto': direccion_adjunto} );
                             }, 500);
                         }
                     }
@@ -226,11 +261,6 @@ app || (app = {});
 					return promise;
 				}
 			});
-
-            // add initial file
-			if( !_.isEmpty(this.parameters.codigo_tema_curso) ) {
-				this.$uploaderFile.fineUploader('addInitialFiles', [this.parameters.codigo_tema_curso]);
-			}
 		},
 
         /**
@@ -250,10 +280,7 @@ app || (app = {});
 		*/
 		onCompleteLoadFile: function (id, name, resp) {
 
-			var $itemFile = this.$uploaderFile.fineUploader('getItemByFileId', id);
-			this.$uploaderFile.fineUploader('setUuid', id, resp.uuid);
-			this.itemWasLoaded($itemFile, resp);
-            this.$('[name="direccion_adjunto"]').val(resp.direccion_adjunto);
+            this.$('[name="direccion_adjunto"]').val(resp.file_path);
 		},
 
         /**
@@ -273,8 +300,8 @@ app || (app = {});
             e.preventDefault();
 
             var _this = this,
-                data = window.Misc.formToJson( this.$formAttachmentType );
-            data['codigo_tema_curso'] = this.parameters.codigo_tema_curso;
+                data = window.Misc.formToJson( this.$formModal );
+                 _.extend(data, this.parameters.data);
 
             this.model.save(data, {wait: true,
                 success: function (model, resp) {
@@ -284,6 +311,7 @@ app || (app = {});
                         'direct': false
                     });
 
+                    _this.$el.modal().off();
                     _this.$el.modal('hide');
 
                     // response success or error
@@ -321,6 +349,10 @@ app || (app = {});
                     }
                 }
             });
+        },
+
+        onModalDestroy: function (e){
+            this.$el.modal().off();
         }
    });
 

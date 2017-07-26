@@ -47,6 +47,7 @@ class CursoController extends Controller
         return view('course.create-edit', compact('coursesType', 'courseCategories', 'privacyContent', 'courseOrientation'));
     }
 
+
     /**
      * Store a newly created resource in storage.
      *
@@ -62,7 +63,9 @@ class CursoController extends Controller
 			if ($course->isValid($data)) {
 				DB::beginTransaction();
 	            try {
+
 					$course->fill($data);
+					$course->url_curso = slugtp($request->nombre_curso, $course->getTable(), 'url_curso');
 					$course->codigo_estado = Estado::getState('active');
 					$course->fecha_registro_curso = date('Y-m-d');
 					$course->codigo_usuario = Auth::user()->codigo_usuario;

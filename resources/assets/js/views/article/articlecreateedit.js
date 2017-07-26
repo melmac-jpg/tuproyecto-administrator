@@ -112,6 +112,7 @@ app || (app = {});
 		},
 
         /**
+
         * Load spinner on the request
         */
         loadSpinner: function () {
@@ -157,11 +158,10 @@ app || (app = {});
                 if( resp.success ){
 
                     window.Misc.showAlertBox(this.configAlert);
-
                     app.AppRouter.navigate( Route.route('contenido.edit',{contenido: this.model.get('codigo_contenido')}) );
+
                 }else {
                     window.Misc.showAlertBox(this.configAlert);
-                    return false;
                 }
             }
         },

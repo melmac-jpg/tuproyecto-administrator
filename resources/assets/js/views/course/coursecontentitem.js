@@ -1,5 +1,5 @@
 /**
-* Class CourseThemeCarView extends of Backbone View
+* Class courseContentItemView extends of Backbone View
 * @author TuProyecto || Desarrollador : @dortegon
 * @link http://TuProyecto.com
 */
@@ -9,96 +9,45 @@ app || (app = {});
 
 (function ($, window, document, undefined) {
 
-	app.CourseThemeCarView = Backbone.View.extend({
-		tagName: 'div',
-        templateThemeCourse: _.template( ($('#item-theme-course-tpl').html() || '') ),
-        templateConfirm: _.template( ($('#course-theme-delete-tpl').html() || '') ),
-		events: {
-            'click .active-theme': 'onModalConfirm',
-            'click .inactive-theme': 'onModalConfirm',
-            'click .attachment-accordion': 'onGetAttachment',
-            'click .add-attachment-theme': 'onModalAttachment'
-		},
+    app.courseContentItemView = Backbone.View.extend({
+        tagName: 'li',
+        className: 'dd-item dd3-item',
+        templateCourseContent: _.template( ($('#item-attachment-theme-tpl').html() || '') ),
+        templateConfirm: _.template( ($('#course-attachment-delete-tpl').html() || '') ),
+        events: {
+            'click .active-attachment-theme': 'onModalConfirm',
+            'click .inactive-attachment-theme': 'onModalConfirm',
+        },
 		parameters: {
-		   template: 'templateThemeCourse'
+		   template: 'templateCourseContent'
 		},
+        /**
+        * Constructor Method
+        */
+        initialize: function (opts) {
+            // extends parameters
+            if( opts !== undefined && _.isObject(opts.parameters) ) {
 
-		/**
-		* Constructor Method
-		*/
-		initialize : function(opts) {
+                this.parameters = _.extend({}, this.parameters, opts.parameters);
+            }
 
-			// extend parameters
-			if(!_.isUndefined(opts) && _.isObject(opts.parameters))
-				this.parameters = $.extend({}, this.parameters, opts.parameters);
+            this.$el.data('codigo_contenido_curso', this.model.get('codigo_contenido_curso'));
+            this.$el.data('orden_contenido_curso', this.model.get('orden_contenido_curso'));
 
-            // Collection attachments
-            this.attachmentsList = new app.AttachmentList();
+            // Events Listener
+			this.listenTo( this.model, "change", this.render );
+        },
 
-			// Events Listener
-			this.listenTo( this.model, 'change', this.render );
-			this.listenTo( this.attachmentsList, 'add', this.addAttachment );
-			this.listenTo( this.attachmentsList, 'reset', this.addAttachments );
-		},
+        /*
+        * Render View Element
+        */
+        render: function () {
 
-		// view render
-		render : function () {
-			var attributes = this.model.toJSON();
+            var attributes = this.model.toJSON();
 			this.$el.html( this[this.parameters.template](attributes) );
 
-            // Reference to elements
-            this.$wrapperAttachment = this.$('.list-attachment-theme');
-
-			return this;
-		},
-
-        /**
-		* Render view comment by model
-		* @param Object attachment Model instance
-		*/
-		addAttachment: function (attachment) {
-
-            var view = new app.AttachmentItemView({
-				model: attachment,
-				parameters: {
-					template: 'templateAttachment'
-				}
-			});
-
-			this.$wrapperAttachment.find('tbody').append( view.render().el );
-		},
-
-        /**
-		* Render all view Course of the collection
-		*/
-		addAttachments: function () {
-			this.$wrapperAttachment.find('tbody').html('');
-			this.attachmentsList.forEach( this.addAttachment, this );
-		},
-
-        /**
-        * Remove item Agreement
-        */
-		onModalAttachment: function (e) {
-			e.preventDefault();
-
-            var _this = this;
-
-            // Attachment model
-            this.attachmentModel = new app.AttachmentModel();
-            this.listenToOnce( this.attachmentModel, 'change:codigo_adjunto', function (model) {
-                this.attachmentsList.add(model);
-            });
-
-            this.sendAttachment = new app.AttachmentWindow({
-                model: this.attachmentModel,
-                parameters: {
-                    codigo_tema_curso: this.model.get('codigo_tema_curso')
-                }
-            });
-
-            this.sendAttachment.render();
-		},
+            return this;
+        },
 
         /*
         * Modal Confirm
@@ -149,6 +98,12 @@ app || (app = {});
                                     text = listError;
                                 }
 
+                                var config = {
+                                    'text': text,
+                                    'type': type
+                                }
+                                _.extend(_this.configAlert, config);
+
                                 //complete proccess
                                 if( resp.success !== undefined ){
                                     if( resp.success ){
@@ -173,25 +128,6 @@ app || (app = {});
 
             this.acceptConfirm.render();
         },
-
-        /*
-        * Get collection from theme
-        */
-        onGetAttachment: function (e){
-            e.preventDefault();
-
-            var ariaExpanded = $(e.currentTarget).attr('aria-expanded');
-
-            if( ariaExpanded == 'false' ){
-                // Get Collection
-                this.attachmentsList.fetch({
-                    data: {themeCourse: this.model.get('codigo_tema_curso')},
-                    reset: true
-                });
-            }
-
-        }
-
-	});
+    });
 
 })(jQuery, this, this.document);

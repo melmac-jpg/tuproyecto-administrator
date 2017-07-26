@@ -1,19 +1,55 @@
 {
   "private": true,
+  "main": "gulpfile.js",
+  "browserify": {
+    "transform": [
+      "browserify-shim"
+    ]
+  },
+  "browser": {
+    "react-summernote": "react-summernote/dist/react-summernote.js"
+  },
+  "browserify-shim": {
+    "jquery": "global:jQuery",
+    "codemirror": "global:CodeMirror",
+    "summernote/dist/summernote.js": {
+      "depends": [
+        "jquery:$",
+        "codemirror:CodeMirror"
+      ]
+    },
+    "react-summernote": {
+      "exports": "ReactSummernote",
+      "depends": [
+        "jquery:$",
+        "codemirror:CodeMirror",
+        "summernote/dist/summernote.js:$.fn.summernote"
+      ]
+    },
+    "react-summernote/lang/summernote-es-ES.js": {
+      "depends": [
+        "jquery:jQuery"
+      ]
+    }
+  },
   "devDependencies": {
+    "browserify-shim": "^3.8.14",
+    "bundle-collapser": "^1.2.1",
+    "envify": "^4.1.0",
     "gulp": "^3.8.8",
     "node-bourbon": "^4.2.8",
-    "react-test-renderer": "^15.6.1"
+    "react-test-renderer": "^15.6.1",
+    "uglifyify": "^4.0.2"
   },
   "dependencies": {
     "babel-preset-es2015": "^6.24.0",
     "babel-preset-react": "^6.23.0",
     "bourbon": "^4.3.4",
-    "codemirror": "^5.27.2",
+    "codemirror": "^5.27.4",
     "laravel-elixir": "^4.0.0",
     "prop-types": "^15.5.10",
     "react": "^15.6.1",
     "react-dom": "^15.6.1",
-    "react-froala-wysiwyg": "^2.6.1"
+    "react-summernote": "^2.0.0"
   }
 }

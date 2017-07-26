@@ -24,7 +24,7 @@ class Curso extends Model
      *
      * @var array
      */
-	protected $fillable = ['nombre_curso', 'descripcion_curso', 'fecha_apertura_curso', 'fecha_cierre_curso', 'codigo_categoria_curso', 'url_curso', 'imagen_curso', 'codigo_orientacion_curso',  'codigo_privacidad_contenido', 'tipo_curso'];
+	protected $fillable = ['nombre_curso', 'descripcion_curso', 'fecha_apertura_curso', 'fecha_cierre_curso', 'codigo_categoria_curso', 'imagen_curso', 'codigo_orientacion_curso',  'codigo_privacidad_contenido', 'tipo_curso'];
 
 	/**
 	* Valid create content.
@@ -37,7 +37,6 @@ class Curso extends Model
 			'fecha_apertura_curso' 			=> 'required',
 			'fecha_cierre_curso' 			=> 'required',
 			'codigo_categoria_curso' 		=> 'required',
-			'url_curso'						=> 'required',
 			'imagen_curso'					=> 'required',
 			'codigo_orientacion_curso'		=> 'required',
 			'codigo_privacidad_contenido'	=> 'required',
@@ -126,7 +125,6 @@ class Curso extends Model
 
    		return $query->first();
    	}
-
 
 	/**
 	 * Get the institutions course for the blog post.

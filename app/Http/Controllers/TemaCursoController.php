@@ -58,17 +58,12 @@ class TemaCursoController extends Controller
 				return response()->json(['success' => false, 'errors' => 'El código del curso no se encuentra en el sistema ']);
 			}
 
-			$courseThemeValidation = TemaCurso::urlValidation();
-			if($courseThemeValidation instanceof TemaCurso){
-				return response()->json(['success' => false, 'errors' => 'La Url ingresada ya existe para este curso']);
-			}
-
-
 			$courseTheme = new TemaCurso;
 			if ($courseTheme->isValid($data)) {
 				DB::beginTransaction();
 	            try {
 					$courseTheme->fill($data);
+                    $courseTheme->url_tema_curso = slugtp($request->nombre_tema_curso, $courseTheme->getTable(), 'url_tema_curso');
 					$courseTheme->codigo_estado = Estado::getState('active');
 					$courseTheme->save();
 

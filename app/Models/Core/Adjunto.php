@@ -83,14 +83,4 @@ class Adjunto extends Model
 		}
 		throw new \Exception('file is undefined');
 	}
-
-	public static function getAttachments($course_theme)
-	{
-		$query = Adjunto::query();
-		$query->select('tema_curso.codigo_tema_curso','adjunto_tema.codigo_estado', 'adjunto.*');
-		$query->join('aprende.adjunto_tema', 'adjunto.codigo_adjunto', '=', 'adjunto_tema.codigo_adjunto');
-		$query->join('aprende.tema_curso', 'adjunto_tema.codigo_tema_curso', '=', 'tema_curso.codigo_tema_curso');
-		$query->where('tema_curso.codigo_tema_curso', $course_theme);
-		return $query->get();
-	}
 }

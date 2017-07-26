@@ -15,9 +15,9 @@
 						</ul>
 					</div>
                     <ul id="myTab" class="nav nav-tabs bar_tabs" role="tablist">
-                    	<li role="presentation" class=""><a href="#tab_course" id="home-tab" role="tab" data-toggle="tab" aria-expanded="true">Curso</a>
+                    	<li role="presentation" class="active"><a href="#tab_course" id="home-tab" role="tab" data-toggle="tab" aria-expanded="true">Curso</a>
                         </li>
-                        <li role="presentation" class="active"><a href="#tab_themes" role="tab" id="profile-tab" data-toggle="tab" aria-expanded="false">Temas</a>
+                        <li role="presentation"><a href="#tab_themes" role="tab" id="profile-tab" data-toggle="tab" aria-expanded="false">Temas</a>
                         </li>
                   	</ul>
 					@else
@@ -32,7 +32,7 @@
 						</div>
 					@endif
 					<div id="myTabContent" class="tab-content">
-				  		<div role="tabpanel" class="tab-pane fade" id="tab_course" aria-labelledby="home-tab">
+				  		<div role="tabpanel" class="tab-pane fade active in" id="tab_course" aria-labelledby="home-tab">
 							<div class="well">
 								{!! Form::open(array('route' => null,'id' => 'form-course', 'class' =>'form-horizontal', 'data-parsley-validate'=>'')) !!}
 									<div class="row">
@@ -41,29 +41,25 @@
 											<input type="text" name="nombre_curso" id="nombre_curso" class="form-control" value="{{ (isset($course)) ? $course->nombre_curso : '' }}" required>
 										</div>
 										<div class="col-md-4 col-sm-4 col-xs-12">
-											<label>URL</label>
-											<input type="text" name="url_curso" id="url_curso" class="form-control" value="{{ (isset($course)) ? $course->url_curso : '' }}" required>
-										</div>
-										<div class="col-md-4 col-sm-4 col-xs-12">
 											<label>Tipo</label>
 											<select type="text" name="tipo_curso" id="tipo_curso" class="form-control" required>
-												<<option value="">Seleccione...</option>>
+												<option value="">Seleccione...</option>>
 												@foreach ($coursesType as $courseType)
 													<option value="{{ $courseType->codigo_tipo_curso }}" {{ (isset($course)) ? ($course->tipo_curso == $courseType->codigo_tipo_curso) ? 'selected' : '' : '' }} >{{ $courseType->nombre_tipo_curso }}</option>
 												@endforeach
 											</select>
 										</div>
-									</div>
-									<div class="row">
 										<div class="col-md-4 col-sm-4 col-xs-12">
 											<label>Orientación</label>
 											<select type="text" name="codigo_orientacion_curso" id="codigo_orientacion_curso" class="form-control" required>
-												<<option value="">Seleccione...</option>>
+												<option value="">Seleccione...</option>>
 												@foreach ($courseOrientation as $value)
 													<option value="{{ $value->codigo_orientacion_curso }}" {{ (isset($course)) ? ($course->codigo_orientacion_curso == $value->codigo_orientacion_curso) ? 'selected' : '' : '' }} >{{ $value->nombre_orientacion_curso }}</option>
 												@endforeach
 											</select>
 										</div>
+									</div>
+									<div class="row">
 										<div class="col-md-4 col-sm-4 col-xs-12">
 											<label>Categoría</label>
 											<select type="text" name="codigo_categoria_curso" id="codigo_categoria_curso" class="form-control">
@@ -78,16 +74,16 @@
 											<select type="text" name="codigo_privacidad_contenido" id="codigo_privacidad_contenido" class="form-control">
 												<option value="">Seleccione...</option>
 												@foreach ($privacyContent as $value)
-													<option value="{{ $value->codigo_privacidad_contenido }}" {{ (isset($course)) ? ($course->codigo_privacidad_contenido == $value->codigo_privacidad_contenido) ? 'selected' : '' : 'selected' }}>{{ $value->nombre_privacidad_contenido }}</option>
+													<option value="{{ $value->codigo_privacidad_contenido }}" {{ (isset($course)) ? ($course->codigo_privacidad_contenido == $value->codigo_privacidad_contenido) ? 'selected' : '' : '' }}>{{ $value->nombre_privacidad_contenido }}</option>
 												@endforeach
 											</select>
 										</div>
-									</div>
-									<div class="row">
 										<div class="col-md-4 col-sm-4 col-xs-12">
 											<label>Fecha apertura</label>
 											<input type="text" name="fecha_apertura_curso" id="fecha_apertura_curso" class="form-control datepicker"  data-inputmask="'mask':'9999-99-99'" value="{{ (isset($course)) ? $course->fecha_apertura_curso : '' }}" required>
 										</div>
+									</div>
+									<div class="row">
 										<div class="col-md-4 col-sm-4 col-xs-12">
 											<label>Fecha cierre</label>
 											<input type="text" name="fecha_cierre_curso" id="fecha_cierre_curso" class="form-control datepicker"  data-inputmask="'mask':'9999-99-99'" value="{{ (isset($course)) ? $course->fecha_cierre_curso : '' }}" required>
@@ -140,7 +136,7 @@
 								{!! Form::close() !!}
 							</div>
 						</div>
-						<div role="tabpanel" class="tab-pane fade active in" id="tab_themes" aria-labelledby="profile-tab">
+						<div role="tabpanel" class="tab-pane fade" id="tab_themes" aria-labelledby="profile-tab">
 							<div id="wrapper-render-themes">
 								{!! Form::open( array('action' => null, 'data-abide' => '', 'id' => 'form-add-themes-course', 'data-parsley-validate' => '') ) !!}
 									<div class="row">
@@ -153,38 +149,31 @@
 															<div class="col-md-12 col-xs-12" >
 																<div class="x_panel">
 																	<div class="row">
-																		<div class="col-md-4 col-sm-6 col-xs-12">
+																		<div class="col-md-6 col-sm-6 col-xs-12">
 																			<label for="nombre_tema_curso">Nombre</label>
-																			<input type="text" name="nombre_tema_curso" class="form-control">
+																			<input type="text" name="nombre_tema_curso" class="form-control" required="true">
 																		</div>
-																		<div class="col-md-4 col-sm-6 col-xs-12">
+																		<div class="col-md-6 col-sm-6 col-xs-12">
 																			<label for="objetivo_tema_curso">Objetivo</label>
-																			<input type="text" name="objetivo_tema_curso" class="form-control">
-																		</div>
-																		<div class="col-md-4 col-sm-6 col-xs-12">
-																			<label for="url_tema_curso">Url</label>
-																			<input type="text" name="url_tema_curso" class="form-control">
+																			<input type="text" name="objetivo_tema_curso" class="form-control" required="true">
 																		</div>
 																	</div>
 																	<br>
 																	<div class="text-center">
-																		<a id="add-course-theme" class="btn btn-primary"><i class="fa fa-plus"></i> Agregar</a>
+																		<button type="submit" id="add-course-theme" class="btn btn-primary"><i class="fa fa-plus"></i> Agregar</button>
 																	</div>
 																</div>
 																<br>
 																<div class="x_panel">
 																	<div class="x_panel">
 																		<div class="row">
-																			<div class="col-md-4 col-sm-3 col-xs-12">
+																			<div class="col-md-6 col-sm-5 col-xs-5">
 																				<h4 class="panel-title"><strong>Nombre</strong></h4>
 																			</div>
-																			<div class="col-md-4 col-sm-4 col-xs-12">
+																			<div class="col-md-5 col-sm-5 col-xs-5">
 																				<h4 class="panel-title"><strong>Objetivo</strong></h4>
 																			</div>
-																			<div class="col-md-3 col-sm-3 col-xs-12">
-																				<h4 class="panel-title"><strong>Url</strong></h4>
-																			</div>
-																			<div class="col-md-1 col-sm-2 col-xs-12">
+																			<div class="col-md-1 col-sm-2 col-xs-2">
 																				<div class="text-center">
 																					<h4 class="panel-title"><strong>Acción</strong></h4>
 																				</div>
@@ -211,25 +200,6 @@
 			</div>
 		</div>
 	</div>
-	<div id="modal-attachment-type" class="modal fade" tabindex="-1" role="dialog" data-backdrop="static">
-		<div class="modal-dialog">
-			<div class="modal-content">
-				{!! Form::open(array('route' => null,'id' => 'form-attachment-type', 'class' =>'form-horizontal', 'data-parsley-validate'=>'')) !!}
-				<div class="modal-header">
-					<h4 class="inner-title-modal modal-title">Adjuntar archivo</h4>
-				</div>
-				<div class="modal-body content-modal">
-					{{-- Render Template js --}}
-				</div>
-				{{-- Footer modal --}}
-				<div class="modal-footer">
-					<button type="button" class="btn btn-default cancel-action" data-dismiss="modal">Cancelar</button>
-					<button type="submit" class="btn btn-success confirm-action">Enviar</button>
-				</div>
-			{!! Form::close() !!}
-			</div><!-- /.modal-content -->
-		</div><!-- /.modal-dialog -->
-	</div><!-- /.modal -->
 
 	{{-- template theme course --}}
 	<script type="text/template" id="item-theme-course-tpl">
@@ -237,53 +207,43 @@
 		<div class="panel">
 			<a class="panel-heading collapsed attachment-accordion" role="tab" id="heading<%- codigo_tema_curso %>" data-toggle="collapse" data-parent="#accordion" href="#collapse<%- codigo_tema_curso %>" aria-expanded="false" aria-controls="collapseOne">
 				<div class="row">
-					<div class="col-md-4 col-sm-3">
-						<h4 class="panel-title">
-							<span>
-								<i class="fa fa-chevron-down"></i>
-							</span>
-							<span class="text-justify">
-							<%- nombre_tema_curso %>
-							</span>
-						</h4>
+					<div class="col-md-6 col-sm-5 col-xs-5">
+						<div class="pull-left">
+							<i class="fa fa-chevron-right fa-pull-left collaps-arrow"></i>
+						</div>
+						<div class="media-body">
+							<h4 class="panel-title">
+								<%- nombre_tema_curso %>
+							</h4>
+						</div>
 					</div>
-					<div class="col-md-4 col-sm-4">
+					<div class="col-md-5 col-sm-5 col-xs-5">
 						<h4 class="panel-title"><%- objetivo_tema_curso %></h4>
 					</div>
-					<div class="col-md-3 col-sm-3">
-						<h4 class="panel-title"><%- url_tema_curso %></h4>
-					</div>
-					<div class="col-md-1 col-sm-2">
+					<div class="col-md-1 col-sm-2 col-xs-2">
 						<div class="text-center">
 							<% if(codigo_estado == window._tp.getState['active']) { %>
-								<button title="Inactivar tema" class="btn btn-default btn-xs inactive-theme close-hover-circle"><i class="glyphicon glyphicon-remove red"></i></button>
+								<button title="Inactivar tema" class="btn btn-default btn-xs active-theme close-hover-circle"><i class="glyphicon glyphicon-ok green"></i></button>
 							<% }else{ %>
-								<button title="Activar tema" class="btn btn-default btn-xs active-theme close-hover-circle"><i class="glyphicon glyphicon-ok green"></i></button>
+								<button title="Activar tema" class="btn btn-default btn-xs inactive-theme close-hover-circle"><i class="glyphicon glyphicon-remove red"></i></button>
 							<% } %>
 						</div>
 					</div>
 				</div>
 			</a>
 			<div id="collapse<%- codigo_tema_curso %>" class="panel-collapse collapse" role="tabpanel" aria-labelledby="heading<%- codigo_tema_curso %>" aria-expanded="false" style="height: 0px;">
+				<div class="panel-header">
+					<h3 class="text-center">Contenido</h3>
+				</div>
 				<div class="panel-body">
 					<div class="text-left">
 						<button title="Agregar adjunto" class="btn btn-default btn-xs add-attachment-theme close-hover-circle"><i class="glyphicon glyphicon-plus green"></i> Agregar</button>
 					</div>
-					<!-- <div class="table-responsive"> -->
-						<table class="table table-hover list-attachment-theme">
-							<caption><h3 class="text-center">Adjuntos</h3></caption>
-							<thead>
-								<tr>
-									<th>Nombre</th>
-									<th>Url</th>
-									<th class="text-right">Acción</th>
-								</tr>
-							</thead>
-				  			<tbody>
-
-							</tbody>
-						</table>
-					<!-- </div> -->
+    				<div class="dd" id="nestable">
+				    	<ol class="dd-list">
+							{{-- Render list attachment id::item-attachment-theme-tpl --}}
+				    	</ol>
+					</div>
 				</div>
 			</div>
 		</div>
@@ -291,19 +251,49 @@
 
 	{{-- template item attachment --}}
 	<script type="text/template" id="item-attachment-theme-tpl">
-		<td><%- nombre_adjunto %></td>
-		<td><%- direccion_adjunto %></td>
-		<td class="text-right">
-			<% if( typeof(codigo_estado) === "undefined" || (codigo_estado == window._tp.getState['active']) ) { %>
-				<button title="Inactivar tema" class="btn btn-default btn-xs inactive-attachment-theme close-hover-circle"><i class="glyphicon glyphicon-remove red"></i></button>
-			<% }else{ %>
-				<button title="Activar adjunto" class="btn btn-default btn-xs active-attachment-theme close-hover-circle"><i class="glyphicon glyphicon-ok green"></i></button>
-			<% } %>
-		</td>
+		<div class="dd-handle dd3-handle">
+			<i class="<%- ( !_.isUndefined(codigo_tipo_adjunto) && !_.isNull(codigo_tipo_adjunto) ) ? window._tp.getIconTypeAttachment[codigo_tipo_adjunto] : window._tp.getIconTypeCourseContent[tipo_contenido_curso] %>"></i>
+		</div>
+		<div class="dd3-content">
+			<div class="col-md-4 col-sm-4 col-xs-4">
+				<div class="collapsed-item-content ellipsis">
+					<%- titulo_contenido_curso %>
+				</div>
+			</div>
+			<div class="col-md-4 col-sm-4 col-xs-4">
+				<p class="collapsed-item-content ellipsis">
+					<a href="<%= typeof(direccion_adjunto) !== "undefined" ? direccion_adjunto : '' %>" target="_blank"><%- typeof(direccion_adjunto) !== "undefined" ? direccion_adjunto : '' %></a>
+				</p>
+			</div>
+			<div class="col-md-4 col-sm-4 col-xs-4">
+				<div class="text-right">
+					<% if( typeof(codigo_estado) === "undefined" || (codigo_estado == window._tp.getState['active']) ) { %>
+						<button title="Activar adjunto" class="btn btn-default btn-xs active-attachment-theme close-hover-circle"><i class="glyphicon glyphicon-ok green"></i></button>
+					<% }else{ %>
+						<button title="Inactivar tema" class="btn btn-default btn-xs inactive-attachment-theme close-hover-circle"><i class="glyphicon glyphicon-remove red"></i></button>
+					<% } %>
+				</div>
+			</div>
+		</div>
+	</script>
+
+	{{-- section option course content --}}
+	<script type="text/template" id="form-modal-tpl">
+		<label>Tipo contenido</label>
+		<select type="text" name="tipo_contenido_curso" id="tipo_contenido_curso" class="form-control data-option" required>
+			<option value="">Seleccione...</option>
+			<option value="<%= window._tp.getTypeCourseContent['attachment']%>">Adjunto</option>
+			<option value="<%= window._tp.getTypeCourseContent['article']%>">Artículo</option>
+			<!-- <option value="<%= window._tp.getTypeCourseContent['evaluation']%>">Evaluación</option>
+			<option value="<%= window._tp.getTypeCourseContent['homework']%>">Tarea</option> -->
+		</select>
+		<div id="course-content-type">
+
+		</div>
 	</script>
 
 	{{-- section option attachment --}}
-	<script type="text/template" id="attachment-type-modal-tpl">
+	<script type="text/template" id="attachment-type-tpl">
 		<label>Tipo</label>
 		<select type="text" name="codigo_tipo_adjunto" id="codigo_tipo_adjunto" class="form-control type-attachment" required>
 			<option value="">Seleccione...</option>
@@ -316,9 +306,35 @@
 		</div>
 	</script>
 
+	{{-- section option article --}}
+	<script type="text/template" id="article-tpl">
+		<div class="row">
+			<div class="col-md-12 form-group">
+				<label>Título contenido</label>
+				<input type="text" name="nombre_adjunto" id="nombre_adjunto" class="form-control" required>
+				<label>Contenido</label>
+				<section id="course-content-project-editor">
+					{{-- Render component pulse-editor --}}
+					<input type="hidden" name="descripcion_contenido_curso" required>
+				</section>
+			</div>
+		</div>
+	</script>
+
+	{{-- section option evaluation --}}
+	<script type="text/template" id="evaluation-tpl">
+
+	</script>
+
+
+	{{-- section option homework --}}
+	<script type="text/template" id="homework-tpl">
+
+	</script>
+
 	{{-- section attachment type video --}}
 	<script type="text/template" id="attachment-type-video-tpl">
-		<label>Nombre vídeo</label>
+		<label>Título vídeo</label>
 		<input type="text" name="nombre_adjunto" id="nombre_adjunto" class="form-control" required>
 		<label>Url vídeo</label>
 		<input type="text" name="direccion_adjunto" id="direccion_adjunto" class="form-control" required>

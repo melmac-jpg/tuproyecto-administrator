@@ -12,6 +12,7 @@
     "fine-uploader": "^5.13.0",
     "image-uploader-crop": "^0.1.1",
     "jcrop": "~0.9.12",
-    "jQuery.dotdotdot": "^1.8.3"
+    "jQuery.dotdotdot": "^1.8.3",
+    "nestable": "*"
   }
 }

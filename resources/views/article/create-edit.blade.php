@@ -15,7 +15,7 @@
 			</div>
 			<div class="x_content">
 				<div class="well">
-					{!! Form::open(array('route' => null,'id' => 'form-article', 'class' =>'form-horizontal', 'data-parsley-validate'=>'')) !!}
+					{!! Form::open(array('route' => null, 'id' => 'form-article', 'class' =>'form-horizontal', 'data-parsley-validate'=>'')) !!}
 						<div class="row">
 							<div class="col-md-4 col-sm-4 col-xs-12">
 								<label>Título</label>
@@ -105,7 +105,6 @@
 								</section>
 							</div>
 						</div>
-
 						<div class="text-center">
 							<button type="submit" class="btn btn-success">{{ (isset($content)) ? 'Editar' : 'Guardar' }}</button>
 						</div>

@@ -12,7 +12,7 @@ app || (app = {});
     app.CourseThemeView = Backbone.View.extend({
         template: _.template( ($('#item-theme-course-tpl').html() || '') ),
         events: {
-            'click #add-course-theme' : 'onAddTheme',
+            'submit #form-add-themes-course' : 'onAddTheme',
         },
         parameters: {
             dataFilter: {}
@@ -61,8 +61,8 @@ app || (app = {});
             this.listenTo( this.collection, 'change', this.render );
 			this.listenTo( this.collection, 'add', this.addOne );
 			this.listenTo( this.collection, 'reset', this.addAll );
-			this.listenTo( this.collection, 'request', this.loadSpinner);
 			this.listenTo( this.collection, 'sync', this.responseServer);
+            this.listenTo( this.themesList, 'request', this.loadSpinner );
             this.listenTo( this.themesList, 'add', this.addOneActivity );
             this.listenTo( this.themesList, 'change', this.addOne );
 
@@ -80,6 +80,15 @@ app || (app = {});
 
             // reference to views
             this.referenceViews();
+        },
+
+        /**
+		* fires libraries js and functions
+		*/
+        ready: function () {
+            if( typeof window.initComponent.validateForm == 'function' ){
+                window.initComponent.validateForm();
+            }
         },
 
         /**
@@ -102,7 +111,7 @@ app || (app = {});
 		*/
 		addOne: function (courseTheme) {
 
-            var view = new app.CourseThemeCarView({
+            var view = new app.CourseThemeListView({
 				model: courseTheme,
 				parameters: _.extend(this.parameters, {
 					template: 'templateThemeCourse'
@@ -110,6 +119,8 @@ app || (app = {});
 			});
 
 			this.$wrapperThemes.append( view.render().el );
+
+            this.resetFields( this.$formAddThemes.find('[name="fields_themes_course"]') );
 		},
 
         /**
@@ -128,10 +139,15 @@ app || (app = {});
 
 			var _this = this,
                 data = window.Misc.formToJson(this.$formAddThemes),
-				newData = _.pick(data, 'nombre_tema_curso', 'objetivo_tema_curso', 'url_tema_curso');
+				newData = _.pick(data, 'nombre_tema_curso', 'objetivo_tema_curso');
 			newData['codigo_curso'] = this.model.get('codigo_curso');
 
             this.themesList.create(newData, {success: function(model, resp, opts){
+
+                window.Misc.removeSpinner({
+                    'wrap': this.$el,
+                    'direct': false
+                });
 
                 // response success or error
                 var type = resp.success ? 'success' : 'alert',
@@ -182,16 +198,15 @@ app || (app = {});
             window.Misc.setSpinner( this.$wrapperThemes );
         },
 
+
         /**
         * response of the server
         */
         responseServer: function ( model, resp, opts ) {
 
-            var _this = this;
-
             //complete proccess
             window.Misc.removeSpinner({
-                'wrap': _this.$el,
+                'wrap': this.$el,
                 'direct': false
             });
         },
@@ -201,6 +216,7 @@ app || (app = {});
 		* @param parentForm Element
 		*/
 		resetFields: function (parentForm) {
+
 			// reset inputs
             $(':input', parentForm).not(':button, :submit, :reset, :hidden, :checkbox, :radio').val('').removeAttr();
 
