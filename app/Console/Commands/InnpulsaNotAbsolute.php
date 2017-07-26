@@ -55,10 +55,7 @@ class InnpulsaNotAbsolute extends Command
 			$join->on('registro_convocatoria.codigo_registro_convocatoria', '=', 'registro_fase_usuario.codigo_registro_convocatoria')
 				->where('registro_fase_usuario.codigo_fase', '=', 134);
 		});
-		$query->join('core.usuario_encuesta', function($join){
-			$join->on('registro_fase_usuario.codigo_usuario', '=', 'usuario_encuesta.codigo_usuario')
-			  ->where('usuario_encuesta.codigo_encuesta', '=', 49);
-		});
+		$query->join('core.usuario_encuesta', 'usuario_encuesta.codigo_usuario_encuesta', '=', 'registro_convocatoria.codigo_usuario_encuesta');
 		$query->join('seguridad.usuario as ue', 'registro_fase_usuario.codigo_usuario', '=', 'ue.codigo_usuario');
 		$query->join('core.entidad', 'ue.codigo_usuario', '=', 'entidad.codigo_usuario');
 		$query->join('seguridad.usuario as uo', 'entidad.seg_codigo_usuario', '=', 'uo.codigo_usuario');
@@ -86,7 +83,7 @@ class InnpulsaNotAbsolute extends Command
  			$message->from('info@innpulsacolombia.com', 'ALDEA de iNNpulsa Colombia');
  			$message->subject(sprintf("No absolutos automaticos a %s", date('Y-m-d')));
         	$message->to('wilson.calvo@innpulsacolombia.com');
-        	$message->bcc(['diego.gomez@tuproyecto.com', 'catalinam@tuproyecto.com', 'desarrollo@tuproyecto.com']);
+        	$message->bcc(['diego.gomez@tuproyecto.com', 'desarrollo@tuproyecto.com']);
 
 			$message->attach(storage_path('exports/no_absolutos.xlsx'));
 		});
