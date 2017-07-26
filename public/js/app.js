@@ -4182,7 +4182,9 @@ app || (app = {});
                 ReactDOM.render(React.createElement(ProjectEditor, {
                     content: this.model,
                     formCreate: this.$formModal,
-                    nameField: "descripcion_contenido_curso"
+                    nameField: "descripcion_contenido_curso",
+                    column: "col-md-12",
+                    previewHide: true
                 }, null), document.getElementById('course-content-project-editor'));
             }
 

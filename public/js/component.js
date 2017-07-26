@@ -48131,7 +48131,7 @@ var ProjectEditor = function (_Component) {
                 { className: 'row' },
                 _react2.default.createElement(
                     'div',
-                    { className: 'col-md-6' },
+                    { className: this.props.column ? this.props.column : "col-md-6" },
                     _react2.default.createElement(_reactSummernote2.default, {
                         value: this.state.value,
                         options: options,
@@ -48139,7 +48139,7 @@ var ProjectEditor = function (_Component) {
                     }),
                     _react2.default.createElement('input', { type: 'hidden', name: this.props.nameField, value: this.state.value, required: true })
                 ),
-                _react2.default.createElement(
+                this.props.previewHide ? '' : _react2.default.createElement(
                     'div',
                     { className: 'col-md-6' },
                     _react2.default.createElement('div', { className: 'x_panel', dangerouslySetInnerHTML: { __html: this.state.value } })
