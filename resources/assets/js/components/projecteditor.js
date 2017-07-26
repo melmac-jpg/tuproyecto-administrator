@@ -85,7 +85,7 @@ class ProjectEditor extends Component {
 
         return (
             <div className="row">
-                <div className="col-md-6">
+                <div className={ this.props.column ? this.props.column : "col-md-6" }>
                     <ReactSummernote
                         value={this.state.value}
                         options={options}
@@ -93,9 +93,11 @@ class ProjectEditor extends Component {
                     />
                     <input type="hidden" name={this.props.nameField} value={this.state.value} required />
                 </div>
-                <div className="col-md-6">
-                    <div className="x_panel" dangerouslySetInnerHTML={{ __html: this.state.value }} />
-                </div>
+                { this.props.previewHide ? '' :
+                    <div className="col-md-6">
+                        <div className="x_panel" dangerouslySetInnerHTML={{ __html: this.state.value }} />
+                    </div>
+                }
             </div>
         );
     }
