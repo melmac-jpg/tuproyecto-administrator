@@ -16,7 +16,7 @@
 				<li>Registro Único Tributario - RUT.</li>
 				<li>Certificado de existencia y representación legal.</li>
 				<li>Fotocopia de cédula del representante legal por ambas caras.</li>
-				<li>Certificación de aportes de seguridad social y parafiscales.</li>
+				<li>Certificación de aportes de seguridad social y parafiscales (carta emitida por contador y representante legal manifestando estar al día en aportes a seguridad social y parafiscales).</li>
 			</ul>
 		</p>
 
@@ -26,8 +26,9 @@
 			Una vez se surta el proceso de vinculación de clientes te informaremos los pasos siguientes.
 		</p>
 
+
 		<p style="text-align:justify">
-			Si tienes alguna duda puedes comunicarte al número 7491000 Ext. 1127, 1137, 1130.
+			Si tienes alguna duda puedes comunicarte a los correos electrónicos <a href="mailto:darlin.rodriguez@innpulsacolombia.com">darlin.rodriguez@innpulsacolombia.com</a>, <a href="mailto:yeimy.hernandez@innpulsacolombia.com">yeimy.hernandez@innpulsacolombia.com</a> o al número 7491000 Ext. 5151 - 5158.
 		</p>
 
 		<p style="text-align:justify">
