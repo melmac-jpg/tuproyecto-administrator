@@ -190,7 +190,7 @@ class AsignacionJuradoController extends Controller
             $header[] = 'Evaluador';
             $header[] = 'Correo electronico';
             $header[] = 'Fecha asignación';
-            $header[] = 'Fecha evaluador';
+            $header[] = 'Fecha evaluación';
             if($request->evaluation == EvaluacionEmprendimiento::getEvaluation('evaluationchallenge1_2')){
                 $header[] = 'Total evaluación';
             }
@@ -212,8 +212,6 @@ class AsignacionJuradoController extends Controller
 
                 $item++;
             }
-
-            // dd($data);
 
             Excel::create("Asignaciones", function($excel) use($header, $data)
             {
