@@ -15,9 +15,9 @@
 						</ul>
 					</div>
                     <ul id="myTab" class="nav nav-tabs bar_tabs" role="tablist">
-                    	<li role="presentation"><a href="#tab_course" id="home-tab" role="tab" data-toggle="tab" aria-expanded="true">Curso</a>
+                    	<li role="presentation" class="active"><a href="#tab_course" id="home-tab" role="tab" data-toggle="tab" aria-expanded="true">Curso</a>
                         </li>
-                        <li role="presentation" class="active"><a href="#tab_themes" role="tab" id="profile-tab" data-toggle="tab" aria-expanded="false">Temas</a>
+                        <li role="presentation"><a href="#tab_themes" role="tab" id="profile-tab" data-toggle="tab" aria-expanded="false">Temas</a>
                         </li>
                   	</ul>
 					@else
@@ -32,7 +32,7 @@
 						</div>
 					@endif
 					<div id="myTabContent" class="tab-content">
-				  		<div role="tabpanel" class="tab-pane fade" id="tab_course" aria-labelledby="home-tab">
+				  		<div role="tabpanel" class="tab-pane fade active in" id="tab_course" aria-labelledby="home-tab">
 							<div class="well">
 								{!! Form::open(array('route' => null,'id' => 'form-course', 'class' =>'form-horizontal', 'data-parsley-validate'=>'')) !!}
 									<div class="row">
@@ -136,7 +136,7 @@
 								{!! Form::close() !!}
 							</div>
 						</div>
-						<div role="tabpanel" class="tab-pane fade active in" id="tab_themes" aria-labelledby="profile-tab">
+						<div role="tabpanel" class="tab-pane fade" id="tab_themes" aria-labelledby="profile-tab">
 							<div id="wrapper-render-themes">
 								{!! Form::open( array('action' => null, 'data-abide' => '', 'id' => 'form-add-themes-course', 'data-parsley-validate' => '') ) !!}
 									<div class="row">
