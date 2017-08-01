@@ -16,7 +16,10 @@ app || (app = {});
         },
         idAttribute: 'codigo_contenido_curso',
         defaults: {
-        	//
+        	'titulo_contenido_curso': '',
+        	'direccion_adjunto': '',
+        	'tipo_contenido_curso': '',
+        	'codigo_tipo_adjunto': ''
         },
 
         /**

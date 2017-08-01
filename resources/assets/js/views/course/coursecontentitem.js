@@ -15,8 +15,9 @@ app || (app = {});
         templateCourseContent: _.template( ($('#item-attachment-theme-tpl').html() || '') ),
         templateConfirm: _.template( ($('#course-attachment-delete-tpl').html() || '') ),
         events: {
-            'click .active-attachment-theme': 'onModalConfirm',
-            'click .inactive-attachment-theme': 'onModalConfirm',
+            'click .edit-course-content': 'onEdit',
+            'click .active-course-content-theme': 'onModalConfirm',
+            'click .inactive-course-content-theme': 'onModalConfirm',
         },
 		parameters: {
 		   template: 'templateCourseContent'
@@ -48,6 +49,25 @@ app || (app = {});
 
             return this;
         },
+
+        /*
+        * Modal edit content
+        */
+        onEdit: function (e) {
+            e.preventDefault();
+
+            this.sendCourseContent = new app.CourseContentWindow({
+                model: this.model,
+                parameters: {
+                    data:{
+                        codigo_contenido_curso: this.model.get('codigo_contenido_curso'),
+                    }
+                }
+            });
+
+            this.sendCourseContent.render();
+        },
+
 
         /*
         * Modal Confirm

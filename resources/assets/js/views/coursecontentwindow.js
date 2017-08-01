@@ -1,5 +1,5 @@
 /**
-* Class AttachmentWindow extends of Backbone View
+* Class CourseContentWindow extends of Backbone View
 * @author TuProyecto || Desarrollador : @dortegon
 * @link http://TuProyecto.com
 */
@@ -9,14 +9,14 @@ app || (app = {});
 
 (function ($, window, document, undefined) {
 
-    app.AttachmentWindow = Backbone.View.extend({
+    app.CourseContentWindow = Backbone.View.extend({
 
         el: '#modal-form',
         events: {
-            'change .data-option': 'onChangeTypeCourseContent',
-            'change .type-attachment': 'onChangeTypeAttachment',
             'submit #form-modal-all': 'onSubmit',
-            'click .cancel-action': 'onModalDestroy'
+            'click .cancel-action': 'onModalDestroy',
+            'change .data-option': 'onChangeTypeCourseContent',
+            'change .type-attachment': 'onChangeTypeAttachment'
 		},
         parameters: {
             template: _.template( ($('#form-modal-tpl').html() || '') ),
@@ -57,8 +57,6 @@ app || (app = {});
                 'speedOpen': 500,
                 'speedClose': 500
             };
-
-            this.listenTo( this.model, 'request', this.loadSpinner );
         },
 
         /*
@@ -71,10 +69,15 @@ app || (app = {});
             var attributes = {};
 
             // extend attributes confirm window
-            if( this.modal instanceof Backbone.Model ) _.extend(attributes, this.modal.toJSON(), this.parameters.dataFilter);
+            if( this.model instanceof Backbone.Model ) _.extend(attributes, this.model);
 
-            // Change modal title and content
-            this.$el.find('.content-modal').html(this.parameters.template);
+            // Change modal text and content
+            this.$el.find('.content-modal').html(this.parameters.template(this.model.toJSON()));
+
+            if( !_.isUndefined(this.model.id) ){
+                this.optionTypeCourseContent( this.model.get('tipo_contenido_curso') );
+                this.optionTypeAttachment( this.model.get('codigo_tipo_adjunto') );
+            }
 
             this.$el.modal("show");
 
@@ -85,87 +88,90 @@ app || (app = {});
         * fires libraries js
         */
         ready: function () {
-
-            var _this = this;
-
             // reload plugins
-            if(typeof window.initComponent.select2Trigger == 'function' )
-                window.initComponent.select2Trigger();
-
-            if( typeof(window.initComponent.datepickerTrigger) == 'function')
-                window.initComponent.datepickerTrigger();
-
             if( typeof(window.initComponent.autosizeTrigger) == 'function')
                 window.initComponent.autosizeTrigger();
-        },
-
-		/**
-        * Load spinner on the request
-        */
-        loadSpinner: function () {
-
-            window.Misc.setSpinner( this.$formModal );
         },
 
         /*
         * Value selected data option
         */
-        onChangeTypeCourseContent: function (e) {
-            e.preventDefault();
+        optionTypeCourseContent: function (param) {
 
-            var optionChange = $(e.target).find('option:selected').val(),
-                dataOption = this.$el.find('#course-content-type');
+            var dataOption = this.$el.find('#course-content-type');
 
-            if(optionChange == 1){
+            if(param == window._tp.getTypeCourseContent['attachment']){
                 var templateAttachment = _.template( ($('#attachment-type-tpl').html() || '') );
-                dataOption.html( templateAttachment );
+                dataOption.html( templateAttachment(this.model.toJSON()) );
             }
 
-            if(optionChange == 2){
+            if(param == window._tp.getTypeCourseContent['article']){
                 var templateArticle = _.template( ($('#article-tpl').html() || '') );
-                dataOption.html( templateArticle );
+                dataOption.html( templateArticle(this.model.toJSON()) );
                 ReactDOM.render(React.createElement(ProjectEditor, {
                     content: this.model,
                     formCreate: this.$formModal,
+                    value: this.model.get('descripcion_contenido_curso'),
                     nameField: "descripcion_contenido_curso",
                     column: "col-md-12",
                     previewHide: true
                 }, null), document.getElementById('course-content-project-editor'));
             }
 
-            if(optionChange == 3){
+            if(param == window._tp.getTypeCourseContent['evaluation']){
                 var templateEvaluation = _.template( ($('#evaluation-tpl').html() || '') );
-                dataOption.html( templateEvaluation );
+                dataOption.html( templateEvaluation(this.model.toJSON()) );
             }
 
-            if(optionChange == 5){
+            if(param == window._tp.getTypeCourseContent['homework']){
                 var templateHomework = _.template( ($('#homework-tpl').html() || '') );
-                dataOption.html( templateAttachmentFile );
+                dataOption.html( templateAttachmentFile(this.model.toJSON()) );
             }
+
+            if( !_.isUndefined(this.model.id) ){
+                this.$el.find('#tipo_contenido_curso').attr("disabled", true);
+                this.optionTypeAttachment( this.model.get('codigo_tipo_adjunto') );
+            }
+        },
+
+        /*
+        * Value selected data option event
+        */
+        onChangeTypeCourseContent: function (e) {
+            e.preventDefault();
+            var optionChange = $(e.target).find('option:selected').val();
+            this.optionTypeCourseContent(optionChange);
         },
 
         /*
         * Value selected attachment type
         */
-        onChangeTypeAttachment: function (e) {
-            e.preventDefault();
+        optionTypeAttachment: function (param) {
+            var attachmentType = this.$el.find('#attachment-type');
 
-            var optionChange = $(e.target).find('option:selected').val(),
-                attachmentType = this.$el.find('#attachment-type');
-
-            if(optionChange == 2 || optionChange == 4){
+            if(param == window._tp.getTypeAttachment['youtube'] || param == window._tp.getTypeAttachment['vimeo']){
                 var templateAttachmentVideo = _.template( ($('#attachment-type-video-tpl').html() || '') );
-                attachmentType.html( templateAttachmentVideo );
+                attachmentType.html( templateAttachmentVideo(this.model.toJSON()) );
             }
 
-            if(optionChange == 1){
+            if(param == window._tp.getTypeAttachment['pdf']){
                 var templateAttachmentFile = _.template( ($('#attachment-type-file-tpl').html() || '') );
-                attachmentType.html( templateAttachmentFile );
+                attachmentType.html( templateAttachmentFile(this.model.toJSON()) );
                 this.$uploaderFile = this.$('#attachment-course-themes');
 
                 // render uploader plugin
                 this.renderUploaderFile();
             }
+        },
+
+        /*
+        * Value selected attachment type event
+        */
+        onChangeTypeAttachment: function (e) {
+            e.preventDefault();
+
+            var optionChange = $(e.target).find('option:selected').val();
+            this.optionTypeAttachment(optionChange);
         },
 
         // ==============================================
@@ -338,15 +344,15 @@ app || (app = {});
                         'text': text,
                         'type': type
                     }
-                    _.extend(_this.configAlert, config);
+                    confCrop =  $.extend({}, _this.configAlert, config);
 
                     //complete proccess
                     if( resp.success !== undefined ){
                         if( resp.success ){
-                            window.Misc.showAlertBox( _.extend({title:resp.message}, _this.configAlert) );
+                            window.Misc.showAlertBox( confCrop );
 
                         }else{
-                            window.Misc.showAlertBox( _.extend({title:resp.errors}, _this.configAlert) );
+                            window.Misc.showAlertBox( confCrop );
                         }
                     }
                 }

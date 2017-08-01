@@ -15,9 +15,9 @@
 						</ul>
 					</div>
                     <ul id="myTab" class="nav nav-tabs bar_tabs" role="tablist">
-                    	<li role="presentation" class="active"><a href="#tab_course" id="home-tab" role="tab" data-toggle="tab" aria-expanded="true">Curso</a>
+                    	<li role="presentation"><a href="#tab_course" id="home-tab" role="tab" data-toggle="tab" aria-expanded="true">Curso</a>
                         </li>
-                        <li role="presentation"><a href="#tab_themes" role="tab" id="profile-tab" data-toggle="tab" aria-expanded="false">Temas</a>
+                        <li role="presentation" class="active"><a href="#tab_themes" role="tab" id="profile-tab" data-toggle="tab" aria-expanded="false">Temas</a>
                         </li>
                   	</ul>
 					@else
@@ -32,7 +32,7 @@
 						</div>
 					@endif
 					<div id="myTabContent" class="tab-content">
-				  		<div role="tabpanel" class="tab-pane fade active in" id="tab_course" aria-labelledby="home-tab">
+				  		<div role="tabpanel" class="tab-pane fade" id="tab_course" aria-labelledby="home-tab">
 							<div class="well">
 								{!! Form::open(array('route' => null,'id' => 'form-course', 'class' =>'form-horizontal', 'data-parsley-validate'=>'')) !!}
 									<div class="row">
@@ -136,7 +136,7 @@
 								{!! Form::close() !!}
 							</div>
 						</div>
-						<div role="tabpanel" class="tab-pane fade" id="tab_themes" aria-labelledby="profile-tab">
+						<div role="tabpanel" class="tab-pane fade active in" id="tab_themes" aria-labelledby="profile-tab">
 							<div id="wrapper-render-themes">
 								{!! Form::open( array('action' => null, 'data-abide' => '', 'id' => 'form-add-themes-course', 'data-parsley-validate' => '') ) !!}
 									<div class="row">
@@ -167,13 +167,10 @@
 																<div class="x_panel">
 																	<div class="x_panel">
 																		<div class="row">
-																			<div class="col-md-6 col-sm-5 col-xs-5">
+																			<div class="col-lg-11 col-md-10 col-sm-10 col-xs-8">
 																				<h4 class="panel-title"><strong>Nombre</strong></h4>
 																			</div>
-																			<div class="col-md-5 col-sm-5 col-xs-5">
-																				<h4 class="panel-title"><strong>Objetivo</strong></h4>
-																			</div>
-																			<div class="col-md-1 col-sm-2 col-xs-2">
+																			<div class="col-lg-1 col-md-2 col-sm-2 col-xs-4">
 																				<div class="text-center">
 																					<h4 class="panel-title"><strong>Acción</strong></h4>
 																				</div>
@@ -181,7 +178,7 @@
 																		</div>
 																	</div>
 																	<div class="accordion" id="accordion" role="tablist" aria-multiselectable="true">
-
+																		{{-- Render item them course id:item-theme-course-tpl --}}
 																	</div>
 																</div>
 															</div>
@@ -207,20 +204,17 @@
 		<div class="panel">
 			<a class="panel-heading collapsed attachment-accordion" role="tab" id="heading<%- codigo_tema_curso %>" data-toggle="collapse" data-parent="#accordion" href="#collapse<%- codigo_tema_curso %>" aria-expanded="false" aria-controls="collapseOne">
 				<div class="row">
-					<div class="col-md-6 col-sm-5 col-xs-5">
+					<div class="col-lg-11 col-md-10 col-sm-10 col-xs-8">
 						<div class="pull-left">
 							<i class="fa fa-chevron-right fa-pull-left collaps-arrow"></i>
 						</div>
 						<div class="media-body">
-							<h4 class="panel-title">
+							<h4 class="panel-title ellipsis">
 								<%- nombre_tema_curso %>
 							</h4>
 						</div>
 					</div>
-					<div class="col-md-5 col-sm-5 col-xs-5">
-						<h4 class="panel-title"><%- objetivo_tema_curso %></h4>
-					</div>
-					<div class="col-md-1 col-sm-2 col-xs-2">
+					<div class="col-lg-1 col-md-2 col-sm-2 col-xs-4">
 						<div class="text-center">
 							<% if(codigo_estado == window._tp.getState['active']) { %>
 								<button title="Inactivar tema" class="btn btn-default btn-xs active-theme close-hover-circle"><i class="glyphicon glyphicon-ok green"></i></button>
@@ -232,10 +226,8 @@
 				</div>
 			</a>
 			<div id="collapse<%- codigo_tema_curso %>" class="panel-collapse collapse" role="tabpanel" aria-labelledby="heading<%- codigo_tema_curso %>" aria-expanded="false" style="height: 0px;">
-				<div class="panel-header">
-					<h3 class="text-center">Contenido</h3>
-				</div>
 				<div class="panel-body">
+					<p class="text-justify"><%- objetivo_tema_curso %></p>
 					<div class="text-left">
 						<button title="Agregar adjunto" class="btn btn-default btn-xs add-attachment-theme close-hover-circle"><i class="glyphicon glyphicon-plus green"></i> Agregar</button>
 					</div>
@@ -267,10 +259,13 @@
 			</div>
 			<div class="col-md-4 col-sm-4 col-xs-4">
 				<div class="text-right">
+					<button title="Editar adjunto" class="btn btn-default btn-xs primary edit-course-content close-hover-circle">
+						<i class="glyphicon glyphicon-pencil blue"></i>
+					</button>
 					<% if( typeof(codigo_estado) === "undefined" || (codigo_estado == window._tp.getState['active']) ) { %>
-						<button title="Activar adjunto" class="btn btn-default btn-xs active-attachment-theme close-hover-circle"><i class="glyphicon glyphicon-ok green"></i></button>
+						<button title="Activar adjunto" class="btn btn-default btn-xs active-course-content-theme close-hover-circle"><i class="glyphicon glyphicon-ok green"></i></button>
 					<% }else{ %>
-						<button title="Inactivar tema" class="btn btn-default btn-xs inactive-attachment-theme close-hover-circle"><i class="glyphicon glyphicon-remove red"></i></button>
+						<button title="Inactivar tema" class="btn btn-default btn-xs inactive-course-content-theme close-hover-circle"><i class="glyphicon glyphicon-remove red"></i></button>
 					<% } %>
 				</div>
 			</div>
@@ -282,8 +277,8 @@
 		<label>Tipo contenido</label>
 		<select type="text" name="tipo_contenido_curso" id="tipo_contenido_curso" class="form-control data-option" required>
 			<option value="">Seleccione...</option>
-			<option value="<%= window._tp.getTypeCourseContent['attachment']%>">Adjunto</option>
-			<option value="<%= window._tp.getTypeCourseContent['article']%>">Artículo</option>
+			<option value="<%- window._tp.getTypeCourseContent['attachment'] %>" <%- !_.isUndefined(tipo_contenido_curso) && (tipo_contenido_curso == window._tp.getTypeCourseContent['attachment']) ? 'selected' : '' %> >Adjunto</option>
+			<option value="<%- window._tp.getTypeCourseContent['article'] %>" <%- !_.isUndefined(tipo_contenido_curso) && (tipo_contenido_curso == window._tp.getTypeCourseContent['article']) ? 'selected' : '' %> >Artículo</option>
 			<!-- <option value="<%= window._tp.getTypeCourseContent['evaluation']%>">Evaluación</option>
 			<option value="<%= window._tp.getTypeCourseContent['homework']%>">Tarea</option> -->
 		</select>
@@ -294,12 +289,12 @@
 
 	{{-- section option attachment --}}
 	<script type="text/template" id="attachment-type-tpl">
-		<label>Tipo</label>
+		<label>Tipo adjunto</label>
 		<select type="text" name="codigo_tipo_adjunto" id="codigo_tipo_adjunto" class="form-control type-attachment" required>
 			<option value="">Seleccione...</option>
-			<option value="<%= window._tp.getTypeAttached['pdf']%>">Documento</option>
-			<option value="<%= window._tp.getTypeAttached['youtube']%>">Youtube</option>
-			<option value="<%= window._tp.getTypeAttached['vimeo']%>">Vimeo</option>
+			<option value="<%= window._tp.getTypeAttachment['pdf']%>" <%- !_.isUndefined(codigo_tipo_adjunto) && (codigo_tipo_adjunto == window._tp.getTypeAttachment['pdf']) ? 'selected' : '' %> >Documento</option>
+			<option value="<%= window._tp.getTypeAttachment['youtube']%>" <%- !_.isUndefined(codigo_tipo_adjunto) && (codigo_tipo_adjunto == window._tp.getTypeAttachment['youtube']) ? 'selected' : '' %> >Youtube</option>
+			<option value="<%= window._tp.getTypeAttachment['vimeo']%>" <%- !_.isUndefined(codigo_tipo_adjunto) && (codigo_tipo_adjunto == window._tp.getTypeAttachment['vimeo']) ? 'selected' : '' %> >Vimeo</option>
 		</select>
 		<div id="attachment-type">
 
@@ -311,7 +306,7 @@
 		<div class="row">
 			<div class="col-md-12 form-group">
 				<label>Título contenido</label>
-				<input type="text" name="nombre_adjunto" id="nombre_adjunto" class="form-control" required>
+				<input type="text" name="nombre_adjunto" id="nombre_adjunto" value="<%- !_.isUndefined(titulo_contenido_curso) ? titulo_contenido_curso : '' %>" class="form-control" required>
 				<label>Contenido</label>
 				<section id="course-content-project-editor">
 					{{-- Render component pulse-editor --}}
@@ -335,9 +330,9 @@
 	{{-- section attachment type video --}}
 	<script type="text/template" id="attachment-type-video-tpl">
 		<label>Título vídeo</label>
-		<input type="text" name="nombre_adjunto" id="nombre_adjunto" class="form-control" required>
+		<input type="text" name="nombre_adjunto" id="nombre_adjunto" class="form-control" value="<%- !_.isUndefined(titulo_contenido_curso) ? titulo_contenido_curso : '' %>" required>
 		<label>Url vídeo</label>
-		<input type="text" name="direccion_adjunto" id="direccion_adjunto" class="form-control" required>
+		<input type="text" name="direccion_adjunto" id="direccion_adjunto" class="form-control" value="<%- !_.isUndefined(direccion_adjunto) ? direccion_adjunto : '' %>" required>
 	</script>
 
 	{{-- section attachment type file --}}
@@ -345,9 +340,9 @@
 		<div class="row">
 			<div class="col-md-12">
 				<label>Nombre archivo</label>
-				<input type="text" name="nombre_adjunto" id="nombre_adjunto" class="form-control" required>
+				<input type="text" name="nombre_adjunto" id="nombre_adjunto" class="form-control" value="<%- !_.isUndefined(titulo_contenido_curso) ? titulo_contenido_curso : '' %>" required>
 				<label>Url archivo</label>
-				<input type="text" name="direccion_adjunto" id="direccion_adjunto" class="form-control" required>
+				<input type="text" name="direccion_adjunto" id="direccion_adjunto" class="form-control" value="<%- !_.isUndefined(direccion_adjunto) ? direccion_adjunto : '' %>" required>
 				<label>Archivo</label>
 				<div id="attachment-course-themes" class="uploader-attachments">
 					{{-- Render file uploader --}}

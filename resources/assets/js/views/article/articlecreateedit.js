@@ -112,7 +112,6 @@ app || (app = {});
 		},
 
         /**
-
         * Load spinner on the request
         */
         loadSpinner: function () {
@@ -166,6 +165,9 @@ app || (app = {});
             }
         },
 
+        /*
+         * Add article
+        */
         addArticle: function (e) {
             e.preventDefault();
 

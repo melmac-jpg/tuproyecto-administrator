@@ -40,7 +40,7 @@ class ContenidoCurso extends Model
 
 	public static function getCourseContents() {
 		$query = ContenidoCurso::query();
-		$query->select('contenido_curso.*', 'adjunto.direccion_adjunto', 'adjunto.codigo_privacidad_contenido', 'adjunto.codigo_tipo_adjunto');
+		$query->select('contenido_curso.*', 'adjunto.codigo_adjunto', 'adjunto.direccion_adjunto', 'adjunto.codigo_privacidad_contenido', 'adjunto.codigo_tipo_adjunto');
 		$query->leftjoin('aprende.adjunto_tema', 'contenido_curso.codigo_contenido_curso', '=', 'adjunto_tema.codigo_contenido_curso');
 		$query->leftjoin('core.adjunto', 'adjunto_tema.codigo_adjunto', '=', 'adjunto.codigo_adjunto');
 		$query->where('contenido_curso.codigo_tema_curso', Input::get('themeCourse'));

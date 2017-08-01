@@ -163,5 +163,6 @@ elixir(function(mix) {
 		mix.copy('resources/assets/libs/fine-uploader/dist/placeholders/**.{png,gif}', 'public/img/');
 		mix.copy('resources/assets/libs/fine-uploader/dist/loading.gif', 'public/img/loading.gif');
 		mix.copy('resources/assets/libs/fine-uploader/dist/processing.gif', 'public/img/processing.gif');
+		mix.copy('resources/assets/libs/fine-uploader/dist/edit.gif', 'public/build/css/edit.gif');
 		mix.copy('resources/assets/libs/jcrop/css/Jcrop.gif', 'public/build/css/Jcrop.gif');
 });
