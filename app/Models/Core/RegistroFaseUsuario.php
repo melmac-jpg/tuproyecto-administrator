@@ -98,12 +98,13 @@ class RegistroFaseUsuario extends Model
 		});
 		$query->leftJoin('core.encuesta', 'convocatoria.codigo_encuesta', '=', 'encuesta.codigo_encuesta');
 
-		$query-> where('convocatoria.codigo_convocatoria', $program->codigo_convocatoria);
-		$query-> where('convocatoria.codigo_estado', Estado::getState('active'));
+		$query->where('convocatoria.codigo_convocatoria', $program->codigo_convocatoria);
+		$query->where('convocatoria.codigo_estado', Estado::getState('active'));
 		// States filter
 		$query-> whereIn('registro_fase_usuario.codigo_estado', [
 			Estado::getState('active'), Estado::getState('no_linked'), Estado::getState('returned'), Estado::getState('rejected'), Estado::getState('linked')
 		]);
+		$query->whereNotIn('registro_fase_usuario.codigo_estado', [Estado::getState('inactive')]);
 
 		if(Input::has('email')){
 			$email = trim(Input::get('email'));
