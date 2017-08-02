@@ -8,10 +8,10 @@
 	        <div class="x_panel">
 		        <div class="x_title">
 		            <h2>Convocatoria <small>Lista</small></h2>
-					<ul class="nav navbar-right panel_toolbox">
+					<!-- ul class="nav navbar-right panel_toolbox">
                       <li><a class="btn btn-success btn-create">Crear</a>
                       </li>
-                    </ul>
+                    </ul -->
 		            <div class="clearfix"></div>
 		        </div>
 				<div class="x_content">
