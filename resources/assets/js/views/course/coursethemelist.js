@@ -156,26 +156,18 @@ app || (app = {});
         },
 
         /**
-        */
-        sortAttachments: function () {
-            // console.log('sorted::', this.courseContentList );
-        },
-
-        /**
-        * Remove item Agreement
+        * Modal course content
         */
 		onModalAttachment: function (e) {
 			e.preventDefault();
 
-            var _this = this;
-
-            // Attachment model
+            // Coruse content model
             this.courseContentModel = new app.CourseContentModel();
             this.listenToOnce( this.courseContentModel, 'change:codigo_contenido_curso', function (model) {
                 this.courseContentList.add(model);
             });
 
-            this.sendAttachment = new app.AttachmentWindow({
+            this.sendCourseContent = new app.CourseContentWindow({
                 model: this.courseContentModel,
                 parameters: {
                     data:{
@@ -184,7 +176,7 @@ app || (app = {});
                 }
             });
 
-            this.sendAttachment.render();
+            this.sendCourseContent.render();
 		},
 
         /*

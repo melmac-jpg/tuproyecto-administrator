@@ -118,15 +118,15 @@ app || (app = {});
                                     'text': text,
                                     'type': type
                                 }
-                                _.extend(_this.configAlert, config);
+                                confCrop =  $.extend({}, _this.configAlert, config);
 
                                 //complete proccess
                                 if( resp.success !== undefined ){
                                     if( resp.success ){
-                                        window.Misc.showAlertBox( _.extend({title:resp.message}, _this.configAlert) );
+                                        window.Misc.showAlertBox( confCrop );
 
                                     }else{
-                                        window.Misc.showAlertBox( _.extend({title:resp.errors}, _this.configAlert) );
+                                        window.Misc.showAlertBox( confCrop );
                                     }
                                 }
                             }

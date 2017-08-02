@@ -89,6 +89,10 @@ app || (app = {});
             if( typeof window.initComponent.validateForm == 'function' ){
                 window.initComponent.validateForm();
             }
+
+            if( typeof window.initComponent.configEllipsis == 'function' ){
+                window.initComponent.configEllipsis();
+            }
         },
 
         /**

@@ -101,10 +101,10 @@
 			<div id="tp_article-left-box">
 				<div class="row">
 					<div class="col-xs-12">
-						<div class="col-lg-2 col-md-4 col-sm-3">
+						<div class="col-lg-2 col-md-4 col-sm-4">
 							<img src="<%= imagen_contenido %>" alt="img" />
 						</div>
-						<div class="col-lg-8 col-md-6 col-sm-5">
+						<div class="col-lg-8 col-md-6 col-sm-6">
 							<div class="content-item-list">
 								<h5 class="title-item-list ellipsis">
 									<a href="<%= window.Misc.urlFull( Route.route('contenido.show', {contenido: codigo_contenido }) ) %>" title="Ver contenido"><%- nombre_contenido %>
@@ -113,22 +113,22 @@
 								<p class="description-project-item text-justify ellipsis"><%- resumen_contenido %></p>
 							</div>
 						</div>
-						<div class="col-lg-2 col-md-2 col-sm-4">
-							<div class="tp_btn-content-edit">
-								<a href="<%= window.Misc.urlFull(Route.route('contenido.edit', {contenido: codigo_contenido}) ) %>" title="Editar contenido" class="btn btn-primary btn-xs primary">
-									<i class="glyphicon glyphicon-pencil"></i> Editar
-								</a>
-								<% if(codigo_estado == window._tp.getState['active']) { %>
-									<a href="" title="Inactivar contenido" class="btn btn-danger btn-xs danger">
-										<i class="glyphicon glyphicon-remove"></i> Inactivar
+						<div class="col-lg-2 col-md-2 col-sm-2 col-xs-12">
+							<div class="pull-right">
+								<div class="tp_btn-content-edit">
+									<a href="<%= window.Misc.urlFull(Route.route('contenido.edit', {contenido: codigo_contenido}) ) %>" title="Editar contenido" class="btn btn-primary btn-xs primary">
+										<i class="glyphicon glyphicon-pencil"></i>
 									</a>
-								<% }else{ %>
-									<a href="" title="Ativar contenido" class="btn btn-success btn-xs success">
-										<i class="glyphicon glyphicon-ok"></i> Activar
-									</a>
-								<% } %>
-							</div>
-							<div class="tp_article-list time text-right"><%- moment(fecha_contenido+' '+hora_contenido).format("L h:mm:ss a") %>
+									<% if(codigo_estado == window._tp.getState['active']) { %>
+										<a title="Inactivar curso" class="btn btn-default btn-xs danger"><i class="glyphicon glyphicon-remove"></i>
+										</a>
+									<% }else{ %>
+										<a title="Activar curso" class="btn btn-default btn-xs success"><i class="glyphicon glyphicon-ok"></i>
+										</a>
+									<% } %>
+								</div>
+								<div class="tp_article-list time text-right"><%- moment(fecha_contenido+' '+hora_contenido).format("L h:mm:ss a") %>
+								</div>
 							</div>
 						</div>
 					</div>

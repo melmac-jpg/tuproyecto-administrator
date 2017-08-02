@@ -144,18 +144,37 @@ class ContenidoCursoController extends Controller
     public function update(Request $request, $id)
     {
 		if($request->ajax()){
+			$data = $request->all();
 
 			DB::beginTransaction();
 			try {
 				$coursecontent = ContenidoCurso::find($request->codigo_contenido_curso);
-				$coursecontent->codigo_estado = $request->has('change_state') ? $request->codigo_estado == Estado::getState('active') ? Estado::getState('inactive') : Estado::getState('active') : $request->codigo_estado;
+				if(!$coursecontent instanceof ContenidoCurso){
+					throw new \Exception("Contenido curso no encontrado {$request->codigo_contenido_curso}");
+				}
+
+				if($request->has('change_state')){
+					$coursecontent->codigo_estado =  $request->codigo_estado == Estado::getState('active') ? Estado::getState('inactive') : Estado::getState('active');
+
+					$event = $coursecontent->codigo_estado == Estado::getState('active') ? 'activado' : 'inactivado';
+				}else{
+					$coursecontent->titulo_contenido_curso = $request->nombre_adjunto;
+					if( $request->tipo_contenido_curso == ContenidoCurso::getTypeCourseContent('article') ){
+						$coursecontent->descripcion_contenido_curso = $request->descripcion_contenido_curso;
+					}
+					$event = 'editado';
+				}
 				$coursecontent->save();
 
-				$message = $coursecontent->codigo_estado == Estado::getState('active') ? 'activado' : 'inactivado';
+				if( $request->tipo_contenido_curso == ContenidoCurso::getTypeCourseContent('attachment') ){
+					$attachment = Adjunto::find($request->codigo_adjunto);
+					$attachment->fill($data);
+					$attachment->save();
+				}
 
 				// Commit Transaction
 				DB::commit();
-				return response()->json(['success' => true, 'message' => 'El contenido ha sido '.$message.' correctamente!!', 'codigo_estado' => $coursecontent->codigo_estado]);
+				return response()->json(['success' => true, 'message' => trans('app.rest.success', ['resource' => 'contenido', 'event' => $event]), 'codigo_contenido_curso' => $coursecontent->codigo_contenido_curso, 'titulo_contenido_curso' => $coursecontent->titulo_contenido_curso, 'codigo_estado' => $coursecontent->codigo_estado]);
 
 			}catch(\Exception $e){
 				DB::rollback();

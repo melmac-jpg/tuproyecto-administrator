@@ -63,7 +63,7 @@
 				'homework': 4
 			},
 
-		    getTypeAttached: {
+		    getTypeAttachment: {
 		        'pdf': 1,
 		        'youtube': 2,
 		        'flash': 3,
