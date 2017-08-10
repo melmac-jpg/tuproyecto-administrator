@@ -17,7 +17,8 @@
         "zizaco/entrust": "5.2.x-dev",
         "guzzlehttp/guzzle": "~5.3|~6.0",
         "yajra/laravel-datatables-oracle": "^6.8",
-        "league/flysystem-aws-s3-v3": "~1.0"
+        "league/flysystem-aws-s3-v3": "~1.0",
+        "arielcr/numero-a-letras": "dev-master"
     },
     "require-dev": {
         "fzaninotto/faker": "~1.4",
