@@ -1,5 +1,5 @@
 /**
-* Class courseContentItemView extends of Backbone View
+* Class CourseContentItemView extends of Backbone View
 * @author TuProyecto || Desarrollador : @dortegon
 * @link http://TuProyecto.com
 */
@@ -9,7 +9,7 @@ app || (app = {});
 
 (function ($, window, document, undefined) {
 
-    app.courseContentItemView = Backbone.View.extend({
+    app.CourseContentItemView = Backbone.View.extend({
         tagName: 'li',
         className: 'dd-item dd3-item',
         templateCourseContent: _.template( ($('#item-attachment-theme-tpl').html() || '') ),

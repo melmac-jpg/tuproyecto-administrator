@@ -30,6 +30,10 @@ app || (app = {});
             'codigo_orientacion_convocatoria': 0,
             'fecha_cierre_registro': '',
             'fecha_cierre_convocatoria': '',
+            'texto_boton': '',
+            'permanente_convocatoria': '',
+            'visualizacion_usuario': '',
+            'evaluacion_convocatoria': '',
             'fases' : [],
             'documentos' : [],
             'registered': false,
@@ -57,7 +61,7 @@ app || (app = {});
         * @param Object. modified attributes model
         */
         validate: function (attrs) {
-            
+
         }
     });
 

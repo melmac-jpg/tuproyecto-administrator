@@ -43,8 +43,9 @@ class CursoController extends Controller
 		$courseCategories = CategoriaCurso::all();
 		$privacyContent = PrivacidadContenido::all();
 		$courseOrientation = OrientacionCurso::all();
+		$public = PrivacidadContenido::getPrivacy('public');
 
-        return view('course.create-edit', compact('coursesType', 'courseCategories', 'privacyContent', 'courseOrientation'));
+        return view('course.create-edit', compact('coursesType', 'courseCategories', 'privacyContent', 'courseOrientation', 'public'));
     }
 
 

@@ -7,9 +7,9 @@ use Illuminate\Http\Request;
 use App\Http\Requests;
 use App\Http\Controllers\Controller;
 
-use DB, Lang, App, Log;
+use DB, Lang, App, Log, Auth;
 
-use App\Models\Core\Convocatoria, App\Models\Core\Estado, App\Models\Core\OrientacionConvocatoria, App\Models\Core\RespuestaEncuesta, App\Models\Core\SectorInteres;
+use App\Models\Core\Convocatoria, App\Models\Core\Estado, App\Models\Core\OrientacionConvocatoria, App\Models\Core\RespuestaEncuesta, App\Models\Core\SectorInteres, App\Models\Core\CategoriaProceso, App\Models\Core\PrivacidadContenido, App\Models\Core\ConvocatoriaInstitucion, App\Models\Core\Encuesta, App\Models\Core\EvaluacionEmprendimiento;
 use App\Models\Seguridad\Usuario;
 use App\Models\Param\Institucion;
 
@@ -24,9 +24,16 @@ class ConvocatoriaController extends Controller
     public function index(Request $request)
     {
         if($request->ajax()) {
-            return Convocatoria::getDataCalls($request->type);
+            return response()->json(Convocatoria::getDataCalls($request->type));
         }
-        return view('program.main');
+
+		$activo = Estado::getState('active');
+		$inactivo = Estado::getState('inactive');
+		$privacyContent = PrivacidadContenido::all();
+		$internal = Convocatoria::getCallType('internal');
+		$external = Convocatoria::getCallType('external');
+
+        return view('program.index', compact('internal', 'external', 'privacyContent', 'activo', 'inactivo'));
     }
 
     /**
@@ -36,7 +43,15 @@ class ConvocatoriaController extends Controller
      */
     public function create()
     {
-        //
+        $surveys = Encuesta::getSurveys();
+		$privacyContent = PrivacidadContenido::all();
+		$internal = Convocatoria::getCallType('internal');
+		$external = Convocatoria::getCallType('external');
+		$public = PrivacidadContenido::getPrivacy('public');
+		$processCategory = CategoriaProceso::getProcessCategory();
+		$programOrentation = OrientacionConvocatoria::getOrientationAll();
+
+        return view('program.create-edit', compact('privacyContent', 'internal', 'external', 'processCategory', 'programOrentation', 'public', 'surveys'));
     }
 
     /**
@@ -47,7 +62,46 @@ class ConvocatoriaController extends Controller
      */
     public function store(Request $request)
     {
-        //
+		if($request->ajax()){
+			$data = $request->all();
+
+			$program = new Convocatoria();
+			if($program->isValid($data)){
+				DB::beginTransaction();
+	            try {
+					$program->fill($data);
+					$program->codigo_usuario = Auth::user()->codigo_usuario;
+					$program->codigo_estado = Estado::getState('active');
+					$program->fecha_creacion_convocatoria = date('Y-m-d');
+					$program->hora_creacion_convocatoria = date('H:m:s');
+					$program->url_convocatoria = slugtp($request->nombre_convocatoria, $program->getTable(), 'url_convocatoria');
+					$program->banner_convocatoria = $request->imagen_convocatoria;
+					$program->codigo_institucion = session('institution')->codigo_institucion;
+					$program->permanente_convocatoria = $request->permanente_convocatoria ? TRUE : FALSE ;
+					$program->visualizacion_usuario = $request->visualizacion_usuario ? TRUE : FALSE;
+					$program->evaluacion_convocatoria = $request->evaluacion_convocatoria ? TRUE : FALSE;
+					$program->save();
+
+					$institutionProgram = new ConvocatoriaInstitucion;
+					$institutionProgram->codigo_convocatoria = $program->codigo_convocatoria;
+					$institutionProgram->codigo_institucion = session('institution')->codigo_institucion;
+					$institutionProgram->codigo_estado = Estado::getState('active');
+					$institutionProgram->codigo_cat_proceso_insti = $program->codigo_cat_proceso_insti;
+					$institutionProgram->save();
+
+                    // Commit Transaction
+                    DB::commit();
+                    return response()->json(['success' => true, 'message' => 'La convocatoria ha sido creada correctamente!!', 'codigo_fase' => $program->codigo_fase]);
+
+				}catch(\Exception $e){
+	                DB::rollback();
+	                Log::error(sprintf('%s:%s', 'ConvocatoriaController:store', $e->getMessage()));
+	                return response()->json(['success' => false, 'errors' => trans('app.exception')]);
+	            }
+			}
+			return response()->json(['success' => false, 'errors' => $program->errors]);
+		}
+		abort(404);
     }
 
     /**
@@ -67,7 +121,7 @@ class ConvocatoriaController extends Controller
             $response = Convocatoria::buildCall($program);
             return response()->json($response);
         }
-        return view('program.main');
+        return view('program.detail');
     }
 
     /**
@@ -78,7 +132,24 @@ class ConvocatoriaController extends Controller
      */
     public function edit($id)
     {
-        //
+		if(!is_numeric($id)) {
+            abort(404);
+        }
+
+		$program = Convocatoria::getProgramById($id);
+		if(!$program instanceof Convocatoria){
+			abort(404);
+		}
+
+		$surveys = Encuesta::getSurveys();
+		$privacyContent = PrivacidadContenido::all();
+		$internal = Convocatoria::getCallType('internal');
+		$external = Convocatoria::getCallType('external');
+		$public = PrivacidadContenido::getPrivacy('public');
+		$processCategory = CategoriaProceso::getProcessCategory();
+		$programOrentation = OrientacionConvocatoria::getOrientationAll();
+
+        return view('program.create-edit', compact('program', 'privacyContent', 'internal', 'external', 'processCategory', 'programOrentation', 'public', 'surveys'));
     }
 
     /**
@@ -90,7 +161,51 @@ class ConvocatoriaController extends Controller
      */
     public function update(Request $request, $id)
     {
-        //
+        if($request->ajax()){
+			$data = $request->all();
+
+			$program = Convocatoria::find($id);
+			if(!$program instanceof Convocatoria){
+				throw new \Exception("Convocatoria no encontrada {$id}");
+			}
+
+			$institutionProgram = $program->institutions->where('codigo_institucion', session('institution')->codigo_institucion)->first();
+			if(!$institutionProgram instanceof ConvocatoriaInstitucion){
+				throw new \Exception("Convocatoria Institucion no encontrada {$id}");
+			}
+
+			if ($program->isValid($data)) {
+				DB::beginTransaction();
+	            try {
+					$program->fill($data);
+					$program->banner_convocatoria = $request->imagen_convocatoria;
+					$program->permanente_convocatoria = $request->permanente_convocatoria ? TRUE : FALSE ;
+					$program->visualizacion_usuario = $request->visualizacion_usuario ? TRUE : FALSE;
+					$program->evaluacion_convocatoria = $request->evaluacion_convocatoria ? TRUE : FALSE;
+					$program->save();
+
+					$codigo_estado = $request->has('change_state') ? ($institutionProgram->codigo_estado == Estado::getState('active') ? Estado::getState('inactive') : Estado::getState('active')) : $institutionProgram->codigo_estado;
+
+					ConvocatoriaInstitucion::where('codigo_convocatoria', $id)
+						->where('codigo_institucion', $institutionProgram->codigo_institucion)
+						->update([
+							'codigo_estado' => $codigo_estado,
+							'codigo_cat_proceso_insti' => $request->codigo_cat_proceso_insti
+						]);
+
+                    // Commit Transaction
+                    DB::commit();
+                    return response()->json(['success' => true, 'message' => 'La convocatoria ha sido editada correctamente!!', 'codigo_convocatoria' => $program->codigo_convocatoria, 'codigo_estado' => $codigo_estado]);
+
+				}catch(\Exception $e){
+	                DB::rollback();
+	                Log::error(sprintf('%s:%s', 'ConvocatoriaController:update', $e->getMessage()));
+	                return response()->json(['success' => false, 'errors' => trans('app.exception')]);
+	            }
+			}
+			return response()->json(['success' => false, 'errors' => $program->errors]);
+		}
+		abort(404);
     }
 
     /**

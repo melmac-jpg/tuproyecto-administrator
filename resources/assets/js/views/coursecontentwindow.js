@@ -131,6 +131,7 @@ app || (app = {});
             if( !_.isUndefined(this.model.id) ){
                 this.$el.find('#tipo_contenido_curso').attr("disabled", true);
                 this.optionTypeAttachment( this.model.get('codigo_tipo_adjunto') );
+                this.$el.find('input[name=descripcion_contenido_curso]').val( this.model.get('descripcion_contenido_curso') );
             }
         },
 

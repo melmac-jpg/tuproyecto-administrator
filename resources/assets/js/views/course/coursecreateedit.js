@@ -175,6 +175,9 @@ app || (app = {});
             }
         },
 
+        /**
+        * Add new course
+        */
         addCourse: function (e) {
             e.preventDefault();
 

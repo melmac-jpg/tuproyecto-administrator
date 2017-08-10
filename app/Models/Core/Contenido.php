@@ -100,6 +100,7 @@ class Contenido extends Model
 		// Get total posts
 		$total_entries = $query->get()->count();
 
+		$query->orderby('contenido_institucion.codigo_estado', 'asc');
 		$query->orderby('fecha_contenido','desc');
 
 		// Get posts
@@ -120,7 +121,6 @@ class Contenido extends Model
 		$query->join('core.contenido_institucion', function($join){
 			$join->on('contenido.codigo_contenido', '=', 'contenido_institucion.codigo_contenido')
 				->where('contenido_institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
-				// ->where('contenido_institucion.codigo_estado', '=', Estado::getState('active'));
 		});
 
 		$query->join('core.tipo_contenido', 'contenido_institucion.codigo_tipo_cont_institucion', '=', 'tipo_contenido.codigo_tipo_contenido');

@@ -13176,4 +13176,8 @@ input.parsley-success, select.parsley-success, textarea.parsley-success {
 .title {
   border-bottom: 0; }
 
+#list-content-article #tp_article-left-box .accountant-item-list h5 {
+  margin-top: 67px;
+  padding-left: 26px; }
+
 /*# sourceMappingURL=app.css.map */

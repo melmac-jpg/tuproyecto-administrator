@@ -13,6 +13,8 @@ app || (app = {});
         routes : {
             'menu(/)': 'getMenuMain',
             'convocatoria(/)': 'getProgramMain',
+            'convocatoria/create': 'getProgramCreate',
+            'convocatoria/:convocatoria/edit': 'getProgramEdit',
             'convocatoria/:convocatoria(?*queryString)': 'getProgram',
             'convocatoria/fase/documentador/:documentador': 'getDocumenter',
             'convocatoria/fase/compromiso/:compromiso': 'getCommitment',
@@ -46,6 +48,9 @@ app || (app = {});
 
             // Program Resources
             this.programList = new app.ProgramList();
+
+            // Program phases
+            this.programPhasesList = new app.ProgramPhasesList();
 
             // Article Resources
             this.articleList = new app.ArticleList();
@@ -150,6 +155,99 @@ app || (app = {});
             this.programListView.trigger('getdata');
         },
 
+        getProgramCreate: function() {
+            this.programModel = new app.ProgramModel();
+
+            if( this.programCreateEditView instanceof Backbone.View ) {
+                this.programCreateEditView.stopListening;
+                this.programCreateEditView.undelegateEvents;
+            }
+
+            // Render create view program
+            this.programCreateEditView = new app.ProgramCreateEditView({
+                model: this.programModel,
+                parameters: {
+                    codigo_convocatoria: ''
+                }
+            });
+
+            this.programCreateEditView.render();
+
+            ReactDOM.render(React.createElement(ProjectEditor, {
+                content: this.programModel,
+                formCreate: this.programCreateEditView.$formCreate,
+                nameField: "descripcion_convocatoria"
+            }, null), document.getElementById('description-program-editor'));
+
+            ReactDOM.render(React.createElement(ProjectEditor, {
+                content: this.programModel,
+                formCreate: this.programCreateEditView.$formCreate,
+                nameField: "terminos_convocatoria"
+            }, null), document.getElementById('terms-program-editor'));
+
+            ReactDOM.render(React.createElement(ProjectEditor, {
+                content: this.programModel,
+                formCreate: this.programCreateEditView.$formCreate,
+                nameField: "contenido_aceptacion_terminos"
+            }, null), document.getElementById('content-acceptance-terms-editor'));
+
+            ReactDOM.render(React.createElement(ProjectEditor, {
+                content: this.programModel,
+                formCreate: this.programCreateEditView.$formCreate,
+                nameField: "politicas_convocatoria"
+            }, null), document.getElementById('policies-program-editor'));
+        },
+
+        getProgramEdit: function(program) {
+
+            this.programModel = new app.ProgramModel();
+            this.programModel.set( {'codigo_convocatoria': program}, {'silent':true} );
+
+
+            if( this.programCreateEditView instanceof Backbone.View ) {
+                this.programCreateEditView.stopListening;
+                this.programCreateEditView.undelegateEvents;
+            }
+
+            // Render create view program
+            this.programCreateEditView = new app.ProgramCreateEditView({
+                model: this.programModel,
+                collection: this.programPhasesList,
+                parameters: {
+                    codigo_convocatoria: program
+                }
+            });
+
+            // Collection fases
+            this.programPhasesList.fetch( {data: {program: program}} );
+
+            this.programCreateEditView.render();
+
+            ReactDOM.render(React.createElement(ProjectEditor, {
+                content: this.programModel,
+                formCreate: this.programCreateEditView.$formCreate,
+                nameField: "descripcion_convocatoria"
+            }, null), document.getElementById('description-program-editor'));
+
+            ReactDOM.render(React.createElement(ProjectEditor, {
+                content: this.programModel,
+                formCreate: this.programCreateEditView.$formCreate,
+                nameField: "terminos_convocatoria"
+            }, null), document.getElementById('terms-program-editor'));
+
+            ReactDOM.render(React.createElement(ProjectEditor, {
+                content: this.programModel,
+                formCreate: this.programCreateEditView.$formCreate,
+                nameField: "contenido_aceptacion_terminos"
+            }, null), document.getElementById('content-acceptance-terms-editor'));
+
+            ReactDOM.render(React.createElement(ProjectEditor, {
+                content: this.programModel,
+                formCreate: this.programCreateEditView.$formCreate,
+                nameField: "politicas_convocatoria"
+            }, null), document.getElementById('policies-program-editor'));
+        },
+
         /**
         * show view in DetailProgram
         * @param String show
@@ -245,14 +343,14 @@ app || (app = {});
             this.courseModel = new app.CourseModel();
 
             // Render create view course
-            this.CourseCreateEditView = new app.CourseCreateEditView({
+            this.courseCreateEditView = new app.CourseCreateEditView({
                 model: this.courseModel,
                 parameters: {
                     codigo_curso: ''
                 }
             });
 
-            this.CourseCreateEditView.render();
+            this.courseCreateEditView.render();
         },
 
         /**
@@ -266,7 +364,7 @@ app || (app = {});
             this.courseThemesList.fetch( {data: {course: course}} );
 
             // Render list course
-            this.CourseCreateEditView = new app.CourseCreateEditView({
+            this.courseCreateEditView = new app.CourseCreateEditView({
                 model: this.courseModel,
                 collection: this.courseThemesList,
                 parameters: {
@@ -275,7 +373,7 @@ app || (app = {});
             });
 
 
-            this.CourseCreateEditView.render();
+            this.courseCreateEditView.render();
         },
 
         /**

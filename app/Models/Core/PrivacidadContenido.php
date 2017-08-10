@@ -24,4 +24,11 @@ class PrivacidadContenido extends Model
             default: return 'Not privacy identified';
         endswitch;
     }
+
+	public static function getContentPrivacy()
+	{
+		$query = PrivacidadContenido::query();
+		$query->select('codigo_privacidad_contenido as id', 'nombre_privacidad_contenido as text');
+		return $query->get();
+	}
 }

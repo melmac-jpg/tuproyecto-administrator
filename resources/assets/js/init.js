@@ -37,6 +37,7 @@ var app = app || {};
 			this.configEllipsis();
 			this.configCollapse();
 			this.configNestable();
+			this.spinnerTrigger();
         },
 
         /**
@@ -448,7 +449,67 @@ var app = app || {};
         */
         configNestable: function () {
             $('.dd').nestable();
-        }
+        },
+
+        /**
+		* spinner for text fields
+		*/
+		spinnerTrigger: function () {
+			var config = {
+				'.spinner-currency' : {
+					step: 5,
+					start: 1000,
+					min: 0,
+					numberFormat: "C",
+					culture: 'es-CO',
+					currency: 'COP'
+				},
+				'.spinner-quantity': {
+					step: 1,
+					start: 1,
+					min: 0,
+					numberFormat: "n"
+				}
+			};
+
+			for (var selector in config) {
+
+				$(selector).each(function(index, el) {
+
+					// var $el = $(el);
+					// var spinner = {};
+                    //
+					// if( !$el.spinner( "instance" ) ) {
+					// 	spinner = $el.spinner(config[selector]);
+                    //
+					// 	if( $el.val() == '' )
+					// 		spinner.spinner( "value", 0 );
+                    //
+					// 	// set currency mask to spinner
+					// 	if( $el.hasClass('spinner-currency') && _.has($.fn, 'inputmask') ) {
+					// 		$el.inputmask({
+					// 			radixPoint: ",",
+					// 			alias: 'currencySubmit'
+					// 		})
+					// 	}
+					// }else if( $el.val() == '' ) {
+					// 	$el.spinner( "value", 0 );
+					// }
+                    //
+					// // if no change
+					// if( $el.hasClass('no-change') ) {
+                    //
+					// 	$el.focus(function () {
+					// 		// $(this).blur();
+					// 	});
+                    //
+					// 	$el.on("keydown", function (event) {
+					// 		event.preventDefault();
+					// 	});
+					// }
+				});
+			}
+		},
     };
 
     // load plugin currency

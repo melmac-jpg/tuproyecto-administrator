@@ -9,7 +9,7 @@ use App\Http\Controllers\Controller;
 
 use TuProyecto;
 use DB, Lang, Log, Auth, App;
-use App\Models\Core\Contenido, App\Models\Core\TipoContenido, App\Models\Seguridad\Usuario, App\Models\Core\Estado, App\Models\Core\ContenidoInstitucion;
+use App\Models\Core\Contenido, App\Models\Core\TipoContenido, App\Models\Seguridad\Usuario, App\Models\Core\Estado, App\Models\Core\ContenidoInstitucion, App\Models\Core\PrivacidadContenido;
 
 class ContenidoController extends Controller
 {
@@ -27,8 +27,9 @@ class ContenidoController extends Controller
 		$activo = Estado::getState('active');
 		$inactivo = Estado::getState('inactive');
 		$contentTypes = TipoContenido::getTypes();
+		$privacyContent = PrivacidadContenido::all();
 
-        return view('article.index', compact('contentTypes', 'activo', 'inactivo'));
+        return view('article.index', compact('contentTypes', 'activo', 'inactivo', 'privacyContent'));
     }
 
     /**
@@ -39,7 +40,9 @@ class ContenidoController extends Controller
     public function create()
     {
 		$contentTypes = TipoContenido::getTypes();
-        return view('article.create-edit', compact('contentTypes'));
+		$privacyContent = PrivacidadContenido::all();
+        $public = PrivacidadContenido::getPrivacy('public');
+        return view('article.create-edit', compact('contentTypes', 'privacyContent', 'public'));
     }
 
     /**
@@ -131,7 +134,9 @@ class ContenidoController extends Controller
 		}
 
 		$contentTypes = TipoContenido::getTypes();
-        return view('article.create-edit', compact('content', 'contentTypes'));
+		$privacyContent = PrivacidadContenido::all();
+        $public = PrivacidadContenido::getPrivacy('public');
+        return view('article.create-edit', compact('content', 'contentTypes', 'privacyContent', 'public'));
     }
 
     /**

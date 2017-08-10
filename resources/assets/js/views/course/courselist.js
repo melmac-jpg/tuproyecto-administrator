@@ -112,7 +112,6 @@ app || (app = {});
             }
         },
 
-
         /**
 		* Render view comment by model
 		* @param Object courseModel Model instance
