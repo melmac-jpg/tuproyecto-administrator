@@ -28,7 +28,7 @@ class ResultadoEvaluacionController extends Controller
 
             return response()->json(ResultadoEvaluation::getResultEvaluations($register));
         }
-        return view('program.main');
+        return view('program.detail');
     }
 
     /**

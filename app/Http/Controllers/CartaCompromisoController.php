@@ -70,7 +70,7 @@ class CartaCompromisoController extends Controller
             $response = CartaCompromisoCompra::buildCommitmentPurchase($register);
             return response()->json($response);
         }
-        return view('program.main');
+        return view('program.detail');
     }
 
     /**

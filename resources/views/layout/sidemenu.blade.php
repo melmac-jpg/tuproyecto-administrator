@@ -24,7 +24,19 @@
 			<h3>General</h3>
 			<ul class="nav side-menu">
 				<li>
-					<a href="{{ route('dashboard') }}"><i class="fa fa-home"></i> {{ trans('app.home') }}</a></li>
+					<a href="{{ route('dashboard') }}"><i class="fa fa-home"></i> {{ trans('app.home') }}</a>
+				</li>
+				<li>
+					<a><i class="fa fa-lock"></i>Seguridad<span class="fa fa-chevron-down"></span></a>
+					<ul class="nav child_menu">
+						<li>
+							<a href="{{ route('usuario.index') }}">Usuarios</a>
+						</li>
+						<li>
+							<a href="{{ route('rol.index') }}">Roles</a>
+						</li>
+					</ul>
+				</li>
 				<li>
 					<a><i class="fa fa-bullhorn"></i>Convocatorias<span class="fa fa-chevron-down"></span></a>
 					<ul class="nav child_menu">
@@ -78,9 +90,6 @@
 				</li>
 				<li>
 					<a href="{{ route('curso.index') }}"><i class="fa fa-graduation-cap"></i>Cursos</a>
-				</li>
-				<li>
-					<a href="{{ route('usuario.index') }}"><i class="fa fa-users"></i>Usuarios</a>
 				</li>
 			</ul>
 		</div>

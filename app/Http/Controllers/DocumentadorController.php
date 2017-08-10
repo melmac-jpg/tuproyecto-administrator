@@ -20,7 +20,7 @@ class DocumentadorController extends Controller
 	 */
 	public function index()
 	{
-		return view('program.main');
+		return view('program.detail');
 	}
 
 	/**
@@ -61,7 +61,7 @@ class DocumentadorController extends Controller
 			$response = ResultadoEvaluation::buildResultEvaluation($register);
 			return response()->json($response);
 		}
-		return view('program.main');
+		return view('program.detail');
 	}
 
 	/**
