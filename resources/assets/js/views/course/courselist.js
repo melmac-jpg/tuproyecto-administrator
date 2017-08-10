@@ -53,10 +53,19 @@ app || (app = {});
 
 			}.bind(this));
 
-    		this.pageOld = this.collection.state.currentPage;
+            // Events Listeners
+			this.listenTo( this.collection, 'add', this.addOne );
+			this.listenTo( this.collection, 'reset', this.addAll );
+			this.listenTo( this.collection, 'reset', this.render );
+			this.listenTo( this.collection, 'request', this.loadSpinner);
+			this.listenTo( this.collection, 'sync', this.responseServer);
+            this.on('getdata', this.getFirstData);
+        },
 
+        render: function () {
             var _this = this;
-			// set block filter
+
+            // set block filter
 			this.$blockFiltersMenu.each(function(index, el) {
 				var blockFilterMenu = new app.FilterData({
 					el: el,
@@ -73,14 +82,6 @@ app || (app = {});
 					}
 				});
 			});
-
-            // Events Listeners
-			this.listenTo( this.collection, 'reset', this.render );
-			this.listenTo( this.collection, 'add', this.addOne );
-			this.listenTo( this.collection, 'reset', this.addAll );
-			this.listenTo( this.collection, 'request', this.loadSpinner);
-			this.listenTo( this.collection, 'sync', this.responseServer);
-            this.on('getdata', this.getFirstData);
         },
 
         /**
@@ -100,7 +101,6 @@ app || (app = {});
             }
 
             this.collection.getFirstPage( {reset:true, data:_.clone(this.parameters.dataFilter)} );
-            this.pageOld = this.collection.state.currentPage;
         },
 
         /**

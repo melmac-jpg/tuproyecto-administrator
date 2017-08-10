@@ -37,8 +37,7 @@
 							<div class="col-md-6 col-sm-6 col-xs-12">
 								<label>Estado</label>
 								<select type="text" name="codigo_estado" id="codigo_estado" class="form-control">
-									<option value="">Seleccione...</option>
-									<option value="{{ $activo }}">Activo</option>
+									<option value="{{ $activo }}" >Activo</option>
 									<option value="{{ $inactivo }}">Inactivo</option>
 								</select>
 							</div>

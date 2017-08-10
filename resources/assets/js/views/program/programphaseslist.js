@@ -50,7 +50,7 @@ app || (app = {});
             };
 
             // Collection phases
-            this.collection.comparator = 'orden_contenido_curso';
+            // this.collection.comparator = 'orden_fase';
 
             // Events Listener
             this.listenTo( this.collection, 'change', this.render );

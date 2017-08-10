@@ -18,10 +18,10 @@ app || (app = {});
             'convocatoria/:convocatoria(?*queryString)': 'getProgram',
             'convocatoria/fase/documentador/:documentador': 'getDocumenter',
             'convocatoria/fase/compromiso/:compromiso': 'getCommitment',
-            'contenido(/)': 'getArticleMain',
+            'contenido(?*queryString)': 'getArticleMain',
             'contenido/create': 'getArticleCreate',
             'contenido/:article/edit': 'getArticleCreate',
-            'curso(/)': 'getCourseMain',
+            'curso(?*queryString)': 'getCourseMain',
             'curso/create': 'getCourseCreate',
             'curso/:course/edit': 'getCourseEdit',
             'evaluacion(/)': 'getEvaluationMain',
@@ -142,16 +142,25 @@ app || (app = {});
         /**
         * get program for institution
         */
-        getProgramMain : function() {
+        getProgramMain : function(queryString) {
+            var queries = this.parseQueryString(queryString);
+            queries.codigo_estado || (queries.codigo_estado = window._tp.getState['active']);
+
+            var parameters = {
+                dataFilter: queries
+            };
+
             if ( this.programListView instanceof Backbone.View ){
                 this.programListView.stopListening();
                 this.programListView.undelegateEvents();
             }
 
-            this.programListView = new app.ProgramListView( {collection:this.programList} );
+            this.programListView = new app.ProgramListView( {
+                collection:this.programList,
+                parameters:parameters
+            } );
 
             // Render list program
-            this.programListView.render();
             this.programListView.trigger('getdata');
         },
 
@@ -278,16 +287,25 @@ app || (app = {});
         /**
         * get all articles
         */
-        getArticleMain: function () {
+        getArticleMain: function (queryString) {
+            var queries = this.parseQueryString(queryString);
+            queries.codigo_estado || (queries.codigo_estado = window._tp.getState['active']);
+
+            var parameters = {
+                dataFilter: queries
+            };
+
             if ( this.articleListView instanceof Backbone.View ){
                 this.articleListView.stopListening();
                 this.articleListView.undelegateEvents();
             }
 
-            this.articleListView = new app.ArticleListView( {collection:this.articleList} );
+            this.articleListView = new app.ArticleListView( {
+                collection:this.articleList,
+                parameters: parameters
+            } );
 
             // Render list program
-            this.articleListView.render();
             this.articleListView.trigger('getdata');
 
         },
@@ -322,18 +340,27 @@ app || (app = {});
         /**
         * get all courses
         */
-        getCourseMain: function () {
+        getCourseMain: function (queryString) {
+
+            var queries = this.parseQueryString(queryString);
+            queries.codigo_estado || (queries.codigo_estado = window._tp.getState['active']);
+
+            var parameters = {
+                dataFilter: queries
+            };
+
             if ( this.courseListView instanceof Backbone.View ){
                 this.courseListView.stopListening();
                 this.courseListView.undelegateEvents();
             }
 
-            this.courseListView = new app.CourseListView( {collection:this.courseList} );
+            this.courseListView = new app.CourseListView({
+                collection:this.courseList,
+                parameters: parameters
+            });
 
             // Render list program
-            this.courseListView.render();
             this.courseListView.trigger('getdata');
-
         },
 
         /**
