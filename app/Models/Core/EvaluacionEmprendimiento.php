@@ -58,4 +58,14 @@ class EvaluacionEmprendimiento extends Model
 
 		return $object;
    	}
+
+	public static function getEvaluations()
+	{
+		$query = EvaluacionEmprendimiento::query();
+		$query->select('codigo_evaluacion_emprendimiento as id', 'nombre_evaluacion_emprendimiento as text');
+		$query->where('codigo_institucion', session('institution')->codigo_institucion);
+		$query->where('codigo_estado', Estado::getState('active'));
+		$query->orderby('text', 'asc');
+		return $query->get();
+	}
 }

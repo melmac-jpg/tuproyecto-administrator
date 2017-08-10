@@ -28,8 +28,10 @@
 								<label>Privacidad</label>
 								<select type="text" name="privacidad_contenido" id="privacidad_contenido" class="form-control">
 									<option value="">Seleccione...</option>
-									<option value="1">Privado</option>
-									<option value="2">Público</option>
+									@foreach ($privacyContent as $value)
+										<option value="{{ $value->codigo_privacidad_contenido }}">{{ $value->nombre_privacidad_contenido }}
+										</option>
+									@endforeach
 								</select>
 							</div>
 							<div class="col-md-4 col-sm-6 col-xs-12">
@@ -44,7 +46,6 @@
 							<div class="col-md-4 col-sm-6 col-xs-12">
 								<label>Estado</label>
 								<select type="text" name="codigo_estado" id="codigo_estado" class="form-control">
-									<option value="">Seleccione...</option>
 									<option value="{{ $activo }}">Activo</option>
 									<option value="{{ $inactivo }}">Inactivo</option>
 								</select>
@@ -120,10 +121,10 @@
 										<i class="glyphicon glyphicon-pencil"></i>
 									</a>
 									<% if(codigo_estado == window._tp.getState['active']) { %>
-										<a title="Inactivar curso" class="btn btn-default btn-xs danger"><i class="glyphicon glyphicon-remove"></i>
+										<a title="Activar curso" class="btn btn-default btn-xs success"><i class="glyphicon glyphicon-ok"></i>
 										</a>
 									<% }else{ %>
-										<a title="Activar curso" class="btn btn-default btn-xs success"><i class="glyphicon glyphicon-ok"></i>
+										<a title="Inactivar curso" class="btn btn-default btn-xs danger"><i class="glyphicon glyphicon-remove"></i>
 										</a>
 									<% } %>
 								</div>

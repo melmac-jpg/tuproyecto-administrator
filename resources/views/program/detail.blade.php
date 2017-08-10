@@ -2,37 +2,6 @@
 
 @section('program.content')
 	{{-- ------------------ Program Templates JS -------------------- --}}
-	{{-- template program aside filter --}}
-	<script type="text/template" id="list-program-tpl">
-		<div class="col-md-12 col-sm-12 col-xs-12">
-	        <div class="x_panel">
-		        <div class="x_title">
-		            <h2>Convocatoria <small>Lista</small></h2>
-					<!-- ul class="nav navbar-right panel_toolbox">
-                      <li><a class="btn btn-success btn-create">Crear</a>
-                      </li>
-                    </ul -->
-		            <div class="clearfix"></div>
-		        </div>
-				<div class="x_content">
-					<div class="table-responsive">
-						<table id="program-list-search-table" class="table table-striped table-bordered" data-page-length="15">
-							<thead>
-								<tr class="headings">
-									<th class="column-title">Nombre</th>
-									<th class="column-title">url</th>
-									<th class="column-title text-center">Inscritos</th>
-								</tr>
-							</thead>
-							<tbody >
-								<!-- Render view  -->
-							</tbody>
-						</table>
-					</div>
-				</div>
-			</div>
-		</div>
-	</script>
 
 	{{-- Detail program view --}}
 	<script type="text/template" id="program-detail-tpl">
@@ -119,7 +88,7 @@
 				            <select name="phase" id="phase" class="form-control"  data-placeholder="Selecciona una fase" placeholder="Selecciona una fase" tabindex="-1" required>
 				             		<option value="1">General</option>
 									<% _.each(phases, function (option) { %>
-										<option value="<%- option.key %>"><%- option.value %></option>
+										<option value="<%- option.codigo_fase %>"><%- option.nombre_fase %></option>
 									<% }); %>
 							</select>
 				         </div>

@@ -100,4 +100,18 @@ class EvaluacionEmprendimientoController extends Controller
     {
         //
     }
+
+
+	/**
+	 * Display the data evaluation program.
+	 *
+	 * @return \Illuminate\Http\Response
+	 */
+	public function evaluations(Request $request)
+	{
+		if($request->ajax()){
+			return EvaluacionEmprendimiento::getEvaluations();
+		}
+		abort(404);
+	}
 }

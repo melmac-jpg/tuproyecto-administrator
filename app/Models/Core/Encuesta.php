@@ -180,6 +180,17 @@ class Encuesta extends Model
 		return $object;
    	}
 
+    public static function getSurveys()
+    {
+        $query = Encuesta::query();
+        $query->join('core.encuesta_institucion', function($join){
+            $join->on('encuesta.codigo_encuesta', '=', 'encuesta_institucion.codigo_encuesta')
+                ->where('encuesta_institucion.codigo_institucion', '=', session('institution')->codigo_institucion)
+				->where('encuesta_institucion.codigo_estado', '=', Estado::getState('active'));
+        });
+		return $query->get();
+    }
+
    	/**
 	 * Defining Relations
 	*/

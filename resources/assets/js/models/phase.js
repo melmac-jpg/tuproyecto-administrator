@@ -16,7 +16,23 @@ app || (app = {});
         },
         idAttribute: 'codigo_fase',
         defaults: {
-            'nombre_fase': ''
+            'nombre_fase': '',
+            'codigo_evaluacion_emprendimiento': '',
+            'codigo_privacidad_contenido': '',
+            'descripcion_fase': '',
+            'fase_cancelacion': '',
+            'fase_entidad_editable': '',
+            'fase_registro': '',
+            'fecha_fin_fase': '',
+            'fecha_inicio_fase': '',
+            'rango_inferior_evaluacion': '',
+            'rango_superior_evaluacion': '',
+            'resumen_fase': '',
+            'url_fase': '',
+            'asignacion_especialidad': '',
+            'numero_maximo_evaluadores': '',
+            'edicion_formulario_registro': '',
+            'fecha_edicion_formulario_registro': ''
         },
 
         /**
@@ -33,7 +49,7 @@ app || (app = {});
         * @param Object. modified attributes model
         */
         validate: function (attrs) {
-            
+
         }
     });
 

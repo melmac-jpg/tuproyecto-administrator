@@ -47,15 +47,18 @@ Route::group(['middleware' => 'auth'], function()
 			{
 				Route::get('exportar/{register}', ['as' => 'documentador.exportar', 'uses' => 'DocumentadorController@exportar']);
 			});
+
+			Route::post('orden', ['as' => 'convocatoria.fase.orden', 'uses' => 'FaseController@order']);
+
 			Route::resource('documentador', 'DocumentadorController', ['only' => ['index', 'show', 'update']]);
 			Route::resource('compromiso', 'CartaCompromisoController', ['only' => ['index', 'show', 'update']]);
 		});
-		Route::resource('fase', 'FaseController', ['only' => ['index']]);
+		Route::resource('fase', 'FaseController', ['only' => ['index', 'store', 'update']]);
 
 		Route::resource('usuario', 'FaseUsuarioController', ['only' => ['index', 'update']]);
 		Route::resource('reporte', 'ConvocatoriaReporteController', ['only' => ['index', 'store', 'update']]);
 	});
-	Route::resource('convocatoria', 'ConvocatoriaController', ['only' => ['index', 'show']]);
+	Route::resource('convocatoria', 'ConvocatoriaController', ['except' => ['destroy']]);
 
 	/*
 	| Prefix evaluacion
@@ -66,6 +69,7 @@ Route::group(['middleware' => 'auth'], function()
 		{
 			Route::get('exportar', ['as' => 'evaluacion.asignacion.exportar', 'uses' => 'AsignacionJuradoController@exportar']);
 		});
+		Route::get('emprendimiento', ['as' => 'evaluacion.emprendimiento', 'uses' => 'EvaluacionEmprendimientoController@evaluations']);
 		Route::resource('asignacion', 'AsignacionJuradoController', ['only' => ['index', 'show']]);
 	});
 	Route::resource('evaluacion', 'EvaluacionEmprendimientoController', ['only' => ['index', 'show']]);
@@ -87,8 +91,8 @@ Route::group(['middleware' => 'auth'], function()
 		});
 		Route::resource('tema', 'TemaCursoController', ['only' => ['index', 'store', 'update']]);
 	});
-
 	Route::resource('curso', 'CursoController', ['except' => ['destroy']]);
+
 	Route::resource('categoriaproducto', 'CategoriaProductoController', ['only' => ['index']]);
 	Route::resource('resultadoevaluacion', 'ResultadoEvaluacionController', ['only' => ['index']]);
 
@@ -194,4 +198,10 @@ Route::group(['middleware' => 'auth'], function()
 	*/
 
 	Route::resource('ciudades', 'CiudadController', ['only' => ['index']]);
+
+
+	/*
+	* Privacidad contenido
+	*/
+	Route::resource('privacidad', 'PrivacidadContenidoController', ['only' => ['index']]);
 });

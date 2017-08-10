@@ -7,7 +7,6 @@
 #list-content-article {
 	#tp_article-left-box {
 		width: 100%;
-		// margin-right: 12px;
 
 		h5 {
 			margin-top: 0px;
@@ -78,7 +77,6 @@
 			}
 
 			@media #{$screen-sm-up} {
-				// width: 70%;
 
 				.title-item-list {
 					height: auto;
@@ -102,36 +100,6 @@
 		}
 	}
 
-	// #tp_article-right-box {
-	// 	.tp_btn-content-edit {
-	// 		margin-bottom: 62px;
-	//
-	// 		a {
-	// 			color: $primary-btn;
-	// 			background-color: $white;
-	// 			border-color: #2e6da4;
-	// 		}
-	//
-	// 		@media #{$screen-xs-up} {
-	// 			a {
-	// 				margin-right: 0px;
-	// 			}
-	// 		}
-	// 	}
-	//
-	// 	@media #{$screen-xs-up} {
-	// 		.tp_btn-content-edit {
-	// 			margin-left: 40px;
-	// 			margin-bottom: 62px;
-	// 		}
-	// 	}
-	//
-	// 	@media #{$screen-sm-up} {
-	// 		.tp_btn-content-edit {
-	// 			margin-left: 70px;
-	// 		}
-	// 	}
-	// }
 
 	li {
 		width: 99% !important;
