@@ -166,23 +166,23 @@
 				<tr>
 					<td>{{ $value->numero_registro_convocatoria }}</td>
 					<td>{{ $value->fecha_registro_convocatoria }}</td>
-					<td></td>
-					<td></td>
+					<td>{{ $value->empresa_constituida }}</td>
+					<td>{{ $value->nombre_clase_emprendimiento }}</td>
 					<td>{{ $value->nombre_proyecto }}</td>
 					<td>{{ isset(App\Models\Seguridad\Usuario::$gender[$value->genero_persona]) ? App\Models\Seguridad\Usuario::$gender[$value->genero_persona]: '' }}</td>
 					<td>{{ $value->nombre_usuario }}</td>
 					<td>{{ $value->primer_apellido_persona }}</td>
 					<td>{{ $value->segundo_apellido_persona }}</td>
-					<td></td>
-					<td></td>
-					<td></td>
+					<td>{{ $value->tipo_documento }}</td>
+					<td>{{ $value->numero_documento }}</td>
+					<td>{{ $value->lugar_expedicion_documento }}</td>
 					<td>{{ $value->telefono_usuario }}</td>
 					<td>{{ $value->movil_usuario }}</td>
 					<td>{{ $value->correo_electronico }}</td>
 					<td>{{ $value->ciudad_usuario }}</td>
 					<td>{{ $value->departamento_usuario }}</td>
 					<td>{{ $value->direccion_usuario }}</td>
-					<td></td>
+					<td>{{ $value->codigo_postal_usuario }}</td>
 					{{-- TRANSVERSAL --}}
 					<td></td>
 					<td></td>
@@ -200,11 +200,11 @@
 					<td>{{ $value->nombre_usuario }}</td>
 					<td>{{ $value->primer_apellido_persona }}</td>
 					<td>{{ $value->segundo_apellido_persona }}</td>
-					<td></td>
-					<td></td>
+					<td>{{ $value->telefono_usuario }}</td>
+					<td>{{ $value->movil_usuario }}</td>
 					<td>{{ $value->correo_electronico }}</td>
-					<td></td>
-					<td></td>
+					<td>{{ $value->direccion_usuario }}</td>
+					<td>{{ $value->codigo_postal_usuario }}</td>
 					<td>{{ $value->identificacion_usuario }}</td>
 					<td>{{ $value->nombre_proyecto }}</td>
 					<td></td>
@@ -242,14 +242,66 @@
 					<td></td>
 					<td></td>
 					<td></td>
+					<td>{{ $value->observaciones_registro_fase_usuario }}</td>
+					<td>{{ $value->notificacion_cambio_registro_fase2 }}</td>
+					<td></td>
+					<td></td>
+					<td></td>
+					<td></td>
+					<td>{{ (!empty($value->llaves_de_acceso) && $value->llaves_de_acceso > 0) ? $value->llaves_de_acceso : '' }}</td>
+					<td>{{ (!empty($value->llaves_de_acceso) && $value->llaves_de_acceso > 0) ? NumeroALetras::convertir($value->llaves_de_acceso) : '' }}</td>
+					<td></td>
+					<td></td>
+					<td></td>
+					{{-- TRANSVERSAL --}}
+					<td></td>
+					{{-- RETO 3 - RETO 4 --}}
 					<td></td>
 					<td></td>
 					<td></td>
 					<td></td>
 					<td></td>
 					<td></td>
-					<td>{{ $value->llaves_de_acceso }}</td>
-					<td>{{ !empty($value->llaves_de_acceso) && $value->llaves_de_acceso > 0) ? NumeroALetras::convertir($value->llaves_de_acceso) }}</td>
+					<td></td>
+					<td></td>
+					<td></td>
+					<td></td>
+					<td></td>
+					<td></td>
+					<td></td>
+					<td></td>
+					<td></td>
+					<td></td>
+					<td></td>
+					<td></td>
+					<td></td>
+					<td></td>
+					<td></td>
+					<td></td>
+					<td></td>
+					<td></td>
+					<td></td>
+					<td></td>
+					<td></td>
+					<td></td>
+					<td></td>
+					<td></td>
+					<td></td>
+					<td></td>
+					<td></td>
+					<td></td>
+					<td></td>
+					<td></td>
+					{{-- RETO 4 --}}
+					<td></td>
+					<td></td>
+					<td></td>
+					<td></td>
+					<td></td>
+					<td></td>
+					<td></td>
+					<td></td>
+					<td></td>
 					<td></td>
 					<td></td>
 					<td></td>
