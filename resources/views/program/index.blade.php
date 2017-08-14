@@ -1,7 +1,6 @@
 @extends('program.program')
 
 @section('program.content')
-
 	<div class="col-xs-12">
         <div class="x_panel">
 	        <div class="x_title">
@@ -92,7 +91,9 @@
 				<div class="row">
 					<div class="col-xs-12">
 						<div class="col-lg-2 col-md-4 col-sm-4">
-							<img src="<%= imagen_convocatoria %>" alt="img" />
+							<div class="image-list">
+								<img src="<%= imagen_convocatoria %>" alt="img" />
+							</div>
 						</div>
 						<div class="col-lg-8 col-md-6 col-sm-6">
 							<div class="content-item-list">
@@ -104,9 +105,7 @@
 							</div>
 							<div class="row">
 								<div class="accountant-item-list">
-									<h5>
-										<%- contador_inscritos %> Inscritos
-									</h5>
+									<i class="fa fa-users"></i> Total inscritos <strong> <%- contador_inscritos %></strong>
 								</div>
 							</div>
 						</div>

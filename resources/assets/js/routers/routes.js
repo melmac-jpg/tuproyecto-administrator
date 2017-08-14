@@ -36,7 +36,8 @@ app || (app = {});
             'marketplace/vouchers/:vouchers': 'getMarketplaceVoucher',
             'marketplace/asignaciones(/)': 'getMarketplaceAssignmentsMain',
             'marketplace/asignaciones/:assignment': 'getMarketplaceAssignment',
-            'usuario(/)' : 'getUserMain'
+            'usuario(/)' : 'getUserMain',
+            'rol(/)' : 'getRoleMain'
         },
 
         /**
@@ -563,6 +564,21 @@ app || (app = {});
 
             // Render list user
             this.userListView.render();
+        },
+
+        /**
+         * get Role
+         */
+        getRoleMain: function(){
+            if ( this.roleListView instanceof Backbone.View ){
+                this.roleListView.stopListening();
+                this.roleListView.undelegateEvents();
+            }
+
+            this.roleListView = new app.RoleListView();
+
+            // Render list role
+            this.roleListView.render();
         },
 
         /**

@@ -26,7 +26,7 @@ class CategoriaProductoController extends Controller
                 return response()->json(CategoriaProducto::getCategories($request->register));
             }
         }
-        return view('program.main');
+        return view('program.detail');
     }
 
     /**

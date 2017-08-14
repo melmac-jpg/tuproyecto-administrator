@@ -37,6 +37,20 @@ Route::group(['middleware' => 'auth'], function()
 	Route::resource('menu', 'MenuController', ['only' => ['index','destroy']]);
 
 	/*
+	| Prefix Usuarios
+	*/
+	Route::group(['prefix' => 'usuario'], function() {
+		Route::get('exportar/excel', ['as' => 'usuario.exportar.excel', 'uses' => 'UsuarioController@excel']);
+	});
+
+	Route::resource('usuario', 'UsuarioController');
+
+	/*
+	| Roles
+	*/
+	Route::resource('rol', 'RolController', ['only' => ['index', 'show', 'update']]);
+
+	/*
 	| Prefix convocatoria
 	*/
 	Route::group(['prefix' => 'convocatoria'], function()
@@ -183,15 +197,6 @@ Route::group(['middleware' => 'auth'], function()
    		Route::resource('votos', 'Reportes\VotoController', ['only' => ['index', 'store']]);
    	});
 
-	/*
-	 * Usuarios
-	 */
-
-	Route::group(['prefix' => 'usuario'], function() {
-		Route::get('exportar/excel', ['as' => 'usuario.exportar.excel', 'uses' => 'UsuarioController@excel']);
-	});
-
-	Route::resource('usuario', 'UsuarioController');
 
 	/*
 	* Ciudades

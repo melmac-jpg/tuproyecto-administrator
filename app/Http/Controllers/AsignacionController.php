@@ -34,7 +34,7 @@ class AsignacionController extends Controller
                 return response()->json(AsignacionJurado::getAssignmentJury($codigo_registro_fase_usuario));
             }
         }
-        return view('program.main');
+        return view('program.detail');
     }
 
     /**

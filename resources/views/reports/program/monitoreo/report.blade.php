@@ -2,8 +2,8 @@
 @section('content')
 	<table border="1">
 			<tr>
-				<th colspan="43">TRANSVERSAL</th>
-				<th colspan="18">RETO 1 - RETO 4</th>
+				<th colspan="44">TRANSVERSAL</th>
+				<th colspan="16">RETO 1 - RETO 4</th>
 				<th colspan="20">RETO 2 - RETO 4</th>
 				<th colspan="5">RETO 2 - RETO 3 - RETO 4</th>
 				<th>TRANSVERSAL</th>
@@ -17,7 +17,7 @@
 				<th rowspan="3">Tipo de Postulación (Persona Natural / Persona Jurídica) Proyecto-Empresa</th>
 				<th rowspan="3">Nombre proyecto/Empresa</th>
 				<th colspan="14">Emprendedor (No tiene empresa legalmente constituida)</th>
-				<th colspan="23">Persona Jurídica</th>
+				<th colspan="22">Persona Jurídica</th>
 				<th rowspan="3">CIIU</th>
 				<th rowspan="3">Actividad Económica</th>
 				<th rowspan="3">Sector Económico o Industria</th>
@@ -37,15 +37,12 @@
 				<th rowspan="3">Fecha Evaluación Reto 1.2</th>
 				<th rowspan="3">Fecha de Notificación</th>
 				<th rowspan="3">Fecha y hora de emisión del reporte</th>
-				<th rowspan="3">Fecha del Conversatorio Experto 1</th>
-				<th rowspan="3">Hora de Inicio del conversatorio Experto 1</th>
-				<th rowspan="3">Fecha del Conversatorio Experto 3</th>
-				<th rowspan="3">Hora de Inicio del conversatorio Experto 2</th>
-				<th rowspan="3">Fecha del Conversatorio Experto 3</th>
-				<th rowspan="3">Hora de Inicio del conversatorio Experto 3</th>
 				<th rowspan="3">Experto 1. Inversionista</th>
+				<th rowspan="3">Fecha del Conversatorio Experto 1</th>
 				<th rowspan="3">Experto 2. Desarrollo de Negocios</th>
+				<th rowspan="3">Fecha del Conversatorio Experto 2</th>
 				<th rowspan="3">Experto 3. Experto Sectorial</th>
+				<th rowspan="3">Fecha del Conversatorio Experto 3</th>
 				<th rowspan="3">Puntaje Criterio 1 Reto 2</th>
 				<th rowspan="3">Puntaje Criterio 2 Reto 2</th>
 				<th rowspan="3">Puntaje Criterio 3 Reto 2</th>
@@ -57,6 +54,9 @@
 				<th rowspan="3">Recomendación 1</th>
 				<th rowspan="3">Recomendación 2</th>
 				<th rowspan="3">Recomendación 3</th>
+				<th rowspan="3">Recomendación 4</th>
+				<th rowspan="3">Recomendación 5</th>
+				<th rowspan="3">Recomendación 6</th>
 				<th rowspan="3">Valor de la Llave en Números</th>
 				<th rowspan="3">Valor de la Llave en Letras</th>
 				<th rowspan="3">Categoría de Servicio  1</th>
@@ -94,7 +94,7 @@
 				<th rowspan="2">Departamento</th>
 				<th rowspan="2">Dirección de Correspondencia</th>
 				<th rowspan="2">Código Postal</th>
-				<th colspan="13">Datos de Representante Legal</th>
+				<th colspan="12">Datos de Representante Legal</th>
 				<th colspan="8">Datos de Contacto</th>
 				<th rowspan="3">NIT</th>
 				<th rowspan="3">Razón Social</th>
@@ -104,8 +104,7 @@
 			</tr>
 			<tr>
 				<th>Género</th>
-				<th>Primer Nombre</th>
-				<th>Segundo Nombre</th>
+				<th>Nombres Completos</th>
 				<th>Apellidos Completos</th>
 				<th>Tipo de Documento</th>
 				<th>No. Identificación</th>
@@ -185,12 +184,11 @@
 					<td>{{ $value->codigo_postal_usuario }}</td>
 					{{-- TRANSVERSAL --}}
 					<td></td>
+					<td>{{ $value->nombre_representante_legal }}</td>
+					<td>{{ $value->apellidos_representante_legal }}</td>
 					<td></td>
-					<td></td>
-					<td></td>
-					<td></td>
-					<td></td>
-					<td></td>
+					<td>{{ $value->identificacion_rep_legal }}</td>
+					<td>{{ $value->ciudad_expedicion_epresentante }}</td>
 					<td></td>
 					<td></td>
 					<td></td>
@@ -207,16 +205,16 @@
 					<td>{{ $value->codigo_postal_usuario }}</td>
 					<td>{{ $value->identificacion_usuario }}</td>
 					<td>{{ $value->nombre_proyecto }}</td>
-					<td></td>
-					{{-- RETO 1 - RETO 4 --}}
-					<td></td>
+					<td>{{ $value->ciiu }}</td>
+					<td>{{ $value->actividad_economica }}</td>
 					<td>{{ $value->nombre_categoria_proyecto }}</td>
+					{{-- RETO 1 - RETO 4 --}}
 					<td>{{ $value->rango_reto1 }}</td>
 					<td>{{ $value->puntaje_total_encuesta }}</td>
-					<td></td>
-					<td></td>
-					<td></td>
-					<td></td>
+					<td>{{ $value->average_differential }}</td>
+					<td>{{ $value->average_commercial }}</td>
+					<td>{{ $value->validation_commercial }}</td>
+					<td>{{ $value->average_work_team }}</td>
 					<td>{{ $value->puntaje_total_eval_emprendi }}</td>
 					<td>{{ $value->rango_inferior_reto12 }}</td>
 					<td>{{ $value->rango_superior_reto12 }}</td>
@@ -229,14 +227,11 @@
 					<td>{{ date('Y-m-d H:h:s') }}</td>
 					{{-- RETO 2 - RETO 4 --}}
 					<td></td>
+					<td>{{ $value->jurado1_reto2_fecha }}</td>
 					<td></td>
+					<td>{{ $value->jurado2_reto2_fecha }}</td>
 					<td></td>
-					<td></td>
-					<td></td>
-					<td></td>
-					<td></td>
-					<td></td>
-					<td></td>
+					<td>{{ $value->jurado3_reto2_fecha }}</td>
 					<td></td>
 					<td></td>
 					<td></td>
@@ -244,6 +239,9 @@
 					<td></td>
 					<td>{{ $value->observaciones_registro_fase_usuario }}</td>
 					<td>{{ $value->notificacion_cambio_registro_fase2 }}</td>
+					<td></td>
+					<td></td>
+					<td></td>
 					<td></td>
 					<td></td>
 					<td></td>

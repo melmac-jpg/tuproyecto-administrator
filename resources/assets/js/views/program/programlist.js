@@ -187,7 +187,7 @@ app || (app = {});
         * Load spinner on the request
         */
         loadSpinner: function () {
-             window.Misc.setSpinner( this.$el );
+            window.Misc.setSpinner( this.$postsWrap );
         },
 
         /**
@@ -196,7 +196,7 @@ app || (app = {});
 		responseServer: function ( target, resp, opts ) {
 
 			window.Misc.removeSpinner({
-				'wrap': this.$el,
+				'wrap': this.$postsWrap,
 				'direct': false
 			});
 
