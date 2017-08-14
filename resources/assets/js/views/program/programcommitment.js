@@ -92,7 +92,7 @@ app || (app = {});
         loadSpinner: function ( target, xhr, opts ) {
 
             if( target instanceof Backbone.Model )
-                window.Misc.setSpinner( this.$el );
+                window.Misc.setSpinner( this.$formCommitment );
         },
 
         /**
@@ -129,7 +129,7 @@ app || (app = {});
         responseServer: function ( model, resp, opts ) {
 
             window.Misc.removeSpinner({
-                'wrap': this.$el,
+                'wrap': this.$formCommitment,
                 'direct': true
             });
 

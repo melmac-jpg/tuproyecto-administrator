@@ -198,8 +198,9 @@ app || (app = {});
                         $('#phase').append($('<option></option>').text('Seleccione una fase').val(0));
                         //recorremos con el metodo each el objeto
                         $.each(data, function(i) {
+                            console.log(i);
                             //Con los parametros que recibimos en nuestro objeto convocatoria creamos las opciones
-                            $('#phase').append("<option value=\""+data[i].key+"\">"+data[i].value+"<\/option>");
+                            $('#phase').append("<option value=\""+data[i].codigo_fase+"\">"+data[i].nombre_fase+"<\/option>");
                         });
                     }
                 });

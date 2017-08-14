@@ -12281,6 +12281,44 @@ table td a {
   .stars-rating:not(old).readonly > :checked ~ label.star-half i[class*=star]:before {
     content: ""; }
 
+.image-list {
+  height: 100%; }
+  .image-list .image-thumb {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 150px;
+    min-height: 100%;
+    overflow: hidden; }
+    .image-list .image-thumb:before {
+      content: '';
+      display: block;
+      padding-left: 100%; }
+    .image-list .image-thumb img {
+      position: relative;
+      width: auto !important;
+      max-width: none !important;
+      height: 100%;
+      left: auto;
+      right: -50%;
+      margin: 0 auto;
+      min-width: 100%;
+      transform: translate(-50%, 0); }
+
+ul[class*=browse-list-] li #tp_article-left-box:hover .content-item-list .title-item-list a {
+  color: green !important;
+  text-decoration: underline; }
+
+.tp_article-list {
+  position: absolute;
+  right: 0px;
+  bottom: 0px;
+  text-align: right;
+  padding: 0px 13px 12px; }
+
+.modal {
+  z-index: 10000; }
+
 .wall-post-box, .comment-post-box {
   position: relative;
   background-color: #FFFFFF;
@@ -12655,6 +12693,9 @@ input.parsley-success, select.parsley-success, textarea.parsley-success {
 
 .bold-text {
   font-weight: 600; }
+
+.row {
+  width: 100%; }
 
 /* Equal height box grid */
 .inside {
@@ -13117,9 +13158,7 @@ input.parsley-success, select.parsley-success, textarea.parsley-success {
         margin-right: 0px; } }
   @media (min-width: 320px) {
     #list-content-article #tp_article-left-box .content-item-list {
-      display: inline-table;
-      margin: 6px 6px;
-      width: auto; }
+      margin-top: 8px; }
       #list-content-article #tp_article-left-box .content-item-list .title-item-list {
         height: 18px;
         overflow: hidden; }
@@ -13130,11 +13169,9 @@ input.parsley-success, select.parsley-success, textarea.parsley-success {
   @media (min-width: 768px) {
     #list-content-article #tp_article-left-box .content-item-list .title-item-list {
       height: auto;
-      padding-left: 10px;
       overflow: none; }
     #list-content-article #tp_article-left-box .content-item-list .description-project-item {
       margin-bottom: 0;
-      padding-left: 10px;
       overflow: none; } }
   #list-content-article #tp_article-left-box a {
     padding: 0px !important;
@@ -13176,8 +13213,7 @@ input.parsley-success, select.parsley-success, textarea.parsley-success {
 .title {
   border-bottom: 0; }
 
-#list-content-article #tp_article-left-box .accountant-item-list h5 {
-  margin-top: 67px;
-  padding-left: 26px; }
+#list-content-article #tp_article-left-box .accountant-item-list {
+  margin-top: 36px; }
 
 /*# sourceMappingURL=app.css.map */

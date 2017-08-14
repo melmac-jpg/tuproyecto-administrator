@@ -60,9 +60,10 @@
 
 		.content-item-list {
 			@media #{$screen-xs-up} {
-    		display: inline-table;
-				margin: 6px 6px;
-				width: auto;
+				margin-top: 8px;
+    		// display: inline-table;
+				// margin: 6px 6px;
+				// width: auto;
 
 				.title-item-list {
 					height: 18px;
@@ -80,13 +81,13 @@
 
 				.title-item-list {
 					height: auto;
-					padding-left: 10px;
+					// padding-left: 10px;
 					overflow: none;
 				}
 
 				.description-project-item {
 					margin-bottom: 0;
-					padding-left: 10px;
+					// padding-left: 10px;
 					overflow: none;
 				}
 			}

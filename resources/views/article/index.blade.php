@@ -75,7 +75,7 @@
 					</li>
 				</ul>
 				<div id="article-list">
-					<ul id="list-content-article" class="list-unstyled msg_list">
+					<ul id="list-content-article" class="list-unstyled msg_list browse-list-program">
 						{{-- Render article list --}}
 					</ul>
                 </div>
@@ -101,35 +101,37 @@
 		<li>
 			<div id="tp_article-left-box">
 				<div class="row">
-					<div class="col-xs-12">
-						<div class="col-lg-2 col-md-4 col-sm-4">
-							<img src="<%= imagen_contenido %>" alt="img" />
+					<div class="col-lg-2 col-md-2 col-sm-4 col-xs-4">
+						<div class="image-list">
+							<a href="<%= window.Misc.urlFull( Route.route('contenido.show', {contenido: codigo_contenido }) ) %>" class="image-thumb">
+								<img src="<%= imagen_contenido %>" alt="img" />
+							</a>
 						</div>
-						<div class="col-lg-8 col-md-6 col-sm-6">
-							<div class="content-item-list">
-								<h5 class="title-item-list ellipsis">
-									<a href="<%= window.Misc.urlFull( Route.route('contenido.show', {contenido: codigo_contenido }) ) %>" title="Ver contenido"><%- nombre_contenido %>
+					</div>
+					<div class="col-lg-8 col-md-8 col-sm-5 col-xs-5">
+						<div class="content-item-list">
+							<h5 class="title-item-list ellipsis">
+								<a href="<%= window.Misc.urlFull( Route.route('contenido.show', {contenido: codigo_contenido }) ) %>" title="Ver contenido"><%- nombre_contenido %>
+								</a>
+							</h5>
+							<p class="description-project-item text-justify ellipsis"><%- resumen_contenido %></p>
+						</div>
+					</div>
+					<div class="col-lg-2 col-md-2 col-sm-3 col-xs-3">
+						<div class="pull-right">
+							<div class="tp_btn-content-edit">
+								<a href="<%= window.Misc.urlFull(Route.route('contenido.edit', {contenido: codigo_contenido}) ) %>" title="Editar contenido" class="btn btn-primary btn-xs primary">
+									<i class="glyphicon glyphicon-pencil"></i>
+								</a>
+								<% if(codigo_estado == window._tp.getState['active']) { %>
+									<a title="Activar curso" class="btn btn-default btn-xs success"><i class="glyphicon glyphicon-ok"></i>
 									</a>
-								</h5>
-								<p class="description-project-item text-justify ellipsis"><%- resumen_contenido %></p>
+								<% }else{ %>
+									<a title="Inactivar curso" class="btn btn-default btn-xs danger"><i class="glyphicon glyphicon-remove"></i>
+									</a>
+								<% } %>
 							</div>
-						</div>
-						<div class="col-lg-2 col-md-2 col-sm-2 col-xs-12">
-							<div class="pull-right">
-								<div class="tp_btn-content-edit">
-									<a href="<%= window.Misc.urlFull(Route.route('contenido.edit', {contenido: codigo_contenido}) ) %>" title="Editar contenido" class="btn btn-primary btn-xs primary">
-										<i class="glyphicon glyphicon-pencil"></i>
-									</a>
-									<% if(codigo_estado == window._tp.getState['active']) { %>
-										<a title="Activar curso" class="btn btn-default btn-xs success"><i class="glyphicon glyphicon-ok"></i>
-										</a>
-									<% }else{ %>
-										<a title="Inactivar curso" class="btn btn-default btn-xs danger"><i class="glyphicon glyphicon-remove"></i>
-										</a>
-									<% } %>
-								</div>
-								<div class="tp_article-list time text-right"><%- moment(fecha_contenido+' '+hora_contenido).format("L h:mm:ss a") %>
-								</div>
+							<div class="tp_article-list time text-right"><%- moment(fecha_contenido+' '+hora_contenido).format("L h:mm:ss a") %>
 							</div>
 						</div>
 					</div>

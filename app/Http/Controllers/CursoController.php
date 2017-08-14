@@ -99,9 +99,22 @@ class CursoController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function show($id)
+    public function show(Request $request, $id)
     {
-        //
+		if(!is_numeric($id)) {
+            abort(404);
+        }
+
+		$course = Curso::getCourse($id);
+		if(!$course instanceof Curso){
+			abort(404);
+		}
+
+		if($request->ajax()){
+			return response()->json($course);
+		}
+
+		return view('course.detail', compact('course'));
     }
 
     /**
