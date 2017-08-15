@@ -228,7 +228,7 @@ class MonitoreoController extends Controller
 		$query->leftJoin('core.carta_compormiso_compra', 'rfu_reto3.codigo_registro_fase_usuario', '=', 'carta_compormiso_compra.codigo_registro_fase_usuario');
 		$query->leftJoin('core.ciudad as ciudadrepresentante', 'carta_compormiso_compra.codigo_ciudad', '=', 'ciudadrepresentante.codigo_ciudad');
 
-		$query->whereIn('registro_convocatoria.numero_registro_convocatoria', [15, 23, 1695]);
+		// $query->whereIn('registro_convocatoria.numero_registro_convocatoria', [15, 23, 1695]);
 		$query->where('registro_convocatoria.codigo_convocatoria', '=', 113);
 		$query->orderBy('fecha_registro_convocatoria','asc');
 		$query->orderBy('hora_registro_convocatoria','asc');
