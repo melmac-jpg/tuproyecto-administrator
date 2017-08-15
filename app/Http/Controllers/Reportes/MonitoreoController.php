@@ -234,7 +234,7 @@ class MonitoreoController extends Controller
 		$query->orderBy('hora_registro_convocatoria','asc');
 		$data = $query->get();
 
-		// return view('reports.program.monitoreo.report', compact('data'));
+		return view('reports.program.monitoreo.report', compact('data'));
 
 		Excel::create(sprintf('%s_%s_%s', 'reporte_unico', date('Y_m_d'), date('H_m_s')), function($excel) use($data) {
 			$excel->sheet('Monitoreo reto 1.2', function($sheet) use ($data) {
