@@ -1,3 +1,10 @@
+
+// flex grid
+// ---------
+.row {
+  width: 100%;
+}
+
 /* Equal height box grid */
 // -----------------------
 .inside {
@@ -20,7 +27,6 @@
 }
 
 /* columns of same height styles */
-
 .row-height {
   display: table;
   table-layout: fixed;

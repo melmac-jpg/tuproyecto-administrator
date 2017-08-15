@@ -13,6 +13,7 @@
     "image-uploader-crop": "^0.1.1",
     "jcrop": "~0.9.12",
     "jQuery.dotdotdot": "^1.8.3",
-    "nestable": "*"
+    "nestable": "*",
+    "flexboxgrid": "^6.3.2"
   }
 }

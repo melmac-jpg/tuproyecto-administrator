@@ -144,6 +144,7 @@ app || (app = {});
         * get program for institution
         */
         getProgramMain : function(queryString) {
+
             var queries = this.parseQueryString(queryString);
             queries.codigo_estado || (queries.codigo_estado = window._tp.getState['active']);
 

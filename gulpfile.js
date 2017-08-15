@@ -54,6 +54,7 @@ elixir(function(mix) {
 			'../libs/fine-uploader/dist/fine-uploader-new.css',
 			'../libs/jcrop/css/jquery.Jcrop.css',
 			'../libs/image-uploader-crop/src/image-uploader-crop.css',
+			'../libs/flexboxgrid/dist/flexboxgrid.css',
 			paths.modules + 'codemirror/lib/codemirror.css',
 			paths.modules + 'codemirror/theme/mdn-like.css',
 			paths.modules + 'codemirror/addon/hint/show-hint.css',
