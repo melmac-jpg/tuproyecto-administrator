@@ -15,17 +15,24 @@
 					<div class="well">
 						{!! Form::open(array('route' => null, 'id' => 'form-role-filter', 'class' =>'')) !!}
 						<div class="row">
-							<div class="col-md-3 col-sm-12 col-xs-12 form-group">
+							<div class="col-md-3 col-md-offset-3 col-sm-12 col-xs-12 form-group">
 								<label>Nombre</label>
 								<input type="text" name="title" id="title" class="form-control">
+							</div>
+							<div class="col-md-3 col-sm-12 col-xs-12 form-group">
+								<label>Estado</label>
+								<select type="text" name="codigo_estado" id="codigo_estado" class="form-control">
+									<option value="{{ $activo }}">Activo</option>
+									<option value="{{ $inactivo }}">Inactivo</option>
+								</select>
 							</div>
 							<div class="col-md-7 col-md-offset-5 ">
 								<button type="button" class="btn btn-default btn-search btn-sm"> Buscar</button>
 								<button type="button" class="btn btn-default btn-clear btn-sm"> Limpiar</button>
 								<button type="button" class="btn btn-success btn-create btn-sm"> Crear</button>
 							</div>
-						{!! Form::close() !!}
 						</div>
+						{!! Form::close() !!}
 					</div>
 					<br/>
                     <div class="table-responsive">

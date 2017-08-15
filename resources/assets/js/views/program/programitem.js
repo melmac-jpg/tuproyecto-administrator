@@ -10,6 +10,7 @@ app || (app = {});
 (function ($, window, document, undefined) {
 
     app.ProgramItemView = Backbone.View.extend({
+        tagName: 'li',
         template: _.template( ($('#program-list-tpl').html() || '') ),
         templateConfirm: _.template( ($('#confirm-program-tpl').html() || '') ),
         events: {

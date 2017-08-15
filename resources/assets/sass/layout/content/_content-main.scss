@@ -12,9 +12,19 @@
 			margin-top: 0px;
 		}
 
+		.inner-content-list {
+			display: table-cell;
+			vertical-align: top;
+		}
+
 		.tp_btn-content-edit {
+			display: table-cell;
+			vertical-align: top;
+			position: relative;
 			float: right;
-			margin: 6px 6px;
+			height: 100%;
+			padding: 6px 6px;
+			width: 150px;
 
 			a {
 				font-size: 16px;
@@ -56,15 +66,25 @@
 					margin-right: 0px;
 				}
 			}
+
+			@media #{$screen-xs-only} {
+				width: auto !important;
+			}
+		}
+
+		.accountant-item-list {
+			@media #{$screen-xs-only} {
+				font-size: 10px;
+			}
 		}
 
 		.content-item-list {
+			display: table;
+			width: 100%;
+			position: relative;
+			padding-top: 8px;
+			height: 100%;
 			@media #{$screen-xs-up} {
-				margin-top: 8px;
-    		// display: inline-table;
-				// margin: 6px 6px;
-				// width: auto;
-
 				.title-item-list {
 					height: 18px;
 					overflow: hidden;
@@ -89,6 +109,22 @@
 					margin-bottom: 0;
 					// padding-left: 10px;
 					overflow: none;
+				}
+			}
+
+			.data-inline-list {
+				width: 100%;
+				position: absolute;
+				bottom: 0px;
+				left: 0px;
+				padding: 0 0 10px 0;
+				margin: 0px;
+
+				> li {
+					list-style: outside none none;
+					display: inline-block;
+					vertical-align: middle;
+					margin: 0;
 				}
 			}
 		}
@@ -121,7 +157,6 @@
 		}
 
 		@media #{$screen-xs-up} {
-			margin-bottom: 6px;
 			padding: 0;
 	    display: flex;
 		}
@@ -131,8 +166,7 @@
 	@media #{$screen-xs-up} {
 		.time {
 			float: right;
-			margin-right: 6px;
-			font-size: 9px;
+			font-size: 10px;
 			min-width: 100%;
 		}
 	}

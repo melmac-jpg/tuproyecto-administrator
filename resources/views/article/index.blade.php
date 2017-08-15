@@ -101,25 +101,23 @@
 		<li>
 			<div id="tp_article-left-box">
 				<div class="row">
-					<div class="col-lg-2 col-md-2 col-sm-4 col-xs-4">
+					<div class="col-xs-4 col-lg-2">
 						<div class="image-list">
 							<a href="<%= window.Misc.urlFull( Route.route('contenido.show', {contenido: codigo_contenido }) ) %>" class="image-thumb">
 								<img src="<%= imagen_contenido %>" alt="img" />
 							</a>
 						</div>
 					</div>
-					<div class="col-lg-8 col-md-8 col-sm-5 col-xs-5">
+					<div class="col-xs-8 col-lg-10">
 						<div class="content-item-list">
-							<h5 class="title-item-list ellipsis">
-								<a href="<%= window.Misc.urlFull( Route.route('contenido.show', {contenido: codigo_contenido }) ) %>" title="Ver contenido"><%- nombre_contenido %>
-								</a>
-							</h5>
-							<p class="description-project-item text-justify ellipsis"><%- resumen_contenido %></p>
-						</div>
-					</div>
-					<div class="col-lg-2 col-md-2 col-sm-3 col-xs-3">
-						<div class="pull-right">
-							<div class="tp_btn-content-edit">
+							<div class="inner-content-list">
+								<h5 class="title-item-list ellipsis">
+									<a href="<%= window.Misc.urlFull( Route.route('contenido.show', {contenido: codigo_contenido }) ) %>" title="Ver contenido"><%- nombre_contenido %>
+									</a>
+								</h5>
+								<p class="description-project-item text-justify ellipsis"><%- resumen_contenido %></p>
+							</div>
+							<div class="tp_btn-content-edit pull-right text-right">
 								<a href="<%= window.Misc.urlFull(Route.route('contenido.edit', {contenido: codigo_contenido}) ) %>" title="Editar contenido" class="btn btn-primary btn-xs primary">
 									<i class="glyphicon glyphicon-pencil"></i>
 								</a>
@@ -130,8 +128,8 @@
 									<a title="Inactivar curso" class="btn btn-default btn-xs danger"><i class="glyphicon glyphicon-remove"></i>
 									</a>
 								<% } %>
-							</div>
-							<div class="tp_article-list time text-right"><%- moment(fecha_contenido+' '+hora_contenido).format("L h:mm:ss a") %>
+								<div class="tp_article-list time text-right"><%- moment(fecha_contenido+' '+hora_contenido).format("L h:mm:ss a") %>
+								</div>
 							</div>
 						</div>
 					</div>
