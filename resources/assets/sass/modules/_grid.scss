@@ -2,7 +2,10 @@
 // flex grid
 // ---------
 .row {
-  width: 100%;
+  min-width: 100%;
+}
+.col-autosize {
+  flex-grow: 0;
 }
 
 /* Equal height box grid */

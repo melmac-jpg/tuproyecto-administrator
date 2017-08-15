@@ -48,7 +48,7 @@ Route::group(['middleware' => 'auth'], function()
 	/*
 	| Roles
 	*/
-	Route::resource('rol', 'RolController', ['only' => ['index', 'show', 'update']]);
+	Route::resource('rol', 'RolController', ['except' => ['destroy']]);
 
 	/*
 	| Prefix convocatoria

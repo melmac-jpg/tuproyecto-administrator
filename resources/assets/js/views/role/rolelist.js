@@ -67,18 +67,28 @@ app || (app = {});
                     url: window.Misc.urlFull( Route.route('rol.index') ),
                     data: function( data ) {
                         data.title   = _this.$searchNombre.val();
-                        data.descripcion   = _this.$searchDescription.val();
+                        data.description   = _this.$searchDescription.val();
                     },
                 },
                 columns: [
-                    { data: 'title',                name: 'title'               },
-                    { data: 'descripcion',          name: 'descripcion'         },
-                    { data: 'correo_electronico',   name: 'correo_electronico'  },
+                    { data: 'title',        name: 'title'       },
+                    { data: 'description',  name: 'description' },
                 ],
                 order: [
-                    [ 1, 'desc' ]
+                    [ 1, 'asc' ]
                 ],
                 columnDefs: [
+                    {
+                        targets: 2,
+                        width: '5%',
+                        orderable: false,
+                        render: function ( data, type, full, row ) {
+                            // if( full.codigo_estado == window._tp.getState['active'] ) {
+                            return '<a href="'+ window.Misc.urlFull(Route.route('rol.edit', {rol: full.id}) ) +'" title="Editar rol" class="btn btn-default btn-xs primary"><i class="glyphicon glyphicon-pencil blue"></i></a>'+
+                                '<a href="'+ window.Misc.urlFull(Route.route('rol.edit', {rol: full.id}) ) +'" title="Editar rol" class="btn btn-default btn-xs success"><i class="glyphicon glyphicon-ok green"></i></a>';
+                            // }
+                        }
+                    }
                 ],
                 fnRowCallback: function( row, data ) {
                 }

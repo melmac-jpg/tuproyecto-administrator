@@ -4,8 +4,12 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 
+use Datatables;
+
 use App\Http\Requests;
 use App\Http\Controllers\Controller;
+
+use App\Models\Seguridad\Rol, App\Models\Core\Estado;
 
 class RolController extends Controller
 {
@@ -14,9 +18,16 @@ class RolController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function index()
+    public function index(Request $request)
     {
-        return view('roles.index');
+        if($request->ajax()){
+			return Datatables::of( Rol::getRoles() )->make(true);
+        }
+
+		$activo = Estado::getState('active');
+		$inactivo = Estado::getState('inactive');
+
+        return view('roles.index', compact('activo', 'inactivo'));
     }
 
     /**
