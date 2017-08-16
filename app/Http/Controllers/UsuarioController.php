@@ -140,24 +140,32 @@ class UsuarioController extends Controller
 		// Prepare header
 		$header = [];
 		$header[] = 'Nombre';
+		$header[] = 'Género';
 		$header[] = 'Correo Electrónico';
 		$header[] = 'Nick Name';
 		$header[] = 'Fecha de Nacimiento';
 		$header[] = 'Departamento';
 		$header[] = 'Ciudad';
 		$header[] = 'Fecha Aceptación de Términos';
+		$header[] = 'Teléfono';
+		$header[] = 'Celular';
+		$header[] = 'Dirección';
 
 		$data = collect([]);
 		foreach ($usuarios as $usuario)
 		{
 			unset($record);
 			$record[] = $usuario->nombre_usuario;
+			$record[] = isset(Usuario::$gender[$usuario->genero_persona]) ? Usuario::$gender[$usuario->genero_persona]: '';
 			$record[] = $usuario->correo_electronico;
             $record[] = $usuario->nickname_usuario;
 			$record[] = $usuario->fecha_nacimiento_usuario;
 			$record[] = $usuario->nombre_departamento;
 			$record[] = $usuario->nombre_ciudad;
 			$record[] = $usuario->fecha_aceptacion_terminos;
+			$record[] = $usuario->telefono_usuario;
+			$record[] = $usuario->movil_usuario;
+			$record[] = $usuario->direccion_usuario;
 			$data[] = $record;
 		}
 

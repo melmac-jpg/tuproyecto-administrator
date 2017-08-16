@@ -620,18 +620,22 @@
 
 						<div class="ln_solid"></div>
 							<div class="form-group">
-								<div class="col-md-2 col-md-offset-<%- codigo_estado == null ? 5 : 4 %> ">
+								<div class="col-md-2 col-md-offset-<%- codigo_estado == null ? 5 : 3 %> ">
 									<% if( codigo_estado != window._tp.getState['closed'] || codigo_estado == null) {  %>
 				                    	<button type="submit" class="btn btn-success btn btn-block">Guardar</button>
 									<% } %>
 								</div>
 								<% if( codigo_estado == window._tp.getState['closed']) {  %>
 									<div class="col-md-6 col-md-offset-3 text-center">
-										<h1>Carta de compromiso cerrada.</h1>
+										<h3>Carta de compromiso cerrada.</h3>
+										<!-- a href="<%- window.Misc.urlPlatform('/step/compromiso/' + codigo_carta_compormiso) %>" target="_blank" class="btn btn-primary">Ver carta</a -->
 									</div>
 								<% }else if(codigo_estado != null){ %>
 									<div class="col-md-2">
-										<button type="button" class="btn btn-primary btn btn-block closed-commitment">Cerrar carta</button>
+										<button type="button" class="btn btn-primary btn-block closed-commitment">Cerrar carta</button>
+									</div>
+									<div class="col-md-2">
+										<!-- a href="<%- window.Misc.urlPlatform('/step/compromiso/' + codigo_carta_compormiso) %>" target="_blank" class="btn btn-primary btn-block">Ver carta</a -->
 									</div>
 								<% } %>
 							</div>
