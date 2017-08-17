@@ -25,12 +25,19 @@ class Convocatoria extends Model
 
 	public $timestamps = false;
 
+    /**
+     * Type program
+     *
+     * @var array
+     */
+    public static $type = [1 => 'Interno', 2  => 'Externo'];
+
 	/**
      * The attributes that are mass assignable.
      *
      * @var array
      */
-	protected $fillable = ['nombre_convocatoria', 'fecha_cierre_convocatoria', 'codigo_orientacion_convocatoria', 'tipo_convocatoria', 'resumen_convocatoria', 'imagen_convocatoria', 'descripcion_convocatoria', 'terminos_convocatoria', 'politicas_convocatoria', 'url_externa_convocatoria', 'codigo_privacidad_contenido', 'texto_boton', 'contenido_aceptacion_terminos', 'codigo_encuesta', 'tiempo_espera_nueva_aplicacion'];
+	protected $fillable = ['nombre_convocatoria', 'fecha_cierre_convocatoria', 'tipo_convocatoria', 'resumen_convocatoria', 'imagen_convocatoria', 'descripcion_convocatoria', 'codigo_orientacion_convocatoria', 'terminos_convocatoria', 'politicas_convocatoria', 'url_externa_convocatoria', 'codigo_privacidad_contenido', 'texto_boton', 'contenido_aceptacion_terminos', 'tiempo_espera_nueva_aplicacion'];
 
 	/**
 	* Valid create content.
@@ -44,12 +51,8 @@ class Convocatoria extends Model
 			'resumen_convocatoria' 				=> 'required|max:300',
 			'imagen_convocatoria' 				=> 'required',
 			'descripcion_convocatoria'			=> 'required',
-			'terminos_convocatoria'				=> 'required',
 			'codigo_orientacion_convocatoria'	=> 'required',
 			'codigo_privacidad_contenido'		=> 'required',
-			'contenido_aceptacion_terminos'		=> 'required',
-			'codigo_encuesta'					=> 'required',
-			'tiempo_espera_nueva_aplicacion'	=> 'required',
 		];
 
 		$validator = Validator::make($data, $rules);

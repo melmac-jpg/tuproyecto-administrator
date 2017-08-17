@@ -18,7 +18,7 @@
 					<ul id="myTab" class="nav nav-tabs bar_tabs" role="tablist">
 						<li role="presentation" class="active"><a href="#tab_program" id="home-tab" role="tab" data-toggle="tab" aria-expanded="true">Convocatoria</a>
 						</li>
-						<li role="presentation"><a href="#tab_phases" role="tab" id="profile-tab" data-toggle="tab" aria-expanded="false">Fase</a>
+						<li role="presentation"><a href="#tab_phases" role="tab" id="profile-tab" data-toggle="tab" aria-expanded="false">Fases</a>
 						</li>
 					</ul>
 					@else
@@ -59,7 +59,7 @@
 									<div class="row">
 										<div class="col-md-4 col-sm-4 col-xs-12">
 											<label>Categoría</label>
-											<select name="codigo_cat_proceso_insti" id="codigo_cat_proceso_insti" class="form-control" required>
+											<select name="codigo_cat_proceso_insti" id="codigo_cat_proceso_insti" class="form-control">
 												<option value="">Seleccione...</option>
 												@foreach ($processCategory as $value)
 													<option value="{{ $value->codigo_cat_proceso_insti }}" {{ isset($program) ? $value->codigo_cat_proceso_insti == $program->codigo_cat_proceso_insti ? 'selected' : ''
@@ -72,7 +72,7 @@
 											<select name="codigo_privacidad_contenido" id="codigo_privacidad_contenido" class="form-control">
 												<option value="">Seleccione...</option>
 												@foreach ($privacyContent as $value)
-													<option value="{{ $value->codigo_privacidad_contenido }}" {{ isset($program) ?  $value->codigo_privacidad_contenido == $program->codigo_privacidad_contenido ? :  'selected' : $value->codigo_privacidad_contenido == $public ? 'selected' : '' }}>{{ $value->nombre_privacidad_contenido }}</option>
+													<option value="{{ $value->id }}" {{ isset($program) ?  $value->id == $program->codigo_privacidad_contenido ? :  'selected' : $value->id == App\Models\Core\PrivacidadContenido::getPrivacy('public') ? 'selected' : '' }}>{{ $value->text }}</option>
 												@endforeach
 											</select>
 										</div>
@@ -84,24 +84,21 @@
 									<div class="row">
 										<div class="col-md-1 col-sm-4 col-xs-12">
 											<label>Tiempo espera </label>
-											<input type="number" class="form-control text-center spinner-quantity" name="tiempo_espera_nueva_aplicacion" id="tiempo_espera_nueva_aplicacion" value="{{ isset($program) ? $program->tiempo_espera_nueva_aplicacion : '' }}" min="1">
+											<input type="number" class="form-control text-center spinner-quantity" name="tiempo_espera_nueva_aplicacion" id="tiempo_espera_nueva_aplicacion" value="{{ isset($program) ? $program->tiempo_espera_nueva_aplicacion ? $program->tiempo_espera_nueva_aplicacion : 0 : 0 }}" min="0">
 										</div>
 										<div class="col-md-3 col-sm-3 col-xs-12">
-											<label>Encuesta</label>
-											<select name="codigo_encuesta" id="codigo_encuesta" class="form-control" required>
+											<label>Tipo</label>
+											<select name="tipo_convocatoria" id="tipo_convocatoria" class="form-control" required>
 												<option value="">Seleccione...</option>
-												@foreach ($surveys as $survey)
-													<option value="{{ $survey->codigo_encuesta }}" {{ isset($program) ? $program->codigo_encuesta == $survey->codigo_encuesta ? 'selected' : '' : '' }}>{{ $survey->nombre_encuesta }}
+												@foreach ($types as $key => $type)
+													<option value="{{ $key }}" {{ isset($program) ? $program->tipo_convocatoria == $key ? 'selected' : '' : '' }}>{{ $type }}</option>
 												@endforeach
 											</select>
 										</div>
 										<div class="col-md-4 col-sm-4 col-xs-12">
-											<label>Tipo</label>
-											<select name="tipo_convocatoria" id="tipo_convocatoria" class="form-control" required>
-												<option value="">Seleccione...</option>
-												<option value="{{ $internal }}" {{ isset($program) ? $program->tipo_convocatoria == $internal ? 'selected' : '' : '' }}>Interno</option>
-												<option value="{{ $external }}" {{ isset($program) ? $program->tipo_convocatoria == $external ? 'selected' : '' : '' }}>Externo</option>
-											</select>
+											<div id="survey-program">
+												{{-- Render select template id="survey-program-tpl" --}}
+											</div>
 										</div>
 										<div class="col-md-4 col-sm-4 col-xs-12">
 											<div id="url-external-program">
@@ -109,6 +106,27 @@
 											</div>
 										</div>
 									</div>
+									<br>
+									<div class="row">
+										<div class="col-md-12 col-sm-12 col-xs-12">
+											<div class="checkbox-inline">
+												<label class="checkbox-inline">
+													<input type="checkbox" name="permanente_convocatoria" {{ isset($program) ? $program->permanente_convocatoria ? 'checked' : '' : '' }} class="flat"> <strong>Convocatoria Permanente</strong>
+												</label>
+											</div>
+											<div class="checkbox-inline">
+												<label class="checkbox-inline">
+													<input type="checkbox" name="visualizacion_usuario" class="flat" {{ isset($program) ? $program->visualizacion_usuario ? 'checked' : '' : 'checked' }}> <strong>Visualización usuario</strong>
+												</label>
+											</div>
+											<div class="checkbox-inline">
+												<label class="checkbox-inline">
+													<input type="checkbox" name="evaluacion_convocatoria" class="flat" {{ isset($program) ? $program->evaluacion_convocatoria ? 'checked' : '' : '' }}> <strong>Evaluación convocatoria</strong>
+												</label>
+				                            </div>
+										</div>
+									</div>
+									<br>
 									<div class="row">
 										<div class="col-md-12 col-xs-12">
 											<label>Resumen</label>
@@ -117,7 +135,7 @@
 									</div>
 									<div class="row">
 										<div class="col-md-12">
-											<label>Imágen</label>
+											<label>Imagen</label>
 											<div class="x_panel">
 												{{-- Content crop and uploader image --}}
 												<div id="wrap-program-uploader-tocrop" class="content-area-crop-image">
@@ -150,59 +168,60 @@
 											</div>
 										</div>
 									</div>
-									<div class="row">
-										<div class="col-md-12 form-group">
-											<label>Descripción</label>
-											<section id="description-program-editor">
-												{{-- Render component pulse-editor --}}
-												<input type="hidden" name="descripcion_convocatoria" value="{{ isset($program) ? $program->descripcion_convocatoria : '' }}" required>
-											</section>
-										</div>
-									</div>
-									<div class="row">
-										<div class="col-md-12 form-group">
-											<label>Términos</label>
-											<section id="terms-program-editor">
-												{{-- Render component pulse-editor --}}
-												<input type="hidden" name="terminos_convocatoria" value="{{ isset($program) ? $program->terminos_convocatoria : '' }}" required>
-											</section>
-										</div>
-									</div>
-									<div class="row">
-										<div class="col-md-12 form-group">
-											<label>Aceptación términos</label>
-											<section id="content-acceptance-terms-editor">
-												{{-- Render component pulse-editor --}}
-												<input type="hidden" name="contenido_aceptacion_terminos" value="{{ isset($program) ? $program->contenido_aceptacion_terminos : '' }}" required>
-											</section>
-										</div>
-									</div>
-									<div class="row">
-										<div class="col-md-12 form-group">
-											<label>Políticas</label>
-											<section id="policies-program-editor">
-												{{-- Render component pulse-editor --}}
-												<input type="hidden" name="politicas_convocatoria" value="{{ isset($program) ? $program->politicas_convocatoria : '' }}">
-											</section>
-										</div>
-									</div>
-									<div class="row">
-										<div class="col-md-12 col-sm-12 col-xs-12">
-											<div class="checkbox-inline">
-												<label class="checkbox-inline">
-													<input type="checkbox" name="permanente_convocatoria" {{ isset($program) ? $program->permanente_convocatoria ? 'checked' : '' : '' }} class="flat"> <strong>Convocatoria Permanente</strong>
-												</label>
+									<ul id="descriptions-program" class="nav nav-tabs bar_tabs" role="tablist">
+										<li role="presentation" class="active"><a href="#tab_description" id="home-tab" role="tab" data-toggle="tab" aria-expanded="true">Descripción</a>
+										</li>
+										<li role="presentation"><a href="#tab_terms" role="tab" id="profile-tab" data-toggle="tab" aria-expanded="false">Términos</a>
+										</li>
+										<li role="presentation"><a href="#tab_acceptance-terms" role="tab" id="profile-tab" data-toggle="tab" aria-expanded="false">Aceptación de términos</a>
+										</li>
+										<li role="presentation"><a href="#tab_policies" role="tab" id="profile-tab" data-toggle="tab" aria-expanded="false">Políticas</a>
+										</li>
+									</ul>
+									<div id="section-descriptions-program-content" class="tab-content">
+										<div role="tabpanel" class="tab-pane fade active in" id="tab_description" aria-labelledby="home-tab">
+											<div class="row">
+												<div class="col-md-12 form-group">
+													<label>Descripción</label>
+													<section id="description-program-editor">
+														{{-- Render component pulse-editor --}}
+														<input type="hidden" name="descripcion_convocatoria" value="{{ isset($program) ? $program->descripcion_convocatoria : '' }}" required>
+													</section>
+												</div>
 											</div>
-											<div class="checkbox-inline">
-												<label class="checkbox-inline">
-													<input type="checkbox" name="visualizacion_usuario" class="flat" {{ isset($program) ? $program->visualizacion_usuario ? 'checked' : '' : 'checked' }}> <strong>Visualización usuario</strong>
-												</label>
+										</div>
+										<div role="tabpanel" class="tab-pane fade" id="tab_terms" aria-labelledby="home-tab">
+											<div class="row">
+												<div class="col-md-12 form-group">
+													<label>Términos</label>
+													<section id="terms-program-editor">
+														{{-- Render component pulse-editor --}}
+														<input type="hidden" name="terminos_convocatoria" value="{{ isset($program) ? $program->terminos_convocatoria : '' }}">
+													</section>
+												</div>
 											</div>
-											<div class="checkbox-inline">
-												<label class="checkbox-inline">
-													<input type="checkbox" name="evaluacion_convocatoria" class="flat" {{ isset($program) ? $program->evaluacion_convocatoria ? 'checked' : '' : '' }}> <strong>Evaluación convocatoria</strong>
-												</label>
-				                            </div>
+										</div>
+										<div role="tabpanel" class="tab-pane fade" id="tab_acceptance-terms" aria-labelledby="home-tab">
+											<div class="row">
+												<div class="col-md-12 form-group">
+													<label>Aceptación términos</label>
+													<section id="content-acceptance-terms-editor">
+														{{-- Render component pulse-editor --}}
+														<input type="hidden" name="contenido_aceptacion_terminos" value="{{ isset($program) ? $program->contenido_aceptacion_terminos : '' }}">
+													</section>
+												</div>
+											</div>
+										</div>
+										<div role="tabpanel" class="tab-pane fade" id="tab_policies" aria-labelledby="home-tab">
+											<div class="row">
+												<div class="col-md-12 form-group">
+													<label>Políticas</label>
+													<section id="policies-program-editor">
+														{{-- Render component pulse-editor --}}
+														<input type="hidden" name="politicas_convocatoria" value="{{ isset($program) ? $program->politicas_convocatoria : '' }}">
+													</section>
+												</div>
+											</div>
 										</div>
 									</div>
 									<div class="text-center">
@@ -256,6 +275,19 @@
 		</div>
 	</script>
 
+	{{-- template survey program --}}
+	<script  type="text/template" id="survey-program-tpl">
+		<div id="survey-section">
+		<label>Encuesta</label>
+		<select name="codigo_encuesta" id="codigo_encuesta" class="form-control" required>
+			<option value="">Seleccione...</option>
+			@foreach ($surveys as $survey)
+				<option value="{{ $survey->codigo_encuesta }}" {{ isset($program) ? $program->codigo_encuesta == $survey->codigo_encuesta ? 'selected' : '' : '' }}>{{ $survey->nombre_encuesta }}
+			@endforeach
+		</select>
+		</div>
+	</script>
+
 	{{-- section form program phases --}}
 	<script type="text/template" id="form-modal-tpl">
 		<div class="row">
@@ -282,7 +314,7 @@
 									<div class="row">
 										<div class="col-md-4 col-sm-6 col-xs-12">
 											<label for="codigo_privacidad_contenido">Privacidad</label>
-											<select name="codigo_privacidad_contenido" id="codigo_privacidad_contenido" class="form-control choice-select-autocomplete" data-ajax--url="<%- window.Misc.urlFull(Route.route('privacidad.index'))%>" data-placeholder="Seleccione..." placeholder="Seleccione..." data-initial-value="<%- codigo_privacidad_contenido %>" style="width: 100%" value="<%- codigo_privacidad_contenido %>" required>
+											<select name="codigo_privacidad_contenido" id="codigo_privacidad_contenido" class="form-control choice-select-autocomplete" data-ajax--url="<%- window.Misc.urlFull(Route.route('privacidad.index'))%>" data-placeholder="Seleccione..." placeholder="Seleccione..." data-initial-value="<%- codigo_privacidad_contenido %>" data-denied="<%- window._tp.typePrivacy['private']%>" data-lang="program.phases.privacy" style="width: 100%" value="<%- codigo_privacidad_contenido %>" required>
 											</select>
 										</div>
 										<div class="col-md-4 col-sm-6 col-xs-12">
@@ -292,45 +324,40 @@
 										</div>
 										<div class="col-md-2 col-sm-6 col-xs-12">
 											<label for="rango_superior_evaluacion">Rango sup. eval.</label>
-											<input type="number" class="form-control text-center" name="rango_superior_evaluacion" id="rango_superior_evaluacion"  min="0" step="5" value="<%- rango_superior_evaluacion %>" required>
+											<input type="number" class="form-control text-center" name="rango_superior_evaluacion" id="rango_superior_evaluacion"  min="0" step="5" value="<%- rango_superior_evaluacion ? rango_superior_evaluacion : 0 %>">
 										</div>
 										<div class="col-md-2 col-sm-6 col-xs-12">
 											<label for="rango_inferior_evaluacion">Rango inrior. eval.</label>
-											<input type="number" class="form-control text-center" name="rango_inferior_evaluacion" id="rango_inferior_evaluacion"  min="0" step="5" value="<%- rango_inferior_evaluacion %>" required>
+											<input type="number" class="form-control text-center" name="rango_inferior_evaluacion" id="rango_inferior_evaluacion"  min="0" step="5" value="<%- rango_inferior_evaluacion ? rango_inferior_evaluacion : 0 %>">
 										</div>
 									</div>
 									<div class="row">
 										<div class="col-md-2 col-sm-6 col-xs-12">
 											<label for="numero_maximo_evaluadores">Núm. evaluadores</label>
-											<input type="number" class="form-control text-center" name="numero_maximo_evaluadores" id="numero_maximo_evaluadores"  min="1" max="15" value="<%- numero_maximo_evaluadores %>" required>
+											<input type="number" class="form-control text-center" name="numero_maximo_evaluadores" id="numero_maximo_evaluadores"  min="0" max="15" value="<%- numero_maximo_evaluadores ? numero_maximo_evaluadores : 0 %>">
 										</div>
 										<div class="col-md-10 col-sm-12 col-xs-12">
 											<br>
 											<div class="checkbox-inline">
 												<label class="checkbox-inline">
-													<input type="checkbox" name="asignacion_especialidad" class="flat" <%- asignacion_especialidad ? 'checked' : '' %> > <strong>Asignación especialidad</strong>
+													<input type="checkbox" name="asignacion_especialidad" class="flat" <%- asignacion_especialidad ? 'checked' : '' %> > <strong>Asignación especialidad de evaluador</strong>
 												</label>
 											</div>
 											<div class="checkbox-inline">
 												<label class="checkbox-inline">
-													<input type="checkbox" name="fase_cancelacion" id="fase_cancelacion" class="flat" <%- fase_cancelacion ? 'checked' : '' %> > <strong>Fase cancelación</strong>
-												</label>
-											</div>
-											<div class="checkbox-inline">
-												<label class="checkbox-inline">
-													<input type="checkbox" name="fase_entidad_editable" class="flat" <%- fase_entidad_editable ? 'checked' : '' %> > <strong>Fase entidad editable</strong>
+													<input type="checkbox" name="fase_entidad_editable" class="flat" <%- fase_entidad_editable ? 'checked' : '' %> > <strong>Emprendimiento editable por evaluador</strong>
 												</label>
 				                            </div>
-										</div>
-									</div>
-									<div class="row">
-										<div class="col-md-6 col-sm-8 col-xs-12">
-											<br>
 											<div class="checkbox-inline">
 												<label class="checkbox-inline">
 													<input type="checkbox" name="fase_registro" class="flat" <%- fase_registro ? 'checked' : '' %> > <strong>Fase registro</strong>
 												</label>
 											</div>
+										</div>
+									</div>
+									<br>
+									<div class="row">
+										<div class="col-md-6 col-sm-8 col-xs-12">
 											<div class="checkbox-inline">
 												<label class="checkbox-inline">
 													<input type="checkbox" name="edicion_formulario_registro" id="edicion_formulario_registro" class="flat" <%- edicion_formulario_registro ? 'checked' : '' %> > <strong>Edición formulario registro</strong>

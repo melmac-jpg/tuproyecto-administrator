@@ -11,10 +11,11 @@ app || (app = {});
 
     app.ProgramCreateEditView = Backbone.View.extend({
         el: '#programs-content',
-        template: _.template( ($('#url-external-program-tpl').html() || '') ),
+        templateSurvey: _.template( ($('#survey-program-tpl').html() || '') ),
+        templateUrlExternal: _.template( ($('#url-external-program-tpl').html() || '') ),
         events: {
             'submit #form-program': 'addProgram',
-            'change #tipo_convocatoria': 'onUrlExternal'
+            'change #tipo_convocatoria': 'onFields'
         },
         parameters: {
             'codigo_convocatoria': null
@@ -49,6 +50,10 @@ app || (app = {});
 
                 return _this;
             });
+
+            if(this.model.id){
+                this.fieldsShow(this.$el.find('#tipo_convocatoria').val());
+            }
 
             // Events Listener
             this.listenTo( this.model, 'change:codigo_convocatoria', this.render );
@@ -128,6 +133,38 @@ app || (app = {});
         },
 
         /**
+        * Add new program
+        */
+        addProgram: function (e) {
+            e.preventDefault();
+
+            var data = window.Misc.formToJson( e.target );
+            this.model.save( data, {wait: true, patch:true} );
+        },
+
+        // Event change field
+        onFields: function (e) {
+            e.preventDefault();
+            this.fieldsShow($(e.target).val());
+        },
+
+        // Render section url external and survey
+        fieldsShow: function (param) {
+            var urlExternalProgram = this.$el.find('#url-external-program');
+            var surveyProgram = this.$el.find('#survey-program');
+
+            if( param == window._tp.typeProgram['external'] ){
+                urlExternalProgram.html( this.templateUrlExternal );
+                $('#survey-section').remove();
+            }
+
+            if( param == window._tp.typeProgram['internal'] ){
+                surveyProgram.html( this.templateSurvey );
+                $('#url-external-section').remove();
+            }
+        },
+
+        /**
         * response of the server
         */
         responseServer: function ( model, resp, opts ) {
@@ -170,31 +207,6 @@ app || (app = {});
                     window.Misc.showAlertBox(this.configAlert);
                     return false;
                 }
-            }
-        },
-
-        /**
-        * Add new program
-        */
-        addProgram: function (e) {
-            e.preventDefault();
-
-            var data = window.Misc.formToJson( e.target );
-            this.model.save( data, {wait: true} );
-        },
-
-        // Render section url external
-        onUrlExternal: function (e) {
-            e.preventDefault();
-
-            var urlExternalProgram = this.$el.find('#url-external-program');
-
-            if( $(e.target).val() == window._tp.typeProgram['external'] ){
-                urlExternalProgram.html( this.template );
-            }
-
-            if( $(e.target).val() == window._tp.typeProgram['internal'] ){
-                $('#url-external-section').remove();
             }
         },
 

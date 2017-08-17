@@ -12322,6 +12322,16 @@ ul[class*=browse-list-] li #tp_article-left-box:hover .content-item-list .title-
 .modal {
   z-index: 10000; }
 
+.select2-container {
+  z-index: 10000; }
+
+.daterangepicker.dropdown-menu {
+  z-index: 10000; }
+
+.target-link:hover {
+  color: #3FC1A5 !important;
+  text-decoration: underline; }
+
 .wall-post-box, .comment-post-box {
   position: relative;
   background-color: #FFFFFF;
@@ -12674,28 +12684,11 @@ input.parsley-success, select.parsley-success, textarea.parsley-success {
   background-color: #FFFFFF;
   border: 1px solid #CCCCCC; }
 
-.inline-list-grid {
-  width: 100%;
-  display: table;
-  list-style: outside none none;
-  margin: 0; }
-  .inline-list-grid li {
-    display: table-cell;
-    width: auto;
-    vertical-align: middle;
-    float: none; }
-  .inline-list-grid .wrap-pagination .right {
-    float: right;
-    margin-right: 10px; }
-  @media (min-width: 320px) {
-    .inline-list-grid .wrap-pagination .prev-page {
-      display: none; } }
-  @media (min-width: 320px) {
-    .inline-list-grid .wrap-pagination .next-page {
-      display: none; } }
-
 .bold-text {
   font-weight: 600; }
+
+.radio-inline, .checkbox-inline {
+  padding-left: 0px; }
 
 .row {
   min-width: 100%; }
@@ -13078,6 +13071,24 @@ input.parsley-success, select.parsley-success, textarea.parsley-success {
 .collapsed-item-content a:hover {
   color: #1ABB9C;
   background: #fff; }
+
+.inline-list-grid {
+  width: 100%;
+  display: table;
+  list-style: outside none none;
+  margin: 0;
+  padding: 0 0; }
+  .inline-list-grid li {
+    display: table-cell;
+    width: auto;
+    vertical-align: middle;
+    float: none; }
+  .inline-list-grid .wrap-pagination {
+    float: right; }
+
+.wrap-pagination a {
+  background: #ddd !important;
+  border-color: #ddd !important; }
 
 .nav-md .navbar, .nav-sm .navbar {
   background: #EDEDED; }

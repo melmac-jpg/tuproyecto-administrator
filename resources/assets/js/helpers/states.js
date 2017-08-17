@@ -87,6 +87,12 @@
 		        'external': 2
 		    },
 
+			typePrivacy: {
+				'private': 1,
+				'public': 2,
+                'hidden': 3
+			},
+
 		    orientationProgram: {
 		        'entity': 1,
 		        'user': 2

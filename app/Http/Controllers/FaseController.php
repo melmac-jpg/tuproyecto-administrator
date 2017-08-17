@@ -70,7 +70,6 @@ class FaseController extends Controller
 					$phase->fase_registro = $request->fase_registro ? TRUE : FALSE;
 					$phase->fase_entidad_editable = $request->fase_entidad_editable ? TRUE : FALSE;
 					$phase->asignacion_especialidad = $request->asignacion_especialidad ? TRUE : FALSE;
-					$phase->fase_cancelacion = $request->fase_cancelacion ? TRUE : FALSE;
 					$phase->edicion_formulario_registro = $request->edicion_formulario_registro ? TRUE : FALSE;
 					if($request->fecha_edicion_formulario_registro){
 						$phase->fecha_edicion_formulario_registro = $request->fecha_edicion_formulario_registro;
@@ -144,7 +143,6 @@ class FaseController extends Controller
 						$phase->fase_registro = $request->fase_registro ? TRUE : FALSE;
 						$phase->fase_entidad_editable = $request->fase_entidad_editable ? TRUE : FALSE;
 						$phase->asignacion_especialidad = $request->asignacion_especialidad ? TRUE : FALSE;
-						$phase->fase_cancelacion = $request->fase_cancelacion ? TRUE : FALSE;
 						$phase->edicion_formulario_registro = $request->edicion_formulario_registro ? TRUE : FALSE;
 
 						if( isset($request->fecha_edicion_formulario_registro) ){

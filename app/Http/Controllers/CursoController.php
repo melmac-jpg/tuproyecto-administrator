@@ -26,10 +26,9 @@ class CursoController extends Controller
 
 		$courseTypes = TipoCurso::all();
 		$courseCategories = CategoriaCurso::all();
-		$activo = Estado::getState('active');
-		$inactivo = Estado::getState('inactive');
+		$states = Estado::getStates([], [Estado::getState('active'), Estado::getState('inactive')], $filter = null);
 
-        return view('course.index', compact('courseTypes', 'courseCategories', 'activo', 'inactivo', 'attachmentsType'));
+        return view('course.index', compact('courseTypes', 'courseCategories', 'states', 'attachmentsType'));
     }
 
     /**
@@ -41,7 +40,7 @@ class CursoController extends Controller
     {
 		$coursesType = TipoCurso::all();
 		$courseCategories = CategoriaCurso::all();
-		$privacyContent = PrivacidadContenido::all();
+		$privacyContent = PrivacidadContenido::getContentPrivacy();
 		$courseOrientation = OrientacionCurso::all();
 		$public = PrivacidadContenido::getPrivacy('public');
 
@@ -136,7 +135,7 @@ class CursoController extends Controller
 
 		$coursesType = TipoCurso::all();
 		$courseCategories = CategoriaCurso::all();
-		$privacyContent = PrivacidadContenido::all();
+		$privacyContent = PrivacidadContenido::getContentPrivacy();
 		$courseOrientation = OrientacionCurso::all();
 
         return view('course.create-edit', compact('course', 'coursesType', 'courseCategories', 'privacyContent', 'courseOrientation'));

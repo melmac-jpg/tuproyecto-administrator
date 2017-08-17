@@ -90,7 +90,7 @@ app || (app = {});
                         'callBackFilter': function (newDataFilter) {
 
                             // navigate to route
-                            app.AppRouter.navigate( Route.route('curso.index', newDataFilter), {trigger: false, replace: true} );
+                            app.AppRouter.navigate( Route.route('convocatoria.index', newDataFilter), {trigger: false, replace: true} );
                             _this.getFirstData(newDataFilter, true)
                         },
                         'dataFilter': _.extend({}, _this.parameters.dataFilter)

@@ -41,10 +41,7 @@ class Fase extends Model
 			'fecha_fin_fase'					=> 'required',
 			'resumen_fase'						=> 'required',
 			'codigo_evaluacion_emprendimiento'	=> 'required',
-			'codigo_privacidad_contenido'		=> 'required',
-			'rango_superior_evaluacion'			=> 'required',
-			'rango_inferior_evaluacion'			=> 'required',
-			'numero_maximo_evaluadores'			=> 'required'
+			'codigo_privacidad_contenido'		=> 'required'
 		];
 
 		$validator = Validator::make($data, $rules);

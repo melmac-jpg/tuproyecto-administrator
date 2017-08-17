@@ -193,19 +193,22 @@ app || (app = {});
             ReactDOM.render(React.createElement(ProjectEditor, {
                 content: this.programModel,
                 formCreate: this.programCreateEditView.$formCreate,
-                nameField: "terminos_convocatoria"
+                nameField: "terminos_convocatoria",
+                requiredField: true
             }, null), document.getElementById('terms-program-editor'));
 
             ReactDOM.render(React.createElement(ProjectEditor, {
                 content: this.programModel,
                 formCreate: this.programCreateEditView.$formCreate,
-                nameField: "contenido_aceptacion_terminos"
+                nameField: "contenido_aceptacion_terminos",
+                requiredField: true
             }, null), document.getElementById('content-acceptance-terms-editor'));
 
             ReactDOM.render(React.createElement(ProjectEditor, {
                 content: this.programModel,
                 formCreate: this.programCreateEditView.$formCreate,
-                nameField: "politicas_convocatoria"
+                nameField: "politicas_convocatoria",
+                requiredField: true
             }, null), document.getElementById('policies-program-editor'));
         },
 
@@ -213,7 +216,6 @@ app || (app = {});
 
             this.programModel = new app.ProgramModel();
             this.programModel.set( {'codigo_convocatoria': program}, {'silent':true} );
-
 
             if( this.programCreateEditView instanceof Backbone.View ) {
                 this.programCreateEditView.stopListening;
@@ -243,19 +245,22 @@ app || (app = {});
             ReactDOM.render(React.createElement(ProjectEditor, {
                 content: this.programModel,
                 formCreate: this.programCreateEditView.$formCreate,
-                nameField: "terminos_convocatoria"
+                nameField: "terminos_convocatoria",
+                requiredField: true
             }, null), document.getElementById('terms-program-editor'));
 
             ReactDOM.render(React.createElement(ProjectEditor, {
                 content: this.programModel,
                 formCreate: this.programCreateEditView.$formCreate,
-                nameField: "contenido_aceptacion_terminos"
+                nameField: "contenido_aceptacion_terminos",
+                requiredField: true
             }, null), document.getElementById('content-acceptance-terms-editor'));
 
             ReactDOM.render(React.createElement(ProjectEditor, {
                 content: this.programModel,
                 formCreate: this.programCreateEditView.$formCreate,
-                nameField: "politicas_convocatoria"
+                nameField: "politicas_convocatoria",
+                requiredField: true
             }, null), document.getElementById('policies-program-editor'));
         },
 

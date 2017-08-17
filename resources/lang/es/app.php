@@ -13,5 +13,17 @@ return [
 
 	'rest' => [
 		'success' => 'El :resource ha sido :event correctamente.'
+	],
+
+	'privacy' => [
+		'1' => 'Privado',
+		'2' => 'Público',
+		'3' => 'Oculto',
+
+		'help' => [
+			'1' => 'Visible desde :plataforma',
+			'2' => 'Visible desde :plataforma y disponible para otras plataformas',
+			'3' => 'Visible para usuarios de :plataforma que tengan el link',
+		]
 	]
 ];

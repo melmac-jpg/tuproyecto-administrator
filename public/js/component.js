@@ -48169,7 +48169,6 @@ var ProjectEditor = function (_Component) {
 
             var options = {
                 lang: 'es-ES',
-                height: 350,
                 minHeight: 250,
                 dialogsInBody: true,
                 placeholder: '¡Edita tu contenido aquí!',
@@ -48189,6 +48188,10 @@ var ProjectEditor = function (_Component) {
                 }
             };
 
+            if (this.props.textHeight) {
+                options['height'] = this.props.textHeight;
+            }
+
             return _react2.default.createElement(
                 'div',
                 { className: 'row' },
@@ -48204,7 +48207,7 @@ var ProjectEditor = function (_Component) {
                             _this3.refEditor(el);
                         }
                     }),
-                    _react2.default.createElement('input', { type: 'hidden', name: this.props.nameField, value: this.state.value, required: true })
+                    _react2.default.createElement('input', { type: 'hidden', name: this.props.nameField, value: this.state.value, required: this.props.requiredField ? false : true })
                 ),
                 this.props.previewHide ? '' : _react2.default.createElement(
                     'div',

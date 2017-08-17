@@ -27,13 +27,11 @@ class ConvocatoriaController extends Controller
             return response()->json(Convocatoria::getDataCalls($request->type));
         }
 
-		$activo = Estado::getState('active');
-		$inactivo = Estado::getState('inactive');
-		$privacyContent = PrivacidadContenido::all();
-		$internal = Convocatoria::getCallType('internal');
-		$external = Convocatoria::getCallType('external');
+		$types = Convocatoria::$type;
+		$privacyContent = PrivacidadContenido::getContentPrivacy();
+		$states = Estado::getStates([], [Estado::getState('active'), Estado::getState('inactive')], $filter = null);
 
-        return view('program.index', compact('internal', 'external', 'privacyContent', 'activo', 'inactivo'));
+        return view('program.index', compact('types', 'privacyContent', 'states'));
     }
 
     /**
@@ -43,15 +41,13 @@ class ConvocatoriaController extends Controller
      */
     public function create()
     {
+		$types = Convocatoria::$type;
         $surveys = Encuesta::getSurveys();
-		$privacyContent = PrivacidadContenido::all();
-		$internal = Convocatoria::getCallType('internal');
-		$external = Convocatoria::getCallType('external');
-		$public = PrivacidadContenido::getPrivacy('public');
 		$processCategory = CategoriaProceso::getProcessCategory();
+		$privacyContent = PrivacidadContenido::getContentPrivacy();
 		$programOrentation = OrientacionConvocatoria::getOrientationAll();
 
-        return view('program.create-edit', compact('privacyContent', 'internal', 'external', 'processCategory', 'programOrentation', 'public', 'surveys'));
+        return view('program.create-edit', compact('privacyContent', 'types', 'processCategory', 'programOrentation', 'surveys'));
     }
 
     /**
@@ -80,6 +76,7 @@ class ConvocatoriaController extends Controller
 					$program->permanente_convocatoria = $request->permanente_convocatoria ? TRUE : FALSE ;
 					$program->visualizacion_usuario = $request->visualizacion_usuario ? TRUE : FALSE;
 					$program->evaluacion_convocatoria = $request->evaluacion_convocatoria ? TRUE : FALSE;
+					$program->codigo_encuesta = !is_null($program->codigo_encuesta) ? $request->has('codigo_encuesta') ? $request->codigo_encuesta : $request->codigo_encuesta : $request->codigo_encuesta;
 					$program->save();
 
 					$institutionProgram = new ConvocatoriaInstitucion;
@@ -91,7 +88,7 @@ class ConvocatoriaController extends Controller
 
                     // Commit Transaction
                     DB::commit();
-                    return response()->json(['success' => true, 'message' => 'La convocatoria ha sido creada correctamente!!', 'codigo_fase' => $program->codigo_fase]);
+                    return response()->json(['success' => true, 'message' => 'La convocatoria ha sido creada correctamente!!', 'codigo_convocatoria' => $program->codigo_convocatoria]);
 
 				}catch(\Exception $e){
 	                DB::rollback();
@@ -141,15 +138,14 @@ class ConvocatoriaController extends Controller
 			abort(404);
 		}
 
+		$types = Convocatoria::$type;
 		$surveys = Encuesta::getSurveys();
-		$privacyContent = PrivacidadContenido::all();
-		$internal = Convocatoria::getCallType('internal');
-		$external = Convocatoria::getCallType('external');
 		$public = PrivacidadContenido::getPrivacy('public');
 		$processCategory = CategoriaProceso::getProcessCategory();
+		$privacyContent = PrivacidadContenido::getContentPrivacy();
 		$programOrentation = OrientacionConvocatoria::getOrientationAll();
 
-        return view('program.create-edit', compact('program', 'privacyContent', 'internal', 'external', 'processCategory', 'programOrentation', 'public', 'surveys'));
+        return view('program.create-edit', compact('program', 'privacyContent', 'types', 'processCategory', 'programOrentation', 'public', 'surveys'));
     }
 
     /**
@@ -182,15 +178,18 @@ class ConvocatoriaController extends Controller
 					$program->permanente_convocatoria = $request->permanente_convocatoria ? TRUE : FALSE ;
 					$program->visualizacion_usuario = $request->visualizacion_usuario ? TRUE : FALSE;
 					$program->evaluacion_convocatoria = $request->evaluacion_convocatoria ? TRUE : FALSE;
+					$program->codigo_encuesta = !is_null($program->codigo_encuesta) ? $request->has('codigo_encuesta') ? $request->codigo_encuesta : $request->codigo_encuesta : $request->codigo_encuesta;
 					$program->save();
 
 					$codigo_estado = $request->has('change_state') ? ($institutionProgram->codigo_estado == Estado::getState('active') ? Estado::getState('inactive') : Estado::getState('active')) : $institutionProgram->codigo_estado;
+
+                    $codigo_cat_proceso_insti = $request->has('codigo_cat_proceso_insti') ? $request->has('codigo_cat_proceso_insti') : $institutionProgram->codigo_cat_proceso_insti;
 
 					ConvocatoriaInstitucion::where('codigo_convocatoria', $id)
 						->where('codigo_institucion', $institutionProgram->codigo_institucion)
 						->update([
 							'codigo_estado' => $codigo_estado,
-							'codigo_cat_proceso_insti' => $request->codigo_cat_proceso_insti
+							'codigo_cat_proceso_insti' => $codigo_cat_proceso_insti
 						]);
 
                     // Commit Transaction

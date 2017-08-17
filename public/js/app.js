@@ -1880,6 +1880,12 @@
 		        'external': 2
 		    },
 
+			typePrivacy: {
+				'private': 1,
+				'public': 2,
+                'hidden': 3
+			},
+
 		    orientationProgram: {
 		        'entity': 1,
 		        'user': 2
@@ -4373,7 +4379,8 @@ app || (app = {});
                     value: this.model.get('descripcion_contenido_curso'),
                     nameField: "descripcion_contenido_curso",
                     column: "col-md-12",
-                    previewHide: true
+                    previewHide: true,
+                    textHeight: 350
                 }, null), document.getElementById('course-content-project-editor'));
             }
 
@@ -5205,19 +5212,6 @@ app || (app = {});
             if( opts !== undefined && _.isObject(opts.parameters) )
                 this.parameters = _.extend({}, this.parameters, opts.parameters );
 
-
-            var _this = this;
-            this.render = _.wrap(this.render, function(render) {
-
-                _this.trigger('beforeRender');
-
-                render();
-
-                _this.trigger('afterRender');
-
-                return _this;
-            });
-
             // Init attributes
             this.$formModal = this.$('#form-modal-all');
 
@@ -5235,18 +5229,18 @@ app || (app = {});
         */
         render: function() {
 
-            this.setElement(this.el);
+            var _this = this;
 
             var attributes = {};
 
             // extend attributes confirm window
-            if( this.model instanceof Backbone.Model ) _.extend(attributes, this.model);
+            if( this.model instanceof Backbone.Model ) _.extend(attributes, this.model.toJSON());
 
             // Change modal text and content
             this.$el.find('.modal-title').html('Agregar fase');
-            this.$el.find('.content-modal').html(this.parameters.template(this.model.toJSON()));
+            this.$el.find('.content-modal').html( this.parameters.template(attributes) );
 
-            this.$el.modal("show");
+            this.$el.modal("show").removeAttr('tabindex');
             this.ready();
 
             // render editor
@@ -5364,9 +5358,9 @@ app || (app = {});
                     if( resp.success !== undefined ){
                         if( resp.success ){
                             window.Misc.showAlertBox( confCrop );
-
                         }else{
                             window.Misc.showAlertBox( confCrop );
+
                         }
                     }
                 }
@@ -5909,6 +5903,7 @@ app || (app = {});
 (function ($, window, document, undefined) {
 
     app.ArticleItemView = Backbone.View.extend({
+        tagName: 'li',
         template: _.template( ($('#content-list-tpl').html() || '') ),
         templateConfirm: _.template( ($('#confirm-content-confirm-tpl').html() || '') ),
         events: {
@@ -6756,6 +6751,7 @@ app || (app = {});
 (function ($, window, document, undefined) {
 
     app.CourseItemView = Backbone.View.extend({
+        tagName: 'li',
         template: _.template( ($('#course-list-tpl').html() || '') ),
         templateConfirm: _.template( ($('#confirm-course-tpl').html() || '') ),
         events: {
@@ -13708,10 +13704,11 @@ app || (app = {});
 
     app.ProgramCreateEditView = Backbone.View.extend({
         el: '#programs-content',
-        template: _.template( ($('#url-external-program-tpl').html() || '') ),
+        templateSurvey: _.template( ($('#survey-program-tpl').html() || '') ),
+        templateUrlExternal: _.template( ($('#url-external-program-tpl').html() || '') ),
         events: {
             'submit #form-program': 'addProgram',
-            'change #tipo_convocatoria': 'onUrlExternal'
+            'change #tipo_convocatoria': 'onFields'
         },
         parameters: {
             'codigo_convocatoria': null
@@ -13746,6 +13743,10 @@ app || (app = {});
 
                 return _this;
             });
+
+            if(this.model.id){
+                this.fieldsShow(this.$el.find('#tipo_convocatoria').val());
+            }
 
             // Events Listener
             this.listenTo( this.model, 'change:codigo_convocatoria', this.render );
@@ -13825,6 +13826,38 @@ app || (app = {});
         },
 
         /**
+        * Add new program
+        */
+        addProgram: function (e) {
+            e.preventDefault();
+
+            var data = window.Misc.formToJson( e.target );
+            this.model.save( data, {wait: true, patch:true} );
+        },
+
+        // Event change field
+        onFields: function (e) {
+            e.preventDefault();
+            this.fieldsShow($(e.target).val());
+        },
+
+        // Render section url external and survey
+        fieldsShow: function (param) {
+            var urlExternalProgram = this.$el.find('#url-external-program');
+            var surveyProgram = this.$el.find('#survey-program');
+
+            if( param == window._tp.typeProgram['external'] ){
+                urlExternalProgram.html( this.templateUrlExternal );
+                $('#survey-section').remove();
+            }
+
+            if( param == window._tp.typeProgram['internal'] ){
+                surveyProgram.html( this.templateSurvey );
+                $('#url-external-section').remove();
+            }
+        },
+
+        /**
         * response of the server
         */
         responseServer: function ( model, resp, opts ) {
@@ -13867,31 +13900,6 @@ app || (app = {});
                     window.Misc.showAlertBox(this.configAlert);
                     return false;
                 }
-            }
-        },
-
-        /**
-        * Add new program
-        */
-        addProgram: function (e) {
-            e.preventDefault();
-
-            var data = window.Misc.formToJson( e.target );
-            this.model.save( data, {wait: true} );
-        },
-
-        // Render section url external
-        onUrlExternal: function (e) {
-            e.preventDefault();
-
-            var urlExternalProgram = this.$el.find('#url-external-program');
-
-            if( $(e.target).val() == window._tp.typeProgram['external'] ){
-                urlExternalProgram.html( this.template );
-            }
-
-            if( $(e.target).val() == window._tp.typeProgram['internal'] ){
-                $('#url-external-section').remove();
             }
         },
 
@@ -15145,7 +15153,7 @@ app || (app = {});
                         'callBackFilter': function (newDataFilter) {
 
                             // navigate to route
-                            app.AppRouter.navigate( Route.route('curso.index', newDataFilter), {trigger: false, replace: true} );
+                            app.AppRouter.navigate( Route.route('convocatoria.index', newDataFilter), {trigger: false, replace: true} );
                             _this.getFirstData(newDataFilter, true)
                         },
                         'dataFilter': _.extend({}, _this.parameters.dataFilter)
@@ -15362,7 +15370,6 @@ app || (app = {});
             });
             this.programPhasesWindow.render();
         },
-
 
         /*
         * Modal Confirm
@@ -17063,19 +17070,22 @@ app || (app = {});
             ReactDOM.render(React.createElement(ProjectEditor, {
                 content: this.programModel,
                 formCreate: this.programCreateEditView.$formCreate,
-                nameField: "terminos_convocatoria"
+                nameField: "terminos_convocatoria",
+                requiredField: true
             }, null), document.getElementById('terms-program-editor'));
 
             ReactDOM.render(React.createElement(ProjectEditor, {
                 content: this.programModel,
                 formCreate: this.programCreateEditView.$formCreate,
-                nameField: "contenido_aceptacion_terminos"
+                nameField: "contenido_aceptacion_terminos",
+                requiredField: true
             }, null), document.getElementById('content-acceptance-terms-editor'));
 
             ReactDOM.render(React.createElement(ProjectEditor, {
                 content: this.programModel,
                 formCreate: this.programCreateEditView.$formCreate,
-                nameField: "politicas_convocatoria"
+                nameField: "politicas_convocatoria",
+                requiredField: true
             }, null), document.getElementById('policies-program-editor'));
         },
 
@@ -17083,7 +17093,6 @@ app || (app = {});
 
             this.programModel = new app.ProgramModel();
             this.programModel.set( {'codigo_convocatoria': program}, {'silent':true} );
-
 
             if( this.programCreateEditView instanceof Backbone.View ) {
                 this.programCreateEditView.stopListening;
@@ -17113,19 +17122,22 @@ app || (app = {});
             ReactDOM.render(React.createElement(ProjectEditor, {
                 content: this.programModel,
                 formCreate: this.programCreateEditView.$formCreate,
-                nameField: "terminos_convocatoria"
+                nameField: "terminos_convocatoria",
+                requiredField: true
             }, null), document.getElementById('terms-program-editor'));
 
             ReactDOM.render(React.createElement(ProjectEditor, {
                 content: this.programModel,
                 formCreate: this.programCreateEditView.$formCreate,
-                nameField: "contenido_aceptacion_terminos"
+                nameField: "contenido_aceptacion_terminos",
+                requiredField: true
             }, null), document.getElementById('content-acceptance-terms-editor'));
 
             ReactDOM.render(React.createElement(ProjectEditor, {
                 content: this.programModel,
                 formCreate: this.programCreateEditView.$formCreate,
-                nameField: "politicas_convocatoria"
+                nameField: "politicas_convocatoria",
+                requiredField: true
             }, null), document.getElementById('policies-program-editor'));
         },
 
@@ -17594,6 +17606,7 @@ var app = app || {};
         * init select2 plugin
         */
         select2Trigger: function () {
+
 			var _this = this,
 				config = {
 				  '.choice-select' : {language:"es", placeholder:'Seleccione una opción'},
@@ -17604,11 +17617,14 @@ var app = app || {};
 					language: "es",
 					placeholder:'Seleccione una opción',
 					ajax: {
-						delay: 250,
+                        delay: 250,
+                        // type: "GET",
 						data: function (params) {
-							return {
+                            return {
 								q: params.term,
-								page: params.page
+								page: params.page,
+                                denied:  $(this).data('denied'),
+                                lang:  $(this).data('lang')
 							};
 						},
 						processResults: function (data, params) {

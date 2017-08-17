@@ -167,7 +167,7 @@ class ContenidoCursoController extends Controller
 				$coursecontent->save();
 
 				if( $request->tipo_contenido_curso == ContenidoCurso::getTypeCourseContent('attachment') ){
-					$attachment = Adjunto::find($request->codigo_adjunto);
+					return $attachment = Adjunto::find($request->codigo_adjunto);
 					$attachment->fill($data);
 					$attachment->save();
 				}
