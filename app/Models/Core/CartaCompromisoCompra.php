@@ -27,8 +27,8 @@ class CartaCompromisoCompra extends Model
 	public static function getRegisterCommitment($registro)
 	{
 		$query = RegistroFaseUsuario::query();
-		$query->select('registro_fase_usuario.codigo_registro_fase_usuario', 'registro_fase_usuario.codigo_usuario', 'fase.codigo_evaluacion_emprendimiento', 'nombre_usuario', 'convocatoria.codigo_convocatoria', 'observaciones_registro_fase_usuario',
-			'carta_compormiso_compra.nombre_representante_legal', 'apellidos_representante_legal', 'identificacion_rep_legal', 'carta_compormiso_compra.codigo_ciudad', 'carta_compormiso_compra.cor_codigo_ciudad', 'nit_empresa', 'codigo_carta_compormiso_compra', 'carta_compormiso_compra.codigo_estado', 'identificacion_usuario', 'codigo_clase_emprendimiento'
+		$query->select('registro_fase_usuario.codigo_registro_fase_usuario', 'registro_fase_usuario.codigo_usuario', 'fase.codigo_evaluacion_emprendimiento', DB::raw("COALESCE(carta_compormiso_compra.nombre_empresa, nombre_usuario) as nombre_usuario"), DB::raw("COALESCE(carta_compormiso_compra.nit_empresa, identificacion_usuario) as identificacion_usuario"), 'convocatoria.codigo_convocatoria', 'observaciones_registro_fase_usuario',
+			'carta_compormiso_compra.nombre_representante_legal', 'apellidos_representante_legal', 'identificacion_rep_legal', 'carta_compormiso_compra.codigo_ciudad', 'carta_compormiso_compra.cor_codigo_ciudad', 'nit_empresa', 'codigo_carta_compormiso_compra', 'carta_compormiso_compra.codigo_estado', 'codigo_clase_emprendimiento'
 		);
 		$query->join('core.fase', 'fase.codigo_fase', '=', 'registro_fase_usuario.codigo_fase');
 		$query->join('seguridad.usuario', 'registro_fase_usuario.codigo_usuario', '=', 'usuario.codigo_usuario');
@@ -86,6 +86,8 @@ class CartaCompromisoCompra extends Model
 		$object = new \stdClass();
 		$object->codigo_usuario = TuProyecto::encryptSrcParams([$partcipant->codigo_usuario]);
 		$object->codigo_registro_fase_usuario = TuProyecto::encryptSrcParams([$partcipant->codigo_registro_fase_usuario]);
+		$object->codigo_carta_compormiso = TuProyecto::encryptSrcParams([$partcipant->codigo_carta_compormiso_compra]);
+		$object->codigo_carta_compormiso_compra = $partcipant->codigo_carta_compormiso_compra;
 		$object->nombre_usuario = $partcipant->nombre_usuario;
 		$object->codigo_convocatoria = $partcipant->codigo_convocatoria;
 		$object->nombre_representante_legal = $partcipant->nombre_representante_legal;
@@ -94,7 +96,6 @@ class CartaCompromisoCompra extends Model
 		$object->ciudad_expedicion_id_rep_legal = $partcipant->codigo_ciudad;
 		$object->ciudad_empresa = $partcipant->cor_codigo_ciudad;
 		$object->nit_empresa = $partcipant->nit_empresa;
-		$object->codigo_carta_compormiso_compra = $partcipant->codigo_carta_compormiso_compra;
 		$object->codigo_estado = $partcipant->codigo_estado;
 		$object->identificacion_usuario = $partcipant->identificacion_usuario;
 		$object->codigo_clase_emprendimiento = $partcipant->codigo_clase_emprendimiento;
