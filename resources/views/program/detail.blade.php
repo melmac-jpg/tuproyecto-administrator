@@ -628,14 +628,14 @@
 								<% if( codigo_estado == window._tp.getState['closed']) {  %>
 									<div class="col-md-6 col-md-offset-3 text-center">
 										<h3>Carta de compromiso cerrada.</h3>
-										<!-- a href="<%- window.Misc.urlPlatform('/step/compromiso/' + codigo_carta_compormiso) %>" target="_blank" class="btn btn-primary">Ver carta</a -->
+										<a href="<%- window.Misc.urlPlatform('/step/compromiso/' + codigo_carta_compormiso) %>" target="_blank" class="btn btn-primary">Ver carta</a>
 									</div>
 								<% }else if(codigo_estado != null){ %>
 									<div class="col-md-2">
 										<button type="button" class="btn btn-primary btn-block closed-commitment">Cerrar carta</button>
 									</div>
 									<div class="col-md-2">
-										<!-- a href="<%- window.Misc.urlPlatform('/step/compromiso/' + codigo_carta_compormiso) %>" target="_blank" class="btn btn-primary btn-block">Ver carta</a -->
+										<a href="<%- window.Misc.urlPlatform('/step/compromiso/' + codigo_carta_compormiso) %>" target="_blank" class="btn btn-primary btn-block">Ver carta</a>
 									</div>
 								<% } %>
 							</div>
