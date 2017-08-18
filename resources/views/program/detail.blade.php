@@ -12,7 +12,12 @@
 		            	<h2>Vista <small>convocatoria</small></h2>
 	            		<ul class="nav navbar-right panel_toolbox">
 	                      	<li>
-	                      	<a href="<%= window.Misc.urlFull(Route.route('convocatoria.index'))%>"><i class="fa fa-chevron-left"></i> Atrás</a>
+	                      		<a href="<%= window.Misc.urlFull(Route.route('convocatoria.index'))%>"><i class="fa fa-chevron-left"></i> Atrás</a>
+	                      	</li>
+	                      	<li>
+								<a href="<%= window.Misc.urlFull(Route.route('convocatoria.edit', {convocatoria: codigo_convocatoria}) ) %>" title="Editar convocatoria">
+									<i class="glyphicon glyphicon-pencil"></i> Editar
+								</a>
 	                      	</li>
 	                    </ul>
 		            	<div class="clearfix"></div>
@@ -32,9 +37,9 @@
 									<li>
 										<i class="fa fa-users"></i> Total inscritos <strong> <%- contador_inscritos %></strong>
 									</li>
-										<li class="m-top-xs">
+									<li class="m-top-xs">
 										<i class="fa fa-external-link user-profile-icon"></i>
-										<a href="<%- url_convocatoria %>" target="_blank"><%- nombre_convocatoria %></a>
+										<a class="target-link" href='<%- window.Misc.urlPlatform("convocatoria/"+url_convocatoria) %>' target="_blank"><%- nombre_convocatoria %></a>
 									</li>
 			                 	</ul>
 			            	</div>

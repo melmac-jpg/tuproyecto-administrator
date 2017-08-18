@@ -74,7 +74,7 @@
 											<select type="text" name="codigo_privacidad_contenido" id="codigo_privacidad_contenido" class="form-control" required>
 												<option value="">Seleccione...</option>
 												@foreach ($privacyContent as $value)
-													<option value="{{ $value->codigo_privacidad_contenido }}" {{ (isset($course)) ? ($course->codigo_privacidad_contenido == $value->codigo_privacidad_contenido) ? 'selected' : '' : $value->codigo_privacidad_contenido == $public ? 'selected' : '' }}>{{ $value->nombre_privacidad_contenido }}</option>
+													<option value="{{ $value->id }}" {{ (isset($course)) ? ($course->codigo_privacidad_contenido == $value->id) ? 'selected' : '' : $value->id == $public ? 'selected' : '' }}>{{ $value->text }}</option>
 												@endforeach
 											</select>
 										</div>

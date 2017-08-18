@@ -10,6 +10,7 @@ app || (app = {});
 (function ($, window, document, undefined) {
 
     app.CourseItemView = Backbone.View.extend({
+        tagName: 'li',
         template: _.template( ($('#course-list-tpl').html() || '') ),
         templateConfirm: _.template( ($('#confirm-course-tpl').html() || '') ),
         events: {

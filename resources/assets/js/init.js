@@ -78,6 +78,7 @@ var app = app || {};
         * init select2 plugin
         */
         select2Trigger: function () {
+
 			var _this = this,
 				config = {
 				  '.choice-select' : {language:"es", placeholder:'Seleccione una opción'},
@@ -88,11 +89,14 @@ var app = app || {};
 					language: "es",
 					placeholder:'Seleccione una opción',
 					ajax: {
-						delay: 250,
+                        delay: 250,
+                        // type: "GET",
 						data: function (params) {
-							return {
+                            return {
 								q: params.term,
-								page: params.page
+								page: params.page,
+                                denied:  $(this).data('denied'),
+                                lang:  $(this).data('lang')
 							};
 						},
 						processResults: function (data, params) {

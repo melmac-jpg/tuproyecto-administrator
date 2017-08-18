@@ -37,8 +37,9 @@
 							<div class="col-md-6 col-sm-6 col-xs-12">
 								<label>Estado</label>
 								<select type="text" name="codigo_estado" id="codigo_estado" class="form-control">
-									<option value="{{ $activo }}" >Activo</option>
-									<option value="{{ $inactivo }}">Inactivo</option>
+									@foreach($states as $state)
+										<option value="{{ $state->codigo_estado }}">{{ $state->nombre_estado }}</option>
+									@endforeach
 								</select>
 							</div>
 						</div>
@@ -82,51 +83,48 @@
 						</div>
 					</li>
 				</ul>
-
-				<!-- end articles -->
+				<!-- end courses -->
 			</div>
 		</div>
 	</div>
 
 	<script type="text/template" id="course-list-tpl">
-		<li>
-			<div id="tp_article-left-box">
-				<div class="row">
-					<div class="col-xs-4 col-lg-2">
-						<div class="image-list">
-							<a href="<%= window.Misc.urlFull( Route.route('curso.show', {curso: codigo_curso }) ) %>" class="image-thumb">
-								<img src="<%= imagen_curso %>" alt="img" />
-							</a>
-						</div>
+		<div id="tp_article-left-box">
+			<div class="row">
+				<div class="col-xs-4 col-lg-2">
+					<div class="image-list">
+						<a href="<%= window.Misc.urlFull( Route.route('curso.show', {curso: codigo_curso }) ) %>" class="image-thumb">
+							<img src="<%= imagen_curso %>" alt="img" />
+						</a>
 					</div>
-					<div class="col-xs-8 col-lg-10">
-						<div class="content-item-list">
-							<div class="inner-content-list">
-								<h5 class="title-item-list ellipsis">
-									<a href="<%= window.Misc.urlFull( Route.route('curso.show', {curso: codigo_curso }) ) %>" title="Ver curso"><%- nombre_curso %>
-									</a>
-								</h5>
-								<p class="description-project-item text-justify ellipsis"><%- descripcion_curso %></p>
-							</div>
-							<div class="tp_btn-content-edit pull-right text-right">
-								<a href="<%= window.Misc.urlFull(Route.route('curso.edit', {curso: codigo_curso}) ) %>" title="Editar curso" class="btn btn-primary btn-xs primary">
-									<i class="glyphicon glyphicon-pencil"></i>
+				</div>
+				<div class="col-xs-8 col-lg-10">
+					<div class="content-item-list">
+						<div class="inner-content-list">
+							<h5 class="title-item-list ellipsis">
+								<a href="<%= window.Misc.urlFull( Route.route('curso.show', {curso: codigo_curso }) ) %>" title="Ver curso"><%- nombre_curso %>
 								</a>
-								<% if(codigo_estado == window._tp.getState['active']) { %>
-									<a title="Activar curso" class="btn btn-default btn-xs success"><i class="glyphicon glyphicon-ok"></i>
-									</a>
-								<% }else{ %>
-									<a title="Inactivar curso" class="btn btn-default btn-xs danger"><i class="glyphicon glyphicon-remove"></i>
-									</a>
-								<% } %>
-								<div class="tp_article-list time text-right">
-									<%- moment(fecha_apertura_curso).format("L") %>
-								</div>
+							</h5>
+							<p class="description-project-item text-justify ellipsis"><%- descripcion_curso %></p>
+						</div>
+						<div class="tp_btn-content-edit pull-right text-right">
+							<a href="<%= window.Misc.urlFull(Route.route('curso.edit', {curso: codigo_curso}) ) %>" title="Editar curso" class="btn btn-primary btn-xs primary">
+								<i class="glyphicon glyphicon-pencil"></i>
+							</a>
+							<% if(codigo_estado == window._tp.getState['active']) { %>
+								<a title="Activar curso" class="btn btn-default btn-xs success"><i class="glyphicon glyphicon-ok"></i>
+								</a>
+							<% }else{ %>
+								<a title="Inactivar curso" class="btn btn-default btn-xs danger"><i class="glyphicon glyphicon-remove"></i>
+								</a>
+							<% } %>
+							<div class="tp_article-list time text-right">
+								<%- moment(fecha_apertura_curso).format("L") %>
 							</div>
 						</div>
 					</div>
 				</div>
 			</div>
-		</li>
+		</div>
 	</script>
 @stop

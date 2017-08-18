@@ -33,19 +33,6 @@ app || (app = {});
             if( opts !== undefined && _.isObject(opts.parameters) )
                 this.parameters = _.extend({}, this.parameters, opts.parameters );
 
-
-            var _this = this;
-            this.render = _.wrap(this.render, function(render) {
-
-                _this.trigger('beforeRender');
-
-                render();
-
-                _this.trigger('afterRender');
-
-                return _this;
-            });
-
             // Init attributes
             this.$formModal = this.$('#form-modal-all');
 
@@ -63,18 +50,18 @@ app || (app = {});
         */
         render: function() {
 
-            this.setElement(this.el);
+            var _this = this;
 
             var attributes = {};
 
             // extend attributes confirm window
-            if( this.model instanceof Backbone.Model ) _.extend(attributes, this.model);
+            if( this.model instanceof Backbone.Model ) _.extend(attributes, this.model.toJSON());
 
             // Change modal text and content
             this.$el.find('.modal-title').html('Agregar fase');
-            this.$el.find('.content-modal').html(this.parameters.template(this.model.toJSON()));
+            this.$el.find('.content-modal').html( this.parameters.template(attributes) );
 
-            this.$el.modal("show");
+            this.$el.modal("show").removeAttr('tabindex');
             this.ready();
 
             // render editor
@@ -192,9 +179,9 @@ app || (app = {});
                     if( resp.success !== undefined ){
                         if( resp.success ){
                             window.Misc.showAlertBox( confCrop );
-
                         }else{
                             window.Misc.showAlertBox( confCrop );
+
                         }
                     }
                 }

@@ -67,7 +67,6 @@ app || (app = {});
             this.programPhasesWindow.render();
         },
 
-
         /*
         * Modal Confirm
         */

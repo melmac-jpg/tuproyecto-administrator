@@ -114,7 +114,8 @@ app || (app = {});
                     value: this.model.get('descripcion_contenido_curso'),
                     nameField: "descripcion_contenido_curso",
                     column: "col-md-12",
-                    previewHide: true
+                    previewHide: true,
+                    textHeight: 350
                 }, null), document.getElementById('course-content-project-editor'));
             }
 

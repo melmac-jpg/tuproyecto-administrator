@@ -19,7 +19,27 @@ class PrivacidadContenidoController extends Controller
     public function index(Request $request)
     {
         if($request->ajax()){
-			return PrivacidadContenido::getContentPrivacy();
+			$denied = [];
+			$allowed = [];
+			$filter = $lang = '';
+
+			if($request->has('q')) {
+				$filter = $request->q;
+			}
+
+			if($request->has('lang')) {
+				$lang = $request->lang;
+			}
+
+			if($request->has('denied')) {
+				$denied = explode('|', $request->denied);
+			}
+
+			if($request->has('id')) {
+				$allowed = [$request->id];
+			}
+
+			return PrivacidadContenido::getContentPrivacy($denied, $allowed, $filter, $lang);
 		}
     }
 

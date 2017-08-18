@@ -19,8 +19,9 @@
 								<label>Tipo</label>
 								<select type="text" name="tipo_convocatoria" id="tipo_convocatoria" class="form-control">
 									<option value="">Seleccione...</option>
-									<option value="{{ $internal }}">Interno</option>
-									<option value="{{ $external }}">Externo</option>
+									@foreach($types as $key => $type)
+										<option value="{{ $key }}">{{ $type }}</option>
+									@endforeach
 								</select>
 							</div>
 							<div class="col-md-6 col-sm-6 col-xs-12">
@@ -28,15 +29,16 @@
 								<select type="text" name="privacidad_contenido" id="privacidad_contenido" class="form-control">
 									<option value="">Seleccione...</option>
 									@foreach ($privacyContent as $value)
-										<option value="{{ $value->codigo_privacidad_contenido }}">{{ $value->nombre_privacidad_contenido }}</option>
+										<option value="{{ $value->id }}">{{ $value->text }}</option>
 									@endforeach
 								</select>
 							</div>
 							<div class="col-md-6 col-sm-6 col-xs-12">
 								<label>Estado</label>
 								<select type="text" name="codigo_estado" id="codigo_estado" class="form-control">
-									<option value="{{ $activo }}">Activo</option>
-									<option value="{{ $inactivo }}">Inactivo</option>
+									@foreach($states as $state)
+										<option value="{{ $state->codigo_estado }}">{{ $state->nombre_estado }}</option>
+									@endforeach
 								</select>
 							</div>
 						</div>
