@@ -109,7 +109,7 @@ app || (app = {});
                 }
             });
             this.assignmentListView.render();
-            this.assignmentList.fetch({reset:true});
+            this.assignmentList.fetch({ data: {'codigo_registro_fase': this.parameters['codigo_registro_fase']}, reset:true });
         },
 
         /**
