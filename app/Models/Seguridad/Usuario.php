@@ -77,7 +77,9 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 	{
 		return Usuario::select(
 				DB::raw("(usuario.nombre_usuario || ' ' || persona.primer_apellido_persona || ' ' || persona.segundo_apellido_persona) as user_fullname"),
-				'usuario.codigo_usuario'
+				'usuario.codigo_usuario', 'usuario.codigo_usuario', 'usuario.correo_electronico', 'telefono_usuario', 'direccion_usuario', 'movil_usuario',
+				'usuario.nickname_usuario', 'persona.genero_persona',
+				'usuario.fecha_nacimiento_usuario', 'usuario.imagen_usuario', 'usuario.profesion_usuario'
 			)
 			->join('core.persona','usuario.codigo_usuario','=','persona.codigo_usuario')
 			->where('usuario.codigo_usuario', '=', $user_code)
@@ -95,7 +97,7 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 	{
 		$query =  Usuario::query();
 		$query->select(
-			'usuario.correo_electronico', 'telefono_usuario', 'direccion_usuario', 'movil_usuario',
+			'usuario.codigo_usuario', 'usuario.correo_electronico', 'telefono_usuario', 'direccion_usuario', 'movil_usuario',
 			'usuario.nickname_usuario', 'persona.genero_persona',
 			'usuario.fecha_nacimiento_usuario', DB::raw('initcap(nombre_ciudad) as nombre_ciudad'), DB::raw('initcap(distrito_ciudad) nombre_departamento') ,
 			DB::raw("(usuario.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '')) as nombre_usuario"),

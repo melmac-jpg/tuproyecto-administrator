@@ -38,6 +38,7 @@ var app = app || {};
 			this.configCollapse();
 			this.configNestable();
 			this.spinnerTrigger();
+			this.multiselectTrigger();
         },
 
         /**
@@ -453,6 +454,107 @@ var app = app || {};
         */
         configNestable: function () {
             $('.dd').nestable();
+        },
+
+        multiselectTrigger: function () {
+
+            var setPostXhr = function (toUrl, sendData) {
+                toUrl || (toUrl = '');
+                sendData || (sendData = {});
+                console.log(sendData);
+
+                return $.post(toUrl, {data: sendData})
+                        .done(function (data) {
+                            console.log('data::', data);
+                            // response success or error
+                            var type = data.success ? 'success' : 'alert',
+                                txt = data.success ?
+                                    (data.message !== undefined ? data.message : '...')
+                                    : data.errors;
+
+                            if( _.isObject( data.errors ) ){
+
+                                var listError = '<ul>';
+
+                                $.each(data.errors, function(field, item) {
+                                     listError += '<li>'+ item[0] +'</li>';
+                                });
+                                listError += '</ul>';
+
+                                txt = listError;
+                            }
+                            //complete proccess
+                            if( data.success !== undefined ){
+                                if( data.success ){
+                                    new PNotify({
+                                        title: 'Estado...',
+                                        text:  txt,
+                                        type: 'success',
+                                        addclass: "stack-custom2"
+
+                                    });
+                                }else{
+                                   new PNotify({
+                                        title: 'Error!',
+                                        text: txt
+                                    });
+                                }
+                            }
+                        });
+            }
+
+            var toUrl = $('#my-select').data('url'),
+                sendData = {};
+
+            var config = {
+                '.keepOrder' : {
+                    keepOrder: true,
+                    afterSelect: function(values){
+                        sendData.option_id = values;
+                        sendData.data_id = $('#my-select').data('id');
+                        setPostXhr(toUrl, sendData);
+                    },
+                    afterDeselect: function(values){
+                        console.log("Deselect value: ",values);
+                    }
+                },
+                '.selectableOptgroup' : {
+                    selectableOptgroup: true
+                }
+            };
+
+            for (var selector in config) {
+				$(selector).each(function(index, el) {
+                    var $el = $(el);
+                    if( $el.data('multiSelect') === undefined ){
+                        $el.multiSelect(config[selector]);
+                        // var param = $('#my-select').data('param');
+                        // var toURL = $('#my-select').data('initial-value-url');
+                        //
+                        // if(selector == '.keepOrder'){
+                        //     $.get(toURL, {data: param}, function(data){
+                        //         $.each(data, function(index, value){
+                        //             console.log(value);
+                        //             $('#my-select').find('ul .ms-selection').append('<li class="ms-elem-selection ms-selected" id="'+value.id+'"><span>'+value.title+'</span></li>');
+                        //         })
+                        //     });
+                        // }
+                    }
+
+                });
+            }
+
+            // $('#my-select').multiSelect({
+            //     afterSelect: function(values){
+            //         console.log(values);
+            //         $.post()
+            //     },
+            //
+            //     afterDeselect: function(values){
+            //         alert("Deselect value: "+values);
+            //     },
+            //
+            // });
         },
 
         /**

@@ -22,14 +22,15 @@
 							<div class="col-md-3 col-sm-12 col-xs-12 form-group">
 								<label>Estado</label>
 								<select type="text" name="codigo_estado" id="codigo_estado" class="form-control">
-									<option value="{{ $activo }}">Activo</option>
-									<option value="{{ $inactivo }}">Inactivo</option>
+									@foreach ($states as $state)
+										<option value="{{ $state->codigo_estado }}">{{ $state->nombre_estado }}</option>
+									@endforeach
 								</select>
 							</div>
 							<div class="col-md-7 col-md-offset-5 ">
-								<button type="button" class="btn btn-default btn-search btn-sm"> Buscar</button>
-								<button type="button" class="btn btn-default btn-clear btn-sm"> Limpiar</button>
-								<button type="button" class="btn btn-success btn-create btn-sm"> Crear</button>
+								<button type="button" class="btn btn-default btn-search"> Buscar</button>
+								<button type="button" class="btn btn-default btn-clear"> Limpiar</button>
+								<a href="{{ route('rol.create') }}" class="btn btn-success btn-create">Crear</a>
 							</div>
 						</div>
 						{!! Form::close() !!}

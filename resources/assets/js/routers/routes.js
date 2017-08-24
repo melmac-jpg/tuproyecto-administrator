@@ -37,7 +37,10 @@ app || (app = {});
             'marketplace/asignaciones(/)': 'getMarketplaceAssignmentsMain',
             'marketplace/asignaciones/:assignment': 'getMarketplaceAssignment',
             'usuario(/)' : 'getUserMain',
-            'rol(/)' : 'getRoleMain'
+            'usuario/:usuario': 'getUserDetail',
+            'rol(/)' : 'getRoleMain',
+            'rol/create': 'getRoleCreate',
+            'rol/:rol/edit': 'getRoleEdit',
         },
 
         /**
@@ -46,6 +49,9 @@ app || (app = {});
         initialize : function ( opts ){
             // Initialize resources
             this.globalView = new app.GlobalView();
+
+            // Roles user Resources
+            this.rolesUserList = new app.RolesUserList();
 
             // Program Resources
             this.programList = new app.ProgramList();
@@ -406,7 +412,6 @@ app || (app = {});
                 }
             });
 
-
             this.courseCreateEditView.render();
         },
 
@@ -573,6 +578,26 @@ app || (app = {});
         },
 
         /**
+        * show view list roles user
+        * @param String show
+        */
+        getUserDetail: function (user) {
+            if ( this.userDetailView instanceof Backbone.View ){
+                this.userDetailView.stopListening();
+                this.userDetailView.undelegateEvents();
+            }
+
+            this.userDetailView = new app.UserDetailView({
+                collection: this.rolesUserList,
+                parameters: {
+                    userCode: user
+                }
+            });
+
+            this.rolesUserList.fetch( {data: {user: user}, reset:true} );
+        },
+
+        /**
          * get Role
          */
         getRoleMain: function(){
@@ -585,6 +610,46 @@ app || (app = {});
 
             // Render list role
             this.roleListView.render();
+        },
+
+        /**
+        * role create
+        */
+        getRoleCreate : function() {
+            this.roleModel = new app.RoleModel();
+
+            // Render create view role
+            this.roleCreateEditView = new app.RoleCreateEditView({
+                model: this.roleModel,
+                parameters: {
+                    id: ''
+                }
+            });
+
+            this.roleCreateEditView.render();
+        },
+
+        /**
+        * role edit
+        */
+        getRoleEdit: function(role){
+            this.roleModel = new app.RoleModel();
+            this.roleModel.set( {'id': role}, {'silent':true} );
+
+            // Collection permissions
+            // this.roleThemesList.fetch( {data: {role: role}} );
+
+            // Render list role
+            this.roleCreateEditView = new app.RoleCreateEditView({
+                model: this.roleModel,
+                // collection: this.roleThemesList,
+                parameters: {
+                    id: role
+                }
+            });
+
+
+            this.roleCreateEditView.render();
         },
 
         /**

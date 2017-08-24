@@ -12,18 +12,21 @@
 				<div class="well">
 					{!! Form::open(array('route' => null,'id' => 'form-vouchers-detail-filter', 'class' =>'form-horizontal')) !!}
 						<div class="row">
-							<div class="col-md-3 col-sm-12 col-xs-12 form-group">
+							<div class="col-md-3 col-md-offset-3 col-sm-12 col-xs-12">
 								<label>Correo</label>
 								<input type="email" name="correo_electronico" id="correo_electronico" class="form-control">
 							</div>
-							<div class="col-md-3 col-sm-12 col-xs-12 form-group">
+							<div class="col-md-3 col-sm-12 col-xs-12">
 								<label>Emprendimiento</label>
 								<input type="text" id="emprendimiento" name="emprendimiento" class="form-control">
 							</div>
 						</div>
-						<div class="col-md-7 col-md-offset-5">
-							<button type="submit" class="btn btn-default btn-search">Buscar</button>
-							<button type="button" class="btn btn-default btn-clear">Limpiar</button>
+						<br>
+						<div class="row">
+							<div class="col-md-4 col-md-offset-4 text-center">
+								<button type="submit" class="btn btn-default btn-search">Buscar</button>
+								<button type="button" class="btn btn-default btn-clear">Limpiar</button>
+							</div>
 						</div>
 					{!! Form::close() !!}
 				</div>

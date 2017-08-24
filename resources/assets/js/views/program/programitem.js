@@ -64,7 +64,7 @@ app || (app = {});
                     template: this.templateConfirm,
                     titleConfirm: "Confirmación",
                     onConfirm: function () {
-                        this.model.save(data, {wait: true,
+                        this.model.save(data, {wait: true, patch: true,
                             success: function (model, resp) {
                                 // complete proccess
                                 window.Misc.removeSpinner({

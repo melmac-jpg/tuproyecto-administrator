@@ -57,7 +57,11 @@ class UsuarioController extends Controller
      */
     public function show($id)
     {
-        //
+		$user = Usuario::getPersonByUser($id);
+		if(!$user instanceof Usuario){
+			abort(404);
+		}
+        return view('users.detail', compact('user'));
     }
 
     /**

@@ -41,9 +41,10 @@ Route::group(['middleware' => 'auth'], function()
 	*/
 	Route::group(['prefix' => 'usuario'], function() {
 		Route::get('exportar/excel', ['as' => 'usuario.exportar.excel', 'uses' => 'UsuarioController@excel']);
+		Route::resource('rol', 'RolUsuarioController', ['only' => ['index', 'store', 'update']]);
 	});
 
-	Route::resource('usuario', 'UsuarioController');
+	Route::resource('usuario', 'UsuarioController', ['only' => ['index','show']]);
 
 	/*
 	| Roles

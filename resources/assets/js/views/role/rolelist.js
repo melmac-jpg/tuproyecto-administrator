@@ -13,9 +13,12 @@ app || (app = {});
 
         el: '#role-content',
         template: _.template( ($('#role-list-tpl').html() || '') ),
+        templateConfirm: _.template( ($('#confirm-role-tpl').html() || '') ),
         events: {
             'click .btn-search': 'search',
             'click .btn-clear': 'clear',
+            'click .success': 'onModalConfirm',
+            'click .danger': 'onModalConfirm'
         },
         parameters: {
             dataFilter: {}
@@ -43,7 +46,7 @@ app || (app = {});
             // Initialize attributes
             this.$roleListSearchTable   = this.$('#role-list-search-table');
             this.$searchNombre          = this.$('#title');
-            this.$searchDescription     = this.$('#descripcion');
+            this.$searchState           = this.$('#codigo_estado');
             this.$formFilters           = this.$('#form-role-filter');
 
             // overwrite model id attribute
@@ -67,7 +70,7 @@ app || (app = {});
                     url: window.Misc.urlFull( Route.route('rol.index') ),
                     data: function( data ) {
                         data.title   = _this.$searchNombre.val();
-                        data.description   = _this.$searchDescription.val();
+                        data.codigo_estado  = _this.$searchState.val();
                     },
                 },
                 columns: [
@@ -75,7 +78,7 @@ app || (app = {});
                     { data: 'description',  name: 'description' },
                 ],
                 order: [
-                    [ 1, 'asc' ]
+                    [ 0, 'asc' ]
                 ],
                 columnDefs: [
                     {
@@ -83,16 +86,26 @@ app || (app = {});
                         width: '5%',
                         orderable: false,
                         render: function ( data, type, full, row ) {
-                            // if( full.codigo_estado == window._tp.getState['active'] ) {
                             return '<a href="'+ window.Misc.urlFull(Route.route('rol.edit', {rol: full.id}) ) +'" title="Editar rol" class="btn btn-default btn-xs primary"><i class="glyphicon glyphicon-pencil blue"></i></a>'+
-                                '<a href="'+ window.Misc.urlFull(Route.route('rol.edit', {rol: full.id}) ) +'" title="Editar rol" class="btn btn-default btn-xs success"><i class="glyphicon glyphicon-ok green"></i></a>';
-                            // }
+                                '<a title="Activar rol" data-id="'+ full.id +'" class="btn btn-default btn-xs success"><i class="glyphicon glyphicon-ok green"></i></a>';
                         }
                     }
                 ],
                 fnRowCallback: function( row, data ) {
+                    if ( data.codigo_estado == window._tp.getState['inactive'] ) {
+                        $(row).find('.green').attr( "class", "glyphicon glyphicon-remove red" );
+                    }if(data.codigo_estado == window._tp.getState['active']){
+                        $(row).find('.red').attr( "class", "glyphicon glyphicon-ok geen" );
+                    }
                 }
             });
+        },
+
+        /**
+        * Load spinner on the request
+        */
+        loadSpinner: function () {
+             window.Misc.setSpinner( this.$gridSearchTable );
         },
 
         search: function(e) {
@@ -104,9 +117,81 @@ app || (app = {});
             e.preventDefault();
 
             this.$searchNombre.val('');
-            this.$searchDescription.val('');
+            // this.$searchState.val('');
 
             this.roleListSearchTable.ajax.reload();
+        },
+
+        // Modal confirm
+        onModalConfirm: function (e) {
+            e.preventDefault();
+            this.roleModel = new app.RoleModel();
+            this.listenToOnce( this.roleModel, 'request', this.loadSpinner );
+
+            var _this = this,
+                data = {
+                    'id': $(e.currentTarget).data('id'),
+                    'change_state': true
+                };
+
+            if( this.acceptConfirm instanceof Backbone.View ) {
+                this.acceptConfirm.stopListening();
+                this.acceptConfirm.undelegateEvents();
+            }
+
+            this.acceptConfirm = new app.ConfirmWindow({
+                parameters: {
+                    template: this.templateConfirm,
+                    titleConfirm: "Confirmación",
+                    onConfirm: function () {
+                        _this.roleModel.save(data, {wait: true, patch: true,
+                            success: function (model, resp) {
+                                // complete proccess
+                                window.Misc.removeSpinner({
+                                    'wrap': _this.$el,
+                                    'direct': false
+                                });
+
+                                // response success or error
+                                var type = resp.success ? 'success' : 'alert',
+                                    text = resp.success ?
+                                        (resp.message !== undefined ? resp.message : '...')
+                                        : resp.errors;
+
+                                if( _.isObject( resp.errors ) ){
+
+                                    var listError = '<ul>';
+
+                                    $.each(resp.errors, function(field, item) {
+                                         listError += '<li>'+ item[0] +'</li>';
+                                    });
+                                    listError += '</ul>';
+
+                                    text = listError;
+                                }
+
+                                var config = {
+                                    'text': text,
+                                    'type': type
+                                }
+                                confCrop =  $.extend({}, _this.configAlert, config);
+
+                                //complete proccess
+                                if( resp.success !== undefined ){
+                                    if( resp.success ){
+                                        window.Misc.showAlertBox( confCrop );
+                                        _this.roleListSearchTable.ajax.reload( null, false );
+                                    }else{
+                                        window.Misc.showAlertBox( confCrop );
+                                    }
+                                }
+                            }
+                        });
+                    }
+                }
+            });
+
+            this.acceptConfirm.render();
         }
     });
 

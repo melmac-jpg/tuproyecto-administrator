@@ -13090,6 +13090,9 @@ input.parsley-success, select.parsley-success, textarea.parsley-success {
   background: #ddd !important;
   border-color: #ddd !important; }
 
+.ms-container {
+  width: 100%; }
+
 .nav-md .navbar, .nav-sm .navbar {
   background: #EDEDED; }
 

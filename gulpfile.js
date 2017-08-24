@@ -55,6 +55,7 @@ elixir(function(mix) {
 			'../libs/jcrop/css/jquery.Jcrop.css',
 			'../libs/image-uploader-crop/src/image-uploader-crop.css',
 			'../libs/flexboxgrid/dist/flexboxgrid.css',
+			'../libs/multiselect/css/multi-select.css',
 			paths.modules + 'codemirror/lib/codemirror.css',
 			paths.modules + 'codemirror/theme/mdn-like.css',
 			paths.modules + 'codemirror/addon/hint/show-hint.css',
@@ -112,6 +113,7 @@ elixir(function(mix) {
 			'../libs/image-uploader-crop/src/image-uploader-crop.js',
 			'../libs/jQuery.dotdotdot/src/jquery.dotdotdot.js',
 			'../libs/nestable/jquery.nestable.js',
+			'../libs/multiselect/js/jquery.multi-select.js',
 			paths.modules + 'codemirror/lib/codemirror.js',
 			paths.modules + 'codemirror/addon/hint/show-hint.js',
 			paths.modules + 'codemirror/addon/hint/xml-hint.js',
@@ -165,5 +167,10 @@ elixir(function(mix) {
 		mix.copy('resources/assets/libs/fine-uploader/dist/loading.gif', 'public/img/loading.gif');
 		mix.copy('resources/assets/libs/fine-uploader/dist/processing.gif', 'public/img/processing.gif');
 		mix.copy('resources/assets/libs/fine-uploader/dist/edit.gif', 'public/build/css/edit.gif');
+
+		// copy jcrop image
 		mix.copy('resources/assets/libs/jcrop/css/Jcrop.gif', 'public/build/css/Jcrop.gif');
+
+		// copy multiselect image
+		mix.copy('resources/assets/libs/multiselect/img/switch.png', 'public/build/img/switch.png');
 });

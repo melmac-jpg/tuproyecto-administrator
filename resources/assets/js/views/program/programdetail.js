@@ -443,7 +443,6 @@ app || (app = {});
             }
 
             this.acceptConfirm = new app.ConfirmWindow({
-                // model: this.model,
                 parameters: {
                     template: this.templateConfirm(this.model.toJSON()) ,
                     titleConfirm: "Confirmación",

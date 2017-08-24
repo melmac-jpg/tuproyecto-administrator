@@ -1,0 +1,41 @@
+<?php
+
+namespace App\Models\Seguridad;
+
+use DB;
+
+use App\Models\Seguridad\Rol;
+
+use Illuminate\Database\Eloquent\Model;
+
+class RolUsuario extends Model
+{
+	/**
+	 * The database table used by the model.
+	 *
+	 * @var string
+	 */
+	protected $table = 'seguridad.rol_usuario';
+
+	public $incrementing = false;
+
+	public $timestamps = false;
+
+	public static function getRolesByUser($codigo_usuario)
+	{
+		$query = Rol::query();
+		$query->select('rol.id', 'rol.title', 'rol.description', DB::raw("(CASE rol_usuario.role_id WHEN rol_usuario.role_id THEN true ELSE false END) as comparator"));
+		$query->join('seguridad.rol_institucion', 'rol.id', '=', 'rol_institucion.role_id');
+
+		$query->leftJoin('seguridad.rol_usuario', function($join) use($codigo_usuario) {
+			$join->on('rol.id', '=', 'rol_usuario.role_id')
+				->on('rol_usuario.codigo_institucion', '=', 'rol_institucion.codigo_institucion')
+				->where('rol_usuario.user_id', '=', $codigo_usuario);
+		});
+
+		$query->where('rol_institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
+		$query->orderby('rol.title', 'asc');
+		return $query->get();
+
+	}
+}

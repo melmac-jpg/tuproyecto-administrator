@@ -42,11 +42,6 @@
 											<input type="text" name="nombre_convocatoria" id="nombre_convocatoria" class="form-control" value="{{ isset($program) ? $program->nombre_convocatoria : '' }}" required>
 										</div>
 										<div class="col-md-4 col-sm-4 col-xs-12">
-											<label>Fecha cierre</label>
-											<input type="text" name="fecha_cierre_convocatoria" id="fecha_cierre_convocatoria" class="form-control datepicker"  data-inputmask="'mask':'9999-99-99'" value="{{ isset($program) ? $program->fecha_cierre_convocatoria : '' }}" required>
-
-										</div>
-										<div class="col-md-4 col-sm-4 col-xs-12">
 											<label>Orientación</label>
 											<select name="codigo_orientacion_convocatoria" id="codigo_orientacion_convocatoria" class="form-control" required>
 												<option value="">Seleccione...</option>
@@ -55,30 +50,42 @@
 												@endforeach
 											</select>
 										</div>
-									</div>
-									<div class="row">
 										<div class="col-md-4 col-sm-4 col-xs-12">
 											<label>Categoría</label>
 											<select name="codigo_cat_proceso_insti" id="codigo_cat_proceso_insti" class="form-control">
 												<option value="">Seleccione...</option>
 												@foreach ($processCategory as $value)
 													<option value="{{ $value->codigo_cat_proceso_insti }}" {{ isset($program) ? $value->codigo_cat_proceso_insti == $program->codigo_cat_proceso_insti ? 'selected' : ''
-													 : '' }} >{{ $value->nombre_categoria_proceso }}</option>
-												@endforeach
-											</select>
+														: '' }} >{{ $value->nombre_categoria_proceso }}</option>
+													@endforeach
+												</select>
 										</div>
+									</div>
+									<div class="row">
 										<div class="col-md-4 col-sm-4 col-xs-12">
 											<label>Privacidad</label>
 											<select name="codigo_privacidad_contenido" id="codigo_privacidad_contenido" class="form-control">
 												<option value="">Seleccione...</option>
 												@foreach ($privacyContent as $value)
-													<option value="{{ $value->id }}" {{ isset($program) ?  $value->id == $program->codigo_privacidad_contenido ? :  'selected' : $value->id == App\Models\Core\PrivacidadContenido::getPrivacy('public') ? 'selected' : '' }}>{{ $value->text }}</option>
+													<option value="{{ $value->id }}" {{ isset($program) ?  $program->codigo_privacidad_contenido == $value->id ? 'selected' :  '' : $value->id == App\Models\Core\PrivacidadContenido::getPrivacy('public') ? 'selected' : '' }}>{{ $value->text }}</option>
 												@endforeach
 											</select>
 										</div>
 										<div class="col-md-4 col-sm-4 col-xs-12">
 											<label>Texto botón </label><small> por defecto 'participa'</small>
 											<input type="text" name="texto_boton" id="texto_boton" class="form-control"  value="{{ isset($program) ? $program->texto_boton : '' }}" >
+										</div>
+										<div class="col-md-2 col-sm-4 col-xs-12">
+											<br>
+											<div class="checkbox-inline">
+												<label class="checkbox-inline">
+													<input type="checkbox" name="permanente_convocatoria" {{ isset($program) ? $program->permanente_convocatoria ? 'checked' : '' : '' }} class="flat"> <strong>Convocatoria Permanente</strong>
+												</label>
+											</div>
+										</div>
+										<div class="col-md-2 col-sm-4 col-xs-12">
+											<label>Fecha cierre</label>
+											<input type="text" name="fecha_cierre_convocatoria" id="fecha_cierre_convocatoria" class="form-control datepicker"  data-inputmask="'mask':'9999-99-99'" value="{{ isset($program) ? $program->fecha_cierre_convocatoria : '' }}" required>
 										</div>
 									</div>
 									<div class="row">
@@ -99,21 +106,12 @@
 											<div id="survey-program">
 												{{-- Render select template id="survey-program-tpl" --}}
 											</div>
-										</div>
-										<div class="col-md-4 col-sm-4 col-xs-12">
 											<div id="url-external-program">
 												{{-- Render input template id="url-external-program-tpl" --}}
 											</div>
 										</div>
-									</div>
-									<br>
-									<div class="row">
-										<div class="col-md-12 col-sm-12 col-xs-12">
-											<div class="checkbox-inline">
-												<label class="checkbox-inline">
-													<input type="checkbox" name="permanente_convocatoria" {{ isset($program) ? $program->permanente_convocatoria ? 'checked' : '' : '' }} class="flat"> <strong>Convocatoria Permanente</strong>
-												</label>
-											</div>
+										<div class="col-md-4 col-sm-4 col-xs-12">
+											<br>
 											<div class="checkbox-inline">
 												<label class="checkbox-inline">
 													<input type="checkbox" name="visualizacion_usuario" class="flat" {{ isset($program) ? $program->visualizacion_usuario ? 'checked' : '' : 'checked' }}> <strong>Visualización usuario</strong>
@@ -123,10 +121,9 @@
 												<label class="checkbox-inline">
 													<input type="checkbox" name="evaluacion_convocatoria" class="flat" {{ isset($program) ? $program->evaluacion_convocatoria ? 'checked' : '' : '' }}> <strong>Evaluación convocatoria</strong>
 												</label>
-				                            </div>
+											</div>
 										</div>
 									</div>
-									<br>
 									<div class="row">
 										<div class="col-md-12 col-xs-12">
 											<label>Resumen</label>

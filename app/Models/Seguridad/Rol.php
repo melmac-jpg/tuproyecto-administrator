@@ -2,19 +2,39 @@
 
 namespace App\Models\Seguridad;
 
-use Input;
+use Validator, Input;
 
 use Zizaco\Entrust\EntrustRole;
 
 class Rol extends EntrustRole
 {
+	public $timestamps = false;
+
+	/**
+	* Valid create content.
+	*/
+	public function isValid($data)
+	{
+		$rules = [
+			'title'			=> 'required',
+			'description'	=> 'required|max:200'
+		];
+
+		$validator = Validator::make($data, $rules);
+		if ($validator->passes()) {
+			return true;
+		}
+		$this->errors = $validator->errors();
+		return false;
+	}
+
 	public static function getRoles()
 	{
 		$query = Rol::query();
-		$query->select('title', 'description', 'rol_institucion.codigo_estado');
+		$query->select('id', 'title', 'description', 'rol_institucion.codigo_estado');
 		$query->join('seguridad.rol_institucion', function($join){
 			$join->on('rol.id', '=', 'rol_institucion.role_id')
-				->where('rol_institucion.codigo_rol_institucion', '=', session('institution')->codigo_institucion);
+				->where('rol_institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
 		});
 
 		if(Input::has('title')){
@@ -22,10 +42,21 @@ class Rol extends EntrustRole
 		}
 
 		if(Input::has('codigo_estado')){
-			return 'entra';
-			$query->where("codigo_estado", Input::get('codigo_estado'));
+			$query->where("rol_institucion.codigo_estado", Input::get('codigo_estado'));
 		}
 
+		$query->orderby('title', 'asc');
+
+		return $query->get();
+	}
+
+	public static function getRolesByUser($codigo_usuario)
+	{
+		$query = Rol::query();
+		$query->select('id', 'title', 'description');
+		$query->join('seguridad.rol_usuario', 'rol.id', '=', 'rol_usuario.role_id');
+		$query->where('rol_usuario.user_id', $codigo_usuario);
+		$query->where('rol_usuario.codigo_institucion', '=', session('institution')->codigo_institucion);
 		return $query->get();
 	}
 
