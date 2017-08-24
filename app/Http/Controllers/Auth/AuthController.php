@@ -71,7 +71,7 @@ class AuthController extends Controller
                 ->whereRaw("trim(lower(correo_electronico)) != ''")->whereNotNull('correo_electronico')->first();
             if($user instanceof Usuario) {
             	// Ability login admin
-            	if( $user->ability('admin', 'login-admin') ) {
+            	if( $user->ability('admin,super-admin', 'login-admin') ) {
                     if (Auth::attempt($credentials, $request->has('remember'))) {
                         return $this->handleUserWasAuthenticated($request, $throttles);
                     }
