@@ -77,28 +77,14 @@
 	<script type="text/template" id="transactions-list-tpl">
    		<div class="row">
             <div class="col-xs-12">
-				@if(!empty($totals))
+				@if(isset($statistics) && is_array($statistics) && count($statistics) > 0)
 					<div class="row tile_count">
-						<div class="col-lg-3 col-md-4 col-sm-6 col-xs-12 tile_stats_count">
-							<span class="count_top"><i class="fa fa-dollar"></i> Presupuesto total asignado</span>
-							<div class="count green"><i class="fa fa-dollar"></i>{{ number_format( $totals->valor_voucher ) }}</div>
-						</div>
-						<div class="col-lg-3 col-md-4 col-sm-6 col-xs-12 tile_stats_count">
-							<span class="count_top"><i class="fa fa-key"></i> Total llaves de acceso que se han entregado</span>
-							<div class="count green"><i class="fa fa-dollar"></i>{{ number_format( $totals->llave_acceso_entregada ) }}</div>
-						</div>
-						<div class="col-lg-2 col-md-4 col-sm-6 col-xs-12 tile_stats_count">
-							<span class="count_top"><i class="fa fa-shopping-cart"></i> Total compras que se han realizado</span>
-							<div class="count green"><i class="fa fa-dollar"></i>{{ number_format( $totals->valor_total_compra ) }}</div>
-						</div>
-						<div class="col-lg-2 col-md-4 col-sm-6 col-xs-12 tile_stats_count">
-							<span class="count_top"><i class="fa fa-user"></i> Total desembolsado</span>
-							<div class="count green"><i class="fa fa-dollar"></i>0</div>
-						</div>
-						<div class="col-lg-2 col-md-4 col-sm-6 col-xs-12 tile_stats_count">
-							<span class="count_top"><i class="fa fa-user"></i> Total desembolsado</span>
-							<div class="count green"><i class="fa fa-dollar"></i>0</div>
-						</div>
+						@foreach($statistics as $item)
+							<div class="col-lg-3 col-md-3 col-sm-6 col-xs-12 tile_stats_count">
+								<span class="count_top"><i class="{{ $item->icon }}"></i> {{ $item->title }}</span>
+								<div class="count green"><i class="fa fa-dollar"></i> {{ $item->value }}</div>
+							</div>
+						@endforeach
 					</div>
 				@endif
                 <div class="x_panel">

@@ -11,7 +11,9 @@ use Excel;
 
 use DB, Lang, App, Log, SendEmail, Response, Input;
 
-use App\Models\Core\Compra, App\Models\Core\Estado, App\Models\Seguridad\Usuario, App\Models\Core\Voucher;
+use App\Models\Core\Compra, App\Models\Core\Estado, App\Models\Seguridad\Usuario, App\Models\Core\Voucher, App\Models\Param\Institucion;
+
+use Custom\Innpulsa;
 
 class CompraController extends Controller
 {
@@ -26,8 +28,17 @@ class CompraController extends Controller
             return Compra::getDataPurchases();
 		}
 
-		$totals = Voucher::getTotalAllocatedBudgetPurchase(Voucher::getTotalAllocatedBudget(), Compra::getPurchaseTotal());
-		return view('marketplace.main', compact('totals'));
+		$statistics = [];
+		switch (session('institution')->codigo_institucion) {
+			case Institucion::institution('innpulsa');
+				$statistics = Innpulsa::getStatisticsMarketplace();
+			break;
+
+			default:
+				$statistics = [];
+			break;
+		}
+		return view('marketplace.main', compact('statistics'));
     }
 
     /**

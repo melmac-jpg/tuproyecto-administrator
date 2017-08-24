@@ -31,9 +31,7 @@ class EntrustAbility
 	 */
 	public function handle($request, Closure $next, $roles, $permissions, $validateAll = false)
 	{
-		// dd($roles, $permissions, $validateAll, $request->segment(1), $request->segment(2), $request->segment(3));
-
-        if ($this->auth->guest() || !$request->user()->ability(explode('|', $roles), explode('|', $permissions), array('validate_all' => $validateAll, 'module' => $request->segment(1)))) {
+        if ($this->auth->guest() || !$request->user()->ability(explode('|', $roles), explode('|', $permissions), array('validate_all' => $validateAll, 'module' => $request->path()))) {
 			abort(403);
 		}
 

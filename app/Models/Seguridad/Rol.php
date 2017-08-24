@@ -2,7 +2,7 @@
 
 namespace App\Models\Seguridad;
 
-use Input;
+use Input, Cache;
 
 use Zizaco\Entrust\EntrustRole;
 
@@ -28,6 +28,16 @@ class Rol extends EntrustRole
 
 		return $query->get();
 	}
+
+    //Big block of caching functionality.
+    public function cachedPermissions($module = null)
+    {
+        $rolePrimaryKey = $this->primaryKey;
+        $cacheKey = "entrust_permissions_for_role_{$this->$rolePrimaryKey}_{$module}";
+        return Cache::tags(config('entrust.permission_role_table'))->remember($cacheKey, config('cache.ttl'), function () use($module) {
+            return $this->perms()->join('seguridad.modulo', 'modulo.codigo_modulo', '=', 'permiso_rol.codigo_modulo')->where('modulo.url_modulo', $module)->get();
+        });
+    }
 
     /**
      * Many-to-Many relations with the permission model.
