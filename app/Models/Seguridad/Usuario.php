@@ -285,4 +285,22 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 
         $this->roles()->attach($role, ['codigo_institucion' => session('institution')->codigo_institucion]);
     }
+
+	/**
+     * Alias to eloquent many-to-many relation's detach() method.
+     *
+     * @param mixed $role
+     */
+    public function detachRole($role)
+    {
+        if (is_object($role)) {
+            $role = $role->getKey();
+        }
+
+        if (is_array($role)) {
+            $role = $role['id'];
+        }
+
+        $this->roles()->detach($role, ['codigo_institucion' => session('institution')->codigo_institucion]);
+    }
 }

@@ -18566,51 +18566,37 @@ var app = app || {};
 
         multiselectTrigger: function () {
 
-            var setPostXhr = function (toUrl, sendData) {
+            var setPostXhr = function (toUrl, sendData, method) {
                 toUrl || (toUrl = '');
+                method || (method = 'POST');
                 sendData || (sendData = {});
 
-                return $.post(toUrl, {data: sendData})
-                        .done(function (data) {
-
-                            // response success or error
-                            var type = data.success ? 'success' : 'alert',
-                                txt = data.success ?
-                                    (data.message !== undefined ? data.message : '...')
-                                    : data.errors;
-
-                            if( _.isObject( data.errors ) ){
-
-                                var listError = '<ul>';
-
-                                $.each(data.errors, function(field, item) {
-                                     listError += '<li>'+ item[0] +'</li>';
+                $.ajax({
+                    method: method,
+                    url: toUrl,
+                    data: {id: id, data: sendData},
+                    success: function(data) {
+                        // response success or error
+                        if( data.success !== undefined ){
+                            if( data.success ){
+                                window.Misc.showAlertBox({
+                                    text: data.message,
+                                    type: 'success',
+                                    closeTime: 3000
                                 });
-                                listError += '</ul>';
-
-                                txt = listError;
+                            }else{
+                                window.Misc.showAlertBox({
+                                    text: data.errors,
+                                    type: 'alert',
+                                    closeTime: 3000
+                                });
                             }
-                            //complete proccess
-                            if( data.success !== undefined ){
-                                if( data.success ){
-                                    new PNotify({
-                                        title: 'Estado...',
-                                        text:  txt,
-                                        type: 'success',
-                                        addclass: "stack-custom2"
-
-                                    });
-                                }else{
-                                   new PNotify({
-                                        title: 'Error!',
-                                        text: txt
-                                    });
-                                }
-                            }
-                        });
+                        }
+                    }
+                });
             }
 
-            var toUrl,
+            var id, toUrl,
                 sendData = {};
 
             var config = {
@@ -18618,15 +18604,16 @@ var app = app || {};
                     keepOrder: true,
                     afterSelect: function(values){
                         toUrl = $('#my-select').data('add-url');
-                        sendData.option_id = values;
                         sendData.data_id = $('#my-select').data('id');
+                        sendData.option_id = values;
                         setPostXhr(toUrl, sendData);
                     },
                     afterDeselect: function(values){
                         toUrl = $('#my-select').data('remove-url');
-                        sendData.option_id = values;
                         sendData.data_id = $('#my-select').data('id');
-                        setPostXhr(toUrl, sendData);
+                        sendData.option_id = values;
+                        method = 'DELETE';
+                        setPostXhr(toUrl, sendData, method);
                     }
                 },
                 '.selectableOptgroup' : {
@@ -18639,19 +18626,7 @@ var app = app || {};
                     var $el = $(el);
                     if( $el.data('multiSelect') === undefined ){
                         $el.multiSelect(config[selector]);
-                        // var param = $('#my-select').data('param');
-                        // var toURL = $('#my-select').data('initial-value-url');
-                        //
-                        // if(selector == '.keepOrder'){
-                        //     $.get(toURL, {data: param}, function(data){
-                        //         $.each(data, function(index, value){
-                        //             console.log(value);
-                        //             $('#my-select').find('ul .ms-selection').append('<li class="ms-elem-selection ms-selected" id="'+value.id+'"><span>'+value.title+'</span></li>');
-                        //         })
-                        //     });
-                        // }
                     }
-
                 });
             }
         },
