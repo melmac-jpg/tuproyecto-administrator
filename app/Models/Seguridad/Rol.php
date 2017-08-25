@@ -39,7 +39,7 @@ class Rol extends EntrustRole
         return Cache::tags(config('entrust.permission_role_table'))->remember($cacheKey, config('cache.ttl'), function () use($module) {
         	$query = $this->perms()->join('seguridad.modulo', 'modulo.codigo_modulo', '=', 'permiso_rol.codigo_modulo');
         	if( !is_null($module) ) {
-            	return $query->where('modulo.url_modulo', $module);
+            	$query->where('modulo.url_modulo', $module);
         	}
         	return $query->get();
         });
