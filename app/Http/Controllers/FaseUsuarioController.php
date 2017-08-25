@@ -17,6 +17,14 @@ use App\Models\Core\Convocatoria, App\Models\Core\RegistroFaseUsuario, App\Model
 class FaseUsuarioController extends Controller
 {
 	/**
+     * Instantiate a new Controller instance.
+     */
+    public function __construct()
+    {
+        $this->middleware('ability:admin|super-admin,view,convocatoria');
+    }
+
+	/**
 	 * Display a listing of the resource.
 	 *
 	 * @return \Illuminate\Http\Response

@@ -29,9 +29,10 @@ class EntrustAbility
 	 * @param bool $validateAll
 	 * @return mixed
 	 */
-	public function handle($request, Closure $next, $roles, $permissions, $validateAll = false)
+	public function handle($request, Closure $next, $roles, $permissions, $module = null, $validateAll = false)
 	{
-        if ($this->auth->guest() || !$request->user()->ability(explode('|', $roles), explode('|', $permissions), array('validate_all' => $validateAll, 'module' => $request->path()))) {
+		$module = !is_null($module) ? $module : $request->path();
+        if ($this->auth->guest() || !$request->user()->ability(explode('|', $roles), explode('|', $permissions), array('validate_all' => $validateAll, 'module' => $module))) {
 			abort(403);
 		}
 
