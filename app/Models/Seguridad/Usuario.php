@@ -10,7 +10,7 @@ use Illuminate\Contracts\Auth\CanResetPassword as CanResetPasswordContract;
 
 use Zizaco\Entrust\Traits\EntrustUserTrait;
 
-use DB, Input;
+use DB, Input, Cache, Config;
 use App\Models\Param\TerminosCondiciones;
 
 class Usuario extends Model implements AuthenticatableContract, CanResetPasswordContract
@@ -148,6 +148,16 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 			->where('codigo_institucion', '=', session('institution')->codigo_institucion);
 	}
 
+	//Big block of caching functionality.
+    public function cachedRoles()
+    {
+        $userPrimaryKey = $this->primaryKey;
+        $cacheKey = "entrust_roles_for_user_{$this->$userPrimaryKey}_".session('institution')->codigo_institucion;
+        return Cache::tags(Config::get('entrust.role_user_table'))->remember($cacheKey, Config::get('cache.ttl'), function () {
+            return $this->roles()->get();
+        });
+    }
+
     /**
      * Checks role(s) and permission(s).
      *
@@ -225,7 +235,7 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
      *
      * @return bool
      */
-    public function can($permission, $module, $requireAll = false)
+    public function can($permission, $module = null, $requireAll = false)
     {
         if (is_array($permission)) {
             foreach ($permission as $permName) {
@@ -244,7 +254,7 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
             return $requireAll;
         } else {
             foreach ($this->cachedRoles() as $role) {
-                // Validate against the Permission table
+            	// Validate against the Permission table
                 foreach ($role->cachedPermissions($module) as $perm) {
                     if (str_is( $permission, $perm->name) ) {
                         return true;

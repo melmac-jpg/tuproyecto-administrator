@@ -33,9 +33,15 @@ class Rol extends EntrustRole
     public function cachedPermissions($module = null)
     {
         $rolePrimaryKey = $this->primaryKey;
-        $cacheKey = "entrust_permissions_for_role_{$this->$rolePrimaryKey}_{$module}";
+        $modulePrimaryKey = $module ?: 'general';
+        $cacheKey = "entrust_permissions_for_role_{$this->$rolePrimaryKey}_$modulePrimaryKey";
+
         return Cache::tags(config('entrust.permission_role_table'))->remember($cacheKey, config('cache.ttl'), function () use($module) {
-            return $this->perms()->join('seguridad.modulo', 'modulo.codigo_modulo', '=', 'permiso_rol.codigo_modulo')->where('modulo.url_modulo', $module)->get();
+        	$query = $this->perms()->join('seguridad.modulo', 'modulo.codigo_modulo', '=', 'permiso_rol.codigo_modulo');
+        	if( !is_null($module) ) {
+            	return $query->where('modulo.url_modulo', $module);
+        	}
+        	return $query->get();
         });
     }
 
