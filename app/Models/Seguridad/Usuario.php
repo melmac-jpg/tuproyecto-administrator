@@ -196,7 +196,7 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
             $checkedRoles[$role] = $this->hasRole($role);
         }
         foreach ($permissions as $permission) {
-            $checkedPermissions[$permission] = $this->can($permission);
+            $checkedPermissions[$permission] = $this->can($permission, isset($options['module']) ? $options['module'] : null);
         }
 
         // If validate all and there is a false in either
@@ -217,5 +217,62 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
         } else {
             return [$validateAll, ['roles' => $checkedRoles, 'permissions' => $checkedPermissions]];
         }
+    }
+
+    /**
+     * Check if user has a permission by its name.
+     *
+     * @param string|array $permission Permission string or array of permissions.
+     * @param bool         $requireAll All permissions in the array are required.
+     *
+     * @return bool
+     */
+    public function can($permission, $module, $requireAll = false)
+    {
+        if (is_array($permission)) {
+            foreach ($permission as $permName) {
+                $hasPerm = $this->can($permName, $module);
+
+                if ($hasPerm && !$requireAll) {
+                    return true;
+                } elseif (!$hasPerm && $requireAll) {
+                    return false;
+                }
+            }
+
+            // If we've made it this far and $requireAll is FALSE, then NONE of the perms were found
+            // If we've made it this far and $requireAll is TRUE, then ALL of the perms were found.
+            // Return the value of $requireAll;
+            return $requireAll;
+        } else {
+            foreach ($this->cachedRoles() as $role) {
+                // Validate against the Permission table
+                foreach ($role->cachedPermissions($module) as $perm) {
+                    if (str_is( $permission, $perm->name) ) {
+                        return true;
+                    }
+                }
+            }
+        }
+
+        return false;
+    }
+
+	/**
+     * Alias to eloquent many-to-many relation's attach() method.
+     *
+     * @param mixed $role
+     */
+    public function attachRole($role)
+    {
+        if(is_object($role)) {
+            $role = $role->getKey();
+        }
+
+        if(is_array($role)) {
+            $role = $role['id'];
+        }
+
+        $this->roles()->attach($role, ['codigo_institucion' => session('institution')->codigo_institucion]);
     }
 }

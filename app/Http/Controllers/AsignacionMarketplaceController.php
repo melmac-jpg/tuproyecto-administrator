@@ -21,8 +21,10 @@ class AsignacionMarketplaceController extends Controller
     public function index(Request $request)
     {
         if($request->ajax()) {
-			// get marketplace assignments
-			return response()->json(AsignacionMarketplace::getAssignmentsMember());
+        	if($request->has('codigo_registro_fase')) {
+				return response()->json(AsignacionMarketplace::getAssignmentsMember($request->codigo_registro_fase));
+        	}
+        	abort(403);
         }
 		return view('marketplace.assignment.index');
     }

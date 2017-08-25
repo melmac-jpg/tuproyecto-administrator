@@ -681,7 +681,6 @@ app || (app = {});
         * get marketplace assignment detail
         */
         getMarketplaceAssignment: function (assignment) {
-
             this.MarketplaceAssignmentView = new app.MarketplaceAssignmentDetailView({
                 parameters: {
                     codigo_registro_fase: assignment

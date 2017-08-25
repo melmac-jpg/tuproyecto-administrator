@@ -2,7 +2,9 @@
 
 namespace App\Models\Seguridad;
 
-use Validator, Input;
+use Input, Cache, Validator;
+
+use App\Models\Core\Estado;
 
 use Zizaco\Entrust\EntrustRole;
 
@@ -26,6 +28,18 @@ class Rol extends EntrustRole
 		}
 		$this->errors = $validator->errors();
 		return false;
+	}
+
+	public static function getRole($id)
+	{
+		$query = Rol::query();
+		$query->join('seguridad.rol_institucion', function($join){
+			$join->on('rol.id', '=', 'rol_institucion.role_id')
+				->where('rol_institucion.codigo_institucion', '=', session('institution')->codigo_institucion)
+				->where('rol_institucion.codigo_estado', '=', Estado::getState('active'));
+		});
+		$query->where('rol.id', $id);
+		return $query->first();
 	}
 
 	public static function getRoles()
@@ -59,6 +73,16 @@ class Rol extends EntrustRole
 		$query->where('rol_usuario.codigo_institucion', '=', session('institution')->codigo_institucion);
 		return $query->get();
 	}
+
+    //Big block of caching functionality.
+    public function cachedPermissions($module = null)
+    {
+        $rolePrimaryKey = $this->primaryKey;
+        $cacheKey = "entrust_permissions_for_role_{$this->$rolePrimaryKey}_{$module}";
+        return Cache::tags(config('entrust.permission_role_table'))->remember($cacheKey, config('cache.ttl'), function () use($module) {
+            return $this->perms()->join('seguridad.modulo', 'modulo.codigo_modulo', '=', 'permiso_rol.codigo_modulo')->where('modulo.url_modulo', $module)->get();
+        });
+    }
 
     /**
      * Many-to-Many relations with the permission model.

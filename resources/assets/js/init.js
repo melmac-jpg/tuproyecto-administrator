@@ -461,11 +461,10 @@ var app = app || {};
             var setPostXhr = function (toUrl, sendData) {
                 toUrl || (toUrl = '');
                 sendData || (sendData = {});
-                console.log(sendData);
 
                 return $.post(toUrl, {data: sendData})
                         .done(function (data) {
-                            console.log('data::', data);
+
                             // response success or error
                             var type = data.success ? 'success' : 'alert',
                                 txt = data.success ?
@@ -503,19 +502,23 @@ var app = app || {};
                         });
             }
 
-            var toUrl = $('#my-select').data('url'),
+            var toUrl,
                 sendData = {};
 
             var config = {
                 '.keepOrder' : {
                     keepOrder: true,
                     afterSelect: function(values){
+                        toUrl = $('#my-select').data('add-url');
                         sendData.option_id = values;
                         sendData.data_id = $('#my-select').data('id');
                         setPostXhr(toUrl, sendData);
                     },
                     afterDeselect: function(values){
-                        console.log("Deselect value: ",values);
+                        toUrl = $('#my-select').data('remove-url');
+                        sendData.option_id = values;
+                        sendData.data_id = $('#my-select').data('id');
+                        setPostXhr(toUrl, sendData);
                     }
                 },
                 '.selectableOptgroup' : {
@@ -543,18 +546,6 @@ var app = app || {};
 
                 });
             }
-
-            // $('#my-select').multiSelect({
-            //     afterSelect: function(values){
-            //         console.log(values);
-            //         $.post()
-            //     },
-            //
-            //     afterDeselect: function(values){
-            //         alert("Deselect value: "+values);
-            //     },
-            //
-            // });
         },
 
         /**
