@@ -87,6 +87,11 @@
 		        'external': 2
 		    },
 
+            courseOrientation: {
+		        'internal': 1,
+		        'external': 2
+		    },
+
 			typePrivacy: {
 				'private': 1,
 				'public': 2,

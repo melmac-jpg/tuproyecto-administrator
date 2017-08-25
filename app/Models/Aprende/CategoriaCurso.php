@@ -16,4 +16,11 @@ class CategoriaCurso extends Model
    	protected $primaryKey = 'codigo_categoria_curso';
 
 	public $timestamps = false;
+
+	public static function getCourseCategory()
+	{
+		$query = CategoriaCurso::query();
+		$query->orderBy('nombre_categoria_curso', 'asc');
+		return $query->get();
+	}
 }

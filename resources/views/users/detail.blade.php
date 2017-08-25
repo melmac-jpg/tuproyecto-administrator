@@ -17,14 +17,14 @@
             </div>
             <div class="x_content">
 				<div class="x_content">
-				  	<div class="col-md-3 col-sm-3 col-xs-12 profile_left">
+				  	<div class="col-lg-3 col-md-3 col-sm-12 col-xs-12 profile_left">
 						<div class="profile_img">
 					  		<div id="crop-avatar">
 								<!-- Current avatar -->
-								<img class="img-responsive avatar-view" src="{{ $user->imagen_usuario }}" alt="Avatar" title="Change the avatar">
+								<img class="img-responsive avatar-view" src="{{ $user->imagen_usuario }}" alt="{{ $user->user_fullname }}" onerror="imageDefault(this, '{{ config('tuproyecto.avatar_image') }}')">
 					  		</div>
 						</div>
-						<h3>{{ $user->user_fullname }}</h3>
+						<h3>{{ ucwords( strtolower($user->user_fullname) ) }}</h3>
 
 						<ul class="list-unstyled user_data">
 							<li>
@@ -55,7 +55,7 @@
 					<br /> --}}
 
 				  	</div>
-				  	<div class="col-md-9 col-sm-9 col-xs-12">
+				  	<div class="col-lg-9 col-md-9 col-sm-12 col-xs-12">
 						<div class="" role="tabpanel" data-example-id="togglable-tabs">
 					  		<ul id="myTab" class="nav nav-tabs bar_tabs" role="tablist">
 								<li role="presentation" class="active"><a href="#roles" id="home-tab" role="tab" data-toggle="tab" aria-expanded="true">Roles</a>
