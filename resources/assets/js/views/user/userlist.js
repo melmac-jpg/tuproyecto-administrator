@@ -90,7 +90,7 @@ app || (app = {});
                         targets: 0,
                         orderable: false,
                         render: function ( data, type, full, row ) {
-                            return '<a href="' + window.Misc.urlFull( Route.route('usuario.show', {usuario: full.nickname_usuario})) + '" title="Ver usuario" style="color:#3FC1A5">'+full.nombre_usuario+'</a>';
+                            return '<a href="' + window.Misc.urlFull( Route.route('usuario.show', {usuario: full.codigo_usuario})) + '" title="Ver usuario" style="color:#3FC1A5">'+full.nombre_usuario+'</a>';
                         }
                     }
                 ],
