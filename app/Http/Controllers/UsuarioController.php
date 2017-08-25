@@ -14,6 +14,14 @@ use App\Models\Seguridad\Usuario;
 
 class UsuarioController extends Controller
 {
+	/**
+     * Instantiate a new Controller instance.
+     */
+    public function __construct()
+    {
+        $this->middleware('ability:admin|super-admin,view', ['except' => ['verifyEmail']]);
+    }
+
     /**
      * Display a listing of the resource.
      *
