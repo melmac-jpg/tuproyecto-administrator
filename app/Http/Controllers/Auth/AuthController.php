@@ -70,8 +70,8 @@ class AuthController extends Controller
             $user = Usuario::whereRaw("trim(lower(correo_electronico)) = trim(lower('{$request->correo_electronico}'))")
                 ->whereRaw("trim(lower(correo_electronico)) != ''")->whereNotNull('correo_electronico')->first();
             if($user instanceof Usuario) {
-                if($user->hasRole(['admin', 'documentador'])) {
-
+            	// Ability login admin
+            	if( $user->ability('admin,super-admin', 'login-admin') ) {
                     if (Auth::attempt($credentials, $request->has('remember'))) {
                         return $this->handleUserWasAuthenticated($request, $throttles);
                     }
@@ -82,7 +82,6 @@ class AuthController extends Controller
                     if ($throttles) {
                         $this->incrementLoginAttempts($request);
                     }
-
                 }
             }
         }
