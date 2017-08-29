@@ -50,17 +50,6 @@
 											</select>
 										</div>
 										<div class="col-md-4 col-sm-4 col-xs-12">
-											<label>Orientación</label>
-											<select type="text" name="codigo_orientacion_curso" id="codigo_orientacion_curso" class="form-control" required>
-												<option value="">Seleccione...</option>
-												@foreach ($courseOrientation as $value)
-													<option value="{{ $value->codigo_orientacion_curso }}" {{ (isset($course)) ? ($course->codigo_orientacion_curso == $value->codigo_orientacion_curso) ? 'selected' : '' : '' }} >{{ $value->nombre_orientacion_curso }}</option>
-												@endforeach
-											</select>
-										</div>
-									</div>
-									<div class="row">
-										<div class="col-md-4 col-sm-4 col-xs-12">
 											<label>Categoría</label>
 											<select type="text" name="codigo_categoria_curso" id="codigo_categoria_curso" class="form-control" required>
 												<option value="">Seleccione...</option>
@@ -69,6 +58,8 @@
 												@endforeach
 											</select>
 										</div>
+									</div>
+									<div class="row">
 										<div class="col-md-4 col-sm-4 col-xs-12">
 											<label>Privacidad</label>
 											<select type="text" name="codigo_privacidad_contenido" id="codigo_privacidad_contenido" class="form-control" required>
@@ -82,11 +73,25 @@
 											<label>Fecha apertura</label>
 											<input type="text" name="fecha_apertura_curso" id="fecha_apertura_curso" class="form-control datepicker"  data-inputmask="'mask':'9999-99-99'" value="{{ (isset($course)) ? $course->fecha_apertura_curso : '' }}" required>
 										</div>
-									</div>
-									<div class="row">
 										<div class="col-md-4 col-sm-4 col-xs-12">
 											<label>Fecha cierre</label>
 											<input type="text" name="fecha_cierre_curso" id="fecha_cierre_curso" class="form-control datepicker"  data-inputmask="'mask':'9999-99-99'" value="{{ (isset($course)) ? $course->fecha_cierre_curso : '' }}" required>
+										</div>
+									</div>
+									<div class="row">
+										<div class="col-md-4 col-sm-4 col-xs-12">
+											<label>Orientación</label>
+											<select type="text" name="codigo_orientacion_curso" id="codigo_orientacion_curso" class="form-control" required>
+												<option value="">Seleccione...</option>
+												@foreach ($courseOrientation as $value)
+													<option value="{{ $value->codigo_orientacion_curso }}" {{ (isset($course)) ? ($course->codigo_orientacion_curso == $value->codigo_orientacion_curso) ? 'selected' : '' : '' }} >{{ ucwords( strtolower($value->nombre_orientacion_curso) ) }}</option>
+												@endforeach
+											</select>
+										</div>
+										<div class="col-md-4 col-sm-4 col-xs-12">
+											<div id="url-external-course">
+												{{-- Render input template id="url-external-course-tpl" --}}
+											</div>
 										</div>
 									</div>
 									<div class="row">
@@ -197,6 +202,14 @@
 			</div>
 		</div>
 	</div>
+
+	{{-- template url external course --}}
+	<script type="text/template" id="url-external-course-tpl">
+		<div id="url-external-section">
+			<label>Url externa</label>
+			<input type="text" name="url_externa_curso" id="url_externa_curso" class="form-control" value="{{ (isset($course)) ? $course->url_externa_curso : '' }}" required>
+		</div>
+	</script>
 
 	{{-- template theme course --}}
 	<script type="text/template" id="item-theme-course-tpl">

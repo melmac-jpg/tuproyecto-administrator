@@ -24,8 +24,8 @@ class CursoController extends Controller
             return response()->json(Curso::getCourses());
         }
 
-		$courseTypes = TipoCurso::all();
-		$courseCategories = CategoriaCurso::all();
+		$courseTypes = TipoCurso::getCourseType();
+		$courseCategories = CategoriaCurso::getCourseCategory();
 		$states = Estado::getStates([], [Estado::getState('active'), Estado::getState('inactive')], $filter = null);
 
         return view('course.index', compact('courseTypes', 'courseCategories', 'states', 'attachmentsType'));
@@ -38,10 +38,10 @@ class CursoController extends Controller
      */
     public function create()
     {
-		$coursesType = TipoCurso::all();
-		$courseCategories = CategoriaCurso::all();
+		$coursesType = TipoCurso::getCourseType();
+		$courseCategories = CategoriaCurso::getCourseCategory();
 		$privacyContent = PrivacidadContenido::getContentPrivacy();
-		$courseOrientation = OrientacionCurso::all();
+		$courseOrientation = OrientacionCurso::getCoursOrientation();
 		$public = PrivacidadContenido::getPrivacy('public');
 
         return view('course.create-edit', compact('coursesType', 'courseCategories', 'privacyContent', 'courseOrientation', 'public'));
@@ -69,6 +69,7 @@ class CursoController extends Controller
 					$course->codigo_estado = Estado::getState('active');
 					$course->fecha_registro_curso = date('Y-m-d');
 					$course->codigo_usuario = Auth::user()->codigo_usuario;
+					$course->url_externa_curso = $request->url_externa_curso ? $request->url_externa_curso : '';
 					$course->save();
 
 					$institutionCourse = new CursoInstitucion;
@@ -133,10 +134,10 @@ class CursoController extends Controller
 			abort(404);
 		}
 
-		$coursesType = TipoCurso::all();
-		$courseCategories = CategoriaCurso::all();
+		$coursesType = TipoCurso::getCourseType();
+		$courseCategories = CategoriaCurso::getCourseCategory();
 		$privacyContent = PrivacidadContenido::getContentPrivacy();
-		$courseOrientation = OrientacionCurso::all();
+		$courseOrientation = OrientacionCurso::getCoursOrientation();
 
         return view('course.create-edit', compact('course', 'coursesType', 'courseCategories', 'privacyContent', 'courseOrientation'));
     }
@@ -171,6 +172,7 @@ class CursoController extends Controller
 					$course->fill($data);
 					$course->fecha_registro_curso = date('Y-m-d');
 					$course->codigo_usuario = Auth::user()->codigo_usuario;
+					$course->url_externa_curso = $request->url_externa_curso ? $request->url_externa_curso : '';
 					$course->save();
 
 					$codigo_estado = $request->has('change_state') ? ($institutionCourse->codigo_estado == Estado::getState('active') ? Estado::getState('inactive') : Estado::getState('active')) : $institutionCourse->codigo_estado;

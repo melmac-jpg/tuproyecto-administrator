@@ -16,4 +16,11 @@ class OrientacionCurso extends Model
 	protected $primaryKey = 'codigo_orientacion_curso';
 
 	public $timestamps = false;
+
+	public static function getCoursOrientation()
+	{
+		$query = OrientacionCurso::query();
+		$query->orderBy('nombre_orientacion_curso', 'asc');
+		return $query->get();
+	}
 }

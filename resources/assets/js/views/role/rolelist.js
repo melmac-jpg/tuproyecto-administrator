@@ -87,15 +87,16 @@ app || (app = {});
                         orderable: false,
                         render: function ( data, type, full, row ) {
                             return '<a href="'+ window.Misc.urlFull(Route.route('rol.edit', {rol: full.id}) ) +'" title="Editar rol" class="btn btn-default btn-xs primary"><i class="glyphicon glyphicon-pencil blue"></i></a>'+
-                                '<a title="Activar rol" data-id="'+ full.id +'" class="btn btn-default btn-xs success"><i class="glyphicon glyphicon-ok green"></i></a>';
+                                '<a title="Inactivar rol" data-id="'+ full.id +'" class="btn btn-default btn-xs success"><i class="glyphicon glyphicon-ok green"></i></a>';
                         }
                     }
                 ],
                 fnRowCallback: function( row, data ) {
                     if ( data.codigo_estado == window._tp.getState['inactive'] ) {
                         $(row).find('.green').attr( "class", "glyphicon glyphicon-remove red" );
+                        $(row).find('.success').attr( "title", "Activar rol" );
                     }if(data.codigo_estado == window._tp.getState['active']){
-                        $(row).find('.red').attr( "class", "glyphicon glyphicon-ok geen" );
+                        $(row).find('.red').attr( "class", "glyphicon glyphicon-ok green" );
                     }
                 }
             });
