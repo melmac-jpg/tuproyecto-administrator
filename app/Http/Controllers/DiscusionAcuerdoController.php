@@ -17,6 +17,14 @@ use App\Models\Param\DiscusionInstitucion;
 
 class DiscusionAcuerdoController extends Controller
 {
+	/**
+     * Instantiate a new Controller instance.
+     */
+    public function __construct()
+    {
+        $this->middleware('ability:admin|super-admin,view,marketplace/transacciones/acuerdo');
+    }
+
     /**
      * Display a listing of the resource.
      *
