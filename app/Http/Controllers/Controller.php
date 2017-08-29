@@ -18,7 +18,7 @@ abstract class Controller extends BaseController
     {
         $this->middleware('ability:admin|super-admin,view');
         $this->middleware('ability:admin|super-admin,create', ['only' => ['create', 'store']]);
-        // $this->middleware('ability:admin|super-admin,edit', ['only' => ['edit', 'update']]);
-        // $this->middleware('ability:admin,eliminar', ['only' => ['destroy']]);
+        $this->middleware('ability:admin|super-admin,edit', ['only' => ['edit', 'update']]);
+        $this->middleware('ability:admin|super-admin,remove', ['only' => ['destroy']]);
     }
 }
