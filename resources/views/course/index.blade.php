@@ -12,11 +12,11 @@
 				<div id="content-form-course-filter" class="well">
 					{!! Form::open(array('route' => null,'id' => 'form-course-filter', 'class' =>'form-horizontal')) !!}
 						<div class="row">
-							<div class="col-md-6 col-sm-6 col-xs-12">
+							<div class="col-md-4 col-sm-6 col-xs-12">
 								<label>Título</label>
 								<input type="text" name="nombre_curso" id="nombre_curso" class="form-control">
 							</div>
-							<div class="col-md-6 col-sm-6 col-xs-12">
+							<div class="col-md-4 col-sm-6 col-xs-12">
 								<label>Tipo</label>
 								<select type="text" name="tipo_curso" id="tipo_curso" class="form-control">
 									<option value="">Seleccione...</option>
@@ -25,7 +25,7 @@
 									@endforeach
 								</select>
 							</div>
-							<div class="col-md-6 col-sm-6 col-xs-12">
+							<div class="col-md-4 col-sm-6 col-xs-12">
 								<label>Categoría</label>
 								<select type="text" name="codigo_categoria_curso" id="codigo_categoria_curso" class="form-control">
 									<option value="">Seleccione...</option>
@@ -34,7 +34,16 @@
 									@endforeach
 								</select>
 							</div>
-							<div class="col-md-6 col-sm-6 col-xs-12">
+							<div class="col-md-4 col-sm-6 col-xs-12">
+								<label>Privacidad</label>
+								<select type="text" name="codigo_privacidad_contenido" id="codigo_privacidad_contenido" class="form-control">
+									<option value="">Seleccione...</option>
+									@foreach ($privacyContent as $value)
+										<option value="{{ $value->id }}">{{ $value->text }}</option>
+									@endforeach
+								</select>
+							</div>
+							<div class="col-md-4 col-sm-6 col-xs-12">
 								<label>Estado</label>
 								<select type="text" name="codigo_estado" id="codigo_estado" class="form-control">
 									@foreach($states as $state)

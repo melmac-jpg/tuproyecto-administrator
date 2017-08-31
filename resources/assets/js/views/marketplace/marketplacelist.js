@@ -157,8 +157,7 @@ app || (app = {});
                         orderable: false,
                         render: function ( data, type, full, row ) {
                             if( full.codigo_estado == window._tp.getState['review'] ) {
-                                return '<button type="button" class="btn btn-default active-product" data-register="'+full.codigo_producto+'">Activar producto</button>';
-
+                                return '<a title="Activar producto" data-register="'+ full.codigo_producto +'" class="btn btn-default btn-xs active-product"><i class="glyphicon glyphicon-remove red"></i></a>';
                             }else {
                                 return full.nombre_estado;
                             }

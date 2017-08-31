@@ -13262,4 +13262,7 @@ input.parsley-success, select.parsley-success, textarea.parsley-success {
 .title {
   border-bottom: 0; }
 
+.profile_img .img-responsive {
+  width: 100%; }
+
 /*# sourceMappingURL=app.css.map */

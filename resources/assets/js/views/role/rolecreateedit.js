@@ -11,7 +11,8 @@ app || (app = {});
 
     app.RoleCreateEditView = Backbone.View.extend({
         el: '#programs-content',
-        // templateSurvey: _.template( ($('#survey-program-tpl').html() || '') ),
+        templateMultiSelect: _.template( ($('#multiselect-tpl').html() || '') ),
+        templateResultCount: _.template( ($('#browse-result-count-tpl').html() || '') ),
         events: {
             'submit #form-role': 'addRole'
         },
@@ -68,6 +69,8 @@ app || (app = {});
 
             // Initialize attributes
             // this.$formCreate = this.$('#form-program');
+
+            this.$('#multiple-select').html( this.templateMultiSelect(  ) );
 
             this.referenceViews();
         },
@@ -162,12 +165,42 @@ app || (app = {});
             if( resp.success !== undefined ) {
                 if( resp.success ){
                     window.Misc.showAlertBox(this.configAlert);
-                    window.Misc.redirect( app.AppRouter.navigate( Route.route('rol.edit',{rol: this.model.get('id')}) ) );
+                    app.AppRouter.navigate( Route.route('rol.edit',{rol: this.model.get('id')}) );
                 }else {
                     window.Misc.showAlertBox(this.configAlert);
                     return false;
                 }
             }
-        }
+        },
+
+        /**
+		* set result count
+		* @param Object states
+		*/
+		resultCount: function (states) {
+
+			if( !(this.collection instanceof Backbone.PageableCollection) )
+				return;
+
+			var fromResult = this.collection.state.currentPage <= this.collection.state.firstPage ? 1 : (this.collection.state.currentPage * this.collection.state.pageSize) + 1,
+				toResult = (this.collection.state.firstPage ? this.collection.state.currentPage : this.collection.state.currentPage + 1) * this.collection.state.pageSize;
+
+			this.$('.wrap-result-count').html(this.templateResultCount({
+				'from': fromResult,
+				'to': toResult > this.collection.state.totalRecords ? this.collection.state.totalRecords : toResult,
+				'totalRecords': this.collection.state.totalRecords
+			}));
+		},
+
+		/**
+		* change order by
+		*/
+		onOrdering: function (e) {
+			var orderBy = $(e.target).find('option:selected').val();
+			// filter new data
+			this.trigger('getdata', {
+				orderBy: orderBy
+			});
+		}
     });
 })(jQuery, this, this.document);

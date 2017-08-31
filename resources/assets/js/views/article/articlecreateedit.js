@@ -105,13 +105,6 @@ app || (app = {});
         },
 
         /**
-		* render main image
-		*/
-		renderMainImage: function (model, value, opts) {
-			this.ready();
-		},
-
-        /**
         * Load spinner on the request
         */
         loadSpinner: function () {
