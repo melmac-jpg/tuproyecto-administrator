@@ -4,7 +4,7 @@ namespace App\Models\Core;
 
 use Illuminate\Database\Eloquent\Model;
 
-Use TuProyecto, DB;
+Use TuProyecto, DB, Auth;
 use App\Models\Seguridad\Usuario, App\Models\Core\ItemEvaluacionCompra;
 
 class AcuerdoCompra extends Model
@@ -23,9 +23,7 @@ class AcuerdoCompra extends Model
 	public static function getPurchaseAgreement($agreement)
    	{
    		$query = AcuerdoCompra::query();
-		$query->select('acuerdo_compra.codigo_acuerdo_compra', 'acuerdo_compra.codigo_compra', 'alcance_acuerdo_compra', 'resultados_acuerdo_compra', 'nombre_producto', 'imagen_producto', 'fecha_compra', 'valor_total_compra', 'resumen_producto', 'seller.correo_electronico as correo_vendedor', 'buyer.correo_electronico as correo_comprador',
-			'eseller.numero_contrato',
-			'useller.nombre_usuario as nombre_proveedor',
+		$query->select('acuerdo_compra.codigo_acuerdo_compra', 'acuerdo_compra.codigo_compra', 'alcance_acuerdo_compra', 'resultados_acuerdo_compra', 'nombre_producto', 'imagen_producto', 'fecha_compra', 'valor_total_compra', 'resumen_producto', 'seller.correo_electronico as correo_vendedor', 'buyer.correo_electronico as correo_comprador', 'eseller.numero_contrato', 'useller.nombre_usuario as nombre_proveedor',
 			DB::raw("(CASE buyer.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN buyer.nombre_usuario || ' ' || COALESCE(pbuyer.primer_apellido_persona, '') || ' ' || COALESCE(pbuyer.segundo_apellido_persona, '') ELSE buyer.nombre_usuario END) as nombre_comprador"), 'acuerdo_compra.codigo_estado',
 			DB::raw("(CASE seller.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN seller.nombre_usuario || ' ' || COALESCE(pseller.primer_apellido_persona, '') || ' ' || COALESCE(pseller.segundo_apellido_persona, '') ELSE seller.nombre_usuario END) as nombre_vendedor"), 'acuerdo_compra.codigo_acuerdo_compra', 'fecha_acuerdo_aceptacion_compra', 'fecha_acuerdo_aprobacion_compra',
 			'carta_compormiso_compra.nombre_empresa as comprador',
@@ -34,7 +32,8 @@ class AcuerdoCompra extends Model
 			'carta_compormiso_compra.identificacion_rep_legal as identificador_representante_legal_comprador',
 			'carta_compormiso_compra.nit_empresa as nit_comprador',
 			'expedicion_id_rl.nombre_ciudad as ciudad_id_representante_legal_comprador',
-			'ciudad_empresa.nombre_ciudad as ciudad_comprador'
+			'ciudad_empresa.nombre_ciudad as ciudad_comprador',
+			DB::raw("(CASE WHEN asignacion_marketplace.codigo_asignacion_mp IS NOT NULL THEN true ELSE false END) as assignment")
 		);
 		$query->join('core.compra', 'acuerdo_compra.codigo_compra', '=', 'compra.codigo_compra');
 		$query->join('core.consumo_voucher', 'compra.codigo_compra', '=', 'consumo_voucher.codigo_compra');
@@ -53,9 +52,14 @@ class AcuerdoCompra extends Model
 		$query->leftJoin('seguridad.usuario as useller', 'eseller.codigo_usuario', '=', 'useller.codigo_usuario');
 		$query->leftJoin('core.persona as pseller', 'seller.codigo_usuario', '=', 'pseller.codigo_usuario');
 
+		// Assignment
+		$query->leftJoin('core.asignacion_marketplace', function($join) {
+			$join->on('asignacion_marketplace.codigo_registro_fase_usuario', '=', 'carta_compormiso_compra.codigo_registro_fase_usuario')
+				->where('asignacion_marketplace.codigo_usuario', '=', Auth::user()->codigo_usuario)
+				->where('asignacion_marketplace.codigo_estado', '=', Estado::getState('active'));
+		});
 
 		$query->where('acuerdo_compra.codigo_acuerdo_compra', '=', $agreement);
-
 		$query->orderBy('acuerdo_compra.codigo_acuerdo_compra','desc');
 
 		return $query->first();
@@ -92,6 +96,7 @@ class AcuerdoCompra extends Model
 		$object->ciudad_comprador = $agreement->ciudad_comprador;
 		$object->nit_comprador = $agreement->nit_comprador;
 		$object->comprador = $agreement->comprador;
+		$object->assignment = $agreement->assignment ? $agreement->assignment : (Auth::user()->hasRole(['admin','super-admin','administrador-marketplace']));
 
 		// Get activitys agreement
 		$object->actividad_acuerdo = $agreement->activityAgreement()->where('codigo_estado', '=', Estado::getState('active'))->get();
@@ -103,7 +108,6 @@ class AcuerdoCompra extends Model
 		$object->respuesta_eval_compra = ItemEvaluacionCompra::getItemEvalPurchaseList();
 		// Get request users businessman
 		$object->empresario_acuerdo = $agreement->userBusinessman()->where('codigo_estado', '=', Estado::getState('active'))->get();
-
 		return $object;
    	}
 

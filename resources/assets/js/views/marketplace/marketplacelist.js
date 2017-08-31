@@ -130,17 +130,19 @@ app || (app = {});
                 },
                 columns: [
                     { data: 'nombre_producto', name: 'nombre_producto' },
+                    { data: 'entity_name', name: 'entity_name' },
                     { data: 'nombre_categoria_producto', name: 'nombre_categoria_producto' },
+                    { data: 'nombre_clase_producto', name: 'nombre_clase_producto' },
+                    { data: 'precio_producto', name: 'precio_producto' },
                     { data: 'nombre_estado', name: 'nombre_estado' }
 
                 ],
                 order: [
-                    [ 1, 'desc' ]
+                    [ 0, 'desc' ]
                 ],
                 columnDefs: [
                     {
                         targets: 0,
-                        orderable: false,
                         render: function ( data, type, full, row ) {
                             if( full.codigo_estado == window._tp.getState['review'] ) {
                                 return '<a href="' + window.Misc.urlFull( Route.route('marketplace.show', {marketplace: full.url_producto})) + '" title="Ver producto" style="color:#C9302C">'+full.nombre_producto+'</a>';
@@ -153,13 +155,32 @@ app || (app = {});
                         }
                     },
                     {
-                        targets: 2,
+                        targets: 1,
+                        className: 'text-capitalize',
+                        render: function (data, type, full, row) {
+                            return data.toLowerCase() + ' <br> '+ full.entity_email;
+                        }
+                    },
+                    {
+                        targets: 3,
+                        className: 'text-capitalize',
+                        render: function (data, type, full, row) {
+                            return data.toLowerCase();
+                        }
+                    },
+                    {
+                        targets: 4,
+                        className: 'text-right',
+                    },
+                    {
+                        targets: 5,
                         orderable: false,
+                        className: 'text-capitalize',
                         render: function ( data, type, full, row ) {
                             if( full.codigo_estado == window._tp.getState['review'] ) {
                                 return '<a title="Activar producto" data-register="'+ full.codigo_producto +'" class="btn btn-default btn-xs active-product"><i class="glyphicon glyphicon-remove red"></i></a>';
                             }else {
-                                return full.nombre_estado;
+                                return full.nombre_estado.toLowerCase() ;
                             }
                         }
                     }

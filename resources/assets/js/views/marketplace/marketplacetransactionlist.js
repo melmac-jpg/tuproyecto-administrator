@@ -145,17 +145,17 @@ app || (app = {});
                 ],
                 columnDefs: [
                     {
-                        className: 'text-capitalize',
                         targets: [1],
+                        className: 'text-capitalize',
                         render: function (data, type, full, row) {
                             return data.toLowerCase() + ' <br> ' + full.buyer_entity_name;
                         }
                     },
                     {
-                        className: 'text-capitalize',
                         targets: [2],
+                        className: 'text-capitalize',
                         render: function ( data, type, full, row ) {
-                            return data.toLowerCase() + ' <br>' + full.entity_name;
+                            return data.toLowerCase() + ' <br>' + full.entity_name.toLowerCase();
                         }
                     },
                     {
@@ -165,15 +165,15 @@ app || (app = {});
                         }
                     },
                     {
-                        className: 'text-capitalize',
                         targets: [4],
+                        className: 'text-capitalize',
                         render: function (data, type, full, row) {
                             return data.toLowerCase();
                         }
                     },
                     {
-                        className: 'text-capitalize',
                         targets: [5],
+                        className: 'text-capitalize',
                         render: function (data, type, full, row) {
                             if(!_.isNull(data)){
                                 return data.toLowerCase();

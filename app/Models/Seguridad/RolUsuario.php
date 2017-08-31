@@ -24,7 +24,7 @@ class RolUsuario extends Model
 	public static function getRolesByUser($codigo_usuario)
 	{
 		$query = Rol::query();
-		$query->select('rol.id', 'rol.title', 'rol.description', DB::raw("(CASE rol_usuario.role_id WHEN rol_usuario.role_id THEN true ELSE false END) as comparator"));
+		$query->select('rol.id', 'rol.title', 'rol.description', DB::raw("(CASE WHEN rol_usuario.role_id IS NOT NULL THEN true ELSE false END) as comparator"));
 		$query->join('seguridad.rol_institucion', 'rol.id', '=', 'rol_institucion.role_id');
 
 		$query->leftJoin('seguridad.rol_usuario', function($join) use($codigo_usuario) {

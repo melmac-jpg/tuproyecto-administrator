@@ -23,6 +23,9 @@ class DiscusionAcuerdoController extends Controller
     public function __construct()
     {
         $this->middleware('ability:admin|super-admin,view,marketplace/transacciones/acuerdo');
+        $this->middleware('ability:admin|super-admin,create,marketplace/transacciones/acuerdo', ['only' => ['create', 'store']]);
+        $this->middleware('ability:admin|super-admin,edit,marketplace/transacciones/acuerdo', ['only' => ['edit', 'update']]);
+        $this->middleware('ability:admin|super-admin,remove,marketplace/transacciones/acuerdo', ['only' => ['destroy']]);
     }
 
     /**
