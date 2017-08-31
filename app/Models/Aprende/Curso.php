@@ -97,6 +97,7 @@ class Curso extends Model
  		// Order
    		$query->orderBy('curso_institucion.codigo_estado','asc');
 		$query->orderBy('curso.codigo_curso','desc');
+   		$query->orderBy('curso.fecha_registro_curso','asc');
 
 		// Get total posts
 		$total_entries = $query->get()->count();
