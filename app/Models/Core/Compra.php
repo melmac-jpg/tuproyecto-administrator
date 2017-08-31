@@ -118,13 +118,10 @@ class Compra extends Model
         }
 
 		if(Input::has('voucher')) {
-			$query->leftJoin('core.consumo_voucher', 'compra.codigo_compra', '=', 'consumo_voucher.codigo_compra');
-			$query->leftJoin('core.detalle_voucher', 'consumo_voucher.codigo_detalle_voucher', '=', 'detalle_voucher.codigo_detalle_voucher');
 			$query->where('detalle_voucher.codigo_detalle_voucher', '=', Input::get('voucher'));
 			$query->orderby('compra.fecha_compra', 'desc');
 			$query->orderby('compra.hora_compra', 'desc');
 		}
-
 		$query->where('core.compra.codigo_institucion', '=', session('institution')->codigo_institucion);
 
 		if(Input::has('datatables')) {
