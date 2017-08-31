@@ -135,8 +135,8 @@ app || (app = {});
                     { data: 'nombre_comprador', name: 'nombre_comprador' },
                     { data: 'nombre_vendedor', name: 'nombre_vendedor' },
                     { data: 'nombre_producto', name: 'nombre_producto' },
-                    { data: 'nombre_categoria_producto', name: 'nombre_categoria_producto' },
                     { data: 'state_purchase', name: 'state_purchase' },
+                    { data: 'state_agreement_name', name: 'state_agreement_name', 'defaultContent': '' },
                     { data: 'codigo_acuerdo_compra', name: 'codigo_acuerdo_compra' },
 
                 ],
@@ -145,9 +145,45 @@ app || (app = {});
                 ],
                 columnDefs: [
                     {
+                        className: 'text-capitalize',
+                        targets: [1],
+                        render: function (data, type, full, row) {
+                            return data.toLowerCase() + ' <br> ' + full.buyer_entity_name;
+                        }
+                    },
+                    {
+                        className: 'text-capitalize',
+                        targets: [2],
+                        render: function ( data, type, full, row ) {
+                            return data.toLowerCase() + ' <br>' + full.entity_name;
+                        }
+                    },
+                    {
+                        targets: [3],
+                        render: function ( data, type, full, row ) {
+                            return data + ' <br>' + full.nombre_categoria_producto;
+                        }
+                    },
+                    {
+                        className: 'text-capitalize',
+                        targets: [4],
+                        render: function (data, type, full, row) {
+                            return data.toLowerCase();
+                        }
+                    },
+                    {
+                        className: 'text-capitalize',
+                        targets: [5],
+                        render: function (data, type, full, row) {
+                            if(!_.isNull(data)){
+                                return data.toLowerCase();
+                            }
+                        }
+                    },
+                    {
                         targets: [6],
                         orderable: false,
-                        width: '5%',
+                        width: '63px',
                         render: function ( data, type, full, row ) {
                             if(full.codigo_acuerdo_compra !== null){
                                 var rutaHtml = "";
@@ -162,9 +198,10 @@ app || (app = {});
                     }
                 ],
                 fnRowCallback: function( row, data ) {
-                    if ( data.state_agreement == window._tp.getStateAgreement['confirm'] ) {
+                    if ( data.state_agreement == window._tp.getStateAgreement['confirm'] || data.state_agreement == window._tp.getStateAgreement['correction'] ) {
                         $(row).css( {"color":"#C9302C"} );
-                    }if(data.state_agreement == window._tp.getStateAgreement['confirmed']){
+                    }
+                    if(data.state_agreement == window._tp.getStateAgreement['confirmed']){
                         $(row).css( {"color":"#3FC1A5"} );
                     }
                 }

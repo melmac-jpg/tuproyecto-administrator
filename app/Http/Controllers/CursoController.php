@@ -26,9 +26,10 @@ class CursoController extends Controller
 
 		$courseTypes = TipoCurso::getCourseType();
 		$courseCategories = CategoriaCurso::getCourseCategory();
+		$privacyContent = PrivacidadContenido::getContentPrivacy();
 		$states = Estado::getStates([], [Estado::getState('active'), Estado::getState('inactive')], $filter = null);
 
-        return view('course.index', compact('courseTypes', 'courseCategories', 'states', 'attachmentsType'));
+        return view('course.index', compact('courseTypes', 'courseCategories', 'states', 'attachmentsType', 'privacyContent'));
     }
 
     /**

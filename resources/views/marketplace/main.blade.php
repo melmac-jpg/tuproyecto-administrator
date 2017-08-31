@@ -106,7 +106,7 @@
 								            <input type="text" id="name_product" name="name_product" class="form-control">
 								        </div>
 								        <div class="col-md-4 col-sm-12 col-xs-12 form-group">
-								            <label>Categoria</label>
+								            <label>Categoría</label>
 								            <select name="category" id="category" class="form-control">
 							                    <option value="">Selecciona una opción</option>
 									            @foreach( App\Models\Core\CategoriaProducto::getCategorylist() as $value)
@@ -153,9 +153,9 @@
 				                            <th>Comprador</th>
 				                            <th>Vendedor</th>
 				                            <th>Producto</th>
-				                            <th>Categoría</th>
 				                            <th>Estado compra</th>
-				                            <th></th>
+											<th>Estado acuerdo</th>
+				                            <th>Acción</th>
 		                                </tr>
 	                                </thead>
 									<tbody >

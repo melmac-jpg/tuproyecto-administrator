@@ -53,6 +53,9 @@ app || (app = {});
             // Roles user Resources
             this.rolesUserList = new app.RolesUserList();
 
+            // Users role Resources
+            this.usersRoleList = new app.UsersRoleList();
+
             // Program Resources
             this.programList = new app.ProgramList();
 
@@ -639,17 +642,21 @@ app || (app = {});
             // Collection permissions
             // this.roleThemesList.fetch( {data: {role: role}} );
 
+            // Collection users
+            this.usersRoleList.fetch( {data: {role: role}} );
+
             // Render list role
             this.roleCreateEditView = new app.RoleCreateEditView({
                 model: this.roleModel,
-                // collection: this.roleThemesList,
+                collection: this.usersRoleList,
                 parameters: {
                     id: role
                 }
             });
 
-
-            this.roleCreateEditView.render();
+            // Render list program
+            this.roleCreateEditView.trigger('getdata');
+            // this.roleCreateEditView.render();
         },
 
         /**

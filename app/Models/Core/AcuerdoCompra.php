@@ -96,7 +96,7 @@ class AcuerdoCompra extends Model
 		$object->ciudad_comprador = $agreement->ciudad_comprador;
 		$object->nit_comprador = $agreement->nit_comprador;
 		$object->comprador = $agreement->comprador;
-		$object->assignment = $agreement->assignment ? $agreement->assignment : (Auth::user()->has);
+		$object->assignment = $agreement->assignment ? $agreement->assignment : (Auth::user()->hasRole(['admin','super-admin','administrador-marketplace']));
 
 		// Get activitys agreement
 		$object->actividad_acuerdo = $agreement->activityAgreement()->where('codigo_estado', '=', Estado::getState('active'))->get();

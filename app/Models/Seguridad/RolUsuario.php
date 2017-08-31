@@ -36,6 +36,5 @@ class RolUsuario extends Model
 		$query->where('rol_institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
 		$query->orderby('rol.title', 'asc');
 		return $query->get();
-
 	}
 }

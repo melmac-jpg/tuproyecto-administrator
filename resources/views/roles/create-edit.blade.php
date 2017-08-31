@@ -16,26 +16,84 @@
 					<div class="clearfix"></div>
 				</div>
 				<div class="well">
-					{!! Form::open(array('route' => null,'id' => 'form-role', 'class' =>'form-horizontal', 'data-parsley-validate'=>'')) !!}
-						<div class="row">
-							<div class="col-md-3 col-md-offset-3 col-sm-6 col-xs-12">
-								<label>Nombre</label>
-								<input type="text" name="title" id="title" class="form-control" value="{{ isset($role) ? $role->title : '' }}" required>
-							</div>
-							<div class="col-md-3 col-sm-6 col-xs-12">
-								<label>Descripción</label>
-								<textarea type="text" name="description" id="description" class="form-control" data-parsley-maxlength="200" value="{{ isset($role) ? $role->description : '' }}" required>{{ isset($role) ? $role->description : '' }}</textarea>
-							</div>
+					{!! Form::open(array('route' => null,'id' => 'form-role', 'data-parsley-validate'=>'')) !!}
+					<div class="row">
+						<div class="col-md-4 col-md-offset-4 col-sm-6 col-sm-offset-3 col-xs-12">
+							<label>Nombre</label>
+							<input type="text" name="title" id="title" class="form-control" value="{{ isset($role) ? $role->title : '' }}" required>
 						</div>
-						<br>
-						<div class="row">
-							<div class="col-md-2 col-md-offset-5 col-sm-4 col-sm-offset-4 col-xs-12">
-								<button type="submit" class="btn btn-success btn-block">{{ isset($role) ? 'Editar' : 'Guardar' }}</button>
-							</div>
+					</div>
+					<div class="row">
+						<div class="col-md-4 col-md-offset-4 col-sm-6 col-sm-offset-3 col-xs-12">
+							<label>Descripción</label>
+							<textarea type="text" name="description" id="description" class="form-control" data-parsley-maxlength="200" value="{{ isset($role) ? $role->description : '' }}" required>{{ isset($role) ? $role->description : '' }}</textarea>
 						</div>
+					</div>
+					<br>
+					<div class="row">
+						<div class="col-md-2 col-md-offset-5 col-sm-4 col-sm-offset-4 col-xs-12">
+							<button type="submit" class="btn btn-success btn-block">{{ isset($role) ? 'Editar' : 'Guardar' }}</button>
+						</div>
+					</div>
 					{!! Form::close() !!}
 				</div>
+				<div class="" role="tabpanel" data-example-id="togglable-tabs">
+                  	<ul id="myTab" class="nav nav-tabs bar_tabs" role="tablist">
+                        <li role="presentation" class="active"><a href="#tab_users" id="home-tab" role="tab" data-toggle="tab" aria-expanded="true">Usuarios</a>
+                        </li>
+                        <li role="presentation" class=""><a href="#tab_permissions" role="tab" id="profile-tab" data-toggle="tab" aria-expanded="false">Permisos</a>
+                        </li>
+                  	</ul>
+                    <div id="myTabContent" class="tab-content">
+                        <div role="tabpanel" class="tab-pane fade active in" id="tab_users" aria-labelledby="home-tab">
+							<!-- start courses -->
+							<ul class="inline-list-grid">
+								<li>
+									<div class="wrap-result-count">
+										{{-- Render browse result count template --}}
+									</div>
+								</li>
+								<li>
+									<div class="wrap-pagination">
+										{{-- Render Pagination--}}
+									</div>
+								</li>
+							</ul>
+							<div id="article-list">
+								<ul id="list-content-article" class="list-unstyled msg_list browse-list-course">
+									{{-- Render course list --}}
+								</ul>
+			                </div>
+							<ul class="inline-list-grid">
+								<li>
+									<div class="wrap-result-count">
+										{{-- Render browse result count template --}}
+									</div>
+								</li>
+								<li>
+									<div class="wrap-pagination">
+										{{-- Render Pagination--}}
+									</div>
+								</li>
+							</ul>
+							<!-- end courses -->
+                        </div>
+                        <div role="tabpanel" class="tab-pane fade" id="tab_permissions" aria-labelledby="profile-tab">
+							<!-- start user roles -->
+							<div id="multiple-select">
+
+							</div>
+							<!-- end user roles -->
+                        </div>
+                  	</div>
+                </div>
 			</div>
 		</div>
 	</div>
+
+	<script type="text/template" id="multiselect-tpl">
+		<select multiple="multiple" class="keepOrder" id="my-select" name="my-select[]" data-add-url="" data-remove-url="" data-id="">
+
+		</select>
+	</script>
 @stop

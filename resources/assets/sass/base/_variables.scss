@@ -12,9 +12,10 @@
 // ===============================
 $screen-xs-only : "(max-width: 480px)" !default;
 $screen-xs-up : "(min-width: 320px)" !default;
-// $screen-sm-up : "(min-width: 768px)" !default;
+$screen-sm-only : "(min-width: 481px) and (max-width: 767px)" !default;
 $screen-sm-up : "(min-width: 768px)" !default;
 $screen-lg-only : "(min-width: 992px) and (max-width: 1200px)" !default;
+$screen-lg-up : "(min-width: 992px)" !default;
 $screen-xlg-only : "(min-width: 1201px) and (max-width: 1440px)" !default;
 $screen-xlg-up : "(min-width: 1201px)" !default;
 // ================================

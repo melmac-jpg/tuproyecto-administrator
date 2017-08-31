@@ -210,14 +210,23 @@ class ActividadAcuerdoController extends Controller
 			return response()->json(['success' => false, 'errors' => 'El código de la actividad no se encuentra en el sistema ']);
 		}
 
-		// update state activity
-		$actividadacuerdo->codigo_estado = Estado::getState('removed');
-		$actividadacuerdo->save();
+		DB::beginTransaction();
+		try {
+			// update state activity
+			$actividadacuerdo->codigo_estado = Estado::getState('removed');
+			$actividadacuerdo->save();
 
-		// update state agreement
-		$purchaseAgreement->codigo_estado = Estado::getState('correction');
-		$purchaseAgreement->save();
+			// update state agreement
+			$purchaseAgreement->codigo_estado = Estado::getState('correction');
+			$purchaseAgreement->save();
+			// Commit Transaction
+			DB::commit();
+			return response()->json(['success' => true, 'message' => 'Actividad eliminada satisfactoriamente.', 'codigo_actividad_acuerdo' => $actividadacuerdo->codigo_actividad_acuerdo, 'codigo_acuerdo_compra' => $purchaseAgreement->codigo_acuerdo_compra, 'codigo_estado_compra' => $purchaseAgreement->codigo_estado]);
 
-		return response()->json(['success' => true, 'message' => 'Actividad eliminada satisfactoriamente.', 'codigo_actividad_acuerdo' => $actividadacuerdo->codigo_actividad_acuerdo, 'codigo_acuerdo_compra' => $purchaseAgreement->codigo_acuerdo_compra, 'codigo_estado_compra' => $purchaseAgreement->codigo_estado]);
+		}catch(\Exception $e){
+			DB::rollback();
+			Log::error(sprintf('%s:%s', 'Edición cambio de actividad acuerdo', $e->getMessage()));
+			return response()->json(['success' => false, 'errors' => 'Ocurrio un error al momento de editar la actividad']);
+		}
     }
 }

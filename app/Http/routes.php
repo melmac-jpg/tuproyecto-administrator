@@ -47,8 +47,11 @@ Route::group(['middleware' => 'auth'], function()
 	Route::resource('usuario', 'UsuarioController', ['only' => ['index','show']]);
 
 	/*
-	| Roles
+	| Prefix Roles
 	*/
+	Route::group(['prefix' => 'rol'], function() {
+		Route::resource('usuario', 'UsuarioRolController', ['only' => ['index', 'store', 'destroy']]);
+	});
 	Route::resource('rol', 'RolController', ['except' => ['destroy']]);
 
 	/*
@@ -198,13 +201,10 @@ Route::group(['middleware' => 'auth'], function()
    		Route::resource('votos', 'Reportes\VotoController', ['only' => ['index', 'store']]);
    	});
 
-
 	/*
 	* Ciudades
 	*/
-
 	Route::resource('ciudades', 'CiudadController', ['only' => ['index']]);
-
 
 	/*
 	* Privacidad contenido
