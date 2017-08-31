@@ -56,7 +56,10 @@
 	                                <thead>
 		                                <tr>
 				                            <th>Producto</th>
-				                            <th>Categoria</th>
+				                            <th>Proveedor</th>
+				                            <th>Categoría</th>
+				                            <th>Clase</th>
+				                            <th>Precio</th>
 			                                <th>Estado</th>
 		                                </tr>
 	                                </thead>
@@ -240,7 +243,7 @@
 				<br>
 				<div class="row">
 					<div class="col-md-12 text-center">
-						<p class="text-uppercase"><strong>Vendedor:</strong> <%- nombre_vendedor%> &bull; <strong>Comprador: </strong> <%- nombre_comprador%> &bull; <strong>Fecha Compra: </strong> <%- fecha_compra%> </p>
+						<p class="text-uppercase"><strong>Vendedor:</strong> <%- nombre_vendedor %> &bull; <strong>Comprador: </strong> <%- nombre_comprador %> &bull; <strong>Fecha Compra: </strong> <%- fecha_compra %> </p>
 					</div>
 				</div>
 				<div class="row">
