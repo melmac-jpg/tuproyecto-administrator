@@ -31,8 +31,6 @@ class EntrustAbility
 	 */
 	public function handle($request, Closure $next, $roles, $permissions, $module = null, $validateAll = false)
 	{
-		// dd($request->route());
-		// dd($request->route()->getCompiled()->getStaticPrefix());
 		$module = !is_null($module) ? "/$module" : $request->route()->getCompiled()->getStaticPrefix();
         if ($this->auth->guest() || !$request->user()->ability(explode('|', $roles), explode('|', $permissions), array('validate_all' => $validateAll, 'module' => $module))) {
 			abort(403);
