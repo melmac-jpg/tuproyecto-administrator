@@ -23,6 +23,7 @@ class RolUsuarioController extends Controller
 		if($request->ajax()){
 			return RolUsuario::getRolesByUser($request->user);
 		}
+		abort(404);
     }
 
     /**
