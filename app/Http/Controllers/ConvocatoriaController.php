@@ -16,55 +16,66 @@ use App\Models\Param\Institucion;
 
 class ConvocatoriaController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function index(Request $request)
-    {
-        if($request->ajax()) {
-            return response()->json(Convocatoria::getDataCalls($request->type));
-        }
+	/**
+	 * Instantiate a new Controller instance.
+	 */
+	public function __construct()
+	{
+		$this->middleware('ability:admin|super-admin,view,convocatoria');
+		$this->middleware('ability:admin|super-admin,create,convocatoria', ['only' => ['create', 'store']]);
+		$this->middleware('ability:admin|super-admin,edit,convocatoria', ['only' => ['edit', 'update']]);
+		$this->middleware('ability:admin|super-admin,remove,convocatoria', ['only' => ['destroy']]);
+	}
+
+	/**
+	 * Display a listing of the resource.
+	 *
+	 * @return \Illuminate\Http\Response
+	 */
+	public function index(Request $request)
+	{
+		if($request->ajax()) {
+			return response()->json(Convocatoria::getDataCalls($request->type));
+		}
 
 		$types = Convocatoria::$type;
 		$privacyContent = PrivacidadContenido::getContentPrivacy();
 		$states = Estado::getStates([], [Estado::getState('active'), Estado::getState('inactive')], $filter = null);
 
-        return view('program.index', compact('types', 'privacyContent', 'states'));
-    }
+		return view('program.index', compact('types', 'privacyContent', 'states'));
+	}
 
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function create()
-    {
+	/**
+	 * Show the form for creating a new resource.
+	 *
+	 * @return \Illuminate\Http\Response
+	 */
+	public function create()
+	{
 		$types = Convocatoria::$type;
-        $surveys = Encuesta::getSurveys();
+		$surveys = Encuesta::getSurveys();
 		$processCategory = CategoriaProceso::getProcessCategory();
 		$privacyContent = PrivacidadContenido::getContentPrivacy();
 		$programOrentation = OrientacionConvocatoria::getOrientationAll();
 
-        return view('program.create-edit', compact('privacyContent', 'types', 'processCategory', 'programOrentation', 'surveys'));
-    }
+		return view('program.create-edit', compact('privacyContent', 'types', 'processCategory', 'programOrentation', 'surveys'));
+	}
 
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
-    public function store(Request $request)
-    {
+	/**
+	 * Store a newly created resource in storage.
+	 *
+	 * @param  \Illuminate\Http\Request  $request
+	 * @return \Illuminate\Http\Response
+	 */
+	public function store(Request $request)
+	{
 		if($request->ajax()){
 			$data = $request->all();
 
 			$program = new Convocatoria();
 			if($program->isValid($data)){
 				DB::beginTransaction();
-	            try {
+				try {
 					$program->fill($data);
 					$program->codigo_usuario = Auth::user()->codigo_usuario;
 					$program->codigo_estado = Estado::getState('active');
@@ -86,52 +97,52 @@ class ConvocatoriaController extends Controller
 					$institutionProgram->codigo_cat_proceso_insti = $program->codigo_cat_proceso_insti;
 					$institutionProgram->save();
 
-                    // Commit Transaction
-                    DB::commit();
-                    return response()->json(['success' => true, 'message' => 'La convocatoria ha sido creada correctamente!!', 'codigo_convocatoria' => $program->codigo_convocatoria]);
+					// Commit Transaction
+					DB::commit();
+					return response()->json(['success' => true, 'message' => 'La convocatoria ha sido creada correctamente!!', 'codigo_convocatoria' => $program->codigo_convocatoria]);
 
 				}catch(\Exception $e){
-	                DB::rollback();
-	                Log::error(sprintf('%s:%s', 'ConvocatoriaController:store', $e->getMessage()));
-	                return response()->json(['success' => false, 'errors' => trans('app.exception')]);
-	            }
+					DB::rollback();
+					Log::error(sprintf('%s:%s', 'ConvocatoriaController:store', $e->getMessage()));
+					return response()->json(['success' => false, 'errors' => trans('app.exception')]);
+				}
 			}
 			return response()->json(['success' => false, 'errors' => $program->errors]);
 		}
 		abort(404);
-    }
+	}
 
-    /**
-     * Display the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function show(Request $request, $id)
-    {
-        $program = Convocatoria::find($id);
-        if(!$program instanceof Convocatoria) {
-            abort(404);
-        }
+	/**
+	 * Display the specified resource.
+	 *
+	 * @param  int  $id
+	 * @return \Illuminate\Http\Response
+	 */
+	public function show(Request $request, $id)
+	{
+		$program = Convocatoria::find($id);
+		if(!$program instanceof Convocatoria) {
+			abort(404);
+		}
 
-        if ($request->ajax()) {
-            $response = Convocatoria::buildCall($program);
-            return response()->json($response);
-        }
-        return view('program.detail');
-    }
+		if ($request->ajax()) {
+			$response = Convocatoria::buildCall($program);
+			return response()->json($response);
+		}
+		return view('program.detail');
+	}
 
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function edit($id)
-    {
+	/**
+	 * Show the form for editing the specified resource.
+	 *
+	 * @param  int  $id
+	 * @return \Illuminate\Http\Response
+	 */
+	public function edit($id)
+	{
 		if(!is_numeric($id)) {
-            abort(404);
-        }
+			abort(404);
+		}
 
 		$program = Convocatoria::getProgramById($id);
 		if(!$program instanceof Convocatoria){
@@ -145,19 +156,19 @@ class ConvocatoriaController extends Controller
 		$privacyContent = PrivacidadContenido::getContentPrivacy();
 		$programOrentation = OrientacionConvocatoria::getOrientationAll();
 
-        return view('program.create-edit', compact('program', 'privacyContent', 'types', 'processCategory', 'programOrentation', 'public', 'surveys'));
-    }
+		return view('program.create-edit', compact('program', 'privacyContent', 'types', 'processCategory', 'programOrentation', 'public', 'surveys'));
+	}
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function update(Request $request, $id)
-    {
-        if($request->ajax()){
+	/**
+	 * Update the specified resource in storage.
+	 *
+	 * @param  \Illuminate\Http\Request  $request
+	 * @param  int  $id
+	 * @return \Illuminate\Http\Response
+	 */
+	public function update(Request $request, $id)
+	{
+		if($request->ajax()){
 			$data = $request->all();
 
 			$program = Convocatoria::find($id);
@@ -171,7 +182,7 @@ class ConvocatoriaController extends Controller
 			}
 
 			DB::beginTransaction();
-            try {
+			try {
 				if ( !$request->has('change_state') ) {
 					if ($program->isValid($data)) {
 						$program->fill($data);
@@ -188,7 +199,7 @@ class ConvocatoriaController extends Controller
 
 				$codigo_estado = $request->has('change_state') ? ($institutionProgram->codigo_estado == Estado::getState('active') ? Estado::getState('inactive') : Estado::getState('active')) : $institutionProgram->codigo_estado;
 
-                $codigo_cat_proceso_insti = $request->has('codigo_cat_proceso_insti') ? $request->has('codigo_cat_proceso_insti') : $institutionProgram->codigo_cat_proceso_insti;
+				$codigo_cat_proceso_insti = $request->has('codigo_cat_proceso_insti') ? $request->has('codigo_cat_proceso_insti') : $institutionProgram->codigo_cat_proceso_insti;
 
 				ConvocatoriaInstitucion::where('codigo_convocatoria', $id)
 					->where('codigo_institucion', $institutionProgram->codigo_institucion)
@@ -197,27 +208,27 @@ class ConvocatoriaController extends Controller
 						'codigo_cat_proceso_insti' => $codigo_cat_proceso_insti
 					]);
 
-                // Commit Transaction
-                DB::commit();
-                return response()->json(['success' => true, 'message' => 'La convocatoria ha sido editada correctamente!!', 'codigo_convocatoria' => $id, 'codigo_estado' => $codigo_estado]);
+				// Commit Transaction
+				DB::commit();
+				return response()->json(['success' => true, 'message' => 'La convocatoria ha sido editada correctamente!!', 'codigo_convocatoria' => $id, 'codigo_estado' => $codigo_estado]);
 
 			}catch(\Exception $e){
-                DB::rollback();
-                Log::error(sprintf('%s:%s', 'ConvocatoriaController:update', $e->getMessage()));
-                return response()->json(['success' => false, 'errors' => trans('app.exception')]);
-            }
+				DB::rollback();
+				Log::error(sprintf('%s:%s', 'ConvocatoriaController:update', $e->getMessage()));
+				return response()->json(['success' => false, 'errors' => trans('app.exception')]);
+			}
 		}
 		abort(404);
-    }
+	}
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function destroy($id)
-    {
-        //
-    }
+	/**
+	 * Remove the specified resource from storage.
+	 *
+	 * @param  int  $id
+	 * @return \Illuminate\Http\Response
+	 */
+	public function destroy($id)
+	{
+		//
+	}
 }
