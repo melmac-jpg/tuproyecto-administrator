@@ -82,7 +82,7 @@ class Rol extends EntrustRole
         $cacheKey = "entrust_permissions_for_role_{$this->$rolePrimaryKey}_$modulePrimaryKey";
 
         return Cache::tags(config('entrust.permission_role_table'))->remember($cacheKey, config('cache.ttl'), function () use($module) {
-        	$query = $this->perms()->join('seguridad.modulo', 'modulo.codigo_modulo', '=', 'permiso_rol.codigo_modulo');
+        	$query = $this->perms();
         	if( !is_null($module) ) {
             	$query->where('modulo.url_modulo', $module);
         	}
@@ -98,6 +98,6 @@ class Rol extends EntrustRole
      */
     public function perms()
     {
-        return $this->belongsToMany(config('entrust.permission'), config('entrust.permission_role_table'), 'role_id', 'permission_id');
+        return $this->belongsToMany(config('entrust.permission'), config('entrust.permission_role_table'), 'role_id', 'permission_id')->join('seguridad.modulo', 'modulo.codigo_modulo', '=', 'permiso_rol.codigo_modulo')->where('codigo_tipo_modulo', Modulo::getTypeModule('administrator'));
     }
 }
