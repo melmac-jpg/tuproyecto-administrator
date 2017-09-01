@@ -17,17 +17,6 @@ use App\Models\Seguridad\Usuario;
 class AsignacionJuradoController extends Controller
 {
 	/**
-     * Instantiate a new Controller instance.
-     */
-    public function __construct()
-    {
-        $this->middleware('ability:admin|super-admin,view,evaluacion');
-        $this->middleware('ability:admin|super-admin,create,evaluacion', ['only' => ['create', 'store']]);
-        $this->middleware('ability:admin|super-admin,edit,evaluacion', ['only' => ['edit', 'update']]);
-        $this->middleware('ability:admin|super-admin,remove,evaluacion', ['only' => ['destroy']]);
-    }
-
-	/**
 	 * Display a listing of the resource.
 	 *
 	 * @return \Illuminate\Http\Response
