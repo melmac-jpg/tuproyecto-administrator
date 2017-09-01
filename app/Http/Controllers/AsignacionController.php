@@ -15,6 +15,17 @@ use App\Models\Seguridad\Usuario;
 
 class AsignacionController extends Controller
 {
+	/**
+     * Instantiate a new Controller instance.
+     */
+    public function __construct()
+    {
+        $this->middleware('ability:admin|super-admin,view,evaluacion/asignacion');
+        $this->middleware('ability:admin|super-admin,create,evaluacion/asignacion', ['only' => ['create', 'store']]);
+        $this->middleware('ability:admin|super-admin,edit,evaluacion/asignacion', ['only' => ['edit', 'update']]);
+        $this->middleware('ability:admin|super-admin,remove,evaluacion/asignacion', ['only' => ['destroy']]);
+    }
+
     /**
      * Display a listing of the resource.
      *

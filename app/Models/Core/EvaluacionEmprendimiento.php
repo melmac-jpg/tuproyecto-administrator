@@ -38,7 +38,6 @@ class EvaluacionEmprendimiento extends Model
         $query->join('core.convocatoria', 'fase.codigo_convocatoria', '=', 'convocatoria.codigo_convocatoria');
 		$query->where('evaluacion_emprendimiento.codigo_estado', '=', Estado::getState('active'));
 		$query->where('evaluacion_emprendimiento.codigo_institucion', session('institution')->codigo_institucion);
-
 		return Datatables::of($query)->make(true);
 	}
 
