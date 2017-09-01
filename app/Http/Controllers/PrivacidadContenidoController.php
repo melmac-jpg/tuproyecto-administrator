@@ -11,6 +11,14 @@ use App\Models\Core\PrivacidadContenido;
 
 class PrivacidadContenidoController extends Controller
 {
+	/**
+     * Instantiate a new Controller instance.
+     */
+    public function __construct()
+    {
+
+    }
+
     /**
      * Display a listing of the resource.
      *
