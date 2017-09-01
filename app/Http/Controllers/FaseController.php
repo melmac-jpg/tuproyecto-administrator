@@ -13,6 +13,17 @@ use App\Models\Core\Convocatoria, App\Models\Core\Fase, App\Models\Core\Estado;
 
 class FaseController extends Controller
 {
+	/**
+	 * Instantiate a new Controller instance.
+	 */
+	public function __construct()
+	{
+		$this->middleware('ability:admin|super-admin,view,convocatoria');
+		$this->middleware('ability:admin|super-admin,create,convocatoria', ['only' => ['create', 'store']]);
+		$this->middleware('ability:admin|super-admin,edit,convocatoria', ['only' => ['edit', 'update']]);
+		$this->middleware('ability:admin|super-admin,remove,convocatoria', ['only' => ['destroy']]);
+	}
+
     /**
      * Display a listing of the resource.
      *
