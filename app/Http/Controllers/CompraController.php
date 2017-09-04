@@ -17,6 +17,17 @@ use Custom\Innpulsa;
 
 class CompraController extends Controller
 {
+	/**
+     * Instantiate a new Controller instance.
+     */
+    public function __construct()
+    {
+        $this->middleware('ability:admin|super-admin,view,marketplace/transacciones');
+        $this->middleware('ability:admin|super-admin,create,marketplace/transacciones', ['only' => ['create', 'store']]);
+        $this->middleware('ability:admin|super-admin,edit,marketplace/transacciones', ['only' => ['edit', 'update']]);
+        $this->middleware('ability:admin|super-admin,remove,marketplace/transacciones', ['only' => ['destroy']]);
+    }
+
     /**
      * Display a listing of the resource.
      *
@@ -74,6 +85,7 @@ class CompraController extends Controller
 			$purchase = Compra::getPurchase($id);
 			return response()->json($purchase);
 		}
+		abort(404);
     }
 
     /**

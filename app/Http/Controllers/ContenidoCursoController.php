@@ -13,6 +13,17 @@ use App\Models\Aprende\ContenidoCurso, App\Models\Core\Adjunto, App\Models\Apren
 
 class ContenidoCursoController extends Controller
 {
+	/**
+     * Instantiate a new Controller instance.
+     */
+    public function __construct()
+    {
+        $this->middleware('ability:admin|super-admin,view,curso');
+        $this->middleware('ability:admin|super-admin,create,curso', ['only' => ['create', 'store']]);
+        $this->middleware('ability:admin|super-admin,edit,curso', ['only' => ['edit', 'update']]);
+        $this->middleware('ability:admin|super-admin,remove,curso', ['only' => ['destroy']]);
+    }
+
     /**
      * Display a listing of the resource.
      *

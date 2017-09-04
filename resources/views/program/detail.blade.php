@@ -155,11 +155,11 @@
 
                     <input type="hidden" name="program" id="program" value="<%-codigo_convocatoria %>">
                     <div class="col-md-7 col-md-offset-5">
-                      		<button type="button" class="btn btn-default btn-search btn-sm"> Buscar</button>
-							<button type="button" class="btn btn-default btn-clear btn-sm"> Limpiar</button>
-	                	@if(Auth::user()->hasRole('admin'))
-	                		<button type="button" class="btn btn-success data-export btn-sm"> Exportar</button>
-		           		@endif
+                  		<button type="button" class="btn btn-default btn-search btn-sm"> Buscar</button>
+						<button type="button" class="btn btn-default btn-clear btn-sm"> Limpiar</button>
+						@if( Auth::user()->ability('admin,super-admin', 'export', ['module'  => '/convocatoria']) )
+                			<button type="button" class="btn btn-success data-export btn-sm"> Exportar</button>
+		            	@endif
 		            </div>
 			    {!! Form::close() !!}
 		   	</div>

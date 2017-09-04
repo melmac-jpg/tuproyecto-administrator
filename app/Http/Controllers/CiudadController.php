@@ -15,6 +15,14 @@ use App\Models\Core\Ciudad, App\Models\Core\Estado;
 
 class CiudadController extends Controller
 {
+	/**
+     * Instantiate a new Controller instance.
+     */
+    public function __construct()
+    {
+
+    }
+
     /**
      * Display a listing of the resource.
      *
