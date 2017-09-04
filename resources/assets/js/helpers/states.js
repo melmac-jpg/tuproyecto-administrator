@@ -56,13 +56,21 @@
 		        'grouptwo': 5
 		    },
 
-		    getTypeAttached: {
+			getTypeCourseContent: {
+				'attachment': 1,
+				'article': 2,
+				'evaluation': 3,
+				'homework': 4
+			},
+
+		    getTypeAttachment: {
 		        'pdf': 1,
 		        'youtube': 2,
 		        'flash': 3,
 		        'vimeo': 4,
 		        'html': 5
 		    },
+
 
 		    typePart: {
 		        'seller': 1,
@@ -96,7 +104,12 @@
 		        'xls',
 		        'xlsx',
 		        'ppt',
-		        'pptx'
+		        'pptx',
+                'csv',
+                'zip',
+                'jpg',
+                'jpeg',
+                'png'
 		    ],
 
 		    inVideos: [
@@ -199,7 +212,20 @@
 		        'confirmed': 7 ,
 		        'active': 8,
 		        'removed': 13,
-		    }
+		    },
+
+            getIconTypeAttachment: {
+				1: 'fa fa-file-archive-o',
+                2: 'fa fa-youtube-play',
+                4: 'fa fa-vimeo-square',
+			},
+
+			getIconTypeCourseContent: {
+				1: 'fa fa-file-text-o',
+                2: 'fa fa-newspaper-o',
+                3: 'fa fa-file-word-o',
+                4: 'fa fa-files-o'
+			}
 		};
 
 	}).call(this);

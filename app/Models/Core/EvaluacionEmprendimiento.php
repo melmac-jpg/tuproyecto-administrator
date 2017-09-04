@@ -33,18 +33,13 @@ class EvaluacionEmprendimiento extends Model
 
 		$evaluations = [];
         $query = EvaluacionEmprendimiento::query();
-        $query->select('evaluacion_emprendimiento.*', 'nombre_convocatoria',
-        	DB::raw('(contador_asignados - contador_evaluados) as pendientes'));
+        $query->select('evaluacion_emprendimiento.*', 'nombre_convocatoria', DB::raw('(contador_asignados - contador_evaluados) as pendientes'));
         $query->join('core.fase', 'evaluacion_emprendimiento.codigo_evaluacion_emprendimiento', '=', 'fase.codigo_evaluacion_emprendimiento');
         $query->join('core.convocatoria', 'fase.codigo_convocatoria', '=', 'convocatoria.codigo_convocatoria');
 		$query->where('evaluacion_emprendimiento.codigo_estado', '=', Estado::getState('active'));
 		$query->where('evaluacion_emprendimiento.codigo_institucion', session('institution')->codigo_institucion);
 
-		return Datatables::of($query)
-            ->filter(function($query) {
-
-            })
-        ->make(true);
+		return Datatables::of($query)->make(true);
 	}
 
 	/**

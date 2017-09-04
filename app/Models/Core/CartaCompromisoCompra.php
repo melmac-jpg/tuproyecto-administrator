@@ -27,6 +27,7 @@ class CartaCompromisoCompra extends Model
 	public static function getRegisterCommitment($registro)
 	{
 		$query = RegistroFaseUsuario::query();
+
 		$query->select('registro_fase_usuario.codigo_registro_fase_usuario','registro_fase_usuario.codigo_usuario','fase.codigo_evaluacion_emprendimiento', 'nombre_usuario', 'convocatoria.codigo_convocatoria','observaciones_registro_fase_usuario',
 			'carta_compormiso_compra.nombre_representante_legal', 'carta_compormiso_compra.apellidos_representante_legal', 'identificacion_rep_legal', 'carta_compormiso_compra.codigo_ciudad', 'carta_compormiso_compra.cor_codigo_ciudad', 'nit_empresa', 'codigo_carta_compormiso_compra', 'carta_compormiso_compra.codigo_estado', 'identificacion_usuario', 'codigo_clase_emprendimiento'
 		);

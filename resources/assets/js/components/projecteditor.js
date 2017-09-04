@@ -1,11 +1,14 @@
 import React, { Component } from 'react';
 import PropTypes from 'prop-types';
-import FroalaEditor from 'react-froala-wysiwyg';
-import FroalaEditorView from 'react-froala-wysiwyg/FroalaEditorView';
+
+import ReactSummernote from 'react-summernote';
+import "summernote/dist/summernote.js";
+import "react-summernote/lang/summernote-es-ES.js";
 import Backbone from '../../libs/backbone/backbone';
 import Misc from '../helpers/misc.js';
+import laroute from '../helpers/routes.js';
 
-class ProjectEditor extends React.Component {
+class ProjectEditor extends Component {
 
     constructor(props) {
         super(props);
@@ -20,7 +23,8 @@ class ProjectEditor extends React.Component {
         };
 
         // events handler
-        this.handleModelChange = this.handleModelChange.bind(this);
+        this.handleChange = this.handleChange.bind(this);
+        this.imageUpload = this.imageUpload.bind(this);
         props.content.on(`change:${props.nameField}`, this.writeValue, this);
     }
 
@@ -29,7 +33,7 @@ class ProjectEditor extends React.Component {
     }
 
     componentWillUnmount() {
-        this.props.content.off(`change`, this.writeValue, this);
+        this.props.content.off("change", this.writeValue, this);
     }
 
     /**
@@ -45,43 +49,120 @@ class ProjectEditor extends React.Component {
     * @param model
     * handler when editor model change
     */
-    handleModelChange(model) {
-        this.setState({value: model});
+    handleChange(content) {
+        this.setState({value: content});
+    }
+
+    /*
+    * reference editor
+    */
+    refEditor(editor) {
+        this.editor = editor;
+    }
+
+
+    /**
+    * @param files
+    * images upload change
+    */
+    imageUpload(files, editor, welEditable) {
+        var _this = this,
+            dataFile = files[0],
+            noteEditor = $('.note-editor');
+
+        // load spinner
+        Misc.setSpinner( noteEditor );
+
+        let data = new FormData();
+        data.append('file', dataFile);
+
+        var customHeaders = new Headers({
+            "X-Requested-With": "XMLHttpRequest",
+            "X-CSRF-TOKEN": $('meta[name="csrf-token"]').attr('content'),
+            "X-XSRF-TOKEN": window.Misc.getCsrf().getCookie('XSRF-TOKEN'),
+        });
+
+        fetch( Misc.urlFull(laroute.route('file.upload')), {
+            method: "POST",
+            credentials: "same-origin",
+            headers: customHeaders,
+            body: data
+        }).then( function(response) {
+            return response.json();
+        }).then( function(data) {
+            _this.editor.insertImage(data.file_path, welEditable);
+
+            // remove spinner
+            Misc.removeSpinner({
+                wrap: noteEditor,
+                direct: false
+            });
+        }).catch( function() {
+            infoStatus: 'error'
+        });
     }
 
     render() {
-        let config = {
-            placeholderText: '¡Edita tu contenido aquí!',
-            language: 'es',
-            toolbarButtons: ['bold', 'italic', 'underline', 'strikeThrough', 'subscript', 'superscript', '|', 'paragraphStyle', 'paragraphFormat', 'align', 'formatOL', 'formatUL', 'outdent', 'indent', 'quote', '-', 'insertLink', 'insertImage', 'insertVideo', 'insertTable', '|', 'emoticons', 'specialCharacters', 'insertHR', 'selectAll', 'clearFormatting', '|', 'spellChecker', 'help', 'html', '|', 'undo', 'redo', 'fullscreen'],
-            charCounterCount: true,
-            events: {
-                'froalaEditor.initialized': (e, editor) => {
-                    //
-                }
+        let options = {
+            lang: 'es-ES',
+            height: 350,
+            minHeight: 250,
+            dialogsInBody: true,
+            placeholder: '¡Edita tu contenido aquí!',
+            toolbar: [
+                ['style', ['style']],
+                ['font', ['bold', 'italic', 'underline', 'clear']],
+                ['fontstyle', ['strikethrough', 'superscript', 'subscript']],
+                ['color', ['color']],
+                ['para', ['ul', 'ol', 'paragraph', 'hr', 'height']],
+                ['table', ['table']],
+                ['insert', ['link', 'picture', 'video']],
+                ['view', ['fullscreen', 'codeview']],
+                ['help', ['undo', 'redo', 'help']]
+            ],
+            tabsize: 2,
+            prettifyHtml: true,
+            codemirror: {
+                indentWithTabs: true,
+                lineNumbers: true,
+                lineWrapping: true,
+                mode: 'text/html',
+                htmlMode: true,
+                theme: 'mdn-like',
+                tabMode: 'indent',
+                tabSize: 2,
+                extraKeys: {"Ctrl-Space": "autocomplete"}
             }
         };
+
         return (
             <div className="row">
-                <div className="col-md-6">
-                    <FroalaEditor
-                        name={this.props.nameField}
-                        tag="textarea"
-                        config={config}
-                        model={this.state.value}
-                        onModelChange={this.handleModelChange}
+                <div className={ this.props.column ? this.props.column : "col-md-6" }>
+                    <ReactSummernote
+                        value={ this.props.value ? this.props.value : this.state.value }
+                        options={options}
+                        onChange={this.handleChange}
+                        onImageUpload={this.imageUpload}
+                        ref={(el) => { this.refEditor(el); }}
                     />
+                    <input type="hidden" name={this.props.nameField} value={this.state.value} required />
                 </div>
-                <div className="col-md-6">
-                    <FroalaEditorView
-                        model={this.state.value}
-                        defaultValue={this.state.value}
-                    />
-                </div>
+                { this.props.previewHide ? '' :
+                    <div className="col-md-6">
+                        <div className="x_panel" dangerouslySetInnerHTML={{ __html: this.state.value }} />
+                    </div>
+                }
             </div>
         );
     }
 }
+
+class Input extends ReactSummernote {
+
+    render() {
+
+    }
+};
 
 ProjectEditor.propTypes = {
     formCreate: PropTypes.any.isRequired,
@@ -95,4 +176,4 @@ ProjectEditor.defaultProps = {
     nameField: ''
 };
 
-export default ProjectEditor
+export default ProjectEditor;

@@ -11,6 +11,7 @@ use Illuminate\Contracts\Auth\CanResetPassword as CanResetPasswordContract;
 use Zizaco\Entrust\Traits\EntrustUserTrait;
 
 use DB, Input;
+use App\Models\Param\TerminosCondiciones;
 
 class Usuario extends Model implements AuthenticatableContract, CanResetPasswordContract
 {
@@ -98,7 +99,14 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 			'usuario.nickname_usuario',
 			'usuario.fecha_nacimiento_usuario', DB::raw('initcap(nombre_ciudad) as nombre_ciudad'), DB::raw('initcap(distrito_ciudad) nombre_departamento') ,
 			DB::raw("(usuario.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '')) as nombre_usuario"),
-			DB::raw("trim(initcap(nombre_ciudad) || ' - ' || COALESCE(initcap(distrito_ciudad), '') || ' - ' || COALESCE(pais.codigo_pais, '')) as ciudad"))
+			DB::raw("trim(initcap(nombre_ciudad) || ' - ' || COALESCE(initcap(distrito_ciudad), '') || ' - ' || COALESCE(pais.codigo_pais, '')) as ciudad")
+			, DB::raw("(SELECT fecha_aceptacion_terminos FROM seguridad.aceptacion_terminos
+				JOIN param.version_terminos ON aceptacion_terminos.codigo_version_terminos = version_terminos.codigo_version_terminos
+				JOIN param.terminos_condiciones ON version_terminos.codigo_terminos_condiciones = terminos_condiciones.codigo_terminos_condiciones
+				WHERE tipo_terminos = '".TerminosCondiciones::getTypeTerms('terms')."'
+				AND usuario_institucion.codigo_usuario_institucion = aceptacion_terminos.codigo_usuario_institucion
+				LIMIT 1
+				) AS fecha_aceptacion_terminos"))
 			->join('core.persona','usuario.codigo_usuario','=','persona.codigo_usuario')
 			->join('core.ciudad', 'usuario.codigo_ciudad', '=', 'ciudad.codigo_ciudad')
 			->leftjoin('core.pais', 'ciudad.codigo_pais', '=', 'pais.codigo_pais');

@@ -267,40 +267,7 @@
 	</div>
 </script>
 
-<script type="text/template" id="content-list-tpl">
-	<li>
-		<a href="<%= window.Misc.urlFull( Route.route('contenido.show', {contenido: codigo_contenido }) ) %>" title="Ver contenido">
-			<span class="image">
-				<img src="<%= imagen_contenido %>" alt="img" />
-			</span>
-			<span>
-				<span><strong><%- nombre_contenido %></strong></span>
-				<span class="time"><%- moment(fecha_contenido+' '+hora_contenido).format("DD MMMM YYYY h:mm:ss a") %></span>
-			</span>
-			<span class="message"><%- resumen_contenido %></span>
-			<div class="row">
-				<div class="right">
-					<a href="<%= window.Misc.urlFull(Route.route('contenido.edit', {contenido: codigo_contenido}) ) %>" title="Editar contenido" class="btn btn-primary btn-xs"> <i class="glyphicon glyphicon-pencil"></i> Editar </a>
-				</div>
-			</div>
-		</a>
-	</li>
-</script>
-
-{{-- Pagination template --}}
-<script type="text/template" id="pagination-tpl">
-	<li class="arrow start-page"><a href="#!"><i class="mdi mdi-chevron-left"></i></a></li>
-	<li class="arrow prev-page"><a href="#!"><i class="mdi mdi-chevron-left hide-for-tablet-up"></i>Anterior</a></li>
-	<% _.each( items, function(item) { %>
-		<li class="<%= item.classes %> <%- !_.contains(item.classes.split(' '), 'active') ? 'waves-effect' : '' %>">
-			<a href="#<%= item.indx %>"><%- item.title %></a>
-		</li>
-	<% }); %>
-	<li class="arrow next-page"><a href="#!"><i class="mdi mdi-chevron-right hide-for-tablet-up"></i>Siguiente</a></li>
-	<li class="arrow end-page"><a href="#!"><i class="mdi mdi-chevron-right"></i></a></li>
-</script>
-
 {{-- browse result count --}}
 <script type="text/template" id="browse-result-count-tpl">
-	<span class="gray-dark-text text-dmd bold-text"><%- from %> - <%- to %> <span class="lighter-text">de</span> <%- totalRecords %></span>
+	<span class="bold-text"><%- from %> - <%- to %> <span class="lighter-text">de</span> <%- totalRecords %></span>
 </script>

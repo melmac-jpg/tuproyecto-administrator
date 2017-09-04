@@ -1,6 +1,7 @@
 // Owerwrite fontawesome path iconfonts
 $icon-font-path: "fonts/" !default;
 
+@import "base/css3-mixins";
 // Import Bourbon 4.3.4 library
 @import "bourbon";
 
@@ -35,7 +36,7 @@ $fa-font-path: "fonts" !default;
 
 // Base
 // ------------------------------
-@import "base/css3-mixins";
+@import "base/fonts";
 @import "base/global";
 
 // Modules
@@ -45,9 +46,14 @@ $fa-font-path: "fonts" !default;
 @import "modules/grid";
 @import "modules/editors";
 @import "modules/crop-uploader";
+@import "modules/nestable";
 
 // Layout
 // ------------------------------
 @import "layout/sidenav-bar";
 // marketplace
 @import "layout/marketplace/marketplace-main";
+// articles
+@import "layout/content/content-main";
+// course
+@import "layout/course/course-main";

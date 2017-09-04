@@ -26,7 +26,6 @@ class CompraController extends Controller
             return Compra::getDataPurchases();
 		}
 
-		// dd(Voucher::getTotalAssignedInstitution());
 		$totals = Voucher::getTotalAllocatedBudgetPurchase(Voucher::getTotalAllocatedBudget(), Compra::getPurchaseTotal());
 		return view('marketplace.main', compact('totals'));
     }

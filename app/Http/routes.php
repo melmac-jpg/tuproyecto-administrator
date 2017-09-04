@@ -71,9 +71,31 @@ Route::group(['middleware' => 'auth'], function()
 	Route::resource('evaluacion', 'EvaluacionEmprendimientoController', ['only' => ['index', 'show']]);
 
 	Route::resource('encuesta', 'EncuestaController', ['only' => ['index', 'show']]);
-	Route::resource('contenido', 'ContenidoController', ['only' => ['index', 'create', 'store', 'show', 'edit', 'update']]);
+
+	/*
+	| Prefix course
+	*/
+	Route::group(['prefix' => 'curso'], function()
+	{
+		Route::group(['prefix' => 'tema'], function()
+		{
+			Route::group(['prefix' => 'contenido'], function()
+			{
+				Route::post('orden', ['as' => 'curso.tema.contenido.orden', 'uses' => 'ContenidoCursoController@order']);
+			});
+			Route::resource('contenido', 'ContenidoCursoController', ['only' => ['index', 'store', 'update']]);
+		});
+		Route::resource('tema', 'TemaCursoController', ['only' => ['index', 'store', 'update']]);
+	});
+
+	Route::resource('curso', 'CursoController', ['except' => ['destroy']]);
 	Route::resource('categoriaproducto', 'CategoriaProductoController', ['only' => ['index']]);
 	Route::resource('resultadoevaluacion', 'ResultadoEvaluacionController', ['only' => ['index']]);
+
+	/*
+	| Prefix blog
+	*/
+	Route::resource('contenido', 'ContenidoController', ['except' => ['destroy']]);
 
 	/*
 	| Prefix file
@@ -82,6 +104,7 @@ Route::group(['middleware' => 'auth'], function()
 	{
 		Route::post('temp', ['as' => 'file.temp', 'uses' => 'FileController@temp']);
 		Route::post('crop', ['as' => 'file.crop', 'uses' => 'FileController@crop']);
+		Route::post('upload', ['as' => 'file.upload', 'uses' => 'FileController@upload']);
 	});
 
 	/*
@@ -153,6 +176,7 @@ Route::group(['middleware' => 'auth'], function()
    		Route::resource('monitoreo12', 'Reportes\Monitoreo12Controller', ['only' => ['index', 'store']]);
    		Route::resource('monitoreo', 'Reportes\MonitoreoController', ['only' => ['index', 'store']]);
    		Route::resource('seguimiento', 'Reportes\SeguimientoConvocatoriaController', ['only' => ['index', 'store']]);
+   		Route::resource('votos', 'Reportes\VotoController', ['only' => ['index', 'store']]);
    	});
 
 	/*

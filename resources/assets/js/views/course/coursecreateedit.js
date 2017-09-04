@@ -1,5 +1,5 @@
 /**
-* Class ArticleCreateEditView extends of Backbone View
+* Class CourseCreateEditView extends of Backbone View
 * @author TuProyecto || Desarrollador : @dortegon
 * @link http://TuProyecto.com
 */
@@ -9,14 +9,13 @@ app || (app = {});
 
 (function ($, window, document, undefined) {
 
-    app.ArticleCreateEditView = Backbone.View.extend({
-        el: '#articles-content',
-		templateMainImg: _.template( ($('#main-image-product-create-tpl').html() || '') ),
+    app.CourseCreateEditView = Backbone.View.extend({
+        el: '#course-content',
         events: {
-            'submit #form-article': 'addArticle'
+            'submit #form-course': 'addCourse',
         },
         parameters: {
-            codigo_contenido: null
+            codigo_curso: null
         },
 
         /**
@@ -50,6 +49,7 @@ app || (app = {});
             });
 
             // Events Listener
+            this.listenTo( this.model, 'change', this.render );
             this.listenTo( this.model, 'request', this.loadSpinner );
             this.listenTo( this.model, 'sync', this.responseServer );
 
@@ -62,11 +62,13 @@ app || (app = {});
         * Render View Element
         */
         render: function() {
+            // references
+            this.$wrapperCourseThemes = this.$('#wrapper-render-themes');
 
             // Initialize attributes
-            // this.$wrapperVouchers = this.$('#wrapper-voucher-detail');
-            this.$wrapperImgToCrop = this.$('#wrap-article-uploader-tocrop');
-            this.$formCreate = this.$('#form-article');
+            this.$wrapperImgToCrop = this.$('#wrap-course-uploader-tocrop');
+            this.$formCreate = this.$('#form-course');
+            this.$formAddThemes = this.$('#form-add-themes-course');
 
             this.referenceViews();
         },
@@ -103,14 +105,20 @@ app || (app = {});
         * reference to views
         */
         referenceViews: function () {
-            //
+
+            this.courseThemeView = new app.CourseThemeView({
+                el: this.$wrapperCourseThemes,
+                model: this.model,
+                collection: this.collection
+            });
+
+            this.courseThemeView.render();
         },
 
         /**
 		* render main image
 		*/
 		renderMainImage: function (model, value, opts) {
-			this.$('#uploader-image-gallery').html( this.templateMainImg(this.model.toJSON()) );
 			this.ready();
 		},
 
@@ -125,6 +133,11 @@ app || (app = {});
         * response of the server
         */
         responseServer: function ( model, resp, opts ) {
+
+            window.Misc.removeSpinner({
+                wrap: this.$el,
+                direct: false
+            });
 
             // response success or error
             var type = resp.success ? 'success' : 'alert',
@@ -153,10 +166,8 @@ app || (app = {});
             //complete proccess
             if( resp.success !== undefined ) {
                 if( resp.success ){
-
                     window.Misc.showAlertBox(this.configAlert);
-
-                    app.AppRouter.navigate( Route.route('contenido.edit',{contenido: this.model.get('codigo_contenido')}) );
+                    window.Misc.redirect( app.AppRouter.navigate( Route.route('curso.edit',{curso: this.model.get('codigo_curso')}) ) );
                 }else {
                     window.Misc.showAlertBox(this.configAlert);
                     return false;
@@ -164,7 +175,7 @@ app || (app = {});
             }
         },
 
-        addArticle: function (e) {
+        addCourse: function (e) {
             e.preventDefault();
 
             var data = window.Misc.formToJson( e.target )
@@ -183,17 +194,17 @@ app || (app = {});
 			var _this = this;
 
 			this.$wrapperImgToCrop.imageUploaderCrop({
-				formCrop: this.$('#form-article'),
-				imgCrop: this.$('#img-article-tocrop'),
-				previewImg: this.$('#article-preview-tocrop'),
-				uploaderImg: this.$('#uploader-article-image'),
+				formCrop: this.$('#form-course'),
+				imgCrop: this.$('#img-course-tocrop'),
+				previewImg: this.$('#course-preview-tocrop'),
+				uploaderImg: this.$('#uploader-course-image'),
 				templateImgUploader: 'qq-img-uploader-crop-template',
                 btnToCrop: this.$('#btn-to-crop'),
 				configImg: {
-					maxWidthImg : 646 * 4,
-					maxHeightImg : 374 * 4,
-					minWidthImg : 646,
-					minHeightImg : 374
+					maxWidthImg : 651 * 4,
+					maxHeightImg : 453 * 4,
+					minWidthImg : 651,
+					minHeightImg : 453
 				},
 				uploadding: {
 					inputName: 'file',
@@ -210,7 +221,7 @@ app || (app = {});
 					endpoint: document.url + Route.route('file.crop'),
 					params: {}
 				},
-				extraDropzones: [this.$('#image-crop-article')],
+				extraDropzones: [this.$('#image-crop-course')],
 				// Events handlers
 				callbacks: {
 					onLoadImg: function ($uploaderImg, id, name) {
@@ -263,9 +274,9 @@ app || (app = {});
 						confCrop = $.extend({}, _this.configAlert, conf);
 
 						if( resp.success !== undefined ) {
-							if( resp.success ){
-								_this.model.set('imagen_contenido', resp.file_path);
-                                _this.$('[name="imagen_contenido"]').val(resp.file_path);
+
+                            if( resp.success ){
+                                _this.$('[name="imagen_curso"]').val(resp.file_path);
                                 window.Misc.showAlertBox( confCrop );
 							}else{
 								window.Misc.showAlertBox( confCrop );

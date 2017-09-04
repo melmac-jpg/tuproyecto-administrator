@@ -1,7 +1,7 @@
 <div class="left_col scroll-view">
 	<div class="navbar nav_title" style="border: 0;">
 		<a href="{{ route('dashboard') }}" class="site_title">
-			<img src="{{ session('institution')->logo_admin_institucion ? session('institution')->logo_admin_institucion : session('institution')->logo_institucion }}" alt="{{ session('institution')->nombre_institucion }}" width="50px">
+			<img src="{{ session('institution')->logo_admin_institucion ? session('institution')->logo_admin_institucion : session('institution')->logo_institucion }}" alt="{{ session('institution')->nombre_institucion }}">
 			<span>{{ session('institution')->sigla_institucion }}</span>
 		</a>
 	</div>
@@ -60,10 +60,16 @@
 						<li>
 							<a href="{{ route('reportes.seguimiento.index') }}">Seguimiento convocatoria</a>
 						</li>
+						<li>
+							<a href="{{ route('reportes.votos.index') }}">Votos</a>
+						</li>
 					</ul>
 				</li>
 				<li>
 					<a href="{{ route('contenido.index') }}"><i class="fa fa-newspaper-o"></i>Contenido</a>
+				</li>
+				<li>
+					<a href="{{ route('curso.index') }}"><i class="fa fa-graduation-cap"></i>Cursos</a>
 				</li>
 				<li>
 					<a href="{{ route('usuario.index') }}"><i class="fa fa-users"></i>Usuarios</a>

@@ -22,3 +22,32 @@ function elixir($file, $buildPath = 'build/')
 
     throw new InvalidArgumentException("File {$file} not defined in asset manifest.");
 }
+
+function after($this, $inthat)
+{
+    if (!is_bool(strpos($inthat, $this)))
+    return substr($inthat, strpos($inthat,$this) + strlen($this));
+}
+
+/**
+ * Get URL friendly "slug" from the given string
+ *
+ * @param  string  $string
+ * @return string
+ *
+ * @throws \InvalidArgumentException
+ */
+function slugtp($string, $table, $field, $contador = 0)
+{
+	$string = str_slug($string, "-");
+	$slug = $contador > 0 ? sprintf("%s-%d", $string, $contador) : $string;
+
+	$object = DB::table($table)->whereRaw("trim(lower($field)) = trim(lower('$slug'))")->first();
+
+	if(!is_null($object)) {
+		$contador ++;
+		$slug = slugtp($string, $table, $field, $contador);
+	}
+
+	return $slug;
+}

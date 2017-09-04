@@ -55,9 +55,9 @@ elixir(function(mix) {
 			'../libs/jcrop/css/jquery.Jcrop.css',
 			'../libs/image-uploader-crop/src/image-uploader-crop.css',
 			paths.modules + 'codemirror/lib/codemirror.css',
-			paths.modules + 'codemirror/theme/monokai.css',
-			paths.modules + 'froala-editor/css/froala_editor.pkgd.css',
-			paths.modules + 'froala-editor/css/froala_style.css'
+			paths.modules + 'codemirror/theme/mdn-like.css',
+			paths.modules + 'codemirror/addon/hint/show-hint.css',
+			paths.modules + 'react-summernote/dist/react-summernote.css'
 		]);
 
 		// Minify javascript
@@ -109,9 +109,13 @@ elixir(function(mix) {
 			'../libs/wnumb/wNumb.js',
 			'../libs/jcrop/js/jquery.Jcrop.js',
 			'../libs/image-uploader-crop/src/image-uploader-crop.js',
+			'../libs/jQuery.dotdotdot/src/jquery.dotdotdot.js',
+			'../libs/nestable/jquery.nestable.js',
 			paths.modules + 'codemirror/lib/codemirror.js',
-			paths.modules + 'froala-editor/js/froala_editor.pkgd.min.js',
-			paths.modules + 'froala-editor/js/languages/es.js'
+			paths.modules + 'codemirror/addon/hint/show-hint.js',
+			paths.modules + 'codemirror/addon/hint/xml-hint.js',
+			paths.modules + 'codemirror/addon/hint/html-hint.js',
+			paths.modules + 'codemirror/mode/xml/xml.js'
 		], 'public/js/vendor.js')
 		.scripts([
 			'helpers/misc.js',
@@ -119,12 +123,29 @@ elixir(function(mix) {
 			'helpers/states.js',
 			'models/*.js',
 			'collections/*.js',
-			'views/**/*.js',
+			'views/**/**.js',
 			'routers/*.js',
 			'init.js',
 			paths.gentelella + 'build/js/custom.js'
 		], 'public/js/app.js');
 
+		// browserify bundle
+		elixir.config.js.browserify.transformers.push({
+			name: 'browserify-shim',
+			options: {
+				global: true
+			}
+		});
+		if(elixir.config.production) {
+			elixir.config.js.browserify.transformers.push({
+				name: 'envify',
+				options: {
+					NODE_ENV: 'production'
+				}
+			});
+			elixir.config.js.browserify.transformers.push({ name: 'uglifyify' });
+			elixir.config.js.browserify.plugins.push({ name: 'bundle-collapser/plugin' });
+		}
 		mix.browserify('/js/components/main.js', elixir.config.publicPath +'/js/component.js', elixir.config.assetsPath);
 
 		// Cache busting
@@ -136,9 +157,12 @@ elixir(function(mix) {
 		mix.copy(paths.gentelella + 'vendors/fontawesome/fonts', 'public/build/css/fonts');
 		mix.copy(paths.gentelella + 'vendors/iCheck/skins/flat/green**.png', 'public/build/css');
 		mix.copy(paths.bootstrap + 'fonts/bootstrap', 'public/build/css/fonts');
+		mix.copy(paths.modules + 'summernote/dist/font', 'public/build/css/fonts');
 
 		// copy fineuploader images
 		mix.copy('resources/assets/libs/fine-uploader/dist/placeholders/**.{png,gif}', 'public/img/');
 		mix.copy('resources/assets/libs/fine-uploader/dist/loading.gif', 'public/img/loading.gif');
 		mix.copy('resources/assets/libs/fine-uploader/dist/processing.gif', 'public/img/processing.gif');
+		mix.copy('resources/assets/libs/fine-uploader/dist/edit.gif', 'public/build/css/edit.gif');
+		mix.copy('resources/assets/libs/jcrop/css/Jcrop.gif', 'public/build/css/Jcrop.gif');
 });

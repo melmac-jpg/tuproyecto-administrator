@@ -28,13 +28,15 @@ var app = app || {};
             this.initApp();
             this.select2Trigger();
             this.datepickerTrigger();
-            this.wysiwygTrigger();
             this.autosizeTrigger();
             this.icheckTrigger();
             this.validateForm();
             this.editingForm();
             this.configSidemenu();
 			this.disabledButton();
+			this.configEllipsis();
+			this.configCollapse();
+			this.configNestable();
         },
 
         /**
@@ -201,7 +203,7 @@ var app = app || {};
         * validate forms
         */
         validateForm: function () {
-            // initialize the  function
+            // initialize the function
             _.extend(validator.message, {
                 invalid         : 'campo incorrecto',
                 empty           : 'campo obligatorio',
@@ -232,7 +234,7 @@ var app = app || {};
             // validate with parsleyjs
             if( _.has($.fn, 'parsley') ) {
                 // excluded and include fields for validation
-                window.Parsley.options['excluded'] = 'input[type=button], input[type=submit], input[type=reset]';
+                window.Parsley.options['excluded'] = 'input[type=button], input[type=submit], input[type=reset], :not([name])';
                 window.Parsley.options['inputs'] = 'input, textarea, select, input[type=hidden], :hidden';
 
                 $.listen('parsley:field:validate', function(event) {
@@ -404,7 +406,49 @@ var app = app || {};
 
 				return false;
 			});
-		}
+		},
+
+        /**
+		* Trigger Ellipsis plugin config
+		*/
+		configEllipsis: function () {
+			var config = {
+				'.ellipsis': {}
+			};
+
+			for (var selector in config) {
+
+				$(selector).each(function(index, el) {
+					var $el = $(el);
+
+					if( $el.data('dotdotdot') == undefined ){
+						$el.dotdotdot(config[selector]);
+					}
+				});
+			}
+		},
+
+        /**
+        * Trigger Collapse config
+        */
+        configCollapse: function () {
+            $(document).on('show.bs.collapse', function (e) {
+                $(e.target).parent().find('.collaps-arrow').removeClass('fa-chevron-right')
+                $(e.target).parent().find('.collaps-arrow').addClass('fa-chevron-down')
+			});
+
+            $(document).on('hide.bs.collapse', function (e) {
+                $(e.target).parent().find('.collaps-arrow').removeClass('fa-chevron-down')
+                $(e.target).parent().find('.collaps-arrow').addClass('fa-chevron-right')
+			});
+        },
+
+        /*
+        * Nestable config
+        */
+        configNestable: function () {
+            $('.dd').nestable();
+        }
     };
 
     // load plugin currency

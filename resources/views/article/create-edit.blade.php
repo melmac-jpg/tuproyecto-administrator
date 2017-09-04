@@ -15,43 +15,37 @@
 			</div>
 			<div class="x_content">
 				<div class="well">
-					{!! Form::open(array('route' => null,'id' => 'form-article', 'class' =>'form-horizontal', 'data-parsley-validate'=>'')) !!}
+					{!! Form::open(array('route' => null, 'id' => 'form-article', 'class' =>'form-horizontal', 'data-parsley-validate'=>'')) !!}
 						<div class="row">
-							<div class="col-md-4 form-group">
+							<div class="col-md-4 col-sm-4 col-xs-12">
 								<label>Título</label>
 								<input type="text" name="nombre_contenido" id="nombre_contenido" class="form-control" value="{{ (isset($content)) ? $content->nombre_contenido : '' }}" required>
 							</div>
-							<div class="col-md-4 form-group">
-								<label>Resumen</label>
-								<input type="text" name="resumen_contenido" id="resumen_contenido" class="form-control" value="{{ (isset($content)) ? $content->resumen_contenido : '' }}" required>
-							</div>
-							<div class="col-md-4 form-group">
+							<div class="col-md-4 col-sm-4 col-xs-12">
 								<label>URL</label>
 								<input type="text" name="url_contenido" id="url_contenido" class="form-control" value="{{ (isset($content)) ? $content->url_contenido : '' }}" required>
 							</div>
-						</div>
-						<div class="row">
-							<div class="col-md-4 form-group">
+							<div class="col-md-4 col-sm-4 col-xs-12">
 								<label>Fuente</label>
 								<input type="text" name="fuente_contenido" id="fuente_contenido" class="form-control" value="{{ (isset($content)) ? $content->fuente_contenido : '' }}">
 							</div>
-							<div class="col-md-4 form-group">
+						</div>
+						<div class="row">
+							<div class="col-md-4 col-sm-4 col-xs-12">
 								<label>Landing</label>
 								<select type="text" name="landing_contenido" id="landing_contenido" class="form-control" required>
 									<option value="1" {{ (isset($content)) ? ($content->landing_contenido == 1) ? 'selected' : '' : '' }} >Si</option>
 									<option value="0" {{ (isset($content)) ? ($content->landing_contenido == 0) ? 'selected' : '' : 'selected' }} >No</option>
 								</select>
 							</div>
-							<div class="col-md-4 form-group">
+							<div class="col-md-4 col-sm-4 col-xs-12">
 								<label>Privacidad</label>
 								<select type="text" name="privacidad_contenido" id="privacidad_contenido" class="form-control" required>
 									<option value="1" {{ (isset($content)) ? ($content->privacidad_contenido == 1) ? 'selected' : '' : '' }} >Privado</option>
 									<option value="2" {{ (isset($content)) ? ($content->privacidad_contenido == 2) ? 'selected' : '' : 'selected' }} >Público</option>
 								</select>
 							</div>
-						</div>
-						<div class="row">
-							<div class="col-md-4 form-group">
+							<div class="col-md-4 col-sm-4 col-xs-12">
 								<label>Tipo contenido</label>
 								<select type="text" name="codigo_tipo_cont_institucion" id="codigo_tipo_cont_institucion" class="form-control" required>
 									<option value="">Seleccione...</option>
@@ -62,13 +56,19 @@
 							</div>
 						</div>
 						<div class="row">
+							<div class="col-md-12 col-xs-12">
+								<label>Resumen</label>
+								<textarea name="resumen_contenido" id="resumen_contenido" class="form-control" data-parsley-maxlength="200" value="{{ (isset($content)) ? $content->resumen_contenido : '' }}" required>{{ (isset($content)) ? $content->resumen_contenido : '' }}</textarea>
+							</div>
+						</div>
+						<div class="row">
 							<div class="col-md-12">
 								<label>Imágen</label>
 								<div class="x_panel">
 									{{-- Content crop and uploader image --}}
 									<div id="wrap-article-uploader-tocrop" class="content-area-crop-image">
-										<div class="__fx-main-content">
-											<div class="__fx-column">
+										<div class="row __fx-main-content">
+											<div class="col-xs-12 col-md-6 __fx-column">
 												<h5 class="green">Ajustar la imagen:</h5>
 												<div class="clearfix">
 													<p class="pull-left">Arrastra el cuadrado para cambiar la posición y el tamaño.</p>
@@ -76,15 +76,15 @@
 														<!-- Render image uploader -->
 													</div>
 												</div>
-												<div id="image-crop-article" class="iuc__content-image-to-crop image-area-drop" iuc__drop-area-text="Arrastra una imagen aquí">
+												<div id="image-crop-article" class="iuc__content-image-to-crop image-area-drop" iuc__drop-area-text="Arrastra una imagen aquí" style="width:100%">
 													<img id="img-article-tocrop" src="{{ isset($content) ? $content->imagen_contenido : '' }}" class="iuc__image-to-crop" />
 												</div>
 											</div>
 
-											<div class="__fx-column" style="width:50%">
+											<div class="col-xs-12 col-md-6 __fx-column">
 												<h5 class="green">Vista previa:</h5>
-												<p class="">Tamaño real de la imagen (770px X 460px)</p>
-												<div id="preview-article-img" class="iuc__content-image-preview" style="max-width:100%">
+												<p class="">Tamaño real de la imagen (780px X 520px)</p>
+												<div id="preview-article-img" class="iuc__content-image-preview" style="width:100%">
 													<img id="article-preview-tocrop" src="" class="" />
 												</div>
 											</div>
@@ -105,9 +105,8 @@
 								</section>
 							</div>
 						</div>
-
 						<div class="text-center">
-							<button type="submit" class="btn btn-success">Guardar</button>
+							<button type="submit" class="btn btn-success">{{ (isset($content)) ? 'Editar' : 'Guardar' }}</button>
 						</div>
 					{!! Form::close() !!}
 				</div>

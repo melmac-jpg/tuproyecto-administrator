@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 use App\Http\Requests;
 use App\Http\Controllers\Controller;
 
-use TuProyecto, Response, App, Lang, Log, Input, URL, File, Image;
+use TuProyecto, Response, App, Lang, Log, Input, URL, File, Image, AWS;
 
 use App\Models\Core\Adjunto;
 
@@ -194,4 +194,26 @@ class FileController extends Controller
         }
         abort(404);
     }
+
+
+	/**
+	 * Temporary resource.
+	 *
+	 * @return Response
+	 */
+	public function upload(Request $request)
+	{
+		if ($request->ajax()) {
+			if ($request->hasFile('file')) {
+				try {
+					$file = $request->file('file');
+					$result = Adjunto::upload($file->getRealPath(), $file->getClientOriginalName(), 'document');
+					return response()->json(['success' => true, 'file_path' => $result->file_path]);
+				} catch (\Exception $e) {
+					Log::error($e->getMessage());
+                    return response()->json(['success' => false, 'errors' => Lang::get('app.exception')]);
+				}
+		    }
+	    }
+	}
 }

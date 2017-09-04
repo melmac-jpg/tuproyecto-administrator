@@ -808,11 +808,12 @@ class Innpulsa
 				END)$sortby_2 $scoring_2");
 		}
 
-		$query->where('registro_fase_usuario.codigo_estado', Estado::getState('active'));
+		$query->whereIn('registro_fase_usuario.codigo_estado', [
+			Estado::getState('active'), Estado::getState('no_linked'), Estado::getState('returned'), Estado::getState('rejected'), Estado::getState('linked')
+		]);
 		$query->where('convocatoria.codigo_estado', Estado::getState('active'));
 		$query->orderBy('numero_registro_convocatoria', 'asc');
 		$usuarios = $query->get();
-
 
 		// Prepare header
 		$matriz = [];
