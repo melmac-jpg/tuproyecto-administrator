@@ -22,7 +22,7 @@ class FaseUsuarioController extends Controller
     public function __construct()
     {
         $this->middleware('ability:admin|super-admin,view,convocatoria');
-        $this->middleware('ability:admin|super-admin,edit,convocatoria', ['only' => ['edit', 'update']]);
+        $this->middleware('ability:admin|super-admin,notification,convocatoria', ['only' => ['edit', 'update']]);
     }
 
 	/**
