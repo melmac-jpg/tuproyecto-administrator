@@ -13143,6 +13143,32 @@ input.parsley-success, select.parsley-success, textarea.parsley-success {
   #marketplaces-content .tile_count .tile_stats_count .count {
     font-size: 25px; } }
 
+.agreement_name_product {
+  margin-bottom: 20px; }
+
+.text_confirmed_agreement {
+  margin-bottom: 20px;
+  color: #3FC1A5; }
+
+.table_agreement > thead > tr {
+  background-color: #34495e;
+  color: #fcfcfc; }
+
+.table.table_agreement > thead > tr > th {
+  vertical-align: middle;
+  margin-bottom: 40px;
+  border: 1px solid rgba(52, 73, 94, 0.94) !important; }
+
+.table_agreement > thead > tr > th {
+  border-top: none !important;
+  border-bottom: none !important; }
+
+.table_agreement > tbody > tr > td {
+  vertical-align: middle; }
+
+.size_column_agreement {
+  width: 770px; }
+
 #list-content-article #tp_article-left-box {
   width: 100%; }
   #list-content-article #tp_article-left-box h5 {

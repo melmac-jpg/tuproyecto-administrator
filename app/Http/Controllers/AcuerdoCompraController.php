@@ -140,6 +140,7 @@ class AcuerdoCompraController extends Controller
 
 					// Set state
 	                $purchaseAgreement->codigo_estado = Estado::getState('confirmed');
+					$purchaseAgreement->fecha_acuerdo_aprobacion_compra = date('Y-m-d H:m:s');
 					$purchaseAgreement->save();
 					$message = 'Cambiando estado';
 
@@ -162,7 +163,6 @@ class AcuerdoCompraController extends Controller
 
 					SendEmail::notification($data);
 				}
-
 
                 // Commit Transaction
                 DB::commit();

@@ -4,11 +4,9 @@ namespace App\Models\Core;
 
 use Validator,Input;
 
-use Illuminate\Database\Eloquent\Model;
+use App\Models\BaseModel, App\Models\Core\Estado;
 
-use App\Models\Core\Estado;
-
-class Fase extends Model
+class Fase extends BaseModel
 {
     /**
 	 * The database table used by the model.
@@ -28,6 +26,8 @@ class Fase extends Model
      */
 	protected $fillable = ['codigo_convocatoria', 'nombre_fase', 'descripcion_fase', 'fecha_inicio_fase', 'fecha_fin_fase', 'resumen_fase', 'codigo_evaluacion_emprendimiento', 'codigo_privacidad_contenido', 'rango_superior_evaluacion', 'rango_inferior_evaluacion', 'numero_maximo_evaluadores'];
 
+	protected $nullable = ['codigo_evaluacion_emprendimiento'];
+
 	/**
 	* Valid create content.
 	*/
@@ -40,7 +40,6 @@ class Fase extends Model
 			'fecha_inicio_fase'					=> 'required',
 			'fecha_fin_fase'					=> 'required',
 			'resumen_fase'						=> 'required',
-			'codigo_evaluacion_emprendimiento'	=> 'required',
 			'codigo_privacidad_contenido'		=> 'required'
 		];
 

@@ -140,7 +140,7 @@ app || (app = {});
                 data['codigo_convocatoria'] = this.model.get('codigo_convocatoria');
                 _.extend(data, this.parameters.data);
 
-            this.model.save(data, {wait: true, patch:true,
+            this.model.save(data, {wait: true, patch: true,
                 success: function (model, resp) {
                     // complete proccess
                     window.Misc.removeSpinner({

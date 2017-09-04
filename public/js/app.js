@@ -5548,7 +5548,7 @@ app || (app = {});
                 data['codigo_convocatoria'] = this.model.get('codigo_convocatoria');
                 _.extend(data, this.parameters.data);
 
-            this.model.save(data, {wait: true, patch:true,
+            this.model.save(data, {wait: true, patch: true,
                 success: function (model, resp) {
                     // complete proccess
                     window.Misc.removeSpinner({
@@ -17010,8 +17010,9 @@ app || (app = {});
             this.renderActionsBtn();
 
         	// fill carts of sale agreement
-        	if( this.model.hasChanged('actividad_acuerdo') || this.model.hasChanged('asesor_acuerdo') || this.model.hasChanged('entregable_acuerdo') || this.model.hasChanged('empresario_acuerdo') )
-        		this.fillCarts();
+        	if( this.model.hasChanged('actividad_acuerdo') || this.model.hasChanged('asesor_acuerdo') || this.model.hasChanged('entregable_acuerdo') || this.model.hasChanged('empresario_acuerdo') ){
+                this.fillCarts();
+            }
 
         	return this;
         },
@@ -17106,28 +17107,25 @@ app || (app = {});
             };
             _.extend( this.configAlert, config );
 
+            if(resp.success !== undefined) {
+                if( resp.success ){
+                    if(resp.message) {
+                        window.Misc.showAlertBox( this.configAlert );
+                    }
+                    this.fillCarts();
+
+                    if( this.model.isNew() || this.model._changing ) {
+                        window.app.AppRouter.navigate( Route.route('marketplace.ventas.index'), { trigger: true } );
+                    }
+                    return;
+                }
+                window.Misc.showAlertBox( this.configAlert );
+            }
+
             //complete proccess
             window.Misc.removeSpinner({
-                'wrap': this.$el,
-                'direct': false,
-                'callback': (function (conf, re, _this) {
-                    return function () {
-
-                    	if(re.success !== undefined) {
-	                        if( re.success ){
-	                        	if(re.message) {
-	                        		window.Misc.showAlertBox( conf );
-	                        	}
-
-	                        	if( _this.model.isNew() || _this.model._changing ) {
-	                        		window.app.AppRouter.navigate( Route.route('marketplace.ventas.index'), { trigger: true } );
-	                        	}
-	                            return;
-	                        }
-	                        window.Misc.showAlertBox( conf );
-                    	}
-                    }
-                })(this.configAlert, resp, this)
+                'wrap': this.$formCreate,
+                'direct': false
             });
         },
 
@@ -17163,7 +17161,7 @@ app || (app = {});
 			// validate fieldset inputs
 			if( this.validateFields($('#fields_agreement_activities').data('parsley-group')) ) {
 
-                this.activitiesList.create(newData, {success: function(model, resp, opts){
+                this.activitiesList.create(newData, {wait:true, success: function(model, resp, opts){
                     if(resp.success) {
                         message = resp.message;
                         typeMessage = 'success';
@@ -17213,7 +17211,7 @@ app || (app = {});
 
 			// validate fieldset inputs
 			if( this.validateFields($('#fields_agreement_deliverables').data('parsley-group')) ) {
-                this.deliverablesList.create(newData, {success: function(model, resp, opts){
+                this.deliverablesList.create(newData, {wait:true, success: function(model, resp, opts){
                     if(resp.success) {
                         message = resp.message;
                         typeMessage = 'success';
@@ -17263,7 +17261,7 @@ app || (app = {});
 
             // validate fieldset inputs
             if( this.validateFields($('#fields_agreement_advisors').data('parsley-group')) ) {
-                this.advisorsList.create(newData, {success: function(model, resp, opts){
+                this.advisorsList.create(newData, {wait:true, success: function(model, resp, opts){
                     if(resp.success) {
                         message = resp.message;
                         typeMessage = 'success';
@@ -17313,7 +17311,7 @@ app || (app = {});
 
             // validate fieldset inputs
             if( this.validateFields($('#fields_agreement_businessman').data('parsley-group')) ) {
-                this.businessmansList.create(newData, {success: function(model, resp, opts){
+                this.businessmansList.create(newData, {wait:true, success: function(model, resp, opts){
                     if(resp.success) {
                         message = resp.message;
                         typeMessage = 'success';
@@ -17377,7 +17375,6 @@ app || (app = {});
             });
 
             this.acceptConfirm.render();
-
         },
 
 		/**
@@ -17397,8 +17394,8 @@ app || (app = {});
                         var data = window.Misc.formToJson(_this.$formCreate),
             				storeData = _.pick(data, '_token');
 
-                        storeData['codigo_compra']       = _this.model.get('codigo_acuerdo_compra');
-                        storeData['codigo_estado']       = window._tp.getStateAgreement['active'];
+                        storeData['codigo_compra'] = _this.model.get('codigo_acuerdo_compra');
+                        storeData['codigo_estado'] = window._tp.getStateAgreement['active'];
 
                         _this.model.save(storeData, {patch: true, wait:true});
                     }
@@ -18386,10 +18383,10 @@ var app = app || {};
 				  '.choice-select-multiple': {},
 				  '.choice-select-autocomplete': {
 					language: "es",
+                    allowClear: true,
 					placeholder:'Seleccione una opción',
 					ajax: {
                         delay: 250,
-                        // type: "GET",
 						data: function (params) {
                             return {
 								q: params.term,
@@ -18448,6 +18445,19 @@ var app = app || {};
                                     $el.trigger('change');
                                 });
                             }
+
+                            $el.off('select2:unselect')
+                            $el.on('select2:unselect', function (event) {
+                                var $option = $('<option value="" selected></option>');
+                                var $selected = $(event.target);
+
+                                $selected.find('option:selected')
+                                .remove()
+                                .end()
+                                .append($option)
+                                .trigger('change');
+
+                            });
                         }
 					}
 				});

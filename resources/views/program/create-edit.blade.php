@@ -57,7 +57,7 @@
 												@foreach ($processCategory as $value)
 													<option value="{{ $value->codigo_cat_proceso_insti }}" {{ isset($program) ? $value->codigo_cat_proceso_insti == $program->codigo_cat_proceso_insti ? 'selected' : ''
 														: '' }} >{{ $value->nombre_categoria_proceso }}</option>
-													@endforeach
+												@endforeach
 												</select>
 										</div>
 									</div>
@@ -316,7 +316,7 @@
 										</div>
 										<div class="col-md-4 col-sm-6 col-xs-12">
 											<label for="codigo_evaluacion_emprendimiento">Evaluación emprendimiento</label>
-											<select name="codigo_evaluacion_emprendimiento" id="codigo_evaluacion_emprendimiento" class="form-control choice-select-autocomplete" data-ajax--url="<%- window.Misc.urlFull(Route.route('evaluacion.emprendimiento'))%>" data-placeholder="Seleccione..." placeholder="Seleccione..." data-initial-value="<%- codigo_evaluacion_emprendimiento %>" style="width: 100%" value="<%- codigo_evaluacion_emprendimiento %>" required>
+											<select name="codigo_evaluacion_emprendimiento" id="codigo_evaluacion_emprendimiento" class="form-control choice-select-autocomplete" data-ajax--url="<%- window.Misc.urlFull(Route.route('evaluacion.emprendimiento'))%>" data-placeholder="Seleccione..." placeholder="Seleccione..." data-initial-value="<%- codigo_evaluacion_emprendimiento %>" style="width: 100%" value="<%- codigo_evaluacion_emprendimiento %>">
 											</select>
 										</div>
 										<div class="col-md-2 col-sm-6 col-xs-12">
@@ -421,9 +421,9 @@
 						<i class="glyphicon glyphicon-pencil blue"></i>
 					</button>
 					<% if( typeof(codigo_estado) === "undefined" || (codigo_estado == window._tp.getState['active']) ) { %>
-						<button title="Activar fase" class="btn btn-default btn-xs active-phase close-hover-circle"><i class="glyphicon glyphicon-ok green"></i></button>
+						<button title="Inactivar fase" class="btn btn-default btn-xs active-phase close-hover-circle"><i class="glyphicon glyphicon-ok green"></i></button>
 					<% }else{ %>
-						<button title="Inactivar fase" class="btn btn-default btn-xs inactive-phase close-hover-circle"><i class="glyphicon glyphicon-remove red"></i></button>
+						<button title="Activar fase" class="btn btn-default btn-xs inactive-phase close-hover-circle"><i class="glyphicon glyphicon-remove red"></i></button>
 					<% } %>
 				</div>
 			</div>

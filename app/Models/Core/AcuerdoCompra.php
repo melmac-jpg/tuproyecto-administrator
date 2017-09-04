@@ -79,8 +79,8 @@ class AcuerdoCompra extends Model
 		$object->codigo_estado = $agreement->codigo_estado;
 		$object->nombre_producto = $agreement->nombre_producto;
 		$object->imagen_producto = $agreement->imagen_producto;
-		$object->nombre_comprador = $agreement->nombre_comprador;
-		$object->nombre_vendedor = $agreement->nombre_vendedor;
+		$object->nombre_comprador = ucwords( strtolower($agreement->nombre_comprador) );
+		$object->nombre_vendedor = ucwords( strtolower($agreement->nombre_vendedor) );
 		$object->fecha_compra = $agreement->fecha_compra;
 		$object->fecha_acuerdo_aceptacion_compra = $agreement->fecha_acuerdo_aceptacion_compra;
 		$object->fecha_acuerdo_aprobacion_compra = $agreement->fecha_acuerdo_aprobacion_compra;
