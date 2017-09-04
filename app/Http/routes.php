@@ -74,7 +74,7 @@ Route::group(['middleware' => 'auth'], function()
 		Route::resource('fase', 'FaseController', ['only' => ['index', 'store', 'update']]);
 
 		Route::resource('usuario', 'FaseUsuarioController', ['only' => ['index', 'update']]);
-		Route::resource('reporte', 'ConvocatoriaReporteController', ['only' => ['index', 'store', 'update']]);
+		Route::resource('reporte', 'Reportes\ConvocatoriaController', ['only' => ['index']]);
 	});
 	Route::resource('convocatoria', 'ConvocatoriaController', ['except' => ['destroy']]);
 	Route::resource('categoriaproducto', 'CategoriaProductoController', ['only' => ['index']]);
