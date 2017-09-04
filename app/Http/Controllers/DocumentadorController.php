@@ -13,6 +13,18 @@ use App\Models\Core\RegistroFaseUsuario, App\Models\Core\Estado, App\Models\Core
 
 class DocumentadorController extends Controller
 {
+    /**
+     * Instantiate a new Controller instance.
+     */
+    public function __construct()
+    {
+        $this->middleware('ability:admin|super-admin,view,/convocatoria/fase/documentador');
+        $this->middleware('ability:admin|super-admin,create,/convocatoria/fase/documentador', ['only' => ['create', 'store']]);
+        $this->middleware('ability:admin|super-admin,edit,/convocatoria/fase/documentador', ['only' => ['edit', 'update']]);
+        $this->middleware('ability:admin|super-admin,remove,/convocatoria/fase/documentador', ['only' => ['destroy']]);
+        $this->middleware('ability:admin|super-admin,export,/convocatoria/fase/documentador', ['only' => ['exportar']]);
+    }
+
 	/**
 	 * Display a listing of the resource.
 	 *
