@@ -19,6 +19,18 @@ use App\Models\Seguridad\Usuario;
 
 class AcuerdoCompraController extends Controller
 {
+	/**
+	 * Instantiate a new Controller instance.
+	 */
+	public function __construct()
+	{
+		$this->middleware('ability:admin|super-admin,view,marketplace/transacciones/acuerdo');
+		$this->middleware('ability:admin|super-admin,create,marketplace/transacciones/acuerdo', ['only' => ['create', 'store']]);
+		$this->middleware('ability:admin|super-admin,edit,marketplace/transacciones/acuerdo', ['only' => ['edit', 'update']]);
+		$this->middleware('ability:admin|super-admin,remove,marketplace/transacciones/acuerdo', ['only' => ['destroy']]);
+	    $this->middleware('ability:admin|super-admin,export,marketplace/transacciones/acuerdo', ['only' => ['exportar']]);
+	}
+
     /**
      * Display a listing of the resource.
      *
