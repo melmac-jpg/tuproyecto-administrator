@@ -5,8 +5,6 @@ namespace App\Http\Middleware;
 use Closure;
 use Illuminate\Contracts\Auth\Guard;
 
-use Log;
-
 class EntrustAbility
 {
     protected $auth;
@@ -34,7 +32,6 @@ class EntrustAbility
 	public function handle($request, Closure $next, $roles, $permissions, $module = null, $validateAll = false)
 	{
 		$module = !is_null($module) ? "/$module" : $request->route()->getCompiled()->getStaticPrefix();
-        // Log::error("Module -> $module Permissions -> $permissions");
         if ($this->auth->guest() || !$request->user()->ability(explode('|', $roles), explode('|', $permissions), array('validate_all' => $validateAll, 'module' => $module))) {
 			abort(403);
 		}

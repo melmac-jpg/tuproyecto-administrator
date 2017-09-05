@@ -93,7 +93,6 @@ Route::group(['middleware' => 'auth'], function()
 		Route::resource('asignacion', 'AsignacionJuradoController', ['only' => ['index', 'show']]);
 	});
 	Route::resource('evaluacion', 'EvaluacionEmprendimientoController', ['only' => ['index', 'show']]);
-
 	Route::resource('encuesta', 'EncuestaController', ['only' => ['index', 'show']]);
 
 	/*
