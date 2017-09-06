@@ -16,6 +16,15 @@ use App\Models\Core\RegistroFaseUsuario, App\Models\Core\Adjunto, App\Models\Cor
 class AdjuntoDocumentadorController extends Controller
 {
     /**
+     * Instantiate a new Controller instance.
+     */
+    public function __construct()
+    {
+        $this->middleware('ability:admin|super-admin,view,convocatoria/fase/documentador');
+        $this->middleware('ability:admin|super-admin,edit,convocatoria/fase/documentador', ['only' => ['edit', 'update']]);
+    }
+
+    /**
      * Display a listing of the resource.
      *
      * @return \Illuminate\Http\Response

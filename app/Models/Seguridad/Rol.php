@@ -92,6 +92,7 @@ class Rol extends EntrustRole
         $modulePrimaryKey = $module ?: 'general';
         $cacheKey = "entrust_permissions_for_role_{$this->$rolePrimaryKey}_$modulePrimaryKey";
 
+
         return Cache::tags(config('entrust.permission_role_table'))->remember($cacheKey, config('cache.ttl'), function () use($module) {
         	$query = $this->perms();
         	if( !is_null($module) ) {
@@ -109,7 +110,10 @@ class Rol extends EntrustRole
      */
     public function perms()
     {
-        return $this->belongsToMany(config('entrust.permission'), config('entrust.permission_role_table'), 'role_id', 'permission_id')->join('seguridad.modulo', 'modulo.codigo_modulo', '=', 'permiso_rol.codigo_modulo')->where('codigo_tipo_modulo', Modulo::getTypeModule('administrator'));
+        return $this->belongsToMany(config('entrust.permission'), config('entrust.permission_role_table'), 'role_id', 'permission_id')->leftJoin('seguridad.modulo', 'modulo.codigo_modulo', '=', 'permiso_rol.codigo_modulo')->where(function($where){
+				$where->where('modulo.codigo_tipo_modulo', '=', Modulo::getTypeModule('administrator'));
+				$where->orWhereNull('permiso_rol.codigo_modulo');
+		});;
     }
 
 	public static function getUsersByRole($role)
