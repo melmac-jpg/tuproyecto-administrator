@@ -49,8 +49,10 @@ Route::group(['middleware' => 'auth'], function()
 	/*
 	| Prefix Roles
 	*/
-	Route::group(['prefix' => 'rol'], function() {
+	Route::group(['prefix' => 'rol'], function()
+	{
 		Route::resource('usuario', 'UsuarioRolController', ['only' => ['index', 'store', 'destroy']]);
+		Route::resource('permiso', 'PermisoModuloController', ['only' => ['index']]);
 	});
 	Route::resource('rol', 'RolController', ['except' => ['destroy']]);
 

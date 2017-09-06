@@ -276,9 +276,9 @@
 						<i class="glyphicon glyphicon-pencil blue"></i>
 					</button>
 					<% if( typeof(codigo_estado) === "undefined" || (codigo_estado == window._tp.getState['active']) ) { %>
-						<button title="Activar adjunto" class="btn btn-default btn-xs active-course-content-theme close-hover-circle"><i class="glyphicon glyphicon-ok green"></i></button>
+						<button title="Inactivar adjunto" class="btn btn-default btn-xs active-course-content-theme close-hover-circle"><i class="glyphicon glyphicon-ok green"></i></button>
 					<% }else{ %>
-						<button title="Inactivar tema" class="btn btn-default btn-xs inactive-course-content-theme close-hover-circle"><i class="glyphicon glyphicon-remove red"></i></button>
+						<button title="Activar tema" class="btn btn-default btn-xs inactive-course-content-theme close-hover-circle"><i class="glyphicon glyphicon-remove red"></i></button>
 					<% } %>
 				</div>
 			</div>

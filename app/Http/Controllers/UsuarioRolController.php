@@ -18,12 +18,12 @@ class UsuarioRolController extends Controller
      */
     public function index(Request $request)
     {
-        if($request->ajax()){
+	    if($request->ajax()){
 			$role = Rol::find($request->role);
 			if(!$role instanceof Rol){
 				throw new \Exception("Rol no encontrado {$request->role}");
 			}
-			return $role->users()->where('rol_usuario.codigo_institucion', session('institution')->codigo_institucion)->get();
+			return response()->json(Rol::getUsersByRole($role->id));
 		}
     }
 

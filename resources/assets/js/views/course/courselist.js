@@ -33,7 +33,7 @@ app || (app = {});
 
             // initialize reference to elements
             this.$formFilter = this.$('#form-course-filter');
-            this.$postsWrap = this.$('#list-content-article');
+            this.$postsWrap = this.$('#tp_list-content-article');
             this.$wrapPagination = this.$('.wrap-pagination');
             this.$blockFiltersMenu = this.$('#content-form-course-filter');
 

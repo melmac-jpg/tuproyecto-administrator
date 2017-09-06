@@ -76,7 +76,7 @@
 					</li>
 				</ul>
 				<div id="article-list">
-					<ul id="list-content-article" class="list-unstyled msg_list browse-list-course">
+					<ul id="tp_list-content-article" class="list-unstyled msg_list browse-list-course">
 						{{-- Render course list --}}
 					</ul>
                 </div>
@@ -121,10 +121,10 @@
 								<i class="glyphicon glyphicon-pencil"></i>
 							</a>
 							<% if(codigo_estado == window._tp.getState['active']) { %>
-								<a title="Activar curso" class="btn btn-default btn-xs success"><i class="glyphicon glyphicon-ok"></i>
+								<a title="Inactivar curso" class="btn btn-default btn-xs success"><i class="glyphicon glyphicon-ok"></i>
 								</a>
 							<% }else{ %>
-								<a title="Inactivar curso" class="btn btn-default btn-xs danger"><i class="glyphicon glyphicon-remove"></i>
+								<a title="Activar curso" class="btn btn-default btn-xs danger"><i class="glyphicon glyphicon-remove"></i>
 								</a>
 							<% } %>
 							<div class="tp_article-list time text-right">

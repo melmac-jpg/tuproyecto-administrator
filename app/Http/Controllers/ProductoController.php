@@ -12,7 +12,7 @@ use Illuminate\Support\Collection as Collection;
 use Excel, TuProyecto;
 use DB, Lang, App, Log, SendEmail, Response, Input;
 
-use App\Models\Core\Producto, App\Models\Core\Estado;
+use App\Models\Core\Producto, App\Models\Core\CategoriaProducto, App\Models\Core\CategoriaPadreProducto, App\Models\Core\Estado;
 
 class ProductoController extends Controller
 {
@@ -26,7 +26,12 @@ class ProductoController extends Controller
         if($request->ajax()) {
             return Producto::getDataProducts();
         }
-        return view('marketplace.main');
+
+        $productCategory = CategoriaProducto::getSubcategorylist();
+		$productParentCategory = CategoriaPadreProducto::getCategoriesList();
+		$states = Estado::getStates([], [Estado::getState('active'), Estado::getState('inactive'), Estado::getState('review'), Estado::getState('pending')], $filter = null);
+
+        return view('marketplace.main', compact('productParentCategory', 'productCategory', 'states'));
     }
 
     /**

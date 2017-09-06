@@ -16,30 +16,39 @@
 						  	<div class="well">
 				                {!! Form::open(array('route' => null, 'id' => 'form-product-filter', 'class' =>'')) !!}
 					                <div class="row">
-						                <div class="col-md-4 col-sm-12 col-xs-12 form-group">
+						                <div class="col-md-3 col-sm-12 col-xs-12 form-group">
 								        	<label>Producto</label>
 								            <input type="text" id="name_product" name="name_product" class="form-control">
 								        </div>
-								        <div class="col-md-4 col-sm-12 col-xs-12 form-group">
-								            <label>Categoria</label>
+								        <div class="col-md-3 col-sm-12 col-xs-12 form-group">
+								            <label>Categoría</label>
 								            <select name="category" id="category" class="form-control">
 							                    <option value="">Selecciona una opción</option>
-									            @foreach( App\Models\Core\CategoriaProducto::getCategorylist() as $value)
-													<option value="{{ $value->codigo_categoria_prod_insti }}">{{ $value->nombre_categoria_producto}}</option>
+									            @foreach( $productParentCategory as $value)
+													<option value="{{ $value->codigo_cat_padre_producto }}">{{ ucfirst(strtolower($value->nombre_cat_padre_producto))}}</option>
 												@endforeach
 											</select>
 								        </div>
-								        <div class="col-md-4 col-sm-12 col-xs-12 form-group">
+								        <div class="col-md-3 col-sm-12 col-xs-12 form-group">
+								            <label>Subcategoría</label>
+								            <select name="subcategory" id="subcategory" class="form-control">
+							                    <option value="">Selecciona una opción</option>
+									            @foreach( $productCategory as $value)
+													<option value="{{ $value->codigo_categoria_prod_insti }}">{{ ucfirst(strtolower($value->nombre_categoria_producto))}}</option>
+												@endforeach
+											</select>
+								        </div>
+								        <div class="col-md-3 col-sm-12 col-xs-12 form-group">
 								            <label>Estado</label>
 								            <select name="state" id="state" class="form-control">
 							                    <option value="">Selecciona una opción</option>
-									            @foreach( App\Models\Core\Estado::getStatelist('state_product') as $value)
-													<option value="{{ $value->codigo_estado }}">{{ $value->nombre_estado}}</option>
+									            @foreach( $states as $value)
+													<option value="{{ $value->codigo_estado }}">{{ ucfirst(strtolower($value->nombre_estado))}}</option>
 												@endforeach
 											</select>
 								        </div>
 								    </div>
-			                        <div class="col-md-7 col-md-offset-5 ">
+			                        <div class="col-md-12 col-sm-12 col-xs-12 text-center">
 			                          	<button type="button" class="btn btn-default btn-search btn-sm"> Buscar</button>
 			                			<button type="button" class="btn btn-default btn-clear btn-sm"> Limpiar</button>
 					                	@if(Auth::user()->hasRole('admin'))
@@ -58,6 +67,7 @@
 				                            <th>Producto</th>
 				                            <th>Proveedor</th>
 				                            <th>Categoría</th>
+				                            <th>Subcategoría</th>
 				                            <th>Clase</th>
 				                            <th>Precio</th>
 			                                <th>Estado</th>
@@ -112,7 +122,7 @@
 								            <label>Categoría</label>
 								            <select name="category" id="category" class="form-control">
 							                    <option value="">Selecciona una opción</option>
-									            @foreach( App\Models\Core\CategoriaProducto::getCategorylist() as $value)
+									            @foreach( App\Models\Core\CategoriaProducto::getSubcategorylist() as $value)
 													<option value="{{ $value->codigo_categoria_prod_insti }}">{{ $value->nombre_categoria_producto}}</option>
 												@endforeach
 											</select>
