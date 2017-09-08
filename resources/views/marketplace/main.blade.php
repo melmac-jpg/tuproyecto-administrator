@@ -24,7 +24,7 @@
 								            <label>Categoría</label>
 								            <select name="category" id="category" class="form-control">
 							                    <option value="">Selecciona una opción</option>
-									            @foreach( $productParentCategory as $value)
+									            @foreach( App\Models\Core\CategoriaPadreProducto::getCategoriesList() as $value)
 													<option value="{{ $value->codigo_cat_padre_producto }}">{{ ucfirst(strtolower($value->nombre_cat_padre_producto))}}</option>
 												@endforeach
 											</select>
@@ -33,7 +33,7 @@
 								            <label>Subcategoría</label>
 								            <select name="subcategory" id="subcategory" class="form-control">
 							                    <option value="">Selecciona una opción</option>
-									            @foreach( $productCategory as $value)
+									            @foreach( App\Models\Core\CategoriaProducto::getSubcategorylist() as $value)
 													<option value="{{ $value->codigo_categoria_prod_insti }}">{{ ucfirst(strtolower($value->nombre_categoria_producto))}}</option>
 												@endforeach
 											</select>
@@ -42,7 +42,7 @@
 								            <label>Estado</label>
 								            <select name="state" id="state" class="form-control">
 							                    <option value="">Selecciona una opción</option>
-									            @foreach( $states as $value)
+									            @foreach( App\Models\Core\Estado::getStates([], [App\Models\Core\Estado::getState('active'), App\Models\Core\Estado::getState('inactive'), App\Models\Core\Estado::getState('review'), App\Models\Core\Estado::getState('pending')], null) as $value)
 													<option value="{{ $value->codigo_estado }}">{{ ucfirst(strtolower($value->nombre_estado))}}</option>
 												@endforeach
 											</select>
@@ -51,7 +51,7 @@
 			                        <div class="col-md-12 col-sm-12 col-xs-12 text-center">
 			                          	<button type="button" class="btn btn-default btn-search btn-sm"> Buscar</button>
 			                			<button type="button" class="btn btn-default btn-clear btn-sm"> Limpiar</button>
-					                	@if(Auth::user()->hasRole('admin'))
+										@if( Auth::user()->ability('admin,super-admin', 'export', ['module'  => '/marketplace']) )
 						                	<button type="button" class="btn btn-success data-export btn-sm"> Exportar</button>
 							           	@endif
 			                        </div>
