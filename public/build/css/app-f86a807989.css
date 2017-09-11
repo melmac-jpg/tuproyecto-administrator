@@ -12308,7 +12308,7 @@ table td a {
       transform: translate(-50%, -50%);
       bottom: -50%; }
 
-ul[class*=browse-list-] li #tp_article-left-box:hover .content-item-list .title-item-list a {
+ul[class*=browse-list-] :hover a {
   color: #3FC1A5 !important;
   text-decoration: underline; }
 

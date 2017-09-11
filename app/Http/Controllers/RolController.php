@@ -105,12 +105,13 @@ class RolController extends Controller
 			abort(404);
 		}
 
-		$role = Rol::find($id);
+		$role = Rol::getRole($id);
 		if(!$role instanceof Rol){
 			abort(404);
 		}
 
-		return view('roles.create-edit', compact('role'));
+		$admin = $role->id == Rol::getRol('admin') ? true : false;
+		return view('roles.create-edit', compact('role', 'admin'));
     }
 
     /**

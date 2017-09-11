@@ -40,24 +40,26 @@
 				<div class="" role="tabpanel" data-example-id="togglable-tabs">
 					@if(isset($role))
                   	<ul id="myTab" class="nav nav-tabs bar_tabs" role="tablist">
-						<li role="presentation" class="active"><a href="#tab_permissions" role="tab" id="profile-tab" data-toggle="tab" aria-expanded="false">Permisos</a>
+						@if(!$admin)
+						<li role="permissions" @if(!$admin) class="active" @endif><a href="#tab_permissions" role="tab" id="profile-tab" data-toggle="tab" aria-expanded="false">Permisos</a>
 						</li>
-                        <li role="presentation"><a href="#tab_users" id="home-tab" role="tab" data-toggle="tab" aria-expanded="true">Usuarios</a>
+						@endif
+                        <li role="users" @if($admin) class="active" @endif><a href="#tab_users" id="home-tab" role="tab" data-toggle="tab" aria-expanded="true">Usuarios</a>
                         </li>
                   	</ul>
                     <div id="myTabContent" class="tab-content">
-						<div role="tabpanel" class="tab-pane fade active in" id="tab_permissions" aria-labelledby="profile-tab">
+						<div role="tabpanel" class="tab-pane fade @if(!$admin) active in @endif" id="tab_permissions" aria-labelledby="profile-tab">
 							<!-- start user roles -->
 							<div id="multiple-select">
 
 							</div>
 							<!-- end user roles -->
 						</div>
-                        <div role="tabpanel" class="tab-pane fade active in" id="tab_users" aria-labelledby="home-tab">
+                        <div role="tabpanel" class="tab-pane fade @if($admin) active in @endif" id="tab_users" aria-labelledby="home-tab">
 							<div id="wrapper-render-users">
 								<div class="row">
 									<div class="col-lg-8 col-lg-offset-2 col-md-12 col-sm-12 col-xs-12">
-										<!-- start courses -->
+										<!-- start usersrol -->
 										<ul class="inline-list-grid">
 											<li>
 												<div class="wrap-result-count">
@@ -71,8 +73,8 @@
 											</li>
 										</ul>
 										{{-- <div id="article-list"> --}}
-											<ul id="list-content-article" class="list-unstyled msg_list browse-list-course">
-												{{-- Render course list --}}
+											<ul id="list-content-article" class="list-unstyled msg_list browse-list-usersrol">
+												{{-- Render usersrol list --}}
 											</ul>
 						                {{-- </div> --}}
 										<ul class="inline-list-grid">
@@ -87,7 +89,7 @@
 												</div>
 											</li>
 										</ul>
-										<!-- end courses -->
+										<!-- end usersrol -->
 									</div>
 								</div>
                         	</div>
@@ -100,13 +102,13 @@
 	</div>
 
 	<script type="text/template" id="user-role-list-tpl">
-		<a>
+		<a href="<%= window.Misc.urlFull( Route.route('usuario.show', {usuario: codigo_usuario }) ) %>">
 		  	<span class="image">
 				<img src="<%= imagen_usuario %>" onerror="imageDefault(this, '{{ config('tuproyecto.avatar_image') }}')" alt="img" />
 		  	</span>
 		  	<span>
 				<span>
-					<strong><%- user_name.toUpperCase() %></strong>
+					<strong class="text-capitalize"><%- user_name.toLowerCase() %></strong>
 				</span>
 				<span class="time">
 					<i class="fa fa-map-marker"></i> <%- nombre_ciudad %>

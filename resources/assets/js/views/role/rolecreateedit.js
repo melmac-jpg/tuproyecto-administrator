@@ -36,12 +36,11 @@ app || (app = {});
                 'speedClose': 500
             };
 
-            // Collection permissions
-            this.modulePermissionsList = new app.ModulePermissionsList();
-            this.modulePermissionsList.fetch( {data: {role: this.model.get('id')}, reset: true} );
-
             // references
             this.$wrapperCourseUsers = this.$('#wrapper-render-users');
+
+            // Collection permissions
+            this.modulePermissionsList = new app.ModulePermissionsList();
 
             // Events Listener
             this.listenTo( this.model, 'change:id', this.render );
@@ -56,6 +55,10 @@ app || (app = {});
         render: function() {
             this.referenceViews();
             this.$multipleSelect = this.$('#multiple-select');
+
+            if(this.$('li[role="permissions"]').hasClass('active')){
+                this.modulePermissionsList.fetch( {data: {role: this.model.get('id')}, reset: true} );
+            }
         },
 
         /**

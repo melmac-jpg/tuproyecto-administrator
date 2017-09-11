@@ -213,16 +213,10 @@ table {
 }
 
 ul[class*=browse-list-] {
-	li {
-		#tp_article-left-box:hover {
-			.content-item-list{
-				.title-item-list {
-					a{
-						color: $secondary-color !important;
-						text-decoration: underline;
-					}
-				}
-			}
+	:hover {
+		a{
+			color: $secondary-color !important;
+			text-decoration: underline;
 		}
 	}
 }

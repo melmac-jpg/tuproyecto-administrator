@@ -98,7 +98,7 @@
 	</div>
 
 	<script type="text/template" id="course-list-tpl">
-		<div id="tp_article-left-box">
+		<div id="tp_article-left-box" class="hover_item">
 			<div class="row">
 				<div class="col-xs-4 col-lg-2">
 					<div class="image-list">

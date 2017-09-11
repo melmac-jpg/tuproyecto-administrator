@@ -35,21 +35,8 @@ app || (app = {});
                 'speedClose': 500
             };
 
-            //Init attributes
-            // this.themesList = new ( Backbone.Collection.extend({
-            //     url : window.Misc.urlFull( Route.route('curso.tema.index')),
-            //     model: Backbone.Model.extend({ idAttribute: 'codigo_tema_curso', urlRoot: window.Misc.urlFull( Route.route('curso.tema.index')) })
-            // }) );
             // Events Listener
 			this.listenTo( this.model, "change", this.render );
-
-            // this.listenTo( this.collection, 'change', this.render );
-			// this.listenTo( this.collection, 'add', this.addOne );
-			// this.listenTo( this.collection, 'reset', this.addAll );
-			// this.listenTo( this.collection, 'sync', this.responseServer);
-            // this.listenTo( this.themesList, 'request', this.loadSpinner );
-            // this.listenTo( this.themesList, 'add', this.addOneActivity );
-            // this.listenTo( this.themesList, 'change', this.addOne );
         },
 
         /*

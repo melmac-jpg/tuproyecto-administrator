@@ -10,7 +10,6 @@ app || (app = {});
 (function ($, window, document, undefined) {
 
     app.UserRoleListView = Backbone.View.extend({
-        // el: '#programs-content',
         templateResultCount: _.template( ($('#browse-result-count-tpl').html() || '') ),
         events: {
             //
@@ -116,7 +115,6 @@ app || (app = {});
 		* Render all view Course of the collection
 		*/
 		addAll: function () {
-            console.log('entra');
 			this.$postsWrap.html('');
 			this.collection.forEach( this.addOne, this );
 		},

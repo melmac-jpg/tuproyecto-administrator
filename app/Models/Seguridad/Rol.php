@@ -12,6 +12,8 @@ class Rol extends EntrustRole
 {
 	public $timestamps = false;
 
+	public static $admin = 2;
+
 	/**
 	* Valid create content.
 	*/
@@ -30,6 +32,14 @@ class Rol extends EntrustRole
 		return false;
 	}
 
+	public static function getRol($role) {
+    	switch ($role) :
+		    case 'superadmin': return 1;
+		    case 'admin': return 2;
+			default: return 'Not role identified';
+		endswitch;
+    }
+
 	public static function getTypeRole($type) {
     	switch ($type) :
 		    case 'platform': return 1;
@@ -46,6 +56,7 @@ class Rol extends EntrustRole
 				->where('rol_institucion.codigo_institucion', '=', session('institution')->codigo_institucion)
 				->where('rol_institucion.codigo_estado', '=', Estado::getState('active'));
 		});
+		$query->where('rol.id', '<>', self::getRol('superadmin'));
 
 		$query->where('rol.id', $id);
 		return $query->first();
@@ -67,7 +78,7 @@ class Rol extends EntrustRole
 		if(Input::has('codigo_estado')){
 			$query->where("rol_institucion.codigo_estado", Input::get('codigo_estado'));
 		}
-
+		$query->where('rol.id', '<>', self::getRol('superadmin'));
 		$query->where('tipo_rol', self::getTypeRole('administrator'));
 
 		$query->orderby('title', 'asc');
@@ -80,6 +91,7 @@ class Rol extends EntrustRole
 		$query = Rol::query();
 		$query->select('id', 'title', 'description');
 		$query->join('seguridad.rol_usuario', 'rol.id', '=', 'rol_usuario.role_id');
+		$query->where('rol.id', '<>', self::getRol('superadmin'));
 		$query->where('rol_usuario.user_id', $codigo_usuario);
 		$query->where('rol_usuario.codigo_institucion', '=', session('institution')->codigo_institucion);
 		return $query->get();
@@ -119,7 +131,7 @@ class Rol extends EntrustRole
 	public static function getUsersByRole($role)
 	{
 		$query = Rol::query();
-		$query->select('usuario.biografia_usuario as biografia_usuario', 'imagen_usuario', 'ciudad.nombre_ciudad', DB::raw("(usuario.nombre_usuario || ' ' || persona.primer_apellido_persona || ' ' || persona.segundo_apellido_persona) as user_name"), 'nickname_usuario', 'direccion_usuario', 'profesion_usuario', 'correo_electronico', 'fecha_nacimiento_usuario', 'telefono_usuario', 'movil_usuario');
+		$query->select('usuario.codigo_usuario', 'usuario.biografia_usuario as biografia_usuario', 'imagen_usuario', 'ciudad.nombre_ciudad', DB::raw("(usuario.nombre_usuario || ' ' || persona.primer_apellido_persona || ' ' || persona.segundo_apellido_persona) as user_name"), 'nickname_usuario', 'direccion_usuario', 'profesion_usuario', 'correo_electronico', 'fecha_nacimiento_usuario', 'telefono_usuario', 'movil_usuario');
 
 		$query->join('seguridad.rol_usuario', 'rol.id', '=', 'rol_usuario.role_id');
 		$query->join('seguridad.usuario', 'rol_usuario.user_id', '=', 'usuario.codigo_usuario');

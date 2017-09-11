@@ -16326,12 +16326,11 @@ app || (app = {});
                 'speedClose': 500
             };
 
-            // Collection permissions
-            this.modulePermissionsList = new app.ModulePermissionsList();
-            this.modulePermissionsList.fetch( {data: {role: this.model.get('id')}, reset: true} );
-
             // references
             this.$wrapperCourseUsers = this.$('#wrapper-render-users');
+
+            // Collection permissions
+            this.modulePermissionsList = new app.ModulePermissionsList();
 
             // Events Listener
             this.listenTo( this.model, 'change:id', this.render );
@@ -16346,6 +16345,10 @@ app || (app = {});
         render: function() {
             this.referenceViews();
             this.$multipleSelect = this.$('#multiple-select');
+
+            if(this.$('li[role="permissions"]').hasClass('active')){
+                this.modulePermissionsList.fetch( {data: {role: this.model.get('id')}, reset: true} );
+            }
         },
 
         /**
@@ -16529,8 +16532,14 @@ app || (app = {});
                 ],
                 columnDefs: [
                     {
+                        targets: 0,
+                        render: function ( data, type, full, row ) {
+                            return '<a href="' + window.Misc.urlFull(Route.route('rol.edit', {rol: full.id}) ) + '" title="Ver rol" style="color:#3FC1A5">'+full.title+'</a>';
+                        }
+                    },
+                    {
                         targets: 2,
-                        width: '5%',
+                        width: '10%',
                         orderable: false,
                         render: function ( data, type, full, row ) {
                             return '<a href="'+ window.Misc.urlFull(Route.route('rol.edit', {rol: full.id}) ) +'" title="Editar rol" class="btn btn-default btn-xs primary"><i class="glyphicon glyphicon-pencil blue"></i></a>'+
@@ -16682,21 +16691,8 @@ app || (app = {});
                 'speedClose': 500
             };
 
-            //Init attributes
-            // this.themesList = new ( Backbone.Collection.extend({
-            //     url : window.Misc.urlFull( Route.route('curso.tema.index')),
-            //     model: Backbone.Model.extend({ idAttribute: 'codigo_tema_curso', urlRoot: window.Misc.urlFull( Route.route('curso.tema.index')) })
-            // }) );
             // Events Listener
 			this.listenTo( this.model, "change", this.render );
-
-            // this.listenTo( this.collection, 'change', this.render );
-			// this.listenTo( this.collection, 'add', this.addOne );
-			// this.listenTo( this.collection, 'reset', this.addAll );
-			// this.listenTo( this.collection, 'sync', this.responseServer);
-            // this.listenTo( this.themesList, 'request', this.loadSpinner );
-            // this.listenTo( this.themesList, 'add', this.addOneActivity );
-            // this.listenTo( this.themesList, 'change', this.addOne );
         },
 
         /*
@@ -16775,7 +16771,6 @@ app || (app = {});
 (function ($, window, document, undefined) {
 
     app.UserRoleListView = Backbone.View.extend({
-        // el: '#programs-content',
         templateResultCount: _.template( ($('#browse-result-count-tpl').html() || '') ),
         events: {
             //
@@ -16881,7 +16876,6 @@ app || (app = {});
 		* Render all view Course of the collection
 		*/
 		addAll: function () {
-            console.log('entra');
 			this.$postsWrap.html('');
 			this.collection.forEach( this.addOne, this );
 		},
