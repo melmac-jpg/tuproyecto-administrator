@@ -1,0 +1,19 @@
+<?php
+
+namespace App\Models\Seguridad;
+
+use Illuminate\Database\Eloquent\Model;
+
+class PermisoRol extends Model
+{
+	/**
+	 * The database table used by the model.
+	 *
+	 * @var string
+	 */
+	protected $table = 'seguridad.permiso_rol';
+
+	protected $primaryKey = 'codigo_permiso_rol';
+
+	public $timestamps = false;
+}

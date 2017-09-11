@@ -40,53 +40,57 @@
 				<div class="" role="tabpanel" data-example-id="togglable-tabs">
 					@if(isset($role))
                   	<ul id="myTab" class="nav nav-tabs bar_tabs" role="tablist">
-                        <li role="presentation" class="active"><a href="#tab_users" id="home-tab" role="tab" data-toggle="tab" aria-expanded="true">Usuarios</a>
-                        </li>
-                        <li role="presentation" class=""><a href="#tab_permissions" role="tab" id="profile-tab" data-toggle="tab" aria-expanded="false">Permisos</a>
+						<li role="presentation" class="active"><a href="#tab_permissions" role="tab" id="profile-tab" data-toggle="tab" aria-expanded="false">Permisos</a>
+						</li>
+                        <li role="presentation"><a href="#tab_users" id="home-tab" role="tab" data-toggle="tab" aria-expanded="true">Usuarios</a>
                         </li>
                   	</ul>
                     <div id="myTabContent" class="tab-content">
-                        <div role="tabpanel" class="tab-pane fade active in" id="tab_users" aria-labelledby="home-tab">
-							<div id="wrapper-render-users">
-								<!-- start courses -->
-								<ul class="inline-list-grid">
-									<li>
-										<div class="wrap-result-count">
-											{{-- Render browse result count template --}}
-										</div>
-									</li>
-									<li>
-										<div class="wrap-pagination">
-											{{-- Render Pagination--}}
-										</div>
-									</li>
-								</ul>
-								{{-- <div id="article-list"> --}}
-									<ul id="list-content-article" class="list-unstyled msg_list browse-list-course">
-										{{-- Render course list --}}
-									</ul>
-				                {{-- </div> --}}
-								<ul class="inline-list-grid">
-									<li>
-										<div class="wrap-result-count">
-											{{-- Render browse result count template --}}
-										</div>
-									</li>
-									<li>
-										<div class="wrap-pagination">
-											{{-- Render Pagination--}}
-										</div>
-									</li>
-								</ul>
-								<!-- end courses -->
-                        	</div>
-                        </div>
-                        <div role="tabpanel" class="tab-pane fade" id="tab_permissions" aria-labelledby="profile-tab">
+						<div role="tabpanel" class="tab-pane fade active in" id="tab_permissions" aria-labelledby="profile-tab">
 							<!-- start user roles -->
 							<div id="multiple-select">
 
 							</div>
 							<!-- end user roles -->
+						</div>
+                        <div role="tabpanel" class="tab-pane fade active in" id="tab_users" aria-labelledby="home-tab">
+							<div id="wrapper-render-users">
+								<div class="row">
+									<div class="col-lg-8 col-lg-offset-2 col-md-12 col-sm-12 col-xs-12">
+										<!-- start courses -->
+										<ul class="inline-list-grid">
+											<li>
+												<div class="wrap-result-count">
+													{{-- Render browse result count template --}}
+												</div>
+											</li>
+											<li>
+												<div class="wrap-pagination">
+													{{-- Render Pagination--}}
+												</div>
+											</li>
+										</ul>
+										{{-- <div id="article-list"> --}}
+											<ul id="list-content-article" class="list-unstyled msg_list browse-list-course">
+												{{-- Render course list --}}
+											</ul>
+						                {{-- </div> --}}
+										<ul class="inline-list-grid">
+											<li>
+												<div class="wrap-result-count">
+													{{-- Render browse result count template --}}
+												</div>
+											</li>
+											<li>
+												<div class="wrap-pagination">
+													{{-- Render Pagination--}}
+												</div>
+											</li>
+										</ul>
+										<!-- end courses -->
+									</div>
+								</div>
+                        	</div>
                         </div>
                   	</div>
 					@endif
@@ -109,17 +113,19 @@
 				</span>
 		  	</span>
 		  	<span class="message">
-				<i class="fa fa-user"></i> <%- nickname_usuario %><br>
+				<i class="fa fa-at"></i> <%- correo_electronico %><br>
+
+				<i class="fa fa-user"></i> <%- nickname_usuario %>
 		  	</span>
 		</a>
 	</script>
 
 	<script type="text/template" id="multiselect-tpl">
-		<select multiple="multiple" class="selectableOptgroup" id="my-select" name="my-select[]" data-add-url="" data-remove-url="" data-id="">
+		<select multiple="multiple" class="selectableOptgroup" id="my-select" name="my-select[]" data-add-url="<%- window.Misc.urlFull(Route.route('rol.permiso.index'))%>" data-remove-url="<%- window.Misc.urlFull(Route.route('rol.permiso.destroy'))%>" data-id="<%- role %>">
 			<% _.each(_.groupBy(permissions, 'nombre_modulo'), function (value, index ) { %>
-				<optgroup label='<%- index %>'>
-					<% _.each(value, function (option) { %>
-						<option value='<%- option.permission_id %>'><%- option.display_name %></option>
+				<optgroup label='<%- index.toUpperCase() %>'>
+					<% _.each(_.sortBy(value, 'permission_id'), function (option) { %>
+						<option value='<%- option.permission_id+'_'+option.codigo_modulo %>' <%- option.comparator ? 'selected' : '' %> ><%- option.display_name %></option>
 					<% }); %>
 				</optgroup>
 			<% }); %>

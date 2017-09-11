@@ -62,7 +62,6 @@ app || (app = {});
         * fires libraries js
         */
         ready: function () {
-            console.log('entra: ready');
             // reload plugins
             if(typeof window.initComponent.multiselectTrigger == 'function' ){
                 window.initComponent.multiselectTrigger();
@@ -71,6 +70,7 @@ app || (app = {});
 
         loadPermissions: function () {
             var attributes = {};
+            attributes.role = this.model.get('id');
             attributes.permissions = this.modulePermissionsList.toJSON();
             this.$multipleSelect.html( this.templateMultiSelect( attributes ) );
             this.ready();

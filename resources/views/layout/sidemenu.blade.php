@@ -10,7 +10,7 @@
 
 	<div class="profile clearfix">
 		<div class="profile_pic">
-			<img src="{{ Auth::user()->imagen_usuario }}" alt="{{ Auth::user()->nombre_usuario }}" class="img-circle profile_img">
+			<img src="{{ Auth::user()->imagen_usuario }}" alt="{{ Auth::user()->nombre_usuario }}" class="img-circle profile_img" onerror="imageDefault(this, '{{ config('tuproyecto.avatar_image') }}')">
 		</div>
 		<div class="profile_info">
 			<span>{{ trans('app.welcome') }}</span>

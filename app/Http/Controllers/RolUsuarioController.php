@@ -45,7 +45,7 @@ class RolUsuarioController extends Controller
     public function store(Request $request)
     {
 		if($request->ajax()){
-			$role = Rol::getRole($request->data['option_id'][0]);
+			$role = Rol::getRole($request->data['option_id']);
 			if(!$role instanceof Rol){
 				throw new \Exception("Rol no encontrado");
 			}
@@ -115,7 +115,7 @@ class RolUsuarioController extends Controller
     public function destroy(Request $request)
     {
 		if($request->ajax()){
-			$role = Rol::getRole($request->data['option_id'][0]);
+			$role = Rol::getRole($request->data['option_id']);
 			if(!$role instanceof Rol){
 				throw new \Exception("Rol no encontrado");
 			}

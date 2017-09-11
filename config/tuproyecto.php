@@ -48,7 +48,8 @@ return array(
 
 	'social_image' => 'https://lh5.googleusercontent.com/-cD_824Lu_N4/VKLNUZHJl3I/AAAAAAAAMsE/fVKso0Ngu4c/s611-no/tuproyecto_devs.jpeg',
 
-	'avatar_image' => 'http://static.tuproyecto.com/images/svg/no-user-image.svg',
+	// 'avatar_image' => 'http://static.tuproyecto.com/images/svg/no-user-image.svg',
+	'avatar_image' => 'https://s3-us-west-2.amazonaws.com/static.tuproyecto.com/images/general/plataforma-no-profile-image.png',
 
 	'no_image' => 'http://static.tuproyecto.com/images/svg/no-image.svg',
 

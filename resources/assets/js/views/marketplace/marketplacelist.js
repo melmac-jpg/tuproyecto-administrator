@@ -159,9 +159,9 @@ app || (app = {});
                     },
                     {
                         targets: 1,
-                        className: 'text-capitalize',
                         render: function (data, type, full, row) {
-                            return data.toLowerCase() + ' <br> '+ full.entity_email;
+                            var data = data.toLowerCase();
+                            return data.charAt(0).toUpperCase() + data.slice(1) + ' <br> '+ full.entity_email.toLowerCase();
                         }
                     },
                     {

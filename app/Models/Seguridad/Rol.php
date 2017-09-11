@@ -140,4 +140,24 @@ class Rol extends EntrustRole
 		$response->items = $data;
    		return $response;
 	}
+
+	/**
+     * Attach permission to current role.
+     *
+     * @param object|array $permission
+     *
+     * @return void
+     */
+    public function attachPermission($permission, $params = [])
+    {
+        if (is_object($permission)) {
+            $permission = $permission->getKey();
+        }
+
+        if (is_array($permission)) {
+            $permission = $permission['id'];
+        }
+
+        $this->perms()->attach($permission, $params);
+    }
 }
