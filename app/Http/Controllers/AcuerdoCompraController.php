@@ -19,6 +19,18 @@ use App\Models\Seguridad\Usuario;
 
 class AcuerdoCompraController extends Controller
 {
+	/**
+	 * Instantiate a new Controller instance.
+	 */
+	public function __construct()
+	{
+		$this->middleware('ability:admin|super-admin,view,marketplace/transacciones/acuerdo');
+		$this->middleware('ability:admin|super-admin,create,marketplace/transacciones/acuerdo', ['only' => ['create', 'store']]);
+		$this->middleware('ability:admin|super-admin,edit,marketplace/transacciones/acuerdo', ['only' => ['edit', 'update']]);
+		$this->middleware('ability:admin|super-admin,remove,marketplace/transacciones/acuerdo', ['only' => ['destroy']]);
+	    $this->middleware('ability:admin|super-admin,export,marketplace/transacciones/acuerdo', ['only' => ['exportar']]);
+	}
+
     /**
      * Display a listing of the resource.
      *
@@ -140,6 +152,7 @@ class AcuerdoCompraController extends Controller
 
 					// Set state
 	                $purchaseAgreement->codigo_estado = Estado::getState('confirmed');
+					$purchaseAgreement->fecha_acuerdo_aprobacion_compra = date('Y-m-d H:m:s');
 					$purchaseAgreement->save();
 					$message = 'Cambiando estado';
 
@@ -162,7 +175,6 @@ class AcuerdoCompraController extends Controller
 
 					SendEmail::notification($data);
 				}
-
 
                 // Commit Transaction
                 DB::commit();

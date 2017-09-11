@@ -52,21 +52,6 @@ app || (app = {});
         },
 
         /**
-        * Fires before of run render function
-        */
-        beforeRender: function () {
-            //
-        },
-
-        /**
-        * Fires before of run render function
-        */
-        afterRender: function () {
-
-            this.ready();
-        },
-
-        /**
         * fires libraries js
         */
         ready: function () {

@@ -57,7 +57,8 @@ class RolController extends Controller
 					$role->title = $request->title;
 					$role->description = $request->description;
 					$role->codigo_estado = Estado::getState('active');
-					$role->name = slugtp($request->title, $role->getTable(), 'name');;
+					$role->name = slugtp($request->title, $role->getTable(), 'name');
+					$role->tipo_rol = Rol::getTypeRole('administrator');
 					$role->save();
 
 					$institutionRole = new RolInstitucion();
@@ -104,12 +105,13 @@ class RolController extends Controller
 			abort(404);
 		}
 
-		$role = Rol::find($id);
+		$role = Rol::getRole($id);
 		if(!$role instanceof Rol){
 			abort(404);
 		}
 
-		return view('roles.create-edit', compact('role'));
+		$admin = $role->id == Rol::getRol('admin') ? true : false;
+		return view('roles.create-edit', compact('role', 'admin'));
     }
 
     /**

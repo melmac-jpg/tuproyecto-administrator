@@ -68,9 +68,10 @@ app || (app = {});
 
             // Initialize attributes
             this.$productsSearchTable = this.$('#products-search-table');
-            this.$searchordenpCategory = this.$('#category');
-            this.$searchordenpNameProduct = this.$('#name_product');
             this.$searchordenpState = this.$('#state');
+            this.$searchordenpCategory = this.$('#category');
+            this.$searchordenpSubcategory = this.$('#subcategory');
+            this.$searchordenpNameProduct = this.$('#name_product');
             this.$formFilters = this.$('#form-product-filter');
 
             // overwrite model id attribute
@@ -123,14 +124,16 @@ app || (app = {});
                 ajax: {
                     url: window.Misc.urlFull( Route.route('marketplace.index') ),
                     data: function( data ) {
-                        data.category = _this.$searchordenpCategory.val();
-                        data.name_product = _this.$searchordenpNameProduct.val();
                         data.state = _this.$searchordenpState.val();
+                        data.category = _this.$searchordenpCategory.val();
+                        data.subcategory = _this.$searchordenpSubcategory.val();
+                        data.name_product = _this.$searchordenpNameProduct.val();
                     }
                 },
                 columns: [
                     { data: 'nombre_producto', name: 'nombre_producto' },
                     { data: 'entity_name', name: 'entity_name' },
+                    { data: 'nombre_cat_padre_producto', name: 'nombre_cat_padre_producto' },
                     { data: 'nombre_categoria_producto', name: 'nombre_categoria_producto' },
                     { data: 'nombre_clase_producto', name: 'nombre_clase_producto' },
                     { data: 'precio_producto', name: 'precio_producto' },
@@ -156,24 +159,24 @@ app || (app = {});
                     },
                     {
                         targets: 1,
-                        className: 'text-capitalize',
                         render: function (data, type, full, row) {
-                            return data.toLowerCase() + ' <br> '+ full.entity_email;
+                            var data = data.toLowerCase();
+                            return data.charAt(0).toUpperCase() + data.slice(1) + ' <br> '+ full.entity_email.toLowerCase();
                         }
                     },
                     {
-                        targets: 3,
+                        targets: 4,
                         className: 'text-capitalize',
                         render: function (data, type, full, row) {
                             return data.toLowerCase();
                         }
                     },
                     {
-                        targets: 4,
+                        targets: 5,
                         className: 'text-right',
                     },
                     {
-                        targets: 5,
+                        targets: 6,
                         orderable: false,
                         className: 'text-capitalize',
                         render: function ( data, type, full, row ) {
@@ -221,9 +224,10 @@ app || (app = {});
         clear: function(e) {
             e.preventDefault();
 
-            this.$searchordenpCategory.val('');
-            this.$searchordenpNameProduct.val('');
             this.$searchordenpState.val('');
+            this.$searchordenpCategory.val('');
+            this.$searchordenpSubcategory.val('');
+            this.$searchordenpNameProduct.val('');
 
             this.productsSearchTable.ajax.reload();
         },

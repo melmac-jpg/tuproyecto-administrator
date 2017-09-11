@@ -257,7 +257,7 @@
 	{{-- template item attachment --}}
 	<script type="text/template" id="item-attachment-theme-tpl">
 		<div class="dd-handle dd3-handle">
-			<i class="<%- ( !_.isUndefined(codigo_tipo_adjunto) && !_.isNull(codigo_tipo_adjunto) ) ? window._tp.getIconTypeAttachment[codigo_tipo_adjunto] : window._tp.getIconTypeCourseContent[tipo_contenido_curso] %>"></i>
+			<i class="<%- codigo_tipo_adjunto != '' && !_.isNull(codigo_tipo_adjunto) ? window._tp.getIconTypeAttachment[codigo_tipo_adjunto] : window._tp.getIconTypeCourseContent[tipo_contenido_curso] %>"></i>
 		</div>
 		<div class="dd3-content">
 			<div class="col-md-4 col-sm-4 col-xs-4">
@@ -276,9 +276,9 @@
 						<i class="glyphicon glyphicon-pencil blue"></i>
 					</button>
 					<% if( typeof(codigo_estado) === "undefined" || (codigo_estado == window._tp.getState['active']) ) { %>
-						<button title="Activar adjunto" class="btn btn-default btn-xs active-course-content-theme close-hover-circle"><i class="glyphicon glyphicon-ok green"></i></button>
+						<button title="Inactivar adjunto" class="btn btn-default btn-xs active-course-content-theme close-hover-circle"><i class="glyphicon glyphicon-ok green"></i></button>
 					<% }else{ %>
-						<button title="Inactivar tema" class="btn btn-default btn-xs inactive-course-content-theme close-hover-circle"><i class="glyphicon glyphicon-remove red"></i></button>
+						<button title="Activar tema" class="btn btn-default btn-xs inactive-course-content-theme close-hover-circle"><i class="glyphicon glyphicon-remove red"></i></button>
 					<% } %>
 				</div>
 			</div>

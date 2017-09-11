@@ -82,8 +82,14 @@ app || (app = {});
                 ],
                 columnDefs: [
                     {
+                        targets: 0,
+                        render: function ( data, type, full, row ) {
+                            return '<a href="' + window.Misc.urlFull(Route.route('rol.edit', {rol: full.id}) ) + '" title="Ver rol" style="color:#3FC1A5">'+full.title+'</a>';
+                        }
+                    },
+                    {
                         targets: 2,
-                        width: '5%',
+                        width: '10%',
                         orderable: false,
                         render: function ( data, type, full, row ) {
                             return '<a href="'+ window.Misc.urlFull(Route.route('rol.edit', {rol: full.id}) ) +'" title="Editar rol" class="btn btn-default btn-xs primary"><i class="glyphicon glyphicon-pencil blue"></i></a>'+

@@ -33,6 +33,7 @@ class RolUsuario extends Model
 				->where('rol_usuario.user_id', '=', $codigo_usuario);
 		});
 
+		$query->where('rol.id', '<>', Rol::getRol('superadmin'));
 		$query->where('rol_institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
 		$query->orderby('rol.title', 'asc');
 		return $query->get();

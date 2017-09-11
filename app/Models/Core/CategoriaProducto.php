@@ -21,7 +21,7 @@ class CategoriaProducto extends Model
 
 	public $timestamps = false;
 
-	public static function getCategorylist()
+	public static function getSubcategorylist()
     {
         $cache = sprintf('_%s_%s', 'categories_product_list', session('institution')->codigo_institucion);
         if (Cache::has($cache)) {
@@ -77,7 +77,7 @@ class CategoriaProducto extends Model
    	public static function buildCategory($category)
    	{
 		$object = new \stdClass();
-		$object->codigo_categoria_producto =  $category->codigo_categoria_producto;
+		$object->codigo_categoria_producto = $category->codigo_categoria_producto;
 		$object->nombre_categoria_producto = $category->nombre_categoria_producto;
 		$object->cod_categoria = $category->cod_categoria;
 

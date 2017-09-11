@@ -12,19 +12,17 @@ app || (app = {});
     app.RoleCreateEditView = Backbone.View.extend({
         el: '#programs-content',
         templateMultiSelect: _.template( ($('#multiselect-tpl').html() || '') ),
-        templateResultCount: _.template( ($('#browse-result-count-tpl').html() || '') ),
         events: {
             'submit #form-role': 'addRole'
         },
         parameters: {
-            'codigo_convocatoria': null
+            'role': ''
         },
 
         /**
         * Constructor Method
         */
         initialize: function(opts){
-            _.bindAll(this, 'beforeRender', 'render', 'afterRender');
 
             // extends parameters
             if( opts.parameters !== undefined && _.isObject(opts.parameters) )
@@ -38,76 +36,61 @@ app || (app = {});
                 'speedClose': 500
             };
 
-            var _this = this;
-            this.render = _.wrap(this.render, function(render) {
+            // references
+            this.$wrapperCourseUsers = this.$('#wrapper-render-users');
 
-                _this.trigger('beforeRender');
-
-                render();
-
-                _this.trigger('afterRender');
-
-                return _this;
-            });
+            // Collection permissions
+            this.modulePermissionsList = new app.ModulePermissionsList();
 
             // Events Listener
             this.listenTo( this.model, 'change:id', this.render );
             this.listenTo( this.model, 'request', this.loadSpinner );
             this.listenTo( this.model, 'sync', this.responseServer );
-
-            // Events listener custom
-            this.on( 'beforeRender', this.beforeRender );
-            this.on( 'afterRender', this.afterRender );
+            this.listenTo( this.modulePermissionsList, 'reset', this.loadPermissions );
         },
 
         /*
         * Render View Element
         */
         render: function() {
-            // references
-            // this.$wrapperProgramPhases = this.$('#wrapper-render-phases');
-
-            // Initialize attributes
-            // this.$formCreate = this.$('#form-program');
-
-            this.$('#multiple-select').html( this.templateMultiSelect(  ) );
-
             this.referenceViews();
-        },
+            this.$multipleSelect = this.$('#multiple-select');
 
-        /**
-        * Fires before of run render function
-        */
-        beforeRender: function () {
-            //
-        },
-
-        /**
-        * Fires before of run render function
-        */
-        afterRender: function () {
-            //
+            if(this.$('li[role="permissions"]').hasClass('active')){
+                this.modulePermissionsList.fetch( {data: {role: this.model.get('id')}, reset: true} );
+            }
         },
 
         /**
         * fires libraries js
         */
         ready: function () {
-            //
+            // reload plugins
+            if(typeof window.initComponent.multiselectTrigger == 'function' ){
+                window.initComponent.multiselectTrigger();
+            }
+        },
+
+        loadPermissions: function () {
+            var attributes = {};
+            attributes.role = this.model.get('id');
+            attributes.permissions = this.modulePermissionsList.toJSON();
+            this.$multipleSelect.html( this.templateMultiSelect( attributes ) );
+            this.ready();
         },
 
         /**
         * reference to views
         */
         referenceViews: function () {
-
-            // this.programPhasesListView = new app.ProgramPhasesListView({
-            //     el: this.$wrapperProgramPhases,
-            //     model: this.model,
-            //     collection: this.collection
-            // });
-            //
-            // this.programPhasesListView.render();
+            var userRolListView = new app.UserRoleListView({
+                el: this.$wrapperCourseUsers,
+    			model: this.model,
+                collection: this.collection,
+    			parameters: _.extend(this.parameters, {
+    				template: 'templateUserRole'
+    			})
+            });
         },
 
         /**
@@ -171,36 +154,6 @@ app || (app = {});
                     return false;
                 }
             }
-        },
-
-        /**
-		* set result count
-		* @param Object states
-		*/
-		resultCount: function (states) {
-
-			if( !(this.collection instanceof Backbone.PageableCollection) )
-				return;
-
-			var fromResult = this.collection.state.currentPage <= this.collection.state.firstPage ? 1 : (this.collection.state.currentPage * this.collection.state.pageSize) + 1,
-				toResult = (this.collection.state.firstPage ? this.collection.state.currentPage : this.collection.state.currentPage + 1) * this.collection.state.pageSize;
-
-			this.$('.wrap-result-count').html(this.templateResultCount({
-				'from': fromResult,
-				'to': toResult > this.collection.state.totalRecords ? this.collection.state.totalRecords : toResult,
-				'totalRecords': this.collection.state.totalRecords
-			}));
-		},
-
-		/**
-		* change order by
-		*/
-		onOrdering: function (e) {
-			var orderBy = $(e.target).find('option:selected').val();
-			// filter new data
-			this.trigger('getdata', {
-				orderBy: orderBy
-			});
-		}
+        }
     });
 })(jQuery, this, this.document);

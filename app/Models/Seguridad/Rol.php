@@ -2,7 +2,7 @@
 
 namespace App\Models\Seguridad;
 
-use Input, Cache, Validator;
+use Input, Cache, Validator, DB;
 
 use App\Models\Core\Estado;
 
@@ -11,6 +11,8 @@ use Zizaco\Entrust\EntrustRole;
 class Rol extends EntrustRole
 {
 	public $timestamps = false;
+
+	public static $admin = 2;
 
 	/**
 	* Valid create content.
@@ -30,6 +32,22 @@ class Rol extends EntrustRole
 		return false;
 	}
 
+	public static function getRol($role) {
+    	switch ($role) :
+		    case 'superadmin': return 1;
+		    case 'admin': return 2;
+			default: return 'Not role identified';
+		endswitch;
+    }
+
+	public static function getTypeRole($type) {
+    	switch ($type) :
+		    case 'platform': return 1;
+		    case 'administrator': return 2;
+			default: return 'Not role identified';
+		endswitch;
+    }
+
 	public static function getRole($id)
 	{
 		$query = Rol::query();
@@ -38,6 +56,8 @@ class Rol extends EntrustRole
 				->where('rol_institucion.codigo_institucion', '=', session('institution')->codigo_institucion)
 				->where('rol_institucion.codigo_estado', '=', Estado::getState('active'));
 		});
+		$query->where('rol.id', '<>', self::getRol('superadmin'));
+
 		$query->where('rol.id', $id);
 		return $query->first();
 	}
@@ -58,6 +78,8 @@ class Rol extends EntrustRole
 		if(Input::has('codigo_estado')){
 			$query->where("rol_institucion.codigo_estado", Input::get('codigo_estado'));
 		}
+		$query->where('rol.id', '<>', self::getRol('superadmin'));
+		$query->where('tipo_rol', self::getTypeRole('administrator'));
 
 		$query->orderby('title', 'asc');
 
@@ -69,6 +91,7 @@ class Rol extends EntrustRole
 		$query = Rol::query();
 		$query->select('id', 'title', 'description');
 		$query->join('seguridad.rol_usuario', 'rol.id', '=', 'rol_usuario.role_id');
+		$query->where('rol.id', '<>', self::getRol('superadmin'));
 		$query->where('rol_usuario.user_id', $codigo_usuario);
 		$query->where('rol_usuario.codigo_institucion', '=', session('institution')->codigo_institucion);
 		return $query->get();
@@ -80,6 +103,7 @@ class Rol extends EntrustRole
         $rolePrimaryKey = $this->primaryKey;
         $modulePrimaryKey = $module ?: 'general';
         $cacheKey = "entrust_permissions_for_role_{$this->$rolePrimaryKey}_$modulePrimaryKey";
+
 
         return Cache::tags(config('entrust.permission_role_table'))->remember($cacheKey, config('cache.ttl'), function () use($module) {
         	$query = $this->perms();
@@ -98,6 +122,54 @@ class Rol extends EntrustRole
      */
     public function perms()
     {
-        return $this->belongsToMany(config('entrust.permission'), config('entrust.permission_role_table'), 'role_id', 'permission_id')->join('seguridad.modulo', 'modulo.codigo_modulo', '=', 'permiso_rol.codigo_modulo')->where('codigo_tipo_modulo', Modulo::getTypeModule('administrator'));
+        return $this->belongsToMany(config('entrust.permission'), config('entrust.permission_role_table'), 'role_id', 'permission_id')->leftJoin('seguridad.modulo', 'modulo.codigo_modulo', '=', 'permiso_rol.codigo_modulo')->where(function($where){
+				$where->where('modulo.codigo_tipo_modulo', '=', Modulo::getTypeModule('administrator'));
+				$where->orWhereNull('permiso_rol.codigo_modulo');
+		});;
+    }
+
+	public static function getUsersByRole($role)
+	{
+		$query = Rol::query();
+		$query->select('usuario.codigo_usuario', 'usuario.biografia_usuario as biografia_usuario', 'imagen_usuario', 'ciudad.nombre_ciudad', DB::raw("(usuario.nombre_usuario || ' ' || persona.primer_apellido_persona || ' ' || persona.segundo_apellido_persona) as user_name"), 'nickname_usuario', 'direccion_usuario', 'profesion_usuario', 'correo_electronico', 'fecha_nacimiento_usuario', 'telefono_usuario', 'movil_usuario');
+
+		$query->join('seguridad.rol_usuario', 'rol.id', '=', 'rol_usuario.role_id');
+		$query->join('seguridad.usuario', 'rol_usuario.user_id', '=', 'usuario.codigo_usuario');
+		$query->join('core.persona','usuario.codigo_usuario','=','persona.codigo_usuario');
+		$query->join('core.ciudad','usuario.codigo_ciudad','=','ciudad.codigo_ciudad');
+
+		$query->where('id', $role);
+		$query->where('rol_usuario.codigo_institucion', session('institution')->codigo_institucion);
+
+		$query->orderBy('user_name', 'asc');
+
+		// Get total posts
+		$total_entries = $query->get()->count();
+
+		$data = $query->skip(Input::get('offset'))->take(Input::get('limit'))->get();
+		$response = new \stdClass();
+		$response->total_entries = $total_entries;
+		$response->items = $data;
+   		return $response;
+	}
+
+	/**
+     * Attach permission to current role.
+     *
+     * @param object|array $permission
+     *
+     * @return void
+     */
+    public function attachPermission($permission, $params = [])
+    {
+        if (is_object($permission)) {
+            $permission = $permission->getKey();
+        }
+
+        if (is_array($permission)) {
+            $permission = $permission['id'];
+        }
+
+        $this->perms()->attach($permission, $params);
     }
 }

@@ -68,6 +68,12 @@ app || (app = {});
                                      .addClass('waves-effect')
                                      .find('a').removeClass('disabled');
 
+            if( this.collection.state.totalPages != this.collection.state.currentPage ){
+                this.$el.find('li.current.active').addClass('unavailable disabled')
+                                                        .removeClass('waves-effect')
+                                                    .find('a').addClass('disabled').attr('readonly', true);
+            }
+
             if( this.collection.state.firstPage == this.collection.state.currentPage ){
                 this.$el.find('li.arrow.prev-page, li.arrow.start-page').addClass('unavailable disabled')
                                                         .removeClass('waves-effect')

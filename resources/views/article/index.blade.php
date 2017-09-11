@@ -75,7 +75,7 @@
 					</li>
 				</ul>
 				<div id="article-list">
-					<ul id="list-content-article" class="list-unstyled msg_list browse-list-program">
+					<ul id="tp_list-content-article" class="list-unstyled msg_list browse-list-program">
 						{{-- Render article list --}}
 					</ul>
                 </div>
@@ -97,7 +97,7 @@
 	</div>
 
 	<script type="text/template" id="content-list-tpl">
-		<div id="tp_article-left-box">
+		<div id="tp_article-left-box" class="hover_item">
 			<div class="row">
 				<div class="col-xs-4 col-lg-2">
 					<div class="image-list">
@@ -120,10 +120,10 @@
 								<i class="glyphicon glyphicon-pencil"></i>
 							</a>
 							<% if(codigo_estado == window._tp.getState['active']) { %>
-								<a title="Activar curso" class="btn btn-default btn-xs success"><i class="glyphicon glyphicon-ok"></i>
+								<a title="Inactivar curso" class="btn btn-default btn-xs success"><i class="glyphicon glyphicon-ok"></i>
 								</a>
 							<% }else{ %>
-								<a title="Inactivar curso" class="btn btn-default btn-xs danger"><i class="glyphicon glyphicon-remove"></i>
+								<a title="Activar curso" class="btn btn-default btn-xs danger"><i class="glyphicon glyphicon-remove"></i>
 								</a>
 							<% } %>
 							<div class="tp_article-list time text-right"><%- moment(fecha_contenido+' '+hora_contenido).format("L h:mm:ss a") %>

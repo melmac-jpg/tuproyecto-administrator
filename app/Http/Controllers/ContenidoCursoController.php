@@ -64,6 +64,7 @@ class ContenidoCursoController extends Controller
 		if($request->ajax()){
 			$data = $request->all();
 			$course_content_order = 1;
+			$validationCodeAttachment = '';
 
 			$courseContentOrder = ContenidoCurso::getOrderMax();
 			if(isset($courseContentOrder)){
@@ -92,6 +93,8 @@ class ContenidoCursoController extends Controller
 					$attachment->codigo_privacidad_contenido = PrivacidadContenido::getPrivacy('public');
 					$attachment->save();
 
+					$validationCodeAttachment = $attachment->codigo_adjunto;
+
 					$attachmentTheme = new AdjuntoTema;
 					$attachmentTheme->codigo_adjunto = $attachment->codigo_adjunto;
 					$attachmentTheme->codigo_tema_curso = $request->codigo_tema_curso;
@@ -112,7 +115,7 @@ class ContenidoCursoController extends Controller
 
 				// Commit Transaction
 				DB::commit();
-				return response()->json(['success' => true, 'message' => 'El contenido ha sido creado correctamente!!', 'codigo_contenido_curso' => $coursecontent->codigo_contenido_curso, 'orden_contenido_curso' => $coursecontent->orden_contenido_curso, 'titulo_contenido_curso' => $coursecontent->titulo_contenido_curso]);
+				return response()->json(['success' => true, 'message' => 'El contenido ha sido creado correctamente!!', 'codigo_contenido_curso' => $coursecontent->codigo_contenido_curso, 'orden_contenido_curso' => $coursecontent->orden_contenido_curso, 'titulo_contenido_curso' => $coursecontent->titulo_contenido_curso, 'codigo_adjunto' => $validationCodeAttachment, 'tipo_contenido_curso' => $coursecontent->tipo_contenido_curso, 'codigo_estado' => $coursecontent->codigo_estado]);
 
 			}catch(\Exception $e){
 				DB::rollback();
@@ -155,6 +158,7 @@ class ContenidoCursoController extends Controller
     public function update(Request $request, $id)
     {
 		if($request->ajax()){
+			$attachmentCode = '';
 			$data = $request->all();
 
 			DB::beginTransaction();
@@ -178,14 +182,15 @@ class ContenidoCursoController extends Controller
 				$coursecontent->save();
 
 				if( $request->tipo_contenido_curso == ContenidoCurso::getTypeCourseContent('attachment') ){
-					return $attachment = Adjunto::find($request->codigo_adjunto);
+					$attachment = Adjunto::find($request->codigo_adjunto);
 					$attachment->fill($data);
 					$attachment->save();
+					$attachmentCode = $attachment->codigo_adjunto;
 				}
 
 				// Commit Transaction
 				DB::commit();
-				return response()->json(['success' => true, 'message' => trans('app.rest.success', ['resource' => 'contenido', 'event' => $event]), 'codigo_contenido_curso' => $coursecontent->codigo_contenido_curso, 'titulo_contenido_curso' => $coursecontent->titulo_contenido_curso, 'codigo_estado' => $coursecontent->codigo_estado]);
+				return response()->json(['success' => true, 'message' => trans('app.rest.success', ['resource' => 'contenido', 'event' => $event]), 'codigo_contenido_curso' => $coursecontent->codigo_contenido_curso, 'titulo_contenido_curso' => $coursecontent->titulo_contenido_curso, 'codigo_estado' => $coursecontent->codigo_estado, 'codigo_adjunto' => $attachmentCode]);
 
 			}catch(\Exception $e){
 				DB::rollback();

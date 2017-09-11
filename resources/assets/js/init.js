@@ -88,10 +88,10 @@ var app = app || {};
 				  '.choice-select-multiple': {},
 				  '.choice-select-autocomplete': {
 					language: "es",
+                    allowClear: true,
 					placeholder:'Seleccione una opción',
 					ajax: {
                         delay: 250,
-                        // type: "GET",
 						data: function (params) {
                             return {
 								q: params.term,
@@ -150,6 +150,19 @@ var app = app || {};
                                     $el.trigger('change');
                                 });
                             }
+
+                            $el.off('select2:unselect')
+                            $el.on('select2:unselect', function (event) {
+                                var $option = $('<option value="" selected></option>');
+                                var $selected = $(event.target);
+
+                                $selected.find('option:selected')
+                                .remove()
+                                .end()
+                                .append($option)
+                                .trigger('change');
+
+                            });
                         }
 					}
 				});
@@ -497,6 +510,22 @@ var app = app || {};
                     afterSelect: function(values){
                         toUrl = $('#my-select').data('add-url');
                         sendData.data_id = $('#my-select').data('id');
+                        sendData.option_id = values[0];
+                        setPostXhr(toUrl, sendData);
+                    },
+                    afterDeselect: function(values){
+                        toUrl = $('#my-select').data('remove-url');
+                        sendData.data_id = $('#my-select').data('id');
+                        sendData.option_id = values[0];
+                        method = 'DELETE';
+                        setPostXhr(toUrl, sendData, method);
+                    }
+                },
+                '.selectableOptgroup' : {
+                    selectableOptgroup: true,
+                    afterSelect: function(values){
+                        toUrl = $('#my-select').data('add-url');
+                        sendData.data_id = $('#my-select').data('id');
                         sendData.option_id = values;
                         setPostXhr(toUrl, sendData);
                     },
@@ -507,9 +536,6 @@ var app = app || {};
                         method = 'DELETE';
                         setPostXhr(toUrl, sendData, method);
                     }
-                },
-                '.selectableOptgroup' : {
-                    selectableOptgroup: true
                 }
             };
 

@@ -56,6 +56,9 @@ app || (app = {});
             // Users role Resources
             this.usersRoleList = new app.UsersRoleList();
 
+            // Module Permissions Resources
+            this.modulePermissionModel = new app.ModulePermissionModel();
+
             // Program Resources
             this.programList = new app.ProgramList();
 
@@ -639,24 +642,20 @@ app || (app = {});
             this.roleModel = new app.RoleModel();
             this.roleModel.set( {'id': role}, {'silent':true} );
 
-            // Collection permissions
-            // this.roleThemesList.fetch( {data: {role: role}} );
-
-            // Collection users
-            this.usersRoleList.fetch( {data: {role: role}} );
-
             // Render list role
             this.roleCreateEditView = new app.RoleCreateEditView({
                 model: this.roleModel,
                 collection: this.usersRoleList,
                 parameters: {
-                    id: role
+                    role: role
                 }
             });
 
-            // Render list program
-            this.roleCreateEditView.trigger('getdata');
-            // this.roleCreateEditView.render();
+            // Collection users
+            this.usersRoleList.fetch( {data: {role: role}} );
+
+            // Render list user role
+            this.roleCreateEditView.render();
         },
 
         /**

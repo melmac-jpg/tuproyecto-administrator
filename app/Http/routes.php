@@ -49,8 +49,10 @@ Route::group(['middleware' => 'auth'], function()
 	/*
 	| Prefix Roles
 	*/
-	Route::group(['prefix' => 'rol'], function() {
+	Route::group(['prefix' => 'rol'], function()
+	{
 		Route::resource('usuario', 'UsuarioRolController', ['only' => ['index', 'store', 'destroy']]);
+		Route::resource('permiso', 'PermisoModuloController', ['only' => ['index', 'store', 'destroy']]);
 	});
 	Route::resource('rol', 'RolController', ['except' => ['destroy']]);
 
@@ -74,7 +76,7 @@ Route::group(['middleware' => 'auth'], function()
 		Route::resource('fase', 'FaseController', ['only' => ['index', 'store', 'update']]);
 
 		Route::resource('usuario', 'FaseUsuarioController', ['only' => ['index', 'update']]);
-		Route::resource('reporte', 'ConvocatoriaReporteController', ['only' => ['index', 'store', 'update']]);
+		Route::resource('reporte', 'Reportes\ConvocatoriaController', ['only' => ['index']]);
 	});
 	Route::resource('convocatoria', 'ConvocatoriaController', ['except' => ['destroy']]);
 	Route::resource('categoriaproducto', 'CategoriaProductoController', ['only' => ['index']]);
@@ -93,7 +95,6 @@ Route::group(['middleware' => 'auth'], function()
 		Route::resource('asignacion', 'AsignacionJuradoController', ['only' => ['index', 'show']]);
 	});
 	Route::resource('evaluacion', 'EvaluacionEmprendimientoController', ['only' => ['index', 'show']]);
-
 	Route::resource('encuesta', 'EncuestaController', ['only' => ['index', 'show']]);
 
 	/*

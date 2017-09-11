@@ -36,13 +36,14 @@ class AsignacionJurado extends Model
 
 		// User project
 		$query->join('core.registro_fase_usuario', 'asignacion_jurado.codigo_registro_fase_usuario', '=', 'registro_fase_usuario.codigo_registro_fase_usuario');
+        $query->join('core.registro_convocatoria', 'registro_fase_usuario.codigo_registro_convocatoria', '=', 'registro_convocatoria.codigo_registro_convocatoria');
 
 		$query->join('core.fase', 'registro_fase_usuario.codigo_fase', '=', 'fase.codigo_fase');
 		$query->join('seguridad.usuario', 'registro_fase_usuario.codigo_usuario', '=', 'usuario.codigo_usuario');
 		$query->leftJoin('core.persona', 'asignacion_jurado.codigo_usuario', '=', 'persona.codigo_usuario');
 		$query->join('core.convocatoria', 'fase.codigo_convocatoria', '=', 'convocatoria.codigo_convocatoria');
 
-		$query->join('core.entidad', 'registro_fase_usuario.codigo_usuario', '=', 'entidad.codigo_usuario');
+		$query->join('core.entidad', 'registro_convocatoria.codigo_usuario', '=', 'entidad.codigo_usuario');
 		$query->join('seguridad.usuario as person', 'asignacion_jurado.codigo_usuario', '=', 'person.codigo_usuario');
 
 		// User institution
@@ -59,7 +60,6 @@ class AsignacionJurado extends Model
 				->where('resultado_evaluacion_emprendimiento.codigo_evaluacion_emprendimiento', '=',  $evaluation->codigo_evaluacion_emprendimiento);
         });
 
-        $query->join('core.registro_convocatoria', 'registro_fase_usuario.codigo_registro_convocatoria', '=', 'registro_convocatoria.codigo_registro_convocatoria');
 
         if(Input::has('evaluated')){
         	if(Input::get('evaluated') == AsignacionJurado::getEvaluated('evaluated')){
