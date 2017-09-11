@@ -24,6 +24,7 @@ class Institucion extends Model
 		    case 'terpel': return 37;
 		    case 'innpulsa': return 51;
 		    case 'ecopetrol': return 53;
+		    case 'medellinstartupcity': return 66;
 			default: return 'Not institution identified';
 		endswitch;
     }
