@@ -41,8 +41,10 @@
 							<div class="col-md-4 col-sm-4 col-xs-12">
 								<label>Privacidad</label>
 								<select type="text" name="privacidad_contenido" id="privacidad_contenido" class="form-control" required>
-									<option value="1" {{ (isset($content)) ? ($content->privacidad_contenido == 1) ? 'selected' : '' : '' }} >Privado</option>
-									<option value="2" {{ (isset($content)) ? ($content->privacidad_contenido == 2) ? 'selected' : '' : 'selected' }} >Público</option>
+									@foreach ($privacyContent as $value)
+										<option value="{{ $value->codigo_privacidad_contenido }}" {{ (isset($content)) ? $content->privacidad_contenido == $value->codigo_privacidad_contenido ? 'selected' : '' :  $value->codigo_privacidad_contenido == $public ? 'selected' : '' }}>{{ $value->nombre_privacidad_contenido }}
+										</option>
+									@endforeach
 								</select>
 							</div>
 							<div class="col-md-4 col-sm-4 col-xs-12">

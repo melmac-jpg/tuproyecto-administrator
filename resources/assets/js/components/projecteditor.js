@@ -105,7 +105,6 @@ class ProjectEditor extends Component {
     render() {
         let options = {
             lang: 'es-ES',
-            height: 350,
             minHeight: 250,
             dialogsInBody: true,
             placeholder: '¡Edita tu contenido aquí!',
@@ -135,6 +134,10 @@ class ProjectEditor extends Component {
             }
         };
 
+        if(this.props.textHeight){
+            options['height'] = this.props.textHeight;
+        }
+
         return (
             <div className="row">
                 <div className={ this.props.column ? this.props.column : "col-md-6" }>
@@ -145,7 +148,7 @@ class ProjectEditor extends Component {
                         onImageUpload={this.imageUpload}
                         ref={(el) => { this.refEditor(el); }}
                     />
-                    <input type="hidden" name={this.props.nameField} value={this.state.value} required />
+                    <input type="hidden" name={this.props.nameField} value={this.state.value} required={this.props.requiredField ? false : true} />
                 </div>
                 { this.props.previewHide ? '' :
                     <div className="col-md-6">

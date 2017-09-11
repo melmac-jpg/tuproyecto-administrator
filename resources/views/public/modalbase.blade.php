@@ -23,6 +23,7 @@
 		<div class="modal-content">
 			{!! Form::open(array('route' => null,'id' => 'form-modal-all', 'class' =>'form-horizontal', 'data-parsley-validate'=>'')) !!}
 			<div class="modal-header">
+				<button type="button" class="close cancel-action" data-dismiss="modal"><span aria-hidden="true">×</span></button>
 				<h4 class="inner-title-modal modal-title">Adjuntar</h4>
 			</div>
 			<div class="modal-body content-modal">

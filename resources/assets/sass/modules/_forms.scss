@@ -243,39 +243,10 @@ input.parsley-success, select.parsley-success, textarea.parsley-success {
     border: 1px solid $iron;
 }
 
-.inline-list-grid {
-	width: 100%;
-	display: table;
-	list-style: outside none none;
-	margin: 0;
-
-	li {
-		display: table-cell;
-		width: auto;
-		vertical-align: middle;
-		float: none;
-	}
-
-	.wrap-pagination {
-		.right {
-			float: right;
- 			margin-right: 10px;
-		}
-
-		.prev-page {
-			@media #{$screen-xs-up} {
-				display: none;
-			}
-		}
-
-		.next-page {
-			@media #{$screen-xs-up} {
-				display: none;
-			}
-		}
-	}
-}
-
 .bold-text {
   font-weight: 600;
+}
+
+.radio-inline, .checkbox-inline {
+	padding-left: 0px;
 }

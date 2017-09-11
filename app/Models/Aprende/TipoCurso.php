@@ -16,4 +16,11 @@ class TipoCurso extends Model
    	protected $primaryKey = 'codigo_tipo_curso';
 
 	public $timestamps = false;
+
+	public static function getCourseType()
+	{
+		$query = TipoCurso::query();
+		$query->orderby('nombre_tipo_curso', 'asc');
+		return $query->get();
+	}
 }

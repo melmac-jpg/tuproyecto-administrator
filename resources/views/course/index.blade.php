@@ -12,11 +12,11 @@
 				<div id="content-form-course-filter" class="well">
 					{!! Form::open(array('route' => null,'id' => 'form-course-filter', 'class' =>'form-horizontal')) !!}
 						<div class="row">
-							<div class="col-md-6 col-sm-6 col-xs-12">
+							<div class="col-md-4 col-sm-6 col-xs-12">
 								<label>Título</label>
 								<input type="text" name="nombre_curso" id="nombre_curso" class="form-control">
 							</div>
-							<div class="col-md-6 col-sm-6 col-xs-12">
+							<div class="col-md-4 col-sm-6 col-xs-12">
 								<label>Tipo</label>
 								<select type="text" name="tipo_curso" id="tipo_curso" class="form-control">
 									<option value="">Seleccione...</option>
@@ -25,7 +25,7 @@
 									@endforeach
 								</select>
 							</div>
-							<div class="col-md-6 col-sm-6 col-xs-12">
+							<div class="col-md-4 col-sm-6 col-xs-12">
 								<label>Categoría</label>
 								<select type="text" name="codigo_categoria_curso" id="codigo_categoria_curso" class="form-control">
 									<option value="">Seleccione...</option>
@@ -34,12 +34,21 @@
 									@endforeach
 								</select>
 							</div>
-							<div class="col-md-6 col-sm-6 col-xs-12">
+							<div class="col-md-4 col-sm-6 col-xs-12">
+								<label>Privacidad</label>
+								<select type="text" name="codigo_privacidad_contenido" id="codigo_privacidad_contenido" class="form-control">
+									<option value="">Seleccione...</option>
+									@foreach ($privacyContent as $value)
+										<option value="{{ $value->id }}">{{ $value->text }}</option>
+									@endforeach
+								</select>
+							</div>
+							<div class="col-md-4 col-sm-6 col-xs-12">
 								<label>Estado</label>
 								<select type="text" name="codigo_estado" id="codigo_estado" class="form-control">
-									<option value="">Seleccione...</option>
-									<option value="{{ $activo }}">Activo</option>
-									<option value="{{ $inactivo }}">Inactivo</option>
+									@foreach($states as $state)
+										<option value="{{ $state->codigo_estado }}">{{ $state->nombre_estado }}</option>
+									@endforeach
 								</select>
 							</div>
 						</div>
@@ -67,7 +76,7 @@
 					</li>
 				</ul>
 				<div id="article-list">
-					<ul id="list-content-article" class="list-unstyled msg_list">
+					<ul id="list-content-article" class="list-unstyled msg_list browse-list-course">
 						{{-- Render course list --}}
 					</ul>
                 </div>
@@ -83,51 +92,48 @@
 						</div>
 					</li>
 				</ul>
-
-				<!-- end articles -->
+				<!-- end courses -->
 			</div>
 		</div>
 	</div>
 
 	<script type="text/template" id="course-list-tpl">
-		<li>
-			<div id="tp_article-left-box">
-				<div class="row">
-					<div class="col-xs-12">
-						<div class="col-lg-2 col-md-4 col-sm-4">
+		<div id="tp_article-left-box">
+			<div class="row">
+				<div class="col-xs-4 col-lg-2">
+					<div class="image-list">
+						<a href="<%= window.Misc.urlFull( Route.route('curso.show', {curso: codigo_curso }) ) %>" class="image-thumb">
 							<img src="<%= imagen_curso %>" alt="img" />
+						</a>
+					</div>
+				</div>
+				<div class="col-xs-8 col-lg-10">
+					<div class="content-item-list">
+						<div class="inner-content-list">
+							<h5 class="title-item-list ellipsis">
+								<a href="<%= window.Misc.urlFull( Route.route('curso.show', {curso: codigo_curso }) ) %>" title="Ver curso"><%- nombre_curso %>
+								</a>
+							</h5>
+							<p class="description-project-item text-justify ellipsis"><%- descripcion_curso %></p>
 						</div>
-						<div class="col-lg-8 col-md-6 col-sm-6">
-							<div class="content-item-list">
-								<h5 class="title-item-list ellipsis">
-									<a href="<%= window.Misc.urlFull( Route.route('curso.show', {curso: codigo_curso }) ) %>" title="Ver curso"><%- nombre_curso %>
-									</a>
-								</h5>
-								<p class="description-project-item text-justify ellipsis"><%- descripcion_curso %></p>
-							</div>
-						</div>
-						<div class="col-lg-2 col-md-2 col-sm-2 col-xs-12">
-							<div class="pull-right">
-								<div class="tp_btn-content-edit">
-									<a href="<%= window.Misc.urlFull(Route.route('curso.edit', {curso: codigo_curso}) ) %>" title="Editar curso" class="btn btn-primary btn-xs primary">
-										<i class="glyphicon glyphicon-pencil"></i>
-									</a>
-									<% if(codigo_estado == window._tp.getState['active']) { %>
-										<a title="Activar curso" class="btn btn-default btn-xs success"><i class="glyphicon glyphicon-ok"></i>
-										</a>
-									<% }else{ %>
-										<a title="Inactivar curso" class="btn btn-default btn-xs danger"><i class="glyphicon glyphicon-remove"></i>
-										</a>
-									<% } %>
-								</div>
-								<div class="tp_article-list time text-right">
-									<%- moment(fecha_apertura_curso).format("L") %>
-								</div>
+						<div class="tp_btn-content-edit pull-right text-right">
+							<a href="<%= window.Misc.urlFull(Route.route('curso.edit', {curso: codigo_curso}) ) %>" title="Editar curso" class="btn btn-primary btn-xs primary">
+								<i class="glyphicon glyphicon-pencil"></i>
+							</a>
+							<% if(codigo_estado == window._tp.getState['active']) { %>
+								<a title="Activar curso" class="btn btn-default btn-xs success"><i class="glyphicon glyphicon-ok"></i>
+								</a>
+							<% }else{ %>
+								<a title="Inactivar curso" class="btn btn-default btn-xs danger"><i class="glyphicon glyphicon-remove"></i>
+								</a>
+							<% } %>
+							<div class="tp_article-list time text-right">
+								<%- moment(fecha_apertura_curso).format("L") %>
 							</div>
 						</div>
 					</div>
 				</div>
 			</div>
-		</li>
+		</div>
 	</script>
 @stop

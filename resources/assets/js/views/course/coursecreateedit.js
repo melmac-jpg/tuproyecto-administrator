@@ -11,8 +11,10 @@ app || (app = {});
 
     app.CourseCreateEditView = Backbone.View.extend({
         el: '#course-content',
+        templateUrlExternal: _.template( ($('#url-external-course-tpl').html() || '') ),
         events: {
             'submit #form-course': 'addCourse',
+            'change #codigo_orientacion_curso': 'onFields'
         },
         parameters: {
             codigo_curso: null
@@ -48,8 +50,12 @@ app || (app = {});
                 return _this;
             });
 
+            if(this.model.id){
+                this.fieldsShow(this.$el.find('#codigo_orientacion_curso').val());
+            }
+
             // Events Listener
-            this.listenTo( this.model, 'change', this.render );
+            // this.listenTo( this.model, 'change', this.render );
             this.listenTo( this.model, 'request', this.loadSpinner );
             this.listenTo( this.model, 'sync', this.responseServer );
 
@@ -115,6 +121,25 @@ app || (app = {});
             this.courseThemeView.render();
         },
 
+        // Event change field
+        onFields: function (e) {
+            e.preventDefault();
+            this.fieldsShow($(e.target).val());
+        },
+
+        // Render section url external and survey
+        fieldsShow: function (param) {
+            var urlExternalProgram = this.$el.find('#url-external-course');
+
+            if( param == window._tp.courseOrientation['external'] ){
+                urlExternalProgram.html( this.templateUrlExternal );
+            }
+
+            if( param == window._tp.courseOrientation['internal'] ){
+                $('#url-external-section').remove();
+            }
+        },
+
         /**
 		* render main image
 		*/
@@ -175,11 +200,14 @@ app || (app = {});
             }
         },
 
+        /**
+        * Add new course
+        */
         addCourse: function (e) {
             e.preventDefault();
 
             var data = window.Misc.formToJson( e.target )
-            this.model.save( data, {wait: true} );
+            this.model.save( data, {wait: true, patch: true} );
         },
 
         // ===============================================================

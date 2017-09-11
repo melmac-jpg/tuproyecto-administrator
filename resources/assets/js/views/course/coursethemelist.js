@@ -68,6 +68,9 @@ app || (app = {});
             }
         },
 
+        /**
+        * Change position
+        */
         onGetNestable: function (e) {
             var _this = this;
             var sortedItems = $(e.target).nestable('serialize');
@@ -118,7 +121,7 @@ app || (app = {});
 		*/
 		addCourseContent: function (coursecontent) {
 
-            var view = new app.courseContentItemView({
+            var view = new app.CourseContentItemView({
 				model: coursecontent,
 				parameters: {
 					template: 'templateCourseContent'
@@ -161,7 +164,7 @@ app || (app = {});
 		onModalAttachment: function (e) {
 			e.preventDefault();
 
-            // Coruse content model
+            // Course content model
             this.courseContentModel = new app.CourseContentModel();
             this.listenToOnce( this.courseContentModel, 'change:codigo_contenido_curso', function (model) {
                 this.courseContentList.add(model);

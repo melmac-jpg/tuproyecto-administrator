@@ -53,7 +53,6 @@ class ResultadoEvaluation extends Model
         // Get posts
 		$data = $query->get();
 
-		//dd($data);
 		if(count($data) > 0) {
 			foreach ($data as $result) {
 
@@ -134,8 +133,9 @@ class ResultadoEvaluation extends Model
         $query->join('core.resultado_evaluacion_emprendimiento', 'resultado_evaluacion_emprendimiento.codigo_resultado_evaluacion', '=', 'evaluacion_item_emprendimiento.codigo_resultado_evaluacion');
 		$query->join('core.asignacion_jurado', 'asignacion_jurado.codigo_asignacion_jurado', '=', 'resultado_evaluacion_emprendimiento.codigo_asignacion_jurado');
 		$query->join('core.registro_fase_usuario', 'registro_fase_usuario.codigo_registro_fase_usuario', '=', 'asignacion_jurado.codigo_registro_fase_usuario');
+		$query->join('core.registro_convocatoria', 'registro_convocatoria.codigo_registro_convocatoria', '=', 'registro_fase_usuario.codigo_registro_convocatoria');
 		$query->where('resultado_evaluacion_emprendimiento.codigo_evaluacion_emprendimiento', $result->codigo_evaluacion_emprendimiento);
-		$query->where('registro_fase_usuario.codigo_usuario', $result->codigo_usuario);
+		$query->where('registro_convocatoria.codigo_registro_convocatoria', $result->codigo_registro_convocatoria);
 		$califications = $query->get();
 
 		$query = AsignacionJurado::query();
@@ -162,7 +162,7 @@ class ResultadoEvaluation extends Model
 			}
 
 			$itemgroup->texto_comentario_documentador = $group->texto_comentario_documentador;
-			$promedio_grupo = GrupoItemEval::generalAverageGroup($group, $result->codigo_usuario);
+			$promedio_grupo = GrupoItemEval::generalAverageGroup($group, $result->codigo_registro_fase_usuario);
 			$itemgroup->promedio_total_grupo = sprintf('%s %s', $promedio_grupo, '%');;
 
 			if( in_array($group->codigo_grupo_item_eval, [GrupoItemEval::getGroup('enterprising_team')]) ) {
@@ -180,7 +180,7 @@ class ResultadoEvaluation extends Model
 
 				$itemt = new \stdClass();
 				$itemt->codigo_usuario = $expert->codigo_usuario;
-				$itemt->valor_experto = sprintf('%s %s', GrupoItemEval::averageGroup($group, $result->codigo_usuario, $expert->codigo_usuario), '%');
+				$itemt->valor_experto = sprintf('%s %s', GrupoItemEval::averageGroup($group, $result->codigo_registro_fase_usuario, $expert->codigo_usuario), '%');
 				$itemgroup->totales[] = $itemt;
 			}
 

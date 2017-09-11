@@ -13,13 +13,15 @@ app || (app = {});
         routes : {
             'menu(/)': 'getMenuMain',
             'convocatoria(/)': 'getProgramMain',
+            'convocatoria/create': 'getProgramCreate',
+            'convocatoria/:convocatoria/edit': 'getProgramEdit',
             'convocatoria/:convocatoria(?*queryString)': 'getProgram',
             'convocatoria/fase/documentador/:documentador': 'getDocumenter',
             'convocatoria/fase/compromiso/:compromiso': 'getCommitment',
-            'contenido(/)': 'getArticleMain',
+            'contenido(?*queryString)': 'getArticleMain',
             'contenido/create': 'getArticleCreate',
             'contenido/:article/edit': 'getArticleCreate',
-            'curso(/)': 'getCourseMain',
+            'curso(?*queryString)': 'getCourseMain',
             'curso/create': 'getCourseCreate',
             'curso/:course/edit': 'getCourseEdit',
             'evaluacion(/)': 'getEvaluationMain',
@@ -34,7 +36,11 @@ app || (app = {});
             'marketplace/vouchers/:vouchers': 'getMarketplaceVoucher',
             'marketplace/asignaciones(/)': 'getMarketplaceAssignmentsMain',
             'marketplace/asignaciones/:assignment': 'getMarketplaceAssignment',
-            'usuario(/)' : 'getUserMain'
+            'usuario(/)' : 'getUserMain',
+            'usuario/:usuario': 'getUserDetail',
+            'rol(/)' : 'getRoleMain',
+            'rol/create': 'getRoleCreate',
+            'rol/:rol/edit': 'getRoleEdit',
         },
 
         /**
@@ -44,8 +50,17 @@ app || (app = {});
             // Initialize resources
             this.globalView = new app.GlobalView();
 
+            // Roles user Resources
+            this.rolesUserList = new app.RolesUserList();
+
+            // Users role Resources
+            this.usersRoleList = new app.UsersRoleList();
+
             // Program Resources
             this.programList = new app.ProgramList();
+
+            // Program phases
+            this.programPhasesList = new app.ProgramPhasesList();
 
             // Article Resources
             this.articleList = new app.ArticleList();
@@ -137,17 +152,125 @@ app || (app = {});
         /**
         * get program for institution
         */
-        getProgramMain : function() {
+        getProgramMain : function(queryString) {
+
+            var queries = this.parseQueryString(queryString);
+            queries.codigo_estado || (queries.codigo_estado = window._tp.getState['active']);
+
+            var parameters = {
+                dataFilter: queries
+            };
+
             if ( this.programListView instanceof Backbone.View ){
                 this.programListView.stopListening();
                 this.programListView.undelegateEvents();
             }
 
-            this.programListView = new app.ProgramListView( {collection:this.programList} );
+            this.programListView = new app.ProgramListView( {
+                collection:this.programList,
+                parameters:parameters
+            } );
 
             // Render list program
-            this.programListView.render();
             this.programListView.trigger('getdata');
+        },
+
+        getProgramCreate: function() {
+            this.programModel = new app.ProgramModel();
+
+            if( this.programCreateEditView instanceof Backbone.View ) {
+                this.programCreateEditView.stopListening;
+                this.programCreateEditView.undelegateEvents;
+            }
+
+            // Render create view program
+            this.programCreateEditView = new app.ProgramCreateEditView({
+                model: this.programModel,
+                parameters: {
+                    codigo_convocatoria: ''
+                }
+            });
+
+            this.programCreateEditView.render();
+
+            ReactDOM.render(React.createElement(ProjectEditor, {
+                content: this.programModel,
+                formCreate: this.programCreateEditView.$formCreate,
+                nameField: "descripcion_convocatoria"
+            }, null), document.getElementById('description-program-editor'));
+
+            ReactDOM.render(React.createElement(ProjectEditor, {
+                content: this.programModel,
+                formCreate: this.programCreateEditView.$formCreate,
+                nameField: "terminos_convocatoria",
+                requiredField: true
+            }, null), document.getElementById('terms-program-editor'));
+
+            ReactDOM.render(React.createElement(ProjectEditor, {
+                content: this.programModel,
+                formCreate: this.programCreateEditView.$formCreate,
+                nameField: "contenido_aceptacion_terminos",
+                requiredField: true
+            }, null), document.getElementById('content-acceptance-terms-editor'));
+
+            ReactDOM.render(React.createElement(ProjectEditor, {
+                content: this.programModel,
+                formCreate: this.programCreateEditView.$formCreate,
+                nameField: "politicas_convocatoria",
+                requiredField: true
+            }, null), document.getElementById('policies-program-editor'));
+        },
+
+        getProgramEdit: function(program) {
+
+            this.programModel = new app.ProgramModel();
+            this.programModel.set( {'codigo_convocatoria': program}, {'silent':true} );
+
+            if( this.programCreateEditView instanceof Backbone.View ) {
+                this.programCreateEditView.stopListening;
+                this.programCreateEditView.undelegateEvents;
+            }
+
+            // Render create view program
+            this.programCreateEditView = new app.ProgramCreateEditView({
+                model: this.programModel,
+                collection: this.programPhasesList,
+                parameters: {
+                    codigo_convocatoria: program
+                }
+            });
+
+            // Collection fases
+            this.programPhasesList.fetch( {data: {program: program}} );
+
+            this.programCreateEditView.render();
+
+            ReactDOM.render(React.createElement(ProjectEditor, {
+                content: this.programModel,
+                formCreate: this.programCreateEditView.$formCreate,
+                nameField: "descripcion_convocatoria"
+            }, null), document.getElementById('description-program-editor'));
+
+            ReactDOM.render(React.createElement(ProjectEditor, {
+                content: this.programModel,
+                formCreate: this.programCreateEditView.$formCreate,
+                nameField: "terminos_convocatoria",
+                requiredField: true
+            }, null), document.getElementById('terms-program-editor'));
+
+            ReactDOM.render(React.createElement(ProjectEditor, {
+                content: this.programModel,
+                formCreate: this.programCreateEditView.$formCreate,
+                nameField: "contenido_aceptacion_terminos",
+                requiredField: true
+            }, null), document.getElementById('content-acceptance-terms-editor'));
+
+            ReactDOM.render(React.createElement(ProjectEditor, {
+                content: this.programModel,
+                formCreate: this.programCreateEditView.$formCreate,
+                nameField: "politicas_convocatoria",
+                requiredField: true
+            }, null), document.getElementById('policies-program-editor'));
         },
 
         /**
@@ -180,16 +303,25 @@ app || (app = {});
         /**
         * get all articles
         */
-        getArticleMain: function () {
+        getArticleMain: function (queryString) {
+            var queries = this.parseQueryString(queryString);
+            queries.codigo_estado || (queries.codigo_estado = window._tp.getState['active']);
+
+            var parameters = {
+                dataFilter: queries
+            };
+
             if ( this.articleListView instanceof Backbone.View ){
                 this.articleListView.stopListening();
                 this.articleListView.undelegateEvents();
             }
 
-            this.articleListView = new app.ArticleListView( {collection:this.articleList} );
+            this.articleListView = new app.ArticleListView( {
+                collection:this.articleList,
+                parameters: parameters
+            } );
 
             // Render list program
-            this.articleListView.render();
             this.articleListView.trigger('getdata');
 
         },
@@ -224,18 +356,27 @@ app || (app = {});
         /**
         * get all courses
         */
-        getCourseMain: function () {
+        getCourseMain: function (queryString) {
+
+            var queries = this.parseQueryString(queryString);
+            queries.codigo_estado || (queries.codigo_estado = window._tp.getState['active']);
+
+            var parameters = {
+                dataFilter: queries
+            };
+
             if ( this.courseListView instanceof Backbone.View ){
                 this.courseListView.stopListening();
                 this.courseListView.undelegateEvents();
             }
 
-            this.courseListView = new app.CourseListView( {collection:this.courseList} );
+            this.courseListView = new app.CourseListView({
+                collection:this.courseList,
+                parameters: parameters
+            });
 
             // Render list program
-            this.courseListView.render();
             this.courseListView.trigger('getdata');
-
         },
 
         /**
@@ -245,14 +386,14 @@ app || (app = {});
             this.courseModel = new app.CourseModel();
 
             // Render create view course
-            this.CourseCreateEditView = new app.CourseCreateEditView({
+            this.courseCreateEditView = new app.CourseCreateEditView({
                 model: this.courseModel,
                 parameters: {
                     codigo_curso: ''
                 }
             });
 
-            this.CourseCreateEditView.render();
+            this.courseCreateEditView.render();
         },
 
         /**
@@ -266,7 +407,7 @@ app || (app = {});
             this.courseThemesList.fetch( {data: {course: course}} );
 
             // Render list course
-            this.CourseCreateEditView = new app.CourseCreateEditView({
+            this.courseCreateEditView = new app.CourseCreateEditView({
                 model: this.courseModel,
                 collection: this.courseThemesList,
                 parameters: {
@@ -274,8 +415,7 @@ app || (app = {});
                 }
             });
 
-
-            this.CourseCreateEditView.render();
+            this.courseCreateEditView.render();
         },
 
         /**
@@ -441,6 +581,85 @@ app || (app = {});
         },
 
         /**
+        * show view list roles user
+        * @param String show
+        */
+        getUserDetail: function (user) {
+            if ( this.userDetailView instanceof Backbone.View ){
+                this.userDetailView.stopListening();
+                this.userDetailView.undelegateEvents();
+            }
+
+            this.userDetailView = new app.UserDetailView({
+                collection: this.rolesUserList,
+                parameters: {
+                    userCode: user
+                }
+            });
+
+            this.rolesUserList.fetch( {data: {user: user}, reset:true} );
+        },
+
+        /**
+         * get Role
+         */
+        getRoleMain: function(){
+            if ( this.roleListView instanceof Backbone.View ){
+                this.roleListView.stopListening();
+                this.roleListView.undelegateEvents();
+            }
+
+            this.roleListView = new app.RoleListView();
+
+            // Render list role
+            this.roleListView.render();
+        },
+
+        /**
+        * role create
+        */
+        getRoleCreate : function() {
+            this.roleModel = new app.RoleModel();
+
+            // Render create view role
+            this.roleCreateEditView = new app.RoleCreateEditView({
+                model: this.roleModel,
+                parameters: {
+                    id: ''
+                }
+            });
+
+            this.roleCreateEditView.render();
+        },
+
+        /**
+        * role edit
+        */
+        getRoleEdit: function(role){
+            this.roleModel = new app.RoleModel();
+            this.roleModel.set( {'id': role}, {'silent':true} );
+
+            // Collection permissions
+            // this.roleThemesList.fetch( {data: {role: role}} );
+
+            // Collection users
+            this.usersRoleList.fetch( {data: {role: role}} );
+
+            // Render list role
+            this.roleCreateEditView = new app.RoleCreateEditView({
+                model: this.roleModel,
+                collection: this.usersRoleList,
+                parameters: {
+                    id: role
+                }
+            });
+
+            // Render list program
+            this.roleCreateEditView.trigger('getdata');
+            // this.roleCreateEditView.render();
+        },
+
+        /**
         * get Evaluation
         */
         getMarketplaceEvaluation: function(compra){
@@ -469,7 +688,6 @@ app || (app = {});
         * get marketplace assignment detail
         */
         getMarketplaceAssignment: function (assignment) {
-
             this.MarketplaceAssignmentView = new app.MarketplaceAssignmentDetailView({
                 parameters: {
                     codigo_registro_fase: assignment

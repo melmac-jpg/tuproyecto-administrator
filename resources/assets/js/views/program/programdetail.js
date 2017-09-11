@@ -367,7 +367,7 @@ app || (app = {});
         * Load spinner on the request
         */
         loadSpinner: function () {
-             window.Misc.setSpinner( this.$el );
+             window.Misc.setSpinner( this.$gridSearchTable );
         },
 
         /**
@@ -376,7 +376,7 @@ app || (app = {});
         responseServer: function ( model, resp, opts ) {
 
             window.Misc.removeSpinner({
-                'wrap': this.$el,
+                'wrap': this.$gridSearchTable,
                 'direct': true
             });
         },
@@ -443,7 +443,6 @@ app || (app = {});
             }
 
             this.acceptConfirm = new app.ConfirmWindow({
-                // model: this.model,
                 parameters: {
                     template: this.templateConfirm(this.model.toJSON()) ,
                     titleConfirm: "Confirmación",

@@ -2,6 +2,8 @@
 
 namespace App\Models\Core;
 
+use Validator,Input;
+
 use Illuminate\Database\Eloquent\Model;
 
 use App\Models\Core\Estado;
@@ -16,6 +18,39 @@ class Fase extends Model
     protected $table = 'core.fase';
 
    	protected $primaryKey = 'codigo_fase';
+
+   	public $timestamps = false;
+
+	/**
+     * The attributes that are mass assignable.
+     *
+     * @var array
+     */
+	protected $fillable = ['codigo_convocatoria', 'nombre_fase', 'descripcion_fase', 'fecha_inicio_fase', 'fecha_fin_fase', 'resumen_fase', 'codigo_evaluacion_emprendimiento', 'codigo_privacidad_contenido', 'rango_superior_evaluacion', 'rango_inferior_evaluacion', 'numero_maximo_evaluadores'];
+
+	/**
+	* Valid create content.
+	*/
+	public function isValid($data)
+	{
+		$rules = [
+			'codigo_convocatoria'				=> 'required',
+			'nombre_fase'						=> 'required',
+			'descripcion_fase'					=> 'required',
+			'fecha_inicio_fase'					=> 'required',
+			'fecha_fin_fase'					=> 'required',
+			'resumen_fase'						=> 'required',
+			'codigo_evaluacion_emprendimiento'	=> 'required',
+			'codigo_privacidad_contenido'		=> 'required'
+		];
+
+		$validator = Validator::make($data, $rules);
+		if ($validator->passes()) {
+			return true;
+		}
+		$this->errors = $validator->errors();
+		return false;
+	}
 
    	public static function getIdPhase($phase) {
     	switch ($phase) :
@@ -32,10 +67,16 @@ class Fase extends Model
    	public static function getPhaseProgram($program)
     {
 	    $query = Fase::query();
-	    $query->select('fase.codigo_fase as key', 'nombre_fase as value');
-	    $query->where('fase.codigo_estado', '=', Estado::getState('active'));
-	    $query->where('fase.codigo_convocatoria', $program);
+	    // $query->where('codigo_estado', '=', Estado::getState('active'));
+	    $query->where('codigo_convocatoria', $program);
 	    $query->orderby('orden_fase','asc');
 		return $query->get();
+	}
+
+	public static function getMaxPhase()
+	{
+		$query = Fase::query();
+		$query->where('codigo_convocatoria', '=', Input::get('codigo_convocatoria'));
+		return $query->max('orden_fase');
 	}
 }

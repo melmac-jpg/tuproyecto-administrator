@@ -37,6 +37,8 @@ var app = app || {};
 			this.configEllipsis();
 			this.configCollapse();
 			this.configNestable();
+			this.spinnerTrigger();
+			this.multiselectTrigger();
         },
 
         /**
@@ -77,6 +79,7 @@ var app = app || {};
         * init select2 plugin
         */
         select2Trigger: function () {
+
 			var _this = this,
 				config = {
 				  '.choice-select' : {language:"es", placeholder:'Seleccione una opción'},
@@ -87,11 +90,14 @@ var app = app || {};
 					language: "es",
 					placeholder:'Seleccione una opción',
 					ajax: {
-						delay: 250,
+                        delay: 250,
+                        // type: "GET",
 						data: function (params) {
-							return {
+                            return {
 								q: params.term,
-								page: params.page
+								page: params.page,
+                                denied:  $(this).data('denied'),
+                                lang:  $(this).data('lang')
 							};
 						},
 						processResults: function (data, params) {
@@ -448,7 +454,134 @@ var app = app || {};
         */
         configNestable: function () {
             $('.dd').nestable();
-        }
+        },
+
+        multiselectTrigger: function () {
+
+            var setPostXhr = function (toUrl, sendData, method) {
+                toUrl || (toUrl = '');
+                method || (method = 'POST');
+                sendData || (sendData = {});
+
+                $.ajax({
+                    method: method,
+                    url: toUrl,
+                    data: {id: id, data: sendData},
+                    success: function(data) {
+                        // response success or error
+                        if( data.success !== undefined ){
+                            if( data.success ){
+                                window.Misc.showAlertBox({
+                                    text: data.message,
+                                    type: 'success',
+                                    closeTime: 3000
+                                });
+                            }else{
+                                window.Misc.showAlertBox({
+                                    text: data.errors,
+                                    type: 'alert',
+                                    closeTime: 3000
+                                });
+                            }
+                        }
+                    }
+                });
+            }
+
+            var id, toUrl,
+                sendData = {};
+
+            var config = {
+                '.keepOrder' : {
+                    keepOrder: true,
+                    afterSelect: function(values){
+                        toUrl = $('#my-select').data('add-url');
+                        sendData.data_id = $('#my-select').data('id');
+                        sendData.option_id = values;
+                        setPostXhr(toUrl, sendData);
+                    },
+                    afterDeselect: function(values){
+                        toUrl = $('#my-select').data('remove-url');
+                        sendData.data_id = $('#my-select').data('id');
+                        sendData.option_id = values;
+                        method = 'DELETE';
+                        setPostXhr(toUrl, sendData, method);
+                    }
+                },
+                '.selectableOptgroup' : {
+                    selectableOptgroup: true
+                }
+            };
+
+            for (var selector in config) {
+				$(selector).each(function(index, el) {
+                    var $el = $(el);
+                    if( $el.data('multiSelect') === undefined ){
+                        $el.multiSelect(config[selector]);
+                    }
+                });
+            }
+        },
+
+        /**
+		* spinner for text fields
+		*/
+		spinnerTrigger: function () {
+			var config = {
+				'.spinner-currency' : {
+					step: 5,
+					start: 1000,
+					min: 0,
+					numberFormat: "C",
+					culture: 'es-CO',
+					currency: 'COP'
+				},
+				'.spinner-quantity': {
+					step: 1,
+					start: 1,
+					min: 0,
+					numberFormat: "n"
+				}
+			};
+
+			for (var selector in config) {
+
+				$(selector).each(function(index, el) {
+
+					// var $el = $(el);
+					// var spinner = {};
+                    //
+					// if( !$el.spinner( "instance" ) ) {
+					// 	spinner = $el.spinner(config[selector]);
+                    //
+					// 	if( $el.val() == '' )
+					// 		spinner.spinner( "value", 0 );
+                    //
+					// 	// set currency mask to spinner
+					// 	if( $el.hasClass('spinner-currency') && _.has($.fn, 'inputmask') ) {
+					// 		$el.inputmask({
+					// 			radixPoint: ",",
+					// 			alias: 'currencySubmit'
+					// 		})
+					// 	}
+					// }else if( $el.val() == '' ) {
+					// 	$el.spinner( "value", 0 );
+					// }
+                    //
+					// // if no change
+					// if( $el.hasClass('no-change') ) {
+                    //
+					// 	$el.focus(function () {
+					// 		// $(this).blur();
+					// 	});
+                    //
+					// 	$el.on("keydown", function (event) {
+					// 		event.preventDefault();
+					// 	});
+					// }
+				});
+			}
+		},
     };
 
     // load plugin currency

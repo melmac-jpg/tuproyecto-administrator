@@ -11,10 +11,23 @@ use Excel;
 
 use DB, Lang, App, Log, SendEmail, Response, Input;
 
-use App\Models\Core\Compra, App\Models\Core\Estado, App\Models\Seguridad\Usuario, App\Models\Core\Voucher;
+use App\Models\Core\Compra, App\Models\Core\Estado, App\Models\Seguridad\Usuario, App\Models\Core\Voucher, App\Models\Param\Institucion;
+
+use Custom\Innpulsa;
 
 class CompraController extends Controller
 {
+	/**
+     * Instantiate a new Controller instance.
+     */
+    public function __construct()
+    {
+        $this->middleware('ability:admin|super-admin,view,marketplace/transacciones');
+        $this->middleware('ability:admin|super-admin,create,marketplace/transacciones', ['only' => ['create', 'store']]);
+        $this->middleware('ability:admin|super-admin,edit,marketplace/transacciones', ['only' => ['edit', 'update']]);
+        $this->middleware('ability:admin|super-admin,remove,marketplace/transacciones', ['only' => ['destroy']]);
+    }
+
     /**
      * Display a listing of the resource.
      *
@@ -26,8 +39,17 @@ class CompraController extends Controller
             return Compra::getDataPurchases();
 		}
 
-		$totals = Voucher::getTotalAllocatedBudgetPurchase(Voucher::getTotalAllocatedBudget(), Compra::getPurchaseTotal());
-		return view('marketplace.main', compact('totals'));
+		$statistics = [];
+		switch (session('institution')->codigo_institucion) {
+			case Institucion::institution('innpulsa');
+				$statistics = Innpulsa::getStatisticsMarketplace();
+			break;
+
+			default:
+				$statistics = [];
+			break;
+		}
+		return view('marketplace.main', compact('statistics'));
     }
 
     /**
@@ -63,6 +85,7 @@ class CompraController extends Controller
 			$purchase = Compra::getPurchase($id);
 			return response()->json($purchase);
 		}
+		abort(404);
     }
 
     /**
@@ -124,27 +147,25 @@ class CompraController extends Controller
 		$query->join('seguridad.usuario as seller', 'compra.seg_codigo_usuario', '=', 'seller.codigo_usuario');
 		$query->leftJoin('core.persona as pseller', 'seller.codigo_usuario', '=', 'pseller.codigo_usuario');
 
-
-		$query->leftJoin('core.producto_entidad', 'producto.codigo_producto', '=', 'producto_entidad.codigo_producto');
-		$query->leftJoin('core.entidad', 'producto_entidad.codigo_usuario', '=', 'entidad.codigo_usuario');
-		$query->leftJoin('seguridad.usuario as entity', 'entidad.codigo_usuario', '=', 'entity.codigo_usuario');
+		$query->leftJoin('seguridad.usuario as entity', 'producto.seg_codigo_usuario', '=', 'entity.codigo_usuario');
+		$query->leftJoin('core.entidad', 'entity.codigo_usuario', '=', 'entidad.codigo_usuario');
 
 
-		$query->join('core.producto_institucion', function($join) {
+		$query->leftJoin('core.producto_institucion', function($join) {
 			$join->on('producto.codigo_producto', '=', 'producto_institucion.codigo_producto')
 				->where('producto_institucion.codigo_institucion', '=', session('institution')->codigo_institucion)
 				->where('producto_institucion.codigo_estado', '=', Estado::getState('active'));
 		});
 
-		$query->join('core.categoria_producto_insti', function($join) {
+		$query->leftJoin('core.categoria_producto_insti', function($join) {
 			$join->on('producto.codigo_categoria_prod_insti', '=', 'categoria_producto_insti.codigo_categoria_prod_insti')
 				->where('categoria_producto_insti.codigo_institucion', '=', session('institution')->codigo_institucion)
 				->where('categoria_producto_insti.codigo_estado', '=', Estado::getState('active'));
 		});
 
-		$query->join('core.categoria_producto', 'categoria_producto_insti.codigo_categoria_producto', '=', 'categoria_producto.codigo_categoria_producto');
+		$query->leftJoin('core.categoria_producto', 'categoria_producto_insti.codigo_categoria_producto', '=', 'categoria_producto.codigo_categoria_producto');
 
-		$query->join('core.clase_emprendimiento_insti', function($join) {
+		$query->leftJoin('core.clase_emprendimiento_insti', function($join) {
 			$join->on('entidad.codigo_clase_empre_insti', '=', 'clase_emprendimiento_insti.codigo_clase_empre_insti')
 				->where('clase_emprendimiento_insti.codigo_institucion', '=', session('institution')->codigo_institucion)
 				->where('clase_emprendimiento_insti.codigo_estado', '=', Estado::getState('active'));

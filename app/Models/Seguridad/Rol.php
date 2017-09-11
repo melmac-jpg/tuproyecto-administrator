@@ -2,10 +2,94 @@
 
 namespace App\Models\Seguridad;
 
+use Input, Cache, Validator;
+
+use App\Models\Core\Estado;
+
 use Zizaco\Entrust\EntrustRole;
 
 class Rol extends EntrustRole
 {
+	public $timestamps = false;
+
+	/**
+	* Valid create content.
+	*/
+	public function isValid($data)
+	{
+		$rules = [
+			'title'			=> 'required',
+			'description'	=> 'required|max:200'
+		];
+
+		$validator = Validator::make($data, $rules);
+		if ($validator->passes()) {
+			return true;
+		}
+		$this->errors = $validator->errors();
+		return false;
+	}
+
+	public static function getRole($id)
+	{
+		$query = Rol::query();
+		$query->join('seguridad.rol_institucion', function($join){
+			$join->on('rol.id', '=', 'rol_institucion.role_id')
+				->where('rol_institucion.codigo_institucion', '=', session('institution')->codigo_institucion)
+				->where('rol_institucion.codigo_estado', '=', Estado::getState('active'));
+		});
+		$query->where('rol.id', $id);
+		return $query->first();
+	}
+
+	public static function getRoles()
+	{
+		$query = Rol::query();
+		$query->select('id', 'title', 'description', 'rol_institucion.codigo_estado');
+		$query->join('seguridad.rol_institucion', function($join){
+			$join->on('rol.id', '=', 'rol_institucion.role_id')
+				->where('rol_institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
+		});
+
+		if(Input::has('title')){
+			$query->whereRaw("title ilike '%".trim(Input::get('title'))."%'");
+		}
+
+		if(Input::has('codigo_estado')){
+			$query->where("rol_institucion.codigo_estado", Input::get('codigo_estado'));
+		}
+
+		$query->orderby('title', 'asc');
+
+		return $query->get();
+	}
+
+	public static function getRolesByUser($codigo_usuario)
+	{
+		$query = Rol::query();
+		$query->select('id', 'title', 'description');
+		$query->join('seguridad.rol_usuario', 'rol.id', '=', 'rol_usuario.role_id');
+		$query->where('rol_usuario.user_id', $codigo_usuario);
+		$query->where('rol_usuario.codigo_institucion', '=', session('institution')->codigo_institucion);
+		return $query->get();
+	}
+
+    //Big block of caching functionality.
+    public function cachedPermissions($module = null)
+    {
+        $rolePrimaryKey = $this->primaryKey;
+        $modulePrimaryKey = $module ?: 'general';
+        $cacheKey = "entrust_permissions_for_role_{$this->$rolePrimaryKey}_$modulePrimaryKey";
+
+        return Cache::tags(config('entrust.permission_role_table'))->remember($cacheKey, config('cache.ttl'), function () use($module) {
+        	$query = $this->perms();
+        	if( !is_null($module) ) {
+            	$query->where('modulo.url_modulo', $module);
+        	}
+        	return $query->get();
+        });
+    }
+
     /**
      * Many-to-Many relations with the permission model.
      * Named "perms" for backwards compatibility. Also because "perms" is short and sweet.
@@ -14,6 +98,6 @@ class Rol extends EntrustRole
      */
     public function perms()
     {
-        return $this->belongsToMany(config('entrust.permission'), config('entrust.permission_role_table'), 'role_id', 'permission_id');
+        return $this->belongsToMany(config('entrust.permission'), config('entrust.permission_role_table'), 'role_id', 'permission_id')->join('seguridad.modulo', 'modulo.codigo_modulo', '=', 'permiso_rol.codigo_modulo')->where('codigo_tipo_modulo', Modulo::getTypeModule('administrator'));
     }
 }

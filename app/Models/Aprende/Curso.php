@@ -72,12 +72,9 @@ class Curso extends Model
 				->where('curso_institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
       	});
 
- 		// Privacy
-		$query->where('curso.codigo_privacidad_contenido', PrivacidadContenido::getPrivacy('public'));
-
 		// Filters
 		if(Input::has('nombre_curso')) {
- 			$query->whereRaw("nombre_curso ilike '%".trim(Input::get('nombre_curso'))."%'");
+ 			$query->whereRaw("curso.nombre_curso ilike '%".Input::get('nombre_curso')."%'");
  		}
 
 		if(Input::has('tipo_curso')) {
@@ -92,8 +89,15 @@ class Curso extends Model
  			$query->where("curso_institucion.codigo_estado", Input::get('codigo_estado'));
  		}
 
+		// Privacy
+		if(Input::has('codigo_privacidad_contenido')){
+			$query->where('curso.codigo_privacidad_contenido', Input::get('codigo_privacidad_contenido'));
+		}
+
  		// Order
-   		$query->orderBy('curso.codigo_curso','desc');
+   		$query->orderBy('curso_institucion.codigo_estado','asc');
+		$query->orderBy('curso.codigo_curso','desc');
+   		$query->orderBy('curso.fecha_registro_curso','asc');
 
 		// Get total posts
 		$total_entries = $query->get()->count();
@@ -117,9 +121,6 @@ class Curso extends Model
        		$join->on('curso.codigo_curso', '=', 'curso_institucion.codigo_curso')
 				->where('curso_institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
       	});
-
- 		// Privacy
-		$query->where('curso.codigo_privacidad_contenido', PrivacidadContenido::getPrivacy('public'));
 
 		$query->where('curso.codigo_curso', $course_code);
 

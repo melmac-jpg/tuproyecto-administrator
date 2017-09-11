@@ -53,34 +53,34 @@ app || (app = {});
 
 			}.bind(this));
 
-    		this.pageOld = this.collection.state.currentPage;
-
-            var _this = this;
-			// set block filter
-			this.$blockFiltersMenu.each(function(index, el) {
-				var blockFilterMenu = new app.FilterData({
-					el: el,
-					collection: _this.collection,
-					parameters: {
-						'nameForm': _this.$formFilter,
-						'callBackFilter': function (newDataFilter) {
-
-							// navigate to route
-							app.AppRouter.navigate( Route.route('contenido.index', newDataFilter), {trigger: false, replace: true} );
-                            _this.getFirstData(newDataFilter, true)
-						},
-						'dataFilter': _.extend({}, _this.parameters.dataFilter)
-					}
-				});
-			});
-
             // Events Listeners
-			this.listenTo( this.collection, 'reset', this.render );
 			this.listenTo( this.collection, 'add', this.addOne );
+            this.listenTo( this.collection, 'reset', this.render );
 			this.listenTo( this.collection, 'reset', this.addAll );
 			this.listenTo( this.collection, 'request', this.loadSpinner);
 			this.listenTo( this.collection, 'sync', this.responseServer);
             this.on('getdata', this.getFirstData);
+        },
+
+        render: function () {
+            var _this = this;
+            // set block filter
+            this.$blockFiltersMenu.each(function(index, el) {
+                var blockFilterMenu = new app.FilterData({
+                    el: el,
+                    collection: _this.collection,
+                    parameters: {
+                        'nameForm': _this.$formFilter,
+                        'callBackFilter': function (newDataFilter) {
+
+                            // navigate to route
+                            app.AppRouter.navigate( Route.route('contenido.index', newDataFilter), {trigger: false, replace: true} );
+                            _this.getFirstData(newDataFilter, true)
+                        },
+                        'dataFilter': _.extend({}, _this.parameters.dataFilter)
+                    }
+                });
+            });
         },
 
         /**
@@ -100,7 +100,6 @@ app || (app = {});
             }
 
             this.collection.getFirstPage( {reset:true, data:_.clone(this.parameters.dataFilter)} );
-            this.pageOld = this.collection.state.currentPage;
         },
 
         /**

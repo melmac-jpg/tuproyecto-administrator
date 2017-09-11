@@ -47,6 +47,9 @@ $fa-font-path: "fonts" !default;
 @import "modules/editors";
 @import "modules/crop-uploader";
 @import "modules/nestable";
+@import "modules/list";
+@import "modules/paginator";
+@import "modules/multi-select";
 
 // Layout
 // ------------------------------
@@ -57,3 +60,5 @@ $fa-font-path: "fonts" !default;
 @import "layout/content/content-main";
 // course
 @import "layout/course/course-main";
+// user
+@import "layout/user/user-detail";

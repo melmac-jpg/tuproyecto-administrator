@@ -2,37 +2,6 @@
 
 @section('program.content')
 	{{-- ------------------ Program Templates JS -------------------- --}}
-	{{-- template program aside filter --}}
-	<script type="text/template" id="list-program-tpl">
-		<div class="col-md-12 col-sm-12 col-xs-12">
-	        <div class="x_panel">
-		        <div class="x_title">
-		            <h2>Convocatoria <small>Lista</small></h2>
-					<!-- ul class="nav navbar-right panel_toolbox">
-                      <li><a class="btn btn-success btn-create">Crear</a>
-                      </li>
-                    </ul -->
-		            <div class="clearfix"></div>
-		        </div>
-				<div class="x_content">
-					<div class="table-responsive">
-						<table id="program-list-search-table" class="table table-striped table-bordered" data-page-length="15">
-							<thead>
-								<tr class="headings">
-									<th class="column-title">Nombre</th>
-									<th class="column-title">url</th>
-									<th class="column-title text-center">Inscritos</th>
-								</tr>
-							</thead>
-							<tbody >
-								<!-- Render view  -->
-							</tbody>
-						</table>
-					</div>
-				</div>
-			</div>
-		</div>
-	</script>
 
 	{{-- Detail program view --}}
 	<script type="text/template" id="program-detail-tpl">
@@ -43,7 +12,12 @@
 		            	<h2>Vista <small>convocatoria</small></h2>
 	            		<ul class="nav navbar-right panel_toolbox">
 	                      	<li>
-	                      	<a href="<%= window.Misc.urlFull(Route.route('convocatoria.index'))%>"><i class="fa fa-chevron-left"></i> Atrás</a>
+	                      		<a href="<%= window.Misc.urlFull(Route.route('convocatoria.index'))%>"><i class="fa fa-chevron-left"></i> Atrás</a>
+	                      	</li>
+	                      	<li>
+								<a href="<%= window.Misc.urlFull(Route.route('convocatoria.edit', {convocatoria: codigo_convocatoria}) ) %>" title="Editar convocatoria">
+									<i class="glyphicon glyphicon-pencil"></i> Editar
+								</a>
 	                      	</li>
 	                    </ul>
 		            	<div class="clearfix"></div>
@@ -63,9 +37,9 @@
 									<li>
 										<i class="fa fa-users"></i> Total inscritos <strong> <%- contador_inscritos %></strong>
 									</li>
-										<li class="m-top-xs">
+									<li class="m-top-xs">
 										<i class="fa fa-external-link user-profile-icon"></i>
-										<a href="<%- url_convocatoria %>" target="_blank"><%- nombre_convocatoria %></a>
+										<a class="target-link" href='<%- window.Misc.urlPlatform("convocatoria/"+url_convocatoria) %>' target="_blank"><%- nombre_convocatoria %></a>
 									</li>
 			                 	</ul>
 			            	</div>
@@ -119,7 +93,7 @@
 				            <select name="phase" id="phase" class="form-control"  data-placeholder="Selecciona una fase" placeholder="Selecciona una fase" tabindex="-1" required>
 				             		<option value="1">General</option>
 									<% _.each(phases, function (option) { %>
-										<option value="<%- option.key %>"><%- option.value %></option>
+										<option value="<%- option.codigo_fase %>"><%- option.nombre_fase %></option>
 									<% }); %>
 							</select>
 				         </div>
@@ -651,18 +625,22 @@
 
 						<div class="ln_solid"></div>
 							<div class="form-group">
-								<div class="col-md-2 col-md-offset-<%- codigo_estado == null ? 5 : 4 %> ">
+								<div class="col-md-2 col-md-offset-<%- codigo_estado == null ? 5 : 3 %> ">
 									<% if( codigo_estado != window._tp.getState['closed'] || codigo_estado == null) {  %>
 				                    	<button type="submit" class="btn btn-success btn btn-block">Guardar</button>
 									<% } %>
 								</div>
 								<% if( codigo_estado == window._tp.getState['closed']) {  %>
 									<div class="col-md-6 col-md-offset-3 text-center">
-										<h1>Carta de compromiso cerrada.</h1>
+										<h3>Carta de compromiso cerrada.</h3>
+										<a href="<%- window.Misc.urlPlatform('/step/compromiso/' + codigo_carta_compormiso) %>" target="_blank" class="btn btn-primary">Ver carta</a>
 									</div>
 								<% }else if(codigo_estado != null){ %>
 									<div class="col-md-2">
-										<button type="button" class="btn btn-primary btn btn-block closed-commitment">Cerrar carta</button>
+										<button type="button" class="btn btn-primary btn-block closed-commitment">Cerrar carta</button>
+									</div>
+									<div class="col-md-2">
+										<a href="<%- window.Misc.urlPlatform('/step/compromiso/' + codigo_carta_compormiso) %>" target="_blank" class="btn btn-primary btn-block">Ver carta</a>
 									</div>
 								<% } %>
 							</div>

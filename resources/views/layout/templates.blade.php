@@ -1,14 +1,16 @@
 {{-- Pagination template --}}
 <script type="text/template" id="pagination-tpl">
-	<li class="arrow start-page"><a href="#">&lt;</a></li>
-	<li class="arrow prev-page"><a href="#">Anterior</a></li>
+	<li class="arrow prev-page">
+		<a href="#">Anterior</a>
+	</li>
 	<% _.each( items, function(item) { %>
 		<li class="<%= item.classes %>">
 			<a href="#<%= item.indx %>"><%- item.title %></a>
 		</li>
 	<% }); %>
-	<li class="arrow next-page"><a href="#">Siguiente</a></li>
-	<li class="arrow end-page"><a href="#">&gt;</a></li>
+	<li class="arrow next-page">
+		<a href="#">Siguiente</a>
+	</li>
 </script>
 
 {{-- Bootstrap-wysiwyg template --}}
@@ -269,5 +271,5 @@
 
 {{-- browse result count --}}
 <script type="text/template" id="browse-result-count-tpl">
-	<span class="bold-text"><%- from %> - <%- to %> <span class="lighter-text">de</span> <%- totalRecords %></span>
+	<span>Mostrando registros del <%- from %> al <%- to %> de un total de <%- totalRecords %> registros</span>
 </script>

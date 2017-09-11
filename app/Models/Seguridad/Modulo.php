@@ -36,4 +36,13 @@ class Modulo extends Model
 			default: return 'Not module identified';
 		endswitch;
     }
+
+    public static function getTypeModule($module) {
+    	switch ($module) :
+		    case 'landing': return 1;
+		    case 'platform': return 2;
+		    case 'administrator': return 3;
+			default: return 'Not module identified';
+		endswitch;
+    }
 }

@@ -176,7 +176,6 @@
 						            <select name="program" id="program" class="form-control select-program" required data-placeholder="Selecciona una convocatoria" placeholder="Selecciona una convocatoria">
 										<option value="">Selecciona una convocatoria</option>
 										@foreach( App\Models\Core\Convocatoria::getProgramList() as $value)
-
 											<option value="{{ $value->key }}">{{ $value->value}}</option>
 										@endforeach
 									</select>

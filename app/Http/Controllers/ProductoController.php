@@ -101,8 +101,9 @@ class ProductoController extends Controller
 
                 // Set state active product
                 $product->codigo_estado = Estado::getState('active');
-
+                $product->solicitud_revision_producto = false;
                 $product->save();
+
                 // Commit Transaction
                 DB::commit();
                 return response()->json(['success' => true, 'message' => 'Cambiando visualización', 'codigo_estado' => $product->codigo_estado]);
