@@ -24,6 +24,7 @@ class Institucion extends Model
 		    case 'terpel': return 37;
 		    case 'innpulsa': return 51;
 		    case 'ecopetrol': return 53;
+		    case 'medellinstartupcity': return 66;
 			default: return 'Not institution identified';
 		endswitch;
     }
@@ -31,11 +32,12 @@ class Institucion extends Model
     public static function getInstitution()
     {
    		$institution = self::institution('innpulsa');
-  //  		$institution = self::institution('terpel');
 		if (strpos(Request::getHost(), 'terpel') !== false) {
 			$institution = self::institution('terpel');
   		}elseif (strpos(Request::getHost(), 'innpulsa') !== false) {
 			$institution = self::institution('innpulsa');
+		}elseif (strpos(Request::getHost(), 'medellinstartupcity') !== false) {
+			$institution = self::institution('medellinstartupcity');
 		}
 		$institution = self::findOrFail($institution);
 		return $institution;
