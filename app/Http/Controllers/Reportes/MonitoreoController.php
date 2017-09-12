@@ -230,7 +230,87 @@ class MonitoreoController extends Controller
 					)
 				ELSE ''
 			END )
-			AS sector_expert")
+			AS sector_expert"),
+
+			DB::raw("
+				(CASE WHEN rfu_reto2.codigo_registro_fase_usuario IS NOT NULL
+					THEN
+					(
+						SELECT round( ( ( sum(valor_opc_eval_pregunta) / 3) / 40) * 100) FROM core.resultado_evaluacion_emprendimiento as revem_reto2
+						JOIN core.evaluacion_item_emprendimiento ON evaluacion_item_emprendimiento.codigo_resultado_evaluacion = revem_reto2.codigo_resultado_evaluacion
+						JOIN core.item_evaluacion_emprendimiento ON evaluacion_item_emprendimiento.codigo_item_evaluacion = item_evaluacion_emprendimiento.codigo_item_evaluacion
+						JOIN core.opc_eval_pregunta ON opc_eval_pregunta.codigo_opc_eval_pregunta = evaluacion_item_emprendimiento.valor_evaluacion_item
+						JOIN core.asignacion_jurado ON asignacion_jurado.codigo_asignacion_jurado = revem_reto2.codigo_asignacion_jurado
+						WHERE asignacion_jurado.codigo_registro_fase_usuario = rfu_reto2.codigo_registro_fase_usuario
+						AND revem_reto2.codigo_evaluacion_emprendimiento = 10
+						AND item_evaluacion_emprendimiento.codigo_grupo_item_eval = 5
+					)
+				ELSE null
+			END )
+			AS enterprising_team"),
+
+			DB::raw("
+				(CASE WHEN rfu_reto2.codigo_registro_fase_usuario IS NOT NULL
+					THEN
+					(
+						SELECT round( ( ( sum(valor_opc_eval_pregunta) / 3) / 25) * 100) FROM core.resultado_evaluacion_emprendimiento as revem_reto2
+						JOIN core.evaluacion_item_emprendimiento ON evaluacion_item_emprendimiento.codigo_resultado_evaluacion = revem_reto2.codigo_resultado_evaluacion
+						JOIN core.item_evaluacion_emprendimiento ON evaluacion_item_emprendimiento.codigo_item_evaluacion = item_evaluacion_emprendimiento.codigo_item_evaluacion
+						JOIN core.opc_eval_pregunta ON opc_eval_pregunta.codigo_opc_eval_pregunta = evaluacion_item_emprendimiento.valor_evaluacion_item
+						JOIN core.asignacion_jurado ON asignacion_jurado.codigo_asignacion_jurado = revem_reto2.codigo_asignacion_jurado
+						WHERE asignacion_jurado.codigo_registro_fase_usuario = rfu_reto2.codigo_registro_fase_usuario
+						AND revem_reto2.codigo_evaluacion_emprendimiento = 10
+						AND item_evaluacion_emprendimiento.codigo_grupo_item_eval = 6
+					)
+				ELSE null
+			END )
+			AS market"),
+
+			DB::raw("
+				(CASE WHEN rfu_reto2.codigo_registro_fase_usuario IS NOT NULL
+					THEN
+					(
+						SELECT round( ( ( sum(valor_opc_eval_pregunta) / 3) / 25) * 100) FROM core.resultado_evaluacion_emprendimiento as revem_reto2
+						JOIN core.evaluacion_item_emprendimiento ON evaluacion_item_emprendimiento.codigo_resultado_evaluacion = revem_reto2.codigo_resultado_evaluacion
+						JOIN core.item_evaluacion_emprendimiento ON evaluacion_item_emprendimiento.codigo_item_evaluacion = item_evaluacion_emprendimiento.codigo_item_evaluacion
+						JOIN core.opc_eval_pregunta ON opc_eval_pregunta.codigo_opc_eval_pregunta = evaluacion_item_emprendimiento.valor_evaluacion_item
+						JOIN core.asignacion_jurado ON asignacion_jurado.codigo_asignacion_jurado = revem_reto2.codigo_asignacion_jurado
+						WHERE asignacion_jurado.codigo_registro_fase_usuario = rfu_reto2.codigo_registro_fase_usuario
+						AND revem_reto2.codigo_evaluacion_emprendimiento = 10
+						AND item_evaluacion_emprendimiento.codigo_grupo_item_eval = 7
+					)
+				ELSE null
+			END )
+			AS product"),
+
+			DB::raw("
+				(CASE WHEN rfu_reto2.codigo_registro_fase_usuario IS NOT NULL
+					THEN
+					(
+						SELECT round( ( ( sum(valor_opc_eval_pregunta) / 3) / 10) * 100) FROM core.resultado_evaluacion_emprendimiento as revem_reto2
+						JOIN core.evaluacion_item_emprendimiento ON evaluacion_item_emprendimiento.codigo_resultado_evaluacion = revem_reto2.codigo_resultado_evaluacion
+						JOIN core.item_evaluacion_emprendimiento ON evaluacion_item_emprendimiento.codigo_item_evaluacion = item_evaluacion_emprendimiento.codigo_item_evaluacion
+						JOIN core.opc_eval_pregunta ON opc_eval_pregunta.codigo_opc_eval_pregunta = evaluacion_item_emprendimiento.valor_evaluacion_item
+						JOIN core.asignacion_jurado ON asignacion_jurado.codigo_asignacion_jurado = revem_reto2.codigo_asignacion_jurado
+						WHERE asignacion_jurado.codigo_registro_fase_usuario = rfu_reto2.codigo_registro_fase_usuario
+						AND revem_reto2.codigo_evaluacion_emprendimiento = 10
+						AND item_evaluacion_emprendimiento.codigo_grupo_item_eval = 8
+					)
+				ELSE null
+			END )
+			AS productive_chains"),
+
+			DB::raw("
+				(CASE WHEN rfu_reto2.codigo_registro_fase_usuario IS NOT NULL
+					THEN
+					(
+						SELECT STRING_AGG(categoria_producto.nombre_categoria_producto::text, ',') FROM core.recom_producto_eval
+						JOIN core.categoria_producto ON recom_producto_eval.codigo_categoria_producto = categoria_producto.codigo_categoria_producto
+						WHERE rfu_reto2.codigo_registro_fase_usuario = recom_producto_eval.codigo_registro_fase_usuario
+					)
+				ELSE null
+			END )
+			AS categorias_marketplace")
 		);
 
 		$query->join('seguridad.usuario as ue', 'registro_convocatoria.codigo_usuario', '=', 'ue.codigo_usuario');
@@ -288,6 +368,8 @@ class MonitoreoController extends Controller
 		$query->orderBy('fecha_registro_convocatoria','asc');
 		$query->orderBy('hora_registro_convocatoria','asc');
 		$data = $query->get();
+
+		// dd($data);
 
 		Excel::create(sprintf('%s_%s_%s', 'reporte_unico', date('Y_m_d'), date('H_m_s')), function($excel) use($data) {
 			$excel->sheet('Reporte único', function($sheet)  use($data) {
@@ -587,6 +669,8 @@ class MonitoreoController extends Controller
 				$sheet->setMergeColumn([ 'columns' => ['F','G','H','I','J','K','L','M','N','O','P','Q','R','S','AN','AO'], 'rows' => [ [3,4] ] ]);
 
 				foreach ($data as $value) {
+					$categorias_marketplace = explode(',', $value->categorias_marketplace);
+
 					$sheet->appendRow([
 						$value->numero_registro_convocatoria,
 						$value->fecha_registro_convocatoria,
@@ -655,11 +739,11 @@ class MonitoreoController extends Controller
 						$value->expert_investor,
 						$value->expert_business,
 						$value->sector_expert,
-						'',
-						'',
-						'',
-						'',
-						'',
+						$value->enterprising_team,
+						$value->market,
+						$value->product,
+						$value->productive_chains,
+						!is_null($value->crfu_reto2) ? round( (($value->enterprising_team / 100) * 40) + (($value->market / 100) * 25) + (($value->product / 100) * 25) + (($value->productive_chains / 100) * 10) ) : '',
 						$value->observaciones_registro_fase_usuario,
 						$value->notificacion_cambio_registro_fase2,
 						'',
@@ -672,9 +756,10 @@ class MonitoreoController extends Controller
 						// RETO 2 - RETO 3 - RETO 4
 						(!empty($value->llaves_de_acceso) && $value->llaves_de_acceso > 0) ? $value->llaves_de_acceso : '',
 						(!empty($value->llaves_de_acceso) && $value->llaves_de_acceso > 0) ? NumeroALetras::convertir($value->llaves_de_acceso) : '',
-						'',
-						'',
-						'',
+						isset($categorias_marketplace[0]) ? $categorias_marketplace[0] : '',
+						isset($categorias_marketplace[1]) ? $categorias_marketplace[1] : '',
+						isset($categorias_marketplace[2]) ? $categorias_marketplace[2] : '',
+						// TRANSVERSAL
 						'',
 						// RETO 3 - RETO 4
 						'',
