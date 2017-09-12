@@ -21,7 +21,7 @@ class PermisoModuloController extends Controller
     public function index(Request $request)
     {
         if($request->ajax()){
-			return PermisoModulo::getPermissionsByRole($request->role);
+			return PermisoModulo::getPermissionsByRole($request->role, $request->type);
 		}
     }
 

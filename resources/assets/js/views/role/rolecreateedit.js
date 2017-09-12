@@ -11,7 +11,8 @@ app || (app = {});
 
     app.RoleCreateEditView = Backbone.View.extend({
         el: '#programs-content',
-        templateMultiSelect: _.template( ($('#multiselect-tpl').html() || '') ),
+        templateMultiSelectAdministrator: _.template( ($('#multiselect-administrator-tpl').html() || '') ),
+        templateMultiSelectPlatform: _.template( ($('#multiselect-platform-tpl').html() || '') ),
         events: {
             'submit #form-role': 'addRole'
         },
@@ -40,13 +41,15 @@ app || (app = {});
             this.$wrapperCourseUsers = this.$('#wrapper-render-users');
 
             // Collection permissions
-            this.modulePermissionsList = new app.ModulePermissionsList();
+            this.modulePermissionsAdministratorList = new app.ModulePermissionsList();
+            this.modulePermissionsPlatformList = new app.ModulePermissionsList();
 
             // Events Listener
             this.listenTo( this.model, 'change:id', this.render );
             this.listenTo( this.model, 'request', this.loadSpinner );
             this.listenTo( this.model, 'sync', this.responseServer );
-            this.listenTo( this.modulePermissionsList, 'reset', this.loadPermissions );
+            this.listenTo( this.modulePermissionsAdministratorList, 'reset', this.loadPermissions );
+            this.listenTo( this.modulePermissionsPlatformList, 'reset', this.loadPermissions );
         },
 
         /*
@@ -54,10 +57,15 @@ app || (app = {});
         */
         render: function() {
             this.referenceViews();
-            this.$multipleSelect = this.$('#multiple-select');
+            this.$multipleSelectAdministrator = this.$('#multiple-select-administrator');
+            this.$multipleSelectPlatform = this.$('#multiple-select-platform');
 
-            if(this.$('li[role="permissions"]').hasClass('active')){
-                this.modulePermissionsList.fetch( {data: {role: this.model.get('id')}, reset: true} );
+            if(this.$('li[role="permissions_administrator"]').hasClass('active')){
+                // Collection permissons administrator
+                this.modulePermissionsAdministratorList.fetch( {data: {role: this.model.get('id'), type: window._tp.getTypeModule['administrator']}, reset: true} );
+
+                // Collection permissions platform
+                this.modulePermissionsPlatformList.fetch( {data: {role: this.model.get('id'), type: window._tp.getTypeModule['platform']}, reset: true} );
             }
         },
 
@@ -72,10 +80,17 @@ app || (app = {});
         },
 
         loadPermissions: function () {
-            var attributes = {};
-            attributes.role = this.model.get('id');
-            attributes.permissions = this.modulePermissionsList.toJSON();
-            this.$multipleSelect.html( this.templateMultiSelect( attributes ) );
+            var attributesAdministrator = {};
+            attributesAdministrator.role = this.model.get('id');
+            attributesAdministrator.permissionsAdministrator = this.modulePermissionsAdministratorList.toJSON();
+            this.$multipleSelectAdministrator.html( this.templateMultiSelectAdministrator( attributesAdministrator ) );
+
+            var attributesPlatform = {};
+            attributesPlatform.role = this.model.get('id');
+            attributesPlatform.permissionsPlatform = this.modulePermissionsPlatformList.toJSON();
+            // attributesPlatform.permissionsPlatform = [];
+            this.$multipleSelectPlatform.html( this.templateMultiSelectPlatform( attributesPlatform ) );
+
             this.ready();
         },
 

@@ -39,8 +39,8 @@ class Modulo extends Model
 
     public static function getTypeModule($module) {
     	switch ($module) :
-		    case 'landing': return 1;
-		    case 'platform': return 2;
+		    case 'platform': return 1;
+			case 'landing': return 2;
 		    case 'administrator': return 3;
 			default: return 'Not module identified';
 		endswitch;

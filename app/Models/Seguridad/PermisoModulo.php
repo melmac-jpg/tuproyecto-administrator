@@ -20,10 +20,10 @@ class PermisoModulo extends Model
 
 	public $timestamps = false;
 
-	public static function getPermissionsByRole($role)
+	public static function getPermissionsByRole($role, $type)
 	{
 		$query = PermisoModulo::query();
-		$query->select('modulo.codigo_modulo', 'nombre_modulo', 'id as permission_id', 'display_name', DB::raw( "(CASE WHEN permiso_rol.permission_id IS NOT NULL THEN true ELSE false END) as comparator") );
+		$query->select('modulo.codigo_modulo', 'nombre_modulo', 'permiso.id as permission_id', 'display_name', DB::raw( "(CASE WHEN permiso_rol.permission_id IS NOT NULL THEN true ELSE false END) as comparator") );
 		$query->join('seguridad.modulo', 'permiso_modulo.codigo_modulo', '=', 'modulo.codigo_modulo');
 		$query->join('seguridad.permiso', 'permiso_modulo.codigo_permiso', '=', 'permiso.id');
 		$query->leftJoin('seguridad.permiso_rol', function($join) use($role){
@@ -31,8 +31,7 @@ class PermisoModulo extends Model
 				 ->on('modulo.codigo_modulo', '=', 'permiso_rol.codigo_modulo')
 				 ->where('permiso_rol.role_id', '=', $role);
 		});
-
-		$query->where('codigo_tipo_modulo', Modulo::getTypeModule('administrator'));
+		$query->where('modulo.codigo_tipo_modulo', '=', $type);
 		$query->orderby('modulo.nombre_modulo', 'asc');
 		return $query->get();
 	}
