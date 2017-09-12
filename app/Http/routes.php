@@ -40,7 +40,7 @@ Route::group(['middleware' => 'auth'], function()
 	| Prefix Usuarios
 	*/
 	Route::group(['prefix' => 'usuario'], function() {
-		Route::get('exportar/excel', ['as' => 'usuario.exportar.excel', 'uses' => 'UsuarioController@excel']);
+		Route::get('exportar', ['as' => 'usuario.exportar', 'uses' => 'UsuarioController@exportar']);
 		Route::resource('rol', 'RolUsuarioController', ['only' => ['index', 'store', 'destroy']]);
 	});
 
