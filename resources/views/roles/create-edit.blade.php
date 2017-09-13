@@ -111,7 +111,7 @@
 	</div>
 
 	<script type="text/template" id="user-role-list-tpl">
-		<a href="<%= window.Misc.urlFull( Route.route('usuario.show', {usuario: codigo_usuario }) ) %>">
+		<a href="<%= window.Misc.urlFull( Route.route('usuario.show', {usuario: codigo_usuario }) ) %>" class="hover-list">
 		  	<span class="image">
 				<img src="<%= imagen_usuario %>" onerror="imageDefault(this, '{{ config('tuproyecto.avatar_image') }}')" alt="img" />
 		  	</span>
@@ -137,7 +137,7 @@
 			<% _.each(_.groupBy(permissionsAdministrator, 'nombre_modulo'), function (value, index ) { %>
 				<optgroup label='<%- index.toUpperCase() %>'>
 					<% _.each(_.sortBy(value, 'permission_id'), function (option) { %>
-						<option value='<%- option.permission+'_'+option.codigo_modulo %>' <%- option.comparator ? 'selected' : '' %> ><%- option.display_name %></option>
+						<option value='<%- option.permission_id+'_'+option.codigo_modulo %>' <%- option.comparator ? 'selected' : '' %> ><%- option.display_name %></option>
 					<% }); %>
 				</optgroup>
 			<% }); %>

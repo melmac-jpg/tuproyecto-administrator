@@ -24,12 +24,11 @@ class ContenidoController extends Controller
             return response()->json(Contenido::getArticles());
         }
 
-		$activo = Estado::getState('active');
-		$inactivo = Estado::getState('inactive');
 		$contentTypes = TipoContenido::getTypes();
 		$privacyContent = PrivacidadContenido::all();
+		$states = Estado::getStates([], [Estado::getState('active'), Estado::getState('inactive')], $filter = null);
 
-        return view('article.index', compact('contentTypes', 'activo', 'inactivo', 'privacyContent'));
+        return view('article.index', compact('contentTypes', 'states', 'privacyContent'));
     }
 
     /**

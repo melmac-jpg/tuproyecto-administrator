@@ -15,7 +15,8 @@ app || (app = {});
             //
         },
         parameters: {
-			dataFilter: {}
+			dataFilter: {},
+            role: ''
         },
 
         /**
@@ -33,24 +34,6 @@ app || (app = {});
             // initialize reference to elements
             this.$postsWrap = this.$('#list-content-article');
             this.$wrapPagination = this.$('.wrap-pagination');
-            // this.$formFilter = this.$('#form-course-filter');
-            // this.$blockFiltersMenu = this.$('#content-form-course-filter');
-
-			// set paginations
-			this.$wrapPagination.each(function(index, el) {
-
-				var pagination = new app.Paginator({
-					className: 'right pagination tablet-text-right',
-					collection: _this.collection,
-					parameters: {
-						'nameForm': '#form-filters-marketplace',
-						'data': _this.parameters.dataFilter
-					}
-				});
-
-				$(el).html( pagination.render().el );
-
-			}.bind(this));
 
             // Events Listeners
 			this.listenTo( this.collection, 'add', this.addOne );
@@ -63,23 +46,20 @@ app || (app = {});
         render: function () {
             var _this = this;
 
-            // set block filter
-			// this.$blockFiltersMenu.each(function(index, el) {
-			// 	var blockFilterMenu = new app.FilterData({
-			// 		el: el,
-			// 		collection: _this.collection,
-			// 		parameters: {
-			// 			'nameForm': _this.$formFilter,
-			// 			'callBackFilter': function (newDataFilter) {
-            //
-			// 				// navigate to route
-			// 				app.AppRouter.navigate( Route.route('curso.index', newDataFilter), {trigger: false, replace: true} );
-            //                 _this.getFirstData(newDataFilter, true)
-			// 			},
-			// 			'dataFilter': _.extend({}, _this.parameters.dataFilter)
-			// 		}
-			// 	});
-			// });
+            // set paginations
+			this.$wrapPagination.each(function(index, el) {
+
+				var pagination = new app.Paginator({
+					className: 'right pagination tablet-text-right',
+					collection: _this.collection,
+					parameters: {
+						'data': _this.parameters
+					}
+				});
+
+				$(el).html( pagination.render().el );
+
+			}.bind(this));
         },
 
         /**
@@ -149,8 +129,9 @@ app || (app = {});
 		*/
 		resultCount: function (states) {
 
-			if( !(this.collection instanceof Backbone.PageableCollection) )
-				return;
+			if( !(this.collection instanceof Backbone.PageableCollection) ){
+                return;
+            }
 
 			var fromResult = this.collection.state.currentPage <= this.collection.state.firstPage ? 1 : (this.collection.state.currentPage * this.collection.state.pageSize) + 1,
 				toResult = (this.collection.state.firstPage ? this.collection.state.currentPage : this.collection.state.currentPage + 1) * this.collection.state.pageSize;

@@ -47,7 +47,7 @@
 								<label>Estado</label>
 								<select type="text" name="codigo_estado" id="codigo_estado" class="form-control">
 									@foreach($states as $state)
-										<option value="{{ $state->codigo_estado }}">{{ $state->nombre_estado }}</option>
+										<option value="{{ $state->codigo_estado }}">{{ ucfirst(strtolower($state->nombre_estado)) }}</option>
 									@endforeach
 								</select>
 							</div>
@@ -111,7 +111,7 @@
 					<div class="content-item-list">
 						<div class="inner-content-list">
 							<h5 class="title-item-list ellipsis">
-								<a href="<%= window.Misc.urlFull( Route.route('curso.show', {curso: codigo_curso }) ) %>" title="Ver curso"><%- nombre_curso %>
+								<a href="<%= window.Misc.urlFull( Route.route('curso.show', {curso: codigo_curso }) ) %>" title="Ver curso" class="hover-list"><%- nombre_curso %>
 								</a>
 							</h5>
 							<p class="description-project-item text-justify ellipsis"><%- descripcion_curso %></p>

@@ -44,7 +44,7 @@ app || (app = {});
 					className: 'right pagination tablet-text-right',
 					collection: _this.collection,
 					parameters: {
-						'nameForm': '#form-filters-marketplace',
+						'nameForm': '#form-article-filter',
 						'data': _this.parameters.dataFilter
 					}
 				});
