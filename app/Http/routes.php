@@ -87,11 +87,8 @@ Route::group(['middleware' => 'auth'], function()
 	*/
 	Route::group(['prefix' => 'evaluacion'], function()
 	{
-		Route::group(['prefix' => 'asignacion'], function()
-		{
-			Route::get('exportar', ['as' => 'evaluacion.asignacion.exportar', 'uses' => 'AsignacionJuradoController@exportar']);
-		});
 		Route::get('emprendimiento', ['as' => 'evaluacion.emprendimiento', 'uses' => 'EvaluacionEmprendimientoController@evaluations']);
+		Route::get('exportar', ['as' => 'evaluacion.exportar', 'uses' => 'EvaluacionEmprendimientoController@exportar']);
 		Route::resource('asignacion', 'AsignacionJuradoController', ['only' => ['index', 'show']]);
 	});
 	Route::resource('evaluacion', 'EvaluacionEmprendimientoController', ['only' => ['index', 'show']]);

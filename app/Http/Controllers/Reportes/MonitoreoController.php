@@ -814,7 +814,7 @@ class MonitoreoController extends Controller
 					]);
 				}
 			});
-		})->export('xls');
+		})->export('xlsx');
 	}
 
 	/**
