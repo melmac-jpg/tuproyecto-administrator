@@ -20,6 +20,7 @@ class UsuarioController extends Controller
     public function __construct()
     {
         $this->middleware('ability:admin|super-admin,view', ['except' => ['verifyEmail']]);
+        $this->middleware('ability:admin|super-admin,export,usuario', ['only' => ['exportar']]);
     }
 
     /**
@@ -145,7 +146,7 @@ class UsuarioController extends Controller
      * @return Response
      */
 
-    public function excel()
+    public function exportar()
 	{
 		$usuarios = Usuario::getUserAll()->get();
 
@@ -157,7 +158,7 @@ class UsuarioController extends Controller
 		$header[] = 'Nick Name';
 		$header[] = 'Fecha de Nacimiento';
 		$header[] = 'Departamento';
-		$header[] = 'Ciudad';
+		$header[] = 'Municipio';
 		$header[] = 'Fecha Aceptación de Términos';
 		$header[] = 'Teléfono';
 		$header[] = 'Celular';

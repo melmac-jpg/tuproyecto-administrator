@@ -110,7 +110,7 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 				LIMIT 1
 				) AS fecha_aceptacion_terminos"))
 			->join('core.persona','usuario.codigo_usuario','=','persona.codigo_usuario')
-			->join('core.ciudad', 'usuario.codigo_ciudad', '=', 'ciudad.codigo_ciudad')
+			->leftjoin('core.ciudad', 'usuario.codigo_ciudad', '=', 'ciudad.codigo_ciudad')
 			->leftjoin('core.pais', 'ciudad.codigo_pais', '=', 'pais.codigo_pais');
 
 		//  User institution
