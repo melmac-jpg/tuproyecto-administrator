@@ -652,7 +652,7 @@ app || (app = {});
             });
 
             // Collection users
-            this.usersRoleList.fetch( {data: {role: role}} );
+            this.usersRoleList.fetch( {data: {role: role}, reset: true} );
 
             // Render list user role
             this.roleCreateEditView.render();

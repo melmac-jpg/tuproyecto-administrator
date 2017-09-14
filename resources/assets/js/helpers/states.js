@@ -71,6 +71,16 @@
 		        'html': 5
 		    },
 
+		    getTypeRole: {
+		        'platform': 1,
+		        'administrator': 2
+		    },
+
+		    getTypeModule: {
+		        'platform': 1,
+		        'landing': 2,
+		        'administrator': 3
+		    },
 
 		    typePart: {
 		        'seller': 1,

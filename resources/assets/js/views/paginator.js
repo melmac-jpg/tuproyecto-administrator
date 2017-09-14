@@ -79,6 +79,7 @@ app || (app = {});
                                                         .removeClass('waves-effect')
                                                     .find('a').addClass('disabled');
             }
+
             if( this.collection.state.lastPage == this.collection.state.currentPage ){
                 this.$el.find('li.arrow.next-page, li.arrow.end-page').addClass('unavailable disabled')
                                                         .removeClass('waves-effect')
@@ -201,7 +202,7 @@ app || (app = {});
 
             this.dataFilter = window.Misc.formToJson( this.$formFilter );
 
-            if(this.dataFilter !== undefined ) {
+            if( this.dataFilter !== undefined ) {
                 this.parameters.dataFilter = this.dataFilter;
             }else{
                 this.parameters.dataFilter = this.parameters.data;
@@ -222,7 +223,7 @@ app || (app = {});
 
             this.dataFilter = window.Misc.formToJson( this.$formFilter );
 
-            if(this.dataFilter !== undefined ) {
+            if( Object.keys(this.dataFilter).length > 2 && this.dataFilter !== undefined ) {
                 this.parameters.dataFilter = this.dataFilter;
             }else{
                 this.parameters.dataFilter = this.parameters.data;
@@ -245,7 +246,7 @@ app || (app = {});
 
             this.dataFilter = window.Misc.formToJson( this.$formFilter );
 
-            if(this.dataFilter !== undefined ) {
+            if( Object.keys(this.dataFilter).length > 2 && this.dataFilter !== undefined ) {
                 this.parameters.dataFilter = this.dataFilter;
             }else{
                 this.parameters.dataFilter = this.parameters.data;
@@ -267,7 +268,7 @@ app || (app = {});
 
             this.dataFilter = window.Misc.formToJson( this.$formFilter );
 
-            if(this.dataFilter !== undefined ) {
+            if( Object.keys(this.dataFilter).length > 2 && this.dataFilter !== undefined ) {
                 this.parameters.dataFilter = this.dataFilter;
             }else{
                 this.parameters.dataFilter = this.parameters.data;

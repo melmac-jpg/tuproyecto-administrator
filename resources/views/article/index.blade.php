@@ -46,8 +46,9 @@
 							<div class="col-md-4 col-sm-6 col-xs-12">
 								<label>Estado</label>
 								<select type="text" name="codigo_estado" id="codigo_estado" class="form-control">
-									<option value="{{ $activo }}">Activo</option>
-									<option value="{{ $inactivo }}">Inactivo</option>
+									@foreach($states as $state)
+										<option value="{{ $state->codigo_estado }}">{{ ucfirst(strtolower($state->nombre_estado)) }}</option>
+									@endforeach
 								</select>
 							</div>
 						</div>
@@ -110,7 +111,7 @@
 					<div class="content-item-list">
 						<div class="inner-content-list">
 							<h5 class="title-item-list ellipsis">
-								<a href="<%= window.Misc.urlFull( Route.route('contenido.show', {contenido: codigo_contenido }) ) %>" title="Ver contenido"><%- nombre_contenido %>
+								<a href="<%= window.Misc.urlFull( Route.route('contenido.show', {contenido: codigo_contenido }) ) %>" title="Ver contenido" class="hover-list"><%- nombre_contenido %>
 								</a>
 							</h5>
 							<p class="description-project-item text-justify ellipsis"><%- resumen_contenido %></p>

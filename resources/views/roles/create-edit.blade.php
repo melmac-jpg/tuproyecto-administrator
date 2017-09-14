@@ -41,19 +41,28 @@
 					@if(isset($role))
                   	<ul id="myTab" class="nav nav-tabs bar_tabs" role="tablist">
 						@if(!$admin)
-						<li role="permissions" @if(!$admin) class="active" @endif><a href="#tab_permissions" role="tab" id="profile-tab" data-toggle="tab" aria-expanded="false">Permisos</a>
+						<li role="permissions_administrator" @if(!$admin) class="active" @endif><a href="#tab_permissions_administrator" role="tab" id="permissions-administrator-tab" data-toggle="tab" aria-expanded="false">Permisos administrador</a>
+						</li>
+						<li role="permissions_platform"><a href="#tab_permissions_platform" role="tab" id="permissions-platform-tab" data-toggle="tab" aria-expanded="false">Permisos plataforma</a>
 						</li>
 						@endif
                         <li role="users" @if($admin) class="active" @endif><a href="#tab_users" id="home-tab" role="tab" data-toggle="tab" aria-expanded="true">Usuarios</a>
                         </li>
                   	</ul>
                     <div id="myTabContent" class="tab-content">
-						<div role="tabpanel" class="tab-pane fade @if(!$admin) active in @endif" id="tab_permissions" aria-labelledby="profile-tab">
-							<!-- start user roles -->
-							<div id="multiple-select">
+						<div role="tabpanel" class="tab-pane fade @if(!$admin) active in @endif" id="tab_permissions_administrator" aria-labelledby="permissions-administrator-tab">
+							<!-- start user roles administrator -->
+							<div id="multiple-select-administrator">
 
 							</div>
-							<!-- end user roles -->
+							<!-- end user roles administrator -->
+						</div>
+						<div role="tabpanel" class="tab-pane fade" id="tab_permissions_platform" aria-labelledby="permissions-platform-tab">
+							<!-- start user roles platform -->
+							<div id="multiple-select-platform">
+
+							</div>
+							<!-- end user roles platform -->
 						</div>
                         <div role="tabpanel" class="tab-pane fade @if($admin) active in @endif" id="tab_users" aria-labelledby="home-tab">
 							<div id="wrapper-render-users">
@@ -102,7 +111,7 @@
 	</div>
 
 	<script type="text/template" id="user-role-list-tpl">
-		<a href="<%= window.Misc.urlFull( Route.route('usuario.show', {usuario: codigo_usuario }) ) %>">
+		<a href="<%= window.Misc.urlFull( Route.route('usuario.show', {usuario: codigo_usuario }) ) %>" class="hover-list">
 		  	<span class="image">
 				<img src="<%= imagen_usuario %>" onerror="imageDefault(this, '{{ config('tuproyecto.avatar_image') }}')" alt="img" />
 		  	</span>
@@ -122,9 +131,23 @@
 		</a>
 	</script>
 
-	<script type="text/template" id="multiselect-tpl">
-		<select multiple="multiple" class="selectableOptgroup" id="my-select" name="my-select[]" data-add-url="<%- window.Misc.urlFull(Route.route('rol.permiso.index'))%>" data-remove-url="<%- window.Misc.urlFull(Route.route('rol.permiso.destroy'))%>" data-id="<%- role %>">
-			<% _.each(_.groupBy(permissions, 'nombre_modulo'), function (value, index ) { %>
+	{{-- Template multi-select-administrator --}}
+	<script type="text/template" id="multiselect-administrator-tpl">
+		<select multiple="multiple" class="my-select selectableOptgroup" id="my-select" name="my-select[]" data-add-url="<%- window.Misc.urlFull(Route.route('rol.permiso.index'))%>" data-remove-url="<%- window.Misc.urlFull(Route.route('rol.permiso.destroy'))%>" data-id="<%- role %>">
+			<% _.each(_.groupBy(permissionsAdministrator, 'nombre_modulo'), function (value, index ) { %>
+				<optgroup label='<%- index.toUpperCase() %>'>
+					<% _.each(_.sortBy(value, 'permission_id'), function (option) { %>
+						<option value='<%- option.permission_id+'_'+option.codigo_modulo %>' <%- option.comparator ? 'selected' : '' %> ><%- option.display_name %></option>
+					<% }); %>
+				</optgroup>
+			<% }); %>
+		</select>
+	</script>
+
+	{{-- Template multi-select-platform --}}
+	<script type="text/template" id="multiselect-platform-tpl">
+		<select multiple="multiple" class="my-select selectableOptgroup" id="my-select-platform" name="my-select[]" data-add-url="<%- window.Misc.urlFull(Route.route('rol.permiso.index'))%>" data-remove-url="<%- window.Misc.urlFull(Route.route('rol.permiso.destroy'))%>" data-id="<%- role %>">
+			<% _.each(_.groupBy(permissionsPlatform, 'nombre_modulo'), function (value, index ) { %>
 				<optgroup label='<%- index.toUpperCase() %>'>
 					<% _.each(_.sortBy(value, 'permission_id'), function (option) { %>
 						<option value='<%- option.permission_id+'_'+option.codigo_modulo %>' <%- option.comparator ? 'selected' : '' %> ><%- option.display_name %></option>

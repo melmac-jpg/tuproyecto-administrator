@@ -157,7 +157,160 @@ class MonitoreoController extends Controller
 					AND respuesta_encuesta.codigo_usuario_encuesta = registro_convocatoria.codigo_usuario_encuesta
 					AND pregunta_encuesta.codigo_pregunta_encuesta IN (1250, 1251) )
 				ELSE ''
-			END ) as average_work_team")
+			END ) as average_work_team"),
+		// Reto 2
+		DB::raw("
+			(CASE WHEN rfu_reto2.codigo_registro_fase_usuario IS NOT NULL
+				THEN
+					( SELECT asigjug1_reto2.lugar_evaluacion_jurado
+						FROM core.asignacion_jurado as asigjug1_reto2
+						WHERE rfu_reto2.codigo_registro_fase_usuario = asigjug1_reto2.codigo_registro_fase_usuario
+						AND asigjug1_reto2.codigo_estado != 13
+						ORDER BY asigjug1_reto2.codigo_asignacion_jurado ASC
+						LIMIT 1
+					)
+				ELSE ''
+			END )
+			AS lugar_conversatorio"),
+
+		DB::raw("
+			(CASE WHEN rfu_reto2.codigo_registro_fase_usuario IS NOT NULL
+				THEN
+					( SELECT asigjug1_reto2.fecha_evaluacion_jurado
+						FROM core.asignacion_jurado as asigjug1_reto2
+						WHERE rfu_reto2.codigo_registro_fase_usuario = asigjug1_reto2.codigo_registro_fase_usuario
+						AND asigjug1_reto2.codigo_estado != 13
+						ORDER BY asigjug1_reto2.codigo_asignacion_jurado ASC
+						LIMIT 1
+					)
+				ELSE null
+			END )
+			AS fecha_conversatorio"),
+
+		DB::raw("
+			(CASE WHEN rfu_reto2.codigo_registro_fase_usuario IS NOT NULL
+				THEN
+					( SELECT (ujug1_reto2.nombre_usuario || ' ' || COALESCE(pjug1_reto2.primer_apellido_persona, '') || ' ' || COALESCE(pjug1_reto2.segundo_apellido_persona, '')) FROM core.asignacion_jurado as asigjug1_reto2
+						JOIN seguridad.usuario as ujug1_reto2 ON ujug1_reto2.codigo_usuario = asigjug1_reto2.codigo_usuario
+						JOIN core.persona as pjug1_reto2 ON ujug1_reto2.codigo_usuario = pjug1_reto2.codigo_usuario
+						WHERE rfu_reto2.codigo_registro_fase_usuario = asigjug1_reto2.codigo_registro_fase_usuario
+						AND asigjug1_reto2.codigo_estado != 13
+						AND asigjug1_reto2.codigo_especialidad = 24
+						LIMIT 1
+					)
+				ELSE ''
+			END )
+			AS expert_investor"),
+
+		DB::raw("
+			(CASE WHEN rfu_reto2.codigo_registro_fase_usuario IS NOT NULL
+				THEN
+					( SELECT (ujug1_reto2.nombre_usuario || ' ' || COALESCE(pjug1_reto2.primer_apellido_persona, '') || ' ' || COALESCE(pjug1_reto2.segundo_apellido_persona, '')) FROM core.asignacion_jurado as asigjug1_reto2
+						JOIN seguridad.usuario as ujug1_reto2 ON ujug1_reto2.codigo_usuario = asigjug1_reto2.codigo_usuario
+						JOIN core.persona as pjug1_reto2 ON ujug1_reto2.codigo_usuario = pjug1_reto2.codigo_usuario
+						WHERE rfu_reto2.codigo_registro_fase_usuario = asigjug1_reto2.codigo_registro_fase_usuario
+						AND asigjug1_reto2.codigo_estado != 13
+						AND asigjug1_reto2.codigo_especialidad = 23
+						LIMIT 1
+					)
+				ELSE ''
+			END )
+			AS expert_business"),
+
+		DB::raw("
+			(CASE WHEN rfu_reto2.codigo_registro_fase_usuario IS NOT NULL
+				THEN
+					( SELECT (ujug1_reto2.nombre_usuario || ' ' || COALESCE(pjug1_reto2.primer_apellido_persona, '') || ' ' || COALESCE(pjug1_reto2.segundo_apellido_persona, '')) FROM core.asignacion_jurado as asigjug1_reto2
+						JOIN seguridad.usuario as ujug1_reto2 ON ujug1_reto2.codigo_usuario = asigjug1_reto2.codigo_usuario
+						JOIN core.persona as pjug1_reto2 ON ujug1_reto2.codigo_usuario = pjug1_reto2.codigo_usuario
+						WHERE rfu_reto2.codigo_registro_fase_usuario = asigjug1_reto2.codigo_registro_fase_usuario
+						AND asigjug1_reto2.codigo_estado != 13
+						AND asigjug1_reto2.codigo_especialidad = 22
+						LIMIT 1
+					)
+				ELSE ''
+			END )
+			AS sector_expert"),
+
+			DB::raw("
+				(CASE WHEN rfu_reto2.codigo_registro_fase_usuario IS NOT NULL
+					THEN
+					(
+						SELECT round( ( ( sum(valor_opc_eval_pregunta) / 3) / 40) * 100) FROM core.resultado_evaluacion_emprendimiento as revem_reto2
+						JOIN core.evaluacion_item_emprendimiento ON evaluacion_item_emprendimiento.codigo_resultado_evaluacion = revem_reto2.codigo_resultado_evaluacion
+						JOIN core.item_evaluacion_emprendimiento ON evaluacion_item_emprendimiento.codigo_item_evaluacion = item_evaluacion_emprendimiento.codigo_item_evaluacion
+						JOIN core.opc_eval_pregunta ON opc_eval_pregunta.codigo_opc_eval_pregunta = evaluacion_item_emprendimiento.valor_evaluacion_item
+						JOIN core.asignacion_jurado ON asignacion_jurado.codigo_asignacion_jurado = revem_reto2.codigo_asignacion_jurado
+						WHERE asignacion_jurado.codigo_registro_fase_usuario = rfu_reto2.codigo_registro_fase_usuario
+						AND revem_reto2.codigo_evaluacion_emprendimiento = 10
+						AND item_evaluacion_emprendimiento.codigo_grupo_item_eval = 5
+					)
+				ELSE null
+			END )
+			AS enterprising_team"),
+
+			DB::raw("
+				(CASE WHEN rfu_reto2.codigo_registro_fase_usuario IS NOT NULL
+					THEN
+					(
+						SELECT round( ( ( sum(valor_opc_eval_pregunta) / 3) / 25) * 100) FROM core.resultado_evaluacion_emprendimiento as revem_reto2
+						JOIN core.evaluacion_item_emprendimiento ON evaluacion_item_emprendimiento.codigo_resultado_evaluacion = revem_reto2.codigo_resultado_evaluacion
+						JOIN core.item_evaluacion_emprendimiento ON evaluacion_item_emprendimiento.codigo_item_evaluacion = item_evaluacion_emprendimiento.codigo_item_evaluacion
+						JOIN core.opc_eval_pregunta ON opc_eval_pregunta.codigo_opc_eval_pregunta = evaluacion_item_emprendimiento.valor_evaluacion_item
+						JOIN core.asignacion_jurado ON asignacion_jurado.codigo_asignacion_jurado = revem_reto2.codigo_asignacion_jurado
+						WHERE asignacion_jurado.codigo_registro_fase_usuario = rfu_reto2.codigo_registro_fase_usuario
+						AND revem_reto2.codigo_evaluacion_emprendimiento = 10
+						AND item_evaluacion_emprendimiento.codigo_grupo_item_eval = 6
+					)
+				ELSE null
+			END )
+			AS market"),
+
+			DB::raw("
+				(CASE WHEN rfu_reto2.codigo_registro_fase_usuario IS NOT NULL
+					THEN
+					(
+						SELECT round( ( ( sum(valor_opc_eval_pregunta) / 3) / 25) * 100) FROM core.resultado_evaluacion_emprendimiento as revem_reto2
+						JOIN core.evaluacion_item_emprendimiento ON evaluacion_item_emprendimiento.codigo_resultado_evaluacion = revem_reto2.codigo_resultado_evaluacion
+						JOIN core.item_evaluacion_emprendimiento ON evaluacion_item_emprendimiento.codigo_item_evaluacion = item_evaluacion_emprendimiento.codigo_item_evaluacion
+						JOIN core.opc_eval_pregunta ON opc_eval_pregunta.codigo_opc_eval_pregunta = evaluacion_item_emprendimiento.valor_evaluacion_item
+						JOIN core.asignacion_jurado ON asignacion_jurado.codigo_asignacion_jurado = revem_reto2.codigo_asignacion_jurado
+						WHERE asignacion_jurado.codigo_registro_fase_usuario = rfu_reto2.codigo_registro_fase_usuario
+						AND revem_reto2.codigo_evaluacion_emprendimiento = 10
+						AND item_evaluacion_emprendimiento.codigo_grupo_item_eval = 7
+					)
+				ELSE null
+			END )
+			AS product"),
+
+			DB::raw("
+				(CASE WHEN rfu_reto2.codigo_registro_fase_usuario IS NOT NULL
+					THEN
+					(
+						SELECT round( ( ( sum(valor_opc_eval_pregunta) / 3) / 10) * 100) FROM core.resultado_evaluacion_emprendimiento as revem_reto2
+						JOIN core.evaluacion_item_emprendimiento ON evaluacion_item_emprendimiento.codigo_resultado_evaluacion = revem_reto2.codigo_resultado_evaluacion
+						JOIN core.item_evaluacion_emprendimiento ON evaluacion_item_emprendimiento.codigo_item_evaluacion = item_evaluacion_emprendimiento.codigo_item_evaluacion
+						JOIN core.opc_eval_pregunta ON opc_eval_pregunta.codigo_opc_eval_pregunta = evaluacion_item_emprendimiento.valor_evaluacion_item
+						JOIN core.asignacion_jurado ON asignacion_jurado.codigo_asignacion_jurado = revem_reto2.codigo_asignacion_jurado
+						WHERE asignacion_jurado.codigo_registro_fase_usuario = rfu_reto2.codigo_registro_fase_usuario
+						AND revem_reto2.codigo_evaluacion_emprendimiento = 10
+						AND item_evaluacion_emprendimiento.codigo_grupo_item_eval = 8
+					)
+				ELSE null
+			END )
+			AS productive_chains"),
+
+			DB::raw("
+				(CASE WHEN rfu_reto2.codigo_registro_fase_usuario IS NOT NULL
+					THEN
+					(
+						SELECT STRING_AGG(categoria_producto.nombre_categoria_producto::text, ',') FROM core.recom_producto_eval
+						JOIN core.categoria_producto ON recom_producto_eval.codigo_categoria_producto = categoria_producto.codigo_categoria_producto
+						WHERE rfu_reto2.codigo_registro_fase_usuario = recom_producto_eval.codigo_registro_fase_usuario
+					)
+				ELSE null
+			END )
+			AS categorias_marketplace")
 		);
 
 		$query->join('seguridad.usuario as ue', 'registro_convocatoria.codigo_usuario', '=', 'ue.codigo_usuario');
@@ -201,24 +354,6 @@ class MonitoreoController extends Controller
 			$join->on('registro_convocatoria.codigo_registro_convocatoria', '=', 'rfu_reto2.codigo_registro_convocatoria')
 				->where('rfu_reto2.codigo_fase', '=', 137);
 		});
-		// // Experto financiero
-		// $query->leftJoin('core.asignacion_jurado as asigjug1_reto2', function($join) {
-		// 	$join->on('rfu_reto2.codigo_registro_fase_usuario', '=', 'asigjug1_reto2.codigo_registro_fase_usuario')
-		// 		->where('asigjug1_reto2.codigo_estado', '!=', Estado::getState('removed'))
-		// 		->where('asigjug1_reto2.codigo_especialidad', '=', 24);
-		// });
-		// // Experto negocios
-		// $query->leftJoin('core.asignacion_jurado as asigjug2_reto2', function($join) {
-		// 	$join->on('rfu_reto2.codigo_registro_fase_usuario', '=', 'asigjug2_reto2.codigo_registro_fase_usuario')
-		// 		->where('asigjug2_reto2.codigo_estado', '!=', Estado::getState('removed'))
-		// 		->where('asigjug2_reto2.codigo_especialidad', '=', 23);
-		// });
-		// // Experto sectorial
-		// $query->leftJoin('core.asignacion_jurado as asigjug3_reto2', function($join) {
-		// 	$join->on('rfu_reto2.codigo_registro_fase_usuario', '=', 'asigjug3_reto2.codigo_registro_fase_usuario')
-		// 		->where('asigjug3_reto2.codigo_estado', '!=', Estado::getState('removed'))
-		// 		->where('asigjug3_reto2.codigo_especialidad', '=', 22);
-		// });
 
 		// Reto 3
 		$query->leftJoin('core.registro_fase_usuario as rfu_reto3', function($join){
@@ -234,62 +369,179 @@ class MonitoreoController extends Controller
 		$query->orderBy('hora_registro_convocatoria','asc');
 		$data = $query->get();
 
+		// dd($data);
+
 		Excel::create(sprintf('%s_%s_%s', 'reporte_unico', date('Y_m_d'), date('H_m_s')), function($excel) use($data) {
 			$excel->sheet('Reporte único', function($sheet)  use($data) {
-				// $sheet->mergeCells('A1:AR1');
-				// $sheet->appendRow([
-				// 	'TRANSVERSAL',
-				// 	'RETO 1 - RETO 4',
-					// 'RETO 2 - RETO 4',
-					// 'RETO 2 - RETO 3 - RETO 4',
-					// 'TRANSVERSAL',
-					// 'RETO 3 - RETO 4',
-					// 'RETO 4'
-				// ]);
-				// $sheet->cell('A1', function($cell) {
-				// 	$cell->setValue('TRANSVERSAL');
-				// });
-				// $sheet->mergeCells('AS1:AX1');
-				// $sheet->appendRow([
-					// 'TRANSVERSAL',
-					// 'RETO 1 - RETO 4',
-					// 'RETO 2 - RETO 4',
-					// 'RETO 2 - RETO 3 - RETO 4',
-					// 'TRANSVERSAL',
-					// 'RETO 3 - RETO 4',
-					// 'RETO 4'
-				// ]);
+				$sheet->setAllBorders('thin');
 
-				// $sheet->cell('AS1', function($cell) {
-				// 	$cell->setValue('RETO 1 - RETO 4');
-				// });
+				// One level titles
+				$sheet->appendRow([
+					'TRANSVERSAL','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','RETO 1 - RETO 4','','','','','','','','','','','','','','','RETO 2 - RETO 4','','','','','','','','','','','','','','','','','','','RETO 2 - RETO 3 - RETO 4','','','','','TRANSVERSAL','RETO 3 - RETO 4','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','RETO 4','','','','','','','','','',''
+				]);
 
-				// $sheet->mergeCells('AS1:AX1');
-				// $sheet->appendRow([
-				// 	'TRANSVERSAL',
-				// 	'RETO 1 - RETO 4',
-				// 	'RETO 2 - RETO 4',
-				// 	'RETO 2 - RETO 3 - RETO 4',
-				// 	'TRANSVERSAL',
-				// 	'RETO 3 - RETO 4',
-				// 	'RETO 4'
-				// ]);
+				$sheet->mergeCells('A1:AR1');
+				$sheet->mergeCells('AS1:BG1');
+				$sheet->mergeCells('BH1:BZ1');
+				$sheet->mergeCells('CA1:CE1');
+				$sheet->mergeCells('CG1:DP1');
+				$sheet->mergeCells('DQ1:EB1');
 
-				// $sheet->setMergeColumn(array(
-				//     'columns' => ['A','B','C','D'],
-				//     'rows' => [
-				//         array(2,3),
-				//         array(5,11),
-				//     ]
-				// ));
+				$sheet->cells('A1:AR1', function($cells) {
+					$cells->setBackground('#A9F5F2');
+					$cells->setAlignment('center');
+				});
 
-				// Headers
+				$sheet->cells('AS1:BG1', function($cells) {
+					$cells->setBackground('#F5D0A9');
+					$cells->setAlignment('center');
+				});
+
+				$sheet->cells('BH1:BZ1', function($cells) {
+					$cells->setBackground('#F5BCA9');
+					$cells->setAlignment('center');
+				});
+
+				$sheet->cells('CA1:CE1', function($cells) {
+					$cells->setBackground('#A9A9F5');
+					$cells->setAlignment('center');
+				});
+
+				$sheet->cells('CF1:CF1', function($cells) {
+					$cells->setBackground('#A9F5F2');
+					$cells->setAlignment('center');
+				});
+
+				$sheet->cells('CG1:DP1', function($cells) {
+					$cells->setBackground('#9FF781');
+					$cells->setAlignment('center');
+				});
+
+				$sheet->cells('DQ1:EB1', function($cells) {
+					$cells->setBackground('#81BEF7');
+					$cells->setAlignment('center');
+				});
+
+				// Two level titles
 				$sheet->appendRow([
 					'Código Secuencial',
 					'Fecha de Postulación/Registro',
 					'Tienes empresa legalmente constituida (SI/NO)',
 					'Tipo de Postulación (Persona Natural / Persona Jurídica) Proyecto-Empresa',
 					'Nombre proyecto/Empresa',
+					'Emprendedor (No tiene empresa legalmente constituida)',
+					'','','','','','','','','','','','','',
+					'Persona Jurídica',
+					'','','','','','','','','','','','','','','','','','','','','',
+					'CIIU',
+					'Actividad Económica',
+					'Sector Económico o Industria',
+					'Rango Evaluacion Reto 1',
+					'Puntaje Inicial Reto 1',
+					'Puntaje Criterio 1 Reto 1',
+					'Puntaje Criterio 2 Reto 1',
+					'Puntaje Criterio 3 Reto 1',
+					'Puntaje Criterio 4 Reto 1',
+					'Total Puntaje Final Reto 1',
+					'Rango Inferior Reto 1.2',
+					'Rango Superior Reto 1.2',
+					'Sector Económico o Industria Ajustado por Evaluador',
+					'Observaciones Evaluación Reto 1',
+					'Nombre del Evaluador Reto 1.2',
+					'Fecha de asignación de la postulación al evaluador',
+					'Fecha Evaluación Reto 1.2',
+					'Fecha de Notificación',
+					// RETO 2 - RETO 4
+					'Fecha del Conversatorio',
+					'Lugar del conversatorio',
+					'Experto 1. Inversionista',
+					'Experto 2. Desarrollo de Negocios',
+					'Experto 3. Experto Sectorial',
+					'Puntaje Criterio 1 Reto 2',
+					'Puntaje Criterio 2 Reto 2',
+					'Puntaje Criterio 3 Reto 2',
+					'Puntaje Criterio 4 Reto 2',
+					'Puntaje Final Reto 2',
+					'Recomendaciones / Comentarios de Líder Reto 2 a Reto 4',
+					'Fecha Notificación Reto 2',
+					'Número de Notificación',
+					'Recomendación 1',
+					'Recomendación 2',
+					'Recomendación 3',
+					'Recomendación 4',
+					'Recomendación 5',
+					'Recomendación 6',
+					// RETO 2 - RETO 3 - RETO 4
+					'Valor de la Llave en Números',
+					'Valor de la Llave en Letras',
+					'Categoría de Servicio  1',
+					'Categoría de Servicio  2',
+					'Categoría de Servicio  3',
+					// TRANSVERSAL
+					'Estado del Empresario',
+					'EMPRESARIO',
+					'','','','','','','',
+					'EMPRESARIO Y ASESOR','','','','','','','','','','','',
+					'ASESOR DE SERVICIO',
+					'','','','','','','','','','','','','','','',
+					// RETO 4
+					'¿Cómo genera ingresos tu empresa o negocio?',
+					'Describe tu producto (bien o servicio) innovador',
+					'¿Qué problema o necesidad del mercado resuelve tu producto (bien o servicio) innovador?',
+					'¿Cómo resuelve ese problema tu producto (bien o servicio) innovador? ¿Qué es lo innovador de tu producto (bien o servicio) ¿qué tiene de diferente con respecto a otros productos que resuelven el mismo problema o necesidad)?',
+					'¿Cuál es el perfil de tu cliente?',
+					'¿Cuál es el tamaño de mercado al que puede llegar tu producto (bien o servicio)? ¿Cuántos clientes, cuánto dinero, eso representa qué porcentaje del total?',
+					'¿La empresa tiene intenciones de expandirse a otros mercados fuera de su mercado actual ? Describe.',
+					'¿Qué haces mejor que tu competencia? ¿Qué distingue a tu empresa frente a la competencia? ¿Quiénes son tus competidores?',
+					'¿Cuáles son los principales retos que tu empresa enfrentará en los próximos 5 años? ¿Cómo te estás preparando?',
+					'Indica las ventas registradas de tu empresa o negocio en pesos colombianos del año en curso',
+					'Indica las ventas específicas de TU PRODUCTO (bien o servicio innovador) en pesos colombianos del año en curso',
+					'Indica las ventas específicas de TU PRODUCTO (bien o servicio innovador)  en pesos colombianos en el año 2015'
+				]);
+				$sheet->mergeCells('F2:S2');
+				$sheet->mergeCells('T2:AO2');
+				$sheet->mergeCells('CG2:CN2');
+				$sheet->mergeCells('CO2:CZ2');
+				$sheet->mergeCells('DA2:DP2');
+
+				$sheet->cells('A2:AR2', function($cells) {
+					$cells->setBackground('#A9F5F2');
+					$cells->setAlignment('center');
+				});
+
+				$sheet->cells('AS2:BG2', function($cells) {
+					$cells->setBackground('#F5D0A9');
+					$cells->setAlignment('center');
+				});
+
+				$sheet->cells('BH2:CA2', function($cells) {
+					$cells->setBackground('#F5BCA9');
+					$cells->setAlignment('center');
+				});
+
+				$sheet->cells('CA1:CE2', function($cells) {
+					$cells->setBackground('#A9A9F5');
+					$cells->setAlignment('center');
+				});
+
+				$sheet->cells('CF2:CF2', function($cells) {
+					$cells->setBackground('#A9F5F2');
+					$cells->setAlignment('center');
+				});
+
+				$sheet->cells('CG2:DP2', function($cells) {
+					$cells->setBackground('#9FF781');
+					$cells->setAlignment('center');
+				});
+
+				$sheet->cells('DQ2:EB2', function($cells) {
+					$cells->setBackground('#81BEF7');
+					$cells->setAlignment('center');
+				});
+
+				// Three level titles
+				$sheet->appendRow([
+					'','','','','',
 					'Género',
 					'Nombres',
 					'Primer Apellido',
@@ -304,6 +556,35 @@ class MonitoreoController extends Controller
 					'Departamento',
 					'Dirección de Correspondencia',
 					'Código Postal',
+					// Datos de Representante Legal
+					'Datos de Representante Legal',
+					'','','','','','','','','','','',
+					'Datos de Contacto','','','','','','','',
+					'NIT',
+					'Razón Social','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','',
+					'Vinculación de Clientes','','','','','','','',
+					'Acuerdos de Negociación','','','','','','','','','','','',
+					'PAGO DEL SERVICIO','','','','','','','','','','','','','','','','','','','','','','','','','','',''
+				]);
+				$sheet->mergeCells('T3:AE3');
+				$sheet->mergeCells('AF3:AM3');
+				$sheet->mergeCells('CG3:CN3');
+				$sheet->mergeCells('CO3:CZ3');
+				$sheet->mergeCells('DA3:DP3');
+
+				$sheet->cells('F3:AR3', function($cells) {
+					$cells->setBackground('#A9F5F2');
+					$cells->setAlignment('center');
+				});
+
+				$sheet->cells('CG3:DP3', function($cells) {
+					$cells->setBackground('#9FF781');
+					$cells->setAlignment('center');
+				});
+
+				// Headers
+				$sheet->appendRow([
+					'','','','','','','','','','','','','','','','','','','',
 					'Género',
 					'Nombres Completos',
 					'Apellidos Completos',
@@ -324,55 +605,15 @@ class MonitoreoController extends Controller
 					'Correo Electrónico',
 					'Dirección de Correspondencia',
 					'Codigo Postal',
-					'NIT',
-					'Razón Social',
-					'CIIU',
-					'Actividad Económica',
-					'Sector Económico o Industria',
+					'','','','','',
 					// RETO 1 - RETO 4
-					'Rango Evaluacion Reto 1',
-					'Puntaje Inicial Reto 1',
-					'Puntaje Criterio 1 Reto 1',
-					'Puntaje Criterio 2 Reto 1',
-					'Puntaje Criterio 3 Reto 1',
-					'Puntaje Criterio 4 Reto 1',
-					'Total Puntaje Final Reto 1',
-					'Rango Inferior Reto 1.2',
-					'Rango Superior Reto 1.2',
-					'Sector Económico o Industria Ajustado por Evaluador',
-					'Observaciones Evaluación Reto 1',
-					'Nombre del Evaluador Reto 1.2',
-					'Fecha de asignación de la postulación al evaluador',
-					'Fecha Evaluación Reto 1.2',
-					'Fecha de Notificación',
-					'Fecha y hora de emisión del reporte',
+					'','','','','','','','','','','','','','','',
 					// RETO 2 - RETO 4
-					'Experto 1. Inversionista',
-					'Fecha del Conversatorio Experto 1',
-					'Experto 2. Desarrollo de Negocios',
-					'Fecha del Conversatorio Experto 2',
-					'Experto 3. Experto Sectorial',
-					'Fecha del Conversatorio Experto 3',
-					'Puntaje Criterio 1 Reto 2',
-					'Puntaje Criterio 2 Reto 2',
-					'Puntaje Criterio 3 Reto 2',
-					'Puntaje Criterio 4 Reto 2',
-					'Puntaje Final Reto 2',
-					'Recomendaciones / Comentarios de Líder Reto 2 a Reto 4',
-					'Fecha Notificación Reto 2',
-					'Número de Notificación',
-					'Recomendación 1',
-					'Recomendación 2',
-					'Recomendación 3',
-					'Recomendación 4',
-					'Recomendación 5',
-					'Recomendación 6',
-					'Valor de la Llave en Números',
-					'Valor de la Llave en Letras',
-					'Categoría de Servicio  1',
-					'Categoría de Servicio  2',
-					'Categoría de Servicio  3',
-					'Estado del Empresario',
+					'','','','','','','','','','','','','','','','','','','',
+					// RETO 2 - RETO 3 - RETO 4
+					'','','','','',
+					// TRANSVERSAL
+					'',
 					// RETO 3 - RETO 4
 					'Certificado de Existencia y Representación Legal (CERL)',
 					'Régistro Único Tributario (RUT)',
@@ -411,20 +652,25 @@ class MonitoreoController extends Controller
 					'Valor final pagado',
 					'Recomendaciones / Comentarios de Líder Reto 3 a Reto 4',
 					// RETO 4
-					'¿Cómo genera ingresos tu empresa o negocio?',
-					'Describe tu producto (bien o servicio) innovador',
-					'¿Qué problema o necesidad del mercado resuelve tu producto (bien o servicio) innovador?',
-					'¿Cómo resuelve ese problema tu producto (bien o servicio) innovador? ¿Qué es lo innovador de tu producto (bien o servicio) ¿qué tiene de diferente con respecto a otros productos que resuelven el mismo problema o necesidad)?',
-					'¿Cuál es el perfil de tu cliente?',
-					'¿Cuál es el tamaño de mercado al que puede llegar tu producto (bien o servicio)? ¿Cuántos clientes, cuánto dinero, eso representa qué porcentaje del total?',
-					'¿La empresa tiene intenciones de expandirse a otros mercados fuera de su mercado actual ? Describe.',
-					'¿Qué haces mejor que tu competencia? ¿Qué distingue a tu empresa frente a la competencia? ¿Quiénes son tus competidores?',
-					'¿Cuáles son los principales retos que tu empresa enfrentará en los próximos 5 años? ¿Cómo te estás preparando?',
-					'Indica las ventas registradas de tu empresa o negocio en pesos colombianos del año en curso',
-					'Indica las ventas específicas de TU PRODUCTO (bien o servicio innovador) en pesos colombianos del año en curso',
-					'Indica las ventas específicas de TU PRODUCTO (bien o servicio innovador)  en pesos colombianos en el año 2015'
+					'','','','','','','','','','','',''
 				]);
+
+				$sheet->cells('T4:AM4', function($cells) {
+					$cells->setBackground('#A9F5F2');
+					$cells->setAlignment('center');
+				});
+
+				$sheet->cells('CG4:DP4', function($cells) {
+					$cells->setBackground('#9FF781');
+					$cells->setAlignment('center');
+				});
+
+				$sheet->setMergeColumn([ 'columns' => ['A','B','C','D','E','AP','AQ','AR','AS','AT','AU','AV','AW','AX','AY','AZ','BA','BB','BC','BD','BE','BF','BG','BH','BI','BJ','BK','BL','BM','BN','BO','BP','BQ','BR','BS','BT','BU','BV','BW','BX','BY','BZ','CA','CB','CC','CD','CE','CF','DQ','DR','DS','DT','DU','DV','DW','DX','DY','DZ','EA','EB'], 'rows' => [ [2,4] ] ]);
+				$sheet->setMergeColumn([ 'columns' => ['F','G','H','I','J','K','L','M','N','O','P','Q','R','S','AN','AO'], 'rows' => [ [3,4] ] ]);
+
 				foreach ($data as $value) {
+					$categorias_marketplace = explode(',', $value->categorias_marketplace);
+
 					$sheet->appendRow([
 						$value->numero_registro_convocatoria,
 						$value->fecha_registro_convocatoria,
@@ -487,19 +733,17 @@ class MonitoreoController extends Controller
 						$value->fecha_asignacion_jurado,
 						$value->fecha_resultado_evaluacion,
 						$value->notificacion_cambio_registro_fase,
-						date('Y-m-d H:h:s'),
 						// RETO 2 - RETO 4
-						'',
-						$value->jurado1_reto2_fecha,
-						'',
-						$value->jurado2_reto2_fecha,
-						'',
-						$value->jurado3_reto2_fecha,
-						'',
-						'',
-						'',
-						'',
-						'',
+						$value->fecha_conversatorio,
+						$value->lugar_conversatorio,
+						$value->expert_investor,
+						$value->expert_business,
+						$value->sector_expert,
+						$value->enterprising_team,
+						$value->market,
+						$value->product,
+						$value->productive_chains,
+						!is_null($value->crfu_reto2) ? round( (($value->enterprising_team / 100) * 40) + (($value->market / 100) * 25) + (($value->product / 100) * 25) + (($value->productive_chains / 100) * 10) ) : '',
 						$value->observaciones_registro_fase_usuario,
 						$value->notificacion_cambio_registro_fase2,
 						'',
@@ -512,9 +756,10 @@ class MonitoreoController extends Controller
 						// RETO 2 - RETO 3 - RETO 4
 						(!empty($value->llaves_de_acceso) && $value->llaves_de_acceso > 0) ? $value->llaves_de_acceso : '',
 						(!empty($value->llaves_de_acceso) && $value->llaves_de_acceso > 0) ? NumeroALetras::convertir($value->llaves_de_acceso) : '',
-						'',
-						'',
-						'',
+						isset($categorias_marketplace[0]) ? $categorias_marketplace[0] : '',
+						isset($categorias_marketplace[1]) ? $categorias_marketplace[1] : '',
+						isset($categorias_marketplace[2]) ? $categorias_marketplace[2] : '',
+						// TRANSVERSAL
 						'',
 						// RETO 3 - RETO 4
 						'',
@@ -569,7 +814,7 @@ class MonitoreoController extends Controller
 					]);
 				}
 			});
-		})->export('xls');
+		})->export('xlsx');
 	}
 
 	/**
