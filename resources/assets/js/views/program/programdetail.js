@@ -21,7 +21,8 @@ app || (app = {});
             'click .btn-search': 'search',
             'click .btn-clear': 'clear',
             'click .data-export': 'onFilterExport',
-            'click .confirm-turn': 'onConfirm'
+            'click .confirm-turn': 'onConfirm',
+            'click #history-back': 'onBack'
         },
         parameters: {
             dataFilter: {},
@@ -508,6 +509,15 @@ app || (app = {});
             data = window.Misc.formToJson(this.$('#form-filter-program'));
             data.program = this.model.get('codigo_convocatoria');
             window.Misc.redirect( window.Misc.urlFull( Route.route( 'convocatoria.reporte.index', data) ) );
+        },
+
+        /**
+        * Return to history DOM
+        */
+        onBack: function (e) {
+            e.preventDefault();
+
+            window.history.back();
         }
    });
 

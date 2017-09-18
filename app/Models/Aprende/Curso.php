@@ -105,7 +105,7 @@ class Curso extends Model
 		$data = $query->skip(Input::get('offset'))->take(Input::get('limit'))->get();
 
 		$response = new \stdClass();
-		$response->total_entries = $total_entries;
+		$response->total_entries = $data->count() > 0 ? $total_entries: 0;
 		$response->items = $data;
    		return $response;
    	}

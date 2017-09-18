@@ -174,8 +174,12 @@ app || (app = {});
                 parameters:parameters
             } );
 
+            this.programListView.render();
+
             // Render list program
-            this.programListView.trigger('getdata');
+            this.programListView.trigger('getdata', {
+                codigo_estado: queries.codigo_estado || window._tp.getState['active']
+            });
         },
 
         getProgramCreate: function() {
@@ -308,7 +312,6 @@ app || (app = {});
         */
         getArticleMain: function (queryString) {
             var queries = this.parseQueryString(queryString);
-            queries.codigo_estado || (queries.codigo_estado = window._tp.getState['active']);
 
             var parameters = {
                 dataFilter: queries
@@ -323,10 +326,12 @@ app || (app = {});
                 collection:this.articleList,
                 parameters: parameters
             } );
+            this.articleListView.render();
 
             // Render list program
-            this.articleListView.trigger('getdata');
-
+            this.articleListView.trigger('getdata', {
+                codigo_estado: queries.codigo_estado || window._tp.getState['active']
+            });
         },
 
         /**
@@ -362,7 +367,6 @@ app || (app = {});
         getCourseMain: function (queryString) {
 
             var queries = this.parseQueryString(queryString);
-            queries.codigo_estado || (queries.codigo_estado = window._tp.getState['active']);
 
             var parameters = {
                 dataFilter: queries
@@ -377,9 +381,12 @@ app || (app = {});
                 collection:this.courseList,
                 parameters: parameters
             });
+            this.courseListView.render();
 
             // Render list program
-            this.courseListView.trigger('getdata');
+            this.courseListView.trigger('getdata', {
+                codigo_estado: queries.codigo_estado || window._tp.getState['active']
+            });
         },
 
         /**

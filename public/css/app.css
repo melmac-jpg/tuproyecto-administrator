@@ -12308,9 +12308,14 @@ table td a {
       transform: translate(-50%, -50%);
       bottom: -50%; }
 
-ul[class*=browse-list-] :hover .hover-list {
+ul[class*=browse-list-] li :hover .hover-list {
   color: #3FC1A5 !important;
   text-decoration: underline; }
+
+.tp_list-content {
+  padding: 4px !important; }
+  .tp_list-content a {
+    width: 440px; }
 
 .tp_article-list {
   position: absolute;
@@ -12331,6 +12336,10 @@ ul[class*=browse-list-] :hover .hover-list {
 .target-link:hover {
   color: #3FC1A5 !important;
   text-decoration: underline; }
+
+@media (max-width: 480px) {
+  .tp_hide-information {
+    display: none; } }
 
 .wall-post-box, .comment-post-box {
   position: relative;

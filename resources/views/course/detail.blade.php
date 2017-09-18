@@ -8,7 +8,7 @@
 				<h2>Curso</h2>
 				<ul class="nav navbar-right panel_toolbox">
 					<li>
-					<a href="{{route('curso.index')}}"><i class="fa fa-chevron-left"></i> Atrás</a>
+					<a href="{{ $_SERVER['HTTP_REFERER'] }}"><i class="fa fa-chevron-left"></i> Atrás</a>
 					</li>
 				</ul>
 				<div class="clearfix"></div>

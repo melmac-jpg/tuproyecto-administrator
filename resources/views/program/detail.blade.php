@@ -12,7 +12,7 @@
 		            	<h2>Vista <small>convocatoria</small></h2>
 	            		<ul class="nav navbar-right panel_toolbox">
 	                      	<li>
-	                      		<a href="<%= window.Misc.urlFull(Route.route('convocatoria.index'))%>"><i class="fa fa-chevron-left"></i> Atrás</a>
+	                      		<a href="" id="history-back"><i class="fa fa-chevron-left"></i> Atrás</a>
 	                      	</li>
 	                      	<li>
 								<a href="<%= window.Misc.urlFull(Route.route('convocatoria.edit', {convocatoria: codigo_convocatoria}) ) %>" title="Editar convocatoria">
