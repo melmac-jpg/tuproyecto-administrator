@@ -245,7 +245,7 @@ app || (app = {});
             e.preventDefault();
             data = window.Misc.formToJson(this.$formFilters);
             data.evaluation = this.model.get('codigo_evaluacion_emprendimiento');
-            window.Misc.redirect( window.Misc.urlFull( Route.route( 'evaluacion.asignacion.exportar', data) ) );
+            window.Misc.redirect( window.Misc.urlFull( Route.route( 'evaluacion.exportar', data) ) );
         }
    });
 
