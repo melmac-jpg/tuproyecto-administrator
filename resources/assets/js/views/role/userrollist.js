@@ -34,6 +34,7 @@ app || (app = {});
             // initialize reference to elements
             this.$postsWrap = this.$('#list-content-article');
             this.$wrapPagination = this.$('.wrap-pagination');
+            this.$noResults = this.$('#article-list > .no-results-filter');
 
             // Events Listeners
 			this.listenTo( this.collection, 'add', this.addOne );
@@ -95,6 +96,13 @@ app || (app = {});
 		* Render all view Course of the collection
 		*/
 		addAll: function () {
+            if(!this.collection.length) {
+                this.$noResults.show();
+                window.Misc.removeSpinner({'wrap': this.$postsWrap});
+            }else {
+                this.$noResults.hide();
+            }
+
 			this.$postsWrap.html('');
 			this.collection.forEach( this.addOne, this );
 		},
@@ -128,13 +136,18 @@ app || (app = {});
 		* @param Object states
 		*/
 		resultCount: function (states) {
+            var fromResult = 0,
+                toResult = 0;
 
 			if( !(this.collection instanceof Backbone.PageableCollection) ){
                 return;
             }
 
-			var fromResult = this.collection.state.currentPage <= this.collection.state.firstPage ? 1 : (this.collection.state.currentPage * this.collection.state.pageSize) + 1,
-				toResult = (this.collection.state.firstPage ? this.collection.state.currentPage : this.collection.state.currentPage + 1) * this.collection.state.pageSize;
+            if(this.collection.state.totalPages){
+                fromResult = this.collection.state.currentPage <= this.collection.state.firstPage ? 1 : (this.collection.state.currentPage * this.collection.state.pageSize) + 1;
+            }
+
+			toResult = (this.collection.state.firstPage ? this.collection.state.currentPage : this.collection.state.currentPage + 1) * this.collection.state.pageSize;
 
 			this.$('.wrap-result-count').html(this.templateResultCount({
 				'from': fromResult,

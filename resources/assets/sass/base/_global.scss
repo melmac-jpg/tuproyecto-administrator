@@ -212,13 +212,21 @@ table {
 	}
 }
 
-ul[class*=browse-list-] {
+ul[class*=browse-list-] li {
 	:hover {
 		.hover-list{
 			color: $secondary-color !important;
 			text-decoration: underline;
 		}
 	}
+}
+
+.tp_list-content {
+	padding: 4px !important;
+
+	a {
+    width: 440px;
+  }
 }
 
 .tp_article-list {
@@ -244,4 +252,10 @@ ul[class*=browse-list-] {
 .target-link:hover{
 	color: $secondary-color !important;
 	text-decoration: underline;
+}
+
+.tp_hide-information {
+  @media #{$screen-xs-only} {
+		display: none;
+	}
 }

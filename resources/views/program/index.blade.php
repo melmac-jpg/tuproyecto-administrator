@@ -66,6 +66,7 @@
 					</li>
 				</ul>
 				<div id="article-list">
+					@include('public.noresults', ['message' => 'No hay resultados.'])
 					<ul id="tp_list-content-article" class="list-unstyled msg_list browse-list-program">
 						{{-- Render program list --}}
 					</ul>

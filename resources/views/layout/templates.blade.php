@@ -1,3 +1,8 @@
+{{-- browse result count --}}
+<script type="text/template" id="browse-result-count-tpl">
+	<span>Mostrando registros del <%- from %> al <%- to %> de un total de <%- totalRecords %> registros</span>
+</script>
+
 {{-- Pagination template --}}
 <script type="text/template" id="pagination-tpl">
 	<li class="arrow prev-page">
@@ -267,9 +272,4 @@
 			</div>
 		</dialog>
 	</div>
-</script>
-
-{{-- browse result count --}}
-<script type="text/template" id="browse-result-count-tpl">
-	<span>Mostrando registros del <%- from %> al <%- to %> de un total de <%- totalRecords %> registros</span>
 </script>

@@ -81,11 +81,12 @@
 												</div>
 											</li>
 										</ul>
-										{{-- <div id="article-list"> --}}
+										<div id="article-list">
+											@include('public.noresults', ['message' => 'No hay resultados.'])
 											<ul id="list-content-article" class="list-unstyled msg_list browse-list-usersrol">
 												{{-- Render usersrol list --}}
 											</ul>
-						                {{-- </div> --}}
+						                </div>
 										<ul class="inline-list-grid">
 											<li>
 												<div class="wrap-result-count">
@@ -119,14 +120,15 @@
 				<span>
 					<strong class="text-capitalize"><%- user_name.toLowerCase() %></strong>
 				</span>
-				<span class="time">
+				<span class="time tp_hide-information">
 					<i class="fa fa-map-marker"></i> <%- nombre_ciudad %>
 				</span>
 		  	</span>
 		  	<span class="message">
 				<i class="fa fa-at"></i> <%- correo_electronico %><br>
-
-				<i class="fa fa-user"></i> <%- nickname_usuario %>
+				<div class="tp_hide-information">
+					<i class="fa fa-user"></i> <%- nickname_usuario %>
+		  		</div>
 		  	</span>
 		</a>
 	</script>
