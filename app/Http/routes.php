@@ -207,4 +207,9 @@ Route::group(['middleware' => 'auth'], function()
 	* Privacidad contenido
 	*/
 	Route::resource('privacidad', 'PrivacidadContenidoController', ['only' => ['index']]);
+
+	/*
+	* Forms
+	*/
+	Route::resource('formulario', 'FormularioController', ['except' => ['destroy']]);
 });

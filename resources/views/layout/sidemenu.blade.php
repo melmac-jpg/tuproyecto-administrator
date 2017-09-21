@@ -91,6 +91,9 @@
 				<li>
 					<a href="{{ route('curso.index') }}"><i class="fa fa-graduation-cap"></i>Cursos</a>
 				</li>
+				<li>
+					<a href="{{ route('formulario.index') }}"><i class="fa fa-list-alt"></i>Formularios</a>
+				</li>
 			</ul>
 		</div>
 	</div>

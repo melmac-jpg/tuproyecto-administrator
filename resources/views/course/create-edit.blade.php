@@ -97,7 +97,7 @@
 									<div class="row">
 										<div class="col-md-12 col-xs-12">
 											<label>Descripción</label>
-											<textarea name="descripcion_curso" id="descripcion_curso" class="form-control" data-parsley-maxlength="200" value="{{ (isset($course)) ? $course->descripcion_curso : '' }}" required>{{ (isset($course)) ? $course->descripcion_curso : '' }}</textarea>
+											<textarea name="descripcion_curso" id="descripcion_curso" class="form-control" value="{{ (isset($course)) ? $course->descripcion_curso : '' }}" required>{{ (isset($course)) ? $course->descripcion_curso : '' }}</textarea>
 										</div>
 									</div>
 									<div class="row">

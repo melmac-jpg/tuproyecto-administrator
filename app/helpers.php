@@ -51,3 +51,9 @@ function slugtp($string, $table, $field, $contador = 0)
 
 	return $slug;
 }
+
+function urlPlatform($uri)
+{
+	$url = session('institution')->url_institucion;
+	return $url.$uri;
+}

@@ -39,6 +39,7 @@ var app = app || {};
 			this.configNestable();
 			this.spinnerTrigger();
 			this.multiselectTrigger();
+			this.colorpickerTrigger();
         },
 
         /**
@@ -469,6 +470,38 @@ var app = app || {};
             $('.dd').nestable();
         },
 
+        /**
+		* spinner for text fields
+		*/
+		spinnerTrigger: function () {
+			var config = {
+				'.spinner-currency' : {
+					step: 5,
+					start: 1000,
+					min: 0,
+					numberFormat: "C",
+					culture: 'es-CO',
+					currency: 'COP'
+				},
+				'.spinner-quantity': {
+					step: 1,
+					start: 1,
+					min: 0,
+					numberFormat: "n"
+				}
+			};
+
+			for (var selector in config) {
+
+				$(selector).each(function(index, el) {
+
+				});
+			}
+		},
+
+        /*
+        * multi-select
+        */
         multiselectTrigger: function () {
 
             var setPostXhr = function (toUrl, sendData, method) {
@@ -502,7 +535,7 @@ var app = app || {};
             }
 
             var id, toUrl,
-                sendData = {};
+            sendData = {};
 
             var config = {
                 '.keepOrder' : {
@@ -540,7 +573,7 @@ var app = app || {};
             };
 
             for (var selector in config) {
-				$(selector).each(function(index, el) {
+                $(selector).each(function(index, el) {
                     var $el = $(el);
                     if( $el.data('multiSelect') === undefined ){
                         $el.multiSelect(config[selector]);
@@ -549,65 +582,25 @@ var app = app || {};
             }
         },
 
-        /**
-		* spinner for text fields
-		*/
-		spinnerTrigger: function () {
-			var config = {
-				'.spinner-currency' : {
-					step: 5,
-					start: 1000,
-					min: 0,
-					numberFormat: "C",
-					culture: 'es-CO',
-					currency: 'COP'
-				},
-				'.spinner-quantity': {
-					step: 1,
-					start: 1,
-					min: 0,
-					numberFormat: "n"
-				}
-			};
-
-			for (var selector in config) {
-
-				$(selector).each(function(index, el) {
-
-					// var $el = $(el);
-					// var spinner = {};
-                    //
-					// if( !$el.spinner( "instance" ) ) {
-					// 	spinner = $el.spinner(config[selector]);
-                    //
-					// 	if( $el.val() == '' )
-					// 		spinner.spinner( "value", 0 );
-                    //
-					// 	// set currency mask to spinner
-					// 	if( $el.hasClass('spinner-currency') && _.has($.fn, 'inputmask') ) {
-					// 		$el.inputmask({
-					// 			radixPoint: ",",
-					// 			alias: 'currencySubmit'
-					// 		})
-					// 	}
-					// }else if( $el.val() == '' ) {
-					// 	$el.spinner( "value", 0 );
-					// }
-                    //
-					// // if no change
-					// if( $el.hasClass('no-change') ) {
-                    //
-					// 	$el.focus(function () {
-					// 		// $(this).blur();
-					// 	});
-                    //
-					// 	$el.on("keydown", function (event) {
-					// 		event.preventDefault();
-					// 	});
-					// }
-				});
-			}
-		},
+        /*
+        * colorpicker
+        */
+        colorpickerTrigger: function () {
+            $('.sample-selector').colorpicker({
+                format: "hex",
+                colorSelectors: {
+                    'black': '#000000',
+                    'white': '#ffffff',
+                    'red': '#FF0000',
+                    'default': '#777777',
+                    'primary': '#337ab7',
+                    'success': '#5cb85c',
+                    'info': '#5bc0de',
+                    'warning': '#f0ad4e',
+                    'danger': '#d9534f'
+                }
+            });
+        }
     };
 
     // load plugin currency

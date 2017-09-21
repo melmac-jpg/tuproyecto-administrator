@@ -41,6 +41,8 @@ app || (app = {});
             'rol(/)' : 'getRoleMain',
             'rol/create': 'getRoleCreate',
             'rol/:rol/edit': 'getRoleEdit',
+            'formulario(/)' : 'getFormMain',
+            'formulario/create': 'getFormCreate',
         },
 
         /**
@@ -663,6 +665,41 @@ app || (app = {});
 
             // Render list user role
             this.roleCreateEditView.render();
+        },
+
+        /**
+        * get Form
+        */
+        getFormMain: function(){
+            if ( this.formListView instanceof Backbone.View ){
+                this.formListView.stopListening();
+                this.formListView.undelegateEvents();
+            }
+
+            this.formListView = new app.FormListView();
+
+            // Render list role
+            this.formListView.render();
+        },
+
+        /**
+        * form create
+        */
+        getFormCreate : function() {
+            this.formModel = new app.FormModel();
+
+            // create view form
+            this.formCreateEditView = new app.FormCreateEditView({
+                model: this.formModel
+            });
+
+            this.formCreateEditView.render();
+
+            ReactDOM.render(React.createElement(ProjectEditor, {
+                content: this.formModel,
+                formCreate: this.formCreateEditView.$formCreate,
+                nameField: "respuesta_encuesta"
+            }, null), document.getElementById('form-project-editor'));
         },
 
         /**

@@ -17,6 +17,15 @@ class OrientacionCurso extends Model
 
 	public $timestamps = false;
 
+	public static function courseOrientation($orientation)
+	{
+		switch ($orientation) {
+			case 'internal': return 1;
+			case 'external': return 2;
+			default: return 'Not type course identified';
+		}
+	}
+
 	public static function getCoursOrientation()
 	{
 		$query = OrientacionCurso::query();
