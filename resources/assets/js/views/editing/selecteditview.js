@@ -20,6 +20,7 @@ app || (app = {});
             'keydown .edit-field-text': 'revertOnEscape'
 		},
 		parameters: {
+            callback: null,
             attrField: ''
 		},
 
@@ -34,6 +35,14 @@ app || (app = {});
 
 			// Events Listener
 			this.listenTo( this.model, 'change', this.render );
+
+            // Config alert
+            this.configAlert = {
+                'wrapper': '#main-wrap',
+                'closeTime': 20000,
+                'speedOpen': 500,
+                'speedClose': 500
+            };
 		},
 
 		// view render
@@ -55,17 +64,15 @@ app || (app = {});
         */
         onEditForm: function (e) {
             e.preventDefault();
-
-            var typeMessage, message;
+            var _this = this;
 
             // if it is not editing
             if( !this.$el.parents('.editable-item').hasClass('editing') ){
                 return;
             }
 
-            var data = window.Misc.formToJson( this.$formEdit );
-
             // if the value was not modified
+            var data = window.Misc.formToJson( this.$formEdit );
             if( data[this.parameters.attrField] == this.model.get(this.parameters.attrField) && this.$formEdit.parsley().isValid() ){
                 this.close();
                 this.$editFieldTxt.blur();
@@ -75,20 +82,41 @@ app || (app = {});
 
             if( this.$formEdit.parsley().isValid() ) {
                 this.model.save(data, {patch:false, wait:true, success: function(model, resp, opts){
-                    if(resp.success) {
-                        message = resp.message;
-                        typeMessage = 'success';
-                    }else {
-                        message = resp.errors.desc_actividad_acuerdo;
-                        typeMessage = 'error';
+                    // response success or error
+                    var type = resp.success ? 'success' : 'alert',
+                        text = resp.success ?
+                                    (resp.message !== undefined ? resp.message : '')
+                                    : resp.errors;
+
+                    if( _.isObject( resp.errors ) ) {
+                        var listError = '<ul>';
+
+                        $.each(resp.errors, function(field, item) {
+                             listError += '<li>'+ item[0] +'</li>';
+                        });
+                        listError += '</ul>';
+
+                        text = listError;
                     }
 
-					window.Misc.showAlertBox({
-                        title: 'Información',
-                        text: message,
-                        type: typeMessage,
-                        closeTime: 5000
-                    });
+                    var config = {
+                        'text': text,
+                        'type': type
+                    };
+                    _.extend( _this.configAlert, config );
+
+                    if( resp.success ) {
+                        if(resp.message) {
+                            window.Misc.showAlertBox( _this.configAlert );
+                        }
+
+                        // return callback
+                        if( ({}).toString.call(_this.parameters.callback).slice(8,-1) === 'Function' )
+                            _this.parameters.callback( resp );
+
+                    }else {
+                        window.Misc.showAlertBox( _this.configAlert );
+                    }
                 }});
             }
         },

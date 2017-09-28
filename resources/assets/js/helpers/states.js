@@ -228,6 +228,7 @@
 		    },
 
 		    getStateAgreement: {
+                'progress': 1,
                 'correction': 5,
 		        'confirm': 6,
 		        'confirmed': 7 ,

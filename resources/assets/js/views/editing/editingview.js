@@ -16,7 +16,7 @@ app || (app = {});
             'click .edit-field': 'onOpenEditForm'
         },
         parameters: {
-            'viewProfile': null
+            callback: null
         },
         renderTo: null,
 
@@ -27,10 +27,9 @@ app || (app = {});
 
             _.bindAll(this, 'beforeRender', 'render', 'afterRender');
 
-            // Extend options parameters
-            if( _.isObject(opts.parameters) ){
-                _.extend(this.parameters, opts.parameters);
-            }
+            // extend parameters
+            if(!_.isUndefined(opts) && _.isObject(opts.parameters))
+                this.parameters = $.extend({}, this.parameters, opts.parameters);
 
             //Init Attributes
             this.editForms = {
@@ -96,7 +95,7 @@ app || (app = {});
             var nameFormTmpl = '',
                 $editField = $(e.currentTarget),
                 params = {
-                    parameters: {}
+                    parameters: { callback: this.parameters.callback }
                 };
 
             if( $editField.data('edit-template') ) {

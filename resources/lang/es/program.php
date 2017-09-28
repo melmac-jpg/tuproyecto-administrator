@@ -6,8 +6,7 @@ return [
 	<span> El resultado de tu aplicación ya se encuentra disponible, te invitamos a conocerlo ingresando con tu clave y usuario en el siguiente enlace:</span>',
 
 	'mail.body.agreement.restore' => 'Este acuerdo de negociación requiere ser modificado, revisa los ajustes aquí:',
-
-	'mail.body.agreement.confirm' => 'Este acuerdo de negociación ha sido revisado por iNNpulsa Colombia, ya puedes iniciar las actividades correspondientes a este servicio.',
+	'mail.body.agreement.confirm' => 'Este acuerdo de negociación ha sido aceptado por :institution, ya puedes iniciar las actividades correspondientes a este servicio.',
 
 	'phases' => [
 		'privacy' => [
