@@ -777,10 +777,7 @@
 	{{-- template actions butons --}}
 	<script type="text/template" id="btn-actions-agreement-purchase-tpl">
 		<a href="<%- window.Misc.urlFull(Route.route('marketplace.transacciones.index')) %>" class="btn btn-default">Volver atrás</a>
-		<% if( codigo_estado == window._tp.getStateAgreement['correction']) {  %>
-			<a href="#" formnovalidate class="btn btn-success" id="enviar-revision">Devolver a revisión</a>
-		<% } %>
-
+		<a href="#" formnovalidate class="btn btn-success" id="enviar-revision">Devolver a revisión</a>
 		<% if( codigo_estado == window._tp.getStateAgreement['confirm']) {  %>
 			<a href="#" formnovalidate class="btn btn-primary" id="confirmar">Aceptar</a>
 		<% } %>
