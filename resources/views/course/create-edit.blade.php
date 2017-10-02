@@ -159,7 +159,7 @@
 																			<input type="text" name="nombre_tema_curso" class="form-control" required="true">
 																		</div>
 																		<div class="col-md-6 col-sm-6 col-xs-12">
-																			<label for="objetivo_tema_curso">Objetivo</label>
+																			<label for="objetivo_tema_curso">Descripción</label>
 																			<input type="text" name="objetivo_tema_curso" class="form-control" required="true">
 																		</div>
 																	</div>
