@@ -67,7 +67,7 @@ class ReportNotAbsolute extends Command
 		try {
 			// Notification
 			foreach ($items as $registerPhase) {
-	        	$this->comment("Notificando: $registerPhase->numero_registro_convocatoria ($registerPhase->puntaje_total_encuesta <= $registerPhase->rango_inferior_evaluacion) $registerPhase->nickname_usuario dias ($registerPhase->dias)");
+	        	$this->comment("Notificando: $registerPhase->numero_registro_convocatoria ($registerPhase->puntaje_total_encuesta <= $registerPhase->rango_inferior_evaluacion) $registerPhase->nickname_usuario");
 
 	        	$data = [];
 				$data['_template'] = 'emails.program.notification';
@@ -76,8 +76,6 @@ class ReportNotAbsolute extends Command
 				$data['comment'] = trans('program.mail.body');
 				$data['_to'] = $registerPhase->correo_electronico;
 				$data['_to_name'] = ucwords(strtolower($registerPhase->entrepreneur_name));
-				// $data['_to'] = 'desarrollo@tuproyecto.com';
-				// $data['_to_name'] = 'Pedro Perez';
 				$data['_inst'] = Institucion::institution('innpulsa');
 				$data['_url_action'] = sprintf("/%s/%s/%s", 'proyecto', $registerPhase->nickname_usuario, 'convocatorias');
 				SendEmail::notification($data);
