@@ -24,6 +24,7 @@ class Kernel extends ConsoleKernel
      */
     protected function schedule(Schedule $schedule)
     {
-		$schedule->command('innpulsa:notabsolute')->dailyAt('10:00');
+		// $schedule->command('innpulsa:notabsolute')->dailyAt('10:00');
+		$schedule->command('innpulsa:notabsolute')->everyMinute();
     }
 }
