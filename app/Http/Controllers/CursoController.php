@@ -167,7 +167,6 @@ class CursoController extends Controller
 			$data = $request->all();
 
 			$course = Curso::find($id);
-
 			if(!$course instanceof Curso) {
 				return response()->json(['success' => false, 'errors' => 'El código del curso no se encuentra en el sistema ']);
 			}

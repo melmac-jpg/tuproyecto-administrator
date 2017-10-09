@@ -102,7 +102,7 @@
 									</div>
 									<div class="row">
 										<div class="col-md-12">
-											<label>Imágen</label>
+											<label>Imagen</label>
 											<div class="x_panel">
 												{{-- Content crop and uploader image --}}
 												<div id="wrap-course-uploader-tocrop" class="content-area-crop-image">
@@ -135,8 +135,8 @@
 											</div>
 										</div>
 									</div>
-									<div class="text-center">
-										<button type="submit" class="btn btn-success">{{ (isset($course)) ? 'Editar' : 'Guardar' }}</button>
+									<div class="col-md-2 col-md-offset-5 col-sm-4 col-sm-offset-4 col-xs-12">
+										<button type="submit" class="btn btn-success btn-block">{{ (isset($course)) ? 'Editar' : 'Guardar' }}</button>
 									</div>
 								{!! Form::close() !!}
 							</div>

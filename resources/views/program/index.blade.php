@@ -44,7 +44,7 @@
 						</div>
 						<br>
 						<div class="text-center">
-							<button type="button" class="btn btn-default btn-search">Buscar</button>
+							<button type="button" class="btn btn-primary btn-search">Buscar</button>
 							<button type="button" class="btn btn-default clean-filters">Limpiar</button>
 							<a href="{{ route('convocatoria.create') }}" class="btn btn-success btn-create">Crear</a>
 						</div>

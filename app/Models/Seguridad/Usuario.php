@@ -88,16 +88,22 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 
 	public static function getUserMail($email)
 	{
-		return Usuario::whereRaw("trim(lower(correo_electronico)) = trim(lower('$email'))")
-			->whereRaw("trim(lower(correo_electronico)) != ''")
-			->whereNotNull('correo_electronico')->first();
+		$query = Usuario::query();
+		$query->select('usuario.*',  DB::raw('initcap(nombre_ciudad) as nombre_ciudad'), DB::raw("(usuario.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '')) as user_name"));
+		$query->join('core.persona','usuario.codigo_usuario','=','persona.codigo_usuario');
+		$query->leftjoin('core.ciudad', 'usuario.codigo_ciudad', '=', 'ciudad.codigo_ciudad');
+		$query->leftjoin('core.pais', 'ciudad.codigo_pais', '=', 'pais.codigo_pais');
+		$query->whereRaw("trim(lower(correo_electronico)) = trim(lower('$email'))");
+		$query->whereRaw("trim(lower(correo_electronico)) != ''");
+		$query->whereNotNull('correo_electronico');
+		return $query->first();
 	}
 
 	public static function getUserAll()
 	{
 		$query =  Usuario::query();
 		$query->select(
-			'usuario.codigo_usuario', 'usuario.correo_electronico', 'telefono_usuario', 'direccion_usuario', 'movil_usuario',
+			'usuario.codigo_usuario', DB::raw('lower(usuario.correo_electronico) as correo_electronico'), 'telefono_usuario', 'direccion_usuario', 'movil_usuario',
 			'usuario.nickname_usuario', 'persona.genero_persona',
 			'usuario.fecha_nacimiento_usuario', DB::raw('initcap(nombre_ciudad) as nombre_ciudad'), DB::raw('initcap(distrito_ciudad) nombre_departamento') ,
 			DB::raw("(usuario.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '')) as nombre_usuario"),
@@ -137,6 +143,14 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 
 		$query->where('usuario.tipo_usuario', '=',  self::typeUser('person'));
 		return $query;
+	}
+
+	/**
+	 * Get the institutions user.
+	 */
+	public function institutions()
+	{
+		return $this->hasMany('App\Models\Core\UsuarioInstitucion', 'codigo_usuario', 'codigo_usuario');
 	}
 
 	/**

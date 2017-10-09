@@ -17,6 +17,7 @@
 }
 
 table {
+  width: 100% !important;
   td {
     a {
       color: $secondary-color;
@@ -258,4 +259,15 @@ ul[class*=browse-list-] li {
   @media #{$screen-xs-only} {
 		display: none;
 	}
+}
+
+.tp_input-group-addon {
+	cursor: pointer !important;
+  :hover {
+    color: $secondary-color;
+  }
+}
+
+.tp_align-btn {
+  padding-top: 25px;
 }

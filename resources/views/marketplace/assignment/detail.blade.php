@@ -40,7 +40,7 @@
 							<div class="ln_solid"></div>
 							<div class="row">
 								<div class="col-md-2 col-md-offset-5col-md-2 col-md-offset-5">
-									{!! Form::submit('Agregar', array('class' => 'btn btn-dark btn-block')); !!}
+									{!! Form::submit('Agregar', array('class' => 'btn btn-success btn-block')); !!}
 								</div>
 							</div>
 						{!! Form::close() !!}

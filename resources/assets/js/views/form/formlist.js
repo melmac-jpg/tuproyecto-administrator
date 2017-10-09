@@ -80,7 +80,9 @@ app || (app = {});
                     {
                         targets: 0,
                         render: function ( data, type, full, row ) {
-                            return '<a href="' + window.Misc.urlFull(Route.route('formulario.edit', {rol: full.codigo_encuesta}) ) + '" title="Ver rol" style="color:#3FC1A5">'+full.nombre_encuesta+'</a>';
+                            var ucFirst = full.nombre_encuesta.charAt(0).toUpperCase() + full.nombre_encuesta.slice(1);
+
+                            return '<a href="' + window.Misc.urlFull(Route.route('formulario.edit', {form: full.codigo_encuesta}) ) + '" title="Ver formulario" style="color:#3FC1A5">'+full.nombre_encuesta+'</a>';
                         }
                     },
                     {
@@ -88,15 +90,15 @@ app || (app = {});
                         width: '10%',
                         orderable: false,
                         render: function ( data, type, full, row ) {
-                            return '<a href="'+ window.Misc.urlFull(Route.route('formulario.edit', {rol: full.codigo_encuesta}) ) +'" title="Editar rol" class="btn btn-default btn-xs primary"><i class="glyphicon glyphicon-pencil blue"></i></a>'+
-                                '<a title="Inactivar rol" data-id="'+ full.codigo_encuesta +'" class="btn btn-default btn-xs success"><i class="glyphicon glyphicon-ok green"></i></a>';
+                            return '<a href="'+ window.Misc.urlFull(Route.route('formulario.edit', {formulario: full.codigo_encuesta}) ) +'" title="Editar formulario" class="btn btn-default btn-xs primary"><i class="glyphicon glyphicon-pencil blue"></i></a>'+
+                                '<a title="Inactivar formulario" data-id="'+ full.codigo_encuesta +'" class="btn btn-default btn-xs success"><i class="glyphicon glyphicon-ok green"></i></a>';
                         }
                     }
                 ],
                 fnRowCallback: function( row, data ) {
                     if ( data.codigo_estado == window._tp.getState['inactive'] ) {
                         $(row).find('.green').attr( "class", "glyphicon glyphicon-remove red" );
-                        $(row).find('.success').attr( "title", "Activar rol" );
+                        $(row).find('.success').attr( "title", "Activar formulario" );
                     }if(data.codigo_estado == window._tp.getState['active']){
                         $(row).find('.red').attr( "class", "glyphicon glyphicon-ok green" );
                     }

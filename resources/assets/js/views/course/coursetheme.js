@@ -22,24 +22,9 @@ app || (app = {});
         * Constructor Method
         */
         initialize : function(opts) {
-            _.bindAll(this, 'beforeRender', 'render', 'afterRender');
-
             // extends parameters
             if( opts.parameters !== undefined && _.isObject(opts.parameters) )
                 this.parameters = $.extend({}, this.parameters, opts.parameters);
-
-
-            var _this = this;
-            this.render = _.wrap(this.render, function(render) {
-
-                _this.trigger('beforeRender');
-
-                render();
-
-                _this.trigger('afterRender');
-
-                return _this;
-            });
 
             this.configAlert = {
                 'wrapper': '#main-wrap',
@@ -77,9 +62,6 @@ app || (app = {});
         */
         render: function() {
             this.$formAddThemes = this.$('#form-add-themes-course');
-
-            // reference to views
-            this.referenceViews();
         },
 
         /**
@@ -93,20 +75,6 @@ app || (app = {});
             if( typeof window.initComponent.configEllipsis == 'function' ){
                 window.initComponent.configEllipsis();
             }
-        },
-
-        /**
-        * Fires before of run render function
-        */
-        beforeRender: function () {
-            //
-        },
-
-        /**
-        * Fires before of run render function
-        */
-        afterRender: function () {
-            //
         },
 
         /**
@@ -189,25 +157,16 @@ app || (app = {});
 		},
 
         /**
-        * reference to views
-        */
-        referenceViews: function () {
-            //
-        },
-
-        /**
         * Load spinner on the request
         */
         loadSpinner: function () {
             window.Misc.setSpinner( this.$wrapperThemes );
         },
 
-
         /**
         * response of the server
         */
         responseServer: function ( model, resp, opts ) {
-
             //complete proccess
             window.Misc.removeSpinner({
                 'wrap': this.$el,
@@ -220,7 +179,6 @@ app || (app = {});
 		* @param parentForm Element
 		*/
 		resetFields: function (parentForm) {
-
 			// reset inputs
             $(':input', parentForm).not(':button, :submit, :reset, :hidden, :checkbox, :radio').val('').removeAttr();
 

@@ -184,11 +184,8 @@ app || (app = {});
 		*/
 		responseServer: function ( target, resp, opts ) {
 			window.Misc.removeSpinner({
-				'wrap': this.$el,
-				'direct': false
-			});
-
-			window.Misc.removeSpinner({'wrap': this.$postsWrap})
+                'wrap': this.$postsWrap
+            });
 
 			// set result count
 			this.resultCount(this.collection.state);

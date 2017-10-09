@@ -26,7 +26,8 @@ app || (app = {});
             'respuesta_encuesta': '',
             'cancelar_encuesta': '',
             'tipo_paginacion_encuesta': '',
-            'codigo_version_encuesta': ''
+            'codigo_version_encuesta': '',
+            'paginacion_encuesta': ''
         },
 
         /**

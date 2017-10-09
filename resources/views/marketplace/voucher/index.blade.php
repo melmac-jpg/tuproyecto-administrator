@@ -24,7 +24,7 @@
 						<br>
 						<div class="row">
 							<div class="col-md-4 col-md-offset-4 text-center">
-								<button type="submit" class="btn btn-default btn-search">Buscar</button>
+								<button type="submit" class="btn btn-primary btn-search">Buscar</button>
 								<button type="button" class="btn btn-default btn-clear">Limpiar</button>
 							</div>
 						</div>
