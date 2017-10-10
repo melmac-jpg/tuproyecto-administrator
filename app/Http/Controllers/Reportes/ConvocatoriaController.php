@@ -94,8 +94,7 @@ class ConvocatoriaController extends Controller
 
 							$query->join('core.convocatoria_institucion', function($join) {
 								$join->on('convocatoria.codigo_convocatoria', '=', 'convocatoria_institucion.codigo_convocatoria')
-									->where('convocatoria_institucion.codigo_institucion', '=', session('institution')->codigo_institucion)
-									->where('convocatoria_institucion.codigo_estado', '=', Estado::getState('active'));
+									->where('convocatoria_institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
 							});
 							$query->join('core.registro_convocatoria', 'registro_fase_usuario.codigo_registro_convocatoria', '=', 'registro_convocatoria.codigo_registro_convocatoria');
 
@@ -143,8 +142,6 @@ class ConvocatoriaController extends Controller
 								$query->where('usuario.codigo_ciudad', Input::get('city'));
 							}
 
-							$query->where('registro_fase_usuario.codigo_estado', Estado::getState('active'));
-							$query->where('convocatoria.codigo_estado', Estado::getState('active'));
 							$query->orderBy('numero_registro_convocatoria','asc');
 							$usuarios = $query->get();
 
