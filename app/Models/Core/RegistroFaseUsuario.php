@@ -232,12 +232,10 @@ class RegistroFaseUsuario extends Model
 		$query->join('core.convocatoria', 'fase.codigo_convocatoria', '=', 'convocatoria.codigo_convocatoria');
 		$query->join('core.convocatoria_institucion', function($join) {
 			$join->on('convocatoria.codigo_convocatoria', '=', 'convocatoria_institucion.codigo_convocatoria')
-				->where('convocatoria_institucion.codigo_institucion', '=', session('institution')->codigo_institucion)
-				->where('convocatoria_institucion.codigo_estado', '=', Estado::getState('active'));
+				->where('convocatoria_institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
 		});
 
 		$query->leftJoin('core.encuesta', 'convocatoria.codigo_encuesta', '=', 'encuesta.codigo_encuesta');
-
 		$query->join('core.registro_convocatoria', 'registro_fase_usuario.codigo_registro_convocatoria', '=', 'registro_convocatoria.codigo_registro_convocatoria');
 
 		// City / Country
@@ -270,9 +268,7 @@ class RegistroFaseUsuario extends Model
 			$query->where('usuario.codigo_ciudad', Input::get('city'));
 		}
 
-		$query-> where('convocatoria.codigo_convocatoria', $program->codigo_convocatoria);
-		$query-> where('registro_fase_usuario.codigo_estado', Estado::getState('active'));
-		$query-> where('convocatoria.codigo_estado', Estado::getState('active'));
+		$query->where('convocatoria.codigo_convocatoria', $program->codigo_convocatoria);
 
 		return Datatables::of($query)
 			->addColumn('codigo_registro_fase_usuario', function ($data) {
