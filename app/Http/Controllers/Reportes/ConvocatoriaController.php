@@ -148,8 +148,6 @@ class ConvocatoriaController extends Controller
 							$query->orderBy('numero_registro_convocatoria','asc');
 							$usuarios = $query->get();
 
-							dd($arQuestions, $usuarios);
-
 							// Prepare header
 							$header = [];
 							$header[] = 'Número';
