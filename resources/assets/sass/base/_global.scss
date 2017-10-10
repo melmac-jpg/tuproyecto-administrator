@@ -17,6 +17,7 @@
 }
 
 table {
+  width: 100% !important;
   td {
     a {
       color: $secondary-color;
@@ -221,6 +222,26 @@ ul[class*=browse-list-] li {
 	}
 }
 
+.danger {
+  color: $danger-btn;
+  background-color: $white;
+  border-color: #d43f3a;
+}
+.danger:hover {
+  color: $white;
+  background-color: $danger-btn;
+}
+
+.tp_danger-button {
+	position: absolute;
+  right: 30px;
+  margin-top: 32px;
+	@media #{$screen-xs-only} {
+		margin-top: 0;
+	  right: 14px;
+	}
+}
+
 .tp_list-content {
 	padding: 4px !important;
 
@@ -235,6 +256,17 @@ ul[class*=browse-list-] li {
 	bottom: 0px;
 	text-align: right;
 	padding: 0px 10px 10px
+}
+
+ul.msg_list li {
+	margin: 6px 0 0 !important;
+	padding: 5px !important;
+  width: 100% !important;
+
+	a .image img {
+		width: 13%;
+    min-width: 55px;
+	}
 }
 
 .modal {
@@ -258,4 +290,15 @@ ul[class*=browse-list-] li {
   @media #{$screen-xs-only} {
 		display: none;
 	}
+}
+
+.tp_input-group-addon {
+	cursor: pointer !important;
+  :hover {
+    color: $secondary-color;
+  }
+}
+
+.tp_align-btn {
+  padding-top: 25px;
 }

@@ -115,7 +115,7 @@
 							    <div class="row">
 								    <input type="hidden" id="evaluation" name="evaluation" value="<%- codigo_evaluacion_emprendimiento %>">
 			                        <div class="col-md-7 col-md-offset-5">
-			                          	<button type="button" class="btn btn-default btn-search btn-sm"> Buscar</button>
+			                          	<button type="button" class="btn btn-primary btn-search btn-sm"> Buscar</button>
 					                	<button type="button" class="btn btn-default btn-clear btn-sm"> Limpiar</button>
 										@if( Auth::user()->ability('admin,super-admin', 'export', ['module'  => '/evaluacion']) )
 						                	<button type="button" class="btn btn-success data-export btn-sm"> Exportar</button>
@@ -188,7 +188,7 @@
 						         </div>
 		                    </div>
 	                        <div class="col-md-7 col-md-offset-5">
-	                          	<button type="button" class="btn btn-default btn-search btn-sm"> Buscar</button>
+	                          	<button type="button" class="btn btn-primary btn-search btn-sm"> Buscar</button>
 			                	<button type="button" class="btn btn-default btn-clear btn-sm"> Limpiar</button>
 				            </div>
 				        {!! Form::close() !!}

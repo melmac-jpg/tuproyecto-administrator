@@ -92,6 +92,17 @@
 					<a href="{{ route('curso.index') }}"><i class="fa fa-graduation-cap"></i>Cursos</a>
 				</li>
 				<li>
+					<a><i class="fa fa-group"></i>Comunidad <span class="fa fa-chevron-down"></span> </a>
+					<ul class="nav child_menu">
+						<li>
+							<a href="{{ route('comunidad.categoria.index') }}">Categorías</a>
+						</li>
+						<li>
+							<a href="{{ route('comunidad.canal.index') }}">Canales</a>
+						</li>
+					</ul>
+				</li>
+				<li>
 					<a href="{{ route('formulario.index') }}"><i class="fa fa-list-alt"></i>Formularios</a>
 				</li>
 			</ul>

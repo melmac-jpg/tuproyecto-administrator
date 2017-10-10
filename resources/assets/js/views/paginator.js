@@ -276,13 +276,10 @@ app || (app = {});
                 firstPage = this.collection.state.firstPage;
 
             app.AppRouter.navigate(
-                Route.route(
-                    Backbone.history.fragment.split('?')[0] +'.index',
-                    _.extend(
-                        this.parameters.data,
-                        currentPage > firstPage ? {page: (firstPage && currentPage) || currentPage + 1} : delete this.parameters.data.page
-                    )
-                ),
+                Backbone.history.fragment.split('?')[0] + '?' + $.param(_.extend(
+                    this.parameters.data,
+                    currentPage > firstPage ? {page: (firstPage && currentPage) || currentPage + 1} : delete this.parameters.data.page
+                )),
                 {trigger: false}
             )
         }

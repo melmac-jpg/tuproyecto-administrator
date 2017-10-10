@@ -35,12 +35,6 @@ app || (app = {});
         },
 
         /**
-        * order by
-        */
-        // comparator: function(){
-        // },
-
-        /**
         * parse state of the paginator collection
         */
         parseState: function (resp, queryParams, state, options) {

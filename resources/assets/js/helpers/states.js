@@ -247,7 +247,12 @@
                 2: 'fa fa-newspaper-o',
                 3: 'fa fa-file-word-o',
                 4: 'fa fa-files-o'
-			}
+			},
+
+            getFormPaginationType: {
+                'questions': 1,
+                'groups': 2
+            }
 		};
 
 	}).call(this);

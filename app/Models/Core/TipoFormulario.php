@@ -4,7 +4,7 @@ namespace App\Models\Core;
 
 use Illuminate\Database\Eloquent\Model;
 
-class TipoEncuesta extends Model
+class TipoFormulario extends Model
 {
 	/**
 	 * The database table used by the model.
@@ -17,9 +17,11 @@ class TipoEncuesta extends Model
 
 	public $timestamps = false;
 
-	public static function getForms()
+	public static function getSurveyType()
 	{
-		// $query = TipoEncuesta::query();
-		// $query
+		$query = TipoFormulario::query();
+		$query->select('codigo_tipo_encuesta', 'nombre_tipo_encuesta');
+		$query->orderBy('nombre_tipo_encuesta', 'asc');
+		return $query->get();
 	}
 }

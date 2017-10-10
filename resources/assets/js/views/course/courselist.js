@@ -139,7 +139,7 @@ app || (app = {});
 		*/
 		addOne: function (courseModel) {
 
-		   var view = new app.CourseItemView({
+		    var view = new app.CourseItemView({
 				model: courseModel,
 				parameters: {
 					dataFilter: this.parameters.dataFilter

@@ -13,7 +13,7 @@
 					{!! Form::open(array('route' => null,'id' => 'form-filter', 'class' =>'form-horizontal')) !!}
 						<div class="row">
 							<div class="col-md-4 col-md-offset-2 col-sm-6 col-xs-12">
-								<label>Título</label>
+								<label>Nombre</label>
 								<input type="text" name="nombre_encuesta" id="nombre_encuesta" class="form-control">
 							</div>
 							<div class="col-md-4 col-sm-6 col-xs-12">
@@ -27,7 +27,7 @@
 						</div>
 						<br>
 						<div class="text-center">
-							<button type="button" class="btn btn-default btn-search"> Buscar</button>
+							<button type="button" class="btn btn-primary btn-search"> Buscar</button>
 							<button type="button" class="btn btn-default btn-clear"> Limpiar</button>
 							<a href="{{ route('formulario.create') }}" class="btn btn-success btn-create">Crear</a>
 						</div>

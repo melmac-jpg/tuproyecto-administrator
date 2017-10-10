@@ -38,10 +38,10 @@
 							</div>
 
 							<div class="col-md-7 col-md-offset-5 ">
-								<button type="button" class="btn btn-default btn-search btn-sm"> Buscar</button>
-								<button type="button" class="btn btn-default btn-clear btn-sm"> Limpiar</button>
+								<button type="button" class="btn btn-primary btn-search"> Buscar</button>
+								<button type="button" class="btn btn-default btn-clear"> Limpiar</button>
 								@if( Auth::user()->ability('admin,super-admin', 'export', ['module'  => '/usuario']) )
-									<button type="button" class="btn btn-success data-export btn-sm"> Exportar</button>
+									<button type="button" class="btn btn-success data-export"> Exportar</button>
 								@endif
 							</div>
 						{!! Form::close() !!}

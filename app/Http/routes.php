@@ -57,6 +57,20 @@ Route::group(['middleware' => 'auth'], function()
 	Route::resource('rol', 'RolController', ['except' => ['destroy']]);
 
 	/*
+	| Prefix Comunidad
+	*/
+	Route::group(['prefix' => 'comunidad'], function() {
+		Route::group(['prefix' => 'categoria'], function() {
+			Route::get('categories', ['as' => 'categoria.categories', 'uses' => 'CategoriaCanalController@categories']);
+		});
+		Route::group(['prefix' => 'canal'], function() {
+			Route::resource('usuario', 'CanalUsuarioController', ['only' => ['index', 'store', 'destroy']]);
+		});
+		Route::resource('categoria', 'CategoriaCanalController', ['except' => ['destroy']]);
+		Route::resource('canal', 'CanalController', ['except' => ['destroy']]);
+	});
+
+	/*
 	| Prefix convocatoria
 	*/
 	Route::group(['prefix' => 'convocatoria'], function()
@@ -211,5 +225,10 @@ Route::group(['middleware' => 'auth'], function()
 	/*
 	* Forms
 	*/
+	Route::group(['prefix' => 'formulario'], function()
+	{
+		Route::resource('version', 'VersionFormularioController', ['only' => ['index', 'store']]);
+		Route::resource('pregunta', 'PreguntaFormularioController', ['only' => ['index', 'store']]);
+	});
 	Route::resource('formulario', 'FormularioController', ['except' => ['destroy']]);
 });

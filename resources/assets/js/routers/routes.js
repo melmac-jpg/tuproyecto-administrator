@@ -41,8 +41,15 @@ app || (app = {});
             'rol(/)' : 'getRoleMain',
             'rol/create': 'getRoleCreate',
             'rol/:rol/edit': 'getRoleEdit',
+            'comunidad/canal(/)' : 'getCanalMain',
+            'comunidad/canal/create': 'getChannelCreate',
+            'comunidad/canal/:canal/edit': 'getChannelEdit',
+            'comunidad/categoria(/)' : 'getCategoryMain',
+            'comunidad/categoria/create': 'getCategoryCreate',
+            'comunidad/categoria/:categoria/edit': 'getCategoryEdit',
             'formulario(/)' : 'getFormMain',
             'formulario/create': 'getFormCreate',
+            'formulario/:formulario/edit': 'getFormEdit',
         },
 
         /**
@@ -52,11 +59,17 @@ app || (app = {});
             // Initialize resources
             this.globalView = new app.GlobalView();
 
+            // Initialize resource view
+            this.searchUserView = new app.ComponentSearchUserView();
+
             // Roles user Resources
             this.rolesUserList = new app.RolesUserList();
 
             // Users role Resources
             this.usersRoleList = new app.UsersRoleList();
+
+            // Users channel Resources
+            this.channelUsersList = new app.UsersChannelList();
 
             // Module Permissions Resources
             this.modulePermissionModel = new app.ModulePermissionModel();
@@ -84,6 +97,9 @@ app || (app = {});
 
             // Marketplace resources
             this.marketplaceAssignmentsView = new app.MarketplaceAssignmentsView();
+
+            // Form version resources
+            this.formVersionsList = new app.FormVersionsList();
         },
 
         /**
@@ -668,6 +684,113 @@ app || (app = {});
         },
 
         /**
+        * get Channel
+        */
+        getCanalMain: function(){
+
+            if ( this.channelListView instanceof Backbone.View ){
+                this.channelListView.stopListening();
+                this.channelListView.undelegateEvents();
+            }
+
+            this.channelListView = new app.ChannelListView();
+
+            // Render list role
+            this.channelListView.render();
+        },
+
+        /**
+        * Channel create
+        */
+        getChannelCreate : function() {
+            this.channelModel = new app.ChannelModel();
+
+            // Render create view role
+            this.channelCreateEditView = new app.ChannelCreateEditView({
+                model: this.channelModel,
+                parameters: {
+                    codigo_canal: ''
+                }
+            });
+
+            this.channelCreateEditView.render();
+        },
+
+        /**
+        * Channel edit
+        */
+        getChannelEdit: function(channel){
+            this.channelModel = new app.ChannelModel();
+            this.channelModel.set( {'codigo_canal': channel}, {'silent':true} );
+
+            // Render channel
+            this.channelCreateEditView = new app.ChannelCreateEditView({
+                model: this.channelModel,
+                collection: this.channelUsersList,
+                parameters: {
+                    codigo_canal: channel
+                }
+            });
+
+            this.channelUsersList.fetch( {data: {channel: channel}, reset: true} );
+
+            // Render channel
+            this.channelCreateEditView.render();
+        },
+
+        /**
+        * get Category
+        */
+        getCategoryMain: function(){
+
+            if ( this.categorylListView instanceof Backbone.View ){
+                this.categorylListView.stopListening();
+                this.categorylListView.undelegateEvents();
+            }
+
+            this.categorylListView = new app.CategoyListView();
+
+            // Render list role
+            this.categorylListView.render();
+        },
+
+        /**
+        * Category create
+        */
+        getCategoryCreate : function() {
+            this.channelCategoryModel = new app.ChannelCategoryModel();
+
+            // Render create view role
+            this.categoryCreateEditView = new app.CategoryCreateEditView({
+                model: this.channelCategoryModel,
+                parameters: {
+                    codigo_categoria_canal: ''
+                }
+            });
+
+            this.categoryCreateEditView.render();
+        },
+
+        /**
+        * Category edit
+        */
+        getCategoryEdit: function(category){
+            this.channelCategoryModel = new app.ChannelCategoryModel();
+            this.channelCategoryModel.set( {'codigo_categoria_canal': category}, {'silent':true} );
+
+            // Render category
+            this.categoryCreateEditView = new app.CategoryCreateEditView({
+                model: this.channelCategoryModel,
+                parameters: {
+                    codigo_categoria_canal: category
+                }
+            });
+
+            // Render category
+            this.categoryCreateEditView.render();
+        },
+
+        /**
         * get Form
         */
         getFormMain: function(){
@@ -692,6 +815,31 @@ app || (app = {});
             this.formCreateEditView = new app.FormCreateEditView({
                 model: this.formModel
             });
+
+            this.formCreateEditView.render();
+
+            ReactDOM.render(React.createElement(ProjectEditor, {
+                content: this.formModel,
+                formCreate: this.formCreateEditView.$formCreate,
+                nameField: "respuesta_encuesta"
+            }, null), document.getElementById('form-project-editor'));
+        },
+
+        /**
+        * form edit
+        */
+        getFormEdit : function(form) {
+            this.formModel = new app.FormModel();
+            this.formModel.set( {'codigo_encuesta': form}, {'silent':true} );
+
+            // create view form
+            this.formCreateEditView = new app.FormCreateEditView({
+                model: this.formModel,
+                collection: this.formVersionsList
+            });
+
+            // Collection form versions
+            this.formVersionsList.fetch( {data: {formulario: form}, reset: true} );
 
             this.formCreateEditView.render();
 

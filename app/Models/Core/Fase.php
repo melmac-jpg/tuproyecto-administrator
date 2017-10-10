@@ -66,7 +66,6 @@ class Fase extends BaseModel
    	public static function getPhaseProgram($program)
     {
 	    $query = Fase::query();
-	    // $query->where('codigo_estado', '=', Estado::getState('active'));
 	    $query->where('codigo_convocatoria', $program);
 	    $query->orderby('orden_fase','asc');
 		return $query->get();
