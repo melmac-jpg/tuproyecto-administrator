@@ -5,6 +5,8 @@ namespace App\Console;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Console\Kernel as ConsoleKernel;
 
+use Log;
+
 class Kernel extends ConsoleKernel
 {
     /**
@@ -24,7 +26,10 @@ class Kernel extends ConsoleKernel
      */
     protected function schedule(Schedule $schedule)
     {
-        // $schedule->command('innpulsa')
-        //          ->everyMinute();
+		$schedule->command('innpulsa:notabsolute')->dailyAt('10:00');
+		// $schedule->command('innpulsa:notabsolute')->everyMinute();
+   //  	$schedule->call(function () {
+			// Log::error("CALL: Hola mundo desde crond ".date('Y-m-d H:m:s'));
+   //      })->everyMinute();
     }
 }

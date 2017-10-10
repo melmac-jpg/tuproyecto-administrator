@@ -43,6 +43,8 @@ class ReportNotAbsolute extends Command
      */
     public function handle()
     {
+		// Log::error("Hola mundo desde crond ".date('Y-m-d H:m:s'));
+
     	// Notificacion no absolutos
         $this->info("Buscando no absolutos.");
 
