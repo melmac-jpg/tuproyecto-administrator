@@ -22,6 +22,7 @@ app || (app = {});
 		},
 		parameters: {
 		   tab: '',
+           parentview: null,
 		   template: 'templateActivity'
 		},
 
@@ -40,13 +41,26 @@ app || (app = {});
 
 		// view render
 		render : function () {
-			var attributes = this.model.toJSON();
-			attributes['tab'] = this.parameters.tab;
+            var _this = this,
+                attributes = this.model.toJSON();
 
+			attributes['tab'] = this.parameters.tab;
 			this.$el.html( this[this.parameters.template](attributes) );
 
             // instance editing view
-            this.editingView = new app.EditingView({ el: this.el, model: this.model });
+            this.editingView = new app.EditingView({
+                el: this.el,
+                model: this.model,
+                parameters: {
+                    callback: function( resp ) {
+                        if(resp.success) {
+                            // Render actions buttons
+                            _this.parameters.parentview.model.set('codigo_estado', resp.codigo_estado_acuerdo, {silent: true});
+                            _this.parameters.parentview.renderActionsBtn();
+                        }
+                    }
+                }
+            });
 
 			return this;
 		},
@@ -56,30 +70,31 @@ app || (app = {});
         */
 		onRemove: function (e) {
 			e.preventDefault();
-
             var _this = this;
 
             this.acceptConfirm = new app.ConfirmWindow({
                 model: this.model,
                 parameters: {
-                    dataFilter: {
-                        'codigo_acuerdo_compra': this.model.get('codigo_acuerdo_compra')
-                    },
                     template: _.template($("#remove-item-agreement-confirm-tpl").html() || ""),
                     titleConfirm: "Eliminar item de acuerdo",
                     callBack: function(stateResp, resp) {
-
                         // if response is success
                         if(stateResp) {
+                            // Remove item
+                            this.$el.fadeOut('fast', function() {
+                               this.remove();
+                            }.bind(this));
+
+                            // Render actions buttons
+                            _this.parameters.parentview.model.set('codigo_estado', resp.codigo_estado_acuerdo, {silent: true});
+                            _this.parameters.parentview.renderActionsBtn();
+
+                            // Show alert
                             window.Misc.showAlertBox({
                                 text: resp.message,
                                 type: 'success',
                                 closeTime: 5000
                             });
-
-                            this.$el.fadeOut('fast', function() {
-                			   this.remove();
-                            }.bind(this));
                         }
                     }.bind(this)
                 }

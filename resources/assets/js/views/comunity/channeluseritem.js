@@ -13,7 +13,7 @@ app || (app = {});
         tagName: 'li',
         template: _.template( ($('#user-role-list-tpl').html() || '') ),
         events: {
-            //
+            'click .danger': 'onModalConfirm'
         },
         parameters: {
             dataFilter: {}
@@ -31,17 +31,54 @@ app || (app = {});
 
             // Events Listener
 			this.listenTo( this.model, "change", this.render );
+            this.listenTo( this.model, 'destroy', this.remove );
         },
 
         /*
         * Render View Element
         */
         render: function () {
-
             var attributes = this.model.toJSON();
             this.$el.html( this.template(attributes) );
             return this;
         },
+
+        /**
+        * remove DOM element
+        */
+        remove: function () {
+            this.$el.fadeOut('fast', function() {
+                this.$el.remove();
+            }.bind(this));
+        },
+
+        onModalConfirm: function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+
+            this.acceptConfirm = new app.ConfirmWindow({
+                model: this.model,
+                parameters: {
+                    template: _.template($("#confirm-channel-tpl").html() || ""),
+                    titleConfirm: "Eliminar usuario",
+                    callBack: function (respState, resp, dataFilter) {
+
+                        if( respState ) {
+                            window.Misc.showAlertBox({
+                                text: resp.message !== undefined ? resp.message : '...',
+                                type: 'success'
+                            });
+
+                            window.Misc.removeSpinner({
+                                'wrap': this.$el
+                            });
+                        }
+                    }
+                }
+            });
+
+            this.acceptConfirm.render();
+        }
     });
 
 })(jQuery, this, this.document);

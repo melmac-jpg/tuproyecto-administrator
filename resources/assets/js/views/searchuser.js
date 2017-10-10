@@ -15,8 +15,8 @@ app || (app = {});
         template: _.template( ($('#form-users-modal-tpl').html() || '') ),
 
 		events: {
-            'click .btn-search': 'search',
-            'click .btn-clear': 'clear',
+            'click .btn-search-user': 'search',
+            'click .btn-clear-user': 'clear',
             'click .tp_input-group-addon': 'onModalUserSearch',
             'click .a-search-tercero-component-table': 'setUser',
             'change input.correo_electronico_user': 'emailChanged',
@@ -147,13 +147,13 @@ app || (app = {});
 	                data: { email: userSearch },
 	                beforeSend: function() {
 						_this.$inputName.val('');
-	                    window.Misc.setSpinner( _this.el );
+	                    window.Misc.setSpinner( _this.$wraperConten );
 	                }
 	            })
 	            .done(function(resp) {
 
 	                window.Misc.removeSpinner({
-                        'wrap': this.el,
+                        'wrap': this.$wraperConten,
         				'direct': false
                     });
 
@@ -186,7 +186,7 @@ app || (app = {});
 							_this.$inputName.val(resp.labelname+' '+resp.labellastname);
 	                    }
                     }else {
-                        window.Misc.showAlertBox( _.extend({title:'Información'}, _this.configAlert) );
+                        window.Misc.showAlertBox( _this.configAlert );
                     }
 	            });
 	     	}

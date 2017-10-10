@@ -41,7 +41,6 @@ app || (app = {});
             // Events Listener
             this.listenTo( this.model, 'request', this.loadSpinner );
             this.listenTo( this.model, 'sync', this.responseServer );
-            // this.listenTo( this.collection, 'reset', this.render );
         },
 
         /*
@@ -54,15 +53,18 @@ app || (app = {});
         referenceViews: function () {
             this.userChannelModel = new app.UserChannelModel();
 
+
             var view = new app.ChannelUserListView({
 				model: this.userChannelModel,
                 collection: this.collection,
 				parameters: {
 					dataFilter: {
-                        codigo_canal: this.model.get('codigo_canal')
+
                     }
 				}
 			});
+
+            // view.trigger('getdata', {channel: this.model.get('codigo_canal')});
         },
 
         /**
@@ -109,10 +111,8 @@ app || (app = {});
             //complete proccess
             if( resp.success !== undefined ) {
                 if( resp.success ){
-
                     window.Misc.showAlertBox(this.configAlert);
                     app.AppRouter.navigate( Route.route('comunidad.canal.edit',{canal: this.model.get('codigo_canal')}) );
-
                 }else {
                     window.Misc.showAlertBox(this.configAlert);
                 }

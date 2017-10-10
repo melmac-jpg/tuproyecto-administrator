@@ -74,17 +74,17 @@
 										<div class="row">
 											<div class="col-md-4 col-md-offset-2 col-xs-12">
 												<label>Correo electrónico</label>
-												<input type="text" name="correo_electronico" id="correo_electronico" class="form-control">
+												<input type="text" name="correo_electronico" id="channel_user_correo_electronico" class="form-control">
 											</div>
 											<div class="col-md-4 col-xs-12">
 												<label>Nombre</label>
-												<input type="text" name="nombre_usuario" id="nombre_usuario" class="form-control">
+												<input type="text" name="nombre_usuario" id="channel_user_nombre_usuario" class="form-control">
 											</div>
 										</div>
 										<br>
 										<div class="text-center">
 											<button type="button" class="btn btn-primary btn-search"> Buscar</button>
-											<button type="button" class="btn btn-default btn-clear"> Limpiar</button>
+											<button type="button" class="btn btn-default clean-filters"> Limpiar</button>
 											<button type="button" class="btn btn-success btn-add"> Agregar</button>
 										</div>
 									{!! Form::close() !!}
@@ -144,6 +144,7 @@
 	</div>
 
 	<script type="text/template" id="user-role-list-tpl">
+		<% if(typeof(codigo_usuario) !== "undefined"){ %>
 		<a href="<%= window.Misc.urlFull( Route.route('usuario.show', {usuario: codigo_usuario }) ) %>" class="hover-list">
 		  	<span class="image">
 				<img src="<%= imagen_usuario %>" onerror="imageDefault(this, '{{ config('tuproyecto.avatar_image') }}')" alt="img" />
@@ -155,6 +156,11 @@
 				<span class="time tp_hide-information">
 					<i class="fa fa-map-marker"></i> <%- nombre_ciudad %>
 				</span>
+				<span>
+					<button title="Eliminar usuario" class="btn btn-primary btn-xs danger tp_danger-button">
+						<i class="glyphicon glyphicon-trash"></i>
+					</button>
+				</span>
 		  	</span>
 		  	<span class="message">
 				<i class="fa fa-at"></i> <%- correo_electronico %><br>
@@ -163,6 +169,7 @@
 		  		</div>
 		  	</span>
 		</a>
+		<% } %>
 	</script>
 
 	{{-- Template section option channel --}}
@@ -183,7 +190,7 @@
 								<label>Correo electrónico</label>
 								<div class="input-prepend input-group">
 						  			<span class="add-on input-group-addon tp_input-group-addon" data-title="Buscador de usuarios" data-field="correo_electronico_filter_data"><i class="fa fa-search"></i></span>
-						  			<input type="text" name="correo_electronico" id="correo_electronico_filter_data" class="form-control correo_electronico_user" data-name="nombre_usuario_filter_data"/>
+						  			<input type="email" name="correo_electronico" id="correo_electronico_filter_data" class="form-control correo_electronico_user" data-name="nombre_usuario_filter_data"/>
 								</div>
 					  		</div>
 						</div>
@@ -224,8 +231,8 @@
 		</div>
 		<br>
 		<div class="text-center">
-			<button type="button" class="btn btn-primary btn-search"> Buscar</button>
-			<button type="button" class="btn btn-default btn-clear"> Limpiar</button>
+			<button type="button" class="btn btn-primary btn-search-user"> Buscar</button>
+			<button type="button" class="btn btn-default btn-clear-user"> Limpiar</button>
 		</div>
 		<br>
 		<div class="table-responsive">

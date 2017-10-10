@@ -45,6 +45,10 @@ class CanalUsuarioController extends Controller
     {
 		if($request->ajax()){
 
+			if($request->correo_electronico == ''){
+				return response()->json(['success' => false, 'errors' => 'Debe ingresar un correo electrónico.']);
+			}
+
 			$user = Usuario::getUserMail($request->correo_electronico);
 			if(!$user instanceof Usuario){
 				return response()->json(['success' => false, 'errors' => 'El correo que ingresaste no existe']);
@@ -134,6 +138,27 @@ class CanalUsuarioController extends Controller
      */
     public function destroy($id)
     {
-        //
+		if(!is_numeric($id)){
+			abort(404);
+		}
+
+		$channelUser = CanalUsuario::find($id);
+		if(!$channelUser instanceof CanalUsuario){
+			abort(404);
+		}
+
+		DB::beginTransaction();
+		try {
+			$channelUser->delete();
+
+			// Commit Transaction
+			DB::commit();
+			return response()->json(['success' => true, 'message' => 'El usuario ha sido eliminado del canal correctamente!!']);
+
+		}catch(\Exception $e){
+			DB::rollback();
+			Log::error(sprintf('%s:%s', 'CanalUsuarioController:destroy', $e->getMessage()));
+			return response()->json(['success' => false, 'errors' => trans('app.exception')]);
+		}
     }
 }

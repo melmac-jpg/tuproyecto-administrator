@@ -374,7 +374,7 @@
 
 		        <!-- Table user agreement-->
 	            <div class="col-md-12 col-sm-2 col-xs-12" >
-					<h5 class="text-center"><strong>Asesores</strong></h5>
+					<h5 class="text-center"><strong>Equipo de trabajo del asesor</strong></h5>
 	                <div class="table-responsive">
 	                    <table class="table table-striped table-bordered table_agreement" >
 	                        <thead>
@@ -405,7 +405,7 @@
 
 		        <!-- Table work team -->
 	            <div class="col-md-12 col-sm-2 col-xs-12" >
-					<h5 class="text-center"><strong>Eqipo de trabajo</strong></h5>
+					<h5 class="text-center"><strong>Equipo de trabajo del empresario</strong></h5>
 	                <div class="table-responsive">
 	                    <table class="table table-striped table-bordered table_agreement" >
 	                        <thead>
@@ -645,7 +645,7 @@
 								<label class="control-label col-md-1" for=""></label>
 								<div class="row">
 									<div class="col-md-12 col-sm-2 col-xs-12">
-										<h2>Por parte del asesor</h2>
+										<h2>Equipo de trabajo del asesor</h2>
 										<div class="row">
 											<div class="col-md-4">
 												<label for="nombre_usuario_acuerdo">Nombre :</label>
@@ -691,7 +691,7 @@
 								<label class="control-label col-md-1" for=""></label>
 								<div class="row">
 									<div class="col-md-12 col-sm-2 col-xs-12">
-										<h2>Equipo de trabajo</h2>
+										<h2>Equipo de trabajo del empresario</h2>
 										<div class="row">
 											<div class="col-md-4">
 												<label for="nombre_usuario_empresario">Nombre :</label>
@@ -777,12 +777,9 @@
 	{{-- template actions butons --}}
 	<script type="text/template" id="btn-actions-agreement-purchase-tpl">
 		<a href="<%- window.Misc.urlFull(Route.route('marketplace.transacciones.index')) %>" class="btn btn-default">Volver atrás</a>
-		<% if( codigo_estado == window._tp.getStateAgreement['correction']) {  %>
-			<a href="#" formnovalidate class="btn btn-success" id="enviar-revision">Enviar a Revisión</a>
-		<% } %>
-
+		<a href="#" formnovalidate class="btn btn-success" id="enviar-revision">Devolver a revisión</a>
 		<% if( codigo_estado == window._tp.getStateAgreement['confirm']) {  %>
-			<a href="#" formnovalidate class="btn btn-primary" id="confirmar">Confirmar</a>
+			<a href="#" formnovalidate class="btn btn-primary" id="confirmar">Aceptar</a>
 		<% } %>
 	</script>
 

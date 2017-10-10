@@ -69,7 +69,7 @@ app || (app = {});
             this.usersRoleList = new app.UsersRoleList();
 
             // Users channel Resources
-            this.usersChannelList = new app.UsersChannelList();
+            this.channelUsersList = new app.UsersChannelList();
 
             // Module Permissions Resources
             this.modulePermissionModel = new app.ModulePermissionModel();
@@ -726,13 +726,13 @@ app || (app = {});
             // Render channel
             this.channelCreateEditView = new app.ChannelCreateEditView({
                 model: this.channelModel,
-                collection: this.usersChannelList,
+                collection: this.channelUsersList,
                 parameters: {
                     codigo_canal: channel
                 }
             });
 
-            this.usersChannelList.fetch( {data: {channel: channel}, reset: true} );
+            this.channelUsersList.fetch( {data: {channel: channel}, reset: true} );
 
             // Render channel
             this.channelCreateEditView.render();

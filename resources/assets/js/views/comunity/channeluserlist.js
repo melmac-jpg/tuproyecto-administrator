@@ -55,7 +55,7 @@ app || (app = {});
 					className: 'right pagination tablet-text-right',
 					collection: _this.collection,
 					parameters: {
-						'nameForm': '#channel-user-filter',
+						'nameForm': this.$formFilter,
 						'data': _this.parameters.dataFilter
 					}
 				});
@@ -64,6 +64,30 @@ app || (app = {});
 
 			}.bind(this));
 
+            // set block filter
+            // this.$blockFiltersMenu.each(function(index, el) {
+            //     var blockFilterMenu = new app.FilterData({
+            //         el: el,
+            //         collection: _this.collection,
+            //         parameters: {
+            //             'nameForm': _this.$formFilter,
+            //             'callBackFilter': function (newDataFilter) {
+            //                 newDataFilter.channel = newDataFilter.codigo_canal;
+            //                 // navigate to route
+            //                 app.AppRouter.navigate(
+            //                     Route.route('comunidad.canal.edit', _.omit(newDataFilter, function (value, key) {
+            //                         console.log(key+' - '+value);
+            //                         // return key === 'codigo_canal';
+            //                     })),
+            //                     {trigger: false, replace: true}
+            //                 );
+            //                 _this.getData(newDataFilter, true);
+            //             },
+            //             'dataFilter': _.extend({}, _this.parameters.dataFilter)
+            //         }
+            //     });
+            // });
+
             this.usersChannelList = new(Backbone.Collection.extend({
                 url : window.Misc.urlFull( Route.route('comunidad.canal.usuario.index')),
                 model: Backbone.Model.extend({ idAttribute: 'codigo_canal_usuario', urlRoot: window.Misc.urlFull( Route.route('comunidad.canal.usuario.index')) })
@@ -71,39 +95,18 @@ app || (app = {});
 
             // Events Listeners
 			this.listenTo( this.collection, 'add', this.addOne );
-			this.listenTo( this.collection, 'reset', this.addAll );
+            this.listenTo( this.collection, 'reset', this.addAll );
 			this.listenTo( this.collection, 'request', this.loadSpinner);
 			this.listenTo( this.collection, 'sync', this.responseServer);
+            this.listenTo( this.usersChannelList, 'add', this.addOne );
+            this.listenTo( this.usersChannelList, 'reset', this.addAll );
             this.listenTo( this.usersChannelList, 'request', this.loadSpinner );
-            this.listenTo( this.usersChannelList, 'add', this.addOneActivity );
-            this.listenTo( this.usersChannelList, 'change', this.addOne );
+            this.listenTo( this.usersChannelList, 'change', this.responseServer );
             this.on('getdata', this.getData);
         },
 
         render: function () {
-            var _this = this;
-
-            // set block filter
-            this.$blockFiltersMenu.each(function(index, el) {
-                var blockFilterMenu = new app.FilterData({
-                    el: el,
-                    collection: _this.collection,
-                    parameters: {
-                        'nameForm': _this.$formFilter,
-                        'callBackFilter': function (newDataFilter) {
-                            // navigate to route
-                            app.AppRouter.navigate(
-                                Route.route('comunidad.canal.edit', _.omit(newDataFilter, function (value, key) {
-                                    return key === 'codigo_estado' && value == window._tp.getState['active'];
-                                })),
-                                {trigger: false, replace: true}
-                            );
-                            _this.getData(newDataFilter, true);
-                        },
-                        'dataFilter': _.extend({}, _this.parameters.dataFilter)
-                    }
-                });
-            });
+            //
         },
 
         /**
@@ -153,17 +156,19 @@ app || (app = {});
 		* @param Object UserChannelModel Model instance
 		*/
 		addOne: function (UserChannelModel) {
-		    var view = new app.ChannelUserItemView({
-				model: UserChannelModel,
-				parameters: {
-					dataFilter: this.parameters.dataFilter
-				}
-			});
+            if (UserChannelModel.changed && UserChannelModel.changed.success != false) {
+                var view = new app.ChannelUserItemView({
+                    model: UserChannelModel,
+                    parameters: {
+                        dataFilter: this.parameters.dataFilter
+                    }
+                });
 
-			this.$postsWrap.append( view.render().el );
+                this.$postsWrap.append( view.render().el );
 
-            if( (this.collection.indexOf(UserChannelModel) + 1) >= this.collection.length ) {
-                this.ready();
+                if( (this.collection.indexOf(UserChannelModel) + 1) >= this.collection.length ) {
+                    this.ready();
+                }
             }
 		},
 
@@ -186,7 +191,6 @@ app || (app = {});
 		* Load spinner on the request
 		*/
 		loadSpinner: function ( target, xhr, opts ) {
-
 			window.Misc.setSpinner( this.$el );
 		},
 
@@ -194,7 +198,6 @@ app || (app = {});
 		* response of the server
 		*/
 		responseServer: function ( target, resp, opts ) {
-
 			window.Misc.removeSpinner({
                 'wrap': this.$el,
 				'direct': false
@@ -223,9 +226,8 @@ app || (app = {});
 
             _.extend(data, this.parameters.dataFilter);
 
-            // this.model.save( data, {wait: true} );
-
-            this.usersChannelList.create(data, { success: function(model, resp, opts){
+            this.usersChannelList.create(data, {wait: true, reset: true,
+                success: function(model, resp, opts){
 
                 window.Misc.removeSpinner({
                     'wrap': this.$el,
@@ -259,11 +261,11 @@ app || (app = {});
                 //complete proccess
                 if( resp.success !== undefined ){
                     if( resp.success ){
-                        window.Misc.showAlertBox( _.extend({title:'Mensaje'}, _this.configAlert) );
+                        window.Misc.showAlertBox( _this.configAlert );
                         this.$('#correo_electronico_filter_data').val('');
                         this.$('#nombre_usuario_filter_data').val('');
                     }else{
-                        window.Misc.showAlertBox( _.extend({title:'Información'}, _this.configAlert) );
+                        window.Misc.showAlertBox( _this.configAlert );
                     }
                 }
             }.bind(this)});

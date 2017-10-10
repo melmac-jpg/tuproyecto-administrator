@@ -12314,6 +12314,24 @@ ul[class*=browse-list-] li :hover .hover-list {
   color: #3FC1A5 !important;
   text-decoration: underline; }
 
+.danger {
+  color: #D9534F;
+  background-color: #FFFFFF;
+  border-color: #d43f3a; }
+
+.danger:hover {
+  color: #FFFFFF;
+  background-color: #D9534F; }
+
+.tp_danger-button {
+  position: absolute;
+  right: 30px;
+  margin-top: 32px; }
+  @media (max-width: 480px) {
+    .tp_danger-button {
+      margin-top: 0;
+      right: 14px; } }
+
 .tp_list-content {
   padding: 4px !important; }
   .tp_list-content a {
@@ -12325,6 +12343,14 @@ ul[class*=browse-list-] li :hover .hover-list {
   bottom: 0px;
   text-align: right;
   padding: 0px 10px 10px; }
+
+ul.msg_list li {
+  margin: 6px 0 0 !important;
+  padding: 5px !important;
+  width: 100% !important; }
+  ul.msg_list li a .image img {
+    width: 13%;
+    min-width: 55px; }
 
 .modal {
   z-index: 10000; }
@@ -13217,13 +13243,6 @@ input.parsley-success, select.parsley-success, textarea.parsley-success {
     #tp_list-content-article #tp_article-left-box .tp_btn-content-edit .primary:hover {
       color: #FFFFFF;
       background-color: #337AB7; }
-    #tp_list-content-article #tp_article-left-box .tp_btn-content-edit .danger {
-      color: #D9534F;
-      background-color: #FFFFFF;
-      border-color: #d43f3a; }
-    #tp_list-content-article #tp_article-left-box .tp_btn-content-edit .danger:hover {
-      color: #FFFFFF;
-      background-color: #D9534F; }
     #tp_list-content-article #tp_article-left-box .tp_btn-content-edit .success {
       color: #449D44;
       background-color: #FFFFFF;
@@ -13310,13 +13329,6 @@ input.parsley-success, select.parsley-success, textarea.parsley-success {
 
 .title {
   border-bottom: 0; }
-
-ul.msg_list li {
-  margin: 6px 0px 0;
-  width: 100% !important; }
-
-ul.msg_list li a .image img {
-  width: 12%; }
 
 .ms-container .ms-list {
   height: 400px !important; }

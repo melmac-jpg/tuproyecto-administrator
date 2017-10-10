@@ -16,7 +16,7 @@ app || (app = {});
         },
         idAttribute: 'codigo_acuerdo_compra',
         defaults: {
-        	// 
+        	//
         },
 
         /**
@@ -33,7 +33,7 @@ app || (app = {});
         * @param Object. modified attributes model
         */
         validate: function (attrs) {
-            
+
         }
     });
 

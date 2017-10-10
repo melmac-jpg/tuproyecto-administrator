@@ -24,7 +24,7 @@ class CanalUsuario extends Model
 	public static function getUsersChannel()
 	{
 		$query = Usuario::query();
-		$query->select('usuario.codigo_usuario', 'usuario.imagen_usuario', 'usuario.correo_electronico', 'usuario.nickname_usuario', DB::raw('initcap(nombre_ciudad) as nombre_ciudad'), DB::raw("(usuario.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '')) as user_name"));
+		$query->select('usuario.codigo_usuario', 'usuario.imagen_usuario', 'usuario.correo_electronico', 'usuario.nickname_usuario', DB::raw('initcap(nombre_ciudad) as nombre_ciudad'), DB::raw("(usuario.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '')) as user_name"), 'canal_usuario.codigo_canal_usuario');
 		$query->join('core.usuario_institucion', function($join) {
 			$join->on('usuario.codigo_usuario', '=', 'usuario_institucion.codigo_usuario')
 				->where('usuario_institucion.codigo_institucion', '=', session('institution')->codigo_institucion)

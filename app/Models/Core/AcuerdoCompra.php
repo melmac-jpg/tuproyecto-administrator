@@ -4,7 +4,8 @@ namespace App\Models\Core;
 
 use Illuminate\Database\Eloquent\Model;
 
-Use TuProyecto, DB, Auth;
+use TuProyecto, DB, Auth, App;
+
 use App\Models\Seguridad\Usuario, App\Models\Core\ItemEvaluacionCompra;
 
 class AcuerdoCompra extends Model
@@ -19,6 +20,8 @@ class AcuerdoCompra extends Model
    	protected $primaryKey = 'codigo_acuerdo_compra';
 
 	public $timestamps = false;
+
+	protected $fillable = ['alcance_acuerdo_compra', 'resultados_acuerdo_compra'];
 
 	public static function getPurchaseAgreement($agreement)
    	{
@@ -109,6 +112,20 @@ class AcuerdoCompra extends Model
 		// Get request users businessman
 		$object->empresario_acuerdo = $agreement->userBusinessman()->where('codigo_estado', '=', Estado::getState('active'))->get();
 		return $object;
+   	}
+
+   	public function pdf()
+   	{
+        // File data
+        $data['data'] = $this->buildPurchaseAgreement( $this::getPurchaseAgreement($this->codigo_acuerdo_compra) );
+        $data['title'] = "ACUERDO DE NEGOCIACIÓN ENTRE EL EMPRESARIO Y EL ASESOR";
+        $data['type'] = 'PDF';
+
+        // File save
+        $pdf = App::make('dompdf.wrapper');
+		$pdf->loadHTML(view('reports.marketplace.innpulsa.acuerdocompra', $data));
+
+		return $pdf;
    	}
 
    	public function activityAgreement()

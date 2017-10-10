@@ -51,27 +51,33 @@ class EntregableAcuerdoController extends Controller
     public function store(Request $request)
     {
 		if($request->ajax()){
-			$ent_agreement = $request->all();
+			$data = $request->all();
+
+			if(!$request->has('codigo_acuerdo_compra')) {
+				return response()->json(['success' => false, 'errors' => 'El código de acuerdo compra es requerido.']);
+			}
+
             // Decrypt src-params
-            list($codigo_acuerdo_compra) = TuProyecto::decryptSrcParams($ent_agreement['codigo_acuerdo_compra']);
+            list($codigo_acuerdo_compra) = TuProyecto::decryptSrcParams($request->codigo_acuerdo_compra);
             if(!$codigo_acuerdo_compra || !is_numeric($codigo_acuerdo_compra)) {
                 DB::rollback();
-                return response()->json(['success' => false, 'errors' => 'El código de acuerdo compra no es un número ']);
+                return response()->json(['success' => false, 'errors' => 'El código de acuerdo compra no es un número.']);
             }
 
             $purchaseAgreement = AcuerdoCompra::find($codigo_acuerdo_compra);
             if(!$purchaseAgreement instanceof AcuerdoCompra) {
                 DB::rollback();
-                return response()->json(['success' => false, 'errors' => 'El código del acuerdo compra no se encuentra en el sistema ']);
+                return response()->json(['success' => false, 'errors' => 'El código del acuerdo compra no se encuentra en el sistema.']);
             }
 
 			DB::beginTransaction();
             try {
 				// Insert Deliverable Agreement
 				$deliverableAgreement = new EntregableAcuerdo();
-				$deliverableAgreement->codigo_acuerdo_compra     = $purchaseAgreement->codigo_acuerdo_compra;
-				$deliverableAgreement->codigo_estado             = Estado::getState('active');
-				$deliverableAgreement->fill($ent_agreement)->save();
+				$deliverableAgreement->codigo_acuerdo_compra = $purchaseAgreement->codigo_acuerdo_compra;
+				$deliverableAgreement->codigo_estado = Estado::getState('active');
+				$deliverableAgreement->fill($data);
+				$deliverableAgreement->save();
 
 				// update state agreement
 				$purchaseAgreement->codigo_estado = Estado::getState('correction');
@@ -79,11 +85,11 @@ class EntregableAcuerdoController extends Controller
 
                 // Commit Transaction
                 DB::commit();
-                return response()->json(['success' => true, 'message' => 'Se ha creado satisfactoriamente el entregable', 'codigo_acuerdo_compra' => $purchaseAgreement->codigo_acuerdo_compra, 'codigo_entregable_acuerdo' => $deliverableAgreement->codigo_entregable_acuerdo, 'codigo_estado_compra' => $purchaseAgreement->codigo_estado]);
+                return response()->json(['success' => true, 'message' => 'Se ha creado satisfactoriamente el entregable', 'codigo_estado_acuerdo' => $purchaseAgreement->codigo_estado]);
             }catch(\Exception $e){
                 DB::rollback();
                 Log::error(sprintf('%s:%s', 'Nueva actividad acuerdo', $e->getMessage()));
-                return response()->json(['success' => false, 'errors' => 'Ocurrio un error al momento de crear un entregable de acuerdo']);
+				return response()->json(['success' => false, 'errors' => trans('app.exception')]);
             }
         }
         abort(404);
@@ -123,15 +129,12 @@ class EntregableAcuerdoController extends Controller
 		if($request->ajax()){
 			$data = $request->all();
 
-			$codigo_acuerdo_compra = $data['codigo_acuerdo_compra'];
-			if(!$codigo_acuerdo_compra || !is_numeric($codigo_acuerdo_compra)) {
-				DB::rollback();
+			if(!$request->has('codigo_acuerdo_compra') || !is_numeric($request->codigo_acuerdo_compra)) {
 				return response()->json(['success' => false, 'errors' => 'El código de acuerdo compra no es un número ']);
 			}
 
-			$purchaseAgreement = AcuerdoCompra::find($codigo_acuerdo_compra);
+			$purchaseAgreement = AcuerdoCompra::find($request->codigo_acuerdo_compra);
 			if(!$purchaseAgreement instanceof AcuerdoCompra) {
-				DB::rollback();
 				return response()->json(['success' => false, 'errors' => 'El código del acuerdo compra no se encuentra en el sistema ']);
 			}
 
@@ -143,7 +146,8 @@ class EntregableAcuerdoController extends Controller
 			if ($entregablecuerdo->isValid($data)) {
 				DB::beginTransaction();
 	            try {
-					$entregablecuerdo->fill($data)->save();
+					$entregablecuerdo->fill($data);
+					$entregablecuerdo->save();
 
 					// update state agreement
 					$purchaseAgreement->codigo_estado = Estado::getState('correction');
@@ -151,12 +155,12 @@ class EntregableAcuerdoController extends Controller
 
 					// Commit Transaction
 					DB::commit();
-					return response()->json(['success' => true, 'message' => 'Entregable editado correctamente.', 'codigo_entregable_acuerdo' => $entregablecuerdo->codigo_entregable_acuerdo, 'codigo_acuerdo_compra' => $purchaseAgreement->codigo_acuerdo_compra, 'codigo_estado_compra' => $purchaseAgreement->codigo_estado]);
+					return response()->json(['success' => true, 'message' => 'Entregable editado correctamente.', 'codigo_estado_acuerdo' => $purchaseAgreement->codigo_estado]);
 
 				}catch(\Exception $e){
 					DB::rollback();
 					Log::error(sprintf('%s:%s', 'Edición cambio de entregable acuerdo', $e->getMessage()));
-					return response()->json(['success' => false, 'errors' => 'Ocurrio un error al momento de editar el entregable']);
+					return response()->json(['success' => false, 'errors' => trans('app.exception')]);
 				}
 			}
 			return response()->json(['success' => false, 'errors' => $actividadacuerdo->errors]);
@@ -173,36 +177,35 @@ class EntregableAcuerdoController extends Controller
      */
     public function destroy(Request $request, $id)
     {
-		$codigo_acuerdo_compra = $request->codigo_acuerdo_compra;
-		if(!$codigo_acuerdo_compra || !is_numeric($codigo_acuerdo_compra)) {
-			DB::rollback();
-			return response()->json(['success' => false, 'errors' => 'El código de acuerdo compra no es un número ']);
-		}
-
-		$purchaseAgreement = AcuerdoCompra::find($codigo_acuerdo_compra);
-		if(!$purchaseAgreement instanceof AcuerdoCompra) {
-			DB::rollback();
-			return response()->json(['success' => false, 'errors' => 'El código del acuerdo compra no se encuentra en el sistema ']);
-		}
-
-        if(!$id || !is_numeric($id)) {
-			DB::rollback();
-			return response()->json(['success' => false, 'errors' => 'El código del entregable no es un número ']);
-		}
-
 		$entregablecuerdo = EntregableAcuerdo::find($id);
 		if(!$entregablecuerdo instanceof EntregableAcuerdo){
-			return response()->json(['success' => false, 'errors' => 'El código del entregable no se encuentra en el sistema ']);
+			return response()->json(['success' => false, 'errors' => 'El código del entregable no se encuentra.']);
 		}
 
-		// update state entregable
-		$entregablecuerdo->codigo_estado = Estado::getState('removed');
-		$entregablecuerdo->save();
+		$purchaseAgreement = AcuerdoCompra::find($entregablecuerdo->codigo_acuerdo_compra);
+		if(!$purchaseAgreement instanceof AcuerdoCompra) {
+			return response()->json(['success' => false, 'errors' => 'El código del acuerdo compra no se encuentra.']);
+		}
 
-		// update state agreement
-		$purchaseAgreement->codigo_estado = Estado::getState('correction');
-		$purchaseAgreement->save();
+		DB::beginTransaction();
+        try {
 
-		return response()->json(['success' => true, 'message' => 'Entregable eliminado satisfactoriamente.', 'codigo_entregable_acuerdo' => $entregablecuerdo->codigo_entregable_acuerdo, 'codigo_acuerdo_compra' => $purchaseAgreement->codigo_acuerdo_compra, 'codigo_estado_compra' => $purchaseAgreement->codigo_estado]);
+			// Update state entregable
+			$entregablecuerdo->codigo_estado = Estado::getState('removed');
+			$entregablecuerdo->save();
+
+			// Update state agreement
+			$purchaseAgreement->codigo_estado = Estado::getState('correction');
+			$purchaseAgreement->save();
+
+			// Commit Transaction
+			DB::commit();
+			return response()->json(['success' => true, 'message' => 'Entregable eliminado satisfactoriamente.', 'codigo_estado_acuerdo' => $purchaseAgreement->codigo_estado]);
+
+		}catch(\Exception $e){
+			DB::rollback();
+			Log::error(sprintf('%s:%s', 'Elimiando item entregable acuerdo', $e->getMessage()));
+			return response()->json(['success' => false, 'errors' => trans('app.exception')]);
+		}
     }
 }

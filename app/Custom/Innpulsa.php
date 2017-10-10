@@ -14,6 +14,8 @@ class Innpulsa
 {
 	public static $challenge_reto1 = 113;
 
+	public static $stage_challenge_1 = 134;
+
 	public static $stage_challenge_2 = 137;
 
 	public static function getResultScoreAdminManagement(Collection $answers)
