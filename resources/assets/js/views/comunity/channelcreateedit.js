@@ -50,21 +50,21 @@ app || (app = {});
             this.referenceViews();
         },
 
+        // Reference to view
         referenceViews: function () {
+            var _this = this;
             this.userChannelModel = new app.UserChannelModel();
-
 
             var view = new app.ChannelUserListView({
 				model: this.userChannelModel,
                 collection: this.collection,
 				parameters: {
-					dataFilter: {
-
-                    }
+                    data: _this.parameters.dataFilter,
+                    channel: _this.model.get('codigo_canal')
 				}
 			});
 
-            // view.trigger('getdata', {channel: this.model.get('codigo_canal')});
+            view.trigger('getdata', {channel: this.model.get('codigo_canal')});
         },
 
         /**

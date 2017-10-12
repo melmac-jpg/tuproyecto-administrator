@@ -41,9 +41,9 @@ app || (app = {});
             'rol(/)' : 'getRoleMain',
             'rol/create': 'getRoleCreate',
             'rol/:rol/edit': 'getRoleEdit',
-            'comunidad/canal(/)' : 'getCanalMain',
+            'comunidad/canal(/)' : 'getChannelMain',
             'comunidad/canal/create': 'getChannelCreate',
-            'comunidad/canal/:canal/edit': 'getChannelEdit',
+            'comunidad/canal/:canal/edit(?*queryString)': 'getChannelEdit',
             'comunidad/categoria(/)' : 'getCategoryMain',
             'comunidad/categoria/create': 'getCategoryCreate',
             'comunidad/categoria/:categoria/edit': 'getCategoryEdit',
@@ -341,9 +341,10 @@ app || (app = {});
             }
 
             this.articleListView = new app.ArticleListView( {
-                collection:this.articleList,
+                collection: this.articleList,
                 parameters: parameters
             } );
+
             this.articleListView.render();
 
             // Render list program
@@ -686,7 +687,7 @@ app || (app = {});
         /**
         * get Channel
         */
-        getCanalMain: function(){
+        getChannelMain: function(){
 
             if ( this.channelListView instanceof Backbone.View ){
                 this.channelListView.stopListening();
@@ -719,7 +720,13 @@ app || (app = {});
         /**
         * Channel edit
         */
-        getChannelEdit: function(channel){
+        getChannelEdit: function(channel, queryString){
+            var queries = this.parseQueryString(queryString);
+
+            var parameters = {
+                dataFilter: queries
+            };
+
             this.channelModel = new app.ChannelModel();
             this.channelModel.set( {'codigo_canal': channel}, {'silent':true} );
 
@@ -727,12 +734,8 @@ app || (app = {});
             this.channelCreateEditView = new app.ChannelCreateEditView({
                 model: this.channelModel,
                 collection: this.channelUsersList,
-                parameters: {
-                    codigo_canal: channel
-                }
+                parameters: parameters
             });
-
-            this.channelUsersList.fetch( {data: {channel: channel}, reset: true} );
 
             // Render channel
             this.channelCreateEditView.render();

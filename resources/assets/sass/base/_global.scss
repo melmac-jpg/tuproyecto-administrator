@@ -263,9 +263,14 @@ ul.msg_list li {
 	padding: 5px !important;
   width: 100% !important;
 
+  a {
+    width: 60%;
+  }
+
 	a .image img {
 		width: 13%;
     min-width: 55px;
+    max-width: 55px;
 	}
 }
 

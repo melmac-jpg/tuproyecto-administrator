@@ -56,6 +56,9 @@ app || (app = {});
             e.preventDefault();
             e.stopPropagation();
 
+            var _this = this,
+                collection = this.model.collection;
+
             this.acceptConfirm = new app.ConfirmWindow({
                 model: this.model,
                 parameters: {
@@ -70,8 +73,10 @@ app || (app = {});
                             });
 
                             window.Misc.removeSpinner({
-                                'wrap': this.$el
+                                'wrap': _this.$el.parents(),
+                                'direct': false
                             });
+                            collection.remove(_this.model);
                         }
                     }
                 }

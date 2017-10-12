@@ -70,13 +70,14 @@ app || (app = {});
                     parameters: {
                         'nameForm': _this.$formFilter,
                         'callBackFilter': function (newDataFilter) {
+
                             // navigate to route
-                            app.AppRouter.navigate(
-                                Route.route('contenido.index', _.omit(newDataFilter, function (value, key) {
-                                    return key === 'codigo_estado' && value == window._tp.getState['active'];
-                                })),
-                                {trigger: false, replace: true}
-                            );
+                            // app.AppRouter.navigate(
+                            //     Route.route('contenido.index', _.omit(newDataFilter, function (value, key) {
+                            //         return key === 'codigo_estado' && value == window._tp.getState['active'];
+                            //     })),
+                            //     {trigger: false, replace: true}
+                            // );
                             _this.getData(newDataFilter, true);
                         },
                         'dataFilter': _.extend({}, _this.parameters.dataFilter)
@@ -112,15 +113,6 @@ app || (app = {});
 
             // Calculate passed page from query params
             passedPage = !_.isNaN(passedPage) ? (firstPage && passedPage) || passedPage - 1 : firstPage;
-
-            // this.collection._checkState = _.wrap(this.collection._checkState, function (func) {
-            //     try {
-            //         return func.call(this, this.state);
-            //     }catch(err) {
-            //         console.log('Error personalizado::', err.message);
-            //     }
-            //     return
-            // }.bind(this.collection));
 
             this.collection.getPage(passedPage, {
                 reset: true,

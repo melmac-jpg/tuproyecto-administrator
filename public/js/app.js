@@ -5550,7 +5550,6 @@ app || (app = {});
 				this.parameters.callBackFilter.call(null, this.parameters.dataFilter );
 
 			}else {
-
 				if( Backbone.PageableCollection !== undefined && this.collection instanceof Backbone.PageableCollection ) {
 					this.collection.getFirstPage( {reset:true, data:this.parameters.dataFilter} );
 					return;
@@ -5813,6 +5812,7 @@ app || (app = {});
             // Events Listener
             this.listenTo( this.collection, 'reset', this.render );
             this.listenTo( this.collection, 'pageable:state:change', this.updatedState );
+
             // handler with resize window event
             this.onReasignLen();
             $(window).off('resize load', this.onReasignLen);
@@ -5942,7 +5942,7 @@ app || (app = {});
 
             this.dataFilter = window.Misc.formToJson( this.$formFilter );
 
-            if(this.dataFilter !== undefined ) {
+            if( this.dataFilter !== undefined ) {
                 this.parameters.dataFilter = this.dataFilter;
             }else{
                 this.parameters.dataFilter = this.parameters.data;
@@ -5982,13 +5982,14 @@ app || (app = {});
             this.dataFilter = window.Misc.formToJson( this.$formFilter );
 
             if( Object.keys(this.dataFilter).length > 2 && this.dataFilter !== undefined ) {
-                this.parameters.dataFilter = this.dataFilter;
+                this.parameters.dataFilter = _.extend(this.dataFilter, this.parameters.data);
             }else{
                 this.parameters.dataFilter = this.parameters.data;
             }
 
             if(this.collection.state.currentPage > this.collection.state.firstPage){
                 this.collection.getPreviousPage({reset:true, data: this.parameters.dataFilter});
+                this.updatedState();
             }
         },
 
@@ -6005,13 +6006,14 @@ app || (app = {});
             this.dataFilter = window.Misc.formToJson( this.$formFilter );
 
             if( Object.keys(this.dataFilter).length > 2 && this.dataFilter !== undefined ) {
-                this.parameters.dataFilter = this.dataFilter;
+                this.parameters.dataFilter = _.extend(this.dataFilter, this.parameters.data);
             }else{
                 this.parameters.dataFilter = this.parameters.data;
             }
 
             if(this.collection.state.currentPage < this.collection.state.lastPage){
                 this.collection.getNextPage({reset:true, data: this.parameters.dataFilter});
+                this.updatedState();
             }
         },
 
@@ -6027,7 +6029,7 @@ app || (app = {});
             this.dataFilter = window.Misc.formToJson( this.$formFilter );
 
             if( Object.keys(this.dataFilter).length > 2 && this.dataFilter !== undefined ) {
-                this.parameters.dataFilter = this.dataFilter;
+                this.parameters.dataFilter = _.extend(this.dataFilter, this.parameters.data);
             }else{
                 this.parameters.dataFilter = this.parameters.data;
             }
@@ -6047,7 +6049,7 @@ app || (app = {});
                     this.parameters.data,
                     currentPage > firstPage ? {page: (firstPage && currentPage) || currentPage + 1} : delete this.parameters.data.page
                 )),
-                {trigger: false}
+                { trigger: false, replace: true }
             )
         }
     });
@@ -7184,13 +7186,14 @@ app || (app = {});
                     parameters: {
                         'nameForm': _this.$formFilter,
                         'callBackFilter': function (newDataFilter) {
+
                             // navigate to route
-                            app.AppRouter.navigate(
-                                Route.route('contenido.index', _.omit(newDataFilter, function (value, key) {
-                                    return key === 'codigo_estado' && value == window._tp.getState['active'];
-                                })),
-                                {trigger: false, replace: true}
-                            );
+                            // app.AppRouter.navigate(
+                            //     Route.route('contenido.index', _.omit(newDataFilter, function (value, key) {
+                            //         return key === 'codigo_estado' && value == window._tp.getState['active'];
+                            //     })),
+                            //     {trigger: false, replace: true}
+                            // );
                             _this.getData(newDataFilter, true);
                         },
                         'dataFilter': _.extend({}, _this.parameters.dataFilter)
@@ -7226,15 +7229,6 @@ app || (app = {});
 
             // Calculate passed page from query params
             passedPage = !_.isNaN(passedPage) ? (firstPage && passedPage) || passedPage - 1 : firstPage;
-
-            // this.collection._checkState = _.wrap(this.collection._checkState, function (func) {
-            //     try {
-            //         return func.call(this, this.state);
-            //     }catch(err) {
-            //         console.log('Error personalizado::', err.message);
-            //     }
-            //     return
-            // }.bind(this.collection));
 
             this.collection.getPage(passedPage, {
                 reset: true,
@@ -7710,21 +7704,21 @@ app || (app = {});
             this.referenceViews();
         },
 
+        // Reference to view
         referenceViews: function () {
+            var _this = this;
             this.userChannelModel = new app.UserChannelModel();
-
 
             var view = new app.ChannelUserListView({
 				model: this.userChannelModel,
                 collection: this.collection,
 				parameters: {
-					dataFilter: {
-
-                    }
+                    data: _this.parameters.dataFilter,
+                    channel: _this.model.get('codigo_canal')
 				}
 			});
 
-            // view.trigger('getdata', {channel: this.model.get('codigo_canal')});
+            view.trigger('getdata', {channel: this.model.get('codigo_canal')});
         },
 
         /**
@@ -8063,6 +8057,9 @@ app || (app = {});
             e.preventDefault();
             e.stopPropagation();
 
+            var _this = this,
+                collection = this.model.collection;
+
             this.acceptConfirm = new app.ConfirmWindow({
                 model: this.model,
                 parameters: {
@@ -8077,8 +8074,10 @@ app || (app = {});
                             });
 
                             window.Misc.removeSpinner({
-                                'wrap': this.$el
+                                'wrap': _this.$el.parents(),
+                                'direct': false
                             });
+                            collection.remove(_this.model);
                         }
                     }
                 }
@@ -8148,7 +8147,7 @@ app || (app = {});
 					collection: _this.collection,
 					parameters: {
 						'nameForm': this.$formFilter,
-						'data': _this.parameters.dataFilter
+						'data': _.extend(_this.parameters.dataFilter, _this.parameters.data)
 					}
 				});
 
@@ -8157,43 +8156,27 @@ app || (app = {});
 			}.bind(this));
 
             // set block filter
-            // this.$blockFiltersMenu.each(function(index, el) {
-            //     var blockFilterMenu = new app.FilterData({
-            //         el: el,
-            //         collection: _this.collection,
-            //         parameters: {
-            //             'nameForm': _this.$formFilter,
-            //             'callBackFilter': function (newDataFilter) {
-            //                 newDataFilter.channel = newDataFilter.codigo_canal;
-            //                 // navigate to route
-            //                 app.AppRouter.navigate(
-            //                     Route.route('comunidad.canal.edit', _.omit(newDataFilter, function (value, key) {
-            //                         console.log(key+' - '+value);
-            //                         // return key === 'codigo_canal';
-            //                     })),
-            //                     {trigger: false, replace: true}
-            //                 );
-            //                 _this.getData(newDataFilter, true);
-            //             },
-            //             'dataFilter': _.extend({}, _this.parameters.dataFilter)
-            //         }
-            //     });
-            // });
-
-            this.usersChannelList = new(Backbone.Collection.extend({
-                url : window.Misc.urlFull( Route.route('comunidad.canal.usuario.index')),
-                model: Backbone.Model.extend({ idAttribute: 'codigo_canal_usuario', urlRoot: window.Misc.urlFull( Route.route('comunidad.canal.usuario.index')) })
-            }) );
+            this.$blockFiltersMenu.each(function(index, el) {
+                var blockFilterMenu = new app.FilterData({
+                    el: el,
+                    collection: _this.collection,
+                    parameters: {
+                        'nameForm': _this.$formFilter,
+                        'callBackFilter': function (newDataFilter) {
+                            _this.getData(_.extend(newDataFilter, _this.parameters.data ? { channel: _this.parameters.channel } : _this.parameters.data ), true);
+                        },
+                        'dataFilter': _.extend({
+                            channel: _this.parameters.channel
+                        }, _this.parameters.dataFilter)
+                    }
+                });
+            });
 
             // Events Listeners
 			this.listenTo( this.collection, 'add', this.addOne );
             this.listenTo( this.collection, 'reset', this.addAll );
 			this.listenTo( this.collection, 'request', this.loadSpinner);
 			this.listenTo( this.collection, 'sync', this.responseServer);
-            this.listenTo( this.usersChannelList, 'add', this.addOne );
-            this.listenTo( this.usersChannelList, 'reset', this.addAll );
-            this.listenTo( this.usersChannelList, 'request', this.loadSpinner );
-            this.listenTo( this.usersChannelList, 'change', this.responseServer );
             this.on('getdata', this.getData);
         },
 
@@ -8269,7 +8252,7 @@ app || (app = {});
 		*/
 		addAll: function () {
 
-            if(!this.collection.length && !this.usersChannelList.length) {
+            if(!this.collection.length) {
                 this.$noResults.show();
             }else {
                 this.$noResults.hide();
@@ -8316,9 +8299,11 @@ app || (app = {});
             var _this = this,
                 data = window.Misc.formToJson( e.target );
 
+            window.Misc.setSpinner( this.$el );
+
             _.extend(data, this.parameters.dataFilter);
 
-            this.usersChannelList.create(data, {wait: true, reset: true,
+            this.collection.create(data, {wait: true, reset: true,
                 success: function(model, resp, opts){
 
                 window.Misc.removeSpinner({
@@ -20856,9 +20841,9 @@ app || (app = {});
             'rol(/)' : 'getRoleMain',
             'rol/create': 'getRoleCreate',
             'rol/:rol/edit': 'getRoleEdit',
-            'comunidad/canal(/)' : 'getCanalMain',
+            'comunidad/canal(/)' : 'getChannelMain',
             'comunidad/canal/create': 'getChannelCreate',
-            'comunidad/canal/:canal/edit': 'getChannelEdit',
+            'comunidad/canal/:canal/edit(?*queryString)': 'getChannelEdit',
             'comunidad/categoria(/)' : 'getCategoryMain',
             'comunidad/categoria/create': 'getCategoryCreate',
             'comunidad/categoria/:categoria/edit': 'getCategoryEdit',
@@ -21156,9 +21141,10 @@ app || (app = {});
             }
 
             this.articleListView = new app.ArticleListView( {
-                collection:this.articleList,
+                collection: this.articleList,
                 parameters: parameters
             } );
+
             this.articleListView.render();
 
             // Render list program
@@ -21501,7 +21487,7 @@ app || (app = {});
         /**
         * get Channel
         */
-        getCanalMain: function(){
+        getChannelMain: function(){
 
             if ( this.channelListView instanceof Backbone.View ){
                 this.channelListView.stopListening();
@@ -21534,7 +21520,13 @@ app || (app = {});
         /**
         * Channel edit
         */
-        getChannelEdit: function(channel){
+        getChannelEdit: function(channel, queryString){
+            var queries = this.parseQueryString(queryString);
+
+            var parameters = {
+                dataFilter: queries
+            };
+
             this.channelModel = new app.ChannelModel();
             this.channelModel.set( {'codigo_canal': channel}, {'silent':true} );
 
@@ -21542,12 +21534,8 @@ app || (app = {});
             this.channelCreateEditView = new app.ChannelCreateEditView({
                 model: this.channelModel,
                 collection: this.channelUsersList,
-                parameters: {
-                    codigo_canal: channel
-                }
+                parameters: parameters
             });
-
-            this.channelUsersList.fetch( {data: {channel: channel}, reset: true} );
 
             // Render channel
             this.channelCreateEditView.render();
@@ -21774,7 +21762,7 @@ var app = app || {};
         * Init Backbone Application
         */
         initApp: function () {
-            window.app.AppRouter.start();
+            window.app.AppRouter.start({ pushState: true });
         },
 
         /**

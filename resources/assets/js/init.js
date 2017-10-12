@@ -46,7 +46,7 @@ var app = app || {};
         * Init Backbone Application
         */
         initApp: function () {
-            window.app.AppRouter.start();
+            window.app.AppRouter.start({ pushState: true });
         },
 
         /**

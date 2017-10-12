@@ -47,7 +47,7 @@
 								<label>Estado</label>
 								<select type="text" name="codigo_estado" id="codigo_estado" class="form-control">
 									@foreach($states as $state)
-										<option value="{{ $state->codigo_estado }}">{{ ucfirst(strtolower($state->nombre_estado)) }}</option>
+										<option value="{{ $state->codigo_estado }}" >{{ ucfirst(strtolower($state->nombre_estado)) }}</option>
 									@endforeach
 								</select>
 							</div>

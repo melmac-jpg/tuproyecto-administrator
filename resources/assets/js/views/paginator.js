@@ -46,6 +46,7 @@ app || (app = {});
             // Events Listener
             this.listenTo( this.collection, 'reset', this.render );
             this.listenTo( this.collection, 'pageable:state:change', this.updatedState );
+
             // handler with resize window event
             this.onReasignLen();
             $(window).off('resize load', this.onReasignLen);
@@ -175,7 +176,7 @@ app || (app = {});
 
             this.dataFilter = window.Misc.formToJson( this.$formFilter );
 
-            if(this.dataFilter !== undefined ) {
+            if( this.dataFilter !== undefined ) {
                 this.parameters.dataFilter = this.dataFilter;
             }else{
                 this.parameters.dataFilter = this.parameters.data;
@@ -215,13 +216,14 @@ app || (app = {});
             this.dataFilter = window.Misc.formToJson( this.$formFilter );
 
             if( Object.keys(this.dataFilter).length > 2 && this.dataFilter !== undefined ) {
-                this.parameters.dataFilter = this.dataFilter;
+                this.parameters.dataFilter = _.extend(this.dataFilter, this.parameters.data);
             }else{
                 this.parameters.dataFilter = this.parameters.data;
             }
 
             if(this.collection.state.currentPage > this.collection.state.firstPage){
                 this.collection.getPreviousPage({reset:true, data: this.parameters.dataFilter});
+                this.updatedState();
             }
         },
 
@@ -238,13 +240,14 @@ app || (app = {});
             this.dataFilter = window.Misc.formToJson( this.$formFilter );
 
             if( Object.keys(this.dataFilter).length > 2 && this.dataFilter !== undefined ) {
-                this.parameters.dataFilter = this.dataFilter;
+                this.parameters.dataFilter = _.extend(this.dataFilter, this.parameters.data);
             }else{
                 this.parameters.dataFilter = this.parameters.data;
             }
 
             if(this.collection.state.currentPage < this.collection.state.lastPage){
                 this.collection.getNextPage({reset:true, data: this.parameters.dataFilter});
+                this.updatedState();
             }
         },
 
@@ -260,7 +263,7 @@ app || (app = {});
             this.dataFilter = window.Misc.formToJson( this.$formFilter );
 
             if( Object.keys(this.dataFilter).length > 2 && this.dataFilter !== undefined ) {
-                this.parameters.dataFilter = this.dataFilter;
+                this.parameters.dataFilter = _.extend(this.dataFilter, this.parameters.data);
             }else{
                 this.parameters.dataFilter = this.parameters.data;
             }
@@ -280,7 +283,7 @@ app || (app = {});
                     this.parameters.data,
                     currentPage > firstPage ? {page: (firstPage && currentPage) || currentPage + 1} : delete this.parameters.data.page
                 )),
-                {trigger: false}
+                { trigger: false, replace: true }
             )
         }
     });

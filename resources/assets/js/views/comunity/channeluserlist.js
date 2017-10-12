@@ -56,7 +56,7 @@ app || (app = {});
 					collection: _this.collection,
 					parameters: {
 						'nameForm': this.$formFilter,
-						'data': _this.parameters.dataFilter
+						'data': _.extend(_this.parameters.dataFilter, _this.parameters.data)
 					}
 				});
 
@@ -65,43 +65,27 @@ app || (app = {});
 			}.bind(this));
 
             // set block filter
-            // this.$blockFiltersMenu.each(function(index, el) {
-            //     var blockFilterMenu = new app.FilterData({
-            //         el: el,
-            //         collection: _this.collection,
-            //         parameters: {
-            //             'nameForm': _this.$formFilter,
-            //             'callBackFilter': function (newDataFilter) {
-            //                 newDataFilter.channel = newDataFilter.codigo_canal;
-            //                 // navigate to route
-            //                 app.AppRouter.navigate(
-            //                     Route.route('comunidad.canal.edit', _.omit(newDataFilter, function (value, key) {
-            //                         console.log(key+' - '+value);
-            //                         // return key === 'codigo_canal';
-            //                     })),
-            //                     {trigger: false, replace: true}
-            //                 );
-            //                 _this.getData(newDataFilter, true);
-            //             },
-            //             'dataFilter': _.extend({}, _this.parameters.dataFilter)
-            //         }
-            //     });
-            // });
-
-            this.usersChannelList = new(Backbone.Collection.extend({
-                url : window.Misc.urlFull( Route.route('comunidad.canal.usuario.index')),
-                model: Backbone.Model.extend({ idAttribute: 'codigo_canal_usuario', urlRoot: window.Misc.urlFull( Route.route('comunidad.canal.usuario.index')) })
-            }) );
+            this.$blockFiltersMenu.each(function(index, el) {
+                var blockFilterMenu = new app.FilterData({
+                    el: el,
+                    collection: _this.collection,
+                    parameters: {
+                        'nameForm': _this.$formFilter,
+                        'callBackFilter': function (newDataFilter) {
+                            _this.getData(_.extend(newDataFilter, _this.parameters.data ? { channel: _this.parameters.channel } : _this.parameters.data ), true);
+                        },
+                        'dataFilter': _.extend({
+                            channel: _this.parameters.channel
+                        }, _this.parameters.dataFilter)
+                    }
+                });
+            });
 
             // Events Listeners
 			this.listenTo( this.collection, 'add', this.addOne );
             this.listenTo( this.collection, 'reset', this.addAll );
 			this.listenTo( this.collection, 'request', this.loadSpinner);
 			this.listenTo( this.collection, 'sync', this.responseServer);
-            this.listenTo( this.usersChannelList, 'add', this.addOne );
-            this.listenTo( this.usersChannelList, 'reset', this.addAll );
-            this.listenTo( this.usersChannelList, 'request', this.loadSpinner );
-            this.listenTo( this.usersChannelList, 'change', this.responseServer );
             this.on('getdata', this.getData);
         },
 
@@ -177,7 +161,7 @@ app || (app = {});
 		*/
 		addAll: function () {
 
-            if(!this.collection.length && !this.usersChannelList.length) {
+            if(!this.collection.length) {
                 this.$noResults.show();
             }else {
                 this.$noResults.hide();
@@ -224,9 +208,11 @@ app || (app = {});
             var _this = this,
                 data = window.Misc.formToJson( e.target );
 
+            window.Misc.setSpinner( this.$el );
+
             _.extend(data, this.parameters.dataFilter);
 
-            this.usersChannelList.create(data, {wait: true, reset: true,
+            this.collection.create(data, {wait: true, reset: true,
                 success: function(model, resp, opts){
 
                 window.Misc.removeSpinner({

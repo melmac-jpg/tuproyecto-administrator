@@ -66,7 +66,7 @@ class CanalUsuarioController extends Controller
 			try {
 				$channelUser = new CanalUsuario;
 				$channelUser->codigo_estado = Estado::getState('active');
-				$channelUser->codigo_canal	= $request->codigo_canal;
+				$channelUser->codigo_canal	= $request->channel;
 				$channelUser->codigo_usuario_institucion = $userInstitution->codigo_usuario_institucion;
 				$channelUser->save();
 

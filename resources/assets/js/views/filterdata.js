@@ -184,7 +184,6 @@ app || (app = {});
 				this.parameters.callBackFilter.call(null, this.parameters.dataFilter );
 
 			}else {
-
 				if( Backbone.PageableCollection !== undefined && this.collection instanceof Backbone.PageableCollection ) {
 					this.collection.getFirstPage( {reset:true, data:this.parameters.dataFilter} );
 					return;
