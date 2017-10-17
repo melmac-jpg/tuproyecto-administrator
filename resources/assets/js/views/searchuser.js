@@ -86,7 +86,7 @@ app || (app = {});
                         targets: 0,
                         className: 'text-capitalize',
                         render: function ( data, type, full, row ) {
-                            return '<a href="" title="Ver usuario" style="color:#3FC1A5" class="a-search-tercero-component-table">'+full.nombre_usuario.toLowerCase()+'</a>';
+                            return '<a href="" title="Ver usuario" style="color:#3FC1A5" class="a-search-tercero-component-table">'+full.nombre_usuario+'</a>';
                         }
                     }
                 ],

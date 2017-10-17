@@ -6341,7 +6341,7 @@ app || (app = {});
                         targets: 0,
                         className: 'text-capitalize',
                         render: function ( data, type, full, row ) {
-                            return '<a href="" title="Ver usuario" style="color:#3FC1A5" class="a-search-tercero-component-table">'+full.nombre_usuario.toLowerCase()+'</a>';
+                            return '<a href="" title="Ver usuario" style="color:#3FC1A5" class="a-search-tercero-component-table">'+full.nombre_usuario+'</a>';
                         }
                     }
                 ],
@@ -7766,7 +7766,7 @@ app || (app = {});
             if( resp.success !== undefined ) {
                 if( resp.success ){
                     window.Misc.showAlertBox(this.configAlert);
-                    app.AppRouter.navigate( Route.route('comunidad.canal.edit',{canal: this.model.get('codigo_canal')}) );
+                    window.Misc.redirect( app.AppRouter.navigate( Route.route('comunidad.canal.edit',{canal: this.model.get('codigo_canal') }) ) );
                 }else {
                     window.Misc.showAlertBox(this.configAlert);
                 }
