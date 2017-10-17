@@ -1,4 +1,4 @@
-{{-- views/channel/index.blade.php --}}
+{{-- views/comunity/channel/index.blade.php --}}
 @extends('comunity.channel.channel')
 
 @section('channel.content')

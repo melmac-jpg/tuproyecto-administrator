@@ -15,6 +15,7 @@
     "jQuery.dotdotdot": "^1.8.3",
     "nestable": "*",
     "flexboxgrid": "^6.3.2",
-    "multiselect": "^0.9.12"
+    "multiselect": "^0.9.12",
+    "font-awesome": "Font-Awesome#^4.7.0"
   }
 }

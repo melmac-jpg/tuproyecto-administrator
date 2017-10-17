@@ -47,6 +47,7 @@ app || (app = {});
             'comunidad/categoria(/)' : 'getCategoryMain',
             'comunidad/categoria/create': 'getCategoryCreate',
             'comunidad/categoria/:categoria/edit': 'getCategoryEdit',
+            'mentoria(/)' : 'getMentorMain',
             'formulario(/)' : 'getFormMain',
             'formulario/create': 'getFormCreate',
             'formulario/:formulario/edit': 'getFormEdit',
@@ -791,6 +792,21 @@ app || (app = {});
 
             // Render category
             this.categoryCreateEditView.render();
+        },
+
+        /**
+        * get Form
+        */
+        getMentorMain: function(){
+            if ( this.mentorListView instanceof Backbone.View ){
+                this.mentorListView.stopListening();
+                this.mentorListView.undelegateEvents();
+            }
+
+            this.mentorListView = new app.MentorListView();
+
+            // Render list role
+            this.mentorListView.render();
         },
 
         /**

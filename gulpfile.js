@@ -13,6 +13,7 @@ var elixir = require('laravel-elixir'),
  */
 
 var paths = {
+	'libs': './resources/assets/libs/',
 	'bootstrap': './resources/assets/libs/bootstrap-sass/assets/',
 	'gentelella': './resources/assets/libs/gentelella/',
 	'modules': './node_modules/'
@@ -23,6 +24,7 @@ elixir(function(mix) {
 		// ------------
 		mix.sass("app.scss", 'public/css/', {
 			includePaths: [
+				paths.libs,
 				paths.bootstrap + 'stylesheets/',
 				paths.gentelella + 'src/scss/',
 				paths.gentelella + 'vendors/'
@@ -159,7 +161,7 @@ elixir(function(mix) {
 
 		// Copy files
 		// ----------
-		mix.copy(paths.gentelella + 'vendors/fontawesome/fonts', 'public/build/css/fonts');
+		mix.copy( 'resources/assets/libs/font-awesome/fonts', 'public/build/css/fonts');
 		mix.copy(paths.gentelella + 'vendors/iCheck/skins/flat/green**.png', 'public/build/css');
 		mix.copy(paths.gentelella + 'vendors/mjolnic-bootstrap-colorpicker/dist/img/bootstrap-colorpicker/saturation.png', 'public/build/img/bootstrap-colorpicker/saturation.png');
 		mix.copy(paths.gentelella + 'vendors/mjolnic-bootstrap-colorpicker/dist/img/bootstrap-colorpicker/hue.png', 'public/build/img/bootstrap-colorpicker/hue.png');
