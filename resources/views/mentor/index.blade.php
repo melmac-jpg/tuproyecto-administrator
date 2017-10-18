@@ -20,8 +20,8 @@
 												<div class="controls">
 													<label>Correo electrónico mentor</label>
 													<div class="input-prepend input-group">
-														<span class="add-on input-group-addon tp_input-group-addon" data-title="Buscador de usuarios" data-field="correo_electronico_filter_data"><i class="fa fa-search"></i></span>
-														<input type="email" name="correo_electronico" id="correo_electronico_mentor_filter_data" class="form-control correo_electronico_user" data-name="nombre_mentor_filter_data"/>
+														<span class="add-on input-group-addon tp_input-group-addon" data-title="Buscador de usuarios" data-field="correo_electronico_mentor_filter_data"><i class="fa fa-search"></i></span>
+														<input type="email" name="correo_electronico" id="correo_electronico_mentor_filter_data" class="form-control correo_electronico_user" data-name="nombre_mentor_filter_data" data-role="mentor"/>
 													</div>
 												</div>
 											</div>
@@ -41,7 +41,7 @@
 												<div class="controls">
 													<label>Correo electrónico emprendedor</label>
 													<div class="input-prepend input-group">
-														<span class="add-on input-group-addon tp_input-group-addon" data-title="Buscador de usuarios" data-field="correo_electronico_filter_data"><i class="fa fa-search"></i></span>
+														<span class="add-on input-group-addon tp_input-group-addon" data-title="Buscador de usuarios" data-field="correo_electronico_emprendedor_filter_data"><i class="fa fa-search"></i></span>
 														<input type="email" name="correo_electronico" id="correo_electronico_emprendedor_filter_data" class="form-control correo_electronico_user" data-name="nombre_emprendedor_filter_data"/>
 													</div>
 												</div>

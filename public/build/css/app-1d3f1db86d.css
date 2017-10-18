@@ -12634,6 +12634,16 @@ ul.msg_list li {
 .tp_align-btn {
   padding-top: 25px; }
 
+.profile_details .profile_view {
+  width: 100%; }
+
+.tp_content-image-profile {
+  width: 255px;
+  max-width: 183px; }
+  @media (min-width: 320px) and (max-width: 1200px) {
+    .tp_content-image-profile {
+      width: 100px; } }
+
 .wall-post-box, .comment-post-box {
   position: relative;
   background-color: #FFFFFF;

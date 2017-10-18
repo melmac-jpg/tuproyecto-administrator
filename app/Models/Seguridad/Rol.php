@@ -36,6 +36,9 @@ class Rol extends EntrustRole
     	switch ($role) :
 		    case 'superadmin': return 1;
 		    case 'admin': return 2;
+			case 'user': return 3;
+			case 'mentor': return 7;
+			case 'seller': return 14;
 			default: return 'Not role identified';
 		endswitch;
     }
@@ -57,7 +60,6 @@ class Rol extends EntrustRole
 				->where('rol_institucion.codigo_estado', '=', Estado::getState('active'));
 		});
 		$query->where('rol.id', '<>', self::getRol('superadmin'));
-
 		$query->where('rol.id', $id);
 		return $query->first();
 	}

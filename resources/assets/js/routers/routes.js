@@ -48,6 +48,7 @@ app || (app = {});
             'comunidad/categoria/create': 'getCategoryCreate',
             'comunidad/categoria/:categoria/edit': 'getCategoryEdit',
             'mentoria(/)' : 'getMentorMain',
+            'mentoria/:mentoria': 'getMentor',
             'formulario(/)' : 'getFormMain',
             'formulario/create': 'getFormCreate',
             'formulario/:formulario/edit': 'getFormEdit',
@@ -798,6 +799,7 @@ app || (app = {});
         * get Form
         */
         getMentorMain: function(){
+
             if ( this.mentorListView instanceof Backbone.View ){
                 this.mentorListView.stopListening();
                 this.mentorListView.undelegateEvents();
@@ -805,8 +807,23 @@ app || (app = {});
 
             this.mentorListView = new app.MentorListView();
 
-            // Render list role
+            // Render list mentoring
             this.mentorListView.render();
+        },
+
+        /**
+        * show view in DetailMentor
+        * @param String show
+        */
+        getMentor: function (mentor) {
+
+            this.mentorDetailView = new app.MentorDetailView({
+                parameters: {
+                    codigo_asesoria: mentor
+                }
+            });
+
+            this.mentorDetailView.render();
         },
 
         /**

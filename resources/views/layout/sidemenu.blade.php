@@ -69,21 +69,7 @@
 					</ul>
 				</li>
 				<li>
-					<a><i class="fa fa-file-text-o"></i>Reportes <span class="fa fa-chevron-down"></span> </a>
-					<ul class="nav child_menu">
-						<li>
-							<a href="{{ route('reportes.monitoreo12.index') }}">Monitoreo reto 1.2</a>
-						</li>
-						<li>
-							<a href="{{ route('reportes.monitoreo.index') }}">Reporte único</a>
-						</li>
-						<li>
-							<a href="{{ route('reportes.seguimiento.index') }}">Seguimiento convocatoria</a>
-						</li>
-						<li>
-							<a href="{{ route('reportes.votos.index') }}">Votos</a>
-						</li>
-					</ul>
+					<a href="{{ route('mentoria.index') }}"><i class="fa fa-handshake-o"></i>Mentorías</a>
 				</li>
 				<li>
 					<a href="{{ route('contenido.index') }}"><i class="fa fa-newspaper-o"></i>Contenido</a>
@@ -103,10 +89,24 @@
 					</ul>
 				</li>
 				<li>
-					<a href="{{ route('mentoria.index') }}"><i class="fa fa-handshake-o"></i>Mentorías</a>
+					<a href="{{ route('formulario.index') }}"><i class="fa fa-list-alt"></i>Formularios</a>
 				</li>
 				<li>
-					<a href="{{ route('formulario.index') }}"><i class="fa fa-list-alt"></i>Formularios</a>
+					<a><i class="fa fa-file-text-o"></i>Reportes <span class="fa fa-chevron-down"></span> </a>
+					<ul class="nav child_menu">
+						<li>
+							<a href="{{ route('reportes.monitoreo12.index') }}">Monitoreo reto 1.2</a>
+						</li>
+						<li>
+							<a href="{{ route('reportes.monitoreo.index') }}">Reporte único</a>
+						</li>
+						<li>
+							<a href="{{ route('reportes.seguimiento.index') }}">Seguimiento convocatoria</a>
+						</li>
+						<li>
+							<a href="{{ route('reportes.votos.index') }}">Votos</a>
+						</li>
+					</ul>
 				</li>
 			</ul>
 		</div>
