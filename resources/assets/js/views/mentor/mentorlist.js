@@ -26,7 +26,7 @@ app || (app = {});
          * Constructor Method
          */
         initialize : function(opts) {
-            // this.mentorModel = new app.ChannelModel();
+            //
         },
 
         /*
@@ -70,7 +70,7 @@ app || (app = {});
                     },
                 },
                 columns: [
-                    { data: 'descripcion_asesoria', name: 'descripcion_asesoria'       },
+                    { data: 'descripcion_asesoria', name: 'descripcion_asesoria' },
                     { data: 'nombre_mentor',        name: 'nombre_mentor' },
                     { data: 'nombre_emprendedor',   name: 'nombre_emprendedor' },
                     { data: 'fecha_asesoria',       name: 'fecha_asesoria' },

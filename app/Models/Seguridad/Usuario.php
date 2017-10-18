@@ -101,7 +101,7 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 
 	public static function getUserAll()
 	{
-		$query =  Usuario::query();
+		$query = Usuario::query();
 		$query->select(
 			'usuario.codigo_usuario', DB::raw('lower(usuario.correo_electronico) as correo_electronico'), 'telefono_usuario', 'direccion_usuario', 'movil_usuario',
 			'usuario.nickname_usuario', 'persona.genero_persona',
@@ -139,6 +139,15 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 
 		if(Input::has('nickname_usuario')) {
 			$query->whereRaw("usuario.nickname_usuario ilike '%".trim(Input::get('nickname_usuario'))."%'");
+		}
+
+		// Filter Role
+		if(Input::has('role')) {
+			$query->join('seguridad.rol_usuario as mentor', function($join) {
+				$join->on('mentor.codigo_institucion', '=', 'usuario_institucion.codigo_institucion')
+					->on('mentor.user_id', '=', 'usuario_institucion.codigo_usuario')
+					->where('mentor.role_id', '=', Rol::getRol(Input::get('role')) );
+	        });
 		}
 
 		$query->where('usuario.tipo_usuario', '=',  self::typeUser('person'));

@@ -66,7 +66,9 @@ class AsesoriaController extends Controller
 			abort(404);
 		}
 
-        return view('mentor.detail', compact('mentor'));
+		$attached = $mentor->attachedAdvice()->get();
+
+        return view('mentor.detail', compact('mentor', 'attached'));
     }
 
     /**

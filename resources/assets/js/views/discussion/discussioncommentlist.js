@@ -16,10 +16,10 @@ app || (app = {});
         events: {
         },
         parameters: {
-           dataFilter: {
-            codigo_discucion: '',
-            unique_view: false
-           }
+            dataFilter: {
+                codigo_discucion: '',
+                unique_view: false
+            }
         },
 
         /**

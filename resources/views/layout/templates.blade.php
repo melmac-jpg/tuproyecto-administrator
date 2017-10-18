@@ -98,7 +98,7 @@
         <li>
             <a>
                 <span class="image">
-                    <img src="<%- imagen_usuario  %>" alt="img" />
+                    <img src="<%- imagen_usuario  %>" onerror="imageDefault(this, '{{ config('tuproyecto.avatar_image') }}')" alt="img" />
                 </span>
                 <span>
                     <span><strong><%- nombre_usuario %></strong></span>
@@ -119,12 +119,15 @@
         @if( Auth::check() )
             <div class="user-comment discussion-user-comment">
                 <ul class="post-user-card messages-discussion">
+                    <% if(!readonly) { %>
+						<li>
+	                        <a class="post-avatar">
+	                            <img src="{{ Auth::user()->imagen_usuario ? Auth::user()->imagen_usuario :  Config::get('tuproyecto.avatar_image') }}" alt="{{ Auth::user()->nickname_usuario }}" alt="img" class="img-rounded" />
+	                        </a>
+	                    </li>
+					<% } %>
                     <li>
-                        <a class="post-avatar">
-                            <img src="{{{ Auth::user()->imagen_usuario ? Auth::user()->imagen_usuario :  Config::get('tuproyecto.avatar_image') }}}" alt="{{{ Auth::user()->nickname_usuario }}}" alt="img" class="img-rounded" />
-                        </a>
-                    </li>
-                    <li>
+						<% if(!readonly) { %>
                         <div class="comment-post-field textarea-post-discussion">
                             {!! Form::open( array('action' => null, 'data-abide' => '', 'class' => 'form-comment-discussion') ) !!}
                                 <div class="row">
@@ -138,7 +141,7 @@
                                 </div>
                             {!! Form::close() !!}
                         </div>
-
+						<% } %>
                         <section class="comments-discussion-list hidesoft">
                             {{-- Render user commnet--}}
                         </section>

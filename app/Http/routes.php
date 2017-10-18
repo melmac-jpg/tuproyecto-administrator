@@ -73,6 +73,10 @@ Route::group(['middleware' => 'auth'], function()
 	/*
 	| Prefix mentoria
 	*/
+	Route::group(['prefix' => 'mentoria'], function()
+	{
+		Route::resource('discusion', 'DiscusionMentoriaController', ['only' => ['index']]);
+	});
 	Route::resource('mentoria', 'AsesoriaController', ['only' => ['index', 'show']]);
 
 	/*

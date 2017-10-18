@@ -17,6 +17,7 @@ app || (app = {});
             //
         },
         parameters: {
+            readonly: false,
         	formDiscussion: '',
         	postsWrap: '#discussion-posts-wrap',
             dataFilter: {}
@@ -103,10 +104,11 @@ app || (app = {});
         * @param Object discussionModel Model instance
         */
         addOne: function (discussionModel) {
+
             var view = new app.DiscussionItemView({
                 model: discussionModel,
                 parameters: {
-                	//
+                    readonly: this.parameters.readonly
                 }
             });
 

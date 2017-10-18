@@ -20,7 +20,7 @@ app || (app = {});
             'click .show-comment-field': 'onShowField'
         },
         parameters: {
-            //
+            readonly: false
         },
 
         /**
@@ -62,6 +62,8 @@ app || (app = {});
                 return this;
 
             var attributes = this.model.toJSON();
+            attributes.readonly = this.parameters.readonly;
+
             this.$el.html( this.template(attributes) )
 
             this.$formComment = this.$('.form-comment-discussion');
@@ -101,9 +103,7 @@ app || (app = {});
         * Show comments
         */
         showField: function () {
-
             this.$el.find('.discussion-comments-box').slideToggle(100);
-
             if( !this.collectionComments.length ){
                 this.viewComments.render();
                 this.viewComments.trigger('getdata');

@@ -55,6 +55,7 @@ app || (app = {});
             this.$userListSearchTable = this.$('#user-list-search-table');
 			this.$inputContent = this.$("#"+$(e.currentTarget).attr("data-field"));
             this.$inputName = this.$("#"+this.$inputContent.attr("data-name"));
+            this.role = this.$inputContent.attr("data-role");
 
             this.userListSearchTable = this.$userListSearchTable.DataTable({
                 dom:"<'row'<'col-sm-5'i><'col-sm-7'p>>" +
@@ -70,6 +71,7 @@ app || (app = {});
                         data.nickname_usuario   = _this.$searchNickname.val();
                         data.correo_electronico = _this.$searchEmail.val();
                         data.nombre_ciudad      = _this.$searchCity.val();
+                        data.role = _this.role;
                     }
                 },
                 columns: [
@@ -122,7 +124,7 @@ app || (app = {});
             this.$searchNombre.val('');
             this.$searchEmail.val('');
             this.$searchNickname.val('');
-            this.$searchCity.val('');
+            this.$searchCity.select2('val', '');
 
             this.userListSearchTable.ajax.reload();
 		},

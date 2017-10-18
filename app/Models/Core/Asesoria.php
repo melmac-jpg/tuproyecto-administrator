@@ -93,4 +93,9 @@ class Asesoria extends Model
 			return $query->first();
 		}
 	}
+
+	public function attachedAdvice()
+	{
+		return $this->belongsToMany('App\Models\Core\Adjunto', 'core.adjunto_asesoria', 'codigo_asesoria', 'codigo_adjunto');
+	}
 }
