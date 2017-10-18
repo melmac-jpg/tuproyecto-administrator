@@ -12637,12 +12637,20 @@ ul.msg_list li {
 .profile_details .profile_view {
   width: 100%; }
 
+@media (min-width: 320px) and (max-width: 1200px) {
+  .tp_list-unstyled {
+    font-size: 10px !important; } }
+
 .tp_content-image-profile {
   width: 255px;
-  max-width: 183px; }
+  max-width: 183px;
+  float: right; }
   @media (min-width: 320px) and (max-width: 1200px) {
     .tp_content-image-profile {
-      width: 100px; } }
+      width: 30%; } }
+  @media (min-width: 1201px) and (max-width: 1440px) {
+    .tp_content-image-profile {
+      width: 30%; } }
 
 .wall-post-box, .comment-post-box {
   position: relative;

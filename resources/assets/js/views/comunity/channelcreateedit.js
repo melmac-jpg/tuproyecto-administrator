@@ -56,6 +56,7 @@ app || (app = {});
             this.userChannelModel = new app.UserChannelModel();
 
             var view = new app.ChannelUserListView({
+                el: this.$('.tp_x_content'),
 				model: this.userChannelModel,
                 collection: this.collection,
 				parameters: {
