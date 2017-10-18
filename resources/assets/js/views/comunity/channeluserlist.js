@@ -86,7 +86,9 @@ app || (app = {});
             this.listenTo( this.collection, 'reset', this.addAll );
 			this.listenTo( this.collection, 'request', this.loadSpinner);
 			this.listenTo( this.collection, 'sync', this.responseServer);
-            this.on('getdata', this.getData);
+            if(!_.isUndefined(this.parameters.channel)){
+                this.on('getdata', this.getData);
+            }
         },
 
         render: function () {

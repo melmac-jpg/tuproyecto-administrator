@@ -103,6 +103,9 @@
 					</ul>
 				</li>
 				<li>
+					<a href="{{ route('mentoria.index') }}"><i class="fa fa-handshake-o"></i>Mentorías</a>
+				</li>
+				<li>
 					<a href="{{ route('formulario.index') }}"><i class="fa fa-list-alt"></i>Formularios</a>
 				</li>
 			</ul>
