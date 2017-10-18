@@ -24,7 +24,7 @@
 		                              		<h4 class="brief"><i>Mentor</i></h4>
 		                              		<div class="left col-md-7 col-sm-6 col-xs-7">
 		                                		<h2>{{ $mentor->nombre_mentor }}</h2>
-				                                <ul class="list-unstyled">
+				                                <ul class="list-unstyled tp_list-unstyled">
 				                                  	<li><i class="fa fa-at"></i> {{ $mentor->correo_electronico_mentor }}</li>
 				                                  	<li><i class="fa fa-user"></i> {{ $mentor->nickname_mentor }}</li>
 				                                </ul>
@@ -41,7 +41,7 @@
 											<h4 class="brief"><i>Emprendedor</i></h4>
 											<div class="left col-md-7 col-sm-6 col-xs-7">
 												<h2>{{ $mentor->nombre_emprendedor }}</h2>
-												<ul class="list-unstyled">
+												<ul class="list-unstyled tp_list-unstyled">
 													<li><i class="fa fa-at"></i> {{ $mentor->correo_electronico_emprendedor }}</li>
 													<li><i class="fa fa-user"></i> {{ $mentor->nickname_emprendedor }}</li>
 												</ul>
@@ -56,7 +56,6 @@
 							<div class="row">
 								<div class="col-md-6 col-sm-6 col-xs-12">
 									<div class="x_panel">
-										<h3 class="brief"><i><strong>Emprendimiento:</strong></i></h3>
 										<p class="text-justify">
 											{{ $mentor->descripcion_asesoria }}
 										</p>
@@ -75,7 +74,6 @@
 								<div class="col-md-6 col-sm-6 col-xs-12">
 									<div id="wrapper-sale-agreement-discussion" class="panel panel-default" data-validate="true">
 										<div class="panel-body">
-											<h3 class="brief"><i> <strong>Discusiones:</strong></i></h3>
 											@include('public.noresults', ['message' => 'No hay comentarios'])
 											<section id="discussion-posts-wrap" class="">
 												{{-- Render Tasks template --}}

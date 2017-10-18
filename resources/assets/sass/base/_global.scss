@@ -313,11 +313,23 @@ ul.msg_list li {
 		width: 100%;
 	}
 }
+
+.tp_list-unstyled {
+	@media #{$screen-all-only}{
+		font-size: 10px !important;
+	}
+}
+
 .tp_content-image-profile {
 	width: 255px;
 	max-width: 183px;
+	float: right;
 
 	@media #{$screen-all-only} {
-		width: 100px
+		width: 30%;
+	}
+	//
+	@media #{$screen-xlg-only}{
+		width: 30%;
 	}
 }

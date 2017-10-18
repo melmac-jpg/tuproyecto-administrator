@@ -10,7 +10,6 @@ app || (app = {});
 (function ($, window, document, undefined) {
 
     app.ChannelUserListView = Backbone.View.extend({
-        el: '#channel-content',
         templateResultCount: _.template( ($('#browse-result-count-tpl').html() || '') ),
         templateUsersSearch: _.template( ($('#search-users-toggle-tpl').html() || '') ),
         events: {

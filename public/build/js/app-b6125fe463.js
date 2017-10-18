@@ -7854,6 +7854,7 @@ app || (app = {});
             this.userChannelModel = new app.UserChannelModel();
 
             var view = new app.ChannelUserListView({
+                el: this.$('.tp_x_content'),
 				model: this.userChannelModel,
                 collection: this.collection,
 				parameters: {
@@ -8245,7 +8246,6 @@ app || (app = {});
 (function ($, window, document, undefined) {
 
     app.ChannelUserListView = Backbone.View.extend({
-        el: '#channel-content',
         templateResultCount: _.template( ($('#browse-result-count-tpl').html() || '') ),
         templateUsersSearch: _.template( ($('#search-users-toggle-tpl').html() || '') ),
         events: {

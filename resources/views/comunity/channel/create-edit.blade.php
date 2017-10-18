@@ -13,7 +13,7 @@
 				</ul>
 				<div class="clearfix"></div>
 			</div>
-			<div class="x_content">
+			<div class="x_content tp_x_content">
 				<div class="well">
 					{!! Form::open(array('route' => null, 'id' => 'form-channel', 'class' =>'form-horizontal', 'data-parsley-validate'=>'')) !!}
 						<div class="row">
