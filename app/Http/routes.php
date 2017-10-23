@@ -140,6 +140,11 @@ Route::group(['middleware' => 'auth'], function()
 	Route::resource('contenido', 'ContenidoController', ['except' => ['destroy']]);
 
 	/*
+	| Prefix contenido canal
+	*/
+	Route::resource('contenidocanal', 'ContenidoCanalController', ['only' => ['index', 'store', 'destroy']]);
+
+	/*
 	| Prefix file
 	*/
 	Route::group(['prefix' => 'file'], function()

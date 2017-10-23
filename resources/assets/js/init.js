@@ -544,12 +544,14 @@ var app = app || {};
                         toUrl = $('.my-select').data('add-url');
                         sendData.data_id = $('.my-select').data('id');
                         sendData.option_id = values[0];
+                        sendData.data_param = $('.my-select').data('param');
                         setPostXhr(toUrl, sendData);
                     },
                     afterDeselect: function(values){
                         toUrl = $('.my-select').data('remove-url');
                         sendData.data_id = $('.my-select').data('id');
                         sendData.option_id = values[0];
+                        sendData.data_param = $('.my-select').data('param');
                         method = 'DELETE';
                         setPostXhr(toUrl, sendData, method);
                     }
@@ -560,12 +562,14 @@ var app = app || {};
                         toUrl = $('.my-select').data('add-url');
                         sendData.data_id = $('.my-select').data('id');
                         sendData.option_id = values;
+                        sendData.data_param = $('.my-select').data('param');
                         setPostXhr(toUrl, sendData);
                     },
                     afterDeselect: function(values){
                         toUrl = $('.my-select').data('remove-url');
                         sendData.data_id = $('.my-select').data('id');
                         sendData.option_id = values;
+                        sendData.data_param = $('.my-select').data('param');
                         method = 'DELETE';
                         setPostXhr(toUrl, sendData, method);
                     }

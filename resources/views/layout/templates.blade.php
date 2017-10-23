@@ -276,3 +276,12 @@
 		</dialog>
 	</div>
 </script>
+
+{{-- Template for channel content --}}
+<script type="text/template" id="multiselect-channel-content-tpl">
+	<select multiple="multiple" class="keepOrder my-select" id="my-select" name="my-select[]" data-add-url="<%- window.Misc.urlFull(Route.route('contenidocanal.index'))%>" data-remove-url="<%- window.Misc.urlFull(Route.route('contenidocanal.destroy'))%>" data-id="<%- id_contenido %>" data-param="<%- tipo_contenido %>">
+		<% _.each(channels, function (option) { %>
+			<option value="<%- option.codigo_canal %>" <%- option.comparator ? 'selected' : '' %> ><%- option.nombre_canal %></option>
+		<% }); %>
+	</select>
+</script>
