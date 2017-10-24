@@ -18,8 +18,8 @@
 </div><!-- /.modal -->
 
 {{-- Modal base form --}}
-<div id="modal-form" class="modal fade" tabindex="-1" role="dialog" data-backdrop="static">
-	<div class="modal-dialog  modal-lg">
+<div id="modal-form" class="modal fade" role="dialog" data-backdrop="static">
+	<div class="modal-dialog modal-lg">
 		<div class="modal-content">
 			{!! Form::open(array('route' => null,'id' => 'form-modal-all', 'class' =>'form-horizontal', 'data-parsley-validate'=>'')) !!}
 			<div class="modal-header">
@@ -33,6 +33,23 @@
 			<div class="modal-footer">
 				<button type="button" class="btn btn-default cancel-action" data-dismiss="modal">Cancelar</button>
 				<button type="submit" class="btn btn-success confirm-action">Enviar</button>
+			</div>
+		{!! Form::close() !!}
+		</div><!-- /.modal-content -->
+	</div><!-- /.modal-dialog -->
+</div><!-- /.modal -->
+
+{{-- Modal base search --}}
+<div id="modal-form-search" class="modal fade" role="dialog" data-backdrop="static">
+	<div class="modal-dialog modal-lg">
+		<div class="modal-content">
+			{!! Form::open(array('route' => null,'id' => 'form-modal-all', 'class' =>'form-horizontal', 'data-parsley-validate'=>'')) !!}
+			<div class="modal-header">
+				<button type="button" class="close cancel-action" data-dismiss="modal"><span aria-hidden="true">×</span></button>
+				<h4 class="inner-title-modal modal-title">Buscador de usuarios</h4>
+			</div>
+			<div class="modal-body content-modal">
+				{{-- Render Template js --}}
 			</div>
 		{!! Form::close() !!}
 		</div><!-- /.modal-content -->

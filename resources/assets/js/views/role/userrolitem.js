@@ -11,6 +11,7 @@ app || (app = {});
 
     app.UserRolItemView = Backbone.View.extend({
         tagName: 'li',
+        className: 'tp_list-content',
         template: _.template( ($('#user-role-list-tpl').html() || '') ),
         events: {
             // 'submit #form-add-themes-course' : 'onAddTheme',

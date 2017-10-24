@@ -127,11 +127,11 @@ class UsuarioController extends Controller
                             $lastname = $person->primer_apellido_persona;
                         }
 
-                        return response()->json(['success' => true, 'labelname' => $user->nombre_usuario, 'labellastname' => $lastname, 'codigo_usuario' => $user->codigo_usuario]);
+                        return response()->json(['success' => true, 'labelname' => $user->nombre_usuario, 'labellastname' => $lastname, 'codigo_usuario' => $user->codigo_usuario, 'correo_electronico' => $user->correo_electronico]);
                     }
-                    return response()->json(['success' => false]);
+                    return response()->json(['success' => false, 'errors' => 'El correo ingresado no es válido']);
                 }
-                return response()->json(['success' => false, 'errors' => 'email no valido']);
+                return response()->json(['success' => false, 'errors' => 'email no válido']);
             }catch(\Exception $e){
                 Log::error($e->getMessage());
                 return response()->json(['success' => false, 'errors' => 'Ocurrio un error ']);

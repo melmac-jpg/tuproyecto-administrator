@@ -17,6 +17,7 @@
 }
 
 table {
+  width: 100% !important;
   td {
     a {
       color: $secondary-color;
@@ -212,7 +213,7 @@ table {
 	}
 }
 
-ul[class*=browse-list-] {
+ul[class*=browse-list-] li {
 	:hover {
 		.hover-list{
 			color: $secondary-color !important;
@@ -221,12 +222,56 @@ ul[class*=browse-list-] {
 	}
 }
 
+.danger {
+  color: $danger-btn;
+  background-color: $white;
+  border-color: #d43f3a;
+}
+.danger:hover {
+  color: $white;
+  background-color: $danger-btn;
+}
+
+.tp_danger-button {
+	position: absolute;
+  right: 30px;
+  margin-top: 32px;
+	@media #{$screen-xs-only} {
+		margin-top: 0;
+	  right: 14px;
+	}
+}
+
+.tp_list-content {
+	padding: 4px !important;
+
+	a {
+    width: 440px;
+  }
+}
+
 .tp_article-list {
 	position: absolute;
 	right: 0px;
 	bottom: 0px;
 	text-align: right;
 	padding: 0px 10px 10px
+}
+
+ul.msg_list li {
+	margin: 6px 0 0 !important;
+	padding: 5px !important;
+  width: 100% !important;
+
+  a {
+    width: 60%;
+  }
+
+	a .image img {
+		width: 13%;
+    min-width: 55px;
+    max-width: 55px;
+	}
 }
 
 .modal {
@@ -244,4 +289,47 @@ ul[class*=browse-list-] {
 .target-link:hover{
 	color: $secondary-color !important;
 	text-decoration: underline;
+}
+
+.tp_hide-information {
+  @media #{$screen-xs-only} {
+		display: none;
+	}
+}
+
+.tp_input-group-addon {
+	cursor: pointer !important;
+  :hover {
+    color: $secondary-color;
+  }
+}
+
+.tp_align-btn {
+  padding-top: 25px;
+}
+
+.profile_details {
+	.profile_view {
+		width: 100%;
+	}
+}
+
+.tp_list-unstyled {
+	@media #{$screen-all-only}{
+		font-size: 10px !important;
+	}
+}
+
+.tp_content-image-profile {
+	width: 255px;
+	max-width: 183px;
+	float: right;
+
+	@media #{$screen-all-only} {
+		width: 30%;
+	}
+	//
+	@media #{$screen-xlg-only}{
+		width: 30%;
+	}
 }

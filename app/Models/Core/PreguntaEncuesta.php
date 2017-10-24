@@ -2,6 +2,9 @@
 
 namespace App\Models\Core;
 
+use Input;
+use App\Models\Core\Estado;
+
 use Illuminate\Database\Eloquent\Model;
 
 class PreguntaEncuesta extends Model
@@ -20,6 +23,38 @@ class PreguntaEncuesta extends Model
             default: return 'Not type identified';
         endswitch;
     }
+
+	public static function getQuestionsByForm()
+	{
+		$query = PreguntaEncuesta::query();
+		$query->join('core.ver_preg_encuesta', 'pregunta_encuesta.codigo_pregunta_encuesta', '=', 'ver_preg_encuesta.codigo_pregunta_encuesta');
+		$query->join('core.version_encuesta', 'ver_preg_encuesta.codigo_version_encuesta', '=', 'version_encuesta.codigo_version_encuesta');
+
+		if(Input::has('formulario')){
+			$query->where('pregunta_encuesta.codigo_encuesta', '=', Input::get('formulario'));
+		}
+
+		if(Input::has('version')){
+			$query->where('version_encuesta.codigo_version_encuesta', '=', Input::get('version'));
+		}
+
+		$query->where('pregunta_encuesta.codigo_estado', Estado::getState('active'));
+
+		// Get total posts
+		$total_entries = $query->get()->count();
+
+		// Order by
+		$query->orderBy('numero_pregunta_encuesta', 'asc');
+
+		// Get posts
+		$data = $query->skip(Input::get('offset'))->take(Input::get('limit'))->get();
+
+		$response = new \stdClass();
+		$response->total_entries = $total_entries;
+		$response->items = $data;
+
+		return $response;
+	}
 
    	/**
 	 * Defining Relations

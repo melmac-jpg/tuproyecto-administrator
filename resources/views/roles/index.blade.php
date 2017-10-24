@@ -28,7 +28,7 @@
 								</select>
 							</div>
 							<div class="col-md-7 col-md-offset-5 ">
-								<button type="button" class="btn btn-default btn-search"> Buscar</button>
+								<button type="button" class="btn btn-primary btn-search"> Buscar</button>
 								<button type="button" class="btn btn-default btn-clear"> Limpiar</button>
 								<a href="{{ route('rol.create') }}" class="btn btn-success btn-create">Crear</a>
 							</div>

@@ -41,6 +41,17 @@ app || (app = {});
             'rol(/)' : 'getRoleMain',
             'rol/create': 'getRoleCreate',
             'rol/:rol/edit': 'getRoleEdit',
+            'comunidad/canal(/)' : 'getChannelMain',
+            'comunidad/canal/create': 'getChannelCreate',
+            'comunidad/canal/:canal/edit(?*queryString)': 'getChannelEdit',
+            'comunidad/categoria(/)' : 'getCategoryMain',
+            'comunidad/categoria/create': 'getCategoryCreate',
+            'comunidad/categoria/:categoria/edit': 'getCategoryEdit',
+            'mentoria(/)' : 'getMentorMain',
+            'mentoria/:mentoria': 'getMentor',
+            'formulario(/)' : 'getFormMain',
+            'formulario/create': 'getFormCreate',
+            'formulario/:formulario/edit': 'getFormEdit',
         },
 
         /**
@@ -50,11 +61,17 @@ app || (app = {});
             // Initialize resources
             this.globalView = new app.GlobalView();
 
+            // Initialize resource view
+            this.searchUserView = new app.ComponentSearchUserView();
+
             // Roles user Resources
             this.rolesUserList = new app.RolesUserList();
 
             // Users role Resources
             this.usersRoleList = new app.UsersRoleList();
+
+            // Users channel Resources
+            this.channelUsersList = new app.UsersChannelList();
 
             // Module Permissions Resources
             this.modulePermissionModel = new app.ModulePermissionModel();
@@ -82,6 +99,9 @@ app || (app = {});
 
             // Marketplace resources
             this.marketplaceAssignmentsView = new app.MarketplaceAssignmentsView();
+
+            // Form version resources
+            this.formVersionsList = new app.FormVersionsList();
         },
 
         /**
@@ -174,8 +194,12 @@ app || (app = {});
                 parameters:parameters
             } );
 
+            this.programListView.render();
+
             // Render list program
-            this.programListView.trigger('getdata');
+            this.programListView.trigger('getdata', {
+                codigo_estado: queries.codigo_estado || window._tp.getState['active']
+            });
         },
 
         getProgramCreate: function() {
@@ -308,7 +332,6 @@ app || (app = {});
         */
         getArticleMain: function (queryString) {
             var queries = this.parseQueryString(queryString);
-            queries.codigo_estado || (queries.codigo_estado = window._tp.getState['active']);
 
             var parameters = {
                 dataFilter: queries
@@ -320,13 +343,16 @@ app || (app = {});
             }
 
             this.articleListView = new app.ArticleListView( {
-                collection:this.articleList,
+                collection: this.articleList,
                 parameters: parameters
             } );
 
-            // Render list program
-            this.articleListView.trigger('getdata');
+            this.articleListView.render();
 
+            // Render list program
+            this.articleListView.trigger('getdata', {
+                codigo_estado: queries.codigo_estado || window._tp.getState['active']
+            });
         },
 
         /**
@@ -362,7 +388,6 @@ app || (app = {});
         getCourseMain: function (queryString) {
 
             var queries = this.parseQueryString(queryString);
-            queries.codigo_estado || (queries.codigo_estado = window._tp.getState['active']);
 
             var parameters = {
                 dataFilter: queries
@@ -377,9 +402,12 @@ app || (app = {});
                 collection:this.courseList,
                 parameters: parameters
             });
+            this.courseListView.render();
 
             // Render list program
-            this.courseListView.trigger('getdata');
+            this.courseListView.trigger('getdata', {
+                codigo_estado: queries.codigo_estado || window._tp.getState['active']
+            });
         },
 
         /**
@@ -656,6 +684,206 @@ app || (app = {});
 
             // Render list user role
             this.roleCreateEditView.render();
+        },
+
+        /**
+        * get Channel
+        */
+        getChannelMain: function(){
+
+            if ( this.channelListView instanceof Backbone.View ){
+                this.channelListView.stopListening();
+                this.channelListView.undelegateEvents();
+            }
+
+            this.channelListView = new app.ChannelListView();
+
+            // Render list role
+            this.channelListView.render();
+        },
+
+        /**
+        * Channel create
+        */
+        getChannelCreate : function() {
+            this.channelModel = new app.ChannelModel();
+
+            // Render create view role
+            this.channelCreateEditView = new app.ChannelCreateEditView({
+                model: this.channelModel,
+                parameters: {
+                    codigo_canal: ''
+                }
+            });
+
+            this.channelCreateEditView.render();
+        },
+
+        /**
+        * Channel edit
+        */
+        getChannelEdit: function(channel, queryString){
+            var queries = this.parseQueryString(queryString);
+
+            var parameters = {
+                dataFilter: queries
+            };
+
+            this.channelModel = new app.ChannelModel();
+            this.channelModel.set( {'codigo_canal': channel}, {'silent':true} );
+
+            // Render channel
+            this.channelCreateEditView = new app.ChannelCreateEditView({
+                model: this.channelModel,
+                collection: this.channelUsersList,
+                parameters: parameters
+            });
+
+            // Render channel
+            this.channelCreateEditView.render();
+        },
+
+        /**
+        * get Category
+        */
+        getCategoryMain: function(){
+
+            if ( this.categorylListView instanceof Backbone.View ){
+                this.categorylListView.stopListening();
+                this.categorylListView.undelegateEvents();
+            }
+
+            this.categorylListView = new app.CategoyListView();
+
+            // Render list role
+            this.categorylListView.render();
+        },
+
+        /**
+        * Category create
+        */
+        getCategoryCreate : function() {
+            this.channelCategoryModel = new app.ChannelCategoryModel();
+
+            // Render create view role
+            this.categoryCreateEditView = new app.CategoryCreateEditView({
+                model: this.channelCategoryModel,
+                parameters: {
+                    codigo_categoria_canal: ''
+                }
+            });
+
+            this.categoryCreateEditView.render();
+        },
+
+        /**
+        * Category edit
+        */
+        getCategoryEdit: function(category){
+            this.channelCategoryModel = new app.ChannelCategoryModel();
+            this.channelCategoryModel.set( {'codigo_categoria_canal': category}, {'silent':true} );
+
+            // Render category
+            this.categoryCreateEditView = new app.CategoryCreateEditView({
+                model: this.channelCategoryModel,
+                parameters: {
+                    codigo_categoria_canal: category
+                }
+            });
+
+            // Render category
+            this.categoryCreateEditView.render();
+        },
+
+        /**
+        * get Form
+        */
+        getMentorMain: function(){
+
+            if ( this.mentorListView instanceof Backbone.View ){
+                this.mentorListView.stopListening();
+                this.mentorListView.undelegateEvents();
+            }
+
+            this.mentorListView = new app.MentorListView();
+
+            // Render list mentoring
+            this.mentorListView.render();
+        },
+
+        /**
+        * show view in DetailMentor
+        * @param String show
+        */
+        getMentor: function (mentor) {
+
+            this.mentorDetailView = new app.MentorDetailView({
+                parameters: {
+                    codigo_asesoria: mentor
+                }
+            });
+
+            this.mentorDetailView.render();
+        },
+
+        /**
+        * get Form
+        */
+        getFormMain: function(){
+            if ( this.formListView instanceof Backbone.View ){
+                this.formListView.stopListening();
+                this.formListView.undelegateEvents();
+            }
+
+            this.formListView = new app.FormListView();
+
+            // Render list role
+            this.formListView.render();
+        },
+
+        /**
+        * form create
+        */
+        getFormCreate : function() {
+            this.formModel = new app.FormModel();
+
+            // create view form
+            this.formCreateEditView = new app.FormCreateEditView({
+                model: this.formModel
+            });
+
+            this.formCreateEditView.render();
+
+            ReactDOM.render(React.createElement(ProjectEditor, {
+                content: this.formModel,
+                formCreate: this.formCreateEditView.$formCreate,
+                nameField: "respuesta_encuesta"
+            }, null), document.getElementById('form-project-editor'));
+        },
+
+        /**
+        * form edit
+        */
+        getFormEdit : function(form) {
+            this.formModel = new app.FormModel();
+            this.formModel.set( {'codigo_encuesta': form}, {'silent':true} );
+
+            // create view form
+            this.formCreateEditView = new app.FormCreateEditView({
+                model: this.formModel,
+                collection: this.formVersionsList
+            });
+
+            // Collection form versions
+            this.formVersionsList.fetch( {data: {formulario: form}, reset: true} );
+
+            this.formCreateEditView.render();
+
+            ReactDOM.render(React.createElement(ProjectEditor, {
+                content: this.formModel,
+                formCreate: this.formCreateEditView.$formCreate,
+                nameField: "respuesta_encuesta"
+            }, null), document.getElementById('form-project-editor'));
         },
 
         /**

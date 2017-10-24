@@ -13,6 +13,7 @@ var elixir = require('laravel-elixir'),
  */
 
 var paths = {
+	'libs': './resources/assets/libs/',
 	'bootstrap': './resources/assets/libs/bootstrap-sass/assets/',
 	'gentelella': './resources/assets/libs/gentelella/',
 	'modules': './node_modules/'
@@ -23,6 +24,7 @@ elixir(function(mix) {
 		// ------------
 		mix.sass("app.scss", 'public/css/', {
 			includePaths: [
+				paths.libs,
 				paths.bootstrap + 'stylesheets/',
 				paths.gentelella + 'src/scss/',
 				paths.gentelella + 'vendors/'
@@ -50,6 +52,7 @@ elixir(function(mix) {
 			paths.gentelella + 'vendors/parsleyjs/src/parsley.css',
 			paths.gentelella + 'vendors/dropzone/dist/dropzone.css',
 			paths.gentelella + 'vendors/iCheck/skins/flat/green.css',
+			paths.gentelella + 'vendors/mjolnic-bootstrap-colorpicker/dist/css/bootstrap-colorpicker.min.css',
 			paths.gentelella + 'build/css/custom.css',
 			'../libs/fine-uploader/dist/fine-uploader-new.css',
 			'../libs/jcrop/css/jquery.Jcrop.css',
@@ -106,6 +109,7 @@ elixir(function(mix) {
 			paths.gentelella + 'vendors/parsleyjs/dist/i18n/es.js',
 			paths.gentelella + 'vendors/jquery.inputmask/dist/min/jquery.inputmask.bundle.min.js',
 			paths.gentelella + 'vendors/dropzone/dist/dropzone.js',
+			paths.gentelella + 'vendors/mjolnic-bootstrap-colorpicker/dist/js/bootstrap-colorpicker.min.js',
 			'../libs/fine-uploader/dist/all.fine-uploader.js',
 			'../libs/fine-uploader/dist/jquery.fine-uploader.js',
 			'../libs/wnumb/wNumb.js',
@@ -157,8 +161,11 @@ elixir(function(mix) {
 
 		// Copy files
 		// ----------
-		mix.copy(paths.gentelella + 'vendors/fontawesome/fonts', 'public/build/css/fonts');
+		mix.copy( 'resources/assets/libs/font-awesome/fonts', 'public/build/css/fonts');
 		mix.copy(paths.gentelella + 'vendors/iCheck/skins/flat/green**.png', 'public/build/css');
+		mix.copy(paths.gentelella + 'vendors/mjolnic-bootstrap-colorpicker/dist/img/bootstrap-colorpicker/saturation.png', 'public/build/img/bootstrap-colorpicker/saturation.png');
+		mix.copy(paths.gentelella + 'vendors/mjolnic-bootstrap-colorpicker/dist/img/bootstrap-colorpicker/hue.png', 'public/build/img/bootstrap-colorpicker/hue.png');
+		mix.copy(paths.gentelella + 'vendors/mjolnic-bootstrap-colorpicker/dist/img/bootstrap-colorpicker/alpha.png', 'public/build/img/bootstrap-colorpicker/alpha.png');
 		mix.copy(paths.bootstrap + 'fonts/bootstrap', 'public/build/css/fonts');
 		mix.copy(paths.modules + 'summernote/dist/font', 'public/build/css/fonts');
 

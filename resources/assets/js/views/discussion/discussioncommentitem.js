@@ -15,14 +15,14 @@ app || (app = {});
         className: 'user-comment',
         template: _.template( ($('#comment-discussion-tpl').html() || '') ),
         events: {
-            // 
+            //
         },
 
         /**
         * Constructor Method
         */
         initialize : function(){
-           
+
             //Init Attributes
             this.configAlert = {
                 'wrapper': '#main-wrap',

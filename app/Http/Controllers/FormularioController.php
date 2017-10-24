@@ -1,0 +1,190 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+
+use Datatables, Log, DB, Auth;
+use App\Models\Core\Formulario, App\Models\Core\Estado, App\Models\Core\TipoFormulario, App\Models\Core\OrientacionFormulario, App\Models\Core\PrivacidadContenido, App\Models\Core\VersionFormulario, App\Models\Core\FormularioInstitucion;
+
+use App\Http\Requests;
+use App\Http\Controllers\Controller;
+
+class FormularioController extends Controller
+{
+    /**
+     * Display a listing of the resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function index(Request $request)
+    {
+        if($request->ajax()){
+            return Datatables::of( Formulario::getFormsAlls() )->make(true);
+        }
+
+		$states = Estado::getStates([], [Estado::getState('active'), Estado::getState('inactive')], $filter = null);
+        return view('form.index', compact('states'));
+    }
+
+    /**
+     * Show the form for creating a new resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function create()
+    {
+		$paginationType = Formulario::$pagination;
+		$formType = TipoFormulario::getSurveyType();
+		$privacyContent = PrivacidadContenido::getContentPrivacy();
+		$formOrientation = OrientacionFormulario::getSurveyOrientation();
+        return view('form.create-edit', compact('formType', 'formOrientation', 'privacyContent', 'paginationType'));
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Response
+     */
+    public function store(Request $request)
+    {
+        if($request->ajax()){
+			$data = $request->all();
+
+			$form = new Formulario;
+			if ($form->isValid($data)) {
+				DB::beginTransaction();
+	            try {
+					$form->fill($data);
+					$form->codigo_estado = Estado::getState('active');
+					$form->codigo_usuario = Auth::user()->codigo_usuario;
+					$form->fecha_encuesta = date('Y-m-d');
+					$form->hora_encuesta = date('H:m:s');
+					$form->codigo_institucion = session('institution')->codigo_institucion;
+					$form->url_encuesta = slugtp($request->nombre_encuesta, $form->getTable(), 'url_encuesta');
+					$form->editar_encuesta = $request->editar_encuesta ? TRUE : FALSE;
+					$form->save();
+
+					$formVersion = new VersionFormulario;
+					$formVersion->codigo_encuesta = $form->codigo_encuesta;
+					$formVersion->codigo_estado = Estado::getState('active');
+					$formVersion->fecha_version_encuesta = date('Y-m-d');
+                    $formVersion->comentario_version_encuesta = 'Default';
+					$formVersion->save();
+
+					$form->codigo_version_encuesta = $formVersion->codigo_version_encuesta;
+					$form->save();
+
+					$institutionForm = new FormularioInstitucion;
+					$institutionForm->codigo_institucion = session('institution')->codigo_institucion;
+					$institutionForm->codigo_encuesta = $form->codigo_encuesta;
+					$institutionForm->codigo_estado = Estado::getState('active');
+					$institutionForm->fecha_encuesta_institucion = date('Y-m-d H:m:s');
+					$institutionForm->save();
+
+					// Commit Transaction
+                    DB::commit();
+                    return response()->json(['success' => true, 'message' => 'El formulario ha sido creado correctamente!!', 'codigo_encuesta' => $form->codigo_encuesta]);
+
+				}catch(\Exception $e){
+	                DB::rollback();
+	                Log::error(sprintf('%s:%s', 'FormularioController:store', $e->getMessage()));
+	                return response()->json(['success' => false, 'errors' => trans('app.exception')]);
+	            }
+			}
+			return response()->json(['success' => false, 'errors' => $form->errors]);
+		}
+		abort(404);
+    }
+
+    /**
+     * Display the specified resource.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function show($id)
+    {
+        //
+    }
+
+    /**
+     * Show the form for editing the specified resource.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function edit($id)
+    {
+		if(!is_numeric($id)) {
+            abort(404);
+        }
+		$form = Formulario::getForm($id);
+		if(!$form instanceof Formulario){
+			abort(404);
+		}
+
+		$paginationType = Formulario::$pagination;
+		$formType = TipoFormulario::getSurveyType();
+		$privacyContent = PrivacidadContenido::getContentPrivacy();
+		$formOrientation = OrientacionFormulario::getSurveyOrientation();
+        return view('form.create-edit', compact('form', 'formType', 'formOrientation', 'privacyContent', 'paginationType'));
+    }
+
+    /**
+     * Update the specified resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function update(Request $request, $id)
+    {
+		if($request->ajax()){
+			$data = $request->all();
+
+			$form = Formulario::find($id);
+			if(!$form instanceof Formulario) {
+				return response()->json(['success' => false, 'errors' => 'El código del formulario no se encuentra en el sistema ']);
+			}
+
+			// $institutionCourse = $course->institutions->where('codigo_institucion', session('institution')->codigo_institucion)->first();
+			//
+			// if(!$institutionCourse instanceof CursoInstitucion) {
+			// 	return response()->json(['success' => false, 'errors' => 'El curso no se encuentra en el sistema ']);
+			// }
+
+			if ($form->isValid($data)) {
+				DB::beginTransaction();
+	            try {
+					$form->fill($data);
+					$form->editar_encuesta = $request->editar_encuesta ? TRUE : FALSE;
+					$form->save();
+
+                    // Commit Transaction
+                    DB::commit();
+                    return response()->json(['success' => true, 'message' => 'El formulario ha sido editado correctamente!!', 'codigo_encuesta' => $form->codigo_encuesta]);
+
+				}catch(\Exception $e){
+	                DB::rollback();
+	                Log::error(sprintf('%s:%s', 'FormularioController:update', $e->getMessage()));
+	                return response()->json(['success' => false, 'errors' => trans('app.exception')]);
+	            }
+			}
+			return response()->json(['success' => false, 'errors' => $form->errors]);
+		}
+		abort(404);
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function destroy($id)
+    {
+        //
+    }
+}

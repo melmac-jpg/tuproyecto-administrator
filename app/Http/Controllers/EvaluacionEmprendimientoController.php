@@ -207,9 +207,8 @@ class EvaluacionEmprendimientoController extends Controller
 			$header[] = 'Especialidad';
 			$header[] = 'Fecha asignación';
 			$header[] = 'Fecha evaluación';
-			if($request->evaluation == EvaluacionEmprendimiento::getEvaluation('evaluationchallenge1_2')){
-				$header[] = 'Total evaluación';
-			}
+			$header[] = 'Total evaluación';
+
 			$item = 1;
 			$data = collect([]);
 			foreach ($usuarios as $usuario)
@@ -222,9 +221,7 @@ class EvaluacionEmprendimientoController extends Controller
 				$record[] = $usuario->nombre_especialidad;
 				$record[] = $usuario->fecha_asignacion_jurado;
 				$record[] = $usuario->fecha_resultado_evaluacion.' '.$usuario->hora_resultado_evaluacion;
-				if($request->evaluation == EvaluacionEmprendimiento::getEvaluation('evaluationchallenge1_2')){
-					$record[] = $usuario->total_evaluation;
-				}
+				$record[] = $usuario->total_evaluation;
 				$data[] = $record;
 
 				$item++;

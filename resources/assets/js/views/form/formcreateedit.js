@@ -1,0 +1,467 @@
+/**
+* Class FormCreateEditView extends of Backbone View
+* @author TuProyecto || Desarrollador : @dortegon
+* @link http://TuProyecto.com
+*/
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+
+    app.FormCreateEditView = Backbone.View.extend({
+        el: '#form-content',
+        templateResultCount: _.template( ($('#browse-result-count-tpl').html() || '') ),
+        events: {
+            'submit #form-survey': 'addSurvey',
+            'click .round-button': 'onModal',
+            'mouseenter .tp_popover': 'onPopoverShow',
+            'mouseleave .tp_popover': 'onPopoverHide',
+            'change #tipo_paginacion_encuesta': 'onChangePaginationType',
+            'change #codigo_version_encuesta': 'onChangeFormVersion'
+        },
+        parameters: {
+            //
+        },
+
+        /**
+        * Constructor Method
+        */
+        initialize: function(opts){
+            _.bindAll(this, 'beforeRender', 'render', 'afterRender');
+
+            // extends parameters
+            if( opts.parameters !== undefined && _.isObject(opts.parameters) )
+                this.parameters = $.extend({}, this.parameters, opts.parameters);
+
+            //Init Attribute
+            this.configAlert = {
+                'wrapper': '#main-wrap',
+                'closeTime': 6000,
+                'speedOpen': 500,
+                'speedClose': 500
+            };
+
+            var _this = this;
+            this.render = _.wrap(this.render, function(render) {
+
+                _this.trigger('beforeRender');
+
+                render();
+
+                _this.trigger('afterRender');
+
+                return _this;
+            });
+
+            // Intance new model
+            this.formVersionModel = new app.FormVersionModel();
+
+            // Events Listener
+            this.listenTo( this.model, 'request', this.loadSpinner );
+            this.listenTo( this.model, 'sync', this.responseServer );
+            this.listenTo( this.collection, 'reset', this.referenceViews );
+            this.listenTo( this.formVersionModel, "change", this.referenceViews );
+
+            // Events listener custom
+            this.on( 'beforeRender', this.beforeRender );
+            this.on( 'afterRender', this.afterRender );
+        },
+
+        /*
+        * Render View Element
+        */
+        render: function() {
+            this.$formCreate = this.$('#form-survey');
+            this.$formQuestions = this.$('#form-questions');
+            this.$wrapperImgToCrop = this.$('#wrap-article-uploader-tocrop');
+
+            //Instance new collection
+            this.formQuestionsList = new app.FormQuestionsList();
+
+        },
+
+        /**
+        * Fires before of run render function
+        */
+        beforeRender: function () {
+            //
+        },
+
+        /**
+        * Fires before of run render function
+        */
+        afterRender: function () {
+
+            this.ready();
+
+            // render uploader and cropper of image
+            this.setImgUploaderCrop();
+        },
+
+        /**
+        * fires libraries js
+        */
+        ready: function () {
+            var _this = this;
+
+            if( typeof window.initComponent.colorpickerTrigger == 'function' ){
+                window.initComponent.colorpickerTrigger();
+            }
+
+            // input mask
+            this.$(":input").inputmask();
+        },
+
+        /**
+        * reference to views
+        */
+        referenceViews: function (versions) {
+            var formVersionsContent = this.$el.find('#form-versions-content'),
+                paginationType = this.$el.find('#pagination-type');
+                formVersionsTpl = _.template( ( $('#form-versions-tpl').html() ) ),
+                formPaginationTypeTpl = _.template( ( $('#form-pagination-type-tpl').html() ) ),
+                attributes = {};
+
+                if(!_.isUndefined(versions.cid)){
+                    this.collection.set(versions, {merge:true, add:true, remove:false});
+                }
+                attributes.versions = this.collection.toJSON();
+
+            formVersionsContent.html( formVersionsTpl( attributes ) );
+            paginationType.html( formPaginationTypeTpl() );
+
+            // Init val pagination type
+            this.onPaginationType( this.$('#tipo_paginacion_encuesta').val() );
+
+            var codigo_version_encuesta = formVersionsContent.find('#codigo_version_encuesta').val();
+
+
+            var view = new app.FormQuestionsListView({
+				// model: courseModel,
+                collection: this.formQuestionsList,
+				parameters: {
+					dataFilter: {
+                        formulario: this.model.get('codigo_encuesta'),
+                        version: codigo_version_encuesta
+                    }
+				}
+			});
+
+            view.trigger('getdata', {formulario: this.model.get('codigo_encuesta'), version: codigo_version_encuesta});
+
+            // ReactDOM.render(React.createElement(ProjectEditor, {
+            //     content: this.model,
+            //     formCreate: this.$formQuestions,
+            //     nameField: "texto_opcional_pregunta",
+            //     column: "col-md-12",
+            //     previewHide: true,
+            // }, null), document.getElementById('form-questions-project-editor'));
+        },
+
+        onChangeFormVersion: function (e) {
+            e.preventDefault();
+
+            var formVersionsContent = this.$el.find('#form-versions-content'),
+                optionFormVersion = $(e.target).find('option:selected').val(),
+                codigo_version_encuesta = formVersionsContent.find('#codigo_version_encuesta').val();
+
+            this.formQuestionsList.fetch( {data: {formulario: this.model.get('codigo_encuesta'), version: codigo_version_encuesta}, reset: true} );
+
+        },
+
+        // Change pagination type
+        onChangePaginationType: function (e) {
+            e.preventDefault();
+
+            var optionChange = $(e.target).find('option:selected').val();
+            this.onPaginationType( optionChange );
+        },
+
+        // Get pagination type
+        onPaginationType: function (param) {
+            if(param == window._tp.getFormPaginationType['questions']){
+                this.$('#pagination-form').show();
+                this.$('#paginacion_encuesta').val(1);
+            }else{
+                this.$('#pagination-form').hide();
+                this.$('#paginacion_encuesta').val('');
+            }
+        },
+
+        /**
+        * Load spinner on the request
+        */
+        loadSpinner: function () {
+            window.Misc.setSpinner( this.$el );
+        },
+
+        /**
+        * response of the server
+        */
+        responseServer: function ( model, resp, opts ) {
+
+            window.Misc.removeSpinner({
+                wrap: this.$el,
+                direct: false
+            });
+
+            // response success or error
+            var type = resp.success ? 'success' : 'alert',
+                text = resp.success ?
+                        (resp.message !== undefined ? resp.message : '...')
+                            : resp.errors;
+
+            if( _.isObject( resp.errors ) ) {
+
+                var listError = '<ul>';
+
+                $.each(resp.errors, function(field, item) {
+                     listError += '<li>'+ item[0] +'</li>';
+                });
+                listError += '</ul>';
+
+                text = listError;
+            }
+
+            var conf = {
+                'text': text,
+                'type': type
+            };
+            _.extend(this.configAlert, conf);
+
+            //complete proccess
+            if( resp.success !== undefined ) {
+                if( resp.success ){
+                    window.Misc.showAlertBox(this.configAlert);
+                    app.AppRouter.navigate( Route.route('formulario.edit',{formulario: this.model.get('codigo_encuesta')}) );
+                }else {
+                    window.Misc.showAlertBox(this.configAlert);
+                    return false;
+                }
+            }
+        },
+
+        /*
+         * Add survey
+        */
+        addSurvey: function (e) {
+            e.preventDefault();
+
+            var data = window.Misc.formToJson( e.target )
+            this.model.save( data, {wait: true} );
+        },
+
+        // ===============================================================
+		//              start of image uploader crop
+		// ===============================================================
+
+		/**
+		* set image uploader crop
+		*/
+		setImgUploaderCrop: function () {
+
+			var _this = this;
+
+			this.$wrapperImgToCrop.imageUploaderCrop({
+				formCrop: this.$('#form-survey'),
+				imgCrop: this.$('#img-form-tocrop'),
+				previewImg: this.$('#form-preview-tocrop'),
+				uploaderImg: this.$('#uploader-form-image'),
+				templateImgUploader: 'qq-img-uploader-crop-template',
+                btnToCrop: this.$('#btn-to-crop'),
+				configImg: {
+					maxWidthImg : 780 * 4,
+					maxHeightImg : 520 * 4,
+					minWidthImg : 780,
+					minHeightImg : 520
+				},
+				uploadding: {
+					inputName: 'file',
+					endpoint: document.url + Route.route('file.temp'),
+					customHeaders: {
+						'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+						'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
+					},
+					params: {
+						'_token': $('meta[name="csrf-token"]').attr('content')
+					}
+				},
+				cropping: {
+					endpoint: document.url + Route.route('file.crop'),
+					params: {}
+				},
+				extraDropzones: [this.$('#image-crop-form')],
+				// Events handlers
+				callbacks: {
+					onLoadImg: function ($uploaderImg, id, name) {
+
+						window.Misc.setSpinner( $uploaderImg );
+					},
+					onCompleteLoad: function ($uploaderImg, id, name, res) {
+						$uploaderImg.find('.qq-uploader').css( {'border': 'none'} );
+
+						window.Misc.removeSpinner({
+							'wrap': $uploaderImg,
+							'direct': false
+						});
+
+                        if(res.success){
+                            window.Misc.showAlertBox({
+                                text: 'La imagen ha sido cargada correctamente, por favor recortela antes de enviar el formulario!!',
+                                type: 'info'
+                            });
+                        }
+					},
+					onCropping: function (jcrop_img) {
+						window.Misc.setSpinner( this.$element.find('.iuc__content-image-to-crop') );
+					},
+					onCropComplete: function (jcrop_img, resp, jqXHR) {
+						// response success or error
+						var confCrop = {},
+							type = resp.success ? 'success' : 'alert',
+							text = resp.success ?
+								(resp.message !== undefined ? resp.message : '')
+								: resp.errors;
+
+						if( _.isObject( resp.errors ) ){
+
+							var listError = '<ul>';
+
+							$.each(resp.errors, function(field, item) {
+								 listError += '<li>'+ item[0] +'</li>';
+							});
+							listError += '</ul>';
+
+							text = listError;
+						}
+
+						var conf = {
+							wrapper: this.$element.find('.iuc__content-image-to-crop'),
+							text: text,
+							type: type
+						};
+						confCrop = $.extend({}, _this.configAlert, conf);
+
+						if( resp.success !== undefined ) {
+							if( resp.success ){
+								_this.model.set('imagen_encuesta', resp.file_path);
+                                _this.$('[name="imagen_encuesta"]').val(resp.file_path);
+                                window.Misc.showAlertBox( confCrop );
+							}else{
+								window.Misc.showAlertBox( confCrop );
+							}
+						}
+
+						window.Misc.removeSpinner({
+							'wrap': this.$element.find('.iuc__content-image-to-crop'),
+							'direct': false
+						});
+					},
+					onCropError: function (jcrop_img, jqXHR, error) {
+						var confCrop = {},
+							conf = {
+								wrapper: this.$element.find('.iuc__content-image-to-crop'),
+								text: 'La imagen no puede ser ajustada.',
+								type: 'alert',
+								close: true
+							};
+
+						confCrop = $.extend({}, _this.configAlert, conf);
+
+						window.Misc.removeSpinner({
+							'wrap': this.$element.find('.iuc__content-image-to-crop'),
+							'direct': false
+						});
+						window.Misc.showAlertBox( confCrop );
+					}
+				},
+                showMessage: function (message) {
+                    return window.Misc.alertDialog({
+                        text: message
+                    });
+				},
+				showConfirm: function (message) {
+					var promise = new qq.Promise();
+
+                    window.Misc.confirmDialog({
+                        text: message,
+                        onConfirm: function (notice, result) {
+                            return promise.success(result);
+                        },
+                        onCancel: function () {
+                            return promise.failure();
+                        }
+                    });
+					return promise;
+				},
+				showPrompt: function (message, defaultValue) {
+					var promise = new qq.Promise();
+
+                    window.Misc.promptDialog({
+                        text: message,
+                        prompt_default: defaultValue,
+                        onConfirm: function (notice, val) {
+                            return promise.success(val);
+                        },
+                        onCancel: function () {
+                            return promise.failure('');
+                        }
+                    });
+					return promise;
+				}
+			});
+		},
+
+        // Open modal view
+        onModal: function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+
+            this.modalFormVersion = new app.FormWindow({
+                model: this.formVersionModel,
+                parameters: {
+                    template: _.template( ($('#form-modal-tpl').html() || '') ),
+                    data: {
+                        codigo_encuesta: this.model.get('codigo_encuesta')
+                    },
+                    title: 'Agregar versión'
+                }
+            });
+
+            this.modalFormVersion.render();
+        },
+
+        // Show popover
+        onPopoverShow: function (e) {
+            e.preventDefault();
+            var template = $(e.target).attr('data-template'),
+                title = $(e.target).attr('data-title'),
+                tpl = _.template( ( $(template).html() ) ),
+                popOver = $(e.target).popover({
+                    html: true,
+                    trigger: 'manual',
+                    animation: true,
+                    title: title,
+                    content: tpl,
+                    template: '<div class="popover" role="tooltip"><div class="arrow"></div><h3 class="popover-title"></h3><div class="popover-content"></div></div>'
+                });
+
+            popOver.popover("show");
+
+            $(".popover").on("mouseleave", function () {
+                popOver.popover('hide');
+            });
+        },
+
+        // Hide popover
+        onPopoverHide: function (e) {
+            e.preventDefault();
+            setTimeout(function () {
+                if (!$(".popover:hover").length) {
+                    $(e.target).popover("hide");
+                }
+            }, 100);
+        }
+    });
+})(jQuery, this, this.document);

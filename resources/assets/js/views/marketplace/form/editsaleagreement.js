@@ -15,15 +15,14 @@ app || (app = {});
 		template: _.template( ($('#marketplace-agreement-edit-tpl').html() || '') ),
 		templateActionsBtn: _.template( ($('#btn-actions-agreement-purchase-tpl').html() || '') ),
 		events: {
-			'click #add-agreement-activity'         : 'onAddActivity',
-            'click #add-agreement-deliverable'      : 'onAddDeliverable',
-			'click #add-agreement-adviser'          : 'onAddAdviser',
-			'click #add-agreement-businessman'      : 'onAddMember',
-			'click #enviar-revision'                : 'onSendReviewAgreement',
-			'click #confirmar'                      : 'onConfirmAgreement',
-			'click #confirm-sale-agreement'         : 'onConfirm',
-            'change #descripcionagreement'          : 'onChangeField',
-            'change #resultadosagreement'           : 'onChangeField',
+			'click #add-agreement-activity': 'onAddActivity',
+            'click #add-agreement-deliverable': 'onAddDeliverable',
+			'click #add-agreement-adviser': 'onAddAdviser',
+			'click #add-agreement-businessman': 'onAddMember',
+			'click #enviar-revision': 'onSendReviewAgreement',
+			'click #confirmar': 'onConfirmAgreement',
+            'change #descripcionagreement': 'onChangeField',
+            'change #resultadosagreement': 'onChangeField'
         },
         parameters: {
            sale: null,
@@ -86,21 +85,12 @@ app || (app = {});
 
             // Events Listener
             this.listenTo( this.model, 'change:codigo_acuerdo_compra', this.render );
-            this.listenTo( this.model, 'change:codigo_estado', this.changedState );
-            this.listenTo( this.model, 'change:codigo_compra', this.getSale );
-            this.listenTo( this.model, 'change:actividad_acuerdo', this.renderActionsBtn );
-            this.listenTo( this.model, 'change:asesor_acuerdo', this.renderActionsBtn );
-            this.listenTo( this.model, 'change:entregable_acuerdo', this.renderActionsBtn );
             this.listenTo( this.model, 'request', this.loadSpinner );
             this.listenTo( this.model, 'sync', this.responseServer );
             this.listenTo( this.activitiesList, 'add', this.addOneActivity );
             this.listenTo( this.deliverablesList, 'add', this.addOneDeliverable );
             this.listenTo( this.advisorsList, 'add', this.addOneAdviser );
             this.listenTo( this.businessmansList, 'add', this.addOneMember );
-            this.listenTo( this.activitiesList, 'change:codigo_estado_compra', this.changeStateCars );
-            this.listenTo( this.deliverablesList, 'change:codigo_estado_compra', this.changeStateCars );
-            this.listenTo( this.advisorsList, 'change:codigo_estado_compra', this.changeStateCars );
-            this.listenTo( this.businessmansList, 'change:codigo_estado_compra', this.changeStateCars );
 
             // Events customize
             this.on( 'beforeRender', this.beforeRender );
@@ -116,12 +106,12 @@ app || (app = {});
             this.$el.html( this.template(attributes) );
 
         	// Reference to elements
-        	this.$formCreate           = this.$('#form-edit-sale-agreement');
-        	this.$wrapperActivities    = this.$('#sale-agreement-activities');
-        	this.$wrapperDeliverables  = this.$('#sale-agreement-deliverables');
-            this.$wrapperAdvisors      = this.$('#sale-agreement-advisors');
-            this.$wrapperBusinessman   = this.$('#sale-agreement-businessman');
-            this.$actionsBtnWrap       = this.$('#btn-actions-agreement-purchase');
+        	this.$formCreate = this.$('#form-edit-sale-agreement');
+        	this.$wrapperActivities = this.$('#sale-agreement-activities');
+        	this.$wrapperDeliverables = this.$('#sale-agreement-deliverables');
+            this.$wrapperAdvisors = this.$('#sale-agreement-advisors');
+            this.$wrapperBusinessman = this.$('#sale-agreement-businessman');
+            this.$actionsBtnWrap = this.$('#btn-actions-agreement-purchase');
 
             // render actions buttons
             this.renderActionsBtn();
@@ -191,7 +181,6 @@ app || (app = {});
         * Load spinner on the request
         */
         loadSpinner: function () {
-
             window.Misc.setSpinner( this.$formCreate );
         },
 
@@ -200,7 +189,6 @@ app || (app = {});
         */
         responseServer: function ( model, resp ) {
             // response success or error
-
             var type = resp.success ? 'success' : 'alert',
                 text = resp.success ?
 							(resp.message !== undefined ? resp.message : '')
@@ -225,18 +213,15 @@ app || (app = {});
             _.extend( this.configAlert, config );
 
             if(resp.success !== undefined) {
-                if( resp.success ){
+                if( resp.success ) {
                     if(resp.message) {
                         window.Misc.showAlertBox( this.configAlert );
                     }
-                    this.fillCarts();
 
-                    if( this.model.isNew() || this.model._changing ) {
-                        window.app.AppRouter.navigate( Route.route('marketplace.ventas.index'), { trigger: true } );
-                    }
-                    return;
+                    this.fillCarts();
+                }else {
+                    window.Misc.showAlertBox( this.configAlert );
                 }
-                window.Misc.showAlertBox( this.configAlert );
             }
 
             //complete proccess
@@ -251,12 +236,10 @@ app || (app = {});
 		* @param Object activity model
 		*/
 		addOneActivity: function (activity) {
-
+            var parameters = _.extend({ parentview: this}, this.parameters);
 			var view = new app.SaleAgreementCarView({
 				model: activity,
-				parameters: _.extend({
-					template: 'templateActivity'
-				}, this.parameters)
+				parameters: parameters
 			});
 
 			this.$wrapperActivities.append( view.render().el );
@@ -279,23 +262,38 @@ app || (app = {});
 			if( this.validateFields($('#fields_agreement_activities').data('parsley-group')) ) {
 
                 this.activitiesList.create(newData, {wait:true, success: function(model, resp, opts){
-                    if(resp.success) {
-                        message = resp.message;
-                        typeMessage = 'success';
+                    var type = resp.success ? 'success' : 'alert',
+                    text = resp.success ?
+                            (resp.message !== undefined ? resp.message : '')
+                            : resp.errors;
 
-                        // reset fieldset inputs
-                        this.resetFields( this.$formCreate.find('[name="fields_agreement_activities"]') );
-                    }else {
-                        message = resp.errors.desc_actividad_acuerdo;
-                        typeMessage = 'error';
+                    if( _.isObject( resp.errors ) ) {
+                        var listError = '<ul>';
+
+                        $.each(resp.errors, function(field, item) {
+                             listError += '<li>'+ item[0] +'</li>';
+                        });
+                        listError += '</ul>';
+
+                        text = listError;
                     }
 
-                    window.Misc.showAlertBox({
-                        title: 'Información',
-                        text: message,
-                        type: typeMessage,
-                        closeTime: 5000
-                    });
+                    var config = {
+                        'text': text,
+                        'type': type
+                    };
+                    _.extend( this.configAlert, config );
+
+                    if(resp.success) {
+                        // reset fieldset inputs
+                        this.resetFields( this.$formCreate.find('[name="fields_agreement_activities"]') );
+
+                        // Render actions buttons
+                        this.model.set('codigo_estado', resp.codigo_estado_acuerdo, {silent: true});
+                        this.renderActionsBtn();
+                    }
+
+                    window.Misc.showAlertBox( this.configAlert );
                 }.bind(this)});
             }
 		},
@@ -305,47 +303,62 @@ app || (app = {});
 		* @param Object deliverable model
 		*/
 		addOneDeliverable: function (deliverable) {
+
+            var parameters = _.extend({ template: 'templateDeliverable' }, this.parameters);
+            parameters.parentview = this;
+
 			var view = new app.SaleAgreementCarView({
 				model: deliverable,
-				parameters: _.extend({
-					template: 'templateDeliverable'
-				}, this.parameters)
+				parameters: parameters
 			});
 
 			this.$wrapperDeliverables.append( view.render().el );
-		},
+        },
 
 		/**
 		* add new development deliverable
 		*/
 		onAddDeliverable: function (e) {
-			e.preventDefault();
+            e.preventDefault();
 
-			var data = window.Misc.formToJson(this.$formCreate),
-				newData = _.pick(data, 'descripcion_entregable');
-
-            newData['codigo_acuerdo_compra'] = this.model.get('codigo_acuerdo_compra');
+			var data = _.pick(window.Misc.formToJson(this.$formCreate), 'descripcion_entregable');
+            data.codigo_acuerdo_compra = this.model.get('codigo_acuerdo_compra');
 
 			// validate fieldset inputs
 			if( this.validateFields($('#fields_agreement_deliverables').data('parsley-group')) ) {
-                this.deliverablesList.create(newData, {wait:true, success: function(model, resp, opts){
-                    if(resp.success) {
-                        message = resp.message;
-                        typeMessage = 'success';
+                this.deliverablesList.create(data, {wait:true, success: function(model, resp, opts){
+                    var type = resp.success ? 'success' : 'alert',
+                    text = resp.success ?
+                            (resp.message !== undefined ? resp.message : '')
+                            : resp.errors;
 
-                        // reset fieldset inputs
-                        this.resetFields( this.$formCreate.find('[name="fields_agreement_deliverables"]') );
-                    }else {
-                        message = resp.errors.desc_actividad_acuerdo;
-                        typeMessage = 'error';
+                    if( _.isObject( resp.errors ) ) {
+                        var listError = '<ul>';
+
+                        $.each(resp.errors, function(field, item) {
+                             listError += '<li>'+ item[0] +'</li>';
+                        });
+                        listError += '</ul>';
+
+                        text = listError;
                     }
 
-                    window.Misc.showAlertBox({
-                        title: 'Información',
-                        text: message,
-                        type: typeMessage,
-                        closeTime: 5000
-                    });
+                    var config = {
+                        'text': text,
+                        'type': type
+                    };
+                    _.extend( this.configAlert, config );
+
+                    if(resp.success) {
+                        // reset fieldset inputs
+                        this.resetFields( this.$formCreate.find('[name="fields_agreement_deliverables"]') );
+
+                        // Render actions buttons
+                        this.model.set('codigo_estado', resp.codigo_estado_acuerdo, {silent: true});
+                        this.renderActionsBtn();
+                    }
+
+                    window.Misc.showAlertBox( this.configAlert );
                 }.bind(this)});
             }
 		},
@@ -355,12 +368,12 @@ app || (app = {});
         * @param Object advider model
         */
         addOneAdviser: function (adviser) {
+            var parameters = _.extend({ template: 'templateAdviser' }, this.parameters);
+            parameters.parentview = this;
 
             var view = new app.SaleAgreementCarView({
                 model: adviser,
-                parameters: _.extend({
-                    template: 'templateAdviser'
-                }, this.parameters)
+                parameters: parameters
             });
 
             this.$wrapperAdvisors.append( view.render().el );
@@ -372,30 +385,44 @@ app || (app = {});
         onAddAdviser: function (e) {
             e.preventDefault();
 
-            var data = window.Misc.formToJson(this.$formCreate),
-            newData = _.pick(data, 'nombre_usuario_acuerdo', 'cargo_usuario_acuerdo', 'correo_usuario_acuerdo');
-            newData['codigo_acuerdo_compra'] = this.model.get('codigo_acuerdo_compra');
+            var data = _.pick(window.Misc.formToJson(this.$formCreate), 'nombre_usuario_acuerdo', 'cargo_usuario_acuerdo', 'correo_usuario_acuerdo');
+            data.codigo_acuerdo_compra = this.model.get('codigo_acuerdo_compra');
 
             // validate fieldset inputs
             if( this.validateFields($('#fields_agreement_advisors').data('parsley-group')) ) {
-                this.advisorsList.create(newData, {wait:true, success: function(model, resp, opts){
-                    if(resp.success) {
-                        message = resp.message;
-                        typeMessage = 'success';
+                this.advisorsList.create(data, {wait:true, success: function(model, resp, opts){
+                    var type = resp.success ? 'success' : 'alert',
+                    text = resp.success ?
+                            (resp.message !== undefined ? resp.message : '')
+                            : resp.errors;
 
-                        // reset fieldset inputs
-                        this.resetFields( this.$formCreate.find('[name="fields_agreement_advisors"]') );
-                    }else {
-                        message = resp.errors.desc_actividad_acuerdo;
-                        typeMessage = 'error';
+                    if( _.isObject( resp.errors ) ) {
+                        var listError = '<ul>';
+
+                        $.each(resp.errors, function(field, item) {
+                             listError += '<li>'+ item[0] +'</li>';
+                        });
+                        listError += '</ul>';
+
+                        text = listError;
                     }
 
-                    window.Misc.showAlertBox({
-                        title: 'Información',
-                        text: message,
-                        type: typeMessage,
-                        closeTime: 5000
-                    });
+                    var config = {
+                        'text': text,
+                        'type': type
+                    };
+                    _.extend( this.configAlert, config );
+
+                    if(resp.success) {
+                        // reset fieldset inputs
+                        this.resetFields( this.$formCreate.find('[name="fields_agreement_advisors"]') );
+
+                        // Render actions buttons
+                        this.model.set('codigo_estado', resp.codigo_estado_acuerdo, {silent: true});
+                        this.renderActionsBtn();
+                    }
+
+                    window.Misc.showAlertBox( this.configAlert );
                 }.bind(this)});
             }
         },
@@ -405,12 +432,12 @@ app || (app = {});
         * @param Object businessman model
         */
         addOneMember: function (adviser) {
+            var parameters = _.extend({ template: 'templateMember' }, this.parameters);
+            parameters.parentview = this;
 
             var view = new app.SaleAgreementCarView({
                 model: adviser,
-                parameters: _.extend({
-                    template: 'templateMember'
-                }, this.parameters)
+                parameters: parameters
             });
 
             this.$wrapperBusinessman.append( view.render().el );
@@ -422,30 +449,44 @@ app || (app = {});
         onAddMember: function (e) {
             e.preventDefault();
 
-            var data = window.Misc.formToJson(this.$formCreate),
-            newData = _.pick(data, 'nombre_usuario_empresario', 'cargo_usuario_empresario', 'correo_usuario_empresario');
-            newData['codigo_acuerdo_compra'] = this.model.get('codigo_acuerdo_compra');
+            var data = _.pick(window.Misc.formToJson(this.$formCreate), 'nombre_usuario_empresario', 'cargo_usuario_empresario', 'correo_usuario_empresario');
+            data.codigo_acuerdo_compra = this.model.get('codigo_acuerdo_compra');
 
             // validate fieldset inputs
             if( this.validateFields($('#fields_agreement_businessman').data('parsley-group')) ) {
-                this.businessmansList.create(newData, {wait:true, success: function(model, resp, opts){
-                    if(resp.success) {
-                        message = resp.message;
-                        typeMessage = 'success';
+                this.businessmansList.create(data, {wait:true, success: function(model, resp, opts){
+                    var type = resp.success ? 'success' : 'alert',
+                    text = resp.success ?
+                            (resp.message !== undefined ? resp.message : '')
+                            : resp.errors;
 
-                        // reset fieldset inputs
-                        this.resetFields( this.$formCreate.find('[name="fields_agreement_businessman"]') );
-                    }else {
-                        message = resp.errors.desc_actividad_acuerdo;
-                        typeMessage = 'error';
+                    if( _.isObject( resp.errors ) ) {
+                        var listError = '<ul>';
+
+                        $.each(resp.errors, function(field, item) {
+                             listError += '<li>'+ item[0] +'</li>';
+                        });
+                        listError += '</ul>';
+
+                        text = listError;
                     }
 
-                    window.Misc.showAlertBox({
-                        title: 'Información',
-                        text: message,
-                        type: typeMessage,
-                        closeTime: 5000
-                    });
+                    var config = {
+                        'text': text,
+                        'type': type
+                    };
+                    _.extend( this.configAlert, config );
+
+                    if(resp.success) {
+                        // reset fieldset inputs
+                        this.resetFields( this.$formCreate.find('[name="fields_agreement_businessman"]') );
+
+                        // Render actions buttons
+                        this.model.set('codigo_estado', resp.codigo_estado_acuerdo, {silent: true});
+                        this.renderActionsBtn();
+                    }
+
+                    window.Misc.showAlertBox( this.configAlert );
                 }.bind(this)});
             }
         },
@@ -484,7 +525,7 @@ app || (app = {});
                     titleConfirm: "Confirmar acuerdo de negociación",
                     onConfirm: function () {
                         var data = window.Misc.formToJson(_this.$formCreate);
-                        data['codigo_compra'] = _this.model.get('codigo_acuerdo_compra');
+                        data.action = 'confirmed';
 
                         _this.model.save(data, {patch: true, wait:true});
                     }
@@ -511,25 +552,14 @@ app || (app = {});
                         var data = window.Misc.formToJson(_this.$formCreate),
             				storeData = _.pick(data, '_token');
 
-                        storeData['codigo_compra'] = _this.model.get('codigo_acuerdo_compra');
-                        storeData['codigo_estado'] = window._tp.getStateAgreement['active'];
-
-                        _this.model.save(storeData, {patch: true, wait:true});
+                        storeData.action = 'return-to-review';
+                        _this.model.save(storeData, {patch: true, wait:true });
                     }
                 }
             });
 
             this.acceptConfirm.render();
 		},
-
-        /**
-        * change view
-        */
-        changedState: function (model, value){
-            if( this.model.get('codigo_estado') !== window._tp.getStateAgreement['active'] && this.model.get('codigo_estado') !== window._tp.getStateAgreement['confirmed'] ) return;
-
-            window.Misc.redirect( window.Misc.urlFull(Route.route('marketplace.transacciones.acuerdo.show', {'acuerdo': this.model.get('codigo_acuerdo_compra')})) );
-        },
 
         /**
         * change states cars
@@ -576,12 +606,8 @@ app || (app = {});
                 return;
             }
 
-            storeData['codigo_compra'] = this.model.get('codigo_acuerdo_compra');
-            storeData['codigo_estado'] = window._tp.getStateAgreement['correction'];
-
+            storeData.action = 'required-return-to-review';
             this.model.save(storeData, {patch: true, wait:true});
-
-            this.$actionsBtnWrap.html( this.templateActionsBtn(attributes) );
         },
 
         /**

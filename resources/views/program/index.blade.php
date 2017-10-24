@@ -44,7 +44,7 @@
 						</div>
 						<br>
 						<div class="text-center">
-							<button type="button" class="btn btn-default btn-search">Buscar</button>
+							<button type="button" class="btn btn-primary btn-search">Buscar</button>
 							<button type="button" class="btn btn-default clean-filters">Limpiar</button>
 							<a href="{{ route('convocatoria.create') }}" class="btn btn-success btn-create">Crear</a>
 						</div>
@@ -66,6 +66,7 @@
 					</li>
 				</ul>
 				<div id="article-list">
+					@include('public.noresults', ['message' => 'No hay resultados.'])
 					<ul id="tp_list-content-article" class="list-unstyled msg_list browse-list-program">
 						{{-- Render program list --}}
 					</ul>

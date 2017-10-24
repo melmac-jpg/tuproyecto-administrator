@@ -27,7 +27,6 @@ app || (app = {});
 
             // extends parameters
             if( opts !== undefined && _.isObject(opts.parameters) ){
-
                 this.parameters = _.extend({}, this.parameters, opts.parameters);
             }
 
@@ -36,15 +35,15 @@ app || (app = {});
             this.$postsWrap = this.$('#tp_list-content-article');
             this.$wrapPagination = this.$('.wrap-pagination');
             this.$blockFiltersMenu = this.$('#content-form-article-filter');
+            this.$noResults = this.$('#article-list > .no-results-filter');
 
 			// set paginations
 			this.$wrapPagination.each(function(index, el) {
-
 				var pagination = new app.Paginator({
 					className: 'right pagination tablet-text-right',
 					collection: _this.collection,
 					parameters: {
-						'nameForm': '#form-article-filter',
+						'nameForm': _this.$formFilter,
 						'data': _this.parameters.dataFilter
 					}
 				});
@@ -55,11 +54,10 @@ app || (app = {});
 
             // Events Listeners
 			this.listenTo( this.collection, 'add', this.addOne );
-            this.listenTo( this.collection, 'reset', this.render );
 			this.listenTo( this.collection, 'reset', this.addAll );
 			this.listenTo( this.collection, 'request', this.loadSpinner);
 			this.listenTo( this.collection, 'sync', this.responseServer);
-            this.on('getdata', this.getFirstData);
+            this.on('getdata', this.getData);
         },
 
         render: function () {
@@ -74,8 +72,13 @@ app || (app = {});
                         'callBackFilter': function (newDataFilter) {
 
                             // navigate to route
-                            app.AppRouter.navigate( Route.route('contenido.index', newDataFilter), {trigger: false, replace: true} );
-                            _this.getFirstData(newDataFilter, true)
+                            // app.AppRouter.navigate(
+                            //     Route.route('contenido.index', _.omit(newDataFilter, function (value, key) {
+                            //         return key === 'codigo_estado' && value == window._tp.getState['active'];
+                            //     })),
+                            //     {trigger: false, replace: true}
+                            // );
+                            _this.getData(newDataFilter, true);
                         },
                         'dataFilter': _.extend({}, _this.parameters.dataFilter)
                     }
@@ -88,18 +91,33 @@ app || (app = {});
         * @param dataFilter Object
         * @param replace Boolean
         */
-        getFirstData: function  (dataFilter, replace) {
-
+        getData: function  (dataFilter, replace) {
             dataFilter || (dataFilter = {});
             replace || (replace = false);
 
+            // if data replaced to override dataFilter
             if(replace) {
-                this.parameters.dataFilter = dataFilter;
+                _.extend(this.parameters.dataFilter, _.omit(this.parameters.dataFilter, function (value, key, object) {
+                    if( !_.findKey(dataFilter, key) ) {
+                        delete object[key];
+                    }
+                    return !_.findKey(dataFilter, key);
+                }), dataFilter);
             }else{
-                _.extend( this.parameters.dataFilter, dataFilter );
+                _.extend(this.parameters.dataFilter, dataFilter);
             }
 
-            this.collection.getFirstPage( {reset:true, data:_.clone(this.parameters.dataFilter)} );
+            var passedPage = parseInt(this.parameters.dataFilter.page),
+                firstPage = this.collection.state.firstPage,
+                pageSize = this.collection.state.pageSize;
+
+            // Calculate passed page from query params
+            passedPage = !_.isNaN(passedPage) ? (firstPage && passedPage) || passedPage - 1 : firstPage;
+
+            this.collection.getPage(passedPage, {
+                reset: true,
+                data: _.clone(this.parameters.dataFilter)
+            });
         },
 
         /**
@@ -110,7 +128,6 @@ app || (app = {});
                 window.initComponent.configEllipsis();
             }
         },
-
 
         /**
 		* Render view comment by model
@@ -136,6 +153,13 @@ app || (app = {});
 		* Render all view Marketplace of the collection
 		*/
 		addAll: function () {
+            if(!this.collection.length) {
+                this.$noResults.show();
+                window.Misc.removeSpinner({'wrap': this.$postsWrap});
+            }else {
+                this.$noResults.hide();
+            }
+
 			this.$postsWrap.html('');
 			this.collection.forEach( this.addOne, this );
 		},
@@ -144,7 +168,6 @@ app || (app = {});
 		* Load spinner on the request
 		*/
 		loadSpinner: function ( target, xhr, opts ) {
-
 			window.Misc.setSpinner( this.$postsWrap );
 		},
 
@@ -152,13 +175,9 @@ app || (app = {});
 		* response of the server
 		*/
 		responseServer: function ( target, resp, opts ) {
-
 			window.Misc.removeSpinner({
-				'wrap': this.$el,
-				'direct': false
-			});
-
-			window.Misc.removeSpinner({'wrap': this.$postsWrap})
+                'wrap': this.$postsWrap
+            });
 
 			// set result count
 			this.resultCount(this.collection.state);
@@ -169,12 +188,17 @@ app || (app = {});
 		* @param Object states
 		*/
 		resultCount: function (states) {
+            var fromResult = 0,
+                toResult = 0;
 
 			if( !(this.collection instanceof Backbone.PageableCollection) )
 				return;
 
-			var fromResult = this.collection.state.currentPage <= this.collection.state.firstPage ? 1 : (this.collection.state.currentPage * this.collection.state.pageSize) + 1,
-				toResult = (this.collection.state.firstPage ? this.collection.state.currentPage : this.collection.state.currentPage + 1) * this.collection.state.pageSize;
+            if(this.collection.state.totalPages){
+                fromResult = this.collection.state.currentPage <= this.collection.state.firstPage ? 1 : (this.collection.state.currentPage * this.collection.state.pageSize) + 1;
+            }
+
+			toResult = (this.collection.state.firstPage ? this.collection.state.currentPage : this.collection.state.currentPage + 1) * this.collection.state.pageSize;
 
 			this.$('.wrap-result-count').html(this.templateResultCount({
 				'from': fromResult,

@@ -10,7 +10,7 @@
 					<div class="x_title title">
 						<ul class="nav navbar-right panel_toolbox">
 							<li>
-								<a href="{{route('curso.index')}}"><i class="fa fa-chevron-left"></i> Atrás</a>
+								<a href="{{ $_SERVER['HTTP_REFERER'] }}"><i class="fa fa-chevron-left"></i> Atrás</a>
 							</li>
 						</ul>
 					</div>
@@ -97,12 +97,12 @@
 									<div class="row">
 										<div class="col-md-12 col-xs-12">
 											<label>Descripción</label>
-											<textarea name="descripcion_curso" id="descripcion_curso" class="form-control" data-parsley-maxlength="200" value="{{ (isset($course)) ? $course->descripcion_curso : '' }}" required>{{ (isset($course)) ? $course->descripcion_curso : '' }}</textarea>
+											<textarea name="descripcion_curso" id="descripcion_curso" class="form-control" value="{{ (isset($course)) ? $course->descripcion_curso : '' }}" required>{{ (isset($course)) ? $course->descripcion_curso : '' }}</textarea>
 										</div>
 									</div>
 									<div class="row">
 										<div class="col-md-12">
-											<label>Imágen</label>
+											<label>Imagen</label>
 											<div class="x_panel">
 												{{-- Content crop and uploader image --}}
 												<div id="wrap-course-uploader-tocrop" class="content-area-crop-image">
@@ -135,8 +135,8 @@
 											</div>
 										</div>
 									</div>
-									<div class="text-center">
-										<button type="submit" class="btn btn-success">{{ (isset($course)) ? 'Editar' : 'Guardar' }}</button>
+									<div class="col-md-2 col-md-offset-5 col-sm-4 col-sm-offset-4 col-xs-12">
+										<button type="submit" class="btn btn-success btn-block">{{ (isset($course)) ? 'Editar' : 'Guardar' }}</button>
 									</div>
 								{!! Form::close() !!}
 							</div>
@@ -159,7 +159,7 @@
 																			<input type="text" name="nombre_tema_curso" class="form-control" required="true">
 																		</div>
 																		<div class="col-md-6 col-sm-6 col-xs-12">
-																			<label for="objetivo_tema_curso">Objetivo</label>
+																			<label for="objetivo_tema_curso">Descripción</label>
 																			<input type="text" name="objetivo_tema_curso" class="form-control" required="true">
 																		</div>
 																	</div>

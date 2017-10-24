@@ -44,9 +44,8 @@ app || (app = {});
             this.$formFilter = this.parameters['nameForm'];
 
             // Events Listener
-            // this.listenTo( this.collection, 'add', this.addOne );
             this.listenTo( this.collection, 'reset', this.render );
-            this.listenTo( this.collection, 'sync', this.responseServer );
+            this.listenTo( this.collection, 'pageable:state:change', this.updatedState );
 
             // handler with resize window event
             this.onReasignLen();
@@ -54,12 +53,10 @@ app || (app = {});
             $(window).on('resize load', this.onReasignLen);
         },
 
-
         /*
         * Render View Element
         */
         render: function () {
-
             var items = this.buildItems();
             var attributes = { items: items };
             this.$el.html( this.template(attributes) );
@@ -152,11 +149,6 @@ app || (app = {});
             return items;
         },
 
-        // response server
-        responseServer: function (collection, resp, opts) {
-            // body...
-        },
-
         /**
         * re asign length for mobile resolution
         */
@@ -184,7 +176,7 @@ app || (app = {});
 
             this.dataFilter = window.Misc.formToJson( this.$formFilter );
 
-            if(this.dataFilter !== undefined ) {
+            if( this.dataFilter !== undefined ) {
                 this.parameters.dataFilter = this.dataFilter;
             }else{
                 this.parameters.dataFilter = this.parameters.data;
@@ -224,13 +216,14 @@ app || (app = {});
             this.dataFilter = window.Misc.formToJson( this.$formFilter );
 
             if( Object.keys(this.dataFilter).length > 2 && this.dataFilter !== undefined ) {
-                this.parameters.dataFilter = this.dataFilter;
+                this.parameters.dataFilter = _.extend(this.dataFilter, this.parameters.data);
             }else{
                 this.parameters.dataFilter = this.parameters.data;
             }
 
             if(this.collection.state.currentPage > this.collection.state.firstPage){
                 this.collection.getPreviousPage({reset:true, data: this.parameters.dataFilter});
+                this.updatedState();
             }
         },
 
@@ -247,13 +240,14 @@ app || (app = {});
             this.dataFilter = window.Misc.formToJson( this.$formFilter );
 
             if( Object.keys(this.dataFilter).length > 2 && this.dataFilter !== undefined ) {
-                this.parameters.dataFilter = this.dataFilter;
+                this.parameters.dataFilter = _.extend(this.dataFilter, this.parameters.data);
             }else{
                 this.parameters.dataFilter = this.parameters.data;
             }
 
             if(this.collection.state.currentPage < this.collection.state.lastPage){
                 this.collection.getNextPage({reset:true, data: this.parameters.dataFilter});
+                this.updatedState();
             }
         },
 
@@ -269,12 +263,28 @@ app || (app = {});
             this.dataFilter = window.Misc.formToJson( this.$formFilter );
 
             if( Object.keys(this.dataFilter).length > 2 && this.dataFilter !== undefined ) {
-                this.parameters.dataFilter = this.dataFilter;
+                this.parameters.dataFilter = _.extend(this.dataFilter, this.parameters.data);
             }else{
                 this.parameters.dataFilter = this.parameters.data;
             }
 
             this.collection.getPage(parseInt(indx), {reset: true, data: this.parameters.dataFilter});
+        },
+
+        /**
+        * State change event
+        */
+        updatedState: function (newStates) {
+            var currentPage = this.collection.state.currentPage,
+                firstPage = this.collection.state.firstPage;
+
+            app.AppRouter.navigate(
+                Backbone.history.fragment.split('?')[0] + '?' + $.param(_.extend(
+                    this.parameters.data,
+                    currentPage > firstPage ? {page: (firstPage && currentPage) || currentPage + 1} : delete this.parameters.data.page
+                )),
+                { trigger: false, replace: true }
+            )
         }
     });
 
