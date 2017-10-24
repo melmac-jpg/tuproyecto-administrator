@@ -123,6 +123,15 @@ app || (app = {});
             });
 
             this.programPhasesListView.render();
+
+            // Render multiselect channel content
+            this.channelContentView = new app.ChannelContentView({
+                el: this.$('#section-channel-content'),
+                parameters:{
+                    id_contenido: this.model.get('codigo_convocatoria'),
+                    tipo_contenido: window._tp.getModule['program']
+                }
+            });
         },
 
         /**

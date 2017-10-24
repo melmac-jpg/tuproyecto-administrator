@@ -511,7 +511,7 @@ var app = app || {};
 
                 $.ajax({
                     method: method,
-                    url: toUrl,
+                    url: window.Misc.urlFull(toUrl),
                     data: {id: id, data: sendData},
                     success: function(data) {
                         // response success or error
@@ -540,39 +540,9 @@ var app = app || {};
             var config = {
                 '.keepOrder' : {
                     keepOrder: true,
-                    afterSelect: function(values){
-                        toUrl = $('.my-select').data('add-url');
-                        sendData.data_id = $('.my-select').data('id');
-                        sendData.option_id = values[0];
-                        sendData.data_param = $('.my-select').data('param');
-                        setPostXhr(toUrl, sendData);
-                    },
-                    afterDeselect: function(values){
-                        toUrl = $('.my-select').data('remove-url');
-                        sendData.data_id = $('.my-select').data('id');
-                        sendData.option_id = values[0];
-                        sendData.data_param = $('.my-select').data('param');
-                        method = 'DELETE';
-                        setPostXhr(toUrl, sendData, method);
-                    }
                 },
                 '.selectableOptgroup' : {
                     selectableOptgroup: true,
-                    afterSelect: function(values){
-                        toUrl = $('.my-select').data('add-url');
-                        sendData.data_id = $('.my-select').data('id');
-                        sendData.option_id = values;
-                        sendData.data_param = $('.my-select').data('param');
-                        setPostXhr(toUrl, sendData);
-                    },
-                    afterDeselect: function(values){
-                        toUrl = $('.my-select').data('remove-url');
-                        sendData.data_id = $('.my-select').data('id');
-                        sendData.option_id = values;
-                        sendData.data_param = $('.my-select').data('param');
-                        method = 'DELETE';
-                        setPostXhr(toUrl, sendData, method);
-                    }
                 }
             };
 
@@ -580,6 +550,70 @@ var app = app || {};
                 $(selector).each(function(index, el) {
                     var $el = $(el);
                     if( $el.data('multiSelect') === undefined ){
+                        if( $el.hasClass('keepOrder') ) {
+
+                            _.extend(config[selector], {
+                                afterSelect: function(values){
+                                    toRoute = $el.data('route');
+                                    sendData.data_id = $el.data('id');
+                                    sendData.option_id = values[0];
+                                    sendData.data_param = $el.data('param');
+                                    setPostXhr(Route.route( toRoute + '.index' ), sendData);
+                                },
+                                afterDeselect: function(values){
+
+                                    var method = 'DELETE',
+                                        toRoute = $el.data('route'),
+                                        params = {};
+
+                                    if(!_.isUndefined($el.data('params'))){
+                                        var dataParams = JSON.parse(JSON.stringify($el.data('params'))),
+
+                                        params = _.mapObject(dataParams, function (param) {
+                                            return values[param];
+                                        });
+                                    }else{
+                                        params[toRoute] = values[0];
+                                    }
+
+                                    sendData.data_id = $el.data('id');
+                                    sendData.data_param = $el.data('param');
+
+                                    setPostXhr(Route.route( toRoute  + '.destroy', params  ), sendData, method);
+                                }
+                            })
+                        }
+
+                        if( $el.hasClass('selectableOptgroup') ) {
+                            _.extend(config[selector], {
+                                afterSelect: function(values){
+                                toRoute = $el.data('route');
+                                sendData.data_id = $el.data('id');
+                                sendData.option_id = values;
+                                setPostXhr(Route.route( toRoute + '.index' ), sendData);
+                                },
+                                afterDeselect: function(values){
+                                    var method = 'DELETE',
+                                        toRoute = $el.data('route'),
+                                        params = {};
+
+                                    if(!_.isUndefined($el.data('params'))){
+                                        var dataParams = JSON.parse(JSON.stringify($el.data('params'))),
+
+                                        params = _.mapObject(dataParams, function (param) {
+                                            return values[param];
+                                        });
+                                    }else{
+                                        params[toRoute] = values[0];
+                                    }
+
+                                    sendData.data_id = $el.data('id');
+                                    sendData.option_id = values;
+                                    setPostXhr(Route.route( toRoute  + '.destroy', params  ), sendData, method);
+                                }
+                            })
+                        }
+
                         $el.multiSelect(config[selector]);
                     }
                 });

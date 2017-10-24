@@ -76,7 +76,7 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 	public static function getPersonByUser($user_code)
 	{
 		return Usuario::select(
-				DB::raw("(usuario.nombre_usuario || ' ' || persona.primer_apellido_persona || ' ' || persona.segundo_apellido_persona) as user_fullname"),
+				DB::raw("initcap( (usuario.nombre_usuario || ' ' || persona.primer_apellido_persona || ' ' || persona.segundo_apellido_persona) ) as user_fullname"),
 				'usuario.codigo_usuario', 'usuario.codigo_usuario', 'usuario.correo_electronico', 'telefono_usuario', 'direccion_usuario', 'movil_usuario',
 				'usuario.nickname_usuario', 'persona.genero_persona',
 				'usuario.fecha_nacimiento_usuario', 'usuario.imagen_usuario', 'usuario.profesion_usuario'
@@ -89,7 +89,7 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 	public static function getUserMail($email)
 	{
 		$query = Usuario::query();
-		$query->select('usuario.*',  DB::raw('initcap(nombre_ciudad) as nombre_ciudad'), DB::raw("(usuario.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '')) as user_name"));
+		$query->select('usuario.*',  DB::raw('initcap(nombre_ciudad) as nombre_ciudad'), DB::raw("(COALESCE(usuario.nombre_usuario, '') || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '')) as user_name"));
 		$query->join('core.persona','usuario.codigo_usuario','=','persona.codigo_usuario');
 		$query->leftjoin('core.ciudad', 'usuario.codigo_ciudad', '=', 'ciudad.codigo_ciudad');
 		$query->leftjoin('core.pais', 'ciudad.codigo_pais', '=', 'pais.codigo_pais');
@@ -106,7 +106,7 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 			'usuario.codigo_usuario', DB::raw('lower(usuario.correo_electronico) as correo_electronico'), 'telefono_usuario', 'direccion_usuario', 'movil_usuario',
 			'usuario.nickname_usuario', 'persona.genero_persona',
 			'usuario.fecha_nacimiento_usuario', DB::raw('initcap(nombre_ciudad) as nombre_ciudad'), DB::raw('initcap(distrito_ciudad) nombre_departamento') ,
-			DB::raw("initcap( (usuario.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '')) ) as nombre_usuario"),
+			DB::raw("initcap( (COALESCE(usuario.nombre_usuario, '') || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '')) ) as nombre_usuario"),
 			DB::raw("trim(initcap(nombre_ciudad) || ' - ' || COALESCE(initcap(distrito_ciudad), '') || ' - ' || COALESCE(pais.codigo_pais, '')) as ciudad")
 			, DB::raw("(SELECT fecha_aceptacion_terminos FROM seguridad.aceptacion_terminos
 				JOIN param.version_terminos ON aceptacion_terminos.codigo_version_terminos = version_terminos.codigo_version_terminos

@@ -21,10 +21,10 @@ class ContenidoCanal extends Model
 
 	public $timestamps = false;
 
-	public static function getChannelContent($tipo_contenido, $id_contenido)
+	public static function getChannelsContent($tipo_contenido, $id_contenido)
 	{
 		$query = Canal::query();
-		$query->select('canal.codigo_canal', 'nombre_canal', DB::raw("(CASE WHEN contenido_canal.codigo_canal IS NOT NULL THEN true ELSE false END) as comparator"));
+		$query->select('contenido_canal.codigo_contenido_canal', 'canal.codigo_canal', 'nombre_canal', DB::raw("(CASE WHEN contenido_canal.codigo_canal IS NOT NULL THEN true ELSE false END) as comparator"));
 		$query->leftJoin('core.contenido_canal', function ($join) use($tipo_contenido, $id_contenido) {
 			$join->on('canal.codigo_canal', '=', 'contenido_canal.codigo_canal')
 				->where('codigo_recurso_modulo', '=', $id_contenido)
@@ -33,5 +33,14 @@ class ContenidoCanal extends Model
 
 		$query->where('canal.codigo_institucion', '=', session('institution')->codigo_institucion);
 		return $query->get();
+	}
+
+	public static function getChannelContent($channel, $module_resource, $module)
+	{
+		$query = ContenidoCanal::query();
+		$query->where('codigo_canal', '=', $channel);
+		$query->where('codigo_recurso_modulo', '=', $module_resource);
+		$query->where('codigo_modulo', '=', $module);
+		return $query->first();
 	}
 }

@@ -237,7 +237,7 @@ Route::group(['middleware' => 'auth'], function()
 	Route::resource('privacidad', 'PrivacidadContenidoController', ['only' => ['index']]);
 
 	/*
-	* Forms
+	* Prefix formulario
 	*/
 	Route::group(['prefix' => 'formulario'], function()
 	{
@@ -245,4 +245,12 @@ Route::group(['middleware' => 'auth'], function()
 		Route::resource('pregunta', 'PreguntaFormularioController', ['only' => ['index', 'store']]);
 	});
 	Route::resource('formulario', 'FormularioController', ['except' => ['destroy']]);
+
+	/*
+	* Prefix Notificaciones
+	*/
+	Route::group(['prefix' => 'notificacion'], function()
+	{
+		Route::resource('output', 'NotificacionOutputController', ['only' => ['index']]);
+	});
 });

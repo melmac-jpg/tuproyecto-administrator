@@ -10,7 +10,7 @@
 					<div class="x_title title">
 						<ul class="nav navbar-right panel_toolbox">
 							<li>
-								<a href="{{ $_SERVER['HTTP_REFERER'] }}"><i class="fa fa-chevron-left"></i> Atrás</a>
+								<a href="{{ route('curso.index') }}"><i class="fa fa-chevron-left"></i> Atrás</a>
 							</li>
 						</ul>
 					</div>
@@ -137,6 +137,7 @@
 											</div>
 										</div>
 									</div>
+									<br>
 									<div class="col-md-2 col-md-offset-5 col-sm-4 col-sm-offset-4 col-xs-12">
 										<button type="submit" class="btn btn-success btn-block">{{ (isset($course)) ? 'Editar' : 'Guardar' }}</button>
 									</div>

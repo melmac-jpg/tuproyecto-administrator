@@ -254,8 +254,10 @@
                 'groups': 2
             },
 
-			getTypeModule: {
-				'course': 43
+			getModule: {
+                'blog': 14,
+				'program': 28,
+				'course': 24
 			}
 		};
 

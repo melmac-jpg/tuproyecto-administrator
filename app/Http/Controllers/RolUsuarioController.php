@@ -112,10 +112,10 @@ class RolUsuarioController extends Controller
 	 * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    public function destroy(Request $request)
+    public function destroy(Request $request, $id)
     {
 		if($request->ajax()){
-			$role = Rol::getRole($request->data['option_id']);
+			$role = Rol::getRole($id);
 			if(!$role instanceof Rol){
 				throw new \Exception("Rol no encontrado");
 			}
@@ -131,7 +131,7 @@ class RolUsuarioController extends Controller
 
 				// Commit Transaction
 				DB::commit();
-				return response()->json(['success' => true, 'message' => 'Se ha removido el rol  correctamente!!']);
+				return response()->json(['success' => true, 'message' => 'Se ha removido el rol correctamente!!']);
 
 			}catch(\Exception $e){
 				DB::rollback();

@@ -21,7 +21,7 @@ class ContenidoCanalController extends Controller
     public function index(Request $request)
     {
         if($request->ajax()){
-			return ContenidoCanal::getChannelContent($request->tipo_contenido, $request->id_contenido);
+			return ContenidoCanal::getChannelsContent($request->tipo_contenido, $request->id_contenido);
 		}
     }
 
@@ -44,6 +44,10 @@ class ContenidoCanalController extends Controller
     public function store(Request $request)
     {
         if($request->ajax()){
+			$channelContent = ContenidoCanal::getChannelContent($request->data['option_id'], $request->data['data_id'], $request->data['data_param']);
+			if($channelContent instanceof ContenidoCanal){
+				return response()->json(['success' => false, 'errors' => 'El canal ya se encuentra asignado, verifique!!']);
+			}
 
 			DB::beginTransaction();
 			try {
@@ -107,11 +111,10 @@ class ContenidoCanalController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function destroy(Request $request)
+    public function destroy(Request $request, $id)
     {
 		if($request->ajax()){
-			$channelContent = ContenidoCanal::where('codigo_canal', '=', $request->data['option_id'])
-				->where('codigo_modulo', '=', $request->data['data_param'])->first();
+			$channelContent = ContenidoCanal::getChannelContent($id, $request->data['data_id'], $request->data['data_param']);
 			if(!$channelContent instanceof ContenidoCanal){
 				throw new \Exception("Contenido canal no encontrado");
 			}
