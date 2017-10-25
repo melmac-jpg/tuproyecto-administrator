@@ -193,10 +193,11 @@ class ConvocatoriaController extends Controller
 						default :
 							// Recuperar Usuarios
 							$query = RegistroFaseUsuario::query();
-							$query->select('registro_fase_usuario.codigo_registro_fase_usuario as codigo_registro_fase', 'codigo_usuario_encuesta', "fase.codigo_evaluacion_emprendimiento", "registro_fase_usuario.codigo_registro_fase_usuario", "registro_fase_usuario.codigo_usuario",  DB::raw("CONCAT(fecha_registro_fase_usuario, ' ', hora_registro_fase_usuario) as fecha_registro_fase_usuario"), "entity.nombre_usuario as nombre_entidad", "registro_fase_usuario.visualizacion_usuario", "convocatoria.codigo_convocatoria", "entity.nickname_usuario", "person.correo_electronico as correo_electronico", 'genero_persona',
+							$query->select('registro_fase_usuario.codigo_registro_fase_usuario as codigo_registro_fase', 'codigo_usuario_encuesta', "fase.codigo_evaluacion_emprendimiento", "registro_fase_usuario.codigo_registro_fase_usuario", "registro_fase_usuario.codigo_usuario",  DB::raw("CONCAT(fecha_registro_fase_usuario, ' ', hora_registro_fase_usuario) as fecha_registro_fase_usuario"), "entity.nombre_usuario as nombre_entidad", "registro_fase_usuario.visualizacion_usuario", "convocatoria.codigo_convocatoria", "entity.nickname_usuario", "person.correo_electronico as correo_electronico", 'genero_persona', 'nombre_categoria_proyecto',
 								DB::raw("(CASE person.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN person.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '') ELSE person.nombre_usuario END) as nombre_usuario"), 'numero_registro_convocatoria',
 								DB::raw("trim(initcap(nombre_ciudad) || ' - ' || COALESCE(initcap(distrito_ciudad), '') || ' - ' || COALESCE(pais.codigo_pais, '')) as nombre_ciudad")
 							);
+
 
 							$query->join('core.estado', 'registro_fase_usuario.codigo_estado', '=', 'estado.codigo_estado');
 							$query->join('core.registro_convocatoria', 'registro_fase_usuario.codigo_registro_convocatoria', '=', 'registro_convocatoria.codigo_registro_convocatoria');
@@ -205,6 +206,17 @@ class ConvocatoriaController extends Controller
 							// User / Program
 							$query->join('seguridad.usuario as entity', 'registro_fase_usuario.codigo_usuario', '=', 'entity.codigo_usuario');
 							$query->join('core.entidad', 'entity.codigo_usuario', '=', 'entidad.codigo_usuario');
+
+							// User institution
+							$query->join('core.usuario_institucion', function($join) {
+								$join->on('usuario_institucion.codigo_usuario', '=', 'entidad.codigo_usuario')
+									->where('usuario_institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
+							});
+
+							// Data entity
+							$query->join('core.dato_entidad', 'usuario_institucion.codigo_usuario_institucion', '=', 'dato_entidad.codigo_usuario_institucion');
+							$query->leftJoin('core.categoria_proyecto', 'dato_entidad.codigo_categoria_proyecto', '=', 'categoria_proyecto.codigo_categoria_proyecto');
+
 							$query->join('seguridad.usuario as person', 'entidad.seg_codigo_usuario', '=', 'person.codigo_usuario');
 							$query->leftJoin('core.persona', 'person.codigo_usuario', '=', 'persona.codigo_usuario');
 							$query->join('core.convocatoria', 'fase.codigo_convocatoria', '=', 'convocatoria.codigo_convocatoria');
@@ -253,8 +265,9 @@ class ConvocatoriaController extends Controller
 							$header[] = 'Email';
 							$header[] = 'Usuario';
 							$header[] = 'Genero';
-							$header[] = 'Proyecto';
 							$header[] = 'Fecha registro';
+							$header[] = 'Proyecto';
+							$header[] = 'Industria';
 
 							$result = RespuestaEncuesta::buildReportHeaders($arQuestions, $header, $matriz);
 							$header = $result->header;
@@ -272,8 +285,9 @@ class ConvocatoriaController extends Controller
 								$record[] = $register->correo_electronico;
 								$record[] = $register->nombre_usuario;
 								$record[] =  isset(Usuario::$gender[$register->genero_persona]) ? Usuario::$gender[$register->genero_persona]: '';
-								$record[] = $register->nombre_entidad;
 								$record[] = "$register->fecha_registro_fase_usuario $register->hora_registro_fase_usuario";
+								$record[] = $register->nombre_entidad;
+								$record[] = $register->nombre_categoria_proyecto;
 
 								// Prepare survey answers
 								$record = RespuestaEncuesta::buildAnswers($arQuestions, $answers, $matriz, $cities, $sectors, $levels, $register->codigo_usuario_encuesta, $record);
