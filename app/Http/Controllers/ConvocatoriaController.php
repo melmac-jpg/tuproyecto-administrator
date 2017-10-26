@@ -35,7 +35,14 @@ class ConvocatoriaController extends Controller
 	public function index(Request $request)
 	{
 		if($request->ajax()) {
-			return response()->json(Convocatoria::getDataCalls($request->type));
+			switch ($request->data) {
+				case 'list':
+					return response()->json(Convocatoria::getDataCallsList($request->type));
+					break;
+
+				default:
+					return response()->json(Convocatoria::getDataCalls($request->type));
+			}
 		}
 
 		$types = Convocatoria::$type;

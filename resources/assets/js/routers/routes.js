@@ -52,6 +52,7 @@ app || (app = {});
             'formulario(/)' : 'getFormMain',
             'formulario/create': 'getFormCreate',
             'formulario/:formulario/edit': 'getFormEdit',
+            'notificacion/output(/)' : 'getNotificationOutput'
         },
 
         /**
@@ -884,6 +885,16 @@ app || (app = {});
                 formCreate: this.formCreateEditView.$formCreate,
                 nameField: "respuesta_encuesta"
             }, null), document.getElementById('form-project-editor'));
+        },
+
+        /**
+        * notification output
+        */
+        getNotificationOutput : function() {
+
+            // create view form
+            this.outputCreateEditView = new app.OutputCreateEditView();
+            this.outputCreateEditView.render();
         },
 
         /**

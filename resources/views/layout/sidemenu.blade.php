@@ -92,6 +92,9 @@
 					<a href="{{ route('formulario.index') }}"><i class="fa fa-list-alt"></i>Formularios</a>
 				</li>
 				<li>
+					<a href="{{ route('notificacion.output.index') }}"><i class="fa fa-bell"></i>Notificaciones</a>
+				</li>
+				<li>
 					<a><i class="fa fa-file-text-o"></i>Reportes <span class="fa fa-chevron-down"></span> </a>
 					<ul class="nav child_menu">
 						<li>

@@ -135,7 +135,7 @@
 
 	{{-- Template multi-select-administrator --}}
 	<script type="text/template" id="multiselect-administrator-tpl">
-		<select multiple="multiple" class="my-select selectableOptgroup" id="my-select" name="my-select[]" data-add-url="<%- window.Misc.urlFull(Route.route('rol.permiso.index'))%>" data-remove-url="<%- window.Misc.urlFull(Route.route('rol.permiso.destroy'))%>" data-id="<%- role %>">
+		<select multiple="multiple" class="my-select selectableOptgroup" id="my-select" name="my-select[]" data-route="rol.permiso" data-params='{"permiso":0}' data-id="<%- role %>">
 			<% _.each(_.groupBy(permissionsAdministrator, 'nombre_modulo'), function (value, index ) { %>
 				<optgroup label='<%- index.toUpperCase() %>'>
 					<% _.each(_.sortBy(value, 'permission_id'), function (option) { %>
@@ -148,7 +148,7 @@
 
 	{{-- Template multi-select-platform --}}
 	<script type="text/template" id="multiselect-platform-tpl">
-		<select multiple="multiple" class="my-select selectableOptgroup" id="my-select-platform" name="my-select[]" data-add-url="<%- window.Misc.urlFull(Route.route('rol.permiso.index'))%>" data-remove-url="<%- window.Misc.urlFull(Route.route('rol.permiso.destroy'))%>" data-id="<%- role %>">
+		<select multiple="multiple" class="my-select selectableOptgroup" id="my-select-platform" name="my-select[]" data-route="rol.permiso" data-params='{"permiso":0}' data-id="<%- role %>">
 			<% _.each(_.groupBy(permissionsPlatform, 'nombre_modulo'), function (value, index ) { %>
 				<optgroup label='<%- index.toUpperCase() %>'>
 					<% _.each(_.sortBy(value, 'permission_id'), function (option) { %>

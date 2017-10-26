@@ -252,7 +252,13 @@
             getFormPaginationType: {
                 'questions': 1,
                 'groups': 2
-            }
+            },
+
+			getModule: {
+                'blog': 14,
+				'program': 28,
+				'course': 24
+			}
 		};
 
 	}).call(this);

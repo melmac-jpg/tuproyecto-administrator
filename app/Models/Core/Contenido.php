@@ -129,6 +129,26 @@ class Contenido extends Model
 		return $query->first();
 	}
 
+    public static function getArticlesList()
+    {
+        $query = Contenido::query();
+		$query->select('contenido.codigo_contenido as id', DB::raw('initcap(nombre_contenido) as text'));
+
+		$query->join('core.contenido_institucion', function($join){
+			$join->on('contenido.codigo_contenido', '=', 'contenido_institucion.codigo_contenido')
+				->where('contenido_institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
+		});
+
+		// Filters
+		if(Input::has('q')) {
+ 			$query->whereRaw("nombre_contenido ilike '%".Input::get('q')."%'");
+ 		}
+
+		// Order
+   		$query->orderBy('nombre_contenido','asc');
+		return $query->get()->take(50);
+    }
+
 	/**
 	 * Get the institutions content for the blog post.
 	 */

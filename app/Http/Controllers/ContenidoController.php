@@ -21,7 +21,14 @@ class ContenidoController extends Controller
     public function index(Request $request)
     {
         if($request->ajax()) {
-            return response()->json(Contenido::getArticles());
+            switch ($request->data) {
+                case 'list':
+					return response()->json(Contenido::getArticlesList());
+                    break;
+
+                default:
+                    return response()->json(Contenido::getArticles());
+            }
         }
 
 		$contentTypes = TipoContenido::getTypes();

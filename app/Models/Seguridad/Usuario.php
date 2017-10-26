@@ -76,7 +76,7 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 	public static function getPersonByUser($user_code)
 	{
 		return Usuario::select(
-				DB::raw("(usuario.nombre_usuario || ' ' || persona.primer_apellido_persona || ' ' || persona.segundo_apellido_persona) as user_fullname"),
+				DB::raw("initcap( (usuario.nombre_usuario || ' ' || persona.primer_apellido_persona || ' ' || persona.segundo_apellido_persona) ) as user_fullname"),
 				'usuario.codigo_usuario', 'usuario.codigo_usuario', 'usuario.correo_electronico', 'telefono_usuario', 'direccion_usuario', 'movil_usuario',
 				'usuario.nickname_usuario', 'persona.genero_persona',
 				'usuario.fecha_nacimiento_usuario', 'usuario.imagen_usuario', 'usuario.profesion_usuario'

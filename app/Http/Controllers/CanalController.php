@@ -56,6 +56,7 @@ class CanalController extends Controller
 					$channel->fill($data);
 					$channel->codigo_estado = Estado::getState('active');
 					$channel->codigo_institucion = session('institution')->codigo_institucion;
+					$channel->url_canal = slugtp($request->nombre_canal, $channel->getTable(), 'url_canal', true);
 					$channel->save();
 
                     // Commit Transaction

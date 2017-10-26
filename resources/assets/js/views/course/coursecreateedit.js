@@ -55,7 +55,6 @@ app || (app = {});
             }
 
             // Events Listener
-            // this.listenTo( this.model, 'change', this.render );
             this.listenTo( this.model, 'request', this.loadSpinner );
             this.listenTo( this.model, 'sync', this.responseServer );
 
@@ -72,9 +71,9 @@ app || (app = {});
             this.$wrapperCourseThemes = this.$('#wrapper-render-themes');
 
             // Initialize attributes
-            this.$wrapperImgToCrop = this.$('#wrap-course-uploader-tocrop');
             this.$formCreate = this.$('#form-course');
             this.$formAddThemes = this.$('#form-add-themes-course');
+            this.$wrapperImgToCrop = this.$('#wrap-course-uploader-tocrop');
 
             this.referenceViews();
         },
@@ -119,6 +118,15 @@ app || (app = {});
             });
 
             this.courseThemeView.render();
+
+            // Render multiselect channel content
+            this.channelContentView = new app.ChannelContentView({
+                el: this.$('#section-channel-content'),
+                parameters:{
+                    id_contenido: this.model.get('codigo_curso'),
+                    tipo_contenido: window._tp.getModule['course']
+                }
+            });
         },
 
         // Event change field
