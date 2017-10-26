@@ -36,10 +36,7 @@ app || (app = {});
             };
 
             //Init attributes
-            this.collection = new ( Backbone.Collection.extend({
-                url : window.Misc.urlFull( Route.route('contenidocanal.index')),
-                model: Backbone.Model.extend({ idAttribute: 'codigo_contenido_canal', urlRoot: window.Misc.urlFull( Route.route('contenidocanal.index')) })
-            }) );
+            this.collection = new app.ChannelsContentList();
 
             var data = {
                 tipo_contenido: this.parameters.tipo_contenido,

@@ -152,6 +152,25 @@ class Convocatoria extends Model
    		return $response;
 	}
 
+	public static function getDataCallsList() {
+		$query = Convocatoria::query();
+        $query->select('convocatoria.codigo_convocatoria as id', DB::raw('initcap(nombre_convocatoria) as text'));
+
+		$query->join('core.convocatoria_institucion', function($join) {
+       		$join->on('convocatoria.codigo_convocatoria', '=', 'convocatoria_institucion.codigo_convocatoria')
+				->where('convocatoria_institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
+      	});
+
+		// Filters
+		if(Input::has('q')) {
+ 			$query->whereRaw("nombre_convocatoria ilike '%".Input::get('q')."%'");
+ 		}
+
+		// Order
+   		$query->orderBy('nombre_convocatoria','asc');
+		return $query->get()->take(50);
+	}
+
 	/**
 	 * Build Call.
 	*/

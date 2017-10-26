@@ -7,7 +7,9 @@ use Illuminate\Http\Request;
 use App\Http\Requests;
 use App\Http\Controllers\Controller;
 
-use App\Models\Seguridad\Modulo;
+use DB, Log, Auth;
+
+use App\Models\Seguridad\Modulo, App\Models\Core\Muro, App\Models\Core\MuroInstitucion, App\Models\Core\Estado, App\Models\Aprende\Curso, App\Models\Aprende\TipoCurso, App\Models\Aprende\OrientacionCurso;
 
 class NotificacionOutputController extends Controller
 {
@@ -40,7 +42,88 @@ class NotificacionOutputController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        if($request->ajax()){
+			DB::beginTransaction();
+			try {
+
+				if($request->channel == 'on'){
+					$wall = new Muro;
+
+					switch ($request->codigo_modulo) {
+						case Modulo::getModule('learn'):
+
+						$course = Curso::getCourse($request->codigo_recurso_modulo);
+						$type_course = TipoCurso::getCourseTypeById($course->tipo_curso);
+						$type = $type_course->url_tipo_curso;
+
+						if($course->codigo_orientacion_curso == OrientacionCurso::courseOrientation('internal')){
+							$link = session('institution')->url_institucion.'/'.$type.'/'.$course->url_categoria_curso.'/'.$course->url_curso;
+						}
+
+						if($course->codigo_orientacion_curso == OrientacionCurso::courseOrientation('external')){
+							$link = $course->url_externa_curso;
+						}
+
+						$wall->texto_muro = trans('app.text.course', ['type' => $type, 'name' => $course->nombre_curso, 'link' => $link]);
+						break;
+						case Modulo::getModule('blog'):
+						$wall->texto_muro = trans('app.text');
+						break;
+						case Modulo::getModule('program'):
+						$wall->texto_muro = trans('app.text');
+						break;
+					}
+
+					$wall->visibilidad_muro = Muro::getVisibility('public');
+					$wall->codigo_modulo = $request->codigo_modulo;
+					$wall->codigo_estado = Estado::getState('active');
+					$wall->codigo_usuario = Auth::user()->codigo_usuario;
+					$wall->codigo_recurso_modulo = $request->codigo_recurso_modulo;
+					$wall->fecha_muro = date('Y-m-d');
+					$wall->hora_muro = date('H:i:s');
+					$wall->codigo_canal = null;
+					$wall->save();
+
+					$wallInstitution = new MuroInstitucion;
+					$wallInstitution->codigo_muro = $wall->codigo_muro;
+					$wallInstitution->codigo_institucion = session('institution')->codigo_institucion;
+					$wallInstitution->codigo_estado = Estado::getState('active');
+					$wallInstitution->save();
+				}else {
+					foreach ($request->channel as $value) {
+
+						$wall = new Muro;
+						$wall->texto_muro = 'general';
+						$wall->visibilidad_muro = Muro::getVisibility('public');
+						$wall->codigo_modulo = $request->codigo_modulo;
+						$wall->codigo_estado = Estado::getState('active');
+						$wall->codigo_usuario = Auth::user()->codigo_usuario;
+						$wall->codigo_recurso_modulo = $request->codigo_recurso_modulo;
+						$wall->fecha_muro = date('Y-m-d');
+						$wall->hora_muro = date('H:i:s');
+						$wall->codigo_canal = $value;
+						$wall->save();
+
+						$wallInstitution = new MuroInstitucion;
+						$wallInstitution->codigo_muro = $wall->codigo_muro;
+						$wallInstitution->codigo_institucion = session('institution')->codigo_institucion;
+						$wallInstitution->codigo_estado = Estado::getState('active');
+						$wallInstitution->save();
+					}
+				}
+
+
+				// Commit Transaction
+				DB::commit();
+				return response()->json(['success' => true, 'message' => 'Se ha notificado correctamente!!']);
+
+			}catch(\Exception $e){
+				DB::rollback();
+				Log::error(sprintf('%s:%s', 'NotificacionOutputController:store', $e->getMessage()));
+				return response()->json(['success' => false, 'errors' => trans('app.exception')]);
+			}
+		}
+		abort(404);
     }
 
     /**

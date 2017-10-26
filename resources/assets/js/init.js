@@ -98,7 +98,8 @@ var app = app || {};
 								q: params.term,
 								page: params.page,
                                 denied:  $(this).data('denied'),
-                                lang:  $(this).data('lang')
+                                lang:  $(this).data('lang'),
+                                data: $(this).data('param')
 							};
 						},
 						processResults: function (data, params) {

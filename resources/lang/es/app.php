@@ -25,5 +25,10 @@ return [
 			'2' => 'Visible desde :plataforma y disponible para otras plataformas',
 			'3' => 'Visible para usuarios de :plataforma que tengan el link',
 		]
-	]
+	],
+
+	'text' => [
+		'course' => 'Trabajamos para el fomento de las habilidades de nuestra comunidad, por eso ponemos a disposición el/la :type :name, para acceder a este contenido da click en el siguiente enlace: :link',
+		'blog' => 'Trabajamos para el fomento de las habilidades de nuestra comunidad, por eso te compartimos el articulo :name que seguro sera de gran valor para ti, para acceder a este contenido da click en el siguiente enlace: :link'
+	],
 ];

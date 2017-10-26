@@ -32,7 +32,13 @@ class CursoController extends Controller
     public function index(Request $request)
     {
 		if($request->ajax()) {
-            return response()->json(Curso::getCourses());
+			switch ($request->data) {
+				case 'list':
+					return response()->json(Curso::getCoursesList());
+					break;
+				default:
+					return response()->json(Curso::getCourses());
+			}
         }
 
 		$courseTypes = TipoCurso::getCourseType();

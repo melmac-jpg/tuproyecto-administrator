@@ -35,6 +35,20 @@ class ContenidoCanal extends Model
 		return $query->get();
 	}
 
+	public static function getChannelsContentList($tipo_contenido, $id_contenido)
+	{
+		$query = Canal::query();
+		$query->select('contenido_canal.codigo_contenido_canal', 'canal.codigo_canal', 'nombre_canal');
+		$query->join('core.contenido_canal', function ($join) use($tipo_contenido, $id_contenido) {
+			$join->on('canal.codigo_canal', '=', 'contenido_canal.codigo_canal')
+				->where('codigo_recurso_modulo', '=', $id_contenido)
+				->where('codigo_modulo', '=', $tipo_contenido);
+		});
+
+		$query->where('canal.codigo_institucion', '=', session('institution')->codigo_institucion);
+		return $query->get();
+	}
+
 	public static function getChannelContent($channel, $module_resource, $module)
 	{
 		$query = ContenidoCanal::query();

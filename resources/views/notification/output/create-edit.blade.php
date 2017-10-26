@@ -8,7 +8,7 @@
 				<h2>Notificaciones</h2>
 				<div class="clearfix"></div>
 			</div>
-			<div class="x_content">
+			<div class="x_content section_content">
 				<div class="well">
 					{!! Form::open(array('route' => null,'id' => 'form-output-notifications', 'class' =>'form-horizontal', 'data-parsley-validate'=>'')) !!}
 						<div class="row">
@@ -32,7 +32,7 @@
 								<br>
 								<div class="checkbox-inline">
 									<label class="checkbox-inline">
-										<input type="checkbox" name="asignacion_especialidad" class="flat"> <strong>General</strong>
+										<input type="checkbox" name="channel" id="notification_general" class="flat"> <strong>General</strong>
 									</label>
 								</div>
 							</div>
@@ -41,7 +41,7 @@
 						<div class="row">
 							<div class="col-md-8 col-md-offset-2 col-sm-4 col-xs-12">
 								<div class="x_panel">
-									<div class="">
+									<div id="content-list-channels">
 				                      	<ul id="list-channels-notifications" class="to_do">
 											@include('public.noresults', ['message' => 'No hay resultados.'])
 											{{-- Render input template id="list-channels-notifications-tpl" --}}
@@ -62,15 +62,31 @@
 
 	{{-- List courses ---}}
 	<script type="text/template" id="module-resource-course-tpl">
-		<label for="resource_module">Cursos</label>
-		<select name="resource_module" id="resource_module" class="form-control choice-select-autocomplete" data-ajax--url="" data-placeholder="Seleccione..." placeholder="Seleccione..." tyle="width: 100%">
+		<label for="codigo_recurso_modulo">Cursos</label>
+		<select name="codigo_recurso_modulo" id="codigo_recurso_modulo" class="form-control choice-select-autocomplete" data-ajax--url="<%- window.Misc.urlFull( Route.route('curso.index') ) %>" data-param="list" data-placeholder="Seleccione..." placeholder="Seleccione..." tyle="width: 100%">
+		</select>
+	</script>
+
+	{{-- List blog ---}}
+	<script type="text/template" id="module-resource-blog-tpl">
+		<label for="codigo_recurso_modulo">Contenido</label>
+		<select name="codigo_recurso_modulo" id="codigo_recurso_modulo" class="form-control choice-select-autocomplete" data-ajax--url="<%- window.Misc.urlFull( Route.route('contenido.index') ) %>" data-param="list" data-placeholder="Seleccione..." placeholder="Seleccione..." tyle="width: 100%">
+		</select>
+	</script>
+
+	{{-- List program ---}}
+	<script type="text/template" id="module-resource-program-tpl">
+		<label for="codigo_recurso_modulo">Contenido</label>
+		<select name="codigo_recurso_modulo" id="codigo_recurso_modulo" class="form-control choice-select-autocomplete" data-ajax--url="<%- window.Misc.urlFull( Route.route('convocatoria.index') ) %>" data-param="list" data-placeholder="Seleccione..." placeholder="Seleccione..." tyle="width: 100%">
 		</select>
 	</script>
 
 	{{-- List channels notifications-tpl --}}
 	<script type="text/template" id="list-channels-notifications-tpl">
+		<% if( typeof (codigo_canal) != 'undefined' ){ %>
 	  	<p>
-			<input type="checkbox" name="" value="" class="flat"> Schedule meeting with new client
+			<input type="checkbox" name="channel" id="channel" value="<%- codigo_canal %>" class="flat notification_channels"> <%- nombre_canal %>
 		</p>
+		<% } %>
 	</script>
 @stop

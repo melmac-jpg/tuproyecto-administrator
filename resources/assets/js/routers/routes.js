@@ -894,7 +894,6 @@ app || (app = {});
 
             // create view form
             this.outputCreateEditView = new app.OutputCreateEditView();
-
             this.outputCreateEditView.render();
         },
 

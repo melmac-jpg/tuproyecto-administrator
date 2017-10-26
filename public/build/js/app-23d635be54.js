@@ -16912,7 +16912,9 @@ app || (app = {});
 
     app.OutputCreateEditView = Backbone.View.extend({
         el: '#output-content',
-        template: _.template( ($('#module-resource-course-tpl').html() || '') ),
+        templateBlog: _.template( ($('#module-resource-blog-tpl').html() || '') ),
+        templateCourse: _.template( ($('#module-resource-course-tpl').html() || '') ),
+        templateProgram: _.template( ($('#module-resource-program-tpl').html() || '') ),
         events: {
             // 'submit #form-course': 'addCourse',
             'change #codigo_modulo': 'onData'
@@ -16932,8 +16934,6 @@ app || (app = {});
         * Render View Element
         */
         render: function() {
-            this.$('#module-resource').html( this.template );
-
             // init plugins
             this.ready();
         },
@@ -16950,14 +16950,21 @@ app || (app = {});
         // Change data
         onData: function (e) {
             e.preventDefault();
-
             var module_code = $(e.target).val();
-console.log(window.Misc.urlFull( Route.route('curso.index') ));
-            var course = window.Misc.urlFull( Route.route('curso.index') );
+
             if(module_code == window._tp.getModule['course']){
-                this.$('#resource_module').attr('data-ajax--url', course);
-                this.ready();
+                this.$('#module-resource').html( this.templateCourse );
             }
+
+            if(module_code == window._tp.getModule['blog']){
+                this.$('#module-resource').html( this.templateBlog );
+            }
+
+            if(module_code == window._tp.getModule['program']){
+                this.$('#module-resource').html( this.templateProgram );
+            }
+
+            this.ready();
         },
     });
 
@@ -22241,7 +22248,6 @@ app || (app = {});
 
             // create view form
             this.outputCreateEditView = new app.OutputCreateEditView();
-
             this.outputCreateEditView.render();
         },
 
@@ -22402,11 +22408,13 @@ var app = app || {};
 					ajax: {
                         delay: 250,
 						data: function (params) {
+                            console.log(params);
                             return {
 								q: params.term,
 								page: params.page,
                                 denied:  $(this).data('denied'),
-                                lang:  $(this).data('lang')
+                                lang:  $(this).data('lang'),
+                                param: $(this).data('param')
 							};
 						},
 						processResults: function (data, params) {

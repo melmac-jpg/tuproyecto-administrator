@@ -21,7 +21,15 @@ class ContenidoCanalController extends Controller
     public function index(Request $request)
     {
         if($request->ajax()){
-			return ContenidoCanal::getChannelsContent($request->tipo_contenido, $request->id_contenido);
+			switch ($request->type) {
+				case 'list':
+					return ContenidoCanal::getChannelsContentList($request->tipo_contenido, $request->id_contenido);
+					break;
+
+				default:
+					return ContenidoCanal::getChannelsContent($request->tipo_contenido, $request->id_contenido);
+					break;
+			}
 		}
     }
 
