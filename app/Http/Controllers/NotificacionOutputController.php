@@ -9,7 +9,7 @@ use App\Http\Controllers\Controller;
 
 use DB, Log, Auth;
 
-use App\Models\Seguridad\Modulo, App\Models\Core\Muro, App\Models\Core\MuroInstitucion, App\Models\Core\Estado, App\Models\Aprende\Curso, App\Models\Aprende\TipoCurso, App\Models\Aprende\OrientacionCurso;
+use App\Models\Seguridad\Modulo, App\Models\Core\Muro, App\Models\Core\MuroInstitucion, App\Models\Core\Estado, App\Models\Aprende\Curso, App\Models\Aprende\TipoCurso, App\Models\Aprende\OrientacionCurso, App\Models\Core\Contenido, App\Models\Core\Convocatoria;
 
 class NotificacionOutputController extends Controller
 {
@@ -66,11 +66,27 @@ class NotificacionOutputController extends Controller
 
 						$wall->texto_muro = trans('app.text.course', ['type' => $type, 'name' => $course->nombre_curso, 'link' => $link]);
 						break;
+
 						case Modulo::getModule('blog'):
-						$wall->texto_muro = trans('app.text');
+
+						$content = Contenido::getArticle($request->codigo_recurso_modulo);
+						$link = session('institution')->url_institucion.'/'.$content->url_contenido;
+
+						$wall->texto_muro = trans('app.text.blog', ['name' => $content->nombre_contenido, 'link' => $link]);
 						break;
+
 						case Modulo::getModule('program'):
-						$wall->texto_muro = trans('app.text');
+
+						$program = Convocatoria::getProgramById($request->codigo_recurso_modulo);
+						if($program->tipo_convocatoria == Convocatoria::getCallType('internal')){
+							$link = session('institution')->url_institucion.'/convocatoria/'.$program->url_convocatoria;
+						}
+
+						if($program->tipo_convocatoria == Convocatoria::getCallType('external')){
+							$link = $program->url_externa_convocatoria;
+						}
+
+						$wall->texto_muro = trans('app.text.program', ['name' => $program->nombre_convocatoria, 'link' => $link]);
 						break;
 					}
 
@@ -93,7 +109,48 @@ class NotificacionOutputController extends Controller
 					foreach ($request->channel as $value) {
 
 						$wall = new Muro;
-						$wall->texto_muro = 'general';
+
+						switch ($request->codigo_modulo) {
+							case Modulo::getModule('learn'):
+
+							$course = Curso::getCourse($request->codigo_recurso_modulo);
+							$type_course = TipoCurso::getCourseTypeById($course->tipo_curso);
+							$type = $type_course->url_tipo_curso;
+
+							if($course->codigo_orientacion_curso == OrientacionCurso::courseOrientation('internal')){
+								$link = session('institution')->url_institucion.'/'.$type.'/'.$course->url_categoria_curso.'/'.$course->url_curso;
+							}
+
+							if($course->codigo_orientacion_curso == OrientacionCurso::courseOrientation('external')){
+								$link = $course->url_externa_curso;
+							}
+
+							$wall->texto_muro = trans('app.text.course', ['type' => $type, 'name' => $course->nombre_curso, 'link' => $link]);
+							break;
+
+							case Modulo::getModule('blog'):
+
+							$content = Contenido::getArticle($request->codigo_recurso_modulo);
+							$link = session('institution')->url_institucion.'/'.$content->url_contenido;
+
+							$wall->texto_muro = trans('app.text.blog', ['name' => $content->nombre_contenido, 'link' => $link]);
+							break;
+
+							case Modulo::getModule('program'):
+
+							$program = Convocatoria::getProgramById($request->codigo_recurso_modulo);
+							if($program->tipo_convocatoria == Convocatoria::getCallType('internal')){
+								$link = session('institution')->url_institucion.'/convocatoria/'.$program->url_convocatoria;
+							}
+
+							if($program->tipo_convocatoria == Convocatoria::getCallType('external')){
+								$link = $program->url_externa_convocatoria;
+							}
+
+							$wall->texto_muro = trans('app.text.program', ['name' => $program->nombre_convocatoria, 'link' => $link]);
+							break;
+						}
+
 						$wall->visibilidad_muro = Muro::getVisibility('public');
 						$wall->codigo_modulo = $request->codigo_modulo;
 						$wall->codigo_estado = Estado::getState('active');

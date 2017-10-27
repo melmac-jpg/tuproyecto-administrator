@@ -29,6 +29,7 @@ return [
 
 	'text' => [
 		'course' => 'Trabajamos para el fomento de las habilidades de nuestra comunidad, por eso ponemos a disposición el/la :type :name, para acceder a este contenido da click en el siguiente enlace: :link',
-		'blog' => 'Trabajamos para el fomento de las habilidades de nuestra comunidad, por eso te compartimos el articulo :name que seguro sera de gran valor para ti, para acceder a este contenido da click en el siguiente enlace: :link'
+		'blog' => 'Trabajamos para el fomento de las habilidades de nuestra comunidad, por eso te compartimos el articulo :name que seguro sera de gran valor para ti, para acceder a este contenido da click en el siguiente enlace: :link',
+		'program' => 'Trabajamos para el crecimiento nuestra comunidad, por eso queremos invitarte a participar (si cumples con las condiciones) en el siguiente proceso :name, para conocer mas acerca de este proceso has click en el siguiente enlace: :link'
 	],
 ];

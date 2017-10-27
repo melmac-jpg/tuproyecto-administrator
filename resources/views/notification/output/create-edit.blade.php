@@ -76,7 +76,7 @@
 
 	{{-- List program ---}}
 	<script type="text/template" id="module-resource-program-tpl">
-		<label for="codigo_recurso_modulo">Contenido</label>
+		<label for="codigo_recurso_modulo">Convocatoria</label>
 		<select name="codigo_recurso_modulo" id="codigo_recurso_modulo" class="form-control choice-select-autocomplete" data-ajax--url="<%- window.Misc.urlFull( Route.route('convocatoria.index') ) %>" data-param="list" data-placeholder="Seleccione..." placeholder="Seleccione..." tyle="width: 100%">
 		</select>
 	</script>
