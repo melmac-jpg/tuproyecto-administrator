@@ -255,6 +255,7 @@
             },
 
 			getModule: {
+				'calendar': 13,
                 'blog': 14,
 				'program': 28,
 				'course': 24

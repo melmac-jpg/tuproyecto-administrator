@@ -84,7 +84,7 @@ class ContenidoController extends Controller
 
                     // Commit Transaction
                     DB::commit();
-                    return response()->json(['success' => true, 'message' => 'El contenido ha sido creado correctamente!!', 'codigo_contenido' => $content->codigo_contenido]);
+                    return response()->json(['success' => true, 'message' => 'El contenido ha sido creado correctamente!!', 'codigo_contenido' => $content->codigo_contenido, 'redirect' => true]);
 
 				}catch(\Exception $e){
 	                DB::rollback();

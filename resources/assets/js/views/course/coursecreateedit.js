@@ -200,7 +200,10 @@ app || (app = {});
             if( resp.success !== undefined ) {
                 if( resp.success ){
                     window.Misc.showAlertBox(this.configAlert);
-                    window.Misc.redirect( app.AppRouter.navigate( Route.route('curso.edit',{curso: this.model.get('codigo_curso')}) ) );
+
+                    if(resp.redirect){
+                        window.Misc.redirect( app.AppRouter.navigate( Route.route('curso.edit',{curso: this.model.get('codigo_curso')}) ) );
+                    }
                 }else {
                     window.Misc.showAlertBox(this.configAlert);
                     return false;

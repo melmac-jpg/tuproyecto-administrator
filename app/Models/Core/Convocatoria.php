@@ -152,14 +152,18 @@ class Convocatoria extends Model
    		return $response;
 	}
 
-	public static function getDataCallsList() {
+	public static function getDataCallsList()
+	{
 		$query = Convocatoria::query();
         $query->select('convocatoria.codigo_convocatoria as id', DB::raw('initcap(nombre_convocatoria) as text'));
 
 		$query->join('core.convocatoria_institucion', function($join) {
        		$join->on('convocatoria.codigo_convocatoria', '=', 'convocatoria_institucion.codigo_convocatoria')
-				->where('convocatoria_institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
+				->where('convocatoria_institucion.codigo_institucion', '=', session('institution')->codigo_institucion)
+				->where('convocatoria_institucion.codigo_estado', '=', Estado::getState('active'));
       	});
+
+		$query->where('convocatoria.codigo_estado', '=', Estado::getState('active'));
 
 		// Filters
 		if(Input::has('q')) {

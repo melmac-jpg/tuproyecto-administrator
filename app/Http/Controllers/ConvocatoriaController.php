@@ -106,7 +106,7 @@ class ConvocatoriaController extends Controller
 
 					// Commit Transaction
 					DB::commit();
-					return response()->json(['success' => true, 'message' => 'La convocatoria ha sido creada correctamente!!', 'codigo_convocatoria' => $program->codigo_convocatoria]);
+					return response()->json(['success' => true, 'message' => 'La convocatoria ha sido creada correctamente!!', 'codigo_convocatoria' => $program->codigo_convocatoria, 'redirect' => true]);
 
 				}catch(\Exception $e){
 					DB::rollback();

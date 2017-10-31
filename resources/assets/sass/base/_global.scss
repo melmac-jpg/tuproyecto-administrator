@@ -286,6 +286,10 @@ ul.msg_list li {
   z-index: 10000;
 }
 
+.bootstrap-datetimepicker-widget.dropdown-menu {
+  z-index: 10001;
+}
+
 .target-link:hover{
 	color: $secondary-color !important;
 	text-decoration: underline;

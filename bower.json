@@ -16,6 +16,7 @@
     "nestable": "*",
     "flexboxgrid": "^6.3.2",
     "multiselect": "^0.9.12",
-    "font-awesome": "Font-Awesome#^4.7.0"
+    "font-awesome": "Font-Awesome#^4.7.0",
+    "eonasdan-bootstrap-datetimepicker": "^4.17.47"
   }
 }

@@ -61,7 +61,7 @@ class CanalController extends Controller
 
                     // Commit Transaction
                     DB::commit();
-                    return response()->json(['success' => true, 'message' => 'El canal ha sido creado correctamente!!', 'codigo_canal' => $channel->codigo_canal]);
+                    return response()->json(['success' => true, 'message' => 'El canal ha sido creado correctamente!!', 'codigo_canal' => $channel->codigo_canal, 'redirect' => true]);
 
 				}catch(\Exception $e){
 	                DB::rollback();

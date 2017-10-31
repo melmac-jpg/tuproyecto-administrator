@@ -36,20 +36,12 @@ app || (app = {});
             // Reference to elements
             this.$wrapperThemes = this.$('#accordion');
 
-            //Init attributes
-            this.themesList = new ( Backbone.Collection.extend({
-                url : window.Misc.urlFull( Route.route('curso.tema.index')),
-                model: Backbone.Model.extend({ idAttribute: 'codigo_tema_curso', urlRoot: window.Misc.urlFull( Route.route('curso.tema.index')) })
-            }) );
-
             // Events Listener
             this.listenTo( this.collection, 'change', this.render );
 			this.listenTo( this.collection, 'add', this.addOne );
 			this.listenTo( this.collection, 'reset', this.addAll );
 			this.listenTo( this.collection, 'sync', this.responseServer);
-            this.listenTo( this.themesList, 'request', this.loadSpinner );
-            this.listenTo( this.themesList, 'add', this.addOneActivity );
-            this.listenTo( this.themesList, 'change', this.addOne );
+            this.listenTo( this.collection, 'request', this.loadSpinner );
 
             // Events Listener custome
             this.on( 'beforeRender', this.beforeRender );
@@ -114,7 +106,7 @@ app || (app = {});
 				newData = _.pick(data, 'nombre_tema_curso', 'objetivo_tema_curso');
 			newData['codigo_curso'] = this.model.get('codigo_curso');
 
-            this.themesList.create(newData, {success: function(model, resp, opts){
+            this.collection.create(newData, {success: function(model, resp, opts){
 
                 window.Misc.removeSpinner({
                     'wrap': this.$el,

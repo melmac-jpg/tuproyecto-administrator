@@ -98,7 +98,7 @@ class CursoController extends Controller
 
                     // Commit Transaction
                     DB::commit();
-                    return response()->json(['success' => true, 'message' => 'El curso ha sido creado correctamente!!', 'codigo_curso' => $course->codigo_curso]);
+                    return response()->json(['success' => true, 'message' => 'El curso ha sido creado correctamente!!', 'codigo_curso' => $course->codigo_curso, 'redirect' => true]);
 
 				}catch(\Exception $e){
 	                DB::rollback();

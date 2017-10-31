@@ -253,4 +253,17 @@ Route::group(['middleware' => 'auth'], function()
 	{
 		Route::resource('output', 'NotificacionOutputController', ['only' => ['index', 'store']]);
 	});
+
+	/*
+	| Prefix Evento
+	*/
+	Route::group(['prefix' => 'evento'], function(){
+		Route::resource('organizador', 'OrganizadorEventoController', ['only' => ['index', 'store', 'destroy']]);
+	});
+	Route::resource('evento', 'EventoController', ['only' => ['index', 'create', 'store', 'edit', 'update']]);
+
+	/*
+	| Patrocinador
+	*/
+	Route::resource('patrocinador', 'PatrocinadorController', ['only' => ['index', 'store']]);
 });
