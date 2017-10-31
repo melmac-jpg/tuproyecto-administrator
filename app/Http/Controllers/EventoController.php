@@ -1,0 +1,187 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+
+use App\Http\Requests;
+use App\Http\Controllers\Controller;
+
+use Datatables, Log, DB, Auth;
+
+use App\Models\Core\Evento, App\Models\Core\EventoInstitucion, App\Models\Core\Estado, App\Models\Core\PrivacidadContenido, App\Models\Core\Calendario, App\Models\Core\TipoEvento;
+
+class EventoController extends Controller
+{
+    /**
+     * Display a listing of the resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function index(Request $request)
+    {
+        if($request->ajax()){
+			switch ($request->data) {
+				case 'list':
+					return response()->json(Evento::getEventsList());
+					break;
+				default:
+					return Datatables::of( Evento::getEvents() )->make(true);
+			}
+		}
+
+		$states = Estado::getStates([], [Estado::getState('active'), Estado::getState('inactive')], $filter = null);
+
+		return view('event.index', compact('states'));
+    }
+
+    /**
+     * Show the form for creating a new resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function create()
+    {
+        $calendars = Calendario::getCalendars();
+		$eventType = TipoEvento::getEventType();
+		$privacyContent = PrivacidadContenido::getContentPrivacy();
+        return view('event.create-edit', compact('privacyContent', 'calendars', 'eventType'));
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Response
+     */
+    public function store(Request $request)
+    {
+        if($request->ajax()){
+			$data = $request->all();
+			$event = new Evento;
+			if ($event->isValid($data)) {
+				DB::beginTransaction();
+				try {
+					$event->fill($data);
+					$event->codigo_usuario = Auth::user()->codigo_usuario;
+					$event->codigo_estado = Estado::getState('active');
+					$event->url_evento = slugtp($request->nombre_evento, $event->getTable(), 'url_evento');
+					$event->save();
+
+					$eventInstitucion = new EventoInstitucion;
+					$eventInstitucion->codigo_evento = $event->codigo_evento;
+					$eventInstitucion->codigo_institucion = session('institution')->codigo_institucion;
+					$eventInstitucion->codigo_tipo_evento_calendario = $request->codigo_tipo_evento_calendario;
+					$eventInstitucion->codigo_estado = Estado::getState('active');
+					$eventInstitucion->save();
+
+					// Commit Transaction
+					DB::commit();
+					return response()->json(['success' => true, 'message' => 'El evento ha sido creado correctamente!!', 'codigo_evento' => $event->codigo_evento, 'redirect' => true ]);
+
+				}catch(\Exception $e){
+					DB::rollback();
+					Log::error(sprintf('%s:%s', 'EventoController:store', $e->getMessage()));
+					return response()->json(['success' => false, 'errors' => trans('app.exception')]);
+				}
+			}
+			return response()->json(['success' => false, 'errors' => $event->errors]);
+		}
+		abort(404);
+    }
+
+    /**
+     * Display the specified resource.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function show($id)
+    {
+        //
+    }
+
+    /**
+     * Show the form for editing the specified resource.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function edit($id)
+    {
+        if(!is_numeric($id)){
+			abort(404);
+		}
+
+		$event = Evento::getEvent($id);
+		if(!$event instanceof Evento){
+			abort(404);
+		}
+
+		$calendars = Calendario::getCalendars();
+		$eventType = TipoEvento::getEventType();
+		$privacyContent = PrivacidadContenido::getContentPrivacy();
+		return view('event.create-edit', compact('event', 'privacyContent', 'calendars', 'eventType'));
+    }
+
+    /**
+     * Update the specified resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function update(Request $request, $id)
+    {
+		if($request->ajax()){
+			$data = $request->all();
+
+			$event = Evento::getEvent($id);
+			if(!$event instanceof Evento){
+				throw new \Exception("Evento no encontrado {$id}");
+			}
+
+			$eventInstitucion = $event->institutions->where('codigo_institucion', session('institution')->codigo_institucion)->first();
+			if(!$eventInstitucion instanceof EventoInstitucion){
+				throw new \Exception("Evento no encontrado en evento_institucion {$id}");
+			}
+
+			DB::beginTransaction();
+			try {
+                if(!$request->change_state){
+                    $event->fill($data);
+                    $event->save();
+                }
+
+				$codigo_estado = $request->has('change_state') ? ($eventInstitucion->codigo_estado == Estado::getState('active') ? Estado::getState('inactive') : Estado::getState('active')) : $eventInstitucion->codigo_estado;
+
+				EventoInstitucion::where('codigo_institucion', $eventInstitucion->codigo_institucion)
+					->where('codigo_evento', $eventInstitucion->codigo_evento)
+					->update([
+						'codigo_estado' => $codigo_estado
+					]);
+
+				// Commit Transaction
+				DB::commit();
+				return response()->json(['success' => true, 'message' => 'El evento ha sido editado correctamente!!', 'codigo_evento' => $event->codigo_evento, 'codigo_estado' => $codigo_estado]);
+
+			}catch(\Exception $e){
+				DB::rollback();
+				Log::error(sprintf('%s:%s', 'EventoController:update', $e->getMessage()));
+				return response()->json(['success' => false, 'errors' => trans('app.exception')]);
+			}
+		}
+		abort(404);
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function destroy($id)
+    {
+        //
+    }
+}

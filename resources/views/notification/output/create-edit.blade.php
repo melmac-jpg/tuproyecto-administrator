@@ -61,24 +61,39 @@
 	</div>
 
 	{{-- List courses ---}}
+	<script type="text/template" id="module-resource-calendar-tpl">
+		<div id="section-content-resource">
+			<label for="codigo_recurso_modulo">Eventos</label>
+			<select name="codigo_recurso_modulo" id="codigo_recurso_modulo" class="form-control choice-select-autocomplete" data-ajax--url="<%- window.Misc.urlFull( Route.route('evento.index') ) %>" data-param="list" data-placeholder="Seleccione..." placeholder="Seleccione..." tyle="width: 100%">
+			</select>
+		</div>
+	</script>
+
+	{{-- List courses ---}}
 	<script type="text/template" id="module-resource-course-tpl">
-		<label for="codigo_recurso_modulo">Cursos</label>
-		<select name="codigo_recurso_modulo" id="codigo_recurso_modulo" class="form-control choice-select-autocomplete" data-ajax--url="<%- window.Misc.urlFull( Route.route('curso.index') ) %>" data-param="list" data-placeholder="Seleccione..." placeholder="Seleccione..." tyle="width: 100%">
-		</select>
+		<div id="section-content-resource">
+			<label for="codigo_recurso_modulo">Cursos</label>
+			<select name="codigo_recurso_modulo" id="codigo_recurso_modulo" class="form-control choice-select-autocomplete" data-ajax--url="<%- window.Misc.urlFull( Route.route('curso.index') ) %>" data-param="list" data-placeholder="Seleccione..." placeholder="Seleccione..." tyle="width: 100%">
+			</select>
+		</div>
 	</script>
 
 	{{-- List blog ---}}
 	<script type="text/template" id="module-resource-blog-tpl">
-		<label for="codigo_recurso_modulo">Contenido</label>
-		<select name="codigo_recurso_modulo" id="codigo_recurso_modulo" class="form-control choice-select-autocomplete" data-ajax--url="<%- window.Misc.urlFull( Route.route('contenido.index') ) %>" data-param="list" data-placeholder="Seleccione..." placeholder="Seleccione..." tyle="width: 100%">
-		</select>
+		<div id="section-content-resource">
+			<label for="codigo_recurso_modulo">Contenido</label>
+			<select name="codigo_recurso_modulo" id="codigo_recurso_modulo" class="form-control choice-select-autocomplete" data-ajax--url="<%- window.Misc.urlFull( Route.route('contenido.index') ) %>" data-param="list" data-placeholder="Seleccione..." placeholder="Seleccione..." tyle="width: 100%">
+			</select>
+		</div>
 	</script>
 
 	{{-- List program ---}}
 	<script type="text/template" id="module-resource-program-tpl">
-		<label for="codigo_recurso_modulo">Convocatoria</label>
-		<select name="codigo_recurso_modulo" id="codigo_recurso_modulo" class="form-control choice-select-autocomplete" data-ajax--url="<%- window.Misc.urlFull( Route.route('convocatoria.index') ) %>" data-param="list" data-placeholder="Seleccione..." placeholder="Seleccione..." tyle="width: 100%">
-		</select>
+		<div id="section-content-resource">
+			<label for="codigo_recurso_modulo">Convocatoria</label>
+			<select name="codigo_recurso_modulo" id="codigo_recurso_modulo" class="form-control choice-select-autocomplete" data-ajax--url="<%- window.Misc.urlFull( Route.route('convocatoria.index') ) %>" data-param="list" data-placeholder="Seleccione..." placeholder="Seleccione..." tyle="width: 100%">
+			</select>
+		</div>
 	</script>
 
 	{{-- List channels notifications-tpl --}}

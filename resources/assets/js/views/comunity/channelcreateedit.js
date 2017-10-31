@@ -113,7 +113,10 @@ app || (app = {});
             if( resp.success !== undefined ) {
                 if( resp.success ){
                     window.Misc.showAlertBox(this.configAlert);
-                    window.Misc.redirect( app.AppRouter.navigate( Route.route('comunidad.canal.edit',{canal: this.model.get('codigo_canal') }) ) );
+
+                    if(resp.redirect){
+                        window.Misc.redirect( app.AppRouter.navigate( Route.route('comunidad.canal.edit',{canal: this.model.get('codigo_canal') }) ) );
+                    }
                 }else {
                     window.Misc.showAlertBox(this.configAlert);
                 }

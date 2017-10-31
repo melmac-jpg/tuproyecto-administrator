@@ -5,13 +5,13 @@
 
 	<div class="col-xs-12">
 		<div class="x_panel">
-			<div class="x_content">
+			<div class="x_content" id="section-content">
 				<div class="" role="tabpanel" data-example-id="togglable-tabs">
 					@if(isset($program))
 					<div class="x_title title">
 						<ul class="nav navbar-right panel_toolbox">
 							<li>
-								<a href="{{ $_SERVER['HTTP_REFERER'] }}"><i class="fa fa-chevron-left"></i> Atrás</a>
+								<a href="{{ route('convocatoria.index') }}"><i class="fa fa-chevron-left"></i> Atrás</a>
 							</li>
 						</ul>
 					</div>
@@ -223,8 +223,8 @@
 											</div>
 										</div>
 									</div>
-									<div class="text-center">
-										<button type="submit" class="btn btn-success">{{ (isset($program)) ? 'Editar' : 'Guardar' }}</button>
+									<div class="col-md-2 col-md-offset-5 col-sm-4 col-sm-offset-4 col-xs-12">
+										<button type="submit" class="btn btn-success btn-block">{{ (isset($program)) ? 'Editar' : 'Guardar' }}</button>
 									</div>
 								{!! Form::close() !!}
 							</div>

@@ -9,7 +9,7 @@ use App\Http\Controllers\Controller;
 
 use DB, Log, Auth;
 
-use App\Models\Seguridad\Modulo, App\Models\Core\Muro, App\Models\Core\MuroInstitucion, App\Models\Core\Estado, App\Models\Aprende\Curso, App\Models\Aprende\TipoCurso, App\Models\Aprende\OrientacionCurso, App\Models\Core\Contenido, App\Models\Core\Convocatoria;
+use App\Models\Seguridad\Modulo, App\Models\Core\Muro, App\Models\Core\MuroInstitucion, App\Models\Core\Estado, App\Models\Aprende\Curso, App\Models\Aprende\TipoCurso, App\Models\Aprende\OrientacionCurso, App\Models\Core\Contenido, App\Models\Core\Convocatoria, App\Models\Core\Evento;
 
 class NotificacionOutputController extends Controller
 {
@@ -20,7 +20,7 @@ class NotificacionOutputController extends Controller
      */
     public function index()
     {
-		$modules = Modulo::getModules([], [Modulo::getModule('blog'), Modulo::getModule('learn'), Modulo::getModule('program')], $filter = null);
+		$modules = Modulo::getModules([], [Modulo::getModule('calendar'), Modulo::getModule('blog'), Modulo::getModule('learn'), Modulo::getModule('program')], $filter = null);
         return view('notification.output.create-edit', compact('modules'));
     }
 
@@ -50,6 +50,13 @@ class NotificacionOutputController extends Controller
 					$wall = new Muro;
 
 					switch ($request->codigo_modulo) {
+                        case Modulo::getModule('calendar'):
+
+                            $event = Evento::getEvent($request->codigo_recurso_modulo);
+							$link = session('institution')->url_institucion.'/'.$event->url_evento;
+
+							$wall->texto_muro = trans('app.text.calendar', ['name' => $event->nombre_evento, 'link' => $link]);
+                        break;
 						case Modulo::getModule('learn'):
 
 						$course = Curso::getCourse($request->codigo_recurso_modulo);

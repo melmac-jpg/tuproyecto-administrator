@@ -11,6 +11,7 @@ app || (app = {});
 
     app.OutputCreateEditView = Backbone.View.extend({
         el: '#output-content',
+        templateCalendar: _.template( ($('#module-resource-calendar-tpl').html() || '') ),
         templateBlog: _.template( ($('#module-resource-blog-tpl').html() || '') ),
         templateCourse: _.template( ($('#module-resource-course-tpl').html() || '') ),
         templateProgram: _.template( ($('#module-resource-program-tpl').html() || '') ),
@@ -115,6 +116,10 @@ app || (app = {});
             e.preventDefault();
             var module_code = $(e.target).val();
 
+            if(module_code == window._tp.getModule['calendar']){
+                this.$('#module-resource').html( this.templateCalendar );
+            }
+
             if(module_code == window._tp.getModule['course']){
                 this.$('#module-resource').html( this.templateCourse );
             }
@@ -191,6 +196,10 @@ app || (app = {});
 
             if(!data.codigo_recurso_modulo){
                 var resource = '';
+
+                if(data.codigo_modulo == window._tp.getModule['calendar']){
+                    resource = 'un evento';
+                }
 
                 if(data.codigo_modulo == window._tp.getModule['course']){
                     resource = 'un curso';
@@ -273,7 +282,7 @@ app || (app = {});
 
         clearFields: function () {
             this.$('#codigo_modulo').val('');
-            this.$('#codigo_recurso_modulo').select2('val', '');
+            this.$('#section-content-resource').remove();
             this.onNotificationchannels();
         }
 

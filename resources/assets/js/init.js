@@ -28,6 +28,7 @@ var app = app || {};
             this.initApp();
             this.select2Trigger();
             this.datepickerTrigger();
+            this.datetimepickerTrigger();
             this.autosizeTrigger();
             this.icheckTrigger();
             this.validateForm();
@@ -205,6 +206,30 @@ var app = app || {};
                         $el.daterangepicker(config[selector]);
 
                         $el.on('apply.daterangepicker', function (ev, picker) {
+                            $el.parsley().validate();
+                        });
+                    }
+                });
+            }
+        },
+
+        /**
+        * Trigger date time picker
+        */
+        datetimepickerTrigger: function () {
+            var config = {
+                '.datetimepicker' : {
+                    format: 'LT'
+                }
+            };
+
+            for (var selector in config){
+                $(selector).each(function(index, el) {
+                    var $el = $(el);
+                    if( $el.data('DateTimePicker') === undefined ){
+                        $el.datetimepicker(config[selector]);
+
+                        $el.on('apply.DateTimePicker', function (ev, picker) {
                             $el.parsley().validate();
                         });
                     }

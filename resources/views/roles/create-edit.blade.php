@@ -5,7 +5,7 @@
 
 	<div class="col-xs-12">
 		<div class="x_panel">
-			<div class="x_content">
+			<div class="x_content" id="section-content">
 				<div class="x_title">
 					<h2>Rol</h2>
 					<ul class="nav navbar-right panel_toolbox">

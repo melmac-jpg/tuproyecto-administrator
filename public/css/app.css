@@ -12618,6 +12618,9 @@ ul.msg_list li {
 .daterangepicker.dropdown-menu {
   z-index: 10000; }
 
+.bootstrap-datetimepicker-widget.dropdown-menu {
+  z-index: 10001; }
+
 .target-link:hover {
   color: #3FC1A5 !important;
   text-decoration: underline; }

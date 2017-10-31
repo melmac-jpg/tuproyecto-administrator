@@ -168,7 +168,7 @@
 																	</div>
 																	<br>
 																	<div class="text-center">
-																		<button type="submit" id="add-course-theme" class="btn btn-primary"><i class="fa fa-plus"></i> Agregar</button>
+																		<button type="submit" id="add-course-theme" class="btn btn-success"><i class="fa fa-plus"></i> Agregar</button>
 																	</div>
 																</div>
 																<br>
