@@ -70,9 +70,9 @@ app || (app = {});
                     },
                 },
                 columns: [
-                    { data: 'nombre_evento',        name: 'nombre_evento'      },
-                    { data: 'descripcion_evento',   name: 'descripcion_evento' },
-                    { data: 'fecha_evento',         name: 'fecha_evento'       },
+                    { data: 'nombre_evento',    name: 'nombre_evento'  },
+                    { data: 'resumen_evento',   name: 'resumen_evento' },
+                    { data: 'fecha_evento',     name: 'fecha_evento'   },
                 ],
                 order: [
                     [ 0, 'asc' ]

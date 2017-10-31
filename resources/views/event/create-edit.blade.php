@@ -4,7 +4,7 @@
 @section('event.content')
 	<div class="col-xs-12">
 		<div class="x_panel">
-			<div class="x_content">
+			<div class="x_content" id="section-content">
 				<div class="" role="tabpanel" data-example-id="togglable-tabs">
 					@if(isset($event))
 					<div class="x_title title">
@@ -104,7 +104,7 @@
 										</div>
 										<div class="col-md-4 col-sm-4 col-xs-12">
 											<label>Ciudad</label>
-											<select name="codigo_ciudad" id="codigo_ciudad" class="form-control choice-select-autocomplete" data-ajax--url="{{ route('ciudades.index') }}" data-placeholder="Selecciona una ciudad" placeholder="Selecciona una ciudad" data-initial-value="{{ (isset($event)) ? $event->codigo_ciudad : '' }}">
+											<select name="codigo_ciudad" id="codigo_ciudad" class="form-control choice-select-autocomplete" data-ajax--url="{{ route('ciudades.index') }}" data-placeholder="Selecciona una ciudad" placeholder="Selecciona una ciudad" data-initial-value="{{ (isset($event)) ? $event->codigo_ciudad : '' }}" required>
 											</select>
 										</div>
 										<div class="col-md-4 col-sm-4 col-xs-12">
@@ -115,6 +115,12 @@
 													<option value="{{ $value->id }}" @if(isset($event) && $value->id == $event->codigo_privacidad_contenido) selected @endif>{{ $value->text }}</option>
 												@endforeach
 											</select>
+										</div>
+									</div>
+									<div class="row">
+										<div class="col-md-12 col-xs-12">
+											<label>Descripción</label>
+											<textarea name="resumen_evento" id="resumen_evento" class="form-control" data-parsley-maxlength="255" value="{{ isset($event) ? $event->resumen_evento : '' }}" required>{{ isset($event) ? $event->resumen_evento : '' }}</textarea>
 										</div>
 									</div>
 									<div class="row">

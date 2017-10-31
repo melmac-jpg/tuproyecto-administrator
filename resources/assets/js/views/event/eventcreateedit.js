@@ -89,7 +89,7 @@ app || (app = {});
         * Load spinner on the request
         */
         loadSpinner: function () {
-            window.Misc.setSpinner( this.$el );
+            window.Misc.setSpinner( this.$('#section-content') );
         },
 
         /**
@@ -98,7 +98,7 @@ app || (app = {});
         responseServer: function ( model, resp, opts ) {
 
             window.Misc.removeSpinner({
-                wrap: this.$el,
+                wrap: this.$('#section-content'),
                 direct: false
             });
 
