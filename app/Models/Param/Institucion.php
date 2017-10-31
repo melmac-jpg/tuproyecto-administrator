@@ -21,6 +21,7 @@ class Institucion extends Model
 
     public static function institution($institution) {
     	switch ($institution) :
+		    case 'unisabana': return 20;
 		    case 'redcoo': return 29;
 		    case 'terpel': return 37;
 		    case 'innpulsa': return 51;
@@ -41,6 +42,8 @@ class Institucion extends Model
 			$institution = self::institution('medellinstartupcity');
 		}elseif (strpos(Request::getHost(), 'redcoo') !== false) {
 			$institution = self::institution('redcoo');
+		}elseif (strpos(Request::getHost(), 'sabana') !== false) {
+			$institution = self::institution('unisabana');
 		}
 		$institution = self::findOrFail($institution);
 		return $institution;
