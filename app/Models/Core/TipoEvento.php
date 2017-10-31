@@ -19,16 +19,18 @@ class TipoEvento extends Model
 
    	public $timestamps = false;
 
-	public static function getEventType()
+	public static function getEventType($classEventType)
 	{
 		$query = TipoEvento::query();
 		$query->select('tipo_evento.codigo_tipo_evento', 'nombre_tipo_evento');
 		$query->join('core.tipo_evento_calendario', 'tipo_evento.codigo_tipo_evento', '=', 'tipo_evento_calendario.codigo_tipo_evento');
-		$query->join('core.calendario', function($join){
+		$query->join('core.calendario', function($join) use($classEventType){
 			$join->on('tipo_evento_calendario.codigo_calendario', '=', 'calendario.codigo_calendario')
+				->where('tipo_evento_calendario.codigo_clase_tipo_evento', '=', $classEventType)
 				->where('calendario.codigo_institucion', '=', session('institution')->codigo_institucion)
 				->where('calendario.codigo_estado', '=', Estado::getState('active'));
 		});
+		$query->orderby('nombre_tipo_evento', 'asc');
 		return $query->get();
 	}
 }

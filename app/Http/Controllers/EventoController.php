@@ -9,7 +9,7 @@ use App\Http\Controllers\Controller;
 
 use Datatables, Log, DB, Auth;
 
-use App\Models\Core\Evento, App\Models\Core\EventoInstitucion, App\Models\Core\Estado, App\Models\Core\PrivacidadContenido, App\Models\Core\Calendario, App\Models\Core\TipoEvento;
+use App\Models\Core\Evento, App\Models\Core\EventoInstitucion, App\Models\Core\Estado, App\Models\Core\PrivacidadContenido, App\Models\Core\Calendario, App\Models\Core\TipoEvento, App\Models\Core\ClaseTipoEvento;
 
 class EventoController extends Controller
 {
@@ -43,7 +43,7 @@ class EventoController extends Controller
     public function create()
     {
         $calendars = Calendario::getCalendars();
-		$eventType = TipoEvento::getEventType();
+		$eventType = TipoEvento::getEventType(ClaseTipoEvento::getClass('platform'));
 		$privacyContent = PrivacidadContenido::getContentPrivacy();
         return view('event.create-edit', compact('privacyContent', 'calendars', 'eventType'));
     }
@@ -119,7 +119,7 @@ class EventoController extends Controller
 		}
 
 		$calendars = Calendario::getCalendars();
-		$eventType = TipoEvento::getEventType();
+		$eventType = TipoEvento::getEventType(ClaseTipoEvento::getClass('platform'));
 		$privacyContent = PrivacidadContenido::getContentPrivacy();
 		return view('event.create-edit', compact('event', 'privacyContent', 'calendars', 'eventType'));
     }
@@ -151,6 +151,12 @@ class EventoController extends Controller
                 if(!$request->change_state){
                     $event->fill($data);
                     $event->save();
+
+                    EventoInstitucion::where('codigo_institucion', $eventInstitucion->codigo_institucion)
+    					->where('codigo_evento', $eventInstitucion->codigo_evento)
+    					->update([
+    						'codigo_tipo_evento_calendario' => $request->codigo_tipo_evento_calendario
+    					]);
                 }
 
 				$codigo_estado = $request->has('change_state') ? ($eventInstitucion->codigo_estado == Estado::getState('active') ? Estado::getState('inactive') : Estado::getState('active')) : $eventInstitucion->codigo_estado;
