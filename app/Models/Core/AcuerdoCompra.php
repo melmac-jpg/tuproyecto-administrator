@@ -57,7 +57,7 @@ class AcuerdoCompra extends Model
 
 		// Assignment
 		$query->leftJoin('core.asignacion_marketplace', function($join) {
-			$join->on('asignacion_marketplace.codigo_registro_fase_usuario', '=', 'carta_compormiso_compra.codigo_registro_fase_usuario')
+			$join->on('asignacion_marketplace.codigo_registro_fase_usuario', '=','carta_compormiso_compra.codigo_registro_fase_usuario')
 				->where('asignacion_marketplace.codigo_usuario', '=', Auth::user()->codigo_usuario)
 				->where('asignacion_marketplace.codigo_estado', '=', Estado::getState('active'));
 		});

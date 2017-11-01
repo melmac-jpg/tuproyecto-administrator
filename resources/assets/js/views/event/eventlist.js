@@ -71,8 +71,7 @@ app || (app = {});
                 },
                 columns: [
                     { data: 'nombre_evento',    name: 'nombre_evento'  },
-                    { data: 'resumen_evento',   name: 'resumen_evento' },
-                    { data: 'fecha_evento',     name: 'fecha_evento'   },
+                    { data: 'fecha_evento',     name: 'fecha_evento'   }
                 ],
                 order: [
                     [ 0, 'asc' ]
@@ -85,7 +84,7 @@ app || (app = {});
                         }
                     },
                     {
-                        targets: 3,
+                        targets: 2,
                         width: '10%',
                         orderable: false,
                         render: function ( data, type, full, row ) {

@@ -98,7 +98,7 @@
 											<select type="text" name="codigo_tipo_evento_calendario" id="codigo_tipo_evento_calendario" class="form-control" required>
 												<option value="">Seleccione...</option>
 												@foreach ($eventType as $value)
-													<option value="{{ $value->codigo_tipo_evento }}" @if(isset($event) && $value->codigo_tipo_evento == $event->codigo_tipo_evento_calendario) selected @endif>{{ $value->nombre_tipo_evento }}</option>
+													<option value="{{ $value->codigo_tipo_evento_calendario }}" @if(isset($event) && $value->codigo_tipo_evento == $event->codigo_tipo_evento) selected @endif>{{ $value->nombre_tipo_evento }}</option>
 												@endforeach
 											</select>
 										</div>

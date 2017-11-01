@@ -6,6 +6,8 @@ use App\Models\BaseModel;
 
 use Input, DB, Validator;
 
+use App\Models\Core\ClaseTipoEvento;
+
 class Evento extends BaseModel
 {
 	/**
@@ -59,6 +61,11 @@ class Evento extends BaseModel
 				->where('evento_institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
 		});
 
+		$query->join('core.tipo_evento_calendario', function($join){
+			$join->on('evento_institucion.codigo_tipo_evento_calendario', '=', 'tipo_evento_calendario.codigo_tipo_evento_calendario')
+				->where('tipo_evento_calendario.codigo_clase_tipo_evento', '=', ClaseTipoEvento::getClass('platform'));
+		});
+
 		if(Input::has('nombre_evento')){
 			$query->whereRaw("nombre_evento  ilike '%".Input::get("nombre_evento")."%'");
 		}
@@ -77,6 +84,11 @@ class Evento extends BaseModel
 		$query->join('core.evento_institucion', function ($join){
 			$join->on('evento.codigo_evento', '=', 'evento_institucion.codigo_evento')
 				->where('evento_institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
+		});
+
+		$query->join('core.tipo_evento_calendario', function($join){
+			$join->on('evento_institucion.codigo_tipo_evento_calendario', '=', 'tipo_evento_calendario.codigo_tipo_evento_calendario')
+				->where('tipo_evento_calendario.codigo_clase_tipo_evento', '=', ClaseTipoEvento::getClass('platform'));
 		});
 
 		$query->where('evento.codigo_evento', '=', $event_code);
