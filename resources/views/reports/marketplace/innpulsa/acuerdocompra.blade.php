@@ -226,6 +226,6 @@
 	</table>
 	<br><br><br><br><br><br><br><br><br><br><br><br>
 	<p class="text-left">
-		Aprobado por: {{ $data->nombre_funcionario }} el {{ date('d-m-Y', $data->fecha_acuerdo_aprobacion_compra) }}
+		Aprobado por: {{ $data->nombre_funcionario }} el {{ date( 'd-m-Y', strtotime($data->fecha_acuerdo_aprobacion_compra) ) }}
 	</p>
 @stop
