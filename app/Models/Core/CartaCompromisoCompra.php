@@ -28,7 +28,7 @@ class CartaCompromisoCompra extends Model
 	{
 		$query = RegistroFaseUsuario::query();
 		$query->select('registro_fase_usuario.codigo_registro_fase_usuario', 'registro_fase_usuario.codigo_usuario', 'fase.codigo_evaluacion_emprendimiento', DB::raw("COALESCE(carta_compormiso_compra.nombre_empresa, nombre_usuario) as nombre_usuario"), DB::raw("COALESCE(carta_compormiso_compra.nit_empresa, identificacion_usuario) as identificacion_usuario"), 'convocatoria.codigo_convocatoria', 'observaciones_registro_fase_usuario',
-			'carta_compormiso_compra.nombre_representante_legal', 'apellidos_representante_legal', 'identificacion_rep_legal', 'carta_compormiso_compra.codigo_ciudad', 'carta_compormiso_compra.cor_codigo_ciudad', 'nit_empresa', 'codigo_carta_compormiso_compra', 'carta_compormiso_compra.codigo_estado', 'codigo_clase_emprendimiento'
+			'carta_compormiso_compra.nombre_representante_legal', 'apellidos_representante_legal', 'identificacion_rep_legal', 'carta_compormiso_compra.codigo_ciudad', 'carta_compormiso_compra.cor_codigo_ciudad', 'nit_empresa', 'codigo_carta_compormiso_compra', 'carta_compormiso_compra.codigo_estado', 'codigo_clase_emprendimiento', 'entidad.codigo_clase_empre_insti', 'entidad.codigo_entidad'
 		);
 		$query->join('core.fase', 'fase.codigo_fase', '=', 'registro_fase_usuario.codigo_fase');
 		$query->join('seguridad.usuario', 'registro_fase_usuario.codigo_usuario', '=', 'usuario.codigo_usuario');
@@ -84,6 +84,7 @@ class CartaCompromisoCompra extends Model
 	{
 		$object = new \stdClass();
 		$object->codigo_usuario = TuProyecto::encryptSrcParams([$partcipant->codigo_usuario]);
+		$object->codigo_entidad = TuProyecto::encryptSrcParams([$partcipant->codigo_entidad]);
 		$object->codigo_registro_fase_usuario = TuProyecto::encryptSrcParams([$partcipant->codigo_registro_fase_usuario]);
 		$object->codigo_carta_compormiso = TuProyecto::encryptSrcParams([$partcipant->codigo_carta_compormiso_compra]);
 		$object->codigo_carta_compormiso_compra = $partcipant->codigo_carta_compormiso_compra;
@@ -98,6 +99,7 @@ class CartaCompromisoCompra extends Model
 		$object->codigo_estado = $partcipant->codigo_estado;
 		$object->identificacion_usuario = $partcipant->identificacion_usuario;
 		$object->codigo_clase_emprendimiento = $partcipant->codigo_clase_emprendimiento;
+		$object->codigo_clase_empre_insti = $partcipant->codigo_clase_empre_insti;
 
 		// Documents
 		$object->documents = self::getDocuments($partcipant->codigo_usuario, $partcipant->codigo_carta_compormiso_compra);

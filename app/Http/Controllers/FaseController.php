@@ -166,7 +166,7 @@ class FaseController extends Controller
 
                     // Commit Transaction
                     DB::commit();
-                    return response()->json(['success' => true, 'message' => trans('app.rest.success', ['resource' => 'fase', 'event' => $event]), 'codigo_fase' => $phase->codigo_fase, 'codigo_estado' => $phase->codigo_estado, 'fase_registro' => $phase->fase_registro, 'fase_entidad_editable' => $phase->fase_entidad_editable, 'asignacion_especialidad' => $phase->asignacion_especialidad, 'fase_cancelacion' => $phase->fase_cancelacion, 'edicion_formulario_registro' => $phase->edicion_formulario_registro]);
+                    return response()->json(['success' => true, 'message' => trans('app.rest.success', ['resource' => 'La fase', 'event' => $event]), 'codigo_fase' => $phase->codigo_fase, 'codigo_estado' => $phase->codigo_estado, 'fase_registro' => $phase->fase_registro, 'fase_entidad_editable' => $phase->fase_entidad_editable, 'asignacion_especialidad' => $phase->asignacion_especialidad, 'fase_cancelacion' => $phase->fase_cancelacion, 'edicion_formulario_registro' => $phase->edicion_formulario_registro]);
 
 				}catch(\Exception $e){
 	                DB::rollback();

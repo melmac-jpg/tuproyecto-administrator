@@ -139,6 +139,7 @@ class CartaCompromisoController extends Controller
                 $commitmentPurchase->codigo_ciudad = $request->ciudad_expedicion_id_rep_legal;
                 $commitmentPurchase->cor_codigo_ciudad = $request->ciudad_empresa;
                 $commitmentPurchase->nit_empresa = $request->nit_empresa;
+                $commitmentPurchase->fecha_cierre_carta_compormiso_compra = date('Y-m-d');
                 $commitmentPurchase->save();
 
                 // Documents

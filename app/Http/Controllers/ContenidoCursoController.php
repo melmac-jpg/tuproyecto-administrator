@@ -190,7 +190,7 @@ class ContenidoCursoController extends Controller
 
 				// Commit Transaction
 				DB::commit();
-				return response()->json(['success' => true, 'message' => trans('app.rest.success', ['resource' => 'contenido', 'event' => $event]), 'codigo_contenido_curso' => $coursecontent->codigo_contenido_curso, 'titulo_contenido_curso' => $coursecontent->titulo_contenido_curso, 'codigo_estado' => $coursecontent->codigo_estado, 'codigo_adjunto' => $attachmentCode]);
+				return response()->json(['success' => true, 'message' => trans('app.rest.success', ['resource' => 'El contenido', 'event' => $event]), 'codigo_contenido_curso' => $coursecontent->codigo_contenido_curso, 'titulo_contenido_curso' => $coursecontent->titulo_contenido_curso, 'codigo_estado' => $coursecontent->codigo_estado, 'codigo_adjunto' => $attachmentCode]);
 
 			}catch(\Exception $e){
 				DB::rollback();

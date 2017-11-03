@@ -527,6 +527,11 @@
 		<p>¿Estas seguro de cerrar esta carta de compromiso?</p>
 	</script>
 
+	<script type="text/template" id="program-comitment-change-confirm-tpl">
+		<% typeof(text) !== "undefined";   %>
+		<p id="content-body"><%- text %></p>
+	</script>
+
 	{{-- Detail commitment view --}}
 	<script type="text/template" id="program-commitment-tpl">
       	<div class="row">
@@ -543,89 +548,107 @@
                 </div>
 	            <div class="x_content">
 	            	<form id="form-program-commitment" data-parsley-validate class="form-horizontal form-label-left">
-						<div class="form-group">
-							<label class="control-label col-md-3 col-sm-3 col-xs-12" for="nombre_empresa"><%- codigo_clase_emprendimiento == window._tp.getClassEntrepreneurship['company'] ? 'Empresa' : 'Proyecto' %> </label>
+						<div class="row">
+							<div class="col-md-6 col-md-offset-3 well">
+								<div class="row">
+									<div class="col-md-8 col-md-offset-2 col-sm-4 col-xs-12">
+										<div class="item form-group">
+											<label class="control-label col-md-3 col-sm-3 col-xs-12" for="nombre_empresa">Tipo </label>
+											<div class="col-md-9 col-sm-6 col-xs-12">
+												<select name="codigo_clase_empre_insti" id="codigo_clase_empre_insti" class="form-control  col-md-10 col-xs-12" required>
+													@foreach( App\Models\Core\ClaseEmprendimiento::getClasses() as $value)
+														<option value="{{ $value->codigo_clase_empre_insti }}" <%- codigo_clase_empre_insti == {{ $value->codigo_clase_empre_insti }} ? 'selected' : '' %>>{{ $value->nombre_clase_emprendimiento }}</option>
+													@endforeach
+												</select>
+											</div>
+										</div>
+								  	</div>
+								</div>
+							</div>
+						</div>
+						<div class="item form-group">
+							<label class="control-label col-md-5 col-sm-3 col-xs-12" for="nombre_empresa"><%- codigo_clase_emprendimiento == window._tp.getClassEntrepreneurship['company'] ? 'Empresa' : 'Proyecto' %> </label>
 							<div class="col-md-6 col-sm-6 col-xs-12">
-							  <input type="text" id="nombre_empresa" name="nombre_empresa" required="required" class="form-control col-md-7 col-xs-12" value="<%- nombre_usuario %>">
+								<input type="text" id="nombre_empresa" name="nombre_empresa" required="required" class="form-control  col-md-7 col-xs-12" value="<%- nombre_usuario %>">
 							</div>
 						</div>
 						<% if (codigo_clase_emprendimiento == window._tp.getClassEntrepreneurship['company']) { %>
-							<div class="form-group">
-								<label class="control-label col-md-3 col-sm-3 col-xs-12" for="nit_empresa">Nit empresa</label>
+							<div class="item form-group">
+								<label class="control-label col-md-5 col-sm-3 col-xs-12" for="nit_empresa">Nit empresa</label>
 								<div class="col-md-6 col-sm-6 col-xs-12">
-								  <input type="text" id="nit_empresa" name="nit_empresa" required="required" class="form-control col-md-7 col-xs-12" value="<%- identificacion_usuario %>">
+									<input type="text" id="nit_empresa" name="nit_empresa" required="required" class="form-control  col-md-7 col-xs-12" value="<%- identificacion_usuario %>">
 								</div>
 							</div>
 						<% } %>
-						<div class="form-group">
-							<label class="control-label col-md-3 col-sm-3 col-xs-12" for="nombre_representante_legal">Nombre <%- codigo_clase_emprendimiento == window._tp.getClassEntrepreneurship['company'] ? 'representante legal' : 'emprededor' %> <span class="required">*</span>
+						<div class="item form-group">
+							<label class="control-label col-md-5 col-sm-3 col-xs-12" for="nombre_representante_legal">Nombre <%- codigo_clase_emprendimiento == window._tp.getClassEntrepreneurship['company'] ? 'representante legal' : 'emprededor' %> <span class="required">*</span>
 							</label>
 							<div class="col-md-6 col-sm-6 col-xs-12">
-							  <input type="text" id="nombre_representante_legal" name="nombre_representante_legal" required="required" class="form-control col-md-7 col-xs-12" value="<%- nombre_representante_legal %>">
+								<input type="text" id="nombre_representante_legal" name="nombre_representante_legal" required="required" class="form-control  col-md-7 col-xs-12" value="<%- nombre_representante_legal %>">
 							</div>
 						</div>
-						<div class="form-group">
-							<label class="control-label col-md-3 col-sm-3 col-xs-12" for="apellidos_representante_legal">Apellidos <%- codigo_clase_emprendimiento == window._tp.getClassEntrepreneurship['company'] ? 'representante legal' : 'emprededor' %> <span class="required">*</span>
+						<div class="item form-group">
+							<label class="control-label col-md-5 col-sm-3 col-xs-12" for="apellidos_representante_legal">Apellidos <%- codigo_clase_emprendimiento == window._tp.getClassEntrepreneurship['company'] ? 'representante legal' : 'emprededor' %> <span class="required">*</span>
 							</label>
 							<div class="col-md-6 col-sm-6 col-xs-12">
-							  <input type="text" id="apellidos_representante_legal" name="apellidos_representante_legal" required="required" class="form-control col-md-7 col-xs-12" value="<%- apellidos_representante_legal %>">
+								<input type="text" id="apellidos_representante_legal" name="apellidos_representante_legal" required="required" class="form-control  col-md-7 col-xs-12" value="<%- apellidos_representante_legal %>">
 							</div>
 						</div>
-						<div class="form-group">
-							<label class="control-label col-md-3 col-sm-3 col-xs-12" for="identificacion_rep_legal">Identificación <%- codigo_clase_emprendimiento == window._tp.getClassEntrepreneurship['company'] ? 'representante legal' : 'emprededor' %> <span class="required">*</span>
+						<div class="item form-group">
+							<label class="control-label col-md-5 col-sm-3 col-xs-12" for="identificacion_rep_legal">Identificación <%- codigo_clase_emprendimiento == window._tp.getClassEntrepreneurship['company'] ? 'representante legal' : 'emprededor' %> <span class="required">*</span>
 							</label>
 							<div class="col-md-6 col-sm-6 col-xs-12">
-							  <input type="text" id="identificacion_rep_legal" name="identificacion_rep_legal" required="required" class="form-control col-md-7 col-xs-12" value="<%- identificacion_rep_legal %>">
+								<input type="text" id="identificacion_rep_legal" name="identificacion_rep_legal" required="required" class="form-control  col-md-7 col-xs-12" value="<%- identificacion_rep_legal %>">
 							</div>
 						</div>
-						<div class="form-group">
-							<label class="control-label col-md-3 col-sm-3 col-xs-12" for="ciudad_expedicion_id_rep_legal">Ciudad Expedición <span class="required">*</span>
+						<div class="item form-group">
+							<label class="control-label col-md-5 col-sm-3 col-xs-12" for="ciudad_expedicion_id_rep_legal">Ciudad Expedición <span class="required">*</span>
 							</label>
 							<div class="col-md-6 col-sm-6 col-xs-12">
-								<select name="ciudad_expedicion_id_rep_legal" id="ciudad_expedicion_id_rep_legal" class="form-control choice-select-autocomplete" data-ajax--url="<%- window.Misc.urlFull(Route.route('ciudades.index'))%>" data-placeholder="Selecciona una ciudad" placeholder="Selecciona una ciudad" data-initial-value="<%- ciudad_expedicion_id_rep_legal %>">
+								<select name="ciudad_expedicion_id_rep_legal" id="ciudad_expedicion_id_rep_legal" class="form-control  col-md-7 col-xs-12 choice-select-autocomplete" data-ajax--url="<%- window.Misc.urlFull(Route.route('ciudades.index'))%>" data-placeholder="Selecciona una ciudad" placeholder="Selecciona una ciudad" data-initial-value="<%- ciudad_expedicion_id_rep_legal %>">
 								</select>
 							</div>
 						</div>
-
-						<div class="form-group">
-							<label class="control-label col-md-3 col-sm-3 col-xs-12" for="ciudad_empresa">Ciudad <%- codigo_clase_emprendimiento == window._tp.getClassEntrepreneurship['company'] ? 'empresa' : 'emprendimiento' %> <span class="required">*</span>
+						<div class="item form-group">
+							<label class="control-label col-md-5 col-sm-3 col-xs-12" for="ciudad_empresa">Ciudad <%- codigo_clase_emprendimiento == window._tp.getClassEntrepreneurship['company'] ? 'empresa' : 'emprendimiento' %> <span class="required">*</span>
 							</label>
 							<div class="col-md-6 col-sm-6 col-xs-12">
-								<select name="ciudad_empresa" id="ciudad_empresa" class="form-control choice-select-autocomplete" data-ajax--url="<%- window.Misc.urlFull(Route.route('ciudades.index'))%>" data-placeholder="Selecciona una ciudad" placeholder="Selecciona una ciudad" data-initial-value="<%- ciudad_empresa %>">
+								<select name="ciudad_empresa" id="ciudad_empresa" class="form-control  col-md-7 col-xs-12 choice-select-autocomplete" data-ajax--url="<%- window.Misc.urlFull(Route.route('ciudades.index'))%>" data-placeholder="Selecciona una ciudad" placeholder="Selecciona una ciudad" data-initial-value="<%- ciudad_empresa %>">
 								</select>
 							</div>
 						</div>
-
-						<div class="form-group">
-							<div class="table-responsive">
-								<table class="table table-striped jambo_table bulk_action">
-									<thead>
-										<tr class="headings">
-											<th></th>
-											<th class="column-title">Tipo</th>
-											<th class="column-title">Documento</th>
-											<th class="column-title">Fecha</th>
-										</tr>
-									</thead>
-									<tbody>
-										<% _.each(documents, function (file) { %>
-											<tr>
-												<td class="a-center">
-													<input <%- file.check ? 'checked="checked"' : '' %> type="checkbox" id="document_<%- file.codigo_documento %>" name="document_<%- file.codigo_documento %>">
-												</td>
-												<td><%- file.nombre_documento %></label></td>
-												<td><a href="<%- file.direccion_adjunto %>" title="Descargar"><%- file.nombre_adjunto %></a></td>
-												<td><%- file.fecha_adjunto %></td>
+						<br>
+						<div class="row">
+							<div class="col-md-12">
+								<div class="table-responsive">
+									<table class="table table-striped jambo_table bulk_action">
+										<thead>
+											<tr class="headings">
+												<th></th>
+												<th class="column-title">Tipo</th>
+												<th class="column-title">Documento</th>
+												<th class="column-title">Fecha</th>
 											</tr>
-										<% }); %>
-									<tbody>
-								</table>
+										</thead>
+										<tbody>
+											<% _.each(documents, function (file) { %>
+												<tr>
+													<td class="a-center">
+														<input <%- file.check ? 'checked="checked"' : '' %> type="checkbox" id="document_<%- file.codigo_documento %>" name="document_<%- file.codigo_documento %>">
+													</td>
+													<td><%- file.nombre_documento %></label></td>
+													<td><a href="<%- file.direccion_adjunto %>" title="Descargar"><%- file.nombre_adjunto %></a></td>
+													<td><%- file.fecha_adjunto %></td>
+												</tr>
+											<% }); %>
+										<tbody>
+									</table>
+								</div>
 							</div>
 						</div>
-
 						<div class="ln_solid"></div>
 							<div class="form-group">
-								<div class="col-md-2 col-md-offset-<%- codigo_estado == null ? 5 : 3 %> ">
+								<div class="col-md-2 col-md-offset-<%- codigo_estado == null ? window._tp.getState['correction'] : window._tp.getState['cancelled'] %> ">
 									<% if( codigo_estado != window._tp.getState['closed'] || codigo_estado == null) {  %>
 				                    	<button type="submit" class="btn btn-success btn btn-block">Guardar</button>
 									<% } %>

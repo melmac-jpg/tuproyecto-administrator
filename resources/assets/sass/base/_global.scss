@@ -278,8 +278,10 @@ ul.msg_list li {
   z-index: 10000;
 }
 
-.select2-container {
-  z-index: 10000;
+.modal-open {
+	span.select2-container {
+		z-index: 10010;
+	}
 }
 
 .daterangepicker.dropdown-menu {

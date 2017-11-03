@@ -12,7 +12,7 @@ return [
    	'exception.srcparams' => 'Se ha producido un error inesperado validando src-params [:field].',
 
 	'rest' => [
-		'success' => 'El :resource ha sido :event correctamente.'
+		'success' => ':resource ha sido :event correctamente.'
 	],
 
 	'privacy' => [

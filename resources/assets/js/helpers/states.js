@@ -259,7 +259,12 @@
                 'blog': 14,
 				'program': 28,
 				'course': 24
-			}
+			},
+
+            getProgramClass: {
+                'project': 1,
+                'entity': 2
+            }
 		};
 
 	}).call(this);
