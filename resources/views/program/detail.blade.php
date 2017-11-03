@@ -548,6 +548,7 @@
                 </div>
 	            <div class="x_content">
 	            	<form id="form-program-commitment" data-parsley-validate class="form-horizontal form-label-left">
+						<% if( codigo_estado != window._tp.getState['closed']) {  %>
 						<div class="row">
 							<div class="col-md-6 col-md-offset-3 well">
 								<div class="row">
@@ -555,7 +556,7 @@
 										<div class="item form-group">
 											<label class="control-label col-md-3 col-sm-3 col-xs-12" for="nombre_empresa">Tipo </label>
 											<div class="col-md-9 col-sm-6 col-xs-12">
-												<select name="codigo_clase_empre_insti" id="codigo_clase_empre_insti" class="form-control  col-md-10 col-xs-12" required>
+												<select name="codigo_clase_empre_insti" id="codigo_clase_empre_insti" class="form-control col-md-10 col-xs-12" required>
 													@foreach( App\Models\Core\ClaseEmprendimiento::getClasses() as $value)
 														<option value="{{ $value->codigo_clase_empre_insti }}" <%- codigo_clase_empre_insti == {{ $value->codigo_clase_empre_insti }} ? 'selected' : '' %>>{{ $value->nombre_clase_emprendimiento }}</option>
 													@endforeach
@@ -566,6 +567,7 @@
 								</div>
 							</div>
 						</div>
+						<% } %>
 						<div class="item form-group">
 							<label class="control-label col-md-5 col-sm-3 col-xs-12" for="nombre_empresa"><%- codigo_clase_emprendimiento == window._tp.getClassEntrepreneurship['company'] ? 'Empresa' : 'Proyecto' %> </label>
 							<div class="col-md-6 col-sm-6 col-xs-12">

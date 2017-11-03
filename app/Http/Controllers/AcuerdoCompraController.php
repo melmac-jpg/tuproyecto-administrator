@@ -160,6 +160,7 @@ class AcuerdoCompraController extends Controller
 						case 'confirmed':
 							$purchaseAgreement->codigo_estado = Estado::getState('confirmed');
 							$purchaseAgreement->fecha_acuerdo_aprobacion_compra = date('Y-m-d H:m:s');
+							$purchaseAgreement->codigo_usuario = Auth::user()->codigo_usuario;
 							$message = 'El acuerdo fue aprobado correctamente.';
 
 							// Prepare file
@@ -232,7 +233,7 @@ class AcuerdoCompraController extends Controller
             abort(403);
         }
 
-        $purchaseAgreement = AcuerdoCompra::find($codigo_acuerdo_compra);
+        $purchaseAgreement = AcuerdoCompra::getPurchaseAgreement($codigo_acuerdo_compra);
         if(!$purchaseAgreement instanceof AcuerdoCompra) {
             abort(404);
         }
