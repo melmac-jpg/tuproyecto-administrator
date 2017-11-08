@@ -237,7 +237,7 @@ class AcuerdoCompraController extends Controller
         if(!$purchaseAgreement instanceof AcuerdoCompra) {
             abort(404);
         }
-
+// dd($purchaseAgreement);
 		// File
 		$pdf = $purchaseAgreement->pdf();
 		return $pdf->stream(sprintf('%s.pdf', 'Acuerdo de negociación'));
