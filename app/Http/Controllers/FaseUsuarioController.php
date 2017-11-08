@@ -280,7 +280,6 @@ class FaseUsuarioController extends Controller
 					break;
 
 					case Fase::getIdPhase('two_challenge'):
-
 						// Validar adjunto
 						$attachedrfu = AdjuntoRegistroFaseUsuario::join('core.adjunto', 'adjunto_rfu.codigo_adjunto', '=', 'adjunto.codigo_adjunto')->where('codigo_registro_fase_usuario', $registerPhase->codigo_registro_fase_usuario)->first();
 						if(!$attachedrfu instanceof AdjuntoRegistroFaseUsuario) {
@@ -353,7 +352,21 @@ class FaseUsuarioController extends Controller
 					break;
 
 					case Fase::getIdPhase('three_challenge'):
-						//
+
+						$data = [];
+						$data['_template'] = 'emails.program.innpulsa.reto4';
+						$data['_subject'] = 'Conoce los resultados reto3 ¡Conéctate con tus aliados! - ALDEA';
+						$data['_to'] = 'desarrollo@tuproyecto.com';
+						// $data['_to'] = $dataUser->correo_electronico;
+						$data['_to_name'] = ucwords(strtolower($dataUser->user_name));
+						$data['_inst'] = session('institution')->codigo_institucion;
+
+						$data['url_action'] = '/convocatoria/reto1-aldea-innpulsa';
+						// $data['comment'] = Lang::get('program.mail.body');
+						SendEmail::notification($data);
+
+						DB::rollback();
+						return response()->json(['success' => false, 'errors' => 'EMAIL -> desarrollo@tuproyecto.com']);
 					break;
 
 					case Fase::getIdPhase('four_challenge'):

@@ -3,15 +3,15 @@
 	<table class="rtable" border="0" cellspacing="0" cellpadding="0">
 	    <tbody>
 	        <tr>
-	            <th class="center titleespecial">ANEXO Nº {{ $data->numero_acuerdo_compra }}. DEL CONTRATO DE ASESORÍA No. {{ $data->numero_contrato }} CELEBRADO ENTRE EL BANCO DE COMERCIO EXTERIOR DE COLOMBIA S.A. – BANCOLDEX - VOCERO DEL FIDEICOMISO UNIDAD DE GESTIÓN DE CRECIMIENTO EMPRESARIAL  Y {{ $data->nombre_proveedor }} (EN ADELANTE EL ASESOR), CEDIDO A LA FIDUCIARIA COLOMBIANA DE COMERCIO EXTERIOR S.A. FIDUCOLDEX - EN CALIDAD DE CONTRATANTE</th>
+	            <th class="center titleespecial">ANEXO Nº {{ $data->numero_acuerdo_compra }}. DEL CONTRATO DE ASESORÍA No. {{ $data->numero_contrato }} CELEBRADO ENTRE EL BANCO DE COMERCIO EXTERIOR DE COLOMBIA S.A. – BANCOLDEX - VOCERO DEL FIDEICOMISO UNIDAD DE GESTIÓN DE CRECIMIENTO EMPRESARIAL  Y {{ strtoupper($data->nombre_proveedor) }} (EN ADELANTE EL ASESOR), CEDIDO A LA FIDUCIARIA COLOMBIANA DE COMERCIO EXTERIOR S.A. FIDUCOLDEX - EN CALIDAD DE CONTRATANTE</th>
 	        </tr>
 	    </tbody>
 	</table>
 	<br>
-	<p class="justify">Los suscritos, {{ strtoupper($data->nombre_representante_legal_comprador) }} {{ strtoupper($data->apellido_representante_legal_comprador) }}, identificado con la cédula de ciudadanía número {{ $data->identificador_representante_legal_comprador }} expedida en {{ strtoupper($data->ciudad_id_representante_legal_comprador) }} actuando en calidad de Representante Legal de {{ strtoupper($data->comprador) }}, con NIT. {{ $data->nit_comprador }}, quien en adelante se denominará LA EMPRESA y {{ strtoupper($data->nombre_vendedor) }} ASESOR, identificado con la cédula de ciudadanía número {{ $data->cedula_vendedor }} expedida en xxx, actuando en calidad de Representante Legal de {{ strtoupper($data->nombre_proveedor) }} con NIT {{ $data->nit_proveedor }}, quien en adelante se denominará EL ASESOR, hemos acordado celebrar el presente Acuerdo de Negociación el cual se rige por las siguientes cláusulas:</p>
+	<p class="justify">Los suscritos, @if( $data->codigo_clase_emprendimiento ==  App\Models\Core\ClaseEmprendimiento::getClass('enterprise')) {{ strtoupper($data->nombre_representante_legal_comprador) }} {{ strtoupper($data->apellido_representante_legal_comprador) }}, identificado con la cédula de ciudadanía número {{ $data->identificador_representante_legal_comprador }} expedida en {{ strtoupper($data->ciudad_id_representante_legal_comprador) }} actuando en calidad de Representante Legal de {{ strtoupper($data->comprador) }}, con NIT. {{ $data->nit_comprador }}, @else {{ strtoupper($data->nombre_representante_legal_comprador) }} {{ strtoupper($data->apellido_representante_legal_comprador) }}, identificado con la cédula de ciudadanía número {{ $data->identificador_representante_legal_comprador }} expedida en {{ strtoupper($data->ciudad_id_representante_legal_comprador) }}, @endif quien en adelante se denominará LA EMPRESA y {{ strtoupper(trim($data->nombre_representante_legal_proveedor)) }}, identificado con @if($data->internacional_proveedor) documento de identidad número {{ trim($data->identificacion_representate_legal_proveedor) }}, @else la cédula de ciudadanía número {{ $data->identificacion_representate_legal_proveedor }} expedida en XXX, @endif @if($data->tipo_usuario_proveedor == App\Models\Seguridad\Usuario::typeUser('entity')) actuando en calidad de Representante Legal de {{ strtoupper($data->nombre_proveedor) }} con NIT {{ $data->nit_proveedor }}, @endif quien en adelante se denominará EL ASESOR, hemos acordado celebrar el presente Acuerdo de Negociación el cual se rige por las siguientes cláusulas:</p>
 	<ol>
 		<li class="justify">OBJETIVO DEL ACUERDO DE NEGOCIACIÓN: identificar y consignar las características y particularidades del servicio a ofrecer por parte del ASESOR al EMPRESARIO beneficiario de la llave de acceso otorgada por iNNpulsa Colombia, una vez surtido el proceso de negociación correspondiente, así como las obligaciones de las partes durante la prestación del servicio.</li>
-		<li class="justify">NOMBRE DEL SERVICIO HABILITADO POR INNPULSA COLOMBIA: {{ $data->nombre_producto }}</li>
+		<li class="justify">NOMBRE DEL SERVICIO HABILITADO POR INNPULSA COLOMBIA: {{ trim($data->nombre_producto) }}.</li>
 		<li class="justify">DESCRIPCIÓN Y ALCANCE DEL SERVICIO A OFRECER: Conforme al proceso de negociación surtido a continuación se consignan las particularidades del servicio correspondiente:
 			<br>
 			<br>
@@ -84,7 +84,7 @@
 			<table class="rtable" border="0" cellspacing="0" cellpadding="0">
 				<thead>
 					<tr>
-						<th colspan="3" class="text-center">ASESORES</th>
+						<th colspan="3" class="text-center">Equipo de trabajo del asesor</th>
 					</tr>
 					<tr>
 						<th Class="left">Nombre</th>
@@ -100,6 +100,21 @@
 							<td class="center">{{ $user_agreement->correo_usuario_acuerdo }}</td>
 						</tr>
 					@endforeach
+				</tbody>
+			</table>
+			<br>
+			<table class="rtable" border="0" cellspacing="0" cellpadding="0">
+				<thead>
+					<tr>
+						<th colspan="3" class="text-center">Equipo de trabajo del empresario</th>
+					</tr>
+					<tr>
+						<th Class="left">Nombre</th>
+						<th class="center">Cargo</th>
+						<th class="center">Datos de Contacto</th>
+					</tr>
+				</thead>
+				<tbody>
 					@foreach ($data->empresario_acuerdo as $businessman_agreement)
 						<tr>
 							<td lass="left">{{ $businessman_agreement->nombre_usuario_empresario }}</td>
@@ -109,6 +124,7 @@
 					@endforeach
 				</tbody>
 			</table>
+			<br>
 			<p>El equipo de trabajo por parte del asesor debe ser el habilitado previamente por INNPULSA COLOMBIA. En caso de ser un asesor diferente al habilitado, el asesor debe enviar una comunicación formal a INNPULSA COLOMBIA, solicitando la inclusión o cambio en el equipo de trabajo, anexando con ello la hoja de vida y soportes correspondientes. INNPULSA COLOMBIA debe hacer la evaluación a partir del perfil y experiencia del asesor en la prestación del servicio y emitir una comunicación formal autorizando o rechazando la solicitud correspondiente.</p>
 		</li>
 		<li class="justify">TARIFA NEGOCIADA DEL SERVICIO A OFRECER:
@@ -166,7 +182,17 @@
 				</li>
 			</ul>
 		</li>
-		<li class="justify">LUGAR DE PRESTACIÓN DEL SERVICIO: La prestación del servicio se realizará virtual/presencial en el domicilio que las partes acuerden. (Indicar la modalidad de prestación del servicio en caso de no ser presencial).</li>
+		<li class="justify">LUGAR DE PRESTACIÓN DEL SERVICIO: La prestación del servicio se realizará
+			@if( $data->modalidad_prestacion_servicio == App\Models\Core\Producto::getModality('presencial') )
+				presencial en el domicilio {{ $data->direccion_empresario }} {{ ucfirst(strtolower($data->ciudad_residencia_empresario)) }} o en el domicilio que las partes acuerden.
+			@endif
+			@if( $data->modalidad_prestacion_servicio == App\Models\Core\Producto::getModality('blended') )
+				presencial en el domicilio {{ $data->direccion_empresario }} {{ ucfirst(strtolower($data->ciudad_residencia_empresario)) }} o en el domicilio que las partes acuerden, y de forma virtual por el medio que las partes acuerden.
+			@endif
+			@if( $data->modalidad_prestacion_servicio == App\Models\Core\Producto::getModality('virtual') )
+				de forma virtual por el medio que las partes acuerden.
+			@endif
+		</li>
 		<li class="justify">OBLIGACIONES DEL ASESOR:
 			<ol>
 				<li class="justify">Prestar el/los servicio (s) habilitados por INNPULSA COLOMBIA conforme al alcance, actividades, número de sesiones de trabajo, entregable, resultados y condiciones pactadas y consignadas en el presente documento, el cual forma parte integral del contrato suscrito entre INNPULSA COLOMBIA y el asesor.</li>
@@ -204,17 +230,25 @@
 		La supervisión que adelante INNPULSA COLOMBIA, se hará sin perjuicio del seguimiento y supervisión que del presente acuerdo efectúe EL EMPRESARIO.</li>
 		<li>SOLUCIÓN DE CONFLICTOS: Las partes acuerdan que en caso de suscitarse diferencias en relación con la ejecución o interpretación del presente acuerdo, las mismas convienen en prever todos los medios para resolver amistosamente, sin litigios, cualquier controversia. En caso de no llegar a un acuerdo, las partes acudirán ante la Jurisdicción Ordinaria para que resuelva la controversia existente.</li>
 	</ol>
-	<p class="justify">Para constancia de su celebración se firma este instrumento, en un (1) ejemplar, a los {{ date('d') }} días del mes {{ date('m') }} del año {{ date('Y') }}.</p>
+	<p class="justify">Para constancia de su celebración se aprueba este instrumento por las partes el:</p>
 	<br>
 	<table class="rtable" border="0" cellspacing="0" cellpadding="0">
 		<thead>
 			<tr>
-				<td class="center">Por</td>
-				<td class="center">Por</td>
+				<td class="center">ASESOR</td>
+				<td class="center">EMPRESARIO</td>
 			</tr>
 			<tr>
 				<td class="center">{{ strtoupper($data->nombre_representante_legal_comprador) }} {{ strtoupper($data->apellido_representante_legal_comprador) }}</td>
-				<td class="center">{{ strtoupper($data->nombre_vendedor) }}</td>
+				<td class="center">{{ strtoupper(trim($data->nombre_representante_legal_proveedor)) }}</td>
+			</tr>
+			<tr>
+				<td class="center">REPRESENTANTE LEGAL</td>
+				<td class="center">REPRESENTANTE LEGAL</td>
+			</tr>
+			<tr>
+				<td class="center">{{ $data->fecha_aprobacion_asesor_acuerdo_compra }}</td>
+				<td class="center">{{ $data->fecha_acuerdo_aceptacion_compra }}</td>
 			</tr>
 		</thead>
 		<tbody>
@@ -224,8 +258,8 @@
 			<tr>
 		</tbody>
 	</table>
-	<br><br><br><br><br><br><br><br><br><br><br><br>
+	<br><br><br>
 	<p class="text-left">
-		Aprobado por: {{ $data->nombre_funcionario }} el {{ date( 'd-m-Y', strtotime($data->fecha_acuerdo_aprobacion_compra) ) }}
+		Aprobado por: {{ $data->nombre_funcionario }} el {{ $data->fecha_acuerdo_aprobacion_compra }}
 	</p>
 @stop
