@@ -20,13 +20,9 @@ class ClaseEmprendimiento extends Model
 	public static function getClass($class)
 	{
 		switch ($class) {
-			case 'project': return 1;
-				break;
-			case 'enterprise': return 2;
-				break;
-			default:
-				return 'Not class identified';
-				break;
+			case 'project': return 2;
+			case 'enterprise': return 4;
+			default: return 'Not class identified';
 		}
 	}
 

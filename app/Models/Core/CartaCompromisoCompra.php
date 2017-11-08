@@ -31,7 +31,8 @@ class CartaCompromisoCompra extends Model
 			'carta_compormiso_compra.nombre_representante_legal', 'apellidos_representante_legal', 'identificacion_rep_legal', 'carta_compormiso_compra.codigo_ciudad', 'carta_compormiso_compra.cor_codigo_ciudad', 'nit_empresa', 'codigo_carta_compormiso_compra', 'carta_compormiso_compra.codigo_estado', 'codigo_clase_emprendimiento', 'entidad.codigo_clase_empre_insti', 'entidad.codigo_entidad'
 		);
 		$query->join('core.fase', 'fase.codigo_fase', '=', 'registro_fase_usuario.codigo_fase');
-		$query->join('seguridad.usuario', 'registro_fase_usuario.codigo_usuario', '=', 'usuario.codigo_usuario');
+		$query->join('core.registro_convocatoria', 'registro_fase_usuario.codigo_registro_convocatoria', '=', 'registro_convocatoria.codigo_registro_convocatoria');
+		$query->join('seguridad.usuario', 'registro_convocatoria.codigo_usuario', '=', 'usuario.codigo_usuario');
 		$query->join('core.entidad', 'entidad.codigo_usuario', '=', 'usuario.codigo_usuario');
 		$query->join('core.clase_emprendimiento_insti', 'clase_emprendimiento_insti.codigo_clase_empre_insti', '=', 'entidad.codigo_clase_empre_insti');
 
@@ -46,7 +47,7 @@ class CartaCompromisoCompra extends Model
 		$query->leftJoin('core.carta_compormiso_compra', 'registro_fase_usuario.codigo_registro_fase_usuario', '=', 'carta_compormiso_compra.codigo_registro_fase_usuario');
 		$query-> where('registro_fase_usuario.codigo_registro_fase_usuario', $registro);
 		$query-> where('convocatoria.codigo_estado', Estado::getState('active'));
-		return  $query->first();
+		return $query->first();
 	}
 
 	public static function getDocuments($codigo_usuario, $carta_compormiso_compra = null)
