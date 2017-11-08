@@ -30,7 +30,7 @@ class AcuerdoCompra extends Model
 			'useller.identificacion_usuario as nit_proveedor', 'buyer.identificacion_usuario as cedula_comprador',
 			DB::raw("(CASE buyer.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN buyer.nombre_usuario || ' ' || COALESCE(pbuyer.primer_apellido_persona, '') || ' ' || COALESCE(pbuyer.segundo_apellido_persona, '') ELSE buyer.nombre_usuario END) as nombre_comprador"), 'acuerdo_compra.codigo_estado',
 			DB::raw("(CASE seller.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN seller.nombre_usuario || ' ' || COALESCE(pseller.primer_apellido_persona, '') || ' ' || COALESCE(pseller.segundo_apellido_persona, '') ELSE seller.nombre_usuario END) as nombre_vendedor"),
-			DB::raw("(CASE official.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN official.nombre_usuario || ' ' || COALESCE(pofficial.primer_apellido_persona, '') || ' ' || COALESCE(pofficial.segundo_apellido_persona, '') ELSE official.nombre_usuario END) as nombre_funcionario"), 'acuerdo_compra.codigo_acuerdo_compra', 'fecha_acuerdo_aceptacion_compra', 'fecha_acuerdo_aprobacion_compra', 'fecha_aprobacion_asesor_acuerdo_compra',
+			DB::raw("(CASE official.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN official.nombre_usuario || ' ' || COALESCE(pofficial.primer_apellido_persona, '') || ' ' || COALESCE(pofficial.segundo_apellido_persona, '') ELSE official.nombre_usuario END) as nombre_funcionario"), 'acuerdo_compra.codigo_acuerdo_compra', 'fecha_acuerdo_aceptacion_compra', 'fecha_acuerdo_aprobacion_compra', 'fecha_aprobacion_asesor_acuerdo_compra', 'url_acuerdo_compra',
 			'carta_compormiso_compra.nombre_empresa as comprador',
 			'carta_compormiso_compra.nombre_representante_legal as nombre_representante_legal_comprador',
 			'carta_compormiso_compra.apellidos_representante_legal as apellido_representante_legal_comprador',
@@ -97,6 +97,7 @@ class AcuerdoCompra extends Model
 		$object = new \stdClass();
 		$object->codigo_acuerdo_compra = TuProyecto::encryptSrcParams([$agreement->codigo_acuerdo_compra]);
 		$object->numero_acuerdo_compra = $agreement->codigo_acuerdo_compra;
+		$object->url_acuerdo_compra = $agreement->url_acuerdo_compra;
 		$object->codigo_compra = TuProyecto::encryptSrcParams([$agreement->codigo_compra]);
 		$object->alcance_acuerdo_compra = $agreement->alcance_acuerdo_compra;
 		$object->resultados_acuerdo_compra = $agreement->resultados_acuerdo_compra;
