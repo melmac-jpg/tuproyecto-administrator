@@ -8,7 +8,7 @@
 	    </tbody>
 	</table>
 	<br>
-	<p class="justify">Los suscritos, {{ $data->nombre_representante_legal_comprador }} {{ $data->apellido_representante_legal_comprador }}, identificado con la cédula de ciudadanía número {{ $data->identificador_representante_legal_comprador }} expedida en {{ $data->ciudad_id_representante_legal_comprador }} actuando en calidad de Representante Legal de {{ $data->comprador }}, con NIT. {{ $data->nit_comprador }}, quien en adelante se denominará LA EMPRESA y NOMBRE REPRESENTANTE LEGAL ASESOR, identificado con la cédula de ciudadanía número xxxxx expedida en xxx, actuando en calidad de Representante Legal de NOMBRE DE LA EMPRESA con NIT xxxx, quien en adelante se denominará EL ASESOR, hemos acordado celebrar el presente Acuerdo de Negociación el cual se rige por las siguientes cláusulas:</p>
+	<p class="justify">Los suscritos, {{ strtoupper($data->nombre_representante_legal_comprador) }} {{ strtoupper($data->apellido_representante_legal_comprador) }}, identificado con la cédula de ciudadanía número {{ $data->identificador_representante_legal_comprador }} expedida en {{ strtoupper($data->ciudad_id_representante_legal_comprador) }} actuando en calidad de Representante Legal de {{ strtoupper($data->comprador) }}, con NIT. {{ $data->nit_comprador }}, quien en adelante se denominará LA EMPRESA y {{ strtoupper($data->nombre_vendedor) }} ASESOR, identificado con la cédula de ciudadanía número {{ $data->cedula_vendedor }} expedida en xxx, actuando en calidad de Representante Legal de {{ strtoupper($data->nombre_proveedor) }} con NIT {{ $data->nit_proveedor }}, quien en adelante se denominará EL ASESOR, hemos acordado celebrar el presente Acuerdo de Negociación el cual se rige por las siguientes cláusulas:</p>
 	<ol>
 		<li class="justify">OBJETIVO DEL ACUERDO DE NEGOCIACIÓN: identificar y consignar las características y particularidades del servicio a ofrecer por parte del ASESOR al EMPRESARIO beneficiario de la llave de acceso otorgada por iNNpulsa Colombia, una vez surtido el proceso de negociación correspondiente, así como las obligaciones de las partes durante la prestación del servicio.</li>
 		<li class="justify">NOMBRE DEL SERVICIO HABILITADO POR INNPULSA COLOMBIA: {{ $data->nombre_producto }}</li>
@@ -98,6 +98,13 @@
 							<td lass="left">{{ $user_agreement->nombre_usuario_acuerdo }}</td>
 							<td class="center">{{ $user_agreement->cargo_usuario_acuerdo }}</td>
 							<td class="center">{{ $user_agreement->correo_usuario_acuerdo }}</td>
+						</tr>
+					@endforeach
+					@foreach ($data->empresario_acuerdo as $businessman_agreement)
+						<tr>
+							<td lass="left">{{ $businessman_agreement->nombre_usuario_empresario }}</td>
+							<td class="center">{{ $businessman_agreement->cargo_usuario_empresario }}</td>
+							<td class="center">{{ $businessman_agreement->correo_usuario_empresario }}</td>
 						</tr>
 					@endforeach
 				</tbody>
@@ -206,8 +213,8 @@
 				<td class="center">Por</td>
 			</tr>
 			<tr>
-				<td class="center">EL EMPRESARIO</td>
-				<td class="center">EL ASESOR</td>
+				<td class="center">{{ strtoupper($data->nombre_representante_legal_comprador) }} {{ strtoupper($data->apellido_representante_legal_comprador) }}</td>
+				<td class="center">{{ strtoupper($data->nombre_vendedor) }}</td>
 			</tr>
 		</thead>
 		<tbody>
@@ -217,4 +224,8 @@
 			<tr>
 		</tbody>
 	</table>
+	<br><br><br><br><br><br><br><br><br><br><br><br>
+	<p class="text-left">
+		Aprobado por: {{ $data->nombre_funcionario }} el {{ date( 'd-m-Y', strtotime($data->fecha_acuerdo_aprobacion_compra) ) }}
+	</p>
 @stop

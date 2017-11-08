@@ -158,9 +158,12 @@ class AcuerdoCompraController extends Controller
 						break;
 
 						case 'confirmed':
-							$purchaseAgreement->codigo_estado = Estado::getState('confirmed');
-							$purchaseAgreement->fecha_acuerdo_aprobacion_compra = date('Y-m-d H:m:s');
 							$message = 'El acuerdo fue aprobado correctamente.';
+
+							// Acuerdo compra
+							$purchaseAgreement->codigo_estado = Estado::getState('confirmed');
+							$purchaseAgreement->fecha_acuerdo_aprobacion_compra = date('Y-m-d');
+							$purchaseAgreement->codigo_usuario = Auth::user()->codigo_usuario;
 
 							// Prepare file
 							$filename = "acuerdo_de_negociacion_$purchaseAgreement->codigo_acuerdo_compra.pdf";
@@ -169,7 +172,11 @@ class AcuerdoCompraController extends Controller
 							// File
 							$pdf = $purchaseAgreement->pdf();
 							$file = Storage::put($filepath, $pdf->output(), 'public');
-							$fileurl =
+							$fileurl = sprintf('http://%s/%s', config('filesystems.disks.s3.bucket'), $filepath);
+
+							// File url
+							$purchaseAgreement->url_acuerdo_compra = $fileurl;
+
 							// File valid
 							if(!Storage::has($filepath)) {
 								throw new \Exception("Error recuperando PDF acuedo de acuerdo de negociacion Acuerdo($purchaseAgreement->codigo_acuerdo_compra) File($filepath).");
@@ -184,21 +191,14 @@ class AcuerdoCompraController extends Controller
 							$data['to_copy'] = $purchaseAgreement->correo_comprador;
 							$data['to_copy_name'] = ucwords(strtolower($purchaseAgreement->nombre_comprador));
 							$data['comment'] = trans('program.mail.body.agreement.confirm', ['institution' => session('institution')->nombre_institucion]);
-							$data['_attach'] = [
-								sprintf('http://%s/%s', config('filesystems.disks.s3.bucket'), $filepath) => $filename
-							];
+							$data['_attach'] = [ $fileurl => $filename ];
 							SendEmail::notification($data);
-
-							$purchaseAgreement->url_acuerdo_compra = sprintf('http://%s/%s', config('filesystems.disks.s3.bucket'), $filepath);
 						break;
 					}
 				}
 
 				// Save agreement
 				$purchaseAgreement->save();
-
-				DB::rollback();
-				return response()->json(['success' => false, 'errors' => "controlado amazon -> ".sprintf('http://%s/%s', config('filesystems.disks.s3.bucket'), $filepath)]);
 
 				// Commit Transaction
 				DB::commit();
@@ -207,40 +207,40 @@ class AcuerdoCompraController extends Controller
 				DB::rollback();
 				Log::error(sprintf('%s:%s', 'AcuerdoCompraController:update', $e->getMessage()));
 				return response()->json(['success' => false, 'errors' => trans('app.exception')]);
-			}
-		}
-		abort(404);
-	}
+            }
+        }
+        abort(404);
+    }
 
-	/**
-	 * Remove the specified resource from storage.
-	 *
-	 * @param  int  $id
-	 * @return \Illuminate\Http\Response
-	 */
-	public function destroy($id)
-	{
-		//
-	}
+    /**
+     * Remove the specified resource from storage.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function destroy($id)
+    {
+        //
+    }
 
-	/**
-	 * Export pdf the specified resource.
-	 *
-	 * @param  int  $id
-	 * @return \Illuminate\Http\Response
-	 */
-	public function exportar($id)
-	{
-		// Decrypt src-params
-		list($codigo_acuerdo_compra) = TuProyecto::decryptSrcParams($id);
-		if(!$codigo_acuerdo_compra || !is_numeric($codigo_acuerdo_compra)) {
-			abort(403);
-		}
+    /**
+     * Export pdf the specified resource.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function exportar($id)
+    {
+        // Decrypt src-params
+        list($codigo_acuerdo_compra) = TuProyecto::decryptSrcParams($id);
+        if(!$codigo_acuerdo_compra || !is_numeric($codigo_acuerdo_compra)) {
+            abort(403);
+        }
 
-		$purchaseAgreement = AcuerdoCompra::find($codigo_acuerdo_compra);
-		if(!$purchaseAgreement instanceof AcuerdoCompra) {
-			abort(404);
-		}
+        $purchaseAgreement = AcuerdoCompra::getPurchaseAgreement($codigo_acuerdo_compra);
+        if(!$purchaseAgreement instanceof AcuerdoCompra) {
+            abort(404);
+        }
 
 		// File
 		$pdf = $purchaseAgreement->pdf();
