@@ -162,7 +162,7 @@
 			<p class="justify">PARÁGRAFO 1: Los valores acordados por los servicios establecidos en el presente acuerdo incluyen los impuestos y retenciones correspondientes según la ley.</p>
 			<p class="justify">PARÁGRAFO 2: Los valores acordados por los servicios establecidos en el presente anexo no podrán superar en ningún caso las tarifas establecidas por servicio en el contrato suscrito entre el asesor e INNPULSA COLOMBIA.</p>
 		</li>
-		<li class="justify">FORMA DE PAGO DEL SERVICIO A OFRECER: El servicio prestado por el ASESOR al EMPRESARIO será pagado por EL EMPRESARIO e INNPULSA COLOMBIA así:
+		<li class="justify">FORMA DE PAGO DEL SERVICIO A OFRECER: El servicio prestado por el ASESOR al EMPRESARIO será pagado por INNPULSA COLOMBIA así:
 			<ul>
 				<li class="justify"> Un  único pago a cargo de INNPULSA COLOMBIA contra la aprobación del presente Acuerdo por parte del Supervisor designado para el efecto por INNPULSA COLOMBIA, entrega y recibo a satisfacción del servicio correspondiente por parte del EMPRESARIO y una vez presentados los siguientes documentos:
 					<ul>
