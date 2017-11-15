@@ -35,7 +35,14 @@ class ConvocatoriaController extends Controller
 	public function index(Request $request)
 	{
 		if($request->ajax()) {
-			return response()->json(Convocatoria::getDataCalls($request->type));
+			switch ($request->data) {
+				case 'list':
+					return response()->json(Convocatoria::getDataCallsList($request->type));
+					break;
+
+				default:
+					return response()->json(Convocatoria::getDataCalls($request->type));
+			}
 		}
 
 		$types = Convocatoria::$type;
@@ -99,7 +106,7 @@ class ConvocatoriaController extends Controller
 
 					// Commit Transaction
 					DB::commit();
-					return response()->json(['success' => true, 'message' => 'La convocatoria ha sido creada correctamente!!', 'codigo_convocatoria' => $program->codigo_convocatoria]);
+					return response()->json(['success' => true, 'message' => 'La convocatoria ha sido creada correctamente!!', 'codigo_convocatoria' => $program->codigo_convocatoria, 'redirect' => true]);
 
 				}catch(\Exception $e){
 					DB::rollback();

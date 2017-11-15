@@ -69,7 +69,7 @@ class RolController extends Controller
 
 					// Commit Transaction
 					DB::commit();
-					return response()->json(['success' => true, 'message' => 'El rol ha sido creado correctamente!!', 'id' => $role->id]);
+					return response()->json(['success' => true, 'message' => 'El rol ha sido creado correctamente!!', 'id' => $role->id, 'redirect' => true]);
 
 				}catch(\Exception $e){
 					DB::rollback();

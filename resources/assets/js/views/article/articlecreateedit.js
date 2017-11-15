@@ -66,7 +66,9 @@ app || (app = {});
             this.$wrapperImgToCrop = this.$('#wrap-article-uploader-tocrop');
             this.$formCreate = this.$('#form-article');
 
-            this.referenceViews();
+            if(this.model.id){
+                this.referenceViews();
+            }
         },
 
         /**
@@ -101,7 +103,14 @@ app || (app = {});
         * reference to views
         */
         referenceViews: function () {
-            //
+            // Render multiselect channel content
+            this.channelContentView = new app.ChannelContentView({
+                el: this.$('#section-channel-content'),
+                parameters:{
+                    id_contenido: this.model.get('codigo_contenido'),
+                    tipo_contenido: window._tp.getModule['blog']
+                }
+            });
         },
 
         /**
@@ -148,10 +157,11 @@ app || (app = {});
             //complete proccess
             if( resp.success !== undefined ) {
                 if( resp.success ){
-
                     window.Misc.showAlertBox(this.configAlert);
-                    app.AppRouter.navigate( Route.route('contenido.edit',{contenido: this.model.get('codigo_contenido')}) );
 
+                    if(resp.redirect){
+                        window.Misc.redirect( app.AppRouter.navigate( Route.route('contenido.edit', {contenido: this.model.get('codigo_contenido')}) ) );
+                    }
                 }else {
                     window.Misc.showAlertBox(this.configAlert);
                 }
@@ -165,7 +175,7 @@ app || (app = {});
             e.preventDefault();
 
             var data = window.Misc.formToJson( e.target )
-            this.model.save( data, {wait: true} );
+            this.model.save( data, {patch: true, wait: true} );
         },
 
         // ===============================================================

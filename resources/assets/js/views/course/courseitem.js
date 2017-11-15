@@ -12,8 +12,10 @@ app || (app = {});
     app.CourseItemView = Backbone.View.extend({
         tagName: 'li',
         template: _.template( ($('#course-list-tpl').html() || '') ),
+        templateConfirm: _.template( ($('#confirm-course-tpl').html() || '') ),
         events: {
-            //
+            'click .danger': 'onModalConfirm',
+            'click .success': 'onModalConfirm'
         },
         parameters: {
             dataFilter: {}

@@ -9,18 +9,18 @@
 
 		{{-- Confirm edit agreement --}}
 		<script type="text/template" id="confirm-agreement-confirm-tpl">
-			<p>¿Estas seguro que deseas confirmar éste acuerdo?</p>
+			<p>¿Estas seguro que deseas confirmar este acuerdo?</p>
 		</script>
 
 		{{-- Confirm send review agreement --}}
 		<script type="text/template" id="send-review-agreement-confirm-tpl">
 			<p>Se enviará un correo para la revisión de los ajustes realizados</p>
-			<p>¿Estas seguro que deseas realizar éstos cambios?</p>
+			<p>¿Estas seguro que deseas realizar estos cambios?</p>
 		</script>
 
 		{{-- Confirm remove item agreement --}}
 		<script type="text/template" id="remove-item-agreement-confirm-tpl">
-			<p>¿Estas seguro que deseas remover éste item?</p>
+			<p>¿Estas seguro que deseas remover este item?</p>
 		</script>
 
 		{{-- edit form select field--}}

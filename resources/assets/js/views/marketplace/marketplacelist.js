@@ -67,12 +67,12 @@ app || (app = {});
             this.$el.html( this.template(attributes) );
 
             // Initialize attributes
-            this.$productsSearchTable = this.$('#products-search-table');
             this.$searchordenpState = this.$('#state');
             this.$searchordenpCategory = this.$('#category');
+            this.$formFilters = this.$('#form-product-filter');
             this.$searchordenpSubcategory = this.$('#subcategory');
             this.$searchordenpNameProduct = this.$('#name_product');
-            this.$formFilters = this.$('#form-product-filter');
+            this.$productsSearchTable = this.$('#products-search-table');
 
             // overwrite model id attribute
             this.referenceViews();

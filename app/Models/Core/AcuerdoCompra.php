@@ -26,9 +26,11 @@ class AcuerdoCompra extends Model
 	public static function getPurchaseAgreement($agreement)
    	{
    		$query = AcuerdoCompra::query();
-		$query->select('acuerdo_compra.codigo_acuerdo_compra', 'acuerdo_compra.codigo_compra', 'alcance_acuerdo_compra', 'resultados_acuerdo_compra', 'nombre_producto', 'imagen_producto', 'fecha_compra', 'valor_total_compra', 'resumen_producto', 'seller.correo_electronico as correo_vendedor', 'buyer.correo_electronico as correo_comprador', 'eseller.numero_contrato', 'useller.nombre_usuario as nombre_proveedor',
+		$query->select('acuerdo_compra.codigo_acuerdo_compra', 'acuerdo_compra.codigo_compra', 'alcance_acuerdo_compra', 'resultados_acuerdo_compra', 'nombre_producto', 'imagen_producto', 'fecha_compra', 'valor_total_compra', 'resumen_producto', 'seller.correo_electronico as correo_vendedor', 'seller.identificacion_usuario as cedula_vendedor', 'buyer.correo_electronico as correo_comprador', 'eseller.numero_contrato', 'useller.nombre_usuario as nombre_proveedor',
+			'useller.identificacion_usuario as nit_proveedor', 'buyer.identificacion_usuario as cedula_comprador',
 			DB::raw("(CASE buyer.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN buyer.nombre_usuario || ' ' || COALESCE(pbuyer.primer_apellido_persona, '') || ' ' || COALESCE(pbuyer.segundo_apellido_persona, '') ELSE buyer.nombre_usuario END) as nombre_comprador"), 'acuerdo_compra.codigo_estado',
-			DB::raw("(CASE seller.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN seller.nombre_usuario || ' ' || COALESCE(pseller.primer_apellido_persona, '') || ' ' || COALESCE(pseller.segundo_apellido_persona, '') ELSE seller.nombre_usuario END) as nombre_vendedor"), 'acuerdo_compra.codigo_acuerdo_compra', 'fecha_acuerdo_aceptacion_compra', 'fecha_acuerdo_aprobacion_compra',
+			DB::raw("(CASE seller.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN seller.nombre_usuario || ' ' || COALESCE(pseller.primer_apellido_persona, '') || ' ' || COALESCE(pseller.segundo_apellido_persona, '') ELSE seller.nombre_usuario END) as nombre_vendedor"),
+			DB::raw("(CASE official.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN official.nombre_usuario || ' ' || COALESCE(pofficial.primer_apellido_persona, '') || ' ' || COALESCE(pofficial.segundo_apellido_persona, '') ELSE official.nombre_usuario END) as nombre_funcionario"), 'acuerdo_compra.codigo_acuerdo_compra', 'fecha_acuerdo_aceptacion_compra', 'fecha_acuerdo_aprobacion_compra', 'fecha_aprobacion_asesor_acuerdo_compra', 'url_acuerdo_compra',
 			'carta_compormiso_compra.nombre_empresa as comprador',
 			'carta_compormiso_compra.nombre_representante_legal as nombre_representante_legal_comprador',
 			'carta_compormiso_compra.apellidos_representante_legal as apellido_representante_legal_comprador',
@@ -36,7 +38,21 @@ class AcuerdoCompra extends Model
 			'carta_compormiso_compra.nit_empresa as nit_comprador',
 			'expedicion_id_rl.nombre_ciudad as ciudad_id_representante_legal_comprador',
 			'ciudad_empresa.nombre_ciudad as ciudad_comprador',
-			DB::raw("(CASE WHEN asignacion_marketplace.codigo_asignacion_mp IS NOT NULL THEN true ELSE false END) as assignment")
+			DB::raw("(CASE WHEN asignacion_marketplace.codigo_asignacion_mp IS NOT NULL THEN true ELSE false END) as assignment"),
+			'eseller.numero_contrato', 'clase_emprendimiento_insti.codigo_clase_emprendimiento', 'eseller.nombre_representante_legal as nombre_representante_legal_proveedor', 'eseller.identificacion_representate_legal as identificacion_representate_legal_proveedor', 'useller.tipo_usuario as tipo_usuario_proveedor', 'eseller.entidad_internacional as internacional_proveedor', 'modalidad_prestacion_servicio',
+			DB::raw("(SELECT pgencu.texto_respuesta_encuesta
+				FROM core.respuesta_encuesta as pgencu
+				WHERE pgencu.codigo_pregunta_encuesta = 1928 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as direccion_empresario"),
+			DB::raw("(SELECT nombre_ciudad FROM core.respuesta_encuesta as pgencu JOIN core.ciudad ON codigo_ciudad = pgencu.texto_respuesta_encuesta::integer WHERE pgencu.codigo_pregunta_encuesta = 1927 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as ciudad_residencia_empresario"),
+			DB::raw("(SELECT (DATE_PART('year', max(fecha_final_actividad_acuerdo)::date) - DATE_PART('year', min(fecha_inicial_actividad_acuerdo)::date)) * 12 +
+            	(DATE_PART('month', max(fecha_final_actividad_acuerdo)::date) - DATE_PART('month', min(fecha_inicial_actividad_acuerdo)::date)) FROM core.actividad_acuerdo WHERE actividad_acuerdo.codigo_acuerdo_compra = acuerdo_compra.codigo_acuerdo_compra) AS plazo")
+			// DB::raw("(SELECT JUSTIFY_DAYS
+			// ( interval
+			// 	(SELECT
+			// 		( max( fecha_final_actividad_acuerdo )::date - min( fecha_inicial_actividad_acuerdo )::date )
+			// 		FROM core.actividad_acuerdo
+			// 		WHERE actividad_acuerdo.codigo_acuerdo_compra = acuerdo_compra.codigo_acuerdo_compra) days ) ) AS plazo")
+			// DB::raw("(SELECT JUSTIFY_DAYS( interval '35 days' ) AS meses)")
 		);
 		$query->join('core.compra', 'acuerdo_compra.codigo_compra', '=', 'compra.codigo_compra');
 		$query->join('core.consumo_voucher', 'compra.codigo_compra', '=', 'consumo_voucher.codigo_compra');
@@ -46,18 +62,30 @@ class AcuerdoCompra extends Model
 		$query->join('core.ciudad as ciudad_empresa', 'expedicion_id_rl.codigo_ciudad', '=', 'carta_compormiso_compra.codigo_ciudad');
 		$query->join('core.producto', 'compra.codigo_producto', '=', 'producto.codigo_producto');
 
+		$query->join('core.registro_fase_usuario', 'carta_compormiso_compra.codigo_registro_fase_usuario', '=', 'registro_fase_usuario.codigo_registro_fase_usuario');
+		$query->join('core.registro_convocatoria', 'registro_fase_usuario.codigo_registro_convocatoria', '=', 'registro_convocatoria.codigo_registro_convocatoria');
+		$query->join('seguridad.usuario', 'registro_convocatoria.codigo_usuario', '=', 'usuario.codigo_usuario');
+		$query->join('core.entidad', 'entidad.codigo_usuario', '=', 'usuario.codigo_usuario');
+		$query->join('core.clase_emprendimiento_insti', 'clase_emprendimiento_insti.codigo_clase_empre_insti', '=', 'entidad.codigo_clase_empre_insti');
+		$query->join('core.usuario_encuesta', 'registro_convocatoria.codigo_usuario_encuesta', '=', 'usuario_encuesta.codigo_usuario_encuesta');
+
+		// User official
+		$query->leftJoin('seguridad.usuario as official', 'acuerdo_compra.codigo_usuario', '=', 'official.codigo_usuario');
+		$query->leftJoin('core.persona as pofficial', 'official.codigo_usuario', '=', 'pofficial.codigo_usuario');
+
 		// Users buy and sell
 		$query->join('seguridad.usuario as buyer', 'compra.codigo_usuario', '=', 'buyer.codigo_usuario');
 		$query->leftJoin('core.persona as pbuyer', 'buyer.codigo_usuario', '=', 'pbuyer.codigo_usuario');
 
 		$query->join('seguridad.usuario as seller', 'compra.seg_codigo_usuario', '=', 'seller.codigo_usuario');
 		$query->leftJoin('core.entidad as eseller', 'seller.codigo_usuario', '=', 'eseller.seg_codigo_usuario');
-		$query->leftJoin('seguridad.usuario as useller', 'eseller.codigo_usuario', '=', 'useller.codigo_usuario');
 		$query->leftJoin('core.persona as pseller', 'seller.codigo_usuario', '=', 'pseller.codigo_usuario');
+
+		$query->leftJoin('seguridad.usuario as useller', 'eseller.codigo_usuario', '=', 'useller.codigo_usuario');
 
 		// Assignment
 		$query->leftJoin('core.asignacion_marketplace', function($join) {
-			$join->on('asignacion_marketplace.codigo_registro_fase_usuario', '=', 'carta_compormiso_compra.codigo_registro_fase_usuario')
+			$join->on('asignacion_marketplace.codigo_registro_fase_usuario', '=','carta_compormiso_compra.codigo_registro_fase_usuario')
 				->where('asignacion_marketplace.codigo_usuario', '=', Auth::user()->codigo_usuario)
 				->where('asignacion_marketplace.codigo_estado', '=', Estado::getState('active'));
 		});
@@ -76,21 +104,37 @@ class AcuerdoCompra extends Model
 		$object = new \stdClass();
 		$object->codigo_acuerdo_compra = TuProyecto::encryptSrcParams([$agreement->codigo_acuerdo_compra]);
 		$object->numero_acuerdo_compra = $agreement->codigo_acuerdo_compra;
+		$object->url_acuerdo_compra = $agreement->url_acuerdo_compra;
 		$object->codigo_compra = TuProyecto::encryptSrcParams([$agreement->codigo_compra]);
 		$object->alcance_acuerdo_compra = $agreement->alcance_acuerdo_compra;
 		$object->resultados_acuerdo_compra = $agreement->resultados_acuerdo_compra;
 		$object->codigo_estado = $agreement->codigo_estado;
 		$object->nombre_producto = $agreement->nombre_producto;
 		$object->imagen_producto = $agreement->imagen_producto;
+		$object->modalidad_prestacion_servicio = $agreement->modalidad_prestacion_servicio;
 		$object->nombre_comprador = ucwords( strtolower($agreement->nombre_comprador) );
 		$object->nombre_vendedor = ucwords( strtolower($agreement->nombre_vendedor) );
 		$object->fecha_compra = $agreement->fecha_compra;
 		$object->fecha_acuerdo_aceptacion_compra = $agreement->fecha_acuerdo_aceptacion_compra;
 		$object->fecha_acuerdo_aprobacion_compra = $agreement->fecha_acuerdo_aprobacion_compra;
+		$object->fecha_aprobacion_asesor_acuerdo_compra = $agreement->fecha_aprobacion_asesor_acuerdo_compra;
 		$object->valor_total_compra = number_format($agreement->valor_total_compra, 0,'.','.');
 		$object->resumen_producto = $agreement->resumen_producto;
 		$object->numero_contrato = $agreement->numero_contrato;
+		$object->codigo_clase_emprendimiento = $agreement->codigo_clase_emprendimiento;
+		$object->cedula_vendedor = $agreement->cedula_vendedor;
+		$object->nombre_funcionario = $agreement->nombre_funcionario;
+		$object->cedula_comprador = $agreement->cedula_comprador;
+		$object->direccion_empresario = $agreement->direccion_empresario;
+		$object->ciudad_residencia_empresario = $agreement->ciudad_residencia_empresario;
+		$object->plazo = $agreement->plazo;
+
+		$object->nombre_representante_legal_proveedor = $agreement->nombre_representante_legal_proveedor;
+		$object->identificacion_representate_legal_proveedor = $agreement->identificacion_representate_legal_proveedor;
 		$object->nombre_proveedor = $agreement->nombre_proveedor;
+		$object->nit_proveedor = $agreement->nit_proveedor;
+		$object->tipo_usuario_proveedor = $agreement->tipo_usuario_proveedor;
+		$object->internacional_proveedor = $agreement->internacional_proveedor;
 
 		$object->nombre_representante_legal_comprador = $agreement->nombre_representante_legal_comprador;
 		$object->apellido_representante_legal_comprador = $agreement->apellido_representante_legal_comprador;

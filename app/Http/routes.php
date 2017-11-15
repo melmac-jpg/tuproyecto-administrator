@@ -104,6 +104,7 @@ Route::group(['middleware' => 'auth'], function()
 	Route::resource('convocatoria', 'ConvocatoriaController', ['except' => ['destroy']]);
 	Route::resource('categoriaproducto', 'CategoriaProductoController', ['only' => ['index']]);
 	Route::resource('resultadoevaluacion', 'ResultadoEvaluacionController', ['only' => ['index']]);
+	Route::resource('entidad', 'EntidadController', ['only' => ['update']]);
 
 	/*
 	| Prefix evaluacion
@@ -138,6 +139,11 @@ Route::group(['middleware' => 'auth'], function()
 	| Prefix blog
 	*/
 	Route::resource('contenido', 'ContenidoController', ['except' => ['destroy']]);
+
+	/*
+	| Prefix contenido canal
+	*/
+	Route::resource('contenidocanal', 'ContenidoCanalController', ['only' => ['index', 'store', 'destroy']]);
 
 	/*
 	| Prefix file
@@ -232,7 +238,7 @@ Route::group(['middleware' => 'auth'], function()
 	Route::resource('privacidad', 'PrivacidadContenidoController', ['only' => ['index']]);
 
 	/*
-	* Forms
+	* Prefix formulario
 	*/
 	Route::group(['prefix' => 'formulario'], function()
 	{
@@ -240,4 +246,25 @@ Route::group(['middleware' => 'auth'], function()
 		Route::resource('pregunta', 'PreguntaFormularioController', ['only' => ['index', 'store']]);
 	});
 	Route::resource('formulario', 'FormularioController', ['except' => ['destroy']]);
+
+	/*
+	* Prefix Notificaciones
+	*/
+	Route::group(['prefix' => 'notificacion'], function()
+	{
+		Route::resource('output', 'NotificacionOutputController', ['only' => ['index', 'store']]);
+	});
+
+	/*
+	| Prefix Evento
+	*/
+	Route::group(['prefix' => 'evento'], function(){
+		Route::resource('organizador', 'OrganizadorEventoController', ['only' => ['index', 'store', 'destroy']]);
+	});
+	Route::resource('evento', 'EventoController', ['only' => ['index', 'create', 'store', 'edit', 'update']]);
+
+	/*
+	| Patrocinador
+	*/
+	Route::resource('patrocinador', 'PatrocinadorController', ['only' => ['index', 'store']]);
 });

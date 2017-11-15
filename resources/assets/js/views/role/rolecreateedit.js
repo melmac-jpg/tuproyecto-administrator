@@ -112,7 +112,7 @@ app || (app = {});
         * Load spinner on the request
         */
         loadSpinner: function () {
-            window.Misc.setSpinner( this.$el );
+            window.Misc.setSpinner( this.$('#section-content') );
         },
 
         /**
@@ -131,7 +131,7 @@ app || (app = {});
         responseServer: function ( model, resp, opts ) {
 
             window.Misc.removeSpinner({
-                wrap: this.$el,
+                wrap: this.$('#section-content'),
                 direct: false
             });
 
@@ -163,7 +163,10 @@ app || (app = {});
             if( resp.success !== undefined ) {
                 if( resp.success ){
                     window.Misc.showAlertBox(this.configAlert);
-                    app.AppRouter.navigate( Route.route('rol.edit',{rol: this.model.get('id')}) );
+
+                    if(resp.redirect){
+                        window.Misc.redirect( app.AppRouter.navigate( Route.route('rol.edit',{rol: this.model.get('id')}) ));
+                    }
                 }else {
                     window.Misc.showAlertBox(this.configAlert);
                     return false;

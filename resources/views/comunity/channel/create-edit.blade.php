@@ -41,7 +41,7 @@
 							<div class="col-md-1 col-sm-1 col-xs-2">
 								<div class="round-button">
 									<div class="round-button-circle">
-										<a href="" title="Agregar categoría" class="round-button">
+										<a href="" title="Crear categoría" class="round-button">
 											<i class="fa fa-plus"></i>
 										</a>
 									</div>

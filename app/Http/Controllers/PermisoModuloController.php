@@ -114,7 +114,7 @@ class PermisoModuloController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function destroy(Request $request)
+    public function destroy(Request $request, $id)
     {
 		if($request->ajax()){
 			$data = $request->all();

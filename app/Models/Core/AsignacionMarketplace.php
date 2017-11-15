@@ -41,10 +41,11 @@ class AsignacionMarketplace extends Model
         return false;
     }
 
-	public static function userExists($codigo_usuario)
+	public static function userExists($codigo_usuario, $codigo_registro_fase_usuario)
 	{
 		$query = AsignacionMarketplace::query();
 		$query->where('codigo_usuario', $codigo_usuario)
+			  ->where('codigo_registro_fase_usuario', $codigo_registro_fase_usuario)
 			  ->where('codigo_estado', Estado::getState('active'));
 
 		return $query->first();

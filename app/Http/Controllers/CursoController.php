@@ -32,7 +32,13 @@ class CursoController extends Controller
     public function index(Request $request)
     {
 		if($request->ajax()) {
-            return response()->json(Curso::getCourses());
+			switch ($request->data) {
+				case 'list':
+					return response()->json(Curso::getCoursesList());
+					break;
+				default:
+					return response()->json(Curso::getCourses());
+			}
         }
 
 		$courseTypes = TipoCurso::getCourseType();
@@ -92,7 +98,7 @@ class CursoController extends Controller
 
                     // Commit Transaction
                     DB::commit();
-                    return response()->json(['success' => true, 'message' => 'El curso ha sido creado correctamente!!', 'codigo_curso' => $course->codigo_curso]);
+                    return response()->json(['success' => true, 'message' => 'El curso ha sido creado correctamente!!', 'codigo_curso' => $course->codigo_curso, 'redirect' => true]);
 
 				}catch(\Exception $e){
 	                DB::rollback();

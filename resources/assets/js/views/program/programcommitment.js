@@ -14,9 +14,11 @@ app || (app = {});
         el: '#programs-content',
         template: _.template( ($('#program-commitment-tpl').html() || '') ),
         templateConfirm: _.template( ($('#commitment-confirm-tpl').html() || '') ),
+        templateCommitmentChangeConfirm: _.template( ($('#program-comitment-change-confirm-tpl').html() || '') ),
         events: {
             'submit #form-program-commitment': 'onStore',
-            'click .closed-commitment': 'onConfirm'
+            'click .closed-commitment': 'onConfirm',
+            'change #codigo_clase_empre_insti': 'onProgramClass'
         },
         parameters: {
             dataFilter: {}
@@ -31,8 +33,6 @@ app || (app = {});
             // extends parameters
             if( opts.parameters !== undefined && _.isObject(opts.parameters) )
                 this.parameters = $.extend({}, this.parameters, opts.parameters);
-
-            //Init Attribute
 
             var _this = this;
             this.render = _.wrap(this.render, function(render) {
@@ -257,6 +257,65 @@ app || (app = {});
                 }
             });
 
+            this.acceptConfirm.render();
+        },
+
+        /*
+        *   Confirm change program class
+        */
+        onProgramClass: function (e) {
+            e.preventDefault();
+
+            var  data = {},
+                _this = this,
+                text = '¿Realmente desea clasificar a empresa?';
+
+            data.codigo_clase_empre_insti = $(e.target).val();
+
+            if(this.$('#codigo_clase_empre_insti').val() == window._tp.getProgramClass['project']){
+                text = '¿Realmente desea clasificar a proyecto?';
+            }
+
+            if( this.acceptConfirm instanceof Backbone.View ) {
+                this.acceptConfirm.stopListening();
+                this.acceptConfirm.undelegateEvents();
+            }
+
+            this.acceptConfirm = new app.ConfirmWindow({
+                model: this.model,
+                parameters: {
+                    template: this.templateCommitmentChangeConfirm({text: text}),
+                    titleConfirm: "Confirmación",
+                    onConfirm: function () {
+                        console.log(data);
+                        $.ajax({
+                            type: 'PUT',
+                            url: window.Misc.urlFull(Route.route('entidad.update', {entidad: _this.model.get('codigo_entidad')})),
+                            data: data
+                        }).done(function(resp) {
+
+                            //complete proccess
+                            if( resp.success !== undefined ) {
+                                if( resp.success ){
+                                    window.Misc.showAlertBox({
+                                        text: resp.message !== undefined ? resp.message : '...',
+                                        type: 'success'
+                                    });
+                                    setTimeout(function(){
+                                        location.reload();
+                                    }, 3000);
+                                }else {
+                                    window.Misc.showAlertBox({
+                                        text: resp.errors !== undefined ? resp.errors : '...',
+                                        type: 'success'
+                                    });
+                                    return false;
+                                }
+                            }
+                        });
+                    }
+                }
+            });
             this.acceptConfirm.render();
         }
    });

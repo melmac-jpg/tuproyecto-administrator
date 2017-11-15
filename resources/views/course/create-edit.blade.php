@@ -10,7 +10,7 @@
 					<div class="x_title title">
 						<ul class="nav navbar-right panel_toolbox">
 							<li>
-								<a href="{{ $_SERVER['HTTP_REFERER'] }}"><i class="fa fa-chevron-left"></i> Atrás</a>
+								<a href="{{ route('curso.index') }}"><i class="fa fa-chevron-left"></i> Atrás</a>
 							</li>
 						</ul>
 					</div>
@@ -18,6 +18,8 @@
                     	<li role="presentation" class="active"><a href="#tab_course" id="home-tab" role="tab" data-toggle="tab" aria-expanded="true">Curso</a>
                         </li>
                         <li role="presentation"><a href="#tab_themes" role="tab" id="profile-tab" data-toggle="tab" aria-expanded="false">Temas</a>
+                        </li>
+                        <li role="channel"><a href="#tab_channels" role="tab" id="profile-tab" data-toggle="tab" aria-expanded="false">Canales</a>
                         </li>
                   	</ul>
 					@else
@@ -135,6 +137,7 @@
 											</div>
 										</div>
 									</div>
+									<br>
 									<div class="col-md-2 col-md-offset-5 col-sm-4 col-sm-offset-4 col-xs-12">
 										<button type="submit" class="btn btn-success btn-block">{{ (isset($course)) ? 'Editar' : 'Guardar' }}</button>
 									</div>
@@ -165,7 +168,7 @@
 																	</div>
 																	<br>
 																	<div class="text-center">
-																		<button type="submit" id="add-course-theme" class="btn btn-primary"><i class="fa fa-plus"></i> Agregar</button>
+																		<button type="submit" id="add-course-theme" class="btn btn-success"><i class="fa fa-plus"></i> Agregar</button>
 																	</div>
 																</div>
 																<br>
@@ -195,6 +198,11 @@
 										</div>
 									</div>
 								{!! Form::close() !!}
+							</div>
+						</div>
+						<div role="tabpanel" class="tab-pane fade" id="tab_channels" aria-labelledby="profile-tab">
+							<div id="section-channel-content">
+								{{-- Tempalete id=multiselect-channel-content-tpl --}}
 							</div>
 						</div>
 					</div>

@@ -72,7 +72,7 @@
     </div>
 
 	<script type="text/template" id="multiselect-tpl">
-		<select multiple="multiple" class="keepOrder my-select" id="my-select" name="my-select[]" data-add-url="<%- window.Misc.urlFull(Route.route('usuario.rol.index'))%>" data-remove-url="<%- window.Misc.urlFull(Route.route('usuario.rol.destroy'))%>" data-id="<%- codigo_usuario %>">
+		<select multiple="multiple" class="keepOrder my-select" id="my-select" name="my-select[]" data-route="usuario.rol" data-params='{"rol":0}' data-id="<%- codigo_usuario %>">
 			<% _.each(roles, function (option) { %>
 				<option value="<%- option.id %>" <%- option.comparator ? 'selected' : '' %> ><%- option.title %></option>
 			<% }); %>

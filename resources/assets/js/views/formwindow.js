@@ -13,9 +13,7 @@ app || (app = {});
         el: '#modal-form',
         events: {
             'submit #form-modal-all': 'onSubmit',
-            'click .cancel-action': 'onModalDestroy',
-            'change .data-option': 'onChangeTypeCourseContent',
-            'change .type-attachment': 'onChangeTypeAttachment'
+            'click .cancel-action': 'onModalDestroy'
 		},
         parameters: {
             template: '',

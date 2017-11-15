@@ -252,6 +252,18 @@
             getFormPaginationType: {
                 'questions': 1,
                 'groups': 2
+            },
+
+			getModule: {
+				'calendar': 13,
+                'blog': 14,
+				'program': 28,
+				'course': 24
+			},
+
+            getProgramClass: {
+                'project': 1,
+                'entity': 2
             }
 		};
 

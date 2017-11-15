@@ -119,14 +119,18 @@ class CategoriaCanalController extends Controller
 			try {
 				if($request->has('change_state')){
 					$channelCategory->codigo_estado = $channelCategory->codigo_estado == Estado::getState('active') ? Estado::getState('inactive') : Estado::getState('active');
+
+					$event = $channelCategory->codigo_estado == Estado::getState('active') ? 'activada' : 'inactivada';
 				}else {
 					$channelCategory->nombre_categoria_canal = $request->nombre_categoria_canal;
+
+					$event = 'editada';
 				}
 				$channelCategory->save();
 
 				// Commit Transaction
 				DB::commit();
-				return response()->json(['success' => true, 'message' => 'la categoría ha sido creada correctamente!!', 'codigo_categoria_canal' => $channelCategory->codigo_categoria_canal, 'codigo_estado' => $channelCategory->codigo_estado]);
+				return response()->json(['success' => true, 'message' => trans('app.rest.success', ['resource' => 'La Categoría', 'event' => $event]), 'codigo_categoria_canal' => $channelCategory->codigo_categoria_canal, 'codigo_estado' => $channelCategory->codigo_estado]);
 
 			}catch(\Exception $e){
 				DB::rollback();

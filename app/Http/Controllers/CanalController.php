@@ -56,11 +56,12 @@ class CanalController extends Controller
 					$channel->fill($data);
 					$channel->codigo_estado = Estado::getState('active');
 					$channel->codigo_institucion = session('institution')->codigo_institucion;
+					$channel->url_canal = slugtp($request->nombre_canal, $channel->getTable(), 'url_canal', true);
 					$channel->save();
 
                     // Commit Transaction
                     DB::commit();
-                    return response()->json(['success' => true, 'message' => 'El canal ha sido creado correctamente!!', 'codigo_canal' => $channel->codigo_canal]);
+                    return response()->json(['success' => true, 'message' => 'El canal ha sido creado correctamente!!', 'codigo_canal' => $channel->codigo_canal, 'redirect' => true]);
 
 				}catch(\Exception $e){
 	                DB::rollback();

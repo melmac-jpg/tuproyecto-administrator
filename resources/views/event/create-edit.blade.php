@@ -1,0 +1,254 @@
+{{-- views/event/create-edit.blade.php --}}
+@extends('event.event')
+
+@section('event.content')
+	<div class="col-xs-12">
+		<div class="x_panel">
+			<div class="x_content" id="section-content">
+				<div class="" role="tabpanel" data-example-id="togglable-tabs">
+					@if(isset($event))
+					<div class="x_title title">
+						<ul class="nav navbar-right panel_toolbox">
+							<li>
+								<a href="{{ route('evento.index') }}"><i class="fa fa-chevron-left"></i> Atrás</a>
+							</li>
+						</ul>
+					</div>
+                    <ul id="myTab" class="nav nav-tabs bar_tabs" role="tablist">
+                    	<li role="presentation" class="active"><a href="#tab_event" id="home-tab" role="tab" data-toggle="tab" aria-expanded="true">Evento</a>
+                        </li>
+                        <li role="presentation"><a href="#tab_organizers" role="tab" id="profile-tab" data-toggle="tab" aria-expanded="false">Organizadores</a>
+                        </li>
+                        <li role="channel"><a href="#tab_channels" role="tab" id="profile-tab" data-toggle="tab" aria-expanded="false">Canales</a>
+                        </li>
+                  	</ul>
+					@else
+						<div class="x_title">
+							<h2>Evento</h2>
+							<ul class="nav navbar-right panel_toolbox">
+								<li>
+									<a href="{{route('evento.index')}}"><i class="fa fa-chevron-left"></i> Atrás</a>
+								</li>
+							</ul>
+							<div class="clearfix"></div>
+						</div>
+					@endif
+					<div id="myTabContent" class="tab-content">
+				  		<div role="tabpanel" class="tab-pane fade active in" id="tab_event" aria-labelledby="home-tab">
+							<div class="well">
+								{!! Form::open(array('route' => null,'id' => 'form-event', 'class' =>'form-horizontal', 'data-parsley-validate'=>'')) !!}
+									<div class="row">
+										<div class="col-md-4 col-sm-4 col-xs-12">
+											<label>Nombre</label>
+											<input type="text" name="nombre_evento" id="nombre_evento" class="form-control" value="{{ (isset($event)) ? $event->nombre_evento : '' }}" required>
+										</div>
+										<div class="col-md-2 col-sm-4 col-xs-12">
+											<label>Fecha inicio</label>
+											<input type="text" name="fecha_evento" id="fecha_evento" class="form-control datepicker"  data-inputmask="'mask':'9999-99-99'" value="{{ (isset($event)) ? $event->fecha_evento : '' }}" required>
+										</div>
+										<div class="col-md-2 col-sm-4 col-xs-12">
+											<label>Hora inicio</label>
+											<div class="form-group">
+								                <div class='input-group date datetimepicker'>
+								                    <input type='text' class="form-control" name="hora_inicio_evento" id="hora_inicio_evento" value="{{ (isset($event)) ? $event->hora_inicio_evento : '' }}"/>
+								                    <span class="input-group-addon">
+								                        <i class="glyphicon glyphicon-time"></i>
+								                    </span>
+								                </div>
+								            </div>
+										</div>
+										<div class="col-md-2 col-sm-4 col-xs-12">
+											<label>Fecha fin</label>
+											<input type="text" name="fecha_fin_evento" id="fecha_fin_evento" class="form-control datepicker"  data-inputmask="'mask':'9999-99-99'" value="{{ (isset($event)) ? $event->fecha_fin_evento : '' }}" >
+										</div>
+										<div class="col-md-2 col-sm-4 col-xs-12">
+											<label>Hora fin</label>
+											<div class="form-group">
+												<div class='input-group date datetimepicker'>
+													<input type='text' class="form-control" name="hora_fin_evento" id="hora_fin_evento" value="{{ (isset($event)) ? $event->hora_fin_evento : '' }}"/>
+													<span class="input-group-addon">
+														<i class="glyphicon glyphicon-time"></i>
+													</span>
+												</div>
+											</div>
+										</div>
+									</div>
+									<div class="row">
+										<div class="col-md-4 col-sm-4 col-xs-12">
+											<label>Lugar</label>
+											<input type="text" name="lugar_evento" id="lugar_evento" class="form-control" value="{{ (isset($event)) ? $event->lugar_evento : '' }}" >
+										</div>
+										<div class="col-md-4 col-sm-4 col-xs-12">
+											<label>Url evento organizador</label>
+											<input type="text" name="url_evento_organizador" id="url_evento_organizador" class="form-control" value="{{ (isset($event)) ? $event->url_evento_organizador : '' }}" >
+										</div>
+										<div class="col-md-4 col-sm-4 col-xs-12">
+											<label>Calendario</label>
+											<select type="text" name="codigo_calendario" id="codigo_calendario" class="form-control" required>
+												<option value="">Seleccione...</option>
+												@foreach ($calendars as $calendar)
+													<option value="{{ $calendar->codigo_calendario }}" @if(isset($event) && $calendar->codigo_calendario == $event->codigo_calendario) selected @endif >{{ $calendar->nombre_calendario }}</option>
+												@endforeach
+											</select>
+										</div>
+									</div>
+									<div class="row">
+										<div class="col-md-4 col-sm-4 col-xs-12">
+											<label>Tipo</label>
+											<select type="text" name="codigo_tipo_evento_calendario" id="codigo_tipo_evento_calendario" class="form-control" required>
+												<option value="">Seleccione...</option>
+												@foreach ($eventType as $value)
+													<option value="{{ $value->codigo_tipo_evento_calendario }}" @if(isset($event) && $value->codigo_tipo_evento == $event->codigo_tipo_evento) selected @endif>{{ $value->nombre_tipo_evento }}</option>
+												@endforeach
+											</select>
+										</div>
+										<div class="col-md-4 col-sm-4 col-xs-12">
+											<label>Ciudad</label>
+											<select name="codigo_ciudad" id="codigo_ciudad" class="form-control choice-select-autocomplete" data-ajax--url="{{ route('ciudades.index') }}" data-placeholder="Selecciona una ciudad" placeholder="Selecciona una ciudad" data-initial-value="{{ (isset($event)) ? $event->codigo_ciudad : '' }}" required>
+											</select>
+										</div>
+										<div class="col-md-4 col-sm-4 col-xs-12">
+											<label>Privacidad contenido</label>
+											<select type="text" name="codigo_privacidad_contenido" id="codigo_privacidad_contenido" class="form-control" required>
+												<option value="">Seleccione...</option>
+												@foreach ($privacyContent as $value)
+													<option value="{{ $value->id }}" @if(isset($event) && $value->id == $event->codigo_privacidad_contenido) selected @endif>{{ $value->text }}</option>
+												@endforeach
+											</select>
+										</div>
+									</div>
+									<div class="row">
+										<div class="col-md-12 col-xs-12">
+											<label>Descripción</label>
+											<textarea name="resumen_evento" id="resumen_evento" class="form-control" data-parsley-maxlength="255" value="{{ isset($event) ? $event->resumen_evento : '' }}" required>{{ isset($event) ? $event->resumen_evento : '' }}</textarea>
+										</div>
+									</div>
+									<div class="row">
+										<div class="col-md-12 form-group">
+											<label>Contenido</label>
+											<section id="event-project-editor">
+												{{-- Render component pulse-editor --}}
+												<input type="hidden" name="descripcion_evento" value="{{ (isset($event)) ? $event->descripcion_evento : '' }}" required>
+											</section>
+										</div>
+									</div>
+									<br>
+									<div class="col-md-2 col-md-offset-5 col-sm-4 col-sm-offset-4 col-xs-12">
+										<button type="submit" class="btn btn-success btn-block">{{ (isset($event)) ? 'Editar' : 'Guardar' }}</button>
+									</div>
+								{!! Form::close() !!}
+							</div>
+						</div>
+						<div role="tabpanel" class="tab-pane fade" id="tab_organizers" aria-labelledby="profile-tab">
+							<div id="wrapper-render-organizers">
+								{!! Form::open( array('action' => null, 'data-abide' => '', 'id' => 'form-add-organizers-event', 'data-parsley-validate' => '') ) !!}
+									<div class="row">
+										<div class="col-xs-12">
+											<div class="form-group">
+												<!-- Table themes course -->
+												<fieldset class="well panel-section-form" name="fields_organizers-event" id="fields_organizers-event">
+													<div class="form-group">
+														<div class="row">
+															<div class="col-md-12 col-xs-12" >
+																<div class="x_panel">
+																	<div class="row">
+																		<div class="col-md-4 col-md-offset-4 col-sm-11 col-xs-9">
+																			<label>Organizadores</label>
+																			<select name="codigo_patrocinador" id="codigo_patrocinador" class="form-control choice-select-autocomplete" data-ajax--url="{{ route('patrocinador.index') }}"  data-placeholder="Seleccione..." placeholder="Seleccione..." data-param="list" style="width: 100%">
+																			</select>
+																		</div>
+																		<div class="col-md-1 col-sm-1 col-xs-2">
+																			<div class="round-button">
+																				<div class="round-button-circle">
+																					<a href="" title="Crear organizador" class="round-button">
+																						<i class="fa fa-plus"></i>
+																					</a>
+																				</div>
+																			</div>
+																		</div>
+																	</div>
+																	<br>
+																	<div class="text-center">
+																		<button type="submit" class="btn btn-success" title="Agregar organizador"><i class="fa fa-plus"></i> Agregar</button>
+																	</div>
+																</div>
+															</div>
+														</div>
+														<div class="row">
+															<div class="col-md-12 col-xs-12" >
+																<div class="x_panel">
+																	<div class="row">
+																		<div class="col-md-6 col-md-offset-3 col-xs-12" >
+																			<div class="x_panel">
+																				<div class="row">
+																					<div class="col-md-10 col-sm-10 col-xs-9">
+																						<h4 class="panel-title">
+																							<strong>Nombre</strong>
+																						</h4>
+																					</div>
+																					<div class="col-md-2 col-sm-2 col-xs-3">
+																						<h4 class="panel-title">
+																							<strong>Acción</strong>
+																						</h4>
+																					</div>
+																				</div>
+																			</div>
+																			<div class="">
+																			  	<ul class="to_do">
+																					{{-- Render item them course id:item-organizers-tpl --}}
+																				</ul>
+																			</div>
+																		</div>
+																	</div>
+																</div>
+															</div>
+														</div>
+													</div>
+												</fieldset>
+												<!-- end Table themes coruse-->
+											</div>
+										</div>
+									</div>
+								{!! Form::close() !!}
+							</div>
+						</div>
+						<div role="tabpanel" class="tab-pane fade" id="tab_channels" aria-labelledby="profile-tab">
+							<div id="section-channel-content">
+								{{-- Tempalete id=multiselect-channel-content-tpl --}}
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	{{-- template item organizers --}}
+	<script type="text/template" id="item-organizers-tpl">
+		<% typeof(codigo_organizador_evento) !== "undefined" || (codigo_organizador_evento = this.model.cid);  %>
+		<div class="row">
+			<div class="col-md-10 col-sm-10 col-xs-9">
+				<h4><%- nombre_patrocinador %></h4>
+			</div>
+			<div class="col-md-2 col-sm-2 col-xs-3">
+				<button title="Eliminar organizador" class="btn btn-primary btn-xs danger remove-theme">
+					<i class="glyphicon glyphicon-trash"></i>
+				</button>
+			</div>
+		</div>
+	</script>
+
+	{{-- Template section option channel --}}
+	<script type="text/template" id="form-modal-tpl">
+		<div class="row">
+			<div class="col-md-6 col-sm-6 col-xs-12">
+				<label>Nombre</label>
+				<input type="text" name="nombre_patrocinador" id="nombre_patrocinador" class="form-control" required>
+			</div>
+			<div class="col-md-6 col-sm-6 col-xs-12">
+				<label>Imagen</label>
+				<input type="text" name="imagen_patrocinador" id="imagen_patrocinador" class="form-control" required>
+			</div>
+		</div>
+	</script>
+@stop

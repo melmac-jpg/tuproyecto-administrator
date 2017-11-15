@@ -62,18 +62,16 @@ class AsignacionMarketplaceController extends Controller
 			}
 
 			// validate if user exists as assigment member
-			if(AsignacionMarketplace::userExists($usuario->codigo_usuario) instanceof AsignacionMarketplace){
+			if(AsignacionMarketplace::userExists($usuario->codigo_usuario, $request->codigo_registro_fase_usuario) instanceof AsignacionMarketplace){
 				return response()->json(['success' => false, 'errors' => '¡El usuario con este correo electrónico, ya se encuentra asignado!']);
 			}
 
 			// validate retrived data
 			if( $assignmentMarketplace->isValid($data) ){
-
 				DB::beginTransaction();
 				try {
 					$assignmentMarketplace->codigo_estado = Estado::getState('active');
 					$assignmentMarketplace->fecha_asignacion_mp = date('Y-m-d');
-
 					$assignmentMarketplace->fill($data)->save();
 
 					// Prepare response

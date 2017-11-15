@@ -85,7 +85,7 @@ class FormularioController extends Controller
 
 					// Commit Transaction
                     DB::commit();
-                    return response()->json(['success' => true, 'message' => 'El formulario ha sido creado correctamente!!', 'codigo_encuesta' => $form->codigo_encuesta]);
+                    return response()->json(['success' => true, 'message' => 'El formulario ha sido creado correctamente!!', 'codigo_encuesta' => $form->codigo_encuesta, 'redirect' => true]);
 
 				}catch(\Exception $e){
 	                DB::rollback();

@@ -8,7 +8,7 @@ use Validator, Input, Auth, DB, Lang, App;
 
 use TuProyecto, Datatables;
 
-use App\Models\Seguridad\Usuario;
+use App\Models\Seguridad\Usuario, App\Models\Core\Estado;
 
 class Contenido extends Model
 {
@@ -40,7 +40,6 @@ class Contenido extends Model
 			'resumen_contenido'		=> 'required|max:200',
 			'texto_contenido' 		=> 'required',
 			'imagen_contenido' 		=> 'required',
-			'url_contenido' 		=> 'required',
 			'privacidad_contenido'	=> 'required',
 			'landing_contenido' 	=> 'required|boolean',
             'codigo_tipo_cont_institucion'	=> 'required'
@@ -128,6 +127,27 @@ class Contenido extends Model
 		$query->where('contenido.codigo_contenido', '=', $codigo_contenido);
 		return $query->first();
 	}
+
+    public static function getArticlesList()
+    {
+        $query = Contenido::query();
+		$query->select('contenido.codigo_contenido as id', DB::raw('initcap(nombre_contenido) as text'));
+
+		$query->join('core.contenido_institucion', function($join){
+			$join->on('contenido.codigo_contenido', '=', 'contenido_institucion.codigo_contenido')
+				->where('contenido_institucion.codigo_institucion', '=', session('institution')->codigo_institucion)
+				->where('contenido_institucion.codigo_estado', Estado::getState('active'));
+		});
+
+		// Filters
+		if(Input::has('q')) {
+ 			$query->whereRaw("nombre_contenido ilike '%".Input::get('q')."%'");
+ 		}
+
+		// Order
+   		$query->orderBy('nombre_contenido','asc');
+		return $query->get()->take(50);
+    }
 
 	/**
 	 * Get the institutions content for the blog post.

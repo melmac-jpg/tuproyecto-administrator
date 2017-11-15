@@ -25,6 +25,16 @@ class Producto extends Model
 
 	public $timestamps = false;
 
+    public static function getModality($modality)
+    {
+        switch ($modality) {
+            case 'virtual': return 1;
+            case 'blended': return 2;
+            case 'presencial': return 3;
+            default: return 'Not modality identified';
+        }
+    }
+
 	/**
 	 * SQL used to validate the state of product.
 	 *

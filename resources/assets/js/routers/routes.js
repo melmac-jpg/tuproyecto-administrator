@@ -52,6 +52,10 @@ app || (app = {});
             'formulario(/)' : 'getFormMain',
             'formulario/create': 'getFormCreate',
             'formulario/:formulario/edit': 'getFormEdit',
+            'notificacion/output(/)' : 'getNotificationOutput',
+            'evento(/)' : 'getEventMain',
+            'evento/create': 'getEventCreate',
+            'evento/:evento/edit': 'getEventEdit',
         },
 
         /**
@@ -884,6 +888,78 @@ app || (app = {});
                 formCreate: this.formCreateEditView.$formCreate,
                 nameField: "respuesta_encuesta"
             }, null), document.getElementById('form-project-editor'));
+        },
+
+        /**
+        * notification output
+        */
+        getNotificationOutput : function() {
+
+            // create view form
+            this.outputCreateEditView = new app.OutputCreateEditView();
+            this.outputCreateEditView.render();
+        },
+
+        /**
+        * get event
+        */
+        getEventMain: function(){
+            if ( this.eventListView instanceof Backbone.View ){
+                this.eventListView.stopListening();
+                this.eventListView.undelegateEvents();
+            }
+
+            this.eventListView = new app.EventListView();
+
+            // Render list role
+            this.eventListView.render();
+        },
+
+        /**
+        * event create
+        */
+        getEventCreate : function() {
+            this.eventModel = new app.EventModel();
+
+            // create view form
+            this.eventCreateEditView = new app.EventCreateEditView({
+                model: this.eventModel
+            });
+
+            this.eventCreateEditView.render();
+
+            ReactDOM.render(React.createElement(ProjectEditor, {
+                content: this.eventModel,
+                formCreate: this.eventCreateEditView.$formCreate,
+                nameField: "descripcion_evento"
+            }, null), document.getElementById('event-project-editor'));
+        },
+
+        /**
+        * event edit
+        */
+        getEventEdit : function(event) {
+            this.eventModel = new app.EventModel();
+            this.eventModel.set( {'codigo_evento': event}, {'silent':true} );
+
+            this.eventOrganizersList = new app.EventOrganizersList();
+
+            // create view event
+            this.eventCreateEditView = new app.EventCreateEditView({
+                model: this.eventModel,
+                collection: this.eventOrganizersList
+            });
+
+            // Collection event organizers
+            this.eventOrganizersList.fetch( {data: {evento: event}, reset: true} );
+
+            this.eventCreateEditView.render();
+
+            ReactDOM.render(React.createElement(ProjectEditor, {
+                content: this.eventModel,
+                formCreate: this.eventCreateEditView.$formCreate,
+                nameField: "descripcion_evento"
+            }, null), document.getElementById('event-project-editor'));
         },
 
         /**
