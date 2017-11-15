@@ -40,15 +40,9 @@
 										<input type="text" name="nombre_contenido" id="nombre_contenido" class="form-control" value="{{ (isset($content)) ? $content->nombre_contenido : '' }}" required>
 									</div>
 									<div class="col-md-4 col-sm-4 col-xs-12">
-										<label>URL</label>
-										<input type="text" name="url_contenido" id="url_contenido" class="form-control" value="{{ (isset($content)) ? $content->url_contenido : '' }}" required>
-									</div>
-									<div class="col-md-4 col-sm-4 col-xs-12">
 										<label>Fuente</label>
 										<input type="text" name="fuente_contenido" id="fuente_contenido" class="form-control" value="{{ (isset($content)) ? $content->fuente_contenido : '' }}">
 									</div>
-								</div>
-								<div class="row">
 									<div class="col-md-4 col-sm-4 col-xs-12">
 										<label>Landing</label>
 										<select type="text" name="landing_contenido" id="landing_contenido" class="form-control" required>
@@ -56,17 +50,19 @@
 											<option value="0" {{ (isset($content)) ? ($content->landing_contenido == 0) ? 'selected' : '' : 'selected' }} >No</option>
 										</select>
 									</div>
+								</div>
+								<div class="row">
 									<div class="col-md-4 col-sm-4 col-xs-12">
 										<label>Privacidad</label>
 										<select type="text" name="privacidad_contenido" id="privacidad_contenido" class="form-control" required>
 											@foreach ($privacyContent as $value)
-												<option value="{{ $value->codigo_privacidad_contenido }}" {{ (isset($content)) ? $content->privacidad_contenido == $value->codigo_privacidad_contenido ? 'selected' : '' :  $value->codigo_privacidad_contenido == $public ? 'selected' : '' }}>{{ $value->nombre_privacidad_contenido }}
+												<option value="{{ $value->id }}" {{ (isset($content)) ? $content->privacidad_contenido == $value->id ? 'selected' : '' :  $value->id == $public ? 'selected' : '' }}>{{ $value->text }}
 												</option>
 											@endforeach
 										</select>
 									</div>
 									<div class="col-md-4 col-sm-4 col-xs-12">
-										<label>Tipo contenido</label>
+										<label>Categoría</label>
 										<select type="text" name="codigo_tipo_cont_institucion" id="codigo_tipo_cont_institucion" class="form-control" required>
 											<option value="">Seleccione...</option>
 												@foreach ($contentTypes as $contentType)

@@ -3,7 +3,7 @@
 	<table class="rtable" border="0" cellspacing="0" cellpadding="0">
 	    <tbody>
 	        <tr>
-	            <th class="center titleespecial">ANEXO Nº {{ $data->numero_acuerdo_compra }}. DEL CONTRATO DE ASESORÍA No. {{ $data->numero_contrato }} CELEBRADO ENTRE EL BANCO DE COMERCIO EXTERIOR DE COLOMBIA S.A. – BANCOLDEX - VOCERO DEL FIDEICOMISO UNIDAD DE GESTIÓN DE CRECIMIENTO EMPRESARIAL Y {{ strtoupper($data->nombre_proveedor) }} (EN ADELANTE EL ASESOR), CEDIDO A LA FIDUCIARIA COLOMBIANA DE COMERCIO EXTERIOR S.A. FIDUCOLDEX - EN CALIDAD DE CONTRATANTE</th>
+	            <th class="center titleespecial">ANEXO DEL CONTRATO DE ASESORÍA No. {{ $data->numero_contrato }} CELEBRADO ENTRE EL BANCO DE COMERCIO EXTERIOR DE COLOMBIA S.A. – BANCOLDEX - VOCERO DEL FIDEICOMISO UNIDAD DE GESTIÓN DE CRECIMIENTO EMPRESARIAL Y {{ strtoupper($data->nombre_proveedor) }} (EN ADELANTE EL ASESOR), CEDIDO A LA FIDUCIARIA COLOMBIANA DE COMERCIO EXTERIOR S.A. FIDUCOLDEX - EN CALIDAD DE CONTRATANTE</th>
 	        </tr>
 	    </tbody>
 	</table>

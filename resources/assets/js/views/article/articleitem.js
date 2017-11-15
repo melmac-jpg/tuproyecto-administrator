@@ -14,8 +14,10 @@ app || (app = {});
         template: _.template( ($('#content-list-tpl').html() || '') ),
         templateConfirm: _.template( ($('#confirm-content-confirm-tpl').html() || '') ),
         events: {
-            'click .danger': 'onModalConfirm',
-            'click .success': 'onModalConfirm'
+            'click .btn-back': 'onModalConfirm',
+            'click .btn-active': 'onModalConfirm',
+            'click .btn-approve': 'onModalConfirm',
+            'click .btn-inactive': 'onModalConfirm'
         },
         parameters: {
             dataFilter: {}
@@ -41,41 +43,19 @@ app || (app = {});
         render: function () {
             var attributes = this.model.toJSON();
             this.$el.html( this.template(attributes) );
+
             return this;
         },
-
-        /**
-		* Render view comment by model
-		* @param Object articleModel Model instance
-		*/
-		addOne: function (articleModel) {
-
-		   var view = new app.ArticleListView({
-				model: articleModel,
-				parameters: {
-					dataFilter: this.parameters.dataFilter
-				}
-			});
-
-			this.$postsWrap.append( view.render().el );
-
-		},
-
-		/**
-		* Render all view Marketplace of the collection
-		*/
-		addAll: function () {
-			this.$postsWrap.html('');
-			this.collection.forEach( this.addOne, this );
-		},
 
         // Modal confirm
         onModalConfirm: function (e) {
             e.preventDefault();
 
             var _this = this,
+                action = $(e.target).attr('data-value'),
                 data = {
-                    'change_state': true
+                    'change_state': true,
+                    'action': action
                 };
 
             if( this.acceptConfirm instanceof Backbone.View ) {
@@ -86,7 +66,7 @@ app || (app = {});
             this.acceptConfirm = new app.ConfirmWindow({
                 model: this.model,
                 parameters: {
-                    template: this.templateConfirm,
+                    template: this.templateConfirm({action : action}),
                     titleConfirm: "Confirmación",
                     onConfirm: function () {
                         this.model.save(data, {wait: true,

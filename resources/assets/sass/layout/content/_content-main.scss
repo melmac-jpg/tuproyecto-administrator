@@ -26,6 +26,12 @@
 			padding: 6px 6px;
 			width: 150px;
 
+			.btn-group {
+				a {
+					font-size: 12px !important;
+				}
+			}
+
 			a {
 				font-size: 16px;
 				padding: 3px 5px !important;
@@ -91,6 +97,7 @@
 			position: relative;
 			padding-top: 8px;
 			height: 100%;
+
 			@media #{$screen-xs-up} {
 				.title-item-list {
 					height: 18px;
@@ -134,11 +141,13 @@
 			}
 		}
 
-		a {
-			padding: 0px !important;
-			font-size: 16px;
-			font-weight: 600;
-			text-align: justify;
+		.inner-content-list {
+			a {
+				padding: 0px !important;
+				font-size: 16px;
+				font-weight: 600;
+				text-align: justify;
+			}
 		}
 	}
 

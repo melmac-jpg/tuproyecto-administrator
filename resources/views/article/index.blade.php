@@ -29,7 +29,7 @@
 								<select type="text" name="privacidad_contenido" id="privacidad_contenido" class="form-control">
 									<option value="">Seleccione...</option>
 									@foreach ($privacyContent as $value)
-										<option value="{{ $value->codigo_privacidad_contenido }}">{{ $value->nombre_privacidad_contenido }}
+										<option value="{{ $value->id }}">{{ $value->text }}
 										</option>
 									@endforeach
 								</select>
@@ -47,7 +47,7 @@
 								<label>Estado</label>
 								<select type="text" name="codigo_estado" id="codigo_estado" class="form-control">
 									@foreach($states as $state)
-										<option value="{{ $state->codigo_estado }}">{{ ucfirst(strtolower($state->nombre_estado)) }}</option>
+										<option value="{{ $state->codigo_estado }}">{{ ucfirst(mb_strtolower($state->nombre_estado, 'UTF-8')) }}</option>
 									@endforeach
 								</select>
 							</div>
@@ -104,7 +104,7 @@
 				<div class="col-xs-4 col-lg-2">
 					<div class="image-list">
 						<a href="<%= window.Misc.urlFull( Route.route('contenido.show', {contenido: codigo_contenido }) ) %>" class="image-thumb">
-							<img src="<%= imagen_contenido %>" alt="img" />
+							<img src="<%- imagen_contenido %>" alt="<%- nombre_contenido %>" />
 						</a>
 					</div>
 				</div>
@@ -117,17 +117,37 @@
 							</h5>
 							<p class="description-project-item text-justify ellipsis"><%- resumen_contenido %></p>
 						</div>
-						<div class="tp_btn-content-edit pull-right text-right">
-							<a href="<%= window.Misc.urlFull(Route.route('contenido.edit', {contenido: codigo_contenido}) ) %>" title="Editar contenido" class="btn btn-primary btn-xs primary">
-								<i class="glyphicon glyphicon-pencil"></i>
-							</a>
-							<% if(codigo_estado == window._tp.getState['active']) { %>
-								<a title="Inactivar curso" class="btn btn-default btn-xs success"><i class="glyphicon glyphicon-ok"></i>
-								</a>
-							<% }else{ %>
-								<a title="Activar curso" class="btn btn-default btn-xs danger"><i class="glyphicon glyphicon-remove"></i>
-								</a>
-							<% } %>
+						<div class="tp_btn-content-edit text-right">
+							<div class="btn-group">
+		                      	<button type="button" class="btn btn-default">Acción</button>
+		                      	<button type="button" class="btn btn-default dropdown-toggle" data-toggle="dropdown" aria-expanded="false">
+		                        	<span class="caret"></span>
+		                        	<span class="sr-only">Toggle Dropdown</span>
+		                      	</button>
+		                      	<ul class="dropdown-menu" role="menu">
+									<% if(codigo_estado == window._tp.getState['review']) { %>
+										<li><a href="#" class="btn-approve" data-value="aprobar">Aprobar</a>
+										</li>
+										<li><a href="#" class="btn-back" data-value="rechazar">Rechazar</a>
+										</li>
+									<% } %>
+
+									<% if(codigo_estado == window._tp.getState['inactive']) { %>
+										<li><a href="#" class="btn-active" data-value="activar">Activar</a>
+									<% } %>
+
+									<% if(codigo_estado == window._tp.getState['active']) { %>
+										<li><a href="#" class="btn-inactive" data-value="inactivar">Inactivar</a>
+										</li>
+									<% } %>
+		                        	<li>
+										<a href="<%= window.Misc.urlFull(Route.route('contenido.edit', {contenido: codigo_contenido}) ) %>" title="Editar contenido">
+											Editar
+										</a>
+		                        	</li>
+		                      	</ul>
+		                    </div>
+
 							<div class="tp_article-list time text-right"><%- moment(fecha_contenido+' '+hora_contenido).format("L h:mm:ss a") %>
 							</div>
 						</div>
@@ -135,6 +155,11 @@
 				</div>
 			</div>
 		</div>
+	</script>
+
+	{{-- confirms messages templates --}}
+	<script type="text/template" id="confirm-content-confirm-tpl">
+		<div id="body-text">¿Estás seguro de <strong><%- action %></strong> este artículo?</div>
 	</script>
 
 @stop
