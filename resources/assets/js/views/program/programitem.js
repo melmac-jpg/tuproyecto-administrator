@@ -14,8 +14,8 @@ app || (app = {});
         template: _.template( ($('#program-list-tpl').html() || '') ),
         templateConfirm: _.template( ($('#confirm-program-tpl').html() || '') ),
         events: {
-            'click .danger': 'onModalConfirm',
-            'click .success': 'onModalConfirm'
+            'click .btn-active': 'onModalConfirm',
+            'click .btn-inactive': 'onModalConfirm'
         },
         parameters: {
             dataFilter: {}
@@ -49,6 +49,7 @@ app || (app = {});
             e.preventDefault();
 
             var _this = this,
+                action = $(e.target).attr('data-value'),
                 data = {
                     'change_state': true
                 };
@@ -61,7 +62,7 @@ app || (app = {});
             this.acceptConfirm = new app.ConfirmWindow({
                 model: this.model,
                 parameters: {
-                    template: this.templateConfirm,
+                    template: this.templateConfirm( {action: action} ),
                     titleConfirm: "Confirmación",
                     onConfirm: function () {
                         this.model.save(data, {wait: true, patch: true,

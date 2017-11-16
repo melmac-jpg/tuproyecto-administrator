@@ -77,7 +77,7 @@
 				</ul>
 				<div id="article-list">
 					@include('public.noresults', ['message' => 'No hay resultados.'])
-					<ul id="tp_list-content-article" class="list-unstyled msg_list browse-list-program">
+					<ul id="tp_list-content" class="list-unstyled msg_list browse-list-program">
 						{{-- Render article list --}}
 					</ul>
                 </div>
@@ -118,13 +118,13 @@
 							<p class="description-project-item text-justify ellipsis"><%- resumen_contenido %></p>
 						</div>
 						<div class="tp_btn-content-edit text-right">
-							<div class="btn-group">
-		                      	<button type="button" class="btn btn-default">Acción</button>
+							<div class="btn-group tp_btn-group">
+		                      	<button type="button" class="btn btn-default tp_btn-action">Acción</button>
 		                      	<button type="button" class="btn btn-default dropdown-toggle" data-toggle="dropdown" aria-expanded="false">
 		                        	<span class="caret"></span>
 		                        	<span class="sr-only">Toggle Dropdown</span>
 		                      	</button>
-		                      	<ul class="dropdown-menu" role="menu">
+		                      	<ul class="dropdown-menu dropdown-menu-right" role="menu">
 									<% if(codigo_estado == window._tp.getState['review']) { %>
 										<li><a href="#" class="btn-approve" data-value="aprobar">Aprobar</a>
 										</li>
@@ -140,6 +140,7 @@
 										<li><a href="#" class="btn-inactive" data-value="inactivar">Inactivar</a>
 										</li>
 									<% } %>
+									<li class="divider"></li>
 		                        	<li>
 										<a href="<%= window.Misc.urlFull(Route.route('contenido.edit', {contenido: codigo_contenido}) ) %>" title="Editar contenido">
 											Editar
@@ -159,7 +160,7 @@
 
 	{{-- confirms messages templates --}}
 	<script type="text/template" id="confirm-content-confirm-tpl">
-		<div id="body-text">¿Estás seguro de <strong><%- action %></strong> este artículo?</div>
+		<div>¿Estás seguro de <strong><%- action %></strong> este artículo?</div>
 	</script>
 
 @stop

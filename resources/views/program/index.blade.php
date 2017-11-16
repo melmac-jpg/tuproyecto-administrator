@@ -116,16 +116,29 @@
 						</div>
 
 						<div class="tp_btn-content-edit pull-right text-right">
-							<a href="<%= window.Misc.urlFull(Route.route('convocatoria.edit', {convocatoria: codigo_convocatoria}) ) %>" title="Editar convocatoria" class="btn btn-primary btn-xs primary">
-								<i class="glyphicon glyphicon-pencil"></i>
-							</a>
-							<% if(codigo_estado == window._tp.getState['active']) { %>
-								<a title="Inactivar convocatoria" class="btn btn-default btn-xs success"><i class="glyphicon glyphicon-ok"></i>
-								</a>
-							<% }else{ %>
-								<a title="Activar convocatoria" class="btn btn-default btn-xs danger"><i class="glyphicon glyphicon-remove"></i>
-								</a>
-							<% } %>
+							<div class="btn-group tp_btn-group">
+		                      	<button type="button" class="btn btn-default tp_btn-action">Acción</button>
+		                      	<button type="button" class="btn btn-default dropdown-toggle" data-toggle="dropdown" aria-expanded="false">
+		                        	<span class="caret"></span>
+		                        	<span class="sr-only">Toggle Dropdown</span>
+		                      	</button>
+		                      	<ul class="dropdown-menu dropdown-menu-right" role="menu">
+									<% if(codigo_estado == window._tp.getState['inactive']) { %>
+										<li><a href="#" class="btn-active" data-value="activar">Activar</a>
+									<% } %>
+
+									<% if(codigo_estado == window._tp.getState['active']) { %>
+										<li><a href="#" class="btn-inactive" data-value="inactivar">Inactivar</a>
+										</li>
+									<% } %>
+									<li class="divider"></li>
+		                        	<li>
+										<a href="<%= window.Misc.urlFull(Route.route('convocatoria.edit', {convocatoria: codigo_convocatoria}) ) %>" title="Editar convocatoria">
+											Editar
+										</a>
+		                        	</li>
+		                      	</ul>
+		                    </div>
 							<div class="tp_article-list time">
 								<%- moment(fecha_creacion_convocatoria+' '+hora_creacion_convocatoria).format("L h:mm:ss a") %>
 							</div>
@@ -134,5 +147,9 @@
 				</div>
 			</div>
 		</div>
+	</script>
+
+	<script type="text/template" id="confirm-program-tpl">
+		<div>¿Estás seguro de <strong><%- action %></strong> esta convocatoria?</div>
 	</script>
 @stop

@@ -78,24 +78,14 @@
 											<input type="text" name="texto_boton" id="texto_boton" class="form-control"  value="{{ isset($program) ? $program->texto_boton : '' }}" >
 										</div>
 										<div class="col-md-2 col-sm-4 col-xs-12">
-											<br>
-											<div class="checkbox-inline">
-												<label class="checkbox-inline">
-													<input type="checkbox" name="permanente_convocatoria" {{ isset($program) ? $program->permanente_convocatoria ? 'checked' : '' : '' }} class="flat"> <strong>Convocatoria Permanente</strong>
-												</label>
-											</div>
+											<label>Tiempo espera </label>
+											<input type="number" class="form-control text-center spinner-quantity" name="tiempo_espera_nueva_aplicacion" id="tiempo_espera_nueva_aplicacion" value="{{ isset($program) ? $program->tiempo_espera_nueva_aplicacion ? $program->tiempo_espera_nueva_aplicacion : 0 : 0 }}" min="0">
 										</div>
 										<div class="col-md-2 col-sm-4 col-xs-12">
 											<label>Fecha cierre</label>
 											<input type="text" name="fecha_cierre_convocatoria" id="fecha_cierre_convocatoria" class="form-control datepicker"  data-inputmask="'mask':'9999-99-99'" value="{{ isset($program) ? $program->fecha_cierre_convocatoria : '' }}" required>
 										</div>
-									</div>
-									<div class="row">
-										<div class="col-md-1 col-sm-4 col-xs-12">
-											<label>Tiempo espera </label>
-											<input type="number" class="form-control text-center spinner-quantity" name="tiempo_espera_nueva_aplicacion" id="tiempo_espera_nueva_aplicacion" value="{{ isset($program) ? $program->tiempo_espera_nueva_aplicacion ? $program->tiempo_espera_nueva_aplicacion : 0 : 0 }}" min="0">
-										</div>
-										<div class="col-md-3 col-sm-3 col-xs-12">
+										<div class="col-md-4 col-sm-4 col-xs-12">
 											<label>Tipo</label>
 											<select name="tipo_convocatoria" id="tipo_convocatoria" class="form-control" required>
 												<option value="">Seleccione...</option>
@@ -112,20 +102,36 @@
 												{{-- Render input template id="url-external-program-tpl" --}}
 											</div>
 										</div>
-										<div class="col-md-4 col-sm-4 col-xs-12">
+									</div>
+									<div class="row">
+										<div class="col-lg-2 col-md-4 col-sm-4 col-xs-12">
 											<br>
 											<div class="checkbox-inline">
 												<label class="checkbox-inline">
-													<input type="checkbox" name="visualizacion_usuario" class="flat" {{ isset($program) ? $program->visualizacion_usuario ? 'checked' : '' : 'checked' }}> <strong>Visualización usuario</strong>
-												</label>
-											</div>
-											<div class="checkbox-inline">
-												<label class="checkbox-inline">
-													<input type="checkbox" name="evaluacion_convocatoria" class="flat" {{ isset($program) ? $program->evaluacion_convocatoria ? 'checked' : '' : '' }}> <strong>Evaluación convocatoria</strong>
+													<input type="checkbox" name="permanente_convocatoria" {{ isset($program) ? $program->permanente_convocatoria ? 'checked' : '' : '' }} class="flat"> <strong>Permanente</strong>
 												</label>
 											</div>
 										</div>
+										<div class="col-lg-2 col-md-4 col-sm-4 col-xs-12">
+											<br>
+											<div class="checkbox-inline">
+												<label class="checkbox-inline">
+													<input type="checkbox" name="evaluacion_convocatoria" class="flat" {{ isset($program) ? $program->evaluacion_convocatoria ? 'checked' : '' : '' }}> <strong>Evaluación</strong>
+												</label>
+											</div>
+										</div>
+										@if(Auth::user()->hasRole('super-admin'))
+											<div class="col-lg-3 col-md-4 col-sm-4 col-xs-12">
+												<br>
+												<div class="checkbox-inline">
+													<label class="checkbox-inline">
+														<input type="checkbox" name="visualizacion_usuario" class="flat" {{ isset($program) ? $program->visualizacion_usuario ? 'checked' : '' : 'checked' }}> <strong>Visualización usuario</strong>
+													</label>
+												</div>
+											</div>
+										@endif
 									</div>
+									<br>
 									<div class="row">
 										<div class="col-md-12 col-xs-12">
 											<label>Resumen</label>
@@ -282,13 +288,13 @@
 	{{-- template survey program --}}
 	<script  type="text/template" id="survey-program-tpl">
 		<div id="survey-section">
-		<label>Encuesta</label>
-		<select name="codigo_encuesta" id="codigo_encuesta" class="form-control" required>
-			<option value="">Seleccione...</option>
-			@foreach ($surveys as $survey)
-				<option value="{{ $survey->codigo_encuesta }}" {{ isset($program) ? $program->codigo_encuesta == $survey->codigo_encuesta ? 'selected' : '' : '' }}>{{ $survey->nombre_encuesta }}
-			@endforeach
-		</select>
+			<label>Encuesta</label>
+			<select name="codigo_encuesta" id="codigo_encuesta" class="form-control" required>
+				<option value="">Seleccione...</option>
+				@foreach ($surveys as $survey)
+					<option value="{{ $survey->codigo_encuesta }}" {{ isset($program) ? $program->codigo_encuesta == $survey->codigo_encuesta ? 'selected' : '' : '' }}>{{ $survey->nombre_encuesta }}
+				@endforeach
+			</select>
 		</div>
 	</script>
 
