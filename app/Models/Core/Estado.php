@@ -83,6 +83,8 @@ class Estado extends Model
 			$query->whereRaw("nombre_estado ilike '%".$filter."%'");
 		}
 
+		$query->orderby('nombre_estado', 'asc');
+
 		return $query->get();
 	}
 }
