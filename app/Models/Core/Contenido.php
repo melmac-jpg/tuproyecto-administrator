@@ -65,7 +65,7 @@ class Contenido extends Model
 	public static function getArticles()
    	{
 		$query = Contenido::query();
-		$query->select('contenido.codigo_contenido', 'nombre_contenido', 'imagen_contenido', 'texto_contenido', 'resumen_contenido', 'fecha_contenido', 'hora_contenido', 'contenido_institucion.codigo_estado', 'nombre_estado', 'url_contenido', 'privacidad_contenido', 'contenido.landing_contenido', 'contenido_institucion.codigo_tipo_cont_institucion');
+		$query->select('contenido.codigo_contenido', 'nombre_contenido', 'imagen_contenido', 'texto_contenido', 'resumen_contenido', 'fecha_contenido', 'hora_contenido', 'contenido_institucion.codigo_estado', 'nombre_estado', 'url_contenido', 'privacidad_contenido', 'contenido.landing_contenido', 'contenido_institucion.codigo_tipo_cont_institucion', 'contenido.codigo_usuario');
 
 		$query->join('core.contenido_institucion', function($join){
 			$join->on('contenido.codigo_contenido', '=', 'contenido_institucion.codigo_contenido')

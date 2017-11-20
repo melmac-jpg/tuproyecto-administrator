@@ -89,9 +89,6 @@ app || (app = {});
         * Fires before of run render function
         */
         afterRender: function () {
-
-            this.ready();
-
             // render uploader and cropper of image
             this.setImgUploaderCrop();
         },

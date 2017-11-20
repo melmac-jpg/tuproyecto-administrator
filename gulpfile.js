@@ -169,7 +169,7 @@ elixir(function(mix) {
 		mix.copy(paths.gentelella + 'vendors/mjolnic-bootstrap-colorpicker/dist/img/bootstrap-colorpicker/hue.png', 'public/build/img/bootstrap-colorpicker/hue.png');
 		mix.copy(paths.gentelella + 'vendors/mjolnic-bootstrap-colorpicker/dist/img/bootstrap-colorpicker/alpha.png', 'public/build/img/bootstrap-colorpicker/alpha.png');
 		mix.copy(paths.bootstrap + 'fonts/bootstrap', 'public/build/css/fonts');
-		mix.copy(paths.modules + 'summernote/dist/font', 'public/build/css/fonts');
+		mix.copy(paths.modules + 'react-summernote/dist/**.{eot,ttf,woff}', 'public/build/css/fonts');
 
 		// copy fineuploader images
 		mix.copy('resources/assets/libs/fine-uploader/dist/placeholders/**.{png,gif}', 'public/img/');
