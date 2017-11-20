@@ -226,7 +226,7 @@ app || (app = {});
 		* set image uploader crop
 		*/
 		setImgUploaderCrop: function () {
-
+console.log();
 			var _this = this;
 
 			this.$wrapperImgToCrop.imageUploaderCrop({
@@ -342,6 +342,7 @@ app || (app = {});
 						window.Misc.showAlertBox( confCrop );
 					}
 				},
+                messages: window._tp.messages,
                 showMessage: function (message) {
                     return window.Misc.alertDialog({
                         text: message

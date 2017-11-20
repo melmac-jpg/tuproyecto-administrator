@@ -55630,6 +55630,7 @@ var FormatOptions = [
 			onLoadImg: function ($uploaderImg, id, name) {},
 			onCompleteLoad: function ($uploaderImg, id, name, res) {}
 		},
+        messages: {},
 		showMessage: function (message) {
 			return alertify.alert(message);
 		},
@@ -55892,6 +55893,7 @@ var FormatOptions = [
 				callbacks: {
 					onUpload: methods.onLoadImg.bind(this)
 				},
+                messages: $.extend({}, this.settings.messages),
 				dragAndDrop: {
 					extraDropzones: this.settings.extraDropzones
 				},
