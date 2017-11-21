@@ -213,11 +213,7 @@ app || (app = {});
 						'_token': $('meta[name="csrf-token"]').attr('content')
 					}
 				},
-                messages: {
-                    maxHeightImageError: 'La imagen es muy alta.',
-                    typeError: '{file} tiene una extensión inválida. Extensiones válidas {extensions}.'
-                    // other messages can go here as well ...
-                },
+                messages: window._tp.messages,
 				cropping: {
 					endpoint: document.url + Route.route('file.crop'),
 					params: {}

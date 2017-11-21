@@ -378,6 +378,7 @@ app || (app = {});
 						window.Misc.showAlertBox( confCrop );
 					}
 				},
+                messages: window._tp.messages,
                 showMessage: function (message) {
                     return window.Misc.alertDialog({
                         text: message

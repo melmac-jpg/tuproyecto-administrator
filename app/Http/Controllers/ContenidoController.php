@@ -191,7 +191,6 @@ class ContenidoController extends Controller
 					}
 				}else {
 					$content->fill($data);
-					$content->codigo_usuario = Auth::user()->codigo_usuario;
 					$content->fecha_contenido = date('Y-m-d');
 		            $content->hora_contenido = date('H:m:s');
 					$content->save();
