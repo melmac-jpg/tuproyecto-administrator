@@ -16,7 +16,7 @@
 							<thead>
 								<tr class="headings">
 									<th class="column-title">Convocatoria</th>
-									<th class="column-title">Evaluacion</th>
+									<th class="column-title">Evaluación</th>
 									<th class="column-title text-center"># Asignados</th>
 									<th class="column-title text-center"># Evaluados</th>
 									<th class="column-title text-center" ># Pendientes</th>
