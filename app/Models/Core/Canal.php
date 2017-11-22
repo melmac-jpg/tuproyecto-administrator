@@ -56,7 +56,7 @@ class Canal extends BaseModel
 	public static function getChannels()
 	{
 		$query = Canal::query();
-		$query->select('codigo_canal', 'codigo_estado', 'codigo_institucion', 'nombre_canal', 'descripcion_canal', 'canal_abierto', 'canal_defecto', 'codigo_categoria_canal');
+		$query->select('codigo_canal', 'codigo_estado', 'codigo_institucion', 'nombre_canal', 'descripcion_canal', 'canal_abierto', 'canal_defecto', 'codigo_categoria_canal', 'contador_inscritos');
 
 		if(Input::has('nombre_canal')){
 			$query->whereRaw("nombre_canal  ilike '%".Input::get("nombre_canal")."%'");
@@ -79,7 +79,7 @@ class Canal extends BaseModel
 	public static function getChannelById($id)
 	{
 		$query = Canal::query();
-		$query->select('codigo_canal', 'codigo_estado', 'codigo_institucion', 'nombre_canal', 'descripcion_canal', 'canal_abierto', 'canal_defecto', 'codigo_categoria_canal');
+		$query->select('codigo_canal', 'codigo_estado', 'codigo_institucion', 'nombre_canal', 'descripcion_canal', 'canal_abierto', 'canal_defecto', 'codigo_categoria_canal', 'contador_inscritos');
 		$query->where('codigo_canal', '=', $id);
 		return $query->first();
 	}

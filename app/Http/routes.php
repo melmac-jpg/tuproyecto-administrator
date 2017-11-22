@@ -75,6 +75,7 @@ Route::group(['middleware' => 'auth'], function()
 	*/
 	Route::group(['prefix' => 'mentoria'], function()
 	{
+		Route::resource('mentores', 'MentorController', ['only' => ['index']]);
 		Route::resource('discusion', 'DiscusionMentoriaController', ['only' => ['index']]);
 	});
 	Route::resource('mentoria', 'AsesoriaController', ['only' => ['index', 'show']]);

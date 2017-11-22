@@ -265,6 +265,11 @@
                 'project': 1,
                 'entity': 2
             },
+
+            getRole: {
+                'mentor': 7
+            },
+
             messages: {
                 typeError: '{file} tiene una extensión inválida. Extensiones válidas {extensions}.',
                 sizeError: "{file} es demasiado grande, el tamaño máximo de archivo es {sizeLimit}.",

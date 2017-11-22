@@ -103,7 +103,7 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 	{
 		$query = Usuario::query();
 		$query->select(
-			'usuario.codigo_usuario', DB::raw('lower(usuario.correo_electronico) as correo_electronico'), 'telefono_usuario', 'direccion_usuario', 'movil_usuario',
+			'usuario.codigo_usuario', DB::raw('lower(usuario.correo_electronico) as correo_electronico'), 'telefono_usuario', 'direccion_usuario', 'movil_usuario', 'usuario.codigo_estado',
 			'usuario.nickname_usuario', 'persona.genero_persona',
 			'usuario.fecha_nacimiento_usuario', DB::raw('initcap(nombre_ciudad) as nombre_ciudad'), DB::raw('initcap(distrito_ciudad) nombre_departamento') ,
 			DB::raw("initcap( (COALESCE(usuario.nombre_usuario, '') || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '')) ) as nombre_usuario"),
@@ -146,7 +146,7 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 			$query->join('seguridad.rol_usuario as mentor', function($join) {
 				$join->on('mentor.codigo_institucion', '=', 'usuario_institucion.codigo_institucion')
 					->on('mentor.user_id', '=', 'usuario_institucion.codigo_usuario')
-					->where('mentor.role_id', '=', Rol::getRol(Input::get('role')) );
+					->where('mentor.role_id', '=', is_numeric(Input::get('role')) ? Input::get('role') : Rol::getRol(Input::get('role')) );
 	        });
 		}
 

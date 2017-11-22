@@ -110,7 +110,7 @@ app || (app = {});
             this.$searchNombre.val('');
             this.$searchEmail.val('');
             this.$searchNickname.val('');
-            this.$searchCity.val('');
+            this.$searchCity.select2('val', '');
 
             this.userListSearchTable.ajax.reload();
         },

@@ -13,6 +13,7 @@ app || (app = {});
 
         el: '#channel-content',
         templateConfirm: _.template( ($('#confirm-channel-tpl').html() || '') ),
+        templateButtonsAction: _.template( ($('#buttons-action-tpl').html() || '') ),
         events: {
             'click .btn-search': 'search',
             'click .btn-clear': 'clear',
@@ -84,19 +85,10 @@ app || (app = {});
                         width: '10%',
                         orderable: false,
                         render: function ( data, type, full, row ) {
-                            return '<a href="'+ window.Misc.urlFull(Route.route('comunidad.canal.edit', {canal: full.codigo_canal}) ) +'" title="Editar canal" class="btn btn-default btn-xs primary"><i class="glyphicon glyphicon-pencil blue"></i></a>'+
-                                '<a title="Inactivar canal" data-id="'+ full.codigo_canal +'" class="btn btn-default btn-xs success"><i class="glyphicon glyphicon-ok green"></i></a>';
+                            return _this.templateButtonsAction( {full: full} )
                         }
                     }
-                ],
-                fnRowCallback: function( row, data ) {
-                    if ( data.codigo_estado == window._tp.getState['inactive'] ) {
-                        $(row).find('.green').attr( "class", "glyphicon glyphicon-remove red" );
-                        $(row).find('.success').attr( "title", "Activar canal" );
-                    }if(data.codigo_estado == window._tp.getState['active']){
-                        $(row).find('.red').attr( "class", "glyphicon glyphicon-ok green" );
-                    }
-                }
+                ]
             });
         },
 
@@ -127,8 +119,10 @@ app || (app = {});
             this.listenToOnce( this.channelModel, 'request', this.loadSpinner );
 
             var _this = this,
+                template,
+                target = $(e.currentTarget);
                 data = {
-                    'codigo_canal': $(e.currentTarget).data('id'),
+                    'codigo_canal': target.data('id'),
                     'change_state': true
                 };
 
@@ -139,7 +133,12 @@ app || (app = {});
 
             this.acceptConfirm = new app.ConfirmWindow({
                 parameters: {
-                    template: this.templateConfirm,
+                    template: this.templateConfirm( {
+                        channel: target.data('name'),
+                        action: target.data('action'),
+                        count: target.data('inscribed'),
+                        codigo_estado: target.data('state')
+                    } ),
                     titleConfirm: "Confirmación",
                     onConfirm: function () {
                         _this.channelModel.save(data, {wait: true, patch: true,

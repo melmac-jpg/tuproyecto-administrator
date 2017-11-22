@@ -62,7 +62,7 @@ app || (app = {});
             this.acceptConfirm = new app.ConfirmWindow({
                 model: this.model,
                 parameters: {
-                    template: _.template($("#confirm-channel-tpl").html() || ""),
+                    template: _.template($("#confirm-user-tpl").html() || ""),
                     titleConfirm: "Eliminar usuario",
                     callBack: function (respState, resp, dataFilter) {
 
