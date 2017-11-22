@@ -69,7 +69,7 @@
 					</ul>
 				</li>
 				<li>
-					<a><i class="fa fa-handshake-o"></i>Mentorías</a>
+					<a><i class="fa fa-handshake-o"></i>Mentorías<span class="fa fa-chevron-down"></span></a>
 					<ul class="nav child_menu">
 						<li>
 							<a href="{{ route('mentoria.index') }}">Asesorías</a>
