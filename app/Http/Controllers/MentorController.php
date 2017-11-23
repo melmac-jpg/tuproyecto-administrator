@@ -25,7 +25,6 @@ class MentorController extends Controller
 		}
 
 		$states = Estado::getStates([], [Estado::getState('active'), Estado::getState('inactive')], $filter = null);
-
         return view('mentor.advisory.index', compact('states'));
     }
 
