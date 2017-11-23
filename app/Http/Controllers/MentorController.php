@@ -7,9 +7,9 @@ use Illuminate\Http\Request;
 use App\Http\Requests;
 use App\Http\Controllers\Controller;
 
-use Datatables;
+use Datatables, Log, DB;
 
-use App\Models\Seguridad\Usuario;
+use App\Models\Seguridad\Usuario, App\Models\Seguridad\RolUsuario, App\Models\Core\Estado;
 
 class MentorController extends Controller
 {
@@ -24,7 +24,8 @@ class MentorController extends Controller
 			return Datatables::of( Usuario::getUserAll() )->make(true);
 		}
 
-        return view('mentor.advisory.index');
+		$states = Estado::getStates([], [Estado::getState('active'), Estado::getState('inactive')], $filter = null);
+        return view('mentor.advisory.index', compact('states'));
     }
 
     /**
@@ -79,7 +80,43 @@ class MentorController extends Controller
      */
     public function update(Request $request, $id)
     {
-        //
+        if($request->ajax()){
+			$message = 'activado';
+			$user = Usuario::find($id);
+			if(!$user instanceof Usuario){
+				throw new \Exception("Mentor no encontrado {$id}");
+			}
+
+			$userRole = RolUsuario::getRoleUser();
+			if(!$userRole instanceof RolUsuario){
+				throw new \Exception("Rol usuario no encontrado");
+			}
+
+			DB::beginTransaction();
+			try {
+				$codigo_estado = $userRole->codigo_estado == Estado::getState('active') ? Estado::getState('inactive') : Estado::getState('active');
+
+				RolUsuario::where('user_id', $request->codigo_usuario)
+					->where('role_id', $request->role)
+					->update([
+						'codigo_estado' => $codigo_estado
+					]);
+
+				if($codigo_estado == Estado::getState('inactive')){
+					$message = 'inactivado';
+				}
+
+				// Commit Transaction
+				DB::commit();
+				return response()->json(['success' => true, 'message' => "El mentor {$user->nombre_usuario} ha sido {$message} correctamente!!", 'codigo_usuario' => $user->codigo_usuario, 'codigo_estado' => $codigo_estado]);
+
+			}catch(\Exception $e){
+				DB::rollback();
+				Log::error(sprintf('%s:%s', 'MentorController:update', $e->getMessage()));
+				return response()->json(['success' => false, 'errors' => trans('app.exception')]);
+			}
+		}
+		abort(404);
     }
 
     /**

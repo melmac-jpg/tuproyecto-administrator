@@ -103,21 +103,23 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 	{
 		$query = Usuario::query();
 		$query->select(
-			'usuario.codigo_usuario', DB::raw('lower(usuario.correo_electronico) as correo_electronico'), 'telefono_usuario', 'direccion_usuario', 'movil_usuario', 'usuario.codigo_estado',
-			'usuario.nickname_usuario', 'persona.genero_persona',
+			'usuario.codigo_usuario', DB::raw('lower(usuario.correo_electronico) as correo_electronico'), 'telefono_usuario', 'direccion_usuario', 'movil_usuario', 'usuario.nickname_usuario', 'persona.genero_persona',
 			'usuario.fecha_nacimiento_usuario', DB::raw('initcap(nombre_ciudad) as nombre_ciudad'), DB::raw('initcap(distrito_ciudad) nombre_departamento') ,
 			DB::raw("initcap( (COALESCE(usuario.nombre_usuario, '') || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '')) ) as nombre_usuario"),
-			DB::raw("trim(initcap(nombre_ciudad) || ' - ' || COALESCE(initcap(distrito_ciudad), '') || ' - ' || COALESCE(pais.codigo_pais, '')) as ciudad")
-			, DB::raw("(SELECT fecha_aceptacion_terminos FROM seguridad.aceptacion_terminos
+			DB::raw("trim(initcap(nombre_ciudad) || ' - ' || COALESCE(initcap(distrito_ciudad), '') || ' - ' || COALESCE(pais.codigo_pais, '')) as ciudad"),
+			DB::raw("(SELECT fecha_aceptacion_terminos FROM seguridad.aceptacion_terminos
 				JOIN param.version_terminos ON aceptacion_terminos.codigo_version_terminos = version_terminos.codigo_version_terminos
 				JOIN param.terminos_condiciones ON version_terminos.codigo_terminos_condiciones = terminos_condiciones.codigo_terminos_condiciones
 				WHERE tipo_terminos = '".TerminosCondiciones::getTypeTerms('terms')."'
 				AND usuario_institucion.codigo_usuario_institucion = aceptacion_terminos.codigo_usuario_institucion
 				LIMIT 1
-				) AS fecha_aceptacion_terminos"))
-			->join('core.persona','usuario.codigo_usuario','=','persona.codigo_usuario')
-			->leftjoin('core.ciudad', 'usuario.codigo_ciudad', '=', 'ciudad.codigo_ciudad')
-			->leftjoin('core.pais', 'ciudad.codigo_pais', '=', 'pais.codigo_pais');
+				) AS fecha_aceptacion_terminos"),
+			(Input::has('role') ? DB::raw('COALESCE(mentor.codigo_estado, 0) AS codigo_estado') : DB::raw('0 AS codigo_estado'))
+		);
+
+		$query->join('core.persona','usuario.codigo_usuario','=','persona.codigo_usuario');
+		$query->leftjoin('core.ciudad', 'usuario.codigo_ciudad', '=', 'ciudad.codigo_ciudad');
+		$query->leftjoin('core.pais', 'ciudad.codigo_pais', '=', 'pais.codigo_pais');
 
 		//  User institution
 		$query->join('core.usuario_institucion', function($join) {
@@ -148,6 +150,10 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 					->on('mentor.user_id', '=', 'usuario_institucion.codigo_usuario')
 					->where('mentor.role_id', '=', is_numeric(Input::get('role')) ? Input::get('role') : Rol::getRol(Input::get('role')) );
 	        });
+
+			if(Input::has('codigo_estado')){
+				$query->where('mentor.codigo_estado', '=', Input::get('codigo_estado'));
+			}
 		}
 
 		$query->where('usuario.tipo_usuario', '=',  self::typeUser('person'));

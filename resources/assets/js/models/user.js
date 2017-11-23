@@ -18,7 +18,6 @@ app || (app = {});
         defaults: {
             'nombre_usuario': '',
             'codigo_ciudad': '',
-            'codigo_ciudad': '',
         },
 
         /**

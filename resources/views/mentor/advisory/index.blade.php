@@ -15,24 +15,31 @@
 					<div class="well">
 						{!! Form::open(array('route' => null, 'id' => 'form-user-filter', 'class' =>'')) !!}
 						<div class="row">
-							<div class="col-md-3 col-sm-12 col-xs-12 form-group">
+							<div class="col-md-4 col-sm-6 col-xs-12 form-group">
 								<label>Nombre</label>
 								<input type="text" name="nombre_usuario" id="nombre_usuario" class="form-control">
 							</div>
-							<div class="col-md-3 col-sm-12 col-xs-12 form-group">
+							<div class="col-md-4 col-sm-6 col-xs-12 form-group">
 								<label>Correo</label>
 								<input type="text" name="correo_electronico" id="correo_electronico" class="form-control">
 							</div>
-							<div class="col-md-3 col-sm-12 col-xs-12 form-group">
+							<div class="col-md-4 col-sm-6 col-xs-12 form-group">
 								<label>Nick Name</label>
 								<input type="text" name="nickname_usuario" id="nickname_usuario" class="form-control">
 							</div>
-							<div class="col-md-3 col-sm-12 col-xs-12 form-group">
+							<div class="col-md-4 col-sm-6 col-xs-12 form-group">
 								<label>Municipio</label>
 								<select name="codigo_ciudad" id="codigo_ciudad" class="form-control choice-select-autocomplete" data-ajax--url="{{ route('ciudades.index') }}" data-placeholder="Seleccione..." placeholder="Seleccione..." style="width: 100%">
 								</select>
 							</div>
-
+							<div class="col-md-4 col-sm-6 col-xs-12 form-group">
+								<label>Estado</label>
+								<select type="text" name="codigo_estado" id="codigo_estado" class="form-control">
+									@foreach ($states as $state)
+										<option value="{{ $state->codigo_estado }}">{{ $state->nombre_estado }}</option>
+									@endforeach
+								</select>
+							</div>
 							<div class="col-md-7 col-md-offset-5 ">
 								<button type="button" class="btn btn-primary btn-search"> Buscar</button>
 								<button type="button" class="btn btn-default btn-clear"> Limpiar</button>
@@ -72,12 +79,12 @@
 			</button>
 			<ul class="dropdown-menu dropdown-menu-right" role="menu">
 				<%  if(full.codigo_estado == window._tp.getState['inactive']) { %>
-					<li><a href="#" class="btn-active success" data-action="activar" data-id="<%- full.codigo_usuario %>" data-name="" data-state="<%- full.codigo_estado %>"><i class="fa fa-power-off"></i> Activar</a>
+					<li><a href="#" class="btn-active success" data-action="activar" data-id="<%- full.codigo_usuario %>" data-name="<%- full.nombre_usuario %>" data-state="<%- full.codigo_estado %>"><i class="fa fa-power-off"></i> Activar</a>
 					</li>
 				<% }
 
 				if(full.codigo_estado == window._tp.getState['active']) { %>
-					<li><a href="#" class="btn-inactive danger" data-action="inactivar" data-id="<%- full.codigo_usuario %>" data-name="" data-state="<%- full.codigo_estado %>"><i class="fa fa-power-off"></i> Inactivar</a>
+					<li><a href="#" class="btn-inactive danger" data-action="inactivar" data-id="<%- full.codigo_usuario %>" data-name="<%- full.nombre_usuario %>" data-state="<%- full.codigo_estado %>"><i class="fa fa-power-off"></i> Inactivar</a>
 					</li>
 				<% } %>
 			</ul>
