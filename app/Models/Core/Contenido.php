@@ -146,7 +146,7 @@ class Contenido extends Model
 		$query->join('core.contenido_institucion', function($join){
 			$join->on('contenido.codigo_contenido', '=', 'contenido_institucion.codigo_contenido')
 				->where('contenido_institucion.codigo_institucion', '=', session('institution')->codigo_institucion)
-				->where('contenido_institucion.codigo_estado', Estado::getState('active'));
+				->where('contenido_institucion.codigo_estado', '=', Estado::getState('active'));
 		});
 
 		// Filters

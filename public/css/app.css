@@ -12887,6 +12887,9 @@ ul.msg_list li {
   #tp_list-content-article .time {
     font-size: 12px; } }
 
+p {
+  word-wrap: break-word; }
+
 .wall-post-box, .comment-post-box {
   position: relative;
   background-color: #FFFFFF;

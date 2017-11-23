@@ -15,24 +15,24 @@
 					<div class="well">
 						{!! Form::open(array('route' => null, 'id' => 'form-user-filter', 'class' =>'')) !!}
 						<div class="row">
-							<div class="col-md-4 col-sm-12 col-xs-12 form-group">
+							<div class="col-md-4 col-sm-6 col-xs-12 form-group">
 								<label>Nombre</label>
 								<input type="text" name="nombre_usuario" id="nombre_usuario" class="form-control">
 							</div>
-							<div class="col-md-4 col-sm-12 col-xs-12 form-group">
+							<div class="col-md-4 col-sm-6 col-xs-12 form-group">
 								<label>Correo</label>
 								<input type="text" name="correo_electronico" id="correo_electronico" class="form-control">
 							</div>
-							<div class="col-md-4 col-sm-12 col-xs-12 form-group">
+							<div class="col-md-4 col-sm-6 col-xs-12 form-group">
 								<label>Nick Name</label>
 								<input type="text" name="nickname_usuario" id="nickname_usuario" class="form-control">
 							</div>
-							<div class="col-md-4 col-sm-12 col-xs-12 form-group">
+							<div class="col-md-4 col-sm-6 col-xs-12 form-group">
 								<label>Municipio</label>
 								<select name="codigo_ciudad" id="codigo_ciudad" class="form-control choice-select-autocomplete" data-ajax--url="{{ route('ciudades.index') }}" data-placeholder="Seleccione..." placeholder="Seleccione..." style="width: 100%">
 								</select>
 							</div>
-							<div class="col-md-4 col-sm-12 col-xs-12 form-group">
+							<div class="col-md-4 col-sm-6 col-xs-12 form-group">
 								<label>Estado</label>
 								<select type="text" name="codigo_estado" id="codigo_estado" class="form-control">
 									@foreach ($states as $state)
