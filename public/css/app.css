@@ -12657,6 +12657,9 @@ ul.msg_list li {
 .dropdown-menu-right {
   left: auto !important; }
 
+.dropdown-menu > li > a {
+  font-size: 15px; }
+
 #tp_list-content #tp_article-left-box {
   width: 100%; }
   #tp_list-content #tp_article-left-box h5 {
@@ -12677,7 +12680,7 @@ ul.msg_list li {
       padding: 0px !important;
       background: #ffffff; }
       #tp_list-content #tp_article-left-box .tp_btn-content-edit .tp_btn-group li a {
-        font-size: 12px !important;
+        font-size: 15px !important;
         padding: 5px 18px !important;
         width: 100%; }
     @media (min-width: 320px) {
@@ -12779,7 +12782,7 @@ ul.msg_list li {
       padding: 0px !important;
       background: #ffffff; }
       #tp_list-content-article #tp_article-left-box .tp_btn-content-edit .tp_btn-group li a {
-        font-size: 12px !important;
+        font-size: 15px !important;
         padding: 5px 18px !important;
         width: 100%; }
     #tp_list-content-article #tp_article-left-box .tp_btn-content-edit a {

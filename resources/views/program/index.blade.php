@@ -117,24 +117,29 @@
 
 						<div class="tp_btn-content-edit pull-right text-right">
 							<div class="btn-group tp_btn-group">
-		                      	<button type="button" class="btn btn-default tp_btn-action">Acción</button>
-		                      	<button type="button" class="btn btn-default dropdown-toggle" data-toggle="dropdown" aria-expanded="false">
-		                        	<span class="caret"></span>
-		                        	<span class="sr-only">Toggle Dropdown</span>
-		                      	</button>
-		                      	<ul class="dropdown-menu dropdown-menu-right" role="menu">
+								<button type="button" class="btn btn-default dropdown-toggle" title="Opciones" data-toggle="dropdown" aria-expanded="false">
+									<i class="fa fa-ellipsis-v"></i>
+								</button>
+								<ul class="dropdown-menu dropdown-menu-right" role="menu">
+									<% if(codigo_estado == window._tp.getState['review']) { %>
+										<li><a href="#" class="btn-approve" data-value="aprobar"><i class="fa fa-check"></i> Aprobar</a>
+										</li>
+										<li><a href="#" class="btn-back" data-value="rechazar"><i class="fa fa-close"></i> Rechazar</a>
+										</li>
+									<% } %>
+
 									<% if(codigo_estado == window._tp.getState['inactive']) { %>
-										<li><a href="#" class="btn-active" data-value="activar">Activar</a>
+										<li><a href="#" class="btn-active" data-value="activar"><i class="fa fa-power-off"></i> Activar</a>
+										</li>
 									<% } %>
 
 									<% if(codigo_estado == window._tp.getState['active']) { %>
-										<li><a href="#" class="btn-inactive" data-value="inactivar">Inactivar</a>
+										<li><a href="#" class="btn-inactive" data-value="inactivar"><i class="fa fa-power-off"></i> Inactivar</a>
 										</li>
 									<% } %>
 									<li class="divider"></li>
 		                        	<li>
-										<a href="<%= window.Misc.urlFull(Route.route('convocatoria.edit', {convocatoria: codigo_convocatoria}) ) %>" title="Editar convocatoria">
-											Editar
+										<a href="<%= window.Misc.urlFull(Route.route('convocatoria.edit', {convocatoria: codigo_convocatoria}) ) %>" title="Editar contenido"><i class="fa fa-pencil"></i> Editar
 										</a>
 		                        	</li>
 		                      	</ul>

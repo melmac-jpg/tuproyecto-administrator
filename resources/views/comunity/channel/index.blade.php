@@ -40,7 +40,7 @@
 						<tr class="headings">
 							<th class="column-title">Nombre</th>
 							<th class="column-title">Descripción</th>
-							<th class="column-title"></th>
+							<th class="column-title text-center">Acciones</th>
 						</tr>
 						</thead>
 						<tbody >
@@ -55,10 +55,8 @@
 	{{-- buttons acction --}}
 	<script type="text/template" id="buttons-action-tpl">
 		<div class="btn-group tp_btn-group">
-			<button type="button" class="btn btn-default tp_btn-action">Acción</button>
-			<button type="button" class="btn btn-default dropdown-toggle" data-toggle="dropdown" aria-expanded="false">
-				<span class="caret"></span>
-				<span class="sr-only">Toggle Dropdown</span>
+			<button type="button" class="btn btn-default dropdown-toggle" title="Opciones" data-toggle="dropdown" aria-expanded="false">
+				<i class="fa fa-ellipsis-v"></i>
 			</button>
 			<ul class="dropdown-menu dropdown-menu-right" role="menu">
 				<%  if(full.codigo_estado == window._tp.getState['inactive']) { %>

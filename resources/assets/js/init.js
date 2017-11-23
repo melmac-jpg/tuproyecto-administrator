@@ -181,6 +181,7 @@ var app = app || {};
             var config = {
                 '.datepicker' : {
                     startDate: new Date(),
+                    minDate: new Date(),
                     singleDatePicker: true,
                     autoUpdateInput: false,
                     locale: {

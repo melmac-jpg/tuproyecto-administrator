@@ -120,17 +120,13 @@
 						<div class="tp_btn-content-edit text-right">
 							<div class="btn-group tp_btn-group">
 								<% if(codigo_estado == window._tp.getState['review']) { %>
-			                      	<button type="button" class="btn btn-danger tp_btn-action">Por aprobar</button>
-			                      	<button type="button" class="btn btn-danger dropdown-toggle" data-toggle="dropdown" aria-expanded="false">
-			                        	<span class="caret"></span>
-			                        	<span class="sr-only">Toggle Dropdown</span>
-			                      	</button>
+									<button type="button" class="btn btn-danger dropdown-toggle" title="Opciones" data-toggle="dropdown" aria-expanded="false">
+										<i class="fa fa-ellipsis-v"></i>
+									</button>
 								<% }else{ %>
-									<button type="button" class="btn btn-default tp_btn-action">Acción</button>
-			                      	<button type="button" class="btn btn-default dropdown-toggle" data-toggle="dropdown" aria-expanded="false">
-			                        	<span class="caret"></span>
-			                        	<span class="sr-only">Toggle Dropdown</span>
-			                      	</button>
+									<button type="button" class="btn btn-default dropdown-toggle" title="Opciones" data-toggle="dropdown" aria-expanded="false">
+										<i class="fa fa-ellipsis-v"></i>
+									</button>
 								<% } %>
 		                      	<ul class="dropdown-menu dropdown-menu-right" role="menu">
 									<% if(codigo_estado == window._tp.getState['review']) { %>
@@ -142,6 +138,7 @@
 
 									<% if(codigo_estado == window._tp.getState['inactive']) { %>
 										<li><a href="#" class="btn-active" data-value="activar"><i class="fa fa-power-off"></i> Activar</a>
+										</li>
 									<% } %>
 
 									<% if(codigo_estado == window._tp.getState['active']) { %>

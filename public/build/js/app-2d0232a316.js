@@ -8480,6 +8480,7 @@ app || (app = {});
                         targets: 2,
                         width: '10%',
                         orderable: false,
+                        className: 'text-center',
                         render: function ( data, type, full, row ) {
                             return _this.templateButtonsAction( {full: full} )
                         }
@@ -17440,6 +17441,7 @@ app || (app = {});
                         targets: 4,
                         width: '10%',
                         orderable: false,
+                        className: 'text-center',
                         render: function ( data, type, full, row ) {
                             return _this.templateButtonsAction( {full: full} )
                         }
@@ -24129,6 +24131,7 @@ var app = app || {};
             var config = {
                 '.datepicker' : {
                     startDate: new Date(),
+                    minDate: new Date(),
                     singleDatePicker: true,
                     autoUpdateInput: false,
                     locale: {
