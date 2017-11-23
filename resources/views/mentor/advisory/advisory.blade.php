@@ -8,7 +8,7 @@
 		</section>
 
 		<script type="text/template" id="confirm-advisory-tpl">
-			<p>¿Está seguro que desea realizar esta acción en este mentor?</p>
+			<p>¿Está seguro que desea <strong><%- action %></strong> al mentor <strong><%- advisory %></strong>?</p>
 		</script>
 	</section>
 @stop
