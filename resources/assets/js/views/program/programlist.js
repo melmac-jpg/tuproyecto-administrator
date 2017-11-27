@@ -1,6 +1,6 @@
 /**
 * Class ProgramListView extends of Backbone View
-* @author TuProyecto || Desarrolladora : @xindykatalina
+* @author TuProyecto || Desarrollador : @dortegon
 * @link http://TuProyecto.com
 */
 

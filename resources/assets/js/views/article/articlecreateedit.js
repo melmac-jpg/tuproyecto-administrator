@@ -213,6 +213,7 @@ app || (app = {});
 						'_token': $('meta[name="csrf-token"]').attr('content')
 					}
 				},
+                messages: window._tp.messages,
 				cropping: {
 					endpoint: document.url + Route.route('file.crop'),
 					params: {}

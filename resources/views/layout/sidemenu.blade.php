@@ -69,7 +69,15 @@
 					</ul>
 				</li>
 				<li>
-					<a href="{{ route('mentoria.index') }}"><i class="fa fa-handshake-o"></i>Mentorías</a>
+					<a><i class="fa fa-handshake-o"></i>Mentorías<span class="fa fa-chevron-down"></span></a>
+					<ul class="nav child_menu">
+						<li>
+							<a href="{{ route('mentoria.index') }}">Asesorías</a>
+						</li>
+						<li>
+							<a href="{{ route('mentoria.mentores.index') }}">Mentores</a>
+						</li>
+					</ul>
 				</li>
 				<li>
 					<a href="{{ route('contenido.index') }}"><i class="fa fa-newspaper-o"></i>Contenido</a>

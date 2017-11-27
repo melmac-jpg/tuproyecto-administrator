@@ -2057,6 +2057,21 @@
             getProgramClass: {
                 'project': 1,
                 'entity': 2
+            },
+            messages: {
+                typeError: '{file} tiene una extensión inválida. Extensiones válidas {extensions}.',
+                sizeError: "{file} es demasiado grande, el tamaño máximo de archivo es {sizeLimit}.",
+                minSizeError: "{file} es demasiado pequeño, el tamaño mínimo de archivo es {minSizeLimit}.",
+                emptyError: "{file} está vacío, por favor seleccione los archivos nuevamente sin él.",
+                noFilesError: "No hay archivos para cargar",
+                tooManyItemsError: "Demasiados articulos ({netItems}) sería cargado. Límite de artículo es {itemLimit}.",
+                maxHeightImageError: 'La imagen es muy alta.',
+                maxWidthImageError: "La imagen es muy amplia.",
+                minHeightImageError: "La imagen no es lo suficientemente alta",
+                minWidthImageError: "La imagen no es lo suficientemente amplia",
+                retryFailTooManyItems: "Error de reintentos - ha alcanzado el límite de su archivo.",
+                onLeave: "Los archivos se cargan, si se va ahora, la carga se cancelará.",
+                unsupportedBrowserIos8Safari: "Error irrecuperable: este navegador no permite la carga de archivos de ningún tipo debido a errores graves en iOS8 Safari. Utilice iOS8 Chrome hasta que Apple resuelva estos problemas."
             }
 		};
 
@@ -5765,6 +5780,7 @@ app || (app = {});
                     paused: 'Pausado',
                     waitingForResponse: 'Procesando...'
                 },
+                messages: window._tp.messages,
 				showMessage: function (message) {
                     return window.Misc.alertDialog({
                         text: message
@@ -7260,6 +7276,7 @@ app || (app = {});
 						'_token': $('meta[name="csrf-token"]').attr('content')
 					}
 				},
+                messages: window._tp.messages,
 				cropping: {
 					endpoint: document.url + Route.route('file.crop'),
 					params: {}
@@ -7526,6 +7543,7 @@ app || (app = {});
 
     app.ArticleItemView = Backbone.View.extend({
         tagName: 'li',
+        className: 'article-list',
         template: _.template( ($('#content-list-tpl').html() || '') ),
         templateConfirm: _.template( ($('#confirm-content-confirm-tpl').html() || '') ),
         events: {
@@ -7671,7 +7689,7 @@ app || (app = {});
 
             // initialize reference to elements
             this.$formFilter = this.$('#form-article-filter');
-            this.$postsWrap = this.$('#tp_list-content-article');
+            this.$postsWrap = this.$('#tp_list-content');
             this.$wrapPagination = this.$('.wrap-pagination');
             this.$blockFiltersMenu = this.$('#content-form-article-filter');
             this.$noResults = this.$('#article-list > .no-results-filter');
@@ -9159,9 +9177,6 @@ app || (app = {});
         * Fires before of run render function
         */
         afterRender: function () {
-
-            this.ready();
-
             // render uploader and cropper of image
             this.setImgUploaderCrop();
         },
@@ -9299,7 +9314,7 @@ app || (app = {});
 		* set image uploader crop
 		*/
 		setImgUploaderCrop: function () {
-
+console.log();
 			var _this = this;
 
 			this.$wrapperImgToCrop.imageUploaderCrop({
@@ -9415,6 +9430,7 @@ app || (app = {});
 						window.Misc.showAlertBox( confCrop );
 					}
 				},
+                messages: window._tp.messages,
                 showMessage: function (message) {
                     return window.Misc.alertDialog({
                         text: message
@@ -14447,6 +14463,7 @@ app || (app = {});
 						window.Misc.showAlertBox( confCrop );
 					}
 				},
+                messages: window._tp.messages,
                 showMessage: function (message) {
                     return window.Misc.alertDialog({
                         text: message
@@ -19047,6 +19064,7 @@ app || (app = {});
 						window.Misc.showAlertBox( confCrop );
 					}
 				},
+                messages: window._tp.messages,
                 showMessage: function (message) {
                     return window.Misc.alertDialog({
                         text: message
@@ -19894,6 +19912,7 @@ app || (app = {});
                     paused: 'Pausado',
                     waitingForResponse: 'Procesando...'
                 },
+                messages: window._tp.messages,
 				showMessage: function (message) {
                     return window.Misc.alertDialog({
                         text: message
@@ -19987,8 +20006,8 @@ app || (app = {});
         template: _.template( ($('#program-list-tpl').html() || '') ),
         templateConfirm: _.template( ($('#confirm-program-tpl').html() || '') ),
         events: {
-            'click .danger': 'onModalConfirm',
-            'click .success': 'onModalConfirm'
+            'click .btn-active': 'onModalConfirm',
+            'click .btn-inactive': 'onModalConfirm'
         },
         parameters: {
             dataFilter: {}
@@ -20022,6 +20041,7 @@ app || (app = {});
             e.preventDefault();
 
             var _this = this,
+                action = $(e.target).attr('data-value'),
                 data = {
                     'change_state': true
                 };
@@ -20034,7 +20054,7 @@ app || (app = {});
             this.acceptConfirm = new app.ConfirmWindow({
                 model: this.model,
                 parameters: {
-                    template: this.templateConfirm,
+                    template: this.templateConfirm( {action: action} ),
                     titleConfirm: "Confirmación",
                     onConfirm: function () {
                         this.model.save(data, {wait: true, patch: true,
@@ -20092,7 +20112,7 @@ app || (app = {});
 
 /**
 * Class ProgramListView extends of Backbone View
-* @author TuProyecto || Desarrolladora : @xindykatalina
+* @author TuProyecto || Desarrollador : @dortegon
 * @link http://TuProyecto.com
 */
 

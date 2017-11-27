@@ -160,5 +160,6 @@ class CanalUsuarioController extends Controller
 			Log::error(sprintf('%s:%s', 'CanalUsuarioController:destroy', $e->getMessage()));
 			return response()->json(['success' => false, 'errors' => trans('app.exception')]);
 		}
+
     }
 }

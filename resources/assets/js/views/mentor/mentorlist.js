@@ -87,7 +87,16 @@ app || (app = {});
                             return '<a href="' + window.Misc.urlFull(Route.route('mentoria.show', {mentoria: full.codigo_asesoria}) ) + '" title="Ver mentoría" style="color:#3FC1A5">'+ucFirst+'</a>';
                         }
                     }
-                ]
+                ],
+                fnRowCallback: function( row, data ) {
+                    if ( data.dias >= 3 && data.dias < 5 && data.contador_discusiones_asesoria == 0 ) {
+                        $(row).css( {"color":"#E5A61E"} );
+                    }
+
+                    if( data.dias >= 6 && data.contador_discusiones_asesoria == 0 ){
+                        $(row).css( {"color":"#C9302C"} );
+                    }
+                }
             });
         },
 

@@ -89,9 +89,6 @@ app || (app = {});
         * Fires before of run render function
         */
         afterRender: function () {
-
-            this.ready();
-
             // render uploader and cropper of image
             this.setImgUploaderCrop();
         },
@@ -229,7 +226,7 @@ app || (app = {});
 		* set image uploader crop
 		*/
 		setImgUploaderCrop: function () {
-
+console.log();
 			var _this = this;
 
 			this.$wrapperImgToCrop.imageUploaderCrop({
@@ -345,6 +342,7 @@ app || (app = {});
 						window.Misc.showAlertBox( confCrop );
 					}
 				},
+                messages: window._tp.messages,
                 showMessage: function (message) {
                     return window.Misc.alertDialog({
                         text: message

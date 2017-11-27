@@ -65,14 +65,19 @@ class Contenido extends Model
 	public static function getArticles()
    	{
 		$query = Contenido::query();
-		$query->select('contenido.codigo_contenido', 'nombre_contenido', 'imagen_contenido', 'texto_contenido', 'resumen_contenido', 'fecha_contenido', 'hora_contenido', 'contenido_institucion.codigo_estado', 'nombre_estado', 'url_contenido', 'privacidad_contenido', 'contenido.landing_contenido', 'codigo_tipo_cont_institucion');
+		$query->select('contenido.codigo_contenido', 'nombre_contenido', 'imagen_contenido', 'texto_contenido', 'resumen_contenido', 'fecha_contenido', 'hora_contenido', 'contenido_institucion.codigo_estado', 'nombre_estado', 'url_contenido', 'privacidad_contenido', 'contenido.landing_contenido', 'contenido_institucion.codigo_tipo_cont_institucion', 'contenido.codigo_usuario');
 
 		$query->join('core.contenido_institucion', function($join){
 			$join->on('contenido.codigo_contenido', '=', 'contenido_institucion.codigo_contenido')
 				->where('contenido_institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
 		});
 
-		$query->join('core.tipo_contenido', 'contenido_institucion.codigo_tipo_cont_institucion', '=', 'tipo_contenido.codigo_tipo_contenido');
+		$query->join('param.tipo_contenido_insti', function($join) {
+            $join->on('contenido_institucion.codigo_tipo_cont_institucion', '=', 'tipo_contenido_insti.codigo_tipo_cont_institucion')
+                ->where('tipo_contenido_insti.codigo_institucion', '=', session('institution')->codigo_institucion)
+                ->where('tipo_contenido_insti.codigo_estado', '=', Estado::getState('active'));
+        });
+    	$query->join('core.tipo_contenido', 'tipo_contenido_insti.codigo_tipo_contenido', '=', 'tipo_contenido.codigo_tipo_contenido');
 
 		$query->join('core.estado', 'contenido_institucion.codigo_estado', '=', 'estado.codigo_estado');
 
@@ -115,14 +120,19 @@ class Contenido extends Model
 	public static function getArticle($codigo_contenido)
 	{
 		$query = Contenido::query();
-		$query->select('contenido.codigo_contenido', 'nombre_contenido', 'resumen_contenido', 'texto_contenido', 'url_contenido', 'fuente_contenido', 'contenido.landing_contenido', 'privacidad_contenido', 'codigo_tipo_cont_institucion', 'nombre_tipo_contenido', 'imagen_contenido');
+		$query->select('contenido.codigo_contenido', 'nombre_contenido', 'resumen_contenido', 'texto_contenido', 'url_contenido', 'fuente_contenido', 'contenido.landing_contenido', 'privacidad_contenido', 'contenido_institucion.codigo_tipo_cont_institucion', 'nombre_tipo_contenido', 'imagen_contenido');
 
 		$query->join('core.contenido_institucion', function($join){
 			$join->on('contenido.codigo_contenido', '=', 'contenido_institucion.codigo_contenido')
 				->where('contenido_institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
 		});
 
-		$query->join('core.tipo_contenido', 'contenido_institucion.codigo_tipo_cont_institucion', '=', 'tipo_contenido.codigo_tipo_contenido');
+		$query->join('param.tipo_contenido_insti', function($join) {
+            $join->on('contenido_institucion.codigo_tipo_cont_institucion', '=', 'tipo_contenido_insti.codigo_tipo_cont_institucion')
+                ->where('tipo_contenido_insti.codigo_institucion', '=', session('institution')->codigo_institucion)
+                ->where('tipo_contenido_insti.codigo_estado', '=', Estado::getState('active'));
+        });
+    	$query->join('core.tipo_contenido', 'tipo_contenido_insti.codigo_tipo_contenido', '=', 'tipo_contenido.codigo_tipo_contenido');
 
 		$query->where('contenido.codigo_contenido', '=', $codigo_contenido);
 		return $query->first();
@@ -136,7 +146,7 @@ class Contenido extends Model
 		$query->join('core.contenido_institucion', function($join){
 			$join->on('contenido.codigo_contenido', '=', 'contenido_institucion.codigo_contenido')
 				->where('contenido_institucion.codigo_institucion', '=', session('institution')->codigo_institucion)
-				->where('contenido_institucion.codigo_estado', Estado::getState('active'));
+				->where('contenido_institucion.codigo_estado', '=', Estado::getState('active'));
 		});
 
 		// Filters

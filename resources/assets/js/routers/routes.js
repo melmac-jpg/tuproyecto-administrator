@@ -47,6 +47,7 @@ app || (app = {});
             'comunidad/categoria(/)' : 'getCategoryMain',
             'comunidad/categoria/create': 'getCategoryCreate',
             'comunidad/categoria/:categoria/edit': 'getCategoryEdit',
+            'mentoria/mentores(/)' : 'getMentorsMain',
             'mentoria(/)' : 'getMentorMain',
             'mentoria/:mentoria': 'getMentor',
             'formulario(/)' : 'getFormMain',
@@ -800,7 +801,7 @@ app || (app = {});
         },
 
         /**
-        * get Form
+        * get Mentor
         */
         getMentorMain: function(){
 
@@ -828,6 +829,22 @@ app || (app = {});
             });
 
             this.mentorDetailView.render();
+        },
+
+        /**
+        * get Mentors
+        */
+        getMentorsMain: function(){
+
+            if ( this.mentorsListView instanceof Backbone.View ){
+                this.mentorsListView.stopListening();
+                this.mentorsListView.undelegateEvents();
+            }
+
+            this.mentorsListView = new app.MentorsListView();
+
+            // Render list mentoring
+            this.mentorsListView.render();
         },
 
         /**

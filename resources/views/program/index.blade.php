@@ -116,16 +116,34 @@
 						</div>
 
 						<div class="tp_btn-content-edit pull-right text-right">
-							<a href="<%= window.Misc.urlFull(Route.route('convocatoria.edit', {convocatoria: codigo_convocatoria}) ) %>" title="Editar convocatoria" class="btn btn-primary btn-xs primary">
-								<i class="glyphicon glyphicon-pencil"></i>
-							</a>
-							<% if(codigo_estado == window._tp.getState['active']) { %>
-								<a title="Inactivar convocatoria" class="btn btn-default btn-xs success"><i class="glyphicon glyphicon-ok"></i>
-								</a>
-							<% }else{ %>
-								<a title="Activar convocatoria" class="btn btn-default btn-xs danger"><i class="glyphicon glyphicon-remove"></i>
-								</a>
-							<% } %>
+							<div class="btn-group tp_btn-group">
+								<button type="button" class="btn btn-default dropdown-toggle" title="Opciones" data-toggle="dropdown" aria-expanded="false">
+									<i class="fa fa-ellipsis-v"></i>
+								</button>
+								<ul class="dropdown-menu dropdown-menu-right" role="menu">
+									<% if(codigo_estado == window._tp.getState['review']) { %>
+										<li><a href="#" class="btn-approve" data-value="aprobar"><i class="fa fa-check"></i> Aprobar</a>
+										</li>
+										<li><a href="#" class="btn-back" data-value="rechazar"><i class="fa fa-close"></i> Rechazar</a>
+										</li>
+									<% } %>
+
+									<% if(codigo_estado == window._tp.getState['inactive']) { %>
+										<li><a href="#" class="btn-active" data-value="activar"><i class="fa fa-power-off"></i> Activar</a>
+										</li>
+									<% } %>
+
+									<% if(codigo_estado == window._tp.getState['active']) { %>
+										<li><a href="#" class="btn-inactive" data-value="inactivar"><i class="fa fa-power-off"></i> Inactivar</a>
+										</li>
+									<% } %>
+									<li class="divider"></li>
+		                        	<li>
+										<a href="<%= window.Misc.urlFull(Route.route('convocatoria.edit', {convocatoria: codigo_convocatoria}) ) %>" title="Editar contenido"><i class="fa fa-pencil"></i> Editar
+										</a>
+		                        	</li>
+		                      	</ul>
+		                    </div>
 							<div class="tp_article-list time">
 								<%- moment(fecha_creacion_convocatoria+' '+hora_creacion_convocatoria).format("L h:mm:ss a") %>
 							</div>
@@ -134,5 +152,9 @@
 				</div>
 			</div>
 		</div>
+	</script>
+
+	<script type="text/template" id="confirm-program-tpl">
+		<div>¿Estás seguro de <strong><%- action %></strong> esta convocatoria?</div>
 	</script>
 @stop

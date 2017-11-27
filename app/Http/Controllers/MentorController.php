@@ -1,0 +1,132 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+
+use App\Http\Requests;
+use App\Http\Controllers\Controller;
+
+use Datatables, Log, DB;
+
+use App\Models\Seguridad\Usuario, App\Models\Seguridad\RolUsuario, App\Models\Core\Estado;
+
+class MentorController extends Controller
+{
+    /**
+     * Display a listing of the resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function index(Request $request)
+    {
+		if($request->ajax()){
+			return Datatables::of( Usuario::getUserAll() )->make(true);
+		}
+
+		$states = Estado::getStates([], [Estado::getState('active'), Estado::getState('inactive')], $filter = null);
+        return view('mentor.advisory.index', compact('states'));
+    }
+
+    /**
+     * Show the form for creating a new resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function create()
+    {
+        //
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Response
+     */
+    public function store(Request $request)
+    {
+        //
+    }
+
+    /**
+     * Display the specified resource.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function show($id)
+    {
+        //
+    }
+
+    /**
+     * Show the form for editing the specified resource.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function edit($id)
+    {
+        //
+    }
+
+    /**
+     * Update the specified resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function update(Request $request, $id)
+    {
+        if($request->ajax()){
+			$message = 'activado';
+			$user = Usuario::find($id);
+			if(!$user instanceof Usuario){
+				throw new \Exception("Mentor no encontrado {$id}");
+			}
+
+			$userRole = RolUsuario::getRoleUser();
+			if(!$userRole instanceof RolUsuario){
+				throw new \Exception("Rol usuario no encontrado");
+			}
+
+			DB::beginTransaction();
+			try {
+				$codigo_estado = $userRole->codigo_estado == Estado::getState('active') ? Estado::getState('inactive') : Estado::getState('active');
+
+				RolUsuario::where('user_id', $request->codigo_usuario)
+					->where('role_id', $request->role)
+					->update([
+						'codigo_estado' => $codigo_estado
+					]);
+
+				if($codigo_estado == Estado::getState('inactive')){
+					$message = 'inactivado';
+				}
+
+				// Commit Transaction
+				DB::commit();
+				return response()->json(['success' => true, 'message' => "El mentor {$user->nombre_usuario} ha sido {$message} correctamente!!", 'codigo_usuario' => $user->codigo_usuario, 'codigo_estado' => $codigo_estado]);
+
+			}catch(\Exception $e){
+				DB::rollback();
+				Log::error(sprintf('%s:%s', 'MentorController:update', $e->getMessage()));
+				return response()->json(['success' => false, 'errors' => trans('app.exception')]);
+			}
+		}
+		abort(404);
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function destroy($id)
+    {
+        //
+    }
+}

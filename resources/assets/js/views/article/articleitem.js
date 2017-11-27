@@ -11,6 +11,7 @@ app || (app = {});
 
     app.ArticleItemView = Backbone.View.extend({
         tagName: 'li',
+        className: 'article-list',
         template: _.template( ($('#content-list-tpl').html() || '') ),
         templateConfirm: _.template( ($('#confirm-content-confirm-tpl').html() || '') ),
         events: {

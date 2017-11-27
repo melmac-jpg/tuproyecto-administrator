@@ -40,7 +40,6 @@ class Menu extends Model
 
         // Get posts
 		$data = $query->get();
-
 		if(count($data) > 0) {
 			foreach ($data as $menu) {
 				$menus[] = Menu::buildMenu($menu);
