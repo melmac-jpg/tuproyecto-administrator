@@ -105,7 +105,7 @@ Route::group(['middleware' => 'auth'], function()
 	Route::resource('convocatoria', 'ConvocatoriaController', ['except' => ['destroy']]);
 	Route::resource('categoriaproducto', 'CategoriaProductoController', ['only' => ['index']]);
 	Route::resource('resultadoevaluacion', 'ResultadoEvaluacionController', ['only' => ['index']]);
-	Route::resource('entidad', 'EntidadController', ['only' => ['update']]);
+	Route::resource('entidad', 'EntidadController', ['only' => ['index', 'update']]);
 
 	/*
 	| Prefix evaluacion

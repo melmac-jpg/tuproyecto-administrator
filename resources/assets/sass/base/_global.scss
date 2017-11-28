@@ -228,7 +228,7 @@ ul[class*=browse-list-] li {
   border-color: #d43f3a;
 }
 .danger:hover {
-  color: $white;
+  color: $white;.select2-selection__arrow b {
   background-color: $danger-btn;
 }
 
@@ -281,6 +281,10 @@ ul.msg_list li {
 	span.select2-container {
 		z-index: 10010;
 	}
+}
+
+.select2-selection {
+  min-height: 34px !important;
 }
 
 .daterangepicker.dropdown-menu {

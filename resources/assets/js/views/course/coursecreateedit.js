@@ -15,6 +15,7 @@ app || (app = {});
         events: {
             'submit #form-course': 'addCourse',
             'change #codigo_orientacion_curso': 'onFields'
+            // 'changeDate #fecha_apertura_curso': 'onDate'
         },
         parameters: {
             codigo_curso: null
@@ -226,7 +227,7 @@ app || (app = {});
 		* set image uploader crop
 		*/
 		setImgUploaderCrop: function () {
-console.log();
+
 			var _this = this;
 
 			this.$wrapperImgToCrop.imageUploaderCrop({
@@ -378,7 +379,28 @@ console.log();
 					return promise;
 				}
 			});
-		}
+		},
+
+//         onDate: function (e) {
+//             e.preventDefault();
+//
+//             var initDate = $(e.target).val();
+// console.log('entraaaaa');
+//
+//             $('#fecha_cierre_curso').datepicker({
+//                 minDate: initDate
+//             });
+//             // console.log('date: ', $($el.data('date')).val());
+//             // if( $( $el.data('date') ).val() != '' ){
+//             //     console.log($( $el.data('date') ).val());
+//             //     config = {
+//             //         '.datepicker' : {
+//             //             minDate: $($el.data('date')).val()
+//             //         }
+//             //     }
+//             //     _.extend({}, config);
+//             // }
+//         }
    });
 
 })(jQuery, this, this.document);

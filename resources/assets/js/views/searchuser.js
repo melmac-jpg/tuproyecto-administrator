@@ -13,7 +13,6 @@ app || (app = {});
 
       	el: 'body',
         template: _.template( ($('#form-users-modal-tpl').html() || '') ),
-
 		events: {
             'click .btn-search-user': 'search',
             'click .btn-clear-user': 'clear',

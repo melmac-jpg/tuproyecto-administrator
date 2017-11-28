@@ -184,7 +184,7 @@ class CartaCompromisoController extends Controller
 
             }catch(\Exception $e){
                 DB::rollback();
-                Log::error(sprintf('%s:%s', 'Actualizacion carta de compromiso', $e->getMessage()));
+                Log::error(sprintf('%s:%s', 'CartaCompromisoController:update', $e->getMessage()));
                 return response()->json(['success' => false, 'errors' => 'Ocurrio un error al momento de al actualizar la carta compromiso compra']);
             }
         }

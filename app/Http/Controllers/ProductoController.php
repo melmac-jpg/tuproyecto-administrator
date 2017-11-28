@@ -39,7 +39,9 @@ class ProductoController extends Controller
             return Producto::getDataProducts();
         }
 
-        return view('marketplace.main');
+		$states = Estado::getStates([], [Estado::getState('active'), Estado::getState('inactive'), Estado::getState('review')], $filter = null);
+
+        return view('marketplace.main', compact('states'));
     }
 
     /**
@@ -96,34 +98,52 @@ class ProductoController extends Controller
     public function update(Request $request, $id)
     {
         if ($request->ajax()) {
+			// Decrypt src-params
+			list($codigo_producto) = TuProyecto::decryptSrcParams($id);
+			if(!$codigo_producto || !is_numeric($codigo_producto)) {
+				throw new \Exception("Él código no es correcto {$codigo_producto}");
+			}
+
+			$product = Producto::find($codigo_producto);
+			if(!$product instanceof Producto) {
+				throw new \Exception("Producto no encontrado {$codigo_producto}");
+			}
 
             DB::beginTransaction();
             try {
-                // Decrypt src-params
-                list($codigo_producto) = TuProyecto::decryptSrcParams($id);
-                if(!$codigo_producto || !is_numeric($codigo_producto)) {
-                    DB::rollback();
-                    return response()->json(['success' => false, 'errors' => 'El código de registro fase no es un número ']);
-                }
 
-                $product = Producto::find($codigo_producto);
-                if(!$product instanceof Producto) {
-                    DB::rollback();
-                    return response()->json(['success' => false, 'errors' => 'El código del producto no se encuentra en el sistema ']);
-                }
 
-                // Set state active product
-                $product->codigo_estado = Estado::getState('active');
-                $product->solicitud_revision_producto = false;
-                $product->save();
+				if($request->has('change_state')){
+					switch($request->get('action')){
+						case 'aprobar':
+							$message = 'aprobado';
+							$codigo_estado = Estado::getState('active');
+							break;
+						case 'rechazar':
+							$message = 'rechazado';
+							$codigo_estado = Estado::getState('pending');
+							break;
+						case 'inactivar':
+							$message = 'inactivado';
+							$codigo_estado = Estado::getState('inactive');
+							break;
+						case 'activar':
+							$message = 'activado';
+							$codigo_estado = Estado::getState('active');
+							break;
+					}
+				}
+
+				$product->codigo_estado = $codigo_estado;
+				$product->save();
 
                 // Commit Transaction
                 DB::commit();
-                return response()->json(['success' => true, 'message' => 'Cambiando visualización', 'codigo_estado' => $product->codigo_estado]);
+                return response()->json(['success' => true, 'message' => "El producto {$product->nombre_producto} se ha {$message} correctamente.", 'codigo_estado' => $product->codigo_estado]);
             }catch(\Exception $e){
                 DB::rollback();
-                Log::error(sprintf('%s:%s', 'Email reporte notification', $e->getMessage()));
-                return response()->json(['success' => false, 'errors' => 'Ocurrio un error al momento de activar el producto']);
+                Log::error(sprintf('%s:%s', 'ProductoController:update', $e->getMessage()));
+                return response()->json(['success' => false, 'errors' => trans('app.exception')]);
             }
         }
         abort(404);
@@ -150,12 +170,6 @@ class ProductoController extends Controller
     {
         $query = Producto::query();
         $query->select('producto.*', 'nombre_estado', 'nombre_categoria_producto', 'nombre_cat_padre_producto', 'nombre_clase_producto', 'usuario.correo_electronico', DB::raw("(usuario.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '')) as nombre_usuario"), 'entity.nombre_usuario as nombre_entidad');
-
-        $query->join('core.producto_institucion', function($join) {
-            $join->on('producto.codigo_producto', '=', 'producto_institucion.codigo_producto')
-                ->where('producto_institucion.codigo_institucion', '=', session('institution')->codigo_institucion)
-                ->where('producto_institucion.codigo_estado', '=', Estado::getState('active'));
-        });
 
         $query->join('core.categoria_producto_insti', function($join) {
             $join->on('producto.codigo_categoria_prod_insti', '=', 'categoria_producto_insti.codigo_categoria_prod_insti')
@@ -186,6 +200,8 @@ class ProductoController extends Controller
         if($request->has('state')){
             $query->where('producto.codigo_estado', $request->state);
         }
+
+		$query->where('producto.codigo_institucion', '=', session('institution')->codigo_institucion);
 
         $query->orderBy('producto.codigo_producto', 'asc');
         $productos = $query->get();

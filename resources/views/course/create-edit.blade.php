@@ -73,7 +73,7 @@
 										</div>
 										<div class="col-md-4 col-sm-4 col-xs-12">
 											<label>Fecha apertura</label>
-											<input type="text" name="fecha_apertura_curso" id="fecha_apertura_curso" class="form-control datepicker" data-inputmask="'mask':'9999-99-99'" value="{{ (isset($course)) ? $course->fecha_apertura_curso : '' }}" required>
+											<input type="text" name="fecha_apertura_curso" id="fecha_apertura_curso" class="form-control datepicker calendar" data-inputmask="'mask':'9999-99-99'" value="{{ (isset($course)) ? $course->fecha_apertura_curso : '' }}" required>
 										</div>
 										<div class="col-md-4 col-sm-4 col-xs-12">
 											<label>Fecha cierre</label>

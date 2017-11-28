@@ -16,11 +16,11 @@
 						  	<div class="well">
 				                {!! Form::open(array('route' => null, 'id' => 'form-product-filter', 'class' =>'')) !!}
 					                <div class="row">
-						                <div class="col-md-3 col-sm-12 col-xs-12 form-group">
+						                <div class="col-md-3 col-sm-6 col-xs-12 form-group">
 								        	<label>Producto</label>
 								            <input type="text" id="name_product" name="name_product" class="form-control">
 								        </div>
-								        <div class="col-md-3 col-sm-12 col-xs-12 form-group">
+								        <div class="col-md-3 col-sm-6 col-xs-12 form-group">
 								            <label>Categoría</label>
 								            <select name="category" id="category" class="form-control">
 							                    <option value="">Selecciona una opción</option>
@@ -29,7 +29,7 @@
 												@endforeach
 											</select>
 								        </div>
-								        <div class="col-md-3 col-sm-12 col-xs-12 form-group">
+								        <div class="col-md-3 col-sm-6 col-xs-12 form-group">
 								            <label>Subcategoría</label>
 								            <select name="subcategory" id="subcategory" class="form-control">
 							                    <option value="">Selecciona una opción</option>
@@ -38,24 +38,38 @@
 												@endforeach
 											</select>
 								        </div>
-								        <div class="col-md-3 col-sm-12 col-xs-12 form-group">
+								        <div class="col-md-3 col-sm-6 col-xs-12 form-group">
 								            <label>Estado</label>
-								            <select name="state" id="state" class="form-control">
+								            <select name="codigo_estado" id="codigo_estado" class="form-control">
 							                    <option value="">Selecciona una opción</option>
-									            @foreach( App\Models\Core\Estado::getStates([], [App\Models\Core\Estado::getState('active'), App\Models\Core\Estado::getState('inactive'), App\Models\Core\Estado::getState('review'), App\Models\Core\Estado::getState('pending')], null) as $value)
-													<option value="{{ $value->codigo_estado }}">{{ ucfirst(strtolower($value->nombre_estado))}}</option>
-												@endforeach
+												@if(isset($states))
+													@foreach( $states as $value)
+														<option value="{{ $value->codigo_estado }}">{{ ucfirst(strtolower($value->nombre_estado))}}</option>
+													@endforeach
+												@endif
 											</select>
 								        </div>
+										<div class="col-md-3 col-sm-6 col-xs-12">
+											<label for="codigo_ciudad">Ciudad</label>
+											<select name="codigo_ciudad" id="codigo_ciudad" class="form-control choice-select-autocomplete" data-ajax--url="{{ route('ciudades.index') }}" data-placeholder="Selecciona una opción" placeholder="Selecciona una opción" style="width: 100%">
+											</select>
+										</div>
+										<div class="col-md-3 col-sm-6 col-xs-12">
+											<label for="seg_codigo_usuario">Proveedor</label>
+											<select name="seg_codigo_usuario" id="seg_codigo_usuario" class="form-control choice-select-autocomplete" data-ajax--url="<%- window.Misc.urlFull(Route.route('entidad.index'))%>" data-param="<%- window._tp.getRole['seller'] %>" data-placeholder="Selecciona una opción" placeholder="Selecciona una opción" style="width: 100%">
+											</select>
+										</div>
 								    </div>
-			                        <div class="col-md-12 col-sm-12 col-xs-12 text-center">
-			                          	<button type="button" class="btn btn-primary btn-search"> Buscar</button>
-			                			<button type="button" class="btn btn-default btn-clear"> Limpiar</button>
-										@if( Auth::user()->ability('admin,super-admin', 'export', ['module'  => '/marketplace']) )
-						                	<button type="button" class="btn btn-success data-export"> Exportar</button>
-							           	@endif
+									<br>
+									<div class="row">
+				                        <div class="col-md-12 col-sm-12 col-xs-12 text-center">
+				                          	<button type="button" class="btn btn-primary btn-search"> Buscar</button>
+				                			<button type="button" class="btn btn-default btn-clear"> Limpiar</button>
+											@if( Auth::user()->ability('admin,super-admin', 'export', ['module'  => '/marketplace']) )
+							                	<button type="button" class="btn btn-success data-export"> Exportar</button>
+								           	@endif
+				                        </div>
 			                        </div>
-
 						        {!! Form::close() !!}
 						    </div>
    						 	<br/>
@@ -70,7 +84,7 @@
 				                            <th>Subcategoría</th>
 				                            <th>Clase</th>
 				                            <th>Precio</th>
-			                                <th>Estado</th>
+			                                <th>Acciones</th>
 		                                </tr>
 	                                </thead>
 									<tbody >
@@ -110,15 +124,15 @@
 						  	<div class="well">
 				                {!! Form::open(array('route' => null, 'id' => 'form-transactions-filter', 'class' =>'')) !!}
 					                <div class="row">
-						                <div class="col-md-1 col-sm-12 col-xs-12 form-group">
+						                <div class="col-lg-1 col-md-4 col-sm-4 col-xs-12 form-group">
 									        <label>Transacción</label>
 				                            <input type="number" name="number_register" id="number_register" class="form-control">
 				                     	</div>
-						                <div class="col-md-3 col-sm-12 col-xs-12 form-group">
+						                <div class="col-lg-3 col-md-4 col-sm-4 col-xs-12 form-group">
 								        	<label>Producto</label>
 								            <input type="text" id="name_product" name="name_product" class="form-control">
 								        </div>
-								        <div class="col-md-4 col-sm-12 col-xs-12 form-group">
+								        <div class="col-md-4 col-sm-4 col-xs-12 form-group">
 								            <label>Categoría</label>
 								            <select name="category" id="category" class="form-control">
 							                    <option value="">Selecciona una opción</option>
@@ -127,7 +141,17 @@
 												@endforeach
 											</select>
 								        </div>
-								        <div class="col-md-2 col-sm-12 col-xs-12 form-group">
+										<div class="col-md-4 col-sm-4 col-xs-12">
+											<label for="codigo_ciudad">Ciudad</label>
+											<select name="codigo_ciudad" id="codigo_ciudad" class="form-control choice-select-autocomplete" data-ajax--url="{{ route('ciudades.index') }}" data-placeholder="Selecciona una opción" placeholder="Selecciona una opción" style="width: 100%">
+											</select>
+										</div>
+										<div class="col-md-4 col-sm-4 col-xs-12">
+											<label for="seg_codigo_usuario">Proveedor</label>
+											<select name="seg_codigo_usuario" id="seg_codigo_usuario" class="form-control choice-select-autocomplete" data-ajax--url="<%- window.Misc.urlFull(Route.route('entidad.index'))%>" data-param="<%- window._tp.getRole['seller'] %>" data-placeholder="Selecciona una opción" placeholder="Selecciona una opción" style="width: 100%">
+											</select>
+										</div>
+								        <div class="col-lg-2 col-md-4 col-sm-4 col-xs-12 form-group">
 								            <label>Estado Acuerdo</label>
 								            <select name="state" id="state" class="form-control">
 							                    <option value="">Selecciona una opción</option>
@@ -136,7 +160,7 @@
 												@endforeach
 											</select>
 								        </div>
-								        <div class="col-md-2 col-sm-12 col-xs-12 form-group">
+								        <div class="col-lg-2 col-md-4 col-sm-4 col-xs-12 form-group">
 								            <label>Estado Compra</label>
 								            <select name="state_purchase" id="state_purchase" class="form-control">
 							                    <option value="">Selecciona una opción</option>
@@ -146,12 +170,14 @@
 											</select>
 								        </div>
 								    </div>
-			                        <div class="col-md-7 col-md-offset-5 ">
-			                          	<button type="button" class="btn btn-primary btn-search"> Buscar</button>
-			                			<button type="button" class="btn btn-default btn-clear"> Limpiar</button>
-			                			@if(Auth::user()->hasRole('admin'))
-						                	<button type="button" class="btn btn-success data-export"> Exportar</button>
-							           	@endif
+									<div class="row">
+				                        <div class="col-md-12 col-sm-12 col-xs-12 text-center">
+				                          	<button type="button" class="btn btn-primary btn-search"> Buscar</button>
+				                			<button type="button" class="btn btn-default btn-clear"> Limpiar</button>
+				                			@if(Auth::user()->hasRole('admin'))
+							                	<button type="button" class="btn btn-success data-export"> Exportar</button>
+								           	@endif
+				                        </div>
 			                        </div>
 
 						        {!! Form::close() !!}
@@ -168,7 +194,7 @@
 				                            <th>Producto</th>
 				                            <th>Estado compra</th>
 											<th>Estado acuerdo</th>
-				                            <th>Acción</th>
+				                            <th>Acciones</th>
 		                                </tr>
 	                                </thead>
 									<tbody >
@@ -243,7 +269,7 @@
                 </div>
             </div>
         </div>
-	</script>
+	</script>Transacciones
 
 	{{-- template agreement show --}}
 	<script type="text/template" id="marketplace-agreement-show-tpl">
@@ -582,7 +608,7 @@
 														<th class="text-center">Fecha fin</th>
 														<th class="text-center">No. sesiones trabajo presencial </th>
 														<th class="text-center">No. sesiones trabajo virtual </th>
-														<th class="text-center">Acción </th>
+														<th class="text-center">Acciones </th>
 													</tr>
 												</thead>
 												<tbody>
@@ -618,7 +644,7 @@
 													<tr>
 														<th class="text-left"> Entregables acordados</th>
 														<th class="text-right"> Adjuntos</th>
-														<th class="text-right"> Acción</th>
+														<th class="text-right"> Acciones</th>
 													</tr>
 												</thead>
 												<tbody>
@@ -717,7 +743,7 @@
 														<th style="width:40%" class="text-left"> Nombre</th>
 														<th style="width:30px" class="text-center"> Cargo</th>
 														<th style="width:30px" class="text-center"> Correo Electrónico</th>
-														<th style="width:30px" class="text-center"> Acción</th>
+														<th style="width:30px" class="text-center"> Acciones</th>
 													</tr>
 												</thead>
 												<tbody>
@@ -771,7 +797,7 @@
 
 	{{-- template text confirm --}}
 	<script type="text/template" id="active-confirm-tpl">
-		<p>¿Estas seguro de activar el producto?</p>
+		<p>¿Estás seguro de <strong><%- action %></strong> el producto <strong><%- product %></strong>?</p>
 	</script>
 
 	{{-- template actions butons --}}
@@ -958,5 +984,46 @@
 		<td class="text-center">
 			<a href="#" title="Quitar elemento" class="btn btn-danger remove-item-agreement close-hover-circle"><i class="fa fa-trash"></i></a>
 		</td>
+	</script>
+
+	{{-- buttons acction --}}
+	<script type="text/template" id="buttons-action-tpl">
+		<div class="btn-group tp_btn-group">
+			<button type="button" class="btn btn-default dropdown-toggle" title="Opciones" data-toggle="dropdown" aria-expanded="false">
+				<i class="fa fa-ellipsis-v"></i>
+			</button>
+			<ul class="dropdown-menu dropdown-menu-right" role="menu">
+				<% if(full.codigo_estado == window._tp.getState['review']) { %>
+					<li><a href="#" class="btn-approve" data-action="aprobar" data-id="<%- full.codigo_producto %>" data-name="<%- full.nombre_producto %>" data-state="<%- full.codigo_estado %>"><i class="fa fa-check"></i> Aprobar</a>
+					</li>
+					<li><a href="#" class="btn-back" data-action="rechazar" data-id="<%- full.codigo_producto %>" data-name="<%- full.nombre_producto %>" data-state="<%- full.codigo_estado %>"><i class="fa fa-close"></i> Rechazar</a>
+					</li>
+				<% } %>
+
+				<%  if(full.codigo_estado == window._tp.getState['inactive']) { %>
+					<li><a href="#" class="btn-active success" data-action="activar" data-id="<%- full.codigo_producto %>" data-name="<%- full.nombre_producto %>" data-state="<%- full.codigo_estado %>"><i class="fa fa-power-off"></i> Activar</a>
+					</li>
+				<% }
+
+				if(full.codigo_estado == window._tp.getState['active']) { %>
+					<li><a href="#" class="btn-inactive danger" data-action="inactivar" data-id="<%- full.codigo_producto %>" data-name="<%- full.nombre_producto %>" data-state="<%- full.codigo_estado %>"><i class="fa fa-power-off"></i> Inactivar</a>
+					</li>
+				<% } %>
+			</ul>
+		</div>
+	</script>
+	{{-- buttons acction --}}
+	<script type="text/template" id="buttons-action-transactions-tpl">
+		<div class="btn-group tp_btn-group">
+			<button type="button" class="btn btn-default dropdown-toggle" title="Opciones" data-toggle="dropdown" aria-expanded="false">
+				<i class="fa fa-ellipsis-v"></i>
+			</button>
+			<ul class="dropdown-menu dropdown-menu-right" role="menu">
+				<li><a href="<%- window.Misc.urlFull(Route.route('marketplace.transacciones.acuerdo.show', {'acuerdo': full.codigo_acuerdo_compra})) %>" class="btn-agreement"><i class="fa fa-file-text-o"></i> Acuerdo</a>
+				</li>
+				<li><a href="<%- window.Misc.urlFull(Route.route('marketplace.transacciones.evaluacion.show', {'evaluacion': full.codigo_compra})) %>" class="btn-evaluation"><i class="fa fa-file-text"></i> Evaluación</a>
+				</li>
+			</ul>
+		</div>
 	</script>
 @stop

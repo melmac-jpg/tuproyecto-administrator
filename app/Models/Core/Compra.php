@@ -67,12 +67,6 @@ class Compra extends Model
 		$query->leftJoin('seguridad.usuario as entity', 'producto.seg_codigo_usuario', '=', 'entity.codigo_usuario');
 		$query->leftJoin('core.entidad', 'entity.codigo_usuario', '=', 'entidad.codigo_usuario');
 
-      	$query->leftJoin('core.producto_institucion', function($join) {
-       		$join->on('producto.codigo_producto', '=', 'producto_institucion.codigo_producto')
-				->where('producto_institucion.codigo_institucion', '=', session('institution')->codigo_institucion)
-				->where('producto_institucion.codigo_estado', '=', Estado::getState('active'));
-      	});
-
       	$query->leftJoin('core.categoria_producto_insti', function($join) {
             $join->on('producto.codigo_categoria_prod_insti', '=', 'categoria_producto_insti.codigo_categoria_prod_insti')
                 ->where('categoria_producto_insti.codigo_institucion', '=', session('institution')->codigo_institucion)
@@ -117,11 +111,22 @@ class Compra extends Model
             $query->where('compra.codigo_compra', '=', Input::get('number_register'));
         }
 
+		if(Input::has('codigo_ciudad') ){
+            $query->where('entity.codigo_ciudad', '=', Input::get('codigo_ciudad'));
+        }
+
+		if(Input::has('seg_codigo_usuario')) {
+            $query->where("producto.seg_codigo_usuario", Input::get('seg_codigo_usuario'));
+        }
+
 		if(Input::has('voucher')) {
 			$query->where('detalle_voucher.codigo_detalle_voucher', '=', Input::get('voucher'));
 			$query->orderby('compra.fecha_compra', 'desc');
 			$query->orderby('compra.hora_compra', 'desc');
 		}
+
+        $query->where('producto.codigo_institucion', '=', session('institution')->codigo_institucion);
+
 		$query->where('core.compra.codigo_institucion', '=', session('institution')->codigo_institucion);
 
 		if(Input::has('datatables')) {

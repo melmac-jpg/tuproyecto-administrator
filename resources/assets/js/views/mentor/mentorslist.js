@@ -145,7 +145,7 @@ app || (app = {});
             this.listenToOnce( this.advisoryModel, 'request', this.loadSpinner );
 
             var _this = this,
-                target = $(e.currentTarget);
+                target = $(e.currentTarget),
                 data = {
                     'role': window._tp.getRole['mentor'],
                     'codigo_usuario': target.data('id'),

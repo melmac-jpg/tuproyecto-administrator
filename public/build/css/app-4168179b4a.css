@@ -12614,6 +12614,9 @@ ul.msg_list li {
 .modal-open span.select2-container {
   z-index: 10010; }
 
+.select2-selection {
+  min-height: 34px !important; }
+
 .daterangepicker.dropdown-menu {
   z-index: 10000; }
 
