@@ -14,6 +14,7 @@ app || (app = {});
         el: '#role-content',
         template: _.template( ($('#role-list-tpl').html() || '') ),
         templateConfirm: _.template( ($('#confirm-role-tpl').html() || '') ),
+        templateButtonsAction: _.template( ($('#buttons-action-tpl').html() || '') ),
         events: {
             'click .btn-search': 'search',
             'click .btn-clear': 'clear',
@@ -91,20 +92,12 @@ app || (app = {});
                         targets: 2,
                         width: '10%',
                         orderable: false,
+                        className: 'text-center',
                         render: function ( data, type, full, row ) {
-                            return '<a href="'+ window.Misc.urlFull(Route.route('rol.edit', {rol: full.id}) ) +'" title="Editar rol" class="btn btn-default btn-xs primary"><i class="glyphicon glyphicon-pencil blue"></i></a>'+
-                                '<a title="Inactivar rol" data-id="'+ full.id +'" class="btn btn-default btn-xs success"><i class="glyphicon glyphicon-ok green"></i></a>';
+                            return _this.templateButtonsAction( {full: full} )
                         }
                     }
-                ],
-                fnRowCallback: function( row, data ) {
-                    if ( data.codigo_estado == window._tp.getState['inactive'] ) {
-                        $(row).find('.green').attr( "class", "glyphicon glyphicon-remove red" );
-                        $(row).find('.success').attr( "title", "Activar rol" );
-                    }if(data.codigo_estado == window._tp.getState['active']){
-                        $(row).find('.red').attr( "class", "glyphicon glyphicon-ok green" );
-                    }
-                }
+                ]
             });
         },
 
@@ -124,7 +117,7 @@ app || (app = {});
             e.preventDefault();
 
             this.$searchNombre.val('');
-            // this.$searchState.val('');
+            this.$searchState.val('');
 
             this.roleListSearchTable.ajax.reload();
         },
@@ -136,6 +129,8 @@ app || (app = {});
             this.listenToOnce( this.roleModel, 'request', this.loadSpinner );
 
             var _this = this,
+                action = $(e.currentTarget).attr('data-action'),
+                role_name = $(e.currentTarget).attr('data-name'),
                 data = {
                     'id': $(e.currentTarget).data('id'),
                     'change_state': true
@@ -148,7 +143,10 @@ app || (app = {});
 
             this.acceptConfirm = new app.ConfirmWindow({
                 parameters: {
-                    template: this.templateConfirm,
+                    template: this.templateConfirm({
+                        action : action,
+                        role_name: role_name
+                    }),
                     titleConfirm: "Confirmación",
                     onConfirm: function () {
                         _this.roleModel.save(data, {wait: true, patch: true,

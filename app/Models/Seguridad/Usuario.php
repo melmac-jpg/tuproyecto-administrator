@@ -160,6 +160,37 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 		return $query;
 	}
 
+	public static function getMentor($codigo_usuario)
+   	{
+   		$query = Usuario::query();
+		$query->select('usuario.*', 'codigo_persona', DB::raw("initcap( (COALESCE(usuario.nombre_usuario, '') || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '')) ) as nombre_usuario"), 'genero_persona', 'estado_civil_persona', 'codigo_nivel_educacion', DB::raw('trim(lower(nickname_usuario)) as nickname_usuario'), 'nombre_ciudad', 'nombre_pais', 'usuario_institucion.codigo_usuario_institucion', 'forma_ayuda_mentoria','nombre_especialidad', 'persona.codigo_especialidad', 'persona.codigo_profesion_persona', 'rol_usuario_institucion', DB::raw('(CASE WHEN mentor.role_id IS NOT NULL THEN true ELSE false END) AS mentor')
+		);
+
+		// City / Country
+		$query->leftjoin('core.ciudad', 'usuario.codigo_ciudad', '=', 'ciudad.codigo_ciudad');
+		$query->leftjoin('core.pais', 'ciudad.codigo_pais', '=', 'pais.codigo_pais');
+
+		$query->leftjoin('core.persona', 'usuario.codigo_usuario', '=', 'persona.codigo_usuario');
+		$query->leftjoin('core.especialidad', 'persona.codigo_especialidad', '=', 'especialidad.codigo_especialidad');
+
+		// User institution
+		$query->join('core.usuario_institucion', function($join) {
+			$join->on('usuario_institucion.codigo_usuario', '=', 'usuario.codigo_usuario')
+				->where('usuario_institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
+		});
+
+		// Mentor
+		$query->leftjoin('seguridad.rol_usuario as mentor', function($join) {
+			$join->on('mentor.codigo_institucion', '=', 'usuario_institucion.codigo_institucion')
+				->on('mentor.user_id', '=', 'usuario_institucion.codigo_usuario')
+				->where('mentor.role_id', '=', Rol::getRol('mentor'));
+        });
+
+		$query->where('usuario.codigo_usuario', '=', $codigo_usuario);
+
+		return $query->first();
+   	}
+
 	/**
 	 * Get the institutions user.
 	 */
@@ -332,4 +363,76 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 
 		$this->roles()->detach($role, ['codigo_institucion' => session('institution')->codigo_institucion]);
 	}
+
+	/**
+	 * Build User.
+	*/
+   	public static function buildUser($user)
+   	{
+		$object = new \stdClass();
+		$object->codigo_persona = $user->codigo_persona;
+		$object->codigo_usuario = $user->codigo_usuario;
+		$object->nombre_usuario = $user->nombre_usuario;
+		$object->primer_apellido_persona = $user->primer_apellido_persona;
+		$object->segundo_apellido_persona = $user->segundo_apellido_persona;
+		$object->nickname_usuario = $user->nickname_usuario;
+		$object->imagen_usuario = $user->imagen_usuario;
+		$object->correo_electronico = $user->correo_electronico;
+		$object->biografia_usuario = $user->biografia_usuario;
+		$object->experiencia_usuario = $user->experiencia_usuario;
+		$object->fecha_nacimiento_usuario = $user->fecha_nacimiento_usuario;
+		$object->forma_ayuda_mentoria = $user->forma_ayuda_mentoria;
+		$object->pagina_web_usuario = $user->pagina_web_usuario;
+		$object->profesion_usuario = $user->profesion_usuario;
+		$object->codigo_ciudad = $user->codigo_ciudad;
+		$object->nombre_ciudad = $user->nombre_ciudad;
+		$object->nombre_pais = $user->nombre_pais;
+		$object->codigo_usuario_institucion = $user->codigo_usuario_institucion;
+		$object->rol_usuario_institucion = $user->rol_usuario_institucion;
+		$object->codigo_concepto_institucion = $user->codigo_concepto_institucion;
+		$object->cargo_entidad = $user->cargo_entidad;
+		$object->codigo_nivel_educacion = $user->codigo_nivel_educacion;
+		$object->codigo_profesion_persona = $user->codigo_profesion_persona;
+
+		$object->twitter_usuario = $user->twitter_usuario;
+		$object->facebook_usuario = $user->facebook_usuario;
+		$object->linkedin_usuario = $user->linkedin_usuario;
+
+		$object->mentor = $user->mentor;
+		$object->owner = false;
+
+		$object->stage_mentoring = [];
+
+		if($user->mentor) {
+			$object->codigo_especialidad_destacada = $user->codigo_especialidad_destacada;
+			$object->nombre_especialidad = $user->nombre_especialidad;
+			$object->codigo_especialidad = $user->codigo_especialidad;
+			// specialties
+			$object->specialties = $user->specialties()->get();
+			// $object->url_profile = $user->getProfileUrl();
+
+			// stages mentoring
+			$object->stage_mentoring = $user->etapamentoria()->get()->pluck('codigo_etapa_proyecto')->all();
+
+			// attachment
+			// $object->attached_curriculum = $user->adjuntos()->where('codigo_documento', '=', Documento::getTypeDocument('curriculum'))->pluck('direccion_adjunto');
+ 		}
+
+		$object->contador_gamification = $user->contador_gamification;
+		$object->posicion_gamification = $user->posicion_gamification;
+		$object->tipo_usuario = $user->tipo_usuario;
+
+		return $object;
+   	}
+
+	public function specialties()
+    {
+       return $this->belongsToMany('App\Models\Core\Especialidad', 'core.especialidad_usuario', 'codigo_usuario', 'codigo_especialidad');
+    }
+
+	public function etapamentoria()
+    {
+        return $this->belongsToMany('App\Models\Core\EtapaProyecto','core.etapa_mentoria','codigo_usuario', 'codigo_etapa_proyecto');
+    }
+
 }

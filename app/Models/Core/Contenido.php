@@ -94,17 +94,19 @@ class Contenido extends Model
 		}
 
 		if(Input::has('codigo_tipo_cont_institucion')){
-			$query->where("codigo_tipo_cont_institucion", "=", Input::get('codigo_tipo_cont_institucion'));
+			$query->where("contenido_institucion.codigo_tipo_cont_institucion", "=", Input::get('codigo_tipo_cont_institucion'));
 		}
 
 		if(Input::has('codigo_estado')){
 			$query->where("contenido_institucion.codigo_estado", "=", Input::get('codigo_estado'));
 		}
 
+		$query->whereIn('contenido_institucion.codigo_estado', [Estado::getState('review'), Estado::getState('active'), Estado::getState('inactive')]);
+
 		// Get total posts
 		$total_entries = $query->get()->count();
 
-		$query->orderby('contenido_institucion.codigo_estado', 'asc');
+		$query->orderby(DB::raw("(CASE contenido_institucion.codigo_estado WHEN ".Estado::getState('review')." THEN contenido_institucion.codigo_estado END)"));
 		$query->orderby('fecha_contenido','desc');
 
 		// Get posts

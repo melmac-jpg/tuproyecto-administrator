@@ -14,8 +14,8 @@ app || (app = {});
         templateUrlExternal: _.template( ($('#url-external-course-tpl').html() || '') ),
         events: {
             'submit #form-course': 'addCourse',
-            'change #codigo_orientacion_curso': 'onFields'
-            // 'changeDate #fecha_apertura_curso': 'onDate'
+            'change #codigo_orientacion_curso': 'onFields',
+            'apply.daterangepicker #fecha_apertura_curso': 'onDate'
         },
         parameters: {
             codigo_curso: null
@@ -92,6 +92,7 @@ app || (app = {});
         afterRender: function () {
             // render uploader and cropper of image
             this.setImgUploaderCrop();
+            this.ready();
         },
 
         /**
@@ -99,6 +100,10 @@ app || (app = {});
         */
         ready: function () {
             var _this = this;
+
+            if( typeof window.initComponent.datepickerTrigger == 'function' ){
+                window.initComponent.datepickerTrigger();
+            }
 
             // input mask
             this.$(":input").inputmask();
@@ -145,13 +150,6 @@ app || (app = {});
                 $('#url-external-section').remove();
             }
         },
-
-        /**
-		* render main image
-		*/
-		renderMainImage: function (model, value, opts) {
-			this.ready();
-		},
 
         /**
         * Load spinner on the request
@@ -381,26 +379,20 @@ app || (app = {});
 			});
 		},
 
-//         onDate: function (e) {
-//             e.preventDefault();
-//
-//             var initDate = $(e.target).val();
-// console.log('entraaaaa');
-//
-//             $('#fecha_cierre_curso').datepicker({
-//                 minDate: initDate
-//             });
-//             // console.log('date: ', $($el.data('date')).val());
-//             // if( $( $el.data('date') ).val() != '' ){
-//             //     console.log($( $el.data('date') ).val());
-//             //     config = {
-//             //         '.datepicker' : {
-//             //             minDate: $($el.data('date')).val()
-//             //         }
-//             //     }
-//             //     _.extend({}, config);
-//             // }
-//         }
+        onDate: function (e) {
+            e.preventDefault();
+
+            var initDate = $(e.target).val();
+
+            $('#fecha_cierre_curso').daterangepicker({
+                startDate: initDate,
+                minDate: initDate,
+                singleDatePicker: true,
+                locale: {
+                    format: 'YYYY-MM-DD'
+                }
+            });
+        }
    });
 
 })(jQuery, this, this.document);

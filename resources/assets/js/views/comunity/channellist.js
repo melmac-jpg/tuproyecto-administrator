@@ -108,6 +108,7 @@ app || (app = {});
         clear: function(e) {
             e.preventDefault();
 
+            this.$searchState.val('');
             this.$searchNombre.val('');
 
             this.channelListSearchTable.ajax.reload();

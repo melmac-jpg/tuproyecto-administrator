@@ -18,7 +18,7 @@ app || (app = {});
             'convocatoria/:convocatoria(?*queryString)': 'getProgram',
             'convocatoria/fase/documentador/:documentador': 'getDocumenter',
             'convocatoria/fase/compromiso/:compromiso': 'getCommitment',
-            'contenido(?*queryString)': 'getArticleMain',
+            'contenido': 'getArticleMain',
             'contenido/create': 'getArticleCreate',
             'contenido/:article/edit': 'getArticleCreate',
             'curso(?*queryString)': 'getCourseMain',
@@ -86,9 +86,6 @@ app || (app = {});
 
             // Program phases
             this.programPhasesList = new app.ProgramPhasesList();
-
-            // Article Resources
-            this.articleList = new app.ArticleList();
 
             // Course Resources
             this.courseList = new app.CourseList();
@@ -335,12 +332,9 @@ app || (app = {});
         /**
         * get all articles
         */
-        getArticleMain: function (queryString) {
-            var queries = this.parseQueryString(queryString);
-
-            var parameters = {
-                dataFilter: queries
-            };
+        getArticleMain: function () {
+            // Article Resources
+            this.articleList = new app.ArticleList();
 
             if ( this.articleListView instanceof Backbone.View ){
                 this.articleListView.stopListening();
@@ -348,16 +342,13 @@ app || (app = {});
             }
 
             this.articleListView = new app.ArticleListView( {
-                collection: this.articleList,
-                parameters: parameters
+                collection: this.articleList
             } );
 
             this.articleListView.render();
 
             // Render list program
-            this.articleListView.trigger('getdata', {
-                codigo_estado: queries.codigo_estado || window._tp.getState['active']
-            });
+            this.articleListView.trigger('getdata');
         },
 
         /**

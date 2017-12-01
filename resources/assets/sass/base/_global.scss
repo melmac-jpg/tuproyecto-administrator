@@ -228,7 +228,7 @@ ul[class*=browse-list-] li {
   border-color: #d43f3a;
 }
 .danger:hover {
-  color: $white;.select2-selection__arrow b {
+  color: $white;
   background-color: $danger-btn;
 }
 
@@ -704,5 +704,5 @@ ul.msg_list li {
 }
 
 p {
-  word-wrap: break-word;
+  word-break: break-word;
 }

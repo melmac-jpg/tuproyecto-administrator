@@ -54,6 +54,7 @@ app || (app = {});
 
             var _this = this,
                 action = $(e.target).attr('data-value'),
+                article_name = $(e.target).attr('data-name'),
                 data = {
                     'change_state': true,
                     'action': action
@@ -67,7 +68,10 @@ app || (app = {});
             this.acceptConfirm = new app.ConfirmWindow({
                 model: this.model,
                 parameters: {
-                    template: this.templateConfirm({action : action}),
+                    template: this.templateConfirm({
+                        action : action,
+                        article_name: article_name
+                    }),
                     titleConfirm: "Confirmación",
                     onConfirm: function () {
                         this.model.save(data, {wait: true,

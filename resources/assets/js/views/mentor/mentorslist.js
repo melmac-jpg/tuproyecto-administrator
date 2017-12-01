@@ -95,7 +95,7 @@ app || (app = {});
                         targets: 0,
                         className: 'text-capitalize',
                         render: function ( data, type, full, row ) {
-                            return '<a href="' + window.Misc.urlFull( Route.route('usuario.show', {usuario: full.codigo_usuario})) + '" title="Ver mentor" style="color:#3FC1A5">' + full.nombre_usuario + '</a>';
+                            return '<a href="' + window.Misc.urlFull( Route.route('mentoria.mentores.show', {mentores: full.codigo_usuario})) + '" title="Ver mentor" style="color:#3FC1A5">' + full.nombre_usuario + '</a>';
                         }
                     },
                     {

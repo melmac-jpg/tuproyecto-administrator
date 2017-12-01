@@ -39,11 +39,11 @@
 								{!! Form::open(array('route' => null,'id' => 'form-course', 'class' =>'form-horizontal', 'data-parsley-validate'=>'')) !!}
 									<div class="row">
 										<div class="col-md-4 col-sm-4 col-xs-12">
-											<label>Título</label>
-											<input type="text" name="nombre_curso" id="nombre_curso" class="form-control" value="{{ (isset($course)) ? $course->nombre_curso : '' }}" required>
+											<label>Título <span class="required">*</span></label>
+											<input type="text" name="nombre_curso" id="nombre_curso" class="form-control" value="{{ (isset($course)) ? $course->nombre_curso : '' }}" required data-parsley-maxlength="100">
 										</div>
 										<div class="col-md-4 col-sm-4 col-xs-12">
-											<label>Tipo</label>
+											<label>Tipo <span class="required">*</span></label>
 											<select type="text" name="tipo_curso" id="tipo_curso" class="form-control" required>
 												<option value="">Seleccione...</option>
 												@foreach ($coursesType as $courseType)
@@ -52,7 +52,7 @@
 											</select>
 										</div>
 										<div class="col-md-4 col-sm-4 col-xs-12">
-											<label>Categoría</label>
+											<label>Categoría <span class="required">*</span></label>
 											<select type="text" name="codigo_categoria_curso" id="codigo_categoria_curso" class="form-control" required>
 												<option value="">Seleccione...</option>
 												@foreach ($courseCategories as $courseCategory)
@@ -63,7 +63,7 @@
 									</div>
 									<div class="row">
 										<div class="col-md-4 col-sm-4 col-xs-12">
-											<label>Privacidad</label>
+											<label>Privacidad <span class="required">*</span></label>
 											<select type="text" name="codigo_privacidad_contenido" id="codigo_privacidad_contenido" class="form-control" required>
 												<option value="">Seleccione...</option>
 												@foreach ($privacyContent as $value)
@@ -72,17 +72,17 @@
 											</select>
 										</div>
 										<div class="col-md-4 col-sm-4 col-xs-12">
-											<label>Fecha apertura</label>
+											<label>Fecha apertura <span class="required">*</span></label>
 											<input type="text" name="fecha_apertura_curso" id="fecha_apertura_curso" class="form-control datepicker calendar" data-inputmask="'mask':'9999-99-99'" value="{{ (isset($course)) ? $course->fecha_apertura_curso : '' }}" required>
 										</div>
 										<div class="col-md-4 col-sm-4 col-xs-12">
-											<label>Fecha cierre</label>
-											<input type="text" name="fecha_cierre_curso" id="fecha_cierre_curso" class="form-control datepicker" data-inputmask="'mask':'9999-99-99'" value="{{ (isset($course)) ? $course->fecha_cierre_curso : '' }}" required>
+											<label>Fecha cierre <span class="required">*</span></label>
+											<input type="text" name="fecha_cierre_curso" id="fecha_cierre_curso" class="form-control datepicker calendar" data-inputmask="'mask':'9999-99-99'" value="{{ (isset($course)) ? $course->fecha_cierre_curso : '' }}" required>
 										</div>
 									</div>
 									<div class="row">
 										<div class="col-md-4 col-sm-4 col-xs-12">
-											<label>Orientación</label>
+											<label>Orientación <span class="required">*</span></label>
 											<select type="text" name="codigo_orientacion_curso" id="codigo_orientacion_curso" class="form-control" required>
 												<option value="">Seleccione...</option>
 												@foreach ($courseOrientation as $value)
@@ -98,13 +98,13 @@
 									</div>
 									<div class="row">
 										<div class="col-md-12 col-xs-12">
-											<label>Descripción</label>
+											<label>Descripción <span class="required">*</span></label>
 											<textarea name="descripcion_curso" id="descripcion_curso" class="form-control" value="{{ (isset($course)) ? $course->descripcion_curso : '' }}" required>{{ (isset($course)) ? $course->descripcion_curso : '' }}</textarea>
 										</div>
 									</div>
 									<div class="row">
 										<div class="col-md-12">
-											<label>Imagen</label>
+											<label>Imagen <span class="required">*</span></label>
 											<div class="x_panel">
 												{{-- Content crop and uploader image --}}
 												<div id="wrap-course-uploader-tocrop" class="content-area-crop-image">
@@ -158,11 +158,11 @@
 																<div class="x_panel">
 																	<div class="row">
 																		<div class="col-md-6 col-sm-6 col-xs-12">
-																			<label for="nombre_tema_curso">Nombre</label>
+																			<label for="nombre_tema_curso">Nombre <span class="required">*</span></label>
 																			<input type="text" name="nombre_tema_curso" class="form-control" required="true">
 																		</div>
 																		<div class="col-md-6 col-sm-6 col-xs-12">
-																			<label for="objetivo_tema_curso">Descripción</label>
+																			<label for="objetivo_tema_curso">Descripción <span class="required">*</span></label>
 																			<input type="text" name="objetivo_tema_curso" class="form-control" required="true">
 																		</div>
 																	</div>
@@ -214,7 +214,7 @@
 	{{-- template url external course --}}
 	<script type="text/template" id="url-external-course-tpl">
 		<div id="url-external-section">
-			<label>Url externa</label>
+			<label>Url externa <span class="required">*</span></label>
 			<input type="text" name="url_externa_curso" id="url_externa_curso" class="form-control" value="{{ (isset($course)) ? $course->url_externa_curso : '' }}" required>
 		</div>
 	</script>
@@ -295,7 +295,7 @@
 
 	{{-- section option course content --}}
 	<script type="text/template" id="form-modal-tpl">
-		<label>Tipo contenido</label>
+		<label>Tipo contenido <span class="required">*</span></label>
 		<select type="text" name="tipo_contenido_curso" id="tipo_contenido_curso" class="form-control data-option" required>
 			<option value="">Seleccione...</option>
 			<option value="<%- window._tp.getTypeCourseContent['attachment'] %>" <%- !_.isUndefined(tipo_contenido_curso) && (tipo_contenido_curso == window._tp.getTypeCourseContent['attachment']) ? 'selected' : '' %> >Adjunto</option>
@@ -310,7 +310,7 @@
 
 	{{-- section option attachment --}}
 	<script type="text/template" id="attachment-type-tpl">
-		<label>Tipo adjunto</label>
+		<label>Tipo adjunto <span class="required">*</span></label>
 		<select type="text" name="codigo_tipo_adjunto" id="codigo_tipo_adjunto" class="form-control type-attachment" required>
 			<option value="">Seleccione...</option>
 			<option value="<%= window._tp.getTypeAttachment['pdf']%>" <%- !_.isUndefined(codigo_tipo_adjunto) && (codigo_tipo_adjunto == window._tp.getTypeAttachment['pdf']) ? 'selected' : '' %> >Documento</option>
@@ -326,9 +326,9 @@
 	<script type="text/template" id="article-tpl">
 		<div class="row">
 			<div class="col-md-12 form-group">
-				<label>Título contenido</label>
+				<label>Título contenido <span class="required">*</span></label>
 				<input type="text" name="nombre_adjunto" id="nombre_adjunto" value="<%- !_.isUndefined(titulo_contenido_curso) ? titulo_contenido_curso : '' %>" class="form-control" required>
-				<label>Contenido</label>
+				<label>Contenido <span class="required">*</span></label>
 				<section id="course-content-project-editor">
 					{{-- Render component pulse-editor --}}
 					<input type="hidden" name="descripcion_contenido_curso" required>
@@ -350,9 +350,9 @@
 
 	{{-- section attachment type video --}}
 	<script type="text/template" id="attachment-type-video-tpl">
-		<label>Título vídeo</label>
+		<label>Título vídeo <span class="required">*</span></label>
 		<input type="text" name="nombre_adjunto" id="nombre_adjunto" class="form-control" value="<%- !_.isUndefined(titulo_contenido_curso) ? titulo_contenido_curso : '' %>" required>
-		<label>Url vídeo</label>
+		<label>Url vídeo <span class="required">*</span></label>
 		<input type="text" name="direccion_adjunto" id="direccion_adjunto" class="form-control" value="<%- !_.isUndefined(direccion_adjunto) ? direccion_adjunto : '' %>" required>
 	</script>
 
@@ -360,9 +360,9 @@
 	<script type="text/template" id="attachment-type-file-tpl">
 		<div class="row">
 			<div class="col-md-12">
-				<label>Nombre archivo</label>
+				<label>Nombre archivo <span class="required">*</span></label>
 				<input type="text" name="nombre_adjunto" id="nombre_adjunto" class="form-control" value="<%- !_.isUndefined(titulo_contenido_curso) ? titulo_contenido_curso : '' %>" required>
-				<label>Url archivo</label>
+				<label>Url archivo <span class="required">*</span></label>
 				<input type="text" name="direccion_adjunto" id="direccion_adjunto" class="form-control" value="<%- !_.isUndefined(direccion_adjunto) ? direccion_adjunto : '' %>" required>
 				<label>Archivo</label>
 				<div id="attachment-course-themes" class="uploader-attachments">

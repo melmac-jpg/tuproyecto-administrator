@@ -57,7 +57,18 @@ class MentorController extends Controller
      */
     public function show($id)
     {
-        //
+		if(!is_numeric($id)) {
+            abort(404);
+        }
+
+		$user = Usuario::getMentor($id);
+		if(!$user instanceof Usuario){
+			abort(404);
+		}
+
+		$advisory = Usuario::buildUser($user);
+// dd($advisory);
+		return view('mentor.advisory.detail', compact('advisory'));
     }
 
     /**

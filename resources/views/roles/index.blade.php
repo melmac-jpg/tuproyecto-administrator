@@ -22,6 +22,7 @@
 							<div class="col-md-3 col-sm-12 col-xs-12 form-group">
 								<label>Estado</label>
 								<select type="text" name="codigo_estado" id="codigo_estado" class="form-control">
+									<option value="">Seleccione...</option>
 									@foreach ($states as $state)
 										<option value="{{ $state->codigo_estado }}">{{ $state->nombre_estado }}</option>
 									@endforeach
@@ -42,7 +43,7 @@
                             <tr class="headings">
                                 <th class="column-title">Nombre</th>
 								<th class="column-title">Descripción</th>
-                                <th class="column-title">Acción</th>
+                                <th class="column-title text-center">Acción</th>
                             </tr>
                             </thead>
                             <tbody >
@@ -55,4 +56,33 @@
         </div>
     </script>
 
+	<script type="text/template" id="confirm-role-tpl">
+		<p>¿Estás seguro de <strong><%- action %></strong> el rol <strong><%- role_name %></strong>?</p>
+	</script>
+
+	{{-- buttons acction --}}
+	<script type="text/template" id="buttons-action-tpl">
+		<div class="btn-group tp_btn-group">
+			<button type="button" class="btn btn-default dropdown-toggle" title="Opciones" data-toggle="dropdown" aria-expanded="false">
+				<i class="fa fa-ellipsis-v"></i>
+			</button>
+			<ul class="dropdown-menu dropdown-menu-right" role="menu">
+				<%  if(full.codigo_estado == window._tp.getState['inactive']) { %>
+					<li><a href="#" class="btn-active success" data-action="activar" data-id="<%- full.id %>" data-name="<%- full.title %>" data-state="<%- full.codigo_estado %>"><i class="fa fa-power-off"></i> Activar</a>
+					</li>
+				<% }
+
+				if(full.codigo_estado == window._tp.getState['active']) { %>
+					<li><a href="#" class="btn-inactive danger" data-action="inactivar" data-id="<%- full.id %>" data-name="<%- full.title %>" data-state="<%- full.codigo_estado %>"><i class="fa fa-power-off"></i> Inactivar</a>
+					</li>
+				<% } %>
+
+				<li class="divider"></li>
+				<li>
+					<a href="<%= window.Misc.urlFull(Route.route('rol.edit', {rol: full.id}) ) %>" title="Editar rol"><i class="fa fa-pencil"></i> Editar
+					</a>
+				</li>
+			</ul>
+		</div>
+	</script>
 @stop
