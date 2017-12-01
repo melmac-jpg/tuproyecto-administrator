@@ -67,7 +67,7 @@ class MentorController extends Controller
 		}
 
 		$advisory = Usuario::buildUser($user);
-// dd($advisory);
+
 		return view('mentor.advisory.detail', compact('advisory'));
     }
 
