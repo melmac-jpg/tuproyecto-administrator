@@ -11,7 +11,7 @@ use Illuminate\Contracts\Auth\CanResetPassword as CanResetPasswordContract;
 use Zizaco\Entrust\Traits\EntrustUserTrait;
 
 use DB, Input, Cache, Config;
-use App\Models\Param\TerminosCondiciones;
+use App\Models\Param\TerminosCondiciones, App\Models\Param\Documento, App\Models\Core\Estado;
 
 class Usuario extends Model implements AuthenticatableContract, CanResetPasswordContract
 {
@@ -104,7 +104,7 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 		$query = Usuario::query();
 		$query->select(
 			'usuario.codigo_usuario', DB::raw('lower(usuario.correo_electronico) as correo_electronico'), 'telefono_usuario', 'direccion_usuario', 'movil_usuario', 'usuario.nickname_usuario', 'persona.genero_persona',
-			'usuario.fecha_nacimiento_usuario', DB::raw('initcap(nombre_ciudad) as nombre_ciudad'), DB::raw('initcap(distrito_ciudad) nombre_departamento') ,
+			'usuario.fecha_nacimiento_usuario', DB::raw('initcap(nombre_ciudad) as nombre_ciudad'), 'usuario_institucion.promedio_evaluacion_mentor', DB::raw('initcap(distrito_ciudad) nombre_departamento') ,
 			DB::raw("initcap( (COALESCE(usuario.nombre_usuario, '') || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '')) ) as nombre_usuario"),
 			DB::raw("trim(initcap(nombre_ciudad) || ' - ' || COALESCE(initcap(distrito_ciudad), '') || ' - ' || COALESCE(pais.codigo_pais, '')) as ciudad"),
 			DB::raw("(SELECT fecha_aceptacion_terminos FROM seguridad.aceptacion_terminos
@@ -157,39 +157,12 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 		}
 
 		$query->where('usuario.tipo_usuario', '=',  self::typeUser('person'));
+		if(Input::has('role')) {
+			$query->orderBy(DB::raw("(CASE mentor.codigo_estado WHEN ".Estado::getState('review')." THEN mentor.codigo_estado END)"));
+		}
+		$query->orderBy('usuario.nombre_usuario', 'asc');
 		return $query;
 	}
-
-	public static function getMentor($codigo_usuario)
-   	{
-   		$query = Usuario::query();
-		$query->select('usuario.*', 'codigo_persona', DB::raw("initcap( (COALESCE(usuario.nombre_usuario, '') || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '')) ) as nombre_usuario"), 'genero_persona', 'estado_civil_persona', 'codigo_nivel_educacion', DB::raw('trim(lower(nickname_usuario)) as nickname_usuario'), 'nombre_ciudad', 'nombre_pais', 'usuario_institucion.codigo_usuario_institucion', 'forma_ayuda_mentoria','nombre_especialidad', 'persona.codigo_especialidad', 'persona.codigo_profesion_persona', 'rol_usuario_institucion', DB::raw('(CASE WHEN mentor.role_id IS NOT NULL THEN true ELSE false END) AS mentor')
-		);
-
-		// City / Country
-		$query->leftjoin('core.ciudad', 'usuario.codigo_ciudad', '=', 'ciudad.codigo_ciudad');
-		$query->leftjoin('core.pais', 'ciudad.codigo_pais', '=', 'pais.codigo_pais');
-
-		$query->leftjoin('core.persona', 'usuario.codigo_usuario', '=', 'persona.codigo_usuario');
-		$query->leftjoin('core.especialidad', 'persona.codigo_especialidad', '=', 'especialidad.codigo_especialidad');
-
-		// User institution
-		$query->join('core.usuario_institucion', function($join) {
-			$join->on('usuario_institucion.codigo_usuario', '=', 'usuario.codigo_usuario')
-				->where('usuario_institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
-		});
-
-		// Mentor
-		$query->leftjoin('seguridad.rol_usuario as mentor', function($join) {
-			$join->on('mentor.codigo_institucion', '=', 'usuario_institucion.codigo_institucion')
-				->on('mentor.user_id', '=', 'usuario_institucion.codigo_usuario')
-				->where('mentor.role_id', '=', Rol::getRol('mentor'));
-        });
-
-		$query->where('usuario.codigo_usuario', '=', $codigo_usuario);
-
-		return $query->first();
-   	}
 
 	/**
 	 * Get the institutions user.
@@ -364,6 +337,37 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 		$this->roles()->detach($role, ['codigo_institucion' => session('institution')->codigo_institucion]);
 	}
 
+	public static function getMentor($codigo_usuario)
+   	{
+   		$query = Usuario::query();
+		$query->select('usuario.codigo_usuario', 'usuario.imagen_usuario', 'usuario.correo_electronico', 'usuario.biografia_usuario' , 'usuario.experiencia_usuario', 'usuario.fecha_nacimiento_usuario', 'usuario.pagina_web_usuario', 'usuario.profesion_usuario', 'usuario.codigo_ciudad', 'usuario.codigo_concepto_institucion', 'usuario.cargo_entidad', 'usuario.twitter_usuario', 'usuario.facebook_usuario', 'usuario.linkedin_usuario', 'usuario.tipo_usuario', 'codigo_persona', 'promedio_evaluacion_mentor', DB::raw("initcap( (COALESCE(usuario.nombre_usuario, '') || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '')) ) as nombre_usuario"), 'genero_persona', 'estado_civil_persona', 'codigo_nivel_educacion', DB::raw('trim(lower(nickname_usuario)) as nickname_usuario'), 'nombre_ciudad', 'nombre_pais', 'usuario_institucion.codigo_usuario_institucion', 'forma_ayuda_mentoria','nombre_especialidad', 'persona.codigo_especialidad', 'persona.codigo_profesion_persona', 'rol_usuario_institucion', DB::raw('(CASE WHEN mentor.role_id IS NOT NULL THEN true ELSE false END) AS mentor')
+		);
+
+		// City / Country
+		$query->leftjoin('core.ciudad', 'usuario.codigo_ciudad', '=', 'ciudad.codigo_ciudad');
+		$query->leftjoin('core.pais', 'ciudad.codigo_pais', '=', 'pais.codigo_pais');
+
+		$query->leftjoin('core.persona', 'usuario.codigo_usuario', '=', 'persona.codigo_usuario');
+		$query->leftjoin('core.especialidad', 'persona.codigo_especialidad', '=', 'especialidad.codigo_especialidad');
+
+		// User institution
+		$query->join('core.usuario_institucion', function($join) {
+			$join->on('usuario_institucion.codigo_usuario', '=', 'usuario.codigo_usuario')
+				->where('usuario_institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
+		});
+
+		// Mentor
+		$query->leftjoin('seguridad.rol_usuario as mentor', function($join) {
+			$join->on('mentor.codigo_institucion', '=', 'usuario_institucion.codigo_institucion')
+				->on('mentor.user_id', '=', 'usuario_institucion.codigo_usuario')
+				->where('mentor.role_id', '=', Rol::getRol('mentor'));
+        });
+
+		$query->where('usuario.codigo_usuario', '=', $codigo_usuario);
+
+		return $query->first();
+   	}
+
 	/**
 	 * Build User.
 	*/
@@ -373,8 +377,6 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 		$object->codigo_persona = $user->codigo_persona;
 		$object->codigo_usuario = $user->codigo_usuario;
 		$object->nombre_usuario = $user->nombre_usuario;
-		$object->primer_apellido_persona = $user->primer_apellido_persona;
-		$object->segundo_apellido_persona = $user->segundo_apellido_persona;
 		$object->nickname_usuario = $user->nickname_usuario;
 		$object->imagen_usuario = $user->imagen_usuario;
 		$object->correo_electronico = $user->correo_electronico;
@@ -393,6 +395,7 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 		$object->cargo_entidad = $user->cargo_entidad;
 		$object->codigo_nivel_educacion = $user->codigo_nivel_educacion;
 		$object->codigo_profesion_persona = $user->codigo_profesion_persona;
+		$object->promedio_evaluacion_mentor = $user->promedio_evaluacion_mentor;
 
 		$object->twitter_usuario = $user->twitter_usuario;
 		$object->facebook_usuario = $user->facebook_usuario;
@@ -402,28 +405,28 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 		$object->owner = false;
 
 		$object->stage_mentoring = [];
+		$object->economic_sector_person = [];
 
 		if($user->mentor) {
-			$object->codigo_especialidad_destacada = $user->codigo_especialidad_destacada;
-			$object->nombre_especialidad = $user->nombre_especialidad;
-			$object->codigo_especialidad = $user->codigo_especialidad;
 			// specialties
 			$object->specialties = $user->specialties()->get();
-			// $object->url_profile = $user->getProfileUrl();
+			$object->economic_sector_person = $user->persona->economicsectors;
 
 			// stages mentoring
 			$object->stage_mentoring = $user->etapamentoria()->get()->pluck('codigo_etapa_proyecto')->all();
 
 			// attachment
-			// $object->attached_curriculum = $user->adjuntos()->where('codigo_documento', '=', Documento::getTypeDocument('curriculum'))->pluck('direccion_adjunto');
+			$object->attached_curriculum = $user->adjuntos()->where('codigo_documento', '=', Documento::getTypeDocument('curriculum'))->pluck('direccion_adjunto');
  		}
-
-		$object->contador_gamification = $user->contador_gamification;
-		$object->posicion_gamification = $user->posicion_gamification;
 		$object->tipo_usuario = $user->tipo_usuario;
 
 		return $object;
    	}
+
+	public function persona()
+	{
+		return $this->hasOne('App\Models\Core\Persona', 'codigo_usuario', 'codigo_usuario');
+	}
 
 	public function specialties()
     {
@@ -435,4 +438,8 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
         return $this->belongsToMany('App\Models\Core\EtapaProyecto','core.etapa_mentoria','codigo_usuario', 'codigo_etapa_proyecto');
     }
 
+	public function adjuntos()
+    {
+       return $this->belongsToMany('App\Models\Core\Adjunto', 'core.adjunto_usuario', 'codigo_usuario', 'codigo_adjunto');
+    }
 }

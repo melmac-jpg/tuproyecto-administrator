@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 use App\Http\Requests;
 use App\Http\Controllers\Controller;
 
-use Datatables, Log, DB;
+use Datatables, Log, DB, SendEmail;
 
 use App\Models\Seguridad\Usuario, App\Models\Seguridad\RolUsuario, App\Models\Core\Estado;
 
@@ -24,7 +24,7 @@ class MentorController extends Controller
 			return Datatables::of( Usuario::getUserAll() )->make(true);
 		}
 
-		$states = Estado::getStates([], [Estado::getState('active'), Estado::getState('inactive')], $filter = null);
+		$states = Estado::getStates([], [Estado::getState('active'), Estado::getState('inactive'), Estado::getState('review')], $filter = null);
         return view('mentor.advisory.index', compact('states'));
     }
 
@@ -67,7 +67,7 @@ class MentorController extends Controller
 		}
 
 		$advisory = Usuario::buildUser($user);
-// dd($advisory);
+
 		return view('mentor.advisory.detail', compact('advisory'));
     }
 
@@ -105,7 +105,7 @@ class MentorController extends Controller
 
 			DB::beginTransaction();
 			try {
-				$codigo_estado = $userRole->codigo_estado == Estado::getState('active') ? Estado::getState('inactive') : Estado::getState('active');
+				$codigo_estado = $userRole->codigo_estado == Estado::getState('inactive') || $userRole->codigo_estado == Estado::getState('review') ? Estado::getState('active') : Estado::getState('inactive');
 
 				RolUsuario::where('user_id', $request->codigo_usuario)
 					->where('role_id', $request->role)
@@ -115,6 +115,18 @@ class MentorController extends Controller
 
 				if($codigo_estado == Estado::getState('inactive')){
 					$message = 'inactivado';
+				}
+
+				if($request->codigo_estado == Estado::getState('review')){
+					// Send notification
+					$data = [];
+					$data['_template'] = 'emails.mentoring.mentorconfirm';
+					$data['_inst'] = session('institution')->codigo_institucion;
+					$data['_subject'] = 'Aceptación a mentor';
+					// $data['_to'] = 'back1tuproyecto@gmail.com';
+					$data['_to'] = $user->correo_electronico;
+					$data['_to_name'] = ucwords(strtolower($user->nombre_usuario));
+					SendEmail::notification($data);
 				}
 
 				// Commit Transaction

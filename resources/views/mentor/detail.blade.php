@@ -27,6 +27,7 @@
 				                                <ul class="list-unstyled tp_list-unstyled">
 				                                  	<li><i class="fa fa-at"></i> {{ $mentor->correo_electronico_mentor }}</li>
 				                                  	<li><i class="fa fa-user"></i> {{ $mentor->nickname_mentor }}</li>
+													<li><i class="fa fa-star-half-empty"></i> {{ $mentor->promedio_evaluacion_mentor }}</li>
 				                                </ul>
 		                              		</div>
 		                              		<div class="right col-md-5 col-sm-6 col-xs-5 text-center tp_content-image-profile">
@@ -44,6 +45,7 @@
 												<ul class="list-unstyled tp_list-unstyled">
 													<li><i class="fa fa-at"></i> {{ $mentor->correo_electronico_emprendedor }}</li>
 													<li><i class="fa fa-user"></i> {{ $mentor->nickname_emprendedor }}</li>
+													<li><i class="fa fa-star-half-empty"></i> {{ $mentor->promedio_evaluacion_emprendedor }}</li>
 												</ul>
 											</div>
 											<div class="right col-md-5 col-sm-6 col-xs-5 text-center tp_content-image-profile">

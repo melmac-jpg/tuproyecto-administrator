@@ -22,4 +22,18 @@ class Documento extends Model
 			default: return 'Not class identified';
 		endswitch;
     }
+
+	public static function getTypeDocument($document) {
+    	switch ($document) :
+		    case 'rut': return 1;
+		    case 'chamberCommerce': return 2;
+		    case 'Brochure': return 3;
+		    case 'other': return 4;
+		    case 'image': return 5;
+		    case 'document': return 6;
+		    case 'summary': return 6;
+		    case 'curriculum': return 10;
+			default: return 'Not document identified';
+		endswitch;
+    }
 }
