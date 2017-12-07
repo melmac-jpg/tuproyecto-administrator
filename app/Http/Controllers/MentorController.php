@@ -122,8 +122,8 @@ class MentorController extends Controller
 					$data = [];
 					$data['_template'] = 'emails.mentoring.mentorconfirm';
 					$data['_inst'] = session('institution')->codigo_institucion;
-					$data['_subject'] = 'Aceptación a mentor';
-					// $data['_to'] = 'back1tuproyecto@gmail.com';
+					$data['_subject'] = 'Aceptación mentor';
+					$data['_url_action']  = sprintf("/%s/%s", 'mentoria/mentores', $user->nickname_usuario);
 					$data['_to'] = $user->correo_electronico;
 					$data['_to_name'] = ucwords(strtolower($user->nombre_usuario));
 					SendEmail::notification($data);

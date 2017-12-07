@@ -8,7 +8,22 @@
 	    </tbody>
 	</table>
 	<br>
-	<p class="justify">Los suscritos, @if( $data->codigo_clase_emprendimiento ==  App\Models\Core\ClaseEmprendimiento::getClass('enterprise')) {{ strtoupper($data->nombre_representante_legal_comprador) }} {{ strtoupper($data->apellido_representante_legal_comprador) }}, identificado con la cédula de ciudadanía número {{ $data->identificador_representante_legal_comprador }} expedida en {{ strtoupper($data->ciudad_id_representante_legal_comprador) }} actuando en calidad de Representante Legal de {{ strtoupper($data->comprador) }}, con NIT. {{ $data->nit_comprador }}, @else {{ strtoupper($data->nombre_representante_legal_comprador) }} {{ strtoupper($data->apellido_representante_legal_comprador) }}, identificado con la cédula de ciudadanía número {{ $data->identificador_representante_legal_comprador }} expedida en {{ strtoupper($data->ciudad_id_representante_legal_comprador) }}, @endif quien en adelante se denominará LA EMPRESA y {{ strtoupper(trim($data->nombre_representante_legal_proveedor)) }}, identificado con @if($data->internacional_proveedor) documento de identidad número {{ trim($data->identificacion_representate_legal_proveedor) }}, @else la cédula de ciudadanía número {{ $data->identificacion_representate_legal_proveedor }} expedida en XXX, @endif @if($data->tipo_usuario_proveedor == App\Models\Seguridad\Usuario::typeUser('entity')) actuando en calidad de Representante Legal de {{ strtoupper($data->nombre_proveedor) }} con NIT {{ $data->nit_proveedor }}, @endif quien en adelante se denominará EL ASESOR, hemos acordado celebrar el presente Acuerdo de Negociación el cual se rige por las siguientes cláusulas:</p>
+	<p class="justify">Los suscritos,
+		@if( $data->codigo_clase_emprendimiento ==  App\Models\Core\ClaseEmprendimiento::getClass('enterprise'))
+			{{ strtoupper($data->nombre_representante_legal_comprador) }} {{ strtoupper($data->apellido_representante_legal_comprador) }}, identificado con la cédula de ciudadanía número {{ $data->identificador_representante_legal_comprador }} expedida en {{ $data->ciudad_id_representante_legal_comprador }} actuando en calidad de Representante Legal de {{ strtoupper($data->comprador) }}, con NIT. {{ $data->nit_comprador }},
+		@else
+			{{ strtoupper($data->nombre_representante_legal_comprador) }} {{ strtoupper($data->apellido_representante_legal_comprador) }}, identificado con la cédula de ciudadanía número {{ $data->identificador_representante_legal_comprador }} expedida en {{ strtoupper($data->ciudad_id_representante_legal_comprador) }},
+		@endif
+		quien en adelante se denominará LA EMPRESA y {{ strtoupper(trim($data->nombre_representante_legal_proveedor)) }}, identificado con
+		@if($data->internacional_proveedor)
+			documento de identidad número {{ trim($data->identificacion_representate_legal_proveedor) }}, en representación de {{ strtoupper($data->nombre_proveedor) }}
+		@else
+			la cédula de ciudadanía número {{ $data->identificacion_representate_legal_proveedor }} expedida en {{ $data->seller_city }},
+			@if($data->tipo_usuario_proveedor == App\Models\Seguridad\Usuario::typeUser('entity'))
+				actuando en calidad de Representante Legal de {{ strtoupper($data->nombre_proveedor) }} con NIT {{ $data->nit_proveedor }},
+			@endif
+		@endif
+		quien en adelante se denominará EL ASESOR, hemos acordado celebrar el presente Acuerdo de Negociación el cual se rige por las siguientes cláusulas:</p>
 	<ol>
 		<li class="justify">OBJETIVO DEL ACUERDO DE NEGOCIACIÓN: identificar y consignar las características y particularidades del servicio a ofrecer por parte del ASESOR al EMPRESARIO beneficiario de la llave de acceso otorgada por iNNpulsa Colombia, una vez surtido el proceso de negociación correspondiente, así como las obligaciones de las partes durante la prestación del servicio.</li>
 		<li class="justify">NOMBRE DEL SERVICIO HABILITADO POR INNPULSA COLOMBIA: {{ trim($data->nombre_producto) }}.</li>
@@ -162,7 +177,7 @@
 			<p class="justify">PARÁGRAFO 1: Los valores acordados por los servicios establecidos en el presente acuerdo incluyen los impuestos y retenciones correspondientes según la ley.</p>
 			<p class="justify">PARÁGRAFO 2: Los valores acordados por los servicios establecidos en el presente anexo no podrán superar en ningún caso las tarifas establecidas por servicio en el contrato suscrito entre el asesor e INNPULSA COLOMBIA.</p>
 		</li>
-		<li class="justify">FORMA DE PAGO DEL SERVICIO A OFRECER: El servicio prestado por el ASESOR al EMPRESARIO será pagado por INNPULSA COLOMBIA así:
+		<li class="justify">FORMA DE PAGO DEL SERVICIO A OFRECER: El servicio prestado por el ASESOR será pagado por INNPULSA COLOMBIA así:
 			<ul>
 				<li class="justify"> Un  único pago a cargo de INNPULSA COLOMBIA contra la aprobación del presente Acuerdo por parte del Supervisor designado para el efecto por INNPULSA COLOMBIA, entrega y recibo a satisfacción del servicio correspondiente por parte del EMPRESARIO y una vez presentados los siguientes documentos:
 					<ul>
@@ -188,10 +203,10 @@
 		</li>
 		<li class="justify">LUGAR DE PRESTACIÓN DEL SERVICIO: La prestación del servicio se realizará
 			@if( $data->modalidad_prestacion_servicio == App\Models\Core\Producto::getModality('presencial') )
-				presencial en el domicilio {{ $data->direccion_empresario }} {{ ucfirst(strtolower($data->ciudad_residencia_empresario)) }} o en el domicilio que las partes acuerden.
+				presencial en el domicilio que las partes acuerden.
 			@endif
 			@if( $data->modalidad_prestacion_servicio == App\Models\Core\Producto::getModality('blended') )
-				presencial en el domicilio {{ $data->direccion_empresario }} {{ ucfirst(strtolower($data->ciudad_residencia_empresario)) }} o en el domicilio que las partes acuerden, y de forma virtual por el medio que las partes acuerden.
+				presencial en el domicilio que las partes acuerden, y de forma virtual por el medio que las partes acuerden.
 			@endif
 			@if( $data->modalidad_prestacion_servicio == App\Models\Core\Producto::getModality('virtual') )
 				de forma virtual por el medio que las partes acuerden.

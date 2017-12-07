@@ -26,7 +26,7 @@ class AcuerdoCompra extends Model
 	public static function getPurchaseAgreement($agreement)
    	{
    		$query = AcuerdoCompra::query();
-		$query->select('acuerdo_compra.codigo_acuerdo_compra', 'acuerdo_compra.codigo_compra', 'alcance_acuerdo_compra', 'resultados_acuerdo_compra', 'nombre_producto', 'imagen_producto', 'fecha_compra', 'valor_total_compra', 'resumen_producto', 'seller.correo_electronico as correo_vendedor', 'seller.identificacion_usuario as cedula_vendedor', 'buyer.correo_electronico as correo_comprador', 'eseller.numero_contrato', 'useller.nombre_usuario as nombre_proveedor',
+		$query->select('acuerdo_compra.codigo_acuerdo_compra', 'acuerdo_compra.codigo_compra', 'alcance_acuerdo_compra', 'resultados_acuerdo_compra', 'nombre_producto', 'imagen_producto', 'fecha_compra', 'valor_total_compra', 'resumen_producto', 'seller.correo_electronico as correo_vendedor', 'seller.identificacion_usuario as cedula_vendedor', 'buyer.correo_electronico as correo_comprador', 'useller.nombre_usuario as nombre_proveedor',
 			'useller.identificacion_usuario as nit_proveedor', 'buyer.identificacion_usuario as cedula_comprador',
 			DB::raw("(CASE buyer.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN buyer.nombre_usuario || ' ' || COALESCE(pbuyer.primer_apellido_persona, '') || ' ' || COALESCE(pbuyer.segundo_apellido_persona, '') ELSE buyer.nombre_usuario END) as nombre_comprador"), 'acuerdo_compra.codigo_estado',
 			DB::raw("(CASE seller.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN seller.nombre_usuario || ' ' || COALESCE(pseller.primer_apellido_persona, '') || ' ' || COALESCE(pseller.segundo_apellido_persona, '') ELSE seller.nombre_usuario END) as nombre_vendedor"),
@@ -36,12 +36,13 @@ class AcuerdoCompra extends Model
 			'carta_compormiso_compra.apellidos_representante_legal as apellido_representante_legal_comprador',
 			'carta_compormiso_compra.identificacion_rep_legal as identificador_representante_legal_comprador',
 			'carta_compormiso_compra.nit_empresa as nit_comprador',
-			'expedicion_id_rl.nombre_ciudad as ciudad_id_representante_legal_comprador',
-			'ciudad_empresa.nombre_ciudad as ciudad_comprador',
-			DB::raw("(CASE WHEN asignacion_marketplace.codigo_asignacion_mp IS NOT NULL THEN true ELSE false END) as assignment"),
-			'eseller.numero_contrato', 'clase_emprendimiento_insti.codigo_clase_emprendimiento', 'eseller.nombre_representante_legal as nombre_representante_legal_proveedor', 'eseller.identificacion_representate_legal as identificacion_representate_legal_proveedor', 'useller.tipo_usuario as tipo_usuario_proveedor', 'eseller.entidad_internacional as internacional_proveedor', 'modalidad_prestacion_servicio',
-			DB::raw("(SELECT pgencu.texto_respuesta_encuesta
-				FROM core.respuesta_encuesta as pgencu
+			DB::raw('upper(expedicion_id_rl.nombre_ciudad) as ciudad_id_representante_legal_comprador'),  'ciudad_empresa.nombre_ciudad as ciudad_comprador', 'modalidad_prestacion_servicio',
+			DB::raw('upper(cseller.nombre_ciudad) as seller_city'),
+			DB::raw("(CASE WHEN asignacion_marketplace.codigo_asignacion_mp IS NOT NULL THEN true ELSE false END) as assignment"), 'seller.numero_contrato', 'clase_emprendimiento_insti.codigo_clase_emprendimiento',
+			DB::raw("(CASE seller.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN seller.nombre_usuario || ' ' || COALESCE(pseller.primer_apellido_persona, '') || ' ' || COALESCE(pseller.segundo_apellido_persona, '') ELSE eseller.nombre_representante_legal END) as nombre_representante_legal_proveedor"),
+			DB::raw("(CASE seller.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN seller.identificacion_usuario ELSE eseller.identificacion_representate_legal END) as identificacion_representate_legal_proveedor"),
+			'useller.tipo_usuario as tipo_usuario_proveedor', 'eseller.entidad_internacional as internacional_proveedor',
+			DB::raw("(SELECT pgencu.texto_respuesta_encuesta FROM core.respuesta_encuesta as pgencu
 				WHERE pgencu.codigo_pregunta_encuesta = 1928 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as direccion_empresario"),
 			DB::raw("(SELECT nombre_ciudad FROM core.respuesta_encuesta as pgencu JOIN core.ciudad ON codigo_ciudad = pgencu.texto_respuesta_encuesta::integer WHERE pgencu.codigo_pregunta_encuesta = 1927 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as ciudad_residencia_empresario"),
 			DB::raw("( SELECT ceil( ABS( ( extract(EPOCH FROM MAX(fecha_final_actividad_acuerdo)::date ) - extract(EPOCH FROM MIN(fecha_inicial_actividad_acuerdo)::date) ) )/30.43/24/3600) FROM core.actividad_acuerdo WHERE actividad_acuerdo.codigo_acuerdo_compra = acuerdo_compra.codigo_acuerdo_compra ) AS plazo")
@@ -72,6 +73,7 @@ class AcuerdoCompra extends Model
 		$query->join('seguridad.usuario as seller', 'compra.seg_codigo_usuario', '=', 'seller.codigo_usuario');
 		$query->leftJoin('core.entidad as eseller', 'seller.codigo_usuario', '=', 'eseller.seg_codigo_usuario');
 		$query->leftJoin('core.persona as pseller', 'seller.codigo_usuario', '=', 'pseller.codigo_usuario');
+		$query->leftJoin('core.ciudad as cseller', 'pseller.codigo_ciudad', '=', 'cseller.codigo_ciudad');
 
 		$query->leftJoin('seguridad.usuario as useller', 'producto.seg_codigo_usuario', '=', 'useller.codigo_usuario');
 
@@ -127,6 +129,7 @@ class AcuerdoCompra extends Model
 		$object->nit_proveedor = $agreement->nit_proveedor;
 		$object->tipo_usuario_proveedor = $agreement->tipo_usuario_proveedor;
 		$object->internacional_proveedor = $agreement->internacional_proveedor;
+		$object->seller_city = $agreement->seller_city;
 
 		$object->nombre_representante_legal_comprador = $agreement->nombre_representante_legal_comprador;
 		$object->apellido_representante_legal_comprador = $agreement->apellido_representante_legal_comprador;

@@ -185,11 +185,8 @@ class AcuerdoCompraController extends Controller
 							// Send mail
 							$data['_subject'] = 'Aprobación de acuerdo de negociación';
 							$data['_url_action']  = sprintf("/%s/%s", 'marketplace/compras/acuerdo', $id);
-
 							$data['_to'] = $purchaseAgreement->correo_vendedor;
-							$data['_to_name'] = ucwords(strtolower($purchaseAgreement->nombre_vendedor));
 							$data['to_copy'] = $purchaseAgreement->correo_comprador;
-							$data['to_copy_name'] = ucwords(strtolower($purchaseAgreement->nombre_comprador));
 							$data['comment'] = trans('program.mail.body.agreement.confirm', ['institution' => session('institution')->nombre_institucion]);
 							$data['_attach'] = [ $fileurl => $filename ];
 							SendEmail::notification($data);

@@ -8,7 +8,7 @@ use App\Models\Core\Convocatoria, App\Models\Core\OrientacionConvocatoria, App\M
 use App\Models\Seguridad\Usuario;
 use App\Models\Param\Institucion;
 
-use DB, App, Input;
+use DB, App, Input, Lang, SendEmail;
 
 class Innpulsa
 {
@@ -17,6 +17,8 @@ class Innpulsa
 	public static $stage_challenge_1 = 134;
 
 	public static $stage_challenge_2 = 137;
+
+	public static $email_user_institution = 'darlin.rodriguez@innpulsacolombia.com';
 
 	public static function getResultScoreAdminManagement(Collection $answers)
 	{
@@ -1103,6 +1105,20 @@ class Innpulsa
 		$statistics[] = $payout;
 
 		return $statistics;
+	}
+
+	public static function notificationLetterEngagement($codigo_registro_fase, $businessman)
+	{
+		// Send notification
+		$data = [];
+		$data['_template'] = 'emails.program.innpulsa.notificacionliderr3';
+		$data['_inst'] = session('institution')->codigo_institucion;
+		$data['_subject'] = 'Notificación carta de compromiso';
+		$data['_to'] = self::$email_user_institution;
+		$data['_to_name'] = 'Darlin Rodriguez';
+		$data['_url_action'] = route('marketplace.asignaciones.show', $codigo_registro_fase);
+		$data['comment'] = trans('program.mail.body.letter.engagement', ['businessman' => ucwords( strtolower($businessman->user_name) )]);
+		SendEmail::notification($data);
 	}
 
 }
