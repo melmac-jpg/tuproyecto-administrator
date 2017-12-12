@@ -9,7 +9,7 @@ use App\Http\Controllers\Controller;
 
 use DB, Lang, App, Log, Auth;
 
-use App\Models\Core\Convocatoria, App\Models\Core\Estado, App\Models\Core\OrientacionConvocatoria, App\Models\Core\RespuestaEncuesta, App\Models\Core\SectorInteres, App\Models\Core\CategoriaProceso, App\Models\Core\PrivacidadContenido, App\Models\Core\ConvocatoriaInstitucion, App\Models\Core\Encuesta, App\Models\Core\EvaluacionEmprendimiento;
+use App\Models\Core\Convocatoria, App\Models\Core\Estado, App\Models\Core\OrientacionConvocatoria, App\Models\Core\RespuestaEncuesta, App\Models\Core\SectorInteres, App\Models\Core\CategoriaProceso, App\Models\Core\PrivacidadContenido, App\Models\Core\ConvocatoriaInstitucion, App\Models\Core\Encuesta, App\Models\Core\EvaluacionEmprendimiento, App\Models\Core\LugarAplicacion, App\Models\Core\EncuestaInstitucion;
 use App\Models\Seguridad\Usuario;
 use App\Models\Param\Institucion;
 
@@ -60,12 +60,11 @@ class ConvocatoriaController extends Controller
 	public function create()
 	{
 		$types = Convocatoria::$type;
-		$surveys = Encuesta::getSurveys();
 		$processCategory = CategoriaProceso::getProcessCategory();
 		$privacyContent = PrivacidadContenido::getContentPrivacy();
 		$programOrentation = OrientacionConvocatoria::getOrientationAll();
 
-		return view('program.create-edit', compact('privacyContent', 'types', 'processCategory', 'programOrentation', 'surveys'));
+		return view('program.create-edit', compact('privacyContent', 'types', 'processCategory', 'programOrentation'));
 	}
 
 	/**
@@ -103,6 +102,13 @@ class ConvocatoriaController extends Controller
 					$institutionProgram->codigo_estado = Estado::getState('active');
 					$institutionProgram->codigo_cat_proceso_insti = $program->codigo_cat_proceso_insti;
 					$institutionProgram->save();
+
+					EncuestaInstitucion::where('codigo_institucion', session('institution')->codigo_institucion)
+						->where('codigo_encuesta', $program->codigo_encuesta)
+						->update([
+							'codigo_lugar_aplicacion' => LugarAplicacion::getPlace('programs'),
+							'codigo_recurso' => $program->codigo_convocatoria
+						]);
 
 					// Commit Transaction
 					DB::commit();
@@ -157,13 +163,12 @@ class ConvocatoriaController extends Controller
 		}
 
 		$types = Convocatoria::$type;
-		$surveys = Encuesta::getSurveys();
 		$public = PrivacidadContenido::getPrivacy('public');
 		$processCategory = CategoriaProceso::getProcessCategory();
 		$privacyContent = PrivacidadContenido::getContentPrivacy();
 		$programOrentation = OrientacionConvocatoria::getOrientationAll();
 
-		return view('program.create-edit', compact('program', 'privacyContent', 'types', 'processCategory', 'programOrentation', 'public', 'surveys'));
+		return view('program.create-edit', compact('program', 'privacyContent', 'types', 'processCategory', 'programOrentation', 'public'));
 	}
 
 	/**
@@ -192,6 +197,16 @@ class ConvocatoriaController extends Controller
 			try {
 				if ( !$request->has('change_state') ) {
 					if ($program->isValid($data)) {
+
+						// Remove before register
+						EncuestaInstitucion::where('codigo_institucion', session('institution')->codigo_institucion)
+							->where('codigo_encuesta', $program->codigo_encuesta)
+							->where('codigo_recurso', $program->codigo_convocatoria)
+							->update([
+								'codigo_lugar_aplicacion' => null,
+								'codigo_recurso' => null
+							]);
+
 						$program->fill($data);
 						$program->banner_convocatoria = $request->imagen_convocatoria;
 						$program->permanente_convocatoria = $request->permanente_convocatoria ? TRUE : FALSE ;
@@ -199,6 +214,14 @@ class ConvocatoriaController extends Controller
 						$program->evaluacion_convocatoria = $request->evaluacion_convocatoria ? TRUE : FALSE;
 						$program->codigo_encuesta = !is_null($program->codigo_encuesta) ? $request->has('codigo_encuesta') ? $request->codigo_encuesta : $request->codigo_encuesta : $request->codigo_encuesta;
 						$program->save();
+
+						// Add new register
+						EncuestaInstitucion::where('codigo_institucion', session('institution')->codigo_institucion)
+							->where('codigo_encuesta', $program->codigo_encuesta)
+							->update([
+								'codigo_lugar_aplicacion' => LugarAplicacion::getPlace('programs'),
+								'codigo_recurso' => $program->codigo_convocatoria
+							]);
 					}else {
 						return response()->json(['success' => false, 'errors' => $program->errors]);
 					}

@@ -103,6 +103,10 @@ app || (app = {});
         */
         ready: function () {
             // reload plugins
+            if( typeof window.initComponent.select2Trigger == 'function' ){
+                window.initComponent.select2Trigger();
+            }
+
             if( typeof window.initComponent.icheckTrigger == 'function' ){
                 window.initComponent.icheckTrigger();
             }
@@ -169,6 +173,7 @@ app || (app = {});
 
             if( param == window._tp.typeProgram['internal'] ){
                 surveyProgram.html( this.templateSurvey );
+                this.ready();
                 $('#url-external-section').remove();
             }
         },

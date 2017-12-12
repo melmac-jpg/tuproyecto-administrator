@@ -289,11 +289,7 @@
 	<script  type="text/template" id="survey-program-tpl">
 		<div id="survey-section">
 			<label>Encuesta</label>
-			<select name="codigo_encuesta" id="codigo_encuesta" class="form-control" required>
-				<option value="">Seleccione...</option>
-				@foreach ($surveys as $survey)
-					<option value="{{ $survey->codigo_encuesta }}" {{ isset($program) ? $program->codigo_encuesta == $survey->codigo_encuesta ? 'selected' : '' : '' }}>{{ $survey->nombre_encuesta }}
-				@endforeach
+			<select name="codigo_encuesta" id="codigo_encuesta" class="form-control choice-select-autocomplete" data-ajax--url="<%- window.Misc.urlFull(Route.route('encuesta.index'))%>" data-placeholder="Seleccione..." placeholder="Seleccione..." data-initial-value="{{ isset($program) ? $program->codigo_encuesta : '' }}" style="width: 100%" value="{{ isset($program) ? $program->codigo_encuesta : '' }}" data-param="{{ isset($program) ? $program->codigo_encuesta : '' }}" required>
 			</select>
 		</div>
 	</script>
