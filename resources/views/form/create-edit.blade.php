@@ -31,7 +31,7 @@
 								{!! Form::open(array('route' => null, 'id' => 'form-survey', 'class' =>'form-horizontal', 'data-parsley-validate'=>'')) !!}
 								<div class="row">
 									<div class="col-md-4 col-sm-4 col-xs-12">
-										<label>Nombre</label>
+										<label>Nombre <span class="required">*</span></label>
 										<input type="text" name="nombre_encuesta" id="nombre_encuesta" class="form-control" value="{{ isset($form) ? $form->nombre_encuesta : '' }}" required>
 									</div>
 									<div class="col-md-4 col-sm-4 col-xs-12">
@@ -39,7 +39,7 @@
 										<input type="text" name="label_boton_finalizar_encuesta" id="label_boton_finalizar_encuesta" class="form-control" value="{{ isset($form) ? $form->label_boton_finalizar_encuesta : '' }}">
 									</div>
 									<div class="col-md-4 col-sm-4 col-xs-12">
-										<label>Tipo</label>
+										<label>Tipo <span class="required">*</span></label>
 										<select type="text" name="codigo_tipo_encuesta" id="codigo_tipo_encuesta" class="form-control" required>
 											<option value="">Seleccione...</option>
 											@foreach($formType as $value)
@@ -50,7 +50,7 @@
 								</div>
 								<div class="row">
 									<div class="col-md-4 col-sm-4 col-xs-12">
-										<label>Orientación</label>
+										<label>Orientación <span class="required">*</span></label>
 										<select type="text" name="codigo_orientacion_encuesta" id="codigo_orientacion_encuesta" class="form-control" required>
 											<option value="">Seleccione...</option>
 											@foreach ($formOrientation as $value)
@@ -75,7 +75,7 @@
 								</div>
 								<div class="row">
 									<div class="col-md-4 col-sm-4 col-xs-12">
-										<label>Privacidad contenido</label>
+										<label>Privacidad contenido <span class="required">*</span></label>
 										<select type="text" name="codigo_privacidad_contenido" id="codigo_privacidad_contenido" class="form-control" required>
 											<option value="">Seleccione...</option>
 											@foreach ($privacyContent as $value)
@@ -101,7 +101,7 @@
 								</div>
 								<div class="row">
 									<div class="col-xs-12">
-										<label>Descripción</label>
+										<label>Descripción <span class="required">*</span></label>
 										<textarea type="text" name="descripcion_encuesta" id="descripcion_encuesta" class="form-control" data-parsley-maxlength="200" value="{{ isset($form) ? $form->descripcion_encuesta : '' }}" required>{{ isset($form) ? $form->descripcion_encuesta : '' }}</textarea>
 									</div>
 								</div>
@@ -142,7 +142,7 @@
 								</div>
 								<div class="row">
 									<div class="col-md-12 form-group">
-										<label>Respuesta</label>
+										<label>Respuesta <span class="required">*</span></label>
 										<section id="form-project-editor">
 											{{-- Render component pulse-editor --}}
 											<input type="hidden" name="respuesta_encuesta" value="{{ isset($form) ? $form->respuesta_encuesta : '' }}" required>
@@ -184,7 +184,7 @@
 	{{-- template form versions --}}
 	<script type="text/template" id="form-versions-tpl">
 		<div class="col-md-10 col-sm-10 col-xs-10">
-			<label>Versión</label>
+			<label>Versión <span class="required">*</span></label>
 			<select type="text" name="codigo_version_encuesta" id="codigo_version_encuesta" class="form-control" required>
 				<option value="">Seleccione...</option>
 				<% _.each(versions, function (option) { %>
@@ -205,7 +205,7 @@
 
 	{{-- Template section option comentary form version --}}
 	<script type="text/template" id="form-modal-tpl">
-		<label>Comentario versión</label>
+		<label>Comentario versión <span class="required">*</span></label>
 		<input type="text" name="comentario_version_encuesta" id="comentario_version_encuesta" class="form-control" value="" required>
 	</script>
 
@@ -214,7 +214,7 @@
 		{!! Form::open(array('route' => null, 'id' => 'form-questions', 'class' =>'form-horizontal', 'data-parsley-validate'=>'')) !!}
 		<div class="row">
 			<div class="col-md-3 col-sm-6 col-xs-12">
-				<label>Tipo paginación</label>
+				<label>Tipo paginación <span class="required">*</span></label>
 				<select type="text" name="tipo_paginacion_encuesta" id="tipo_paginacion_encuesta" class="form-control" required>
 					<option value="">Seleccione...</option>
 					@foreach ($paginationType as $key => $value)
@@ -224,7 +224,7 @@
 			</div>
 			<div class="col-md-2 col-sm-6 col-xs-12">
 				<div id="pagination-form">
-					<label>Núm. preguntas por página</label>
+					<label>Núm. preguntas por página <span class="required">*</span></label>
 					<input type="number" name="paginacion_encuesta" id="paginacion_encuesta" min="1" value="{{ isset($form) ? $form->tipo_paginacion_encuesta == App\Models\Core\Formulario::getPagination('questions') ? $form->paginacion_encuesta : '' : '' }}" class="form-control text-center" required/>
 				</div>
 			</div>

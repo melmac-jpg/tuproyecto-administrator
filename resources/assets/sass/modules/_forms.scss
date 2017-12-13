@@ -11,6 +11,7 @@
 // Tablet of content
 // 01. Validation styles
 // 02. Entity editable
+// 03. Selects
 
 
 // =========================
@@ -249,4 +250,11 @@ input.parsley-success, select.parsley-success, textarea.parsley-success {
 
 .radio-inline, .checkbox-inline {
 	padding-left: 0px;
+}
+
+//===================
+// 03. Selects
+//===================
+.select2-container--open {
+	z-index: 10000;
 }

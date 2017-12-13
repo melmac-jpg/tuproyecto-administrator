@@ -36,6 +36,7 @@
 							<div class="col-md-6 col-sm-6 col-xs-12">
 								<label>Estado</label>
 								<select type="text" name="codigo_estado" id="codigo_estado" class="form-control">
+									<option value="">Seleccione...</option>
 									@foreach($states as $state)
 										<option value="{{ $state->codigo_estado }}">{{ ucfirst(strtolower($state->nombre_estado)) }}</option>
 									@endforeach
@@ -94,7 +95,7 @@
 				<div class="col-xs-4 col-lg-2">
 					<div class="image-list">
 						<a href="<%= window.Misc.urlFull( Route.route('convocatoria.show', {convocatoria: codigo_convocatoria }) ) %>" class="image-thumb">
-							<img src="<%= imagen_convocatoria %>" alt="img" />
+							<img src="<%= imagen_convocatoria %>" onerror="imageDefault(this, '{{ config('tuproyecto.no_image') }}')" alt="img" />
 						</a>
 					</div>
 				</div>

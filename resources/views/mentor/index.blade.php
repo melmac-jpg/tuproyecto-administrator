@@ -68,6 +68,7 @@
 							<div class="col-md-3 col-sm-3 col-xs-12">
 								<label>Estado</label>
 								<select type="text" name="codigo_estado" id="codigo_estado" class="form-control">
+									<option value="">Seleccione...</option>
 									@foreach ($states as $value)
 										<option value="{{ $value->codigo_estado }}">{{ ucfirst( strtolower( $value->nombre_estado ) ) }}</option>
 									@endforeach
@@ -132,12 +133,12 @@
 		<div class="table-responsive">
 			<table id="user-list-search-table" class="table table-striped table-bordered" data-page-length="15">
 				<thead>
-				<tr class="headings">
-					<th class="column-title">Nombre</th>
-					<th class="column-title">Nick Name</th>
-					<th class="column-title">Correo</th>
-					<th class="column-title">Ciudad</th>
-				</tr>
+					<tr class="headings">
+						<th class="column-title">Nombre</th>
+						<th class="column-title">Nick Name</th>
+						<th class="column-title">Correo</th>
+						<th class="column-title">Ciudad</th>
+					</tr>
 				</thead>
 				<tbody >
 				<!-- Render view  -->

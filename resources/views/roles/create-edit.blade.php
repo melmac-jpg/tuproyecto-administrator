@@ -19,13 +19,13 @@
 					{!! Form::open(array('route' => null,'id' => 'form-role', 'data-parsley-validate'=>'')) !!}
 					<div class="row">
 						<div class="col-md-4 col-md-offset-4 col-sm-6 col-sm-offset-3 col-xs-12">
-							<label>Nombre</label>
+							<label>Nombre <span class="required">*</span></label>
 							<input type="text" name="title" id="title" class="form-control" value="{{ isset($role) ? $role->title : '' }}" required>
 						</div>
 					</div>
 					<div class="row">
 						<div class="col-md-4 col-md-offset-4 col-sm-6 col-sm-offset-3 col-xs-12">
-							<label>Descripción</label>
+							<label>Descripción <span class="required">*</span></label>
 							<textarea type="text" name="description" id="description" class="form-control" data-parsley-maxlength="200" value="{{ isset($role) ? $role->description : '' }}" required>{{ isset($role) ? $role->description : '' }}</textarea>
 						</div>
 					</div>

@@ -42,6 +42,7 @@ app || (app = {});
             // Initialize attributes
             this.$formListSearchTable   = this.$('#form-list-search-table');
             this.$searchNombre          = this.$('#nombre_encuesta');
+            this.$searchNombre          = this.$('#nombre_encuesta');
             this.$searchState           = this.$('#codigo_estado');
             this.$formFilters           = this.$('#form-filter');
 
@@ -65,6 +66,7 @@ app || (app = {});
                 ajax: {
                     url: window.Misc.urlFull( Route.route('formulario.index') ),
                     data: function( data ) {
+                        data.nombre_encuesta   = _this.$searchNombre.val();
                         data.nombre_encuesta   = _this.$searchNombre.val();
                         data.codigo_estado  = _this.$searchState.val();
                     },
@@ -121,6 +123,7 @@ app || (app = {});
         clear: function(e) {
             e.preventDefault();
 
+            this.$searchState.val('');
             this.$searchNombre.val('');
 
             this.formListSearchTable.ajax.reload();
