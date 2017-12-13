@@ -36,7 +36,7 @@ class Evento extends BaseModel
 	public function isValid($data)
 	{
 		$rules = [
-			'nombre_evento'			=> 'required',
+			'nombre_evento'			=> 'required|max:100',
 			'descripcion_evento'	=> 'required',
 			'resumen_evento'	=> 'required',
 			'fecha_evento'		=> 'required',
@@ -70,8 +70,8 @@ class Evento extends BaseModel
 			$query->whereRaw("nombre_evento  ilike '%".Input::get("nombre_evento")."%'");
 		}
 
-		if(Input::has('evento_institucion.codigo_estado')){
-			$query->where('codigo_estado', Input::get('codigo_estado'));
+		if(Input::has('codigo_estado')){
+			$query->where('evento_institucion.codigo_estado', Input::get('codigo_estado'));
 		}
 
 		$query->orderBy('fecha_evento', 'desc');

@@ -118,6 +118,7 @@ app || (app = {});
             this.$searchMentorType.val('');
             this.$searchMentor.val('');
             this.$filterMentor.val('');
+            this.$searchState.val('');
             this.$searchEntrepreneur.val('');
             this.$filterEntrepreneur.val('');
 

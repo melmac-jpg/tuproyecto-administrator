@@ -146,6 +146,10 @@ class EventoController extends Controller
 				throw new \Exception("Evento no encontrado en evento_institucion {$id}");
 			}
 
+			if($request->fecha_fin_evento < $request->fecha_evento){
+				return response()->json(['success' => false, 'errors' => 'La fecha fin no puede ser menor a la fecha de inicio, verifique']);
+			}
+
 			DB::beginTransaction();
 			try {
                 if(!$request->change_state){

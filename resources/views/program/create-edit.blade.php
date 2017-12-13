@@ -40,11 +40,11 @@
 								{!! Form::open(array('route' => null,'id' => 'form-program', 'class' =>'form-horizontal', 'data-parsley-validate'=>'')) !!}
 									<div class="row">
 										<div class="col-md-4 col-sm-4 col-xs-12">
-											<label>Título</label>
+											<label>Título <span class="required">*</span></label>
 											<input type="text" name="nombre_convocatoria" id="nombre_convocatoria" class="form-control" value="{{ isset($program) ? $program->nombre_convocatoria : '' }}" required>
 										</div>
 										<div class="col-md-4 col-sm-4 col-xs-12">
-											<label>Orientación</label>
+											<label>Orientación <span class="required">*</span></label>
 											<select name="codigo_orientacion_convocatoria" id="codigo_orientacion_convocatoria" class="form-control" required>
 												<option value="">Seleccione...</option>
 												@foreach ($programOrentation as $value)
@@ -65,7 +65,7 @@
 									</div>
 									<div class="row">
 										<div class="col-md-4 col-sm-4 col-xs-12">
-											<label>Privacidad</label>
+											<label>Privacidad <span class="required">*</span></label>
 											<select name="codigo_privacidad_contenido" id="codigo_privacidad_contenido" class="form-control">
 												<option value="">Seleccione...</option>
 												@foreach ($privacyContent as $value)
@@ -82,11 +82,11 @@
 											<input type="number" class="form-control text-center spinner-quantity" name="tiempo_espera_nueva_aplicacion" id="tiempo_espera_nueva_aplicacion" value="{{ isset($program) ? $program->tiempo_espera_nueva_aplicacion ? $program->tiempo_espera_nueva_aplicacion : 0 : 0 }}" min="0">
 										</div>
 										<div class="col-md-2 col-sm-4 col-xs-12">
-											<label>Fecha cierre</label>
+											<label>Fecha cierre <span class="required">*</span></label>
 											<input type="text" name="fecha_cierre_convocatoria" id="fecha_cierre_convocatoria" class="form-control datepicker"  data-inputmask="'mask':'9999-99-99'" value="{{ isset($program) ? $program->fecha_cierre_convocatoria : '' }}" required>
 										</div>
 										<div class="col-md-4 col-sm-4 col-xs-12">
-											<label>Tipo</label>
+											<label>Tipo <span class="required">*</span></label>
 											<select name="tipo_convocatoria" id="tipo_convocatoria" class="form-control" required>
 												<option value="">Seleccione...</option>
 												@foreach ($types as $key => $type)
@@ -134,13 +134,13 @@
 									<br>
 									<div class="row">
 										<div class="col-md-12 col-xs-12">
-											<label>Resumen</label>
+											<label>Resumen <span class="required">*</span></label>
 											<textarea name="resumen_convocatoria" id="resumen_convocatoria" class="form-control" data-parsley-maxlength="300" value="{{ isset($program) ? $program->resumen_convocatoria : '' }}" required>{{ isset($program) ? $program->resumen_convocatoria : '' }}</textarea>
 										</div>
 									</div>
 									<div class="row">
 										<div class="col-md-12">
-											<label>Imagen</label>
+											<label>Imagen <span class="required">*</span></label>
 											<div class="x_panel">
 												{{-- Content crop and uploader image --}}
 												<div id="wrap-program-uploader-tocrop" class="content-area-crop-image">
@@ -187,7 +187,7 @@
 										<div role="tabpanel" class="tab-pane fade active in" id="tab_description" aria-labelledby="home-tab">
 											<div class="row">
 												<div class="col-md-12 form-group">
-													<label>Descripción</label>
+													<label>Descripción <span class="required">*</span></label>
 													<section id="description-program-editor">
 														{{-- Render component pulse-editor --}}
 														<input type="hidden" name="descripcion_convocatoria" value="{{ isset($program) ? $program->descripcion_convocatoria : '' }}" required>
@@ -280,7 +280,7 @@
 	{{-- template url external program --}}
 	<script type="text/template" id="url-external-program-tpl">
 		<div id="url-external-section">
-			<label>Url externa</label>
+			<label>Url externa <span class="required">*</span></label>
 			<input type="text" name="url_externa_convocatoria" id="url_externa_convocatoria" class="form-control"  value="{{ isset($program) ? $program->url_externa_convocatoria : '' }}" required>
 		</div>
 	</script>
@@ -288,7 +288,7 @@
 	{{-- template survey program --}}
 	<script  type="text/template" id="survey-program-tpl">
 		<div id="survey-section">
-			<label>Encuesta</label>
+			<label>Encuesta <span class="required">*</span></label>
 			<select name="codigo_encuesta" id="codigo_encuesta" class="form-control choice-select-autocomplete" data-ajax--url="<%- window.Misc.urlFull(Route.route('encuesta.index'))%>" data-placeholder="Seleccione..." placeholder="Seleccione..." data-initial-value="{{ isset($program) ? $program->codigo_encuesta : '' }}" style="width: 100%" value="{{ isset($program) ? $program->codigo_encuesta : '' }}" data-param="{{ isset($program) ? $program->codigo_encuesta : '' }}" required>
 			</select>
 		</div>
@@ -305,21 +305,21 @@
 								<form id="form-modal-all">
 									<div class="row">
 										<div class="col-md-4 col-sm-6 col-xs-12">
-											<label for="nombre_fase">Título</label>
+											<label for="nombre_fase">Título <span class="required">*</span></label>
 											<input type="text" name="nombre_fase" id="nombre_fase" class="form-control" value="<%- nombre_fase %>" required>
 										</div>
 										<div class="col-md-4 col-sm-6 col-xs-12">
-											<label for="fecha_inicio_fase">Fecha inicio</label>
+											<label for="fecha_inicio_fase">Fecha inicio <span class="required">*</span></label>
 											<input type="text" name="fecha_inicio_fase" id="fecha_inicio_fase" class="form-control datepicker" data-inputmask="'mask':'9999-99-99'" value="<%- fecha_inicio_fase %>" required>
 										</div>
 										<div class="col-md-4 col-sm-6 col-xs-12">
-											<label for="fecha_fin_fase">Fecha fin</label>
+											<label for="fecha_fin_fase">Fecha fin <span class="required">*</span></label>
 											<input type="text" name="fecha_fin_fase" id="fecha_fin_fase" class="form-control datepicker" data-inputmask="'mask':'9999-99-99'" value="<%- fecha_fin_fase %>" required>
 										</div>
 									</div>
 									<div class="row">
 										<div class="col-md-4 col-sm-6 col-xs-12">
-											<label for="codigo_privacidad_contenido">Privacidad</label>
+											<label for="codigo_privacidad_contenido">Privacidad <span class="required">*</span></label>
 											<select name="codigo_privacidad_contenido" id="codigo_privacidad_contenido" class="form-control choice-select-autocomplete" data-ajax--url="<%- window.Misc.urlFull(Route.route('privacidad.index'))%>" data-placeholder="Seleccione..." placeholder="Seleccione..." data-initial-value="<%- codigo_privacidad_contenido %>" data-denied="<%- window._tp.typePrivacy['private']%>" data-lang="program.phases.privacy" style="width: 100%" value="<%- codigo_privacidad_contenido %>" required>
 											</select>
 										</div>
@@ -379,13 +379,13 @@
 									<br>
 									<div class="row">
 										<div class="col-md-12 col-xs-12">
-											<label>Resumen</label>
+											<label>Resumen <span class="required">*</span></label>
 											<textarea name="resumen_fase" id="resumen_fase" class="form-control" data-parsley-maxlength="200" value="<%- resumen_fase %>" required><%- resumen_fase %></textarea>
 										</div>
 									</div>
 									<div class="row">
 										<div class="col-md-12 form-group">
-											<label>Descripción</label>
+											<label>Descripción <span class="required">*</span></label>
 											<section id="description-fase-editor">
 												{{-- Render component pulse-editor --}}
 												<input type="hidden" name="descripcion_fase" required>
@@ -403,7 +403,7 @@
 
 	<script type="text/template" id="item-registry-form-edition-date-tpl">
 		<div id="form-edition-date">
-			<label for="fecha_edicion_formulario_registro">Fecha edición formulario</label>
+			<label for="fecha_edicion_formulario_registro">Fecha edición formulario <span class="required">*</span></label>
 			<input type="text" name="fecha_edicion_formulario_registro" id="fecha_edicion_formulario_registro" class="form-control datepicker" data-inputmask="'mask':'9999-99-99'" required>
 		</div>
 	</script>

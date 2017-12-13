@@ -13,7 +13,8 @@ app || (app = {});
         el: '#events-content',
         events: {
             'submit #form-event': 'addEvent',
-            'click .round-button': 'onAddOrganizer'
+            'click .round-button': 'onAddOrganizer',
+            'apply.daterangepicker #fecha_evento': 'onDate'
         },
         parameters: {
             //
@@ -167,6 +168,21 @@ app || (app = {});
             });
 
             this.modalChannelCategory.render();
+        },
+
+        onDate: function (e) {
+            e.preventDefault();
+
+            var initDate = $(e.target).val();
+
+            $('#fecha_fin_evento').daterangepicker({
+                startDate: initDate,
+                minDate: initDate,
+                singleDatePicker: true,
+                locale: {
+                    format: 'YYYY-MM-DD'
+                }
+            });
         }
     });
 })(jQuery, this, this.document);

@@ -18,7 +18,7 @@
 					{!! Form::open(array('route' => null, 'id' => 'form-category', 'class' =>'form-horizontal', 'data-parsley-validate'=>'')) !!}
 						<div class="row">
 							<div class="col-md-4 col-md-offset-4 col-xs-12">
-								<label>Nombre</label>
+								<label>Nombre <span class="required">*</span></label>
 								<input type="text" name="nombre_categoria_canal" id="nombre_categoria_canal" class="form-control" value="{{ isset($channelCategory) ? $channelCategory->nombre_categoria_canal : '' }}" required>
 							</div>
 						</div>

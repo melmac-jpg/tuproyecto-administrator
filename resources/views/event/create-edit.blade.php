@@ -39,11 +39,11 @@
 								{!! Form::open(array('route' => null,'id' => 'form-event', 'class' =>'form-horizontal', 'data-parsley-validate'=>'')) !!}
 									<div class="row">
 										<div class="col-md-4 col-sm-4 col-xs-12">
-											<label>Nombre</label>
-											<input type="text" name="nombre_evento" id="nombre_evento" class="form-control" value="{{ (isset($event)) ? $event->nombre_evento : '' }}" required>
+											<label>Nombre <span class="required">*</span></label>
+											<input type="text" name="nombre_evento" id="nombre_evento" class="form-control" value="{{ (isset($event)) ? $event->nombre_evento : '' }}" required data-parsley-maxlength="100">
 										</div>
 										<div class="col-md-2 col-sm-4 col-xs-12">
-											<label>Fecha inicio</label>
+											<label>Fecha inicio <span class="required">*</span></label>
 											<input type="text" name="fecha_evento" id="fecha_evento" class="form-control datepicker"  data-inputmask="'mask':'9999-99-99'" value="{{ (isset($event)) ? $event->fecha_evento : '' }}" required>
 										</div>
 										<div class="col-md-2 col-sm-4 col-xs-12">
@@ -83,7 +83,7 @@
 											<input type="text" name="url_evento_organizador" id="url_evento_organizador" class="form-control" value="{{ (isset($event)) ? $event->url_evento_organizador : '' }}" >
 										</div>
 										<div class="col-md-4 col-sm-4 col-xs-12">
-											<label>Calendario</label>
+											<label>Calendario <span class="required">*</span></label>
 											<select type="text" name="codigo_calendario" id="codigo_calendario" class="form-control" required>
 												<option value="">Seleccione...</option>
 												@foreach ($calendars as $calendar)
@@ -94,7 +94,7 @@
 									</div>
 									<div class="row">
 										<div class="col-md-4 col-sm-4 col-xs-12">
-											<label>Tipo</label>
+											<label>Tipo <span class="required">*</span></label>
 											<select type="text" name="codigo_tipo_evento_calendario" id="codigo_tipo_evento_calendario" class="form-control" required>
 												<option value="">Seleccione...</option>
 												@foreach ($eventType as $value)
@@ -103,12 +103,12 @@
 											</select>
 										</div>
 										<div class="col-md-4 col-sm-4 col-xs-12">
-											<label>Ciudad</label>
+											<label>Ciudad <span class="required">*</span></label>
 											<select name="codigo_ciudad" id="codigo_ciudad" class="form-control choice-select-autocomplete" data-ajax--url="{{ route('ciudades.index') }}" data-placeholder="Selecciona una ciudad" placeholder="Selecciona una ciudad" data-initial-value="{{ (isset($event)) ? $event->codigo_ciudad : '' }}" required>
 											</select>
 										</div>
 										<div class="col-md-4 col-sm-4 col-xs-12">
-											<label>Privacidad contenido</label>
+											<label>Privacidad contenido <span class="required">*</span></label>
 											<select type="text" name="codigo_privacidad_contenido" id="codigo_privacidad_contenido" class="form-control" required>
 												<option value="">Seleccione...</option>
 												@foreach ($privacyContent as $value)
@@ -119,13 +119,13 @@
 									</div>
 									<div class="row">
 										<div class="col-md-12 col-xs-12">
-											<label>Descripción</label>
+											<label>Descripción <span class="required">*</span></label>
 											<textarea name="resumen_evento" id="resumen_evento" class="form-control" data-parsley-maxlength="255" value="{{ isset($event) ? $event->resumen_evento : '' }}" required>{{ isset($event) ? $event->resumen_evento : '' }}</textarea>
 										</div>
 									</div>
 									<div class="row">
 										<div class="col-md-12 form-group">
-											<label>Contenido</label>
+											<label>Contenido <span class="required">*</span></label>
 											<section id="event-project-editor">
 												{{-- Render component pulse-editor --}}
 												<input type="hidden" name="descripcion_evento" value="{{ (isset($event)) ? $event->descripcion_evento : '' }}" required>
@@ -153,7 +153,7 @@
 																<div class="x_panel">
 																	<div class="row">
 																		<div class="col-md-4 col-md-offset-4 col-sm-11 col-xs-9">
-																			<label>Organizadores</label>
+																			<label>Organizadores <span class="required">*</span></label>
 																			<select name="codigo_patrocinador" id="codigo_patrocinador" class="form-control choice-select-autocomplete" data-ajax--url="{{ route('patrocinador.index') }}"  data-placeholder="Seleccione..." placeholder="Seleccione..." data-param="list" style="width: 100%">
 																			</select>
 																		</div>
@@ -242,11 +242,11 @@
 	<script type="text/template" id="form-modal-tpl">
 		<div class="row">
 			<div class="col-md-6 col-sm-6 col-xs-12">
-				<label>Nombre</label>
+				<label>Nombre <span class="required">*</span></label>
 				<input type="text" name="nombre_patrocinador" id="nombre_patrocinador" class="form-control" required>
 			</div>
 			<div class="col-md-6 col-sm-6 col-xs-12">
-				<label>Imagen</label>
+				<label>Imagen <span class="required">*</span></label>
 				<input type="text" name="imagen_patrocinador" id="imagen_patrocinador" class="form-control" required>
 			</div>
 		</div>

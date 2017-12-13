@@ -278,9 +278,11 @@ ul.msg_list li {
 }
 
 .modal-open {
-	span.select2-container {
-		z-index: 10010;
-	}
+  .modal {
+    span.select2-container {
+      z-index: 10010;
+    }
+  }
 }
 
 .select2-selection {

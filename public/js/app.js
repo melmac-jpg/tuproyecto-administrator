@@ -9735,9 +9735,7 @@ app || (app = {});
 
                             // navigate to route
                             app.AppRouter.navigate(
-                                Route.route('curso.index', _.omit(newDataFilter, function (value, key) {
-                                    return key === 'codigo_estado' && value == window._tp.getState['active'];
-                                })),
+                                Route.route('curso.index'),
                                 {trigger: false, replace: true}
                             );
                             _this.getData(newDataFilter, true);
@@ -13473,7 +13471,8 @@ app || (app = {});
         el: '#events-content',
         events: {
             'submit #form-event': 'addEvent',
-            'click .round-button': 'onAddOrganizer'
+            'click .round-button': 'onAddOrganizer',
+            'apply.daterangepicker #fecha_evento': 'onDate'
         },
         parameters: {
             //
@@ -13627,6 +13626,21 @@ app || (app = {});
             });
 
             this.modalChannelCategory.render();
+        },
+
+        onDate: function (e) {
+            e.preventDefault();
+
+            var initDate = $(e.target).val();
+
+            $('#fecha_fin_evento').daterangepicker({
+                startDate: initDate,
+                minDate: initDate,
+                singleDatePicker: true,
+                locale: {
+                    format: 'YYYY-MM-DD'
+                }
+            });
         }
     });
 })(jQuery, this, this.document);
@@ -13704,7 +13718,7 @@ app || (app = {});
                 },
                 columns: [
                     { data: 'nombre_evento',    name: 'nombre_evento'  },
-                    { data: 'fecha_evento',     name: 'fecha_evento'   }
+                    { data: 'codigo_estado',    name: 'codigo_estado'  }
                 ],
                 order: [
                     [ 0, 'asc' ]
@@ -13752,8 +13766,8 @@ app || (app = {});
         clear: function(e) {
             e.preventDefault();
 
+            this.$searchState.val('');
             this.$searchNombre.val('');
-            // this.$searchState.val('');
 
             this.eventListSearchTable.ajax.reload();
         },
@@ -14665,6 +14679,7 @@ app || (app = {});
             // Initialize attributes
             this.$formListSearchTable   = this.$('#form-list-search-table');
             this.$searchNombre          = this.$('#nombre_encuesta');
+            this.$searchNombre          = this.$('#nombre_encuesta');
             this.$searchState           = this.$('#codigo_estado');
             this.$formFilters           = this.$('#form-filter');
 
@@ -14688,6 +14703,7 @@ app || (app = {});
                 ajax: {
                     url: window.Misc.urlFull( Route.route('formulario.index') ),
                     data: function( data ) {
+                        data.nombre_encuesta   = _this.$searchNombre.val();
                         data.nombre_encuesta   = _this.$searchNombre.val();
                         data.codigo_estado  = _this.$searchState.val();
                     },
@@ -14744,6 +14760,7 @@ app || (app = {});
         clear: function(e) {
             e.preventDefault();
 
+            this.$searchState.val('');
             this.$searchNombre.val('');
 
             this.formListSearchTable.ajax.reload();
@@ -17365,6 +17382,7 @@ app || (app = {});
             this.$searchMentorType.val('');
             this.$searchMentor.val('');
             this.$filterMentor.val('');
+            this.$searchState.val('');
             this.$searchEntrepreneur.val('');
             this.$filterEntrepreneur.val('');
 
@@ -20532,9 +20550,7 @@ app || (app = {});
 
                             // navigate to route
                             app.AppRouter.navigate(
-                                Route.route('convocatoria.index', _.omit(newDataFilter, function (value, key) {
-                                    return key === 'codigo_estado' && value == window._tp.getState['active'];
-                                })),
+                                Route.route('convocatoria.index'),
                                 {trigger: false, replace: true}
                             );
                             _this.getData(newDataFilter, true);
@@ -22979,7 +22995,7 @@ app || (app = {});
             'contenido': 'getArticleMain',
             'contenido/create': 'getArticleCreate',
             'contenido/:article/edit': 'getArticleCreate',
-            'curso(?*queryString)': 'getCourseMain',
+            'curso(/)': 'getCourseMain',
             'curso/create': 'getCourseCreate',
             'curso/:course/edit': 'getCourseEdit',
             'evaluacion(/)': 'getEvaluationMain',
@@ -23135,14 +23151,7 @@ app || (app = {});
         /**
         * get program for institution
         */
-        getProgramMain : function(queryString) {
-
-            var queries = this.parseQueryString(queryString);
-            queries.codigo_estado || (queries.codigo_estado = window._tp.getState['active']);
-
-            var parameters = {
-                dataFilter: queries
-            };
+        getProgramMain : function() {
 
             if ( this.programListView instanceof Backbone.View ){
                 this.programListView.stopListening();
@@ -23150,16 +23159,13 @@ app || (app = {});
             }
 
             this.programListView = new app.ProgramListView( {
-                collection:this.programList,
-                parameters:parameters
+                collection:this.programList
             } );
 
             this.programListView.render();
 
             // Render list program
-            this.programListView.trigger('getdata', {
-                codigo_estado: queries.codigo_estado || window._tp.getState['active']
-            });
+            this.programListView.trigger('getdata');
         },
 
         getProgramCreate: function() {
@@ -23339,13 +23345,7 @@ app || (app = {});
         /**
         * get all courses
         */
-        getCourseMain: function (queryString) {
-
-            var queries = this.parseQueryString(queryString);
-
-            var parameters = {
-                dataFilter: queries
-            };
+        getCourseMain: function () {
 
             if ( this.courseListView instanceof Backbone.View ){
                 this.courseListView.stopListening();
@@ -23353,15 +23353,12 @@ app || (app = {});
             }
 
             this.courseListView = new app.CourseListView({
-                collection:this.courseList,
-                parameters: parameters
+                collection:this.courseList
             });
             this.courseListView.render();
 
             // Render list program
-            this.courseListView.trigger('getdata', {
-                codigo_estado: queries.codigo_estado || window._tp.getState['active']
-            });
+            this.courseListView.trigger('getdata');
         },
 
         /**
