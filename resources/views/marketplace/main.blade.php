@@ -269,7 +269,7 @@
                 </div>
             </div>
         </div>
-	</script>Transacciones
+	</script>
 
 	{{-- template agreement show --}}
 	<script type="text/template" id="marketplace-agreement-show-tpl">

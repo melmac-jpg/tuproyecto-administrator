@@ -88,6 +88,31 @@ class Rol extends EntrustRole
 		return $query->get();
 	}
 
+	public static function getUsersByRole($role)
+	{
+		$query = Rol::query();
+		$query->select('usuario.codigo_usuario', 'usuario.biografia_usuario as biografia_usuario', 'imagen_usuario', 'ciudad.nombre_ciudad', DB::raw("(usuario.nombre_usuario || ' ' || persona.primer_apellido_persona || ' ' || persona.segundo_apellido_persona) as user_name"), 'nickname_usuario', 'direccion_usuario', 'profesion_usuario', 'correo_electronico', 'fecha_nacimiento_usuario', 'telefono_usuario', 'movil_usuario');
+
+		$query->join('seguridad.rol_usuario', 'rol.id', '=', 'rol_usuario.role_id');
+		$query->join('seguridad.usuario', 'rol_usuario.user_id', '=', 'usuario.codigo_usuario');
+		$query->join('core.persona','usuario.codigo_usuario','=','persona.codigo_usuario');
+		$query->join('core.ciudad','usuario.codigo_ciudad','=','ciudad.codigo_ciudad');
+
+		$query->where('id', $role);
+		$query->where('rol_usuario.codigo_institucion', session('institution')->codigo_institucion);
+
+		$query->orderBy('user_name', 'asc');
+
+		// Get total posts
+		$total_entries = $query->get()->count();
+
+		$data = $query->skip(Input::get('offset'))->take(Input::get('limit'))->get();
+		$response = new \stdClass();
+		$response->total_entries = $data->count() > 0 ? $total_entries: 0;
+		$response->items = $data;
+   		return $response;
+	}
+	
 	public static function getRolesByUser($codigo_usuario)
 	{
 		$query = Rol::query();
@@ -129,31 +154,6 @@ class Rol extends EntrustRole
 				$where->orWhereNull('permiso_rol.codigo_modulo');
 		});;
     }
-
-	public static function getUsersByRole($role)
-	{
-		$query = Rol::query();
-		$query->select('usuario.codigo_usuario', 'usuario.biografia_usuario as biografia_usuario', 'imagen_usuario', 'ciudad.nombre_ciudad', DB::raw("(usuario.nombre_usuario || ' ' || persona.primer_apellido_persona || ' ' || persona.segundo_apellido_persona) as user_name"), 'nickname_usuario', 'direccion_usuario', 'profesion_usuario', 'correo_electronico', 'fecha_nacimiento_usuario', 'telefono_usuario', 'movil_usuario');
-
-		$query->join('seguridad.rol_usuario', 'rol.id', '=', 'rol_usuario.role_id');
-		$query->join('seguridad.usuario', 'rol_usuario.user_id', '=', 'usuario.codigo_usuario');
-		$query->join('core.persona','usuario.codigo_usuario','=','persona.codigo_usuario');
-		$query->join('core.ciudad','usuario.codigo_ciudad','=','ciudad.codigo_ciudad');
-
-		$query->where('id', $role);
-		$query->where('rol_usuario.codigo_institucion', session('institution')->codigo_institucion);
-
-		$query->orderBy('user_name', 'asc');
-
-		// Get total posts
-		$total_entries = $query->get()->count();
-
-		$data = $query->skip(Input::get('offset'))->take(Input::get('limit'))->get();
-		$response = new \stdClass();
-		$response->total_entries = $data->count() > 0 ? $total_entries: 0;
-		$response->items = $data;
-   		return $response;
-	}
 
 	/**
      * Attach permission to current role.
