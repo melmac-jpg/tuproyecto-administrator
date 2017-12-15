@@ -14,6 +14,15 @@ use App\Models\Seguridad\Usuario, App\Models\Seguridad\RolUsuario, App\Models\Co
 class MentorController extends Controller
 {
     /**
+     * Instantiate a new Controller instance.
+     */
+    public function __construct()
+    {
+        $this->middleware('ability:admin|super-admin,view,mentoria/mentores');
+        $this->middleware('ability:admin|super-admin,edit,mentoria/mentores', ['only' => ['update']]);
+    }
+
+    /**
      * Display a listing of the resource.
      *
      * @return \Illuminate\Http\Response

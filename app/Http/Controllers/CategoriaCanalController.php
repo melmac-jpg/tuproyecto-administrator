@@ -13,6 +13,17 @@ use App\Http\Controllers\Controller;
 
 class CategoriaCanalController extends Controller
 {
+	/**
+     * Instantiate a new Controller instance.
+     */
+    public function __construct()
+    {
+        $this->middleware('ability:admin|super-admin,view,comunidad/categoria');
+        $this->middleware('ability:admin|super-admin,create,comunidad/categoria', ['only' => ['create', 'store']]);
+        $this->middleware('ability:admin|super-admin,edit,comunidad/categoria', ['only' => ['edit', 'update']]);
+        $this->middleware('ability:admin|super-admin,remove,comunidad/categoria', ['only' => ['destroy']]);
+    }
+
     /**
      * Display a listing of the resource.
      *

@@ -14,8 +14,8 @@ app || (app = {});
         template: _.template( ($('#course-list-tpl').html() || '') ),
         templateConfirm: _.template( ($('#confirm-course-tpl').html() || '') ),
         events: {
-            'click .danger': 'onModalConfirm',
-            'click .success': 'onModalConfirm'
+            'click .btn-active': 'onModalConfirm',
+            'click .btn-inactive': 'onModalConfirm'
         },
         parameters: {
             dataFilter: {}

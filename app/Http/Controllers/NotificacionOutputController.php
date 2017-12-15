@@ -13,6 +13,15 @@ use App\Models\Seguridad\Modulo, App\Models\Core\Muro, App\Models\Core\MuroInsti
 
 class NotificacionOutputController extends Controller
 {
+	/**
+     * Instantiate a new Controller instance.
+     */
+    public function __construct()
+    {
+        $this->middleware('ability:admin|super-admin,view,notificacion/output');
+        $this->middleware('ability:admin|super-admin,create,notificacion/output', ['only' => ['create', 'store']]);
+    }
+
     /**
      * Display a listing of the resource.
      *

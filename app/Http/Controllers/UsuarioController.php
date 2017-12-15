@@ -19,7 +19,7 @@ class UsuarioController extends Controller
      */
     public function __construct()
     {
-        $this->middleware('ability:admin|super-admin,view', ['except' => ['verifyEmail']]);
+        $this->middleware('ability:admin|super-admin,view', ['except' => ['verifyEmail', 'search']]);
         $this->middleware('ability:admin|super-admin,export,usuario', ['only' => ['exportar']]);
     }
 
@@ -194,5 +194,13 @@ class UsuarioController extends Controller
 				$sheet->rows($data);
 			});
 		})->export('xlsx');
+	}
+
+	public function search(Request $request)
+	{
+		if($request->ajax()) {
+			return Datatables::of( Usuario::getUserAll() )->make(true);
+		}
+		abort(403);
 	}
 }

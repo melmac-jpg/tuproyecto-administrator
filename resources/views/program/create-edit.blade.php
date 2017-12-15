@@ -20,8 +20,10 @@
 						</li>
 						<li role="presentation"><a href="#tab_phases" role="tab" id="profile-tab" data-toggle="tab" aria-expanded="false">Fases</a>
 						</li>
-                        <li role="channel"><a href="#tab_channels" role="tab" id="profile-tab" data-toggle="tab" aria-expanded="false">Canales</a>
-                        </li>
+						@if( Auth::user()->ability('super-admin,admin', 'view,create,remove', ['module'  => '/contenidocanal']) )
+	                        <li role="channel"><a href="#tab_channels" role="tab" id="profile-tab" data-toggle="tab" aria-expanded="false">Canales</a>
+	                        </li>
+						@endif
 					</ul>
 					@else
 					<div class="x_title">
@@ -266,11 +268,13 @@
 								</div>
 							</div>
 						</div>
-						<div role="tabpanel" class="tab-pane fade" id="tab_channels" aria-labelledby="profile-tab">
-							<div id="section-channel-content">
-								{{-- Tempalete id=multiselect-channel-content-tpl --}}
+						@if( Auth::user()->ability('super-admin,admin', 'view,create,remove', ['module'  => '/contenidocanal']) )
+							<div role="tabpanel" class="tab-pane fade" id="tab_channels" aria-labelledby="profile-tab">
+								<div id="section-channel-content">
+									{{-- Tempalete id=multiselect-channel-content-tpl --}}
+								</div>
 							</div>
-						</div>
+						@endif
 					</div>
 				</div>
 			</div>

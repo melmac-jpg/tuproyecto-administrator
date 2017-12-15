@@ -119,16 +119,27 @@
 							<p class="description-project-item text-justify ellipsis"><%- descripcion_curso %></p>
 						</div>
 						<div class="tp_btn-content-edit pull-right text-right">
-							<a href="<%= window.Misc.urlFull(Route.route('curso.edit', {curso: codigo_curso}) ) %>" title="Editar curso" class="btn btn-primary btn-xs primary">
-								<i class="glyphicon glyphicon-pencil"></i>
-							</a>
-							<% if(codigo_estado == window._tp.getState['active']) { %>
-								<a title="Inactivar curso" class="btn btn-default btn-xs success"><i class="glyphicon glyphicon-ok"></i>
-								</a>
-							<% }else{ %>
-								<a title="Activar curso" class="btn btn-default btn-xs danger"><i class="glyphicon glyphicon-remove"></i>
-								</a>
-							<% } %>
+							<div class="btn-group tp_btn-group">
+								<button type="button" class="btn btn-default dropdown-toggle" title="Opciones" data-toggle="dropdown" aria-expanded="false">
+									<i class="fa fa-ellipsis-v"></i>
+								</button>
+								<ul class="dropdown-menu dropdown-menu-right" role="menu">
+									<% if(codigo_estado == window._tp.getState['inactive']) { %>
+										<li><a href="#" class="btn-active" data-value="activar"><i class="fa fa-power-off"></i> Activar</a>
+										</li>
+									<% } %>
+
+									<% if(codigo_estado == window._tp.getState['active']) { %>
+										<li><a href="#" class="btn-inactive" data-value="inactivar"><i class="fa fa-power-off"></i> Inactivar</a>
+										</li>
+									<% } %>
+									<li class="divider"></li>
+		                        	<li>
+										<a href="<%= window.Misc.urlFull(Route.route('curso.edit', {curso: codigo_curso}) ) %>" title="Editar curso"><i class="fa fa-pencil"></i> Editar
+										</a>
+		                        	</li>
+		                      	</ul>
+		                    </div>
 							<div class="tp_article-list time text-right">
 								<%- moment(fecha_apertura_curso).format("L") %>
 							</div>

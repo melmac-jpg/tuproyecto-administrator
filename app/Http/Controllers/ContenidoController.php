@@ -13,6 +13,17 @@ use App\Models\Core\Contenido, App\Models\Core\TipoContenido, App\Models\Segurid
 
 class ContenidoController extends Controller
 {
+	/**
+     * Instantiate a new Controller instance.
+     */
+    public function __construct()
+    {
+        $this->middleware('ability:admin|super-admin,view,contenido', ['except' => ['search']]);
+        $this->middleware('ability:admin|super-admin,create,contenido', ['only' => ['create', 'store']]);
+        $this->middleware('ability:admin|super-admin,edit,contenido', ['only' => ['edit', 'update']]);
+        $this->middleware('ability:admin|super-admin,remove,contenido', ['only' => ['destroy']]);
+    }
+
     /**
      * Display a listing of the resource.
      *
@@ -227,4 +238,12 @@ class ContenidoController extends Controller
     {
         //
     }
+
+	public function search(Request $request)
+	{
+		if($request->ajax()){
+			return response()->json(Contenido::getArticlesList());
+		}
+		abort(403);
+	}
 }

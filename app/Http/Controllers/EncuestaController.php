@@ -13,6 +13,14 @@ use App\Models\Core\RespuestaEncuesta, App\Models\Core\Encuesta, App\Models\Core
 
 class EncuestaController extends Controller
 {
+	/**
+     * Instantiate a new Controller instance.
+     */
+    public function __construct()
+    {
+		//
+	}
+
     /**
      * Display a listing of the resource.
      *

@@ -13,6 +13,16 @@ use App\Models\Core\ContenidoCanal, App\Models\Core\Estado;
 
 class ContenidoCanalController extends Controller
 {
+	/**
+     * Instantiate a new Controller instance.
+     */
+    public function __construct()
+    {
+        $this->middleware('ability:admin|super-admin,view,contenidocanal');
+        $this->middleware('ability:admin|super-admin,create,contenidocanal', ['only' => ['store']]);
+        $this->middleware('ability:admin|super-admin,remove,contenidocanal', ['only' => ['destroy']]);
+    }
+
     /**
      * Display a listing of the resource.
      *

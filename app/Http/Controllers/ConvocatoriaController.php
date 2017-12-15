@@ -21,7 +21,7 @@ class ConvocatoriaController extends Controller
 	 */
 	public function __construct()
 	{
-		$this->middleware('ability:admin|super-admin,view,convocatoria');
+		$this->middleware('ability:admin|super-admin,view,convocatoria', ['except' => ['search']]);
 		$this->middleware('ability:admin|super-admin,create,convocatoria', ['only' => ['create', 'store']]);
 		$this->middleware('ability:admin|super-admin,edit,convocatoria', ['only' => ['edit', 'update']]);
 		$this->middleware('ability:admin|super-admin,remove,convocatoria', ['only' => ['destroy']]);
@@ -260,5 +260,13 @@ class ConvocatoriaController extends Controller
 	public function destroy($id)
 	{
 		//
+	}
+
+	public function search(Request $request)
+	{
+		if($request->ajax()){
+			return response()->json(Convocatoria::getDataCallsList($request->type));
+		}
+		abort(403);
 	}
 }

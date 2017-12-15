@@ -13,6 +13,17 @@ use App\Models\Core\Evento, App\Models\Core\EventoInstitucion, App\Models\Core\E
 
 class EventoController extends Controller
 {
+	/**
+     * Instantiate a new Controller instance.
+     */
+    public function __construct()
+    {
+        $this->middleware('ability:admin|super-admin,view,evento', ['except' => ['search']]);
+        $this->middleware('ability:admin|super-admin,create,evento', ['only' => ['create', 'store']]);
+        $this->middleware('ability:admin|super-admin,edit,evento', ['only' => ['edit', 'update']]);
+        $this->middleware('ability:admin|super-admin,remove,evento', ['only' => ['destroy']]);
+    }
+
     /**
      * Display a listing of the resource.
      *
@@ -194,4 +205,12 @@ class EventoController extends Controller
     {
         //
     }
+
+	public function search(Request $request)
+	{
+		if($request->ajax()){
+			return response()->json(Evento::getEventsList());
+		}
+		abort(403);
+	}
 }
