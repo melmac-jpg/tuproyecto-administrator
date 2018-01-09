@@ -203,6 +203,7 @@ var app = app || {};
             for (var selector in config){
                 $(selector).each(function(index, el) {
                     var $el = $(el);
+
                     if( $el.data('daterangepicker') === undefined ){
                         $el.daterangepicker(config[selector]);
 

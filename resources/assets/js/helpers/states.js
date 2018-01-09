@@ -267,7 +267,8 @@
             },
 
             getRole: {
-                'mentor': 7
+                'mentor': 7,
+                'seller': 14
             },
 
             messages: {

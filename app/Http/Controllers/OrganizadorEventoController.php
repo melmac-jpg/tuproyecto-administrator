@@ -13,6 +13,17 @@ use App\Models\Core\OrganizadorEvento, App\Models\Aprende\Patrocinador, App\Mode
 
 class OrganizadorEventoController extends Controller
 {
+	/**
+     * Instantiate a new Controller instance.
+     */
+    public function __construct()
+    {
+        $this->middleware('ability:admin|super-admin,view,evento');
+        $this->middleware('ability:admin|super-admin,create,evento', ['only' => ['create', 'store']]);
+        $this->middleware('ability:admin|super-admin,edit,evento', ['only' => ['edit', 'update']]);
+        $this->middleware('ability:admin|super-admin,remove,evento', ['only' => ['destroy']]);
+    }
+
     /**
      * Display a listing of the resource.
      *

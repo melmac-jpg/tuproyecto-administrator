@@ -46,6 +46,7 @@
 							<div class="col-md-4 col-sm-6 col-xs-12">
 								<label>Estado</label>
 								<select type="text" name="codigo_estado" id="codigo_estado" class="form-control">
+									<option value="">Seleccione...</option>
 									@foreach($states as $state)
 										<option value="{{ $state->codigo_estado }}">{{ ucfirst(mb_strtolower($state->nombre_estado, 'UTF-8')) }}</option>
 									@endforeach
@@ -77,7 +78,7 @@
 				</ul>
 				<div id="article-list">
 					@include('public.noresults', ['message' => 'No hay resultados.'])
-					<ul id="tp_list-content" class="list-unstyled msg_list browse-list-program">
+					<ul id="tp_list-content-article" class="list-unstyled msg_list browse-list-program">
 						{{-- Render article list --}}
 					</ul>
                 </div>
@@ -104,7 +105,7 @@
 				<div class="col-xs-4 col-lg-2">
 					<div class="image-list">
 						<a href="<%= window.Misc.urlFull( Route.route('contenido.show', {contenido: codigo_contenido }) ) %>" class="image-thumb">
-							<img src="<%- imagen_contenido %>" alt="<%- nombre_contenido %>" />
+							<img src="<%- imagen_contenido %>"  onerror="imageDefault(this, '{{ config('tuproyecto.no_image') }}')" alt="<%- nombre_contenido %>" />
 						</a>
 					</div>
 				</div>
@@ -130,27 +131,27 @@
 								<% } %>
 		                      	<ul class="dropdown-menu dropdown-menu-right" role="menu">
 									<% if(codigo_estado == window._tp.getState['review']) { %>
-										<li><a href="#" class="btn-approve" data-value="aprobar"><i class="fa fa-check"></i> Aprobar</a>
+										<li><a href="#" class="btn-approve" data-value="aprobar" data-name="<%- nombre_contenido %>"><i class="fa fa-check"></i> Aprobar</a>
 										</li>
-										<li><a href="#" class="btn-back" data-value="rechazar"><i class="fa fa-close"></i> Rechazar</a>
+										<li><a href="#" class="btn-back" data-value="rechazar" data-name="<%- nombre_contenido %>"><i class="fa fa-close"></i> Rechazar</a>
 										</li>
 									<% } %>
 
 									<% if(codigo_estado == window._tp.getState['inactive']) { %>
-										<li><a href="#" class="btn-active" data-value="activar"><i class="fa fa-power-off"></i> Activar</a>
+										<li><a href="#" class="btn-active" data-value="activar" data-name="<%- nombre_contenido %>"><i class="fa fa-power-off"></i> Activar</a>
 										</li>
 									<% } %>
 
 									<% if(codigo_estado == window._tp.getState['active']) { %>
-										<li><a href="#" class="btn-inactive" data-value="inactivar"><i class="fa fa-power-off"></i> Inactivar</a>
+										<li><a href="#" class="btn-inactive" data-value="inactivar" data-name="<%- nombre_contenido %>"><i class="fa fa-power-off"></i> Inactivar</a>
 										</li>
 									<% } %>
 									<% if(codigo_usuario == {{ Auth::user()->codigo_usuario }}) { %>
-									<li class="divider"></li>
-		                        	<li>
-										<a href="<%= window.Misc.urlFull(Route.route('contenido.edit', {contenido: codigo_contenido}) ) %>" title="Editar contenido"><i class="fa fa-pencil"></i> Editar
-										</a>
-		                        	</li>
+										<li class="divider"></li>
+			                        	<li>
+											<a href="<%= window.Misc.urlFull(Route.route('contenido.edit', {contenido: codigo_contenido}) ) %>" title="Editar contenido"><i class="fa fa-pencil"></i> Editar
+											</a>
+			                        	</li>
 									<% } %>
 		                      	</ul>
 		                    </div>
@@ -166,7 +167,7 @@
 
 	{{-- confirms messages templates --}}
 	<script type="text/template" id="confirm-content-confirm-tpl">
-		<div>¿Estás seguro de <strong><%- action %></strong> este artículo?</div>
+		<div>¿Estás seguro de <strong><%- action %></strong> el artículo <strong><%- article_name %></strong>?</div>
 	</script>
 
 @stop

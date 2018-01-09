@@ -40,6 +40,7 @@ Route::group(['middleware' => 'auth'], function()
 	| Prefix Usuarios
 	*/
 	Route::group(['prefix' => 'usuario'], function() {
+		Route::get('search', ['as' => 'usuario.search', 'uses' => 'UsuarioController@search']);
 		Route::get('exportar', ['as' => 'usuario.exportar', 'uses' => 'UsuarioController@exportar']);
 		Route::resource('rol', 'RolUsuarioController', ['only' => ['index', 'store', 'destroy']]);
 	});
@@ -75,7 +76,7 @@ Route::group(['middleware' => 'auth'], function()
 	*/
 	Route::group(['prefix' => 'mentoria'], function()
 	{
-		Route::resource('mentores', 'MentorController', ['only' => ['index', 'update']]);
+		Route::resource('mentores', 'MentorController', ['only' => ['index', 'update', 'show']]);
 		Route::resource('discusion', 'DiscusionMentoriaController', ['only' => ['index']]);
 	});
 	Route::resource('mentoria', 'AsesoriaController', ['only' => ['index', 'show']]);
@@ -85,6 +86,7 @@ Route::group(['middleware' => 'auth'], function()
 	*/
 	Route::group(['prefix' => 'convocatoria'], function()
 	{
+		Route::get('search', ['as' => 'convocatoria.search', 'uses' => 'ConvocatoriaController@search']);
 		Route::group(['prefix' => 'fase'], function()
 		{
 			Route::group(['prefix' => 'documentador'], function()
@@ -105,7 +107,7 @@ Route::group(['middleware' => 'auth'], function()
 	Route::resource('convocatoria', 'ConvocatoriaController', ['except' => ['destroy']]);
 	Route::resource('categoriaproducto', 'CategoriaProductoController', ['only' => ['index']]);
 	Route::resource('resultadoevaluacion', 'ResultadoEvaluacionController', ['only' => ['index']]);
-	Route::resource('entidad', 'EntidadController', ['only' => ['update']]);
+	Route::resource('entidad', 'EntidadController', ['only' => ['index', 'update']]);
 
 	/*
 	| Prefix evaluacion
@@ -124,6 +126,7 @@ Route::group(['middleware' => 'auth'], function()
 	*/
 	Route::group(['prefix' => 'curso'], function()
 	{
+		Route::get('search', ['as' => 'curso.search', 'uses' => 'CursoController@search']);
 		Route::group(['prefix' => 'tema'], function()
 		{
 			Route::group(['prefix' => 'contenido'], function()
@@ -139,6 +142,10 @@ Route::group(['middleware' => 'auth'], function()
 	/*
 	| Prefix blog
 	*/
+	Route::group(['prefix' => 'contenido'], function()
+	{
+		Route::get('search', ['as' => 'contenido.search', 'uses' => 'ContenidoController@search']);
+	});
 	Route::resource('contenido', 'ContenidoController', ['except' => ['destroy']]);
 
 	/*
@@ -260,6 +267,7 @@ Route::group(['middleware' => 'auth'], function()
 	| Prefix Evento
 	*/
 	Route::group(['prefix' => 'evento'], function(){
+		Route::get('search', ['as' => 'evento.search', 'uses' => 'EventoController@search']);
 		Route::resource('organizador', 'OrganizadorEventoController', ['only' => ['index', 'store', 'destroy']]);
 	});
 	Route::resource('evento', 'EventoController', ['only' => ['index', 'create', 'store', 'edit', 'update']]);

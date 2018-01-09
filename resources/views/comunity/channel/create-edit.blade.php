@@ -18,7 +18,7 @@
 					{!! Form::open(array('route' => null, 'id' => 'form-channel', 'class' =>'form-horizontal', 'data-parsley-validate'=>'')) !!}
 						<div class="row">
 							<div class="col-md-4 col-md-offset-4 col-xs-12">
-								<label>Nombre</label>
+								<label>Nombre <span class="required">*</span></label>
 								<input type="text" name="nombre_canal" id="nombre_canal" class="form-control" value="{{ isset($channel) ? $channel->nombre_canal : '' }}" required>
 							</div>
 						</div>
@@ -50,7 +50,7 @@
 						</div>
 						<div class="row">
 							<div class="col-md-4 col-md-offset-4 col-xs-12">
-								<label>Descripción</label>
+								<label>Descripción <span class="required">*</span></label>
 								<textarea name="descripcion_canal" id="descripcion_canal" class="form-control" data-parsley-maxlength="200" value="{{ isset($channel) ? $channel->descripcion_canal : '' }}" required>{{ isset($channel) ? $channel->descripcion_canal : '' }}</textarea>
 							</div>
 						</div>
@@ -174,7 +174,7 @@
 
 	{{-- Template section option channel --}}
 	<script type="text/template" id="form-modal-tpl">
-		<label>Nombre</label>
+		<label>Nombre <span class="required">*</span></label>
 		<input type="text" name="nombre_categoria_canal" id="nombre_categoria_canal" class="form-control" required>
 	</script>
 
@@ -187,7 +187,7 @@
 					<div class="col-md-4 col-sm-4 col-xs-12 form-group has-feedback">
 						<div class="control-group">
 					  		<div class="controls">
-								<label>Correo electrónico</label>
+								<label>Correo electrónico <span class="required">*</span></label>
 								<div class="input-prepend input-group">
 						  			<span class="add-on input-group-addon tp_input-group-addon" data-title="Buscador de usuarios" data-field="correo_electronico_filter_data"><i class="fa fa-search"></i></span>
 						  			<input type="email" name="correo_electronico" id="correo_electronico_filter_data" class="form-control correo_electronico_user" data-name="nombre_usuario_filter_data"/>

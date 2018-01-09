@@ -32,7 +32,7 @@ class Curso extends Model
 	public function isValid($data)
 	{
 		$rules = [
-			'nombre_curso'					=> 'required',
+			'nombre_curso'					=> 'required|max:100',
 			'descripcion_curso'				=> 'required',
 			'fecha_apertura_curso' 			=> 'required',
 			'fecha_cierre_curso' 			=> 'required',

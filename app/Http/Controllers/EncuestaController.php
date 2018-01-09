@@ -13,14 +13,24 @@ use App\Models\Core\RespuestaEncuesta, App\Models\Core\Encuesta, App\Models\Core
 
 class EncuestaController extends Controller
 {
+	/**
+     * Instantiate a new Controller instance.
+     */
+    public function __construct()
+    {
+		//
+	}
+
     /**
      * Display a listing of the resource.
      *
      * @return \Illuminate\Http\Response
      */
-    public function index()
+    public function index(Request $request)
     {
-        //
+        if($request->ajax()){
+			return response()->json( Encuesta::getSurveys() );
+		}
     }
 
     /**
@@ -52,7 +62,7 @@ class EncuestaController extends Controller
      */
     public function show(Request $request, $id)
     {
-        // 
+        //
     }
 
     /**

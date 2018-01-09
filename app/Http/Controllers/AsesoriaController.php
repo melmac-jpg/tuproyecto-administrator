@@ -11,6 +11,14 @@ use App\Models\Core\Asesoria, App\Models\Core\TemaMentoria, App\Models\Core\Esta
 
 class AsesoriaController extends Controller
 {
+	/**
+     * Instantiate a new Controller instance.
+     */
+    public function __construct()
+    {
+        $this->middleware('ability:admin|super-admin,view,mentoria');
+    }
+
     /**
      * Display a listing of the resource.
      *

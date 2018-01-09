@@ -75,6 +75,7 @@
 
 	                {{-- content --}}
 	            	<table border="0" cellspacing="0" cellpadding="0" width="{{ $table_inner_width }}";>
+						@if( isset($_to_name) )
 	            		<tr>
 	                    	<td align="{{ $table_inner_align }}" valign="top" style="{{ $bg_gray_1 }} {{ $borders }}">
 	                        	<table border="0" cellpadding="0" cellspacing="0" width="{{ $table_inner_width_content }}">
@@ -97,6 +98,7 @@
 	                        	</table>
 	                    	</td>
 	                	</tr>
+	                	@endif
 
 	                	<tr>
 	                    	<td align="{{ $table_inner_align }}" valign="top" style="{{ $bg_gray_1 }} {{ $borders }}">

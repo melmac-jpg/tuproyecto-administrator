@@ -76,9 +76,7 @@ app || (app = {});
 
                             // navigate to route
                             app.AppRouter.navigate(
-                                Route.route('curso.index', _.omit(newDataFilter, function (value, key) {
-                                    return key === 'codigo_estado' && value == window._tp.getState['active'];
-                                })),
+                                Route.route('curso.index'),
                                 {trigger: false, replace: true}
                             );
                             _this.getData(newDataFilter, true);

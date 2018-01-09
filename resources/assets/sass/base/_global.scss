@@ -278,9 +278,15 @@ ul.msg_list li {
 }
 
 .modal-open {
-	span.select2-container {
-		z-index: 10010;
-	}
+  .modal {
+    span.select2-container {
+      z-index: 10010;
+    }
+  }
+}
+
+.select2-selection {
+  min-height: 34px !important;
 }
 
 .daterangepicker.dropdown-menu {
@@ -700,5 +706,5 @@ ul.msg_list li {
 }
 
 p {
-  word-wrap: break-word;
+  word-break: break-word;
 }

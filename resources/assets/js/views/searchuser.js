@@ -13,7 +13,6 @@ app || (app = {});
 
       	el: 'body',
         template: _.template( ($('#form-users-modal-tpl').html() || '') ),
-
 		events: {
             'click .btn-search-user': 'search',
             'click .btn-clear-user': 'clear',
@@ -65,7 +64,7 @@ app || (app = {});
                 serverSide: true,
                 language: window.Misc.dataTableES(),
                 ajax: {
-                    url: window.Misc.urlFull( Route.route('usuario.index') ),
+                    url: window.Misc.urlFull( Route.route('usuario.search') ),
                     data: function( data ) {
                         data.nombre_usuario     = _this.$searchNombre.val();
                         data.nickname_usuario   = _this.$searchNickname.val();

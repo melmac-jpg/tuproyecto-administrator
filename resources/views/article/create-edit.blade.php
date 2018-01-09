@@ -16,8 +16,10 @@
 					<ul id="myTab" class="nav nav-tabs bar_tabs" role="tablist">
 						<li role="presentation" class="active"><a href="#tab_content" id="home-tab" role="tab" data-toggle="tab" aria-expanded="true">Contenido</a>
 						</li>
-						<li role="channel"><a href="#tab_channels" role="tab" id="profile-tab" data-toggle="tab" aria-expanded="false">Canales</a>
-						</li>
+						@if( Auth::user()->ability('super-admin,admin', 'view,create,remove', ['module'  => '/contenidocanal']) )
+							<li role="channel"><a href="#tab_channels" role="tab" id="profile-tab" data-toggle="tab" aria-expanded="false">Canales</a>
+							</li>
+						@endif
 					</ul>
 				@else
 					<div class="x_title">
@@ -36,7 +38,7 @@
 							{!! Form::open(array('route' => null, 'id' => 'form-article', 'class' =>'form-horizontal', 'data-parsley-validate'=>'')) !!}
 								<div class="row">
 									<div class="col-md-4 col-sm-4 col-xs-12">
-										<label>Título</label>
+										<label>Título <span class="required">*</span></label>
 										<input type="text" name="nombre_contenido" id="nombre_contenido" class="form-control" value="{{ (isset($content)) ? $content->nombre_contenido : '' }}" required>
 									</div>
 									<div class="col-md-4 col-sm-4 col-xs-12">
@@ -44,7 +46,7 @@
 										<input type="text" name="fuente_contenido" id="fuente_contenido" class="form-control" value="{{ (isset($content)) ? $content->fuente_contenido : '' }}">
 									</div>
 									<div class="col-md-4 col-sm-4 col-xs-12">
-										<label>Landing</label>
+										<label>Landing <span class="required">*</span></label>
 										<select type="text" name="landing_contenido" id="landing_contenido" class="form-control" required>
 											<option value="1" {{ (isset($content)) ? ($content->landing_contenido == 1) ? 'selected' : '' : '' }} >Si</option>
 											<option value="0" {{ (isset($content)) ? ($content->landing_contenido == 0) ? 'selected' : '' : 'selected' }} >No</option>
@@ -53,7 +55,7 @@
 								</div>
 								<div class="row">
 									<div class="col-md-4 col-sm-4 col-xs-12">
-										<label>Privacidad</label>
+										<label>Privacidad <span class="required">*</span></label>
 										<select type="text" name="privacidad_contenido" id="privacidad_contenido" class="form-control" required>
 											@foreach ($privacyContent as $value)
 												<option value="{{ $value->id }}" {{ (isset($content)) ? $content->privacidad_contenido == $value->id ? 'selected' : '' :  $value->id == $public ? 'selected' : '' }}>{{ $value->text }}
@@ -62,7 +64,7 @@
 										</select>
 									</div>
 									<div class="col-md-4 col-sm-4 col-xs-12">
-										<label>Categoría</label>
+										<label>Categoría <span class="required">*</span></label>
 										<select type="text" name="codigo_tipo_cont_institucion" id="codigo_tipo_cont_institucion" class="form-control" required>
 											<option value="">Seleccione...</option>
 												@foreach ($contentTypes as $contentType)
@@ -73,13 +75,13 @@
 								</div>
 								<div class="row">
 									<div class="col-md-12 col-xs-12">
-										<label>Resumen</label>
+										<label>Resumen <span class="required">*</span></label>
 										<textarea name="resumen_contenido" id="resumen_contenido" class="form-control" data-parsley-maxlength="200" value="{{ (isset($content)) ? $content->resumen_contenido : '' }}" required>{{ (isset($content)) ? $content->resumen_contenido : '' }}</textarea>
 									</div>
 								</div>
 								<div class="row">
 									<div class="col-md-12">
-										<label>Imágen</label>
+										<label>Imágen <span class="required">*</span></label>
 										<div class="x_panel">
 											{{-- Content crop and uploader image --}}
 											<div id="wrap-article-uploader-tocrop" class="content-area-crop-image">
@@ -114,7 +116,7 @@
 								</div>
 								<div class="row">
 									<div class="col-md-12 form-group">
-										<label>Contenido</label>
+										<label>Contenido <span class="required">*</span></label>
 										<section id="article-project-editor">
 											{{-- Render component pulse-editor --}}
 											<input type="hidden" name="texto_contenido" value="{{ (isset($content)) ? $content->texto_contenido : '' }}" required>
@@ -130,11 +132,13 @@
 							{!! Form::close() !!}
 						</div>
 					</div>
-					<div role="tabpanel" class="tab-pane fade" id="tab_channels" aria-labelledby="profile-tab">
-						<div id="section-channel-content">
-							{{-- Tempalete id=multiselect-channel-content-tpl --}}
+					@if( Auth::user()->ability('super-admin,admin', 'view,create,remove', ['module'  => '/contenidocanal']) )
+						<div role="tabpanel" class="tab-pane fade" id="tab_channels" aria-labelledby="profile-tab">
+							<div id="section-channel-content">
+								{{-- Tempalete id=multiselect-channel-content-tpl --}}
+							</div>
 						</div>
-					</div>
+					@endif
 				</div>
 			</div>
 		</div>

@@ -9,10 +9,19 @@ use App\Http\Controllers\Controller;
 
 use DB, Log, Auth;
 
-use App\Models\Seguridad\Modulo, App\Models\Core\Muro, App\Models\Core\MuroInstitucion, App\Models\Core\Estado, App\Models\Aprende\Curso, App\Models\Aprende\TipoCurso, App\Models\Aprende\OrientacionCurso, App\Models\Core\Contenido, App\Models\Core\Convocatoria, App\Models\Core\Evento;
+use App\Models\Seguridad\Modulo, App\Models\Core\Muro, App\Models\Core\MuroInstitucion, App\Models\Core\Estado, App\Models\Aprende\Curso, App\Models\Aprende\TipoCurso, App\Models\Aprende\OrientacionCurso, App\Models\Core\Contenido, App\Models\Core\Convocatoria, App\Models\Core\Evento, App\Models\Core\TipoContenido;
 
 class NotificacionOutputController extends Controller
 {
+	/**
+     * Instantiate a new Controller instance.
+     */
+    public function __construct()
+    {
+        $this->middleware('ability:admin|super-admin,view,notificacion/output');
+        $this->middleware('ability:admin|super-admin,create,notificacion/output', ['only' => ['create', 'store']]);
+    }
+
     /**
      * Display a listing of the resource.
      *
@@ -51,7 +60,7 @@ class NotificacionOutputController extends Controller
 					case Modulo::getModule('calendar'):
 
 						$event = Evento::getEvent($request->codigo_recurso_modulo);
-						$link = session('institution')->url_institucion.'/'.$event->url_evento;
+						$link = session('institution')->url_institucion.'/calendario/evento/'.$event->url_evento;
 
 						$data['texto_muro'] = trans('app.text.calendar', ['name' => $event->nombre_evento, 'link' => $link]);
 					break;
@@ -62,35 +71,40 @@ class NotificacionOutputController extends Controller
 						$type = $type_course->url_tipo_curso;
 
 						if($course->codigo_orientacion_curso == OrientacionCurso::courseOrientation('internal')){
-							$link = session('institution')->url_institucion.'/'.$type.'/'.$course->url_categoria_curso.'/'.$course->url_curso;
+							$link = session('institution')->url_institucion.'/aprende/'.$type.'/'.$course->url_categoria_curso.'/'.$course->url_curso;
+							$target = '';
 						}
 
 						if($course->codigo_orientacion_curso == OrientacionCurso::courseOrientation('external')){
 							$link = $course->url_externa_curso;
+							$target = '_blank';
 						}
 
-						$data['texto_muro'] = trans('app.text.course', ['type' => $type, 'name' => $course->nombre_curso, 'link' => $link]);
+						$data['texto_muro'] = trans('app.text.course', ['type' => $type, 'name' => $course->nombre_curso, 'link' => $link, 'target' => $target]);
 					break;
 					case Modulo::getModule('blog'):
 
 						$content = Contenido::getArticle($request->codigo_recurso_modulo);
-						$link = session('institution')->url_institucion.'/'.$content->url_contenido;
+						$contenType = TipoContenido::getType($content->codigo_tipo_cont_institucion);
+						$link = session('institution')->url_institucion.'/blog/'.$contenType->url_tipo_contenido.'/'.$content->url_contenido;
 
 						$data['texto_muro'] = trans('app.text.blog', ['name' => $content->nombre_contenido, 'link' => $link]);
 						break;
 
-						case Modulo::getModule('program'):
+					case Modulo::getModule('program'):
 
 						$program = Convocatoria::getProgramById($request->codigo_recurso_modulo);
 						if($program->tipo_convocatoria == Convocatoria::getCallType('internal')){
 							$link = session('institution')->url_institucion.'/convocatoria/'.$program->url_convocatoria;
+							$target = '';
 						}
 
 						if($program->tipo_convocatoria == Convocatoria::getCallType('external')){
 							$link = $program->url_externa_convocatoria;
+							$target = '_blank';
 						}
 
-						$data['texto_muro'] = trans('app.text.program', ['name' => $program->nombre_convocatoria, 'link' => $link]);
+						$data['texto_muro'] = trans('app.text.program', ['name' => $program->nombre_convocatoria, 'link' => $link, 'target' => $target]);
 					break;
 				}
 

@@ -21,6 +21,7 @@
 							<div class="col-md-3 col-sm-12 col-xs-12 form-group">
 								<label>Estado</label>
 								<select type="text" name="codigo_estado" id="codigo_estado" class="form-control">
+									<option value="">Seleccione...</option>
 									@foreach ($states as $state)
 										<option value="{{ $state->codigo_estado }}">{{ ucfirst(strtolower($state->nombre_estado)) }}</option>
 									@endforeach

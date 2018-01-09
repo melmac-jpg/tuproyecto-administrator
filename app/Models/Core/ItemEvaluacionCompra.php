@@ -28,15 +28,17 @@ class ItemEvaluacionCompra extends Model
     */
     public static function getItemEvalPurchaseList()
     {
-		if (Cache::has('_itemevalpurchase_list')) {
-          return Cache::get('_itemevalpurchase_list');
+        $cache = sprintf('_%s_%s', 'itemevalpurchase_list', session('institution')->codigo_institucion);
+        if (Cache::has($cache)) {
+            return Cache::get($cache);
         }
 
-        return Cache::rememberForever('_itemevalpurchase_list', function() {
+        return Cache::rememberForever($cache, function() {
             $query = ItemEvaluacionCompra::query();
+            $query->where('codigo_institucion', '=', session('institution')->codigo_institucion);
             $query->where('codigo_estado', '=', Estado::getState('active'));
             $query->orderby('nombre_item_evaluacion_compra', 'asc');
-            return $query->get();
+            return $query->get();    
         });
     }
 

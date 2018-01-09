@@ -35,6 +35,7 @@
 							<div class="col-md-4 col-sm-6 col-xs-12 form-group">
 								<label>Estado</label>
 								<select type="text" name="codigo_estado" id="codigo_estado" class="form-control">
+									<option value="">Seleccione...</option>
 									@foreach ($states as $state)
 										<option value="{{ $state->codigo_estado }}">{{ $state->nombre_estado }}</option>
 									@endforeach
@@ -56,6 +57,7 @@
 								<th class="column-title">Nick Name</th>
                                 <th class="column-title">Correo</th>
                                 <th class="column-title">Ciudad</th>
+                                <th class="column-title text-center">Promedio evaluaciones</th>
                                 <th class="column-title text-center">Acciones</th>
                             </tr>
                             </thead>
@@ -76,12 +78,12 @@
 				<i class="fa fa-ellipsis-v"></i>
 			</button>
 			<ul class="dropdown-menu dropdown-menu-right" role="menu">
-				<%  if(full.codigo_estado == window._tp.getState['inactive']) { %>
+				<%  if(full.codigo_estado == window._tp.getState['inactive'] || full.codigo_estado == window._tp.getState['review']) { %>
 					<li><a href="#" class="btn-active success" data-action="activar" data-id="<%- full.codigo_usuario %>" data-name="<%- full.nombre_usuario %>" data-state="<%- full.codigo_estado %>"><i class="fa fa-power-off"></i> Activar</a>
 					</li>
 				<% }
 
-				if(full.codigo_estado == window._tp.getState['active']) { %>
+				if(full.codigo_estado == window._tp.getState['active'] ) { %>
 					<li><a href="#" class="btn-inactive danger" data-action="inactivar" data-id="<%- full.codigo_usuario %>" data-name="<%- full.nombre_usuario %>" data-state="<%- full.codigo_estado %>"><i class="fa fa-power-off"></i> Inactivar</a>
 					</li>
 				<% } %>

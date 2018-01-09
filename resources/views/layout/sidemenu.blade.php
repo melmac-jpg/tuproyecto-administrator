@@ -96,9 +96,9 @@
 						</li>
 					</ul>
 				</li>
-				<li>
+				{{--<li>
 					<a href="{{ route('formulario.index') }}"><i class="fa fa-list-alt"></i>Formularios</a>
-				</li>
+				</li>--}}
 				<li>
 					<a href="{{ route('notificacion.output.index') }}"><i class="fa fa-bell"></i>Notificaciones</a>
 				</li>

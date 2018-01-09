@@ -71,7 +71,7 @@ app || (app = {});
                 },
                 columns: [
                     { data: 'nombre_evento',    name: 'nombre_evento'  },
-                    { data: 'fecha_evento',     name: 'fecha_evento'   }
+                    { data: 'codigo_estado',    name: 'codigo_estado'  }
                 ],
                 order: [
                     [ 0, 'asc' ]
@@ -119,8 +119,8 @@ app || (app = {});
         clear: function(e) {
             e.preventDefault();
 
+            this.$searchState.val('');
             this.$searchNombre.val('');
-            // this.$searchState.val('');
 
             this.eventListSearchTable.ajax.reload();
         },

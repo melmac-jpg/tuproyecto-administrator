@@ -103,6 +103,10 @@ app || (app = {});
         */
         ready: function () {
             // reload plugins
+            if( typeof window.initComponent.select2Trigger == 'function' ){
+                window.initComponent.select2Trigger();
+            }
+
             if( typeof window.initComponent.icheckTrigger == 'function' ){
                 window.initComponent.icheckTrigger();
             }
@@ -124,14 +128,16 @@ app || (app = {});
 
             this.programPhasesListView.render();
 
-            // Render multiselect channel content
-            this.channelContentView = new app.ChannelContentView({
-                el: this.$('#section-channel-content'),
-                parameters:{
-                    id_contenido: this.model.get('codigo_convocatoria'),
-                    tipo_contenido: window._tp.getModule['program']
-                }
-            });
+            if( this.$('#section-channel-content').length > 0 ){
+                // Render multiselect channel content
+                this.channelContentView = new app.ChannelContentView({
+                    el: this.$('#section-channel-content'),
+                    parameters:{
+                        id_contenido: this.model.get('codigo_convocatoria'),
+                        tipo_contenido: window._tp.getModule['program']
+                    }
+                });
+            }
         },
 
         /**
@@ -169,6 +175,7 @@ app || (app = {});
 
             if( param == window._tp.typeProgram['internal'] ){
                 surveyProgram.html( this.templateSurvey );
+                this.ready();
                 $('#url-external-section').remove();
             }
         },

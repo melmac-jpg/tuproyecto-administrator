@@ -27,10 +27,6 @@ class SendEmail {
 			throw new \Exception('SendEmail Can not be empty _to');
 		}
 
-		if(!isset($data['_to_name'])) {
-			throw new \Exception('SendEmail Can not be empty _to_name');
-		}
-
 		if(!isset($data['_inst'])) {
 			throw new \Exception('SendEmail Can not be empty _inst');
 		}
@@ -51,10 +47,10 @@ class SendEmail {
 		Mail::send($data['_template'], $data, function($message) use($data) {
  			$message->from(config('tuproyecto.noreply'), $data['_inst_name']);
  			$message->subject($data['_subject']);
-        	$message->to($data['_to'], $data['_to_name']);
+        	$message->to($data['_to'], isset($data['_to_name']) ? $data['_to_name'] : null);
 
             if(isset($data['to_copy'])) {
-                $message->bcc($data['to_copy'], $data['to_copy_name']);
+                $message->bcc($data['to_copy'], isset($data['to_copy_name']) ? $data['to_copy_name'] : null );
             }
 
         	if(isset($data['_attach']) && is_array($data['_attach'])) {

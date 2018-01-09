@@ -86,6 +86,7 @@ app || (app = {});
                     { data: 'nickname_usuario',     name: 'nickname_usuario'    },
                     { data: 'correo_electronico',   name: 'correo_electronico'  },
                     { data: 'ciudad',               name: 'ciudad'              },
+                    { data: 'promedio_evaluacion_mentor',   name: 'promedio_evaluacion_mentor'              },
                 ],
                 order: [
                     [ 0, 'desc' ]
@@ -95,11 +96,15 @@ app || (app = {});
                         targets: 0,
                         className: 'text-capitalize',
                         render: function ( data, type, full, row ) {
-                            return '<a href="' + window.Misc.urlFull( Route.route('usuario.show', {usuario: full.codigo_usuario})) + '" title="Ver mentor" style="color:#3FC1A5">' + full.nombre_usuario + '</a>';
+                            return '<a href="' + window.Misc.urlFull( Route.route('mentoria.mentores.show', {mentores: full.codigo_usuario})) + '" title="Ver mentor" style="color:#3FC1A5">' + full.nombre_usuario + '</a>';
                         }
                     },
                     {
                         targets: 4,
+                        className: 'text-center',
+                    },
+                    {
+                        targets: 5,
                         width: '10%',
                         orderable: false,
                         className: 'text-center',
@@ -109,6 +114,9 @@ app || (app = {});
                     }
                 ],
                 fnRowCallback: function( row, data ) {
+                    if ( data.codigo_estado == window._tp.getState['review'] ) {
+                        $(row).css( {"color":"#C9302C"} );
+                    }
                 }
             });
         },
@@ -121,8 +129,9 @@ app || (app = {});
         clear: function(e) {
             e.preventDefault();
 
-            this.$searchNombre.val('');
+            this.$searchState.val('')
             this.$searchEmail.val('');
+            this.$searchNombre.val('');
             this.$searchNickname.val('');
             this.$searchCity.select2('val', '');
 
@@ -145,10 +154,11 @@ app || (app = {});
             this.listenToOnce( this.advisoryModel, 'request', this.loadSpinner );
 
             var _this = this,
-                target = $(e.currentTarget);
+                target = $(e.currentTarget),
                 data = {
                     'role': window._tp.getRole['mentor'],
                     'codigo_usuario': target.data('id'),
+                    'codigo_estado': target.data('state'),
                     'change_state': true
                 };
 

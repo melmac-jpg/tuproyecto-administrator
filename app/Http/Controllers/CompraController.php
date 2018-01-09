@@ -150,13 +150,6 @@ class CompraController extends Controller
 		$query->leftJoin('seguridad.usuario as entity', 'producto.seg_codigo_usuario', '=', 'entity.codigo_usuario');
 		$query->leftJoin('core.entidad', 'entity.codigo_usuario', '=', 'entidad.codigo_usuario');
 
-
-		$query->leftJoin('core.producto_institucion', function($join) {
-			$join->on('producto.codigo_producto', '=', 'producto_institucion.codigo_producto')
-				->where('producto_institucion.codigo_institucion', '=', session('institution')->codigo_institucion)
-				->where('producto_institucion.codigo_estado', '=', Estado::getState('active'));
-		});
-
 		$query->leftJoin('core.categoria_producto_insti', function($join) {
 			$join->on('producto.codigo_categoria_prod_insti', '=', 'categoria_producto_insti.codigo_categoria_prod_insti')
 				->where('categoria_producto_insti.codigo_institucion', '=', session('institution')->codigo_institucion)
@@ -199,6 +192,8 @@ class CompraController extends Controller
 		if(Input::has('number_register') ){
 			$query->where('compra.codigo_compra', '=', Input::get('number_register'));
 		}
+
+		$query->where('producto.codigo_institucion', '=', session('institution')->codigo_institucion);
 
 		$transacciones = $query->get();
 

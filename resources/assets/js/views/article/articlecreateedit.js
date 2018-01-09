@@ -103,14 +103,16 @@ app || (app = {});
         * reference to views
         */
         referenceViews: function () {
-            // Render multiselect channel content
-            this.channelContentView = new app.ChannelContentView({
-                el: this.$('#section-channel-content'),
-                parameters:{
-                    id_contenido: this.model.get('codigo_contenido'),
-                    tipo_contenido: window._tp.getModule['blog']
-                }
-            });
+            if( this.$('#section-channel-content').length > 0 ){
+                // Render multiselect channel content
+                this.channelContentView = new app.ChannelContentView({
+                    el: this.$('#section-channel-content'),
+                    parameters:{
+                        id_contenido: this.model.get('codigo_contenido'),
+                        tipo_contenido: window._tp.getModule['blog']
+                    }
+                });
+            }
         },
 
         /**

@@ -18,10 +18,10 @@ app || (app = {});
             'convocatoria/:convocatoria(?*queryString)': 'getProgram',
             'convocatoria/fase/documentador/:documentador': 'getDocumenter',
             'convocatoria/fase/compromiso/:compromiso': 'getCommitment',
-            'contenido(?*queryString)': 'getArticleMain',
+            'contenido': 'getArticleMain',
             'contenido/create': 'getArticleCreate',
             'contenido/:article/edit': 'getArticleCreate',
-            'curso(?*queryString)': 'getCourseMain',
+            'curso(/)': 'getCourseMain',
             'curso/create': 'getCourseCreate',
             'curso/:course/edit': 'getCourseEdit',
             'evaluacion(/)': 'getEvaluationMain',
@@ -86,9 +86,6 @@ app || (app = {});
 
             // Program phases
             this.programPhasesList = new app.ProgramPhasesList();
-
-            // Article Resources
-            this.articleList = new app.ArticleList();
 
             // Course Resources
             this.courseList = new app.CourseList();
@@ -180,14 +177,7 @@ app || (app = {});
         /**
         * get program for institution
         */
-        getProgramMain : function(queryString) {
-
-            var queries = this.parseQueryString(queryString);
-            queries.codigo_estado || (queries.codigo_estado = window._tp.getState['active']);
-
-            var parameters = {
-                dataFilter: queries
-            };
+        getProgramMain : function() {
 
             if ( this.programListView instanceof Backbone.View ){
                 this.programListView.stopListening();
@@ -195,16 +185,13 @@ app || (app = {});
             }
 
             this.programListView = new app.ProgramListView( {
-                collection:this.programList,
-                parameters:parameters
+                collection:this.programList
             } );
 
             this.programListView.render();
 
             // Render list program
-            this.programListView.trigger('getdata', {
-                codigo_estado: queries.codigo_estado || window._tp.getState['active']
-            });
+            this.programListView.trigger('getdata');
         },
 
         getProgramCreate: function() {
@@ -335,12 +322,9 @@ app || (app = {});
         /**
         * get all articles
         */
-        getArticleMain: function (queryString) {
-            var queries = this.parseQueryString(queryString);
-
-            var parameters = {
-                dataFilter: queries
-            };
+        getArticleMain: function () {
+            // Article Resources
+            this.articleList = new app.ArticleList();
 
             if ( this.articleListView instanceof Backbone.View ){
                 this.articleListView.stopListening();
@@ -348,16 +332,13 @@ app || (app = {});
             }
 
             this.articleListView = new app.ArticleListView( {
-                collection: this.articleList,
-                parameters: parameters
+                collection: this.articleList
             } );
 
             this.articleListView.render();
 
             // Render list program
-            this.articleListView.trigger('getdata', {
-                codigo_estado: queries.codigo_estado || window._tp.getState['active']
-            });
+            this.articleListView.trigger('getdata');
         },
 
         /**
@@ -390,13 +371,7 @@ app || (app = {});
         /**
         * get all courses
         */
-        getCourseMain: function (queryString) {
-
-            var queries = this.parseQueryString(queryString);
-
-            var parameters = {
-                dataFilter: queries
-            };
+        getCourseMain: function () {
 
             if ( this.courseListView instanceof Backbone.View ){
                 this.courseListView.stopListening();
@@ -404,15 +379,12 @@ app || (app = {});
             }
 
             this.courseListView = new app.CourseListView({
-                collection:this.courseList,
-                parameters: parameters
+                collection:this.courseList
             });
             this.courseListView.render();
 
             // Render list program
-            this.courseListView.trigger('getdata', {
-                codigo_estado: queries.codigo_estado || window._tp.getState['active']
-            });
+            this.courseListView.trigger('getdata');
         },
 
         /**

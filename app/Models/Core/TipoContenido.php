@@ -40,4 +40,17 @@ class TipoContenido extends Model
             return $query->get();
         });
     }
+
+	public static function getType($codigo_tipo_cont_institucion)
+	{
+		$query = TipoContenido::query();
+		$query->join('param.tipo_contenido_insti', function($join) use($codigo_tipo_cont_institucion){
+			$join->on('tipo_contenido.codigo_tipo_contenido', '=', 'tipo_contenido_insti.codigo_tipo_contenido')
+				->where('tipo_contenido_insti.codigo_institucion', '=', session('institution')->codigo_institucion)
+				->where('tipo_contenido_insti.codigo_tipo_cont_institucion', '=', $codigo_tipo_cont_institucion)
+				->where('tipo_contenido_insti.codigo_estado', '=', Estado::getState('active'));
+		});
+
+		return $query->first();
+	}
 }

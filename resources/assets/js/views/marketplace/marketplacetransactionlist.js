@@ -13,6 +13,7 @@ app || (app = {});
 
         el: '#marketplaces-content',
         template: _.template( ($('#transactions-list-tpl').html() || '') ),
+        templateButtonsAction: _.template( ($('#buttons-action-transactions-tpl').html() || '') ),
         events: {
             'click .btn-search': 'search',
             'click .btn-clear': 'clear',
@@ -69,6 +70,8 @@ app || (app = {});
             this.$searchordenpState = this.$('#state');
             this.$searchordenpStatePurchase = this.$('#state_purchase');
             this.$searchordenNumber = this.$('#number_register');
+            this.$searchordenCity = this.$('#codigo_ciudad');
+            this.$searchordenSeller = this.$('#seg_codigo_usuario');
 
             this.$formFilters = this.$('#form-transactions-filter');
 
@@ -122,10 +125,12 @@ app || (app = {});
                 ajax: {
                     url: window.Misc.urlFull( Route.route('marketplace.transacciones.index') ),
                     data: function( data ) {
-                        data.number_register = _this.$searchordenNumber.val();
-                        data.category = _this.$searchordenpCategory.val();
-                        data.name_product = _this.$searchordenpNameProduct.val();
                         data.state = _this.$searchordenpState.val();
+                        data.codigo_ciudad = _this.$searchordenCity.val();
+                        data.category = _this.$searchordenpCategory.val();
+                        data.number_register = _this.$searchordenNumber.val();
+                        data.name_product = _this.$searchordenpNameProduct.val();
+                        data.seg_codigo_usuario = _this.$searchordenSeller.val();
                         data.state_purchase = _this.$searchordenpStatePurchase.val();
                         data.datatables = true;
                     }
@@ -184,13 +189,10 @@ app || (app = {});
                         targets: [6],
                         orderable: false,
                         width: '63px',
+                        className: 'text-center',
                         render: function ( data, type, full, row ) {
                             if(full.codigo_acuerdo_compra !== null){
-                                var rutaHtml = "";
-
-                                rutaHtml += '<a href="' + window.Misc.urlFull(Route.route('marketplace.transacciones.acuerdo.show', {'acuerdo': full.codigo_acuerdo_compra})) + '" title="Acuerdo" class="btn btn-default btn-xs"><i class="fa fa-file-text-o"></i></a>';
-
-                                return rutaHtml += '<a href="' + window.Misc.urlFull(Route.route('marketplace.transacciones.evaluacion.show', {'evaluacion': full.codigo_compra})) + '" title="Evaluación" class="btn btn-default btn-xs"><i class="fa fa-file-text"></i></a>';
+                                return _this.templateButtonsAction( {full: full} );
                             }else{
                                 return '';
                             }
@@ -234,11 +236,13 @@ app || (app = {});
         clear: function(e) {
             e.preventDefault();
 
-            this.$searchordenpCategory.val('');
-            this.$searchordenpNameProduct.val('');
             this.$searchordenpState.val('');
             this.$searchordenNumber.val('');
+            this.$searchordenpCategory.val('');
+            this.$searchordenpNameProduct.val('');
             this.$searchordenpStatePurchase.val('');
+            this.$searchordenCity.select2('val', '');
+            this.$searchordenSeller.select2('val', '');
 
             this.productsSearchTable.ajax.reload();
         },

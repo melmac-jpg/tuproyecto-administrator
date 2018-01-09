@@ -14,7 +14,8 @@ app || (app = {});
         templateUrlExternal: _.template( ($('#url-external-course-tpl').html() || '') ),
         events: {
             'submit #form-course': 'addCourse',
-            'change #codigo_orientacion_curso': 'onFields'
+            'change #codigo_orientacion_curso': 'onFields',
+            'apply.daterangepicker #fecha_apertura_curso': 'onDate'
         },
         parameters: {
             codigo_curso: null
@@ -91,6 +92,7 @@ app || (app = {});
         afterRender: function () {
             // render uploader and cropper of image
             this.setImgUploaderCrop();
+            this.ready();
         },
 
         /**
@@ -98,6 +100,10 @@ app || (app = {});
         */
         ready: function () {
             var _this = this;
+
+            if( typeof window.initComponent.datepickerTrigger == 'function' ){
+                window.initComponent.datepickerTrigger();
+            }
 
             // input mask
             this.$(":input").inputmask();
@@ -116,14 +122,16 @@ app || (app = {});
 
             this.courseThemeView.render();
 
-            // Render multiselect channel content
-            this.channelContentView = new app.ChannelContentView({
-                el: this.$('#section-channel-content'),
-                parameters:{
-                    id_contenido: this.model.get('codigo_curso'),
-                    tipo_contenido: window._tp.getModule['course']
-                }
-            });
+            if( this.$('#section-channel-content').length > 0 ){
+                // Render multiselect channel content
+                this.channelContentView = new app.ChannelContentView({
+                    el: this.$('#section-channel-content'),
+                    parameters:{
+                        id_contenido: this.model.get('codigo_curso'),
+                        tipo_contenido: window._tp.getModule['course']
+                    }
+                });
+            }
         },
 
         // Event change field
@@ -144,13 +152,6 @@ app || (app = {});
                 $('#url-external-section').remove();
             }
         },
-
-        /**
-		* render main image
-		*/
-		renderMainImage: function (model, value, opts) {
-			this.ready();
-		},
 
         /**
         * Load spinner on the request
@@ -226,7 +227,7 @@ app || (app = {});
 		* set image uploader crop
 		*/
 		setImgUploaderCrop: function () {
-console.log();
+
 			var _this = this;
 
 			this.$wrapperImgToCrop.imageUploaderCrop({
@@ -378,7 +379,22 @@ console.log();
 					return promise;
 				}
 			});
-		}
+		},
+
+        onDate: function (e) {
+            e.preventDefault();
+
+            var initDate = $(e.target).val();
+
+            $('#fecha_cierre_curso').daterangepicker({
+                startDate: initDate,
+                minDate: initDate,
+                singleDatePicker: true,
+                locale: {
+                    format: 'YYYY-MM-DD'
+                }
+            });
+        }
    });
 
 })(jQuery, this, this.document);

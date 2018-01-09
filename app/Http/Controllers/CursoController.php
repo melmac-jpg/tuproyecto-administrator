@@ -18,7 +18,7 @@ class CursoController extends Controller
      */
     public function __construct()
     {
-        $this->middleware('ability:admin|super-admin,view,curso');
+        $this->middleware('ability:admin|super-admin,view,curso', ['except' => ['search']]);
         $this->middleware('ability:admin|super-admin,create,curso', ['only' => ['create', 'store']]);
         $this->middleware('ability:admin|super-admin,edit,curso', ['only' => ['edit', 'update']]);
         $this->middleware('ability:admin|super-admin,remove,curso', ['only' => ['destroy']]);
@@ -225,4 +225,12 @@ class CursoController extends Controller
     {
         //
     }
+
+	public function search(Request $request)
+	{
+		if($request->ajax()){
+			return response()->json(Curso::getCoursesList());
+		}
+		abort(403);
+	}
 }

@@ -12,6 +12,17 @@ use App\Http\Controllers\Controller;
 
 class CanalController extends Controller
 {
+	/**
+     * Instantiate a new Controller instance.
+     */
+    public function __construct()
+    {
+        $this->middleware('ability:admin|super-admin,view,comunidad/canal');
+        $this->middleware('ability:admin|super-admin,create,comunidad/canal', ['only' => ['create', 'store']]);
+        $this->middleware('ability:admin|super-admin,edit,comunidad/canal', ['only' => ['edit', 'update']]);
+        $this->middleware('ability:admin|super-admin,remove,comunidad/canal', ['only' => ['destroy']]);
+    }
+
     /**
      * Display a listing of the resource.
      *
