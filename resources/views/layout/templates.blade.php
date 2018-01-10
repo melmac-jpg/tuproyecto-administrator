@@ -102,7 +102,7 @@
                 </span>
                 <span>
                     <span><strong><%- nombre_usuario %></strong></span>
-                    <span class="time"><%- window.moment([fecha_discusion].join(' '), "YYYY-MM-DD HH:mm:ss").format("MMMM DD YYYY, h:mm:ss a") %></span>
+                    <span class="time tp_time-discussion"><%- window.moment([fecha_discusion].join(' '), "YYYY-MM-DD HH:mm:ss").format("MMMM DD YYYY, h:mm:ss a") %></span>
                 </span>
                 <span class="message">
                     <%= texto_discucion %>
@@ -158,7 +158,7 @@
         <li>
             <a>
                 <span class="image">
-                    <img src="<%- imagen_usuario  %>" alt="img" />
+                    <img src="<%- imagen_usuario %>" alt="img" />
                 </span>
                 <span>
                     <span><strong><%- nombre_usuario %></strong></span>
