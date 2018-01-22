@@ -912,10 +912,10 @@
 
 	{{-- template agreement adviser --}}
 	<script type="text/template" id="item-agreement-sale-adviser-tpl">
-		<% typeof(codigo_usuario_acuerdo) !== "undefined" || (codigo_usuario_acuerdo = this.model.cid);  %>
+		<% typeof(codigo_grupo_usuario) !== "undefined" || (codigo_grupo_usuario = this.model.cid);  %>
 		<td>
-			<div id="user-nombre-container-<%- codigo_usuario_acuerdo %>" class="editable-item">
-				<div class="field-for-edit edit-field" data-edit-template="form-text" data-edit-renderto="#user-nombre-container-<%- codigo_usuario_acuerdo %> .field-editing" data-edit-attr="nombre_usuario_acuerdo" >
+			<div id="user-nombre-container-<%- codigo_grupo_usuario %>" class="editable-item">
+				<div class="field-for-edit edit-field" data-edit-template="form-text" data-edit-renderto="#user-nombre-container-<%- codigo_grupo_usuario %> .field-editing" data-edit-attr="nombre_usuario_acuerdo" >
 					<p class="text-agreement-user prepared-to-edit"><%- nombre_usuario_acuerdo %></p>
 				</div>
 				<div class="field-editing">
@@ -924,8 +924,8 @@
 			</div>
 		</td>
 		<td class="text-center">
-			<div id="user-cargo-container-<%- codigo_usuario_acuerdo %>" class="editable-item">
-				<div class="field-for-edit edit-field" data-edit-template="form-text" data-edit-renderto="#user-cargo-container-<%- codigo_usuario_acuerdo %> .field-editing" data-edit-attr="cargo_usuario_acuerdo" >
+			<div id="user-cargo-container-<%- codigo_grupo_usuario %>" class="editable-item">
+				<div class="field-for-edit edit-field" data-edit-template="form-text" data-edit-renderto="#user-cargo-container-<%- codigo_grupo_usuario %> .field-editing" data-edit-attr="cargo_usuario_acuerdo" >
 					<p class="text-agreement-user prepared-to-edit"><%- cargo_usuario_acuerdo %></p>
 				</div>
 				<div class="field-editing">
@@ -934,8 +934,8 @@
 			</div>
 		</td>
 		<td class="text-center">
-			<div id="user-correo-container-<%- codigo_usuario_acuerdo %>" class="editable-item">
-				<div class="field-for-edit edit-field" data-edit-template="form-text" data-edit-renderto="#user-correo-container-<%- codigo_usuario_acuerdo %> .field-editing" data-edit-attr="correo_usuario_acuerdo" >
+			<div id="user-correo-container-<%- codigo_grupo_usuario %>" class="editable-item">
+				<div class="field-for-edit edit-field" data-edit-template="form-text" data-edit-renderto="#user-correo-container-<%- codigo_grupo_usuario %> .field-editing" data-edit-attr="correo_usuario_acuerdo" >
 					<p class="text-agreement-user prepared-to-edit"><%- correo_usuario_acuerdo %></p>
 				</div>
 				<div class="field-editing">
