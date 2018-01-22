@@ -490,16 +490,7 @@
 
 				<div class="form-group">
 					<div class="row">
-			            <div class="col-md-2 col-md-offset-4">
-			                <% if( codigo_estado == window._tp.getStateAgreement['confirm']) {  %>
-			                        <button type="button" class="btn btn-block btn-success data-filter btn-change"> Confirmar</button>
-			                <% } %>
-			            </div>
-			            <% if( codigo_estado == window._tp.getStateAgreement['confirm']) {  %>
-			                <div class="col-md-2">
-			            <% }else { %>
-			                <div class="col-md-2 col-md-offset-5">
-			            <% } %>
+			            <div class="col-md-2 col-md-offset-5">
 			                <a href="<%- window.Misc.urlFull(Route.route('transacciones.acuerdo.exportar', {'acuerdo': codigo_acuerdo_compra })) %>" class="btn btn-block btn-primary" target="_blank" ><i class="fa fa-download"></i> Generar PDF</a>
 			            </div>
 		            </div>
@@ -805,7 +796,7 @@
 		<a href="<%- window.Misc.urlFull(Route.route('marketplace.transacciones.index')) %>" class="btn btn-default">Volver atrás</a>
 		<a href="#" formnovalidate class="btn btn-success" id="enviar-revision">Devolver a revisión</a>
 		<% if( codigo_estado == window._tp.getStateAgreement['confirm']) {  %>
-			<a href="#" formnovalidate class="btn btn-primary" id="confirmar">Aceptar</a>
+			<a href="#" formnovalidate class="btn btn-primary" id="confirmar">Confirmar</a>
 		<% } %>
 	</script>
 
