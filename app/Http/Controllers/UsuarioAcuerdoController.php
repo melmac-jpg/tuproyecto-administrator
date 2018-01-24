@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 use App\Http\Requests;
 use DB, Log, TuProyecto;
 use App\Http\Controllers\Controller;
-use App\Models\Core\UsuarioAcuerdo, App\Models\Core\AcuerdoCompra, App\Models\Core\Estado;
+use App\Models\Core\UsuarioAcuerdo, App\Models\Core\AcuerdoCompra, App\Models\Core\Estado, App\Models\Core\GrupoUsuario;
 
 class UsuarioAcuerdoController extends Controller
 {
@@ -64,25 +64,39 @@ class UsuarioAcuerdoController extends Controller
 				return response()->json(['success' => false, 'errors' => 'El código del acuerdo compra no se encuentra.']);
 			}
 
+			$userAgreement = UsuarioAcuerdo::where('codigo_grupo_usuario', $request->codigo_grupo_usuario)->where('codigo_acuerdo_compra', $purchaseAgreement->codigo_acuerdo_compra)->first();
+			if($userAgreement instanceof UsuarioAcuerdo){
+				if($userAgreement->codigo_estado == Estado::getState('active')){
+					return response()->json(['success' => false, 'errors' => 'El asesor ya se encuentra asignado, verifique.', 'codigo_usuario_acuerdo' => $userAgreement->codigo_usuario_acuerdo]);
+				}
+			}else{
+				$userAgreement = new UsuarioAcuerdo();
+			}
+
 			DB::beginTransaction();
             try {
 				// Insert User Agreement
-				$userAgreement = new UsuarioAcuerdo();
-				$userAgreement->fill($data);
 				$userAgreement->codigo_acuerdo_compra = $purchaseAgreement->codigo_acuerdo_compra;
 				$userAgreement->codigo_estado = Estado::getState('active');
+				$userAgreement->codigo_grupo_usuario = $request->codigo_grupo_usuario;
 				$userAgreement->save();
 
 				// update state agreement
 				$purchaseAgreement->codigo_estado = Estado::getState('correction');
 				$purchaseAgreement->save();
 
+				$response = GrupoUsuario::buildUserWorkTeam( GrupoUsuario::getUserWorkTeam($request->codigo_grupo_usuario) );
+				$response->codigo_usuario_acuerdo = $userAgreement->codigo_usuario_acuerdo;
+				$response->success = true;
+				$response->message = 'Asesor asignado correctamente.';
+				$response->codigo_estado_acuerdo = $purchaseAgreement->codigo_estado;
+
                 // Commit Transaction
                 DB::commit();
-                return response()->json(['success' => true, 'message' => 'Se ha creado satisfactoriamente el asesor', 'codigo_estado_acuerdo' => $purchaseAgreement->codigo_estado]);
+                return response()->json($response);
             }catch(\Exception $e){
                 DB::rollback();
-                Log::error(sprintf('%s:%s', 'Nueva actividad acuerdo', $e->getMessage()));
+                Log::error(sprintf('%s:%s', 'UsuarioAcuerdoController:store', $e->getMessage()));
 				return response()->json(['success' => false, 'errors' => trans('app.exception')]);
             }
         }
@@ -120,47 +134,7 @@ class UsuarioAcuerdoController extends Controller
      */
     public function update(Request $request, $id)
     {
-		if($request->ajax()){
-			$data = $request->all();
-
-			if(!$request->has('codigo_acuerdo_compra') || !is_numeric($request->codigo_acuerdo_compra)) {
-				return response()->json(['success' => false, 'errors' => 'El código de acuerdo compra no es un número.']);
-			}
-
-			$purchaseAgreement = AcuerdoCompra::find($request->codigo_acuerdo_compra);
-			if(!$purchaseAgreement instanceof AcuerdoCompra) {
-				return response()->json(['success' => false, 'errors' => 'El código del acuerdo compra no se encuentra en el sistema ']);
-			}
-
-			$usuarioacuerdo = UsuarioAcuerdo::find($id);
-			if(!$usuarioacuerdo instanceof UsuarioAcuerdo){
-				return response()->json(['success' => false, 'errors' => 'El código del acuerdo compra no se encuentra en el sistema ']);
-			}
-
-			if ($usuarioacuerdo->isValid($data)) {
-				DB::beginTransaction();
-	            try {
-					$usuarioacuerdo->fill($data);
-					$usuarioacuerdo->save();
-
-					// State agreement
-					$purchaseAgreement->codigo_estado = Estado::getState('correction');
-					$purchaseAgreement->save();
-
-					// Commit Transaction
-					DB::commit();
-					return response()->json(['success' => true, 'message' => 'Usuario editado correctamente.', 'codigo_estado_acuerdo' => $purchaseAgreement->codigo_estado]);
-
-				}catch(\Exception $e){
-					DB::rollback();
-					Log::error(sprintf('%s:%s', 'Edición cambio de usuario acuerdo', $e->getMessage()));
-					return response()->json(['success' => false, 'errors' => 'Ocurrio un error al momento de editar el usuario']);
-				}
-			}
-			return response()->json(['success' => false, 'errors' => $usuarioacuerdo->errors]);
-		}
-		abort(404);
-
+		//
     }
 
     /**
@@ -172,7 +146,7 @@ class UsuarioAcuerdoController extends Controller
      */
     public function destroy(Request $request, $id)
     {
-		$usuarioacuerdo = UsuarioAcuerdo::find($id);
+		$usuarioacuerdo = UsuarioAcuerdo::where('codigo_usuario_acuerdo', $id)->where('codigo_estado', Estado::getState('active'))->first();
 		if(!$usuarioacuerdo instanceof UsuarioAcuerdo){
 			return response()->json(['success' => false, 'errors' => 'El código del asesor no se encuentra.']);
 		}
@@ -198,7 +172,7 @@ class UsuarioAcuerdoController extends Controller
 
 		}catch(\Exception $e){
 			DB::rollback();
-			Log::error(sprintf('%s:%s', 'Edición cambio de actividad acuerdo', $e->getMessage()));
+			Log::error(sprintf('%s:%s', 'UsuarioAcuerdo:destroy', $e->getMessage()));
 			return response()->json(['success' => false, 'errors' => trans('app.exception')]);
 		}
     }

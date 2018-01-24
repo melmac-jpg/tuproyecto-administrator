@@ -385,7 +385,7 @@ app || (app = {});
         onAddAdviser: function (e) {
             e.preventDefault();
 
-            var data = _.pick(window.Misc.formToJson(this.$formCreate), 'nombre_usuario_acuerdo', 'cargo_usuario_acuerdo', 'correo_usuario_acuerdo');
+            var data = window.Misc.formToJson(this.$formCreate);
             data.codigo_acuerdo_compra = this.model.get('codigo_acuerdo_compra');
 
             // validate fieldset inputs
@@ -414,9 +414,6 @@ app || (app = {});
                     _.extend( this.configAlert, config );
 
                     if(resp.success) {
-                        // reset fieldset inputs
-                        this.resetFields( this.$formCreate.find('[name="fields_agreement_advisors"]') );
-
                         // Render actions buttons
                         this.model.set('codigo_estado', resp.codigo_estado_acuerdo, {silent: true});
                         this.renderActionsBtn();

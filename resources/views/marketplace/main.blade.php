@@ -664,17 +664,10 @@
 									<div class="col-md-12 col-sm-2 col-xs-12">
 										<h2>Equipo de trabajo del asesor</h2>
 										<div class="row">
-											<div class="col-md-4">
-												<label for="nombre_usuario_acuerdo">Nombre :</label>
-												<input type="text" name="nombre_usuario_acuerdo" id="nombre_usuario_acuerdo" class="form-control" data-parsley-group="fields_agreement_advisors" required>
-											</div>
-											<div class="col-md-4">
-												<label for="cargo_usuario_acuerdo">Cargo :</label>
-												<input type="text" name="cargo_usuario_acuerdo" id="cargo_usuario_acuerdo" class="form-control"  data-parsley-group="fields_agreement_advisors" required>
-											</div>
-											<div class="col-md-4">
-												<label for="correo_usuario_acuerdo">Correo electrónico :</label>
-												<input type="email" name="correo_usuario_acuerdo" id="correo_usuario_acuerdo" class="form-control" data-parsley-trigger="change" data-parsley-group="fields_agreement_advisors" required>
+											<div class="col-md-8 col-md-offset-2 col-sm-12 col-xs-12 form-group">
+												<label>Integrantes:</label>
+												<select name="codigo_grupo_usuario" id="codigo_grupo_usuario" class="form-control choice-select-autocomplete" data-ajax--url="<%= window.Misc.urlFull( Route.route('usuario.equipo.index', {codigo_usuario: codigo_usuario_entidad}) ) %>" data-placeholder="Seleccione..." placeholder="Seleccione..." style="width: 100%" data-parsley-group="fields_agreement_advisors" required>
+												</select>
 											</div>
 										</div>
 										<br>
@@ -903,36 +896,14 @@
 
 	{{-- template agreement adviser --}}
 	<script type="text/template" id="item-agreement-sale-adviser-tpl">
-		<% typeof(codigo_grupo_usuario) !== "undefined" || (codigo_grupo_usuario = this.model.cid);  %>
 		<td>
-			<div id="user-nombre-container-<%- codigo_grupo_usuario %>" class="editable-item">
-				<div class="field-for-edit edit-field" data-edit-template="form-text" data-edit-renderto="#user-nombre-container-<%- codigo_grupo_usuario %> .field-editing" data-edit-attr="nombre_usuario_acuerdo" >
-					<p class="text-agreement-user prepared-to-edit"><%- nombre_usuario_acuerdo %></p>
-				</div>
-				<div class="field-editing">
-					{{-- Render template edit form--}}
-				</div>
-			</div>
+			<%- nombre_usuario_acuerdo %>
 		</td>
 		<td class="text-center">
-			<div id="user-cargo-container-<%- codigo_grupo_usuario %>" class="editable-item">
-				<div class="field-for-edit edit-field" data-edit-template="form-text" data-edit-renderto="#user-cargo-container-<%- codigo_grupo_usuario %> .field-editing" data-edit-attr="cargo_usuario_acuerdo" >
-					<p class="text-agreement-user prepared-to-edit"><%- cargo_usuario_acuerdo %></p>
-				</div>
-				<div class="field-editing">
-					{{-- Render template edit form--}}
-				</div>
-			</div>
+			<%- cargo_usuario_acuerdo %>
 		</td>
 		<td class="text-center">
-			<div id="user-correo-container-<%- codigo_grupo_usuario %>" class="editable-item">
-				<div class="field-for-edit edit-field" data-edit-template="form-text" data-edit-renderto="#user-correo-container-<%- codigo_grupo_usuario %> .field-editing" data-edit-attr="correo_usuario_acuerdo" >
-					<p class="text-agreement-user prepared-to-edit"><%- correo_usuario_acuerdo %></p>
-				</div>
-				<div class="field-editing">
-					{{-- Render template edit form--}}
-				</div>
-			</div>
+			<%- correo_usuario_acuerdo %>
 		</td>
 		<td class="text-center">
 			<a href="#" title="Quitar elemento" class="btn btn-danger remove-item-agreement close-hover-circle"><i class="fa fa-trash"></i></a>

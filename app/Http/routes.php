@@ -43,6 +43,7 @@ Route::group(['middleware' => 'auth'], function()
 		Route::get('search', ['as' => 'usuario.search', 'uses' => 'UsuarioController@search']);
 		Route::get('exportar', ['as' => 'usuario.exportar', 'uses' => 'UsuarioController@exportar']);
 		Route::resource('rol', 'RolUsuarioController', ['only' => ['index', 'store', 'destroy']]);
+		Route::resource('equipo', 'GrupoUsuarioController', ['only' => ['index', 'show']]);
 	});
 
 	Route::resource('usuario', 'UsuarioController', ['only' => ['index','show']]);
@@ -186,7 +187,7 @@ Route::group(['middleware' => 'auth'], function()
 				Route::get('exportar/{acuerdo}', ['as' => 'transacciones.acuerdo.exportar', 'uses' => 'AcuerdoCompraController@exportar']);
 				Route::resource('actividad', 'ActividadAcuerdoController', ['only' => ['index', 'store', 'update', 'destroy']]);
 				Route::resource('entregable', 'EntregableAcuerdoController', ['only' => ['index', 'store', 'update', 'destroy']]);
-				Route::resource('usuario', 'UsuarioAcuerdoController', ['only' => ['index', 'store', 'update', 'destroy']]);
+				Route::resource('usuario', 'UsuarioAcuerdoController', ['only' => ['index', 'store', 'destroy']]);
 				Route::resource('empresario', 'UsuarioEmpresarioController', ['only' => ['index', 'store', 'update', 'destroy']]);
 			});
 

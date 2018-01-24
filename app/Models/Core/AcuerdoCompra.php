@@ -45,7 +45,8 @@ class AcuerdoCompra extends Model
 			DB::raw("(SELECT pgencu.texto_respuesta_encuesta FROM core.respuesta_encuesta as pgencu
 				WHERE pgencu.codigo_pregunta_encuesta = 1928 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as direccion_empresario"),
 			DB::raw("(SELECT nombre_ciudad FROM core.respuesta_encuesta as pgencu JOIN core.ciudad ON codigo_ciudad = pgencu.texto_respuesta_encuesta::integer WHERE pgencu.codigo_pregunta_encuesta = 1927 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as ciudad_residencia_empresario"),
-			DB::raw("( SELECT ceil( ABS( ( extract(EPOCH FROM MAX(fecha_final_actividad_acuerdo)::date ) - extract(EPOCH FROM MIN(fecha_inicial_actividad_acuerdo)::date) ) )/30.43/24/3600) FROM core.actividad_acuerdo WHERE actividad_acuerdo.codigo_acuerdo_compra = acuerdo_compra.codigo_acuerdo_compra ) AS plazo")
+			DB::raw("( SELECT ceil( ABS( ( extract(EPOCH FROM MAX(fecha_final_actividad_acuerdo)::date ) - extract(EPOCH FROM MIN(fecha_inicial_actividad_acuerdo)::date) ) )/30.43/24/3600) FROM core.actividad_acuerdo WHERE actividad_acuerdo.codigo_acuerdo_compra = acuerdo_compra.codigo_acuerdo_compra ) AS plazo"),
+			'eseller.codigo_usuario as codigo_usuario_entidad'
 		);
 		$query->join('core.compra', 'acuerdo_compra.codigo_compra', '=', 'compra.codigo_compra');
 		$query->join('core.consumo_voucher', 'compra.codigo_compra', '=', 'consumo_voucher.codigo_compra');
@@ -139,11 +140,12 @@ class AcuerdoCompra extends Model
 		$object->nit_comprador = $agreement->nit_comprador;
 		$object->comprador = $agreement->comprador;
 		$object->assignment = $agreement->assignment ? $agreement->assignment : (Auth::user()->hasRole(['admin','super-admin','administrador-marketplace']));
+		$object->codigo_usuario_entidad = TuProyecto::encryptSrcParams([$agreement->codigo_usuario_entidad]);
 
 		// Get activitys agreement
 		$object->actividad_acuerdo = $agreement->activityAgreement()->where('codigo_estado', '=', Estado::getState('active'))->get();
 		// Get users agreement
-		$object->asesor_acuerdo = $agreement->userAgreement()->where('codigo_estado', '=', Estado::getState('active'))->get();
+		$object->asesor_acuerdo = $agreement->userTeamAgreement();
 		// Get deliverables agreement
 		$object->entregable_acuerdo = EntregableAcuerdo::getDeliverableAttachment($agreement->codigo_acuerdo_compra);
 		// Get request agreement
@@ -152,6 +154,22 @@ class AcuerdoCompra extends Model
 		$object->empresario_acuerdo = $agreement->userBusinessman()->where('codigo_estado', '=', Estado::getState('active'))->get();
 		return $object;
    	}
+
+	public function userTeamAgreement()
+	{
+		$query = UsuarioAcuerdo::query();
+		$query->select('usuario_acuerdo.codigo_usuario_acuerdo', 'grupo_usuario.codigo_grupo_usuario', 'correo_electronico as correo_usuario_acuerdo', 'nombre_rol_usuario_grupo as cargo_usuario_acuerdo',
+			DB::raw("(nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '')) as nombre_usuario_acuerdo"));
+		$query->join('core.grupo_usuario', 'usuario_acuerdo.codigo_grupo_usuario', '=', 'grupo_usuario.codigo_grupo_usuario');
+		$query->join('seguridad.usuario', 'grupo_usuario.seg_codigo_usuario', '=', 'usuario.codigo_usuario');
+		$query->leftjoin('core.persona', 'usuario.codigo_usuario', '=', 'persona.codigo_usuario');
+		$query->leftjoin('core.rol_usuario_grupo_insti', 'grupo_usuario.codigo_rol_usuario_grupo_insti', '=', 'rol_usuario_grupo_insti.codigo_rol_usuario_grupo_insti');
+		$query->leftjoin('core.rol_usuario_grupo', 'rol_usuario_grupo_insti.codigo_rol_usuario_grupo', '=', 'rol_usuario_grupo.codigo_rol_usuario_grupo');
+
+		$query->where('usuario_acuerdo.codigo_acuerdo_compra', $this->codigo_acuerdo_compra);
+		$query->where('usuario_acuerdo.codigo_estado', '=', Estado::getState('active'));
+		return $query->get();
+	}
 
    	public function pdf()
    	{
