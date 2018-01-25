@@ -7,8 +7,6 @@ use Illuminate\Http\Request;
 use App\Http\Requests;
 use App\Http\Controllers\Controller;
 
-use App;
-
 use App\Models\Core\GrupoUsuario;
 
 class GrupoUsuarioController extends Controller
@@ -20,10 +18,10 @@ class GrupoUsuarioController extends Controller
      */
     public function index(Request $request)
     {
-		if($request->ajax()){
+		if($request->ajax()) {
 			return response()->json(GrupoUsuario::getWorkTeam($request));
 		}
-		App::abort(404);
+		abort(404);
     }
 
     /**
@@ -55,10 +53,10 @@ class GrupoUsuarioController extends Controller
      */
     public function show(Request $request, $id)
     {
-		if($request->ajax()){
+		if($request->ajax()) {
 			return response()->json( GrupoUsuario::buildUserWorkTeam(GrupoUsuario::getUserWorkTeam($id)) );
 		}
-		App::abort(404);
+		abort(404);
     }
 
     /**
