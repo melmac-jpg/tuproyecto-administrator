@@ -7,8 +7,6 @@ use Illuminate\Http\Request;
 use App\Http\Requests;
 use App\Http\Controllers\Controller;
 
-use App;
-
 use App\Models\Core\GrupoUsuario;
 
 class GrupoUsuarioController extends Controller
@@ -23,7 +21,7 @@ class GrupoUsuarioController extends Controller
 		if($request->ajax()){
 			return response()->json(GrupoUsuario::getWorkTeam($request));
 		}
-		App::abort(404);
+		abort(404);
     }
 
     /**

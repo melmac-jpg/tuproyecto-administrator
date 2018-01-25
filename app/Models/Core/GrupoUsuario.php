@@ -27,9 +27,9 @@ class GrupoUsuario extends Model
    		if($request->has('codigo_usuario')) {
 
 			// Decrypt src-params
-			list($codigo_usuario) = TuProyecto::decryptSrcParams($request->get('codigo_usuario'));
+			list($codigo_usuario) = TuProyecto::decryptSrcParams($request->codigo_usuario);
 			if(!$codigo_usuario || !is_numeric($codigo_usuario)) {
-				App::abort(403);
+				abort(404);
 			}
 
 			$query = GrupoUsuario::query();
