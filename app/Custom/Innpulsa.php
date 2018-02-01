@@ -4,11 +4,11 @@ namespace Custom;
 
 use Illuminate\Support\Collection;
 
-use App\Models\Core\Convocatoria, App\Models\Core\OrientacionConvocatoria, App\Models\Core\RespuestaEncuesta, App\Models\Core\SectorInteres, App\Models\Core\RegistroFaseUsuario, App\Models\Core\Estado, App\Models\Core\Fase, App\Models\Core\Encuesta, App\Models\Core\PreguntaEncuesta, App\Models\Core\OpcionPreguntaEncuesta, App\Models\Core\Ciudad, App\Models\Core\NivelEducacion, App\Models\Core\TipoCampoPregunta, App\Models\Core\Voucher, App\Models\Core\Compra;
+use App\Models\Core\Convocatoria, App\Models\Core\OrientacionConvocatoria, App\Models\Core\RespuestaEncuesta, App\Models\Core\SectorInteres, App\Models\Core\RegistroFaseUsuario, App\Models\Core\Estado, App\Models\Core\Fase, App\Models\Core\Encuesta, App\Models\Core\PreguntaEncuesta, App\Models\Core\OpcionPreguntaEncuesta, App\Models\Core\Ciudad, App\Models\Core\NivelEducacion, App\Models\Core\TipoCampoPregunta, App\Models\Core\Voucher, App\Models\Core\Compra, App\Models\Core\Producto;
 use App\Models\Seguridad\Usuario;
 use App\Models\Param\Institucion;
 
-use DB, App, Input, Lang, SendEmail;
+use DB, App, Input, Lang, SendEmail, TuProyecto;
 
 class Innpulsa
 {
@@ -1118,6 +1118,22 @@ class Innpulsa
 		$data['_to_name'] = 'Darlin Rodriguez';
 		$data['_url_action'] = route('marketplace.asignaciones.show', $codigo_registro_fase);
 		$data['comment'] = trans('program.mail.body.letter.engagement', ['businessman' => ucwords( strtolower($businessman->user_name) )]);
+		SendEmail::notification($data);
+	}
+
+	public static function sendEmailConfirmDeliverables(Compra $purchase, Usuario $purchaser, Usuario $seller, Producto $product, $comment)
+	{
+		// Send notification
+		$data = [];
+		$data['_template'] = 'emails.agreement.deliverable';
+		$data['_inst'] = session('institution')->codigo_institucion;
+		$data['_subject'] = 'Devolución entregables';
+		$data['_to'] = $seller->correo_electronico;
+		$data['_to_name'] = ucwords(strtolower($seller->nombre_usuario));
+		$data['_project'] = ucwords(strtolower($product->nombre_producto));
+		$data['_purchaser'] = ucwords(strtolower($purchaser->nombre_usuario));
+		$data['_comment'] = $comment;
+		$data['_url_action']  = '/marketplace/ventas/entregables/'.TuProyecto::encryptSrcParams([$purchase->codigo_compra]);
 		SendEmail::notification($data);
 	}
 

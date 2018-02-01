@@ -12,7 +12,7 @@ use TuProyecto;
 use DB, Log, Auth;
 
 use App\Models\Core\DiscusionAcuerdoCompra, App\Models\Core\Discusion, App\Models\Core\AcuerdoCompra, App\Models\Core\Estado;
-use App\Models\Seguridad\Usuario;
+use App\Models\Seguridad\Usuario, App\Models\Seguridad\Modulo;
 use App\Models\Param\DiscusionInstitucion;
 
 class DiscusionAcuerdoController extends Controller
@@ -87,6 +87,7 @@ class DiscusionAcuerdoController extends Controller
                     $discussion->fill($data);
                     $discussion->codigo_estado = Estado::getState('active');
                     $discussion->codigo_usuario = Auth::user()->codigo_usuario;
+                    $discussion->codigo_modulo = Modulo::getModule('negotiationplatform');
                     $discussion->save();
 
                     // Discussion Agreement

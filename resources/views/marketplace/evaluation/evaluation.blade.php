@@ -19,6 +19,9 @@
 							<div class="" role="tabpanel" data-example-id="togglable-tabs">
 								<ul id="myTab" class="nav nav-tabs bar_tabs" role="tablist">
 									<li role="presentation" class="active">
+										<a href="#tab_agreement_deliverables" role="tab" id="deliverables-tab" data-toggle="tab" aria-expanded="true">Entregables</a>
+									</li>
+									<li role="presentation">
 										<a href="#tab_agreement_evaluacion" role="tab" id="evaluation-tab" data-toggle="tab" aria-expanded="true">Evaluación</a>
 									</li>
 									<li role="presentation">
@@ -29,44 +32,61 @@
 									</li>
 								</ul>
 								<div id="myTabContent" class="tab-content">
-									<div role="tabpanel" class="tab-pane fade active in" id="tab_agreement_evaluacion" aria-labelledby="profile-tab">
+									<div role="tabpanel" class="tab-pane fade active in" id="tab_agreement_deliverables" aria-labelledby="profile-tab">
+										<div id="wrapper-sale-agreement-deliverables" class="panel panel-default">
+											<!-- Tab panes -->
+											<div class="tab-content">
+												<div class="tab-pane active" id="entregables">
+													<!-- Table deliverable agreement-->
+													<div class="row">
+														<div class="col-md-8 col-sm-6 col-xs-12 col-md-offset-2">
+															<div class="table-responsive">
+																<table class="table table-striped jambo_table bulk_action" ><!-- data table table-striped no-margin-->
+																	<thead>
+																		<tr>
+																			<th colspan="100%" class="text-center">Entregables</th>
+																		</tr>
+																		<tr>
+																			<th class="text-left">Entregables acordados</th>
+																			<th class="text-right">Adjuntos</th>
+																		</tr>
+																	</thead>
+																	<tbody>
+																		@foreach($entregables as $entregable)
+																			<tr>
+																				<td class="text-left" >
+																					{{ $entregable->descripcion_entregable }}
+																				</td>
+																				<td class="text-right" >
+																					@if( $entregable->direccion_adjunto != null)
+																						<a href="{{ $entregable->direccion_adjunto }}"> {{ $entregable->nombre_adjunto }} <span class="glyphicon glyphicon-download-alt" aria-hidden="true"></span></a>
+																					@endif
+																				</td>
+																			</tr>
+																		@endforeach
+																	</tbody>
+																</table>
+															</div>
+														</div>
+													</div>
+
+													<div class="row">
+														<div class="col-md-12 col-sm-12 col-xs-12 text-center">
+															<div id="wrapper-action-deliverables">
+																{{-- render template id="button-action-deliverables-tpl" --}}
+															</div>
+														</div>
+													</div>
+												</div>
+											</div>
+										</div>
+									</div>
+									<div role="tabpanel" class="tab-pane fade" id="tab_agreement_evaluacion" aria-labelledby="profile-tab">
 										<div id="wrapper-sale-agreement-discussion" class="panel panel-default">
 											<!-- Tab panes -->
 											<div class="tab-content">
 												<div class="tab-pane active" id="evaluacion">
-													<!-- Table deliverable agreement-->
 													<div class="form-group">
-														<div class="row">
-															<div class="col-md-8 col-sm-6 col-xs-12 col-md-offset-2">
-																<div class="table-responsive">
-																	<table class="table table-striped jambo_table bulk_action" ><!-- data table table-striped no-margin-->
-																		<thead>
-																			<tr>
-																				<th colspan="100%" class="text-center">Entregables</th>
-																			</tr>
-																			<tr>
-																				<th class="text-left">Entregables acordados</th>
-																				<th class="text-right">Adjuntos</th>
-																			</tr>
-																		</thead>
-																		<tbody>
-																			@foreach($entregables as $entregable)
-																				<tr>
-																					<td class="text-left" >
-																						{{ $entregable->descripcion_entregable }}
-																					</td>
-																					<td class="text-right" >
-																						@if( $entregable->direccion_adjunto != null)
-																					 		<a href="{{ $entregable->direccion_adjunto }}"> {{ $entregable->nombre_adjunto }} <span class="glyphicon glyphicon-download-alt" aria-hidden="true"></span></a>
-																					 	@endif
-																					</td>
-																				</tr>
-																			@endforeach
-																		</tbody>
-																	</table>
-																</div>
-															</div>
-														</div>
 														<div class="row">
 															<div class="col-md-8 col-sm-6 col-xs-12 col-md-offset-2">
 																<div class="panel-marketplace-purchase-evaluation panel-content radius">
@@ -114,7 +134,6 @@
 											<div class="clearfix"></div>
 										</div>
 									</div>
-
 									<div role="tabpanel" class="tab-pane fade" id="tab_agreement_proveedor" aria-labelledby="profile-tab">
 										<div class="row">
 											@if(!is_null($proveedor))
@@ -161,7 +180,6 @@
 											@endif
 										</div>
 									</div>
-
 									<div role="tabpanel" class="tab-pane fade" id="tab_agreement_comprador" aria-labelledby="profile-tab">
 										<div class="row">
 											@if(!is_null($comprador))
@@ -218,4 +236,18 @@
 			@yield('marketplace.evaluation.templates')
 		</section>
 	</section>
+
+	{{-- section comment rejected deliberables --}}
+	<script type="text/template" id="comment-reject-deliverables-tpl">
+		<label>Describa el por qué se hace la devolución de los entregables. <span class="required">*</span></label>
+		<textarea id="comment_reject_deliverables" required="required" class="form-control" name="comment_reject_deliverables" data-parsley-trigger="keyup" data-parsley-maxlength="100" ></textarea>
+	</script>
+
+	{{-- template section button action deliverables --}}
+	<script type="text/template" id="button-action-deliverables-tpl">
+		<% if(codigo_estado == window._tp.getState['confirmed']) { %>
+			<button class="btn btn-success btn-approve">Aceptar</button>
+			<button class="btn btn-danger btn-reject">Rechazar</button>
+		<% } %>
+	</script>
 @stop
