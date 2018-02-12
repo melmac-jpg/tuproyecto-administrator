@@ -30,7 +30,9 @@
 					<li>
 						<a {{ $parent->ruta_menu_institucion ? sprintf('href=%s', url($parent->ruta_menu_institucion)) : ''}}>
 							<i class="{{ $parent->icono_menu_item }}"></i>{{ $parent->nombre_item_menu }}
-							<span class="fa fa-chevron-down"></span>
+							@if($parent->tipo_menu_institucion == App\Models\Param\Menu::getType('parent'))
+								<span class="fa fa-chevron-down"></span>
+							@endif
 						</a>
 						{{--*/ $children = App\Models\Param\Menu::getChildren(App\Models\Param\TipoMenu::getType('admin'), $parent->codigo_menu_institucion); /*--}}
 						@if($children->count())
