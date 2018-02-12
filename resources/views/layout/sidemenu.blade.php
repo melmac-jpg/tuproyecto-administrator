@@ -28,7 +28,10 @@
 				{{--*/ $parents = App\Models\Param\Menu::getParents(App\Models\Param\TipoMenu::getType('admin')); /*--}}
 				@foreach ($parents as $parent)
 					<li>
-						<a><i class="{{ $parent->icono_menu_item }}"></i>{{ $parent->nombre_item_menu }}<span class="fa fa-chevron-down"></span></a>
+						<a href="{{ $parent->ruta_menu_institucion ? url($parent->ruta_menu_institucion) : '#' }}">
+							<i class="{{ $parent->icono_menu_item }}"></i>{{ $parent->nombre_item_menu }}
+							<span class="fa fa-chevron-down"></span>
+						</a>
 						{{--*/ $children = App\Models\Param\Menu::getChildren(App\Models\Param\TipoMenu::getType('admin'), $parent->codigo_menu_institucion); /*--}}
 						@if($children->count())
 						<ul class="nav child_menu">
