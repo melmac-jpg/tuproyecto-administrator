@@ -28,7 +28,7 @@
 				{{--*/ $parents = App\Models\Param\Menu::getParents(App\Models\Param\TipoMenu::getType('admin')); /*--}}
 				@foreach ($parents as $parent)
 					<li>
-						<a {{ $parent->ruta_menu_institucion ? 'href="url($parent->ruta_menu_institucion)"' : ''}}>
+						<a {{ $parent->ruta_menu_institucion ? sprintf('href="%s"', url($parent->ruta_menu_institucion)) : ''}}>
 							<i class="{{ $parent->icono_menu_item }}"></i>{{ $parent->nombre_item_menu }}
 							<span class="fa fa-chevron-down"></span>
 						</a>
