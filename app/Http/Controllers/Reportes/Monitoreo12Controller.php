@@ -20,7 +20,7 @@ class Monitoreo12Controller extends Controller
 	 */
 	public function index(Request $request)
 	{
-		return view('reports.program.monitoreo12.index');
+		return view('reports.program.innpulsa.monitoreo12.index');
 	}
 
 	/**
@@ -177,7 +177,7 @@ class Monitoreo12Controller extends Controller
 
 		Excel::create(sprintf('%s_%s_%s', 'reporte_monitoreo_1_2', date('Y_m_d'), date('H_m_s')), function($excel) use($data, $cities) {
 			$excel->sheet('Monitoreo reto 1.2', function($sheet) use($data, $cities) {
-				$sheet->loadView('reports.program.monitoreo12.report', compact('data', 'cities'));
+				$sheet->loadView('reports.program.innpulsa.monitoreo12.report', compact('data', 'cities'));
 			});
 		})->download('xlsx');
 	}

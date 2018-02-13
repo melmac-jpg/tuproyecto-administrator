@@ -24,7 +24,7 @@ class ReportNotAbsolute extends Command
      *
      * @var string
      */
-    protected $description = 'Reportar emprendimientos no absolutos reto 1 alde innpulsa';
+    protected $description = 'Reportar emprendimientos no absolutos reto 1 Aldea iNNpulsa';
 
     /**
      * Create a new command instance.
@@ -43,8 +43,6 @@ class ReportNotAbsolute extends Command
      */
     public function handle()
     {
-		// Log::error("Hola mundo desde crond ".date('Y-m-d H:m:s'));
-
     	// Notificacion no absolutos
         $this->info("Buscando no absolutos.");
 

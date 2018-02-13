@@ -15,7 +15,8 @@ class Kernel extends ConsoleKernel
      * @var array
      */
     protected $commands = [
-        Commands\Innpulsa\ReportNotAbsolute::class
+        Commands\Innpulsa\ReportNotAbsolute::class,
+        Commands\Innpulsa\ReportReto3::class
     ];
 
     /**

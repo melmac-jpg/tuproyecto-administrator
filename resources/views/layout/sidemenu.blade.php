@@ -5,7 +5,6 @@
 			<span>{{ session('institution')->sigla_institucion }}</span>
 		</a>
 	</div>
-
 	<div class="clearfix"></div>
 
 	<div class="profile clearfix">
@@ -26,102 +25,27 @@
 				<li>
 					<a href="{{ route('dashboard') }}"><i class="fa fa-home"></i> {{ trans('app.home') }}</a>
 				</li>
-				<li>
-					<a><i class="fa fa-lock"></i>Seguridad<span class="fa fa-chevron-down"></span></a>
-					<ul class="nav child_menu">
-						<li>
-							<a href="{{ route('usuario.index') }}">Usuarios</a>
-						</li>
-						<li>
-							<a href="{{ route('rol.index') }}">Roles</a>
-						</li>
-					</ul>
-				</li>
-				<li>
-					<a><i class="fa fa-bullhorn"></i>Convocatorias<span class="fa fa-chevron-down"></span></a>
-					<ul class="nav child_menu">
-						<li>
-							<a href="{{ route('convocatoria.index') }}">Ofertas</a>
-						</li>
-						<li>
-							<a href="{{ route('evaluacion.index') }}">Evaluaciones</a>
-						</li>
-						<li>
-							<a href="{{ route('evaluacion.asignacion.index') }}">Asignaciones</span></a>
-						</li>
-					</ul>
-				</li>
-				<li>
-					<a><i class="fa fa-shopping-cart"></i>Marketplace<span class="fa fa-chevron-down"></span></a>
-					<ul class="nav child_menu">
-						<li>
-							<a href="{{ route('marketplace.index') }}">Productos</a>
-						</li>
-						<li>
-							<a href="{{ route('marketplace.transacciones.index') }}">Transacciones</a>
-						</li>
-						<li>
-							<a href="{{ route('marketplace.vouchers.index') }}">Vouchers</a>
-						</li>
-						<li>
-							<a href="{{ route('marketplace.asignaciones.index') }}">Asignaciones</a>
-						</li>
-					</ul>
-				</li>
-				<li>
-					<a><i class="fa fa-handshake-o"></i>Mentorías<span class="fa fa-chevron-down"></span></a>
-					<ul class="nav child_menu">
-						<li>
-							<a href="{{ route('mentoria.index') }}">Asesorías</a>
-						</li>
-						<li>
-							<a href="{{ route('mentoria.mentores.index') }}">Mentores</a>
-						</li>
-					</ul>
-				</li>
-				<li>
-					<a href="{{ route('contenido.index') }}"><i class="fa fa-newspaper-o"></i>Contenido</a>
-				</li>
-				<li>
-					<a href="{{ route('curso.index') }}"><i class="fa fa-graduation-cap"></i>Cursos</a>
-				</li>
-				<li>
-					<a><i class="fa fa-group"></i>Comunidad <span class="fa fa-chevron-down"></span> </a>
-					<ul class="nav child_menu">
-						<li>
-							<a href="{{ route('comunidad.categoria.index') }}">Categorías</a>
-						</li>
-						<li>
-							<a href="{{ route('comunidad.canal.index') }}">Canales</a>
-						</li>
-					</ul>
-				</li>
-				{{--<li>
-					<a href="{{ route('formulario.index') }}"><i class="fa fa-list-alt"></i>Formularios</a>
-				</li>--}}
-				<li>
-					<a href="{{ route('notificacion.output.index') }}"><i class="fa fa-bell"></i>Notificaciones</a>
-				</li>
-				<li>
-					<a href="{{ route('evento.index') }}"><i class="fa fa-calendar"></i>Eventos</a>
-				</li>
-				<li>
-					<a><i class="fa fa-file-text-o"></i>Reportes <span class="fa fa-chevron-down"></span> </a>
-					<ul class="nav child_menu">
-						<li>
-							<a href="{{ route('reportes.monitoreo12.index') }}">Monitoreo reto 1.2</a>
-						</li>
-						<li>
-							<a href="{{ route('reportes.monitoreo.index') }}">Reporte único</a>
-						</li>
-						<li>
-							<a href="{{ route('reportes.seguimiento.index') }}">Seguimiento convocatoria</a>
-						</li>
-						<li>
-							<a href="{{ route('reportes.votos.index') }}">Votos</a>
-						</li>
-					</ul>
-				</li>
+				{{--*/ $parents = App\Models\Param\Menu::getParents(App\Models\Param\TipoMenu::getType('admin')); /*--}}
+				@foreach ($parents as $parent)
+					<li>
+						<a {{ $parent->ruta_menu_institucion ? sprintf('href=%s', url($parent->ruta_menu_institucion)) : ''}}>
+							<i class="{{ $parent->icono_menu_item }}"></i>{{ $parent->nombre_item_menu }}
+							@if(!$parent->ruta_menu_institucion)
+								<span class="fa fa-chevron-down"></span>
+							@endif
+						</a>
+						{{--*/ $children = App\Models\Param\Menu::getChildren(App\Models\Param\TipoMenu::getType('admin'), $parent->codigo_menu_institucion); /*--}}
+						@if($children->count())
+							<ul class="nav child_menu">
+								@foreach ($children as $son)
+									<li>
+										<a href="{{ url($son->ruta_menu_institucion) }}">{{ $son->nombre_item_menu }}</a>
+									</li>
+								@endforeach
+							</ul>
+						@endif
+					</li>
+				@endforeach
 			</ul>
 		</div>
 	</div>

@@ -16,7 +16,7 @@ class MonitoreoController extends Controller
 	 */
 	public function index()
 	{
-		return view('reports.program.monitoreo.index');
+		return view('reports.program.innpulsa.monitoreo.index');
 	}
 
 	/**
@@ -368,8 +368,6 @@ class MonitoreoController extends Controller
 		$query->orderBy('fecha_registro_convocatoria','asc');
 		$query->orderBy('hora_registro_convocatoria','asc');
 		$data = $query->get();
-
-		// dd($data);
 
 		Excel::create(sprintf('%s_%s_%s', 'reporte_unico', date('Y_m_d'), date('H_m_s')), function($excel) use($data) {
 			$excel->sheet('Reporte único', function($sheet)  use($data) {
