@@ -121,7 +121,7 @@ app || (app = {});
         */
         referenceViews: function () {
 
-            if(!this.model.get('assignment') || this.model.get('codigo_estado') == window._tp.getState['confirmed'] || this.model.get('codigo_estado') == window._tp.getState['active'] || this.model.get('codigo_estado') == window._tp.getState['progress']) {
+            if(!this.model.get('assignment') || this.model.get('codigo_estado') == window._tp.getState['confirmed'] || this.model.get('codigo_estado') == window._tp.getState['active'] || this.model.get('codigo_estado') == window._tp.getState['progress'] || this.model.get('codigo_estado') == window._tp.getState['finalized']) {
                 var attributes = this.model.toJSON();
                 attributes.dataFilter = this.parameters['dataFilter'];
 

@@ -1816,7 +1816,8 @@
 		        'removed': 13,
 		        'pending': 14,
 		        'evaluated': 15,
-		        'closed': 16
+		        'closed': 16,
+                'finalized': 29
 		    },
 
 			typeEvent: {
@@ -2027,6 +2028,7 @@
 		        'confirmed': 7 ,
 		        'active': 8,
 		        'removed': 13,
+		        'finalized': 29,
 		    },
 
             getIconTypeAttachment: {
@@ -5978,7 +5980,8 @@ app || (app = {});
             'click .cancel-action': 'onModalDestroy',
 		},
         parameters: {
-            template: _.template( ($('#comment-reject-deliverables-tpl').html() || '') ),
+            template: _.template( ($('#comment-refused-deliverables-tpl').html() || '') ),
+            templateApprove: _.template( ($('#comment-approve-deliverables-tpl').html() || '') ),
             dataFilter: { },
             data: { },
         },
@@ -6002,20 +6005,30 @@ app || (app = {});
                 'speedOpen': 500,
                 'speedClose': 500
             };
+
+
+            this.listenTo( this.model, 'request', this.loadSpinner );
         },
 
         /*
         * Render View Element
         */
         render: function() {
-            var attributes = {};
+            var attributes = {},
+                title = 'Aceptación de entregables',
+                paramsTemplate = this.parameters.templateApprove(this.model.toJSON());
 
             // extend attributes confirm window
             if( this.model instanceof Backbone.Model ) _.extend(attributes, this.model);
 
             // Change modal text and content
-            this.$el.find('.modal-title').text('Devolución de entregables');
-            this.$el.find('.content-modal').html(this.parameters.template(this.model.toJSON()));
+            if(this.parameters.data['refused_deliverables']){
+                title = 'Devolución de entregables';
+                paramsTemplate = this.parameters.template(this.model.toJSON());
+            }
+
+            this.$el.find('.modal-title').text( title );
+            this.$el.find('.content-modal').html( paramsTemplate );
 
             this.$el.modal("show");
 
@@ -6029,6 +6042,13 @@ app || (app = {});
             // reload plugins
             if( typeof(window.initComponent.autosizeTrigger) == 'function')
                 window.initComponent.autosizeTrigger();
+        },
+
+        /**
+        * Load spinner on the request
+        */
+        loadSpinner: function () {
+            window.Misc.setSpinner( this.$formModal );
         },
 
         /*
@@ -6045,7 +6065,7 @@ app || (app = {});
                 success: function (model, resp) {
                     // complete proccess
                     window.Misc.removeSpinner({
-                        'wrap': _this.$el,
+                        'wrap': _this.$formModal,
                         'direct': false
                     });
 
@@ -13862,7 +13882,7 @@ app || (app = {});
                 },
                 columns: [
                     { data: 'nombre_evento',    name: 'nombre_evento'  },
-                    { data: 'codigo_estado',    name: 'codigo_estado'  }
+                    { data: 'fecha_evento',    name: 'fecha_evento'  }
                 ],
                 order: [
                     [ 0, 'asc' ]
@@ -15385,7 +15405,7 @@ app || (app = {});
         */
         referenceViews: function () {
 
-            if(!this.model.get('assignment') || this.model.get('codigo_estado') == window._tp.getState['confirmed'] || this.model.get('codigo_estado') == window._tp.getState['active'] || this.model.get('codigo_estado') == window._tp.getState['progress']) {
+            if(!this.model.get('assignment') || this.model.get('codigo_estado') == window._tp.getState['confirmed'] || this.model.get('codigo_estado') == window._tp.getState['active'] || this.model.get('codigo_estado') == window._tp.getState['progress'] || this.model.get('codigo_estado') == window._tp.getState['finalized']) {
                 var attributes = this.model.toJSON();
                 attributes.dataFilter = this.parameters['dataFilter'];
 
@@ -16139,7 +16159,7 @@ app || (app = {});
         events: {
             'submit #form-create-eval-purchase': 'onStore',
             'click .btn-approve': 'onApprove',
-            'click .btn-reject': 'onReject'
+            'click .btn-refused': 'onRefused'
         },
 
         /**
@@ -16232,7 +16252,7 @@ app || (app = {});
         /**
         *   Reject deliverables
         */
-        onReject: function (e) {
+        onRefused: function (e) {
             e.preventDefault();
 
             this.deliverablesModal = new app.DeliverablesWindow({
@@ -16240,7 +16260,7 @@ app || (app = {});
                 parameters: {
                     data:{
                         codigo_compra: this.model.get('codigo_compra'),
-                        reject_deliverables: true
+                        refused_deliverables: true
                     }
                 }
             });
@@ -16267,9 +16287,12 @@ app || (app = {});
             this.deliverablesModal.render();
         },
 
+        /*
+        * Render buttons deliverables
+        */
         deliverablesButtons: function () {
             if(this.deliverablesModel.get('codigo_estado')){
-                this.$wrapperAction.html( this.templateButtons( {codigo_estado: this.deliverablesModel.get('codigo_estado')} ) );
+                this.$wrapperAction.html( this.templateButtons( {codigo_estado: this.deliverablesModel.get('codigo_estado'), state_agreement: this.deliverablesModel.get('state_agreement')} ) );
             }
         }
    });
@@ -16752,7 +16775,7 @@ app || (app = {});
                     { data: 'nombre_comprador', name: 'nombre_comprador' },
                     { data: 'nombre_vendedor', name: 'nombre_vendedor' },
                     { data: 'nombre_producto', name: 'nombre_producto' },
-                    { data: 'state_purchase', name: 'state_purchase' },
+                    { data: 'state_purchase_name', name: 'state_purchase_name' },
                     { data: 'state_agreement_name', name: 'state_agreement_name', 'defaultContent': '' },
                     { data: 'codigo_acuerdo_compra', name: 'codigo_acuerdo_compra' },
 
@@ -16815,7 +16838,7 @@ app || (app = {});
                     if ( data.state_agreement == window._tp.getStateAgreement['confirm'] || data.state_agreement == window._tp.getStateAgreement['correction'] ) {
                         $(row).css( {"color":"#C9302C"} );
                     }
-                    if(data.state_agreement == window._tp.getStateAgreement['confirmed']){
+                    if(data.state_purchase == window._tp.getState['finalized'] && data.state_agreement == window._tp.getStateAgreement['finalized']){
                         $(row).css( {"color":"#3FC1A5"} );
                     }
                 }

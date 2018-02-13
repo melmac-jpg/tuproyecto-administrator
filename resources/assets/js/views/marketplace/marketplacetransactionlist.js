@@ -140,7 +140,7 @@ app || (app = {});
                     { data: 'nombre_comprador', name: 'nombre_comprador' },
                     { data: 'nombre_vendedor', name: 'nombre_vendedor' },
                     { data: 'nombre_producto', name: 'nombre_producto' },
-                    { data: 'state_purchase', name: 'state_purchase' },
+                    { data: 'state_purchase_name', name: 'state_purchase_name' },
                     { data: 'state_agreement_name', name: 'state_agreement_name', 'defaultContent': '' },
                     { data: 'codigo_acuerdo_compra', name: 'codigo_acuerdo_compra' },
 
@@ -203,7 +203,7 @@ app || (app = {});
                     if ( data.state_agreement == window._tp.getStateAgreement['confirm'] || data.state_agreement == window._tp.getStateAgreement['correction'] ) {
                         $(row).css( {"color":"#C9302C"} );
                     }
-                    if(data.state_agreement == window._tp.getStateAgreement['confirmed']){
+                    if(data.state_purchase == window._tp.getState['finalized'] && data.state_agreement == window._tp.getStateAgreement['finalized']){
                         $(row).css( {"color":"#3FC1A5"} );
                     }
                 }

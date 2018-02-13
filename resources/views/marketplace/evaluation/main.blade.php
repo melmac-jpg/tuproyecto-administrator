@@ -6,7 +6,7 @@
 
 		{!! Form::open( array('action' => null, 'data-abide' => '', 'id' => 'form-create-eval-purchase') ) !!}
 		<div class="row">
-			<div class="col-md-12 col-sm-6 col-xs-12">
+			<div class="col-md-12 col-sm-12 col-xs-12">
 				<div class="row">
 					<div class="col-md-12">
 						<dl id="items-purchase-evaluation" class="list-unstyled">

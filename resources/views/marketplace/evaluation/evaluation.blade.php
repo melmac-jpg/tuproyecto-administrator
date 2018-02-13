@@ -39,7 +39,7 @@
 												<div class="tab-pane active" id="entregables">
 													<!-- Table deliverable agreement-->
 													<div class="row">
-														<div class="col-md-8 col-sm-6 col-xs-12 col-md-offset-2">
+														<div class="col-lg-8 col-lg-offset-2 col-md-12 col-sm-12 col-xs-12">
 															<div class="table-responsive">
 																<table class="table table-striped jambo_table bulk_action" ><!-- data table table-striped no-margin-->
 																	<thead>
@@ -54,7 +54,7 @@
 																	<tbody>
 																		@foreach($entregables as $entregable)
 																			<tr>
-																				<td class="text-left" >
+																				<td class="text-justify text-left" >
 																					{{ $entregable->descripcion_entregable }}
 																				</td>
 																				<td class="text-right" >
@@ -86,9 +86,9 @@
 											<!-- Tab panes -->
 											<div class="tab-content">
 												<div class="tab-pane active" id="evaluacion">
-													<div class="form-group">
+													<div class="form-group tp_form-group">
 														<div class="row">
-															<div class="col-md-8 col-sm-6 col-xs-12 col-md-offset-2">
+															<div class="col-lg-8 col-lg-offset-2 col-md-12 col-sm-12 col-xs-12">
 																<div class="panel-marketplace-purchase-evaluation panel-content radius">
 																	<div class="row">
 																		<div class="col-md-12">
@@ -107,16 +107,39 @@
 																	<div class="content-data-list content-data-products-evaluation">
 																		<div class="row">
 																			<div class="col-md-12">
-																				<div class="tile-stats">
-																					<div class="col-lg-3 col-md-3 col-sm-6 col-xs-12">
-																						<img src="{{$purchase->imagen_producto}}" title="{{$purchase->nombre_producto}}" alt="{{$purchase->nombre_producto}}">
-																					</div>
-																					<div class="col-lg-8 col-md-8 col-sm-6 col-xs-12">
-																					  <h5 class="text-left">{{$purchase->nombre_producto}}</h5>
-																					  <p>{{$purchase->resumen_producto}}</p>
-																					  <p><b>$ {{ number_format($purchase->valor_total_compra,0,',','.') }}</b></p>
-																					</div>
-																				</div>
+																				<ul id="tp_list-content-article" class="list-unstyled msg_list browse-list-program">
+																					<li>
+																						<div id="tp_article-left-box">
+																							<div class="row">
+																								<div class="col-xs-4 col-lg-2">
+																									<div class="image-list">
+																										<a class="image-thumb">
+																											<img src="{{$purchase->imagen_producto}}" title="{{$purchase->nombre_producto}}" alt="{{$purchase->nombre_producto}}" />
+																										</a>
+																									</div>
+																								</div>
+																								<div class="col-xs-8 col-lg-10">
+																									<div class="content-item-list">
+																										<div class="inner-content-list">
+																											<h5 class="title-item-list ellipsis">
+																												<a class="hover-list">{{$purchase->nombre_producto}}
+																												</a>
+																											</h5>
+																											<p class="description-project-item text-justify ellipsis">{{$purchase->resumen_producto}}</p>
+																											<ul class="list-inline data-inline-list">
+																												<li>
+																													<div class="accountant-item-list">
+																														<strong> $ {{ number_format($purchase->valor_total_compra,0,',','.') }}</strong>
+																													</div>
+																												</li>
+																											</ul>
+																										</div>
+																									</div>
+																								</div>
+																							</div>
+																						</div>
+																					</li>
+																				</ul>
 																			</div>
 																		</div>
 																	</div>
@@ -137,7 +160,7 @@
 									<div role="tabpanel" class="tab-pane fade" id="tab_agreement_proveedor" aria-labelledby="profile-tab">
 										<div class="row">
 											@if(!is_null($proveedor))
-											<div class="col-md-8 col-sm-6 col-xs-12 col-md-offset-2">
+											<div class="col-md-8 col-sm-12 col-xs-12 col-md-offset-2">
 												<div class="row">
 													<div class="col-md-12">
 														<dl id="items-purchase-evaluation" class="list-unstyled">
@@ -183,7 +206,7 @@
 									<div role="tabpanel" class="tab-pane fade" id="tab_agreement_comprador" aria-labelledby="profile-tab">
 										<div class="row">
 											@if(!is_null($comprador))
-											<div class="col-md-8 col-sm-6 col-xs-12 col-md-offset-2">
+											<div class="col-md-8 col-sm-12 col-xs-12 col-md-offset-2">
 												<div class="row">
 													<div class="col-md-12">
 														<dl>
@@ -237,17 +260,22 @@
 		</section>
 	</section>
 
-	{{-- section comment rejected deliberables --}}
-	<script type="text/template" id="comment-reject-deliverables-tpl">
+	{{-- section comment refused deliberables --}}
+	<script type="text/template" id="comment-refused-deliverables-tpl">
 		<label>Describa el por qué se hace la devolución de los entregables. <span class="required">*</span></label>
-		<textarea id="comment_reject_deliverables" required="required" class="form-control" name="comment_reject_deliverables" data-parsley-trigger="keyup" data-parsley-maxlength="100" ></textarea>
+		<textarea id="comment_refused_deliverables" required="required" class="form-control" name="comment_refused_deliverables" data-parsley-trigger="keyup" data-parsley-maxlength="100" ></textarea>
+	</script>
+
+	{{-- section comment approve deliberables --}}
+	<script type="text/template" id="comment-approve-deliverables-tpl">
+		<p>¿Está seguro de aprobar estos entregables?</p>
 	</script>
 
 	{{-- template section button action deliverables --}}
 	<script type="text/template" id="button-action-deliverables-tpl">
-		<% if(codigo_estado == window._tp.getState['confirmed']) { %>
+		<% if(codigo_estado == window._tp.getState['confirmed'] && state_agreement == window._tp.getStateAgreement['finalized']) { %>
 			<button class="btn btn-success btn-approve">Aceptar</button>
-			<button class="btn btn-danger btn-reject">Rechazar</button>
+			<button class="btn btn-danger btn-refused">Rechazar</button>
 		<% } %>
 	</script>
 @stop

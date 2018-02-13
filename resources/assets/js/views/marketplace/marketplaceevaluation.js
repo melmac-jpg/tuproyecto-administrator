@@ -17,7 +17,7 @@ app || (app = {});
         events: {
             'submit #form-create-eval-purchase': 'onStore',
             'click .btn-approve': 'onApprove',
-            'click .btn-reject': 'onReject'
+            'click .btn-refused': 'onRefused'
         },
 
         /**
@@ -110,7 +110,7 @@ app || (app = {});
         /**
         *   Reject deliverables
         */
-        onReject: function (e) {
+        onRefused: function (e) {
             e.preventDefault();
 
             this.deliverablesModal = new app.DeliverablesWindow({
@@ -118,7 +118,7 @@ app || (app = {});
                 parameters: {
                     data:{
                         codigo_compra: this.model.get('codigo_compra'),
-                        reject_deliverables: true
+                        refused_deliverables: true
                     }
                 }
             });
@@ -145,9 +145,12 @@ app || (app = {});
             this.deliverablesModal.render();
         },
 
+        /*
+        * Render buttons deliverables
+        */
         deliverablesButtons: function () {
             if(this.deliverablesModel.get('codigo_estado')){
-                this.$wrapperAction.html( this.templateButtons( {codigo_estado: this.deliverablesModel.get('codigo_estado')} ) );
+                this.$wrapperAction.html( this.templateButtons( {codigo_estado: this.deliverablesModel.get('codigo_estado'), state_agreement: this.deliverablesModel.get('state_agreement')} ) );
             }
         }
    });

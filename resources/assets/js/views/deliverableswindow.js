@@ -17,7 +17,8 @@ app || (app = {});
             'click .cancel-action': 'onModalDestroy',
 		},
         parameters: {
-            template: _.template( ($('#comment-reject-deliverables-tpl').html() || '') ),
+            template: _.template( ($('#comment-refused-deliverables-tpl').html() || '') ),
+            templateApprove: _.template( ($('#comment-approve-deliverables-tpl').html() || '') ),
             dataFilter: { },
             data: { },
         },
@@ -41,20 +42,30 @@ app || (app = {});
                 'speedOpen': 500,
                 'speedClose': 500
             };
+
+
+            this.listenTo( this.model, 'request', this.loadSpinner );
         },
 
         /*
         * Render View Element
         */
         render: function() {
-            var attributes = {};
+            var attributes = {},
+                title = 'Aceptación de entregables',
+                paramsTemplate = this.parameters.templateApprove(this.model.toJSON());
 
             // extend attributes confirm window
             if( this.model instanceof Backbone.Model ) _.extend(attributes, this.model);
 
             // Change modal text and content
-            this.$el.find('.modal-title').text('Devolución de entregables');
-            this.$el.find('.content-modal').html(this.parameters.template(this.model.toJSON()));
+            if(this.parameters.data['refused_deliverables']){
+                title = 'Devolución de entregables';
+                paramsTemplate = this.parameters.template(this.model.toJSON());
+            }
+
+            this.$el.find('.modal-title').text( title );
+            this.$el.find('.content-modal').html( paramsTemplate );
 
             this.$el.modal("show");
 
@@ -68,6 +79,13 @@ app || (app = {});
             // reload plugins
             if( typeof(window.initComponent.autosizeTrigger) == 'function')
                 window.initComponent.autosizeTrigger();
+        },
+
+        /**
+        * Load spinner on the request
+        */
+        loadSpinner: function () {
+            window.Misc.setSpinner( this.$formModal );
         },
 
         /*
@@ -84,7 +102,7 @@ app || (app = {});
                 success: function (model, resp) {
                     // complete proccess
                     window.Misc.removeSpinner({
-                        'wrap': _this.$el,
+                        'wrap': _this.$formModal,
                         'direct': false
                     });
 

@@ -23,7 +23,8 @@
 		        'removed': 13,
 		        'pending': 14,
 		        'evaluated': 15,
-		        'closed': 16
+		        'closed': 16,
+                'finalized': 29
 		    },
 
 			typeEvent: {
@@ -234,6 +235,7 @@
 		        'confirmed': 7 ,
 		        'active': 8,
 		        'removed': 13,
+		        'finalized': 29,
 		    },
 
             getIconTypeAttachment: {

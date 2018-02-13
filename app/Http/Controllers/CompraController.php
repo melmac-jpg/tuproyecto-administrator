@@ -11,7 +11,7 @@ use Excel;
 
 use DB, Lang, App, Log, SendEmail, Response, Input;
 
-use App\Models\Core\Compra, App\Models\Core\Estado, App\Models\Seguridad\Usuario, App\Models\Core\Voucher, App\Models\Param\Institucion, App\Models\Core\Producto;
+use App\Models\Core\Compra, App\Models\Core\Estado, App\Models\Seguridad\Usuario, App\Models\Core\Voucher, App\Models\Param\Institucion, App\Models\Core\Producto, App\Models\Core\AcuerdoCompra;
 
 use Custom\Innpulsa;
 
@@ -24,7 +24,7 @@ class CompraController extends Controller
     {
         $this->middleware('ability:admin|super-admin,view,marketplace/transacciones');
         $this->middleware('ability:admin|super-admin,create,marketplace/transacciones', ['only' => ['create', 'store']]);
-        $this->middleware('ability:admin|super-admin,edit,marketplace/transacciones', ['only' => ['edit', 'update']]);
+        $this->middleware('ability:admin|super-admin,edit,marketplace/transacciones/acuerdo', ['only' => ['edit', 'update']]);
         $this->middleware('ability:admin|super-admin,remove,marketplace/transacciones', ['only' => ['destroy']]);
     }
 
@@ -114,6 +114,11 @@ class CompraController extends Controller
 				throw new \Exception("Compra no encontrada {$id}");
 			}
 
+			$purchaseAgreement = AcuerdoCompra::where('codigo_compra', $purchase->codigo_compra)->first();
+			if(!$purchaseAgreement instanceof AcuerdoCompra){
+				throw new \Exception("Acuerdo Compra no encontrada {$purchase->codigo_compra}");
+			}
+
 			$purchaser = Usuario::find($purchase->codigo_usuario);
 			if(!$purchaser instanceof Usuario){
 				throw new \Exception("Empresario no encontrado {$purchase->codigo_usuario}");
@@ -131,23 +136,28 @@ class CompraController extends Controller
 
 			DB::beginTransaction();
 			try {
-				if($request->reject_deliverables){
+				if($request->refused_deliverables){
 					$purchase->codigo_estado = Estado::getState('confirm');
+
+					// Change state agreement
+					$purchaseAgreement->codigo_estado = Estado::getState('confirmed');
+					$purchaseAgreement->save();
+
 					$message = 'Se ha enviado la solicitud correctamente.';
-					Innpulsa::sendEmailConfirmDeliverables($purchase, $purchaser, $seller, $product, $request->comment_reject_deliverables);
+					Innpulsa::sendEmailConfirmDeliverables($purchase, $purchaser, $seller, $product, $request->comment_refused_deliverables, $request->refused_deliverables);
 				}
 
-				// if($request->approve_deliverables){
-				// 	$purchase->codigo_estado = Estado::getState('confirm');
-				// 	$message = 'Se ha enviado la solicitud correctamente.';
-				// 	Innpulsa::sendEmailConfirmDeliverables($purchase, $purchaser, $seller, $product, $request->comment_reject_deliverables);
-				// }
+				if($request->approve_deliverables){
+					$purchase->codigo_estado = Estado::getState('finalized');
+					$message = 'Se ha aceptado los entregables correctamente.';
+					Innpulsa::sendEmailConfirmDeliverables($purchase, $purchaser, $seller, $product, $request->comment_refused_deliverables);
+				}
 
 				$purchase->save();
 
 				// Commit Transaction
 				DB::commit();
-				return response()->json(['success' => true, 'message' => $message, 'codigo_estado' => $purchase->codigo_estado]);
+				return response()->json(['success' => true, 'message' => $message, 'codigo_estado' => $purchase->codigo_estado, 'state_agreement' => $purchaseAgreement->codigo_estado]);
 
 			}catch(\Exception $e){
 				DB::rollback();
