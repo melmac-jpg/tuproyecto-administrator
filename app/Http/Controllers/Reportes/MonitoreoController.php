@@ -369,8 +369,6 @@ class MonitoreoController extends Controller
 		$query->orderBy('hora_registro_convocatoria','asc');
 		$data = $query->get();
 
-		// dd($data);
-
 		Excel::create(sprintf('%s_%s_%s', 'reporte_unico', date('Y_m_d'), date('H_m_s')), function($excel) use($data) {
 			$excel->sheet('Reporte único', function($sheet)  use($data) {
 				$sheet->setAllBorders('thin');
