@@ -16,7 +16,7 @@ class MonitoreoController extends Controller
 	 */
 	public function index()
 	{
-		return view('reports.program.monitoreo.index');
+		return view('reports.program.innpulsa.monitoreo.index');
 	}
 
 	/**
