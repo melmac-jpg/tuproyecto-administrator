@@ -170,6 +170,14 @@
 			.ntable td, th {
 				text-align: left;
 			}
+
+			.img-user{
+				width: 100%
+			}
+
+			.biography-user{
+				text-align: justify;
+			}
 		</style>
 	</head>
 	<body>

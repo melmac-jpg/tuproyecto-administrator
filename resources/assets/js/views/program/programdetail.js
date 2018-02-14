@@ -17,6 +17,7 @@ app || (app = {});
         templateProgramUser: _.template( ($('#program-user-tpl').html() || '') ),
         templateProgramEntity: _.template( ($('#program-entity-tpl').html() || '') ),
         templateConfirm: _.template( ($('#turn-confirm-tpl').html() || '') ),
+        templateButtonsAction: _.template( ($('#buttons-action-tpl').html() || '') ),
         events: {
             'click .btn-search': 'search',
             'click .btn-clear': 'clear',
@@ -187,11 +188,11 @@ app || (app = {});
                     { data: 'nombre_fase', name: 'nombre_fase' },
                     { data: 'nombre_estado', name: 'nombre_estado' },
                     { data: 'total_evaluation', name: 'total_evaluation' },
-                    { data: 'codigo_registro_fase_usuario', name: 'codigo_registro_fase_usuario' },
-                    { data: 'codigo_usuario', name: 'codigo_usuario' },
-                    { data: 'codigo_registro_fase_usuario', name: 'codigo_registro_fase_usuario' },
-                    { data: 'registro_fase_documentador', name: 'registro_fase_documentador'},
-                    { data: 'codigo_registro_fase_usuario', name: 'codigo_registro_fase_usuario'}
+                    { data: 'codigo_registro_fase_usuario', name: 'codigo_registro_fase_usuario' }
+                    // { data: 'codigo_usuario', name: 'codigo_usuario' },
+                    // { data: 'codigo_registro_fase_usuario', name: 'codigo_registro_fase_usuario' },
+                    // { data: 'registro_fase_documentador', name: 'registro_fase_documentador'},
+                    // { data: 'codigo_registro_fase_usuario', name: 'codigo_registro_fase_usuario'}
                 ],
                 order: [
                     [ 0, 'asc' ]
@@ -210,6 +211,7 @@ app || (app = {});
                     {
                         targets: 7,
                         orderable: false,
+                        className: 'text-center',
                         render: function ( data, type, full, row ) {
 
                             if( full.visualizacion_usuario ) {
@@ -222,41 +224,49 @@ app || (app = {});
                     {
                         targets: 8,
                         orderable: false,
+                        className: 'text-center',
                         render: function ( data, type, full, row ) {
-                            return '<a href="' + window.Misc.urlPlatform('encuesta/revision/'+full.url_encuesta+'/'+full.codigo_usuario_encuesta) + '" title="Ver aplicación" class="btn btn-default btn-xs" target="_blank"><i class="fa fa-file-text"></i></a>';
-                        }
-                    },
-                    {
-                        targets: 9,
-                        orderable: false,
-                        render: function ( data, type, full, row ) {
-                            return '<a href="' + window.Misc.urlPlatform('proyecto/'+full.nickname_usuario+'/convocatorias') + '" title="Ver resultado" class="btn btn-default btn-xs" target="_blank"><i class="fa fa-tachometer"></i></a>';
-                        }
-                    },
-                    {
-                        targets: 10,
-                        orderable: false,
-                        render: function ( data, type, full, row ) {
-
-                            if(full.codigo_fase == window._tp.getPhases['two_challenge'] || full.codigo_fase == window._tp.getPhases['three_challenge'] ) {
-                                return '<a href="' + window.Misc.urlFull(Route.route('convocatoria.fase.documentador.show', {'documentador': full.registro_fase_documentador})) + '" title="Documentador" class="btn btn-default btn-xs"><i class="fa fa-pencil-square-o"></i></a>';
-                            }else{
-                                return '';
-                            }
-                        }
-                    },
-                    {
-                        targets: 11,
-                        orderable: false,
-                        render: function ( data, type, full, row ) {
-
-                            if(full.codigo_fase == window._tp.getPhases['three_challenge']) {
-                                return '<a href="' + window.Misc.urlFull(Route.route('convocatoria.fase.compromiso.show', {'compromiso': full.codigo_registro_fase_usuario})) + '" title="Carta Compromiso" class="btn btn-default btn-xs"><i class="fa fa-envelope"></i></a>';
-                            }else{
-                                return '';
-                            }
+                            return _this.templateButtonsAction( {full: full} );
                         }
                     }
+                    // {
+                    //     targets: 8,
+                    //     orderable: false,
+                    //     render: function ( data, type, full, row ) {
+                    //         return '<a href="' + window.Misc.urlPlatform('encuesta/revision/'+full.url_encuesta+'/'+full.codigo_usuario_encuesta) + '" title="Ver aplicación" class="btn btn-default btn-xs" target="_blank"><i class="fa fa-file-text"></i></a>';
+                    //     }
+                    // },
+                    // {
+                    //     targets: 9,
+                    //     orderable: false,
+                    //     render: function ( data, type, full, row ) {
+                    //         return '<a href="' + window.Misc.urlPlatform('proyecto/'+full.nickname_usuario+'/convocatorias') + '" title="Ver resultado" class="btn btn-default btn-xs" target="_blank"><i class="fa fa-tachometer"></i></a>';
+                    //     }
+                    // },
+                    // {
+                    //     targets: 10,
+                    //     orderable: false,
+                    //     render: function ( data, type, full, row ) {
+                    //
+                    //         if(full.codigo_fase == window._tp.getPhases['two_challenge'] || full.codigo_fase == window._tp.getPhases['three_challenge'] ) {
+                    //             return '<a href="' + window.Misc.urlFull(Route.route('convocatoria.fase.documentador.show', {'documentador': full.registro_fase_documentador})) + '" title="Documentador" class="btn btn-default btn-xs"><i class="fa fa-pencil-square-o"></i></a>';
+                    //         }else{
+                    //             return '';
+                    //         }
+                    //     }
+                    // },
+                    // {
+                    //     targets: 11,
+                    //     orderable: false,
+                    //     render: function ( data, type, full, row ) {
+                    //
+                    //         if(full.codigo_fase == window._tp.getPhases['three_challenge']) {
+                    //             return '<a href="' + window.Misc.urlFull(Route.route('convocatoria.fase.compromiso.show', {'compromiso': full.codigo_registro_fase_usuario})) + '" title="Carta Compromiso" class="btn btn-default btn-xs"><i class="fa fa-envelope"></i></a>';
+                    //         }else{
+                    //             return '';
+                    //         }
+                    //     }
+                    // }
                 ]
             });
         },

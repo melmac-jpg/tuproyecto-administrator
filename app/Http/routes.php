@@ -252,6 +252,10 @@ Route::group(['middleware' => 'auth'], function()
 	*/
 	Route::group(['prefix' => 'formulario'], function()
 	{
+		Route::group(['prefix' => 'respuestas'], function(){
+			Route::get('exportar/{usersurvey}', ['as' => 'formulario.respuestas.exportar', 'uses' => 'RespuestaController@exportar']);
+		});
+
 		Route::resource('version', 'VersionFormularioController', ['only' => ['index', 'store']]);
 		Route::resource('pregunta', 'PreguntaFormularioController', ['only' => ['index', 'store']]);
 	});
