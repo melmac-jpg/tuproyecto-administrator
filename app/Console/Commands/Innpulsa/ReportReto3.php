@@ -193,7 +193,7 @@ class ReportReto3 extends Command
             $data = $query->get();
 
             // Prepare file
-            $filename = sprintf('%s_%s.xls', 'reporte_unico', date('YmdHms'));
+            $filename = sprintf('%s_%s.xls', 'reporte_reto3', date('YmdHms'));
             $filepath = sprintf('reports/%s/%s/%s', Institucion::institution('innpulsa'), $user->codigo_usuario, $filename);
             
             $file = Excel::create($filename, function($excel) use($data) {
