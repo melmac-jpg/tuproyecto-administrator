@@ -1123,19 +1123,33 @@ class Innpulsa
 		SendEmail::notification($data);
 	}
 
-	public static function sendEmailConfirmDeliverables(Compra $purchase, Usuario $purchaser, Usuario $seller, Producto $product, $comment)
+	public static function sendEmailConfirmDeliverables(Compra $purchase, Usuario $purchaser, Usuario $seller, Producto $product, $comment, $reject_deliverables = null)
 	{
 		// Send notification
 		$data = [];
-		$data['_template'] = 'emails.agreement.deliverable';
 		$data['_inst'] = session('institution')->codigo_institucion;
-		$data['_subject'] = 'Devolución entregables';
 		$data['_to'] = $seller->correo_electronico;
 		$data['_to_name'] = ucwords(strtolower($seller->nombre_usuario));
 		$data['_project'] = ucwords(strtolower($product->nombre_producto));
 		$data['_purchaser'] = ucwords(strtolower($purchaser->nombre_usuario));
-		$data['_comment'] = $comment;
-		$data['_url_action']  = '/marketplace/ventas/entregables/'.TuProyecto::encryptSrcParams([$purchase->codigo_compra]);
+
+		if(!is_null($reject_deliverables)){
+			$data['_subject'] = 'Devolución entregables';
+			$data['_template'] = 'emails.agreement.deliverablerefused';
+			$data['_comment'] = $comment;
+			$data['_url_action']  = '/marketplace/ventas/entregables/'.TuProyecto::encryptSrcParams([$purchase->codigo_compra]);
+		}else{
+			$data['_subject'] = 'Aceptación entregables';
+			$data['_template'] = 'emails.agreement.deliverableapprove';
+			$data['_attach'] = [
+				'https://s3-us-west-2.amazonaws.com/static.tuproyecto.com/documents/innpulsa/Circular_conrtatistas_para_facturacion_260517.pdf' => 'circular contratistas para facturación 260517.pdf',
+				'https://s3-us-west-2.amazonaws.com/static.tuproyecto.com/documents/innpulsa/Circular_IVA.PDF' => 'circulariva.pdf',
+				'https://s3-us-west-2.amazonaws.com/static.tuproyecto.com/documents/innpulsa/InscripcionProvInnpulsa.doc' => 'inscripcion proveedor innpulsa.doc',
+				'https://s3-us-west-2.amazonaws.com/static.tuproyecto.com/documents/innpulsa/Informe_final.docx' => 'informe final.docx',
+				'https://s3-us-west-2.amazonaws.com/static.tuproyecto.com/documents/innpulsa/Guia_facturacion_de_servicios.docx' => 'guia facturacion de servicios.docx'
+			];
+		}
+
 		SendEmail::notification($data);
 	}
 

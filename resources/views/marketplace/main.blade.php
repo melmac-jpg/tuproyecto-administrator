@@ -276,7 +276,7 @@
 		<div class="x_panel">
 		    <div class="col-md-12 col-sm-12 col-xs-12">
 		        <h3 class="agreement_name_product"><%- nombre_producto %></h3>
-				<% if(codigo_estado == window._tp.getStateAgreement['confirmed']) { %>
+				<% if(codigo_estado == window._tp.getStateAgreement['confirmed'] || this.model.get('codigo_estado') == window._tp.getState['finalized']) { %>
 					<h2 class="text_confirmed_agreement"> <i class="fa fa-check"></i> Acuerdo confirmado </h2>
 				<% } %>
 				<strong class="text-uppercase">Vendedor:</strong> <%- nombre_vendedor %>
