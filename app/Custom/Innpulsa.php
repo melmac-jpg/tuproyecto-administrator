@@ -18,6 +18,8 @@ class Innpulsa
 
 	public static $stage_challenge_2 = 137;
 
+	public static $stage_challenge_3 = 138;
+
 	public static $email_user_institution = 'darlin.rodriguez@innpulsacolombia.com';
 
 	public static function getResultScoreAdminManagement(Collection $answers)
