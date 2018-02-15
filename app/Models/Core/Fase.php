@@ -34,13 +34,13 @@ class Fase extends BaseModel
 	public function isValid($data)
 	{
 		$rules = [
-			'codigo_convocatoria'				=> 'required',
-			'nombre_fase'						=> 'required',
-			'descripcion_fase'					=> 'required',
-			'fecha_inicio_fase'					=> 'required',
-			'fecha_fin_fase'					=> 'required',
-			'resumen_fase'						=> 'required',
-			'codigo_privacidad_contenido'		=> 'required'
+			'codigo_convocatoria' => 'required',
+			'nombre_fase' => 'required',
+			'descripcion_fase' => 'required',
+			'fecha_inicio_fase' => 'required',
+			'fecha_fin_fase' => 'required',
+			'resumen_fase' => 'required',
+			'codigo_privacidad_contenido' => 'required'
 		];
 
 		$validator = Validator::make($data, $rules);

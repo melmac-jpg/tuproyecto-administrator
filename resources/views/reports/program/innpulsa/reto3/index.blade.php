@@ -11,6 +11,11 @@
 	                    <div class="clearfix"></div>
 	                </div>
 	                <div class="x_content">
+	                	@if (session('message'))
+						    <div class="alert alert-info">
+						        {{ session('message') }}
+						    </div>
+						@endif
 					  	<div class="well">
 			                {!! Form::open(['route' => 'reportes.reto3.store','id' => 'form-assignment-filter', 'class' =>'']) !!}
 							    <div class="row">
