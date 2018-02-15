@@ -72,12 +72,11 @@
 					</li>
 				<% }
 
-				if(full.codigo_estado == window._tp.getState['active']) { %>
+				if(full.codigo_estado == window._tp.getState['active'] && full.id != window._tp.getRole['admin']) { %>
 					<li><a href="#" class="btn-inactive danger" data-action="inactivar" data-id="<%- full.id %>" data-name="<%- full.title %>" data-state="<%- full.codigo_estado %>"><i class="fa fa-power-off"></i> Inactivar</a>
 					</li>
+					<li class="divider"></li>
 				<% } %>
-
-				<li class="divider"></li>
 				<li>
 					<a href="<%= window.Misc.urlFull(Route.route('rol.edit', {rol: full.id}) ) %>" title="Editar rol"><i class="fa fa-pencil"></i> Editar
 					</a>

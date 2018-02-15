@@ -269,6 +269,7 @@
             },
 
             getRole: {
+				'admin': 2,
                 'mentor': 7,
                 'seller': 14
             },

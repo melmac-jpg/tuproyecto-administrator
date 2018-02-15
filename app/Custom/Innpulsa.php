@@ -4,11 +4,12 @@ namespace Custom;
 
 use Illuminate\Support\Collection;
 
-use App\Models\Core\Convocatoria, App\Models\Core\OrientacionConvocatoria, App\Models\Core\RespuestaEncuesta, App\Models\Core\SectorInteres, App\Models\Core\RegistroFaseUsuario, App\Models\Core\Estado, App\Models\Core\Fase, App\Models\Core\Encuesta, App\Models\Core\PreguntaEncuesta, App\Models\Core\OpcionPreguntaEncuesta, App\Models\Core\Ciudad, App\Models\Core\NivelEducacion, App\Models\Core\TipoCampoPregunta, App\Models\Core\Voucher, App\Models\Core\Compra, App\Models\Core\Producto;
+use App\Models\Core\Convocatoria, App\Models\Core\OrientacionConvocatoria, App\Models\Core\RespuestaEncuesta, App\Models\Core\SectorInteres, App\Models\Core\RegistroFaseUsuario, App\Models\Core\Estado, App\Models\Core\Fase, App\Models\Core\Encuesta, App\Models\Core\PreguntaEncuesta, App\Models\Core\OpcionPreguntaEncuesta, App\Models\Core\Ciudad, App\Models\Core\NivelEducacion, App\Models\Core\TipoCampoPregunta, App\Models\Core\Voucher, App\Models\Core\Compra, App\Models\Core\Producto, App\Models\Core\UsuarioEncuesta;
 use App\Models\Seguridad\Usuario;
 use App\Models\Param\Institucion;
 
 use DB, App, Input, Lang, SendEmail, TuProyecto;
+use GuzzleHttp\Client;
 
 class Innpulsa
 {
@@ -17,6 +18,8 @@ class Innpulsa
 	public static $stage_challenge_1 = 134;
 
 	public static $stage_challenge_2 = 137;
+
+	public static $stage_challenge_3 = 138;
 
 	public static $email_user_institution = 'darlin.rodriguez@innpulsacolombia.com';
 
@@ -1151,4 +1154,49 @@ class Innpulsa
 		SendEmail::notification($data);
 	}
 
+	public static function report($usuario_encuesta, Client $client = null)
+	{
+		$client = $client ?: new Client;
+		$query = UsuarioEncuesta::query();
+		$query->select('usuario.nombre_usuario', 'usuario.imagen_usuario', 'usuario.biografia_usuario', 'nombre_categoria_proyecto', DB::raw("COALESCE(initcap(ciudad.nombre_ciudad), '') as nombre_ciudad"),
+			DB::raw("COALESCE(initcap(ciudad.distrito_ciudad), '') as distrito_ciudad"),
+			DB::raw("(CASE WHEN founder.tipo_usuario = ".Usuario::typeUser('person')." THEN (trim(founder.nombre_usuario) || ' ' || trim(personaf.primer_apellido_persona) || ' ' || trim(personaf.segundo_apellido_persona)) ELSE founder.nombre_usuario END) as nombre_founder"),
+			DB::raw("trim(initcap(ciudadf.nombre_ciudad)) as ciudad_founder"),
+			DB::raw("COALESCE(initcap(ciudadf.distrito_ciudad), '') as distrito_ciudad_founder")
+		);
+		$query->join('seguridad.usuario', 'usuario_encuesta.codigo_usuario', '=', 'usuario.codigo_usuario');
+		$query->join('core.entidad', 'usuario.codigo_usuario', '=', 'entidad.codigo_usuario');
+		$query->join('core.usuario_institucion', 'usuario.codigo_usuario', '=', 'usuario_institucion.codigo_usuario');
+		$query->join('core.dato_entidad', 'usuario_institucion.codigo_usuario_institucion', '=', 'dato_entidad.codigo_usuario_institucion');
+		$query->join('core.categoria_proyecto', 'dato_entidad.codigo_categoria_proyecto', '=', 'categoria_proyecto.codigo_categoria_proyecto');
+		$query->leftjoin('core.ciudad', 'usuario.codigo_ciudad', '=', 'ciudad.codigo_ciudad');
+
+		$query->join('seguridad.usuario as founder', 'entidad.seg_codigo_usuario', '=', 'founder.codigo_usuario');
+		$query->leftjoin('core.ciudad as ciudadf', 'founder.codigo_ciudad', '=', 'ciudadf.codigo_ciudad');
+		$query->leftjoin('core.pais as paisf', 'ciudadf.codigo_pais', '=', 'paisf.codigo_pais');
+		$query->leftjoin('core.persona as personaf', 'personaf.codigo_usuario', '=', 'founder.codigo_usuario');
+
+		$query->where('codigo_usuario_encuesta', '=', $usuario_encuesta);
+		$proyect = $query->first();
+
+		// call api report
+		$user_survey = TuProyecto::encryptSrcParams([$usuario_encuesta]);
+		// $report = $client->request('GET', "http://localhost/plataforma/public/api/convocatoria/informe/{$user_survey}")
+		$report = $client->request('GET', session('institution')->url_institucion."/api/convocatoria/informe/{$user_survey}")
+		->getBody()
+		->getContents();
+
+		$report = json_decode($report);
+
+        // File data
+        $data['proyect'] = $proyect;
+        $data['report'] = $report->report;
+        $data['title'] = "Resultado postulación";
+        $data['type'] = 'PDF';
+
+        // File save
+        $pdf = App::make('dompdf.wrapper');
+		$pdf->loadHTML(view('reports.program.innpulsa.resultadopostulacion', $data));
+		return $pdf;
+	}
 }
