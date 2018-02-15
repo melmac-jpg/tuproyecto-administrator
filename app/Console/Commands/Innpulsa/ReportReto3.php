@@ -8,7 +8,7 @@ use App\Models\Param\Institucion, App\Models\Seguridad\Usuario, App\Models\Core\
 
 use Custom\Innpulsa;
 
-use Log, Storage, Excel, DB;
+use Log, Storage, Excel, DB, SendEmail;
 
 class ReportReto3 extends Command
 {
@@ -488,19 +488,30 @@ class ReportReto3 extends Command
                         ]);
                     }
                 });
-            // })->string('xls');
-            })->export('xls');
+            })->string('xls');
+            
+            // Store file to s3
+            Storage::put($filepath, $file, 'public');
 
-            // // Store file to s3
-            // Storage::put($filepath, $file, 'public');
+            // File valid
+            if(!Storage::has($filepath)) {
+                throw new \Exception("Error recuperando xls reporte reto 3 File($filepath).");
+            }
 
-            // // File valid
-            // if(!Storage::has($filepath)) {
-            //     throw new \Exception("Error recuperando xls reporte reto 3 File($filepath).");
-            // }
+            // Get url
+            $fileurl = \AWS::createClient('s3')->getObjectUrl(config('filesystems.disks.s3.bucket'), $filepath);
+            
+            // Send mail
+            $data = [];
+            $data['_template'] = 'emails.report';
+            $data['_subject'] = 'Reporte reto 3';
+            $data['_to'] = $user->correo_electronico;
+            $data['_to_name'] = ucwords(strtolower($user->nombre_usuario));
+            $data['_inst'] = Institucion::institution('innpulsa');
+            $data['_url'] = $fileurl;
+            SendEmail::notification($data);
 
-            // dd('Todo OK');
-        }catch(\Exception $e){
+        }catch(\Exception $e) {
             Log::error(sprintf('%s:%s', 'Reto3Controller:store', $e->getMessage()));
             abort(500);
         }

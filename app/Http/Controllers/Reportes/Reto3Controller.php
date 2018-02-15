@@ -40,6 +40,8 @@ class Reto3Controller extends Controller
         \Artisan::queue('innpulsa:reto3', [
             'user' => \Auth::user()->codigo_usuario
         ]);
+
+        return redirect()->route('reportes.reto3.index')->with('message', trans('app.reports.success', ['email' => \Auth::user()->correo_electronico]));
     }
 
     /**
