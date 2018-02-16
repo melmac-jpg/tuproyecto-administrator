@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Collection;
 
 use TuProyecto, URL, Input;
-use App\Models\Core\Estado, App\Models\Core\PreguntaEncuesta;
+use App\Models\Core\Estado, App\Models\Core\PreguntaEncuesta, App\Models\Seguridad\Modulo;
 
 class Encuesta extends Model
 {
@@ -25,7 +25,16 @@ class Encuesta extends Model
 
 	public static function getFieldType($type) {
     	switch ($type) :
+			case 'number_format': return 3;
+		    case 'cities': return 5;
 		    case 'file': return 13;
+		    case 'data': return 14;
+		    case 'ciiu': return 16;
+		    case 'education_level': return 17;
+		    case 'economic_sector': return 18;
+		    case 'currency': return 19;
+		    case 'before_date': return 26;
+		    case 'negative_currency': return 27;
 			default: return 'Not type identified';
 		endswitch;
     }
@@ -50,9 +59,9 @@ class Encuesta extends Model
 			->first();
    	}
 
-   	public static function buildSurvey(Encuesta $survey, $arAnswers = null, $visibilidad = false)
+   	public static function buildSurvey(Encuesta $survey, $userSurvey = null, $arAnswers = null)
    	{
-   		$object = new \stdClass();
+		$object = new \stdClass();
 		$object->codigo_encuesta = TuProyecto::encryptSrcParams([$survey->codigo_encuesta]);
 		$object->url_encuesta = $survey->url_encuesta;
 		$object->nombre_encuesta = $survey->nombre_encuesta;
@@ -73,14 +82,27 @@ class Encuesta extends Model
 				$object->tipo_paginacion_encuesta = $survey->tipo_paginacion_encuesta;
 
 				$query = $survey->questions();
-				$query->select('pregunta_encuesta.*', 'pregunta.cor_codigo_pregunta_encuesta as pregunta_padre', 'pregunta.codigo_opcion_encuesta', 'sigla_moneda');
-				$query->leftJoin('core.subpregunta_encuesta as pregunta', 'pregunta_encuesta.codigo_pregunta_encuesta', '=', 'pregunta.codigo_pregunta_encuesta');
+				$query->select('pregunta_encuesta.*', 'ver_preg_encuesta.numero_pregunta_version as numero_pregunta_encuesta', 'pregunta.cor_codigo_pregunta_encuesta as pregunta_padre', 'pregunta.codigo_opcion_encuesta', 'sigla_moneda', 'ver_preg_encuesta.clase_pregunta_encuesta');
+
+				$query->join('core.ver_preg_encuesta', 'pregunta_encuesta.codigo_pregunta_encuesta', '=', 'ver_preg_encuesta.codigo_pregunta_encuesta');
+				$query->leftJoin('core.subpregunta_encuesta as pregunta', function($join) {
+					$join->on('pregunta.codigo_pregunta_encuesta', '=', 'pregunta_encuesta.codigo_pregunta_encuesta');
+					$join->on('pregunta.codigo_version_encuesta', '=', 'ver_preg_encuesta.codigo_version_encuesta');
+		        });
 				$query->leftJoin('core.moneda', 'pregunta_encuesta.codigo_moneda', '=', 'moneda.codigo_moneda');
-				$query->where('pregunta_encuesta.codigo_estado', Estado::getState('active'))->orderBy('pregunta_encuesta.numero_pregunta_encuesta', 'asc')->orderBy('pregunta_encuesta.codigo_pregunta_encuesta', 'asc');
-				if($visibilidad) {
-					$query->where('pregunta_encuesta.visibilidad_pregunta_encuesta', true);
+
+				$query->where('pregunta_encuesta.codigo_estado', Estado::getState('active'));
+				$query->where('ver_preg_encuesta.codigo_estado', Estado::getState('active'));
+				// Version encuesta
+				if($userSurvey instanceof UsuarioEncuesta && $userSurvey->codigo_estado == Estado::getState('complete')) {
+					$query->where('ver_preg_encuesta.codigo_version_encuesta', $userSurvey->codigo_version_encuesta);
+				}else {
+					$query->where('ver_preg_encuesta.codigo_version_encuesta', $survey->codigo_version_encuesta);
 				}
 
+				$query->orderBy('ver_preg_encuesta.numero_pregunta_version', 'asc');
+				$query->orderBy('pregunta.orden_subpregunta_encuesta', 'desc');
+				$query->orderBy('pregunta_encuesta.codigo_pregunta_encuesta', 'asc');
 				$arQuestions = $query->get();
 
 				if($arQuestions->count() > 0) {

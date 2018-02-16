@@ -9,7 +9,7 @@ use App\Http\Controllers\Controller;
 
 use DB, App, TuProyecto;
 
-use App\Models\Core\UsuarioEncuesta, App\Models\Seguridad\Usuario, Custom\Innpulsa;
+use App\Models\Core\Encuesta, App\Models\Core\UsuarioEncuesta, App\Models\Core\RespuestaEncuesta, App\Models\Seguridad\Usuario, App\Models\Core\Estado, Custom\Innpulsa;
 
 class RespuestaController extends Controller
 {
@@ -112,7 +112,7 @@ class RespuestaController extends Controller
 		$pdf = App::make('dompdf.wrapper');
 		switch ($userSurvey->id_recurso) {
 			case Innpulsa::$challenge_reto1:
-				$pdf = Innpulsa::report($userSurvey->codigo_usuario_encuesta);
+				$pdf = Innpulsa::report($userSurvey);
 
 			default:
 				break;

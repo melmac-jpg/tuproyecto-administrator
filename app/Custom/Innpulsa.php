@@ -8,7 +8,7 @@ use App\Models\Core\Convocatoria, App\Models\Core\OrientacionConvocatoria, App\M
 use App\Models\Seguridad\Usuario;
 use App\Models\Param\Institucion;
 
-use DB, App, Input, Lang, SendEmail, TuProyecto;
+use DB, App, Auth, Input, Lang, SendEmail, TuProyecto;
 use GuzzleHttp\Client;
 
 class Innpulsa
@@ -1154,7 +1154,7 @@ class Innpulsa
 		SendEmail::notification($data);
 	}
 
-	public static function report($usuario_encuesta, Client $client = null)
+	public static function report(UsuarioEncuesta $userSurvey, Client $client = null)
 	{
 		$client = $client ?: new Client;
 		$query = UsuarioEncuesta::query();
@@ -1176,11 +1176,11 @@ class Innpulsa
 		$query->leftjoin('core.pais as paisf', 'ciudadf.codigo_pais', '=', 'paisf.codigo_pais');
 		$query->leftjoin('core.persona as personaf', 'personaf.codigo_usuario', '=', 'founder.codigo_usuario');
 
-		$query->where('codigo_usuario_encuesta', '=', $usuario_encuesta);
+		$query->where('codigo_usuario_encuesta', '=', $userSurvey->codigo_usuario_encuesta);
 		$proyect = $query->first();
 
 		// call api report
-		$user_survey = TuProyecto::encryptSrcParams([$usuario_encuesta]);
+		$user_survey = TuProyecto::encryptSrcParams([$userSurvey->codigo_usuario_encuesta]);
 		// $report = $client->request('GET', "http://localhost/plataforma/public/api/convocatoria/informe/{$user_survey}")
 		$report = $client->request('GET', session('institution')->url_institucion."/api/convocatoria/informe/{$user_survey}")
 		->getBody()
@@ -1188,15 +1188,30 @@ class Innpulsa
 
 		$report = json_decode($report);
 
+		// Survey
+		if(Auth::check()){
+			$query = RespuestaEncuesta::query();
+			$query->select('pregunta_encuesta.codigo_pregunta_encuesta', 'respuesta_encuesta.texto_respuesta_encuesta', 'respuesta_encuesta.codigo_opcion_encuesta', 'respuesta_encuesta.cor_codigo_opcion_encuesta');
+			$query->join('core.pregunta_encuesta', 'respuesta_encuesta.codigo_pregunta_encuesta', '=', 'pregunta_encuesta.codigo_pregunta_encuesta');
+			$query->where('respuesta_encuesta.codigo_usuario_encuesta', $userSurvey->codigo_usuario_encuesta);
+			$query->where('respuesta_encuesta.codigo_estado', Estado::getState('active'));
+			$answers = $query->get();
+		}
+
+		$survey = Encuesta::buildSurvey(Encuesta::find($userSurvey->codigo_encuesta), $userSurvey, $answers);
+		// dd($proyect);
+
         // File data
         $data['proyect'] = $proyect;
         $data['report'] = $report->report;
-        $data['title'] = "Resultado postulación";
+        $data['survey_title'] = $survey->nombre_encuesta;
+        $data['survey'] = $survey->preguntas;
+        $data['title'] = '';
         $data['type'] = 'PDF';
 
         // File save
         $pdf = App::make('dompdf.wrapper');
-		$pdf->loadHTML(view('reports.program.innpulsa.resultadopostulacion', $data));
+		$pdf->loadHTML(view('reports.program.innpulsa.resultadopostulacion', $data)->render());
 		return $pdf;
 	}
 }
