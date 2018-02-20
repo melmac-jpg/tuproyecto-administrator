@@ -51,6 +51,6 @@ return array(
 	// 'avatar_image' => 'http://static.tuproyecto.com/images/svg/no-user-image.svg',
 	'avatar_image' => 'https://s3-us-west-2.amazonaws.com/static.tuproyecto.com/images/general/plataforma-no-profile-image.png',
 
-	'no_image' => 'http://static.tuproyecto.com/images/svg/no-image.svg',
+	'no_image' => 'https://s3-us-west-2.amazonaws.com/static.tuproyecto.com/images/svg/no-image.svg',
 
 );

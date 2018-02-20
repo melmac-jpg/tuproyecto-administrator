@@ -175,9 +175,14 @@
 				width: 100%
 			}
 
-			.biography-user{
-				text-align: justify;
+			.content-info {
+				padding: 0 0 0 27px;
 			}
+
+			.table-info {
+				padding: 20px 0 15px 27px;
+			}
+
 		</style>
 	</head>
 	<body>
