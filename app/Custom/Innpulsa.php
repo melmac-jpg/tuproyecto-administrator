@@ -4,7 +4,7 @@ namespace Custom;
 
 use Illuminate\Support\Collection;
 
-use App\Models\Core\Convocatoria, App\Models\Core\OrientacionConvocatoria, App\Models\Core\RespuestaEncuesta, App\Models\Core\SectorInteres, App\Models\Core\RegistroFaseUsuario, App\Models\Core\Estado, App\Models\Core\Fase, App\Models\Core\Encuesta, App\Models\Core\PreguntaEncuesta, App\Models\Core\OpcionPreguntaEncuesta, App\Models\Core\Ciudad, App\Models\Core\NivelEducacion, App\Models\Core\TipoCampoPregunta, App\Models\Core\Voucher, App\Models\Core\Compra, App\Models\Core\Producto, App\Models\Core\UsuarioEncuesta;
+use App\Models\Core\Convocatoria, App\Models\Core\OrientacionConvocatoria, App\Models\Core\RespuestaEncuesta, App\Models\Core\SectorInteres, App\Models\Core\RegistroFaseUsuario, App\Models\Core\Estado, App\Models\Core\Fase, App\Models\Core\Encuesta, App\Models\Core\PreguntaEncuesta, App\Models\Core\OpcionPreguntaEncuesta, App\Models\Core\Ciudad, App\Models\Core\NivelEducacion, App\Models\Core\TipoCampoPregunta, App\Models\Core\Voucher, App\Models\Core\Compra, App\Models\Core\Producto, App\Models\Core\UsuarioEncuesta, App\Models\Core\VerPregEncuesta;
 use App\Models\Seguridad\Usuario;
 use App\Models\Param\Institucion;
 
@@ -1156,7 +1156,85 @@ class Innpulsa
 
 	public static function report(UsuarioEncuesta $userSurvey, Client $client = null)
 	{
+		$matriz = [];
 		$client = $client ?: new Client;
+
+		// Preparar preguntas
+		$survey = Encuesta::find($userSurvey->codigo_encuesta);
+		if(!$survey instanceof Encuesta){
+			abort(404);
+		}
+
+		// Answers
+		$query = RespuestaEncuesta::query();
+		$query->select('respuesta_encuesta.*', 'texto_opcion_encuesta','puntaje_opcion_encuesta', 'pregunta_encuesta.codigo_pregunta_encuesta', 'pregunta_encuesta.codigo_pregunta_encuesta', 'tipo_pregunta_encuesta', 'codigo_usuario_encuesta');
+		$query->join('core.pregunta_encuesta', 'respuesta_encuesta.codigo_pregunta_encuesta', '=', 'pregunta_encuesta.codigo_pregunta_encuesta');
+		$query->leftjoin('core.opcion_encuesta','respuesta_encuesta.codigo_opcion_encuesta','=','opcion_encuesta.codigo_opcion_encuesta');
+		$query->where('respuesta_encuesta.codigo_usuario_encuesta', $userSurvey->codigo_usuario_encuesta);
+		$query->where('respuesta_encuesta.codigo_estado', Estado::getState('active'));
+		$allAnswers = $query->get();
+
+		// Questions
+		$query = $survey->questions();
+		$query->select('pregunta_encuesta.*', 'ver_preg_encuesta.numero_pregunta_version as numero_pregunta_encuesta', 'pregunta.cor_codigo_pregunta_encuesta as pregunta_padre', 'pregunta.codigo_opcion_encuesta', 'ver_preg_encuesta.clase_pregunta_encuesta', 'pregunta.codigo_subpregunta_encuesta');
+
+		$query->join('core.ver_preg_encuesta', 'pregunta_encuesta.codigo_pregunta_encuesta', '=', 'ver_preg_encuesta.codigo_pregunta_encuesta');
+		$query->leftJoin('core.subpregunta_encuesta as pregunta', function($join) {
+			$join->on('pregunta.codigo_pregunta_encuesta', '=', 'pregunta_encuesta.codigo_pregunta_encuesta');
+			$join->on('pregunta.codigo_version_encuesta', '=', 'ver_preg_encuesta.codigo_version_encuesta');
+			$join->where('pregunta.codigo_estado', '=', Estado::getState('active'));
+		});
+
+		$query->where('pregunta_encuesta.codigo_estado', Estado::getState('active'));
+		$query->where('ver_preg_encuesta.codigo_estado', Estado::getState('active'));
+		$query->where('ver_preg_encuesta.codigo_version_encuesta', $userSurvey->codigo_version_encuesta);
+		$query->orderBy('ver_preg_encuesta.numero_pregunta_version', 'asc');
+		$query->orderBy('pregunta.orden_subpregunta_encuesta', 'desc');
+		$query->orderBy('pregunta_encuesta.codigo_pregunta_encuesta', 'asc');
+		$arQuestions = $query->get();
+
+		$orderByQuestion = [];
+		$orderBySubQuestion = [];
+		foreach ($arQuestions as $question) {
+			if(!in_array($question->tipo_campo_pregunta, [6, 7])) {
+				switch ($question->clase_pregunta_encuesta) {
+					case VerPregEncuesta::surveyQuestionClass('question'):
+						$orderByQuestion[$question->codigo_pregunta_encuesta] = $question;
+						break;
+					case VerPregEncuesta::surveyQuestionClass('subquestion'):
+						$orderBySubQuestion["{$question->pregunta_padre}_{$question->codigo_opcion_encuesta}"][$question->codigo_pregunta_encuesta] = $question;
+						break;
+				}
+
+				switch ($question->tipo_pregunta_encuesta) {
+					case PreguntaEncuesta::getType('matriz'):
+						// Choices closed questions
+						$matriz["{$question->codigo_pregunta_encuesta}_x"] = OpcionPreguntaEncuesta::select('opcion_encuesta.*')
+							->join('core.pregunta_encuesta', 'opcion_encuesta.codigo_pregunta_encuesta', '=', 'pregunta_encuesta.codigo_pregunta_encuesta')
+							->join('core.encuesta', 'pregunta_encuesta.codigo_encuesta', '=', 'encuesta.codigo_encuesta')
+							->where('encuesta.codigo_encuesta', $question->codigo_encuesta)
+							->where('pregunta_encuesta.codigo_pregunta_encuesta', $question->codigo_pregunta_encuesta)
+							->where('eje_opcion', OpcionPreguntaEncuesta::getAxis('x'))
+							->where('opcion_encuesta.codigo_estado', Estado::getState('active'))
+							->orderBy('orden_opcion_encuesta', 'asc')
+							->orderBy('codigo_opcion_encuesta', 'asc')
+							->get();
+
+						$matriz["{$question->codigo_pregunta_encuesta}_y"] = OpcionPreguntaEncuesta::select('opcion_encuesta.*')
+							->join('core.pregunta_encuesta', 'opcion_encuesta.codigo_pregunta_encuesta', '=', 'pregunta_encuesta.codigo_pregunta_encuesta')
+							->join('core.encuesta', 'pregunta_encuesta.codigo_encuesta', '=', 'encuesta.codigo_encuesta')
+							->where('encuesta.codigo_encuesta', $question->codigo_encuesta)
+							->where('pregunta_encuesta.codigo_pregunta_encuesta', $question->codigo_pregunta_encuesta)
+							->where('eje_opcion', OpcionPreguntaEncuesta::getAxis('y'))
+							->where('opcion_encuesta.codigo_estado', Estado::getState('active'))
+							->orderBy('orden_opcion_encuesta', 'asc')
+							->orderBy('codigo_opcion_encuesta', 'asc')
+							->get();
+					break;
+				}
+			}
+		}
+
 		$query = UsuarioEncuesta::query();
 		$query->select('usuario.nombre_usuario', 'usuario.imagen_usuario', 'usuario.biografia_usuario', 'nombre_categoria_proyecto', DB::raw("COALESCE(initcap(ciudad.nombre_ciudad), '') as nombre_ciudad"),
 			DB::raw("COALESCE(initcap(ciudad.distrito_ciudad), '') as distrito_ciudad"),
@@ -1188,26 +1266,58 @@ class Innpulsa
 
 		$report = json_decode($report);
 
-		// Survey
-		if(Auth::check()){
-			$query = RespuestaEncuesta::query();
-			$query->select('pregunta_encuesta.codigo_pregunta_encuesta', 'respuesta_encuesta.texto_respuesta_encuesta', 'respuesta_encuesta.codigo_opcion_encuesta', 'respuesta_encuesta.cor_codigo_opcion_encuesta');
-			$query->join('core.pregunta_encuesta', 'respuesta_encuesta.codigo_pregunta_encuesta', '=', 'pregunta_encuesta.codigo_pregunta_encuesta');
-			$query->where('respuesta_encuesta.codigo_usuario_encuesta', $userSurvey->codigo_usuario_encuesta);
-			$query->where('respuesta_encuesta.codigo_estado', Estado::getState('active'));
-			$answers = $query->get();
+		$answers = [];
+		foreach ($allAnswers as $answer) {
+			switch ($answer->tipo_pregunta_encuesta) {
+				case PreguntaEncuesta::getType('open'):
+					$answers["{$answer->codigo_usuario_encuesta}_{$answer->codigo_pregunta_encuesta}"] = $answer;
+				break;
+
+				case PreguntaEncuesta::getType('single'):
+					$answers["{$answer->codigo_usuario_encuesta}_{$answer->codigo_pregunta_encuesta}"] = $answer;
+				break;
+
+				case PreguntaEncuesta::getType('multiple'):
+					$answers["{$answer->codigo_usuario_encuesta}_{$answer->codigo_pregunta_encuesta}"][$answer->codigo_opcion_encuesta] = $answer;
+				break;
+
+				case PreguntaEncuesta::getType('upload'):
+					$answers["{$answer->codigo_usuario_encuesta}_{$answer->codigo_pregunta_encuesta}"] = $answer;
+				break;
+
+				case PreguntaEncuesta::getType('matriz'):
+					$answers["{$answer->codigo_usuario_encuesta}_{$answer->codigo_pregunta_encuesta}_x{$answer->cor_codigo_opcion_encuesta}_y{$answer->codigo_opcion_encuesta}"] = $answer;
+				break;
+			}
 		}
 
-		$survey = Encuesta::buildSurvey(Encuesta::find($userSurvey->codigo_encuesta), $userSurvey, $answers);
-		// dd($proyect);
+		// Preparar ciudades
+		$cities = [];
+		$citys = Ciudad::select('ciudad.*')->where('ciudad.codigo_estado', Estado::getState('active'))->get();
+		foreach ($citys as $city) {
+			$cities["{$city->codigo_ciudad}"] = $city;
+		}
+
+		// Preparar sectores
+		$sectors = SectorInteres::lists('nombre_sector_interes', 'codigo_sector_interes')->toArray();
+
+		// Preparar Nivel de educación
+		$levels = NivelEducacion::lists('nombre_nivel_educacion', 'codigo_nivel_educacion')->toArray();
 
         // File data
-        $data['proyect'] = $proyect;
-        $data['report'] = $report->report;
-        $data['survey_title'] = $survey->nombre_encuesta;
-        $data['survey'] = $survey->preguntas;
         $data['title'] = '';
-        $data['type'] = 'PDF';
+		$data['type'] = 'PDF';
+		$data['levels'] = $levels;
+		$data['matriz'] = $matriz;
+        $data['cities'] = $cities;
+		$data['proyect'] = $proyect;
+        $data['sectors'] = $sectors;
+        $data['answers'] = $answers;
+		$data['report'] = $report->report;
+        $data['userSurvey'] = $userSurvey;
+		$data['questions'] = $orderByQuestion;
+		$data['subquestions'] = $orderBySubQuestion;
+		$data['survey_title'] = $survey->nombre_encuesta;
 
         // File save
         $pdf = App::make('dompdf.wrapper');
