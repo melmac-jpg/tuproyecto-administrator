@@ -688,7 +688,7 @@ class Innpulsa
 		return $interpretation_financial_reasons;
 	}
 
-	public static function getResultExportAldea(Collection $arQuestions, $program)
+	public static function getResultExportAldea(Collection $arQuestions, $program, $filters = [])
 	{
 		$object = new \stdClass();
 
@@ -730,7 +730,7 @@ class Innpulsa
 
 		$query->join('core.convocatoria_institucion', function($join) {
 			$join->on('convocatoria.codigo_convocatoria', '=', 'convocatoria_institucion.codigo_convocatoria')
-				->where('convocatoria_institucion.codigo_institucion', '=', session('institution')->codigo_institucion)
+				->where('convocatoria_institucion.codigo_institucion', '=', Institucion::institution('innpulsa'))
 				->where('convocatoria_institucion.codigo_estado', '=', Estado::getState('active'));
 		});
 
@@ -738,42 +738,43 @@ class Innpulsa
 		$query->join('core.clase_emprendimiento', 'clase_emprendimiento_insti.codigo_clase_emprendimiento', '=', 'clase_emprendimiento.codigo_clase_emprendimiento');
 		$query->join('core.registro_convocatoria', 'registro_fase_usuario.codigo_registro_convocatoria', '=', 'registro_convocatoria.codigo_registro_convocatoria');
 
-		$query-> where('convocatoria.codigo_convocatoria', $program->codigo_convocatoria);
-		if(Input::has('email')){
-			$email = Input::get('email');
+		$query->where('convocatoria.codigo_convocatoria', $program->codigo_convocatoria);
+
+		if( isset($filters['email']) && !empty($filters['email']) ) {
+			$email = $filters['email'];
 			$query->whereRaw("trim(lower(person.correo_electronico)) = trim(lower('{$email}'))");
 		}
 
-		if(Input::has('fecha_inicio')){
-			$query->whereBetween('fecha_registro_fase_usuario',[Input::get('fecha_inicio'), Input::get('fecha_fin')]);
+		if( isset($filters['fecha_inicio']) && !empty($filters['fecha_inicio']) ) {
+			$query->whereBetween('fecha_registro_fase_usuario',[$filters['fecha_inicio'], $filters['fecha_fin']]);
 		}
 
-		if(Input::has('visualizacion')){
-			$query->where('registro_fase_usuario.visualizacion_usuario', '=', Input::get('visualizacion'));
+		if( isset($filters['visualizacion']) && !empty($filters['visualizacion']) ) {
+			$query->where('registro_fase_usuario.visualizacion_usuario', '=', $filters['visualizacion']);
 		}
 
-		if(Input::has('phase') && Input::get('phase') != Fase::getIdPhase('general')) {
-			$query->where('registro_fase_usuario.codigo_fase', '=', Input::get('phase'));
+		if( isset($filters['phase']) && !empty($filters['phase']) && $filters['phase'] != Fase::getIdPhase('general')) {
+			$query->where('registro_fase_usuario.codigo_fase', '=', $filters['phase']);
 		}
 
-		if(Input::has('emprendimiento')) {
-			$query->whereRaw("entity.nombre_usuario ilike '%".Input::get('emprendimiento')."%'");
+		if( isset($filters['emprendimiento']) && !empty($filters['emprendimiento']) ) {
+			$query->whereRaw("entity.nombre_usuario ilike '%".$filters['emprendimiento']."%'");
 		}
 
-		if(Input::has('number_register') ){
-			$query->where('registro_convocatoria.numero_registro_convocatoria', '=', Input::get('number_register'));
+		if( isset($filters['number_register']) && !empty($filters['number_register']) ) {
+			$query->where('registro_convocatoria.numero_registro_convocatoria', '=', $filters['number_register']);
 		}
 
-		if(Input::has('sortby') && Input::has('scoring') )
+		if( isset($filters['sortby']) && !empty($filters['sortby']) && isset($filters['scoring']) && !empty($filters['scoring']) )
 		{
-			$sortby = Input::get('sortby');
-			$scoring = Input::get('scoring');
+			$sortby = $filters['sortby'];
+			$scoring = $filters['scoring'];
 			$query->whereRaw("
 				(CASE fase.codigo_fase
 					WHEN 134
 						THEN (
-							COALESCE((SELECT puntaje_total_encuesta FROM core.usuario_encuesta WHERE usuario_encuesta.codigo_encuesta = 49
-								AND usuario_encuesta.codigo_usuario_encuesta = registro_convocatoria.codigo_registro_convocatoria), 0)
+							COALESCE((SELECT puntaje_total_encuesta FROM core.usuario_encuesta
+							WHERE usuario_encuesta.codigo_usuario_encuesta = registro_convocatoria.codigo_usuario_encuesta), 0)
 						)
 					ELSE (
 						COALESCE(
@@ -790,16 +791,16 @@ class Innpulsa
 				END)$sortby $scoring");
 		}
 
-		if(Input::has('sortby_2') && Input::has('scoring_2') )
+		if( isset($filters['sortby_2']) && !empty($filters['sortby_2']) && isset($filters['scoring_2']) && !empty($filters['scoring_2']) )
 		{
-			$sortby_2 = Input::get('sortby_2');
-			$scoring_2 = Input::get('scoring_2');
+			$sortby_2 = $filters['sortby_2'];
+			$scoring_2 = $filters['scoring_2'];
 			$query->whereRaw("
 				(CASE fase.codigo_fase
 					WHEN 134
 						THEN (
-							COALESCE((SELECT puntaje_total_encuesta FROM core.usuario_encuesta WHERE usuario_encuesta.codigo_encuesta = 49
-								AND usuario_encuesta.codigo_usuario_encuesta = registro_convocatoria.codigo_usuario_encuesta), 0)
+							COALESCE((SELECT puntaje_total_encuesta FROM core.usuario_encuesta
+							WHERE usuario_encuesta.codigo_usuario_encuesta = registro_convocatoria.codigo_usuario_encuesta), 0)
 						)
 					ELSE (
 						COALESCE(
@@ -909,6 +910,7 @@ class Innpulsa
 		$query->leftjoin('core.opcion_encuesta','respuesta_encuesta.codigo_opcion_encuesta','=','opcion_encuesta.codigo_opcion_encuesta');
 		$query->whereIn('respuesta_encuesta.codigo_usuario_encuesta', $usuarios->pluck('codigo_usuario_encuesta')->all() );
 		$query->where('respuesta_encuesta.codigo_estado', Estado::getState('active'));
+        $query->where('pregunta_encuesta.visibilidad_pregunta_encuesta', true);
 		$allAnswers = $query->get();
 
 		$answers = [];

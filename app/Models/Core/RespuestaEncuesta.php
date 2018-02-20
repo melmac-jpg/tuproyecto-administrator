@@ -152,6 +152,7 @@ class RespuestaEncuesta extends Model
 		$query->leftjoin('core.opcion_encuesta','respuesta_encuesta.codigo_opcion_encuesta','=','opcion_encuesta.codigo_opcion_encuesta');
 		$query->whereIn('respuesta_encuesta.codigo_usuario_encuesta', $users );
 		$query->where('respuesta_encuesta.codigo_estado', Estado::getState('active'));
+        $query->where('pregunta_encuesta.visibilidad_pregunta_encuesta', true);
 		$allAnswers = $query->get();
 
 		$answers = [];
