@@ -38,7 +38,7 @@ class AcuerdoCompra extends Model
 			'carta_compormiso_compra.nit_empresa as nit_comprador',
 			DB::raw('upper(expedicion_id_rl.nombre_ciudad) as ciudad_id_representante_legal_comprador'),  'ciudad_empresa.nombre_ciudad as ciudad_comprador', 'modalidad_prestacion_servicio',
 			DB::raw('upper(cseller.nombre_ciudad) as seller_city'),
-			DB::raw("(CASE WHEN asignacion_marketplace.codigo_asignacion_mp IS NOT NULL THEN true ELSE false END) as assignment"), 'seller.numero_contrato', 'clase_emprendimiento_insti.codigo_clase_emprendimiento',
+			DB::raw("(CASE WHEN asignacion_marketplace.codigo_asignacion_mp IS NOT NULL THEN true ELSE false END) as assignment"), 'useller.numero_contrato', 'clase_emprendimiento_insti.codigo_clase_emprendimiento',
 			DB::raw("(CASE seller.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN seller.nombre_usuario || ' ' || COALESCE(pseller.primer_apellido_persona, '') || ' ' || COALESCE(pseller.segundo_apellido_persona, '') ELSE eseller.nombre_representante_legal END) as nombre_representante_legal_proveedor"),
 			DB::raw("(CASE seller.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN seller.identificacion_usuario ELSE eseller.identificacion_representate_legal END) as identificacion_representate_legal_proveedor"),
 			'useller.tipo_usuario as tipo_usuario_proveedor', 'eseller.entidad_internacional as internacional_proveedor',

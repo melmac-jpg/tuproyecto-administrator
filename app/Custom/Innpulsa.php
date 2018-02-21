@@ -1259,8 +1259,8 @@ class Innpulsa
 
 		// call api report
 		$user_survey = TuProyecto::encryptSrcParams([$userSurvey->codigo_usuario_encuesta]);
-		// $report = $client->request('GET', "http://localhost/plataforma/public/api/convocatoria/informe/{$user_survey}")
-		$report = $client->request('GET', session('institution')->url_institucion."/api/convocatoria/informe/{$user_survey}")
+		$report = $client->request('GET', "http://localhost/plataforma/public/api/convocatoria/informe/{$user_survey}")
+		// $report = $client->request('GET', session('institution')->url_institucion."/api/convocatoria/informe/{$user_survey}")
 		->getBody()
 		->getContents();
 
