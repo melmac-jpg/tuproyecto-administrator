@@ -105,105 +105,105 @@ class RegisteredProgram extends Command
                         default :
                             // Recuperar Usuarios
                             $query = RegistroFaseUsuario::query();
-                         $query->select('registro_fase_usuario.codigo_usuario', 'fecha_registro_fase_usuario', 'codigo_usuario_encuesta', 'hora_registro_fase_usuario', 'registro_fase_usuario.codigo_fase', 'convocatoria.codigo_convocatoria','codigo_orientacion_convocatoria','numero_registro_convocatoria',  DB::raw("trim(initcap(nombre_ciudad)) as nombre_ciudad"), DB::raw("trim(initcap(distrito_ciudad)) as distrito_ciudad"),
-                         // Person data
-                         DB::raw("(CASE usuario.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN usuario.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '') ELSE usuario.nombre_usuario END) as nombre_usuario"),
-                         DB::raw("usuario.correo_electronico")
-                         );
+                            $query->select('registro_fase_usuario.codigo_usuario', 'fecha_registro_fase_usuario', 'codigo_usuario_encuesta', 'hora_registro_fase_usuario', 'registro_fase_usuario.codigo_fase', 'convocatoria.codigo_convocatoria','codigo_orientacion_convocatoria','numero_registro_convocatoria',  DB::raw("trim(initcap(nombre_ciudad)) as nombre_ciudad"), DB::raw("trim(initcap(distrito_ciudad)) as distrito_ciudad"),
+                            // Person data
+                            DB::raw("(CASE usuario.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN usuario.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '') ELSE usuario.nombre_usuario END) as nombre_usuario"),
+                            DB::raw("usuario.correo_electronico")
+                            );
 
-                         $query->join('core.fase', 'registro_fase_usuario.codigo_fase', '=', 'fase.codigo_fase');
+                            $query->join('core.fase', 'registro_fase_usuario.codigo_fase', '=', 'fase.codigo_fase');
 
-                         // User Program
-                         $query->join('seguridad.usuario', 'registro_fase_usuario.codigo_usuario', '=', 'usuario.codigo_usuario');
-                         $query->leftJoin('core.persona', 'usuario.codigo_usuario', '=', 'persona.codigo_usuario');
+                            // User Program
+                            $query->join('seguridad.usuario', 'registro_fase_usuario.codigo_usuario', '=', 'usuario.codigo_usuario');
+                            $query->leftJoin('core.persona', 'usuario.codigo_usuario', '=', 'persona.codigo_usuario');
 
-                         $query->join('core.convocatoria', 'fase.codigo_convocatoria', '=', 'convocatoria.codigo_convocatoria');
+                            $query->join('core.convocatoria', 'fase.codigo_convocatoria', '=', 'convocatoria.codigo_convocatoria');
 
-                         $query->join('core.convocatoria_institucion', function($join) use($institution) {
+                            $query->join('core.convocatoria_institucion', function($join) use($institution) {
                              $join->on('convocatoria.codigo_convocatoria', '=', 'convocatoria_institucion.codigo_convocatoria')
                                  ->where('convocatoria_institucion.codigo_institucion', '=', $institution->codigo_institucion);
-                         });
-                         $query->join('core.registro_convocatoria', 'registro_fase_usuario.codigo_registro_convocatoria', '=', 'registro_convocatoria.codigo_registro_convocatoria');
+                            });
+                            $query->join('core.registro_convocatoria', 'registro_fase_usuario.codigo_registro_convocatoria', '=', 'registro_convocatoria.codigo_registro_convocatoria');
 
-                         // City / Country
-                         $query->leftjoin('core.ciudad', 'usuario.codigo_ciudad', '=', 'ciudad.codigo_ciudad');
-                         $query->leftjoin('core.pais', 'ciudad.codigo_pais', '=', 'pais.codigo_pais');
+                            // City / Country
+                            $query->leftjoin('core.ciudad', 'usuario.codigo_ciudad', '=', 'ciudad.codigo_ciudad');
+                            $query->leftjoin('core.pais', 'ciudad.codigo_pais', '=', 'pais.codigo_pais');
 
 
-                         $query->leftjoin('core.pais_institucion', function($join) use($institution) {
+                            $query->leftjoin('core.pais_institucion', function($join) use($institution) {
                              $join->on('pais.codigo_pais', '=', 'pais_institucion.codigo_pais')
                                  ->where('pais_institucion.codigo_institucion', '=', $institution->codigo_institucion)
                                  ->where('pais_institucion.codigo_estado', '=', Estado::getState('active'));
-                         });
-                         $query->where('ciudad.codigo_estado', '=', Estado::getState('active'));
-                         $query->whereNotNull('distrito_ciudad');
-                         $query->whereRaw("distrito_ciudad != ''");
+                            });
+                            $query->where('ciudad.codigo_estado', '=', Estado::getState('active'));
+                            $query->whereNotNull('distrito_ciudad');
+                            $query->whereRaw("distrito_ciudad != ''");
+                            $query-> where('convocatoria.codigo_convocatoria', $program->codigo_convocatoria);
 
-                         $query-> where('convocatoria.codigo_convocatoria', $program->codigo_convocatoria);
+                            if( isset($filters['fecha_inicio']) && !empty($filters['fecha_inicio']) ) {
+                                $query->whereBetween('fecha_registro_fase_usuario',[$filters['fecha_inicio'], $filters['fecha_fin']]);
+                            }
 
-                         if($request->has('email')){
-                             $query->whereRaw("trim(lower(usuario.correo_electronico)) = trim(lower('{$request->email}'))");
-                         }
+                            if( isset($filters['visualizacion']) && !empty($filters['visualizacion']) ) {
+                                $query->where('registro_fase_usuario.visualizacion_usuario', '=', $filters['visualizacion']);
+                            }
 
-                         if($request->has('fecha_inicio')){
-                             $query->whereBetween('fecha_registro_fase_usuario',[$request->fecha_inicio, $request->fecha_fin]);
-                         }
+                            if( isset($filters['phase']) && !empty($filters['phase']) && $filters['phase'] != Fase::getIdPhase('general')) {
+                                $query->where('registro_fase_usuario.codigo_fase', '=', $filters['phase']);
+                            }
 
-                         if($request->has('visualizacion')){
-                             $query->where('registro_fase_usuario.visualizacion_usuario', '=', $request->visualizacion);
-                         }
+                            if( isset($filters['email']) && !empty($filters['email']) ) {
+                                $email = $filters['email'];
+                                $query->whereRaw("trim(lower(usuario.correo_electronico)) = trim(lower('$email'))");
+                            }
 
-                         if($request->has('phase') && $request->phase != Fase::getIdPhase('general')) {
-                             $query->where('registro_fase_usuario.codigo_fase', '=', $request->phase);
-                         }
+                            if( isset($filters['emprendimiento']) && !empty($filters['emprendimiento']) ) {
+                                $query->whereRaw("usuario.nombre_usuario ilike '%".$filters['emprendimiento']."%'");
+                            }
 
-                         if($request->has('emprendimiento')) {
-                             $query->whereRaw("usuario.nombre_usuario ilike '%".Input::get('emprendimiento')."%'");
-                         }
+                            if( isset($filters['number_register']) && !empty($filters['number_register']) ) {
+                                $query->where('registro_convocatoria.numero_registro_convocatoria', '=', $filters['number_register']);
+                            }
 
-                         if(Input::has('number_register') ){
-                             $query->where('registro_convocatoria.numero_registro_convocatoria', '=', Input::get('number_register'));
-                         }
+                            if( isset($filters['city']) && !empty($filters['city']) ) {
+                                $query->where('usuario.codigo_ciudad', $filters['city']);
+                            }
 
-                         if(Input::has('city')){
-                             $query->where('usuario.codigo_ciudad', Input::get('city'));
-                         }
+                            $query->orderBy('numero_registro_convocatoria','asc');
+                            $usuarios = $query->get();
 
-                         $query->orderBy('numero_registro_convocatoria','asc');
-                         $usuarios = $query->get();
+                            // Prepare header
+                            $header = [];
+                            $header[] = 'Número';
+                            $header[] = 'Email';
+                            $header[] = 'Usuario';
+                            $header[] = 'Ciudad';
+                            $header[] = 'Departamento';
+                            $header[] = 'Fecha registro';
 
-                         // Prepare header
-                         $header = [];
-                         $header[] = 'Número';
-                         $header[] = 'Email';
-                         $header[] = 'Usuario';
-                         $header[] = 'Ciudad';
-                         $header[] = 'Departamento';
-                         $header[] = 'Fecha registro';
+                            $result = RespuestaEncuesta::buildReportHeaders($arQuestions, $header, $matriz);
+                            $header = $result->header;
+                            $matriz = $result->matriz;
 
-                         $result = RespuestaEncuesta::buildReportHeaders($arQuestions, $header, $matriz);
-                         $header = $result->header;
-                         $matriz = $result->matriz;
+                            // Prepare answers
+                            $answers = RespuestaEncuesta::buildReportAnswers($usuarios->pluck('codigo_usuario_encuesta')->all());
 
-                         // Prepare answers
-                         $answers = RespuestaEncuesta::buildReportAnswers($usuarios->pluck('codigo_usuario_encuesta')->all());
+                            //Prepare data
+                            $data = collect([]);
+                            foreach ($usuarios as $register)
+                            {
+                                unset($record);
+                                $record[] = $register->numero_registro_convocatoria;
+                                $record[] = $register->correo_electronico;
+                                $record[] = $register->nombre_usuario;
+                                $record[] = $register->nombre_ciudad;
+                                $record[] = $register->distrito_ciudad;
+                                $record[] = $register->fecha_registro_fase_usuario.' '.$register->hora_registro_fase_usuario;
 
-                         //Prepare data
-                         $data = collect([]);
-                         foreach ($usuarios as $register)
-                         {
-                             unset($record);
-                             $record[] = $register->numero_registro_convocatoria;
-                             $record[] = $register->correo_electronico;
-                             $record[] = $register->nombre_usuario;
-                             $record[] = $register->nombre_ciudad;
-                             $record[] = $register->distrito_ciudad;
-                             $record[] = $register->fecha_registro_fase_usuario.' '.$register->hora_registro_fase_usuario;
+                                // Prepare survey answers
+                                $record = RespuestaEncuesta::buildAnswers($arQuestions, $answers, $matriz, $cities, $sectors, $levels, $register->codigo_usuario_encuesta, $record);
 
-                             // Prepare survey answers
-                             $record = RespuestaEncuesta::buildAnswers($arQuestions, $answers, $matriz, $cities, $sectors, $levels, $register->codigo_usuario_encuesta, $record);
-
-                             $data[] = $record;
+                                $data[] = $record;
                             }   
                         break;
                     }
@@ -218,107 +218,108 @@ class RegisteredProgram extends Command
                         break;
                         default :
                             // Recuperar Usuarios
-                         $query = RegistroFaseUsuario::query();
-                         $query->select('registro_fase_usuario.codigo_registro_fase_usuario as codigo_registro_fase', 'codigo_usuario_encuesta', "fase.codigo_evaluacion_emprendimiento", "registro_fase_usuario.codigo_registro_fase_usuario", "registro_fase_usuario.codigo_usuario",  DB::raw("CONCAT(fecha_registro_fase_usuario, ' ', hora_registro_fase_usuario) as fecha_registro_fase_usuario"), "entity.nombre_usuario as nombre_entidad", "registro_fase_usuario.visualizacion_usuario", "convocatoria.codigo_convocatoria", "entity.nickname_usuario", "person.correo_electronico as correo_electronico", 'genero_persona', 'nombre_categoria_proyecto',
+                            $query = RegistroFaseUsuario::query();
+                            $query->select('registro_fase_usuario.codigo_registro_fase_usuario as codigo_registro_fase', 'codigo_usuario_encuesta', "fase.codigo_evaluacion_emprendimiento", "registro_fase_usuario.codigo_registro_fase_usuario", "registro_fase_usuario.codigo_usuario",  DB::raw("CONCAT(fecha_registro_fase_usuario, ' ', hora_registro_fase_usuario) as fecha_registro_fase_usuario"), "entity.nombre_usuario as nombre_entidad", "registro_fase_usuario.visualizacion_usuario", "convocatoria.codigo_convocatoria", "entity.nickname_usuario", "person.correo_electronico as correo_electronico", 'genero_persona', 'nombre_categoria_proyecto',
                              DB::raw("(CASE person.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN person.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '') ELSE person.nombre_usuario END) as nombre_usuario"), 'numero_registro_convocatoria',
                              DB::raw("trim(initcap(nombre_ciudad) || ' - ' || COALESCE(initcap(distrito_ciudad), '') || ' - ' || COALESCE(pais.codigo_pais, '')) as nombre_ciudad")
-                         );
+                            );
 
 
-                         $query->join('core.estado', 'registro_fase_usuario.codigo_estado', '=', 'estado.codigo_estado');
-                         $query->join('core.registro_convocatoria', 'registro_fase_usuario.codigo_registro_convocatoria', '=', 'registro_convocatoria.codigo_registro_convocatoria');
-                         $query->join('core.fase', 'registro_fase_usuario.codigo_fase', '=', 'fase.codigo_fase');
+                            $query->join('core.estado', 'registro_fase_usuario.codigo_estado', '=', 'estado.codigo_estado');
+                            $query->join('core.registro_convocatoria', 'registro_fase_usuario.codigo_registro_convocatoria', '=', 'registro_convocatoria.codigo_registro_convocatoria');
+                            $query->join('core.fase', 'registro_fase_usuario.codigo_fase', '=', 'fase.codigo_fase');
 
-                         // User / Program
-                         $query->join('seguridad.usuario as entity', 'registro_fase_usuario.codigo_usuario', '=', 'entity.codigo_usuario');
-                         $query->join('core.entidad', 'entity.codigo_usuario', '=', 'entidad.codigo_usuario');
+                            // User / Program
+                            $query->join('seguridad.usuario as entity', 'registro_fase_usuario.codigo_usuario', '=', 'entity.codigo_usuario');
+                            $query->join('core.entidad', 'entity.codigo_usuario', '=', 'entidad.codigo_usuario');
 
-                         // User institution
-                         $query->join('core.usuario_institucion', function($join) {
+                            // User institution
+                            $query->join('core.usuario_institucion', function($join) use($institution) {
                              $join->on('usuario_institucion.codigo_usuario', '=', 'entidad.codigo_usuario')
-                                 ->where('usuario_institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
-                         });
+                                 ->where('usuario_institucion.codigo_institucion', '=', $institution->codigo_institucion);
+                            });
 
-                         // Data entity
-                         $query->join('core.dato_entidad', 'usuario_institucion.codigo_usuario_institucion', '=', 'dato_entidad.codigo_usuario_institucion');
-                         $query->leftJoin('core.categoria_proyecto', 'dato_entidad.codigo_categoria_proyecto', '=', 'categoria_proyecto.codigo_categoria_proyecto');
+                            // Data entity
+                            $query->join('core.dato_entidad', 'usuario_institucion.codigo_usuario_institucion', '=', 'dato_entidad.codigo_usuario_institucion');
+                            $query->leftJoin('core.categoria_proyecto', 'dato_entidad.codigo_categoria_proyecto', '=', 'categoria_proyecto.codigo_categoria_proyecto');
 
-                         $query->join('seguridad.usuario as person', 'entidad.seg_codigo_usuario', '=', 'person.codigo_usuario');
-                         $query->leftJoin('core.persona', 'person.codigo_usuario', '=', 'persona.codigo_usuario');
-                         $query->join('core.convocatoria', 'fase.codigo_convocatoria', '=', 'convocatoria.codigo_convocatoria');
-                         $query->join('core.convocatoria_institucion', function($join) {
-                             $join->on('convocatoria.codigo_convocatoria', '=', 'convocatoria_institucion.codigo_convocatoria')
-                                 ->where('convocatoria_institucion.codigo_institucion', '=', session('institution')->codigo_institucion)
-                                 ->where('convocatoria_institucion.codigo_estado', '=', Estado::getState('active'));
-                         });
-                         $query->join('core.encuesta', 'convocatoria.codigo_encuesta', '=', 'encuesta.codigo_encuesta');
+                            $query->join('seguridad.usuario as person', 'entidad.seg_codigo_usuario', '=', 'person.codigo_usuario');
+                            $query->leftJoin('core.persona', 'person.codigo_usuario', '=', 'persona.codigo_usuario');
+                            $query->join('core.convocatoria', 'fase.codigo_convocatoria', '=', 'convocatoria.codigo_convocatoria');
+                            $query->join('core.convocatoria_institucion', function($join) use($institution) {
+                                $join->on('convocatoria.codigo_convocatoria', '=', 'convocatoria_institucion.codigo_convocatoria')
+                                    ->where('convocatoria_institucion.codigo_institucion', '=', $institution->codigo_institucion)
+                                    ->where('convocatoria_institucion.codigo_estado', '=', Estado::getState('active'));
+                            });
+                            $query->join('core.encuesta', 'convocatoria.codigo_encuesta', '=', 'encuesta.codigo_encuesta');
 
-                         // City / Country
-                         $query->leftjoin('core.ciudad', 'person.codigo_ciudad', '=', 'ciudad.codigo_ciudad');
-                         $query->leftjoin('core.pais', 'ciudad.codigo_pais', '=', 'pais.codigo_pais');
+                            // City / Country
+                            $query->leftjoin('core.ciudad', 'person.codigo_ciudad', '=', 'ciudad.codigo_ciudad');
+                            $query->leftjoin('core.pais', 'ciudad.codigo_pais', '=', 'pais.codigo_pais');
 
-                         $query-> where('convocatoria.codigo_convocatoria', $program->codigo_convocatoria);
-                         $query-> where('convocatoria.codigo_estado', Estado::getState('active'));
-                         // States filter
-                         $query-> whereIn('registro_fase_usuario.codigo_estado', [
-                             Estado::getState('active'), Estado::getState('no_linked'), Estado::getState('returned'), Estado::getState('rejected')
-                         ]);
+                            $query-> where('convocatoria.codigo_convocatoria', $program->codigo_convocatoria);
+                            $query-> where('convocatoria.codigo_estado', Estado::getState('active'));
+                            // States filter
+                            $query-> whereIn('registro_fase_usuario.codigo_estado', [
+                                Estado::getState('active'), Estado::getState('no_linked'), Estado::getState('returned'), Estado::getState('rejected')
+                            ]);
 
-                         if($request->has('email')){
-                             $email = trim($request->email);
-                             $query->whereRaw("trim(lower(person.correo_electronico)) = trim(lower('$email'))");
-                         }
+                            if( isset($filters['email']) && !empty($filters['email']) ) {
+                                $email = $filters['email'];
+                                $query->whereRaw("trim(lower(person.correo_electronico)) = trim(lower('$email'))");
+                            }
 
-                         if($request->has('emprendimiento')) {
-                             $query->whereRaw("entity.nombre_usuario ilike '%".trim($request->emprendimiento)."%'");
-                         }
+                            if( isset($filters['emprendimiento']) && !empty($filters['emprendimiento']) ) {
+                                $query->whereRaw("entity.nombre_usuario ilike '%".$filters['emprendimiento']."%'");
+                            }
 
-                         if($request->has('number_register') ){
-                             $query->where('registro_convocatoria.numero_registro_convocatoria', '=', $request->number_register);
-                         }
+                            if( isset($filters['number_register']) && !empty($filters['number_register']) ) {
+                                $query->where('registro_convocatoria.numero_registro_convocatoria', '=', $filters['number_register']);
+                            }
 
-                         if($request->has('city')){
-                             $query->where('person.codigo_ciudad', $request->city);
-                         }
-                         $query->where('registro_fase_usuario.codigo_estado', Estado::getState('active'));
-                         $query->where('convocatoria.codigo_estado', Estado::getState('active'));
-                         $query->orderBy('numero_registro_convocatoria','asc');
-                         $usuarios = $query->get();
+                            if( isset($filters['city']) && !empty($filters['city']) ) {
+                                $query->where('person.codigo_ciudad', $filters['city']);
+                            }
 
-                         // Prepare headers
-                         $header = [];
-                         $header[] = 'Aplicación';
-                         $header[] = 'Email';
-                         $header[] = 'Usuario';
-                         $header[] = 'Genero';
-                         $header[] = 'Fecha registro';
-                         $header[] = 'Proyecto';
-                         $header[] = 'Industria';
+                            $query->where('registro_fase_usuario.codigo_estado', Estado::getState('active'));
+                            $query->where('convocatoria.codigo_estado', Estado::getState('active'));
+                            $query->orderBy('numero_registro_convocatoria','asc');
+                            $usuarios = $query->get();
 
-                         $result = RespuestaEncuesta::buildReportHeaders($arQuestions, $header, $matriz);
-                         $header = $result->header;
-                         $matriz = $result->matriz;
+                            // Prepare headers
+                            $header = [];
+                            $header[] = 'Aplicación';
+                            $header[] = 'Email';
+                            $header[] = 'Usuario';
+                            $header[] = 'Genero';
+                            $header[] = 'Fecha registro';
+                            $header[] = 'Proyecto';
+                            $header[] = 'Industria';
 
-                         // Preparar answers
-                         $answers = RespuestaEncuesta::buildReportAnswers($usuarios->pluck('codigo_usuario_encuesta')->all());
+                            $result = RespuestaEncuesta::buildReportHeaders($arQuestions, $header, $matriz);
+                            $header = $result->header;
+                            $matriz = $result->matriz;
 
-                         //Prepare data
-                         $data = collect([]);
-                         foreach ($usuarios as $register)
-                         {
-                             unset($record);
-                             $record[] = $register->numero_registro_convocatoria;
-                             $record[] = $register->correo_electronico;
-                             $record[] = $register->nombre_usuario;
-                             $record[] =  isset(Usuario::$gender[$register->genero_persona]) ? Usuario::$gender[$register->genero_persona]: '';
-                             $record[] = "$register->fecha_registro_fase_usuario $register->hora_registro_fase_usuario";
-                             $record[] = $register->nombre_entidad;
-                             $record[] = $register->nombre_categoria_proyecto;
+                            // Preparar answers
+                            $answers = RespuestaEncuesta::buildReportAnswers($usuarios->pluck('codigo_usuario_encuesta')->all());
 
-                             // Prepare survey answers
-                             $record = RespuestaEncuesta::buildAnswers($arQuestions, $answers, $matriz, $cities, $sectors, $levels, $register->codigo_usuario_encuesta, $record);
+                            //Prepare data
+                            $data = collect([]);
+                            foreach ($usuarios as $register)
+                            {
+                                unset($record);
+                                $record[] = $register->numero_registro_convocatoria;
+                                $record[] = $register->correo_electronico;
+                                $record[] = $register->nombre_usuario;
+                                $record[] =  isset(Usuario::$gender[$register->genero_persona]) ? Usuario::$gender[$register->genero_persona]: '';
+                                $record[] = "$register->fecha_registro_fase_usuario $register->hora_registro_fase_usuario";
+                                $record[] = $register->nombre_entidad;
+                                $record[] = $register->nombre_categoria_proyecto;
 
-                            $data[] = $record;
+                                // Prepare survey answers
+                                $record = RespuestaEncuesta::buildAnswers($arQuestions, $answers, $matriz, $cities, $sectors, $levels, $register->codigo_usuario_encuesta, $record);
+
+                                $data[] = $record;
                             }
                         break;
                     }
