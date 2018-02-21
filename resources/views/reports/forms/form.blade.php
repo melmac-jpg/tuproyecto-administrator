@@ -45,7 +45,11 @@
 		        @endforeach
 		        <ul><li class="justify">{{ $respuesta }}</li></ul>
 		    @elseif($question->tipo_pregunta_encuesta == App\Models\Core\PreguntaEncuesta::getType('upload'))
-				respuesta
+				{{--*/ $respuesta = ''/*--}}
+				{{--*/ $key = "{$userSurvey->codigo_usuario_encuesta}_{$question->codigo_pregunta_encuesta}"/*--}}
+				{{--*/ $answer = isset($answers[$key]) ? $answers[$key] : ''/*--}}
+				{{--*/ $respuesta = $answer->texto_respuesta_encuesta/*--}}
+		        <ul><li class="justify"><a href="{{ $respuesta }}">{{ $respuesta }}</a></li></ul>
 	    	@elseif($question->tipo_pregunta_encuesta == App\Models\Core\PreguntaEncuesta::getType('matriz'))
 		        <table class="rtable table-info">
 		            <thead>

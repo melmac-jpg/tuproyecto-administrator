@@ -266,8 +266,8 @@
 				<td class="center">EMPRESARIO</td>
 			</tr>
 			<tr>
-				<td class="center">{{ strtoupper($data->nombre_representante_legal_comprador) }} {{ strtoupper($data->apellido_representante_legal_comprador) }}</td>
 				<td class="center">{{ strtoupper(trim($data->nombre_representante_legal_proveedor)) }}</td>
+				<td class="center">{{ strtoupper($data->nombre_representante_legal_comprador) }} {{ strtoupper($data->apellido_representante_legal_comprador) }}</td>
 			</tr>
 			<tr>
 				<td class="center">REPRESENTANTE LEGAL</td>
