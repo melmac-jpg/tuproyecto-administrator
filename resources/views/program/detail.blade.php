@@ -195,6 +195,11 @@
 
 	{{-- Grid Program User view --}}
 	<script type="text/template" id="program-user-tpl">
+		@if (session('message'))
+		    <div class="alert alert-info">
+		        {{ session('message') }}
+		    </div>
+		@endif
 		<div id="program-user-list">
 		  	<div class="well">
 	            {!! Form::open(array('route' => null,'id' => 'form-filter-program', 'class' =>'')) !!}
@@ -260,6 +265,11 @@
 
 	{{-- Grid Program entity view --}}
 	<script type="text/template" id="program-entity-tpl">
+		@if (session('message'))
+		    <div class="alert alert-info">
+		        {{ session('message') }}
+		    </div>
+		@endif
 		<div id="program-user-list">
 		  	<div class="well">
 	            {!! Form::open(array('route' => null,'id' => 'form-filter-program', 'class' =>'')) !!}
