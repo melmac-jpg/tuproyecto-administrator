@@ -277,10 +277,6 @@ class RegisteredProgram extends Command
                                 $query->where('registro_convocatoria.numero_registro_convocatoria', '=', $filters['number_register']);
                             }
 
-                            if($request->has('number_register') ){
-                                $query->where('registro_convocatoria.numero_registro_convocatoria', '=', $request->number_register);
-                            }
-
                             if( isset($filters['city']) && !empty($filters['city']) ) {
                                 $query->where('person.codigo_ciudad', $filters['city']);
                             }
@@ -310,19 +306,19 @@ class RegisteredProgram extends Command
                             $data = collect([]);
                             foreach ($usuarios as $register)
                             {
-                             unset($record);
-                             $record[] = $register->numero_registro_convocatoria;
-                             $record[] = $register->correo_electronico;
-                             $record[] = $register->nombre_usuario;
-                             $record[] =  isset(Usuario::$gender[$register->genero_persona]) ? Usuario::$gender[$register->genero_persona]: '';
-                             $record[] = "$register->fecha_registro_fase_usuario $register->hora_registro_fase_usuario";
-                             $record[] = $register->nombre_entidad;
-                             $record[] = $register->nombre_categoria_proyecto;
+                                unset($record);
+                                $record[] = $register->numero_registro_convocatoria;
+                                $record[] = $register->correo_electronico;
+                                $record[] = $register->nombre_usuario;
+                                $record[] =  isset(Usuario::$gender[$register->genero_persona]) ? Usuario::$gender[$register->genero_persona]: '';
+                                $record[] = "$register->fecha_registro_fase_usuario $register->hora_registro_fase_usuario";
+                                $record[] = $register->nombre_entidad;
+                                $record[] = $register->nombre_categoria_proyecto;
 
-                             // Prepare survey answers
-                             $record = RespuestaEncuesta::buildAnswers($arQuestions, $answers, $matriz, $cities, $sectors, $levels, $register->codigo_usuario_encuesta, $record);
+                                // Prepare survey answers
+                                $record = RespuestaEncuesta::buildAnswers($arQuestions, $answers, $matriz, $cities, $sectors, $levels, $register->codigo_usuario_encuesta, $record);
 
-                            $data[] = $record;
+                                $data[] = $record;
                             }
                         break;
                     }
