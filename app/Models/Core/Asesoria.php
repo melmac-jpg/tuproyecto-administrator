@@ -24,7 +24,7 @@ class Asesoria extends Model
 	public static function getMentoring()
 	{
 		$query = Asesoria::query();
-		$query->select('asesoria.codigo_asesoria', 'descripcion_asesoria', 'fecha_asesoria', 'contador_discusiones_asesoria', DB::raw("initcap(nombre_estado) as nombre_estado"),
+		$query->select('asesoria.codigo_asesoria', 'descripcion_asesoria', 'fecha_asesoria', 'hora_asesoria', 'contador_discusiones_asesoria', 'asesoria_institucion.codigo_estado', DB::raw("initcap(nombre_estado) as nombre_estado"),
 			DB::raw("initcap( (CASE mentor.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN mentor.nombre_usuario || ' ' || COALESCE(pmentor.primer_apellido_persona, '') || ' ' || COALESCE(pmentor.segundo_apellido_persona, '') ELSE mentor.nombre_usuario END) ) as nombre_mentor"),
 			DB::raw("initcap( (CASE emprendedor.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN emprendedor.nombre_usuario || ' ' || COALESCE(pemprendedor.primer_apellido_persona, '') || ' ' || COALESCE(pemprendedor.segundo_apellido_persona, '') ELSE emprendedor.nombre_usuario END) ) as nombre_emprendedor"),
 			DB::raw("(CURRENT_DATE - fecha_asesoria ) as dias")
@@ -34,7 +34,7 @@ class Asesoria extends Model
 				->where('asesoria_institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
 		});
 
-		$query->join('core.estado', 'asesoria.codigo_estado', '=', 'estado.codigo_estado');
+		$query->join('core.estado', 'asesoria_institucion.codigo_estado', '=', 'estado.codigo_estado');
 
 		$query->join('core.tipo_asesoria', 'asesoria.codigo_tipo_asesoria', '=', 'tipo_asesoria.codigo_tipo_asesoria');
 
@@ -47,7 +47,7 @@ class Asesoria extends Model
 		$query->leftJoin('core.persona as pemprendedor', 'emprendedor.codigo_usuario', '=', 'pemprendedor.codigo_usuario');
 
 		if(Input::has('codigo_estado')){
-			$query->where('asesoria.codigo_estado', '=', Input::get('codigo_estado'));
+			$query->where('asesoria_institucion.codigo_estado', '=', Input::get('codigo_estado'));
 		}
 
 		if(Input::has('correo_electronico_mentor')){
@@ -61,6 +61,9 @@ class Asesoria extends Model
 		if(Input::has('codigo_tipo_asesoria')) {
 			$query->where('tipo_asesoria.codigo_tipo_asesoria', Input::get('codigo_tipo_asesoria'));
 		}
+
+		$query->orderBy('fecha_asesoria', 'desc');
+		$query->orderBy('hora_asesoria', 'desc');
 
 		return Datatables::of($query)->make(true);
 	}
