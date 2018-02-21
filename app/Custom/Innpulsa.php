@@ -1201,7 +1201,6 @@ class Innpulsa
 		}
 
 		$survey = Encuesta::buildSurvey(Encuesta::find($userSurvey->codigo_encuesta), $userSurvey, $answers);
-		// dd($proyect);
 
         // File data
         $data['proyect'] = $proyect;
