@@ -512,7 +512,7 @@ class ReportReto3 extends Command
             SendEmail::notification($data);
 
         }catch(\Exception $e) {
-            Log::error(sprintf('%s:%s', 'Reto3Controller:store', $e->getMessage()));
+            Log::error(sprintf('%s:%s', 'ReportReto3:Command', $e->getMessage()));
             abort(500);
         }
     }
