@@ -55,7 +55,7 @@ class SendEmail {
 
         	if(isset($data['_attach']) && is_array($data['_attach'])) {
         		foreach ($data['_attach'] as $url => $name) {
-        			$key = after(config('filesystems.disks.s3.bucket'), $url);
+        			$key = after(config('filesystems.disks.s3.bucket'), urldecode($url));
         			if(!Storage::has($key)) {
         				throw new \Exception("SendEmail Can not attach file $name: $url");
         			}
