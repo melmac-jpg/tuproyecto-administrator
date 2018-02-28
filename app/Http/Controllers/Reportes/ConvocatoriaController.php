@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Reportes;
 
 use Illuminate\Http\Request;
-use Illuminate\Support\Collection as Collection;
 
 use App\Http\Requests;
 use App\Http\Controllers\Controller;

@@ -17,9 +17,11 @@ class Kernel extends ConsoleKernel
     protected $commands = [
         // Reports
         Commands\Reports\RegisteredProgram::class,
+
         // Innpulsa
         Commands\Innpulsa\ReportNotAbsolute::class,
-        Commands\Innpulsa\ReportReto3::class
+        Commands\Innpulsa\ReportReto3::class,
+        Commands\Innpulsa\ReportMonitoreo::class
     ];
 
     /**
@@ -32,8 +34,8 @@ class Kernel extends ConsoleKernel
     {
 		$schedule->command('innpulsa:notabsolute')->dailyAt('10:00');
 		// $schedule->command('innpulsa:notabsolute')->everyMinute();
-  //   	$schedule->call(function () {
-		// 	Log::error("CALL: Hola mundo desde crond ".date('Y-m-d H:m:s'));
-  //       })->everyMinute();
+    	// $schedule->call(function () {
+			// Log::error("CALL: Hola mundo desde crond ".date('Y-m-d H:m:s'));
+        // })->everyMinute();
     }
 }
