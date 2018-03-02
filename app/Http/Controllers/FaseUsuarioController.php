@@ -352,10 +352,15 @@ class FaseUsuarioController extends Controller
 					break;
 
 					case Fase::getIdPhase('three_challenge'):
+						$phase_4 = Fase::find( Fase::getIdPhase('four_challenge') );
+						if(!$phase_4 instanceof Fase) {
+							DB::rollback();
+							return response()->json(['success' => false, 'errors' => 'No se encontro la fase 4']);
+						}
 
 						// Insert Register Phase User
 						$register = new RegistroFaseUsuario;
-						$register->codigo_fase = Fase::getIdPhase('four_challenge');
+						$register->codigo_fase = $phase_4->codigo_fase;
 						$register->codigo_usuario = $registerPhase->codigo_usuario;
 						$register->fecha_registro_fase_usuario = date('Y-m-d');
 						$register->hora_registro_fase_usuario = date('H:i:s');
@@ -373,12 +378,10 @@ class FaseUsuarioController extends Controller
 						$data = [];
 						$data['_template'] = 'emails.program.innpulsa.reto4';
 						$data['_subject'] = '¡Levantemos Capital! - ALDEA';
-						// $data['_to'] = 'desarrollo@tuproyecto.com';
 						$data['_to'] = $dataUser->correo_electronico;
 						$data['_to_name'] = ucwords(strtolower($dataUser->user_name));
 						$data['_inst'] = session('institution')->codigo_institucion;
-
-						$data['url_action'] = '/encuesta/aldea-reto4';
+						$data['url_action'] = sprintf('/encuesta/aplicar/aldea-reto4/%s?url_fase=%s', TuProyecto::encryptSrcParams([$registerPhase->codigo_usuario]), $phase_4->url_fase);
 						SendEmail::notification($data);
 					break;
 				}
