@@ -99,6 +99,17 @@
 										</div>
 									</div>
 									<div class="row">
+										<div class="col-md-4 col-sm-4 col-xs-12">
+											<br>
+											<div class="checkbox-inline">
+												<label class="checkbox-inline">
+													<input type="checkbox" name="curso_gratis" id="curso_gratis" {{ (isset($course)) ? $course->curso_gratis ? 'checked' : '' : '' }} class="flat"> <strong>Curso abierto</strong>
+												</label>
+											</div>
+										</div>
+									</div>
+									<br>
+									<div class="row">
 										<div class="col-md-12 col-xs-12">
 											<label>Descripción <span class="required">*</span></label>
 											<textarea name="descripcion_curso" id="descripcion_curso" class="form-control" value="{{ (isset($course)) ? $course->descripcion_curso : '' }}" required>{{ (isset($course)) ? $course->descripcion_curso : '' }}</textarea>

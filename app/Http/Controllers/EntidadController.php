@@ -13,6 +13,14 @@ use App\Models\Core\Entidad;
 
 class EntidadController extends Controller
 {
+	/**
+     * Instantiate a new EntidadController instance.
+     */
+    public function __construct()
+    {
+		//
+    }
+
     /**
      * Display a listing of the resource.
      *
@@ -23,6 +31,7 @@ class EntidadController extends Controller
 		if($request->ajax()) {
 			return Entidad::getEntities();
 		}
+		abort(404);
     }
 
     /**

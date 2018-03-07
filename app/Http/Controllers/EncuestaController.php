@@ -29,6 +29,9 @@ class EncuestaController extends Controller
     public function index(Request $request)
     {
         if($request->ajax()){
+			if($request->has('id')){
+				return response()->json( Encuesta::select('codigo_encuesta as id', 'nombre_encuesta as text')->where('codigo_encuesta', $request->id)->get());
+			}
 			return response()->json( Encuesta::getSurveys() );
 		}
     }

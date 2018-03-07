@@ -36,8 +36,7 @@ class Entidad extends Model
 
 		$query->join('core.usuario_institucion', function($join) {
 			$join->on('usuario_institucion.codigo_usuario', '=', 'usuario.codigo_usuario')
-				->where('usuario_institucion.codigo_institucion', '=', session('institution')->codigo_institucion)
-				->where('usuario_institucion.codigo_estado', '=', Estado::getState('active'));
+				->where('usuario_institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
 		});
 
 		$query->leftJoin('seguridad.rol_usuario', function($join) {
@@ -59,9 +58,9 @@ class Entidad extends Model
 			$query->whereRaw("usuario.nombre_usuario ilike '%".trim(Input::get('q'))."%'");
 		}
 
-		$query->whereRaw("(CASE WHEN usuario.tipo_usuario = 1 THEN rol_usuario.role_id IS NOT NULL ELSE rol_seller.role_id IS NOT NULL END)");
+		// $query->whereRaw("(CASE WHEN usuario.tipo_usuario = 1 THEN rol_usuario.role_id IS NOT NULL ELSE rol_seller.role_id IS NOT NULL END)");
 
-		$query->where('usuario.codigo_estado', Estado::getState('active'));
+		$query->where('contador_productos', '>', 0);
 		$query->orderby('usuario.nombre_usuario', 'asc');
 		return $query->take(50)->get();
 	}

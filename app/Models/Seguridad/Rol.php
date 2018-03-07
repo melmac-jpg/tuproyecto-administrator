@@ -112,7 +112,7 @@ class Rol extends EntrustRole
 		$response->items = $data;
    		return $response;
 	}
-	
+
 	public static function getRolesByUser($codigo_usuario)
 	{
 		$query = Rol::query();
@@ -152,7 +152,7 @@ class Rol extends EntrustRole
         return $this->belongsToMany(config('entrust.permission'), config('entrust.permission_role_table'), 'role_id', 'permission_id')->leftJoin('seguridad.modulo', 'modulo.codigo_modulo', '=', 'permiso_rol.codigo_modulo')->where(function($where){
 				$where->where('modulo.codigo_tipo_modulo', '=', Modulo::getTypeModule('administrator'));
 				$where->orWhereNull('permiso_rol.codigo_modulo');
-		});;
+		});
     }
 
 	/**

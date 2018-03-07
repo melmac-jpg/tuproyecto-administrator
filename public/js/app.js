@@ -1817,7 +1817,8 @@
 		        'pending': 14,
 		        'evaluated': 15,
 		        'closed': 16,
-                'finalized': 29
+                'finalized': 29,
+                'to_finalize': 30
 		    },
 
 			typeEvent: {
@@ -2029,6 +2030,7 @@
 		        'active': 8,
 		        'removed': 13,
 		        'finalized': 29,
+		        'to_finalize': 30
 		    },
 
             getIconTypeAttachment: {
@@ -6795,13 +6797,15 @@ app || (app = {});
             var currentPage = this.collection.state.currentPage,
                 firstPage = this.collection.state.firstPage;
 
-            app.AppRouter.navigate(
-                Backbone.history.fragment.split('?')[0] + '?' + $.param(_.extend(
-                    this.parameters.data,
-                    currentPage > firstPage ? {page: (firstPage && currentPage) || currentPage + 1} : delete this.parameters.data.page
-                )),
-                { trigger: false, replace: true }
-            )
+            if ( Object.keys(this.parameters.data).length > 0 ) {
+                app.AppRouter.navigate(
+                    Backbone.history.fragment.split('?')[0] + '?' + $.param(_.extend(
+                        this.parameters.data,
+                        currentPage > firstPage ? {page: (firstPage && currentPage) || currentPage + 1} : delete this.parameters.data.page
+                    )),
+                    { trigger: false, replace: true }
+                )
+            }
         }
     });
 
@@ -15300,7 +15304,7 @@ app || (app = {});
         template: _.template( ($('#marketplace-agreement-tpl').html() || '') ),
         templateShow: _.template( ($('#marketplace-agreement-show-tpl').html() || '') ),
         events: {
-            //
+            'apply.daterangepicker #fecha_inicial_actividad_acuerdo': 'onDate'
         },
         parameters: {
             dataFilter: {}
@@ -15441,6 +15445,21 @@ app || (app = {});
             window.Misc.removeSpinner({
                 'wrap': this.$el,
                 'direct': true
+            });
+        },
+
+        onDate: function (e) {
+            e.preventDefault();
+
+            var initDate = $(e.target).val();
+
+            $('#fecha_final_actividad_acuerdo').daterangepicker({
+                startDate: initDate,
+                minDate: initDate,
+                singleDatePicker: true,
+                locale: {
+                    format: 'YYYY-MM-DD'
+                }
             });
         }
    });

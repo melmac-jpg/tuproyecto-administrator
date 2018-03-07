@@ -141,7 +141,6 @@ class CompraController extends Controller
 
 					// Change state agreement
 					$purchaseAgreement->codigo_estado = Estado::getState('confirmed');
-					$purchaseAgreement->save();
 
 					$message = 'Se ha enviado la solicitud correctamente.';
 					Innpulsa::sendEmailConfirmDeliverables($purchase, $purchaser, $seller, $product, $request->comment_refused_deliverables, $request->refused_deliverables);
@@ -149,11 +148,14 @@ class CompraController extends Controller
 
 				if($request->approve_deliverables){
 					$purchase->codigo_estado = Estado::getState('finalized');
+					$purchaseAgreement->codigo_estado = Estado::getState('finalized');
+
 					$message = 'Se ha aceptado los entregables correctamente.';
 					Innpulsa::sendEmailConfirmDeliverables($purchase, $purchaser, $seller, $product, $request->comment_refused_deliverables);
 				}
 
 				$purchase->save();
+				$purchaseAgreement->save();
 
 				// Commit Transaction
 				DB::commit();
