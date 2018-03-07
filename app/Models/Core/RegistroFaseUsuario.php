@@ -434,9 +434,7 @@ class RegistroFaseUsuario extends Model
 		$object->asignacion_especialidad = $partcipant->asignacion_especialidad;
 
 		$object->nombre_convocatoria = $partcipant->nombre_convocatoria;
-
 		$object->owner =  Auth::check() && Auth::user()->codigo_usuario == $partcipant->codigo_usuario ? true : false;
-
 		return $object;
 	}
 }
