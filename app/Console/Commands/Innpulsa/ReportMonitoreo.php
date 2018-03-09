@@ -377,7 +377,7 @@ class ReportMonitoreo extends Command
             $query->leftJoin('core.detalle_voucher', 'detalle_voucher.codigo_registro_fase_usuario', '=', 'rfu_reto3.codigo_registro_fase_usuario');
 
             
-            $query->whereIn('registro_convocatoria.numero_registro_convocatoria', [15, 23, 1695]);
+            // $query->whereIn('registro_convocatoria.numero_registro_convocatoria', [15, 23, 1695]);
            
             $query->where('registro_convocatoria.codigo_convocatoria', '=', 113);
             $query->orderBy('fecha_registro_convocatoria','asc');
