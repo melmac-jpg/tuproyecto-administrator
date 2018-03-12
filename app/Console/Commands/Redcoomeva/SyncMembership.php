@@ -90,12 +90,12 @@ class SyncMembership extends Command
                 if(isset($soapResponse->estado) && in_array($soapResponse->estado, [10, 11])) {
                     if(!$user->hasRole('asociado')) {
                         $user->attachRole(39);
-                        $this->error("Quito");
+                        $this->error("Adiciono");
                     }   
                 }else{
                     if($user->hasRole('asociado')) { 
                         $user->detachRole(39);    
-                        $this->error("Coloco");
+                        $this->error("QUito");
                     }  
                 }
             }
