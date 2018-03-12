@@ -11,7 +11,7 @@ use TuProyecto;
 
 use DB, Lang, App, Log, View, Auth, Input;
 
-use App\Models\Core\Ciudad, App\Models\Core\Estado;
+use App\Models\Core\Ciudad, App\Models\Core\Estado, App\Models\Seguridad\Usuario;
 
 class CiudadController extends Controller
 {
@@ -32,15 +32,9 @@ class CiudadController extends Controller
     {
 		if($request->ajax()){
 			$data = [];
-
-			// if(empty($request->q) && empty($request->id)) {
-			// 	return response()->json($data);
-			// }
-
 			$query = Ciudad::query();
             $query->select('codigo_ciudad as id', DB::raw("trim(initcap(nombre_ciudad) || ' - ' || COALESCE(initcap(distrito_ciudad), '') || ' - ' || COALESCE(pais.codigo_pais, '')) as text"));
             $query->join('core.pais', 'ciudad.codigo_pais', '=', 'pais.codigo_pais');
-
             $query->join('core.pais_institucion', function($join) {
                 $join->on('pais.codigo_pais', '=', 'pais_institucion.codigo_pais')
                     ->where('pais_institucion.codigo_institucion', '=', session('institution')->codigo_institucion)
@@ -58,6 +52,16 @@ class CiudadController extends Controller
 				});
 			}
 
+			if($request->has('data') && $request->data == 'user_city'){
+				$query->whereIn('ciudad.codigo_ciudad', function($query)
+				{
+					$query->select(DB::raw(' distinct codigo_ciudad
+					from "seguridad"."usuario"
+					inner join "core"."usuario_institucion" on "usuario"."codigo_usuario" = "usuario_institucion"."codigo_usuario"
+					and usuario_institucion.codigo_institucion = '.session('institution')->codigo_institucion.'
+					where usuario.tipo_usuario = '.Usuario::typeUser('person').' '));
+				});
+			}
 
             $query->whereNotNull('distrito_ciudad');
             $query->whereRaw("distrito_ciudad != ''");

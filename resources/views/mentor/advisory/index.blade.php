@@ -78,12 +78,17 @@
 				<i class="fa fa-ellipsis-v"></i>
 			</button>
 			<ul class="dropdown-menu dropdown-menu-right" role="menu">
-				<%  if(full.codigo_estado == window._tp.getState['inactive'] || full.codigo_estado == window._tp.getState['review']) { %>
+				<%  if(full.codigo_estado == window._tp.getState['inactive']) { %>
 					<li><a href="#" class="btn-active success" data-action="activar" data-id="<%- full.codigo_usuario %>" data-name="<%- full.nombre_usuario %>" data-state="<%- full.codigo_estado %>"><i class="fa fa-power-off"></i> Activar</a>
 					</li>
-				<% }
+				<% } %>
 
-				if(full.codigo_estado == window._tp.getState['active'] ) { %>
+				<%  if(full.codigo_estado == window._tp.getState['review']) { %>
+					<li><a href="#" class="btn-active success" data-action="aprobar" data-id="<%- full.codigo_usuario %>" data-name="<%- full.nombre_usuario %>" data-state="<%- full.codigo_estado %>"><i class="fa fa-check"></i> Aprobar</a>
+					</li>
+				<% } %>
+
+				<% if(full.codigo_estado == window._tp.getState['active'] ) { %>
 					<li><a href="#" class="btn-inactive danger" data-action="inactivar" data-id="<%- full.codigo_usuario %>" data-name="<%- full.nombre_usuario %>" data-state="<%- full.codigo_estado %>"><i class="fa fa-power-off"></i> Inactivar</a>
 					</li>
 				<% } %>

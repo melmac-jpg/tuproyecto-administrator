@@ -29,7 +29,7 @@
 							</div>
 							<div class="col-md-3 col-sm-12 col-xs-12 form-group">
 								<label>Municipio</label>
-								<select name="codigo_ciudad" id="codigo_ciudad" class="form-control choice-select-autocomplete" data-ajax--url="{{ route('ciudades.index') }}" data-placeholder="Seleccione..." placeholder="Seleccione..." style="width: 100%">
+								<select name="codigo_ciudad" id="codigo_ciudad" class="form-control choice-select-autocomplete" data-ajax--url="{{ route('ciudades.index') }}" data-param="user_city" data-placeholder="Seleccione..."  placeholder="Seleccione..." style="width: 100%">
 								</select>
 							</div>
 
