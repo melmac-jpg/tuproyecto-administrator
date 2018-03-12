@@ -65,20 +65,22 @@ class SyncMembership extends Command
         $query->orderBy('usuario.codigo_usuario', 'asc');
         $users = $query->get();
 
+        // Prepare soap
+        $context = stream_context_create([
+            // set some SSL/TLS specific options
+            'ssl' => [
+                'verify_peer' => false,
+                'verify_peer_name' => false,
+                'allow_self_signed' => true
+            ]
+        ]);
+        $this->soapWrapper->add('RedCoomeva', function ($service) use($context) {
+            $service->wsdl('https://secure.coomeva.com.co/WsAsociado/services/datosAsociadoVida?wsdl')
+            ->options([ 'stream_context' => $context ]);
+        });
+
         foreach ($users as $user) {
             $this->info("Usuario -> $user->codigo_usuario");
-            $context = stream_context_create([
-                // set some SSL/TLS specific options
-                'ssl' => [
-                    'verify_peer' => false,
-                    'verify_peer_name' => false,
-                    'allow_self_signed' => true
-                ]
-            ]);
-            $this->soapWrapper->add('RedCoomeva', function ($service) use($context) {
-                $service->wsdl('https://secure.coomeva.com.co/WsAsociado/services/datosAsociadoVida?wsdl')
-                ->options([ 'stream_context' => $context ]);
-            });
 
             // Without classmap
             $soapResponse = $this->soapWrapper->call('RedCoomeva.consultarAsociadoVida', [
