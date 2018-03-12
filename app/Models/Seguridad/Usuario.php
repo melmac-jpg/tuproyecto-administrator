@@ -11,7 +11,7 @@ use Illuminate\Contracts\Auth\CanResetPassword as CanResetPasswordContract;
 use Zizaco\Entrust\Traits\EntrustUserTrait;
 
 use DB, Input, Cache, Config;
-use App\Models\Param\TerminosCondiciones, App\Models\Param\Documento, App\Models\Core\Estado;
+use App\Models\Param\TerminosCondiciones, App\Models\Param\Documento, App\Models\Core\Estado, App\Models\Core\Especialidad;
 
 class Usuario extends Model implements AuthenticatableContract, CanResetPasswordContract
 {
@@ -430,7 +430,14 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 
 	public function specialties()
     {
-       return $this->belongsToMany('App\Models\Core\Especialidad', 'core.especialidad_usuario', 'codigo_usuario', 'codigo_especialidad');
+       return $this->belongsToMany('App\Models\Core\Especialidad', 'core.especialidad_usuario', 'codigo_usuario', 'codigo_especialidad')
+	   		->select(DB::raw('(CASE especialidad.codigo_especialidad WHEN '.Especialidad::getSpecialty("other").' THEN descripcion_especialidad ELSE nombre_especialidad END) as nombre_especialidad'))
+			->join('core.especialidad_institucion', function($join){
+				$join->on('especialidad.codigo_especialidad', '=', 'especialidad_institucion.codigo_especialidad')
+					->where('especialidad_institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
+			})
+			->where('especialidad_usuario.codigo_estado', '=', Estado::getState('active'))
+			->where('especialidad_usuario.codigo_estado', '=', Estado::getState('active'));
     }
 
 	public function etapamentoria()
