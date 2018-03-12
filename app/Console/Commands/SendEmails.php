@@ -39,6 +39,7 @@ class SendEmails extends Command
     public function handle()
     {        
         $user = Usuario::find(233025);
+        // echo "Hola $user->nombre_usuario \n";
         if($user instanceof Usuario){
             $user->codigo_estado = 8;
             $user->save();
