@@ -50,7 +50,7 @@ class ReportMonitoreo extends Command
 
             $query = RegistroConvocatoria::query();
             $query->select('registro_convocatoria.numero_registro_convocatoria', 'rfu_reto2.codigo_registro_fase_usuario as crfu_reto2', 'rfu_reto2.valor_asignacion_rfu as llaves_de_acceso', 'fecha_registro_convocatoria', 'hora_registro_convocatoria', 'ue.nombre_usuario as nombre_proyecto', 'uo.nombre_usuario', 'persona.genero_persona', 'ue.identificacion_usuario', 'uo.correo_electronico', 'persona.primer_apellido_persona', 'persona.segundo_apellido_persona', 'categoria_proyecto.nombre_categoria_proyecto', 'ce.nombre_categoria_proyecto as nombre_categoria_proyecto_evaluador', 'usuario_encuesta.puntaje_total_encuesta', 'resultado_evaluacion_emprendimiento.puntaje_total_eval_emprendi', 'resultado_evaluacion_emprendimiento.comentario_resultado_evaluacion', 'resultado_evaluacion_emprendimiento.fecha_resultado_evaluacion', 'asignacion_jurado.fecha_asignacion_jurado', 'rfu_reto1.rango_inferior_eval_fase as rango_reto1', 'rfu_reto12.rango_inferior_eval_fase as rango_inferior_reto12', 'rfu_reto12.rango_superior_eval_fase as rango_superior_reto12',
-            DB::raw("(CASE WHEN rfu_reto12.codigo_registro_fase_usuario IS NOT NULL THEN rfu_reto12.notificacion_cambio_registro_fase ELSE rfu_reto1.notificacion_cambio_registro_fase END) as notificacion_cambio_registro_fase"), 'rfu_reto2.notificacion_cambio_registro_fase as notificacion_cambio_registro_fase2', 'rfu_reto2.observaciones_registro_fase_usuario', 'nombre_clase_emprendimiento', 'carta_compormiso_compra.nombre_representante_legal', 'carta_compormiso_compra.apellidos_representante_legal', 'carta_compormiso_compra.identificacion_rep_legal', 'ciudadrepresentante.nombre_ciudad as ciudad_expedicion_epresentante',
+            DB::raw("(CASE WHEN rfu_reto12.codigo_registro_fase_usuario IS NOT NULL THEN rfu_reto12.notificacion_cambio_registro_fase ELSE rfu_reto1.notificacion_cambio_registro_fase END) as notificacion_cambio_registro_fase"), 'rfu_reto2.notificacion_cambio_registro_fase as notificacion_cambio_registro_fase2', 'rfu_reto2.observaciones_registro_fase_usuario', 'nombre_clase_emprendimiento', 'carta_compormiso_compra.nombre_representante_legal', 'carta_compormiso_compra.apellidos_representante_legal', 'carta_compormiso_compra.identificacion_rep_legal', 'ciudadrepresentante.nombre_ciudad as ciudad_expedicion_epresentante', 'carta_compormiso_compra.fecha_aceptacion_carta_compormiso_compra',
             DB::raw("trim(initcap(ciudad.distrito_ciudad)) as departamento_usuario"),
             DB::raw("trim(initcap(ciudad.nombre_ciudad)) as ciudad_usuario"),
             DB::raw("(uev.nombre_usuario || ' ' || COALESCE(puev.primer_apellido_persona, '') || ' ' || COALESCE(puev.segundo_apellido_persona, '')) as nombre_evaluador"),
@@ -310,6 +310,7 @@ class ReportMonitoreo extends Command
                 END )
                 AS productive_chains"),
 
+                DB::raw("(CASE WHEN saldo_detalle_voucher = 0 THEN 'CERRADO' ELSE 'PENDIENTE' END) AS estado_llaves_acceso"),
                 DB::raw("
                     (CASE WHEN rfu_reto2.codigo_registro_fase_usuario IS NOT NULL
                         THEN
@@ -373,7 +374,11 @@ class ReportMonitoreo extends Command
             $query->leftJoin('core.carta_compormiso_compra', 'rfu_reto3.codigo_registro_fase_usuario', '=', 'carta_compormiso_compra.codigo_registro_fase_usuario');
             $query->leftJoin('core.ciudad as ciudadrepresentante', 'carta_compormiso_compra.codigo_ciudad', '=', 'ciudadrepresentante.codigo_ciudad');
 
+            $query->leftJoin('core.detalle_voucher', 'detalle_voucher.codigo_registro_fase_usuario', '=', 'rfu_reto3.codigo_registro_fase_usuario');
+
+            
             // $query->whereIn('registro_convocatoria.numero_registro_convocatoria', [15, 23, 1695]);
+           
             $query->where('registro_convocatoria.codigo_convocatoria', '=', 113);
             $query->orderBy('fecha_registro_convocatoria','asc');
             $query->orderBy('hora_registro_convocatoria','asc');
@@ -389,15 +394,15 @@ class ReportMonitoreo extends Command
 
                     // One level titles
                     $sheet->appendRow([
-                        'TRANSVERSAL','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','RETO 1 - RETO 4','','','','','','','','','','','','','','','RETO 2 - RETO 4','','','','','','','','','','','','','','','','','','','RETO 2 - RETO 3 - RETO 4','','','','','TRANSVERSAL','RETO 3 - RETO 4','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','RETO 4','','','','','','','','','',''
+                        'TRANSVERSAL','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','RETO 1 - RETO 4','','','','','','','','','','','','','','','RETO 2 - RETO 4','','','','','','','','','','','','','','','','','','','RETO 2 - RETO 3 - RETO 4','','','','','TRANSVERSAL','RETO 3 - RETO 4','','','','','','','RETO 4','','','','','','','','','','',''
                     ]);
 
                     $sheet->mergeCells('A1:AR1');
                     $sheet->mergeCells('AS1:BG1');
                     $sheet->mergeCells('BH1:BZ1');
                     $sheet->mergeCells('CA1:CE1');
-                    $sheet->mergeCells('CG1:DP1');
-                    $sheet->mergeCells('DQ1:EB1');
+                    $sheet->mergeCells('CG1:CM1');
+                    $sheet->mergeCells('CN1:CY1');
 
                     $sheet->cells('A1:AR1', function($cells) {
                         $cells->setBackground('#A9F5F2');
@@ -424,12 +429,12 @@ class ReportMonitoreo extends Command
                         $cells->setAlignment('center');
                     });
 
-                    $sheet->cells('CG1:DP1', function($cells) {
+                    $sheet->cells('CG1:CM1', function($cells) {
                         $cells->setBackground('#9FF781');
                         $cells->setAlignment('center');
                     });
 
-                    $sheet->cells('DQ1:EB1', function($cells) {
+                    $sheet->cells('CN1:CY1', function($cells) {
                         $cells->setBackground('#81BEF7');
                         $cells->setAlignment('center');
                     });
@@ -491,11 +496,14 @@ class ReportMonitoreo extends Command
                         'Categoría de Servicio  3',
                         // TRANSVERSAL
                         'Estado del Empresario',
-                        'EMPRESARIO',
-                        '','','','','','','',
-                        'EMPRESARIO Y ASESOR','','','','','','','','','','','',
-                        'ASESOR DE SERVICIO',
-                        '','','','','','','','','','','','','','','',
+                        // RETO 3
+                        'Fecha de aceptación carta de compromiso',
+                        'Estado de la llave',
+                        'Número de acuerdos suscritos (validados por iNNpulsa Colombia)',
+                        'Valor de los acuerdos suscritos (Validados por iNNpulsa Colombia)',
+                        'Valor recursos liberados',
+                        'Fecha de finalización servicios',
+                        'Valor total de los servicios pagados',
                         // RETO 4
                         '¿Cómo genera ingresos tu empresa o negocio?',
                         'Describe tu producto (bien o servicio) innovador',
@@ -512,9 +520,9 @@ class ReportMonitoreo extends Command
                     ]);
                     $sheet->mergeCells('F2:S2');
                     $sheet->mergeCells('T2:AO2');
-                    $sheet->mergeCells('CG2:CN2');
-                    $sheet->mergeCells('CO2:CZ2');
-                    $sheet->mergeCells('DA2:DP2');
+                    // $sheet->mergeCells('CG2:CM2');
+                    // $sheet->mergeCells('CO2:CZ2');
+                    // $sheet->mergeCells('DA2:DP2');
 
                     $sheet->cells('A2:AR2', function($cells) {
                         $cells->setBackground('#A9F5F2');
@@ -541,12 +549,12 @@ class ReportMonitoreo extends Command
                         $cells->setAlignment('center');
                     });
 
-                    $sheet->cells('CG2:DP2', function($cells) {
+                    $sheet->cells('CG2:CM2', function($cells) {
                         $cells->setBackground('#9FF781');
                         $cells->setAlignment('center');
                     });
 
-                    $sheet->cells('DQ2:EB2', function($cells) {
+                    $sheet->cells('CN2:CY2', function($cells) {
                         $cells->setBackground('#81BEF7');
                         $cells->setAlignment('center');
                     });
@@ -574,23 +582,12 @@ class ReportMonitoreo extends Command
                         'Datos de Contacto','','','','','','','',
                         'NIT',
                         'Razón Social','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','',
-                        'Vinculación de Clientes','','','','','','','',
-                        'Acuerdos de Negociación','','','','','','','','','','','',
-                        'PAGO DEL SERVICIO','','','','','','','','','','','','','','','','','','','','','','','','','','',''
                     ]);
                     $sheet->mergeCells('T3:AE3');
                     $sheet->mergeCells('AF3:AM3');
-                    $sheet->mergeCells('CG3:CN3');
-                    $sheet->mergeCells('CO3:CZ3');
-                    $sheet->mergeCells('DA3:DP3');
 
                     $sheet->cells('F3:AR3', function($cells) {
                         $cells->setBackground('#A9F5F2');
-                        $cells->setAlignment('center');
-                    });
-
-                    $sheet->cells('CG3:DP3', function($cells) {
-                        $cells->setBackground('#9FF781');
                         $cells->setAlignment('center');
                     });
 
@@ -626,43 +623,8 @@ class ReportMonitoreo extends Command
                         '','','','','',
                         // TRANSVERSAL
                         '',
-                        // RETO 3 - RETO 4
-                        'Certificado de Existencia y Representación Legal (CERL)',
-                        'Régistro Único Tributario (RUT)',
-                        'Cédula de Representante Legal',
-                        'Certificación de Aportes de Seguridad Social',
-                        'Fecha Consulta Centinela',
-                        'Resultados Centinela',
-                        'Fecha de Aceptación Carta de Compromiso',
-                        'Fecha de Aprobación iNNpulsa',
-                        'Nombre del Proveedor',
-                        'Nombre del Servicio',
-                        'Duración Inicial del Servicio',
-                        'Duración Final del Servicio',
-                        'Valor Final del Servcio',
-                        'Aporte Unidad',
-                        'Aporte Empresario',
-                        'Entregables definidos',
-                        'Categoría de Servicio',
-                        'Fecha de Aceptación condiciones del acuerdo Asesor',
-                        'Fecha de Aceptación condiciones del acuerdo Empresario',
-                        'Fecha de Aceptación condiciones del acuerdo iNNpulsa',
-                        'Estado entregables enviados por el Asesor',
-                        'Certificado de Existencia y Represenetación Legal (CERL)',
-                        'Régistro Único Tributario (RUT)',
-                        'Cédula de Representante Legal',
-                        'Certificación de Aportes de Seguridad Social',
-                        'Certificación Bancaria',
-                        'Fecha Consulta Centinela',
-                        'Resultados Centinela',
-                        'Calificación Empresario a Asesor',
-                        'Calificación Asesor a Empresario',
-                        'Recomendaciones / Comentarios de Proveedor Servicios a Reto 4',
-                        'Fecha Radicación Factura',
-                        'Número de Factura o Cuenta de cobro',
-                        'Fecha de Aprobación factura',
-                        'Valor final pagado',
-                        'Recomendaciones / Comentarios de Líder Reto 3 a Reto 4',
+                        // RETO 3 
+                        '','','','','','','',
                         // RETO 4
                         '','','','','','','','','','','',''
                     ]);
@@ -672,12 +634,7 @@ class ReportMonitoreo extends Command
                         $cells->setAlignment('center');
                     });
 
-                    $sheet->cells('CG4:DP4', function($cells) {
-                        $cells->setBackground('#9FF781');
-                        $cells->setAlignment('center');
-                    });
-
-                    $sheet->setMergeColumn([ 'columns' => ['A','B','C','D','E','AP','AQ','AR','AS','AT','AU','AV','AW','AX','AY','AZ','BA','BB','BC','BD','BE','BF','BG','BH','BI','BJ','BK','BL','BM','BN','BO','BP','BQ','BR','BS','BT','BU','BV','BW','BX','BY','BZ','CA','CB','CC','CD','CE','CF','DQ','DR','DS','DT','DU','DV','DW','DX','DY','DZ','EA','EB'], 'rows' => [ [2,4] ] ]);
+                    $sheet->setMergeColumn([ 'columns' => ['A','B','C','D','E','AP','AQ','AR','AS','AT','AU','AV','AW','AX','AY','AZ','BA','BB','BC','BD','BE','BF','BG','BH','BI','BJ','BK','BL','BM','BN','BO','BP','BQ','BR','BS','BT','BU','BV','BW','BX','BY','BZ','CA','CB','CC','CD','CE','CF','CG','CH','CI','CJ','CK','CL','CM','CN','CO','CP','CQ','CR','CS','CT','CU','CV','CW','CX','CY'], 'rows' => [ [2,4] ] ]);
                     $sheet->setMergeColumn([ 'columns' => ['F','G','H','I','J','K','L','M','N','O','P','Q','R','S','AN','AO'], 'rows' => [ [3,4] ] ]);
 
                     foreach ($data as $value) {
@@ -774,37 +731,8 @@ class ReportMonitoreo extends Command
                             // TRANSVERSAL
                             '',
                             // RETO 3 - RETO 4
-                            '',
-                            '',
-                            '',
-                            '',
-                            '',
-                            '',
-                            '',
-                            '',
-                            '',
-                            '',
-                            '',
-                            '',
-                            '',
-                            '',
-                            '',
-                            '',
-                            '',
-                            '',
-                            '',
-                            '',
-                            '',
-                            '',
-                            '',
-                            '',
-                            '',
-                            '',
-                            '',
-                            '',
-                            '',
-                            '',
-                            '',
+                            $value->fecha_aceptacion_carta_compormiso_compra,
+                            $value->estado_llaves_acceso,
                             '',
                             '',
                             '',
@@ -827,6 +755,7 @@ class ReportMonitoreo extends Command
                     }
                 });
             })->string('xlsx');
+            // })->download('xls');
 
             // Store file to s3
             Storage::put($filepath, $file, 'public');
