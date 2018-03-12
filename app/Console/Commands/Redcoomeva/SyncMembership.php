@@ -6,7 +6,9 @@ use Illuminate\Console\Command;
 
 use Artisaninweb\SoapWrapper\SoapWrapper;
 
-use App\Models\Seguridad\Usuario, App\Models\Core\Estado;
+use App\Models\Seguridad\Usuario, App\Models\Seguridad\RolUsuario, App\Models\Core\Estado;
+
+use DB, Log;
 
 class SyncMembership extends Command
 {
@@ -53,54 +55,73 @@ class SyncMembership extends Command
         // Buscando usuarios
         $this->info("Buscando usuarios en datosAsociadoVida.");
         
-        $query = Usuario::query();
-        // User institution
-        $query->join('core.usuario_institucion', function($join) {
-            $join->on('usuario_institucion.codigo_usuario', '=', 'usuario.codigo_usuario')
-                ->where('usuario_institucion.codigo_institucion', '=', 29)
-                ->where('usuario_institucion.codigo_estado', '=', Estado::getState('active'));
-        });
-        $query->whereNotIn('usuario.codigo_usuario', [82730, 82737]);
-        $query->whereNotNull('usuario.identificacion_usuario');
-        $query->orderBy('usuario.codigo_usuario', 'asc');
-        $users = $query->get();
+        DB::beginTransaction();
+        try {
+            $query = Usuario::query();
+            // User institution
+            $query->join('core.usuario_institucion', function($join) {
+                $join->on('usuario_institucion.codigo_usuario', '=', 'usuario.codigo_usuario')
+                    ->where('usuario_institucion.codigo_institucion', '=', 29)
+                    ->where('usuario_institucion.codigo_estado', '=', Estado::getState('active'));
+            });
+            $query->whereNotIn('usuario.codigo_usuario', [82730, 82737]);
+            $query->whereNotNull('usuario.identificacion_usuario');
+            $query->orderBy('usuario.codigo_usuario', 'asc');
+            $users = $query->get();
 
-        // Prepare soap
-        $context = stream_context_create([
-            // set some SSL/TLS specific options
-            'ssl' => [
-                'verify_peer' => false,
-                'verify_peer_name' => false,
-                'allow_self_signed' => true
-            ]
-        ]);
-        $this->soapWrapper->add('RedCoomeva', function ($service) use($context) {
-            $service->wsdl('https://secure.coomeva.com.co/WsAsociado/services/datosAsociadoVida?wsdl')
-            ->options([ 'stream_context' => $context ]);
-        });
-
-        foreach ($users as $user) {
-            $this->info("Usuario -> $user->codigo_usuario");
-
-            // Without classmap
-            $soapResponse = $this->soapWrapper->call('RedCoomeva.consultarAsociadoVida', [
-                'identificacion' => $user->identificacion_usuario,
-                'tipDocumento' => $user->tipo_identificacion_usuario
+            // Prepare soap
+            $context = stream_context_create([
+                // set some SSL/TLS specific options
+                'ssl' => [
+                    'verify_peer' => false,
+                    'verify_peer_name' => false,
+                    'allow_self_signed' => true
+                ]
             ]);
+            $this->soapWrapper->add('RedCoomeva', function ($service) use($context) {
+                $service->wsdl('https://secure.coomeva.com.co/WsAsociado/services/datosAsociadoVida?wsdl')
+                ->options([ 'stream_context' => $context ]);
+            });
 
-            if($soapResponse->codRetornoWS) {
-                if(isset($soapResponse->estado) && in_array($soapResponse->estado, [10, 11])) {
-                    if(!$user->hasRole('asociado')) {
-                        $user->attachRole(39);
-                        $this->error("Adiciono");
-                    }   
-                }else{
-                    if($user->hasRole('asociado')) { 
-                        $user->detachRole(39);    
-                        $this->error("QUito");
-                    }  
+            foreach ($users as $user) {
+                $this->info("Usuario -> $user->codigo_usuario");
+
+                // Without classmap
+                $soapResponse = $this->soapWrapper->call('RedCoomeva.consultarAsociadoVida', [
+                    'identificacion' => $user->identificacion_usuario,
+                    'tipDocumento' => $user->tipo_identificacion_usuario
+                ]);
+
+                if($soapResponse->codRetornoWS) {
+                    if(isset($soapResponse->estado) && in_array($soapResponse->estado, [10, 11])) {
+                        // Status 10, 11 add role
+                        $userRol = RolUsuario::where('codigo_institucion', 29)->where('role_id', 39)->where('user_id', $user->codigo_usuario)->first();
+                        if(!$userRol instanceof RolUsuario) {
+                            $userRol = new RolUsuario;
+                            $userRol->role_id = 39;
+                            $userRol->user_id = $user->codigo_usuario;
+                            $userRol->codigo_institucion = 29;
+                            $userRol->save();
+                            $this->error("Adiciono");
+                        }
+                    }else{
+                        // Diferent status remove rol
+                        $userRol = RolUsuario::where('codigo_institucion', 29)->where('role_id', 39)->where('user_id', $user->codigo_usuario)->first();
+                        if($userRol instanceof RolUsuario) {
+                            $userRol = RolUsuario::where('codigo_institucion', 29)->where('role_id', 39)->where('user_id', $user->codigo_usuario)->delete();
+                            $this->error("Borro");
+    
+                        }  
+                    }
                 }
             }
+
+            // Commit Transaction
+            // DB::commit();
+            DB::rollback();
+        }catch(\Exception $e){
+            DB::rollback();
+            Log::error(sprintf('%s:%s', 'SyncMembership:Command', $e->getMessage()));
         }
     }
 }
