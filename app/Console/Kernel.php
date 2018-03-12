@@ -15,6 +15,8 @@ class Kernel extends ConsoleKernel
      * @var array
      */
     protected $commands = [
+        // Test
+        Commands\SendEmails::class, 
         // Reports
         Commands\Reports\RegisteredProgram::class,
 
@@ -32,7 +34,10 @@ class Kernel extends ConsoleKernel
      */
     protected function schedule(Schedule $schedule)
     {
-		$schedule->command('innpulsa:notabsolute')->dailyAt('10:00');
+
+        $schedule->command('emails:send')->everyMinute();
+
+		// $schedule->command('innpulsa:notabsolute')->dailyAt('10:00');
 		// $schedule->command('innpulsa:notabsolute')->everyMinute();
     	// $schedule->call(function () {
 			// Log::error("CALL: Hola mundo desde crond ".date('Y-m-d H:m:s'));
