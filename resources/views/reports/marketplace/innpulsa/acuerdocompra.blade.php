@@ -26,7 +26,7 @@
 		quien en adelante se denominará EL ASESOR, hemos acordado celebrar el presente Acuerdo de Negociación el cual se rige por las siguientes cláusulas:</p>
 	<ol>
 		<li class="justify">OBJETIVO DEL ACUERDO DE NEGOCIACIÓN: identificar y consignar las características y particularidades del servicio a ofrecer por parte del ASESOR al EMPRESARIO beneficiario de la llave de acceso otorgada por iNNpulsa Colombia, una vez surtido el proceso de negociación correspondiente, así como las obligaciones de las partes durante la prestación del servicio.</li>
-		<li class="justify">NOMBRE DEL SERVICIO HABILITADO POR INNPULSA COLOMBIA: {{ trim($data->nombre_producto) }}.</li>
+		<li class="justify">NOMBRE DEL SERVICIO HABILITADO POR INNPULSA COLOMBIA: {{ trim($data->nombre_categoria_producto) }} - {{ trim($data->nombre_producto) }}.</li>
 		<li class="justify">DESCRIPCIÓN Y ALCANCE DEL SERVICIO A OFRECER: Conforme al proceso de negociación surtido a continuación se consignan las particularidades del servicio correspondiente:
 			<br>
 			<br>
@@ -279,10 +279,7 @@
 			</tr>
 		</thead>
 		<tbody>
-			<tr>
-				<td class="center"><br><br><br><br>___________________</td>
-				<td class="center"><br><br><br><br>___________________</td>
-			<tr>
+
 		</tbody>
 	</table>
 	<br><br><br>

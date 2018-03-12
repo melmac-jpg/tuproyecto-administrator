@@ -25,6 +25,13 @@ class Especialidad extends Model
 		endswitch;
     }
 
+	public static function getSpecialty($specialty){
+		switch ($specialty) {
+			case 'other': return 16;
+			default: return 'Not type user identified';
+		}
+	}
+
     public static function getSpecialties($type)
     {
         $query = self::query();

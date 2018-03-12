@@ -20,10 +20,16 @@ class Kernel extends ConsoleKernel
         // Reports
         Commands\Reports\RegisteredProgram::class,
 
+        // Notifications
+        Commands\Notifications\MentorAlerts::class,
+        
         // Innpulsa
         Commands\Innpulsa\ReportNotAbsolute::class,
         Commands\Innpulsa\ReportReto3::class,
-        Commands\Innpulsa\ReportMonitoreo::class
+        Commands\Innpulsa\ReportMonitoreo::class,
+
+        // RedCoomeva
+        Commands\Redcoomeva\SyncMembership::class
     ];
 
     /**

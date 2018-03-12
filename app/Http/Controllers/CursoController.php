@@ -88,6 +88,7 @@ class CursoController extends Controller
 					$course->fecha_registro_curso = date('Y-m-d');
 					$course->codigo_usuario = Auth::user()->codigo_usuario;
 					$course->url_externa_curso = $request->url_externa_curso ? $request->url_externa_curso : '';
+					$course->curso_gratis = $request->curso_gratis ? TRUE : FALSE;
 					$course->save();
 
 					$institutionCourse = new CursoInstitucion;
@@ -190,6 +191,7 @@ class CursoController extends Controller
 					$course->fecha_registro_curso = date('Y-m-d');
 					$course->codigo_usuario = Auth::user()->codigo_usuario;
 					$course->url_externa_curso = $request->url_externa_curso ? $request->url_externa_curso : '';
+					$course->curso_gratis = $request->curso_gratis ? TRUE : FALSE;
 					$course->save();
 
 					$codigo_estado = $request->has('change_state') ? ($institutionCourse->codigo_estado == Estado::getState('active') ? Estado::getState('inactive') : Estado::getState('active')) : $institutionCourse->codigo_estado;

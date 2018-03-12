@@ -278,13 +278,15 @@ app || (app = {});
             var currentPage = this.collection.state.currentPage,
                 firstPage = this.collection.state.firstPage;
 
-            app.AppRouter.navigate(
-                Backbone.history.fragment.split('?')[0] + '?' + $.param(_.extend(
-                    this.parameters.data,
-                    currentPage > firstPage ? {page: (firstPage && currentPage) || currentPage + 1} : delete this.parameters.data.page
-                )),
-                { trigger: false, replace: true }
-            )
+            if ( Object.keys(this.parameters.data).length > 0 ) {
+                app.AppRouter.navigate(
+                    Backbone.history.fragment.split('?')[0] + '?' + $.param(_.extend(
+                        this.parameters.data,
+                        currentPage > firstPage ? {page: (firstPage && currentPage) || currentPage + 1} : delete this.parameters.data.page
+                    )),
+                    { trigger: false, replace: true }
+                )
+            }
         }
     });
 

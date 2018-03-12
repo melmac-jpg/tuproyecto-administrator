@@ -213,11 +213,14 @@ class Encuesta extends Model
 
         });
 
-		$query->where('encuesta_institucion.codigo_lugar_aplicacion', '=', null);
-		$query->where('encuesta_institucion.codigo_recurso', '=', null);
+		$query->where(function($query)
+		{
+			$query->where('encuesta_institucion.codigo_lugar_aplicacion', '=', null);
+			$query->where('encuesta_institucion.codigo_recurso', '=', null);
+		});
 
-		if(Input::has('id') || Input::has('data')){
-			$query->orWhere('encuesta_institucion.codigo_encuesta', '=', Input::get('id') ? Input::get('id') : Input::get('data') );
+		if(Input::has('data')) {
+			$query->orWhere('encuesta_institucion.codigo_encuesta', '=', Input::get('data'));
 		}
 
 		// Filters

@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 use TuProyecto, DB, Auth, App;
 
-use App\Models\Seguridad\Usuario, App\Models\Core\ItemEvaluacionCompra;
+use App\Models\Seguridad\Usuario, App\Models\Core\ItemEvaluacionCompra, App\Models\Param\Institucion;
 
 class AcuerdoCompra extends Model
 {
@@ -26,7 +26,7 @@ class AcuerdoCompra extends Model
 	public static function getPurchaseAgreement($agreement)
    	{
    		$query = AcuerdoCompra::query();
-		$query->select('acuerdo_compra.codigo_acuerdo_compra', 'acuerdo_compra.codigo_compra', 'alcance_acuerdo_compra', 'resultados_acuerdo_compra', 'nombre_producto', 'imagen_producto', 'fecha_compra', 'valor_total_compra', 'resumen_producto', 'seller.correo_electronico as correo_vendedor', 'seller.identificacion_usuario as cedula_vendedor', 'buyer.correo_electronico as correo_comprador', 'useller.nombre_usuario as nombre_proveedor',
+		$query->select('acuerdo_compra.codigo_acuerdo_compra', 'acuerdo_compra.codigo_compra', 'alcance_acuerdo_compra', 'resultados_acuerdo_compra', 'nombre_producto', 'imagen_producto', 'fecha_compra', 'valor_total_compra', 'resumen_producto', 'seller.correo_electronico as correo_vendedor', 'seller.identificacion_usuario as cedula_vendedor', 'buyer.correo_electronico as correo_comprador', 'useller.nombre_usuario as nombre_proveedor', 'nombre_categoria_producto',
 			'useller.identificacion_usuario as nit_proveedor', 'buyer.identificacion_usuario as cedula_comprador',
 			DB::raw("(CASE buyer.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN buyer.nombre_usuario || ' ' || COALESCE(pbuyer.primer_apellido_persona, '') || ' ' || COALESCE(pbuyer.segundo_apellido_persona, '') ELSE buyer.nombre_usuario END) as nombre_comprador"), 'acuerdo_compra.codigo_estado',
 			DB::raw("(CASE seller.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN seller.nombre_usuario || ' ' || COALESCE(pseller.primer_apellido_persona, '') || ' ' || COALESCE(pseller.segundo_apellido_persona, '') ELSE seller.nombre_usuario END) as nombre_vendedor"),
@@ -78,6 +78,12 @@ class AcuerdoCompra extends Model
 
 		$query->leftJoin('seguridad.usuario as useller', 'producto.seg_codigo_usuario', '=', 'useller.codigo_usuario');
 
+		$query->leftJoin('core.categoria_producto_insti', function($join) {
+			$join->on('producto.codigo_categoria_prod_insti', '=', 'categoria_producto_insti.codigo_categoria_prod_insti')
+				->where('categoria_producto_insti.codigo_institucion', '=', Institucion::institution('innpulsa'));
+		});
+		$query->leftJoin('core.categoria_producto', 'categoria_producto_insti.codigo_categoria_producto', '=', 'categoria_producto.codigo_categoria_producto');
+
 		// Assignment
 		$query->leftJoin('core.asignacion_marketplace', function($join) {
 			$join->on('asignacion_marketplace.codigo_registro_fase_usuario', '=','carta_compormiso_compra.codigo_registro_fase_usuario')
@@ -123,6 +129,7 @@ class AcuerdoCompra extends Model
 		$object->direccion_empresario = $agreement->direccion_empresario;
 		$object->ciudad_residencia_empresario = $agreement->ciudad_residencia_empresario;
 		$object->plazo = $agreement->plazo;
+		$object->nombre_categoria_producto = $agreement->nombre_categoria_producto;
 
 		$object->nombre_representante_legal_proveedor = $agreement->nombre_representante_legal_proveedor;
 		$object->identificacion_representate_legal_proveedor = $agreement->identificacion_representate_legal_proveedor;

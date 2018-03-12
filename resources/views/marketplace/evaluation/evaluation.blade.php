@@ -273,7 +273,7 @@
 
 	{{-- template section button action deliverables --}}
 	<script type="text/template" id="button-action-deliverables-tpl">
-		<% if(codigo_estado == window._tp.getState['confirmed'] && state_agreement == window._tp.getStateAgreement['finalized']) { %>
+		<% if(codigo_estado == window._tp.getState['confirmed'] && state_agreement == window._tp.getStateAgreement['to_finalize']) { %>
 			<button class="btn btn-success btn-approve">Aceptar</button>
 			<button class="btn btn-danger btn-refused">Rechazar</button>
 		<% } %>

@@ -491,7 +491,7 @@
 				<div class="form-group">
 					<div class="row">
 			            <div class="col-md-2 col-md-offset-5">
-			                <a href="<%- window.Misc.urlFull(Route.route('transacciones.acuerdo.exportar', {'acuerdo': codigo_acuerdo_compra })) %>" class="btn btn-block btn-primary" target="_blank" ><i class="fa fa-download"></i> Generar PDF</a>
+			                <a href="<%- window.Misc.urlFull(Route.route('transacciones.acuerdo.exportar', {'acuerdo': codigo_acuerdo_compra })) %>" class="btn btn-block btn-primary" target="_blank" ><i class="fa fa-file-pdf-o"></i> Generar PDF</a>
 			            </div>
 		            </div>
 		        </div>
@@ -503,7 +503,7 @@
 	<script type="text/template" id="marketplace-agreement-edit-tpl">
 		{!! Form::open( array('action' => null, 'data-abide' => '', 'id' => 'form-edit-sale-agreement', 'data-parsley-validate' => '') ) !!}
 			<div class="row">
-				<div class="col-md-10 col-sm-12 col-xs-12 col-md-offset-1">
+				<div class="col-md-12 col-sm-12 col-xs-12">
 					<div class="form-group">
 						<h2>Alcance del servicio</h2>
 						<div class="clearfix"></div>
@@ -519,9 +519,9 @@
 						<fieldset class="well panel-section-form" name="fields_agreement_activities" id="fields_agreement_activities" data-parsley-group="fields_agreement_activities">
 							<div class="form-group">
 								<div class="row">
-									<div class="col-md-12 col-sm-2 col-xs-12" >
+									<div class="col-md-12 col-sm-12 col-xs-12" >
 										<div class="row">
-											<div class="col-md-6">
+											<div class="col-md-6 col-sm-12 col-xs-12">
 												<h2>Actividades a desarrollar</h2>
 												<p class="font-gray-dark">
 												  Describir de manera clara y concisa cada una de las actividades a desarrollar con prestación del servicio.</b>
@@ -616,9 +616,9 @@
 						<!-- Table deliverable agreement-->
 						<fieldset class="well panel-section-form" name="fields_agreement_deliverables" id="fields_agreement_deliverables" data-parsley-group="fields_agreement_deliverables">
 							<div class="form-group">
-								<label class="control-label col-md-1" for=""></label>
+								<!-- <label class="control-label col-md-1" for=""></label> -->
 								<div class="row">
-									<div class="col-md-12 col-sm-2 col-xs-12">
+									<div class="col-md-12 col-sm-12 col-xs-12">
 										<h2>Entregables acordados <small>* Agrega mínimo un entregable</small></h2>
 										<p>
 											Describir de manera clara y concisa cada uno de los entregables para la presentación del servicio.
@@ -659,14 +659,13 @@
 						<!-- Table user agreement-->
 						<fieldset class="well panel-section-form" name="fields_agreement_advisors" id="fields_agreement_advisors" data-parsley-group="fields_agreement_advisors">
 							<div class="form-group">
-								<label class="control-label col-md-1" for=""></label>
 								<div class="row">
-									<div class="col-md-12 col-sm-2 col-xs-12">
+									<div class="col-md-12 col-sm-12 col-xs-12">
 										<h2>Equipo de trabajo del asesor</h2>
 										<div class="row">
-											<div class="col-md-8 col-md-offset-2 col-sm-12 col-xs-12 form-group">
+											<div class="col-md-8 col-md-offset-2 col-sm-12 col-xs-12">
 												<label>Integrantes:</label>
-												<select name="codigo_grupo_usuario" id="codigo_grupo_usuario" class="form-control choice-select-autocomplete" data-ajax--url="<%= window.Misc.urlFull( Route.route('usuario.equipo.index', {codigo_usuario: codigo_usuario_entidad}) ) %>" data-placeholder="Seleccione..." placeholder="Seleccione..." style="width: 100%" data-parsley-group="fields_agreement_advisors" required>
+												<select name="codigo_grupo_usuario" id="codigo_grupo_usuario" class="form-control choice-select-autocomplete" data-ajax--url="<%= window.Misc.urlFull( Route.route('usuario.equipo.index', {codigo_usuario: codigo_usuario_entidad}) ) %>" data-placeholder="Seleccione..." placeholder="Seleccione..." data-parsley-group="fields_agreement_advisors" style="width: 100%" required>
 												</select>
 											</div>
 										</div>
@@ -700,7 +699,7 @@
 							<div class="form-group">
 								<label class="control-label col-md-1" for=""></label>
 								<div class="row">
-									<div class="col-md-12 col-sm-2 col-xs-12">
+									<div class="col-md-12 col-sm-12 col-xs-12">
 										<h2>Equipo de trabajo del empresario</h2>
 										<div class="row">
 											<div class="col-md-4">
@@ -743,7 +742,7 @@
 
 						<label class="control-label col-md-1" for=""></label>
 						<div class="row ">
-							<div class="col-md-12 col-sm-2 col-xs-12" >
+							<div class="col-md-12 col-sm-12 col-xs-12" >
 								<div class="table-responsive">
 									<table class="table table-hover">
 										<thead>
@@ -770,8 +769,12 @@
 							</div>
 						</div>
 
-						<div id="btn-actions-agreement-purchase" class="text-center">
-							<!-- Render template actions buttons - id:btn-actions-agreement-purchase-tpl-->
+						<div id="btn-actions-agreement-purchase">
+							<div class="row">
+								<div class="col-md-12 col-sm-2 col-xs-12" >
+									<!-- Render template actions buttons - id:btn-actions-agreement-purchase-tpl-->
+								</div>
+							</div>
 						</div>
 					</div>
 				</div>
@@ -786,11 +789,20 @@
 
 	{{-- template actions butons --}}
 	<script type="text/template" id="btn-actions-agreement-purchase-tpl">
-		<a href="<%- window.Misc.urlFull(Route.route('marketplace.transacciones.index')) %>" class="btn btn-default">Volver atrás</a>
-		<a href="#" formnovalidate class="btn btn-success" id="enviar-revision">Devolver a revisión</a>
-		<% if( codigo_estado == window._tp.getStateAgreement['confirm']) {  %>
-			<a href="#" formnovalidate class="btn btn-primary" id="confirmar">Confirmar</a>
-		<% } %>
+		<div class="row">
+			<div class="col-md-2 col-sm-2 col-xs-12">
+				<a href="<%- window.Misc.urlFull(Route.route('marketplace.transacciones.index')) %>" class="btn btn-default">Volver atrás</a>
+			</div>
+			<div class="col-md-8 col-sm-8 col-xs-12 text-center">
+				<a href="#" formnovalidate class="btn btn-success" id="enviar-revision">Devolver a revisión</a>
+				<% if( codigo_estado == window._tp.getStateAgreement['confirm']) {  %>
+					<a href="#" formnovalidate class="btn btn-primary" id="confirmar">Confirmar</a>
+					<% } %>
+				</div>
+			<div class="col-md-2 col-sm-2 col-xs-12 text-right">
+				<a href="<%- window.Misc.urlFull(Route.route('transacciones.acuerdo.exportar', {'acuerdo': codigo_acuerdo_compra })) %>" class="btn btn-primary" target="_blank" ><i class="fa fa-file-pdf-o"></i> Generar PDF</a>
+			</div>
+		</div>
 	</script>
 
 	{{-- template agreement activity --}}
