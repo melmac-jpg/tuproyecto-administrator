@@ -60,7 +60,6 @@ class CartaCompromisoController extends Controller
             abort(403);
         }
 
-
         $register = CartaCompromisoCompra::getRegisterCommitment($codigo_registro_fase_usuario);
         if(!$register instanceof RegistroFaseUsuario) {
             abort(404);

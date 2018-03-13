@@ -58,7 +58,7 @@ class Entidad extends Model
 			$query->whereRaw("usuario.nombre_usuario ilike '%".trim(Input::get('q'))."%'");
 		}
 
-		// $query->whereRaw("(CASE WHEN usuario.tipo_usuario = 1 THEN rol_usuario.role_id IS NOT NULL ELSE rol_seller.role_id IS NOT NULL END)");
+		$query->whereRaw("(CASE WHEN usuario.tipo_usuario = 1 THEN rol_usuario.role_id IS NOT NULL ELSE rol_seller.role_id IS NOT NULL END)");
 
 		$query->where('contador_productos', '>', 0);
 		$query->orderby('usuario.nombre_usuario', 'asc');
