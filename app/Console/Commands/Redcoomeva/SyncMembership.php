@@ -93,6 +93,8 @@ class SyncMembership extends Command
                 ]);
 
                 if($soapResponse->codRetornoWS) {
+                    $user->usuario_asociado = true;
+
                     if(isset($soapResponse->estado) && in_array($soapResponse->estado, [10, 11])) {
                         // Status 10, 11 add role
                         $userRol = RolUsuario::where('codigo_institucion', 29)->where('role_id', 39)->where('user_id', $user->codigo_usuario)->first();
@@ -102,6 +104,7 @@ class SyncMembership extends Command
                             $userRol->user_id = $user->codigo_usuario;
                             $userRol->codigo_institucion = 29;
                             $userRol->save();
+
                             $this->error("Adiciono");
                         }
                     }else{
@@ -109,10 +112,13 @@ class SyncMembership extends Command
                         $userRol = RolUsuario::where('codigo_institucion', 29)->where('role_id', 39)->where('user_id', $user->codigo_usuario)->first();
                         if($userRol instanceof RolUsuario) {
                             $userRol = RolUsuario::where('codigo_institucion', 29)->where('role_id', 39)->where('user_id', $user->codigo_usuario)->delete();
+                            
                             $this->error("Borro");
     
                         }  
                     }
+
+                    $user->save();
                 }
             }
 
