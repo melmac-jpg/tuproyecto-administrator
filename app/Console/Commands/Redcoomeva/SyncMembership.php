@@ -113,6 +113,7 @@ class SyncMembership extends Command
                         if($userRol instanceof RolUsuario) {
                             $userRol = RolUsuario::where('codigo_institucion', 29)->where('role_id', 39)->where('user_id', $user->codigo_usuario)->delete();
                             
+                            dd($soapResponse);
                             $this->error("Borro");
     
                         }  
