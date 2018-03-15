@@ -106,8 +106,8 @@ class SyncMembership extends Command
                             $userRol->codigo_institucion = 29;
                             $userRol->save();
 
+                            dd($soapResponse);
                             $this->error("Adiciono");
-                            $this->error($soapResponse);
                         }
                     }else{
                         $user->usuario_verificado = false;
