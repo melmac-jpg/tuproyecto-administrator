@@ -15,8 +15,6 @@ class Kernel extends ConsoleKernel
      * @var array
      */
     protected $commands = [
-        // Test
-        Commands\SendEmails::class, 
         // Reports
         Commands\Reports\RegisteredProgram::class,
 
@@ -40,13 +38,13 @@ class Kernel extends ConsoleKernel
      */
     protected function schedule(Schedule $schedule)
     {
-
-        $schedule->command('emails:send')->everyMinute();
-
-		// $schedule->command('innpulsa:notabsolute')->dailyAt('10:00');
-		// $schedule->command('innpulsa:notabsolute')->everyMinute();
-    	// $schedule->call(function () {
-			// Log::error("CALL: Hola mundo desde crond ".date('Y-m-d H:m:s'));
-        // })->everyMinute();
+        // Innpulsa
+        $schedule->command('innpulsa:notabsolute')->dailyAt('07:00');
+        
+        // Redcoomeva
+        $filePath = storage_path('cron/scheduled_tasks_redcoomeva.txt');
+		$schedule->command('redcoomeva:syncmembership')->everyMinute() // ->dailyAt('01:00');
+            ->appendOutputTo($filePath);
+            ->emailOutputTo('desarrollo@tuproyecto.com');
     }
 }

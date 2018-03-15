@@ -85,8 +85,6 @@ class SyncMembership extends Command
             });
 
             foreach ($users as $user) {
-                $this->info("Usuario -> $user->codigo_usuario");
-
                 // Without classmap
                 $soapResponse = $this->soapWrapper->call('RedCoomeva.consultarAsociadoVida', [
                     'identificacion' => $user->identificacion_usuario,
@@ -104,14 +102,14 @@ class SyncMembership extends Command
                             $userRol->codigo_institucion = 29;
                             $userRol->save();
 
-                            $this->info("Activación de suscripcion para $user->codigo_usuarioa.");
+                            $this->info("Activación de suscripcion para $user->codigo_usuario.");
                         }
                     }else{
                         // Diferent status remove rol
                         $userRol = RolUsuario::where('codigo_institucion', 29)->where('role_id', 39)->where('user_id', $user->codigo_usuario)->first();
                         if($userRol instanceof RolUsuario) {
                             $userRol = RolUsuario::where('codigo_institucion', 29)->where('role_id', 39)->where('user_id', $user->codigo_usuario)->delete();
-                            $this->info("Inactivación de suscripcion para $user->codigo_usuarioa.");             
+                            $this->info("Inactivación de suscripcion para $user->codigo_usuario.");             
                         }  
                     }
                 }
