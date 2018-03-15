@@ -66,6 +66,7 @@ class SyncMembership extends Command
             });
             $query->whereNotIn('usuario.codigo_usuario', [82730, 82737]);
             $query->whereNotNull('usuario.identificacion_usuario');
+            $query->where('usuario_institucion.usuario_verificado', true);
             $query->orderBy('usuario.codigo_usuario', 'asc');
             $users = $query->get();
 
@@ -93,10 +94,7 @@ class SyncMembership extends Command
                 ]);
 
                 if($soapResponse->codRetornoWS) {
-                    $user->usuario_asociado = true;
-
                     if(isset($soapResponse->estado) && in_array($soapResponse->estado, [10, 11])) {
-                        $user->usuario_verificado = true;
                         // Status 10, 11 add role
                         $userRol = RolUsuario::where('codigo_institucion', 29)->where('role_id', 39)->where('user_id', $user->codigo_usuario)->first();
                         if(!$userRol instanceof RolUsuario) {
@@ -110,7 +108,6 @@ class SyncMembership extends Command
                             $this->error("Adiciono");
                         }
                     }else{
-                        $user->usuario_verificado = false;
                         // Diferent status remove rol
                         $userRol = RolUsuario::where('codigo_institucion', 29)->where('role_id', 39)->where('user_id', $user->codigo_usuario)->first();
                         if($userRol instanceof RolUsuario) {
@@ -120,8 +117,6 @@ class SyncMembership extends Command
     
                         }  
                     }
-
-                    $user->save();
                 }
             }
 
