@@ -116,8 +116,8 @@ class SyncMembership extends Command
             }
 
             // Commit Transaction
-            // DB::commit();
-            DB::rollback();
+            DB::commit();
+            // DB::rollback();
         }catch(\Exception $e){
             DB::rollback();
             Log::error(sprintf('%s:%s', 'SyncMembership:Command', $e->getMessage()));
