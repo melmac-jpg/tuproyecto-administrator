@@ -1265,7 +1265,7 @@ class Innpulsa
 
 		$report = $client->request('GET', $api_url)->getBody()->getContents();
 		$report = json_decode($report);
-// dd($report);
+
 		$titles = array("Gestion administrativa", "Gestion de la produccion", "Gestion comercial", "Gestion financiera", "Gestion humana y cultura de innovacion");
 
 		// Score
@@ -1277,12 +1277,9 @@ class Innpulsa
 		// Economy score
 		$economyScore = array($report->report->data_admin_management->score_economy, $report->report->data_production_management->score_economy, $report->report->data_commercial_management->score_economy, $report->report->data_financial_management->score_economy, $report->report->data_human_management->score_economy);
 
-		// Prepare file
-		$filename = sprintf('%s.png', 'grafica');
-		$filepath = sprintf('temp/%s', $filename);
 
-		$graph = new RadarGraph (1000,400);
-
+		$graph = new RadarGraph (950,400);
+		$graph->img->SetImgFormat('jpeg');
 		$graph->title->Set("Resultado por área de la empresa");
 
 		$graph->SetTitles($titles);
@@ -1318,30 +1315,13 @@ class Innpulsa
 		$graph->Add($generalScorePlot);
 		$graph->Add($economyScorePlot);
 
-		// Store file to s3
-		// $graph->Stroke(Storage::put($filepath, $filename));
+        // Prepare file
+        $filename = sprintf('%s_%s.jpeg', 'image_result', $userSurvey->codigo_usuario_encuesta);
+        $filepath = sprintf('%s/temp/%s', public_path(), $filename);
 
-		// $gdImgHandler = $graph->Stroke(_IMG_HANDLER);
-		// $graph->img->Stream(Storage::put($filepath, $filename));
-
-		// Send it back to browser
-		// $graph->img->Headers();
-		// $graph->img->Stream();
-		// dd($graph);
-		// $image = Storage::get($filepath);
-		// Storage::put($filepath, $graph);
-		// Storage::put($filepath, );
-		//
-		// // File valid
-		// if(!Storage::has($filepath)) {
-		// 	throw new \Exception("Error recuperando png grafica File($filepath).");
-		// }
-		//
-		// // Get url
-		$fileurl = \AWS::createClient('s3')->getObjectUrl(config('filesystems.disks.s3.bucket'), $filepath);
-		// $prueba = $graph->Stroke(_IMG_HANDLER);
-		// dd($prueba);
-		// dd($image);
+		// Save temp file
+		$graph->Stroke(_IMG_HANDLER);
+		$graph->img->Stream($filepath);
 
 		$answers = [];
 		foreach ($allAnswers as $answer) {
@@ -1378,7 +1358,7 @@ class Innpulsa
         // File data
         $data['title'] = '';
 		$data['type'] = 'PDF';
-		$data['graph'] = $fileurl;
+		$data['graph'] = asset("temp/$filename");
 		$data['levels'] = $levels;
 		$data['matriz'] = $matriz;
         $data['cities'] = $cities;

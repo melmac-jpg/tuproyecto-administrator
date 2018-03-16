@@ -7,7 +7,9 @@
 	@endif
 	<p class="justify">{{ $proyect->biografia_usuario }}</p>
 	<h3><strong>Industria:</strong> {{ $proyect->nombre_categoria_proyecto }}</h3>
-	<h3>{{ $proyect->nombre_ciudad }}, {{ $proyect->distrito_ciudad }} </h3>
+	@if( $proyect->nombre_ciudad != '' )
+		<h3>{{ $proyect->nombre_ciudad }}, {{ $proyect->distrito_ciudad }} </h3>
+	@endif
 	<h2><strong>Creador:</strong></h2>
 	<span>{{ $proyect->nombre_founder }}</span><br>
 	<span>{{ $proyect->ciudad_founder }}, {{ $proyect->distrito_ciudad_founder }}</span>
@@ -17,11 +19,11 @@
 	<br>
 	<h2 class="center">DIAGNÓSTICO</h2>
 
+	<img src="{{ $graph }}" style="width: 710px; height: 300px; border: none">
 	@if(isset($report->data_general->texto_respuesta) && !is_null($report->data_general->texto_respuesta) && $report->data_general->texto_respuesta != '' )
 		<h2>Recomendación general</h2>
 		<p class="justify">{{ strip_tags($report->data_general->texto_respuesta) }}</p>
 	@endif
-	<img src="{{ $graph }}">
 
 	<h2>Gestión administrativa</h2>
 	<p class="justify">{{ strip_tags($report->data_admin_management->texto_respuesta) }}</p>

@@ -39,11 +39,14 @@ class Kernel extends ConsoleKernel
     protected function schedule(Schedule $schedule)
     {
         // Innpulsa
-        $schedule->command('innpulsa:notabsolute')->dailyAt('07:00');
+        $filePath = storage_path('cron/scheduled_tasks_innpulsa.txt');
+        $schedule->command('innpulsa:notabsolute')->dailyAt('08:00')
+            ->appendOutputTo($filePath)
+            ->emailOutputTo('desarrollo@tuproyecto.com');
         
         // Redcoomeva
         $filePath = storage_path('cron/scheduled_tasks_redcoomeva.txt');
-		$schedule->command('redcoomeva:syncmembership')->dailyAt('01:00');
+        $schedule->command('redcoomeva:syncmembership')->dailyAt('01:00')
             ->appendOutputTo($filePath)
             ->emailOutputTo('desarrollo@tuproyecto.com');
     }
