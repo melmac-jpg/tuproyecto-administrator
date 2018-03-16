@@ -4,12 +4,13 @@ namespace Custom;
 
 use Illuminate\Support\Collection;
 
-use App\Models\Core\Convocatoria, App\Models\Core\OrientacionConvocatoria, App\Models\Core\RespuestaEncuesta, App\Models\Core\SectorInteres, App\Models\Core\RegistroFaseUsuario, App\Models\Core\Estado, App\Models\Core\Fase, App\Models\Core\Encuesta, App\Models\Core\PreguntaEncuesta, App\Models\Core\OpcionPreguntaEncuesta, App\Models\Core\Ciudad, App\Models\Core\NivelEducacion, App\Models\Core\TipoCampoPregunta, App\Models\Core\Voucher, App\Models\Core\Compra, App\Models\Core\Producto, App\Models\Core\UsuarioEncuesta, App\Models\Core\VerPregEncuesta;
+use App\Models\Core\Convocatoria, App\Models\Core\OrientacionConvocatoria, App\Models\Core\RespuestaEncuesta, App\Models\Core\SectorInteres, App\Models\Core\RegistroFaseUsuario, App\Models\Core\Estado, App\Models\Core\Fase, App\Models\Core\Encuesta, App\Models\Core\PreguntaEncuesta, App\Models\Core\OpcionPreguntaEncuesta, App\Models\Core\Ciudad, App\Models\Core\NivelEducacion, App\Models\Core\TipoCampoPregunta, App\Models\Core\Voucher, App\Models\Core\Compra, App\Models\Core\Producto, App\Models\Core\UsuarioEncuesta, App\Models\Core\VerPregEncuesta, App\Models\Core\Adjunto;
 use App\Models\Seguridad\Usuario;
 use App\Models\Param\Institucion;
 
-use DB, App, Auth, Input, Lang, SendEmail, TuProyecto;
+use DB, App, Auth, Input, Lang, SendEmail, TuProyecto, Storage;
 use GuzzleHttp\Client;
+use JpGraph\JpGraph, RadarGraph, RadarPlot;
 
 class Innpulsa
 {
@@ -1158,6 +1159,12 @@ class Innpulsa
 
 	public static function report(UsuarioEncuesta $userSurvey, Client $client = null)
 	{
+		// Init Graph
+		$graph = new JpGraph();
+		$graph->load();
+		$graph->module('radar');
+
+
 		$matriz = [];
 		$client = $client ?: new Client;
 		// Preparar preguntas
@@ -1258,6 +1265,80 @@ class Innpulsa
 
 		$report = $client->request('GET', $api_url)->getBody()->getContents();
 		$report = json_decode($report);
+// dd($report);
+		$titles = array("Gestion administrativa", "Gestion de la produccion", "Gestion comercial", "Gestion financiera", "Gestion humana y cultura de innovacion");
+
+		// Score
+		$score = array($report->report->data_admin_management->score, $report->report->data_production_management->score, $report->report->data_commercial_management->score, $report->report->data_financial_management->score, $report->report->data_human_management->score);
+
+		// General score
+		$generalScore = array($report->report->data_admin_management->score_general, $report->report->data_production_management->score_general, $report->report->data_commercial_management->score_general, $report->report->data_financial_management->score_general, $report->report->data_human_management->score_general);
+
+		// Economy score
+		$economyScore = array($report->report->data_admin_management->score_economy, $report->report->data_production_management->score_economy, $report->report->data_commercial_management->score_economy, $report->report->data_financial_management->score_economy, $report->report->data_human_management->score_economy);
+
+		// Prepare file
+		$filename = sprintf('%s.png', 'grafica');
+		$filepath = sprintf('temp/%s', $filename);
+
+		$graph = new RadarGraph (1000,400);
+
+		$graph->title->Set("Resultado por área de la empresa");
+
+		$graph->SetTitles($titles);
+		$graph->SetCenter(0.5,0.55);
+		$graph->HideTickMarks();
+		$graph->axis->SetColor('darkgray@0.7');
+		$graph->grid->Show();
+
+		$graph->SetGridDepth(DEPTH_BACK);
+
+		// Score plot
+		$scorePlot = new RadarPlot($score);
+		$scorePlot->SetColor('blue@0.1');
+		$scorePlot->SetLineWeight(1);
+		$scorePlot->SetFillColor('blue@0.9');
+		$scorePlot->mark->SetType(MARK_IMG_SBALL,'navy');
+
+		// General score plot
+		$generalScorePlot = new RadarPlot($generalScore);
+		$generalScorePlot->SetColor('darkgray@0.1');
+		$generalScorePlot->SetLineWeight(1);
+		$generalScorePlot->SetFillColor('darkgray@0.7');
+		$generalScorePlot->mark->SetType(MARK_IMG_SBALL,'darkgray');
+
+		// Economy score plot
+		$economyScorePlot = new RadarPlot($economyScore);
+		$economyScorePlot->SetColor('brown@0.1');
+		$economyScorePlot->SetLineWeight(1);
+		$economyScorePlot->SetFillColor('brown@0.9');
+		$economyScorePlot->mark->SetType(MARK_IMG_SBALL,'red');
+
+		$graph->Add($scorePlot);
+		$graph->Add($generalScorePlot);
+		$graph->Add($economyScorePlot);
+
+		// Store file to s3
+		header ("Content-type: image/png");
+		// $graph->img->Headers("image/png");
+		$graph->Stroke(Storage::put($filepath, $filename));
+
+		// $graph->Stroke(_IMG_HANDLER);
+		// dd($graph);
+		// $image = Storage::get($filepath);
+		// Storage::put($filepath, $graph);
+		// Storage::put($filepath, );
+		//
+		// // File valid
+		// if(!Storage::has($filepath)) {
+		// 	throw new \Exception("Error recuperando png grafica File($filepath).");
+		// }
+		//
+		// // Get url
+		$fileurl = \AWS::createClient('s3')->getObjectUrl(config('filesystems.disks.s3.bucket'), $filepath);
+		// $prueba = $graph->Stroke(_IMG_HANDLER);
+		// dd($prueba);
+		// dd($image);
 
 		$answers = [];
 		foreach ($allAnswers as $answer) {
@@ -1294,6 +1375,7 @@ class Innpulsa
         // File data
         $data['title'] = '';
 		$data['type'] = 'PDF';
+		$data['graph'] = $fileurl;
 		$data['levels'] = $levels;
 		$data['matriz'] = $matriz;
         $data['cities'] = $cities;

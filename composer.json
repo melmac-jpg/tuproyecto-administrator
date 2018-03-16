@@ -20,7 +20,8 @@
         "league/flysystem-aws-s3-v3": "~1.0",
         "arielcr/numero-a-letras": "dev-master",
         "predis/predis": "^1.0",
-        "artisaninweb/laravel-soap": "0.3.*"
+        "artisaninweb/laravel-soap": "0.3.*",
+        "jpgraph/jpgraph": "^4.0"
     },
     "require-dev": {
         "fzaninotto/faker": "~1.4",

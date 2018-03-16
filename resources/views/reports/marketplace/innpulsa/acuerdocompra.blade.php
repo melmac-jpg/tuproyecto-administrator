@@ -33,17 +33,19 @@
 			<table class="rtable" border="0" cellspacing="0" cellpadding="0">
 				<thead>
 					<tr>
-						<th class="text-center" colspan="2">ALCANCE DEL SERVICIO</th>
+						<th class="text-center" colspan="4">ALCANCE DEL SERVICIO</th>
 						<th colspan="4">{{ $data->alcance_acuerdo_compra }}</th>
 					</tr>
 					<tr>
-						<th colspan="6">Actividades a cargo del Asesor/Proveedor de Servicios Especializados</th>
+						<th colspan="8">Actividades a cargo del Asesor/Proveedor de Servicios Especializados</th>
 					</tr>
 					<tr>
 						<th class="left"><h4> Actividades a desarrollar</h4></th>
 						<th class="center">Responsable</th>
-						<th class="center">No. de sesiones de trabajo presenciales</th>
-						<th class="center">No. de sesiones de trabajo virtuales</th>
+						<th class="center">No. de sesiones de trabajo presenciales </th>
+						<th class="center">No. horas por sesión presencial </th>
+						<th class="center">No. de sesiones de trabajo virtuales </th>
+						<th class="center">No. horas por sesión virtual </th>
 						<th class="center">Fecha estimada de inicio</th>
 						<th class="center">Fecha estimada de terminación</th>
 					</tr>
@@ -54,7 +56,9 @@
 						<td class="left">{{ $activities->desc_actividad_acuerdo }}</td>
 						<td class="center">{{ $activities->resp_comprador_actividad == true ? 'Empresario' :  'Proveedor'}}</td>
 						<td class="center">{{ $activities->sesiones_presencial}}</td>
+						<td class="center">{{ $activities->sesiones_presencial_horas}}</td>
 						<td class="center">{{ $activities->sesiones_virtual}}</td>
+						<td class="center">{{ $activities->sesiones_virtual_horas}}</td>
 						<td class="right">{{ $activities->fecha_inicial_actividad_acuerdo}}</td>
 						<td class="right">{{ $activities->fecha_final_actividad_acuerdo}}</td>
 					</tr>

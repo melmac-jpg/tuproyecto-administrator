@@ -84,7 +84,7 @@
 				                            <th>Subcategoría</th>
 				                            <th>Clase</th>
 				                            <th>Precio</th>
-			                                <th>Acciones</th>
+			                                <th>Acción</th>
 		                                </tr>
 	                                </thead>
 									<tbody >
@@ -194,7 +194,7 @@
 				                            <th>Producto</th>
 				                            <th>Estado compra</th>
 											<th>Estado acuerdo</th>
-				                            <th>Acciones</th>
+				                            <th>Acción</th>
 		                                </tr>
 	                                </thead>
 									<tbody >
@@ -332,7 +332,9 @@
 	                                <th class="text-center"> Fecha inicio </th>
 	                                <th class="text-center"> Fecha fin</th>
 	                                <th class="text-center"> No. sesiones trabajo presencial </th>
+	                                <th class="text-center"> No. horas por sesión presencial </th>
 	                                <th class="text-center"> No. sesiones trabajo virtual </th>
+	                                <th class="text-center"> No. horas por sesión virtual </th>
 	                            </tr>
 	                        </thead>
 	                        <tbody>
@@ -358,7 +360,13 @@
 	                                    <%- activity.sesiones_presencial %>
 	                                </td>
 	                                <td class="text-center" >
+	                                    <%- activity.sesiones_presencial_horas %>
+	                                </td>
+	                                <td class="text-center" >
 	                                    <%- activity.sesiones_virtual %>
+	                                </td>
+	                                <td class="text-center" >
+	                                    <%- activity.sesiones_virtual_horas %>
 	                                </td>
 	                            </tr>
 	                        <% }) %>
@@ -526,7 +534,7 @@
 												<p class="font-gray-dark">
 												  Describir de manera clara y concisa cada una de las actividades a desarrollar con prestación del servicio.</b>
 												</p>
-												<label for="ex4">Descripción</label>
+												<label for="desc_actividad_acuerdo">Descripción</label>
 												<textarea class="form-control" rows="3" placeholder="" name="desc_actividad_acuerdo" id="desc_actividad_acuerdo" data-parsley-group="fields_agreement_activities" required></textarea>
 											</div>
 											<div class="col-md-6">
@@ -536,7 +544,12 @@
 												</p>
 												<div class="row">
 													<div class="col-md-3 col-sm-12 col-xs-12">
-														<input type="number" name="sesiones_presencial" class="form-control" value="0" min="0" data-parsley-group="fields_agreement_activities">
+														<label for="sesiones_presencial">No. sesiones</label>
+														<input type="number" name="sesiones_presencial" id="sesiones_presencial" class="form-control" value="0" min="0" data-parsley-group="fields_agreement_activities">
+													</div>
+													<div class="col-md-3 col-sm-12 col-xs-12">
+														<label for="sesiones_presencial_horas">No. horas</label>
+														<input type="number" name="sesiones_presencial_horas" id="sesiones_presencial_horas" class="form-control" value="0" min="0" data-parsley-group="fields_agreement_activities">
 													</div>
 												</div>
 											</div>
@@ -580,8 +593,15 @@
 												<p class="font-gray-dark">
 												  Selecciona el número de sesiones del trabajo virtual requeridos.</b>
 												</p>
-												<div class="col-md-3">
-													<input type="number" name="sesiones_virtual" class="form-control" value="0" min="0" data-parsley-group="fields_agreement_activities" required>
+												<div class="row">
+													<div class="col-md-3 col-sm-12 col-xs-12">
+														<label for="sesiones_virtual">No. sesiones</label>
+														<input type="number" name="sesiones_virtual" id="sesiones_virtual" class="form-control" value="0" min="0" data-parsley-group="fields_agreement_activities" required>
+													</div>
+													<div class="col-md-3 col-sm-12 col-xs-12">
+														<label for="sesiones_virtual_horas">No. horas</label>
+														<input type="number" name="sesiones_virtual_horas" id="sesiones_virtual_horas" class="form-control" value="0" min="0" data-parsley-group="fields_agreement_activities" required>
+													</div>
 												</div>
 											</div>
 										</div>
@@ -598,8 +618,10 @@
 														<th class="text-center">Fecha inicio </th>
 														<th class="text-center">Fecha fin</th>
 														<th class="text-center">No. sesiones trabajo presencial </th>
+														<th class="text-center">No. horas por sesión presencial </th>
 														<th class="text-center">No. sesiones trabajo virtual </th>
-														<th class="text-center">Acciones </th>
+														<th class="text-center">No. horas por sesión virtual </th>
+														<th class="text-center">Acción </th>
 													</tr>
 												</thead>
 												<tbody>
@@ -635,7 +657,7 @@
 													<tr>
 														<th class="text-left"> Entregables acordados</th>
 														<th class="text-right"> Adjuntos</th>
-														<th class="text-right"> Acciones</th>
+														<th class="text-right"> Acción</th>
 													</tr>
 												</thead>
 												<tbody>
@@ -726,7 +748,7 @@
 														<th style="width:40%" class="text-left"> Nombre</th>
 														<th style="width:30px" class="text-center"> Cargo</th>
 														<th style="width:30px" class="text-center"> Correo Electrónico</th>
-														<th style="width:30px" class="text-center"> Acciones</th>
+														<th style="width:30px" class="text-center"> Acción</th>
 													</tr>
 												</thead>
 												<tbody>
@@ -868,9 +890,29 @@
 			</div>
 		</td>
 		<td class="text-center">
+			<div id="activity-sespre-hours-container-<%- codigo_actividad_acuerdo %>" class="editable-item">
+				<div class="field-for-edit edit-field" data-edit-template="form-number" data-edit-renderto="#activity-sespre-hours-container-<%- codigo_actividad_acuerdo %> .field-editing" data-edit-attr="sesiones_presencial_horas" >
+					<p class="text-agreement-activity prepared-to-edit"><%- sesiones_presencial_horas %></p>
+				</div>
+				<div class="field-editing">
+					{{-- Render template edit form--}}
+				</div>
+			</div>
+		</td>
+		<td class="text-center">
 			<div id="activity-sesvir-container-<%- codigo_actividad_acuerdo %>" class="editable-item">
 				<div class="field-for-edit edit-field" data-edit-template="form-number" data-edit-renderto="#activity-sesvir-container-<%- codigo_actividad_acuerdo %> .field-editing" data-edit-attr="sesiones_virtual" >
 					<p class="text-agreement-activity prepared-to-edit"><%- sesiones_virtual %></p>
+				</div>
+				<div class="field-editing">
+					{{-- Render template edit form--}}
+				</div>
+			</div>
+		</td>
+		<td class="text-center">
+			<div id="activity-sesvir-hours-container-<%- codigo_actividad_acuerdo %>" class="editable-item">
+				<div class="field-for-edit edit-field" data-edit-template="form-number" data-edit-renderto="#activity-sesvir-hours-container-<%- codigo_actividad_acuerdo %> .field-editing" data-edit-attr="sesiones_virtual_horas" >
+					<p class="text-agreement-activity prepared-to-edit"><%- sesiones_virtual_horas %></p>
 				</div>
 				<div class="field-editing">
 					{{-- Render template edit form--}}
