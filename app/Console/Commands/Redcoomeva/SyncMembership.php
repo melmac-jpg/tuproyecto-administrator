@@ -66,6 +66,7 @@ class SyncMembership extends Command
             });
             $query->whereNotIn('usuario.codigo_usuario', [82730, 82737]);
             $query->whereNotNull('usuario.identificacion_usuario');
+            $query->where('usuario_institucion.usuario_verificado', true);
             $query->orderBy('usuario.codigo_usuario', 'asc');
             $users = $query->get();
 
@@ -84,8 +85,6 @@ class SyncMembership extends Command
             });
 
             foreach ($users as $user) {
-                $this->info("Usuario -> $user->codigo_usuario");
-
                 // Without classmap
                 $soapResponse = $this->soapWrapper->call('RedCoomeva.consultarAsociadoVida', [
                     'identificacion' => $user->identificacion_usuario,
@@ -102,23 +101,23 @@ class SyncMembership extends Command
                             $userRol->user_id = $user->codigo_usuario;
                             $userRol->codigo_institucion = 29;
                             $userRol->save();
-                            $this->error("Adiciono");
+
+                            $this->info("Activación de suscripcion $user->correo_electronico.");
                         }
                     }else{
                         // Diferent status remove rol
                         $userRol = RolUsuario::where('codigo_institucion', 29)->where('role_id', 39)->where('user_id', $user->codigo_usuario)->first();
                         if($userRol instanceof RolUsuario) {
                             $userRol = RolUsuario::where('codigo_institucion', 29)->where('role_id', 39)->where('user_id', $user->codigo_usuario)->delete();
-                            $this->error("Borro");
-    
+                            $this->info("Inactivación de suscripcion $user->correo_electronico.");             
                         }  
                     }
                 }
             }
 
             // Commit Transaction
-            // DB::commit();
-            DB::rollback();
+            DB::commit();
+            // DB::rollback();
         }catch(\Exception $e){
             DB::rollback();
             Log::error(sprintf('%s:%s', 'SyncMembership:Command', $e->getMessage()));
