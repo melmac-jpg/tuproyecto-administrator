@@ -1319,11 +1319,14 @@ class Innpulsa
 		$graph->Add($economyScorePlot);
 
 		// Store file to s3
-		header ("Content-type: image/png");
-		// $graph->img->Headers("image/png");
-		$graph->Stroke(Storage::put($filepath, $filename));
+		// $graph->Stroke(Storage::put($filepath, $filename));
 
-		// $graph->Stroke(_IMG_HANDLER);
+		// $gdImgHandler = $graph->Stroke(_IMG_HANDLER);
+		// $graph->img->Stream(Storage::put($filepath, $filename));
+
+		// Send it back to browser
+		// $graph->img->Headers();
+		// $graph->img->Stream();
 		// dd($graph);
 		// $image = Storage::get($filepath);
 		// Storage::put($filepath, $graph);
