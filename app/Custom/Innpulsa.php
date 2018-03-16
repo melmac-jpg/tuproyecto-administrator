@@ -1282,7 +1282,7 @@ class Innpulsa
 		$filepath = sprintf('temp/%s', $filename);
 
 		$graph = new RadarGraph (1000,400);
-
+		// $graph->img->SetImgFormat('jpeg');
 		$graph->title->Set("Resultado por área de la empresa");
 
 		$graph->SetTitles($titles);
@@ -1318,27 +1318,13 @@ class Innpulsa
 		$graph->Add($generalScorePlot);
 		$graph->Add($economyScorePlot);
 
-		// Store file to s3
-		header ("Content-type: image/png");
-		// $graph->img->Headers("image/png");
-		$graph->Stroke(Storage::put($filepath, $filename));
-
-		// $graph->Stroke(_IMG_HANDLER);
-		// dd($graph);
-		// $image = Storage::get($filepath);
-		// Storage::put($filepath, $graph);
-		// Storage::put($filepath, );
-		//
-		// // File valid
-		// if(!Storage::has($filepath)) {
-		// 	throw new \Exception("Error recuperando png grafica File($filepath).");
-		// }
-		//
-		// // Get url
-		$fileurl = \AWS::createClient('s3')->getObjectUrl(config('filesystems.disks.s3.bucket'), $filepath);
-		// $prueba = $graph->Stroke(_IMG_HANDLER);
-		// dd($prueba);
-		// dd($image);
+        // Prepare file
+        $filename = sprintf('%s_%s.jpeg', 'image_result', $userSurvey->codigo_usuario_encuesta);
+        $filepath = sprintf('%s/temp/%s', public_path(), $filename);
+		
+		// Save temp file 
+		$graph->Stroke(_IMG_HANDLER);
+		$graph->img->Stream($filepath);
 
 		$answers = [];
 		foreach ($allAnswers as $answer) {
@@ -1375,7 +1361,7 @@ class Innpulsa
         // File data
         $data['title'] = '';
 		$data['type'] = 'PDF';
-		$data['graph'] = $fileurl;
+		$data['graph'] = asset("temp/$filename");
 		$data['levels'] = $levels;
 		$data['matriz'] = $matriz;
         $data['cities'] = $cities;
