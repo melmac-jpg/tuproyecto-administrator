@@ -102,14 +102,14 @@ class SyncMembership extends Command
                             $userRol->codigo_institucion = 29;
                             $userRol->save();
 
-                            $this->info("Activación de suscripcion $user->correo_electronico.");
+                            $this->info("Activación de suscripcion $user->correo_electronico, estado actual $soapResponse->estado.");
                         }
                     }else{
                         // Diferent status remove rol
                         $userRol = RolUsuario::where('codigo_institucion', 29)->where('role_id', 39)->where('user_id', $user->codigo_usuario)->first();
                         if($userRol instanceof RolUsuario) {
                             $userRol = RolUsuario::where('codigo_institucion', 29)->where('role_id', 39)->where('user_id', $user->codigo_usuario)->delete();
-                            $this->info("Inactivación de suscripcion $user->correo_electronico.");             
+                            $this->info("Inactivación de suscripcion $user->correo_electronico, estado actual $soapResponse->estado.");             
                         }  
                     }
                 }
