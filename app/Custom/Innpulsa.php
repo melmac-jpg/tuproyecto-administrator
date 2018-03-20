@@ -1265,7 +1265,7 @@ class Innpulsa
 
 		$report = $client->request('GET', $api_url)->getBody()->getContents();
 		$report = json_decode($report);
-// dd($report);
+
 		$titles = array("Gestion administrativa", "Gestion de la produccion", "Gestion comercial", "Gestion financiera", "Gestion humana y cultura de innovacion");
 
 		// Score
@@ -1277,12 +1277,9 @@ class Innpulsa
 		// Economy score
 		$economyScore = array($report->report->data_admin_management->score_economy, $report->report->data_production_management->score_economy, $report->report->data_commercial_management->score_economy, $report->report->data_financial_management->score_economy, $report->report->data_human_management->score_economy);
 
-		// Prepare file
-		$filename = sprintf('%s.png', 'grafica');
-		$filepath = sprintf('temp/%s', $filename);
 
-		$graph = new RadarGraph (1000,400);
-		// $graph->img->SetImgFormat('jpeg');
+		$graph = new RadarGraph (950,400);
+		$graph->img->SetImgFormat('jpeg');
 		$graph->title->Set("Resultado por área de la empresa");
 
 		$graph->SetTitles($titles);
@@ -1321,8 +1318,8 @@ class Innpulsa
         // Prepare file
         $filename = sprintf('%s_%s.jpeg', 'image_result', $userSurvey->codigo_usuario_encuesta);
         $filepath = sprintf('%s/temp/%s', public_path(), $filename);
-		
-		// Save temp file 
+
+		// Save temp file
 		$graph->Stroke(_IMG_HANDLER);
 		$graph->img->Stream($filepath);
 

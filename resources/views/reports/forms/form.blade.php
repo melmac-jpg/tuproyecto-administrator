@@ -34,21 +34,23 @@
 		        {{--*/ $respuesta = '' /*--}}
 		        {{--*/ $key = "{$userSurvey->codigo_usuario_encuesta}_{$question->codigo_pregunta_encuesta}" /*--}}
 		        {{--*/ $answer = isset($answers[$key]) ? $answers[$key] : '' /*--}}
-		        {{--*/ $respuesta = $answer->texto_opcion_encuesta /*--}}
+		        {{--*/ $respuesta = $answer != '' ? $answer->texto_opcion_encuesta : '' /*--}}
 		        <ul><li class="justify">{{ $respuesta }}</li></ul>
 		    @elseif($question->tipo_pregunta_encuesta == App\Models\Core\PreguntaEncuesta::getType('multiple'))
 		        {{--*/ $respuesta = ''/*--}}
 		        {{--*/ $key = "{$userSurvey->codigo_usuario_encuesta}_{$question->codigo_pregunta_encuesta}"/*--}}
 		        {{--*/ $answerop = isset($answers[$key]) ? $answers[$key] : []/*--}}
-		        @foreach ($answerop as $option)
-		            {{--*/ $respuesta.= "$option->texto_opcion_encuesta " /*--}}
-		        @endforeach
-		        <ul><li class="justify">{{ $respuesta }}</li></ul>
+				@if( count($answerop) > 0 )
+			        @foreach ($answerop as $option)
+			            {{--*/ $respuesta.= "$option->texto_opcion_encuesta " /*--}}
+			        @endforeach
+		        	<ul><li class="justify">{{ $respuesta }}</li></ul>
+				@endif
 		    @elseif($question->tipo_pregunta_encuesta == App\Models\Core\PreguntaEncuesta::getType('upload'))
 				{{--*/ $respuesta = ''/*--}}
 				{{--*/ $key = "{$userSurvey->codigo_usuario_encuesta}_{$question->codigo_pregunta_encuesta}"/*--}}
 				{{--*/ $answer = isset($answers[$key]) ? $answers[$key] : ''/*--}}
-				{{--*/ $respuesta = $answer->texto_respuesta_encuesta/*--}}
+				{{--*/ $respuesta = $answer != '' ? $answer->texto_respuesta_encuesta : ''/*--}}
 		        <ul><li class="justify"><a href="{{ $respuesta }}">{{ $respuesta }}</a></li></ul>
 	    	@elseif($question->tipo_pregunta_encuesta == App\Models\Core\PreguntaEncuesta::getType('matriz'))
 		        <table class="rtable table-info">
