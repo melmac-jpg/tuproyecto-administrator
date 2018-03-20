@@ -183,6 +183,10 @@
 				padding: 20px 0 15px 27px;
 			}
 
+			.page_break {
+				page-break-before: always;
+			}
+
 		</style>
 	</head>
 	<body>

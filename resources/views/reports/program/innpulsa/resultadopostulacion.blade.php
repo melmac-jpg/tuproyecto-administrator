@@ -29,8 +29,8 @@
 	<p class="justify">{{ strip_tags($report->data_admin_management->texto_respuesta) }}</p>
 	<h2>Gestión humana y cultura de la innovación</h2>
 	<p class="justify">{{ strip_tags($report->data_human_management->texto_respuesta) }}</p>
-	{{-- <h2>Gestión financiera</h2>
-	<p class="justify">{{ strip_tags($report->data_financial_management->texto_respuesta) }}</p> --}}
+	<h2>Gestión financiera</h2>
+	<p class="justify">{{ strip_tags($report->data_financial_management->texto_respuesta) }}</p>
 	<h2>Gestión comercial</h2>
 	<p class="justify">{{ strip_tags($report->data_commercial_management->texto_respuesta) }}</p>
 	<h2>Gestión de la producción</h2>
@@ -54,7 +54,7 @@
 		@endforeach
 	</table>
 
-	<br>
+	<div class="page_break"></div>
 	<h2 class="center">{{ $survey_title }}</h2>
 	@include('reports.forms.form')
 @stop

@@ -1239,6 +1239,7 @@ class Innpulsa
 				}
 			}
 		}
+
 		$query = UsuarioEncuesta::query();
 		$query->select('usuario.nombre_usuario', 'usuario.imagen_usuario', 'usuario.biografia_usuario', 'nombre_categoria_proyecto', DB::raw("COALESCE(initcap(ciudad.nombre_ciudad), '') as nombre_ciudad"),
 			DB::raw("COALESCE(initcap(ciudad.distrito_ciudad), '') as distrito_ciudad"),
@@ -1265,8 +1266,9 @@ class Innpulsa
 
 		$report = $client->request('GET', $api_url)->getBody()->getContents();
 		$report = json_decode($report);
-
-		$titles = array("Gestion administrativa", "Gestion de la produccion", "Gestion comercial", "Gestion financiera", "Gestion humana y cultura de innovacion");
+// dd($report);
+// dd($report->report->data_general->texto_carta);
+		$titles = [utf8_decode("Gestión administrativa"), utf8_decode("Gestión de la producción"), utf8_decode("Gestión comercial"), utf8_decode("Gestión financiera"), utf8_decode("Gestión humana y cultura de innovación")];
 
 		// Score
 		$score = array($report->report->data_admin_management->score, $report->report->data_production_management->score, $report->report->data_commercial_management->score, $report->report->data_financial_management->score, $report->report->data_human_management->score);
@@ -1280,7 +1282,7 @@ class Innpulsa
 
 		$graph = new RadarGraph (950,400);
 		$graph->img->SetImgFormat('jpeg');
-		$graph->title->Set("Resultado por área de la empresa");
+		$graph->title->Set(utf8_decode("Resultado por área de la empresa"));
 
 		$graph->SetTitles($titles);
 		$graph->SetCenter(0.5,0.55);
