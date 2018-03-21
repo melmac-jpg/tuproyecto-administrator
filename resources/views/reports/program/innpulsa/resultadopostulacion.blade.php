@@ -13,10 +13,10 @@
 	<h2><strong>Creador:</strong></h2>
 	<span>{{ $proyect->nombre_founder }}</span><br>
 	<span>{{ $proyect->ciudad_founder }}, {{ $proyect->distrito_ciudad_founder }}</span>
-	<br>
+	<div class="page_break"></div>
 	<h2 class="center">RESULTADO</h2>
 	{!! $report->data_general->texto_carta !!}
-	<br>
+	<div class="page_break"></div>
 	<h2 class="center">DIAGNÓSTICO</h2>
 
 	<img src="{{ $graph }}" style="width: 710px; height: 300px; border: none">

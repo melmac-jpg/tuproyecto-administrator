@@ -1266,8 +1266,7 @@ class Innpulsa
 
 		$report = $client->request('GET', $api_url)->getBody()->getContents();
 		$report = json_decode($report);
-// dd($report);
-// dd($report->report->data_general->texto_carta);
+
 		$titles = [utf8_decode("Gestión administrativa"), utf8_decode("Gestión de la producción"), utf8_decode("Gestión comercial"), utf8_decode("Gestión financiera"), utf8_decode("Gestión humana y cultura de innovación")];
 
 		// Score
