@@ -60,7 +60,6 @@ class PreguntaEncuesta extends Model
 		$response = new \stdClass();
 		$response->total_entries = $total_entries;
 		$response->items = $data;
-
 		return $response;
 	}
 

@@ -9,7 +9,7 @@ use App\Http\Controllers\Controller;
 
 use DB, App, TuProyecto;
 
-use App\Models\Core\Encuesta, App\Models\Core\UsuarioEncuesta, App\Models\Core\RespuestaEncuesta, App\Models\Seguridad\Usuario, App\Models\Core\Estado, Custom\Innpulsa, App\Models\Core\Ciudad, App\Models\Core\SectorInteres, App\Models\Core\NivelEducacion;
+use App\Models\Core\Encuesta, App\Models\Core\UsuarioEncuesta, App\Models\Core\RespuestaEncuesta, App\Models\Seguridad\Usuario, App\Models\Core\Estado, Custom\Innpulsa, App\Models\Core\Ciudad, App\Models\Core\SectorInteres, App\Models\Core\NivelEducacion, App\Models\Core\PreguntaEncuesta, App\Models\Core\VerPregEncuesta, App\Models\Core\OpcionPreguntaEncuesta;
 
 class RespuestaController extends Controller
 {
@@ -122,7 +122,29 @@ class RespuestaController extends Controller
         $query->leftjoin('core.opcion_encuesta','respuesta_encuesta.codigo_opcion_encuesta','=','opcion_encuesta.codigo_opcion_encuesta');
         $query->where('respuesta_encuesta.codigo_usuario_encuesta', $userSurvey->codigo_usuario_encuesta);
         $query->where('respuesta_encuesta.codigo_estado', Estado::getState('active'));
-        $answers = $query->get();
+        $arAnswers = $query->get();
+
+        // Preparar respuestas
+        $answers = [];
+        foreach ($arAnswers as $answer) {
+            switch ($answer->tipo_pregunta_encuesta) {
+                case PreguntaEncuesta::getType('open'):
+                    $answers["{$answer->codigo_usuario_encuesta}_{$answer->codigo_pregunta_encuesta}"] = $answer;
+                break;
+                case PreguntaEncuesta::getType('single'):
+                    $answers["{$answer->codigo_usuario_encuesta}_{$answer->codigo_pregunta_encuesta}"] = $answer;
+                break;
+                case PreguntaEncuesta::getType('multiple'):
+                    $answers["{$answer->codigo_usuario_encuesta}_{$answer->codigo_pregunta_encuesta}"][$answer->codigo_opcion_encuesta] = $answer;
+                break;
+                case PreguntaEncuesta::getType('upload'):
+                    $answers["{$answer->codigo_usuario_encuesta}_{$answer->codigo_pregunta_encuesta}"] = $answer;
+                break;
+                case PreguntaEncuesta::getType('matriz'):
+                    $answers["{$answer->codigo_usuario_encuesta}_{$answer->codigo_pregunta_encuesta}_x{$answer->cor_codigo_opcion_encuesta}_y{$answer->codigo_opcion_encuesta}"] = $answer;
+                break;
+            }
+        }
 
         // Questions
         $query = $survey->questions();
@@ -140,7 +162,50 @@ class RespuestaController extends Controller
         $query->orderBy('ver_preg_encuesta.numero_pregunta_version', 'asc');
         $query->orderBy('pregunta.orden_subpregunta_encuesta', 'asc');
         $query->orderBy('pregunta_encuesta.codigo_pregunta_encuesta', 'asc');
-        $questions = $query->get();
+        $arQuestions = $query->get();
+
+        $matriz = $questions = $subquestions = [];
+        foreach ($arQuestions as $question) {
+            if(!in_array($question->tipo_campo_pregunta, [6, 7])) {
+                switch ($question->clase_pregunta_encuesta) {
+                    case VerPregEncuesta::surveyQuestionClass('question'):
+                        if(isset($question->codigo_grupo_pregunta_encuesta) && !empty($question->codigo_grupo_pregunta_encuesta)) {         
+                            $questions[$question->codigo_grupo_pregunta_encuesta][$question->codigo_pregunta_encuesta] = $question;
+                        }else{
+                            $questions['detached'][$question->codigo_pregunta_encuesta] = $question;
+                        }
+                    break;
+                    case VerPregEncuesta::surveyQuestionClass('subquestion'):
+                        $subquestions["{$question->pregunta_padre}_{$question->codigo_opcion_encuesta}"][$question->codigo_pregunta_encuesta] = $question;
+                    break;
+                }
+                switch ($question->tipo_pregunta_encuesta) {
+                    case PreguntaEncuesta::getType('matriz'):
+                        // Choices closed questions
+                        $matriz["{$question->codigo_pregunta_encuesta}_x"] = OpcionPreguntaEncuesta::select('opcion_encuesta.*')
+                            ->join('core.pregunta_encuesta', 'opcion_encuesta.codigo_pregunta_encuesta', '=', 'pregunta_encuesta.codigo_pregunta_encuesta')
+                            ->join('core.encuesta', 'pregunta_encuesta.codigo_encuesta', '=', 'encuesta.codigo_encuesta')
+                            ->where('encuesta.codigo_encuesta', $question->codigo_encuesta)
+                            ->where('pregunta_encuesta.codigo_pregunta_encuesta', $question->codigo_pregunta_encuesta)
+                            ->where('eje_opcion', OpcionPreguntaEncuesta::getAxis('x'))
+                            ->where('opcion_encuesta.codigo_estado', Estado::getState('active'))
+                            ->orderBy('orden_opcion_encuesta', 'asc')
+                            ->orderBy('codigo_opcion_encuesta', 'asc')
+                            ->get();
+                        $matriz["{$question->codigo_pregunta_encuesta}_y"] = OpcionPreguntaEncuesta::select('opcion_encuesta.*')
+                            ->join('core.pregunta_encuesta', 'opcion_encuesta.codigo_pregunta_encuesta', '=', 'pregunta_encuesta.codigo_pregunta_encuesta')
+                            ->join('core.encuesta', 'pregunta_encuesta.codigo_encuesta', '=', 'encuesta.codigo_encuesta')
+                            ->where('encuesta.codigo_encuesta', $question->codigo_encuesta)
+                            ->where('pregunta_encuesta.codigo_pregunta_encuesta', $question->codigo_pregunta_encuesta)
+                            ->where('eje_opcion', OpcionPreguntaEncuesta::getAxis('y'))
+                            ->where('opcion_encuesta.codigo_estado', Estado::getState('active'))
+                            ->orderBy('orden_opcion_encuesta', 'asc')
+                            ->orderBy('codigo_opcion_encuesta', 'asc')
+                            ->get();
+                    break;
+                }
+            }
+        }
 
         // Groups
         $groupings = $survey->groups()->select('codigo_grupo_pregunta_encuesta', 'nombre_grupo_pregunta_encuesta', 'desc_grupo_pregunta_encuesta', 'pagina_grupo_pregunta')->orderBy('pagina_grupo_pregunta', 'asc')->orderBy('codigo_grupo_pregunta_encuesta', 'asc')->get();
@@ -158,14 +223,33 @@ class RespuestaController extends Controller
         // Preparar Nivel de educación
         $levels = NivelEducacion::lists('nombre_nivel_educacion', 'codigo_nivel_educacion')->toArray();
 
+        // Prepare data
+        $data = [];
+        $data['title'] = "$survey->nombre_encuesta";
+        $data['survey'] = $survey;
+        $data['levels'] = $levels;
+        $data['matriz'] = $matriz;
+        $data['cities'] = $cities;
+        $data['sectors'] = $sectors;
+
+        $data['userSurvey'] = $userSurvey;
+        $data['answers'] = $answers;
+        $data['questions'] = $questions;
+        $data['subquestions'] = $subquestions;
+        $data['groupings'] = $groupings;
+
+        // Prepare PDF
 		$pdf = App::make('dompdf.wrapper');
 		switch ($userSurvey->id_recurso) {
 			case Innpulsa::$challenge_reto1:
-				$pdf = Innpulsa::report($survey, $userSurvey, $questions, $answers, $groupings, $cities, $sectors, $levels);
-			default:
-				break;
+				Innpulsa::report($userSurvey, $data);
+                $pdf->loadHTML(view('reports.program.innpulsa.resultadopostulacion', $data)->render());
+            break;
+        
+            default:
+                $pdf->loadHTML(view('reports.forms.default', $data)->render());
+            break;
 		}
-
 		return $pdf->stream(sprintf('%s_%s.pdf', 'resultado_postulacion', date('YmdHms')));
 	}
 }

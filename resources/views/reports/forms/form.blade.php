@@ -1,6 +1,3 @@
-<div class="page_break"></div>
-<h2 class="center">{{ $survey->nombre_encuesta }}</h2>
-
 @if(isset($groupings) && count($groupings) > 0)
 	@foreach ($groupings as $group)
         <table class="rtable table-info">

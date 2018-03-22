@@ -83,9 +83,23 @@
 		    @endif
 		</div>
 
+		{{-- Recursividad --}}
 		{{--*/ $answer = isset($answers[$key]) ? $answers[$key] : '' /*--}}
-		@if($answer instanceof App\Models\Core\RespuestaEncuesta)
-			@if(isset($subpreguntas["{$question->codigo_pregunta_encuesta}_{$answer->codigo_opcion_encuesta}"]) && is_array($subpreguntas["{$question->codigo_pregunta_encuesta}_{$answer->codigo_opcion_encuesta}"]))				
+	    @if($question->tipo_pregunta_encuesta == App\Models\Core\PreguntaEncuesta::getType('multiple'))
+	    	@if( count($answerop) > 0 )
+		        @foreach ($answerop as $option)
+		        	@if(isset($subpreguntas["{$question->codigo_pregunta_encuesta}_{$option->codigo_opcion_encuesta}"]) && is_array($subpreguntas["{$question->codigo_pregunta_encuesta}_{$option->codigo_opcion_encuesta}"]))
+				
+						@include('reports.forms.questions', [
+							'preguntas' => $subpreguntas["{$question->codigo_pregunta_encuesta}_{$option->codigo_opcion_encuesta}"],
+							'subpreguntas' => $subpreguntas
+						])
+					@endif
+		        @endforeach
+			@endif
+		@elseif($answer instanceof App\Models\Core\RespuestaEncuesta)
+			@if(isset($subpreguntas["{$question->codigo_pregunta_encuesta}_{$answer->codigo_opcion_encuesta}"]) && is_array($subpreguntas["{$question->codigo_pregunta_encuesta}_{$answer->codigo_opcion_encuesta}"]))
+				
 				@include('reports.forms.questions', [
 					'preguntas' => $subpreguntas["{$question->codigo_pregunta_encuesta}_{$answer->codigo_opcion_encuesta}"],
 					'subpreguntas' => $subpreguntas

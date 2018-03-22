@@ -1159,57 +1159,12 @@ class Innpulsa
 		SendEmail::notification($data);
 	}
 
-	public static function report(Encuesta $survey, UsuarioEncuesta $userSurvey, Collection $arQuestions, Collection $allAnswers, Collection $groupings, $cities, $sectors, $levels)
+	public static function report(UsuarioEncuesta $userSurvey, &$data)
 	{
 		// Init Graph
 		$graph = new JpGraph();
 		$graph->load();
 		$graph->module('radar');
-
-		$matriz = $orderByQuestion = $orderBySubQuestion = [];
-		foreach ($arQuestions as $question) {
-			if(!in_array($question->tipo_campo_pregunta, [6, 7])) {
-				switch ($question->clase_pregunta_encuesta) {
-					case VerPregEncuesta::surveyQuestionClass('question'):
-						if(isset($question->codigo_grupo_pregunta_encuesta) && !empty($question->codigo_grupo_pregunta_encuesta)) {			
-							$orderByQuestion[$question->codigo_grupo_pregunta_encuesta][$question->codigo_pregunta_encuesta] = $question;
-						}else{
-							$orderByQuestion['detached'][$question->codigo_pregunta_encuesta] = $question;
-						}
-					break;
-					case VerPregEncuesta::surveyQuestionClass('subquestion'):
-						$orderBySubQuestion["{$question->pregunta_padre}_{$question->codigo_opcion_encuesta}"][$question->codigo_pregunta_encuesta] = $question;
-					break;
-				}
-				switch ($question->tipo_pregunta_encuesta) {
-					case PreguntaEncuesta::getType('matriz'):
-						// Choices closed questions
-						$matriz["{$question->codigo_pregunta_encuesta}_x"] = OpcionPreguntaEncuesta::select('opcion_encuesta.*')
-							->join('core.pregunta_encuesta', 'opcion_encuesta.codigo_pregunta_encuesta', '=', 'pregunta_encuesta.codigo_pregunta_encuesta')
-							->join('core.encuesta', 'pregunta_encuesta.codigo_encuesta', '=', 'encuesta.codigo_encuesta')
-							->where('encuesta.codigo_encuesta', $question->codigo_encuesta)
-							->where('pregunta_encuesta.codigo_pregunta_encuesta', $question->codigo_pregunta_encuesta)
-							->where('eje_opcion', OpcionPreguntaEncuesta::getAxis('x'))
-							->where('opcion_encuesta.codigo_estado', Estado::getState('active'))
-							->orderBy('orden_opcion_encuesta', 'asc')
-							->orderBy('codigo_opcion_encuesta', 'asc')
-							->get();
-						$matriz["{$question->codigo_pregunta_encuesta}_y"] = OpcionPreguntaEncuesta::select('opcion_encuesta.*')
-							->join('core.pregunta_encuesta', 'opcion_encuesta.codigo_pregunta_encuesta', '=', 'pregunta_encuesta.codigo_pregunta_encuesta')
-							->join('core.encuesta', 'pregunta_encuesta.codigo_encuesta', '=', 'encuesta.codigo_encuesta')
-							->where('encuesta.codigo_encuesta', $question->codigo_encuesta)
-							->where('pregunta_encuesta.codigo_pregunta_encuesta', $question->codigo_pregunta_encuesta)
-							->where('eje_opcion', OpcionPreguntaEncuesta::getAxis('y'))
-							->where('opcion_encuesta.codigo_estado', Estado::getState('active'))
-							->orderBy('orden_opcion_encuesta', 'asc')
-							->orderBy('codigo_opcion_encuesta', 'asc')
-							->get();
-					break;
-				}
-			}
-		}
-
-		// dd($orderBySubQuestion['1947_2656']);
 
 		$query = UsuarioEncuesta::query();
 		$query->select('usuario.nombre_usuario', 'usuario.imagen_usuario', 'usuario.biografia_usuario', 'nombre_categoria_proyecto', DB::raw("COALESCE(initcap(ciudad.nombre_ciudad), '') as nombre_ciudad"),
@@ -1296,47 +1251,9 @@ class Innpulsa
 		$graph->Stroke(_IMG_HANDLER);
 		$graph->img->Stream($filepath);
 
-		$answers = [];
-		foreach ($allAnswers as $answer) {
-			switch ($answer->tipo_pregunta_encuesta) {
-				case PreguntaEncuesta::getType('open'):
-					$answers["{$answer->codigo_usuario_encuesta}_{$answer->codigo_pregunta_encuesta}"] = $answer;
-				break;
-				case PreguntaEncuesta::getType('single'):
-					$answers["{$answer->codigo_usuario_encuesta}_{$answer->codigo_pregunta_encuesta}"] = $answer;
-				break;
-				case PreguntaEncuesta::getType('multiple'):
-					$answers["{$answer->codigo_usuario_encuesta}_{$answer->codigo_pregunta_encuesta}"][$answer->codigo_opcion_encuesta] = $answer;
-				break;
-				case PreguntaEncuesta::getType('upload'):
-					$answers["{$answer->codigo_usuario_encuesta}_{$answer->codigo_pregunta_encuesta}"] = $answer;
-				break;
-				case PreguntaEncuesta::getType('matriz'):
-					$answers["{$answer->codigo_usuario_encuesta}_{$answer->codigo_pregunta_encuesta}_x{$answer->cor_codigo_opcion_encuesta}_y{$answer->codigo_opcion_encuesta}"] = $answer;
-				break;
-			}
-		}
-
-        // File data
-        $data['title'] = '';
-		$data['type'] = 'PDF';
+		$data['title'] = $proyect->nombre_usuario;
 		$data['graph'] = asset("temp/$filename");
-		$data['levels'] = $levels;
-		$data['matriz'] = $matriz;
-        $data['cities'] = $cities;
 		$data['proyect'] = $proyect;
-        $data['sectors'] = $sectors;
-        $data['answers'] = $answers;
 		$data['report'] = $report->report;
-        $data['userSurvey'] = $userSurvey;
-		$data['questions'] = $orderByQuestion;
-		$data['subquestions'] = $orderBySubQuestion;
-		$data['groupings'] = $groupings;
-		$data['survey'] = $survey;
-        
-        // File save
-        $pdf = App::make('dompdf.wrapper');
-		$pdf->loadHTML(view('reports.program.innpulsa.resultadopostulacion', $data)->render());
-		return $pdf;
 	}
 }
