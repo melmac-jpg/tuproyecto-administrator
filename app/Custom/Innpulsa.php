@@ -1209,9 +1209,7 @@ class Innpulsa
 			}
 		}
 
-		// ksort($orderBySubQuestion['1395_1851']);
-		// dd(array_values($orderBySubQuestion['1395_1851']));
-		// dd($orderBySubQuestion['1947_2656'], $orderBySubQuestion['1949_2661']);
+		// dd($orderBySubQuestion['1947_2656']);
 
 		$query = UsuarioEncuesta::query();
 		$query->select('usuario.nombre_usuario', 'usuario.imagen_usuario', 'usuario.biografia_usuario', 'nombre_categoria_proyecto', DB::raw("COALESCE(initcap(ciudad.nombre_ciudad), '') as nombre_ciudad"),

@@ -1,6 +1,6 @@
 @foreach ($preguntas as $key => $question)
 	@if(!in_array($question->tipo_campo_pregunta, [App\Models\Core\TipoCampoPregunta::getTypeQuestion('password'), App\Models\Core\TipoCampoPregunta::getTypeQuestion('terms_conditions')]))
-		<div @if(!$question->numero_pregunta_encuesta) class="content-info" @endif>{{ $question->numero_pregunta_encuesta ? $question->numero_pregunta_encuesta.'.' : '' }} {!! $question->texto_pregunta_encuesta !!} {{ $question->codigo_pregunta_encuesta }}
+		<div @if(!$question->numero_pregunta_encuesta) class="content-info" @endif>{{ $question->numero_pregunta_encuesta ? $question->numero_pregunta_encuesta.'.' : '' }} {!! $question->texto_pregunta_encuesta !!}
 			@if($question->tipo_pregunta_encuesta == App\Models\Core\PreguntaEncuesta::getType('open'))
 				{{--*/ $respuesta = ''/*--}}
 				{{--*/ $key = "{$userSurvey->codigo_usuario_encuesta}_{$question->codigo_pregunta_encuesta}"/*--}}
@@ -85,9 +85,10 @@
 
 		{{--*/ $answer = isset($answers[$key]) ? $answers[$key] : '' /*--}}
 		@if($answer instanceof App\Models\Core\RespuestaEncuesta)
-			@if(isset($subpreguntas["{$question->codigo_pregunta_encuesta}_{$answer->codigo_opcion_encuesta}"]) && is_array($subpreguntas["{$question->codigo_pregunta_encuesta}_{$answer->codigo_opcion_encuesta}"]))
+			@if(isset($subpreguntas["{$question->codigo_pregunta_encuesta}_{$answer->codigo_opcion_encuesta}"]) && is_array($subpreguntas["{$question->codigo_pregunta_encuesta}_{$answer->codigo_opcion_encuesta}"]))				
 				@include('reports.forms.questions', [
-					'preguntas' => $subpreguntas["{$question->codigo_pregunta_encuesta}_{$answer->codigo_opcion_encuesta}"]
+					'preguntas' => $subpreguntas["{$question->codigo_pregunta_encuesta}_{$answer->codigo_opcion_encuesta}"],
+					'subpreguntas' => $subpreguntas
 				])
 			@endif
 		@endif
