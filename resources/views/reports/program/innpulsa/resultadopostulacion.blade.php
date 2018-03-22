@@ -53,8 +53,5 @@
 			</tr>
 		@endforeach
 	</table>
-
-	<div class="page_break"></div>
-	<h2 class="center">{{ $survey_title }}</h2>
-	@include('reports.forms.form')
+	@include('reports.forms.form', compact('survey', 'groupings', 'questions', 'subquestions'))
 @stop

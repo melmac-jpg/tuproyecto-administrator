@@ -24,6 +24,16 @@ class PreguntaEncuesta extends Model
         endswitch;
     }
 
+    public static function getTypeField($type) {
+        switch ($type) :
+            case 'number': return 4;
+            case 'select': return 15;
+            case 'currency': return 19;
+            case 'integer': return 24;
+            default: return 'Not field type identified';
+        endswitch;
+    }
+
 	public static function getQuestionsByForm()
 	{
 		$query = PreguntaEncuesta::query();
@@ -45,8 +55,6 @@ class PreguntaEncuesta extends Model
 
 		// Order by
 		$query->orderBy('numero_pregunta_encuesta', 'asc');
-
-		// Get posts
 		$data = $query->skip(Input::get('offset'))->take(Input::get('limit'))->get();
 
 		$response = new \stdClass();
