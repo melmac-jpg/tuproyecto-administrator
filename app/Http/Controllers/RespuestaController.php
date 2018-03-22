@@ -143,7 +143,7 @@ class RespuestaController extends Controller
         $questions = $query->get();
 
         // Groups
-        $groupings = $survey->groups()->select('codigo_grupo_pregunta_encuesta', 'nombre_grupo_pregunta_encuesta', 'desc_grupo_pregunta_encuesta')->orderBy('pagina_grupo_pregunta', 'asc')->get();
+        $groupings = $survey->groups()->select('codigo_grupo_pregunta_encuesta', 'nombre_grupo_pregunta_encuesta', 'desc_grupo_pregunta_encuesta', 'pagina_grupo_pregunta')->orderBy('pagina_grupo_pregunta', 'asc')->orderBy('codigo_grupo_pregunta_encuesta', 'asc')->get();
 
         // Preparar ciudades
         $cities = [];
