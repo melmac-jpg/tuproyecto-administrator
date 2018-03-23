@@ -1,7 +1,6 @@
 @extends('reports.layout', ['title' => $title, 'type' => 'PDF'])
 @section('content')
-
-	<h2 class="center">{{ $proyect->nombre_usuario }}</h2>
+	{{-- <h2 class="center">{{ $proyect->nombre_usuario }}</h2> --}}
 	@if(!is_null($proyect->imagen_usuario) && !empty($proyect->imagen_usuario))
 		<img src="{{ $proyect->imagen_usuario }}" class="img-user">
 	@endif
@@ -55,6 +54,6 @@
 	</table>
 
 	<div class="page_break"></div>
-	<h2 class="center">{{ $survey_title }}</h2>
-	@include('reports.forms.form')
+	<h2 class="center">{{ $survey->nombre_encuesta }}</h2>
+	@include('reports.forms.form', compact('survey', 'groupings', 'questions', 'subquestions'))
 @stop

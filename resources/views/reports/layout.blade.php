@@ -202,17 +202,8 @@
 			</table>
 		@endif
 
-		@if(isset($title))
-			<table class="global">
-				<thead>
-					@if(isset($title) && trim($title) != '')
-						<tr>
-							<td class="title">{{ $title }}</td>
-						</tr>
-					@endif
-				</thead>
-			</table>
-			<br/>
+		@if(isset($title) && trim($title) != '')
+			<h2 class="center">{{ $title }}</h2>
 		@endif
 
 		@yield('content')
