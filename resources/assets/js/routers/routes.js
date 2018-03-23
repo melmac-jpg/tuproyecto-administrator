@@ -57,6 +57,15 @@ app || (app = {});
             'evento(/)' : 'getEventMain',
             'evento/create': 'getEventCreate',
             'evento/:evento/edit': 'getEventEdit',
+            'profesion(/)' : 'getProfessionMain',
+            'profesion/create': 'getProfessionCreate',
+            'profesion/:profesion/edit': 'getProfessionEdit',
+            'ocupacion(/)' : 'getOccupationMain',
+            'ocupacion/create': 'getOccupationCreate',
+            'ocupacion/:ocupacion/edit': 'getOccupationEdit',
+            'industria(/)' : 'getIndustryMain',
+            'industria/create': 'getIndustryCreate',
+            'industria/:industria/edit': 'getIndustryEdit',
         },
 
         /**
@@ -949,6 +958,150 @@ app || (app = {});
                 formCreate: this.eventCreateEditView.$formCreate,
                 nameField: "descripcion_evento"
             }, null), document.getElementById('event-project-editor'));
+        },
+
+        /**
+        * List professions
+        */
+        getProfessionMain : function() {
+            if ( this.professionsView instanceof Backbone.View ){
+                this.professionsView.stopListening();
+                this.professionsView.undelegateEvents();
+            }
+
+            this.professionsView = new app.ProfessionsListView();
+
+            // Render list professions
+            this.professionsView.render();
+        },
+
+        /**
+        * Profession create
+        */
+        getProfessionCreate : function() {
+            this.professionModel = new app.ProfessionModel();
+
+            // Render create view profession
+            this.professionCreateEditView = new app.ProfessionCreateEditView({
+                model: this.professionModel
+            });
+
+            this.professionCreateEditView.render();
+        },
+
+        /**
+        * Profession edit
+        */
+        getProfessionEdit: function(profession){
+            this.professionModel = new app.ProfessionModel();
+            this.professionModel.set( {'codigo_profesion_persona': profession}, {'silent':true} );
+
+            // Render list profession
+            this.professionCreateEditView = new app.ProfessionCreateEditView({
+                model: this.professionModel,
+                parameters: {
+                    profession: profession
+                }
+            });
+
+            // Render list user profession
+            this.professionCreateEditView.render();
+        },
+
+        /**
+        * List occupations
+        */
+        getOccupationMain : function() {
+            if ( this.occupationsView instanceof Backbone.View ){
+                this.occupationsView.stopListening();
+                this.occupationsView.undelegateEvents();
+            }
+
+            this.occupationsView = new app.OccupationsListView();
+
+            // Render list occupations
+            this.occupationsView.render();
+        },
+
+        /**
+        * Occupation create
+        */
+        getOccupationCreate : function() {
+            this.occupationModel = new app.OccupationModel();
+
+            // Render create view occupation
+            this.occupationCreateEditView = new app.OccupationCreateEditView({
+                model: this.occupationModel
+            });
+
+            this.occupationCreateEditView.render();
+        },
+
+        /**
+        * Occupation edit
+        */
+        getOccupationEdit: function(occupation){
+            this.occupationModel = new app.OccupationModel();
+            this.occupationModel.set( {'codigo_ocupacion_persona': occupation}, {'silent':true} );
+
+            // Render list occupation
+            this.occupationCreateEditView = new app.OccupationCreateEditView({
+                model: this.occupationModel,
+                parameters: {
+                    occupation: occupation
+                }
+            });
+
+            // Render list user occupation
+            this.occupationCreateEditView.render();
+        },
+
+        /**
+        * List industries
+        */
+        getIndustryMain : function() {
+            if ( this.industriesView instanceof Backbone.View ){
+                this.industriesView.stopListening();
+                this.industriesView.undelegateEvents();
+            }
+
+            this.industriesView = new app.IndustriesListView();
+
+            // Render list industries
+            this.industriesView.render();
+        },
+
+        /**
+        * Industry create
+        */
+        getIndustryCreate : function() {
+            this.industryModel = new app.IndustryModel();
+
+            // Render create view industry
+            this.industryCreateEditView = new app.IndustryCreateEditView({
+                model: this.industryModel
+            });
+
+            this.industryCreateEditView.render();
+        },
+
+        /**
+        * Industry edit
+        */
+        getIndustryEdit: function(industry){
+            this.industryModel = new app.IndustryModel();
+            this.industryModel.set( {'codigo_sector_economico': industry}, {'silent':true} );
+
+            // Render list industry
+            this.industryCreateEditView = new app.IndustryCreateEditView({
+                model: this.industryModel,
+                parameters: {
+                    industry: industry
+                }
+            });
+
+            // Render list user industry
+            this.industryCreateEditView.render();
         },
 
         /**

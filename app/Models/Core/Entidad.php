@@ -39,29 +39,20 @@ class Entidad extends Model
 				->where('usuario_institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
 		});
 
-		$query->leftJoin('seguridad.rol_usuario', function($join) {
-			$join->on('rol_usuario.user_id', '=', 'usuario.codigo_usuario')
-				->where('rol_usuario.role_id', '=', Input::get('data') )
-				->where('rol_usuario.codigo_institucion', '=', session('institution')->codigo_institucion);
-        });
+		$query->join('core.producto', function($join){
+			$join->on('usuario.codigo_usuario', '=', 'producto.seg_codigo_usuario')
+				->where('producto.codigo_institucion', '=', session('institution')->codigo_institucion);
+		});
 
-		$query->leftJoin('core.persona', 'usuario.codigo_usuario', '=', 'persona.codigo_usuario');
 		$query->leftJoin('core.entidad', 'usuario.codigo_usuario', '=', 'entidad.codigo_usuario');
-		$query->leftJoin('seguridad.usuario as seller', 'entidad.seg_codigo_usuario', '=', 'seller.codigo_usuario');
-		$query->leftJoin('seguridad.rol_usuario as rol_seller', function($join) {
-			$join->on('rol_seller.user_id', '=', 'seller.codigo_usuario')
-				->where('rol_seller.role_id', '=', Input::get('data') )
-				->where('rol_seller.codigo_institucion', '=', session('institution')->codigo_institucion);
-        });
+		$query->leftJoin('core.persona', 'usuario.codigo_usuario', '=', 'persona.codigo_usuario');
 
 		if(Input::has('q')){
 			$query->whereRaw("usuario.nombre_usuario ilike '%".trim(Input::get('q'))."%'");
 		}
 
-		$query->whereRaw("(CASE WHEN usuario.tipo_usuario = 1 THEN rol_usuario.role_id IS NOT NULL ELSE rol_seller.role_id IS NOT NULL END)");
-
-		$query->where('contador_productos', '>', 0);
-		$query->orderby('usuario.nombre_usuario', 'asc');
+		$query->distinct();
+		$query->orderby('text', 'asc');
 		return $query->take(50)->get();
 	}
 }

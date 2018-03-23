@@ -116,7 +116,7 @@ class Compra extends Model
         }
 
 		if(Input::has('seg_codigo_usuario')) {
-            $query->where("producto.codigo_usuario", Input::get('seg_codigo_usuario'));
+            $query->where("producto.seg_codigo_usuario", Input::get('seg_codigo_usuario'));
         }
 
 		if(Input::has('voucher')) {

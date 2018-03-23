@@ -46,7 +46,10 @@ Route::group(['middleware' => 'auth'], function()
 		Route::resource('equipo', 'GrupoUsuarioController', ['only' => ['index', 'show']]);
 	});
 
-	Route::resource('usuario', 'UsuarioController', ['only' => ['index','show']]);
+	Route::resource('usuario', 'UsuarioController', ['only' => ['index', 'show']]);
+	Route::resource('profesion', 'ProfesionPersonaController', ['except' => ['destroy']]);
+	Route::resource('ocupacion', 'OcupacionPersonaController', ['except' => ['destroy']]);
+	Route::resource('industria', 'SectorEconomicoController', ['except' => ['destroy']]);
 
 	/*
 	| Prefix Roles
