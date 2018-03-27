@@ -12,7 +12,7 @@ app || (app = {});
     app.OcupationsList = Backbone.PageableCollection.extend({
         mode: 'server',
         url: function() {
-            return window.Misc.urlFull( Route.route('ocupacion.index') );
+            return window.Misc.urlFull( Route.route('usuario.ocupacion.index') );
         },
         model: app.OccupationModel,
         state: {

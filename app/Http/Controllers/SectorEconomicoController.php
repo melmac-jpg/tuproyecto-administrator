@@ -13,6 +13,16 @@ use App\Models\Core\SectorEconomico;
 
 class SectorEconomicoController extends Controller
 {
+	/**
+     * Instantiate a new Controller instance.
+     */
+    public function __construct()
+    {
+        $this->middleware('ability:admin|super-admin,view,entidad/industria');
+        $this->middleware('ability:admin|super-admin,create,entidad/industria', ['only' => ['create', 'store']]);
+        $this->middleware('ability:admin|super-admin,edit,entidad/industria', ['only' => ['edit', 'update']]);
+    }
+
     /**
      * Display a listing of the resource.
      *
@@ -24,7 +34,7 @@ class SectorEconomicoController extends Controller
 			return Datatables::of( SectorEconomico::getIndustries() )->make(true);
 		}
 
-        return view('industry.index');
+        return view('project.industry.index');
     }
 
     /**
@@ -34,7 +44,7 @@ class SectorEconomicoController extends Controller
      */
     public function create()
     {
-        return view('industry.create-edit');
+        return view('project.industry.create-edit');
     }
 
     /**
@@ -97,7 +107,7 @@ class SectorEconomicoController extends Controller
 			abort(404);
 		}
 
-		return view('industry.create-edit', compact('industry'));
+		return view('project.industry.create-edit', compact('industry'));
     }
 
     /**

@@ -105,7 +105,7 @@ app || (app = {});
                     window.Misc.showAlertBox(this.configAlert);
 
                     if(resp.redirect){
-                        window.Misc.redirect( app.AppRouter.navigate( Route.route('profesion.edit',{profesion: this.model.get('codigo_profesion_persona')}) ));
+                        window.Misc.redirect( app.AppRouter.navigate( Route.route('usuario.profesion.edit',{profesion: this.model.get('codigo_profesion_persona')}) ));
                     }
                 }else {
                     window.Misc.showAlertBox(this.configAlert);

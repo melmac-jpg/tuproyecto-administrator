@@ -1,5 +1,5 @@
 /**
-* Class ProfessionsListView extends of Backbone View
+* Class ProjectsListView extends of Backbone View
 * @author TuProyecto || Desarrollador : @dortegon
 * @link http://TuProyecto.com
 */
@@ -9,11 +9,11 @@ app || (app = {});
 
 (function ($, window, document, undefined) {
 
-    app.ProfessionsListView = Backbone.View.extend({
+    app.ProjectsListView = Backbone.View.extend({
 
-        el: '#profession-content',
-        template: _.template( ($('#profession-list-tpl').html() || '') ),
-        templateConfirm: _.template( ($('#confirm-profession-tpl').html() || '') ),
+        el: '#entity-content',
+        template: _.template( ($('#projects-list-tpl').html() || '') ),
+        templateConfirm: _.template( ($('#confirm-project-tpl').html() || '') ),
         templateButtonsAction: _.template( ($('#buttons-action-tpl').html() || '') ),
         events: {
             'click .btn-search': 'search',
@@ -46,9 +46,9 @@ app || (app = {});
 
             // Initialize attributes
             this.$searchState   = this.$('#codigo_estado');
-            this.$formFilters   = this.$('#form-profession-filter');
-            this.$searchNombre  = this.$('#nombnre_profesion_persona');
-            this.$professionListSearchTable = this.$('#profession-list-search-table');
+            this.$formFilters   = this.$('#form-projects-filter');
+            this.$searchNombre  = this.$('#nombre_proyecto');
+            this.$projectsListSearchTable = this.$('#projects-list-search-table');
 
             // overwrite model id attribute
             this.referenceViews();
@@ -59,7 +59,7 @@ app || (app = {});
          */
         referenceViews: function () {
             var _this = this;
-            this.professionListSearchTable = this.$professionListSearchTable.DataTable({
+            this.projectsListSearchTable = this.$projectsListSearchTable.DataTable({
                 dom:"<'row'<'col-sm-5'i><'col-sm-7'p>>" +
                 "<'row'<'col-sm-12'tr>>" +
                 "<'row'<'col-sm-5'i><'col-sm-7'p>>",
@@ -67,34 +67,20 @@ app || (app = {});
                 serverSide: true,
                 language: window.Misc.dataTableES(),
                 ajax: {
-                    url: window.Misc.urlFull( Route.route('profesion.index') ),
+                    url: window.Misc.urlFull( Route.route('entidad.index') ),
                     data: function( data ) {
-                        data.nombnre_profesion_persona   = _this.$searchNombre.val();
+                        data.text   = _this.$searchNombre.val();
                         data.codigo_estado  = _this.$searchState.val();
                     },
                 },
                 columns: [
-                    { data: 'nombnre_profesion_persona', name: 'nombnre_profesion_persona' }
+                    { data: 'text', name: 'text' }
                 ],
                 order: [
                     [ 0, 'asc' ]
                 ],
                 columnDefs: [
-                    {
-                        targets: 0,
-                        render: function ( data, type, full, row ) {
-                            return '<a href="' + window.Misc.urlFull(Route.route('profesion.edit', {profesion: full.codigo_profesion_persona}) ) + '" title="Ver profesión" style="color:#3FC1A5">'+full.nombnre_profesion_persona+'</a>';
-                        }
-                    },
-                    {
-                        targets: 1,
-                        width: '10%',
-                        orderable: false,
-                        className: 'text-center',
-                        render: function ( data, type, full, row ) {
-                            return _this.templateButtonsAction( {full: full} )
-                        }
-                    }
+                    //
                 ]
             });
         },
@@ -108,7 +94,7 @@ app || (app = {});
 
         search: function(e) {
             e.preventDefault();
-            this.professionListSearchTable.ajax.reload();
+            this.projectsListSearchTable.ajax.reload();
         },
 
         clear: function(e) {
@@ -117,20 +103,20 @@ app || (app = {});
             this.$searchNombre.val('');
             this.$searchState.val('');
 
-            this.professionListSearchTable.ajax.reload();
+            this.projectsListSearchTable.ajax.reload();
         },
 
         // Modal confirm
         onModalConfirm: function (e) {
             e.preventDefault();
-            this.professionModel = new app.ProfessionModel();
-            this.listenToOnce( this.professionModel, 'request', this.loadSpinner );
+            this.projectModel = new app.ProjectModel();
+            this.listenToOnce( this.projectModel, 'request', this.loadSpinner );
 
             var _this = this,
                 action = $(e.currentTarget).attr('data-action'),
-                profession_name = $(e.currentTarget).attr('data-name'),
+                project_name = $(e.currentTarget).attr('data-name'),
                 data = {
-                    'codigo_profesion_persona': $(e.currentTarget).data('id'),
+                    'id': $(e.currentTarget).data('id'),
                     'change_state': true
                 };
 
@@ -143,11 +129,11 @@ app || (app = {});
                 parameters: {
                     template: this.templateConfirm({
                         action : action,
-                        profession_name: profession_name
+                        project_name: project_name
                     }),
                     titleConfirm: "Confirmación",
                     onConfirm: function () {
-                        _this.professionModel.save(data, {wait: true, patch: true,
+                        _this.projectModel.save(data, {wait: true, patch: true,
                             success: function (model, resp) {
                                 // complete proccess
                                 window.Misc.removeSpinner({
@@ -183,7 +169,7 @@ app || (app = {});
                                 if( resp.success !== undefined ){
                                     if( resp.success ){
                                         window.Misc.showAlertBox( confCrop );
-                                        _this.professionListSearchTable.ajax.reload( null, false );
+                                        _this.projectsListSearchTable.ajax.reload( null, false );
                                     }else{
                                         window.Misc.showAlertBox( confCrop );
                                     }

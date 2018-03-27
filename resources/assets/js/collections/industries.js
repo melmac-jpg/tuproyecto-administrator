@@ -12,7 +12,7 @@ app || (app = {});
     app.IndustriesList = Backbone.PageableCollection.extend({
         mode: 'server',
         url: function() {
-            return window.Misc.urlFull( Route.route('industria.index') );
+            return window.Misc.urlFull( Route.route('entidad.industria.index') );
         },
         model: app.IndustryModel,
         state: {

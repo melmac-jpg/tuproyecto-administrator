@@ -1,5 +1,5 @@
-{{-- views/profession/create-edit.blade.php --}}
-@extends('profession.profession')
+{{-- views/users/profession/create-edit.blade.php --}}
+@extends('users.profession.profession')
 
 @section('professions.content')
 
@@ -10,7 +10,7 @@
 					<h2>Profesión</h2>
 					<ul class="nav navbar-right panel_toolbox">
 						<li>
-							<a href="{{route('profesion.index')}}"><i class="fa fa-chevron-left"></i> Atrás</a>
+							<a href="{{route('usuario.profesion.index')}}"><i class="fa fa-chevron-left"></i> Atrás</a>
 						</li>
 					</ul>
 					<div class="clearfix"></div>

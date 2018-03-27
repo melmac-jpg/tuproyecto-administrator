@@ -15,6 +15,9 @@ app || (app = {});
             'convocatoria(/)': 'getProgramMain',
             'convocatoria/create': 'getProgramCreate',
             'convocatoria/:convocatoria/edit': 'getProgramEdit',
+            'convocatoria/categoria(/)': 'getCategoryProgramMain',
+            'convocatoria/categoria/create': 'getCategoryProgramCreate',
+            'convocatoria/categoria/:categoria/edit': 'getCategoryProgramEdit',
             'convocatoria/:convocatoria(?*queryString)': 'getProgram',
             'convocatoria/fase/documentador/:documentador': 'getDocumenter',
             'convocatoria/fase/compromiso/:compromiso': 'getCommitment',
@@ -36,6 +39,12 @@ app || (app = {});
             'marketplace/vouchers/:vouchers': 'getMarketplaceVoucher',
             'marketplace/asignaciones(/)': 'getMarketplaceAssignmentsMain',
             'marketplace/asignaciones/:assignment': 'getMarketplaceAssignment',
+            'usuario/profesion(/)' : 'getProfessionMain',
+            'usuario/profesion/create': 'getProfessionCreate',
+            'usuario/profesion/:profesion/edit': 'getProfessionEdit',
+            'usuario/ocupacion(/)' : 'getOccupationMain',
+            'usuario/ocupacion/create': 'getOccupationCreate',
+            'usuario/ocupacion/:ocupacion/edit': 'getOccupationEdit',
             'usuario(/)' : 'getUserMain',
             'usuario/:usuario': 'getUserDetail',
             'rol(/)' : 'getRoleMain',
@@ -57,15 +66,13 @@ app || (app = {});
             'evento(/)' : 'getEventMain',
             'evento/create': 'getEventCreate',
             'evento/:evento/edit': 'getEventEdit',
-            'profesion(/)' : 'getProfessionMain',
-            'profesion/create': 'getProfessionCreate',
-            'profesion/:profesion/edit': 'getProfessionEdit',
-            'ocupacion(/)' : 'getOccupationMain',
-            'ocupacion/create': 'getOccupationCreate',
-            'ocupacion/:ocupacion/edit': 'getOccupationEdit',
-            'industria(/)' : 'getIndustryMain',
-            'industria/create': 'getIndustryCreate',
-            'industria/:industria/edit': 'getIndustryEdit',
+            'entidad(/)' : 'getProjectMain',
+            'entidad/etapa(/)' : 'getProjectStagesMain',
+            'entidad/etapa/create': 'getProjectStageCreate',
+            'entidad/etapa/:etapa/edit': 'getProjectStageEdit',
+            'entidad/industria(/)' : 'getIndustryMain',
+            'entidad/industria/create': 'getIndustryCreate',
+            'entidad/industria/:industria/edit': 'getIndustryEdit',
         },
 
         /**
@@ -299,6 +306,51 @@ app || (app = {});
                 nameField: "politicas_convocatoria",
                 requiredField: true
             }, null), document.getElementById('policies-program-editor'));
+        },
+
+        /**
+        * get program for institution
+        */
+        getCategoryProgramMain : function() {
+
+            if ( this.CategoryProgramView instanceof Backbone.View ){
+                this.CategoryProgramView.stopListening();
+                this.CategoryProgramView.undelegateEvents();
+            }
+
+            this.CategoryProgramView = new app.CategoriesProgramListView();
+
+            // Render list ProjectStages
+            this.CategoryProgramView.render();
+        },
+
+        getCategoryProgramCreate: function() {
+            this.categoryProgramModel = new app.CategoryProgramModel();
+
+            // Render create view category
+            this.categoryProgramCreateEditView = new app.CategoryProgramCreateEditView({
+                model: this.categoryProgramModel
+            });
+
+            this.categoryProgramCreateEditView.render();
+        },
+
+        getCategoryProgramEdit: function(category) {
+
+            this.categoryProgramModel = new app.CategoryProgramModel();
+            this.categoryProgramModel.set( {'codigo_categoria_proceso': category}, {'silent':true} );
+
+            // Render list category
+            this.categoryProgramCreateEditView = new app.CategoryProgramCreateEditView({
+                model: this.categoryProgramModel,
+                parameters: {
+                    category: category
+                }
+            });
+
+            // Render list user category
+            this.categoryProgramCreateEditView.render();
+
         },
 
         /**
@@ -1102,6 +1154,69 @@ app || (app = {});
 
             // Render list user industry
             this.industryCreateEditView.render();
+        },
+
+        /**
+        * List Projects
+        */
+        getProjectMain : function() {
+            if ( this.projectsView instanceof Backbone.View ){
+                this.projectsView.stopListening();
+                this.projectsView.undelegateEvents();
+            }
+
+            this.projectsView = new app.ProjectsListView();
+
+            // Render list ProjectStages
+            this.projectsView.render();
+        },
+
+        /**
+        * List Project Stages
+        */
+        getProjectStagesMain : function() {
+            if ( this.projectStagesView instanceof Backbone.View ){
+                this.projectStagesView.stopListening();
+                this.projectStagesView.undelegateEvents();
+            }
+
+            this.projectStagesView = new app.ProjectStagesListView();
+
+            // Render list ProjectStages
+            this.projectStagesView.render();
+        },
+
+        /**
+        * Project stage create
+        */
+        getProjectStageCreate : function() {
+            this.projectStageModel = new app.ProjectStageModel();
+
+            // Render create view project stage
+            this.projectStageCreateEditView = new app.ProjectStageCreateEditView({
+                model: this.projectStageModel
+            });
+
+            this.projectStageCreateEditView.render();
+        },
+
+        /**
+        * Project stage edit
+        */
+        getProjectStageEdit: function(stage){
+            this.projectStageModel = new app.ProjectStageModel();
+            this.projectStageModel.set( {'codigo_etapa_proyecto': stage}, {'silent':true} );
+
+            // Render list stage
+            this.projectStageCreateEditView = new app.ProjectStageCreateEditView({
+                model: this.projectStageModel,
+                parameters: {
+                    stage: stage
+                }
+            });
+
+            // Render list project stage
+            this.projectStageCreateEditView.render();
         },
 
         /**

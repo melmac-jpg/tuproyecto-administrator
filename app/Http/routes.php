@@ -42,14 +42,12 @@ Route::group(['middleware' => 'auth'], function()
 	Route::group(['prefix' => 'usuario'], function() {
 		Route::get('search', ['as' => 'usuario.search', 'uses' => 'UsuarioController@search']);
 		Route::get('exportar', ['as' => 'usuario.exportar', 'uses' => 'UsuarioController@exportar']);
+		Route::resource('profesion', 'ProfesionPersonaController', ['except' => ['destroy']]);
+		Route::resource('ocupacion', 'OcupacionPersonaController', ['except' => ['destroy']]);
 		Route::resource('rol', 'RolUsuarioController', ['only' => ['index', 'store', 'destroy']]);
 		Route::resource('equipo', 'GrupoUsuarioController', ['only' => ['index', 'show']]);
 	});
-
 	Route::resource('usuario', 'UsuarioController', ['only' => ['index', 'show']]);
-	Route::resource('profesion', 'ProfesionPersonaController', ['except' => ['destroy']]);
-	Route::resource('ocupacion', 'OcupacionPersonaController', ['except' => ['destroy']]);
-	Route::resource('industria', 'SectorEconomicoController', ['except' => ['destroy']]);
 
 	/*
 	| Prefix Roles
@@ -107,10 +105,20 @@ Route::group(['middleware' => 'auth'], function()
 
 		Route::resource('usuario', 'FaseUsuarioController', ['only' => ['index', 'update']]);
 		Route::resource('reporte', 'Reportes\ConvocatoriaController', ['only' => ['index']]);
+		Route::resource('categoria', 'CategoriaProcesoController', ['except' => ['destroy']]);
 	});
 	Route::resource('convocatoria', 'ConvocatoriaController', ['except' => ['destroy']]);
 	Route::resource('categoriaproducto', 'CategoriaProductoController', ['only' => ['index']]);
 	Route::resource('resultadoevaluacion', 'ResultadoEvaluacionController', ['only' => ['index']]);
+
+	/*
+	| Prefix entidad
+	*/
+	Route::group(['prefix' => 'entidad'], function()
+	{
+		Route::resource('etapa', 'EtapaProyectoController', ['except' => ['destroy']]);
+		Route::resource('industria', 'SectorEconomicoController', ['except' => ['destroy']]);
+	});
 	Route::resource('entidad', 'EntidadController', ['only' => ['index', 'update']]);
 
 	/*

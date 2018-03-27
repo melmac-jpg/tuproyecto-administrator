@@ -13,6 +13,16 @@ use App\Models\Core\OcupacionPersona;
 
 class OcupacionPersonaController extends Controller
 {
+	/**
+     * Instantiate a new Controller instance.
+     */
+    public function __construct()
+    {
+        $this->middleware('ability:admin|super-admin,view,usuario/ocupacion');
+        $this->middleware('ability:admin|super-admin,create,usuario/ocupacion', ['only' => ['create', 'store']]);
+        $this->middleware('ability:admin|super-admin,edit,usuario/ocupacion', ['only' => ['edit', 'update']]);
+    }
+
     /**
      * Display a listing of the resource.
      *
@@ -24,7 +34,7 @@ class OcupacionPersonaController extends Controller
 			return Datatables::of( OcupacionPersona::getOccupations() )->make(true);
 		}
 
-        return view('occupation.index');
+        return view('users.occupation.index');
     }
 
     /**
@@ -34,7 +44,7 @@ class OcupacionPersonaController extends Controller
      */
     public function create()
     {
-        return view('occupation.create-edit');
+        return view('users.occupation.create-edit');
     }
 
     /**
@@ -97,7 +107,7 @@ class OcupacionPersonaController extends Controller
 			abort(404);
 		}
 
-		return view('occupation.create-edit', compact('occupation'));
+		return view('users.occupation.create-edit', compact('occupation'));
     }
 
     /**

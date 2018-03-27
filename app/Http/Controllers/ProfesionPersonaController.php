@@ -13,6 +13,16 @@ use App\Models\Core\ProfesionPersona, App\Models\Core\Estado;
 
 class ProfesionPersonaController extends Controller
 {
+	/**
+     * Instantiate a new Controller instance.
+     */
+    public function __construct()
+    {
+        $this->middleware('ability:admin|super-admin,view,usuario/profesion');
+        $this->middleware('ability:admin|super-admin,create,usuario/profesion', ['only' => ['create', 'store']]);
+        $this->middleware('ability:admin|super-admin,edit,usuario/profesion', ['only' => ['edit', 'update']]);
+    }
+
     /**
      * Display a listing of the resource.
      *
@@ -25,7 +35,7 @@ class ProfesionPersonaController extends Controller
 		}
 
 		$states = Estado::getStates([], [Estado::getState('active'), Estado::getState('inactive')], $filter = null);
-        return view('profession.index', compact('states'));
+        return view('users.profession.index', compact('states'));
     }
 
     /**
@@ -35,7 +45,7 @@ class ProfesionPersonaController extends Controller
      */
     public function create()
     {
-        return view('profession.create-edit');
+        return view('users.profession.create-edit');
     }
 
     /**
@@ -99,7 +109,7 @@ class ProfesionPersonaController extends Controller
 			abort(404);
 		}
 
-		return view('profession.create-edit', compact('profession'));
+		return view('users.profession.create-edit', compact('profession'));
     }
 
     /**

@@ -4,9 +4,9 @@ namespace App\Models\Core;
 
 use Illuminate\Database\Eloquent\Model;
 
-use DB, Input;
+use Datatables, DB, Input;
 
-use App\Models\Seguridad\Usuario;
+use App\Models\Seguridad\Usuario, App\Models\Seguridad\Rol;
 
 class Entidad extends Model
 {
@@ -36,23 +36,43 @@ class Entidad extends Model
 
 		$query->join('core.usuario_institucion', function($join) {
 			$join->on('usuario_institucion.codigo_usuario', '=', 'usuario.codigo_usuario')
+				->where('usuario_institucion.codigo_estado', '=', Estado::getState('active'))
 				->where('usuario_institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
 		});
 
-		$query->join('core.producto', function($join){
-			$join->on('usuario.codigo_usuario', '=', 'producto.seg_codigo_usuario')
-				->where('producto.codigo_institucion', '=', session('institution')->codigo_institucion);
-		});
-
-		$query->leftJoin('core.entidad', 'usuario.codigo_usuario', '=', 'entidad.codigo_usuario');
 		$query->leftJoin('core.persona', 'usuario.codigo_usuario', '=', 'persona.codigo_usuario');
 
-		if(Input::has('q')){
-			$query->whereRaw("usuario.nombre_usuario ilike '%".trim(Input::get('q'))."%'");
+		switch (Input::get('data')) {
+			case Rol::getRol('seller'):
+				$query->join('core.producto', function($join){
+					$join->on('usuario.codigo_usuario', '=', 'producto.seg_codigo_usuario')
+						->where('producto.codigo_institucion', '=', session('institution')->codigo_institucion);
+				});
+				$query->leftJoin('core.entidad', 'usuario.codigo_usuario', '=', 'entidad.codigo_usuario');
+
+				if(Input::has('q')){
+					$query->whereRaw("usuario.nombre_usuario ilike '%".trim(Input::get('q'))."%'");
+				}
+
+				$query->distinct();
+				$query->orderby('text', 'asc');
+				return $query->take(50)->get();
+			break;
+
+			default:
+				$query->join('core.entidad', 'usuario.codigo_usuario', '=', 'entidad.codigo_usuario');
+			break;
 		}
+
+		if(Input::has('text')){
+			$query->whereRaw("usuario.nombre_usuario ilike '%".trim(Input::get('text'))."%'");
+		}
+
+		$query->where('usuario.codigo_estado', '=', Estado::getState('active'));
 
 		$query->distinct();
 		$query->orderby('text', 'asc');
-		return $query->take(50)->get();
+
+		return Datatables::of( $query )->make(true);
 	}
 }

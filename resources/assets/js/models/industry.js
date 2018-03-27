@@ -12,7 +12,7 @@ app || (app = {});
      app.IndustryModel = Backbone.Model.extend({
 
         urlRoot: function () {
-            return window.Misc.urlFull( Route.route('industria.index') );
+            return window.Misc.urlFull( Route.route('entidad.industria.index') );
         },
         idAttribute: 'codigo_sector_economico',
         defaults: {

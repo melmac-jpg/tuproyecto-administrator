@@ -12,7 +12,7 @@ app || (app = {});
     app.ProfessionsList = Backbone.PageableCollection.extend({
         mode: 'server',
         url: function() {
-            return window.Misc.urlFull( Route.route('profesion.index') );
+            return window.Misc.urlFull( Route.route('usuario.profesion.index') );
         },
         model: app.ProfessionModel,
         state: {

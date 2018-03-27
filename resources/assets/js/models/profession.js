@@ -12,7 +12,7 @@ app || (app = {});
      app.ProfessionModel = Backbone.Model.extend({
 
         urlRoot: function () {
-            return window.Misc.urlFull( Route.route('profesion.index') );
+            return window.Misc.urlFull( Route.route('usuario.profesion.index') );
         },
         idAttribute: 'codigo_profesion_persona',
         defaults: {

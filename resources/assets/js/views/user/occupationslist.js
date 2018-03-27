@@ -1,5 +1,5 @@
 /**
-* Class IndustriesListView extends of Backbone View
+* Class OccupationsListView extends of Backbone View
 * @author TuProyecto || Desarrollador : @dortegon
 * @link http://TuProyecto.com
 */
@@ -9,10 +9,10 @@ app || (app = {});
 
 (function ($, window, document, undefined) {
 
-    app.IndustriesListView = Backbone.View.extend({
+    app.OccupationsListView = Backbone.View.extend({
 
-        el: '#industry-content',
-        template: _.template( ($('#industry-list-tpl').html() || '') ),
+        el: '#occupation-content',
+        template: _.template( ($('#occupation-list-tpl').html() || '') ),
         templateButtonsAction: _.template( ($('#buttons-action-tpl').html() || '') ),
         events: {
             'click .btn-search': 'search',
@@ -43,9 +43,9 @@ app || (app = {});
 
             // Initialize attributes
             this.$searchState   = this.$('#codigo_estado');
-            this.$formFilters   = this.$('#form-industry-filter');
-            this.$searchNombre  = this.$('#nombre_sector_economico');
-            this.$industryListSearchTable = this.$('#industry-list-search-table');
+            this.$formFilters   = this.$('#form-occupation-filter');
+            this.$searchNombre  = this.$('#nombre_ocupacion_persona');
+            this.$occupationListSearchTable = this.$('#occupation-list-search-table');
 
             // overwrite model id attribute
             this.referenceViews();
@@ -56,7 +56,7 @@ app || (app = {});
          */
         referenceViews: function () {
             var _this = this;
-            this.industryListSearchTable = this.$industryListSearchTable.DataTable({
+            this.occupationListSearchTable = this.$occupationListSearchTable.DataTable({
                 dom:"<'row'<'col-sm-5'i><'col-sm-7'p>>" +
                 "<'row'<'col-sm-12'tr>>" +
                 "<'row'<'col-sm-5'i><'col-sm-7'p>>",
@@ -64,14 +64,14 @@ app || (app = {});
                 serverSide: true,
                 language: window.Misc.dataTableES(),
                 ajax: {
-                    url: window.Misc.urlFull( Route.route('industria.index') ),
+                    url: window.Misc.urlFull( Route.route('usuario.ocupacion.index') ),
                     data: function( data ) {
-                        data.nombre_sector_economico   = _this.$searchNombre.val();
+                        data.nombre_ocupacion_persona   = _this.$searchNombre.val();
                         data.codigo_estado  = _this.$searchState.val();
                     },
                 },
                 columns: [
-                    { data: 'nombre_sector_economico', name: 'nombre_sector_economico' }
+                    { data: 'nombre_ocupacion_persona', name: 'nombre_ocupacion_persona' }
                 ],
                 order: [
                     [ 0, 'asc' ]
@@ -80,7 +80,7 @@ app || (app = {});
                     {
                         targets: 0,
                         render: function ( data, type, full, row ) {
-                            return '<a href="' + window.Misc.urlFull(Route.route('industria.edit', {industria: full.codigo_sector_economico}) ) + '" title="Ver industria" style="color:#3FC1A5">'+full.nombre_sector_economico+'</a>';
+                            return '<a href="' + window.Misc.urlFull(Route.route('usuario.ocupacion.edit', {ocupacion: full.codigo_ocupacion_persona}) ) + '" title="Ver ocupación" style="color:#3FC1A5">'+full.nombre_ocupacion_persona+'</a>';
                         }
                     },
                     {
@@ -105,7 +105,7 @@ app || (app = {});
 
         search: function(e) {
             e.preventDefault();
-            this.industryListSearchTable.ajax.reload();
+            this.occupationListSearchTable.ajax.reload();
         },
 
         clear: function(e) {
@@ -114,7 +114,7 @@ app || (app = {});
             this.$searchNombre.val('');
             this.$searchState.val('');
 
-            this.industryListSearchTable.ajax.reload();
+            this.occupationListSearchTable.ajax.reload();
         }
     });
 

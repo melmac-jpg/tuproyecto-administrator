@@ -12,7 +12,7 @@ app || (app = {});
      app.OccupationModel = Backbone.Model.extend({
 
         urlRoot: function () {
-            return window.Misc.urlFull( Route.route('ocupacion.index') );
+            return window.Misc.urlFull( Route.route('usuario.ocupacion.index') );
         },
         idAttribute: 'codigo_ocupacion_persona',
         defaults: {

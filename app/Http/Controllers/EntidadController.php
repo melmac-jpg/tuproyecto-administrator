@@ -9,7 +9,7 @@ use App\Http\Controllers\Controller;
 
 use DB, Log, TuProyecto;
 
-use App\Models\Core\Entidad;
+use App\Models\Core\Entidad, App\Models\Core\Estado;
 
 class EntidadController extends Controller
 {
@@ -18,7 +18,9 @@ class EntidadController extends Controller
      */
     public function __construct()
     {
-		//
+		$this->middleware('ability:admin|super-admin,view,entidad');
+        $this->middleware('ability:admin|super-admin,create,entidad', ['only' => ['create', 'store']]);
+        $this->middleware('ability:admin|super-admin,edit,entidad', ['only' => ['edit', 'update']]);
     }
 
     /**
@@ -31,7 +33,9 @@ class EntidadController extends Controller
 		if($request->ajax()) {
 			return Entidad::getEntities();
 		}
-		abort(404);
+
+		$states = Estado::getStates([], [Estado::getState('active'), Estado::getState('inactive')], $filter = null);
+		return view('project.index', compact('states'));
     }
 
     /**

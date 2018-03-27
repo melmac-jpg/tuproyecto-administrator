@@ -1,5 +1,5 @@
 /**
-* Class OccupationCreateEditView extends of Backbone View
+* Class ProjectStageCreateEditView extends of Backbone View
 * @author TuProyecto || Desarrollador : @dortegon
 * @link http://TuProyecto.com
 */
@@ -9,10 +9,10 @@ app || (app = {});
 
 (function ($, window, document, undefined) {
 
-    app.OccupationCreateEditView = Backbone.View.extend({
-        el: '#occupation-content',
+    app.ProjectStageCreateEditView = Backbone.View.extend({
+        el: '#stage-content',
         events: {
-            'submit #form-occupation': 'addProfession'
+            'submit #form-project-stage': 'addProjectStage'
         },
         parameters: {
             //
@@ -45,7 +45,7 @@ app || (app = {});
         */
         render: function() {
             // Reference to elements
-            this.$formCreate = this.$('#form-occupation');
+            this.$formCreate = this.$('#form-project-stage');
         },
 
         /**
@@ -56,9 +56,9 @@ app || (app = {});
         },
 
         /**
-        * Add new occupation
+        * Add new project stage
         */
-        addProfession: function (e) {
+        addProjectStage: function (e) {
             e.preventDefault();
 
             var data = window.Misc.formToJson( e.target );
@@ -105,7 +105,7 @@ app || (app = {});
                     window.Misc.showAlertBox(this.configAlert);
 
                     if(resp.redirect){
-                        window.Misc.redirect( app.AppRouter.navigate( Route.route('ocupacion.edit',{ocupacion: this.model.get('codigo_ocupacion_persona')}) ));
+                        window.Misc.redirect( app.AppRouter.navigate( Route.route('entidad.etapa.edit',{etapa: this.model.get('codigo_etapa_proyecto')}) ));
                     }
                 }else {
                     window.Misc.showAlertBox(this.configAlert);
