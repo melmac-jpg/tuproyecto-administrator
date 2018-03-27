@@ -52,7 +52,7 @@
 								<th class="column-title">Nick Name</th>
                                 <th class="column-title">Correo</th>
 								<th class="column-title">Fecha de Nacimiento</th>
-                                <th class="column-title">Ciudad</th>
+                                <th class="column-title">Municipio</th>
                                 <th class="column-title">Fecha de Aceptación de Términos</th>
                             </tr>
                             </thead>
