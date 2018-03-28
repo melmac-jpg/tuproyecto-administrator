@@ -7,10 +7,6 @@ use Illuminate\Http\Request;
 use App\Http\Requests;
 use App\Http\Controllers\Controller;
 
-use Datatables, Log, DB;
-
-use App\Models\Core\SectorEconomico, App\Models\Core\Estado;
-
 class SectorEconomicoController extends Controller
 {
     /**

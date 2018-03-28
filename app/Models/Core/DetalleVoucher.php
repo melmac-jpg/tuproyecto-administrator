@@ -28,10 +28,18 @@ class DetalleVoucher extends Model
 
 		// get data user
 		$query->leftJoin('seguridad.usuario', 'detalle_voucher.codigo_usuario', '=', 'usuario.codigo_usuario');
+		$query->join('core.usuario_institucion', function($join){
+			$join->on('usuario.codigo_usuario', '=', 'usuario_institucion.codigo_usuario')
+				->where('usuario_institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
+		});
 		$query->leftJoin('core.persona','usuario.codigo_usuario','=','persona.codigo_usuario');
 
 		// get data enterprise
 		$query->leftJoin('seguridad.usuario as enterprise', 'registro_convocatoria.codigo_usuario', '=', 'enterprise.codigo_usuario');
+		$query->join('core.usuario_institucion as enterprise_institution', function($join){
+			$join->on('enterprise.codigo_usuario', '=', 'enterprise_institution.codigo_usuario')
+				->where('enterprise_institution.codigo_institucion', '=', session('institution')->codigo_institucion);
+		});
 		$query->leftJoin('core.persona as business','enterprise.codigo_usuario','=','business.codigo_usuario');
 
 		$query->join('core.estado', 'detalle_voucher.codigo_estado', '=', 'estado.codigo_estado');
