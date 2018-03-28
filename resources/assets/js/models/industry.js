@@ -14,9 +14,10 @@ app || (app = {});
         urlRoot: function () {
             return window.Misc.urlFull( Route.route('entidad.industria.index') );
         },
-        idAttribute: 'codigo_sector_economico',
+        idAttribute: 'codigo_categoria_proyecto',
         defaults: {
-            'nombre_sector_economico': ''
+            'nombre_categoria_proyecto': '',
+            'descripcion_categoria_proyecto': ''
         },
 
         /**

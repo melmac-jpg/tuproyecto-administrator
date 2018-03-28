@@ -39,7 +39,7 @@ class OcupacionPersona extends Model
 	public static function getOccupation($occupation)
 	{
 		$query = OcupacionPersona::query();
-		$query->select('codigo_ocupacion_persona', 'nombre_ocupacion_persona');
+		$query->select('codigo_ocupacion_persona', 'nombre_ocupacion_persona', 'codigo_estado');
 		$query->where('codigo_ocupacion_persona', '=', $occupation);
 		return $query->first();
 	}
@@ -47,10 +47,14 @@ class OcupacionPersona extends Model
 	public static function getOccupations()
 	{
 		$query = OcupacionPersona::query();
-		$query->select('codigo_ocupacion_persona', 'nombre_ocupacion_persona');
+		$query->select('codigo_ocupacion_persona', 'nombre_ocupacion_persona', 'codigo_estado');
 
 		if(Input::has('nombre_ocupacion_persona')) {
 			$query->whereRaw("nombre_ocupacion_persona ilike '%".Input::get('nombre_ocupacion_persona')."%'");
+		}
+
+		if(Input::has('codigo_estado')){
+			$query->where('codigo_estado', '=', Input::get('codigo_estado'));
 		}
 
 		$query->orderby('nombre_ocupacion_persona','asc');

@@ -1142,7 +1142,7 @@ app || (app = {});
         */
         getIndustryEdit: function(industry){
             this.industryModel = new app.IndustryModel();
-            this.industryModel.set( {'codigo_sector_economico': industry}, {'silent':true} );
+            this.industryModel.set( {'codigo_categoria_proyecto': industry}, {'silent':true} );
 
             // Render list industry
             this.industryCreateEditView = new app.IndustryCreateEditView({

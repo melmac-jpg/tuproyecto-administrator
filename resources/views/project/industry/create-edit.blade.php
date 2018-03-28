@@ -20,7 +20,13 @@
 						<div class="row">
 							<div class="col-md-4 col-md-offset-4 col-sm-6 col-sm-offset-3 col-xs-12">
 								<label>Nombre <span class="required">*</span></label>
-								<input type="text" name="nombre_sector_economico" id="nombre_sector_economico" class="form-control" value="{{ isset($industry) ? $industry->nombre_sector_economico : '' }}" required>
+								<input type="text" name="nombre_categoria_proyecto" id="nombre_categoria_proyecto" class="form-control" value="{{ isset($industry) ? $industry->nombre_categoria_proyecto : '' }}" required>
+							</div>
+						</div>
+						<div class="row">
+							<div class="col-md-4 col-md-offset-4 col-sm-6 col-sm-offset-3 col-xs-12">
+								<label>Descripción</label>
+								<textarea type="text" name="descripcion_categoria_proyecto" id="descripcion_categoria_proyecto" class="form-control" data-parsley-maxlength="200" value="{{ isset($industry) ? $industry->descripcion_categoria_proyecto : '' }}">{{ isset($industry) ? $industry->descripcion_categoria_proyecto : '' }}</textarea>
 							</div>
 						</div>
 						<br>

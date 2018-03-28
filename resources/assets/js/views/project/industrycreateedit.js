@@ -105,7 +105,7 @@ app || (app = {});
                     window.Misc.showAlertBox(this.configAlert);
 
                     if(resp.redirect){
-                        window.Misc.redirect( app.AppRouter.navigate( Route.route('entidad.industria.edit',{industria: this.model.get('codigo_sector_economico')}) ));
+                        window.Misc.redirect( app.AppRouter.navigate( Route.route('entidad.industria.edit',{industria: this.model.get('codigo_categoria_proyecto')}) ));
                     }
                 }else {
                     window.Misc.showAlertBox(this.configAlert);

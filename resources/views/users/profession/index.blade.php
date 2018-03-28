@@ -15,7 +15,7 @@
 					<div class="well">
 						{!! Form::open(array('route' => null, 'id' => 'form-profession-filter', 'class' =>'')) !!}
 						<div class="row">
-							<div class="col-md-3 col-md-offset-3 col-sm-12 col-xs-12 form-group">
+							<div class="col-md-3 col-md-offset-3 col-sm-6 col-sm-offset-3 col-xs-12 form-group">
 								<label>Nombre</label>
 								<input type="text" name="nombnre_profesion_persona" id="nombnre_profesion_persona" class="form-control">
 							</div>

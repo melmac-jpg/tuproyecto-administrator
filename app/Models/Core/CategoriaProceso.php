@@ -59,6 +59,8 @@ class CategoriaProceso extends Model
 
 		if(Input::has('codigo_estado')){
 			$query->where('categoria_proceso_insti.codigo_estado', '=', Input::get('codigo_estado'));
+		}else{
+			$query->where('categoria_proceso_insti.codigo_estado', '=', Estado::getState('active'));
 		}
 
 		$query->orderby('nombre_categoria_proceso', 'asc');

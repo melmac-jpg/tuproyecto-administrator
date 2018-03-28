@@ -9,20 +9,10 @@ use App\Http\Controllers\Controller;
 
 use Datatables, Log, DB;
 
-use App\Models\Core\SectorEconomico;
+use App\Models\Core\SectorEconomico, App\Models\Core\Estado;
 
 class SectorEconomicoController extends Controller
 {
-	/**
-     * Instantiate a new Controller instance.
-     */
-    public function __construct()
-    {
-        $this->middleware('ability:admin|super-admin,view,entidad/industria');
-        $this->middleware('ability:admin|super-admin,create,entidad/industria', ['only' => ['create', 'store']]);
-        $this->middleware('ability:admin|super-admin,edit,entidad/industria', ['only' => ['edit', 'update']]);
-    }
-
     /**
      * Display a listing of the resource.
      *
@@ -30,11 +20,7 @@ class SectorEconomicoController extends Controller
      */
     public function index(Request $request)
     {
-		if($request->ajax()){
-			return Datatables::of( SectorEconomico::getIndustries() )->make(true);
-		}
-
-        return view('project.industry.index');
+		//
     }
 
     /**
@@ -44,7 +30,7 @@ class SectorEconomicoController extends Controller
      */
     public function create()
     {
-        return view('project.industry.create-edit');
+        //
     }
 
     /**
@@ -55,28 +41,7 @@ class SectorEconomicoController extends Controller
      */
     public function store(Request $request)
     {
-		if($request->ajax()){
-			$data = $request->all();
-			$industry = new SectorEconomico();
-			if($industry->isValid($data)){
-				DB::beginTransaction();
-				try {
-					$industry->nombre_sector_economico = $request->nombre_sector_economico;
-					$industry->save();
-
-					// Commit Transaction
-					DB::commit();
-					return response()->json(['success' => true, 'message' => 'La industria ha sido creada correctamente!!', 'codigo_sector_economico' => $industry->codigo_sector_economico, 'redirect' => true]);
-
-				}catch(\Exception $e){
-					DB::rollback();
-					Log::error(sprintf('%s:%s', 'SectorEconomicoController:store', $e->getMessage()));
-					return response()->json(['success' => false, 'errors' => trans('app.exception')]);
-				}
-			}
-			return response()->json(['success' => false, 'errors' => $industry->errors]);
-		}
-		abort(404);
+		//
     }
 
     /**
@@ -98,16 +63,7 @@ class SectorEconomicoController extends Controller
      */
     public function edit($id)
     {
-		if(!is_numeric($id)){
-			abort(404);
-		}
-
-		$industry = SectorEconomico::getIndustry($id);
-		if(!$industry instanceof SectorEconomico){
-			abort(404);
-		}
-
-		return view('project.industry.create-edit', compact('industry'));
+		//
     }
 
     /**
@@ -119,33 +75,7 @@ class SectorEconomicoController extends Controller
      */
     public function update(Request $request, $id)
     {
-		if($request->ajax()){
-			$data = $request->all();
-			$industry = SectorEconomico::getIndustry($id);
-			if(!$industry instanceof SectorEconomico){
-				throw new \Exception("Industria no encontrada {$id}");
-			}
-
-			if($industry->isValid($data)){
-				DB::beginTransaction();
-				try {
-
-					$industry->nombre_sector_economico = $request->nombre_sector_economico;
-					$industry->save();
-
-					// Commit Transaction
-					DB::commit();
-					return response()->json(['success' => true, 'message' => 'La industria ha sido editada correctamente!!', 'codigo_sector_economico' => $industry->codigo_sector_economico]);
-
-				}catch(\Exception $e){
-					DB::rollback();
-					Log::error(sprintf('%s:%s', 'SectorEconomicoController:update', $e->getMessage()));
-					return response()->json(['success' => false, 'errors' => trans('app.exception')]);
-				}
-			}
-			return response()->json(['success' => false, 'errors' => $industry->errors]);
-		}
-		abort(404);
+		//
     }
 
     /**

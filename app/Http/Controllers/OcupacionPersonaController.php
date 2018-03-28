@@ -9,7 +9,7 @@ use App\Http\Controllers\Controller;
 
 use Datatables, Log, DB;
 
-use App\Models\Core\OcupacionPersona;
+use App\Models\Core\OcupacionPersona, App\Models\Core\Estado;
 
 class OcupacionPersonaController extends Controller
 {
@@ -34,7 +34,8 @@ class OcupacionPersonaController extends Controller
 			return Datatables::of( OcupacionPersona::getOccupations() )->make(true);
 		}
 
-        return view('users.occupation.index');
+		$states = Estado::getStates([], [Estado::getState('active'), Estado::getState('inactive')], $filter = null);
+        return view('users.occupation.index', compact('states'));
     }
 
     /**
@@ -62,6 +63,7 @@ class OcupacionPersonaController extends Controller
 				DB::beginTransaction();
 				try {
 					$occupation->nombre_ocupacion_persona = $request->nombre_ocupacion_persona;
+					$occupation->codigo_estado = Estado::getState('active');
 					$occupation->save();
 
 					// Commit Transaction
@@ -126,23 +128,29 @@ class OcupacionPersonaController extends Controller
 				throw new \Exception("Ocupación no encontrada {$id}");
 			}
 
-			if($occupation->isValid($data)){
-				DB::beginTransaction();
-				try {
-					$occupation->nombre_ocupacion_persona = $request->nombre_ocupacion_persona;
-					$occupation->save();
+			DB::beginTransaction();
+			try {
+				$codigo_estado = $request->has('change_state') ? $occupation->codigo_estado == Estado::getState('active') ? Estado::getState('inactive') : Estado::getState('active') : $occupation->codigo_estado;
 
-					// Commit Transaction
-					DB::commit();
-					return response()->json(['success' => true, 'message' => 'La ocupación ha sido editada correctamente!!', 'codigo_ocupacion_persona' => $occupation->codigo_ocupacion_persona]);
-
-				}catch(\Exception $e){
-					DB::rollback();
-					Log::error(sprintf('%s:%s', 'OcupacionPersonaController:update', $e->getMessage()));
-					return response()->json(['success' => false, 'errors' => trans('app.exception')]);
+				if(!$request->has('change_state')){
+					if($occupation->isValid($data)){
+						$occupation->nombre_ocupacion_persona = $request->nombre_ocupacion_persona;
+					}else{
+						return response()->json(['success' => false, 'errors' => $occupation->errors]);
+					}
+				}else{
+					$occupation->codigo_estado = $codigo_estado;
 				}
-			}else{
-				return response()->json(['success' => false, 'errors' => $occupation->errors]);
+				$occupation->save();
+
+				// Commit Transaction
+				DB::commit();
+				return response()->json(['success' => true, 'message' => 'La ocupación ha sido editada correctamente!!', 'codigo_ocupacion_persona' => $occupation->codigo_ocupacion_persona, 'codigo_estado' => $codigo_estado]);
+
+			}catch(\Exception $e){
+				DB::rollback();
+				Log::error(sprintf('%s:%s', 'OcupacionPersonaController:update', $e->getMessage()));
+				return response()->json(['success' => false, 'errors' => trans('app.exception')]);
 			}
 		}
 		abort(404);
