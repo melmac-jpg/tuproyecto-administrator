@@ -2,10 +2,12 @@
 
 namespace App\Models\Seguridad;
 
+use Illuminate\Database\Eloquent\Model;
+
 use DB;
+
 use App\Models\Seguridad\Modulo;
 
-use Illuminate\Database\Eloquent\Model;
 
 class PermisoModulo extends Model
 {

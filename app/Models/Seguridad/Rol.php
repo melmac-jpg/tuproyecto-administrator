@@ -67,7 +67,7 @@ class Rol extends EntrustRole
 	public static function getRoles()
 	{
 		$query = Rol::query();
-		$query->select('id', 'title', 'description', 'rol_institucion.codigo_estado');
+		$query->select('id', 'title', 'description', DB::raw( "(CASE WHEN rol.tipo_rol = ".self::getTypeRole('administrator')." THEN 'Administrador' ELSE 'Plataforma' END) as type"), 'rol_institucion.codigo_estado');
 		$query->join('seguridad.rol_institucion', function($join){
 			$join->on('rol.id', '=', 'rol_institucion.role_id')
 				->where('rol_institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
@@ -80,11 +80,9 @@ class Rol extends EntrustRole
 		if(Input::has('codigo_estado')){
 			$query->where("rol_institucion.codigo_estado", Input::get('codigo_estado'));
 		}
+
 		$query->where('rol.id', '<>', self::getRol('superadmin'));
-		$query->where('tipo_rol', self::getTypeRole('administrator'));
-
 		$query->orderby('title', 'asc');
-
 		return $query->get();
 	}
 
