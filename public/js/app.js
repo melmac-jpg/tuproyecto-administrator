@@ -24195,10 +24195,13 @@ app || (app = {});
             this.$multipleSelectAdministrator = this.$('#multiple-select-administrator');
             this.$multipleSelectPlatform = this.$('#multiple-select-platform');
 
-            if(this.$('li[role="permissions_administrator"]').hasClass('active')){
+            if(this.$('li[role="permissions_administrator"]').length) {
                 // Collection permissons administrator
                 this.modulePermissionsAdministratorList.fetch( {data: {role: this.model.get('id'), type: window._tp.getTypeModule['administrator']}, reset: true} );
+            }
 
+            console.log(this.$('li[role="permissions_platform"]').length);
+            if(this.$('li[role="permissions_platform"]').length) {
                 // Collection permissions platform
                 this.modulePermissionsPlatformList.fetch( {data: {role: this.model.get('id'), type: window._tp.getTypeModule['platform']}, reset: true} );
             }
@@ -24388,8 +24391,9 @@ app || (app = {});
                     },
                 },
                 columns: [
-                    { data: 'title',        name: 'title'       },
-                    { data: 'description',  name: 'description' },
+                    { data: 'title', name: 'title' },
+                    { data: 'type', name: 'type' },
+                    { data: 'description', name: 'description' },
                 ],
                 order: [
                     [ 0, 'asc' ]
@@ -24402,7 +24406,7 @@ app || (app = {});
                         }
                     },
                     {
-                        targets: 2,
+                        targets: 3,
                         width: '10%',
                         orderable: false,
                         className: 'text-center',

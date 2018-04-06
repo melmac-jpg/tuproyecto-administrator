@@ -29,6 +29,19 @@
 							<textarea type="text" name="description" id="description" class="form-control" data-parsley-maxlength="200" value="{{ isset($role) ? $role->description : '' }}" required>{{ isset($role) ? $role->description : '' }}</textarea>
 						</div>
 					</div>
+
+					@if(!isset($role))
+						<div class="row">
+							<div class="col-md-4 col-md-offset-4 col-sm-6 col-sm-offset-3 col-xs-12">
+								<label>Tipo <span class="required">*</span></label>
+								<select type="text" name="tipo_rol" id="tipo_rol" class="form-control" required>
+									<option value="">Seleccione</option>
+									<option value="platform">Plataforma</option>
+									<option value="administrator">Administrador</option>
+								</select>
+							</div>
+						</div>
+					@endif
 					<br>
 					<div class="row">
 						<div class="col-md-2 col-md-offset-5 col-sm-4 col-sm-offset-4 col-xs-12">
@@ -39,72 +52,75 @@
 				</div>
 				<div class="" role="tabpanel" data-example-id="togglable-tabs">
 					@if(isset($role))
-                  	<ul id="myTab" class="nav nav-tabs bar_tabs" role="tablist">
-						@if(!$admin)
-						<li role="permissions_administrator" @if(!$admin) class="active" @endif><a href="#tab_permissions_administrator" role="tab" id="permissions-administrator-tab" data-toggle="tab" aria-expanded="false">Permisos administrador</a>
-						</li>
-						<li role="permissions_platform"><a href="#tab_permissions_platform" role="tab" id="permissions-platform-tab" data-toggle="tab" aria-expanded="false">Permisos plataforma</a>
-						</li>
-						@endif
-                        <li role="users" @if($admin) class="active" @endif><a href="#tab_users" id="home-tab" role="tab" data-toggle="tab" aria-expanded="true">Usuarios</a>
-                        </li>
-                  	</ul>
-                    <div id="myTabContent" class="tab-content">
-						<div role="tabpanel" class="tab-pane fade @if(!$admin) active in @endif" id="tab_permissions_administrator" aria-labelledby="permissions-administrator-tab">
-							<!-- start user roles administrator -->
-							<div id="multiple-select-administrator">
+	                  	<ul id="myTab" class="nav nav-tabs bar_tabs" role="tablist">
+							@if(!$admin)
+								@if(in_array($role->tipo_rol, [App\Models\Seguridad\Rol::getTypeRole('administrator')]))
+									<li role="permissions_administrator" @if(!$admin) class="active" @endif><a href="#tab_permissions_administrator" role="tab" id="permissions-administrator-tab" data-toggle="tab" aria-expanded="false">Permisos administrador</a>
+									</li>
+								@endif
+								<li role="permissions_platform" @if(in_array($role->tipo_rol, [App\Models\Seguridad\Rol::getTypeRole('platform')])) class="active" @endif><a href="#tab_permissions_platform" role="tab" id="permissions-platform-tab" data-toggle="tab" aria-expanded="false">Permisos plataforma</a>
+								</li>
+							@endif
+	                        <li role="users" @if($admin) class="active" @endif><a href="#tab_users" id="home-tab" role="tab" data-toggle="tab" aria-expanded="true">Usuarios</a>
+	                        </li>
+	                  	</ul>
 
-							</div>
-							<!-- end user roles administrator -->
-						</div>
-						<div role="tabpanel" class="tab-pane fade" id="tab_permissions_platform" aria-labelledby="permissions-platform-tab">
-							<!-- start user roles platform -->
-							<div id="multiple-select-platform">
+	                    <div id="myTabContent" class="tab-content">
+							<div role="tabpanel" class="tab-pane fade @if(!$admin && in_array($role->tipo_rol, [App\Models\Seguridad\Rol::getTypeRole('administrator')])) active in @endif" id="tab_permissions_administrator" aria-labelledby="permissions-administrator-tab">
+								<!-- start user roles administrator -->
+								<div id="multiple-select-administrator">
 
-							</div>
-							<!-- end user roles platform -->
-						</div>
-                        <div role="tabpanel" class="tab-pane fade @if($admin) active in @endif" id="tab_users" aria-labelledby="home-tab">
-							<div id="wrapper-render-users">
-								<div class="row">
-									<div class="col-lg-8 col-lg-offset-2 col-md-12 col-sm-12 col-xs-12">
-										<!-- start usersrol -->
-										<ul class="inline-list-grid">
-											<li>
-												<div class="wrap-result-count">
-													{{-- Render browse result count template --}}
-												</div>
-											</li>
-											<li>
-												<div class="wrap-pagination">
-													{{-- Render Pagination--}}
-												</div>
-											</li>
-										</ul>
-										<div id="article-list">
-											@include('public.noresults', ['message' => 'No hay resultados.'])
-											<ul id="list-content-article" class="list-unstyled msg_list browse-list-usersrol">
-												{{-- Render usersrol list --}}
-											</ul>
-						                </div>
-										<ul class="inline-list-grid">
-											<li>
-												<div class="wrap-result-count">
-													{{-- Render browse result count template --}}
-												</div>
-											</li>
-											<li>
-												<div class="wrap-pagination">
-													{{-- Render Pagination--}}
-												</div>
-											</li>
-										</ul>
-										<!-- end usersrol -->
-									</div>
 								</div>
-                        	</div>
-                        </div>
-                  	</div>
+								<!-- end user roles administrator -->
+							</div>
+							<div role="tabpanel" class="tab-pane fade @if(in_array($role->tipo_rol, [App\Models\Seguridad\Rol::getTypeRole('platform')])) active in @endif"" id="tab_permissions_platform" aria-labelledby="permissions-platform-tab">
+								<!-- start user roles platform -->
+								<div id="multiple-select-platform">
+
+								</div>
+								<!-- end user roles platform -->
+							</div>
+	                        <div role="tabpanel" class="tab-pane fade @if($admin) active in @endif" id="tab_users" aria-labelledby="home-tab">
+								<div id="wrapper-render-users">
+									<div class="row">
+										<div class="col-lg-8 col-lg-offset-2 col-md-12 col-sm-12 col-xs-12">
+											<!-- start usersrol -->
+											<ul class="inline-list-grid">
+												<li>
+													<div class="wrap-result-count">
+														{{-- Render browse result count template --}}
+													</div>
+												</li>
+												<li>
+													<div class="wrap-pagination">
+														{{-- Render Pagination--}}
+													</div>
+												</li>
+											</ul>
+											<div id="article-list">
+												@include('public.noresults', ['message' => 'No hay resultados.'])
+												<ul id="list-content-article" class="list-unstyled msg_list browse-list-usersrol">
+													{{-- Render usersrol list --}}
+												</ul>
+							                </div>
+											<ul class="inline-list-grid">
+												<li>
+													<div class="wrap-result-count">
+														{{-- Render browse result count template --}}
+													</div>
+												</li>
+												<li>
+													<div class="wrap-pagination">
+														{{-- Render Pagination--}}
+													</div>
+												</li>
+											</ul>
+											<!-- end usersrol -->
+										</div>
+									</div>
+	                        	</div>
+	                        </div>
+	                  	</div>
 					@endif
                 </div>
 			</div>

@@ -112,6 +112,6 @@ class Asesoria extends Model
 
 	public function attachedAdvice()
 	{
-		return $this->belongsToMany('App\Models\Core\Adjunto', 'core.adjunto_asesoria', 'codigo_asesoria', 'codigo_adjunto');
+		return $this->belongsToMany('App\Models\Core\Adjunto', 'core.adjunto_asesoria', 'codigo_asesoria', 'codigo_adjunto')->where('codigo_estado', '=', Estado::getState('active'));
 	}
 }

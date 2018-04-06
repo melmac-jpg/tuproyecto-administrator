@@ -60,10 +60,13 @@ app || (app = {});
             this.$multipleSelectAdministrator = this.$('#multiple-select-administrator');
             this.$multipleSelectPlatform = this.$('#multiple-select-platform');
 
-            if(this.$('li[role="permissions_administrator"]').hasClass('active')){
+            if(this.$('li[role="permissions_administrator"]').length) {
                 // Collection permissons administrator
                 this.modulePermissionsAdministratorList.fetch( {data: {role: this.model.get('id'), type: window._tp.getTypeModule['administrator']}, reset: true} );
+            }
 
+            console.log(this.$('li[role="permissions_platform"]').length);
+            if(this.$('li[role="permissions_platform"]').length) {
                 // Collection permissions platform
                 this.modulePermissionsPlatformList.fetch( {data: {role: this.model.get('id'), type: window._tp.getTypeModule['platform']}, reset: true} );
             }

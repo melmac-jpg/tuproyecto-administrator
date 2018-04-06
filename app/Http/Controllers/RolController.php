@@ -9,7 +9,7 @@ use Datatables, Log, DB;
 use App\Http\Requests;
 use App\Http\Controllers\Controller;
 
-use App\Models\Seguridad\Rol, App\Models\Seguridad\RolInstitucion, App\Models\Core\Estado;
+use App\Models\Seguridad\Rol, App\Models\Seguridad\Permiso, App\Models\Seguridad\RolInstitucion, App\Models\Core\Estado;
 
 class RolController extends Controller
 {
@@ -25,7 +25,6 @@ class RolController extends Controller
         }
 
 		$states = Estado::getStates([], [Estado::getState('active'), Estado::getState('inactive')], $filter = null);
-
         return view('roles.index', compact('states'));
     }
 
@@ -49,17 +48,26 @@ class RolController extends Controller
     {
         if($request->ajax()){
 			$data = $request->all();
-
 			$role = new Rol();
 			if($role->isValid($data)){
 				DB::beginTransaction();
 				try {
+                    if(!$request->has('tipo_rol')) {
+                        throw new \Exception("Tipo rol no identificado.");
+                    }
+
 					$role->title = $request->title;
 					$role->description = $request->description;
 					$role->codigo_estado = Estado::getState('active');
 					$role->name = slugtp($request->title, $role->getTable(), 'name');
-					$role->tipo_rol = Rol::getTypeRole('administrator');
+					$role->tipo_rol = Rol::getTypeRole($request->tipo_rol);
 					$role->save();
+
+                    switch ($role->tipo_rol) {
+                        case Rol::getTypeRole('administrator'):
+                            $role->attachPermission(Permiso::getPermission('login-admin'));
+                        break;
+                    }
 
 					$institutionRole = new RolInstitucion();
 					$institutionRole->role_id = $role->id;

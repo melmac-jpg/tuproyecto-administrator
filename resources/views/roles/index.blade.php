@@ -15,7 +15,7 @@
 					<div class="well">
 						{!! Form::open(array('route' => null, 'id' => 'form-role-filter', 'class' =>'')) !!}
 						<div class="row">
-							<div class="col-md-3 col-md-offset-3 col-sm-12 col-xs-12 form-group">
+							<div class="col-md-3 col-lg-offset-3 col-sm-12 col-xs-12 form-group">
 								<label>Nombre</label>
 								<input type="text" name="title" id="title" class="form-control">
 							</div>
@@ -42,6 +42,7 @@
                             <thead>
                             <tr class="headings">
                                 <th class="column-title">Nombre</th>
+								<th class="column-title">Tipo</th>
 								<th class="column-title">Descripción</th>
                                 <th class="column-title text-center">Acción</th>
                             </tr>
