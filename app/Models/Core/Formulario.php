@@ -26,7 +26,7 @@ class Formulario extends Model
      *
      * @var array
      */
-	protected $fillable = ['nombre_encuesta', 'label_boton_finalizar_encuesta', 'codigo_tipo_encuesta', 'codigo_orientacion_encuesta', 'codigo_privacidad_contenido', 'tipo_paginacion_encuesta', 'color_encuesta', 'color_fondo_encuesta', 'descripcion_encuesta', 'imagen_encuesta', 'respuesta_encuesta'];
+	protected $fillable = ['nombre_encuesta', 'label_boton_finalizar_encuesta', 'codigo_tipo_encuesta', 'codigo_orientacion_encuesta', 'codigo_privacidad_contenido', 'color_encuesta', 'color_fondo_encuesta', 'descripcion_encuesta', 'imagen_encuesta', 'respuesta_encuesta'];
 
 	/**
 	* Valid create content.
@@ -38,7 +38,6 @@ class Formulario extends Model
 			'codigo_tipo_encuesta'			=> 'required',
 			'codigo_orientacion_encuesta'	=> 'required',
 			'codigo_privacidad_contenido' 	=> 'required',
-			// 'tipo_paginacion_encuesta' 		=> 'required',
 			'descripcion_encuesta'			=> 'required',
 			'respuesta_encuesta'			=> 'required'
 		];
@@ -69,7 +68,7 @@ class Formulario extends Model
 	public static function getFormsAlls()
 	{
 		$query = Formulario::query();
-		$query->select('encuesta.codigo_encuesta', 'nombre_encuesta', 'descripcion_encuesta', 'encuesta_institucion.codigo_estado');
+		$query->select('encuesta.codigo_encuesta', 'nombre_encuesta', 'descripcion_encuesta', 'encuesta_institucion.codigo_estado', 'codigo_version_encuesta');
 		$query->join('core.encuesta_institucion', function ($join){
 			$join->on('encuesta.codigo_encuesta', '=', 'encuesta_institucion.codigo_encuesta')
 				->where('encuesta_institucion.codigo_institucion', '=', session('institution')->codigo_institucion);

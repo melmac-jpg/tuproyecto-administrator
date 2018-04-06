@@ -63,7 +63,11 @@
 				<div class="" role="tabpanel" data-example-id="togglable-tabs">
 					@if(isset($channel))
 					<ul id="myTab" class="nav nav-tabs bar_tabs" role="tablist">
-                        <li role="users" class="active"><a href="#tab_users" id="home-tab" role="tab" data-toggle="tab" aria-expanded="true">Usuarios</a>
+                        <li role="users" class="active">
+							<a href="#tab_users" id="home-tab" role="tab" data-toggle="tab" aria-expanded="true">Usuarios</a>
+                        </li>
+                        <li role="professions">
+							<a href="#tab_professions" id="profession-tab" role="tab" data-toggle="tab" aria-expanded="true">Profesiones</a>
                         </li>
                   	</ul>
 					<div id="myTabContent" class="tab-content">
@@ -136,6 +140,77 @@
 								</div>
                         	</div>
                         </div>
+						<div role="tabpanel" class="tab-pane fade" id="tab_professions" aria-labelledby="profession-tab">
+							<div class="x_content">
+								<div id="channel-profession-filter-content" class="well">
+									{!! Form::open(array('route' => null,'id' => 'channel-profession-filter', 'class' =>'form-horizontal')) !!}
+									<div class="row">
+										<div class="col-lg-4 col-lg-offset-4 col-sm-6 col-sm-offset-3 col-xs-12">
+											<label>Nombre</label>
+											<input type="text" name="nombnre_profesion_persona" id="nombnre_profesion_persona" class="form-control">
+										</div>
+									</div>
+									<br>
+									<div class="text-center">
+										<button type="button" class="btn btn-primary btn-search"> Buscar</button>
+										<button type="button" class="btn btn-default clean-filters"> Limpiar</button>
+										<button type="button" class="btn btn-success btn-add-profession"> Agregar</button>
+									</div>
+									{!! Form::close() !!}
+								</div>
+							</div>
+							<div class="row">
+								<div class="col-lg-8 col-lg-offset-2 col-md-12 col-sm-12 col-xs-12">
+									<div id="search-professions-toggle">
+										{{-- Render id=search-professions-toggle-tpl --}}
+									</div>
+								</div>
+							</div>
+							<div class="row">
+								<div class="col-lg-8 col-lg-offset-2 col-md-12 col-sm-12 col-xs-12">
+									<!-- start professionschannel -->
+									<ul class="inline-list-grid">
+										<li>
+											<div class="wrap-result-count-professions">
+												{{-- Render browse result count template --}}
+											</div>
+										</li>
+										<li>
+											<div class="wrap-pagination-professions">
+												{{-- Render Pagination--}}
+											</div>
+										</li>
+									</ul>
+									<div id="wrapper-assignment-profession" class="table-responsive">
+										<table id="profession-list-search-table" class="table table-striped table-bordered" data-page-length="15">
+											<thead>
+											<tr class="headings">
+												<th class="column-title">Nombre</th>
+												<th class="column-title text-center">Acciones</th>
+											</tr>
+											</thead>
+											<tbody >
+											<!-- Render view id="list-assignment-profession-tpl" -->
+											</tbody>
+										</table>
+										@include('public.noresults', ['message' => 'No hay resultados.'])
+									</div>
+									<ul class="inline-list-grid">
+										<li>
+											<div class="wrap-result-count-professions">
+												{{-- Render browse result count template --}}
+											</div>
+										</li>
+										<li>
+											<div class="wrap-pagination-professions">
+												{{-- Render Pagination--}}
+											</div>
+										</li>
+									</ul>
+									<!-- end professionschannel -->
+								</div>
+							</div>
+                        </div>
 					</div>
 					@endif
 				</div>
@@ -145,30 +220,47 @@
 
 	<script type="text/template" id="user-role-list-tpl">
 		<% if(typeof(codigo_usuario) !== "undefined"){ %>
-		<a href="<%= window.Misc.urlFull( Route.route('usuario.show', {usuario: codigo_usuario }) ) %>" class="hover-list">
-		  	<span class="image">
-				<img src="<%= imagen_usuario %>" onerror="imageDefault(this, '{{ config('tuproyecto.avatar_image') }}')" alt="img" />
-		  	</span>
-		  	<span>
-				<span>
-					<strong class="text-capitalize"><%- user_name.toLowerCase() %></strong>
-				</span>
-				<span class="time tp_hide-information">
-					<i class="fa fa-map-marker"></i> <%- nombre_ciudad %>
-				</span>
-				<span>
-					<button title="Eliminar usuario" class="btn btn-primary btn-xs danger tp_danger-button">
-						<i class="glyphicon glyphicon-trash"></i>
-					</button>
-				</span>
-		  	</span>
-		  	<span class="message">
-				<i class="fa fa-at"></i> <%- correo_electronico %><br>
-				<div class="tp_hide-information">
-					<i class="fa fa-user"></i> <%- nickname_usuario %>
-		  		</div>
-		  	</span>
-		</a>
+			<div class="row">
+				<div class="col-md-10 col-sm-10 col-xs-9">
+					<div class="tp_content-list">
+						<a href="<%= window.Misc.urlFull( Route.route('usuario.show', {usuario: codigo_usuario }) ) %>" class="hover-list">
+						  	<span class="image">
+								<img src="<%= imagen_usuario %>" onerror="imageDefault(this, '{{ config('tuproyecto.avatar_image') }}')" alt="img" />
+						  	</span>
+						  	<span>
+								<span>
+									<strong class="text-capitalize"><%- user_name.toLowerCase() %></strong>
+								</span>
+								<span class="message">
+									<i class="fa fa-at"></i> <%- correo_electronico %><br>
+									<div class="tp_hide-information">
+										<i class="fa fa-user"></i> <%- nickname_usuario %>
+									</div>
+								</span>
+							</span>
+						</a>
+					</div>
+				</div>
+				<div class="col-md-2 col-sm-2 col-xs-3">
+					<div class="tp_button-group pull-right text-right">
+						<div class="btn-group tp_btn-group">
+							<button type="button" class="btn btn-default dropdown-toggle" title="Opciones" data-toggle="dropdown" aria-expanded="false">
+								<i class="fa fa-ellipsis-v"></i>
+							</button>
+							<ul class="dropdown-menu dropdown-menu-right" role="menu">
+								<li>
+									<a href="#" title="Eliminar usuario" class="danger"><i class="fa fa-trash"></i> Eliminar</a>
+								</li>
+							</ul>
+						</div>
+						<% if(!_.isNull(nombre_ciudad)){ %>
+							<div class="time tp_hide-information">
+								<i class="fa fa-map-marker"></i> <%- nombre_ciudad %>
+							</div>
+						<% } %>
+					</div>
+				</div>
+			</div>
 		<% } %>
 	</script>
 
@@ -178,11 +270,16 @@
 		<input type="text" name="nombre_categoria_canal" id="nombre_categoria_canal" class="form-control" required>
 	</script>
 
+	{{-- Template section option channel --}}
+	<script type="text/template" id="confirm-channel-profession-tpl">
+		<p>¿Estás seguro de <strong><%- action %></strong> el profesión <strong><%- profession_name %></strong> de este canal?</p>
+	</script>
+
 	{{-- Template search users toggle --}}
 	<script type="text/template" id="search-users-toggle-tpl">
 		<div class="x_content">
 			<div id="users-search-toggle" class="well">
-				{!! Form::open(array('route' => null, 'id' => 'form-user-channel', 'class' =>'form-horizontal', 'data-parsley-validate'=>'')) !!}
+				{!! Form::open(array('route' => null, 'id' => 'form-user-channel', 'class' => 'form-horizontal', 'data-parsley-validate' =>'')) !!}
 				<div class="row">
 					<div class="col-md-4 col-sm-4 col-xs-12 form-group has-feedback">
 						<div class="control-group">
@@ -206,6 +303,47 @@
 				{!! Form::close() !!}
 			</div>
 		</div>
+	</script>
+
+	{{-- Template search professions toggle --}}
+	<script type="text/template" id="search-professions-toggle-tpl">
+		<div class="x_content">
+			<div id="professions-search-toggle" class="well">
+				{!! Form::open(array('route' => null, 'id' => 'form-profession-channel', 'class' =>'form-horizontal', 'data-parsley-validate'=>'')) !!}
+				<div class="row">
+					<div class="row">
+						<div class="col-md-4 col-md-offset-4 col-sm-11 col-xs-9">
+							<label>Profesión</label>
+							<select name="codigo_recurso" id="codigo_recurso" class="form-control choice-select-autocomplete" data-ajax--url="<%- window.Misc.urlFull(Route.route('usuario.profesion.index')) %>" data-param="list" data-placeholder="Seleccione..." placeholder="Seleccione..." style="width: 100%">
+							</select>
+						</div>
+						<div class="col-md-1 col-sm-1 col-xs-2 tp_align-btn">
+							<button type="submit" class="btn btn-default btn-sm" data-field="" title="Agregar profesión"><i class="fa fa-plus blue"></i></button>
+						</div>
+					</div>
+				</div>
+				{!! Form::close() !!}
+			</div>
+		</div>
+	</script>
+
+	{{-- template list profession assignment to channel --}}
+	<script type="text/template" id="list-assignment-profession-tpl">
+		<td>
+			<%- nombnre_profesion_persona %>
+		</td>
+		<td class="text-center">
+			<div class="btn-group tp_btn-group">
+				<button type="button" class="btn btn-default dropdown-toggle" title="Opciones" data-toggle="dropdown" aria-expanded="false">
+					<i class="fa fa-ellipsis-v"></i>
+				</button>
+				<ul class="dropdown-menu dropdown-menu-right" role="menu">
+					<li>
+						<a href="#" title="Eliminar usuario" data-action="eliminar" data-id="<%- codigo_vinculo_canal %>" data-name="<%- nombnre_profesion_persona %>" data-state="<%- codigo_estado %>" class="danger"><i class="fa fa-trash"></i> Eliminar</a>
+					</li>
+				</ul>
+			</div>
+		</td>
 	</script>
 
 	{{-- Template section option channel users --}}

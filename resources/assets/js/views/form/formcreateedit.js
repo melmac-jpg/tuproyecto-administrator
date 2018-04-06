@@ -11,7 +11,6 @@ app || (app = {});
 
     app.FormCreateEditView = Backbone.View.extend({
         el: '#form-content',
-        templateResultCount: _.template( ($('#browse-result-count-tpl').html() || '') ),
         events: {
             'submit #form-survey': 'addSurvey',
             'click .round-button': 'onModal',
@@ -57,6 +56,9 @@ app || (app = {});
             // Intance new model
             this.formVersionModel = new app.FormVersionModel();
 
+            //Instance new collection
+            this.formQuestionsList = new app.FormQuestionsList();
+
             // Events Listener
             this.listenTo( this.model, 'request', this.loadSpinner );
             this.listenTo( this.model, 'sync', this.responseServer );
@@ -75,10 +77,6 @@ app || (app = {});
             this.$formCreate = this.$('#form-survey');
             this.$formQuestions = this.$('#form-questions');
             this.$wrapperImgToCrop = this.$('#wrap-article-uploader-tocrop');
-
-            //Instance new collection
-            this.formQuestionsList = new app.FormQuestionsList();
-
         },
 
         /**
@@ -118,55 +116,69 @@ app || (app = {});
         */
         referenceViews: function (versions) {
             var formVersionsContent = this.$el.find('#form-versions-content'),
-                paginationType = this.$el.find('#pagination-type');
+                paginationType = this.$el.find('#pagination-type'),
                 formVersionsTpl = _.template( ( $('#form-versions-tpl').html() ) ),
-                formPaginationTypeTpl = _.template( ( $('#form-pagination-type-tpl').html() ) ),
+                formPaginationTypeTpl = _.template( ( $('#form-questions-edit-tpl').html() ) ),
                 attributes = {};
+                codigo_encuesta = this.model.get('codigo_encuesta');
 
-                if(!_.isUndefined(versions.cid)){
-                    this.collection.set(versions, {merge:true, add:true, remove:false});
-                }
-                attributes.versions = this.collection.toJSON();
+            if(!_.isUndefined(versions.cid)){
+                this.collection.set(versions, {merge:true, add:true, remove:false});
+            }
+            attributes.versions = this.collection.toJSON();
 
             formVersionsContent.html( formVersionsTpl( attributes ) );
             paginationType.html( formPaginationTypeTpl() );
 
+            var data = {
+                version: $('#codigo_version_encuesta').find('option:selected').val(),
+                codigo_encuesta: codigo_encuesta,
+            };
+
             // Init val pagination type
             this.onPaginationType( this.$('#tipo_paginacion_encuesta').val() );
 
-            var codigo_version_encuesta = formVersionsContent.find('#codigo_version_encuesta').val();
-
-
-            var view = new app.FormQuestionsListView({
-				// model: courseModel,
-                collection: this.formQuestionsList,
-				parameters: {
-					dataFilter: {
-                        formulario: this.model.get('codigo_encuesta'),
-                        version: codigo_version_encuesta
-                    }
-				}
-			});
-
-            view.trigger('getdata', {formulario: this.model.get('codigo_encuesta'), version: codigo_version_encuesta});
-
-            // ReactDOM.render(React.createElement(ProjectEditor, {
-            //     content: this.model,
-            //     formCreate: this.$formQuestions,
-            //     nameField: "texto_opcional_pregunta",
-            //     column: "col-md-12",
-            //     previewHide: true,
-            // }, null), document.getElementById('form-questions-project-editor'));
+            this.onRenderListEdit( data );
         },
 
         onChangeFormVersion: function (e) {
             e.preventDefault();
 
-            var formVersionsContent = this.$el.find('#form-versions-content'),
-                optionFormVersion = $(e.target).find('option:selected').val(),
-                codigo_version_encuesta = formVersionsContent.find('#codigo_version_encuesta').val();
+            var optionFormVersion = $(e.target).find('option:selected').val(),
+                codigo_encuesta = this.model.get('codigo_encuesta'),
+                data = {
+                    codigo_encuesta: codigo_encuesta,
+                    version: optionFormVersion
+                };
 
-            this.formQuestionsList.fetch( {data: {formulario: this.model.get('codigo_encuesta'), version: codigo_version_encuesta}, reset: true} );
+            this.onRenderListEdit( data );
+        },
+
+        onRenderListEdit: function (data) {
+            var view = '';
+
+            if( data.version == this.model.get('codigo_version_encuesta') ){
+                view = new app.FormQuestionsListEditView({
+                    collection: this.formQuestionsList,
+                    parameters: {
+                        dataFilter: {
+                            formulario: data.codigo_encuesta,
+                            version: data.version
+                        }
+                    }
+                });
+            }else{
+                view = new app.FormQuestionsListView({
+                    collection: this.formQuestionsList,
+                    parameters: {
+                        dataFilter: {
+                            formulario: data.codigo_encuesta,
+                            version: data.version
+                        }
+                    }
+                });
+            }
+            view.trigger('getdata', {formulario: data.codigo_encuesta, version: data.version});
 
         },
 

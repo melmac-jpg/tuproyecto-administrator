@@ -61,4 +61,18 @@ class ProfesionPersona extends Model
 
 		return $query->get();
 	}
+
+	public static function getProfessionsList()
+	{
+		$query = ProfesionPersona::query();
+		$query->select('codigo_profesion_persona as id', 'nombnre_profesion_persona as text');
+
+		if(Input::has('q')) {
+			$query->whereRaw("nombnre_profesion_persona ilike '%".Input::get('q')."%'");
+		}
+
+		$query->orderby('nombnre_profesion_persona', 'asc');
+
+		return $query->limit(50)->get();
+	}
 }

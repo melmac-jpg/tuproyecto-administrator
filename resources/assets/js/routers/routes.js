@@ -62,6 +62,7 @@ app || (app = {});
             'formulario(/)' : 'getFormMain',
             'formulario/create': 'getFormCreate',
             'formulario/:formulario/edit': 'getFormEdit',
+            'formulario/:formulario': 'getForm',
             'notificacion/output(/)' : 'getNotificationOutput',
             'evento(/)' : 'getEventMain',
             'evento/create': 'getEventCreate',
@@ -378,7 +379,6 @@ app || (app = {});
             this.programDetailView = new app.ProgramDetailView({ model: this.programModel, parameters: parameters });
             this.programModel.fetch();
         },
-
 
         /**
         * get all articles
@@ -928,6 +928,8 @@ app || (app = {});
                 collection: this.formVersionsList
             });
 
+            this.formModel.fetch();
+
             // Collection form versions
             this.formVersionsList.fetch( {data: {formulario: form}, reset: true} );
 
@@ -938,6 +940,28 @@ app || (app = {});
                 formCreate: this.formCreateEditView.$formCreate,
                 nameField: "respuesta_encuesta"
             }, null), document.getElementById('form-project-editor'));
+        },
+
+        /**
+        * show view in DetailForm
+        * @param String show
+        */
+        getForm: function (survey) {
+            this.formModel = new app.FormModel();
+            this.formModel.idAttribute = 'codigo_encuesta';
+            this.formModel.set( {'codigo_encuesta': survey}, {'silent':true} );
+
+            if ( this.formDetailView instanceof Backbone.View ){
+                this.formDetailView.stopListening();
+                this.formDetailView.undelegateEvents();
+            }
+
+            this.formDetailView = new app.FormDetailView( {
+                model: this.formModel
+            });
+            // Render list anwers
+            // this.formDetailView.render();
+            this.formModel.fetch();
         },
 
         /**

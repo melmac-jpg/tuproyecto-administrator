@@ -6,9 +6,5 @@
 			{{-- form dinamic content  --}}
 			@yield('form.content')
 		</section>
-
-		<script type="text/template" id="confirm-form-tpl">
-			<p>¿Estas seguro que deseas realizar esta acción en este formulario?</p>
-		</script>
 	</section>
 @stop

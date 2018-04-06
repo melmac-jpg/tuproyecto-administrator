@@ -12,7 +12,8 @@ app || (app = {});
     app.FormListView = Backbone.View.extend({
 
         el: '#form-content',
-        templateConfirm: _.template( ($('#confirm-role-tpl').html() || '') ),
+        templateConfirm: _.template( ($('#confirm-form-tpl').html() || '') ),
+        templateButtonsAction: _.template( ($('#buttons-action-tpl').html() || '') ),
         events: {
             'click .btn-search': 'search',
             'click .btn-clear': 'clear',
@@ -40,11 +41,10 @@ app || (app = {});
         render: function() {
 
             // Initialize attributes
+            this.$formFilters   = this.$('#form-filter');
+            this.$searchState   = this.$('#codigo_estado');
+            this.$searchNombre  = this.$('#nombre_encuesta');
             this.$formListSearchTable   = this.$('#form-list-search-table');
-            this.$searchNombre          = this.$('#nombre_encuesta');
-            this.$searchNombre          = this.$('#nombre_encuesta');
-            this.$searchState           = this.$('#codigo_estado');
-            this.$formFilters           = this.$('#form-filter');
 
             // overwrite model id attribute
             this.referenceViews();
@@ -67,7 +67,6 @@ app || (app = {});
                     url: window.Misc.urlFull( Route.route('formulario.index') ),
                     data: function( data ) {
                         data.nombre_encuesta   = _this.$searchNombre.val();
-                        data.nombre_encuesta   = _this.$searchNombre.val();
                         data.codigo_estado  = _this.$searchState.val();
                     },
                 },
@@ -84,27 +83,19 @@ app || (app = {});
                         render: function ( data, type, full, row ) {
                             var ucFirst = full.nombre_encuesta.charAt(0).toUpperCase() + full.nombre_encuesta.slice(1);
 
-                            return '<a href="' + window.Misc.urlFull(Route.route('formulario.edit', {form: full.codigo_encuesta}) ) + '" title="Ver formulario" style="color:#3FC1A5">'+full.nombre_encuesta+'</a>';
+                            return '<a href="' + window.Misc.urlFull(Route.route('formulario.show', {formulario: full.codigo_encuesta}) ) + '" title="Ver formulario" style="color:#3FC1A5">'+full.nombre_encuesta+'</a>';
                         }
                     },
                     {
                         targets: 2,
                         width: '10%',
                         orderable: false,
+                        className: 'text-center',
                         render: function ( data, type, full, row ) {
-                            return '<a href="'+ window.Misc.urlFull(Route.route('formulario.edit', {formulario: full.codigo_encuesta}) ) +'" title="Editar formulario" class="btn btn-default btn-xs primary"><i class="glyphicon glyphicon-pencil blue"></i></a>'+
-                                '<a title="Inactivar formulario" data-id="'+ full.codigo_encuesta +'" class="btn btn-default btn-xs success"><i class="glyphicon glyphicon-ok green"></i></a>';
+                            return _this.templateButtonsAction( {full: full} )
                         }
                     }
-                ],
-                fnRowCallback: function( row, data ) {
-                    if ( data.codigo_estado == window._tp.getState['inactive'] ) {
-                        $(row).find('.green').attr( "class", "glyphicon glyphicon-remove red" );
-                        $(row).find('.success').attr( "title", "Activar formulario" );
-                    }if(data.codigo_estado == window._tp.getState['active']){
-                        $(row).find('.red').attr( "class", "glyphicon glyphicon-ok green" );
-                    }
-                }
+                ]
             });
         },
 
@@ -112,7 +103,7 @@ app || (app = {});
         * Load spinner on the request
         */
         loadSpinner: function () {
-             window.Misc.setSpinner( this.$gridSearchTable );
+            window.Misc.setSpinner( this.$gridSearchTable );
         },
 
         search: function(e) {
@@ -132,10 +123,12 @@ app || (app = {});
         // Modal confirm
         onModalConfirm: function (e) {
             e.preventDefault();
-            this.roleModel = new app.RoleModel();
-            this.listenToOnce( this.roleModel, 'request', this.loadSpinner );
+            this.formModel = new app.FormModel();
+            this.listenToOnce( this.formModel, 'request', this.loadSpinner );
 
             var _this = this,
+                action = $(e.currentTarget).attr('data-action'),
+                form_name = $(e.currentTarget).attr('data-name'),
                 data = {
                     'id': $(e.currentTarget).data('id'),
                     'change_state': true
@@ -148,10 +141,13 @@ app || (app = {});
 
             this.acceptConfirm = new app.ConfirmWindow({
                 parameters: {
-                    template: this.templateConfirm,
+                    template: this.templateConfirm({
+                        action : action,
+                        form_name: form_name
+                    }),
                     titleConfirm: "Confirmación",
                     onConfirm: function () {
-                        _this.roleModel.save(data, {wait: true, patch: true,
+                        _this.formModel.save(data, {wait: true, patch: true,
                             success: function (model, resp) {
                                 // complete proccess
                                 window.Misc.removeSpinner({

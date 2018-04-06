@@ -31,6 +31,9 @@ class ProfesionPersonaController extends Controller
     public function index(Request $request)
     {
 		if($request->ajax()){
+			if( $request->has('data') && $request->data == 'list' ){
+				return response()->json( ProfesionPersona::getProfessionsList() );
+			}
 			return Datatables::of( ProfesionPersona::getProfessions() )->make(true);
 		}
 

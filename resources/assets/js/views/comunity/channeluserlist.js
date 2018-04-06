@@ -195,9 +195,9 @@ app || (app = {});
         // Slide compenent search user
         onUserSearchToggle: function (e) {
             e.preventDefault();
+
             // Render template in mode hide
             this.$usersSearch.html( this.templateUsersSearch() ).hide();
-
             this.$usersSearch.slideToggle('slow');
         },
 
@@ -209,9 +209,9 @@ app || (app = {});
             var _this = this,
                 data = window.Misc.formToJson( e.target );
 
-            window.Misc.setSpinner( this.$el );
+            data.channel = this.parameters.channel;
 
-            _.extend(data, this.parameters.dataFilter);
+            window.Misc.setSpinner( this.$el );
 
             this.collection.create(data, {wait: true, reset: true,
                 success: function(model, resp, opts){

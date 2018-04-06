@@ -4,23 +4,15 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 
-use TuProyecto, Auth;
-
 use App\Http\Requests;
 use App\Http\Controllers\Controller;
 
-use App\Models\Core\RespuestaEncuesta, App\Models\Core\Encuesta, App\Models\Core\Estado, App\Models\Seguridad\Usuario, App\Models\Core\PreguntaEncuesta;
+use Log, DB;
 
-class EncuestaController extends Controller
+use App\Models\Core\UsuarioEncuesta;
+
+class UsuarioEncuestaController extends Controller
 {
-	/**
-     * Instantiate a new Controller instance.
-     */
-    public function __construct()
-    {
-		//
-	}
-
     /**
      * Display a listing of the resource.
      *
@@ -29,10 +21,7 @@ class EncuestaController extends Controller
     public function index(Request $request)
     {
         if($request->ajax()){
-			if($request->has('id')){
-				return response()->json( Encuesta::select('codigo_encuesta as id', 'nombre_encuesta as text')->where('codigo_encuesta', $request->id)->get());
-			}
-			return response()->json( Encuesta::getSurveys() );
+			return UsuarioEncuesta::getUsersSurvey($request->survey);
 		}
     }
 
@@ -63,7 +52,7 @@ class EncuestaController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function show(Request $request, $id)
+    public function show($id)
     {
         //
     }

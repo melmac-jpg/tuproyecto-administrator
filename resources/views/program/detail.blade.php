@@ -33,16 +33,16 @@
 			            </div>
 			            <div class="col-md-9 col-sm-9 col-xs-12">
 			                <h3><strong><%- nombre_convocatoria %></strong></h3>
-			                    <ul class="list-unstyled user_data">
-									<li>
-										<i class="fa fa-users"></i> Total inscritos <strong> <%- contador_inscritos %></strong>
-									</li>
-									<li class="m-top-xs">
-										<i class="fa fa-external-link user-profile-icon"></i>
-										<a class="target-link" href='<%- window.Misc.urlPlatform("convocatoria/"+url_convocatoria) %>' target="_blank"><%- nombre_convocatoria %></a>
-									</li>
-			                 	</ul>
-			            	</div>
+		                    <ul class="list-unstyled user_data">
+								<li>
+									<i class="fa fa-users"></i> Total inscritos <strong> <%- contador_inscritos %></strong>
+								</li>
+								<li class="m-top-xs">
+									<i class="fa fa-external-link user-profile-icon"></i>
+									<a class="target-link" href='<%- window.Misc.urlPlatform("convocatoria/"+url_convocatoria) %>' target="_blank"><%- nombre_convocatoria %></a>
+								</li>
+		                 	</ul>
+		            	</div>
 				        <br/>
 		                <div class="col-md-12 col-sm-12 col-xs-12">
 		                    <div class="" role="tabpanel" data-example-id="togglable-tabs">
@@ -160,10 +160,10 @@
 
                     <input type="hidden" name="program" id="program" value="<%-codigo_convocatoria %>">
                     <div class="col-md-7 col-md-offset-5">
-                  		<button type="button" class="btn btn-primary btn-search btn-sm">Buscar</button>
-						<button type="button" class="btn btn-default btn-clear btn-sm">Limpiar</button>
+                  		<button type="button" class="btn btn-primary btn-search">Buscar</button>
+						<button type="button" class="btn btn-default btn-clear">Limpiar</button>
 						@if( Auth::user()->ability('admin,super-admin', 'export', ['module'  => '/convocatoria']) )
-                			<button type="button" class="btn btn-success data-export btn-sm">Exportar</button>
+                			<button type="button" class="btn btn-success data-export">Exportar</button>
 		            	@endif
 		            </div>
 			    {!! Form::close() !!}
@@ -233,10 +233,10 @@
                     </div>
                     <input type="hidden" name="program" id="program" value="<%-codigo_convocatoria %>">
                     <div class="col-md-7 col-md-offset-5">
-                      		<button type="button" class="btn btn-default btn-search btn-sm"> Buscar</button>
-							<button type="button" class="btn btn-default btn-clear btn-sm"> Limpiar</button>
+                      		<button type="button" class="btn btn-default btn-search"> Buscar</button>
+							<button type="button" class="btn btn-default btn-clear"> Limpiar</button>
 						@if( Auth::user()->ability('admin,super-admin', 'export', ['module'  => '/convocatoria']) )
-	                		<button type="button" class="btn btn-success data-export btn-sm"> Exportar</button>
+	                		<button type="button" class="btn btn-success data-export"> Exportar</button>
 		           		@endif
 		            </div>
 			    {!! Form::close() !!}
@@ -298,10 +298,10 @@
 				    </div>
                     <input type="hidden" name="program" id="program" value="<%-codigo_convocatoria %>">
                     <div class="col-md-7 col-md-offset-5">
-                      		<button type="button" class="btn btn-default btn-search btn-sm"> Buscar</button>
-							<button type="button" class="btn btn-default btn-clear btn-sm"> Limpiar</button>
+                      		<button type="button" class="btn btn-default btn-search"> Buscar</button>
+							<button type="button" class="btn btn-default btn-clear"> Limpiar</button>
 						@if( Auth::user()->ability('admin,super-admin', 'export', ['module'  => '/convocatoria']) )
-	                		<button type="button" class="btn btn-success data-export btn-sm"> Exportar</button>
+	                		<button type="button" class="btn btn-success data-export"> Exportar</button>
 		           		@endif
 		            </div>
 			    {!! Form::close() !!}

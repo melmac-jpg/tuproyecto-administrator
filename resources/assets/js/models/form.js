@@ -24,7 +24,6 @@ app || (app = {});
             'color_fondo_encuesta': '',
             'color_encuesta': '',
             'respuesta_encuesta': '',
-            'cancelar_encuesta': '',
             'tipo_paginacion_encuesta': '',
             'codigo_version_encuesta': '',
             'paginacion_encuesta': ''

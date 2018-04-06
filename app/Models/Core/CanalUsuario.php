@@ -58,13 +58,13 @@ class CanalUsuario extends Model
    		return $response;
 	}
 
-	public static function getUserchannel($user, $institution)
+	public static function getUserchannel($cahnnel, $user, $institution)
 	{
 		$query = CanalUsuario::query();
 		$query->join('core.usuario_institucion', 'canal_usuario.codigo_usuario_institucion', '=', 'usuario_institucion.codigo_usuario_institucion');
 		$query->where('usuario_institucion.codigo_usuario_institucion', '=', $institution);
 		$query->where('usuario_institucion.codigo_usuario', '=', $user);
-		$query->where('canal_usuario.codigo_canal', '=', Input::get('channel'));
+		$query->where('canal_usuario.codigo_canal', '=', $cahnnel);
 		return $query->first();
 	}
 }

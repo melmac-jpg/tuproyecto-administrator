@@ -19,14 +19,13 @@
 						<li role="form-questions" class="active"><a href="#tab_form-questions" role="tab" id="form-questions-tab" data-toggle="tab" aria-expanded="false">General</a>
 						</li>
 						@if(isset($form))
-						<li role="form_versions_platform"><a href="#tab_form_versions_platform" role="tab" id="form_versions-platform-tab" data-toggle="tab" aria-expanded="false">Versiones</a>
+						<li role="form_versions_platform" class="active"><a href="#tab_form_versions_platform" role="tab" id="form_versions-platform-tab" data-toggle="tab" aria-expanded="false">Versiones</a>
 						</li>
 						@endif
 	              	</ul>
 	                <div id="myTabContent" class="tab-content">
-						<div role="tabpanel" class="tab-pane fade active in" id="tab_form-questions" aria-labelledby="form-questions-tab">
+						<div role="tabpanel" class="tab-pane fade" id="tab_form-questions" aria-labelledby="form-questions-tab">
 							<!-- start general form -->
-
 							<div class="well">
 								{!! Form::open(array('route' => null, 'id' => 'form-survey', 'class' =>'form-horizontal', 'data-parsley-validate'=>'')) !!}
 								<div class="row">
@@ -158,7 +157,7 @@
 							</div>
 							<!-- end general form -->
 						</div>
-						<div role="tabpanel" class="tab-pane fade" id="tab_form_versions_platform" aria-labelledby="form_versions-platform-tab">
+						<div role="tabpanel" class="tab-pane fade  active in" id="tab_form_versions_platform" aria-labelledby="form_versions-platform-tab">
 							<div class="row">
 								<div class="col-md-4 col-md-offset-4 col-sm-4 col-sm-offset-4 col-xs-12">
 									<div id="form-versions-content">
@@ -170,6 +169,7 @@
 								<div class="row">
 									<div class="col-md-12">
 										<div id="pagination-type">
+
 										</div>
 									</div>
 								</div>
@@ -188,7 +188,7 @@
 			<select type="text" name="codigo_version_encuesta" id="codigo_version_encuesta" class="form-control" required>
 				<option value="">Seleccione...</option>
 				<% _.each(versions, function (option) { %>
-				<option value="<%- option.codigo_version_encuesta %>" @if(isset($form)) <%- {{ $form->codigo_version_encuesta }} == option.codigo_version_encuesta ? 'selected' : '' %> @else '' @endif ><%- option.comentario_version_encuesta %></option>
+					<option value="<%- option.codigo_version_encuesta %>" @if(isset($form)) <%- {{ $form->codigo_version_encuesta }} == option.codigo_version_encuesta ? 'selected' : '' %> @else '' @endif ><%- option.comentario_version_encuesta %></option>
 				<% }) %>
 			</select>
 		</div>
@@ -209,10 +209,10 @@
 		<input type="text" name="comentario_version_encuesta" id="comentario_version_encuesta" class="form-control" value="" required>
 	</script>
 
-	{{-- Template section pagination type --}}
-	<script type="text/template" id="form-pagination-type-tpl">
+	{{-- Template section edit questions form --}}
+	<script type="text/template" id="form-questions-edit-tpl">
 		{!! Form::open(array('route' => null, 'id' => 'form-questions', 'class' =>'form-horizontal', 'data-parsley-validate'=>'')) !!}
-		<div class="row">
+		{{--<div class="row">
 			<div class="col-md-3 col-sm-6 col-xs-12">
 				<label>Tipo paginación <span class="required">*</span></label>
 				<select type="text" name="tipo_paginacion_encuesta" id="tipo_paginacion_encuesta" class="form-control" required>
@@ -229,7 +229,7 @@
 				</div>
 			</div>
 		</div>
-		<br>
+		<br>--}}
 		<div class="x_panel">
 			<div class="row">
 				<div class="col-md-10 col-md-offset-1 col-sm-10 col-sm-offset-1 col-xs-12">
@@ -249,9 +249,9 @@
 						</ul>
 						<div id="article-list">
 							@include('public.noresults', ['message' => 'No hay resultados.'])
-							<ul id="tp_list-content-article" class="list-unstyled msg_list browse-list-course">
-								{{-- Render course list --}}
-							</ul>
+							<div id="content-asked-questions" class="content-panels">
+								{{-- render question item --}}
+							</div>
 		                </div>
 						<ul class="inline-list-grid">
 							<li>
@@ -268,7 +268,7 @@
 						<!-- end courses -->
 					</div>
 				</div>
-				<div class="col-md-10 col-md-offset-1 col-sm-10 col-sm-offset-1 col-xs-12 text-center">
+				<!-- <div class="col-md-10 col-md-offset-1 col-sm-10 col-sm-offset-1 col-xs-12 text-center">
 					<div class="section-questions">
 						<div class="" role="tabpanel" data-example-id="togglable-tabs">
 			              	<ul id="myTab" class="nav nav-tabs bar_tabs" role="tablist">
@@ -287,17 +287,13 @@
 										<div class="col-md-10 col-md-offset-1 col-sm-10 col-sm-offset-1 col-xs-10 col-xs-offset-1">
 											<label class="pull-left">Descripción</label>
 											<input type="text" name="texto_opcional_pregunta" id="texto_opcional_pregunta" class="form-control" value="" required>
-											<!-- <section id="form-questions-project-editor">
-												{{-- Render component pulse-editor --}}
-												<input type="hidden" name="texto_opcional_pregunta" value="" required>
-											</section> -->
 										</div>
 									</div>
 								</div>
 							</div>
 						</div>
 					</div>
-				</div>
+				</div> -->
 				<div class="col-md-10 col-md-offset-1 col-sm-10 col-sm-offset-1 col-xs-12 text-center">
 					<div class="add-questions">
 						<!-- Split button -->
@@ -350,7 +346,55 @@
 		{!! Form::close() !!}
 	</script>
 
-	<script type="text/template" id="course-list-tpl">
+	{{-- Template section pagination type --}}
+	<script type="text/template" id="form-pagination-type-tpl">
+		<div class="x_panel">
+			<div class="row">
+				<div class="col-md-10 col-md-offset-1 col-sm-10 col-sm-offset-1 col-xs-12">
+					<div class="content-questions-form">
+						<!-- start courses -->
+						<ul class="inline-list-grid">
+							<li>
+								<div class="wrap-result-count">
+									{{-- Render browse result count template --}}
+								</div>
+							</li>
+							<li>
+								<div class="wrap-pagination">
+									{{-- Render Pagination--}}
+								</div>
+							</li>
+						</ul>
+						<div id="article-list">
+							@include('public.noresults', ['message' => 'No hay resultados.'])
+							<ul id="tp_list-content-article" class="list-unstyled msg_list browse-list-course">
+								{{-- Render course list --}}
+							</ul>
+		                </div>
+						<ul class="inline-list-grid">
+							<li>
+								<div class="wrap-result-count">
+									{{-- Render browse result count template --}}
+								</div>
+							</li>
+							<li>
+								<div class="wrap-pagination">
+									{{-- Render Pagination--}}
+								</div>
+							</li>
+						</ul>
+						<!-- end courses -->
+					</div>
+				</div>
+			</div>
+		</div>
+	</script>
+
+	<script type="text/template" id="questions-list-tpl">
+		<h3><%- numero_pregunta_encuesta %>. <%- texto_pregunta_encuesta %></h3>
+	</script>
+
+	<script type="text/template" id="questions-list-edit-tpl">
 		<h3><%- numero_pregunta_encuesta %>. <%- texto_pregunta_encuesta %></h3>
 	</script>
 
@@ -545,5 +589,17 @@
 			</li>
 		</ul>
 	</script>
+
+	{{-- =================== type of questions =================== --}}
+	{{-- open question & answer survey --}}
+	@include('form.questions.openquestion')
+	{{-- single question & answer survey --}}
+	@include('form.questions.singlequestion')
+	{{-- multiple question & answer survey --}}
+	@include('form.questions.multiplequestion')
+	{{-- uploader question & answer survey --}}
+	@include('form.questions.uploaderquestion')
+	{{-- Matriz question & answer survey --}}
+	@include('form.questions.matrizquestion')
 
 @stop

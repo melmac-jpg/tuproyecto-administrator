@@ -189,10 +189,6 @@ app || (app = {});
                     { data: 'nombre_estado', name: 'nombre_estado' },
                     { data: 'total_evaluation', name: 'total_evaluation' },
                     { data: 'codigo_registro_fase_usuario', name: 'codigo_registro_fase_usuario' }
-                    // { data: 'codigo_usuario', name: 'codigo_usuario' },
-                    // { data: 'codigo_registro_fase_usuario', name: 'codigo_registro_fase_usuario' },
-                    // { data: 'registro_fase_documentador', name: 'registro_fase_documentador'},
-                    // { data: 'codigo_registro_fase_usuario', name: 'codigo_registro_fase_usuario'}
                 ],
                 order: [
                     [ 0, 'asc' ]

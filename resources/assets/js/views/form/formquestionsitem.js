@@ -11,7 +11,7 @@ app || (app = {});
 
     app.FormQuestionsItemView = Backbone.View.extend({
         tagName: 'li',
-        template: _.template( ($('#course-list-tpl').html() || '') ),
+        template: _.template( ($('#questions-list-tpl').html() || '') ),
         events: {
             //
         },

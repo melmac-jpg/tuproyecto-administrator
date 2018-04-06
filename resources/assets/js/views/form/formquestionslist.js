@@ -42,7 +42,7 @@ app || (app = {});
 			this.$wrapPagination.each(function(index, el) {
 
 				var pagination = new app.Paginator({
-					className: 'right pagination tablet-text-right',
+					className: 'right pagination text-right',
 					collection: _this.collection,
 					parameters: {
 						// 'nameForm': '#form-course-filter',
@@ -63,7 +63,8 @@ app || (app = {});
         },
 
         render: function () {
-            var _this = this;
+
+            // var _this = this;
 
             // set block filter
 			// this.$blockFiltersMenu.each(function(index, el) {

@@ -68,6 +68,7 @@ Route::group(['middleware' => 'auth'], function()
 		});
 		Route::group(['prefix' => 'canal'], function() {
 			Route::resource('usuario', 'CanalUsuarioController', ['only' => ['index', 'store', 'destroy']]);
+			Route::resource('profesion', 'VinculoCanalController', ['only' => ['index', 'store', 'destroy']]);
 		});
 		Route::resource('categoria', 'CategoriaCanalController', ['except' => ['destroy']]);
 		Route::resource('canal', 'CanalController', ['except' => ['destroy']]);
@@ -131,7 +132,6 @@ Route::group(['middleware' => 'auth'], function()
 		Route::resource('asignacion', 'AsignacionJuradoController', ['only' => ['index', 'show']]);
 	});
 	Route::resource('evaluacion', 'EvaluacionEmprendimientoController', ['only' => ['index', 'show']]);
-	Route::resource('encuesta', 'EncuestaController', ['only' => ['index', 'show']]);
 
 	/*
 	| Prefix course
@@ -269,6 +269,7 @@ Route::group(['middleware' => 'auth'], function()
 
 		Route::resource('version', 'VersionFormularioController', ['only' => ['index', 'store']]);
 		Route::resource('pregunta', 'PreguntaFormularioController', ['only' => ['index', 'store']]);
+		Route::resource('respuesta', 'UsuarioEncuestaController', ['only' => ['index']]);
 	});
 	Route::resource('formulario', 'FormularioController', ['except' => ['destroy']]);
 
