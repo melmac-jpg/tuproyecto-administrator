@@ -18,7 +18,7 @@ class EntidadController extends Controller
      */
     public function __construct()
     {
-		$this->middleware('ability:admin|super-admin,view,entidad');
+		$this->middleware('ability:admin|super-admin,view,entidad', ['except' => ['search']]);
         $this->middleware('ability:admin|super-admin,create,entidad', ['only' => ['create', 'store']]);
         $this->middleware('ability:admin|super-admin,edit,entidad', ['only' => ['edit', 'update']]);
     }
@@ -30,10 +30,9 @@ class EntidadController extends Controller
      */
     public function index(Request $request)
     {
-		if($request->ajax()) {
-			return Entidad::getEntities();
-		}
-
+        if($request->ajax()) {
+            return Entidad::getEntities();
+        }
 		$states = Estado::getStates([], [Estado::getState('active'), Estado::getState('inactive')], $filter = null);
 		return view('project.index', compact('states'));
     }
@@ -131,5 +130,13 @@ class EntidadController extends Controller
     public function destroy($id)
     {
         //
+    }
+
+    public function search(Request $request)
+    {
+        if($request->ajax()) {
+            return Entidad::getEntities();
+        }
+        abort(403);
     }
 }
