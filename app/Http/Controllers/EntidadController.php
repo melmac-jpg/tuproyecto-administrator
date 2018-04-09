@@ -18,7 +18,7 @@ class EntidadController extends Controller
      */
     public function __construct()
     {
-		$this->middleware('ability:admin|super-admin,view,entidad', ['except' => ['search']]);
+		$this->middleware('ability:admin|super-admin,view,entidad', ['except' => ['search', 'update']]);
         $this->middleware('ability:admin|super-admin,create,entidad', ['only' => ['create', 'store']]);
         $this->middleware('ability:admin|super-admin,edit,entidad', ['only' => ['edit', 'update']]);
     }
