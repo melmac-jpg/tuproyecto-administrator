@@ -23,24 +23,10 @@ app || (app = {});
         * Constructor Method
         */
         initialize : function(opts) {
-            _.bindAll(this, 'beforeRender', 'render', 'afterRender');
 
             // extends parameters
             if( opts.parameters !== undefined && _.isObject(opts.parameters) )
                 this.parameters = $.extend({}, this.parameters, opts.parameters);
-
-
-            var _this = this;
-            this.render = _.wrap(this.render, function(render) {
-
-                _this.trigger('beforeRender');
-
-                render();
-
-                _this.trigger('afterRender');
-
-                return _this;
-            });
 
             this.configAlert = {
                 'wrapper': '#main-wrap',
@@ -91,20 +77,6 @@ app || (app = {});
             if( typeof window.initComponent.configEllipsis == 'function' ){
                 window.initComponent.configEllipsis();
             }
-        },
-
-        /**
-        * Fires before of run render function
-        */
-        beforeRender: function () {
-            //
-        },
-
-        /**
-        * Fires before of run render function
-        */
-        afterRender: function () {
-            //
         },
 
         /**

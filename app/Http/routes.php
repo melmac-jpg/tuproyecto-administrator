@@ -269,6 +269,7 @@ Route::group(['middleware' => 'auth'], function()
 
 		Route::resource('version', 'VersionFormularioController', ['only' => ['index', 'store']]);
 		Route::resource('pregunta', 'PreguntaFormularioController', ['only' => ['index', 'store']]);
+		Route::resource('grupo', 'GrupoPreguntaEncuestaController', ['only' => ['index', 'store']]);
 		Route::resource('respuesta', 'UsuarioEncuestaController', ['only' => ['index']]);
 	});
 	Route::resource('formulario', 'FormularioController', ['except' => ['destroy']]);

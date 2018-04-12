@@ -13852,4 +13852,34 @@ ul > li {
   .content-questions-form #list-undordered-questions {
     padding-left: 0; }
 
+.add-page-container {
+  margin-top: 38px;
+  margin-bottom: 18px;
+  display: block;
+  line-height: normal;
+  padding: 13px 0;
+  border-top: 1px solid #E7E7E7;
+  border-bottom: 1px solid #E7E7E7; }
+
+.add-item-group {
+  height: auto; }
+  .add-item-group .continer-group {
+    height: 150px; }
+
+.add-actions-container {
+  border: dashed #cfcfcf 1px;
+  padding: 10px;
+  margin: 10px; }
+
+.text-button {
+  font-size: 12px;
+  padding-right: 20px;
+  cursor: pointer; }
+  .text-button#add-group-q, .text-button#add-question-q, .text-button#add-subquestion-q {
+    font-size: 16px;
+    color: #869bd8; }
+  .text-button:hover {
+    color: #337ab7;
+    text-decoration: underline; }
+
 /*# sourceMappingURL=app.css.map */

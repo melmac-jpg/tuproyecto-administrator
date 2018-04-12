@@ -4,11 +4,11 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 
-use Datatables, Log, DB, Auth;
-use App\Models\Core\Formulario, App\Models\Core\Estado, App\Models\Core\TipoFormulario, App\Models\Core\OrientacionFormulario, App\Models\Core\PrivacidadContenido, App\Models\Core\VersionFormulario, App\Models\Core\FormularioInstitucion;
-
 use App\Http\Requests;
 use App\Http\Controllers\Controller;
+
+use Datatables, Log, DB, Auth;
+use App\Models\Core\Formulario, App\Models\Core\Estado, App\Models\Core\TipoFormulario, App\Models\Core\OrientacionFormulario, App\Models\Core\PrivacidadContenido, App\Models\Core\VersionFormulario, App\Models\Core\FormularioInstitucion;
 
 class FormularioController extends Controller
 {

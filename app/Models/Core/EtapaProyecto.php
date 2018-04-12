@@ -41,7 +41,6 @@ class EtapaProyecto extends Model
 		$query = EtapaProyecto::query();
 		$query->select('codigo_etapa_proyecto', 'nombre_etapa_proyecto', 'descripcionetapa_proyecto', 'codigo_estado');
 		$query->where('codigo_etapa_proyecto', '=', $stage);
-        $query->where('codigo_estado', Estado::getState('active'));
         $query->where('codigo_institucion', '=', session('institution')->codigo_institucion);
 		return $query->first();
 	}

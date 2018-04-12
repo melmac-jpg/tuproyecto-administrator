@@ -108,3 +108,43 @@ ul > li {
 		padding-left: 0;
 	}
 }
+
+.add-page-container {
+	margin-top: 38px;
+	margin-bottom: 18px;
+	display: block;
+	line-height: normal;
+	padding: 13px 0;
+	border-top: 1px solid #E7E7E7;
+	border-bottom: 1px solid #E7E7E7;
+}
+
+.add-item-group {
+	height: auto;
+
+	.continer-group{
+		height: 150px;
+	}
+}
+
+.add-actions-container{
+	border: dashed #cfcfcf 1px;
+	padding: 10px;
+  margin: 10px;
+}
+
+.text-button {
+	font-size: 12px;
+	padding-right: 20px;
+	cursor: pointer;
+
+	&#add-group-q, &#add-question-q, &#add-subquestion-q {
+		font-size: 16px;
+		color: #869bd8;
+	}
+
+	&:hover {
+		color: #337ab7;
+		text-decoration: underline;
+	}
+}

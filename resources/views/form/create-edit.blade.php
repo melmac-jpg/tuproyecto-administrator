@@ -15,14 +15,14 @@
 					<div class="clearfix"></div>
 				</div>
 				<div class="" role="tabpanel" data-example-id="togglable-tabs">
-	              	<ul id="myTab" class="nav nav-tabs bar_tabs" role="tablist">
-						<li role="form-questions" class="active"><a href="#tab_form-questions" role="tab" id="form-questions-tab" data-toggle="tab" aria-expanded="false">General</a>
-						</li>
-						@if(isset($form))
-						<li role="form_versions_platform" class="active"><a href="#tab_form_versions_platform" role="tab" id="form_versions-platform-tab" data-toggle="tab" aria-expanded="false">Versiones</a>
-						</li>
-						@endif
-	              	</ul>
+					@if(isset($form))
+		              	<ul id="myTab" class="nav nav-tabs bar_tabs" role="tablist">
+							<li role="form-questions"><a href="#tab_form-questions" role="tab" id="form-questions-tab" data-toggle="tab" aria-expanded="false">General</a>
+							</li>
+							<li role="form_versions_platform" class="active"><a href="#tab_form_versions_platform" role="tab" id="form_versions-platform-tab" data-toggle="tab" aria-expanded="false">Versiones</a>
+							</li>
+		              	</ul>
+					@endif
 	                <div id="myTabContent" class="tab-content">
 						<div role="tabpanel" class="tab-pane fade" id="tab_form-questions" aria-labelledby="form-questions-tab">
 							<!-- start general form -->
@@ -157,7 +157,7 @@
 							</div>
 							<!-- end general form -->
 						</div>
-						<div role="tabpanel" class="tab-pane fade  active in" id="tab_form_versions_platform" aria-labelledby="form_versions-platform-tab">
+						<div role="tabpanel" class="tab-pane fade active in" id="tab_form_versions_platform" aria-labelledby="form_versions-platform-tab">
 							<div class="row">
 								<div class="col-md-4 col-md-offset-4 col-sm-4 col-sm-offset-4 col-xs-12">
 									<div id="form-versions-content">
@@ -165,6 +165,7 @@
 									</div>
 								</div>
 							</div>
+							<br>
 							<div class="x_panel">
 								<div class="row">
 									<div class="col-md-12">
@@ -209,10 +210,26 @@
 		<input type="text" name="comentario_version_encuesta" id="comentario_version_encuesta" class="form-control" value="" required>
 	</script>
 
+	{{-- Template modal add question group --}}
+	<script type="text/template" id="form-modal-group-tpl">
+		<form id="form-modal-group-question">
+			<label>Título <span class="required">*</span></label>
+			<section id="title-question-group">
+				{{-- Render component pulse-editor --}}
+				<input type="hidden" name="nombre_grupo_pregunta_encuesta" required>
+			</section>
+			<label>Descripción</span></label>
+			<section id="description-question-group">
+				{{-- Render component pulse-editor --}}
+				<input type="hidden" name="desc_grupo_pregunta_encuesta">
+			</section>
+		</form>
+	</script>
+
 	{{-- Template section edit questions form --}}
 	<script type="text/template" id="form-questions-edit-tpl">
 		{!! Form::open(array('route' => null, 'id' => 'form-questions', 'class' =>'form-horizontal', 'data-parsley-validate'=>'')) !!}
-		{{--<div class="row">
+		<div class="row">
 			<div class="col-md-3 col-sm-6 col-xs-12">
 				<label>Tipo paginación <span class="required">*</span></label>
 				<select type="text" name="tipo_paginacion_encuesta" id="tipo_paginacion_encuesta" class="form-control" required>
@@ -229,44 +246,47 @@
 				</div>
 			</div>
 		</div>
-		<br>--}}
-		<div class="x_panel">
+		<br>
+		<div class="well">
 			<div class="row">
 				<div class="col-md-10 col-md-offset-1 col-sm-10 col-sm-offset-1 col-xs-12">
-					<div class="content-questions-form">
+					<div id="content-questions">
+						{{-- Render id="add-item-page-tpl" --}}
+					</div>
+					{{--<div class="content-questions-form">
 						<!-- start courses -->
 						<ul class="inline-list-grid">
 							<li>
 								<div class="wrap-result-count">
 									{{-- Render browse result count template --}}
-								</div>
+								{{--</div>
 							</li>
 							<li>
 								<div class="wrap-pagination">
 									{{-- Render Pagination--}}
-								</div>
+								{{--</div>
 							</li>
 						</ul>
 						<div id="article-list">
 							@include('public.noresults', ['message' => 'No hay resultados.'])
 							<div id="content-asked-questions" class="content-panels">
 								{{-- render question item --}}
-							</div>
+							{{--</div>
 		                </div>
 						<ul class="inline-list-grid">
 							<li>
 								<div class="wrap-result-count">
 									{{-- Render browse result count template --}}
-								</div>
+								{{--</div>
 							</li>
 							<li>
 								<div class="wrap-pagination">
 									{{-- Render Pagination--}}
-								</div>
+								{{--</div>
 							</li>
 						</ul>
 						<!-- end courses -->
-					</div>
+					</div>--}}
 				</div>
 				<!-- <div class="col-md-10 col-md-offset-1 col-sm-10 col-sm-offset-1 col-xs-12 text-center">
 					<div class="section-questions">
@@ -294,7 +314,7 @@
 						</div>
 					</div>
 				</div> -->
-				<div class="col-md-10 col-md-offset-1 col-sm-10 col-sm-offset-1 col-xs-12 text-center">
+				{{--<div class="col-md-10 col-md-offset-1 col-sm-10 col-sm-offset-1 col-xs-12 text-center">
 					<div class="add-questions">
 						<!-- Split button -->
 						<div class="btn-group btn-question">
@@ -340,7 +360,7 @@
 						  	</ul>
 						</div>
 					</div>
-				</div>
+				</div>--}}
 			</div>
 		</div>
 		{!! Form::close() !!}
@@ -396,6 +416,61 @@
 
 	<script type="text/template" id="questions-list-edit-tpl">
 		<h3><%- numero_pregunta_encuesta %>. <%- texto_pregunta_encuesta %></h3>
+	</script>
+
+	{{-- Template item page --}}
+	<script type="text/template" id="add-item-page-tpl">
+		<div class="add-page-container text-center">
+			<div class="add-group-container">
+				<div class="btn-group">
+	                <a class="text-button add-page"><i class="fa fa-file-text"></i> Agregar página</a>
+	                <!-- <a class="add-group" ><i class="fa fa-file-text-o"></i> Agregar grupo</a> -->
+	                <a class="text-button add-question" ><i class="fa fa-question-circle"></i> Agregar pregunta</a>
+	                <!-- <a class="btn btn-primary add-subquestion" ><i class="fa fa-question"></i> Agregar subpregunta</a> -->
+	          	</div>
+			</div>
+		</div>
+		<br>
+		<section id="page-<%- page %>" class="page">
+			<header><h3><strong>Página <%- page %></strong></h3></header>
+			<div class="tile-stats add-item-group">
+				<div class="continer-group">
+					{{-- Render id="add-item-group-tpl" --}}
+				</div>
+				<div class="add-actions-container text-center">
+					{{-- Render id="actions-question-tpl" --}}
+				</div>
+			</div>
+		</section>
+		<br>
+	</script>
+
+	{{-- Template item group --}}
+	<script type="text/template" id="add-item-group-tpl">
+		<section id="group-<%- codigo_grupo_pregunta_encuesta %>" class="">
+			<header><h3><strong><%- nombre_grupo_pregunta_encuesta %></strong></h3></header>
+			<div class="tile-stats add-item-question">
+				{{-- Render id="add-item-question-tpl" --}}
+			</div>
+		</section>
+		<br>
+		<div class="actions-question-container text-center">
+			{{-- Render id="actions-question-tpl" --}}
+		</div>
+	</script>
+
+	{{-- Template item question --}}
+	<script type="text/template" id="add-item-question-tpl">
+
+	</script>
+
+	{{-- Template buttons --}}
+	<script type="text/template" id="actions-question-tpl">
+		<div class="btn-group">
+			<a id="add-group-q" class="text-button add-group"><i class="fa fa-copy"></i> Agregar grupo</a>
+			<a id="add-question-q" class="text-button add-question"><i class="fa fa-question-circle"></i> Agregar pregunta</a>
+			<a id="add-subquestion-q" class="text-button add-subquestion"><i class="fa fa-question"></i> Agregar subpregunta</a>
+		</div>
 	</script>
 
 	{{-- Template open option --}}
