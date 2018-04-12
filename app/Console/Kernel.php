@@ -17,6 +17,7 @@ class Kernel extends ConsoleKernel
     protected $commands = [
         // Reports
         Commands\Reports\RegisteredProgram::class,
+        Commands\Reports\MonitoringProgram::class,
 
         // Notifications
         Commands\Notifications\MentorAlerts::class,
