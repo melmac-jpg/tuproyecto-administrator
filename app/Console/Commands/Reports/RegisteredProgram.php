@@ -294,8 +294,8 @@ class RegisteredProgram extends Command
                             $header[] = 'Genero';
                             $header[] = 'Fecha registro';
                             $header[] = 'Proyecto';
-                            $header[] = 'Industria';
-
+                            $header[] = transtp('entities.project.industry', [], $institution->slug_institucion);
+                            
                             $result = RespuestaEncuesta::buildReportHeaders($arQuestions, $header, $matriz);
                             $header = $result->header;
                             $matriz = $result->matriz;

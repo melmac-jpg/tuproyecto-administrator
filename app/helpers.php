@@ -23,6 +23,17 @@ function elixir($file, $buildPath = 'build/')
     throw new InvalidArgumentException("File {$file} not defined in asset manifest.");
 }
 
+function transtp($keyname, $parameters = [], $institution = null, $domain = 'messages', $locale = null)
+{
+	$localKey = sprintf('%s.%s', ($institution ?: session('institution')->slug_institucion), $keyname);
+	$value = trans($localKey, $parameters, $domain, $locale);
+	if($value != $localKey) {
+		return $value;
+	}
+
+	return trans(sprintf('tuproyecto.%s', $keyname), $parameters, $domain, $locale);
+}
+
 function after($string, $inthat)
 {
     if (!is_bool(strpos($inthat, $string)))

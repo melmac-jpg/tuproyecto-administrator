@@ -117,6 +117,8 @@ Route::group(['middleware' => 'auth'], function()
 	*/
 	Route::group(['prefix' => 'entidad'], function()
 	{
+		Route::get('search', ['as' => 'entidad.search', 'uses' => 'EntidadController@search']);
+
 		Route::resource('etapa', 'EtapaProyectoController', ['except' => ['destroy']]);
 		Route::resource('industria', 'CategoriaProyectoController', ['except' => ['destroy']]);
 	});

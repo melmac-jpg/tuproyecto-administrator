@@ -56,7 +56,7 @@
 										</div>
 										<div class="col-md-3 col-sm-6 col-xs-12">
 											<label for="seg_codigo_usuario">Proveedor</label>
-											<select name="seg_codigo_usuario" id="seg_codigo_usuario" class="form-control choice-select-autocomplete" data-ajax--url="<%- window.Misc.urlFull(Route.route('entidad.index'))%>" data-param="<%- window._tp.getRole['seller'] %>" data-placeholder="Selecciona una opción" placeholder="Selecciona una opción" style="width: 100%">
+											<select name="seg_codigo_usuario" id="seg_codigo_usuario" class="form-control choice-select-autocomplete" data-ajax--url="<%- window.Misc.urlFull(Route.route('entidad.search'))%>" data-param="<%- window._tp.getRole['seller'] %>" data-placeholder="Selecciona una opción" placeholder="Selecciona una opción" style="width: 100%">
 											</select>
 										</div>
 								    </div>
@@ -148,7 +148,7 @@
 										</div>
 										<div class="col-md-4 col-sm-4 col-xs-12">
 											<label for="seg_codigo_usuario">Proveedor</label>
-											<select name="seg_codigo_usuario" id="seg_codigo_usuario" class="form-control choice-select-autocomplete" data-ajax--url="<%- window.Misc.urlFull(Route.route('entidad.index'))%>" data-param="<%- window._tp.getRole['seller'] %>" data-placeholder="Selecciona una opción" placeholder="Selecciona una opción" style="width: 100%">
+											<select name="seg_codigo_usuario" id="seg_codigo_usuario" class="form-control choice-select-autocomplete" data-ajax--url="<%- window.Misc.urlFull(Route.route('entidad.search'))%>" data-param="<%- window._tp.getRole['seller'] %>" data-placeholder="Selecciona una opción" placeholder="Selecciona una opción" style="width: 100%">
 											</select>
 										</div>
 								        <div class="col-lg-2 col-md-4 col-sm-4 col-xs-12 form-group">
