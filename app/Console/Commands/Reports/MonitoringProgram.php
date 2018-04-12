@@ -53,7 +53,7 @@ class MonitoringProgram extends Command
             if(!$user instanceof Usuario) {
                 throw new \Exception("Error recuperando usuario {$this->argument('user')}.");
             }
-            
+
             $program = Convocatoria::find($this->argument('program'));
             if(!$program instanceof Convocatoria) {
                 throw new \Exception("Error recuperando programa {$this->argument('program')}.");
@@ -180,7 +180,7 @@ class MonitoringProgram extends Command
             }  
 
             // Prepare file
-            $filename = sprintf('%s_%s_%s.xls', 'seguimiento_aplicaciones', $program->url_convocatoria, date('YmdHms'));
+            $filename = sprintf('%s_%s_%s.xlsx', 'seguimiento_aplicaciones', $program->url_convocatoria, date('YmdHms'));
             $filepath = sprintf('reports/%s/%s/%s', $institution->codigo_institucion, $user->codigo_usuario, $filename);
 
             $file = Excel::create($filename, function($excel) use($header, $data)
@@ -194,7 +194,7 @@ class MonitoringProgram extends Command
                     // Data
                     $sheet->rows($data);
                 });
-            })->string('xls');
+            })->string('xlsx');
 
             // Store file to s3
             Storage::put($filepath, $file, 'public');
