@@ -3,6 +3,11 @@
 namespace App\Providers;
 
 use Illuminate\Support\ServiceProvider;
+use GuzzleHttp\Client;
+
+use App\Models\Param\Institucion;
+
+use Validator;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -13,7 +18,23 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot()
     {
-        //
+        // Validate ReCaptcha
+        Validator::extend('recaptcha', function ($attribute, $value, $parameters) 
+        {
+            $institution = Institucion::findOrFail(session('institution')->codigo_institucion);
+            $client = new Client();
+            $response = $client->post(
+                'https://www.google.com/recaptcha/api/siteverify', [
+                    'verify' => false,
+                    'form_params'=> [
+                        'secret' => $institution->clave_secreta_captcha ?: config('tuproyecto.grecatcha_secret_key'),
+                        'response' => $value
+                    ]
+                ]
+            );        
+            $body = json_decode((string)$response->getBody());
+            return $body->success;
+        });
     }
 
     /**
@@ -23,6 +44,6 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register()
     {
-        //
+    
     }
 }

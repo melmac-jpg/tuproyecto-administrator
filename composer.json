@@ -21,8 +21,7 @@
         "arielcr/numero-a-letras": "dev-master",
         "predis/predis": "^1.0",
         "artisaninweb/laravel-soap": "0.3.*",
-        "jpgraph/jpgraph": "^4.0",
-        "google/recaptcha": "~1.1"
+        "jpgraph/jpgraph": "^4.0"
     },
     "require-dev": {
         "fzaninotto/faker": "~1.4",

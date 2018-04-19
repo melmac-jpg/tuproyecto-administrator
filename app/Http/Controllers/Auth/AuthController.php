@@ -9,8 +9,6 @@ use Illuminate\Foundation\Auth\ThrottlesLogins;
 use Illuminate\Foundation\Auth\AuthenticatesAndRegistersUsers;
 use Illuminate\Http\Request;
 
-use ReCaptcha\ReCaptcha;
-
 use App\Models\Seguridad\Usuario, App\Models\Param\Institucion;
 
 use Auth;
@@ -69,16 +67,9 @@ class AuthController extends Controller
      */
     public function postLogin(Request $request)
     {
-        // Validate ReCaptcha
-        $institution = Institucion::findOrFail(session('institution')->codigo_institucion);
-        $recaptcha = new ReCaptcha($institution->clave_secreta_captcha ?: config('tuproyecto.grecatcha_secret_key'));       
-        $resp = $recaptcha->verify($request->get('g-recaptcha-response'), $request->ip());
-        if (!$resp->isSuccess()) {            
-            return redirect($this->loginPath())->withErrors(trans('app.grecaptcha'));
-        }
-
         $this->validate($request, [
-            $this->loginUsername() => 'required', 'password' => 'required',
+            $this->loginUsername() => 'required', 'password' => 'required', 
+            'g-recaptcha-response'=>'required|recaptcha'
         ]);
 
         // If the class is using the ThrottlesLogins trait, we can automatically throttle

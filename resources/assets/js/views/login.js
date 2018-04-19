@@ -20,7 +20,7 @@ app || (app = {});
         * Constructor Method
         */
         initialize : function() {
-           // Google recaptcha
+            // Google recaptcha
             this.widgetGRecaptcha = [];
             if( this.$('.widget-login-recaptcha').length ) 
             {
