@@ -24,15 +24,14 @@ app || (app = {});
             this.widgetGRecaptcha = [];
             if( this.$('.widget-login-recaptcha').length ) 
             {
-                this.$('.widget-login-recaptcha').each(function(index, el) {
-                    this.widgetGRecaptcha.push(
-                        grecaptcha.render(el, {
-                            'sitekey' : $(el).data('key-recaptcha'),
-                            'size': 'invisible',
-                            'callback' : this.onLogin
-                        })
-                    );
-                }.bind(this));
+                var widgetGRecaptcha = this.$('.widget-login-recaptcha')[0];
+                setTimeout(function() {
+                    grecaptcha.render(widgetGRecaptcha, {
+                        'sitekey' : $(widgetGRecaptcha).data('key-recaptcha'),
+                        'size': 'invisible',
+                        'callback' : this.onLogin
+                    })
+                }.bind(this), 100)
             }
         },
 
