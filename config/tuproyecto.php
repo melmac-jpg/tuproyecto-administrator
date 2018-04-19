@@ -53,4 +53,16 @@ return array(
 
 	'no_image' => 'https://s3-us-west-2.amazonaws.com/static.tuproyecto.com/images/svg/no-image.svg',
 
+	/*
+	|--------------------------------------------------------------------------
+	| Key APIs Default
+	|--------------------------------------------------------------------------
+	|
+	| Default API keys
+	|
+	*/
+	'grecatcha_api_key' => '6LdCY0sUAAAAAHPUA9Yz0uvDTa0Vg9mZKgzmN-uj',
+
+	'grecatcha_secret_key' => '6LdCY0sUAAAAAPC3DD4c5lo7izux5mtIXLgRDqHQ'
+
 );

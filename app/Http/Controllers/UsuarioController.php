@@ -9,8 +9,7 @@ use App\Http\Controllers\Controller;
 
 use DB, Lang, App, Log, Input, Excel, Datatables;
 
-use App\Models\Core\Persona;
-use App\Models\Seguridad\Usuario;
+use App\Models\Core\Persona, App\Models\Seguridad\Usuario;
 
 class UsuarioController extends Controller
 {

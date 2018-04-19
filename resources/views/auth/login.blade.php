@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 	<head>
+		<script src="https://www.google.com/recaptcha/api.js" async defer></script>
+
 		@include('layout.head')
 	</head>
 
@@ -30,13 +32,13 @@
 								<input type="password" name="password" class="form-control input-sm" placeholder="Contraseña" required />
 							</div>
 							<div>
-								<button type="submit" class="btn btn-default">{{ trans('app.login') }}</button>
+								<button type="submit" class="btn btn-default widget-login-recaptcha" data-key-recaptcha="{{ $institution->clave_sitio_captcha ?: config('tuproyecto.grecatcha_api_key') }}">{{ trans('app.login') }}</button>
 							</div>
 
 							<div class="separator">
 								<div class="clearfix"></div>
 								<div>
-									<img src="{{ session('institution')->logo_institucion }}" alt="{{ session('institution')->nombre_institucion }}"><br>
+									<img src="{{ $institution->logo_institucion }}" alt="{{ $institution->nombre_institucion }}"><br>
 									<p>©2016 Todos los derechos reservados <a href="http://tuproyecto.com" title="TuProyecto.com" target="_blank">TuProyecto</a></p>
 								</div>
 							</div>
@@ -45,5 +47,14 @@
 				</div>
 			</div>
 		</div>
+
+		<script>window.document.url = "{{ URL::to('/') }}";</script>
+		<script>window.document.platform = "{{ URL::to($institution->url_institucion) }}";</script>
+		{{-- Libraries so: underscore, backbone, etc --}}
+		<script src="{{ elixir('js/vendor.js') }}"></script>
+		{{-- Components --}}
+		<script src="{{ elixir('js/component.js') }}"></script>
+		{{-- App --}}
+		<script src="{{ elixir('js/app.js') }}"></script>
 	</body>
 </html>

@@ -36,5 +36,7 @@ return [
 
 	'reports' => [
 		'success' => 'Hemos recibido tu solicitud, una vez este listo te informaremos a la dirección de correo :email'
-	]
+	],
+
+	'grecaptcha' => 'El reCAPTCHA no se ingresó correctamente. Por favor inténtalo de nuevo.'
 ];

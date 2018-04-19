@@ -9,9 +9,11 @@ use Illuminate\Foundation\Auth\ThrottlesLogins;
 use Illuminate\Foundation\Auth\AuthenticatesAndRegistersUsers;
 use Illuminate\Http\Request;
 
-use Auth;
+use ReCaptcha\ReCaptcha;
 
-use App\Models\Seguridad\Usuario;
+use App\Models\Seguridad\Usuario, App\Models\Param\Institucion;
+
+use Auth;
 
 class AuthController extends Controller
 {
@@ -45,6 +47,21 @@ class AuthController extends Controller
     }
 
     /**
+     * Show the application login form.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function getLogin()
+    {
+        if (view()->exists('auth.authenticate')) {
+            return view('auth.authenticate');
+        }
+
+        $institution = Institucion::findOrFail(session('institution')->codigo_institucion);
+        return view('auth.login', compact('institution'));
+    }
+
+    /**
      * Handle a login request to the application.
      *
      * @param  \Illuminate\Http\Request  $request
@@ -52,6 +69,14 @@ class AuthController extends Controller
      */
     public function postLogin(Request $request)
     {
+        // Validate ReCaptcha
+        $institution = Institucion::findOrFail(session('institution')->codigo_institucion);
+        $recaptcha = new ReCaptcha($institution->clave_secreta_captcha ?: config('tuproyecto.grecatcha_secret_key'));       
+        $resp = $recaptcha->verify($request->get('g-recaptcha-response'), $request->ip());
+        if (!$resp->isSuccess()) {            
+            return redirect($this->loginPath())->withErrors(trans('app.grecaptcha'));
+        }
+
         $this->validate($request, [
             $this->loginUsername() => 'required', 'password' => 'required',
         ]);

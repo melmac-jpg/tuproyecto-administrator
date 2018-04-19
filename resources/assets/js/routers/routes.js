@@ -11,6 +11,7 @@ app || (app = {});
 
     app.AppRouter = new( Backbone.Router.extend({
         routes : {
+            'auth/login': 'getLogin',
             'menu(/)': 'getMenuMain',
             'convocatoria(/)': 'getProgramMain',
             'convocatoria/create': 'getProgramCreate',
@@ -158,6 +159,14 @@ app || (app = {});
                 );
             }
             return params;
+        },
+
+        /**
+        * get menu for institution
+        */
+        getLogin : function() {
+            /*Menu Resources*/
+            this.loginView = new app.LoginView();
         },
 
         /**
