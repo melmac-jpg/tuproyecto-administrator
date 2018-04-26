@@ -13,7 +13,7 @@ app || (app = {});
         template: _.template( ($('#item-phases-tpl').html() || '') ),
         events: {
             'change .dd': 'onGetNestable',
-            'click #add-program-phase' : 'onModalProgramPhases',
+            'click #add-program-phase': 'onModalProgramPhases'
         },
         parameters: {
             dataFilter: {}
@@ -57,9 +57,6 @@ app || (app = {});
         render: function() {
             // Reference to elements
             this.$wrapperPhases = this.$('#nestable');
-
-            // reference to views
-            this.referenceViews();
         },
 
         /**
@@ -103,13 +100,6 @@ app || (app = {});
 			this.$wrapperPhases.html('');
 			this.collection.forEach( this.addPhase, this );
 		},
-
-        /**
-        * reference to views
-        */
-        referenceViews: function () {
-            //
-        },
 
         /**
         * Load spinner on the request

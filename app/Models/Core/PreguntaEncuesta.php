@@ -5,6 +5,8 @@ namespace App\Models\Core;
 use Input;
 use App\Models\Core\Estado;
 
+use Illuminate\Http\Request;
+
 use Illuminate\Database\Eloquent\Model;
 
 class PreguntaEncuesta extends Model
@@ -12,6 +14,8 @@ class PreguntaEncuesta extends Model
     protected $table = 'core.pregunta_encuesta';
 
     protected $primaryKey = 'codigo_pregunta_encuesta';
+
+    public $timestamps = false;
 
     public static function getType($type) {
         switch ($type) :
@@ -34,7 +38,15 @@ class PreguntaEncuesta extends Model
         endswitch;
     }
 
-	public static function getQuestionsByForm()
+	public static function getClass($class) {
+    	switch ($class) :
+		    case 'question': return 1;
+		    case 'subquestion': return 2;
+			default: return 'Not class question identified';
+		endswitch;
+    }
+
+	public static function getQuestionsByForm(Request $request)
 	{
 		$query = PreguntaEncuesta::query();
 		$query->select('pregunta_encuesta.*', 'ver_preg_encuesta.numero_pregunta_version as numero_pregunta_encuesta', 'pregunta.cor_codigo_pregunta_encuesta as pregunta_padre', 'pregunta.codigo_opcion_encuesta', 'sigla_moneda', 'ver_preg_encuesta.clase_pregunta_encuesta');
@@ -47,12 +59,16 @@ class PreguntaEncuesta extends Model
 		});
 		$query->leftJoin('core.moneda', 'pregunta_encuesta.codigo_moneda', '=', 'moneda.codigo_moneda');
 
-		if(Input::has('formulario')){
-			$query->where('pregunta_encuesta.codigo_encuesta', '=', Input::get('formulario'));
+		if($request->has('formulario')){
+			$query->where('pregunta_encuesta.codigo_encuesta', '=', $request->formulario);
 		}
 
-		if(Input::has('version')){
-			$query->where('version_encuesta.codigo_version_encuesta', '=', Input::get('version'));
+		if($request->has('grupo')){
+			$query->where('pregunta_encuesta.codigo_grupo_pregunta_encuesta', '=', $request->grupo);
+		}
+
+		if($request->has('version')){
+			$query->where('version_encuesta.codigo_version_encuesta', '=', $request->version);
 		}
 
 		$query->where('pregunta_encuesta.codigo_estado', '=', Estado::getState('active'));
@@ -81,6 +97,9 @@ class PreguntaEncuesta extends Model
 			$object->codigo_grupo_pregunta_encuesta = $question->codigo_grupo_pregunta_encuesta;
 			$object->numero_pregunta_encuesta = $question->numero_pregunta_encuesta;
 			$object->longitud_pregunta_encuesta = $question->longitud_pregunta_encuesta;
+			$object->puntaje_pregunta_encuesta = $question->puntaje_pregunta_encuesta;
+			$object->puntaje_pregunta_encuesta = $question->puntaje_pregunta_encuesta;
+			$object->periodo_pregunta_encuesta = $question->periodo_pregunta_encuesta;
 
 			$object->subpregunta_pregunta = $question->subpregunta_pregunta;
 			$object->pregunta_padre = $question->pregunta_padre;

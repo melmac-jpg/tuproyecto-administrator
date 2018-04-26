@@ -930,10 +930,10 @@ app || (app = {});
 
             this.formModel.fetch();
 
+            this.formCreateEditView.render();
+
             // Collection form versions
             this.formVersionsList.fetch( {data: {formulario: form}, reset: true} );
-
-            this.formCreateEditView.render();
 
             ReactDOM.render(React.createElement(ProjectEditor, {
                 content: this.formModel,

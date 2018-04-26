@@ -18,9 +18,11 @@ class GrupoPreguntaEncuestaController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function index()
+    public function index(Request $request)
     {
-        //
+		if($request->ajax()){
+			return response()->json(GrupoPreguntaEncuesta::getGroups($request));
+		}
     }
 
     /**
@@ -48,6 +50,8 @@ class GrupoPreguntaEncuestaController extends Controller
 				DB::beginTransaction();
 				try {
 					$group->fill($data);
+					$group->desc_grupo_pregunta_encuesta = preg_replace('/\<p>/', '', $request->desc_grupo_pregunta_encuesta);
+					$group->nombre_grupo_pregunta_encuesta = preg_replace('/\<p>/', '', $request->nombre_grupo_pregunta_encuesta);
 					$group->save();
 
 					$response = $group;

@@ -269,8 +269,12 @@ Route::group(['middleware' => 'auth'], function()
 			Route::get('exportar/{usersurvey}', ['as' => 'formulario.respuestas.exportar', 'uses' => 'RespuestaController@exportar']);
 		});
 
+		Route::group(['prefix' => 'pregunta'], function(){
+			Route::resource('opcion', 'OpcionPreguntaEncuestaController', ['only' => ['index', 'store', 'update', 'destroy']]);
+		});
+
 		Route::resource('version', 'VersionFormularioController', ['only' => ['index', 'store']]);
-		Route::resource('pregunta', 'PreguntaFormularioController', ['only' => ['index', 'store']]);
+		Route::resource('pregunta', 'PreguntaFormularioController', ['only' => ['index', 'store', 'update']]);
 		Route::resource('grupo', 'GrupoPreguntaEncuestaController', ['only' => ['index', 'store']]);
 		Route::resource('respuesta', 'UsuarioEncuestaController', ['only' => ['index']]);
 	});

@@ -8,9 +8,9 @@ class VerPregEncuesta extends Model
 {
 	protected $table = 'core.ver_preg_encuesta';
 
-    protected $primaryKey = 'codigo_encuesta';
+	public $timestamps = false;
 
-    public $incrementing = false;
+	public $incrementing = false;
 
 	public static function surveyQuestionClass($class)
 	{

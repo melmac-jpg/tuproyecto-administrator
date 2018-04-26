@@ -1,31 +1,57 @@
 {{-- single question & answer form --}}
 <script type="text/template" id="form-single-answer-tpl">
-	<h4><%- numero_pregunta_encuesta ? numero_pregunta_encuesta +'.' : '' %> <%- texto_pregunta_encuesta %></h4>
-	<% if(texto_opcional_pregunta) { %>
-		<p class="text-xmd gray-dark-text thin-text"><%- texto_opcional_pregunta %></p>
-	<% } %>
-
 	{{-- review answer --}}
-	<% if(tipo_campo_pregunta == window._tp.typeQuestionField['select']) { %>
+	<div class="container-question">
 		<div class="row">
-			<div class="col-md-3">
-				<select name="pregunta_<%- codigo_pregunta_encuesta %>_opcion" id="pregunta_<%- codigo_pregunta_encuesta %>_opcion_0" class="form-control" data-abide-validator="<%- pregunta_padre ? 'requiredOf' : '' %>" <%- pregunta_padre ? 'data-requiredof=pregunta_'+ pregunta_padre + '_opcion_'+ (codigo_opcion_encuesta ? codigo_opcion_encuesta : '0') : '' %> <%- subpregunta_pregunta ? 'area-has-subquestion' : '' %>>
-					<option>Seleccione...</option>
-				</select>
+			<div class="col-md-10 col-sm-10 col-xs-10 question-block-left">
+				<h4><label><%- numero_pregunta_encuesta ? numero_pregunta_encuesta +'.' : '' %> <%= texto_pregunta_encuesta %> <% if(!opcional_pregunta_encuesta){ %><span class="required">*</span><% } %></label></h4>
+				<% if(texto_opcional_pregunta) { %>
+					<p class="text-xmd gray-dark-text thin-text"><%= texto_opcional_pregunta %></p>
+				<% } %>
+				<% if(tipo_campo_pregunta == window._tp.typeQuestionField['select']) { %>
+					<div class="row">
+						<div class="col-md-4 col-sm-6 col-xs-12 tp_input-type">
+							<select name="pregunta_<%- codigo_pregunta_encuesta %>_opcion" id="pregunta_<%- codigo_pregunta_encuesta %>_opcion_0" class="form-control">
+								<option>Seleccione...</option>
+							</select>
+						</div>
+					</div>
+				<% } else { %>
+					<div class="row">
+						<div class="col-md-12 col-sm-12 col-xs-12 tp_input-type">
+							<ul class="list-checked-form no-bullet">
+								<% _.each(opciones, function(option) { %>
+									<li>
+										<input type="radio" name="pregunta_<%- codigo_pregunta_encuesta %>_opcion" id="pregunta_<%- codigo_pregunta_encuesta %>_opcion_<%- option.codigo_opcion_encuesta %>" class="flat">
+										<label for="pregunta_<%- codigo_pregunta_encuesta %>_opcion_<%- option.codigo_opcion_encuesta %>"><%- option.texto_opcion_encuesta %></label>
+									</li>
+								<% }) %>
+							</ul>
+						</div>
+					</div>
+				<% } %>
+				<div class="actions-question text-center">
+					{{-- Render id="actions-question-tpl" --}}
+				</div>
 			</div>
-		</div>
-	<% } else { %>
-		<div class="row">
-			<div class="col-md-12">
-				<ul class="list-checked-form no-bullet">
-					<% _.each(opciones, function(option) { %>
+			<div class="col-md-2 col-sm-2 col-xs-2 text-center">
+				<div class="question-block-right">
+					<ul>
 						<li>
-							<input type="radio" name="pregunta_<%- codigo_pregunta_encuesta %>_opcion" id="pregunta_<%- codigo_pregunta_encuesta %>_opcion_<%- option.codigo_opcion_encuesta %>" class="flat" data-abide-validator="<%- pregunta_padre ? 'requiredOf' : '' %>" <%- pregunta_padre ? 'data-requiredof=pregunta_'+ pregunta_padre + '_opcion_'+ (codigo_opcion_encuesta ? codigo_opcion_encuesta : '0') : '' %> <%- subpregunta_pregunta ? 'area-has-subquestion' : '' %>>
-							<label for="pregunta_<%- codigo_pregunta_encuesta %>_opcion_<%- option.codigo_opcion_encuesta %>"><%- option.texto_opcion_encuesta %></label>
+							<a href="#" class="edit-question" title="Editar opción" data-option=""><i class="fa fa-pencil"></i> Editar
+							</a>
 						</li>
-					<% }) %>
-				</ul>
+						<li>
+							<a href="#" class="move" title="Mover opción" data-option=""><i class="fa fa-arrows"></i> Mover
+							</a>
+						</li>
+						<li>
+							<a href="#" class="inactive" title="Editar opción" data-option=""><i class="fa fa-times"></i> Eliminar
+							</a>
+						</li>
+					</ul>
+				</div>
 			</div>
 		</div>
-	<% } %>
+	</div>
 </script>

@@ -37,4 +37,13 @@ class TuProyecto
 	    $string = preg_replace("/[^a-z0-9_\s-]/", "", $string);
 	    return $string;
 	}
+
+	public static function getPastYears()
+	{
+	    $anios = [];
+	    for($i = date('Y'); $i >= (date('Y') - 100); $i--){
+	        $anios[$i] = $i;
+	    }
+	    return $anios;
+	}
 }

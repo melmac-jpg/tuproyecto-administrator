@@ -9,7 +9,7 @@ app || (app = {});
 
 (function (window, document, undefined) {
 
-     app.FormQuestionGroupModel = Backbone.Model.extend({
+    app.FormQuestionGroupModel = Backbone.Model.extend({
 
         urlRoot: function () {
             return window.Misc.urlFull( Route.route('formulario.grupo.index') );
