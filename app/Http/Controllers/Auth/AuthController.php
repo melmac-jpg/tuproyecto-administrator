@@ -9,9 +9,9 @@ use Illuminate\Foundation\Auth\ThrottlesLogins;
 use Illuminate\Foundation\Auth\AuthenticatesAndRegistersUsers;
 use Illuminate\Http\Request;
 
-use Auth;
+use App\Models\Seguridad\Usuario, App\Models\Param\Institucion;
 
-use App\Models\Seguridad\Usuario;
+use Auth;
 
 class AuthController extends Controller
 {
@@ -45,6 +45,21 @@ class AuthController extends Controller
     }
 
     /**
+     * Show the application login form.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function getLogin()
+    {
+        if (view()->exists('auth.authenticate')) {
+            return view('auth.authenticate');
+        }
+
+        $institution = Institucion::findOrFail(session('institution')->codigo_institucion);
+        return view('auth.login', compact('institution'));
+    }
+
+    /**
      * Handle a login request to the application.
      *
      * @param  \Illuminate\Http\Request  $request
@@ -53,7 +68,8 @@ class AuthController extends Controller
     public function postLogin(Request $request)
     {
         $this->validate($request, [
-            $this->loginUsername() => 'required', 'password' => 'required',
+            $this->loginUsername() => 'required', 'password' => 'required', 
+            'g-recaptcha-response'=>'required|recaptcha'
         ]);
 
         // If the class is using the ThrottlesLogins trait, we can automatically throttle

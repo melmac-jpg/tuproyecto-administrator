@@ -139,4 +139,5 @@ return [
         'message'               => 'mensaje',
     ],
 
+    'recaptcha' => 'El reCAPTCHA no se ingresó correctamente. Por favor inténtalo de nuevo.'
 ];

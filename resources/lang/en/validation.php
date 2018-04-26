@@ -107,4 +107,5 @@ return [
 
     'attributes' => [],
 
+    'recaptcha' => "The reCAPTCHA wasn't entered correctly. Go back and try it again."
 ];

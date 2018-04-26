@@ -9,8 +9,7 @@ use App\Http\Controllers\Controller;
 
 use DB, Lang, App, Log, Input, Excel, Datatables;
 
-use App\Models\Core\Persona;
-use App\Models\Seguridad\Usuario;
+use App\Models\Core\Persona, App\Models\Seguridad\Usuario;
 
 class UsuarioController extends Controller
 {
@@ -152,7 +151,8 @@ class UsuarioController extends Controller
 
 		// Prepare header
 		$header = [];
-		$header[] = 'Nombre';
+        $header[] = 'Nombre';
+		$header[] = 'Número de identificación';
 		$header[] = 'Género';
 		$header[] = 'Correo Electrónico';
 		$header[] = 'Nick Name';
@@ -168,7 +168,8 @@ class UsuarioController extends Controller
 		foreach ($usuarios as $usuario)
 		{
 			unset($record);
-			$record[] = $usuario->nombre_usuario;
+            $record[] = $usuario->nombre_usuario;
+			$record[] = $usuario->identificacion_usuario;
 			$record[] = isset(Usuario::$gender[$usuario->genero_persona]) ? Usuario::$gender[$usuario->genero_persona]: '';
 			$record[] = $usuario->correo_electronico;
             $record[] = $usuario->nickname_usuario;
