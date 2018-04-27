@@ -24,6 +24,7 @@
 		        'pending': 14,
 		        'evaluated': 15,
 		        'closed': 16,
+		        'rejected': 25,
                 'finalized': 29,
                 'to_finalize': 30
 		    },

@@ -31,8 +31,11 @@ app || (app = {});
                 this.parameters = $.extend({}, this.parameters, opts.parameters);
             }
             // Init model
-            this.formQuestionsList = new app.FormQuestionsList();
             this.formQuestionGroupModel = new app.FormQuestionGroupModel();
+
+            // Init collection
+            this.formQuestionsList = new app.FormQuestionsList();
+            this.formQuestionGroup = new app.FormQuestionGroupsList();
 
 			// Events Listener
 			this.listenTo( this.model, 'change', this.render );
@@ -45,20 +48,15 @@ app || (app = {});
 			this.$el.html( this.templatePage(attributes) );
             this.$('.add-actions-container').html( this.templateActions() );
 
-            // this.referenceViews();
+            this.$wrapperGroups = this.$('.add-item-page');
             this.onGroupList();
 			return this;
         },
 
-        // Render reference views
-        referenceViews: function () {
-            this.$wrapperGroups = this.$('.container-group');
-        },
-
+        // Init view Group list
         onGroupList: function () {
-            this.formGroupView = new app.FormGroupView({
-				// model: this.model,
-                // collection: this.collection,
+            var view = new app.FormGroupView({
+                collection: this.formQuestionGroup,
                 parameters: {
                     data: {
                         groups: this.parameters.data['groups'],
@@ -67,9 +65,8 @@ app || (app = {});
                 }
 			});
 
-            this.formGroupView.render();
-            // this.collection
-            // this.$wrapperGroups.append( view.render().el );
+            this.$wrapperGroups.append( view.render().el );
+            this.formQuestionGroup.reset(this.parameters.data['groups']);
         },
 
         /**

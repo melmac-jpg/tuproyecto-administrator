@@ -41,10 +41,11 @@ app || (app = {});
 
         render: function () {
             var attributes = this.model.toJSON();
+            console.log('attributes: ', attributes);
 			this.$el.html( this.templateGroup(attributes) );
-
+// console.log('entro');
             // render reference views
-            this.referenceViews();
+            // this.referenceViews();
 
 			return this;
         },

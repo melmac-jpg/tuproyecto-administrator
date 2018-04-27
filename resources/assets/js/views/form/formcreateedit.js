@@ -118,7 +118,7 @@ app || (app = {});
 
         referenceElements: function () {
             this.$formQuestions = this.$('#form-questions');
-            this.$wrapperPage = this.$('#content-questions');
+            this.$wrapperPages = this.$('#content-questions');
         },
 
         /**
@@ -236,7 +236,7 @@ app || (app = {});
                     }
                 });
 
-            this.$wrapperPage.append( view.render().el );
+            this.$wrapperPages.append( view.render().el );
 
             // if(!validation.add){
             //     questionGroups.reset(groups);
@@ -276,7 +276,7 @@ app || (app = {});
             //         }
             //     });
             //
-            // this.$wrapperPage.append( view.render().el );
+            // this.$wrapperPages.append( view.render().el );
             //
             // if(!validation.add){
             //     questionGroups.reset(groups);

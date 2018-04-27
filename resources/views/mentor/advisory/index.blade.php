@@ -86,6 +86,8 @@
 				<%  if(full.codigo_estado == window._tp.getState['review']) { %>
 					<li><a href="#" class="btn-active success" data-action="aprobar" data-id="<%- full.codigo_usuario %>" data-name="<%- full.nombre_usuario %>" data-state="<%- full.codigo_estado %>"><i class="fa fa-check"></i> Aprobar</a>
 					</li>
+					<li><a href="#" class="btn-active success" data-action="rechazar" data-id="<%- full.codigo_usuario %>" data-name="<%- full.nombre_usuario %>" data-state="<%- window._tp.getState['rejected'] %>"><i class="fa fa-close"></i> Rechazar</a>
+					</li>
 				<% } %>
 
 				<% if(full.codigo_estado == window._tp.getState['active'] ) { %>

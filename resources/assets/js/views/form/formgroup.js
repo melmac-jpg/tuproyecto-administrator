@@ -10,7 +10,7 @@ app || (app = {});
 (function ($, window, document, undefined) {
 
     app.FormGroupView = Backbone.View.extend({
-        el: '#add-item-page',
+        el: '.add-item-page',
         // tagName: 'section',
         // templateGroup: _.template( ( $('#add-item-group-tpl').html()  || '' ) ),
         // templateActions: _.template( ( $('#actions-question-tpl').html()  || '' ) ),
@@ -66,9 +66,10 @@ app || (app = {});
         render: function () {
             // var attributes = this.model.toJSON();
             // console.log('attributes: ', attributes);
-			// this.$el.html(  );
+			// this.$el.html();
             this.referenceViews();
-			return this;
+            // return this;
+            // this.onRenderGroups();
         },
 
         /**
@@ -82,7 +83,7 @@ app || (app = {});
         * Fires before of run render function
         */
         afterRender: function () {
-            this.onRenderGroups();
+            //
         },
 
         /**
@@ -97,7 +98,7 @@ app || (app = {});
 
         // Render reference views
         referenceViews: function () {
-            this.$wrapperGroups = this.$('.container-group');
+            this.$wrapperGroup = this.$('.container-group');
         },
 
         // Render buttons question
@@ -118,8 +119,8 @@ app || (app = {});
         onRenderGroups: function () {
             var _this = this;
 
+            this.collection = new app.FormQuestionGroupsList();
             _.each(this.parameters.data['groups'], function(model){
-                console.log('model: ', model);
                 var group = new app.FormQuestionGroupModel(model);
                 _this.addGroup(group);
             });
@@ -127,9 +128,8 @@ app || (app = {});
 
         // Add one group
         addGroup: function (group) {
-            console.log('group:', group);
-            var list = _.where(this.parameters.data['questions'], {codigo_grupo_pregunta_encuesta: group.get('codigo_grupo_pregunta_encuesta')}),
-                view = new app.FormGroupItemView({
+console.log('group: ', group);
+            var view = new app.FormGroupItemView({
     				model: group,
                     // collection: this.formQuestionsList,
                     parameters: {
@@ -138,15 +138,15 @@ app || (app = {});
                         }
                     }
     			});
-console.log('view: ', this.$wrapperGroups);
-            this.$wrapperGroups.append( view.render().el );
+            this.$wrapperGroup.append( view.render().el );
 
-            // this.formQuestionsList.set(list, {reset: true});
+            // this.formQuestionsList.reset(this.parameters.data['questions']);
         },
 
         // Add collection group
         addGroups: function () {
-            this.$wrapperGroups.html('');
+            console.log('collection: ', this.collection);
+            this.$wrapperGroup.html('');
             this.collection.forEach( this.addGroup, this );
         },
 
