@@ -65,4 +65,26 @@ class Estado extends Model
 
         return $query->get();
     }
+
+	public static function getStates(Array $denied = [], Array $allowed = [], $filter)
+	{
+		$query = Estado::query();
+		$query->select('codigo_estado', 'nombre_estado');
+
+		if(count($denied) > 0){
+			$query->whereNotIn('codigo_estado', $denied);
+		}
+
+		if(count($allowed) > 0){
+			$query->whereIn('codigo_estado', $allowed);
+		}
+
+		if($filter){
+			$query->whereRaw("nombre_estado ilike '%".$filter."%'");
+		}
+
+		$query->orderby('nombre_estado', 'asc');
+
+		return $query->get();
+	}
 }

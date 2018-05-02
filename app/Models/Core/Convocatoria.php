@@ -25,7 +25,49 @@ class Convocatoria extends Model
 
 	public $timestamps = false;
 
+    /**
+     * Type program
+     *
+     * @var array
+     */
+    public static $type = [1 => 'Interno', 2  => 'Externo'];
 
+	/**
+     * The attributes that are mass assignable.
+     *
+     * @var array
+     */
+	protected $fillable = ['nombre_convocatoria', 'fecha_cierre_convocatoria', 'tipo_convocatoria', 'resumen_convocatoria', 'imagen_convocatoria', 'descripcion_convocatoria', 'codigo_orientacion_convocatoria', 'terminos_convocatoria', 'politicas_convocatoria', 'url_externa_convocatoria', 'codigo_privacidad_contenido', 'texto_boton', 'contenido_aceptacion_terminos', 'tiempo_espera_nueva_aplicacion'];
+
+	/**
+	* Valid create content.
+	*/
+	public function isValid($data)
+	{
+		$rules = [
+			'nombre_convocatoria'				=> 'required',
+			'fecha_cierre_convocatoria'			=> 'required',
+			'tipo_convocatoria' 				=> 'required',
+			'resumen_convocatoria' 				=> 'required|max:300',
+			'imagen_convocatoria' 				=> 'required',
+			'descripcion_convocatoria'			=> 'required',
+			'codigo_orientacion_convocatoria'	=> 'required',
+			'codigo_privacidad_contenido'		=> 'required',
+		];
+
+		$validator = Validator::make($data, $rules);
+		if ($validator->passes()) {
+			return true;
+		}
+		$this->errors = $validator->errors();
+		return false;
+	}
+
+	/**
+	 * Program types
+	 *
+	 * @var array
+	 */
 	public static function getCallType($type) {
 		switch ($type):
 			case 'internal': return 1;
@@ -70,20 +112,67 @@ class Convocatoria extends Model
 
 		$calls = [];
         $query = Convocatoria::query();
-        $query->select('convocatoria.*','convocatoria.codigo_convocatoria');
+        $query->select('convocatoria.codigo_convocatoria', 'codigo_usuario', 'nombre_convocatoria', 'fecha_creacion_convocatoria', 'descripcion_convocatoria', 'hora_creacion_convocatoria', 'terminos_convocatoria', 'imagen_convocatoria', 'url_convocatoria', 'banner_convocatoria', 'codigo_orientacion_convocatoria', 'url_externa_convocatoria', 'tipo_convocatoria', 'politicas_convocatoria', 'codigo_privacidad_contenido', 'contador_like', 'contador_inscritos', 'resumen_convocatoria', 'fecha_cierre_convocatoria', 'convocatoria.codigo_institucion', 'texto_boton', 'codigo_encuesta', 'codigo_agrupacion_convocatoria', 'permanente_convocatoria', 'codigo_evaluacion_emprendimiento', 'contenido_aceptacion_terminos', 'visualizacion_usuario', 'evaluacion_convocatoria', 'fase_actual', 'siguiente_fase', 'tiempo_espera_nueva_aplicacion', 'convocatoria_institucion.codigo_estado');
+
+		$query->join('core.convocatoria_institucion', function($join) {
+       		$join->on('convocatoria.codigo_convocatoria', '=', 'convocatoria_institucion.codigo_convocatoria')
+				->where('convocatoria_institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
+      	});
+		$query->where('convocatoria.codigo_estado', '=', Estado::getState('active'));
+
+		// Filters
+		if(Input::has('nombre_convocatoria')) {
+ 			$query->whereRaw("nombre_convocatoria ilike '%".trim(Input::get('nombre_convocatoria'))."%'");
+ 		}
+
+		if(Input::has('tipo_convocatoria')) {
+ 			$query->where('convocatoria.tipo_convocatoria', Input::get('tipo_convocatoria'));
+ 		}
+
+		if(Input::has('privacidad_contenido')) {
+ 			$query->where("convocatoria.codigo_privacidad_contenido", Input::get('privacidad_contenido'));
+ 		}
+
+		if(Input::has('codigo_estado')) {
+ 			$query->where("convocatoria_institucion.codigo_estado", Input::get('codigo_estado'));
+ 		}
+
+		// Order
+   		$query->orderBy('convocatoria_institucion.codigo_estado','asc');
+   		$query->orderBy('convocatoria.fecha_creacion_convocatoria','asc');
+
+		// Get total posts
+		$total_entries = $query->get()->count();
+
+		$data = $query->skip(Input::get('offset'))->take(Input::get('limit'))->get();
+
+		$response = new \stdClass();
+		$response->total_entries = $data->count() > 0 ? $total_entries: 0;
+		$response->items = $data;
+   		return $response;
+	}
+
+	public static function getDataCallsList()
+	{
+		$query = Convocatoria::query();
+        $query->select('convocatoria.codigo_convocatoria as id', DB::raw('initcap(nombre_convocatoria) as text'));
 
 		$query->join('core.convocatoria_institucion', function($join) {
        		$join->on('convocatoria.codigo_convocatoria', '=', 'convocatoria_institucion.codigo_convocatoria')
 				->where('convocatoria_institucion.codigo_institucion', '=', session('institution')->codigo_institucion)
 				->where('convocatoria_institucion.codigo_estado', '=', Estado::getState('active'));
       	});
+
 		$query->where('convocatoria.codigo_estado', '=', Estado::getState('active'));
 
-		return Datatables::of($query)
-            ->filter(function($query) {
+		// Filters
+		if(Input::has('q')) {
+ 			$query->whereRaw("nombre_convocatoria ilike '%".Input::get('q')."%'");
+ 		}
 
-            })
-        ->make(true);
+		// Order
+   		$query->orderBy('nombre_convocatoria','asc');
+		return $query->get()->take(50);
 	}
 
 	/**
@@ -105,4 +194,26 @@ class Convocatoria extends Model
 
 		return $object;
    	}
+
+	/*
+	* Get program by id
+	*/
+	public static function getProgramById($id)
+	{
+		$query = Convocatoria::query();
+		$query->join('core.convocatoria_institucion', function($join) {
+			$join->on('convocatoria.codigo_convocatoria', '=', 'convocatoria_institucion.codigo_convocatoria');
+		});
+
+		$query->where('convocatoria.codigo_convocatoria', '=', $id);
+		return $query->first();
+	}
+
+	/**
+	 * Get the institutions course for the blog post.
+	 */
+	public function institutions()
+	{
+		return $this->hasMany('App\Models\Core\ConvocatoriaInstitucion', 'codigo_convocatoria', 'codigo_convocatoria');
+	}
 }

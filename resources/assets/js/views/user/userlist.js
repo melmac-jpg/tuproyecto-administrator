@@ -83,9 +83,16 @@ app || (app = {});
                     { data: 'fecha_aceptacion_terminos',name: 'fecha_aceptacion_terminos'},
                 ],
                 order: [
-                    [ 1, 'desc' ]
+                    [ 0, 'desc' ]
                 ],
                 columnDefs: [
+                    {
+                        targets: 0,
+                        className: 'text-capitalize',
+                        render: function ( data, type, full, row ) {
+                            return '<a href="' + window.Misc.urlFull( Route.route('usuario.show', {usuario: full.codigo_usuario})) + '" title="Ver usuario" style="color:#3FC1A5">' + full.nombre_usuario + '</a>';
+                        }
+                    }
                 ],
                 fnRowCallback: function( row, data ) {
                 }
@@ -103,7 +110,7 @@ app || (app = {});
             this.$searchNombre.val('');
             this.$searchEmail.val('');
             this.$searchNickname.val('');
-            this.$searchCity.val('');
+            this.$searchCity.select2('val', '');
 
             this.userListSearchTable.ajax.reload();
         },
@@ -114,7 +121,7 @@ app || (app = {});
         onFilterExport: function (e) {
             e.preventDefault();
             data = window.Misc.formToJson(this.$formFilters);
-            window.Misc.redirect( window.Misc.urlFull( Route.route( 'usuario.exportar.excel', data) ) );
+            window.Misc.redirect( window.Misc.urlFull( Route.route( 'usuario.exportar', data) ) );
         }
 
     });

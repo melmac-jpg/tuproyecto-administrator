@@ -43,20 +43,22 @@ class VotoController extends Controller
 		if($request->has('convocatoria')) {
 
 			$query = RegistroConvocatoria::query();
-			$query->select(DB::raw("(CASE usuario.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN usuario.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '') ELSE usuario.nombre_usuario END) as nombre_proyecto"), 'cargo_entidad', 'contador_like', 'numero_registro_convocatoria');
+			$query->select('nombre_usuario', 'cargo_entidad', 'contador_like', 'numero_registro_convocatoria', DB::raw('initcap(nombre_ciudad) as nombre_ciudad'), DB::raw('initcap(distrito_ciudad) nombre_departamento'));
 			$query->leftjoin('seguridad.usuario', 'registro_convocatoria.codigo_usuario', '=', 'usuario.codigo_usuario');
 			$query->leftjoin('core.persona', 'usuario.codigo_usuario', '=', 'persona.codigo_usuario');
 			$query->leftjoin('core.entidad', 'usuario.codigo_usuario', '=', 'entidad.codigo_usuario');
-
+			$query->leftjoin('core.ciudad', 'usuario.codigo_ciudad', '=', 'ciudad.codigo_ciudad');
+			$query->leftjoin('core.pais', 'ciudad.codigo_pais', '=', 'pais.codigo_pais');
 			$query->where('registro_convocatoria.codigo_convocatoria', $request->convocatoria);
 			$query->where('registro_convocatoria.codigo_estado', Estado::getState('active'));
-
 			$query->orderby('numero_registro_convocatoria', 'asc');
 			$data = $query->get();
 
 			$header = [];
 			$header[] = 'Registro convocatoria';
 			$header[] = 'Proyecto';
+			$header[] = 'Departamento';
+			$header[] = 'Municipio';
 			$header[] = 'Institución educativa';
 			$header[] = 'Número de votos';
 
@@ -65,7 +67,9 @@ class VotoController extends Controller
 
 				unset($record);
 				$record[] = $value->numero_registro_convocatoria;
-				$record[] = $value->nombre_proyecto;
+				$record[] = $value->nombre_usuario;
+				$record[] = $value->nombre_departamento;
+				$record[] = $value->nombre_ciudad;
 				$record[] = $value->cargo_entidad;
 				$record[] = $value->contador_like;
 

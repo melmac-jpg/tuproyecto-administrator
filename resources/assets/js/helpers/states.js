@@ -56,12 +56,30 @@
 		        'grouptwo': 5
 		    },
 
-		    getTypeAttached: {
+			getTypeCourseContent: {
+				'attachment': 1,
+				'article': 2,
+				'evaluation': 3,
+				'homework': 4
+			},
+
+		    getTypeAttachment: {
 		        'pdf': 1,
 		        'youtube': 2,
 		        'flash': 3,
 		        'vimeo': 4,
 		        'html': 5
+		    },
+
+		    getTypeRole: {
+		        'platform': 1,
+		        'administrator': 2
+		    },
+
+		    getTypeModule: {
+		        'platform': 1,
+		        'landing': 2,
+		        'administrator': 3
 		    },
 
 		    typePart: {
@@ -78,6 +96,17 @@
 		        'internal': 1,
 		        'external': 2
 		    },
+
+            courseOrientation: {
+		        'internal': 1,
+		        'external': 2
+		    },
+
+			typePrivacy: {
+				'private': 1,
+				'public': 2,
+                'hidden': 3
+			},
 
 		    orientationProgram: {
 		        'entity': 1,
@@ -96,7 +125,12 @@
 		        'xls',
 		        'xlsx',
 		        'ppt',
-		        'pptx'
+		        'pptx',
+                'csv',
+                'zip',
+                'jpg',
+                'jpeg',
+                'png'
 		    ],
 
 		    inVideos: [
@@ -194,12 +228,64 @@
 		    },
 
 		    getStateAgreement: {
+                'progress': 1,
                 'correction': 5,
 		        'confirm': 6,
 		        'confirmed': 7 ,
 		        'active': 8,
 		        'removed': 13,
-		    }
+		    },
+
+            getIconTypeAttachment: {
+				1: 'fa fa-file-archive-o',
+                2: 'fa fa-youtube-play',
+                4: 'fa fa-vimeo-square',
+			},
+
+			getIconTypeCourseContent: {
+				1: 'fa fa-file-text-o',
+                2: 'fa fa-newspaper-o',
+                3: 'fa fa-file-word-o',
+                4: 'fa fa-files-o'
+			},
+
+            getFormPaginationType: {
+                'questions': 1,
+                'groups': 2
+            },
+
+			getModule: {
+				'calendar': 13,
+                'blog': 14,
+				'program': 28,
+				'course': 24
+			},
+
+            getProgramClass: {
+                'project': 1,
+                'entity': 2
+            },
+
+            getRole: {
+                'mentor': 7,
+                'seller': 14
+            },
+
+            messages: {
+                typeError: '{file} tiene una extensión inválida. Extensiones válidas {extensions}.',
+                sizeError: "{file} es demasiado grande, el tamaño máximo de archivo es {sizeLimit}.",
+                minSizeError: "{file} es demasiado pequeño, el tamaño mínimo de archivo es {minSizeLimit}.",
+                emptyError: "{file} está vacío, por favor seleccione los archivos nuevamente sin él.",
+                noFilesError: "No hay archivos para cargar",
+                tooManyItemsError: "Demasiados articulos ({netItems}) sería cargado. Límite de artículo es {itemLimit}.",
+                maxHeightImageError: 'La imagen es muy alta.',
+                maxWidthImageError: "La imagen es muy amplia.",
+                minHeightImageError: "La imagen no es lo suficientemente alta",
+                minWidthImageError: "La imagen no es lo suficientemente amplia",
+                retryFailTooManyItems: "Error de reintentos - ha alcanzado el límite de su archivo.",
+                onLeave: "Los archivos se cargan, si se va ahora, la carga se cancelará.",
+                unsupportedBrowserIos8Safari: "Error irrecuperable: este navegador no permite la carga de archivos de ningún tipo debido a errores graves en iOS8 Safari. Utilice iOS8 Chrome hasta que Apple resuelva estos problemas."
+            }
 		};
 
 	}).call(this);

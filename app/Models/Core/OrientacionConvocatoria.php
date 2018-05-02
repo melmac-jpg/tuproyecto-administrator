@@ -17,4 +17,9 @@ class OrientacionConvocatoria extends Model
 			default: return 'Not orientation identified';
 		endswitch;
     }
+
+	public static function getOrientationAll() {
+		$query = OrientacionConvocatoria::query();
+		return $query->get();
+	}
 }

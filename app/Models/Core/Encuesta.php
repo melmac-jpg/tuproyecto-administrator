@@ -5,7 +5,7 @@ namespace App\Models\Core;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Collection;
 
-use TuProyecto, URL;
+use TuProyecto, URL, Input;
 use App\Models\Core\Estado, App\Models\Core\PreguntaEncuesta;
 
 class Encuesta extends Model
@@ -179,6 +179,33 @@ class Encuesta extends Model
 
 		return $object;
    	}
+
+    public static function getSurveys()
+    {
+        $query = Encuesta::query();
+		$query->select('encuesta.codigo_encuesta as id', 'nombre_encuesta as text');
+        $query->join('core.encuesta_institucion', function($join){
+            $join->on('encuesta.codigo_encuesta', '=', 'encuesta_institucion.codigo_encuesta')
+                ->where('encuesta_institucion.codigo_institucion', '=', session('institution')->codigo_institucion)
+				->where('encuesta_institucion.codigo_estado', '=', Estado::getState('active'));
+
+        });
+
+		$query->where('encuesta_institucion.codigo_lugar_aplicacion', '=', null);
+		$query->where('encuesta_institucion.codigo_recurso', '=', null);
+
+		if(Input::has('id') || Input::has('data')){
+			$query->orWhere('encuesta_institucion.codigo_encuesta', '=', Input::get('id') ? Input::get('id') : Input::get('data') );
+		}
+
+		// Filters
+		if(Input::has('q')) {
+ 			$query->whereRaw("nombre_encuesta ilike '%".Input::get('q')."%'");
+ 		}
+
+		$query->orderBy('text', 'asc');
+		return $query->get();
+    }
 
    	/**
 	 * Defining Relations

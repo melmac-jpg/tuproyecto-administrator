@@ -8,7 +8,7 @@ use Validator, Input, Auth, DB, Lang, App;
 
 use TuProyecto, Datatables;
 
-use App\Models\Seguridad\Usuario;
+use App\Models\Seguridad\Usuario, App\Models\Core\Estado;
 
 class Contenido extends Model
 {
@@ -31,7 +31,7 @@ class Contenido extends Model
 	protected $fillable = ['codigo_institucion', 'codigo_usuario', 'nombre_contenido', 'resumen_contenido', 'texto_contenido', 'imagen_contenido', 'url_contenido', 'fuente_contenido', 'privacidad_contenido', 'landing_contenido'];
 
 	/**
-	* Valid create agreement.
+	* Valid create content.
 	*/
 	public function isValid($data)
 	{
@@ -40,10 +40,9 @@ class Contenido extends Model
 			'resumen_contenido'		=> 'required|max:200',
 			'texto_contenido' 		=> 'required',
 			'imagen_contenido' 		=> 'required',
-			'url_contenido' 		=> 'required',
 			'privacidad_contenido'	=> 'required',
-			'codigo_tipo_cont_institucion'	=> 'required',
-			'landing_contenido' 	=> 'required|boolean'
+			'landing_contenido' 	=> 'required|boolean',
+            'codigo_tipo_cont_institucion'	=> 'required'
 		];
 
 		$validator = Validator::make($data, $rules);
@@ -66,14 +65,19 @@ class Contenido extends Model
 	public static function getArticles()
    	{
 		$query = Contenido::query();
-		$query->select('contenido.codigo_contenido', 'nombre_contenido', 'imagen_contenido', 'texto_contenido', 'resumen_contenido', 'fecha_contenido', 'hora_contenido', 'contenido_institucion.codigo_estado', 'nombre_estado', 'url_contenido', 'privacidad_contenido', 'contenido.landing_contenido', 'codigo_tipo_cont_institucion');
+		$query->select('contenido.codigo_contenido', 'nombre_contenido', 'imagen_contenido', 'texto_contenido', 'resumen_contenido', 'fecha_contenido', 'hora_contenido', 'contenido_institucion.codigo_estado', 'nombre_estado', 'url_contenido', 'privacidad_contenido', 'contenido.landing_contenido', 'contenido_institucion.codigo_tipo_cont_institucion', 'contenido.codigo_usuario');
 
 		$query->join('core.contenido_institucion', function($join){
 			$join->on('contenido.codigo_contenido', '=', 'contenido_institucion.codigo_contenido')
 				->where('contenido_institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
 		});
 
-		$query->join('core.tipo_contenido', 'contenido_institucion.codigo_tipo_cont_institucion', '=', 'tipo_contenido.codigo_tipo_contenido');
+		$query->join('param.tipo_contenido_insti', function($join) {
+            $join->on('contenido_institucion.codigo_tipo_cont_institucion', '=', 'tipo_contenido_insti.codigo_tipo_cont_institucion')
+                ->where('tipo_contenido_insti.codigo_institucion', '=', session('institution')->codigo_institucion)
+                ->where('tipo_contenido_insti.codigo_estado', '=', Estado::getState('active'));
+        });
+    	$query->join('core.tipo_contenido', 'tipo_contenido_insti.codigo_tipo_contenido', '=', 'tipo_contenido.codigo_tipo_contenido');
 
 		$query->join('core.estado', 'contenido_institucion.codigo_estado', '=', 'estado.codigo_estado');
 
@@ -90,23 +94,26 @@ class Contenido extends Model
 		}
 
 		if(Input::has('codigo_tipo_cont_institucion')){
-			$query->where("codigo_tipo_cont_institucion", "=", Input::get('codigo_tipo_cont_institucion'));
+			$query->where("contenido_institucion.codigo_tipo_cont_institucion", "=", Input::get('codigo_tipo_cont_institucion'));
 		}
 
 		if(Input::has('codigo_estado')){
 			$query->where("contenido_institucion.codigo_estado", "=", Input::get('codigo_estado'));
 		}
 
+		$query->whereIn('contenido_institucion.codigo_estado', [Estado::getState('review'), Estado::getState('active'), Estado::getState('inactive')]);
+
 		// Get total posts
 		$total_entries = $query->get()->count();
 
+		$query->orderby(DB::raw("(CASE contenido_institucion.codigo_estado WHEN ".Estado::getState('review')." THEN contenido_institucion.codigo_estado END)"));
 		$query->orderby('fecha_contenido','desc');
 
 		// Get posts
 		$data = $query->skip(Input::get('offset'))->take(Input::get('limit'))->get();
 
 		$response = new \stdClass();
-		$response->total_entries = $total_entries;
+		$response->total_entries = $data->count() > 0 ? $total_entries: 0;
 		$response->items = $data;
 
 		return $response;
@@ -115,19 +122,44 @@ class Contenido extends Model
 	public static function getArticle($codigo_contenido)
 	{
 		$query = Contenido::query();
-		$query->select('contenido.codigo_contenido', 'nombre_contenido', 'resumen_contenido', 'texto_contenido', 'url_contenido', 'fuente_contenido', 'contenido.landing_contenido', 'privacidad_contenido', 'codigo_tipo_cont_institucion', 'nombre_tipo_contenido', 'imagen_contenido');
+		$query->select('contenido.codigo_contenido', 'nombre_contenido', 'resumen_contenido', 'texto_contenido', 'url_contenido', 'fuente_contenido', 'contenido.landing_contenido', 'privacidad_contenido', 'contenido_institucion.codigo_tipo_cont_institucion', 'nombre_tipo_contenido', 'imagen_contenido');
 
 		$query->join('core.contenido_institucion', function($join){
 			$join->on('contenido.codigo_contenido', '=', 'contenido_institucion.codigo_contenido')
 				->where('contenido_institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
-				// ->where('contenido_institucion.codigo_estado', '=', Estado::getState('active'));
 		});
 
-		$query->join('core.tipo_contenido', 'contenido_institucion.codigo_tipo_cont_institucion', '=', 'tipo_contenido.codigo_tipo_contenido');
+		$query->join('param.tipo_contenido_insti', function($join) {
+            $join->on('contenido_institucion.codigo_tipo_cont_institucion', '=', 'tipo_contenido_insti.codigo_tipo_cont_institucion')
+                ->where('tipo_contenido_insti.codigo_institucion', '=', session('institution')->codigo_institucion)
+                ->where('tipo_contenido_insti.codigo_estado', '=', Estado::getState('active'));
+        });
+    	$query->join('core.tipo_contenido', 'tipo_contenido_insti.codigo_tipo_contenido', '=', 'tipo_contenido.codigo_tipo_contenido');
 
 		$query->where('contenido.codigo_contenido', '=', $codigo_contenido);
 		return $query->first();
 	}
+
+    public static function getArticlesList()
+    {
+        $query = Contenido::query();
+		$query->select('contenido.codigo_contenido as id', DB::raw('initcap(nombre_contenido) as text'));
+
+		$query->join('core.contenido_institucion', function($join){
+			$join->on('contenido.codigo_contenido', '=', 'contenido_institucion.codigo_contenido')
+				->where('contenido_institucion.codigo_institucion', '=', session('institution')->codigo_institucion)
+				->where('contenido_institucion.codigo_estado', '=', Estado::getState('active'));
+		});
+
+		// Filters
+		if(Input::has('q')) {
+ 			$query->whereRaw("nombre_contenido ilike '%".Input::get('q')."%'");
+ 		}
+
+		// Order
+   		$query->orderBy('nombre_contenido','asc');
+		return $query->get()->take(50);
+    }
 
 	/**
 	 * Get the institutions content for the blog post.

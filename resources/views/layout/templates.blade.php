@@ -1,14 +1,21 @@
+{{-- browse result count --}}
+<script type="text/template" id="browse-result-count-tpl">
+	<span>Mostrando registros del <%- from %> al <%- to %> de un total de <%- totalRecords %> registros</span>
+</script>
+
 {{-- Pagination template --}}
 <script type="text/template" id="pagination-tpl">
-	<li class="arrow start-page"><a href="#">&lt;</a></li>
-	<li class="arrow prev-page"><a href="#">Anterior</a></li>
+	<li class="arrow prev-page">
+		<a href="#">Anterior</a>
+	</li>
 	<% _.each( items, function(item) { %>
 		<li class="<%= item.classes %>">
 			<a href="#<%= item.indx %>"><%- item.title %></a>
 		</li>
 	<% }); %>
-	<li class="arrow next-page"><a href="#">Siguiente</a></li>
-	<li class="arrow end-page"><a href="#">&gt;</a></li>
+	<li class="arrow next-page">
+		<a href="#">Siguiente</a>
+	</li>
 </script>
 
 {{-- Bootstrap-wysiwyg template --}}
@@ -91,11 +98,11 @@
         <li>
             <a>
                 <span class="image">
-                    <img src="<%- imagen_usuario  %>" alt="img" />
+                    <img src="<%- imagen_usuario  %>" onerror="imageDefault(this, '{{ config('tuproyecto.avatar_image') }}')" alt="img" />
                 </span>
                 <span>
                     <span><strong><%- nombre_usuario %></strong></span>
-                    <span class="time"><%- window.moment([fecha_discusion].join(' '), "YYYY-MM-DD HH:mm:ss").format("MMMM DD YYYY, h:mm:ss a") %></span>
+                    <span class="time tp_time-discussion"><%- window.moment([fecha_discusion].join(' '), "YYYY-MM-DD HH:mm:ss").format("MMMM DD YYYY, h:mm:ss a") %></span>
                 </span>
                 <span class="message">
                     <%= texto_discucion %>
@@ -112,12 +119,15 @@
         @if( Auth::check() )
             <div class="user-comment discussion-user-comment">
                 <ul class="post-user-card messages-discussion">
+                    <% if(!readonly) { %>
+						<li>
+	                        <a class="post-avatar">
+	                            <img src="{{ Auth::user()->imagen_usuario ? Auth::user()->imagen_usuario :  Config::get('tuproyecto.avatar_image') }}" alt="{{ Auth::user()->nickname_usuario }}" alt="img" class="img-rounded" />
+	                        </a>
+	                    </li>
+					<% } %>
                     <li>
-                        <a class="post-avatar">
-                            <img src="{{{ Auth::user()->imagen_usuario ? Auth::user()->imagen_usuario :  Config::get('tuproyecto.avatar_image') }}}" alt="{{{ Auth::user()->nickname_usuario }}}" alt="img" class="img-rounded" />
-                        </a>
-                    </li>
-                    <li>
+						<% if(!readonly) { %>
                         <div class="comment-post-field textarea-post-discussion">
                             {!! Form::open( array('action' => null, 'data-abide' => '', 'class' => 'form-comment-discussion') ) !!}
                                 <div class="row">
@@ -131,7 +141,7 @@
                                 </div>
                             {!! Form::close() !!}
                         </div>
-
+						<% } %>
                         <section class="comments-discussion-list hidesoft">
                             {{-- Render user commnet--}}
                         </section>
@@ -148,7 +158,7 @@
         <li>
             <a>
                 <span class="image">
-                    <img src="<%- imagen_usuario  %>" alt="img" />
+                    <img src="<%- imagen_usuario %>" alt="img" />
                 </span>
                 <span>
                     <span><strong><%- nombre_usuario %></strong></span>
@@ -267,89 +277,11 @@
 	</div>
 </script>
 
-<script type="text/template" id="content-list-tpl">
-	<li>
-		<div id="tp_article-left-box">
-			<div class="row">
-				<div class="col-xs-12">
-					<div class="col-lg-2 col-md-4 col-sm-3">
-						<img src="<%= imagen_contenido %>" alt="img" />
-					</div>
-					<div class="col-lg-8 col-md-6 col-sm-5">
-						<div class="content-item-list">
-							<h5 class="title-item-list ellipsis">
-								<a href="<%= window.Misc.urlFull( Route.route('contenido.show', {contenido: codigo_contenido }) ) %>" title="Ver contenido"><%- nombre_contenido %>
-								</a>
-							</h5>
-							<p class="description-project-item text-justify ellipsis"><%- resumen_contenido %></p>
-						</div>
-					</div>
-					<div class="col-lg-2 col-md-2 col-sm-4">
-						<div class="tp_btn-content-edit">
-							<a href="<%= window.Misc.urlFull(Route.route('contenido.edit', {contenido: codigo_contenido}) ) %>" title="Editar contenido" class="btn btn-primary btn-xs primary">
-								<i class="glyphicon glyphicon-pencil"></i> Editar
-							</a>
-							<% if(codigo_estado == window._tp.getState['active']) { %>
-								<a href="" title="Inactivar contenido" class="btn btn-danger btn-xs danger">
-									<i class="glyphicon glyphicon-remove"></i> Inactivar
-								</a>
-							<% }else{ %>
-								<a href="" title="Ativar contenido" class="btn btn-success btn-xs success">
-									<i class="glyphicon glyphicon-ok"></i> Activar
-								</a>
-							<% } %>
-						</div>
-						<div class="tp_article-list time text-right"><%- moment(fecha_contenido+' '+hora_contenido).format("L h:mm:ss a") %>
-						</div>
-					</div>
-				</div>
-			</div>
-		</div>
-	</li>
-</script>
-
-<script type="text/template" id="course-list-tpl">
-	<li>
-		<div id="tp_article-left-box">
-			<div class="row">
-				<div class="col-xs-12">
-					<div class="col-lg-2 col-md-4 col-sm-3">
-						<img src="<%= imagen_curso %>" alt="img" />
-					</div>
-					<div class="col-lg-8 col-md-6 col-sm-5">
-						<div class="content-item-list">
-							<h5 class="title-item-list ellipsis">
-								<a href="<%= window.Misc.urlFull( Route.route('curso.show', {curso: codigo_curso }) ) %>" title="Ver curso"><%- nombre_curso %>
-								</a>
-							</h5>
-							<p class="description-project-item text-justify ellipsis"><%- descripcion_curso %></p>
-						</div>
-					</div>
-					<div class="col-lg-2 col-md-2 col-sm-4">
-						<div class="tp_btn-content-edit">
-							<a href="<%= window.Misc.urlFull(Route.route('curso.edit', {curso: codigo_curso}) ) %>" title="Editar curso" class="btn btn-primary btn-xs primary">
-								<i class="glyphicon glyphicon-pencil"></i> Editar
-							</a>
-							<% if(codigo_estado == window._tp.getState['active']) { %>
-								<a href="" title="Inactivar curso" class="btn btn-danger btn-xs danger">
-									<i class="glyphicon glyphicon-remove"></i> Inactivar
-								</a>
-							<% }else{ %>
-								<a href="" title="Ativar curso" class="btn btn-success btn-xs success">
-									<i class="glyphicon glyphicon-ok"></i> Activar
-								</a>
-							<% } %>
-						</div>
-						<div class="tp_article-list time text-right"><%- moment(fecha_apertura_curso).format("L a") %>
-						</div>
-					</div>
-				</div>
-			</div>
-		</div>
-	</li>
-</script>
-
-{{-- browse result count --}}
-<script type="text/template" id="browse-result-count-tpl">
-	<span class="bold-text"><%- from %> - <%- to %> <span class="lighter-text">de</span> <%- totalRecords %></span>
+{{-- Template for channel content --}}
+<script type="text/template" id="multiselect-channel-content-tpl">
+	<select multiple="multiple" class="keepOrder my-select" id="my-select" name="my-select[]" data-route="contenidocanal" data-id="<%- id_contenido %>" data-param="<%- tipo_contenido %>">
+		<% _.each(channels, function (option) { %>
+			<option value="<%- option.codigo_canal %>" <%- option.comparator ? 'selected' : '' %> ><%- option.nombre_canal %></option>
+		<% }); %>
+	</select>
 </script>

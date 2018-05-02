@@ -770,7 +770,7 @@
 
                 $spinner.each(function(index, elm) {
 
-                    $parent = $(elm).parent();
+                    var $parent = $(elm).parent();
                     var parentWidth = $parent.outerWidth(true);
                     var parentHeight = $parent.outerHeight(true);
 

@@ -13,6 +13,17 @@ use App\Models\Core\ResultadoEvaluation, App\Models\Core\RegistroFaseUsuario, Ap
 
 class ResultadoEvaluacionController extends Controller
 {
+	/**
+     * Instantiate a new Controller instance.
+     */
+    public function __construct()
+    {
+        $this->middleware('ability:admin|super-admin,view,convocatoria/fase/documentador');
+        $this->middleware('ability:admin|super-admin,create,convocatoria/fase/documentador', ['only' => ['create', 'store']]);
+        $this->middleware('ability:admin|super-admin,edit,convocatoria/fase/documentador', ['only' => ['edit', 'update']]);
+        $this->middleware('ability:admin|super-admin,remove,convocatoria/fase/documentador', ['only' => ['destroy']]);
+    }
+
     /**
      * Display a listing of the resource.
      *
@@ -28,7 +39,7 @@ class ResultadoEvaluacionController extends Controller
 
             return response()->json(ResultadoEvaluation::getResultEvaluations($register));
         }
-        return view('program.main');
+        return view('program.detail');
     }
 
     /**

@@ -11,7 +11,7 @@ use TuProyecto;
 
 use DB, Lang, App, Log, View, Auth, Input, SendEmail;
 
-use App\Models\Seguridad\Usuario, App\Models\Core\RegistroFaseUsuario, App\Models\Core\Estado, App\Models\Core\CartaCompromisoCompra, App\Models\Core\CartaInstitucionDocumento;
+use App\Models\Seguridad\Usuario, App\Models\Core\RegistroFaseUsuario, App\Models\Core\Estado, App\Models\Core\CartaCompromisoCompra, App\Models\Core\CartaInstitucionDocumento, App\Models\Param\Institucion, Custom\Innpulsa;
 
 class CartaCompromisoController extends Controller
 {
@@ -60,6 +60,7 @@ class CartaCompromisoController extends Controller
             abort(403);
         }
 
+
         $register = CartaCompromisoCompra::getRegisterCommitment($codigo_registro_fase_usuario);
         if(!$register instanceof RegistroFaseUsuario) {
             abort(404);
@@ -69,7 +70,7 @@ class CartaCompromisoController extends Controller
             $response = CartaCompromisoCompra::buildCommitmentPurchase($register);
             return response()->json($response);
         }
-        return view('program.main');
+        return view('program.detail');
     }
 
     /**
@@ -138,6 +139,7 @@ class CartaCompromisoController extends Controller
                 $commitmentPurchase->codigo_ciudad = $request->ciudad_expedicion_id_rep_legal;
                 $commitmentPurchase->cor_codigo_ciudad = $request->ciudad_empresa;
                 $commitmentPurchase->nit_empresa = $request->nit_empresa;
+                $commitmentPurchase->fecha_cierre_carta_compormiso_compra = date('Y-m-d');
                 $commitmentPurchase->save();
 
                 // Documents
@@ -172,8 +174,14 @@ class CartaCompromisoController extends Controller
                     $data['_to'] = $user->correo_electronico;
 					$data['_to_name'] = ucwords(strtolower($user->user_name));
 					$data['_url_action'] = '/marketplace';
-
 					SendEmail::notification($data);
+
+					// Other actions institution
+					switch (session('institution')->codigo_institucion) {
+						case Institucion::institution('innpulsa'):
+							Innpulsa::notificationLetterEngagement($registerPhase->codigo_registro_fase_usuario, $user);
+						break;
+					}
                 }
 
                 // Commit Transaction
@@ -182,7 +190,7 @@ class CartaCompromisoController extends Controller
 
             }catch(\Exception $e){
                 DB::rollback();
-                Log::error(sprintf('%s:%s', 'Actualizacion carta de compromiso', $e->getMessage()));
+                Log::error(sprintf('%s:%s', 'CartaCompromisoController:update', $e->getMessage()));
                 return response()->json(['success' => false, 'errors' => 'Ocurrio un error al momento de al actualizar la carta compromiso compra']);
             }
         }

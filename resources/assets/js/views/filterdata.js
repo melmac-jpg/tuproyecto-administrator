@@ -50,6 +50,7 @@ app || (app = {});
 			this.listenTo( this.collection, 'sync', this.responseServer );
 
 			this.render();
+            this.fillFields();
 		},
 
 		/*
@@ -59,6 +60,12 @@ app || (app = {});
 
 			return this;
 		},
+
+        fillFields: function () {
+            _.each(this.parameters.dataFilter, function (value, name) {
+                this.$formFilter.find('[name="'+ name +'"]').val(value);
+            }.bind(this));
+        },
 
 		/**
 		* request server
@@ -177,7 +184,6 @@ app || (app = {});
 				this.parameters.callBackFilter.call(null, this.parameters.dataFilter );
 
 			}else {
-
 				if( Backbone.PageableCollection !== undefined && this.collection instanceof Backbone.PageableCollection ) {
 					this.collection.getFirstPage( {reset:true, data:this.parameters.dataFilter} );
 					return;

@@ -13,13 +13,17 @@ app || (app = {});
         routes : {
             'menu(/)': 'getMenuMain',
             'convocatoria(/)': 'getProgramMain',
+            'convocatoria/create': 'getProgramCreate',
+            'convocatoria/:convocatoria/edit': 'getProgramEdit',
             'convocatoria/:convocatoria(?*queryString)': 'getProgram',
             'convocatoria/fase/documentador/:documentador': 'getDocumenter',
             'convocatoria/fase/compromiso/:compromiso': 'getCommitment',
-            'contenido(/)': 'getArticleMain',
+            'contenido': 'getArticleMain',
             'contenido/create': 'getArticleCreate',
             'contenido/:article/edit': 'getArticleCreate',
             'curso(/)': 'getCourseMain',
+            'curso/create': 'getCourseCreate',
+            'curso/:course/edit': 'getCourseEdit',
             'evaluacion(/)': 'getEvaluationMain',
             'evaluacion/asignacion': 'getAssignmentMain',
             'evaluacion/asignacion/:asignacion': 'getAssignment',
@@ -32,7 +36,27 @@ app || (app = {});
             'marketplace/vouchers/:vouchers': 'getMarketplaceVoucher',
             'marketplace/asignaciones(/)': 'getMarketplaceAssignmentsMain',
             'marketplace/asignaciones/:assignment': 'getMarketplaceAssignment',
-            'usuario(/)' : 'getUserMain'
+            'usuario(/)' : 'getUserMain',
+            'usuario/:usuario': 'getUserDetail',
+            'rol(/)' : 'getRoleMain',
+            'rol/create': 'getRoleCreate',
+            'rol/:rol/edit': 'getRoleEdit',
+            'comunidad/canal(/)' : 'getChannelMain',
+            'comunidad/canal/create': 'getChannelCreate',
+            'comunidad/canal/:canal/edit(?*queryString)': 'getChannelEdit',
+            'comunidad/categoria(/)' : 'getCategoryMain',
+            'comunidad/categoria/create': 'getCategoryCreate',
+            'comunidad/categoria/:categoria/edit': 'getCategoryEdit',
+            'mentoria/mentores(/)' : 'getMentorsMain',
+            'mentoria(/)' : 'getMentorMain',
+            'mentoria/:mentoria': 'getMentor',
+            'formulario(/)' : 'getFormMain',
+            'formulario/create': 'getFormCreate',
+            'formulario/:formulario/edit': 'getFormEdit',
+            'notificacion/output(/)' : 'getNotificationOutput',
+            'evento(/)' : 'getEventMain',
+            'evento/create': 'getEventCreate',
+            'evento/:evento/edit': 'getEventEdit',
         },
 
         /**
@@ -42,14 +66,32 @@ app || (app = {});
             // Initialize resources
             this.globalView = new app.GlobalView();
 
+            // Initialize resource view
+            this.searchUserView = new app.ComponentSearchUserView();
+
+            // Roles user Resources
+            this.rolesUserList = new app.RolesUserList();
+
+            // Users role Resources
+            this.usersRoleList = new app.UsersRoleList();
+
+            // Users channel Resources
+            this.channelUsersList = new app.UsersChannelList();
+
+            // Module Permissions Resources
+            this.modulePermissionModel = new app.ModulePermissionModel();
+
             // Program Resources
             this.programList = new app.ProgramList();
 
-            // Article Resources
-            this.articleList = new app.ArticleList();
+            // Program phases
+            this.programPhasesList = new app.ProgramPhasesList();
 
             // Course Resources
             this.courseList = new app.CourseList();
+
+            // Course Themes Resources
+            this.courseThemesList = new app.CourseThemeList();
 
             // Evaluation Resources
             this.evaluationList = new app.EvaluationList();
@@ -59,6 +101,9 @@ app || (app = {});
 
             // Marketplace resources
             this.marketplaceAssignmentsView = new app.MarketplaceAssignmentsView();
+
+            // Form version resources
+            this.formVersionsList = new app.FormVersionsList();
         },
 
         /**
@@ -133,16 +178,118 @@ app || (app = {});
         * get program for institution
         */
         getProgramMain : function() {
+
             if ( this.programListView instanceof Backbone.View ){
                 this.programListView.stopListening();
                 this.programListView.undelegateEvents();
             }
 
-            this.programListView = new app.ProgramListView( {collection:this.programList} );
+            this.programListView = new app.ProgramListView( {
+                collection:this.programList
+            } );
+
+            this.programListView.render();
 
             // Render list program
-            this.programListView.render();
             this.programListView.trigger('getdata');
+        },
+
+        getProgramCreate: function() {
+            this.programModel = new app.ProgramModel();
+
+            if( this.programCreateEditView instanceof Backbone.View ) {
+                this.programCreateEditView.stopListening;
+                this.programCreateEditView.undelegateEvents;
+            }
+
+            // Render create view program
+            this.programCreateEditView = new app.ProgramCreateEditView({
+                model: this.programModel,
+                parameters: {
+                    codigo_convocatoria: ''
+                }
+            });
+
+            this.programCreateEditView.render();
+
+            ReactDOM.render(React.createElement(ProjectEditor, {
+                content: this.programModel,
+                formCreate: this.programCreateEditView.$formCreate,
+                nameField: "descripcion_convocatoria"
+            }, null), document.getElementById('description-program-editor'));
+
+            ReactDOM.render(React.createElement(ProjectEditor, {
+                content: this.programModel,
+                formCreate: this.programCreateEditView.$formCreate,
+                nameField: "terminos_convocatoria",
+                requiredField: true
+            }, null), document.getElementById('terms-program-editor'));
+
+            ReactDOM.render(React.createElement(ProjectEditor, {
+                content: this.programModel,
+                formCreate: this.programCreateEditView.$formCreate,
+                nameField: "contenido_aceptacion_terminos",
+                requiredField: true
+            }, null), document.getElementById('content-acceptance-terms-editor'));
+
+            ReactDOM.render(React.createElement(ProjectEditor, {
+                content: this.programModel,
+                formCreate: this.programCreateEditView.$formCreate,
+                nameField: "politicas_convocatoria",
+                requiredField: true
+            }, null), document.getElementById('policies-program-editor'));
+        },
+
+        getProgramEdit: function(program) {
+
+            this.programModel = new app.ProgramModel();
+            this.programModel.set( {'codigo_convocatoria': program}, {'silent':true} );
+
+            if( this.programCreateEditView instanceof Backbone.View ) {
+                this.programCreateEditView.stopListening;
+                this.programCreateEditView.undelegateEvents;
+            }
+
+            // Render create view program
+            this.programCreateEditView = new app.ProgramCreateEditView({
+                model: this.programModel,
+                collection: this.programPhasesList,
+                parameters: {
+                    codigo_convocatoria: program
+                }
+            });
+
+            // Collection fases
+            this.programPhasesList.fetch( {data: {program: program}} );
+
+            this.programCreateEditView.render();
+
+            ReactDOM.render(React.createElement(ProjectEditor, {
+                content: this.programModel,
+                formCreate: this.programCreateEditView.$formCreate,
+                nameField: "descripcion_convocatoria"
+            }, null), document.getElementById('description-program-editor'));
+
+            ReactDOM.render(React.createElement(ProjectEditor, {
+                content: this.programModel,
+                formCreate: this.programCreateEditView.$formCreate,
+                nameField: "terminos_convocatoria",
+                requiredField: true
+            }, null), document.getElementById('terms-program-editor'));
+
+            ReactDOM.render(React.createElement(ProjectEditor, {
+                content: this.programModel,
+                formCreate: this.programCreateEditView.$formCreate,
+                nameField: "contenido_aceptacion_terminos",
+                requiredField: true
+            }, null), document.getElementById('content-acceptance-terms-editor'));
+
+            ReactDOM.render(React.createElement(ProjectEditor, {
+                content: this.programModel,
+                formCreate: this.programCreateEditView.$formCreate,
+                nameField: "politicas_convocatoria",
+                requiredField: true
+            }, null), document.getElementById('policies-program-editor'));
         },
 
         /**
@@ -176,17 +323,22 @@ app || (app = {});
         * get all articles
         */
         getArticleMain: function () {
+            // Article Resources
+            this.articleList = new app.ArticleList();
+
             if ( this.articleListView instanceof Backbone.View ){
                 this.articleListView.stopListening();
                 this.articleListView.undelegateEvents();
             }
 
-            this.articleListView = new app.ArticleListView( {collection:this.articleList} );
+            this.articleListView = new app.ArticleListView( {
+                collection: this.articleList
+            } );
+
+            this.articleListView.render();
 
             // Render list program
-            this.articleListView.render();
             this.articleListView.trigger('getdata');
-
         },
 
         /**
@@ -220,17 +372,58 @@ app || (app = {});
         * get all courses
         */
         getCourseMain: function () {
+
             if ( this.courseListView instanceof Backbone.View ){
                 this.courseListView.stopListening();
                 this.courseListView.undelegateEvents();
             }
 
-            this.courseListView = new app.CourseListView( {collection:this.courseList} );
+            this.courseListView = new app.CourseListView({
+                collection:this.courseList
+            });
+            this.courseListView.render();
 
             // Render list program
-            this.courseListView.render();
             this.courseListView.trigger('getdata');
+        },
 
+        /**
+        * course create
+        */
+        getCourseCreate : function() {
+            this.courseModel = new app.CourseModel();
+
+            // Render create view course
+            this.courseCreateEditView = new app.CourseCreateEditView({
+                model: this.courseModel,
+                parameters: {
+                    codigo_curso: ''
+                }
+            });
+
+            this.courseCreateEditView.render();
+        },
+
+        /**
+        * course edit
+        */
+        getCourseEdit : function(course) {
+            this.courseModel = new app.CourseModel();
+            this.courseModel.set( {'codigo_curso': course}, {'silent':true} );
+
+            // Collection themes
+            this.courseThemesList.fetch( {data: {course: course}} );
+
+            // Render list course
+            this.courseCreateEditView = new app.CourseCreateEditView({
+                model: this.courseModel,
+                collection: this.courseThemesList,
+                parameters: {
+                    codigo_curso: course
+                }
+            });
+
+            this.courseCreateEditView.render();
         },
 
         /**
@@ -396,6 +589,369 @@ app || (app = {});
         },
 
         /**
+        * show view list roles user
+        * @param String show
+        */
+        getUserDetail: function (user) {
+            if ( this.userDetailView instanceof Backbone.View ){
+                this.userDetailView.stopListening();
+                this.userDetailView.undelegateEvents();
+            }
+
+            this.userDetailView = new app.UserDetailView({
+                collection: this.rolesUserList,
+                parameters: {
+                    userCode: user
+                }
+            });
+
+            this.rolesUserList.fetch( {data: {user: user}, reset:true} );
+        },
+
+        /**
+         * get Role
+         */
+        getRoleMain: function(){
+            if ( this.roleListView instanceof Backbone.View ){
+                this.roleListView.stopListening();
+                this.roleListView.undelegateEvents();
+            }
+
+            this.roleListView = new app.RoleListView();
+
+            // Render list role
+            this.roleListView.render();
+        },
+
+        /**
+        * role create
+        */
+        getRoleCreate : function() {
+            this.roleModel = new app.RoleModel();
+
+            // Render create view role
+            this.roleCreateEditView = new app.RoleCreateEditView({
+                model: this.roleModel,
+                parameters: {
+                    id: ''
+                }
+            });
+
+            this.roleCreateEditView.render();
+        },
+
+        /**
+        * role edit
+        */
+        getRoleEdit: function(role){
+            this.roleModel = new app.RoleModel();
+            this.roleModel.set( {'id': role}, {'silent':true} );
+
+            // Render list role
+            this.roleCreateEditView = new app.RoleCreateEditView({
+                model: this.roleModel,
+                collection: this.usersRoleList,
+                parameters: {
+                    role: role
+                }
+            });
+
+            // Collection users
+            this.usersRoleList.fetch( {data: {role: role}, reset: true} );
+
+            // Render list user role
+            this.roleCreateEditView.render();
+        },
+
+        /**
+        * get Channel
+        */
+        getChannelMain: function(){
+
+            if ( this.channelListView instanceof Backbone.View ){
+                this.channelListView.stopListening();
+                this.channelListView.undelegateEvents();
+            }
+
+            this.channelListView = new app.ChannelListView();
+
+            // Render list role
+            this.channelListView.render();
+        },
+
+        /**
+        * Channel create
+        */
+        getChannelCreate : function() {
+            this.channelModel = new app.ChannelModel();
+
+            // Render create view role
+            this.channelCreateEditView = new app.ChannelCreateEditView({
+                model: this.channelModel,
+                parameters: {
+                    codigo_canal: ''
+                }
+            });
+
+            this.channelCreateEditView.render();
+        },
+
+        /**
+        * Channel edit
+        */
+        getChannelEdit: function(channel, queryString){
+            var queries = this.parseQueryString(queryString);
+
+            var parameters = {
+                dataFilter: queries
+            };
+
+            this.channelModel = new app.ChannelModel();
+            this.channelModel.set( {'codigo_canal': channel}, {'silent':true} );
+
+            // Render channel
+            this.channelCreateEditView = new app.ChannelCreateEditView({
+                model: this.channelModel,
+                collection: this.channelUsersList,
+                parameters: parameters
+            });
+
+            // Render channel
+            this.channelCreateEditView.render();
+        },
+
+        /**
+        * get Category
+        */
+        getCategoryMain: function(){
+
+            if ( this.categorylListView instanceof Backbone.View ){
+                this.categorylListView.stopListening();
+                this.categorylListView.undelegateEvents();
+            }
+
+            this.categorylListView = new app.CategoyListView();
+
+            // Render list role
+            this.categorylListView.render();
+        },
+
+        /**
+        * Category create
+        */
+        getCategoryCreate : function() {
+            this.channelCategoryModel = new app.ChannelCategoryModel();
+
+            // Render create view role
+            this.categoryCreateEditView = new app.CategoryCreateEditView({
+                model: this.channelCategoryModel,
+                parameters: {
+                    codigo_categoria_canal: ''
+                }
+            });
+
+            this.categoryCreateEditView.render();
+        },
+
+        /**
+        * Category edit
+        */
+        getCategoryEdit: function(category){
+            this.channelCategoryModel = new app.ChannelCategoryModel();
+            this.channelCategoryModel.set( {'codigo_categoria_canal': category}, {'silent':true} );
+
+            // Render category
+            this.categoryCreateEditView = new app.CategoryCreateEditView({
+                model: this.channelCategoryModel,
+                parameters: {
+                    codigo_categoria_canal: category
+                }
+            });
+
+            // Render category
+            this.categoryCreateEditView.render();
+        },
+
+        /**
+        * get Mentor
+        */
+        getMentorMain: function(){
+
+            if ( this.mentorListView instanceof Backbone.View ){
+                this.mentorListView.stopListening();
+                this.mentorListView.undelegateEvents();
+            }
+
+            this.mentorListView = new app.MentorListView();
+
+            // Render list mentoring
+            this.mentorListView.render();
+        },
+
+        /**
+        * show view in DetailMentor
+        * @param String show
+        */
+        getMentor: function (mentor) {
+
+            this.mentorDetailView = new app.MentorDetailView({
+                parameters: {
+                    codigo_asesoria: mentor
+                }
+            });
+
+            this.mentorDetailView.render();
+        },
+
+        /**
+        * get Mentors
+        */
+        getMentorsMain: function(){
+
+            if ( this.mentorsListView instanceof Backbone.View ){
+                this.mentorsListView.stopListening();
+                this.mentorsListView.undelegateEvents();
+            }
+
+            this.mentorsListView = new app.MentorsListView();
+
+            // Render list mentoring
+            this.mentorsListView.render();
+        },
+
+        /**
+        * get Form
+        */
+        getFormMain: function(){
+            if ( this.formListView instanceof Backbone.View ){
+                this.formListView.stopListening();
+                this.formListView.undelegateEvents();
+            }
+
+            this.formListView = new app.FormListView();
+
+            // Render list role
+            this.formListView.render();
+        },
+
+        /**
+        * form create
+        */
+        getFormCreate : function() {
+            this.formModel = new app.FormModel();
+
+            // create view form
+            this.formCreateEditView = new app.FormCreateEditView({
+                model: this.formModel
+            });
+
+            this.formCreateEditView.render();
+
+            ReactDOM.render(React.createElement(ProjectEditor, {
+                content: this.formModel,
+                formCreate: this.formCreateEditView.$formCreate,
+                nameField: "respuesta_encuesta"
+            }, null), document.getElementById('form-project-editor'));
+        },
+
+        /**
+        * form edit
+        */
+        getFormEdit : function(form) {
+            this.formModel = new app.FormModel();
+            this.formModel.set( {'codigo_encuesta': form}, {'silent':true} );
+
+            // create view form
+            this.formCreateEditView = new app.FormCreateEditView({
+                model: this.formModel,
+                collection: this.formVersionsList
+            });
+
+            // Collection form versions
+            this.formVersionsList.fetch( {data: {formulario: form}, reset: true} );
+
+            this.formCreateEditView.render();
+
+            ReactDOM.render(React.createElement(ProjectEditor, {
+                content: this.formModel,
+                formCreate: this.formCreateEditView.$formCreate,
+                nameField: "respuesta_encuesta"
+            }, null), document.getElementById('form-project-editor'));
+        },
+
+        /**
+        * notification output
+        */
+        getNotificationOutput : function() {
+
+            // create view form
+            this.outputCreateEditView = new app.OutputCreateEditView();
+            this.outputCreateEditView.render();
+        },
+
+        /**
+        * get event
+        */
+        getEventMain: function(){
+            if ( this.eventListView instanceof Backbone.View ){
+                this.eventListView.stopListening();
+                this.eventListView.undelegateEvents();
+            }
+
+            this.eventListView = new app.EventListView();
+
+            // Render list role
+            this.eventListView.render();
+        },
+
+        /**
+        * event create
+        */
+        getEventCreate : function() {
+            this.eventModel = new app.EventModel();
+
+            // create view form
+            this.eventCreateEditView = new app.EventCreateEditView({
+                model: this.eventModel
+            });
+
+            this.eventCreateEditView.render();
+
+            ReactDOM.render(React.createElement(ProjectEditor, {
+                content: this.eventModel,
+                formCreate: this.eventCreateEditView.$formCreate,
+                nameField: "descripcion_evento"
+            }, null), document.getElementById('event-project-editor'));
+        },
+
+        /**
+        * event edit
+        */
+        getEventEdit : function(event) {
+            this.eventModel = new app.EventModel();
+            this.eventModel.set( {'codigo_evento': event}, {'silent':true} );
+
+            this.eventOrganizersList = new app.EventOrganizersList();
+
+            // create view event
+            this.eventCreateEditView = new app.EventCreateEditView({
+                model: this.eventModel,
+                collection: this.eventOrganizersList
+            });
+
+            // Collection event organizers
+            this.eventOrganizersList.fetch( {data: {evento: event}, reset: true} );
+
+            this.eventCreateEditView.render();
+
+            ReactDOM.render(React.createElement(ProjectEditor, {
+                content: this.eventModel,
+                formCreate: this.eventCreateEditView.$formCreate,
+                nameField: "descripcion_evento"
+            }, null), document.getElementById('event-project-editor'));
+        },
+
+        /**
         * get Evaluation
         */
         getMarketplaceEvaluation: function(compra){
@@ -424,7 +980,6 @@ app || (app = {});
         * get marketplace assignment detail
         */
         getMarketplaceAssignment: function (assignment) {
-
             this.MarketplaceAssignmentView = new app.MarketplaceAssignmentDetailView({
                 parameters: {
                     codigo_registro_fase: assignment

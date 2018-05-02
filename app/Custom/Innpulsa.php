@@ -4,19 +4,24 @@ namespace Custom;
 
 use Illuminate\Support\Collection;
 
-use App\Models\Core\Convocatoria, App\Models\Core\OrientacionConvocatoria, App\Models\Core\RespuestaEncuesta, App\Models\Core\SectorInteres, App\Models\Core\RegistroFaseUsuario, App\Models\Core\Estado, App\Models\Core\Fase, App\Models\Core\Encuesta, App\Models\Core\PreguntaEncuesta, App\Models\Core\OpcionPreguntaEncuesta, App\Models\Core\Ciudad, App\Models\Core\NivelEducacion, App\Models\Core\TipoCampoPregunta;
+use App\Models\Core\Convocatoria, App\Models\Core\OrientacionConvocatoria, App\Models\Core\RespuestaEncuesta, App\Models\Core\SectorInteres, App\Models\Core\RegistroFaseUsuario, App\Models\Core\Estado, App\Models\Core\Fase, App\Models\Core\Encuesta, App\Models\Core\PreguntaEncuesta, App\Models\Core\OpcionPreguntaEncuesta, App\Models\Core\Ciudad, App\Models\Core\NivelEducacion, App\Models\Core\TipoCampoPregunta, App\Models\Core\Voucher, App\Models\Core\Compra;
 use App\Models\Seguridad\Usuario;
 use App\Models\Param\Institucion;
 
-use DB, App, Input;
+use DB, App, Input, Lang, SendEmail;
 
 class Innpulsa
 {
 	public static $challenge_reto1 = 113;
 
+	public static $stage_challenge_1 = 134;
+
+	public static $stage_challenge_2 = 137;
+
+	public static $email_user_institution = 'darlin.rodriguez@innpulsacolombia.com';
+
 	public static function getResultScoreAdminManagement(Collection $answers)
 	{
-
 		$result = new \stdClass();
 		$score_admin_management = $answers->where('question_id', 1261)->first()->score_option+$answers->where('question_id', 1262)->first()->score_option+$answers->where('question_id', 1263)->first()->score_option+$answers->where('question_id', 1264)->first()->score_option;
 		$texto_respuesta = "";
@@ -808,11 +813,12 @@ class Innpulsa
 				END)$sortby_2 $scoring_2");
 		}
 
-		$query->where('registro_fase_usuario.codigo_estado', Estado::getState('active'));
+		$query->whereIn('registro_fase_usuario.codigo_estado', [
+			Estado::getState('active'), Estado::getState('no_linked'), Estado::getState('returned'), Estado::getState('rejected'), Estado::getState('linked')
+		]);
 		$query->where('convocatoria.codigo_estado', Estado::getState('active'));
 		$query->orderBy('numero_registro_convocatoria', 'asc');
 		$usuarios = $query->get();
-
 
 		// Prepare header
 		$matriz = [];
@@ -1060,6 +1066,59 @@ class Innpulsa
 		$object->data = $data;
 
 		return $object;
+	}
+
+	public static function getStatisticsMarketplace()
+	{
+		$statistics = [];
+
+		// Presupuesto
+		$estimatevalue = Voucher::where('codigo_estado', Estado::getState('active'))->where('codigo_institucion', 51)->sum('valor_voucher');
+		$estimate = new \stdClass();
+		$estimate->title = 'Presupuesto';
+		$estimate->icon = 'fa fa-dollar';
+		$estimate->value = number_format($estimatevalue, 0,',','.');
+		$statistics[] = $estimate;
+
+		// Keys
+		$keysvalue = RegistroFaseUsuario::where('codigo_fase', self::$stage_challenge_2)->sum('valor_asignacion_rfu');
+		$keys = new \stdClass();
+		$keys->title = 'Llaves asignadas';
+		$keys->icon = 'fa fa-key';
+		$keys->value = number_format($keysvalue, 0,',','.');
+		$statistics[] = $keys;
+
+		// Purchases
+		$purchasesvalue = Compra::join('core.consumo_voucher', 'consumo_voucher.codigo_compra', '=', 'compra.codigo_compra')->sum('valor_total_compra');
+
+		$purchases = new \stdClass();
+		$purchases->title = 'Compras realizadas';
+		$purchases->icon = 'fa fa-shopping-cart';
+		$purchases->value = number_format($purchasesvalue,0,',','.');
+		$statistics[] = $purchases;
+
+		// Pay out
+		$payout = new \stdClass();
+		$payout->title = 'Total desembolsado';
+		$payout->icon = 'fa fa-users';
+		$payout->value = number_format(0, 0,',','.');
+		$statistics[] = $payout;
+
+		return $statistics;
+	}
+
+	public static function notificationLetterEngagement($codigo_registro_fase, $businessman)
+	{
+		// Send notification
+		$data = [];
+		$data['_template'] = 'emails.program.innpulsa.notificacionliderr3';
+		$data['_inst'] = session('institution')->codigo_institucion;
+		$data['_subject'] = 'Notificación carta de compromiso';
+		$data['_to'] = self::$email_user_institution;
+		$data['_to_name'] = 'Darlin Rodriguez';
+		$data['_url_action'] = route('marketplace.asignaciones.show', $codigo_registro_fase);
+		$data['comment'] = trans('program.mail.body.letter.engagement', ['businessman' => ucwords( strtolower($businessman->user_name) )]);
+		SendEmail::notification($data);
 	}
 
 }

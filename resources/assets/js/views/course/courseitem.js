@@ -10,11 +10,12 @@ app || (app = {});
 (function ($, window, document, undefined) {
 
     app.CourseItemView = Backbone.View.extend({
+        tagName: 'li',
         template: _.template( ($('#course-list-tpl').html() || '') ),
-        templateConfirm: _.template( ($('#confirm-content-tpl').html() || '') ),
+        templateConfirm: _.template( ($('#confirm-course-tpl').html() || '') ),
         events: {
-            'click .danger': 'onModalConfirm',
-            'click .success': 'onModalConfirm'
+            'click .btn-active': 'onModalConfirm',
+            'click .btn-inactive': 'onModalConfirm'
         },
         parameters: {
             dataFilter: {}
@@ -43,30 +44,7 @@ app || (app = {});
             return this;
         },
 
-        /**
-		* Render view comment by model
-		* @param Object courseModel Model instance
-		*/
-		addOne: function (courseModel) {
-		   var view = new app.CourseListView({
-				model: courseModel,
-				parameters: {
-					dataFilter: this.parameters.dataFilter
-				}
-			});
-
-			this.$postsWrap.append( view.render().el );
-
-		},
-
-		/**
-		* Render all view Course of the collection
-		*/
-		addAll: function () {
-			this.$postsWrap.html('');
-			this.collection.forEach( this.addOne, this );
-		},
-
+        // Modal confirm
         onModalConfirm: function (e) {
             e.preventDefault();
 
@@ -116,15 +94,15 @@ app || (app = {});
                                     'text': text,
                                     'type': type
                                 }
-                                _.extend(_this.configAlert, config);
+                                confCrop =  $.extend({}, _this.configAlert, config);
 
                                 //complete proccess
                                 if( resp.success !== undefined ){
                                     if( resp.success ){
-                                        window.Misc.showAlertBox( _.extend({title:resp.message}, _this.configAlert) );
+                                        window.Misc.showAlertBox( confCrop );
 
                                     }else{
-                                        window.Misc.showAlertBox( _.extend({title:resp.errors}, _this.configAlert) );
+                                        window.Misc.showAlertBox( confCrop );
                                     }
                                 }
                             }

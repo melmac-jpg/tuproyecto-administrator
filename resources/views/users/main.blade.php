@@ -28,20 +28,16 @@
 								<input type="text" name="nickname_usuario" id="nickname_usuario" class="form-control">
 							</div>
 							<div class="col-md-3 col-sm-12 col-xs-12 form-group">
-								<label>Ciudad</label>
-								<select name="codigo_ciudad" id="codigo_ciudad" class="form-control"  data-placeholder="Selecciona una ciudad" placeholder="Selecciona una ciudad" tabindex="-1" >
-									<option value="">Selecciona una opción</option>
-									@foreach( App\Models\Core\Ciudad::getCities() as $value)
-										<option value="{{ $value->key }}">{{ $value->value}}</option>
-									@endforeach
+								<label>Municipio</label>
+								<select name="codigo_ciudad" id="codigo_ciudad" class="form-control choice-select-autocomplete" data-ajax--url="{{ route('ciudades.index') }}" data-placeholder="Seleccione..." placeholder="Seleccione..." style="width: 100%">
 								</select>
 							</div>
 
 							<div class="col-md-7 col-md-offset-5 ">
-								<button type="button" class="btn btn-default btn-search btn-sm"> Buscar</button>
-								<button type="button" class="btn btn-default btn-clear btn-sm"> Limpiar</button>
-								@if(Auth::user()->hasRole('admin'))
-									<button type="button" class="btn btn-success data-export btn-sm"> Exportar</button>
+								<button type="button" class="btn btn-primary btn-search"> Buscar</button>
+								<button type="button" class="btn btn-default btn-clear"> Limpiar</button>
+								@if( Auth::user()->ability('admin,super-admin', 'export', ['module'  => '/usuario']) )
+									<button type="button" class="btn btn-success data-export"> Exportar</button>
 								@endif
 							</div>
 						{!! Form::close() !!}

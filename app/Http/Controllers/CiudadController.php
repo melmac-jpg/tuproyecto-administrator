@@ -15,6 +15,14 @@ use App\Models\Core\Ciudad, App\Models\Core\Estado;
 
 class CiudadController extends Controller
 {
+	/**
+     * Instantiate a new Controller instance.
+     */
+    public function __construct()
+    {
+
+    }
+
     /**
      * Display a listing of the resource.
      *
@@ -25,9 +33,9 @@ class CiudadController extends Controller
 		if($request->ajax()){
 			$data = [];
 
-			if(empty($request->q) && empty($request->id)) {
-				return response()->json($data);
-			}
+			// if(empty($request->q) && empty($request->id)) {
+			// 	return response()->json($data);
+			// }
 
 			$query = Ciudad::query();
             $query->select('codigo_ciudad as id', DB::raw("trim(initcap(nombre_ciudad) || ' - ' || COALESCE(initcap(distrito_ciudad), '') || ' - ' || COALESCE(pais.codigo_pais, '')) as text"));
@@ -50,12 +58,17 @@ class CiudadController extends Controller
 				});
 			}
 
+
             $query->whereNotNull('distrito_ciudad');
             $query->whereRaw("distrito_ciudad != ''");
             $query->where('ciudad.codigo_estado', Estado::getState('active'));
 
             $query->orderby('distrito_ciudad','asc');
             $query->orderby('nombre_ciudad','asc');
+			if(empty($request->q) && empty($request->id)) {
+				$data = $query->limit( 50 )->get();
+				return response()->json($data);
+			}
             $data = $query->get();
             return response()->json($data);
 		}

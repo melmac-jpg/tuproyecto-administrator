@@ -28,7 +28,7 @@ var app = app || {};
             this.initApp();
             this.select2Trigger();
             this.datepickerTrigger();
-            // this.wysiwygTrigger();
+            this.datetimepickerTrigger();
             this.autosizeTrigger();
             this.icheckTrigger();
             this.validateForm();
@@ -36,13 +36,18 @@ var app = app || {};
             this.configSidemenu();
 			this.disabledButton();
 			this.configEllipsis();
+			this.configCollapse();
+			this.configNestable();
+			this.spinnerTrigger();
+			this.multiselectTrigger();
+			this.colorpickerTrigger();
         },
 
         /**
         * Init Backbone Application
         */
         initApp: function () {
-            window.app.AppRouter.start();
+            window.app.AppRouter.start({ pushState: true });
         },
 
         /**
@@ -76,6 +81,7 @@ var app = app || {};
         * init select2 plugin
         */
         select2Trigger: function () {
+
 			var _this = this,
 				config = {
 				  '.choice-select' : {language:"es", placeholder:'Seleccione una opción'},
@@ -84,13 +90,17 @@ var app = app || {};
 				  '.choice-select-multiple': {},
 				  '.choice-select-autocomplete': {
 					language: "es",
+                    allowClear: true,
 					placeholder:'Seleccione una opción',
 					ajax: {
-						delay: 250,
+                        delay: 250,
 						data: function (params) {
-							return {
+                            return {
 								q: params.term,
-								page: params.page
+								page: params.page,
+                                denied:  $(this).data('denied'),
+                                lang:  $(this).data('lang'),
+                                data: $(this).data('param')
 							};
 						},
 						processResults: function (data, params) {
@@ -143,6 +153,19 @@ var app = app || {};
                                     $el.trigger('change');
                                 });
                             }
+
+                            $el.off('select2:unselect')
+                            $el.on('select2:unselect', function (event) {
+                                var $option = $('<option value="" selected></option>');
+                                var $selected = $(event.target);
+
+                                $selected.find('option:selected')
+                                .remove()
+                                .end()
+                                .append($option)
+                                .trigger('change');
+
+                            });
                         }
 					}
 				});
@@ -158,6 +181,7 @@ var app = app || {};
             var config = {
                 '.datepicker' : {
                     startDate: new Date(),
+                    minDate: new Date(),
                     singleDatePicker: true,
                     autoUpdateInput: false,
                     locale: {
@@ -179,10 +203,35 @@ var app = app || {};
             for (var selector in config){
                 $(selector).each(function(index, el) {
                     var $el = $(el);
+
                     if( $el.data('daterangepicker') === undefined ){
                         $el.daterangepicker(config[selector]);
 
                         $el.on('apply.daterangepicker', function (ev, picker) {
+                            $el.parsley().validate();
+                        });
+                    }
+                });
+            }
+        },
+
+        /**
+        * Trigger date time picker
+        */
+        datetimepickerTrigger: function () {
+            var config = {
+                '.datetimepicker' : {
+                    format: 'LT'
+                }
+            };
+
+            for (var selector in config){
+                $(selector).each(function(index, el) {
+                    var $el = $(el);
+                    if( $el.data('DateTimePicker') === undefined ){
+                        $el.datetimepicker(config[selector]);
+
+                        $el.on('apply.DateTimePicker', function (ev, picker) {
                             $el.parsley().validate();
                         });
                     }
@@ -426,6 +475,198 @@ var app = app || {};
 				});
 			}
 		},
+
+        /**
+        * Trigger Collapse config
+        */
+        configCollapse: function () {
+            $(document).on('show.bs.collapse', function (e) {
+                $(e.target).parent().find('.collaps-arrow').removeClass('fa-chevron-right')
+                $(e.target).parent().find('.collaps-arrow').addClass('fa-chevron-down')
+			});
+
+            $(document).on('hide.bs.collapse', function (e) {
+                $(e.target).parent().find('.collaps-arrow').removeClass('fa-chevron-down')
+                $(e.target).parent().find('.collaps-arrow').addClass('fa-chevron-right')
+			});
+        },
+
+        /*
+        * Nestable config
+        */
+        configNestable: function () {
+            $('.dd').nestable();
+        },
+
+        /**
+		* spinner for text fields
+		*/
+		spinnerTrigger: function () {
+			var config = {
+				'.spinner-currency' : {
+					step: 5,
+					start: 1000,
+					min: 0,
+					numberFormat: "C",
+					culture: 'es-CO',
+					currency: 'COP'
+				},
+				'.spinner-quantity': {
+					step: 1,
+					start: 1,
+					min: 0,
+					numberFormat: "n"
+				}
+			};
+
+			for (var selector in config) {
+
+				$(selector).each(function(index, el) {
+
+				});
+			}
+		},
+
+        /*
+        * multi-select
+        */
+        multiselectTrigger: function () {
+
+            var setPostXhr = function (toUrl, sendData, method) {
+                toUrl || (toUrl = '');
+                method || (method = 'POST');
+                sendData || (sendData = {});
+
+                $.ajax({
+                    method: method,
+                    url: window.Misc.urlFull(toUrl),
+                    data: {id: id, data: sendData},
+                    success: function(data) {
+                        // response success or error
+                        if( data.success !== undefined ){
+                            if( data.success ){
+                                window.Misc.showAlertBox({
+                                    text: data.message,
+                                    type: 'success',
+                                    closeTime: 3000
+                                });
+                            }else{
+                                window.Misc.showAlertBox({
+                                    text: data.errors,
+                                    type: 'alert',
+                                    closeTime: 3000
+                                });
+                            }
+                        }
+                    }
+                });
+            }
+
+            var id, toUrl,
+            sendData = {};
+
+            var config = {
+                '.keepOrder' : {
+                    keepOrder: true,
+                },
+                '.selectableOptgroup' : {
+                    selectableOptgroup: true,
+                }
+            };
+
+            for (var selector in config) {
+                $(selector).each(function(index, el) {
+                    var $el = $(el);
+                    if( $el.data('multiSelect') === undefined ){
+                        if( $el.hasClass('keepOrder') ) {
+
+                            _.extend(config[selector], {
+                                afterSelect: function(values){
+                                    toRoute = $el.data('route');
+                                    sendData.data_id = $el.data('id');
+                                    sendData.option_id = values[0];
+                                    sendData.data_param = $el.data('param');
+                                    setPostXhr(Route.route( toRoute + '.index' ), sendData);
+                                },
+                                afterDeselect: function(values){
+
+                                    var method = 'DELETE',
+                                        toRoute = $el.data('route'),
+                                        params = {};
+
+                                    if(!_.isUndefined($el.data('params'))){
+                                        var dataParams = JSON.parse(JSON.stringify($el.data('params'))),
+
+                                        params = _.mapObject(dataParams, function (param) {
+                                            return values[param];
+                                        });
+                                    }else{
+                                        params[toRoute] = values[0];
+                                    }
+
+                                    sendData.data_id = $el.data('id');
+                                    sendData.data_param = $el.data('param');
+
+                                    setPostXhr(Route.route( toRoute  + '.destroy', params  ), sendData, method);
+                                }
+                            })
+                        }
+
+                        if( $el.hasClass('selectableOptgroup') ) {
+                            _.extend(config[selector], {
+                                afterSelect: function(values){
+                                toRoute = $el.data('route');
+                                sendData.data_id = $el.data('id');
+                                sendData.option_id = values;
+                                setPostXhr(Route.route( toRoute + '.index' ), sendData);
+                                },
+                                afterDeselect: function(values){
+                                    var method = 'DELETE',
+                                        toRoute = $el.data('route'),
+                                        params = {};
+
+                                    if(!_.isUndefined($el.data('params'))){
+                                        var dataParams = JSON.parse(JSON.stringify($el.data('params'))),
+
+                                        params = _.mapObject(dataParams, function (param) {
+                                            return values[param];
+                                        });
+                                    }else{
+                                        params[toRoute] = values[0];
+                                    }
+
+                                    sendData.data_id = $el.data('id');
+                                    sendData.option_id = values;
+                                    setPostXhr(Route.route( toRoute  + '.destroy', params  ), sendData, method);
+                                }
+                            })
+                        }
+
+                        $el.multiSelect(config[selector]);
+                    }
+                });
+            }
+        },
+
+        /*
+        * colorpicker
+        */
+        colorpickerTrigger: function () {
+            $('.sample-selector').colorpicker({
+                format: "hex",
+                colorSelectors: {
+                    'black': '#000000',
+                    'white': '#ffffff',
+                    'red': '#FF0000',
+                    'default': '#777777',
+                    'primary': '#337ab7',
+                    'success': '#5cb85c',
+                    'info': '#5bc0de',
+                    'warning': '#f0ad4e',
+                    'danger': '#d9534f'
+                }
+            });
+        }
     };
 
     // load plugin currency

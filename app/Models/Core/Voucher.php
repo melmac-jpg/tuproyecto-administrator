@@ -25,30 +25,4 @@ class Voucher extends Model
 			default: return 'Not voucher identified';
 		endswitch;
     }
-
-	public static function getTotalAllocatedBudget() {
-		$query = Voucher::query();
-		$query->select(DB::raw("sum(valor_voucher) as valor_voucher"), DB::raw("sum(valor_voucher - saldo_voucher) as llave_acceso_entregada"));
-		$query->where('codigo_institucion', '=', session('institution')->codigo_institucion);
-		$query->where('codigo_estado', '=', Estado::getState('active'));
-		return $query->first();
-	}
-
-	public static function getTotalAssignedInstitution() {
-		return DB::table('core.registro_fase_usuario')->sum('valor_asignacion_rfu');
-		// $query = RegistroFaseUsuario::query();
-		// $query->select(DB::raw("sum(valor_voucher) as valor_voucher"), DB::raw("sum(valor_voucher - saldo_voucher) as llave_acceso_entregada"));
-		// $query->where('codigo_institucion', '=', session('institution')->codigo_institucion);
-		// $query->where('codigo_estado', '=', Estado::getState('active'));
-		// return $query->first();
-	}
-
-    public static function getTotalAllocatedBudgetPurchase($totalVoucher, $totalPurchase){
-		$total = new  \stdClass();
-		$total->valor_voucher = $totalVoucher->valor_voucher;
-		$total->llave_acceso_entregada = $totalVoucher->llave_acceso_entregada;
-		$total->valor_total_compra = $totalPurchase;
-		return $total;
-    }
-
 }

@@ -13,11 +13,15 @@ app || (app = {});
         el: '#marketplaces-content',
         template: _.template( ($('#marketplace-list-tpl').html() || '') ),
         templateConfirm: _.template( ($('#active-confirm-tpl').html() || '') ),
+        templateButtonsAction: _.template( ($('#buttons-action-tpl').html() || '') ),
         events: {
-            'click .btn-search': 'search',
             'click .btn-clear': 'clear',
-            'click .data-export': 'onFilterExport',
-            'click .active-product': 'onConfirm'
+            'click .btn-search': 'search',
+            'click .btn-back': 'onModalConfirm',
+            'click .btn-active': 'onModalConfirm',
+            'click .btn-approve': 'onModalConfirm',
+            'click .btn-inactive': 'onModalConfirm',
+            'click .data-export': 'onFilterExport'
         },
         parameters: {
             dataFilter: {}
@@ -32,6 +36,8 @@ app || (app = {});
             // extends parameters
             if( opts !== undefined && _.isObject(opts.parameters) )
                 this.parameters = $.extend({}, this.parameters, opts.parameters);
+
+            this.productModel = new app.ProductModel();
 
             //Init Attribute
             this.configAlert = {
@@ -67,11 +73,14 @@ app || (app = {});
             this.$el.html( this.template(attributes) );
 
             // Initialize attributes
-            this.$productsSearchTable = this.$('#products-search-table');
+            this.$searchordenpState = this.$('#codigo_estado');
             this.$searchordenpCategory = this.$('#category');
-            this.$searchordenpNameProduct = this.$('#name_product');
-            this.$searchordenpState = this.$('#state');
             this.$formFilters = this.$('#form-product-filter');
+            this.$searchordenpSubcategory = this.$('#subcategory');
+            this.$searchordenpNameProduct = this.$('#name_product');
+            this.$productsSearchTable = this.$('#products-search-table');
+            this.$filterProvider = this.$('#seg_codigo_usuario');
+            this.$filterCity = this.$('#codigo_ciudad');
 
             // overwrite model id attribute
             this.referenceViews();
@@ -123,53 +132,73 @@ app || (app = {});
                 ajax: {
                     url: window.Misc.urlFull( Route.route('marketplace.index') ),
                     data: function( data ) {
-                        data.category = _this.$searchordenpCategory.val();
-                        data.name_product = _this.$searchordenpNameProduct.val();
-                        data.state = _this.$searchordenpState.val();
+                        data.codigo_estado  = _this.$searchordenpState.val();
+                        data.category       = _this.$searchordenpCategory.val();
+                        data.subcategory    = _this.$searchordenpSubcategory.val();
+                        data.name_product   = _this.$searchordenpNameProduct.val();
+                        data.codigo_ciudad  = _this.$filterCity.val();
+                        data.seg_codigo_usuario = _this.$filterProvider.val();
                     }
                 },
                 columns: [
                     { data: 'nombre_producto', name: 'nombre_producto' },
+                    { data: 'entity_name', name: 'entity_name' },
+                    { data: 'nombre_cat_padre_producto', name: 'nombre_cat_padre_producto' },
                     { data: 'nombre_categoria_producto', name: 'nombre_categoria_producto' },
-                    { data: 'nombre_estado', name: 'nombre_estado' }
+                    { data: 'nombre_clase_producto', name: 'nombre_clase_producto' },
+                    { data: 'precio_producto', name: 'precio_producto' }
 
                 ],
                 order: [
-                    [ 1, 'desc' ]
+                    [ 0, 'desc' ]
                 ],
                 columnDefs: [
                     {
                         targets: 0,
-                        orderable: false,
                         render: function ( data, type, full, row ) {
                             if( full.codigo_estado == window._tp.getState['review'] ) {
+                                return '<a href="' + window.Misc.urlFull( Route.route('marketplace.show', {marketplace: full.url_producto})) + '" title="Ver producto" style="color:#F88B26">'+full.nombre_producto+'</a>';
+                            }else if(full.codigo_estado == window._tp.getState['inactive']){
                                 return '<a href="' + window.Misc.urlFull( Route.route('marketplace.show', {marketplace: full.url_producto})) + '" title="Ver producto" style="color:#C9302C">'+full.nombre_producto+'</a>';
-
-                            }if(full.codigo_estado == window._tp.getState['active']){
-                                return '<a href="' + window.Misc.urlFull( Route.route('marketplace.show', {marketplace: full.url_producto})) + '" title="Ver producto">'+full.nombre_producto+'</a>';
                             }else{
                                 return '<a href="' + window.Misc.urlFull( Route.route('marketplace.show', {marketplace: full.url_producto})) + '" title="Ver producto">'+full.nombre_producto+'</a>';
                             }
                         }
                     },
                     {
-                        targets: 2,
+                        targets: 1,
+                        render: function (data, type, full, row) {
+                            var data = data.toLowerCase();
+                            return data.charAt(0).toUpperCase() + data.slice(1) + ' <br> '+ full.entity_email.toLowerCase();
+                        }
+                    },
+                    {
+                        targets: 4,
+                        className: 'text-capitalize',
+                        render: function (data, type, full, row) {
+                            return data.toLowerCase();
+                        }
+                    },
+                    {
+                        targets: 5,
+                        className: 'text-right',
+                    },
+                    {
+                        targets: 6,
                         orderable: false,
+                        className: 'text-center',
                         render: function ( data, type, full, row ) {
-                            if( full.codigo_estado == window._tp.getState['review'] ) {
-                                return '<button type="button" class="btn btn-default active-product" data-register="'+full.codigo_producto+'">Activar producto</button>';
-
-                            }else {
-                                return full.nombre_estado;
-                            }
+                            return _this.templateButtonsAction( {full: full} )
                         }
                     }
                 ],
                 fnRowCallback: function( row, data ) {
                     if ( data.codigo_estado == window._tp.getState['review'] ) {
+                        $(row).css( {"color":"#F88B26"} );
+                    }
+
+                    if(data.codigo_estado == window._tp.getState['inactive']){
                         $(row).css( {"color":"#C9302C"} );
-                    }if(data.codigo_estado == window._tp.getState['active']){
-                        $(row).css( {"color":"#3FC1A5"} );
                     }
                 }
             });
@@ -201,9 +230,12 @@ app || (app = {});
         clear: function(e) {
             e.preventDefault();
 
-            this.$searchordenpCategory.val('');
-            this.$searchordenpNameProduct.val('');
             this.$searchordenpState.val('');
+            this.$searchordenpCategory.val('');
+            this.$searchordenpSubcategory.val('');
+            this.$searchordenpNameProduct.val('');
+            this.$filterCity.select2('val', '');
+            this.$filterProvider.select2('val', '');
 
             this.productsSearchTable.ajax.reload();
         },
@@ -211,14 +243,16 @@ app || (app = {});
         /**
         * confirm turn
         */
-        onConfirm: function (e) {
+        onModalConfirm: function (e) {
             e.preventDefault();
 
-            this.productModel = new app.ProductModel();
-
             var _this = this,
+                target = $(e.currentTarget),
+                action = target.data('action'),
                 data = {
-                    codigo_producto: $(e.currentTarget).data('register')
+                    action: action,
+                    change_state: true,
+                    codigo_producto: target.data('id')
                 };
 
             if( this.acceptConfirm instanceof Backbone.View ) {
@@ -229,7 +263,10 @@ app || (app = {});
             this.acceptConfirm = new app.ConfirmWindow({
                 model: this.productModel,
                 parameters: {
-                    template: this.templateConfirm,
+                    template: this.templateConfirm( {
+                        product: target.data('name'),
+                        action: action
+                    } ),
                     titleConfirm: "Confirmación",
                     onConfirm: function () {
                         _this.productModel.save( data, {patch: true, wait:true,

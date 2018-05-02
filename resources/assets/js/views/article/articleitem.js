@@ -10,11 +10,15 @@ app || (app = {});
 (function ($, window, document, undefined) {
 
     app.ArticleItemView = Backbone.View.extend({
+        tagName: 'li',
+        className: 'article-list',
         template: _.template( ($('#content-list-tpl').html() || '') ),
         templateConfirm: _.template( ($('#confirm-content-confirm-tpl').html() || '') ),
         events: {
-            'click .danger': 'onModalConfirm',
-            'click .success': 'onModalConfirm'
+            'click .btn-back': 'onModalConfirm',
+            'click .btn-active': 'onModalConfirm',
+            'click .btn-approve': 'onModalConfirm',
+            'click .btn-inactive': 'onModalConfirm'
         },
         parameters: {
             dataFilter: {}
@@ -40,40 +44,20 @@ app || (app = {});
         render: function () {
             var attributes = this.model.toJSON();
             this.$el.html( this.template(attributes) );
+
             return this;
         },
 
-        /**
-		* Render view comment by model
-		* @param Object articleModel Model instance
-		*/
-		addOne: function (articleModel) {
-
-		   var view = new app.ArticleListView({
-				model: articleModel,
-				parameters: {
-					dataFilter: this.parameters.dataFilter
-				}
-			});
-
-			this.$postsWrap.append( view.render().el );
-
-		},
-
-		/**
-		* Render all view Marketplace of the collection
-		*/
-		addAll: function () {
-			this.$postsWrap.html('');
-			this.collection.forEach( this.addOne, this );
-		},
-
+        // Modal confirm
         onModalConfirm: function (e) {
             e.preventDefault();
 
             var _this = this,
+                action = $(e.target).attr('data-value'),
+                article_name = $(e.target).attr('data-name'),
                 data = {
-                    'change_state': true
+                    'change_state': true,
+                    'action': action
                 };
 
             if( this.acceptConfirm instanceof Backbone.View ) {
@@ -84,7 +68,10 @@ app || (app = {});
             this.acceptConfirm = new app.ConfirmWindow({
                 model: this.model,
                 parameters: {
-                    template: this.templateConfirm,
+                    template: this.templateConfirm({
+                        action : action,
+                        article_name: article_name
+                    }),
                     titleConfirm: "Confirmación",
                     onConfirm: function () {
                         this.model.save(data, {wait: true,
@@ -117,15 +104,15 @@ app || (app = {});
                                     'text': text,
                                     'type': type
                                 }
-                                _.extend(_this.configAlert, config);
+                                confCrop =  $.extend({}, _this.configAlert, config);
 
                                 //complete proccess
                                 if( resp.success !== undefined ){
                                     if( resp.success ){
-                                        window.Misc.showAlertBox( _.extend({title:resp.message}, _this.configAlert) );
+                                        window.Misc.showAlertBox( confCrop );
 
                                     }else{
-                                        window.Misc.showAlertBox( _.extend({title:resp.errors}, _this.configAlert) );
+                                        window.Misc.showAlertBox( confCrop );
                                     }
                                 }
                             }

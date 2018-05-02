@@ -10,8 +10,8 @@ use Illuminate\Contracts\Auth\CanResetPassword as CanResetPasswordContract;
 
 use Zizaco\Entrust\Traits\EntrustUserTrait;
 
-use DB, Input;
-use App\Models\Param\TerminosCondiciones;
+use DB, Input, Cache, Config;
+use App\Models\Param\TerminosCondiciones, App\Models\Param\Documento, App\Models\Core\Estado;
 
 class Usuario extends Model implements AuthenticatableContract, CanResetPasswordContract
 {
@@ -76,8 +76,10 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 	public static function getPersonByUser($user_code)
 	{
 		return Usuario::select(
-				DB::raw("(usuario.nombre_usuario || ' ' || persona.primer_apellido_persona || ' ' || persona.segundo_apellido_persona) as user_fullname"),
-				'usuario.codigo_usuario'
+				DB::raw("initcap( (usuario.nombre_usuario || ' ' || persona.primer_apellido_persona || ' ' || persona.segundo_apellido_persona) ) as user_fullname"),
+				'usuario.codigo_usuario', 'usuario.codigo_usuario', 'usuario.correo_electronico', 'telefono_usuario', 'direccion_usuario', 'movil_usuario',
+				'usuario.nickname_usuario', 'persona.genero_persona',
+				'usuario.fecha_nacimiento_usuario', 'usuario.imagen_usuario', 'usuario.profesion_usuario'
 			)
 			->join('core.persona','usuario.codigo_usuario','=','persona.codigo_usuario')
 			->where('usuario.codigo_usuario', '=', $user_code)
@@ -86,30 +88,38 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 
 	public static function getUserMail($email)
 	{
-		return Usuario::whereRaw("trim(lower(correo_electronico)) = trim(lower('$email'))")
-			->whereRaw("trim(lower(correo_electronico)) != ''")
-			->whereNotNull('correo_electronico')->first();
+		$query = Usuario::query();
+		$query->select('usuario.*',  DB::raw('initcap(nombre_ciudad) as nombre_ciudad'), DB::raw("(COALESCE(usuario.nombre_usuario, '') || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '')) as user_name"));
+		$query->join('core.persona','usuario.codigo_usuario','=','persona.codigo_usuario');
+		$query->leftjoin('core.ciudad', 'usuario.codigo_ciudad', '=', 'ciudad.codigo_ciudad');
+		$query->leftjoin('core.pais', 'ciudad.codigo_pais', '=', 'pais.codigo_pais');
+		$query->whereRaw("trim(lower(correo_electronico)) = trim(lower('$email'))");
+		$query->whereRaw("trim(lower(correo_electronico)) != ''");
+		$query->whereNotNull('correo_electronico');
+		return $query->first();
 	}
 
 	public static function getUserAll()
 	{
-		$query =  Usuario::query();
+		$query = Usuario::query();
 		$query->select(
-			'usuario.correo_electronico',
-			'usuario.nickname_usuario',
-			'usuario.fecha_nacimiento_usuario', DB::raw('initcap(nombre_ciudad) as nombre_ciudad'), DB::raw('initcap(distrito_ciudad) nombre_departamento') ,
-			DB::raw("(usuario.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '')) as nombre_usuario"),
-			DB::raw("trim(initcap(nombre_ciudad) || ' - ' || COALESCE(initcap(distrito_ciudad), '') || ' - ' || COALESCE(pais.codigo_pais, '')) as ciudad")
-			, DB::raw("(SELECT fecha_aceptacion_terminos FROM seguridad.aceptacion_terminos
+			'usuario.codigo_usuario', DB::raw('lower(usuario.correo_electronico) as correo_electronico'), 'telefono_usuario', 'direccion_usuario', 'movil_usuario', 'usuario.nickname_usuario', 'persona.genero_persona',
+			'usuario.fecha_nacimiento_usuario', DB::raw('initcap(nombre_ciudad) as nombre_ciudad'), 'usuario_institucion.promedio_evaluacion_mentor', DB::raw('initcap(distrito_ciudad) nombre_departamento') ,
+			DB::raw("initcap( (COALESCE(usuario.nombre_usuario, '') || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '')) ) as nombre_usuario"),
+			DB::raw("trim(initcap(nombre_ciudad) || ' - ' || COALESCE(initcap(distrito_ciudad), '') || ' - ' || COALESCE(pais.codigo_pais, '')) as ciudad"),
+			DB::raw("(SELECT fecha_aceptacion_terminos FROM seguridad.aceptacion_terminos
 				JOIN param.version_terminos ON aceptacion_terminos.codigo_version_terminos = version_terminos.codigo_version_terminos
 				JOIN param.terminos_condiciones ON version_terminos.codigo_terminos_condiciones = terminos_condiciones.codigo_terminos_condiciones
 				WHERE tipo_terminos = '".TerminosCondiciones::getTypeTerms('terms')."'
 				AND usuario_institucion.codigo_usuario_institucion = aceptacion_terminos.codigo_usuario_institucion
 				LIMIT 1
-				) AS fecha_aceptacion_terminos"))
-			->join('core.persona','usuario.codigo_usuario','=','persona.codigo_usuario')
-			->join('core.ciudad', 'usuario.codigo_ciudad', '=', 'ciudad.codigo_ciudad')
-			->leftjoin('core.pais', 'ciudad.codigo_pais', '=', 'pais.codigo_pais');
+				) AS fecha_aceptacion_terminos"),
+			(Input::has('role') ? DB::raw('COALESCE(mentor.codigo_estado, 0) AS codigo_estado') : DB::raw('0 AS codigo_estado'))
+		);
+
+		$query->join('core.persona','usuario.codigo_usuario','=','persona.codigo_usuario');
+		$query->leftjoin('core.ciudad', 'usuario.codigo_ciudad', '=', 'ciudad.codigo_ciudad');
+		$query->leftjoin('core.pais', 'ciudad.codigo_pais', '=', 'pais.codigo_pais');
 
 		//  User institution
 		$query->join('core.usuario_institucion', function($join) {
@@ -133,8 +143,33 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 			$query->whereRaw("usuario.nickname_usuario ilike '%".trim(Input::get('nickname_usuario'))."%'");
 		}
 
+		// Filter Role
+		if(Input::has('role')) {
+			$query->join('seguridad.rol_usuario as mentor', function($join) {
+				$join->on('mentor.codigo_institucion', '=', 'usuario_institucion.codigo_institucion')
+					->on('mentor.user_id', '=', 'usuario_institucion.codigo_usuario')
+					->where('mentor.role_id', '=', is_numeric(Input::get('role')) ? Input::get('role') : Rol::getRol(Input::get('role')) );
+	        });
+
+			if(Input::has('codigo_estado')){
+				$query->where('mentor.codigo_estado', '=', Input::get('codigo_estado'));
+			}
+		}
+
 		$query->where('usuario.tipo_usuario', '=',  self::typeUser('person'));
+		if(Input::has('role')) {
+			$query->orderBy(DB::raw("(CASE mentor.codigo_estado WHEN ".Estado::getState('review')." THEN mentor.codigo_estado END)"));
+		}
+		$query->orderBy('usuario.nombre_usuario', 'asc');
 		return $query;
+	}
+
+	/**
+	 * Get the institutions user.
+	 */
+	public function institutions()
+	{
+		return $this->hasMany('App\Models\Core\UsuarioInstitucion', 'codigo_usuario', 'codigo_usuario');
 	}
 
 	/**
@@ -147,4 +182,264 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 		return $this->belongsToMany(config('entrust.role'), config('entrust.role_user_table'), 'user_id', 'role_id')
 			->where('codigo_institucion', '=', session('institution')->codigo_institucion);
 	}
+
+	//Big block of caching functionality.
+	public function cachedRoles()
+	{
+		$userPrimaryKey = $this->primaryKey;
+		$cacheKey = "entrust_roles_for_user_{$this->$userPrimaryKey}_".session('institution')->codigo_institucion;
+		return Cache::tags(Config::get('entrust.role_user_table'))->remember($cacheKey, Config::get('cache.ttl'), function () {
+			return $this->roles()->get();
+		});
+	}
+
+	/**
+	 * Checks role(s) and permission(s).
+	 *
+	 * @param string|array $roles       Array of roles or comma separated string
+	 * @param string|array $permissions Array of permissions or comma separated string.
+	 * @param array        $options     validate_all (true|false) or return_type (boolean|array|both)
+	 *
+	 * @throws \InvalidArgumentException
+	 *
+	 * @return array|bool
+	 */
+	public function ability($roles, $permissions, $options = [])
+	{
+		// Convert string to array if that's what is passed in.
+		if (!is_array($roles)) {
+			$roles = explode(',', $roles);
+		}
+		if (!is_array($permissions)) {
+			$permissions = explode(',', $permissions);
+		}
+
+		// Set up default values and validate options.
+		if (!isset($options['validate_all'])) {
+			$options['validate_all'] = false;
+		} else {
+			if ($options['validate_all'] !== true && $options['validate_all'] !== false) {
+				throw new InvalidArgumentException();
+			}
+		}
+		if (!isset($options['return_type'])) {
+			$options['return_type'] = 'boolean';
+		} else {
+			if ($options['return_type'] != 'boolean' &&
+				$options['return_type'] != 'array' &&
+				$options['return_type'] != 'both') {
+				throw new InvalidArgumentException();
+			}
+		}
+
+		// Loop through roles and permissions and check each.
+		$checkedRoles = [];
+		$checkedPermissions = [];
+		foreach ($roles as $role) {
+			$checkedRoles[$role] = $this->hasRole($role);
+		}
+		foreach ($permissions as $permission) {
+			$checkedPermissions[$permission] = $this->can($permission, isset($options['module']) ? $options['module'] : null);
+		}
+
+		// If validate all and there is a false in either
+		// Check that if validate all, then there should not be any false.
+		// Check that if not validate all, there must be at least one true.
+		if(($options['validate_all'] && !(in_array(false,$checkedRoles) || in_array(false,$checkedPermissions))) ||
+			(!$options['validate_all'] && (in_array(true,$checkedRoles) || in_array(true,$checkedPermissions)))) {
+			$validateAll = true;
+		} else {
+			$validateAll = false;
+		}
+
+		// Return based on option
+		if ($options['return_type'] == 'boolean') {
+			return $validateAll;
+		} elseif ($options['return_type'] == 'array') {
+			return ['roles' => $checkedRoles, 'permissions' => $checkedPermissions];
+		} else {
+			return [$validateAll, ['roles' => $checkedRoles, 'permissions' => $checkedPermissions]];
+		}
+	}
+
+	/**
+	 * Check if user has a permission by its name.
+	 *
+	 * @param string|array $permission Permission string or array of permissions.
+	 * @param bool         $requireAll All permissions in the array are required.
+	 *
+	 * @return bool
+	 */
+	public function can($permission, $module = null, $requireAll = false)
+	{
+		if (is_array($permission)) {
+			foreach ($permission as $permName) {
+				$hasPerm = $this->can($permName, $module);
+
+				if ($hasPerm && !$requireAll) {
+					return true;
+				} elseif (!$hasPerm && $requireAll) {
+					return false;
+				}
+			}
+
+			// If we've made it this far and $requireAll is FALSE, then NONE of the perms were found
+			// If we've made it this far and $requireAll is TRUE, then ALL of the perms were found.
+			// Return the value of $requireAll;
+			return $requireAll;
+		} else {
+			foreach ($this->cachedRoles() as $role) {
+				// Validate against the Permission table
+				foreach ($role->cachedPermissions($module) as $perm) {
+					if (str_is( $permission, $perm->name) ) {
+						return true;
+					}
+				}
+			}
+		}
+
+		return false;
+	}
+
+	/**
+	 * Alias to eloquent many-to-many relation's attach() method.
+	 *
+	 * @param mixed $role
+	 */
+	public function attachRole($role)
+	{
+		if(is_object($role)) {
+			$role = $role->getKey();
+		}
+
+		if(is_array($role)) {
+			$role = $role['id'];
+		}
+
+		$this->roles()->attach($role, ['codigo_institucion' => session('institution')->codigo_institucion]);
+	}
+
+	/**
+	 * Alias to eloquent many-to-many relation's detach() method.
+	 *
+	 * @param mixed $role
+	 */
+	public function detachRole($role)
+	{
+		if (is_object($role)) {
+			$role = $role->getKey();
+		}
+
+		if (is_array($role)) {
+			$role = $role['id'];
+		}
+
+		$this->roles()->detach($role, ['codigo_institucion' => session('institution')->codigo_institucion]);
+	}
+
+	public static function getMentor($codigo_usuario)
+   	{
+   		$query = Usuario::query();
+		$query->select('usuario.codigo_usuario', 'usuario.imagen_usuario', 'usuario.correo_electronico', 'usuario.biografia_usuario' , 'usuario.experiencia_usuario', 'usuario.fecha_nacimiento_usuario', 'usuario.pagina_web_usuario', 'usuario.profesion_usuario', 'usuario.codigo_ciudad', 'usuario.codigo_concepto_institucion', 'usuario.cargo_entidad', 'usuario.twitter_usuario', 'usuario.facebook_usuario', 'usuario.linkedin_usuario', 'usuario.tipo_usuario', 'codigo_persona', 'promedio_evaluacion_mentor', DB::raw("initcap( (COALESCE(usuario.nombre_usuario, '') || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '')) ) as nombre_usuario"), 'genero_persona', 'estado_civil_persona', 'codigo_nivel_educacion', DB::raw('trim(lower(nickname_usuario)) as nickname_usuario'), 'nombre_ciudad', 'nombre_pais', 'usuario_institucion.codigo_usuario_institucion', 'forma_ayuda_mentoria','nombre_especialidad', 'persona.codigo_especialidad', 'persona.codigo_profesion_persona', 'rol_usuario_institucion', DB::raw('(CASE WHEN mentor.role_id IS NOT NULL THEN true ELSE false END) AS mentor')
+		);
+
+		// City / Country
+		$query->leftjoin('core.ciudad', 'usuario.codigo_ciudad', '=', 'ciudad.codigo_ciudad');
+		$query->leftjoin('core.pais', 'ciudad.codigo_pais', '=', 'pais.codigo_pais');
+
+		$query->leftjoin('core.persona', 'usuario.codigo_usuario', '=', 'persona.codigo_usuario');
+		$query->leftjoin('core.especialidad', 'persona.codigo_especialidad', '=', 'especialidad.codigo_especialidad');
+
+		// User institution
+		$query->join('core.usuario_institucion', function($join) {
+			$join->on('usuario_institucion.codigo_usuario', '=', 'usuario.codigo_usuario')
+				->where('usuario_institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
+		});
+
+		// Mentor
+		$query->leftjoin('seguridad.rol_usuario as mentor', function($join) {
+			$join->on('mentor.codigo_institucion', '=', 'usuario_institucion.codigo_institucion')
+				->on('mentor.user_id', '=', 'usuario_institucion.codigo_usuario')
+				->where('mentor.role_id', '=', Rol::getRol('mentor'));
+        });
+
+		$query->where('usuario.codigo_usuario', '=', $codigo_usuario);
+
+		return $query->first();
+   	}
+
+	/**
+	 * Build User.
+	*/
+   	public static function buildUser($user)
+   	{
+		$object = new \stdClass();
+		$object->codigo_persona = $user->codigo_persona;
+		$object->codigo_usuario = $user->codigo_usuario;
+		$object->nombre_usuario = $user->nombre_usuario;
+		$object->nickname_usuario = $user->nickname_usuario;
+		$object->imagen_usuario = $user->imagen_usuario;
+		$object->correo_electronico = $user->correo_electronico;
+		$object->biografia_usuario = $user->biografia_usuario;
+		$object->experiencia_usuario = $user->experiencia_usuario;
+		$object->fecha_nacimiento_usuario = $user->fecha_nacimiento_usuario;
+		$object->forma_ayuda_mentoria = $user->forma_ayuda_mentoria;
+		$object->pagina_web_usuario = $user->pagina_web_usuario;
+		$object->profesion_usuario = $user->profesion_usuario;
+		$object->codigo_ciudad = $user->codigo_ciudad;
+		$object->nombre_ciudad = $user->nombre_ciudad;
+		$object->nombre_pais = $user->nombre_pais;
+		$object->codigo_usuario_institucion = $user->codigo_usuario_institucion;
+		$object->rol_usuario_institucion = $user->rol_usuario_institucion;
+		$object->codigo_concepto_institucion = $user->codigo_concepto_institucion;
+		$object->cargo_entidad = $user->cargo_entidad;
+		$object->codigo_nivel_educacion = $user->codigo_nivel_educacion;
+		$object->codigo_profesion_persona = $user->codigo_profesion_persona;
+		$object->promedio_evaluacion_mentor = $user->promedio_evaluacion_mentor;
+
+		$object->twitter_usuario = $user->twitter_usuario;
+		$object->facebook_usuario = $user->facebook_usuario;
+		$object->linkedin_usuario = $user->linkedin_usuario;
+
+		$object->mentor = $user->mentor;
+		$object->owner = false;
+
+		$object->stage_mentoring = [];
+		$object->economic_sector_person = [];
+
+		if($user->mentor) {
+			// specialties
+			$object->specialties = $user->specialties()->get();
+			$object->economic_sector_person = $user->persona->economicsectors;
+
+			// stages mentoring
+			$object->stage_mentoring = $user->etapamentoria()->get()->pluck('codigo_etapa_proyecto')->all();
+
+			// attachment
+			$object->attached_curriculum = $user->adjuntos()->where('codigo_documento', '=', Documento::getTypeDocument('curriculum'))->pluck('direccion_adjunto');
+ 		}
+		$object->tipo_usuario = $user->tipo_usuario;
+
+		return $object;
+   	}
+
+	public function persona()
+	{
+		return $this->hasOne('App\Models\Core\Persona', 'codigo_usuario', 'codigo_usuario');
+	}
+
+	public function specialties()
+    {
+       return $this->belongsToMany('App\Models\Core\Especialidad', 'core.especialidad_usuario', 'codigo_usuario', 'codigo_especialidad');
+    }
+
+	public function etapamentoria()
+    {
+        return $this->belongsToMany('App\Models\Core\EtapaProyecto','core.etapa_mentoria','codigo_usuario', 'codigo_etapa_proyecto');
+    }
+
+	public function adjuntos()
+    {
+       return $this->belongsToMany('App\Models\Core\Adjunto', 'core.adjunto_usuario', 'codigo_usuario', 'codigo_adjunto');
+    }
 }

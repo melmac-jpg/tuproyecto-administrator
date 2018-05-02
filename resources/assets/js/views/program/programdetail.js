@@ -21,7 +21,8 @@ app || (app = {});
             'click .btn-search': 'search',
             'click .btn-clear': 'clear',
             'click .data-export': 'onFilterExport',
-            'click .confirm-turn': 'onConfirm'
+            'click .confirm-turn': 'onConfirm',
+            'click #history-back': 'onBack'
         },
         parameters: {
             dataFilter: {},
@@ -367,7 +368,7 @@ app || (app = {});
         * Load spinner on the request
         */
         loadSpinner: function () {
-             window.Misc.setSpinner( this.$el );
+             window.Misc.setSpinner( this.$gridSearchTable );
         },
 
         /**
@@ -376,7 +377,7 @@ app || (app = {});
         responseServer: function ( model, resp, opts ) {
 
             window.Misc.removeSpinner({
-                'wrap': this.$el,
+                'wrap': this.$gridSearchTable,
                 'direct': true
             });
         },
@@ -443,7 +444,6 @@ app || (app = {});
             }
 
             this.acceptConfirm = new app.ConfirmWindow({
-                // model: this.model,
                 parameters: {
                     template: this.templateConfirm(this.model.toJSON()) ,
                     titleConfirm: "Confirmación",
@@ -509,6 +509,15 @@ app || (app = {});
             data = window.Misc.formToJson(this.$('#form-filter-program'));
             data.program = this.model.get('codigo_convocatoria');
             window.Misc.redirect( window.Misc.urlFull( Route.route( 'convocatoria.reporte.index', data) ) );
+        },
+
+        /**
+        * Return to history DOM
+        */
+        onBack: function (e) {
+            e.preventDefault();
+
+            window.history.back();
         }
    });
 

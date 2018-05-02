@@ -22,4 +22,11 @@ class TipoAdjunto extends Model
 			default: return 'Not attached identified';
 		endswitch;
     }
+
+	public static function getByThemesType()
+	{
+		$query = TipoAdjunto::query();
+		$query->whereIn('codigo_tipo_adjunto', [TipoAdjunto::getTypeAttached('document'),  TipoAdjunto::getTypeAttached('youtube'), TipoAdjunto::getTypeAttached('vimeo')] );
+		return $query->get();
+	}
 }

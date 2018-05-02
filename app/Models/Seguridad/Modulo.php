@@ -4,6 +4,8 @@ namespace App\Models\Seguridad;
 
 use Illuminate\Database\Eloquent\Model;
 
+use DB;
+
 class Modulo extends Model
 {
 	/**
@@ -32,8 +34,39 @@ class Modulo extends Model
 		    case 'learn': return 24;
 		    case 'marketplace': return 25;
 		    case 'calls': return 26;
+		    case 'program': return 28;
 		    case 'register': return 29;
 			default: return 'Not module identified';
 		endswitch;
     }
+
+    public static function getTypeModule($module) {
+    	switch ($module) :
+		    case 'platform': return 1;
+			case 'landing': return 2;
+		    case 'administrator': return 3;
+			default: return 'Not module identified';
+		endswitch;
+    }
+
+	public static function getModules(Array $denied = [], Array $allowed = [], $filter)
+	{
+		$query = Modulo::query();
+		$query->select('codigo_modulo', DB::raw('initcap(nombre_modulo) as nombre_modulo'));
+
+		if(count($denied) > 0){
+			$query->whereNotIn('codigo_modulo', $denied);
+		}
+
+		if(count($allowed) > 0){
+			$query->whereIn('codigo_modulo', $allowed);
+		}
+
+		if($filter){
+			$query->whereRaw("nombre_modulo ilike '%".$filter."%'");
+		}
+
+		$query->orderby('nombre_modulo', 'asc');
+		return $query->get();
+	}
 }

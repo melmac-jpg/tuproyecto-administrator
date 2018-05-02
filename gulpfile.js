@@ -13,6 +13,7 @@ var elixir = require('laravel-elixir'),
  */
 
 var paths = {
+	'libs': './resources/assets/libs/',
 	'bootstrap': './resources/assets/libs/bootstrap-sass/assets/',
 	'gentelella': './resources/assets/libs/gentelella/',
 	'modules': './node_modules/'
@@ -23,6 +24,7 @@ elixir(function(mix) {
 		// ------------
 		mix.sass("app.scss", 'public/css/', {
 			includePaths: [
+				paths.libs,
 				paths.bootstrap + 'stylesheets/',
 				paths.gentelella + 'src/scss/',
 				paths.gentelella + 'vendors/'
@@ -50,10 +52,14 @@ elixir(function(mix) {
 			paths.gentelella + 'vendors/parsleyjs/src/parsley.css',
 			paths.gentelella + 'vendors/dropzone/dist/dropzone.css',
 			paths.gentelella + 'vendors/iCheck/skins/flat/green.css',
+			paths.gentelella + 'vendors/mjolnic-bootstrap-colorpicker/dist/css/bootstrap-colorpicker.min.css',
 			paths.gentelella + 'build/css/custom.css',
 			'../libs/fine-uploader/dist/fine-uploader-new.css',
 			'../libs/jcrop/css/jquery.Jcrop.css',
 			'../libs/image-uploader-crop/src/image-uploader-crop.css',
+			'../libs/flexboxgrid/dist/flexboxgrid.css',
+			'../libs/multiselect/css/multi-select.css',
+			'../libs/eonasdan-bootstrap-datetimepicker/build/css/bootstrap-datetimepicker.min.css',
 			paths.modules + 'codemirror/lib/codemirror.css',
 			paths.modules + 'codemirror/theme/mdn-like.css',
 			paths.modules + 'codemirror/addon/hint/show-hint.css',
@@ -104,12 +110,16 @@ elixir(function(mix) {
 			paths.gentelella + 'vendors/parsleyjs/dist/i18n/es.js',
 			paths.gentelella + 'vendors/jquery.inputmask/dist/min/jquery.inputmask.bundle.min.js',
 			paths.gentelella + 'vendors/dropzone/dist/dropzone.js',
+			paths.gentelella + 'vendors/mjolnic-bootstrap-colorpicker/dist/js/bootstrap-colorpicker.min.js',
 			'../libs/fine-uploader/dist/all.fine-uploader.js',
 			'../libs/fine-uploader/dist/jquery.fine-uploader.js',
 			'../libs/wnumb/wNumb.js',
 			'../libs/jcrop/js/jquery.Jcrop.js',
 			'../libs/image-uploader-crop/src/image-uploader-crop.js',
 			'../libs/jQuery.dotdotdot/src/jquery.dotdotdot.js',
+			'../libs/nestable/jquery.nestable.js',
+			'../libs/multiselect/js/jquery.multi-select.js',
+			'../libs/eonasdan-bootstrap-datetimepicker/build/js/bootstrap-datetimepicker.min.js',
 			paths.modules + 'codemirror/lib/codemirror.js',
 			paths.modules + 'codemirror/addon/hint/show-hint.js',
 			paths.modules + 'codemirror/addon/hint/xml-hint.js',
@@ -143,7 +153,7 @@ elixir(function(mix) {
 				}
 			});
 			elixir.config.js.browserify.transformers.push({ name: 'uglifyify' });
-			elixir.config.js.browserify.plugis.push({ name: 'bundle-collapser/plugin' });
+			elixir.config.js.browserify.plugins.push({ name: 'bundle-collapser/plugin' });
 		}
 		mix.browserify('/js/components/main.js', elixir.config.publicPath +'/js/component.js', elixir.config.assetsPath);
 
@@ -153,13 +163,23 @@ elixir(function(mix) {
 
 		// Copy files
 		// ----------
-		mix.copy(paths.gentelella + 'vendors/fontawesome/fonts', 'public/build/css/fonts');
+		mix.copy( 'resources/assets/libs/font-awesome/fonts', 'public/build/css/fonts');
 		mix.copy(paths.gentelella + 'vendors/iCheck/skins/flat/green**.png', 'public/build/css');
+		mix.copy(paths.gentelella + 'vendors/mjolnic-bootstrap-colorpicker/dist/img/bootstrap-colorpicker/saturation.png', 'public/build/img/bootstrap-colorpicker/saturation.png');
+		mix.copy(paths.gentelella + 'vendors/mjolnic-bootstrap-colorpicker/dist/img/bootstrap-colorpicker/hue.png', 'public/build/img/bootstrap-colorpicker/hue.png');
+		mix.copy(paths.gentelella + 'vendors/mjolnic-bootstrap-colorpicker/dist/img/bootstrap-colorpicker/alpha.png', 'public/build/img/bootstrap-colorpicker/alpha.png');
 		mix.copy(paths.bootstrap + 'fonts/bootstrap', 'public/build/css/fonts');
-		mix.copy(paths.modules + 'summernote/dist/font', 'public/build/css/fonts');
+		mix.copy(paths.modules + 'react-summernote/dist/**.{eot,ttf,woff}', 'public/build/css/fonts');
 
 		// copy fineuploader images
 		mix.copy('resources/assets/libs/fine-uploader/dist/placeholders/**.{png,gif}', 'public/img/');
 		mix.copy('resources/assets/libs/fine-uploader/dist/loading.gif', 'public/img/loading.gif');
 		mix.copy('resources/assets/libs/fine-uploader/dist/processing.gif', 'public/img/processing.gif');
+		mix.copy('resources/assets/libs/fine-uploader/dist/edit.gif', 'public/build/css/edit.gif');
+
+		// copy jcrop image
+		mix.copy('resources/assets/libs/jcrop/css/Jcrop.gif', 'public/build/css/Jcrop.gif');
+
+		// copy multiselect image
+		mix.copy('resources/assets/libs/multiselect/img/switch.png', 'public/build/img/switch.png');
 });

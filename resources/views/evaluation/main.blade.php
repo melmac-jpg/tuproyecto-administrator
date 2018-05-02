@@ -16,7 +16,7 @@
 							<thead>
 								<tr class="headings">
 									<th class="column-title">Convocatoria</th>
-									<th class="column-title">Evaluacion</th>
+									<th class="column-title">Evaluación</th>
 									<th class="column-title text-center"># Asignados</th>
 									<th class="column-title text-center"># Evaluados</th>
 									<th class="column-title text-center" ># Pendientes</th>
@@ -115,9 +115,9 @@
 							    <div class="row">
 								    <input type="hidden" id="evaluation" name="evaluation" value="<%- codigo_evaluacion_emprendimiento %>">
 			                        <div class="col-md-7 col-md-offset-5">
-			                          	<button type="button" class="btn btn-default btn-search btn-sm"> Buscar</button>
+			                          	<button type="button" class="btn btn-primary btn-search btn-sm"> Buscar</button>
 					                	<button type="button" class="btn btn-default btn-clear btn-sm"> Limpiar</button>
-					                	@if(Auth::user()->hasRole('admin'))
+										@if( Auth::user()->ability('admin,super-admin', 'export', ['module'  => '/evaluacion']) )
 						                	<button type="button" class="btn btn-success data-export btn-sm"> Exportar</button>
 							           	@endif
 			                        </div>
@@ -176,7 +176,6 @@
 						            <select name="program" id="program" class="form-control select-program" required data-placeholder="Selecciona una convocatoria" placeholder="Selecciona una convocatoria">
 										<option value="">Selecciona una convocatoria</option>
 										@foreach( App\Models\Core\Convocatoria::getProgramList() as $value)
-
 											<option value="{{ $value->key }}">{{ $value->value}}</option>
 										@endforeach
 									</select>
@@ -189,7 +188,7 @@
 						         </div>
 		                    </div>
 	                        <div class="col-md-7 col-md-offset-5">
-	                          	<button type="button" class="btn btn-default btn-search btn-sm"> Buscar</button>
+	                          	<button type="button" class="btn btn-primary btn-search btn-sm"> Buscar</button>
 			                	<button type="button" class="btn btn-default btn-clear btn-sm"> Limpiar</button>
 				            </div>
 				        {!! Form::close() !!}

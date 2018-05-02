@@ -14,6 +14,15 @@ use App\Models\Seguridad\Usuario;
 
 class UsuarioController extends Controller
 {
+	/**
+     * Instantiate a new Controller instance.
+     */
+    public function __construct()
+    {
+        $this->middleware('ability:admin|super-admin,view', ['except' => ['verifyEmail', 'search']]);
+        $this->middleware('ability:admin|super-admin,export,usuario', ['only' => ['exportar']]);
+    }
+
     /**
      * Display a listing of the resource.
      *
@@ -57,7 +66,11 @@ class UsuarioController extends Controller
      */
     public function show($id)
     {
-        //
+		$user = Usuario::getPersonByUser($id);
+		if(!$user instanceof Usuario){
+			abort(404);
+		}
+        return view('users.detail', compact('user'));
     }
 
     /**
@@ -114,11 +127,11 @@ class UsuarioController extends Controller
                             $lastname = $person->primer_apellido_persona;
                         }
 
-                        return response()->json(['success' => true, 'labelname' => $user->nombre_usuario, 'labellastname' => $lastname, 'codigo_usuario' => $user->codigo_usuario]);
+                        return response()->json(['success' => true, 'labelname' => $user->nombre_usuario, 'labellastname' => $lastname, 'codigo_usuario' => $user->codigo_usuario, 'correo_electronico' => $user->correo_electronico]);
                     }
-                    return response()->json(['success' => false]);
+                    return response()->json(['success' => false, 'errors' => 'El correo ingresado no es válido']);
                 }
-                return response()->json(['success' => false, 'errors' => 'email no valido']);
+                return response()->json(['success' => false, 'errors' => 'email no válido']);
             }catch(\Exception $e){
                 Log::error($e->getMessage());
                 return response()->json(['success' => false, 'errors' => 'Ocurrio un error ']);
@@ -133,31 +146,39 @@ class UsuarioController extends Controller
      * @return Response
      */
 
-    public function excel()
+    public function exportar()
 	{
 		$usuarios = Usuario::getUserAll()->get();
 
 		// Prepare header
 		$header = [];
 		$header[] = 'Nombre';
+		$header[] = 'Género';
 		$header[] = 'Correo Electrónico';
 		$header[] = 'Nick Name';
 		$header[] = 'Fecha de Nacimiento';
 		$header[] = 'Departamento';
-		$header[] = 'Ciudad';
+		$header[] = 'Municipio';
 		$header[] = 'Fecha Aceptación de Términos';
+		$header[] = 'Teléfono';
+		$header[] = 'Celular';
+		$header[] = 'Dirección';
 
 		$data = collect([]);
 		foreach ($usuarios as $usuario)
 		{
 			unset($record);
 			$record[] = $usuario->nombre_usuario;
+			$record[] = isset(Usuario::$gender[$usuario->genero_persona]) ? Usuario::$gender[$usuario->genero_persona]: '';
 			$record[] = $usuario->correo_electronico;
             $record[] = $usuario->nickname_usuario;
 			$record[] = $usuario->fecha_nacimiento_usuario;
 			$record[] = $usuario->nombre_departamento;
 			$record[] = $usuario->nombre_ciudad;
 			$record[] = $usuario->fecha_aceptacion_terminos;
+			$record[] = $usuario->telefono_usuario;
+			$record[] = $usuario->movil_usuario;
+			$record[] = $usuario->direccion_usuario;
 			$data[] = $record;
 		}
 
@@ -173,5 +194,13 @@ class UsuarioController extends Controller
 				$sheet->rows($data);
 			});
 		})->export('xlsx');
+	}
+
+	public function search(Request $request)
+	{
+		if($request->ajax()) {
+			return Datatables::of( Usuario::getUserAll() )->make(true);
+		}
+		abort(403);
 	}
 }

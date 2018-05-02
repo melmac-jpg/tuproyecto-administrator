@@ -26,5 +26,39 @@ function elixir($file, $buildPath = 'build/')
 function after($this, $inthat)
 {
     if (!is_bool(strpos($inthat, $this)))
-    return substr($inthat, strpos($inthat,$this)+strlen($this));
+    return substr($inthat, strpos($inthat,$this) + strlen($this));
+}
+
+/**
+ * Get URL friendly "slug" from the given string
+ *
+ * @param  string  $string
+ * @return string
+ *
+ * @throws \InvalidArgumentException
+ */
+function slugtp($string, $table, $field, $institution = false, $contador = 0)
+{
+	$string = str_slug($string, "-");
+	$slug = $contador > 0 ? sprintf("%s-%d", $string, $contador) : $string;
+
+	$query = DB::table($table);
+	$query->whereRaw("trim(lower($field)) = trim(lower('$slug'))");
+	if($institution) {
+		$query->where("codigo_institucion", session('institution')->codigo_institucion);
+	}
+	$object = $query->first();
+
+	if(!is_null($object)) {
+		$contador ++;
+		$slug = slugtp($string, $table, $field, $institution, $contador);
+	}
+
+	return $slug;
+}
+
+function urlPlatform($uri)
+{
+	$url = session('institution')->url_institucion;
+	return $url.$uri;
 }

@@ -17,6 +17,15 @@ use App\Models\Core\Convocatoria, App\Models\Core\RegistroFaseUsuario, App\Model
 class FaseUsuarioController extends Controller
 {
 	/**
+     * Instantiate a new Controller instance.
+     */
+    public function __construct()
+    {
+        $this->middleware('ability:admin|super-admin,view,convocatoria');
+        $this->middleware('ability:admin|super-admin,notification,convocatoria', ['only' => ['edit', 'update']]);
+    }
+
+	/**
 	 * Display a listing of the resource.
 	 *
 	 * @return \Illuminate\Http\Response
@@ -192,7 +201,7 @@ class FaseUsuarioController extends Controller
 									$register->visualizacion_usuario = false;
 									$register->save();
 
-									$juries = collect([157400, 81952, 154947, 168384, 81274, 171766]);
+									$juries = collect([72034, 78036, 81952, 157400, 164873, 166240, 171766, 179263, 179348, 190705, 194378]);
 
 									// Insert Assignment
 									$assignment = new AsignacionJurado;
@@ -271,7 +280,6 @@ class FaseUsuarioController extends Controller
 					break;
 
 					case Fase::getIdPhase('two_challenge'):
-
 						// Validar adjunto
 						$attachedrfu = AdjuntoRegistroFaseUsuario::join('core.adjunto', 'adjunto_rfu.codigo_adjunto', '=', 'adjunto.codigo_adjunto')->where('codigo_registro_fase_usuario', $registerPhase->codigo_registro_fase_usuario)->first();
 						if(!$attachedrfu instanceof AdjuntoRegistroFaseUsuario) {
@@ -344,7 +352,21 @@ class FaseUsuarioController extends Controller
 					break;
 
 					case Fase::getIdPhase('three_challenge'):
-						//
+
+						$data = [];
+						$data['_template'] = 'emails.program.innpulsa.reto4';
+						$data['_subject'] = 'Conoce los resultados reto3 ¡Conéctate con tus aliados! - ALDEA';
+						$data['_to'] = 'desarrollo@tuproyecto.com';
+						// $data['_to'] = $dataUser->correo_electronico;
+						$data['_to_name'] = ucwords(strtolower($dataUser->user_name));
+						$data['_inst'] = session('institution')->codigo_institucion;
+
+						$data['url_action'] = '/convocatoria/reto1-aldea-innpulsa';
+						// $data['comment'] = Lang::get('program.mail.body');
+						SendEmail::notification($data);
+
+						DB::rollback();
+						return response()->json(['success' => false, 'errors' => 'EMAIL -> desarrollo@tuproyecto.com']);
 					break;
 
 					case Fase::getIdPhase('four_challenge'):

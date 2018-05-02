@@ -25,6 +25,16 @@ class Producto extends Model
 
 	public $timestamps = false;
 
+    public static function getModality($modality)
+    {
+        switch ($modality) {
+            case 'virtual': return 1;
+            case 'blended': return 2;
+            case 'presencial': return 3;
+            default: return 'Not modality identified';
+        }
+    }
+
 	/**
 	 * SQL used to validate the state of product.
 	 *
@@ -37,18 +47,16 @@ class Producto extends Model
 		END)';
 
 
-	public static function getDataProducts() {
-
+	public static function getDataProducts()
+	{
 		$products = [];
         $query = Producto::query();
-        $query->select('producto.*', 'nombre_estado', 'nombre_categoria_producto',
-		(Auth::check() ? DB::raw(sprintf('%s %s', Producto::$raw_product, 'as state_product')) : DB::raw('\'\' as state_product')));
+        $query->select('producto.*', 'nombre_estado', 'nombre_categoria_producto', 'nombre_cat_padre_producto',
+		(Auth::check() ? DB::raw(sprintf('%s %s', Producto::$raw_product, 'as state_product')) : DB::raw('\'\' as state_product')), 'entity.nombre_usuario as entity_name', DB::raw("COALESCE(usuario.correo_electronico, '') as entity_email"), 'nombre_clase_producto'
+		);
 
-      	$query->join('core.producto_institucion', function($join) {
-       		$join->on('producto.codigo_producto', '=', 'producto_institucion.codigo_producto')
-				->where('producto_institucion.codigo_institucion', '=', session('institution')->codigo_institucion)
-				->where('producto_institucion.codigo_estado', '=', Estado::getState('active'));
-      	});
+		$query->join('seguridad.usuario as entity', 'producto.seg_codigo_usuario', '=', 'entity.codigo_usuario');
+		$query->join('seguridad.usuario', 'producto.codigo_usuario', '=', 'usuario.codigo_usuario');
 
       	$query->join('core.categoria_producto_insti', function($join) {
             $join->on('producto.codigo_categoria_prod_insti', '=', 'categoria_producto_insti.codigo_categoria_prod_insti')
@@ -56,28 +64,44 @@ class Producto extends Model
                 ->where('categoria_producto_insti.codigo_estado', '=', Estado::getState('active'));
         });
 
+        $query->join('core.clase_producto', 'producto.codigo_clase_producto', '=', 'clase_producto.codigo_clase_producto');
         $query->join('core.categoria_producto', 'categoria_producto_insti.codigo_categoria_producto', '=', 'categoria_producto.codigo_categoria_producto');
-
-
+		$query->join('core.cat_padre_producto', 'categoria_producto_insti.codigo_cat_padre_producto', '=', 'cat_padre_producto.codigo_cat_padre_producto');
       	$query->join('core.estado', 'producto.codigo_estado', '=', 'estado.codigo_estado');
-
 
 		if(Input::has('name_product')) {
             $query->whereRaw("nombre_producto ilike '%".trim(Input::get('name_product'))."%'");
         }
 
+        if(Input::has('seg_codigo_usuario')) {
+            $query->where("producto.seg_codigo_usuario", Input::get('seg_codigo_usuario'));
+        }
+
 		if(Input::has('category')){
-			$query->where('categoria_producto_insti.codigo_categoria_prod_insti', Input::get('category'));
+			$query->where('cat_padre_producto.codigo_cat_padre_producto', Input::get('category'));
 		}
 
-		if(Input::has('state')){
-			$query->where('producto.codigo_estado', Input::get('state'));
+		if(Input::has('subcategory')){
+			$query->where('categoria_producto_insti.codigo_categoria_prod_insti', Input::get('subcategory'));
 		}
+
+		if(Input::has('codigo_ciudad')){
+			$query->where('entity.codigo_ciudad', Input::get('codigo_ciudad'));
+		}
+
+		if(Input::has('codigo_estado')){
+			$query->where('producto.codigo_estado', Input::get('codigo_estado'));
+		}
+
+		$query->where('producto.codigo_institucion', '=', session('institution')->codigo_institucion);
 
 		return Datatables::of($query)
             ->addColumn('codigo_producto', function ($data) {
                 return TuProyecto::encryptSrcParams([$data->codigo_producto]);
             })
+			->addColumn('precio_producto', function ($data) {
+				return number_format($data->precio_producto, 0, ',', '.');
+			})
         ->make(true);
 	}
 
@@ -87,14 +111,9 @@ class Producto extends Model
 		$query->select('producto.*', 'nombre_estado',
 		(Auth::check() ? DB::raw(sprintf('%s %s', Producto::$raw_product, 'as state_product')) : DB::raw('\'\' as state_product')));
 
-		$query->join('core.producto_institucion', function($join) {
-       		$join->on('producto.codigo_producto', '=', 'producto_institucion.codigo_producto')
-				->where('producto_institucion.codigo_institucion', '=', session('institution')->codigo_institucion)
-				->where('producto_institucion.codigo_estado', '=', Estado::getState('active'));
-      	});
-
 		$query->join('core.estado', 'producto.codigo_estado', '=', 'estado.codigo_estado');
 		$query->where('core.producto.url_producto', '=', $product);
+		$query->where('producto.codigo_institucion', '=', session('institution')->codigo_institucion);
 		return $query->first();
 	}
 }

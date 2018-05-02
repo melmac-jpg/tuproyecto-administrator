@@ -4,13 +4,26 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 
+use DB, Auth, Log;
+
 use App\Http\Requests;
 use App\Http\Controllers\Controller;
 
-use App\Models\Aprende\Curso, App\Models\Aprende\TipoCurso, App\Models\Aprende\CategoriaCurso, App\Models\Core\Estado;
+use App\Models\Aprende\Curso, App\Models\Aprende\TipoCurso, App\Models\Aprende\CategoriaCurso, App\Models\Aprende\CursoInstitucion, App\Models\Aprende\OrientacionCurso, App\Models\Core\Estado, App\Models\Core\PrivacidadContenido;
 
 class CursoController extends Controller
 {
+	/**
+     * Instantiate a new Controller instance.
+     */
+    public function __construct()
+    {
+        $this->middleware('ability:admin|super-admin,view,curso', ['except' => ['search']]);
+        $this->middleware('ability:admin|super-admin,create,curso', ['only' => ['create', 'store']]);
+        $this->middleware('ability:admin|super-admin,edit,curso', ['only' => ['edit', 'update']]);
+        $this->middleware('ability:admin|super-admin,remove,curso', ['only' => ['destroy']]);
+    }
+
     /**
      * Display a listing of the resource.
      *
@@ -19,15 +32,21 @@ class CursoController extends Controller
     public function index(Request $request)
     {
 		if($request->ajax()) {
-            return response()->json(Curso::getCourses());
+			switch ($request->data) {
+				case 'list':
+					return response()->json(Curso::getCoursesList());
+					break;
+				default:
+					return response()->json(Curso::getCourses());
+			}
         }
 
-		$courseTypes = TipoCurso::all();
-		$courseCategories = CategoriaCurso::all();
-		$activo = Estado::getState('active');
-		$inactivo = Estado::getState('inactive');
+		$courseTypes = TipoCurso::getCourseType();
+		$courseCategories = CategoriaCurso::getCourseCategory();
+		$privacyContent = PrivacidadContenido::getContentPrivacy();
+		$states = Estado::getStates([], [Estado::getState('active'), Estado::getState('inactive')], $filter = null);
 
-        return view('course.index', compact('courseTypes', 'courseCategories', 'activo', 'inactivo'));
+        return view('course.index', compact('courseTypes', 'courseCategories', 'states', 'attachmentsType', 'privacyContent'));
     }
 
     /**
@@ -37,10 +56,15 @@ class CursoController extends Controller
      */
     public function create()
     {
-		$coursesType = TipoCurso::all();
-		$courseCategories = CategoriaCurso::all();
-        return view('course.create-edit', compact('coursesType', 'courseCategories'));
+		$coursesType = TipoCurso::getCourseType();
+		$courseCategories = CategoriaCurso::getCourseCategory();
+		$privacyContent = PrivacidadContenido::getContentPrivacy();
+		$courseOrientation = OrientacionCurso::getCoursOrientation();
+		$public = PrivacidadContenido::getPrivacy('public');
+
+        return view('course.create-edit', compact('coursesType', 'courseCategories', 'privacyContent', 'courseOrientation', 'public'));
     }
+
 
     /**
      * Store a newly created resource in storage.
@@ -50,7 +74,41 @@ class CursoController extends Controller
      */
     public function store(Request $request)
     {
-        //
+		if($request->ajax()){
+			$data = $request->all();
+
+			$course = new Curso;
+			if ($course->isValid($data)) {
+				DB::beginTransaction();
+	            try {
+
+					$course->fill($data);
+					$course->url_curso = slugtp($request->nombre_curso, $course->getTable(), 'url_curso');
+					$course->codigo_estado = Estado::getState('active');
+					$course->fecha_registro_curso = date('Y-m-d');
+					$course->codigo_usuario = Auth::user()->codigo_usuario;
+					$course->url_externa_curso = $request->url_externa_curso ? $request->url_externa_curso : '';
+					$course->save();
+
+					$institutionCourse = new CursoInstitucion;
+                    $institutionCourse->codigo_curso = $course->codigo_curso;
+                    $institutionCourse->codigo_institucion = session('institution')->codigo_institucion;
+                    $institutionCourse->codigo_estado = Estado::getState('active');
+                    $institutionCourse->save();
+
+                    // Commit Transaction
+                    DB::commit();
+                    return response()->json(['success' => true, 'message' => 'El curso ha sido creado correctamente!!', 'codigo_curso' => $course->codigo_curso, 'redirect' => true]);
+
+				}catch(\Exception $e){
+	                DB::rollback();
+	                Log::error(sprintf('%s:%s', 'CursoController:store', $e->getMessage()));
+	                return response()->json(['success' => false, 'errors' => trans('app.exception')]);
+	            }
+			}
+			return response()->json(['success' => false, 'errors' => $course->errors]);
+		}
+		abort(404);
     }
 
     /**
@@ -59,9 +117,22 @@ class CursoController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function show($id)
+    public function show(Request $request, $id)
     {
-        //
+		if(!is_numeric($id)) {
+            abort(404);
+        }
+
+		$course = Curso::getCourse($id);
+		if(!$course instanceof Curso){
+			abort(404);
+		}
+
+		if($request->ajax()){
+			return response()->json($course);
+		}
+
+		return view('course.detail', compact('course'));
     }
 
     /**
@@ -72,7 +143,21 @@ class CursoController extends Controller
      */
     public function edit($id)
     {
-        //
+		if(!is_numeric($id)) {
+            abort(404);
+        }
+
+		$course = Curso::getCourse($id);
+		if(!$course instanceof Curso){
+			abort(404);
+		}
+
+		$coursesType = TipoCurso::getCourseType();
+		$courseCategories = CategoriaCurso::getCourseCategory();
+		$privacyContent = PrivacidadContenido::getContentPrivacy();
+		$courseOrientation = OrientacionCurso::getCoursOrientation();
+
+        return view('course.create-edit', compact('course', 'coursesType', 'courseCategories', 'privacyContent', 'courseOrientation'));
     }
 
     /**
@@ -84,7 +169,50 @@ class CursoController extends Controller
      */
     public function update(Request $request, $id)
     {
-        //
+		if($request->ajax()){
+			$data = $request->all();
+
+			$course = Curso::find($id);
+			if(!$course instanceof Curso) {
+				return response()->json(['success' => false, 'errors' => 'El código del curso no se encuentra en el sistema ']);
+			}
+
+			$institutionCourse = $course->institutions->where('codigo_institucion', session('institution')->codigo_institucion)->first();
+
+			if(!$institutionCourse instanceof CursoInstitucion) {
+				return response()->json(['success' => false, 'errors' => 'El curso no se encuentra en el sistema ']);
+			}
+
+			if ($course->isValid($data)) {
+				DB::beginTransaction();
+	            try {
+					$course->fill($data);
+					$course->fecha_registro_curso = date('Y-m-d');
+					$course->codigo_usuario = Auth::user()->codigo_usuario;
+					$course->url_externa_curso = $request->url_externa_curso ? $request->url_externa_curso : '';
+					$course->save();
+
+					$codigo_estado = $request->has('change_state') ? ($institutionCourse->codigo_estado == Estado::getState('active') ? Estado::getState('inactive') : Estado::getState('active')) : $institutionCourse->codigo_estado;
+
+					CursoInstitucion::where('codigo_institucion', $institutionCourse->codigo_institucion)
+						->where('codigo_curso', $institutionCourse->codigo_curso)
+						->update([
+							'codigo_estado' => $codigo_estado
+						]);
+
+                    // Commit Transaction
+                    DB::commit();
+                    return response()->json(['success' => true, 'message' => 'El curso ha sido editado correctamente!!', 'codigo_curso' => $course->codigo_curso, 'codigo_estado' => $codigo_estado]);
+
+				}catch(\Exception $e){
+	                DB::rollback();
+	                Log::error(sprintf('%s:%s', 'CursoController:update', $e->getMessage()));
+	                return response()->json(['success' => false, 'errors' => trans('app.exception')]);
+	            }
+			}
+			return response()->json(['success' => false, 'errors' => $course->errors]);
+		}
+		abort(404);
     }
 
     /**
@@ -97,4 +225,12 @@ class CursoController extends Controller
     {
         //
     }
+
+	public function search(Request $request)
+	{
+		if($request->ajax()){
+			return response()->json(Curso::getCoursesList());
+		}
+		abort(403);
+	}
 }

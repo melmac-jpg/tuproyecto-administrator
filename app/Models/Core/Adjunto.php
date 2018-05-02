@@ -4,7 +4,7 @@ namespace App\Models\Core;
 
 use Illuminate\Database\Eloquent\Model;
 
-use Config, App, AWS;
+use Config, App, AWS, Validator;
 
 class Adjunto extends Model
 {
@@ -18,6 +18,32 @@ class Adjunto extends Model
    	protected $primaryKey = 'codigo_adjunto';
 
    	public $timestamps = false;
+
+	/**
+     * The attributes that are mass assignable.
+     *
+     * @var array
+     */
+	protected $fillable = ['codigo_tipo_adjunto', 'direccion_adjunto', 'nombre_adjunto'];
+
+	/**
+	* Valid create content.
+	*/
+	public function isValid($data)
+	{
+		$rules = [
+			'codigo_tipo_adjunto'	=> 'required',
+			'direccion_adjunto'		=> 'required',
+			'nombre_adjunto'		=> 'required',
+		];
+
+		$validator = Validator::make($data, $rules);
+		if ($validator->passes()) {
+			return true;
+		}
+		$this->errors = $validator->errors();
+		return false;
+	}
 
 	/**
 	* Upload resource to S3.

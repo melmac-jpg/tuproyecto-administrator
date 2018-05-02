@@ -1,0 +1,122 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+
+use App\Http\Requests;
+use App\Http\Controllers\Controller;
+
+use DB, Log, TuProyecto;
+
+use App\Models\Core\Entidad;
+
+class EntidadController extends Controller
+{
+    /**
+     * Display a listing of the resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function index(Request $request)
+    {
+		if($request->ajax()) {
+			return Entidad::getEntities();
+		}
+    }
+
+    /**
+     * Show the form for creating a new resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function create()
+    {
+        //
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Response
+     */
+    public function store(Request $request)
+    {
+        //
+    }
+
+    /**
+     * Display the specified resource.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function show($id)
+    {
+        //
+    }
+
+    /**
+     * Show the form for editing the specified resource.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function edit($id)
+    {
+        //
+    }
+
+    /**
+     * Update the specified resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function update(Request $request, $id)
+    {
+        if($request->ajax()){
+
+			// Decrypt src-params
+            list($codigo_entidad) = TuProyecto::decryptSrcParams($id);
+            if(!$codigo_entidad || !is_numeric($codigo_entidad)) {
+                abort(403);
+            }
+
+			$entity = Entidad::find($codigo_entidad);
+			if(!$entity instanceof Entidad) {
+				throw new \Exception("Entidad no encontrada {$codigo_entidad}");
+			}
+
+			// dd($entity);
+			DB::beginTransaction();
+            try {
+				$entity->codigo_clase_empre_insti = $request->codigo_clase_empre_insti;
+				$entity->save();
+
+                // Commit Transaction
+                DB::commit();
+                return response()->json(['success' => true, 'message' => 'Se ha editado la clasificación correctamente!!']);
+
+            }catch(\Exception $e){
+                DB::rollback();
+				Log::error(sprintf('%s:%s', 'EntidadController:update', $e->getMessage()));
+				return response()->json(['success' => false, 'errors' => trans('app.exception')]);
+            }
+        }
+        abort(404);
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function destroy($id)
+    {
+        //
+    }
+}

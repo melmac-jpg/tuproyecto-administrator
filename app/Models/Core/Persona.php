@@ -17,4 +17,9 @@ class Persona extends Model
 
 	public $timestamps = false;
 
+	public function economicsectors()
+    {
+        return $this->belongsToMany('App\Models\Core\SectorEconomico', 'core.sector_economico_persona', 'codigo_persona', 'codigo_sector_economico');
+    }
+
 }

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 use App\Http\Requests;
 use App\Http\Controllers\Controller;
@@ -11,7 +12,7 @@ use Illuminate\Support\Collection as Collection;
 
 use TuProyecto;
 
-use DB, Lang, Log, Auth, App, SendEmail;
+use DB, Lang, Log, Auth, SendEmail;
 
 use App\Models\Core\AcuerdoCompra, App\Models\Core\ActividadAcuerdo, App\Models\Core\EntregableAcuerdo, App\Models\Core\UsuarioAcuerdo, App\Models\Core\Estado;
 
@@ -19,160 +20,190 @@ use App\Models\Seguridad\Usuario;
 
 class AcuerdoCompraController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function index(Request $request)
-    {
-        return view('marketplace.main');
-    }
+	/**
+	 * Instantiate a new Controller instance.
+	 */
+	public function __construct()
+	{
+		$this->middleware('ability:admin|super-admin,view,marketplace/transacciones/acuerdo');
+		$this->middleware('ability:admin|super-admin,create,marketplace/transacciones/acuerdo', ['only' => ['create', 'store']]);
+		$this->middleware('ability:admin|super-admin,edit,marketplace/transacciones/acuerdo', ['only' => ['edit', 'update']]);
+		$this->middleware('ability:admin|super-admin,remove,marketplace/transacciones/acuerdo', ['only' => ['destroy']]);
+		$this->middleware('ability:admin|super-admin,export,marketplace/transacciones/acuerdo', ['only' => ['exportar']]);
+	}
 
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function create()
-    {
-        //
-    }
+	/**
+	 * Display a listing of the resource.
+	 *
+	 * @return \Illuminate\Http\Response
+	 */
+	public function index(Request $request)
+	{
+		return view('marketplace.main');
+	}
 
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
-    public function store(Request $request)
-    {
-        //
-    }
+	/**
+	 * Show the form for creating a new resource.
+	 *
+	 * @return \Illuminate\Http\Response
+	 */
+	public function create()
+	{
+		//
+	}
 
-    /**
-     * Display the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function show(Request $request, $id)
-    {
-        // Decrypt src-params
-        list($codigo_acuerdo_compra) = TuProyecto::decryptSrcParams($id);
-        if(!$codigo_acuerdo_compra || !is_numeric($codigo_acuerdo_compra)) {
-            abort(403);
-        }
+	/**
+	 * Store a newly created resource in storage.
+	 *
+	 * @param  \Illuminate\Http\Request  $request
+	 * @return \Illuminate\Http\Response
+	 */
+	public function store(Request $request)
+	{
+		//
+	}
 
-        $purchaseAgreement = AcuerdoCompra::find($codigo_acuerdo_compra);
-        if(!$purchaseAgreement instanceof AcuerdoCompra) {
-            abort(404);
-        }
-        
-        $acuerdo = AcuerdoCompra::getPurchaseAgreement($purchaseAgreement->codigo_acuerdo_compra);
-        // dd($acuerdo->codigo_compra);
-        if ($request->ajax()) {
-            return response()->json(AcuerdoCompra::buildPurchaseAgreement(AcuerdoCompra::getPurchaseAgreement($purchaseAgreement->codigo_acuerdo_compra)));
-        }
-        return view('marketplace.main');
-    }
+	/**
+	 * Display the specified resource.
+	 *
+	 * @param  int  $id
+	 * @return \Illuminate\Http\Response
+	 */
+	public function show(Request $request, $id)
+	{
+		// Decrypt src-params
+		list($codigo_acuerdo_compra) = TuProyecto::decryptSrcParams($id);
+		if(!$codigo_acuerdo_compra || !is_numeric($codigo_acuerdo_compra)) {
+			abort(403);
+		}
 
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function edit($id)
-    {
-        return view('marketplace.main');
-    }
+		$purchaseAgreement = AcuerdoCompra::find($codigo_acuerdo_compra);
+		if(!$purchaseAgreement instanceof AcuerdoCompra) {
+			abort(404);
+		}
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function update(Request $request, $id)
-    {
-        if ($request->ajax()) {
+		if ($request->ajax()) {
+			return response()->json(AcuerdoCompra::buildPurchaseAgreement(AcuerdoCompra::getPurchaseAgreement($purchaseAgreement->codigo_acuerdo_compra)));
+		}
+		return view('marketplace.main');
+	}
 
-            DB::beginTransaction();
-            try {
-                // Decrypt src-params
-                list($codigo_acuerdo_compra) = TuProyecto::decryptSrcParams($id);
-                if(!$codigo_acuerdo_compra || !is_numeric($codigo_acuerdo_compra)) {
-                    DB::rollback();
-                    return response()->json(['success' => false, 'errors' => 'El código de acuerdo compra no es un número ']);
-                }
+	/**
+	 * Show the form for editing the specified resource.
+	 *
+	 * @param  int  $id
+	 * @return \Illuminate\Http\Response
+	 */
+	public function edit($id)
+	{
+		return view('marketplace.main');
+	}
 
-				// get all data purchase agreement
-                $purchaseAgreementCode = AcuerdoCompra::getPurchaseAgreement($codigo_acuerdo_compra);
+	/**
+	 * Update the specified resource in storage.
+	 *
+	 * @param  \Illuminate\Http\Request  $request
+	 * @param  int  $id
+	 * @return \Illuminate\Http\Response
+	 */
+	public function update(Request $request, $id)
+	{
+		if ($request->ajax()) {
+
+			DB::beginTransaction();
+			try {
+				// Decrypt src-params
+				list($codigo_acuerdo_compra) = TuProyecto::decryptSrcParams($id);
+				if(!$codigo_acuerdo_compra || !is_numeric($codigo_acuerdo_compra)) {
+					DB::rollback();
+					return response()->json(['success' => false, 'errors' => 'El código de acuerdo compra no es un número ']);
+				}
 
 				// get purchase agreement for validation
-                $purchaseAgreement = AcuerdoCompra::find($codigo_acuerdo_compra);
-                if(!$purchaseAgreement instanceof AcuerdoCompra) {
-                    DB::rollback();
-                    return response()->json(['success' => false, 'errors' => 'El código del acuerdo compra no se encuentra en el sistema ']);
-                }
+				$purchaseAgreement = AcuerdoCompra::getPurchaseAgreement($codigo_acuerdo_compra);
+				if(!$purchaseAgreement instanceof AcuerdoCompra) {
+					DB::rollback();
+					return response()->json(['success' => false, 'errors' => 'El código del acuerdo compra no se encuentra en el sistema ']);
+				}
 
-				// State send review
-				if($request->has('codigo_estado')) {
-					$purchaseAgreement->codigo_estado = $request->codigo_estado;
+				// Fill agreement
+				$purchaseAgreement->fill($request->all());
+				$message = 'Se ha modificado satisfactoriamente el acuerdo';
 
-                    if($request->has('alcance_acuerdo_compra')) {
-						$purchaseAgreement->alcance_acuerdo_compra 		= $request->alcance_acuerdo_compra;
-						$purchaseAgreement->resultados_acuerdo_compra 	= $request->resultados_acuerdo_compra;
-						$message = 'Se ha modificado satisfactoriamente la descripción';
-					}else{
-						$message = 'El acuerdo se ha enviado a revisón correctamente';
+				// Prepare email
+				$data = [];
+				$data['_template'] = 'emails.program.notification';
+				$data['_inst'] = session('institution')->codigo_institucion;
 
-						// data for email
-						$data = [];
-                        $data['_subject'] 	  = 'Devolución de acuerdo';
-						$data['comment'] 	  = trans('program.mail.body.agreement.restore');
-                        $data['_to'] 		  = $purchaseAgreementCode->correo_vendedor;
-                        $data['_to_name'] 	  = ucwords(strtolower($purchaseAgreementCode->nombre_vendedor));
+				// Valid actions
+				if($request->has('action')) {
+					switch ($request->action) {
+						case 'required-return-to-review':
+							$purchaseAgreement->codigo_estado = Estado::getState('correction');
+						break;
+
+						case 'return-to-review':
+							$purchaseAgreement->codigo_estado = Estado::getState('progress');
+							$message = 'El acuerdo se ha enviado a revisón correctamente.';
+
+							// Send mail
+							$data['_subject'] = 'Devolución de acuerdo de negociación';
+							$data['_url_action']  = sprintf("/%s/%s/%s", 'marketplace/ventas/acuerdo', $id, 'edit');
+							$data['_to'] = $purchaseAgreement->correo_vendedor;
+							$data['_to_name'] = ucwords(strtolower($purchaseAgreement->nombre_vendedor));
+							$data['comment'] = trans('program.mail.body.agreement.restore');
+							$data['label_action'] = 'Ver acuerdo de negociación';
+
+							SendEmail::notification($data);
+						break;
+
+						case 'confirmed':
+							$message = 'El acuerdo fue aprobado correctamente.';
+
+							// Acuerdo compra
+							$purchaseAgreement->codigo_estado = Estado::getState('confirmed');
+							$purchaseAgreement->fecha_acuerdo_aprobacion_compra = date('Y-m-d');
+							$purchaseAgreement->codigo_usuario = Auth::user()->codigo_usuario;
+
+							// Prepare file
+							$filename = "acuerdo_de_negociacion_$purchaseAgreement->codigo_acuerdo_compra.pdf";
+							$filepath = "documents/acuerdos/$filename";
+
+							// File
+							$pdf = $purchaseAgreement->pdf();
+							$file = Storage::put($filepath, $pdf->output(), 'public');
+							$fileurl = sprintf('http://%s/%s', config('filesystems.disks.s3.bucket'), $filepath);
+
+							// File url
+							$purchaseAgreement->url_acuerdo_compra = $fileurl;
+
+							// File valid
+							if(!Storage::has($filepath)) {
+								throw new \Exception("Error recuperando PDF acuedo de acuerdo de negociacion Acuerdo($purchaseAgreement->codigo_acuerdo_compra) File($filepath).");
+							}
+
+							// Send mail
+							$data['_subject'] = 'Aprobación de acuerdo de negociación';
+							$data['_url_action']  = sprintf("/%s/%s", 'marketplace/compras/acuerdo', $id);
+							$data['_to'] = $purchaseAgreement->correo_vendedor;
+							$data['to_copy'] = $purchaseAgreement->correo_comprador;
+							$data['comment'] = trans('program.mail.body.agreement.confirm', ['institution' => session('institution')->nombre_institucion]);
+							$data['_attach'] = [ $fileurl => $filename ];
+							SendEmail::notification($data);
+						break;
 					}
-
-					$purchaseAgreement->save();
-				}else{
-
-					// Set state
-	                $purchaseAgreement->codigo_estado = Estado::getState('confirmed');
-					$purchaseAgreement->save();
-					$message = 'Cambiando estado';
-
-					// data for email
-					$data = [];
-                    $data['_subject'] 		= 'Aprobación de acuerdo';
-					$data['comment'] 		= trans('program.mail.body.agreement.confirm');
-                    $data['_to'] 			= $purchaseAgreementCode->correo_vendedor;
-                    $data['_to_name'] 		= ucwords(strtolower($purchaseAgreementCode->nombre_vendedor));
-					$data['to_copy'] 		= $purchaseAgreementCode->correo_comprador;
-                    $data['to_copy_name'] 	= ucwords(strtolower($purchaseAgreementCode->nombre_comprador));
 				}
 
-				if(!empty($data)){
-					// data for email
-					$data['_template']    = 'emails.program.notification';
-					$data['_inst'] 	      = session('institution')->codigo_institucion;
-					$data['_url_action']  = sprintf("/%s/%s/%s", 'marketplace/ventas/acuerdo',TuProyecto::encryptSrcParams([$purchaseAgreement->codigo_acuerdo_compra]),'edit');
-					$data['label_action'] = 'Ver acuerdo de negociación';
+				// Save agreement
+				$purchaseAgreement->save();
 
-					SendEmail::notification($data);
-				}
-
-
-                // Commit Transaction
-                DB::commit();
-                return response()->json(['success' => true, 'message' => $message, 'codigo_estado' => $purchaseAgreement->codigo_estado]);
-            }catch(\Exception $e){
-                DB::rollback();
-                Log::error(sprintf('%s:%s', 'Cambio de estado acuerdo compra', $e->getMessage()));
-                return response()->json(['success' => false, 'errors' => 'Ocurrio un error al momento de cambiar el estado del acuerdo']);
+				// Commit Transaction
+				DB::commit();
+				return response()->json(['success' => true, 'message' => $message, 'codigo_estado' => $purchaseAgreement->codigo_estado]);
+			}catch(\Exception $e){
+				DB::rollback();
+				Log::error(sprintf('%s:%s', 'AcuerdoCompraController:update', $e->getMessage()));
+				return response()->json(['success' => false, 'errors' => trans('app.exception')]);
             }
         }
         abort(404);
@@ -203,21 +234,13 @@ class AcuerdoCompraController extends Controller
             abort(403);
         }
 
-        $purchaseAgreement = AcuerdoCompra::find($codigo_acuerdo_compra);
+        $purchaseAgreement = AcuerdoCompra::getPurchaseAgreement($codigo_acuerdo_compra);
         if(!$purchaseAgreement instanceof AcuerdoCompra) {
             abort(404);
         }
 
-        $dataAgreement = AcuerdoCompra::buildPurchaseAgreement(AcuerdoCompra::getPurchaseAgreement($purchaseAgreement->codigo_acuerdo_compra));
-        $data = [];
-        $data['data'] = $dataAgreement;
-        $data['title'] = "ACUERDO DE NEGOCIACIÓN ENTRE EL EMPRESARIO Y EL ASESOR";
-        $data['type'] = 'PDF';
-
-        // Export pdf
-        $pdf = App::make('dompdf.wrapper');
-        // $pdf->setPaper('letter', 'landscape');
-        $pdf->loadHTML(view('reports.marketplace.innpulsa.acuerdocompra', $data)->render());
-        return $pdf->stream(sprintf('%s.pdf', 'Acuerdo de negociación'));
-    }
+		// File
+		$pdf = $purchaseAgreement->pdf();
+		return $pdf->stream(sprintf('%s.pdf', 'Acuerdo de negociación'));
+	}
 }

@@ -11,6 +11,7 @@
 // Tablet of content
 // 01. Validation styles
 // 02. Entity editable
+// 03. Selects
 
 
 // =========================
@@ -243,39 +244,17 @@ input.parsley-success, select.parsley-success, textarea.parsley-success {
     border: 1px solid $iron;
 }
 
-.inline-list-grid {
-	width: 100%;
-	display: table;
-	list-style: outside none none;
-	margin: 0;
-
-	li {
-		display: table-cell;
-		width: auto;
-		vertical-align: middle;
-		float: none;
-	}
-
-	.wrap-pagination {
-		.right {
-			float: right;
- 			margin-right: 10px;
-		}
-
-		.prev-page {
-			@media #{$screen-xs-up} {
-				display: none;
-			}
-		}
-
-		.next-page {
-			@media #{$screen-xs-up} {
-				display: none;
-			}
-		}
-	}
-}
-
 .bold-text {
   font-weight: 600;
+}
+
+.radio-inline, .checkbox-inline {
+	padding-left: 0px;
+}
+
+//===================
+// 03. Selects
+//===================
+.select2-container--open {
+	z-index: 10000;
 }
