@@ -10,13 +10,13 @@ app || (app = {});
 (function ($, window, document, undefined) {
 
     app.FormGroupItemView = Backbone.View.extend({
-        // tagName: 'section',
-        templateGroup: _.template( ( $('#add-item-group-tpl').html()  || '' ) ),
+        tagName: 'section',
+        template: _.template( ( $('#add-item-group-tpl').html()  || '' ) ),
         templateActions: _.template( ( $('#actions-question-tpl').html()  || '' ) ),
         events: {
-            // 'mouseenter .actions-question-container': 'onRenderButtons',
-            // 'mouseleave .actions-question-container': 'onRemoveButtons',
-            // 'click .add-question': 'onModalQuestion'
+            'mouseenter .actions-question-container': 'onRenderButtons',
+            'mouseleave .actions-question-container': 'onRemoveButtons',
+            'click .add-question': 'onModalQuestion'
         },
         parameters: {
             data: {},
@@ -35,31 +35,39 @@ app || (app = {});
             // Intance new model
             this.formQuestionModel = new app.FormQuestionModel();
 
+            // Instance new collection
+            this.formQuestionsList = new app.FormQuestionsList();
+
 			// Events Listener
 			this.listenTo( this.model, 'change', this.render );
         },
 
         render: function () {
             var attributes = this.model.toJSON();
-            console.log('attributes: ', attributes);
-			this.$el.html( this.templateGroup(attributes) );
-// console.log('entro');
+			this.$el.html( this.template(attributes) );
+
+            // reference to elements
+            this.$wrapperQuestions = this.$('.container-question');
+
             // render reference views
-            // this.referenceViews();
+            this.referenceViews();
 
 			return this;
         },
 
-        referenceViews: function () {
-            var view = new app.FormQuestionsListEditView({
+        // reference to views
+        referenceViews: function (question) {
+            var view = new app.FormQuestionsListView({
+                el: this.$wrapperQuestions,
                 model: this.model,
-                // collection: this.collection,
+                collection: this.formQuestionsList,
                 parameters: {
-                    data: {
-                        version: this.parameters.data['version']
-                    }
+                    data: _.extend({}, this.parameters.data, {codigo_grupo_pregunta_encuesta: this.model.get('codigo_grupo_pregunta_encuesta')})
                 }
             });
+            view.render();
+
+            this.formQuestionsList.reset(this.parameters.data['questions']);
         },
 
         /**
@@ -112,13 +120,10 @@ app || (app = {});
 
             this.modalQuestionForm = new app.QuestionFormWindow({
                 model: this.formQuestionModel,
+                collection: this.formQuestionsList,
                 parameters: {
                     template: _.template( ($('#form-options-question-tpl').html() || '') ),
-                    data: {
-                        codigo_encuesta: this.model.get('codigo_encuesta'),
-                        codigo_version_encuesta: this.parameters.data['version'],
-                        codigo_grupo_pregunta_encuesta: this.model.get('codigo_grupo_pregunta_encuesta')
-                    }
+                    data: _.extend({}, _.omit(this.parameters.data, 'questions'), {codigo_grupo_pregunta_encuesta: this.model.get('codigo_grupo_pregunta_encuesta')})
                 }
             });
 

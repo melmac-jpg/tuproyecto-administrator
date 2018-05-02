@@ -55,7 +55,7 @@ class Formulario extends Model
 	*
 	* @var array
 	*/
-	public static $pagination = [1 => 'Preguntas', 2  => 'Grupos'];
+	public static $pagination = [1 => 'Preguntas', 2  => 'Páginas'];
 
 	public static function getPagination($pagination){
 		switch ($pagination) {
@@ -126,6 +126,7 @@ class Formulario extends Model
 		$object->cancelar_encuesta = $survey->cancelar_encuesta;
 		$object->tipo_paginacion_encuesta = $survey->tipo_paginacion_encuesta;
 		$object->tipo_porcentaje_avance = $survey->tipo_porcentaje_avance;
+		$object->versions = $survey->versions()->select('codigo_version_encuesta', 'codigo_encuesta', 'codigo_estado', 'fecha_version_encuesta', 'comentario_version_encuesta')->where('codigo_estado', Estado::getState('active'))->get();
 
 		// Survey version
 		$version = $survey->codigo_version_encuesta;
@@ -292,4 +293,9 @@ class Formulario extends Model
     {
         return $this->hasMany('App\Models\Core\GrupoPreguntaEncuesta','codigo_encuesta','codigo_encuesta');
     }
+
+	public function versions()
+	{
+		return $this->hasMany('App\Models\Core\VersionFormulario', 'codigo_encuesta', 'codigo_encuesta');
+	}
 }

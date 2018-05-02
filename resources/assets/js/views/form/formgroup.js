@@ -10,15 +10,14 @@ app || (app = {});
 (function ($, window, document, undefined) {
 
     app.FormGroupView = Backbone.View.extend({
-        el: '.add-item-page',
+        el: '.container-group',
         // tagName: 'section',
         // templateGroup: _.template( ( $('#add-item-group-tpl').html()  || '' ) ),
-        // templateActions: _.template( ( $('#actions-question-tpl').html()  || '' ) ),
+        templateActions: _.template( ( $('#actions-question-tpl').html()  || '' ) ),
         events: {
-            'click .add-group': 'onAddGroup'
             // 'mouseenter .actions-question-container': 'onRenderButtons',
             // 'mouseleave .actions-question-container': 'onRemoveButtons',
-            // 'click .add-question': 'onModalQuestion'
+            'click .add-group': 'onAddGroup'
         },
         parameters: {
             data: {},
@@ -52,7 +51,6 @@ app || (app = {});
             this.formQuestionModel = new app.FormQuestionModel();
 
 			// Events Listener
-			// this.listenTo( this.model, 'change', this.render );
             this.listenTo( this.collection, 'add', this.addGroup );
             this.listenTo( this.collection, 'reset', this.addGroups );
             this.listenTo( this.collection, 'request', this.loadSpinner );
@@ -67,7 +65,7 @@ app || (app = {});
             // var attributes = this.model.toJSON();
             // console.log('attributes: ', attributes);
 			// this.$el.html();
-            this.referenceViews();
+
             // return this;
             // this.onRenderGroups();
         },
@@ -98,7 +96,25 @@ app || (app = {});
 
         // Render reference views
         referenceViews: function () {
-            this.$wrapperGroup = this.$('.container-group');
+            //
+        },
+
+        // Add one group
+        addGroup: function (groupModel) {
+            var view = new app.FormGroupItemView({
+                id: "group-"+ groupModel.get('codigo_grupo_pregunta_encuesta'),
+                model: groupModel,
+                parameters: {
+                    data: _.extend({}, this.parameters.data)
+                }
+            });
+            this.$el.append( view.render().el );
+        },
+
+        // Add collection group
+        addGroups: function () {
+            this.$el.html('');
+            this.collection.forEach( this.addGroup, this );
         },
 
         // Render buttons question
@@ -126,30 +142,6 @@ app || (app = {});
             });
         },
 
-        // Add one group
-        addGroup: function (group) {
-console.log('group: ', group);
-            var view = new app.FormGroupItemView({
-    				model: group,
-                    // collection: this.formQuestionsList,
-                    parameters: {
-                        data: {
-                            version: this.parameters.data['version']
-                        }
-                    }
-    			});
-            this.$wrapperGroup.append( view.render().el );
-
-            // this.formQuestionsList.reset(this.parameters.data['questions']);
-        },
-
-        // Add collection group
-        addGroups: function () {
-            console.log('collection: ', this.collection);
-            this.$wrapperGroup.html('');
-            this.collection.forEach( this.addGroup, this );
-        },
-
         /**
         * Load spinner on the request
         */
@@ -174,6 +166,9 @@ console.log('group: ', group);
             e.preventDefault();
             e.stopPropagation();
 
+            // Init model
+            this.formQuestionGroupModel = new app.FormQuestionGroupModel();
+
             this.listenToOnce( this.formQuestionGroupModel, 'change:pagina_grupo_pregunta', function (model) {
                 this.collection.add(model);
             });
@@ -182,10 +177,7 @@ console.log('group: ', group);
                 model: this.formQuestionGroupModel,
                 parameters: {
                     template: _.template( ($('#form-modal-group-tpl').html() || '') ),
-                    data: {
-                        codigo_encuesta: this.parameters.data['codigo_encuesta'],
-                        pagina_grupo_pregunta: this.model.get('pagina_grupo_pregunta')
-                    },
+                    data: _.extend({}, this.parameters.data, { pagina_grupo_pregunta: this.model.get('pagina_grupo_pregunta')}),
                     title: 'Agregar grupo'
                 }
             });
@@ -210,26 +202,6 @@ console.log('group: ', group);
                 column: "col-md-12",
                 previewHide: true
             }, null), document.getElementById('description-question-group'));
-        },
-
-        // Render modal for question
-        onModalQuestion: function (e) {
-            e.preventDefault();
-            e.stopPropagation();
-
-            this.modalQuestionForm = new app.QuestionFormWindow({
-                model: this.formQuestionModel,
-                parameters: {
-                    template: _.template( ($('#form-options-question-tpl').html() || '') ),
-                    data: {
-                        codigo_encuesta: this.model.get('codigo_encuesta'),
-                        codigo_version_encuesta: this.parameters.data['version'],
-                        codigo_grupo_pregunta_encuesta: this.model.get('codigo_grupo_pregunta_encuesta')
-                    }
-                }
-            });
-
-            this.modalQuestionForm.render();
         }
     });
 

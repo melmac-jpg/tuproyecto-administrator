@@ -17,8 +17,8 @@ app || (app = {});
         templateMatrizQuestion: _.template( ($('#form-matriz-question-tpl').html() || '') ),
         templateActions: _.template( ( $('#actions-sub-question-tpl').html()  || '' ) ),
         events: {
-            'mouseenter .actions-question': 'onRenderButtons',
-            'mouseleave .actions-question': 'onRemoveButtons',
+            'mouseenter .question-block-left': 'onRenderButtons',
+            'mouseleave .question-block-left': 'onRemoveButtons',
             'click .edit-question': 'onModalQuestion'
         },
         parameters: {
@@ -37,13 +37,14 @@ app || (app = {});
             }
 
             // Events Listener
-			this.listenTo( this.model, "change", this.render );
+			this.listenTo( this.model, "change:codigo_pregunta_encuesta", this.render );
         },
 
         /*
         * Render View Element
         */
         render: function () {
+            // console.log('entra al render');
             var attributes = this.model.toJSON();
             attributes.review = this.parameters.review;
 
@@ -55,7 +56,7 @@ app || (app = {});
         // Render buttons question
         onRenderButtons: function (e) {
             e.preventDefault();
-            var base = $(e.target);
+            var base = $(e.target).find('.actions-question');
             base.html( this.templateActions() );
             this.$('.buttons-for-sub-question').show();
         },
@@ -72,17 +73,13 @@ app || (app = {});
             e.stopPropagation();
 
             this.optionList = new app.OptionsQuestionList();
-console.log('entra');
+
             this.modalQuestionForm = new app.QuestionFormWindow({
                 model: this.model,
                 collection: this.optionList,
                 parameters: {
                     template: _.template( ($('#form-options-question-tpl').html() || '') ),
-                    data: {
-                        codigo_encuesta: this.parameters.data['codigo_encuesta'],
-                        codigo_version_encuesta: this.parameters.data['version'],
-                        codigo_grupo_pregunta_encuesta: this.model.get('codigo_grupo_pregunta_encuesta')
-                    }
+                    data: _.extend({}, _.omit(this.parameters.data, 'questions'))
                 }
             });
             this.modalQuestionForm.render();

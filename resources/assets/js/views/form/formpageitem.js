@@ -10,15 +10,13 @@ app || (app = {});
 (function ($, window, document, undefined) {
 
     app.FormPageItemView = Backbone.View.extend({
-        // tagName: 'section',
-        templatePage: _.template( ( $('#add-item-page-tpl').html()  || '' ) ),
-        templateActions: _.template( ( $('#actions-question-tpl').html()  || '' ) ),
+        template: _.template( ($('#add-item-page-tpl').html() || '') ),
+        templateActions: _.template( ($('#actions-question-tpl').html() || '') ),
         events: {
-            //
+            'click .add-group': 'onAddGroup'
         },
         parameters: {
             data: {},
-            groups: [],
 			dataFilter: {}
         },
 
@@ -30,11 +28,8 @@ app || (app = {});
 			if(!_.isUndefined(opts) && _.isObject(opts.parameters)){
                 this.parameters = $.extend({}, this.parameters, opts.parameters);
             }
-            // Init model
-            this.formQuestionGroupModel = new app.FormQuestionGroupModel();
 
             // Init collection
-            this.formQuestionsList = new app.FormQuestionsList();
             this.formQuestionGroup = new app.FormQuestionGroupsList();
 
 			// Events Listener
@@ -45,28 +40,29 @@ app || (app = {});
             var attributes = {};
 			attributes['page'] = this.model.get('pagina_grupo_pregunta');
 
-			this.$el.html( this.templatePage(attributes) );
+			this.$el.html( this.template(attributes) );
             this.$('.add-actions-container').html( this.templateActions() );
 
-            this.$wrapperGroups = this.$('.add-item-page');
-            this.onGroupList();
+            // reference to elements
+            this.$wrapperGroups = this.$('.container-group');
+            this.renderGroupList();
+
 			return this;
         },
 
         // Init view Group list
-        onGroupList: function () {
+        renderGroupList: function () {
             var view = new app.FormGroupView({
+                el: this.$wrapperGroups,
+                model: this.model,
                 collection: this.formQuestionGroup,
                 parameters: {
-                    data: {
-                        groups: this.parameters.data['groups'],
-                        version: this.parameters.data['version']
-                    }
+                    data: _.extend({}, this.parameters.data)
                 }
 			});
+            view.render();
 
-            this.$wrapperGroups.append( view.render().el );
-            this.formQuestionGroup.reset(this.parameters.data['groups']);
+            this.formQuestionGroup.reset(this.model.get('agrupaciones'));
         },
 
         /**
@@ -86,6 +82,49 @@ app || (app = {});
                 'wrap': this.$el,
                 'direct': false
             });
+        },
+
+        // Open modal view
+        onAddGroup: function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+
+            // Init model
+            this.formQuestionGroupModel = new app.FormQuestionGroupModel();
+
+            this.listenToOnce( this.formQuestionGroupModel, 'change:pagina_grupo_pregunta', function (model) {
+                this.formQuestionGroup.add(model);
+            });
+
+            this.modalFormGroup = new app.FormWindow({
+                model: this.formQuestionGroupModel,
+                parameters: {
+                    template: _.template( ($('#form-modal-group-tpl').html() || '') ),
+                    data: _.extend({}, this.parameters.data, { pagina_grupo_pregunta: this.model.get('pagina_grupo_pregunta')}),
+                    title: 'Agregar grupo'
+                }
+            });
+
+            this.modalFormGroup.render();
+
+            // render editor
+            ReactDOM.render(React.createElement(SimpleEditor, {
+                content: this.formQuestionGroupModel,
+                formCreate: this.$formModal,
+                nameField: "nombre_grupo_pregunta_encuesta",
+                minHeight: 50,
+                column: "col-md-12",
+                previewHide: true
+            }, null), document.getElementById('title-question-group'));
+
+            // render editor
+            ReactDOM.render(React.createElement(SimpleEditor, {
+                content: this.formQuestionGroupModel,
+                formCreate: this.$formModal,
+                nameField: "desc_grupo_pregunta_encuesta",
+                column: "col-md-12",
+                previewHide: true
+            }, null), document.getElementById('description-question-group'));
         }
     });
 

@@ -44,11 +44,10 @@ class PreguntaFormularioController extends Controller
     public function store(Request $request)
     {
 		if($request->ajax()){
+			$pattern = "=^<p>(.*)</p>$=i";
 			DB::beginTransaction();
 			try {
 				list($tipo_pregunta_encuesta, $tipo_campo_pregunta) = explode('_', $request->tipo_pregunta_encuesta);
-				$texto_pregunta_encuesta = preg_replace('/\<p>/', '', $request->texto_pregunta_encuesta);
-				$texto_opcional_pregunta = preg_replace('/\<p>/', '', $request->texto_opcional_pregunta);
 
 				$question = new PreguntaEncuesta;
 				$question->codigo_encuesta = $request->codigo_encuesta;
@@ -134,8 +133,8 @@ class PreguntaFormularioController extends Controller
      */
     public function update(Request $request, $id)
     {
-		$pattern = "=^<p>(.*)</p>$=i";
 		if($request->ajax()){
+			$pattern = "=^<p>(.*)</p>$=i";
 			$question = PreguntaEncuesta::find($id);
 			if(!$question instanceof PreguntaEncuesta){
 				throw new Exception("La pregunta no se encuentra", $id);

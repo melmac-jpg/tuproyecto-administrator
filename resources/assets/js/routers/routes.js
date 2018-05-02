@@ -119,9 +119,6 @@ app || (app = {});
 
             // Marketplace resources
             this.marketplaceAssignmentsView = new app.MarketplaceAssignmentsView();
-
-            // Form version resources
-            this.formVersionsList = new app.FormVersionsList();
         },
 
         /**
@@ -929,20 +926,18 @@ app || (app = {});
         */
         getFormEdit : function(form) {
             this.formModel = new app.FormModel();
-            this.formModel.set( {'codigo_encuesta': form}, {'silent':true} );
+            this.formModel.set( {codigo_encuesta: form}, {silent: true} );
+
+            if ( this.formCreateEditView instanceof Backbone.View ){
+                this.formCreateEditView.stopListening();
+                this.formCreateEditView.undelegateEvents();
+            }
 
             // create view form
             this.formCreateEditView = new app.FormCreateEditView({
-                model: this.formModel,
-                collection: this.formVersionsList
+                model: this.formModel
             });
-
             this.formModel.fetch();
-
-            this.formCreateEditView.render();
-
-            // Collection form versions
-            this.formVersionsList.fetch( {data: {formulario: form}, reset: true} );
 
             ReactDOM.render(React.createElement(ProjectEditor, {
                 content: this.formModel,

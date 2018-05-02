@@ -11,15 +11,15 @@ app || (app = {});
 
     app.FormPageListView = Backbone.View.extend({
         el: '#content-questions',
-        // tagName: 'section',
-        templatePage: _.template( ( $('#add-item-buttons-tpl').html()  || '' ) ),
-        // templateActions: _.template( ( $('#actions-question-tpl').html()  || '' ) ),
+        tagName: 'section',
+        templateActions: _.template( ( $('#add-item-buttons-tpl').html()  || '' ) ),
         events: {
-            'click .add-page': 'onAddPage'
+            'click .add-page': 'onAddPage',
+            'click .add-question': 'onModalQuestion'
         },
         parameters: {
             data: {},
-            groups: [],
+            pages: [],
 			dataFilter: {}
         },
 
@@ -27,40 +27,27 @@ app || (app = {});
         * Constructor Method
         */
         initialize: function (opts) {
-            _.bindAll(this, 'beforeRender', 'render', 'afterRender');
-
             // extend parameters
 			if(!_.isUndefined(opts) && _.isObject(opts.parameters)){
                 this.parameters = $.extend({}, this.parameters, opts.parameters);
             }
 
-            var _this = this;
-            this.render = _.wrap(this.render, function(render) {
-
-                _this.trigger('beforeRender');
-
-                render();
-
-                _this.trigger('afterRender');
-
-                return _this;
-            });
-
-            // Init model
+            // Intance new model
             this.PageModel = Backbone.Model.extend({ idAttribute: 'pagina_grupo_pregunta' }),
             this.formQuestionGroupModel = new app.FormQuestionGroupModel();
+            this.formQuestionModel = new app.FormQuestionModel();
 
-            // Init collection
+            // Instance new collection
             this.formQuestionsList = new app.FormQuestionsList();
-            this.pageList = new ( Backbone.Collection.extend({
+            this.collection = new (Backbone.Collection.extend({
             	model: this.PageModel
-            }) );
+            }));
 
 			// Events Listener
-            this.listenTo( this.pageList, 'reset', this.addPages );
-			this.listenTo( this.pageList, 'add', this.addPage );
-            this.listenTo( this.pageList, 'request', this.loadSpinner );
-			this.listenTo( this.pageList, 'sync', this.responseServer);
+            this.listenTo( this.collection, 'reset', this.addPages );
+			this.listenTo( this.collection, 'add', this.addPage );
+            this.listenTo( this.collection, 'request', this.loadSpinner );
+			this.listenTo( this.collection, 'sync', this.responseServer);
 
             // Events listener custom
             this.on( 'beforeRender', this.beforeRender );
@@ -68,78 +55,61 @@ app || (app = {});
         },
 
         render: function () {
-            // var attributes = {};
-            // attributes['page'] = 1;
-			// attributes['page'] = this.parameters.data['page'];
+			this.$el.html( this.templateActions() );
 
-			this.$el.html( this.templatePage() );
+            // reference to elements
+            this.$wrapperPage = this.$('.add-item-page');
+
             this.referenceViews();
+            this.setData();
+
             return this;
-
-            // this.$('.add-actions-container').html( this.templateActions() );
-            //
-        },
-
-        /**
-        * Fires before of run render function
-        */
-        beforeRender: function () {
-            //
-        },
-
-        /**
-        * Fires before of run render function
-        */
-        afterRender: function () {
-            this.onData();
-        },
-
-        // Init data
-        onData: function () {
-            var data = '',
-            _this = this,
-            validation = {add: false},
-            pages = _.groupBy(this.model.get('agrupaciones'), function(page){ return page.pagina_grupo_pregunta; });
-
-            _.each(pages, function(groups, page){
-                var model = new _this.PageModel({pagina_grupo_pregunta: page});
-                _this.addPage(model, _.sortBy(groups, 'codigo_grupo_pregunta_encuesta'), validation);
-                _this.pageList.add(model, {silent: true});
-            });
         },
 
         // Render reference views
         referenceViews: function () {
-            this.$wrapperPage = this.$('.add-item-page');
+            //
         },
 
         // Add one to one pages
         onAddPage: function () {
             var page = 0,
                 listPage = 0,
-                last = _.last(this.pageList.pluck('pagina_grupo_pregunta'));
+                last = _.last(this.collection.pluck('pagina_grupo_pregunta'));
 
             if(!_.isUndefined(last)){
                 listPage = last;
             }
 
             page = parseInt(listPage) + 1;
-            this.pageList.add({ pagina_grupo_pregunta: page });
+            this.collection.add({ pagina_grupo_pregunta: page });
+        },
+
+        // Init data
+        setData: function () {
+            var data = '',
+                validation = {add: false};
+
+            _.each(this.parameters.pages, function(groups, page) {
+                var model = new this.PageModel(_.extend({ agrupaciones: _.sortBy(groups, 'codigo_grupo_pregunta_encuesta') }, {
+                    pagina_grupo_pregunta: page
+                }));
+                this.collection.add(model);
+            }.bind(this));
         },
 
         // Travel data for create view of pages
-        addPage: function (page, groups, validation) {
+        addPage: function (pageModel) {
             var view = new app.FormPageItemView({
-                    model: page,
-                    parameters: {
-                        data: {
-                            groups: groups,
-                            questions: this.model.get('preguntas'),
-                            codigo_encuesta: this.model.get('codigo_encuesta'),
-                            version: $('#codigo_version_encuesta').find('option:selected').val()
-                        }
+                model: pageModel,
+                parameters: {
+                    data: {
+                        questions: this.model.get('preguntas'),
+                        codigo_encuesta: this.model.get('codigo_encuesta'),
+                        codigo_version_encuesta: $('#codigo_version_encuesta').find('option:selected').val()
                     }
-                });
+                }
+            });
 
             this.$wrapperPage.append( view.render().el );
         },
@@ -147,32 +117,28 @@ app || (app = {});
         // Add one to one pages
         addPages: function () {
             this.$wrapperPage.html('');
-            this.pageList.forEach( this.addPage, this );
+            this.collection.forEach( this.addPage, this );
         },
 
-        // Add one group
-        // addGroup: function (group) {
-        //     var list = _.where(this.parameters.data['questions'], {codigo_grupo_pregunta_encuesta: group.get('codigo_grupo_pregunta_encuesta')}),
-        //         view = new app.FormGroupView({
-    	// 			model: group,
-        //             collection: this.formQuestionsList,
-        //             parameters: {
-        //                 data: {
-        //                     version: this.parameters.data['version']
-        //                 }
-        //             }
-    	// 		});
-        //
-        //     this.$wrapperGroups.append( view.render().el );
-        //
-        //     this.formQuestionsList.set(list, {reset: true});
-        // },
-        //
-        // // Add collection group
-        // addGroups: function () {
-        //     this.$wrapperGroups.html('');
-        //     this.collection.forEach( this.addGroup, this );
-        // },
+        // Add new question
+        onModalQuestion: function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+
+            this.modalQuestionForm = new app.QuestionFormWindow({
+                model: this.formQuestionModel,
+                collection: this.formQuestionsList,
+                parameters: {
+                    template: _.template( ($('#form-options-question-tpl').html() || '') ),
+                    data: {
+                        codigo_encuesta: this.model.get('codigo_encuesta'),
+                        codigo_version_encuesta: $('#codigo_version_encuesta').find('option:selected').val()
+                    }
+                }
+            });
+
+            this.modalQuestionForm.render();
+        },
 
         /**
         * Load spinner on the request
@@ -191,49 +157,6 @@ app || (app = {});
                 'wrap': this.$el,
                 'direct': false
             });
-        },
-
-        // Open modal view
-        onAddGroup: function (e) {
-            e.preventDefault();
-            e.stopPropagation();
-
-            this.listenToOnce( this.formQuestionGroupModel, 'change:pagina_grupo_pregunta', function (model) {
-                this.collection.add(model);
-            });
-
-            this.modalFormGroup = new app.FormWindow({
-                model: this.formQuestionGroupModel,
-                parameters: {
-                    template: _.template( ($('#form-modal-group-tpl').html() || '') ),
-                    data: {
-                        codigo_encuesta: this.parameters.data['codigo_encuesta'],
-                        pagina_grupo_pregunta: this.model.get('pagina_grupo_pregunta')
-                    },
-                    title: 'Agregar grupo'
-                }
-            });
-
-            this.modalFormGroup.render();
-
-            // render editor
-            ReactDOM.render(React.createElement(SimpleEditor, {
-                content: this.formQuestionGroupModel,
-                formCreate: this.$formModal,
-                nameField: "nombre_grupo_pregunta_encuesta",
-                minHeight: 50,
-                column: "col-md-12",
-                previewHide: true
-            }, null), document.getElementById('title-question-group'));
-
-            // render editor
-            ReactDOM.render(React.createElement(SimpleEditor, {
-                content: this.formQuestionGroupModel,
-                formCreate: this.$formModal,
-                nameField: "desc_grupo_pregunta_encuesta",
-                column: "col-md-12",
-                previewHide: true
-            }, null), document.getElementById('description-question-group'));
         }
     });
 

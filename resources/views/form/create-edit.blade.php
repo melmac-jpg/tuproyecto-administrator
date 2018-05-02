@@ -297,25 +297,23 @@
 
 	{{-- Template item group --}}
 	<script type="text/template" id="add-item-group-tpl">
-		<section id="group-<%- codigo_grupo_pregunta_encuesta %>" class="">
-			<div class="tile-stats add-item-question">
-				<header><h2><strong><%= nombre_grupo_pregunta_encuesta %></strong></h2></header>
-				<div class="container-question">
-					{{-- Render id="add-item-question-tpl" --}}
-				</div>
-				<div class="actions-question-container text-center">
-					{{-- Render id="actions-question-tpl" --}}
-				</div>
+		<div class="tile-stats add-item-question">
+			<header><h2><strong><%= nombre_grupo_pregunta_encuesta %></strong></h2></header>
+			<div class="container-question">
+				{{-- Render id="add-item-question-tpl" --}}
 			</div>
-		</section>
+			<div class="actions-question-container text-center">
+				{{-- Render id="actions-question-tpl" --}}
+			</div>
+		</div>
 	</script>
 
 	{{-- Template item question --}}
 	<script type="text/template" id="add-item-question-tpl">
-		<section id="question-<%- codigo_pregunta_encuesta %>" class="">
+		<section id="question-" class="">
 			<div class="tile-stats">
-				<header><h2><strong><%- numero_pregunta_encuesta %>. <%= texto_pregunta_encuesta %></strong></h2></header>
-				<div class="container-question">
+				<header><h2><strong></strong></h2></header>
+				<div class="container-question-type">
 					{{-- Render id="item-question-tpl" --}}
 				</div>
 				<!-- <div class="actions-question-container text-center"> -->

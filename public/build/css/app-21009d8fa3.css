@@ -13848,6 +13848,10 @@ ul > li {
 .tile-stats {
   margin-bottom: 1px;
   padding-bottom: 0; }
+  .tile-stats h2, .tile-stats h4 {
+    margin-left: 10px; }
+  .tile-stats p {
+    margin-left: 20px; }
 
 .add-page-container {
   margin-top: 38px;
@@ -13871,7 +13875,7 @@ ul > li {
     .add-item-question .container-question .question-block-left {
       border-right: 2px solid #E4E4E4; }
       .add-item-question .container-question .question-block-left .tp_input-type {
-        margin-left: 10px; }
+        margin-left: 20px; }
     .add-item-question .container-question .question-block-right {
       margin-top: 25px;
       margin-right: 40px; }
