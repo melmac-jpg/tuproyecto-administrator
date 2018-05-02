@@ -23,6 +23,7 @@ class UsuarioEncuestaController extends Controller
         if($request->ajax()){
 			return UsuarioEncuesta::getUsersSurvey($request->survey);
 		}
+        abort(404);
     }
 
     /**

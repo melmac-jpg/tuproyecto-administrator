@@ -1,5 +1,5 @@
 {{-- Declare variable--}}
-{{-- */$articlesCountReview = App\Models\Param\Institucion::find( session('institution')->codigo_institucion )->contador_articulos_pendientes;/* --}}
+@php $articlesCountReview = App\Models\Param\Institucion::find( session('institution')->codigo_institucion )->contador_articulos_pendientes; @endphp
 <div class="nav_menu">
 	<nav class="" role="navigation">
 		<div class="nav toggle">

@@ -36,11 +36,10 @@ class ProductoController extends Controller
     public function index(Request $request)
     {
         if($request->ajax()) {
-            return Producto::getDataProducts();
+            return Producto::getDataProducts( $request->all() );
         }
 
 		$states = Estado::getStates([], [Estado::getState('active'), Estado::getState('inactive'), Estado::getState('review')], $filter = null);
-
         return view('marketplace.main', compact('states'));
     }
 
@@ -185,24 +184,31 @@ class ProductoController extends Controller
         $query->join('core.clase_producto', 'producto.codigo_clase_producto', '=', 'clase_producto.codigo_clase_producto');
         $query->join('core.estado', 'producto.codigo_estado', '=', 'estado.codigo_estado');
 
-        if($request->has('name_product')) {
+        if($request->has('name_product') && !empty($request->name_product)){
             $query->whereRaw("nombre_producto ilike '%".$request->name_product."%'");
         }
 
-		if($request->has('category')) {
+        if($request->has('seg_codigo_usuario') && !empty($request->seg_codigo_usuario)) {
+            $query->where("producto.seg_codigo_usuario", $request->seg_codigo_usuario);
+        }
+
+		if($request->has('category') && !empty($request->category)) {
 			$query->where('categoria_producto_insti.codigo_cat_padre_producto', $request->category);
 		}
 
-		if($request->has('subcategory')) {
+		if($request->has('subcategory') && !empty($request->subcategory)) {
 			$query->where('categoria_producto_insti.codigo_categoria_prod_insti', $request->subcategory);
 		}
 
-        if($request->has('state')){
-            $query->where('producto.codigo_estado', $request->state);
+        if($request->has('codigo_ciudad') && !empty($request->codigo_ciudad)) {
+            $query->where('entity.codigo_ciudad', $request->codigo_ciudad);
+        }
+
+        if($request->has('codigo_estado') && !empty($request->codigo_estado)){
+            $query->where('producto.codigo_estado', $request->codigo_estado);
         }
 
 		$query->where('producto.codigo_institucion', '=', session('institution')->codigo_institucion);
-
         $query->orderBy('producto.codigo_producto', 'asc');
         $productos = $query->get();
 
@@ -245,8 +251,6 @@ class ProductoController extends Controller
             {
                 // Titles
                 $sheet->appendRow($header);
-                // Auto Filters
-                $sheet->setAutoFilter($range = false);
                 // Data
                 $sheet->rows($data);
             });

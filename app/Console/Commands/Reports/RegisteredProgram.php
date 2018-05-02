@@ -78,10 +78,10 @@ class RegisteredProgram extends Command
               $cities["{$city->codigo_ciudad}"] = $city;
             }
             // Preparar sectores
-            $sectors = SectorInteres::lists('nombre_sector_interes', 'codigo_sector_interes')->toArray();
+            $sectors = SectorInteres::pluck('nombre_sector_interes', 'codigo_sector_interes')->toArray();
 
             // Preparar Nivel de educación
-            $levels = NivelEducacion::lists('nombre_nivel_educacion', 'codigo_nivel_educacion')->toArray();
+            $levels = NivelEducacion::pluck('nombre_nivel_educacion', 'codigo_nivel_educacion')->toArray();
 
             // Recuperar preguntas
             $query = $survey->questions();
@@ -266,7 +266,7 @@ class RegisteredProgram extends Command
 
                             if( isset($filters['email']) && !empty($filters['email']) ) {
                                 $email = $filters['email'];
-                                $query->whereRaw("trim(lower(person.correo_electronico)) = trim(lower('$email'))");
+                                $query->whereRaw("trim(lower(person.correo_electronico)) ilike trim(lower('%$email%'))");
                             }
 
                             if( isset($filters['emprendimiento']) && !empty($filters['emprendimiento']) ) {
@@ -327,19 +327,17 @@ class RegisteredProgram extends Command
             }
 
             // Prepare file
-            $filename = sprintf('%s_%s_%s.xlsx', 'aplicaciones', $program->url_convocatoria, date('YmdHms'));
+            $filename = sprintf('%s_%s_%s.xls', 'aplicaciones', $program->url_convocatoria, date('YmdHms'));
             $filepath = sprintf('reports/%s/%s/%s', $institution->codigo_institucion, $user->codigo_usuario, $filename);
 
             $file = Excel::create($filename, function($excel) use($header, $data) {
                 $excel->sheet('Aplicaciones', function($sheet) use($header, $data) {
                     // Titles
                     $sheet->appendRow($header);
-                    // Auto Filters
-                    $sheet->setAutoFilter();
                     // Data
                     $sheet->rows($data);
                  });
-            })->string('xlsx');
+            })->string('xls');
 
             // Store file to s3
             Storage::put($filepath, $file, 'public');

@@ -9,9 +9,10 @@ use App\Http\Controllers\Controller;
 
 use Illuminate\Support\Collection as Collection;
 
-use DB, Lang, App, Log, SendEmail, Response, Auth;
+use DB, Lang, App, Log, SendEmail, Response, Auth, TuProyecto;
 
-use TuProyecto;
+use Custom\Innpulsa;
+
 use App\Models\Core\Convocatoria, App\Models\Core\RegistroFaseUsuario, App\Models\Core\Estado, App\Models\Seguridad\Usuario, App\Models\Core\Fase, App\Models\Core\AsignacionJurado, App\Models\Core\ResultadoEvaluation, App\Models\Core\UsuarioEncuesta, App\Models\Core\OrientacionConvocatoria, App\Models\Core\GrupoItemEval, App\Models\Core\DetalleVoucher, App\Models\Core\Voucher, App\Models\Core\AdjuntoRegistroFaseUsuario;
 
 class FaseUsuarioController extends Controller
@@ -39,12 +40,13 @@ class FaseUsuarioController extends Controller
 				if(!$program instanceof Convocatoria) {
 					abort(404);
 				}
+
 				$respuesta = null;
 				switch ($program->codigo_orientacion_convocatoria) {
 					case OrientacionConvocatoria::getOrientation('user'):
 						switch ($program->codigo_convocatoria){
 							default :
-								$respuesta = RegistroFaseUsuario::getProgramUser($program);
+								$respuesta = RegistroFaseUsuario::getProgramUser($program, $request->all());
 							break;
 						}
 						break;
@@ -52,10 +54,10 @@ class FaseUsuarioController extends Controller
 					case OrientacionConvocatoria::getOrientation('entity'):
 						switch ($program->codigo_convocatoria){
 							case Convocatoria::getProgram('invitation_entrepreneurs'):
-								$respuesta =  RegistroFaseUsuario::getParticipants($program);
+								$respuesta =  Innpulsa::getParticipants($program, $request->all());
 							break;
 							default :
-								$respuesta = RegistroFaseUsuario::getProgramEntity($program);
+								$respuesta = RegistroFaseUsuario::getProgramEntity($program, $request->all());
 							break;
 						}
 						break;

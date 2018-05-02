@@ -21,7 +21,6 @@ app || (app = {});
         */
         initialize : function() {
             // Google recaptcha
-            this.widgetGRecaptcha = [];
             if( this.$('.widget-login-recaptcha').length ) 
             {
                 var widgetGRecaptcha = this.$('.widget-login-recaptcha')[0];

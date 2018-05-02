@@ -105,13 +105,13 @@ class AsignacionController extends Controller
                     $assignmentJury->codigo_registro_fase_usuario = $registroFase->codigo_registro_fase_usuario;
                 }
 
-                if($request->has('codigo_especialidad')) {
+                if($request->has('codigo_especialidad') && !empty($request->codigo_especialidad)) {
                     $assignmentJury->codigo_especialidad = $request->codigo_especialidad;
                 }
-                if($request->has('lugar_evaluacion_jurado')) {
+                if($request->has('lugar_evaluacion_jurado') && !empty($request->lugar_evaluacion_jurado)) {
                     $assignmentJury->lugar_evaluacion_jurado = $request->lugar_evaluacion_jurado;
                 }
-                if($request->has('fecha_evaluacion_jurado')) {
+                if($request->has('fecha_evaluacion_jurado') && !empty($request->fecha_evaluacion_jurado)) {
                     $assignmentJury->fecha_evaluacion_jurado = $request->fecha_evaluacion_jurado;
                 }
 

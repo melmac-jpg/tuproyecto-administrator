@@ -27,11 +27,11 @@ class AsesoriaController extends Controller
     public function index(Request $request)
     {
         if($request->ajax()){
-			return Asesoria::getMentoring();
+			return Asesoria::getMentoring( $request->all() );
 		}
 
 		$mentorThemes = TemaMentoria::getThemesList();
-		$states = Estado::getStates([], [Estado::getState('active'), Estado::getState('rejected'), Estado::getState('pending')], $filter = null);
+        $states = Estado::getStates([], [Estado::getState('active'), Estado::getState('rejected'), Estado::getState('pending')], $filter = null);
 
 		return view('mentor.index', compact('mentorThemes', 'states'));
     }

@@ -64,7 +64,7 @@ class Rol extends EntrustRole
 		return $query->first();
 	}
 
-	public static function getRoles()
+	public static function getRoles(array $filters = [])
 	{
 		$query = Rol::query();
 		$query->select('id', 'title', 'description', DB::raw( "(CASE WHEN rol.tipo_rol = ".self::getTypeRole('administrator')." THEN 'Administrador' ELSE 'Plataforma' END) as type"), 'rol_institucion.codigo_estado');
@@ -73,12 +73,12 @@ class Rol extends EntrustRole
 				->where('rol_institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
 		});
 
-		if(Input::has('title')){
-			$query->whereRaw("title ilike '%".trim(Input::get('title'))."%'");
+		if( isset($filters['title']) && $filters['title'] ) {
+			$query->whereRaw("title ilike '%".trim($filters['title'])."%'");
 		}
 
-		if(Input::has('codigo_estado')){
-			$query->where("rol_institucion.codigo_estado", Input::get('codigo_estado'));
+		if( isset($filters['codigo_estado']) && $filters['codigo_estado'] ) {
+			$query->where("rol_institucion.codigo_estado", $filters['codigo_estado']);
 		}
 
 		$query->where('rol.id', '<>', self::getRol('superadmin'));

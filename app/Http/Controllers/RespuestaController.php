@@ -218,11 +218,11 @@ class RespuestaController extends Controller
         }
 
         // Preparar sectores
-        $sectors = SectorInteres::lists('nombre_sector_interes', 'codigo_sector_interes')->toArray();
+        $sectors = SectorInteres::pluck('nombre_sector_interes', 'codigo_sector_interes')->toArray();
         
         // Preparar Nivel de educación
-        $levels = NivelEducacion::lists('nombre_nivel_educacion', 'codigo_nivel_educacion')->toArray();
-
+        $levels = NivelEducacion::pluck('nombre_nivel_educacion', 'codigo_nivel_educacion')->toArray();
+        
         // Prepare data
         $data = [];
         $data['title'] = "$survey->nombre_encuesta";

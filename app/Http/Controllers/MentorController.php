@@ -30,7 +30,7 @@ class MentorController extends Controller
     public function index(Request $request)
     {
 		if($request->ajax()){
-			return Datatables::of( Usuario::getUserAll() )->make(true);
+			return Datatables::of( Usuario::getUsers( $request->all() ))->make(true);
 		}
 
 		$states = Estado::getStates([], [Estado::getState('active'), Estado::getState('inactive'), Estado::getState('review')], $filter = null);

@@ -2,21 +2,17 @@
 
 /*
 |--------------------------------------------------------------------------
-| Application Routes
+| Web Routes
 |--------------------------------------------------------------------------
 |
-| Here is where you can register all of the routes for an application.
-| It's a breeze. Simply tell Laravel the URIs it should respond to
-| and give it the controller to call when that URI is requested.
+| Here is where you can register web routes for your application. These
+| routes are loaded by the RouteServiceProvider within a group which
+| contains the "web" middleware group. Now create something great!
 |
 */
-
-Route::group(['prefix' => 'auth'], function()
-{
-	Route::post('login', ['as' => 'auth.login', 'uses' => 'Auth\AuthController@postLogin']);
-	Route::get('logout', ['as' => 'auth.logout', 'uses' => 'Auth\AuthController@getLogout']);
-	Route::get('login', ['as' => 'login', 'uses' => 'Auth\AuthController@getLogin']);
-});
+Route::get('login', ['as' => 'login', 'uses' => 'Auth\LoginController@showLoginForm']);
+Route::post('login', ['uses' => 'Auth\LoginController@login']);
+Route::get('logout', ['as' => 'auth.logout', 'uses' => 'Auth\LoginController@logout']);
 
 /*
 |--------------------------------------------------------------------------
@@ -25,16 +21,8 @@ Route::group(['prefix' => 'auth'], function()
 */
 Route::group(['middleware' => 'auth'], function()
 {
-	Route::get('/', ['as' => 'dashboard', 'uses' => 'Auth\AuthController@dashboard']);
+	Route::get('/', ['as' => 'dashboard', 'uses' => 'HomeController@index']);
 	Route::get('valid', ['as' => 'usuario.valid.email', 'uses' => 'UsuarioController@verifyEmail']);
-
-	/*
-	|--------------------------------------------------------------------------
-	| Secure Routes Application
-	|--------------------------------------------------------------------------
-	*/
-
-	Route::resource('menu', 'MenuController', ['only' => ['index','destroy']]);
 
 	/*
 	| Prefix Usuarios

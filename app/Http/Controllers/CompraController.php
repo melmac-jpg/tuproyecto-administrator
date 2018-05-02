@@ -36,7 +36,7 @@ class CompraController extends Controller
     public function index(Request $request)
     {
 		if($request->ajax()) {
-            return Compra::getDataPurchases();
+            return Compra::getDataPurchases( $request->all() );
 		}
 
 		$statistics = [];

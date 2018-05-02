@@ -10,7 +10,7 @@ use Illuminate\Contracts\Auth\CanResetPassword as CanResetPasswordContract;
 
 use Zizaco\Entrust\Traits\EntrustUserTrait;
 
-use DB, Input, Cache, Config;
+use DB, Cache, Config;
 use App\Models\Param\TerminosCondiciones, App\Models\Param\Documento, App\Models\Core\Estado, App\Models\Core\Especialidad;
 
 class Usuario extends Model implements AuthenticatableContract, CanResetPasswordContract
@@ -99,7 +99,7 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 		return $query->first();
 	}
 
-	public static function getUserAll()
+	public static function getUsers(array $filters = [])
 	{
 		$query = Usuario::query();
 		$query->select(
@@ -114,7 +114,7 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 				AND usuario_institucion.codigo_usuario_institucion = aceptacion_terminos.codigo_usuario_institucion
 				LIMIT 1
 				) AS fecha_aceptacion_terminos"),
-			(Input::has('role') ? DB::raw('COALESCE(mentor.codigo_estado, 0) AS codigo_estado') : DB::raw('0 AS codigo_estado'))
+			(( isset($filters['role']) && $filters['role']) ? DB::raw('COALESCE(mentor.codigo_estado, 0) AS codigo_estado') : DB::raw('0 AS codigo_estado'))
 		);
 
 		$query->join('core.persona','usuario.codigo_usuario','=','persona.codigo_usuario');
@@ -127,39 +127,38 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 				->where('usuario_institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
 		});
 
-		if(Input::has('nombre_usuario')) {
-			$query->whereRaw("usuario.nombre_usuario ilike '%".Input::get('nombre_usuario')."%'");
+		if( isset($filters['nombre_usuario']) && $filters['nombre_usuario'] ) {
+			$query->whereRaw("usuario.nombre_usuario ilike '%".trim($filters['nombre_usuario'])."%'");
 		}
 
-		if(Input::has('correo_electronico')) {
-			$query->whereRaw("usuario.correo_electronico ilike '%".trim(Input::get('correo_electronico'))."%'");
+		if( isset($filters['correo_electronico']) && $filters['correo_electronico'] ) {
+			$query->whereRaw("usuario.correo_electronico ilike '%".trim($filters['correo_electronico'])."%'");
 		}
 
-		if(Input::has('nombre_ciudad')) {
-			$query->where("usuario.codigo_ciudad", '=', Input::get('nombre_ciudad'));
+		if( isset($filters['nombre_ciudad']) && $filters['nombre_ciudad'] ) {
+			$query->where("usuario.codigo_ciudad", '=', $filters['nombre_ciudad']);
 		}
 
-		if(Input::has('nickname_usuario')) {
-			$query->whereRaw("usuario.nickname_usuario ilike '%".trim(Input::get('nickname_usuario'))."%'");
+		if( isset($filters['nickname_usuario']) && $filters['nickname_usuario'] ) {
+			$query->whereRaw("usuario.nickname_usuario ilike '%".trim($filters['nickname_usuario'])."%'");
 		}
 
 		// Filter Role
-		if(Input::has('role')) {
-			$query->join('seguridad.rol_usuario as mentor', function($join) {
+		if( isset($filters['role']) && $filters['role'] ) {
+			$query->join('seguridad.rol_usuario as mentor', function($join) use($filters) {
 				$join->on('mentor.codigo_institucion', '=', 'usuario_institucion.codigo_institucion')
 					->on('mentor.user_id', '=', 'usuario_institucion.codigo_usuario')
-					->where('mentor.role_id', '=', is_numeric(Input::get('role')) ? Input::get('role') : Rol::getRol(Input::get('role')) );
+					->where('mentor.role_id', '=', is_numeric($filters['role']) ? $filters['role'] : Rol::getRol($filters['role']) );
 	        });
 
-			if(Input::has('codigo_estado')){
-				$query->where('mentor.codigo_estado', '=', Input::get('codigo_estado'));
+			if( isset($filters['codigo_estado']) && $filters['codigo_estado'] ) {
+				$query->where('mentor.codigo_estado', '=', $filters['codigo_estado']);
 			}
+			
+			$query->orderBy(DB::raw("(CASE mentor.codigo_estado WHEN ".Estado::getState('review')." THEN mentor.codigo_estado END)"));
 		}
 
 		$query->where('usuario.tipo_usuario', '=',  self::typeUser('person'));
-		if(Input::has('role')) {
-			$query->orderBy(DB::raw("(CASE mentor.codigo_estado WHEN ".Estado::getState('review')." THEN mentor.codigo_estado END)"));
-		}
 		$query->orderBy('usuario.nombre_usuario', 'asc');
 		return $query;
 	}

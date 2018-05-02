@@ -1,4 +1,4 @@
-{{--*/
+@php
 	$color_inst_alt = $color;
 	$color_inst_alt_dark = $color_inst_alt;
 
@@ -7,7 +7,7 @@
 	$font_size_text = "font-size:13.5px;";
 	$font_weight_light = "font-weight:lighter;";
 	$font_color_white = "color:#ffffff;";
-/*--}}
+@endphp
 <table align="center" border="0" cellpadding="0" cellspacing="0" width="520">
 	<tr>
 		<td valign="top" width="0" style="padding:10px;">

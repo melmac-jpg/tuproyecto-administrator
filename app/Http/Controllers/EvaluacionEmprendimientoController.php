@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 use App\Http\Requests;
 use App\Http\Controllers\Controller;
 
-use DB, Lang, App, Log, Input, Excel;
+use DB, Lang, App, Log, Excel;
 
 use App\Models\Core\Estado, App\Models\Core\EvaluacionEmprendimiento, App\Models\Core\AsignacionJurado, App\Models\Seguridad\Usuario;
 
@@ -171,31 +171,30 @@ class EvaluacionEmprendimientoController extends Controller
 			$query->join('core.registro_convocatoria', 'registro_fase_usuario.codigo_registro_convocatoria', '=', 'registro_convocatoria.codigo_registro_convocatoria');
 
 			if($request->has('evaluated')){
-				if(Input::get('evaluated') == AsignacionJurado::getEvaluated('evaluated')){
+				if($request->evaluated == AsignacionJurado::getEvaluated('evaluated')){
 					$query->whereNotNull('codigo_resultado_evaluacion');
 				}
-				if(Input::get('evaluated') == AsignacionJurado::getEvaluated('notevaluated')){
+				if($request->evaluated == AsignacionJurado::getEvaluated('notevaluated')){
 					$query->whereNull('codigo_resultado_evaluacion');
 				}
 			}
 
-			if($request->has('email')){
-			$email = Input::get('email');
-				$query->whereRaw("trim(lower(person.correo_electronico)) = trim(lower('$email'))");
+			if($request->has('email') && !empty($request->email)){
+				$email = trim($request->email);
+				$query->whereRaw("trim(lower(person.correo_electronico)) ilike trim(lower('%$email%'))");
 			}
 
 			if($request->has('emprendimiento')) {
-				$query->whereRaw("usuario.nombre_usuario ilike '%".Input::get('emprendimiento')."%'");
+				$query->whereRaw("usuario.nombre_usuario ilike '%".$request->emprendimiento."%'");
 			}
 
-			if($request->has('number_register') ){
-				$query->where('registro_convocatoria.numero_registro_convocatoria', '=', Input::get('number_register'));
+			if($request->has('number_register') && !empty($request->number_register)){
+				$query->where('registro_convocatoria.numero_registro_convocatoria', '=', $request->number_register);
 			}
 
 			$query->where('fase.codigo_evaluacion_emprendimiento', $request->evaluation);
 			$query->whereIn('asignacion_jurado.codigo_estado', [Estado::getState('active'), Estado::getState('evaluated')]);
 			$query->orderBy('numero_registro_convocatoria','asc');
-
 			$usuarios = $query->get();
 
 			// Prepare header
@@ -233,8 +232,6 @@ class EvaluacionEmprendimientoController extends Controller
 				{
 					// Titles
 					$sheet->appendRow($header);
-					// Auto Filters
-					$sheet->setAutoFilter($range = false);
 					// Data
 					$sheet->rows($data);
 				});

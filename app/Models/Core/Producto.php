@@ -4,7 +4,7 @@ namespace App\Models\Core;
 
 use Illuminate\Database\Eloquent\Model;
 
-use Validator, Input, Auth, DB, Lang, App, URL, Request, Cache;
+use Validator, Auth, DB, Lang, App, URL, Request, Cache;
 
 use Datatables;
 
@@ -47,7 +47,7 @@ class Producto extends Model
 		END)';
 
 
-	public static function getDataProducts()
+	public static function getDataProducts(array $filters = [])
 	{
 		$products = [];
         $query = Producto::query();
@@ -69,28 +69,28 @@ class Producto extends Model
 		$query->join('core.cat_padre_producto', 'categoria_producto_insti.codigo_cat_padre_producto', '=', 'cat_padre_producto.codigo_cat_padre_producto');
       	$query->join('core.estado', 'producto.codigo_estado', '=', 'estado.codigo_estado');
 
-		if(Input::has('name_product')) {
-            $query->whereRaw("nombre_producto ilike '%".trim(Input::get('name_product'))."%'");
+        if( isset($filters['name_product']) && !empty($filters['name_product']) ) {   
+            $query->whereRaw("nombre_producto ilike '%".trim($filters['name_product'])."%'");
         }
 
-        if(Input::has('seg_codigo_usuario')) {
-            $query->where("producto.seg_codigo_usuario", Input::get('seg_codigo_usuario'));
+	    if( isset($filters['seg_codigo_usuario']) && !empty($filters['seg_codigo_usuario']) ) {   
+            $query->where("producto.seg_codigo_usuario", $filters['seg_codigo_usuario']);
         }
 
-		if(Input::has('category')){
-			$query->where('cat_padre_producto.codigo_cat_padre_producto', Input::get('category'));
+	    if( isset($filters['category']) && !empty($filters['category']) ) {   
+			$query->where('cat_padre_producto.codigo_cat_padre_producto', $filters['category']);
 		}
 
-		if(Input::has('subcategory')){
-			$query->where('categoria_producto_insti.codigo_categoria_prod_insti', Input::get('subcategory'));
+	    if( isset($filters['subcategory']) && !empty($filters['subcategory']) ) {   
+			$query->where('categoria_producto_insti.codigo_categoria_prod_insti', $filters['subcategory']);
 		}
 
-		if(Input::has('codigo_ciudad')){
-			$query->where('entity.codigo_ciudad', Input::get('codigo_ciudad'));
+	    if( isset($filters['codigo_ciudad']) && !empty($filters['codigo_ciudad']) ) {   
+			$query->where('entity.codigo_ciudad', $filters['codigo_ciudad']);
 		}
 
-		if(Input::has('codigo_estado')){
-			$query->where('producto.codigo_estado', Input::get('codigo_estado'));
+	    if( isset($filters['codigo_estado']) && !empty($filters['codigo_estado']) ) {   
+			$query->where('producto.codigo_estado', $filters['codigo_estado']);
 		}
 
 		$query->where('producto.codigo_institucion', '=', session('institution')->codigo_institucion);

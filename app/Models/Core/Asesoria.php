@@ -4,7 +4,7 @@ namespace App\Models\Core;
 
 use Illuminate\Database\Eloquent\Model;
 
-use Datatables, Input, DB;
+use Datatables, DB;
 
 use App\Models\Seguridad\Usuario;
 
@@ -21,7 +21,7 @@ class Asesoria extends Model
 
    	public $timestamps = false;
 
-	public static function getMentoring()
+	public static function getMentoring(array $filters = [])
 	{
 		$query = Asesoria::query();
 		$query->select('asesoria.codigo_asesoria', 'descripcion_asesoria', 'fecha_asesoria', 'hora_asesoria', 'contador_discusiones_asesoria', 'asesoria_institucion.codigo_estado', DB::raw("initcap(nombre_estado) as nombre_estado"),
@@ -46,20 +46,20 @@ class Asesoria extends Model
 		$query->join('seguridad.usuario as emprendedor', 'asesoria.codigo_usuario', '=', 'emprendedor.codigo_usuario');
 		$query->leftJoin('core.persona as pemprendedor', 'emprendedor.codigo_usuario', '=', 'pemprendedor.codigo_usuario');
 
-		if(Input::has('codigo_estado')){
-			$query->where('asesoria_institucion.codigo_estado', '=', Input::get('codigo_estado'));
+	    if( isset($filters['codigo_estado']) && !empty($filters['codigo_estado']) ) {   
+			$query->where('asesoria_institucion.codigo_estado', '=', $filters['codigo_estado']);
 		}
 
-		if(Input::has('correo_electronico_mentor')){
-			$query->whereRaw("mentor.correo_electronico ilike '%".Input::get('correo_electronico_mentor')."%'" );
+	    if( isset($filters['correo_electronico_mentor']) && !empty($filters['correo_electronico_mentor']) ) {   
+			$query->whereRaw("mentor.correo_electronico ilike '%".$filters['correo_electronico_mentor']."%'" );
 		}
 
-		if(Input::has('correo_electronico_emprendedor')){
-			$query->whereRaw("emprendedor.correo_electronico ilike '%".Input::get('correo_electronico_emprendedor')."%'" );
+	    if( isset($filters['correo_electronico_emprendedor']) && !empty($filters['correo_electronico_emprendedor']) ) {   
+			$query->whereRaw("emprendedor.correo_electronico ilike '%".$filters['correo_electronico_emprendedor']."%'" );
 		}
 
-		if(Input::has('codigo_tipo_asesoria')) {
-			$query->where('tipo_asesoria.codigo_tipo_asesoria', Input::get('codigo_tipo_asesoria'));
+	    if( isset($filters['codigo_tipo_asesoria']) && !empty($filters['codigo_tipo_asesoria']) ) {   
+			$query->where('tipo_asesoria.codigo_tipo_asesoria', $filters['codigo_tipo_asesoria']);
 		}
 
 		$query->orderBy('fecha_asesoria', 'desc');

@@ -19,9 +19,9 @@ class RolController extends Controller
      * @return \Illuminate\Http\Response
      */
     public function index(Request $request)
-    {
+    {        
         if($request->ajax()){
-			return Datatables::of( Rol::getRoles() )->make(true);
+            return Datatables::of( Rol::getRoles( $request->all() ) )->make(true);
         }
 
 		$states = Estado::getStates([], [Estado::getState('active'), Estado::getState('inactive')], $filter = null);

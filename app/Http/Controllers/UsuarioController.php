@@ -30,7 +30,7 @@ class UsuarioController extends Controller
     public function index(Request $request)
     {
 		if($request->ajax()) {
-			return Datatables::of( Usuario::getUserAll() )->make(true);
+			return Datatables::of( Usuario::getUsers( $request->all() ))->make(true);
 		}
 	    return view('users.main');
     }
@@ -145,9 +145,9 @@ class UsuarioController extends Controller
      * @return Response
      */
 
-    public function exportar()
+    public function exportar(Request $request)
 	{
-		$usuarios = Usuario::getUserAll()->get();
+		$usuarios = Usuario::getUsers( $request->all() )->get();
 
 		// Prepare header
 		$header = [];
@@ -189,8 +189,6 @@ class UsuarioController extends Controller
 			{
 				// Titles
 				$sheet->appendRow($header);
-				// Auto Filters
-				$sheet->setAutoFilter($range = false);
 				// Data
 				$sheet->rows($data);
 			});
@@ -200,7 +198,7 @@ class UsuarioController extends Controller
 	public function search(Request $request)
 	{
 		if($request->ajax()) {
-			return Datatables::of( Usuario::getUserAll() )->make(true);
+			return Datatables::of(Usuario::getUsers( $request->all() ))->make(true);
 		}
 		abort(403);
 	}

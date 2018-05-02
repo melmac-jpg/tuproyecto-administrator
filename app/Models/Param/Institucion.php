@@ -64,7 +64,7 @@ class Institucion extends Model
 					->where('param.meta_institucion.codigo_estado', '=', Estado::getState('active'));
 	        })
 	     	->select('meta_institucion.valor_meta_institucion', 'meta.nombre_meta')
-	   		->lists('valor_meta_institucion', 'nombre_meta');
+	   		->pluck('valor_meta_institucion', 'nombre_meta')->toArray();
 	}
 
 	public function color()
@@ -77,6 +77,6 @@ class Institucion extends Model
 	        })
 			->select(DB::raw("COALESCE(valor_parametro, '".Config::get('tuproyecto.color')."') AS color_institucion"))
 			->where('param.parametro_institucion.codigo_institucion', '=', $this->codigo_institucion)
-		   	->pluck('color_institucion');
+		   	->value('color_institucion');
 	}
 }

@@ -25,7 +25,7 @@
 				<li>
 					<a href="{{ route('dashboard') }}"><i class="fa fa-home"></i> {{ trans('app.home') }}</a>
 				</li>
-				{{--*/ $parents = App\Models\Param\Menu::getParents(App\Models\Param\TipoMenu::getType('admin')); /*--}}
+				@php $parents = App\Models\Param\Menu::getParents(App\Models\Param\TipoMenu::getType('admin')); @endphp
 				@foreach ($parents as $parent)
 					<li>
 						<a {{ $parent->ruta_menu_institucion ? sprintf('href=%s', url($parent->ruta_menu_institucion)) : ''}}>
@@ -34,7 +34,7 @@
 								<span class="fa fa-chevron-down"></span>
 							@endif
 						</a>
-						{{--*/ $children = App\Models\Param\Menu::getChildren(App\Models\Param\TipoMenu::getType('admin'), $parent->codigo_menu_institucion); /*--}}
+						@php $children = App\Models\Param\Menu::getChildren(App\Models\Param\TipoMenu::getType('admin'), $parent->codigo_menu_institucion); @endphp
 						@if($children->count())
 							<ul class="nav child_menu">
 								@foreach ($children as $son)
