@@ -105,7 +105,7 @@
 				<div class="col-xs-4 col-lg-2">
 					<div class="image-list">
 						<a href="<%= window.Misc.urlFull( Route.route('curso.show', {curso: codigo_curso }) ) %>" class="image-thumb">
-							<img src="<%= imagen_curso %>"  onerror="imageDefault(this, '{{ config('tuproyecto.no_image') }}')" alt="img" />
+							<img src="<%= imagen_curso %>" onerror="imageDefault(this, '{{ config('tuproyecto.no_image') }}')" alt="img" />
 						</a>
 					</div>
 				</div>

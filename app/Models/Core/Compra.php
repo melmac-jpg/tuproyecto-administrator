@@ -8,7 +8,7 @@ use Datatables;
 
 Use TuProyecto;
 
-Use DB, Input, Auth;
+Use DB, Auth;
 
 use App\Models\Seguridad\Usuario;
 
@@ -40,10 +40,10 @@ class Compra extends Model
     }
 
 
-	public static function getDataPurchases() {
-
+	public static function getDataPurchases(array $filters = []) 
+	{
 		$query = Compra::query();
-		$query->select('compra.codigo_compra', 'nombre_producto', 'url_producto', 'fecha_compra', 'hora_compra', 'valor_total_compra', 'acuerdo_compra.codigo_estado as state_agreement', 'estado.nombre_estado as state_purchase',
+		$query->select('compra.codigo_compra', 'nombre_producto', 'url_producto', 'fecha_compra', 'hora_compra', 'valor_total_compra', 'acuerdo_compra.codigo_estado as state_agreement', 'estado.nombre_estado as state_purchase_name', 'compra.codigo_estado as state_purchase',
 			DB::raw("(CASE buyer.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN buyer.nombre_usuario || ' ' || COALESCE(pbuyer.primer_apellido_persona, '') || ' ' || COALESCE(pbuyer.segundo_apellido_persona, '') ELSE buyer.nombre_usuario END) as nombre_comprador"),
 			DB::raw("(CASE seller.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN seller.nombre_usuario || ' ' || COALESCE(pseller.primer_apellido_persona, '') || ' ' || COALESCE(pseller.segundo_apellido_persona, '') ELSE seller.nombre_usuario END) as nombre_vendedor"), 'acuerdo_compra.codigo_acuerdo_compra','nombre_categoria_producto', 'state.nombre_estado as state_agreement_name', DB::raw("COALESCE(entity.nombre_usuario, '') as entity_name"), DB::raw("COALESCE(buyer_entity.nombre_usuario, '') as buyer_entity_name")
 			);
@@ -86,50 +86,48 @@ class Compra extends Model
         $query->leftJoin('core.acuerdo_compra', 'compra.codigo_compra', '=', 'acuerdo_compra.codigo_compra');
 		$query->leftJoin('core.estado as state', 'acuerdo_compra.codigo_estado', '=', 'state.codigo_estado');
 
-        if(Input::has('name_product')) {
-            $query->whereRaw("nombre_producto ilike '%".trim(Input::get('name_product'))."%'");
+	    if( isset($filters['name_product']) && !empty($filters['name_product']) ) {   
+            $query->whereRaw("nombre_producto ilike '%".trim($filters['name_product'])."%'");
         }
 
-		if(Input::has('category')){
-			$query->where('categoria_producto_insti.codigo_categoria_prod_insti', Input::get('category'));
+	    if( isset($filters['category']) && !empty($filters['category']) ) {   
+			$query->where('categoria_producto_insti.codigo_categoria_prod_insti', $filters['category']);
 		}
 
-		if(Input::has('state')){
-			if(Input::get('state') == Estado::getState('active')){
-				$query->where('acuerdo_compra.codigo_estado', Input::get('state'))
-  						->orwhereNull('acuerdo_compra.codigo_acuerdo_compra');
+	    if( isset($filters['state']) && !empty($filters['state']) ) {   
+			if($filters['state'] == Estado::getState('active')){
+				$query->where('acuerdo_compra.codigo_estado', $filters['state'])->orwhereNull('acuerdo_compra.codigo_acuerdo_compra');
 			}else{
-				$query->where('acuerdo_compra.codigo_estado', Input::get('state'));
+				$query->where('acuerdo_compra.codigo_estado', $filters['state']);
 			}
 		}
 
-		if(Input::has('state_purchase')){
-			$query->where('compra.codigo_estado', Input::get('state_purchase'));
+	    if( isset($filters['state_purchase']) && !empty($filters['state_purchase']) ) {   
+			$query->where('compra.codigo_estado', $filters['state_purchase']);
 		}
 
-		if(Input::has('number_register') ){
-            $query->where('compra.codigo_compra', '=', Input::get('number_register'));
+	    if( isset($filters['number_register']) && !empty($filters['number_register']) ) {   
+            $query->where('compra.codigo_compra', '=', $filters['number_register']);
         }
 
-		if(Input::has('codigo_ciudad') ){
-            $query->where('entity.codigo_ciudad', '=', Input::get('codigo_ciudad'));
+	    if( isset($filters['codigo_ciudad']) && !empty($filters['codigo_ciudad']) ) {   
+            $query->where('entity.codigo_ciudad', '=', $filters['codigo_ciudad']);
         }
 
-		if(Input::has('seg_codigo_usuario')) {
-            $query->where("producto.seg_codigo_usuario", Input::get('seg_codigo_usuario'));
+	    if( isset($filters['seg_codigo_usuario']) && !empty($filters['seg_codigo_usuario']) ) {   
+            $query->where("producto.seg_codigo_usuario", $filters['seg_codigo_usuario']);
         }
 
-		if(Input::has('voucher')) {
-			$query->where('detalle_voucher.codigo_detalle_voucher', '=', Input::get('voucher'));
+	    if( isset($filters['voucher']) && !empty($filters['voucher']) ) {   
+			$query->where('detalle_voucher.codigo_detalle_voucher', '=', $filters['voucher']);
 			$query->orderby('compra.fecha_compra', 'desc');
 			$query->orderby('compra.hora_compra', 'desc');
 		}
 
         $query->where('producto.codigo_institucion', '=', session('institution')->codigo_institucion);
-
 		$query->where('core.compra.codigo_institucion', '=', session('institution')->codigo_institucion);
 
-		if(Input::has('datatables')) {
+	    if( isset($filters['datatables']) && !empty($filters['datatables']) ) {   
 			return Datatables::of($query)
 			->addColumn('codigo_acuerdo_compra', function ($data) {
 				if($data->codigo_acuerdo_compra != null){
@@ -144,7 +142,7 @@ class Compra extends Model
 
 	public static function getPurchase($purchase){
 		$query = Compra::query();
-		$query->select('compra.codigo_usuario', 'compra.seg_codigo_usuario', 'compra.codigo_compra', 'compra.valor_total_compra', 'compra.valor_total_iva', 'compra.fecha_compra', 'compra.hora_compra', 'compra.codigo_estado', 'imagen_producto', 'nombre_producto', 'unidad_producto', 'resumen_producto', 'acuerdo_compra.codigo_acuerdo_compra');
+		$query->select('compra.codigo_usuario', 'compra.seg_codigo_usuario', 'compra.codigo_compra', 'compra.valor_total_compra', 'compra.valor_total_iva', 'compra.fecha_compra', 'compra.hora_compra', 'compra.codigo_estado', 'imagen_producto', 'nombre_producto', 'unidad_producto', 'resumen_producto', 'acuerdo_compra.codigo_acuerdo_compra', 'acuerdo_compra.codigo_estado as state_agreement');
 
 		$query->join('core.producto', 'compra.codigo_producto', '=', 'producto.codigo_producto');
 		$query->leftJoin('core.acuerdo_compra', 'compra.codigo_compra', '=', 'acuerdo_compra.codigo_compra');

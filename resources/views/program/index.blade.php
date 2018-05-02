@@ -158,4 +158,5 @@
 	<script type="text/template" id="confirm-program-tpl">
 		<div>¿Estás seguro de <strong><%- action %></strong> esta convocatoria?</div>
 	</script>
+
 @stop

@@ -2,7 +2,10 @@
 
 namespace App\Models\Core;
 
+use Illuminate\Http\Request;
 use Illuminate\Database\Eloquent\Model;
+
+use Input, Validator, DB;
 
 class GrupoPreguntaEncuesta extends Model
 {
@@ -13,7 +16,39 @@ class GrupoPreguntaEncuesta extends Model
 	 */
     protected $table = 'core.grupo_pregunta_encuesta';
 
+	protected $primaryKey = 'codigo_grupo_pregunta_encuesta';
+
 	public $timestamps = false;
 
-	public $incrementing = false;
+	/**
+     * The attributes that are mass assignable.
+     *
+     * @var array
+     */
+	protected $fillable = ['codigo_encuesta', 'nombre_grupo_pregunta_encuesta', 'desc_grupo_pregunta_encuesta', 'pagina_grupo_pregunta'];
+
+	/**
+	* Valid create content.
+	*/
+	public function isValid($data)
+	{
+		$rules = [
+			'codigo_encuesta'					=> 'required',
+			'nombre_grupo_pregunta_encuesta'	=> 'required'
+		];
+
+		$validator = Validator::make($data, $rules);
+		if ($validator->passes()) {
+			return true;
+		}
+		$this->errors = $validator->errors();
+		return false;
+	}
+
+	public static function getGroups(Request $request)
+	{
+		$query = GrupoPreguntaEncuesta::query();
+		$query->where('codigo_encuesta', '=', $request->formulario);
+		return $query->get();
+	}
 }

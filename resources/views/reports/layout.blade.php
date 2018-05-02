@@ -170,6 +170,23 @@
 			.ntable td, th {
 				text-align: left;
 			}
+
+			.img-user{
+				width: 100%
+			}
+
+			.content-info {
+				padding: 0 0 0 27px;
+			}
+
+			.table-info {
+				padding: 20px 0 15px 27px;
+			}
+
+			.page_break {
+				page-break-before: always;
+			}
+
 		</style>
 	</head>
 	<body>
@@ -185,17 +202,8 @@
 			</table>
 		@endif
 
-		@if(isset($title))
-			<table class="global">
-				<thead>
-					@if(isset($title) && trim($title) != '')
-						<tr>
-							<td class="title">{{ $title }}</td>
-						</tr>
-					@endif
-				</thead>
-			</table>
-			<br/>
+		@if(isset($title) && trim($title) != '')
+			<h2 class="center">{{ $title }}</h2>
 		@endif
 
 		@yield('content')

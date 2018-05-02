@@ -68,7 +68,7 @@ class CanalUsuarioController extends Controller
 			// get user institution
 			$userInstitution = $user->institutions()->where('codigo_institucion', '=', session('institution')->codigo_institucion)->first();
 
-			$channerUserVal = CanalUsuario::getUserchannel($user->codigo_usuario, $userInstitution->codigo_usuario_institucion);
+			$channerUserVal = CanalUsuario::getUserchannel($request->channel, $user->codigo_usuario, $userInstitution->codigo_usuario_institucion);
 			if($channerUserVal instanceof CanalUsuario){
 				return response()->json(['success' => false, 'errors' => 'El usuario ya se encuentra asignado, verifique!!']);
 			}
@@ -171,6 +171,5 @@ class CanalUsuarioController extends Controller
 			Log::error(sprintf('%s:%s', 'CanalUsuarioController:destroy', $e->getMessage()));
 			return response()->json(['success' => false, 'errors' => trans('app.exception')]);
 		}
-
     }
 }

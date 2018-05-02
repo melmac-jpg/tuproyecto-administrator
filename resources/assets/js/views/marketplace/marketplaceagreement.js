@@ -15,7 +15,7 @@ app || (app = {});
         template: _.template( ($('#marketplace-agreement-tpl').html() || '') ),
         templateShow: _.template( ($('#marketplace-agreement-show-tpl').html() || '') ),
         events: {
-            //
+            'apply.daterangepicker #fecha_inicial_actividad_acuerdo': 'onDate'
         },
         parameters: {
             dataFilter: {}
@@ -121,7 +121,7 @@ app || (app = {});
         */
         referenceViews: function () {
 
-            if(!this.model.get('assignment') || this.model.get('codigo_estado') == window._tp.getState['confirmed'] || this.model.get('codigo_estado') == window._tp.getState['active'] || this.model.get('codigo_estado') == window._tp.getState['progress']) {
+            if(!this.model.get('assignment') || this.model.get('codigo_estado') == window._tp.getState['confirmed'] || this.model.get('codigo_estado') == window._tp.getState['active'] || this.model.get('codigo_estado') == window._tp.getState['progress'] || this.model.get('codigo_estado') == window._tp.getState['finalized']) {
                 var attributes = this.model.toJSON();
                 attributes.dataFilter = this.parameters['dataFilter'];
 
@@ -156,6 +156,21 @@ app || (app = {});
             window.Misc.removeSpinner({
                 'wrap': this.$el,
                 'direct': true
+            });
+        },
+
+        onDate: function (e) {
+            e.preventDefault();
+
+            var initDate = $(e.target).val();
+
+            $('#fecha_final_actividad_acuerdo').daterangepicker({
+                startDate: initDate,
+                minDate: initDate,
+                singleDatePicker: true,
+                locale: {
+                    format: 'YYYY-MM-DD'
+                }
             });
         }
    });

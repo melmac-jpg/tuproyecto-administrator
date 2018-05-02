@@ -11,10 +11,14 @@ app || (app = {});
 
     app.AppRouter = new( Backbone.Router.extend({
         routes : {
+            'login': 'getLogin',
             'menu(/)': 'getMenuMain',
             'convocatoria(/)': 'getProgramMain',
             'convocatoria/create': 'getProgramCreate',
             'convocatoria/:convocatoria/edit': 'getProgramEdit',
+            'convocatoria/categoria(/)': 'getCategoryProgramMain',
+            'convocatoria/categoria/create': 'getCategoryProgramCreate',
+            'convocatoria/categoria/:categoria/edit': 'getCategoryProgramEdit',
             'convocatoria/:convocatoria(?*queryString)': 'getProgram',
             'convocatoria/fase/documentador/:documentador': 'getDocumenter',
             'convocatoria/fase/compromiso/:compromiso': 'getCommitment',
@@ -36,6 +40,12 @@ app || (app = {});
             'marketplace/vouchers/:vouchers': 'getMarketplaceVoucher',
             'marketplace/asignaciones(/)': 'getMarketplaceAssignmentsMain',
             'marketplace/asignaciones/:assignment': 'getMarketplaceAssignment',
+            'usuario/profesion(/)' : 'getProfessionMain',
+            'usuario/profesion/create': 'getProfessionCreate',
+            'usuario/profesion/:profesion/edit': 'getProfessionEdit',
+            'usuario/ocupacion(/)' : 'getOccupationMain',
+            'usuario/ocupacion/create': 'getOccupationCreate',
+            'usuario/ocupacion/:ocupacion/edit': 'getOccupationEdit',
             'usuario(/)' : 'getUserMain',
             'usuario/:usuario': 'getUserDetail',
             'rol(/)' : 'getRoleMain',
@@ -53,10 +63,18 @@ app || (app = {});
             'formulario(/)' : 'getFormMain',
             'formulario/create': 'getFormCreate',
             'formulario/:formulario/edit': 'getFormEdit',
+            'formulario/:formulario': 'getForm',
             'notificacion/output(/)' : 'getNotificationOutput',
             'evento(/)' : 'getEventMain',
             'evento/create': 'getEventCreate',
             'evento/:evento/edit': 'getEventEdit',
+            'entidad(/)' : 'getProjectMain',
+            'entidad/etapa(/)' : 'getProjectStagesMain',
+            'entidad/etapa/create': 'getProjectStageCreate',
+            'entidad/etapa/:etapa/edit': 'getProjectStageEdit',
+            'entidad/industria(/)' : 'getIndustryMain',
+            'entidad/industria/create': 'getIndustryCreate',
+            'entidad/industria/:industria/edit': 'getIndustryEdit',
         },
 
         /**
@@ -101,9 +119,6 @@ app || (app = {});
 
             // Marketplace resources
             this.marketplaceAssignmentsView = new app.MarketplaceAssignmentsView();
-
-            // Form version resources
-            this.formVersionsList = new app.FormVersionsList();
         },
 
         /**
@@ -141,6 +156,14 @@ app || (app = {});
                 );
             }
             return params;
+        },
+
+        /**
+        * get menu for institution
+        */
+        getLogin : function() {
+            /*Menu Resources*/
+            this.loginView = new app.LoginView();
         },
 
         /**
@@ -293,6 +316,51 @@ app || (app = {});
         },
 
         /**
+        * get program for institution
+        */
+        getCategoryProgramMain : function() {
+
+            if ( this.CategoryProgramView instanceof Backbone.View ){
+                this.CategoryProgramView.stopListening();
+                this.CategoryProgramView.undelegateEvents();
+            }
+
+            this.CategoryProgramView = new app.CategoriesProgramListView();
+
+            // Render list ProjectStages
+            this.CategoryProgramView.render();
+        },
+
+        getCategoryProgramCreate: function() {
+            this.categoryProgramModel = new app.CategoryProgramModel();
+
+            // Render create view category
+            this.categoryProgramCreateEditView = new app.CategoryProgramCreateEditView({
+                model: this.categoryProgramModel
+            });
+
+            this.categoryProgramCreateEditView.render();
+        },
+
+        getCategoryProgramEdit: function(category) {
+
+            this.categoryProgramModel = new app.CategoryProgramModel();
+            this.categoryProgramModel.set( {'codigo_categoria_proceso': category}, {'silent':true} );
+
+            // Render list category
+            this.categoryProgramCreateEditView = new app.CategoryProgramCreateEditView({
+                model: this.categoryProgramModel,
+                parameters: {
+                    category: category
+                }
+            });
+
+            // Render list user category
+            this.categoryProgramCreateEditView.render();
+
+        },
+
+        /**
         * show view in DetailProgram
         * @param String show
         */
@@ -317,7 +385,6 @@ app || (app = {});
             this.programDetailView = new app.ProgramDetailView({ model: this.programModel, parameters: parameters });
             this.programModel.fetch();
         },
-
 
         /**
         * get all articles
@@ -859,24 +926,46 @@ app || (app = {});
         */
         getFormEdit : function(form) {
             this.formModel = new app.FormModel();
-            this.formModel.set( {'codigo_encuesta': form}, {'silent':true} );
+            this.formModel.set( {codigo_encuesta: form}, {silent: true} );
+
+            if ( this.formCreateEditView instanceof Backbone.View ){
+                this.formCreateEditView.stopListening();
+                this.formCreateEditView.undelegateEvents();
+            }
 
             // create view form
             this.formCreateEditView = new app.FormCreateEditView({
-                model: this.formModel,
-                collection: this.formVersionsList
+                model: this.formModel
             });
-
-            // Collection form versions
-            this.formVersionsList.fetch( {data: {formulario: form}, reset: true} );
-
-            this.formCreateEditView.render();
+            this.formModel.fetch();
 
             ReactDOM.render(React.createElement(ProjectEditor, {
                 content: this.formModel,
                 formCreate: this.formCreateEditView.$formCreate,
                 nameField: "respuesta_encuesta"
             }, null), document.getElementById('form-project-editor'));
+        },
+
+        /**
+        * show view in DetailForm
+        * @param String show
+        */
+        getForm: function (survey) {
+            this.formModel = new app.FormModel();
+            this.formModel.idAttribute = 'codigo_encuesta';
+            this.formModel.set( {'codigo_encuesta': survey}, {'silent':true} );
+
+            if ( this.formDetailView instanceof Backbone.View ){
+                this.formDetailView.stopListening();
+                this.formDetailView.undelegateEvents();
+            }
+
+            this.formDetailView = new app.FormDetailView( {
+                model: this.formModel
+            });
+            // Render list anwers
+            // this.formDetailView.render();
+            this.formModel.fetch();
         },
 
         /**
@@ -949,6 +1038,213 @@ app || (app = {});
                 formCreate: this.eventCreateEditView.$formCreate,
                 nameField: "descripcion_evento"
             }, null), document.getElementById('event-project-editor'));
+        },
+
+        /**
+        * List professions
+        */
+        getProfessionMain : function() {
+            if ( this.professionsView instanceof Backbone.View ){
+                this.professionsView.stopListening();
+                this.professionsView.undelegateEvents();
+            }
+
+            this.professionsView = new app.ProfessionsListView();
+
+            // Render list professions
+            this.professionsView.render();
+        },
+
+        /**
+        * Profession create
+        */
+        getProfessionCreate : function() {
+            this.professionModel = new app.ProfessionModel();
+
+            // Render create view profession
+            this.professionCreateEditView = new app.ProfessionCreateEditView({
+                model: this.professionModel
+            });
+
+            this.professionCreateEditView.render();
+        },
+
+        /**
+        * Profession edit
+        */
+        getProfessionEdit: function(profession){
+            this.professionModel = new app.ProfessionModel();
+            this.professionModel.set( {'codigo_profesion_persona': profession}, {'silent':true} );
+
+            // Render list profession
+            this.professionCreateEditView = new app.ProfessionCreateEditView({
+                model: this.professionModel,
+                parameters: {
+                    profession: profession
+                }
+            });
+
+            // Render list user profession
+            this.professionCreateEditView.render();
+        },
+
+        /**
+        * List occupations
+        */
+        getOccupationMain : function() {
+            if ( this.occupationsView instanceof Backbone.View ){
+                this.occupationsView.stopListening();
+                this.occupationsView.undelegateEvents();
+            }
+
+            this.occupationsView = new app.OccupationsListView();
+
+            // Render list occupations
+            this.occupationsView.render();
+        },
+
+        /**
+        * Occupation create
+        */
+        getOccupationCreate : function() {
+            this.occupationModel = new app.OccupationModel();
+
+            // Render create view occupation
+            this.occupationCreateEditView = new app.OccupationCreateEditView({
+                model: this.occupationModel
+            });
+
+            this.occupationCreateEditView.render();
+        },
+
+        /**
+        * Occupation edit
+        */
+        getOccupationEdit: function(occupation){
+            this.occupationModel = new app.OccupationModel();
+            this.occupationModel.set( {'codigo_ocupacion_persona': occupation}, {'silent':true} );
+
+            // Render list occupation
+            this.occupationCreateEditView = new app.OccupationCreateEditView({
+                model: this.occupationModel,
+                parameters: {
+                    occupation: occupation
+                }
+            });
+
+            // Render list user occupation
+            this.occupationCreateEditView.render();
+        },
+
+        /**
+        * List industries
+        */
+        getIndustryMain : function() {
+            if ( this.industriesView instanceof Backbone.View ){
+                this.industriesView.stopListening();
+                this.industriesView.undelegateEvents();
+            }
+
+            this.industriesView = new app.IndustriesListView();
+
+            // Render list industries
+            this.industriesView.render();
+        },
+
+        /**
+        * Industry create
+        */
+        getIndustryCreate : function() {
+            this.industryModel = new app.IndustryModel();
+
+            // Render create view industry
+            this.industryCreateEditView = new app.IndustryCreateEditView({
+                model: this.industryModel
+            });
+
+            this.industryCreateEditView.render();
+        },
+
+        /**
+        * Industry edit
+        */
+        getIndustryEdit: function(industry){
+            this.industryModel = new app.IndustryModel();
+            this.industryModel.set( {'codigo_categoria_proyecto': industry}, {'silent':true} );
+
+            // Render list industry
+            this.industryCreateEditView = new app.IndustryCreateEditView({
+                model: this.industryModel,
+                parameters: {
+                    industry: industry
+                }
+            });
+
+            // Render list user industry
+            this.industryCreateEditView.render();
+        },
+
+        /**
+        * List Projects
+        */
+        getProjectMain : function() {
+            if ( this.projectsView instanceof Backbone.View ){
+                this.projectsView.stopListening();
+                this.projectsView.undelegateEvents();
+            }
+
+            this.projectsView = new app.ProjectsListView();
+
+            // Render list ProjectStages
+            this.projectsView.render();
+        },
+
+        /**
+        * List Project Stages
+        */
+        getProjectStagesMain : function() {
+            if ( this.projectStagesView instanceof Backbone.View ){
+                this.projectStagesView.stopListening();
+                this.projectStagesView.undelegateEvents();
+            }
+
+            this.projectStagesView = new app.ProjectStagesListView();
+
+            // Render list ProjectStages
+            this.projectStagesView.render();
+        },
+
+        /**
+        * Project stage create
+        */
+        getProjectStageCreate : function() {
+            this.projectStageModel = new app.ProjectStageModel();
+
+            // Render create view project stage
+            this.projectStageCreateEditView = new app.ProjectStageCreateEditView({
+                model: this.projectStageModel
+            });
+
+            this.projectStageCreateEditView.render();
+        },
+
+        /**
+        * Project stage edit
+        */
+        getProjectStageEdit: function(stage){
+            this.projectStageModel = new app.ProjectStageModel();
+            this.projectStageModel.set( {'codigo_etapa_proyecto': stage}, {'silent':true} );
+
+            // Render list stage
+            this.projectStageCreateEditView = new app.ProjectStageCreateEditView({
+                model: this.projectStageModel,
+                parameters: {
+                    stage: stage
+                }
+            });
+
+            // Render list project stage
+            this.projectStageCreateEditView.render();
         },
 
         /**

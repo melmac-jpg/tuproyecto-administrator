@@ -13,7 +13,7 @@ app || (app = {});
         template: _.template( ($('#item-phases-tpl').html() || '') ),
         events: {
             'change .dd': 'onGetNestable',
-            'click #add-program-phase' : 'onModalProgramPhases',
+            'click #add-program-phase': 'onModalProgramPhases'
         },
         parameters: {
             dataFilter: {}
@@ -23,24 +23,10 @@ app || (app = {});
         * Constructor Method
         */
         initialize : function(opts) {
-            _.bindAll(this, 'beforeRender', 'render', 'afterRender');
 
             // extends parameters
             if( opts.parameters !== undefined && _.isObject(opts.parameters) )
                 this.parameters = $.extend({}, this.parameters, opts.parameters);
-
-
-            var _this = this;
-            this.render = _.wrap(this.render, function(render) {
-
-                _this.trigger('beforeRender');
-
-                render();
-
-                _this.trigger('afterRender');
-
-                return _this;
-            });
 
             this.configAlert = {
                 'wrapper': '#main-wrap',
@@ -71,9 +57,6 @@ app || (app = {});
         render: function() {
             // Reference to elements
             this.$wrapperPhases = this.$('#nestable');
-
-            // reference to views
-            this.referenceViews();
         },
 
         /**
@@ -91,20 +74,6 @@ app || (app = {});
             if( typeof window.initComponent.configEllipsis == 'function' ){
                 window.initComponent.configEllipsis();
             }
-        },
-
-        /**
-        * Fires before of run render function
-        */
-        beforeRender: function () {
-            //
-        },
-
-        /**
-        * Fires before of run render function
-        */
-        afterRender: function () {
-            //
         },
 
         /**
@@ -131,13 +100,6 @@ app || (app = {});
 			this.$wrapperPhases.html('');
 			this.collection.forEach( this.addPhase, this );
 		},
-
-        /**
-        * reference to views
-        */
-        referenceViews: function () {
-            //
-        },
 
         /**
         * Load spinner on the request

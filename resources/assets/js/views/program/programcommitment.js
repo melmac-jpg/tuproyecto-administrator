@@ -287,7 +287,7 @@ app || (app = {});
                     template: this.templateCommitmentChangeConfirm({text: text}),
                     titleConfirm: "Confirmación",
                     onConfirm: function () {
-                        console.log(data);
+                        window.Misc.setSpinner( _this.$formCommitment );
                         $.ajax({
                             type: 'PUT',
                             url: window.Misc.urlFull(Route.route('entidad.update', {entidad: _this.model.get('codigo_entidad')})),
@@ -297,13 +297,13 @@ app || (app = {});
                             //complete proccess
                             if( resp.success !== undefined ) {
                                 if( resp.success ){
-                                    window.Misc.showAlertBox({
-                                        text: resp.message !== undefined ? resp.message : '...',
-                                        type: 'success'
+                                    // complete proccess
+                                    window.Misc.removeSpinner({
+                                        'wrap': _this.$el,
+                                        'direct': false
                                     });
-                                    setTimeout(function(){
-                                        location.reload();
-                                    }, 3000);
+
+                                    location.reload();
                                 }else {
                                     window.Misc.showAlertBox({
                                         text: resp.errors !== undefined ? resp.errors : '...',

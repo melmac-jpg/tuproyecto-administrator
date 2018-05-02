@@ -39,7 +39,7 @@ class SendEmail {
 		$data['_inst_color'] = $institution->color();
 		$data['_inst_name'] = $institution->nombre_institucion;
 		$data['_inst_img'] =  $institution->imagen_notificacion_mail ?: $institution->logo_institucion;
-
+		
 		// Meta tags
 		$meta_tags = $institution->metatags();
 		$data['_inst_url'] = $institution->url_institucion ? $institution->url_institucion : config('tuproyecto.url');
@@ -55,7 +55,7 @@ class SendEmail {
 
         	if(isset($data['_attach']) && is_array($data['_attach'])) {
         		foreach ($data['_attach'] as $url => $name) {
-        			$key = after(config('filesystems.disks.s3.bucket'), $url);
+        			$key = after(config('filesystems.disks.s3.bucket'), urldecode($url));
         			if(!Storage::has($key)) {
         				throw new \Exception("SendEmail Can not attach file $name: $url");
         			}

@@ -64,27 +64,25 @@ class Rol extends EntrustRole
 		return $query->first();
 	}
 
-	public static function getRoles()
+	public static function getRoles(array $filters = [])
 	{
 		$query = Rol::query();
-		$query->select('id', 'title', 'description', 'rol_institucion.codigo_estado');
+		$query->select('id', 'title', 'description', DB::raw( "(CASE WHEN rol.tipo_rol = ".self::getTypeRole('administrator')." THEN 'Administrador' ELSE 'Plataforma' END) as type"), 'rol_institucion.codigo_estado');
 		$query->join('seguridad.rol_institucion', function($join){
 			$join->on('rol.id', '=', 'rol_institucion.role_id')
 				->where('rol_institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
 		});
 
-		if(Input::has('title')){
-			$query->whereRaw("title ilike '%".trim(Input::get('title'))."%'");
+		if( isset($filters['title']) && $filters['title'] ) {
+			$query->whereRaw("title ilike '%".trim($filters['title'])."%'");
 		}
 
-		if(Input::has('codigo_estado')){
-			$query->where("rol_institucion.codigo_estado", Input::get('codigo_estado'));
+		if( isset($filters['codigo_estado']) && $filters['codigo_estado'] ) {
+			$query->where("rol_institucion.codigo_estado", $filters['codigo_estado']);
 		}
+
 		$query->where('rol.id', '<>', self::getRol('superadmin'));
-		$query->where('tipo_rol', self::getTypeRole('administrator'));
-
 		$query->orderby('title', 'asc');
-
 		return $query->get();
 	}
 
@@ -112,7 +110,7 @@ class Rol extends EntrustRole
 		$response->items = $data;
    		return $response;
 	}
-	
+
 	public static function getRolesByUser($codigo_usuario)
 	{
 		$query = Rol::query();
@@ -152,7 +150,7 @@ class Rol extends EntrustRole
         return $this->belongsToMany(config('entrust.permission'), config('entrust.permission_role_table'), 'role_id', 'permission_id')->leftJoin('seguridad.modulo', 'modulo.codigo_modulo', '=', 'permiso_rol.codigo_modulo')->where(function($where){
 				$where->where('modulo.codigo_tipo_modulo', '=', Modulo::getTypeModule('administrator'));
 				$where->orWhereNull('permiso_rol.codigo_modulo');
-		});;
+		});
     }
 
 	/**

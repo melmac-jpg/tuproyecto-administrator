@@ -28,6 +28,7 @@ class Institucion extends Model
 		    case 'innpulsa': return 51;
 		    case 'ecopetrol': return 53;
 		    case 'medellinstartupcity': return 66;
+		    case 'copo': return 68;
 			default: return 'Not institution identified';
 		endswitch;
     }
@@ -48,6 +49,8 @@ class Institucion extends Model
 			$institution = self::institution('unisabana');
 		}elseif (strpos(Request::getHost(), 'demo') !== false) {
 			$institution = self::institution('demo');
+		}elseif (strpos(Request::getHost(), 'copo') !== false) {
+			$institution = self::institution('copo');
 		}
 		$institution = self::findOrFail($institution);
 		return $institution;
@@ -62,7 +65,7 @@ class Institucion extends Model
 					->where('param.meta_institucion.codigo_estado', '=', Estado::getState('active'));
 	        })
 	     	->select('meta_institucion.valor_meta_institucion', 'meta.nombre_meta')
-	   		->lists('valor_meta_institucion', 'nombre_meta');
+	   		->pluck('valor_meta_institucion', 'nombre_meta')->toArray();
 	}
 
 	public function color()
@@ -75,6 +78,6 @@ class Institucion extends Model
 	        })
 			->select(DB::raw("COALESCE(valor_parametro, '".Config::get('tuproyecto.color')."') AS color_institucion"))
 			->where('param.parametro_institucion.codigo_institucion', '=', $this->codigo_institucion)
-		   	->pluck('color_institucion');
+		   	->value('color_institucion');
 	}
 }

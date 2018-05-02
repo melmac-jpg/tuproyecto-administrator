@@ -23,7 +23,10 @@
 		        'removed': 13,
 		        'pending': 14,
 		        'evaluated': 15,
-		        'closed': 16
+		        'closed': 16,
+		        'rejected': 25,
+                'finalized': 29,
+                'to_finalize': 30
 		    },
 
 			typeEvent: {
@@ -234,6 +237,8 @@
 		        'confirmed': 7 ,
 		        'active': 8,
 		        'removed': 13,
+		        'finalized': 29,
+		        'to_finalize': 30
 		    },
 
             getIconTypeAttachment: {
@@ -267,6 +272,7 @@
             },
 
             getRole: {
+				'admin': 2,
                 'mentor': 7,
                 'seller': 14
             },
@@ -285,7 +291,11 @@
                 retryFailTooManyItems: "Error de reintentos - ha alcanzado el límite de su archivo.",
                 onLeave: "Los archivos se cargan, si se va ahora, la carga se cancelará.",
                 unsupportedBrowserIos8Safari: "Error irrecuperable: este navegador no permite la carga de archivos de ningún tipo debido a errores graves en iOS8 Safari. Utilice iOS8 Chrome hasta que Apple resuelva estos problemas."
-            }
+            },
+
+			getResource: {
+				professions: 1
+			}
 		};
 
 	}).call(this);

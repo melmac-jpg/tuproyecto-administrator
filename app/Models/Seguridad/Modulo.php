@@ -36,6 +36,7 @@ class Modulo extends Model
 		    case 'calls': return 26;
 		    case 'program': return 28;
 		    case 'register': return 29;
+		    case 'negotiationplatform': return 52;
 			default: return 'Not module identified';
 		endswitch;
     }

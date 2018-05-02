@@ -4,7 +4,7 @@
 		<meta charset="utf-8">
 	</head>
 	<body>
-		{{--*/
+		@php
 			$bgcolor_inst = $_inst_color;
 			$color_white = '#ffffff';
 			$font_color = '#000000';
@@ -42,7 +42,7 @@
 			$table_msg_style = "$font_family font-size: 9px; padding: 9px 7px;";
 			$table_content_style = "background-color:$color_white; $font_color_white $font-family $font_size_text $font_weight_light padding:54px 38px 63px;";
 			$table_footer_style_inst = "background-color:$bgcolor_inst; $font_color_white $font_family font-size:11px; font-weight:normal";
-		/*--}}
+		@endphp
 
 		<table border="0" cellspacing="0" cellpadding="0" height="{{ $table_wrap_height }}" width="{{ $table_wrap_width }}">
 	        <tr>

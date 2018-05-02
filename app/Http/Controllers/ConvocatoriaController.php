@@ -100,7 +100,7 @@ class ConvocatoriaController extends Controller
 					$institutionProgram->codigo_convocatoria = $program->codigo_convocatoria;
 					$institutionProgram->codigo_institucion = session('institution')->codigo_institucion;
 					$institutionProgram->codigo_estado = Estado::getState('active');
-					$institutionProgram->codigo_cat_proceso_insti = $program->codigo_cat_proceso_insti;
+					$institutionProgram->codigo_cat_proceso_insti = $request->has('codigo_cat_proceso_insti') ? $request->codigo_cat_proceso_insti : null;
 					$institutionProgram->save();
 
 					EncuestaInstitucion::where('codigo_institucion', session('institution')->codigo_institucion)
@@ -133,7 +133,7 @@ class ConvocatoriaController extends Controller
 	 */
 	public function show(Request $request, $id)
 	{
-		$program = Convocatoria::find($id);
+		$program = Convocatoria::getDataProgram($id);
 		if(!$program instanceof Convocatoria) {
 			abort(404);
 		}
@@ -157,7 +157,7 @@ class ConvocatoriaController extends Controller
 			abort(404);
 		}
 
-		$program = Convocatoria::getProgramById($id);
+		$program = Convocatoria::getDataProgram($id);
 		if(!$program instanceof Convocatoria){
 			abort(404);
 		}
@@ -229,7 +229,7 @@ class ConvocatoriaController extends Controller
 
 				$codigo_estado = $request->has('change_state') ? ($institutionProgram->codigo_estado == Estado::getState('active') ? Estado::getState('inactive') : Estado::getState('active')) : $institutionProgram->codigo_estado;
 
-				$codigo_cat_proceso_insti = $request->has('codigo_cat_proceso_insti') ? $request->has('codigo_cat_proceso_insti') : $institutionProgram->codigo_cat_proceso_insti;
+				$codigo_cat_proceso_insti = $request->has('codigo_cat_proceso_insti') ? $request->codigo_cat_proceso_insti : $institutionProgram->codigo_cat_proceso_insti;
 
 				ConvocatoriaInstitucion::where('codigo_convocatoria', $id)
 					->where('codigo_institucion', $institutionProgram->codigo_institucion)

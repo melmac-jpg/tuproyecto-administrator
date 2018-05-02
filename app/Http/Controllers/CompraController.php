@@ -11,7 +11,7 @@ use Excel;
 
 use DB, Lang, App, Log, SendEmail, Response, Input;
 
-use App\Models\Core\Compra, App\Models\Core\Estado, App\Models\Seguridad\Usuario, App\Models\Core\Voucher, App\Models\Param\Institucion;
+use App\Models\Core\Compra, App\Models\Core\Estado, App\Models\Seguridad\Usuario, App\Models\Core\Voucher, App\Models\Param\Institucion, App\Models\Core\Producto, App\Models\Core\AcuerdoCompra;
 
 use Custom\Innpulsa;
 
@@ -24,7 +24,7 @@ class CompraController extends Controller
     {
         $this->middleware('ability:admin|super-admin,view,marketplace/transacciones');
         $this->middleware('ability:admin|super-admin,create,marketplace/transacciones', ['only' => ['create', 'store']]);
-        $this->middleware('ability:admin|super-admin,edit,marketplace/transacciones', ['only' => ['edit', 'update']]);
+        $this->middleware('ability:admin|super-admin,edit,marketplace/transacciones/acuerdo', ['only' => ['edit', 'update']]);
         $this->middleware('ability:admin|super-admin,remove,marketplace/transacciones', ['only' => ['destroy']]);
     }
 
@@ -36,7 +36,7 @@ class CompraController extends Controller
     public function index(Request $request)
     {
 		if($request->ajax()) {
-            return Compra::getDataPurchases();
+            return Compra::getDataPurchases( $request->all() );
 		}
 
 		$statistics = [];
@@ -108,7 +108,66 @@ class CompraController extends Controller
      */
     public function update(Request $request, $id)
     {
-        //
+		if($request->ajax()){
+			$purchase = Compra::find($id);
+			if(!$purchase instanceof Compra){
+				throw new \Exception("Compra no encontrada {$id}");
+			}
+
+			$purchaseAgreement = AcuerdoCompra::where('codigo_compra', $purchase->codigo_compra)->first();
+			if(!$purchaseAgreement instanceof AcuerdoCompra){
+				throw new \Exception("Acuerdo Compra no encontrada {$purchase->codigo_compra}");
+			}
+
+			$purchaser = Usuario::find($purchase->codigo_usuario);
+			if(!$purchaser instanceof Usuario){
+				throw new \Exception("Empresario no encontrado {$purchase->codigo_usuario}");
+			}
+
+			$seller = Usuario::find($purchase->seg_codigo_usuario);
+			if(!$seller instanceof Usuario){
+				throw new \Exception("Asesor no encontrado {$purchase->seg_codigo_usuario}");
+			}
+
+			$product = Producto::find($purchase->codigo_producto);
+			if(!$product instanceof Producto){
+				throw new \Exception("Producto no encontrado {$purchase->codigo_producto}");
+			}
+
+			DB::beginTransaction();
+			try {
+				if($request->refused_deliverables){
+					$purchase->codigo_estado = Estado::getState('confirm');
+
+					// Change state agreement
+					$purchaseAgreement->codigo_estado = Estado::getState('confirmed');
+
+					$message = 'Se ha enviado la solicitud correctamente.';
+					Innpulsa::sendEmailConfirmDeliverables($purchase, $purchaser, $seller, $product, $request->comment_refused_deliverables, $request->refused_deliverables);
+				}
+
+				if($request->approve_deliverables){
+					$purchase->codigo_estado = Estado::getState('finalized');
+					$purchaseAgreement->codigo_estado = Estado::getState('finalized');
+
+					$message = 'Se ha aceptado los entregables correctamente.';
+					Innpulsa::sendEmailConfirmDeliverables($purchase, $purchaser, $seller, $product, $request->comment_refused_deliverables);
+				}
+
+				$purchase->save();
+				$purchaseAgreement->save();
+
+				// Commit Transaction
+				DB::commit();
+				return response()->json(['success' => true, 'message' => $message, 'codigo_estado' => $purchase->codigo_estado, 'state_agreement' => $purchaseAgreement->codigo_estado]);
+
+			}catch(\Exception $e){
+				DB::rollback();
+				Log::error(sprintf('%s:%s', 'CompraController:update', $e->getMessage()));
+				return response()->json(['success' => false, 'errors' => trans('app.exception')]);
+			}
+		}
+		abort(404);
     }
 
     /**

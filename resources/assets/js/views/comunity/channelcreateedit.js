@@ -11,9 +11,13 @@ app || (app = {});
 
     app.ChannelCreateEditView = Backbone.View.extend({
         el: '#channel-content',
+        templateProfessionSearch: _.template( ($('#search-professions-toggle-tpl').html() || '') ),
         events: {
             'click .round-button': 'onModal',
-            'submit #form-channel': 'addChannel'
+            'submit #form-channel': 'addChannel',
+            'click .btn-add-profession': 'onProfessionSearchToggle',
+            'submit #form-profession-channel': 'onAddProfession',
+            'click #profession-tab': 'onGetProfessions'
         },
         parameters: {
             //
@@ -36,7 +40,10 @@ app || (app = {});
                 'speedClose': 500
             };
 
+            this.$professionsSearch = this.$('#search-professions-toggle');
+
             this.channelCategoryModel = new app.ChannelCategoryModel();
+            this.channelProfessionList = new app.ChannelProfessionsList();
 
             // Events Listener
             this.listenTo( this.model, 'request', this.loadSpinner );
@@ -47,15 +54,28 @@ app || (app = {});
         * Render View Element
         */
         render: function() {
+            this.$searchName = this.$('#nombnre_profesion_persona');
             this.referenceViews();
+        },
+
+        /**
+		* fires libraries js and functions
+		*/
+        ready: function () {
+
+            if(typeof window.initComponent.select2Trigger == 'function' ){
+                window.initComponent.select2Trigger();
+            }
         },
 
         // Reference to view
         referenceViews: function () {
             var _this = this;
+
+            // View list users channel
             this.userChannelModel = new app.UserChannelModel();
 
-            var view = new app.ChannelUserListView({
+            var channelUserListView = new app.ChannelUserListView({
                 el: this.$('.tp_x_content'),
 				model: this.userChannelModel,
                 collection: this.collection,
@@ -65,7 +85,56 @@ app || (app = {});
 				}
 			});
 
-            view.trigger('getdata', {channel: this.model.get('codigo_canal')});
+            channelUserListView.trigger('getdata', {channel: this.model.get('codigo_canal')});
+        },
+
+        onGetProfessions: function () {
+
+            // View list professions channel
+            channelProfessionsListView = new app.ChannelProfessionsListView({
+                el: this.$('.tp_x_content'),
+                collection: this.channelProfessionList,
+				parameters: {
+                    channel: this.model.get('codigo_canal'),
+                    data: { resource: window._tp.getResource['professions'] }
+				}
+            });
+
+            channelProfessionsListView.trigger('getdata', {
+                channel: this.model.get('codigo_canal'),
+                resource: window._tp.getResource['professions']
+            });
+        },
+
+        // Slide compenent search profession
+        onProfessionSearchToggle: function (e) {
+            e.preventDefault();
+
+            // Render template in mode hide
+            this.$professionsSearch.html( this.templateProfessionSearch() ).hide();
+            this.$professionsSearch.slideToggle('slow');
+            this.ready();
+        },
+
+        // Add user collection
+        onAddProfession: function (e) {
+            e.preventDefault();
+
+            var _this = this,
+                data = window.Misc.formToJson( e.target );
+
+            data.channel = this.model.get('codigo_canal');
+            data.codigo_tabla_vinculo_canal = window._tp.getResource['professions'];
+
+            // Init spinner
+            window.Misc.setSpinner( this.$el );
+
+            this.channelProfessionList.trigger('store', data);
+
+            window.Misc.removeSpinner({
+                'wrap': this.$el,
+                'direct': false
+            });
         },
 
         /**
@@ -149,7 +218,7 @@ app || (app = {});
             });
 
             this.modalChannelCategory.render();
-        },
+        }
    });
 
 })(jQuery, this, this.document);

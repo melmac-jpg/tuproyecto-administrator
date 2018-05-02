@@ -108,11 +108,23 @@ class Convocatoria extends Model
         });
     }
 
-	public static function getDataCalls() {
+	public static function getDataProgram($program)
+	{
+		$query = Convocatoria::query();
+		$query->select('convocatoria.*', 'convocatoria_institucion.codigo_estado', 'codigo_cat_proceso_insti');
+		$query->join('core.convocatoria_institucion', function($join) {
+       		$join->on('convocatoria.codigo_convocatoria', '=', 'convocatoria_institucion.codigo_convocatoria')
+				->where('convocatoria_institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
+      	});
+		$query->where('convocatoria.codigo_convocatoria', '=', $program);
+		return $query->first();
+	}
 
+	public static function getDataCalls()
+	{
 		$calls = [];
         $query = Convocatoria::query();
-        $query->select('convocatoria.codigo_convocatoria', 'codigo_usuario', 'nombre_convocatoria', 'fecha_creacion_convocatoria', 'descripcion_convocatoria', 'hora_creacion_convocatoria', 'terminos_convocatoria', 'imagen_convocatoria', 'url_convocatoria', 'banner_convocatoria', 'codigo_orientacion_convocatoria', 'url_externa_convocatoria', 'tipo_convocatoria', 'politicas_convocatoria', 'codigo_privacidad_contenido', 'contador_like', 'contador_inscritos', 'resumen_convocatoria', 'fecha_cierre_convocatoria', 'convocatoria.codigo_institucion', 'texto_boton', 'codigo_encuesta', 'codigo_agrupacion_convocatoria', 'permanente_convocatoria', 'codigo_evaluacion_emprendimiento', 'contenido_aceptacion_terminos', 'visualizacion_usuario', 'evaluacion_convocatoria', 'fase_actual', 'siguiente_fase', 'tiempo_espera_nueva_aplicacion', 'convocatoria_institucion.codigo_estado');
+        $query->select('convocatoria.codigo_convocatoria', 'codigo_usuario', 'nombre_convocatoria', 'fecha_creacion_convocatoria', 'descripcion_convocatoria', 'hora_creacion_convocatoria', 'terminos_convocatoria', 'imagen_convocatoria', 'url_convocatoria', 'banner_convocatoria', 'codigo_orientacion_convocatoria', 'url_externa_convocatoria', 'tipo_convocatoria', 'politicas_convocatoria', 'codigo_privacidad_contenido', 'convocatoria_institucion.contador_like', 'contador_inscritos', 'resumen_convocatoria', 'fecha_cierre_convocatoria', 'convocatoria.codigo_institucion', 'texto_boton', 'codigo_encuesta', 'codigo_agrupacion_convocatoria', 'permanente_convocatoria', 'codigo_evaluacion_emprendimiento', 'contenido_aceptacion_terminos', 'visualizacion_usuario', 'evaluacion_convocatoria', 'fase_actual', 'siguiente_fase', 'tiempo_espera_nueva_aplicacion', 'convocatoria_institucion.codigo_estado');
 
 		$query->join('core.convocatoria_institucion', function($join) {
        		$join->on('convocatoria.codigo_convocatoria', '=', 'convocatoria_institucion.codigo_convocatoria')
@@ -190,6 +202,8 @@ class Convocatoria extends Model
 		$object->imagen_convocatoria = $call->imagen_convocatoria;
 		$object->url_convocatoria = $call->url_convocatoria;
 		$object->codigo_orientacion_convocatoria = $call->codigo_orientacion_convocatoria;
+		$object->codigo_cat_proceso_insti = $call->codigo_cat_proceso_insti;
+		$object->codigo_estado = $call->codigo_estado;
 		$object->phases = Fase::getPhaseProgram($call->codigo_convocatoria);
 
 		return $object;

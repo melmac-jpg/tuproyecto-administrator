@@ -33,4 +33,8 @@ return [
 		'course' => 'Trabajamos para el fomento de las habilidades de nuestra comunidad, por eso ponemos a disposición el/la :type :name, para acceder a este contenido da click en el siguiente enlace: <a href=":link" target=":target">Ver más</a>',
 		'program' => 'Trabajamos para el crecimiento nuestra comunidad, por eso queremos invitarte a participar (si cumples con las condiciones) en el siguiente proceso :name, para conocer mas acerca de este proceso has click en el siguiente enlace: <a href=":link" target=":target">Ver más</a>'
 	],
+
+	'reports' => [
+		'success' => 'Hemos recibido tu solicitud, una vez este listo te informaremos a la dirección de correo :email'
+	]
 ];

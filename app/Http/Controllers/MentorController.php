@@ -30,7 +30,7 @@ class MentorController extends Controller
     public function index(Request $request)
     {
 		if($request->ajax()){
-			return Datatables::of( Usuario::getUserAll() )->make(true);
+			return Datatables::of( Usuario::getUsers( $request->all() ))->make(true);
 		}
 
 		$states = Estado::getStates([], [Estado::getState('active'), Estado::getState('inactive'), Estado::getState('review')], $filter = null);
@@ -102,6 +102,8 @@ class MentorController extends Controller
     {
         if($request->ajax()){
 			$message = 'activado';
+			$codigo_estado = '';
+
 			$user = Usuario::find($id);
 			if(!$user instanceof Usuario){
 				throw new \Exception("Mentor no encontrado {$id}");
@@ -114,28 +116,44 @@ class MentorController extends Controller
 
 			DB::beginTransaction();
 			try {
-				$codigo_estado = $userRole->codigo_estado == Estado::getState('inactive') || $userRole->codigo_estado == Estado::getState('review') ? Estado::getState('active') : Estado::getState('inactive');
 
-				RolUsuario::where('user_id', $request->codigo_usuario)
-					->where('role_id', $request->role)
-					->update([
-						'codigo_estado' => $codigo_estado
-					]);
+				if($request->codigo_estado != Estado::getState('rejected')){
+					$codigo_estado = $userRole->codigo_estado == Estado::getState('inactive') || $userRole->codigo_estado == Estado::getState('review') ? Estado::getState('active') : Estado::getState('inactive');
 
-				if($codigo_estado == Estado::getState('inactive')){
-					$message = 'inactivado';
-				}
+					RolUsuario::where('user_id', $request->codigo_usuario)
+						->where('role_id', $request->role)
+						->update([
+							'codigo_estado' => $codigo_estado
+						]);
 
-				if($request->codigo_estado == Estado::getState('review')){
+					if($codigo_estado == Estado::getState('inactive')){
+						$message = 'inactivado';
+					}
+
+					if($request->codigo_estado == Estado::getState('review')){
+						// Send notification
+						$data = [];
+						$data['_template'] = 'emails.mentoring.mentorconfirm';
+						$data['_inst'] = session('institution')->codigo_institucion;
+						$data['_subject'] = 'Aceptación mentor';
+						$data['_url_action']  = sprintf("/%s/%s", 'mentoria/mentores', $user->nickname_usuario);
+						$data['_to'] = $user->correo_electronico;
+						$data['_to_name'] = ucwords(strtolower($user->nombre_usuario));
+						SendEmail::notification($data);
+					}
+				}else{
+					// Delete role user
+					$user->detachRole($userRole->role_id);
+
 					// Send notification
 					$data = [];
-					$data['_template'] = 'emails.mentoring.mentorconfirm';
+					$data['_template'] = 'emails.mentoring.rejectapplicationadvice';
 					$data['_inst'] = session('institution')->codigo_institucion;
-					$data['_subject'] = 'Aceptación mentor';
-					$data['_url_action']  = sprintf("/%s/%s", 'mentoria/mentores', $user->nickname_usuario);
+					$data['_subject'] = 'Solicitud a mentor';
 					$data['_to'] = $user->correo_electronico;
 					$data['_to_name'] = ucwords(strtolower($user->nombre_usuario));
 					SendEmail::notification($data);
+					$message = 'rechazado';
 				}
 
 				// Commit Transaction

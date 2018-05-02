@@ -38,7 +38,7 @@ class ItemEvaluacionCompra extends Model
             $query->where('codigo_institucion', '=', session('institution')->codigo_institucion);
             $query->where('codigo_estado', '=', Estado::getState('active'));
             $query->orderby('nombre_item_evaluacion_compra', 'asc');
-            return $query->get();    
+            return $query->get();
         });
     }
 

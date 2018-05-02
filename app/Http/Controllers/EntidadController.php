@@ -9,10 +9,20 @@ use App\Http\Controllers\Controller;
 
 use DB, Log, TuProyecto;
 
-use App\Models\Core\Entidad;
+use App\Models\Core\Entidad, App\Models\Core\Estado;
 
 class EntidadController extends Controller
 {
+	/**
+     * Instantiate a new EntidadController instance.
+     */
+    public function __construct()
+    {
+		$this->middleware('ability:admin|super-admin,view,entidad', ['except' => ['search', 'update']]);
+        $this->middleware('ability:admin|super-admin,create,entidad', ['only' => ['create', 'store']]);
+        $this->middleware('ability:admin|super-admin,edit,entidad', ['only' => ['edit', 'update']]);
+    }
+
     /**
      * Display a listing of the resource.
      *
@@ -20,9 +30,11 @@ class EntidadController extends Controller
      */
     public function index(Request $request)
     {
-		if($request->ajax()) {
-			return Entidad::getEntities();
-		}
+        if($request->ajax()) {
+            return Entidad::getEntities();
+        }
+		$states = Estado::getStates([], [Estado::getState('active'), Estado::getState('inactive')], $filter = null);
+		return view('project.index', compact('states'));
     }
 
     /**
@@ -118,5 +130,13 @@ class EntidadController extends Controller
     public function destroy($id)
     {
         //
+    }
+
+    public function search(Request $request)
+    {
+        if($request->ajax()) {
+            return Entidad::getEntities();
+        }
+        abort(403);
     }
 }

@@ -1,6 +1,6 @@
 /**
 * Class SaleAgreementCarView extends of Backbone View
-* @author TuProyecto || Desarrollador : @krobing
+* @author TuProyecto || Desarrollador : @dortegon
 * @link http://TuProyecto.com
 */
 
@@ -17,8 +17,7 @@ app || (app = {});
         templateAdviser: _.template( ($('#item-agreement-sale-adviser-tpl').html() || '') ),
         templateMember: _.template( ($('#item-agreement-sale-businessman-tpl').html() || '') ),
 		events: {
-			'click .remove-item-agreement'   : 'onRemove',
-			'click #confirm-sale-agreement'  : 'onConfirm'
+			'click .remove-item-agreement'   : 'onRemove'
 		},
 		parameters: {
 		   tab: '',
@@ -70,7 +69,6 @@ app || (app = {});
         */
 		onRemove: function (e) {
 			e.preventDefault();
-            var _this = this;
 
             this.acceptConfirm = new app.ConfirmWindow({
                 model: this.model,
@@ -86,8 +84,8 @@ app || (app = {});
                             }.bind(this));
 
                             // Render actions buttons
-                            _this.parameters.parentview.model.set('codigo_estado', resp.codigo_estado_acuerdo, {silent: true});
-                            _this.parameters.parentview.renderActionsBtn();
+                            this.parameters.parentview.model.set('codigo_estado', resp.codigo_estado_acuerdo, {silent: true});
+                            this.parameters.parentview.renderActionsBtn();
 
                             // Show alert
                             window.Misc.showAlertBox({

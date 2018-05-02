@@ -158,7 +158,7 @@
         <li>
             <a>
                 <span class="image">
-                    <img src="<%- imagen_usuario %>" alt="img" />
+                    <img src="<%- imagen_usuario %>" onerror="imageDefault(this, '{{ config('tuproyecto.avatar_image') }}')" alt="img" />
                 </span>
                 <span>
                     <span><strong><%- nombre_usuario %></strong></span>

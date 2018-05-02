@@ -15,7 +15,20 @@ class Kernel extends ConsoleKernel
      * @var array
      */
     protected $commands = [
-        Commands\Innpulsa\ReportNotAbsolute::class
+        // Reports
+        Commands\Reports\RegisteredProgram::class,
+        Commands\Reports\MonitoringProgram::class,
+
+        // Notifications
+        Commands\Notifications\MentorAlerts::class,
+        
+        // Innpulsa
+        Commands\Innpulsa\ReportNotAbsolute::class,
+        Commands\Innpulsa\ReportReto3::class,
+        Commands\Innpulsa\ReportMonitoreo::class,
+
+        // RedCoomeva
+        Commands\Redcoomeva\SyncMembership::class
     ];
 
     /**
@@ -26,10 +39,16 @@ class Kernel extends ConsoleKernel
      */
     protected function schedule(Schedule $schedule)
     {
-		$schedule->command('innpulsa:notabsolute')->dailyAt('10:00');
-		// $schedule->command('innpulsa:notabsolute')->everyMinute();
-   //  	$schedule->call(function () {
-			// Log::error("CALL: Hola mundo desde crond ".date('Y-m-d H:m:s'));
-   //      })->everyMinute();
+        // Innpulsa
+        $filePath = storage_path('cron/scheduled_tasks_innpulsa.txt');
+        $schedule->command('innpulsa:notabsolute')->dailyAt('08:00')
+            ->appendOutputTo($filePath)
+            ->emailOutputTo(['desarrollo@tuproyecto.com', 'diego.gomez@tuproyecto.com']);
+        
+        // Redcoomeva
+        $filePath = storage_path('cron/scheduled_tasks_redcoomeva.txt');
+        $schedule->command('redcoomeva:syncmembership')->dailyAt('01:00')
+            ->appendOutputTo($filePath)
+            ->emailOutputTo(['desarrollo@tuproyecto.com', 'diego.gomez@tuproyecto.com']);
     }
 }

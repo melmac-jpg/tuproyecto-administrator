@@ -71,7 +71,7 @@ app || (app = {});
                 },
                 columns: [
                     { data: 'nombre_evento',    name: 'nombre_evento'  },
-                    { data: 'codigo_estado',    name: 'codigo_estado'  }
+                    { data: 'fecha_evento',    name: 'fecha_evento'  }
                 ],
                 order: [
                     [ 0, 'asc' ]

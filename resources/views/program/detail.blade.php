@@ -33,16 +33,16 @@
 			            </div>
 			            <div class="col-md-9 col-sm-9 col-xs-12">
 			                <h3><strong><%- nombre_convocatoria %></strong></h3>
-			                    <ul class="list-unstyled user_data">
-									<li>
-										<i class="fa fa-users"></i> Total inscritos <strong> <%- contador_inscritos %></strong>
-									</li>
-									<li class="m-top-xs">
-										<i class="fa fa-external-link user-profile-icon"></i>
-										<a class="target-link" href='<%- window.Misc.urlPlatform("convocatoria/"+url_convocatoria) %>' target="_blank"><%- nombre_convocatoria %></a>
-									</li>
-			                 	</ul>
-			            	</div>
+		                    <ul class="list-unstyled user_data">
+								<li>
+									<i class="fa fa-users"></i> Total inscritos <strong> <%- contador_inscritos %></strong>
+								</li>
+								<li class="m-top-xs">
+									<i class="fa fa-external-link user-profile-icon"></i>
+									<a class="target-link" href='<%- window.Misc.urlPlatform("convocatoria/"+url_convocatoria) %>' target="_blank"><%- nombre_convocatoria %></a>
+								</li>
+		                 	</ul>
+		            	</div>
 				        <br/>
 		                <div class="col-md-12 col-sm-12 col-xs-12">
 		                    <div class="" role="tabpanel" data-example-id="togglable-tabs">
@@ -80,6 +80,11 @@
 
 	{{-- Grid Participants view --}}
 	<script type="text/template" id="program-participants-tpl">
+		@if (session('message'))
+		    <div class="alert alert-info">
+		        {{ session('message') }}
+		    </div>
+		@endif
 		<div id="participant-list-program">
 		  	<div class="well">
 	            {!! Form::open(array('route' => null,'id' => 'form-filter-program', 'class' =>'')) !!}
@@ -155,10 +160,10 @@
 
                     <input type="hidden" name="program" id="program" value="<%-codigo_convocatoria %>">
                     <div class="col-md-7 col-md-offset-5">
-                  		<button type="button" class="btn btn-primary btn-search btn-sm"> Buscar</button>
-						<button type="button" class="btn btn-default btn-clear btn-sm"> Limpiar</button>
+                  		<button type="button" class="btn btn-primary btn-search">Buscar</button>
+						<button type="button" class="btn btn-default btn-clear">Limpiar</button>
 						@if( Auth::user()->ability('admin,super-admin', 'export', ['module'  => '/convocatoria']) )
-                			<button type="button" class="btn btn-success data-export btn-sm"> Exportar</button>
+                			<button type="button" class="btn btn-success data-export">Exportar</button>
 		            	@endif
 		            </div>
 			    {!! Form::close() !!}
@@ -176,11 +181,8 @@
 							<th>Fase</th>
 							<th>Momento</th>
 							<th>Puntaje</th>
-							<th>&nbsp;</th>
-							<th>&nbsp;</th>
-							<th>&nbsp;</th>
-							<th>&nbsp;</th>
-							<th>&nbsp;</th>
+							<th>Notificación</th>
+							<th class="text-center">Acciones</th>
 						</tr>
 					</thead>
 					<tbody>
@@ -193,6 +195,11 @@
 
 	{{-- Grid Program User view --}}
 	<script type="text/template" id="program-user-tpl">
+		@if (session('message'))
+		    <div class="alert alert-info">
+		        {{ session('message') }}
+		    </div>
+		@endif
 		<div id="program-user-list">
 		  	<div class="well">
 	            {!! Form::open(array('route' => null,'id' => 'form-filter-program', 'class' =>'')) !!}
@@ -226,10 +233,10 @@
                     </div>
                     <input type="hidden" name="program" id="program" value="<%-codigo_convocatoria %>">
                     <div class="col-md-7 col-md-offset-5">
-                      		<button type="button" class="btn btn-default btn-search btn-sm"> Buscar</button>
-							<button type="button" class="btn btn-default btn-clear btn-sm"> Limpiar</button>
+                      		<button type="button" class="btn btn-default btn-search"> Buscar</button>
+							<button type="button" class="btn btn-default btn-clear"> Limpiar</button>
 						@if( Auth::user()->ability('admin,super-admin', 'export', ['module'  => '/convocatoria']) )
-	                		<button type="button" class="btn btn-success data-export btn-sm"> Exportar</button>
+	                		<button type="button" class="btn btn-success data-export"> Exportar</button>
 		           		@endif
 		            </div>
 			    {!! Form::close() !!}
@@ -258,6 +265,11 @@
 
 	{{-- Grid Program entity view --}}
 	<script type="text/template" id="program-entity-tpl">
+		@if (session('message'))
+		    <div class="alert alert-info">
+		        {{ session('message') }}
+		    </div>
+		@endif
 		<div id="program-user-list">
 		  	<div class="well">
 	            {!! Form::open(array('route' => null,'id' => 'form-filter-program', 'class' =>'')) !!}
@@ -286,10 +298,10 @@
 				    </div>
                     <input type="hidden" name="program" id="program" value="<%-codigo_convocatoria %>">
                     <div class="col-md-7 col-md-offset-5">
-                      		<button type="button" class="btn btn-default btn-search btn-sm"> Buscar</button>
-							<button type="button" class="btn btn-default btn-clear btn-sm"> Limpiar</button>
+                      		<button type="button" class="btn btn-default btn-search"> Buscar</button>
+							<button type="button" class="btn btn-default btn-clear"> Limpiar</button>
 						@if( Auth::user()->ability('admin,super-admin', 'export', ['module'  => '/convocatoria']) )
-	                		<button type="button" class="btn btn-success data-export btn-sm"> Exportar</button>
+	                		<button type="button" class="btn btn-success data-export"> Exportar</button>
 		           		@endif
 		            </div>
 			    {!! Form::close() !!}
@@ -676,4 +688,29 @@
 	    </div>
 	</script>
 
+	{{-- buttons acction --}}
+	<script type="text/template" id="buttons-action-tpl">
+		<div class="btn-group tp_btn-group">
+			<button type="button" class="btn btn-default dropdown-toggle" title="Opciones" data-toggle="dropdown" aria-expanded="false">
+				<i class="fa fa-ellipsis-v"></i>
+			</button>
+			<ul class="dropdown-menu dropdown-menu-right" role="menu">
+				<li><a href="<%- window.Misc.urlFull(Route.route('formulario.respuestas.exportar', {'usersurvey': full.codigo_usuario_encuesta})) %>" title="Ver pdf" target="_blank"><i class="fa fa-file-pdf-o"></i> PDF</a>
+				</li>
+				<li><a href="<%- window.Misc.urlPlatform('encuesta/revision/'+full.url_encuesta+'/'+full.codigo_usuario_encuesta) %>" title="Ver aplicación" target="_blank"><i class="fa fa-file-text"></i> Aplicación</a>
+				</li>
+				<li><a href="<%- window.Misc.urlPlatform('proyecto/'+full.nickname_usuario+'/convocatorias') %>" title="Ver resultado" target="_blank"><i class="fa fa-tachometer"></i> Resultado</a>
+				</li>
+				<% if(full.codigo_fase == window._tp.getPhases['two_challenge'] || full.codigo_fase == window._tp.getPhases['three_challenge'] ) { %>
+					<li><a href="<%- window.Misc.urlFull(Route.route('convocatoria.fase.documentador.show', {'documentador': full.registro_fase_documentador})) %>" title="Documentador"><i class="fa fa-pencil-square-o"></i> Documentador</a>
+					</li>
+				<% } %>
+
+				<% if(full.codigo_fase == window._tp.getPhases['three_challenge']) { %>
+					<li><a href="<%- window.Misc.urlFull(Route.route('convocatoria.fase.compromiso.show', {'compromiso': full.codigo_registro_fase_usuario})) %>" title="Carta Compromiso"><i class="fa fa-envelope"></i> Carta compromiso</a>
+					</li>
+				<% } %>
+			</ul>
+		</div>
+	</script>
 @stop

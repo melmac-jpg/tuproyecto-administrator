@@ -9,8 +9,7 @@ use App\Http\Controllers\Controller;
 
 use DB, Lang, App, Log, Input, Excel, Datatables;
 
-use App\Models\Core\Persona;
-use App\Models\Seguridad\Usuario;
+use App\Models\Core\Persona, App\Models\Seguridad\Usuario;
 
 class UsuarioController extends Controller
 {
@@ -31,7 +30,7 @@ class UsuarioController extends Controller
     public function index(Request $request)
     {
 		if($request->ajax()) {
-			return Datatables::of( Usuario::getUserAll() )->make(true);
+			return Datatables::of( Usuario::getUsers( $request->all() ))->make(true);
 		}
 	    return view('users.main');
     }
@@ -146,13 +145,14 @@ class UsuarioController extends Controller
      * @return Response
      */
 
-    public function exportar()
+    public function exportar(Request $request)
 	{
-		$usuarios = Usuario::getUserAll()->get();
+		$usuarios = Usuario::getUsers( $request->all() )->get();
 
 		// Prepare header
 		$header = [];
-		$header[] = 'Nombre';
+        $header[] = 'Nombre';
+		$header[] = 'Número de identificación';
 		$header[] = 'Género';
 		$header[] = 'Correo Electrónico';
 		$header[] = 'Nick Name';
@@ -168,7 +168,8 @@ class UsuarioController extends Controller
 		foreach ($usuarios as $usuario)
 		{
 			unset($record);
-			$record[] = $usuario->nombre_usuario;
+            $record[] = $usuario->nombre_usuario;
+			$record[] = $usuario->identificacion_usuario;
 			$record[] = isset(Usuario::$gender[$usuario->genero_persona]) ? Usuario::$gender[$usuario->genero_persona]: '';
 			$record[] = $usuario->correo_electronico;
             $record[] = $usuario->nickname_usuario;
@@ -188,8 +189,6 @@ class UsuarioController extends Controller
 			{
 				// Titles
 				$sheet->appendRow($header);
-				// Auto Filters
-				$sheet->setAutoFilter($range = false);
 				// Data
 				$sheet->rows($data);
 			});
@@ -199,7 +198,7 @@ class UsuarioController extends Controller
 	public function search(Request $request)
 	{
 		if($request->ajax()) {
-			return Datatables::of( Usuario::getUserAll() )->make(true);
+			return Datatables::of(Usuario::getUsers( $request->all() ))->make(true);
 		}
 		abort(403);
 	}

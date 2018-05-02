@@ -27,9 +27,9 @@ class AsignacionJuradoController extends Controller
 				if(!$evaluation instanceof EvaluacionEmprendimiento) {
 					abort(404);
 				}
-				return AsignacionJurado::getAssignments($evaluation);
+				return AsignacionJurado::getAssignments($evaluation, $request->all());
 			}else{
-				return AsignacionJurado::getRegistersList();
+				return AsignacionJurado::getRegistersList($request->all());
 			}
 		}
 		return view('evaluation.main');

@@ -110,8 +110,8 @@ class ProjectEditor extends Component {
             placeholder: '¡Edita tu contenido aquí!',
             toolbar: [
                 ['style', ['style']],
-                ['font', ['bold', 'italic', 'underline', 'clear']],
-                ['fontstyle', ['strikethrough', 'superscript', 'subscript']],
+                ['font', ['bold', 'italic', 'underline', 'strikethrough', 'clear']],
+                ['fontstyle', ['superscript', 'subscript']],
                 ['color', ['color']],
                 ['para', ['ul', 'ol', 'paragraph', 'hr', 'height']],
                 ['table', ['table']],

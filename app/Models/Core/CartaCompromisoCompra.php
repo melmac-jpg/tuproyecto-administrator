@@ -46,8 +46,8 @@ class CartaCompromisoCompra extends Model
 		});
 
 		$query->leftJoin('core.carta_compormiso_compra', 'registro_fase_usuario.codigo_registro_fase_usuario', '=', 'carta_compormiso_compra.codigo_registro_fase_usuario');
-		$query-> where('registro_fase_usuario.codigo_registro_fase_usuario', $registro);
-		$query-> where('convocatoria.codigo_estado', Estado::getState('active'));
+		$query->where('registro_fase_usuario.codigo_registro_fase_usuario', $registro);
+		$query->where('convocatoria.codigo_estado', Estado::getState('active'));
 		return $query->first();
 	}
 

@@ -51,10 +51,10 @@ return [
 
         'sqs' => [
             'driver' => 'sqs',
-            'key'    => 'your-public-key',
-            'secret' => 'your-secret-key',
-            'queue'  => 'your-queue-url',
-            'region' => 'us-east-1',
+            'key'    => 'AKIAI45LNQ73LGTDJRPA',
+            'secret' => 'TgP1lpXEbWkaZxk3VRgGfSbewsUYHdUETZgen6YT',
+            'queue'  => 'https://sqs.us-west-2.amazonaws.com/867364628170/AdminSQS',
+            'region' => 'us-west-2',
         ],
 
         'iron' => [

@@ -26,7 +26,7 @@ class AsignacionJurado extends Model
 		endswitch;
     }
 
-    public static function getAssignments(EvaluacionEmprendimiento $evaluation)
+    public static function getAssignments(EvaluacionEmprendimiento $evaluation, array $filters = [])
     {
 		$query = AsignacionJurado::query();
 		$query->select('asignacion_jurado.codigo_asignacion_jurado','asignacion_jurado.codigo_usuario as owner', 'fecha_asignacion_jurado', 'registro_fase_usuario.codigo_fase','fase.codigo_evaluacion_emprendimiento', 'asignacion_jurado.codigo_registro_fase_usuario', 'fase.url_fase', 'fase.nombre_fase', DB::raw("(CASE person.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN person.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '') ELSE person.nombre_usuario END) as nombre_usuario"), 'nombre_fase', DB::raw('COALESCE(puntaje_total_eval_emprendi, 0) AS puntaje_total_eval_emprendi'),
@@ -61,42 +61,42 @@ class AsignacionJurado extends Model
         });
 
 
-        if(Input::has('evaluated')){
-        	if(Input::get('evaluated') == AsignacionJurado::getEvaluated('evaluated')){
+        if( isset($filters['evaluated']) && !empty($filters['evaluated']) ) {   
+        	if($filters['evaluated'] == AsignacionJurado::getEvaluated('evaluated')){
            		$query->whereNotNull('codigo_resultado_evaluacion');
             }
-            if(Input::get('evaluated') == AsignacionJurado::getEvaluated('notevaluated')){
+            if($filters['evaluated'] == AsignacionJurado::getEvaluated('notevaluated')){
            		$query->whereNull('codigo_resultado_evaluacion');
             }
         }
 
-        if(Input::has('email')){
-            $email = Input::get('email');
-            $query->whereRaw("trim(lower(person.correo_electronico)) = trim(lower('$email'))");
+        if( isset($filters['email']) && !empty($filters['email']) ) {   
+            $email = trim($filters['email']);
+            $query->whereRaw("trim(lower(person.correo_electronico)) ilike trim(lower('%$email%'))");
         }
 
-       	if(Input::has('emprendimiento')) {
-			$query->whereRaw("usuario.nombre_usuario ilike '%".trim(Input::get('emprendimiento'))."%'");
+        if( isset($filters['emprendimiento']) && !empty($filters['emprendimiento']) ) {   
+			$query->whereRaw("usuario.nombre_usuario ilike '%".trim($filters['emprendimiento'])."%'");
  		}
 
-        if(Input::has('fecha_asignacion')) {
-            $query->where('asignacion_jurado.fecha_asignacion_jurado', Input::get('fecha_asignacion'));
+        if( isset($filters['fecha_asignacion']) && !empty($filters['fecha_asignacion']) ) {   
+            $query->where('asignacion_jurado.fecha_asignacion_jurado', $filters['fecha_asignacion']);
         }
 
-        if(Input::has('fecha_evaluacion')) {
-            $query->where('resultado_evaluacion_emprendimiento.fecha_resultado_evaluacion', Input::get('fecha_evaluacion'));
+        if( isset($filters['fecha_evaluacion']) && !empty($filters['fecha_evaluacion']) ) {   
+            $query->where('resultado_evaluacion_emprendimiento.fecha_resultado_evaluacion', $filters['fecha_evaluacion']);
         }
 
-        if(Input::has('number_register') ){
-            $query->where('registro_convocatoria.numero_registro_convocatoria', '=', Input::get('number_register'));
+        if( isset($filters['number_register']) && !empty($filters['number_register']) ) {   
+            $query->where('registro_convocatoria.numero_registro_convocatoria', '=', $filters['number_register']);
         }
 
-        if(Input::has('sortby') && Input::has('scoring') ) {
-            $query->whereRaw( sprintf('%s %s %s', "puntaje_total_eval_emprendi", Input::get('sortby'), Input::get('scoring')) );
+        if( (isset($filters['sortby']) && !empty($filters['sortby'])) && (isset($filters['scoring']) && !empty($filters['scoring'])) ) {
+            $query->whereRaw( sprintf('%s %s %s', "puntaje_total_eval_emprendi", $filters['sortby'], $filters['scoring']) );
         }
 
-        if(Input::has('sortby_2') && Input::has('scoring_2')) {
-            $query->whereRaw( sprintf('%s %s %s', "puntaje_total_eval_emprendi", Input::get('sortby_2'), Input::get('scoring_2')) );
+        if( (isset($filters['sortby_2']) && !empty($filters['sortby_2'])) && (isset($filters['scoring_2']) && !empty($filters['scoring_2'])) ) {
+            $query->whereRaw( sprintf('%s %s %s', "puntaje_total_eval_emprendi", $filters['sortby_2'], $filters['scoring_2']) );
         }
 
 		$query->where('fase.codigo_evaluacion_emprendimiento', $evaluation->codigo_evaluacion_emprendimiento);
@@ -107,7 +107,7 @@ class AsignacionJurado extends Model
             ->make(true);
     }
 
-    public static function getRegistersList()
+    public static function getRegistersList(array $filters = [])
     {
         $query = RegistroFaseUsuario::query();
         $query->select('registro_fase_usuario.codigo_fase','fase.codigo_evaluacion_emprendimiento', 'convocatoria.nombre_convocatoria', 'fase.nombre_fase', 'usuario.nombre_usuario', 'registro_fase_usuario.codigo_registro_fase_usuario as codigo_registro', 'numero_registro_convocatoria'
@@ -133,20 +133,20 @@ class AsignacionJurado extends Model
         $query->join('core.registro_convocatoria', 'registro_fase_usuario.codigo_registro_convocatoria', '=', 'registro_convocatoria.codigo_registro_convocatoria');
         $query->whereNotNull('fase.codigo_evaluacion_emprendimiento');
 
-        if(Input::has('program')) {
-            $query->where('convocatoria.codigo_convocatoria', '=', Input::get('program'));
+        if( isset($filters['program']) && !empty($filters['program']) ) {   
+            $query->where('convocatoria.codigo_convocatoria', '=', $filters['program']);
         }
 
-        if(Input::has('phase')) {
-            $query->where('registro_fase_usuario.codigo_fase', '=', Input::get('phase'));
+        if( isset($filters['phase']) && !empty($filters['phase']) ) {   
+            $query->where('registro_fase_usuario.codigo_fase', '=', $filters['phase']);
         }
 
-        if(Input::has('emprendimiento')) {
-            $query->whereRaw("usuario.nombre_usuario ilike '%".trim(Input::get('emprendimiento'))."%'");
+        if( isset($filters['emprendimiento']) && !empty($filters['emprendimiento']) ) {   
+            $query->whereRaw("usuario.nombre_usuario ilike '%".trim($filters['emprendimiento'])."%'");
         }
 
-        if(Input::has('number_register') ){
-            $query->where('registro_convocatoria.numero_registro_convocatoria', '=', Input::get('number_register'));
+        if( isset($filters['number_register']) && !empty($filters['number_register']) ) {   
+            $query->where('registro_convocatoria.numero_registro_convocatoria', '=', $filters['number_register']);
         }
 
         $query->where('registro_fase_usuario.codigo_estado', '!=', Estado::getState('inactive'));

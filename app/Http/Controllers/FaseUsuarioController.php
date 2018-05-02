@@ -9,9 +9,10 @@ use App\Http\Controllers\Controller;
 
 use Illuminate\Support\Collection as Collection;
 
-use DB, Lang, App, Log, SendEmail, Response, Auth;
+use DB, Lang, App, Log, SendEmail, Response, Auth, TuProyecto;
 
-use TuProyecto;
+use Custom\Innpulsa;
+
 use App\Models\Core\Convocatoria, App\Models\Core\RegistroFaseUsuario, App\Models\Core\Estado, App\Models\Seguridad\Usuario, App\Models\Core\Fase, App\Models\Core\AsignacionJurado, App\Models\Core\ResultadoEvaluation, App\Models\Core\UsuarioEncuesta, App\Models\Core\OrientacionConvocatoria, App\Models\Core\GrupoItemEval, App\Models\Core\DetalleVoucher, App\Models\Core\Voucher, App\Models\Core\AdjuntoRegistroFaseUsuario;
 
 class FaseUsuarioController extends Controller
@@ -39,12 +40,13 @@ class FaseUsuarioController extends Controller
 				if(!$program instanceof Convocatoria) {
 					abort(404);
 				}
+
 				$respuesta = null;
 				switch ($program->codigo_orientacion_convocatoria) {
 					case OrientacionConvocatoria::getOrientation('user'):
 						switch ($program->codigo_convocatoria){
 							default :
-								$respuesta = RegistroFaseUsuario::getProgramUser($program);
+								$respuesta = RegistroFaseUsuario::getProgramUser($program, $request->all());
 							break;
 						}
 						break;
@@ -52,10 +54,10 @@ class FaseUsuarioController extends Controller
 					case OrientacionConvocatoria::getOrientation('entity'):
 						switch ($program->codigo_convocatoria){
 							case Convocatoria::getProgram('invitation_entrepreneurs'):
-								$respuesta =  RegistroFaseUsuario::getParticipants($program);
+								$respuesta =  Innpulsa::getParticipants($program, $request->all());
 							break;
 							default :
-								$respuesta = RegistroFaseUsuario::getProgramEntity($program);
+								$respuesta = RegistroFaseUsuario::getProgramEntity($program, $request->all());
 							break;
 						}
 						break;
@@ -352,27 +354,38 @@ class FaseUsuarioController extends Controller
 					break;
 
 					case Fase::getIdPhase('three_challenge'):
+						$phase_4 = Fase::find( Fase::getIdPhase('four_challenge') );
+						if(!$phase_4 instanceof Fase) {
+							DB::rollback();
+							return response()->json(['success' => false, 'errors' => 'No se encontro la fase 4']);
+						}
+
+						// Insert Register Phase User
+						$register = new RegistroFaseUsuario;
+						$register->codigo_fase = $phase_4->codigo_fase;
+						$register->codigo_usuario = $registerPhase->codigo_usuario;
+						$register->fecha_registro_fase_usuario = date('Y-m-d');
+						$register->hora_registro_fase_usuario = date('H:i:s');
+						$register->codigo_estado = Estado::getState('active');
+						$register->codigo_registro_convocatoria = $registerPhase->codigo_registro_convocatoria;
+						$register->visualizacion_usuario = false;
+						$register->save();
+
+						$registerPhase->codigo_estado = Estado::getState('finalized');
+						$registerPhase->visualizacion_usuario = true;
+						$registerPhase->notificacion_cambio_registro_fase = date('Y-m-d H:m:s');
+						$registerPhase->notificacion_registro_fase_usuario = true;
+						$registerPhase->seg_codigo_usuario = Auth::user()->codigo_usuario;
 
 						$data = [];
 						$data['_template'] = 'emails.program.innpulsa.reto4';
-						$data['_subject'] = 'Conoce los resultados reto3 ¡Conéctate con tus aliados! - ALDEA';
-						$data['_to'] = 'desarrollo@tuproyecto.com';
-						// $data['_to'] = $dataUser->correo_electronico;
+						$data['_subject'] = '¡Levantemos Capital! - ALDEA';
+						$data['_to'] = $dataUser->correo_electronico;
 						$data['_to_name'] = ucwords(strtolower($dataUser->user_name));
 						$data['_inst'] = session('institution')->codigo_institucion;
-
-						$data['url_action'] = '/convocatoria/reto1-aldea-innpulsa';
-						// $data['comment'] = Lang::get('program.mail.body');
+						$data['url_action'] = sprintf('/encuesta/aplicar/aldea-reto4/%s?url_fase=%s', TuProyecto::encryptSrcParams([$registerPhase->codigo_usuario]), $phase_4->url_fase);
 						SendEmail::notification($data);
-
-						DB::rollback();
-						return response()->json(['success' => false, 'errors' => 'EMAIL -> desarrollo@tuproyecto.com']);
 					break;
-
-					case Fase::getIdPhase('four_challenge'):
-						//
-					break;
-
 				}
 				$registerPhase->save();
 

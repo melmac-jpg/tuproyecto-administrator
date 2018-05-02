@@ -75,8 +75,9 @@ app || (app = {});
                     },
                 },
                 columns: [
-                    { data: 'title',        name: 'title'       },
-                    { data: 'description',  name: 'description' },
+                    { data: 'title', name: 'title' },
+                    { data: 'type', name: 'type' },
+                    { data: 'description', name: 'description' },
                 ],
                 order: [
                     [ 0, 'asc' ]
@@ -89,7 +90,7 @@ app || (app = {});
                         }
                     },
                     {
-                        targets: 2,
+                        targets: 3,
                         width: '10%',
                         orderable: false,
                         className: 'text-center',

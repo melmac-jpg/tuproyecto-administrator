@@ -23,7 +23,7 @@ class ActividadAcuerdo extends Model
      *
      * @var array
      */
-	protected $fillable = ['desc_actividad_acuerdo', 'resp_proveedor_actividad', 'resp_comprador_actividad', 'sesiones_presencial', 'sesiones_virtual', 'fecha_inicial_actividad_acuerdo', 'fecha_final_actividad_acuerdo'];
+	protected $fillable = ['desc_actividad_acuerdo', 'resp_proveedor_actividad', 'resp_comprador_actividad', 'sesiones_presencial', 'sesiones_virtual', 'fecha_inicial_actividad_acuerdo', 'fecha_final_actividad_acuerdo', 'sesiones_presencial_horas', 'sesiones_virtual_horas'];
 
 	/**
 	* Valid create agreement.

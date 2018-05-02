@@ -26,24 +26,26 @@
 		quien en adelante se denominará EL ASESOR, hemos acordado celebrar el presente Acuerdo de Negociación el cual se rige por las siguientes cláusulas:</p>
 	<ol>
 		<li class="justify">OBJETIVO DEL ACUERDO DE NEGOCIACIÓN: identificar y consignar las características y particularidades del servicio a ofrecer por parte del ASESOR al EMPRESARIO beneficiario de la llave de acceso otorgada por iNNpulsa Colombia, una vez surtido el proceso de negociación correspondiente, así como las obligaciones de las partes durante la prestación del servicio.</li>
-		<li class="justify">NOMBRE DEL SERVICIO HABILITADO POR INNPULSA COLOMBIA: {{ trim($data->nombre_producto) }}.</li>
+		<li class="justify">NOMBRE DEL SERVICIO HABILITADO POR INNPULSA COLOMBIA: {{ trim($data->nombre_categoria_producto) }} - {{ trim($data->nombre_producto) }}.</li>
 		<li class="justify">DESCRIPCIÓN Y ALCANCE DEL SERVICIO A OFRECER: Conforme al proceso de negociación surtido a continuación se consignan las particularidades del servicio correspondiente:
 			<br>
 			<br>
 			<table class="rtable" border="0" cellspacing="0" cellpadding="0">
 				<thead>
 					<tr>
-						<th class="text-center" colspan="2">ALCANCE DEL SERVICIO</th>
+						<th class="text-center" colspan="4">ALCANCE DEL SERVICIO</th>
 						<th colspan="4">{{ $data->alcance_acuerdo_compra }}</th>
 					</tr>
 					<tr>
-						<th colspan="6">Actividades a cargo del Asesor/Proveedor de Servicios Especializados</th>
+						<th colspan="8">Actividades a cargo del Asesor/Proveedor de Servicios Especializados</th>
 					</tr>
 					<tr>
 						<th class="left"><h4> Actividades a desarrollar</h4></th>
 						<th class="center">Responsable</th>
-						<th class="center">No. de sesiones de trabajo presenciales</th>
-						<th class="center">No. de sesiones de trabajo virtuales</th>
+						<th class="center">No. de sesiones de trabajo presenciales </th>
+						<th class="center">No. horas por sesión presencial </th>
+						<th class="center">No. de sesiones de trabajo virtuales </th>
+						<th class="center">No. horas por sesión virtual </th>
 						<th class="center">Fecha estimada de inicio</th>
 						<th class="center">Fecha estimada de terminación</th>
 					</tr>
@@ -54,7 +56,9 @@
 						<td class="left">{{ $activities->desc_actividad_acuerdo }}</td>
 						<td class="center">{{ $activities->resp_comprador_actividad == true ? 'Empresario' :  'Proveedor'}}</td>
 						<td class="center">{{ $activities->sesiones_presencial}}</td>
+						<td class="center">{{ $activities->sesiones_presencial_horas}}</td>
 						<td class="center">{{ $activities->sesiones_virtual}}</td>
+						<td class="center">{{ $activities->sesiones_virtual_horas}}</td>
 						<td class="right">{{ $activities->fecha_inicial_actividad_acuerdo}}</td>
 						<td class="right">{{ $activities->fecha_final_actividad_acuerdo}}</td>
 					</tr>
@@ -266,8 +270,8 @@
 				<td class="center">EMPRESARIO</td>
 			</tr>
 			<tr>
-				<td class="center">{{ strtoupper($data->nombre_representante_legal_comprador) }} {{ strtoupper($data->apellido_representante_legal_comprador) }}</td>
 				<td class="center">{{ strtoupper(trim($data->nombre_representante_legal_proveedor)) }}</td>
+				<td class="center">{{ strtoupper($data->nombre_representante_legal_comprador) }} {{ strtoupper($data->apellido_representante_legal_comprador) }}</td>
 			</tr>
 			<tr>
 				<td class="center">REPRESENTANTE LEGAL</td>
@@ -279,10 +283,7 @@
 			</tr>
 		</thead>
 		<tbody>
-			<tr>
-				<td class="center"><br><br><br><br>___________________</td>
-				<td class="center"><br><br><br><br>___________________</td>
-			<tr>
+
 		</tbody>
 	</table>
 	<br><br><br>

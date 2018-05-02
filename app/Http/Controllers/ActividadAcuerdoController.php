@@ -81,7 +81,7 @@ class ActividadAcuerdoController extends Controller
 
                 // Commit Transaction
                 DB::commit();
-                return response()->json(['success' => true, 'message' => 'Se ha creado satisfactoriamente la actividad', 'codigo_estado_acuerdo' => $purchaseAgreement->codigo_estado]);
+                return response()->json(['success' => true, 'message' => 'Se ha creado satisfactoriamente la actividad', 'codigo_estado_acuerdo' => $purchaseAgreement->codigo_estado, 'codigo_actividad_acuerdo' => $activityAgreement->codigo_actividad_acuerdo, 'codigo_acuerdo_compra' => $purchaseAgreement->codigo_acuerdo_compra]);
             }catch(\Exception $e){
                 DB::rollback();
                 Log::error(sprintf('%s:%s', 'Nueva actividad acuerdo', $e->getMessage()));
@@ -127,13 +127,11 @@ class ActividadAcuerdoController extends Controller
 
 			$codigo_acuerdo_compra = $data['codigo_acuerdo_compra'];
 			if(!$codigo_acuerdo_compra || !is_numeric($codigo_acuerdo_compra)) {
-				DB::rollback();
 				return response()->json(['success' => false, 'errors' => 'El código de acuerdo compra no es un número ']);
 			}
 
 			$purchaseAgreement = AcuerdoCompra::find($codigo_acuerdo_compra);
 			if(!$purchaseAgreement instanceof AcuerdoCompra) {
-				DB::rollback();
 				return response()->json(['success' => false, 'errors' => 'El código del acuerdo compra no se encuentra en el sistema ']);
 			}
 

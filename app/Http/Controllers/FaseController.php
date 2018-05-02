@@ -70,7 +70,7 @@ class FaseController extends Controller
 				$phase_order = $phaseOrder + 1;
 			}
 
-			$phase = new Fase();
+			$phase = new Fase;
 			if ($phase->isValid($data)) {
 				DB::beginTransaction();
 	            try {

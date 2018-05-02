@@ -238,10 +238,10 @@ app || (app = {});
 				templateImgUploader: 'qq-img-uploader-crop-template',
                 btnToCrop: this.$('#btn-to-crop'),
 				configImg: {
-					maxWidthImg : 651 * 4,
-					maxHeightImg : 453 * 4,
-					minWidthImg : 651,
-					minHeightImg : 453
+					maxWidthImg : 770 * 4,
+					maxHeightImg : 500 * 4,
+					minWidthImg : 770,
+                    minHeightImg : 500
 				},
 				uploadding: {
 					inputName: 'file',

@@ -56,7 +56,7 @@
 										</div>
 										<div class="col-md-3 col-sm-6 col-xs-12">
 											<label for="seg_codigo_usuario">Proveedor</label>
-											<select name="seg_codigo_usuario" id="seg_codigo_usuario" class="form-control choice-select-autocomplete" data-ajax--url="<%- window.Misc.urlFull(Route.route('entidad.index'))%>" data-param="<%- window._tp.getRole['seller'] %>" data-placeholder="Selecciona una opción" placeholder="Selecciona una opción" style="width: 100%">
+											<select name="seg_codigo_usuario" id="seg_codigo_usuario" class="form-control choice-select-autocomplete" data-ajax--url="<%- window.Misc.urlFull(Route.route('entidad.search'))%>" data-param="<%- window._tp.getRole['seller'] %>" data-placeholder="Selecciona una opción" placeholder="Selecciona una opción" style="width: 100%">
 											</select>
 										</div>
 								    </div>
@@ -84,7 +84,7 @@
 				                            <th>Subcategoría</th>
 				                            <th>Clase</th>
 				                            <th>Precio</th>
-			                                <th>Acciones</th>
+			                                <th>Acción</th>
 		                                </tr>
 	                                </thead>
 									<tbody >
@@ -148,7 +148,7 @@
 										</div>
 										<div class="col-md-4 col-sm-4 col-xs-12">
 											<label for="seg_codigo_usuario">Proveedor</label>
-											<select name="seg_codigo_usuario" id="seg_codigo_usuario" class="form-control choice-select-autocomplete" data-ajax--url="<%- window.Misc.urlFull(Route.route('entidad.index'))%>" data-param="<%- window._tp.getRole['seller'] %>" data-placeholder="Selecciona una opción" placeholder="Selecciona una opción" style="width: 100%">
+											<select name="seg_codigo_usuario" id="seg_codigo_usuario" class="form-control choice-select-autocomplete" data-ajax--url="<%- window.Misc.urlFull(Route.route('entidad.search'))%>" data-param="<%- window._tp.getRole['seller'] %>" data-placeholder="Selecciona una opción" placeholder="Selecciona una opción" style="width: 100%">
 											</select>
 										</div>
 								        <div class="col-lg-2 col-md-4 col-sm-4 col-xs-12 form-group">
@@ -194,7 +194,7 @@
 				                            <th>Producto</th>
 				                            <th>Estado compra</th>
 											<th>Estado acuerdo</th>
-				                            <th>Acciones</th>
+				                            <th>Acción</th>
 		                                </tr>
 	                                </thead>
 									<tbody >
@@ -276,7 +276,7 @@
 		<div class="x_panel">
 		    <div class="col-md-12 col-sm-12 col-xs-12">
 		        <h3 class="agreement_name_product"><%- nombre_producto %></h3>
-				<% if(codigo_estado == window._tp.getStateAgreement['confirmed']) { %>
+				<% if(codigo_estado == window._tp.getStateAgreement['confirmed'] || this.model.get('codigo_estado') == window._tp.getState['finalized']) { %>
 					<h2 class="text_confirmed_agreement"> <i class="fa fa-check"></i> Acuerdo confirmado </h2>
 				<% } %>
 				<strong class="text-uppercase">Vendedor:</strong> <%- nombre_vendedor %>
@@ -332,7 +332,9 @@
 	                                <th class="text-center"> Fecha inicio </th>
 	                                <th class="text-center"> Fecha fin</th>
 	                                <th class="text-center"> No. sesiones trabajo presencial </th>
+	                                <th class="text-center"> No. horas por sesión presencial </th>
 	                                <th class="text-center"> No. sesiones trabajo virtual </th>
+	                                <th class="text-center"> No. horas por sesión virtual </th>
 	                            </tr>
 	                        </thead>
 	                        <tbody>
@@ -358,7 +360,13 @@
 	                                    <%- activity.sesiones_presencial %>
 	                                </td>
 	                                <td class="text-center" >
+	                                    <%- activity.sesiones_presencial_horas %>
+	                                </td>
+	                                <td class="text-center" >
 	                                    <%- activity.sesiones_virtual %>
+	                                </td>
+	                                <td class="text-center" >
+	                                    <%- activity.sesiones_virtual_horas %>
 	                                </td>
 	                            </tr>
 	                        <% }) %>
@@ -490,17 +498,8 @@
 
 				<div class="form-group">
 					<div class="row">
-			            <div class="col-md-2 col-md-offset-4">
-			                <% if( codigo_estado == window._tp.getStateAgreement['confirm']) {  %>
-			                        <button type="button" class="btn btn-block btn-success data-filter btn-change"> Confirmar</button>
-			                <% } %>
-			            </div>
-			            <% if( codigo_estado == window._tp.getStateAgreement['confirm']) {  %>
-			                <div class="col-md-2">
-			            <% }else { %>
-			                <div class="col-md-2 col-md-offset-5">
-			            <% } %>
-			                <a href="<%- window.Misc.urlFull(Route.route('transacciones.acuerdo.exportar', {'acuerdo': codigo_acuerdo_compra })) %>" class="btn btn-block btn-primary" target="_blank" ><i class="fa fa-download"></i> Generar PDF</a>
+			            <div class="col-md-2 col-md-offset-5">
+			                <a href="<%- window.Misc.urlFull(Route.route('transacciones.acuerdo.exportar', {'acuerdo': codigo_acuerdo_compra })) %>" class="btn btn-block btn-primary" target="_blank" ><i class="fa fa-file-pdf-o"></i> Generar PDF</a>
 			            </div>
 		            </div>
 		        </div>
@@ -512,7 +511,7 @@
 	<script type="text/template" id="marketplace-agreement-edit-tpl">
 		{!! Form::open( array('action' => null, 'data-abide' => '', 'id' => 'form-edit-sale-agreement', 'data-parsley-validate' => '') ) !!}
 			<div class="row">
-				<div class="col-md-10 col-sm-12 col-xs-12 col-md-offset-1">
+				<div class="col-md-12 col-sm-12 col-xs-12">
 					<div class="form-group">
 						<h2>Alcance del servicio</h2>
 						<div class="clearfix"></div>
@@ -528,14 +527,14 @@
 						<fieldset class="well panel-section-form" name="fields_agreement_activities" id="fields_agreement_activities" data-parsley-group="fields_agreement_activities">
 							<div class="form-group">
 								<div class="row">
-									<div class="col-md-12 col-sm-2 col-xs-12" >
+									<div class="col-md-12 col-sm-12 col-xs-12" >
 										<div class="row">
-											<div class="col-md-6">
+											<div class="col-md-6 col-sm-12 col-xs-12">
 												<h2>Actividades a desarrollar</h2>
 												<p class="font-gray-dark">
 												  Describir de manera clara y concisa cada una de las actividades a desarrollar con prestación del servicio.</b>
 												</p>
-												<label for="ex4">Descripción</label>
+												<label for="desc_actividad_acuerdo">Descripción</label>
 												<textarea class="form-control" rows="3" placeholder="" name="desc_actividad_acuerdo" id="desc_actividad_acuerdo" data-parsley-group="fields_agreement_activities" required></textarea>
 											</div>
 											<div class="col-md-6">
@@ -545,7 +544,12 @@
 												</p>
 												<div class="row">
 													<div class="col-md-3 col-sm-12 col-xs-12">
-														<input type="number" name="sesiones_presencial" class="form-control" value="0" min="0" data-parsley-group="fields_agreement_activities">
+														<label for="sesiones_presencial">No. sesiones</label>
+														<input type="number" name="sesiones_presencial" id="sesiones_presencial" class="form-control" value="0" min="0" data-parsley-group="fields_agreement_activities">
+													</div>
+													<div class="col-md-3 col-sm-12 col-xs-12">
+														<label for="sesiones_presencial_horas">No. horas</label>
+														<input type="number" name="sesiones_presencial_horas" id="sesiones_presencial_horas" class="form-control" value="0" min="0" data-parsley-group="fields_agreement_activities">
 													</div>
 												</div>
 											</div>
@@ -589,8 +593,15 @@
 												<p class="font-gray-dark">
 												  Selecciona el número de sesiones del trabajo virtual requeridos.</b>
 												</p>
-												<div class="col-md-3">
-													<input type="number" name="sesiones_virtual" class="form-control" value="0" min="0" data-parsley-group="fields_agreement_activities" required>
+												<div class="row">
+													<div class="col-md-3 col-sm-12 col-xs-12">
+														<label for="sesiones_virtual">No. sesiones</label>
+														<input type="number" name="sesiones_virtual" id="sesiones_virtual" class="form-control" value="0" min="0" data-parsley-group="fields_agreement_activities" required>
+													</div>
+													<div class="col-md-3 col-sm-12 col-xs-12">
+														<label for="sesiones_virtual_horas">No. horas</label>
+														<input type="number" name="sesiones_virtual_horas" id="sesiones_virtual_horas" class="form-control" value="0" min="0" data-parsley-group="fields_agreement_activities" required>
+													</div>
 												</div>
 											</div>
 										</div>
@@ -607,8 +618,10 @@
 														<th class="text-center">Fecha inicio </th>
 														<th class="text-center">Fecha fin</th>
 														<th class="text-center">No. sesiones trabajo presencial </th>
+														<th class="text-center">No. horas por sesión presencial </th>
 														<th class="text-center">No. sesiones trabajo virtual </th>
-														<th class="text-center">Acciones </th>
+														<th class="text-center">No. horas por sesión virtual </th>
+														<th class="text-center">Acción </th>
 													</tr>
 												</thead>
 												<tbody>
@@ -625,9 +638,9 @@
 						<!-- Table deliverable agreement-->
 						<fieldset class="well panel-section-form" name="fields_agreement_deliverables" id="fields_agreement_deliverables" data-parsley-group="fields_agreement_deliverables">
 							<div class="form-group">
-								<label class="control-label col-md-1" for=""></label>
+								<!-- <label class="control-label col-md-1" for=""></label> -->
 								<div class="row">
-									<div class="col-md-12 col-sm-2 col-xs-12">
+									<div class="col-md-12 col-sm-12 col-xs-12">
 										<h2>Entregables acordados <small>* Agrega mínimo un entregable</small></h2>
 										<p>
 											Describir de manera clara y concisa cada uno de los entregables para la presentación del servicio.
@@ -644,7 +657,7 @@
 													<tr>
 														<th class="text-left"> Entregables acordados</th>
 														<th class="text-right"> Adjuntos</th>
-														<th class="text-right"> Acciones</th>
+														<th class="text-right"> Acción</th>
 													</tr>
 												</thead>
 												<tbody>
@@ -668,22 +681,14 @@
 						<!-- Table user agreement-->
 						<fieldset class="well panel-section-form" name="fields_agreement_advisors" id="fields_agreement_advisors" data-parsley-group="fields_agreement_advisors">
 							<div class="form-group">
-								<label class="control-label col-md-1" for=""></label>
 								<div class="row">
-									<div class="col-md-12 col-sm-2 col-xs-12">
+									<div class="col-md-12 col-sm-12 col-xs-12">
 										<h2>Equipo de trabajo del asesor</h2>
 										<div class="row">
-											<div class="col-md-4">
-												<label for="nombre_usuario_acuerdo">Nombre :</label>
-												<input type="text" name="nombre_usuario_acuerdo" id="nombre_usuario_acuerdo" class="form-control" data-parsley-group="fields_agreement_advisors" required>
-											</div>
-											<div class="col-md-4">
-												<label for="cargo_usuario_acuerdo">Cargo :</label>
-												<input type="text" name="cargo_usuario_acuerdo" id="cargo_usuario_acuerdo" class="form-control"  data-parsley-group="fields_agreement_advisors" required>
-											</div>
-											<div class="col-md-4">
-												<label for="correo_usuario_acuerdo">Correo electrónico :</label>
-												<input type="email" name="correo_usuario_acuerdo" id="correo_usuario_acuerdo" class="form-control" data-parsley-trigger="change" data-parsley-group="fields_agreement_advisors" required>
+											<div class="col-md-8 col-md-offset-2 col-sm-12 col-xs-12">
+												<label>Integrantes:</label>
+												<select name="codigo_grupo_usuario" id="codigo_grupo_usuario" class="form-control choice-select-autocomplete" data-ajax--url="<%= window.Misc.urlFull( Route.route('usuario.equipo.index', {codigo_usuario: codigo_usuario_entidad}) ) %>" data-placeholder="Seleccione..." placeholder="Seleccione..." data-parsley-group="fields_agreement_advisors" style="width: 100%" required>
+												</select>
 											</div>
 										</div>
 										<br>
@@ -716,7 +721,7 @@
 							<div class="form-group">
 								<label class="control-label col-md-1" for=""></label>
 								<div class="row">
-									<div class="col-md-12 col-sm-2 col-xs-12">
+									<div class="col-md-12 col-sm-12 col-xs-12">
 										<h2>Equipo de trabajo del empresario</h2>
 										<div class="row">
 											<div class="col-md-4">
@@ -743,7 +748,7 @@
 														<th style="width:40%" class="text-left"> Nombre</th>
 														<th style="width:30px" class="text-center"> Cargo</th>
 														<th style="width:30px" class="text-center"> Correo Electrónico</th>
-														<th style="width:30px" class="text-center"> Acciones</th>
+														<th style="width:30px" class="text-center"> Acción</th>
 													</tr>
 												</thead>
 												<tbody>
@@ -759,7 +764,7 @@
 
 						<label class="control-label col-md-1" for=""></label>
 						<div class="row ">
-							<div class="col-md-12 col-sm-2 col-xs-12" >
+							<div class="col-md-12 col-sm-12 col-xs-12" >
 								<div class="table-responsive">
 									<table class="table table-hover">
 										<thead>
@@ -786,8 +791,12 @@
 							</div>
 						</div>
 
-						<div id="btn-actions-agreement-purchase" class="text-center">
-							<!-- Render template actions buttons - id:btn-actions-agreement-purchase-tpl-->
+						<div id="btn-actions-agreement-purchase">
+							<div class="row">
+								<div class="col-md-12 col-sm-2 col-xs-12" >
+									<!-- Render template actions buttons - id:btn-actions-agreement-purchase-tpl-->
+								</div>
+							</div>
 						</div>
 					</div>
 				</div>
@@ -802,11 +811,20 @@
 
 	{{-- template actions butons --}}
 	<script type="text/template" id="btn-actions-agreement-purchase-tpl">
-		<a href="<%- window.Misc.urlFull(Route.route('marketplace.transacciones.index')) %>" class="btn btn-default">Volver atrás</a>
-		<a href="#" formnovalidate class="btn btn-success" id="enviar-revision">Devolver a revisión</a>
-		<% if( codigo_estado == window._tp.getStateAgreement['confirm']) {  %>
-			<a href="#" formnovalidate class="btn btn-primary" id="confirmar">Aceptar</a>
-		<% } %>
+		<div class="row">
+			<div class="col-md-2 col-sm-2 col-xs-12">
+				<a href="<%- window.Misc.urlFull(Route.route('marketplace.transacciones.index')) %>" class="btn btn-default">Volver atrás</a>
+			</div>
+			<div class="col-md-8 col-sm-8 col-xs-12 text-center">
+				<a href="#" formnovalidate class="btn btn-success" id="enviar-revision">Devolver a revisión</a>
+				<% if( codigo_estado == window._tp.getStateAgreement['confirm']) {  %>
+					<a href="#" formnovalidate class="btn btn-primary" id="confirmar">Confirmar</a>
+					<% } %>
+				</div>
+			<div class="col-md-2 col-sm-2 col-xs-12 text-right">
+				<a href="<%- window.Misc.urlFull(Route.route('transacciones.acuerdo.exportar', {'acuerdo': codigo_acuerdo_compra })) %>" class="btn btn-primary" target="_blank" ><i class="fa fa-file-pdf-o"></i> Generar PDF</a>
+			</div>
+		</div>
 	</script>
 
 	{{-- template agreement activity --}}
@@ -872,9 +890,29 @@
 			</div>
 		</td>
 		<td class="text-center">
+			<div id="activity-sespre-hours-container-<%- codigo_actividad_acuerdo %>" class="editable-item">
+				<div class="field-for-edit edit-field" data-edit-template="form-number" data-edit-renderto="#activity-sespre-hours-container-<%- codigo_actividad_acuerdo %> .field-editing" data-edit-attr="sesiones_presencial_horas" >
+					<p class="text-agreement-activity prepared-to-edit"><%- sesiones_presencial_horas %></p>
+				</div>
+				<div class="field-editing">
+					{{-- Render template edit form--}}
+				</div>
+			</div>
+		</td>
+		<td class="text-center">
 			<div id="activity-sesvir-container-<%- codigo_actividad_acuerdo %>" class="editable-item">
 				<div class="field-for-edit edit-field" data-edit-template="form-number" data-edit-renderto="#activity-sesvir-container-<%- codigo_actividad_acuerdo %> .field-editing" data-edit-attr="sesiones_virtual" >
 					<p class="text-agreement-activity prepared-to-edit"><%- sesiones_virtual %></p>
+				</div>
+				<div class="field-editing">
+					{{-- Render template edit form--}}
+				</div>
+			</div>
+		</td>
+		<td class="text-center">
+			<div id="activity-sesvir-hours-container-<%- codigo_actividad_acuerdo %>" class="editable-item">
+				<div class="field-for-edit edit-field" data-edit-template="form-number" data-edit-renderto="#activity-sesvir-hours-container-<%- codigo_actividad_acuerdo %> .field-editing" data-edit-attr="sesiones_virtual_horas" >
+					<p class="text-agreement-activity prepared-to-edit"><%- sesiones_virtual_horas %></p>
 				</div>
 				<div class="field-editing">
 					{{-- Render template edit form--}}
@@ -912,36 +950,14 @@
 
 	{{-- template agreement adviser --}}
 	<script type="text/template" id="item-agreement-sale-adviser-tpl">
-		<% typeof(codigo_usuario_acuerdo) !== "undefined" || (codigo_usuario_acuerdo = this.model.cid);  %>
 		<td>
-			<div id="user-nombre-container-<%- codigo_usuario_acuerdo %>" class="editable-item">
-				<div class="field-for-edit edit-field" data-edit-template="form-text" data-edit-renderto="#user-nombre-container-<%- codigo_usuario_acuerdo %> .field-editing" data-edit-attr="nombre_usuario_acuerdo" >
-					<p class="text-agreement-user prepared-to-edit"><%- nombre_usuario_acuerdo %></p>
-				</div>
-				<div class="field-editing">
-					{{-- Render template edit form--}}
-				</div>
-			</div>
+			<%- nombre_usuario_acuerdo %>
 		</td>
 		<td class="text-center">
-			<div id="user-cargo-container-<%- codigo_usuario_acuerdo %>" class="editable-item">
-				<div class="field-for-edit edit-field" data-edit-template="form-text" data-edit-renderto="#user-cargo-container-<%- codigo_usuario_acuerdo %> .field-editing" data-edit-attr="cargo_usuario_acuerdo" >
-					<p class="text-agreement-user prepared-to-edit"><%- cargo_usuario_acuerdo %></p>
-				</div>
-				<div class="field-editing">
-					{{-- Render template edit form--}}
-				</div>
-			</div>
+			<%- cargo_usuario_acuerdo %>
 		</td>
 		<td class="text-center">
-			<div id="user-correo-container-<%- codigo_usuario_acuerdo %>" class="editable-item">
-				<div class="field-for-edit edit-field" data-edit-template="form-text" data-edit-renderto="#user-correo-container-<%- codigo_usuario_acuerdo %> .field-editing" data-edit-attr="correo_usuario_acuerdo" >
-					<p class="text-agreement-user prepared-to-edit"><%- correo_usuario_acuerdo %></p>
-				</div>
-				<div class="field-editing">
-					{{-- Render template edit form--}}
-				</div>
-			</div>
+			<%- correo_usuario_acuerdo %>
 		</td>
 		<td class="text-center">
 			<a href="#" title="Quitar elemento" class="btn btn-danger remove-item-agreement close-hover-circle"><i class="fa fa-trash"></i></a>

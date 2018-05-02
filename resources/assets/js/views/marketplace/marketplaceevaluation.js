@@ -13,8 +13,11 @@ app || (app = {});
 
         el: '#marketplaces-evaluation-content',
         template: _.template( ($('#marketplace-evaluation-tpl').html() || '') ),
+        templateButtons: _.template( ($('#button-action-deliverables-tpl').html() || '') ),
         events: {
-            'submit #form-create-eval-purchase': 'onStore'
+            'submit #form-create-eval-purchase': 'onStore',
+            'click .btn-approve': 'onApprove',
+            'click .btn-refused': 'onRefused'
         },
 
         /**
@@ -24,11 +27,16 @@ app || (app = {});
 
             // Init Attribute
             this.$wrapperForm = this.$('#wrapper-form-evaluation');
+            this.$wrapperAction = this.$('#wrapper-action-deliverables');
+            this.deliverablesModel = new app.PurchaseModel();
+            this.deliverablesModel.set({'codigo_compra': this.model.get('codigo_compra')}, {'silent': true});
+            this.deliverablesModel.fetch();
 
             // Events Listener
             this.listenTo( this.model, 'change:itemsevaluacion', this.render );
             this.listenTo( this.model, 'request', this.loadSpinner );
             this.listenTo( this.model, 'sync', this.responseServer );
+            this.listenTo( this.deliverablesModel, 'change:codigo_estado', this.deliverablesButtons );
         },
 
         /*
@@ -38,6 +46,7 @@ app || (app = {});
             var attributes = this.model.toJSON();
 
             this.$wrapperForm.html( this.template(attributes) );
+            this.deliverablesButtons();
         },
 
         /**
@@ -96,6 +105,53 @@ app || (app = {});
             e.preventDefault();
             var data = window.Misc.formToJson( e.target );
             this.model.save( data, {wait: true} );
+        },
+
+        /**
+        *   Reject deliverables
+        */
+        onRefused: function (e) {
+            e.preventDefault();
+
+            this.deliverablesModal = new app.DeliverablesWindow({
+                model: this.deliverablesModel,
+                parameters: {
+                    data:{
+                        codigo_compra: this.model.get('codigo_compra'),
+                        refused_deliverables: true
+                    }
+                }
+            });
+
+            this.deliverablesModal.render();
+        },
+
+        /**
+        *   Approve deliverables
+        */
+        onApprove: function (e) {
+            e.preventDefault();
+
+            this.deliverablesModal = new app.DeliverablesWindow({
+                model: this.deliverablesModel,
+                parameters: {
+                    data:{
+                        codigo_compra: this.model.get('codigo_compra'),
+                        approve_deliverables: true
+                    }
+                }
+            });
+
+            this.deliverablesModal.render();
+        },
+
+        /*
+        * Render buttons deliverables
+        */
+        deliverablesButtons: function () {
+            if(this.deliverablesModel.get('codigo_estado')){
+                this.$wrapperAction.html( this.templateButtons( {codigo_estado: this.deliverablesModel.get('codigo_estado'), state_agreement: this.deliverablesModel.get('state_agreement')} ) );
+            }
         }
    });
 

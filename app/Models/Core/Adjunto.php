@@ -75,7 +75,7 @@ class Adjunto extends Model
 
    				$response = new \stdClass();
 				$response->success = true;
-				$response->file_path = sprintf('http://%s/%s', $bucket, $key);
+				$response->file_path = $result['ObjectURL'];
 				return $response;
 			} catch (\Exception $e) {
 				throw new \Exception($e->getMessage());

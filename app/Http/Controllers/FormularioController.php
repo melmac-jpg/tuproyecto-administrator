@@ -4,11 +4,11 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 
-use Datatables, Log, DB, Auth;
-use App\Models\Core\Formulario, App\Models\Core\Estado, App\Models\Core\TipoFormulario, App\Models\Core\OrientacionFormulario, App\Models\Core\PrivacidadContenido, App\Models\Core\VersionFormulario, App\Models\Core\FormularioInstitucion;
-
 use App\Http\Requests;
 use App\Http\Controllers\Controller;
+
+use Datatables, Log, DB, Auth;
+use App\Models\Core\Formulario, App\Models\Core\Estado, App\Models\Core\TipoFormulario, App\Models\Core\OrientacionFormulario, App\Models\Core\PrivacidadContenido, App\Models\Core\VersionFormulario, App\Models\Core\FormularioInstitucion;
 
 class FormularioController extends Controller
 {
@@ -20,6 +20,9 @@ class FormularioController extends Controller
     public function index(Request $request)
     {
         if($request->ajax()){
+			if($request->has('id')){
+				return response()->json( Formulario::select('codigo_encuesta as id', 'nombre_encuesta as text')->where('codigo_encuesta', $request->id)->get() );
+			}
             return Datatables::of( Formulario::getFormsAlls() )->make(true);
         }
 
@@ -85,7 +88,7 @@ class FormularioController extends Controller
 
 					// Commit Transaction
                     DB::commit();
-                    return response()->json(['success' => true, 'message' => 'El formulario ha sido creado correctamente!!', 'codigo_encuesta' => $form->codigo_encuesta, 'redirect' => true]);
+                    return response()->json(['success' => true, 'message' => 'El formulario ha sido creado correctamente!!', 'codigo_encuesta' => $form->codigo_encuesta, 'codigo_version_encuesta' => $form->codigo_version_encuesta, 'redirect' => true]);
 
 				}catch(\Exception $e){
 	                DB::rollback();
@@ -104,9 +107,24 @@ class FormularioController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function show($id)
+    public function show(Request $request, $id)
     {
-        //
+		if(!is_numeric($id)){
+			abort(404);
+		}
+
+		$form = Formulario::getForm($id);
+		if(!$form instanceof Formulario) {
+			abort(404);
+		}
+
+		$form = Formulario::buildForm($form);
+
+		if ($request->ajax()) {
+			return response()->json($form);
+		}
+
+		return view('form.detail');
     }
 
     /**
@@ -120,6 +138,7 @@ class FormularioController extends Controller
 		if(!is_numeric($id)) {
             abort(404);
         }
+
 		$form = Formulario::getForm($id);
 		if(!$form instanceof Formulario){
 			abort(404);

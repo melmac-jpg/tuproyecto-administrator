@@ -8,7 +8,7 @@
 // 01. New styles paginator
 // ========================
 
-.wrap-pagination {
+div[class*=wrap-pagination] {
 	a {
 		background: #ddd !important;
     border-color: #ddd !important;
