@@ -16,10 +16,10 @@ app || (app = {});
             'click .cancel-action': 'onModalDestroy'
 		},
         parameters: {
-            template: '',
+            data: {},
             title: '',
-            dataFilter: { },
-            data: { },
+            template: '',
+            dataFilter: {}
         },
 
         /**
@@ -28,8 +28,9 @@ app || (app = {});
         initialize : function(opts) {
 
             // extends attributtes
-            if( opts !== undefined && _.isObject(opts.parameters) )
+            if( opts !== undefined && _.isObject(opts.parameters) ){
                 this.parameters = _.extend({}, this.parameters, opts.parameters );
+            }
 
             // Init attributes
             this.$formModal = this.$('#form-modal-all');
@@ -47,9 +48,9 @@ app || (app = {});
         * Render View Element
         */
         render: function() {
-            this.$el.find('.content-modal').html(this.parameters.template);
             this.$el.find('.modal-title').html(this.parameters.title);
-            this.$el.modal("show");
+            this.$el.find('.content-modal').html(this.parameters.template);
+            this.$el.modal("show").removeAttr('tabindex');
 
             return this;
         },
@@ -59,8 +60,9 @@ app || (app = {});
         */
         ready: function () {
             // reload plugins
-            if( typeof(window.initComponent.autosizeTrigger) == 'function')
+            if( typeof(window.initComponent.autosizeTrigger) == 'function'){
                 window.initComponent.autosizeTrigger();
+            }
         },
 
         /*
@@ -71,9 +73,10 @@ app || (app = {});
 
             var _this = this,
                 data = window.Misc.formToJson( this.$formModal );
-                 _.extend(data, this.parameters.data);
 
-            this.model.save(data, {wait: true, reset: true,
+            _.extend(data, this.parameters.data);
+
+            this.model.save(data, {wait: true,
                 success: function (model, resp) {
                     // complete proccess
                     window.Misc.removeSpinner({
@@ -112,7 +115,6 @@ app || (app = {});
                     if( resp.success !== undefined ){
                         if( resp.success ){
                             window.Misc.showAlertBox( confCrop );
-
                         }else{
                             window.Misc.showAlertBox( confCrop );
                         }

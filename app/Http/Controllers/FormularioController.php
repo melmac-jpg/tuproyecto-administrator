@@ -118,6 +118,8 @@ class FormularioController extends Controller
 			abort(404);
 		}
 
+		$form = Formulario::buildForm($form);
+
 		if ($request->ajax()) {
 			return response()->json($form);
 		}
@@ -136,6 +138,7 @@ class FormularioController extends Controller
 		if(!is_numeric($id)) {
             abort(404);
         }
+
 		$form = Formulario::getForm($id);
 		if(!$form instanceof Formulario){
 			abort(404);

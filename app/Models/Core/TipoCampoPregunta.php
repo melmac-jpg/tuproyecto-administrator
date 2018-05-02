@@ -11,9 +11,9 @@ class TipoCampoPregunta extends Model
 	 *
 	 * @var string
 	 */
-	protected $table = null;
+	protected $table = 'core.tipo_campo_pregunta';
 
-   	protected $primaryKey = null;
+   	protected $primaryKey = 'codigo_tipo_campo_pregunta';
 
 	public $timestamps = false;
 

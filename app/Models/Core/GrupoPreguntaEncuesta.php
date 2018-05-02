@@ -2,6 +2,7 @@
 
 namespace App\Models\Core;
 
+use Illuminate\Http\Request;
 use Illuminate\Database\Eloquent\Model;
 
 use Input, Validator, DB;
@@ -42,5 +43,12 @@ class GrupoPreguntaEncuesta extends Model
 		}
 		$this->errors = $validator->errors();
 		return false;
+	}
+
+	public static function getGroups(Request $request)
+	{
+		$query = GrupoPreguntaEncuesta::query();
+		$query->where('codigo_encuesta', '=', $request->formulario);
+		return $query->get();
 	}
 }
