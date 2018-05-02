@@ -27,7 +27,7 @@ Route::group(['middleware' => 'auth'], function()
 	/*
 	| Prefix Usuarios
 	*/
-	Route::group(['prefix' => 'usuario'], function() {
+	Route::group(['prefix' => 'usuario' , 'as' => 'usuario.'], function() {
 		Route::get('search', ['as' => 'usuario.search', 'uses' => 'UsuarioController@search']);
 		Route::get('exportar', ['as' => 'usuario.exportar', 'uses' => 'UsuarioController@exportar']);
 		Route::resource('profesion', 'ProfesionPersonaController', ['except' => ['destroy']]);
@@ -40,7 +40,7 @@ Route::group(['middleware' => 'auth'], function()
 	/*
 	| Prefix Roles
 	*/
-	Route::group(['prefix' => 'rol'], function()
+	Route::group(['prefix' => 'rol', 'as' => 'rol.'], function()
 	{
 		Route::resource('usuario', 'UsuarioRolController', ['only' => ['index', 'store', 'destroy']]);
 		Route::resource('permiso', 'PermisoModuloController', ['only' => ['index', 'store', 'destroy']]);
