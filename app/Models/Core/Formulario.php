@@ -108,6 +108,36 @@ class Formulario extends Model
 		return $query->first();
 	}
 
+	public static function getForms(array $filters = [])
+    {
+        $query = Encuesta::query();
+		$query->select('encuesta.codigo_encuesta as id', 'nombre_encuesta as text');
+        $query->join('core.encuesta_institucion', function($join){
+            $join->on('encuesta.codigo_encuesta', '=', 'encuesta_institucion.codigo_encuesta')
+                ->where('encuesta_institucion.codigo_institucion', '=', session('institution')->codigo_institucion)
+				->where('encuesta_institucion.codigo_estado', '=', Estado::getState('active'));
+
+        });
+
+		$query->where(function($query)
+		{
+			$query->where('encuesta_institucion.codigo_lugar_aplicacion', '=', null);
+			$query->where('encuesta_institucion.codigo_recurso', '=', null);
+		});
+
+		if(isset($filters['data']) && !empty($filters['data'])) {
+			$query->orWhere('encuesta_institucion.codigo_encuesta', '=', $filters['data']);
+		}
+
+		// Filters
+		if(isset($filters['q']) && !empty($filters['q'])) {
+ 			$query->whereRaw("nombre_encuesta ilike '%".$filters['q']."%'");
+ 		}
+
+		$query->orderBy('text', 'asc');
+		return $query->get();
+    }
+
 	public static function buildForm(Formulario $survey, $userSurvey = null, $arAnswers = null)
    	{
    		$object = new \stdClass();

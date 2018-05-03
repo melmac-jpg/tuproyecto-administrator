@@ -121,7 +121,7 @@ class EvaluacionEmprendimientoController extends Controller
 	public function evaluations(Request $request)
 	{
 		if($request->ajax()){
-			return EvaluacionEmprendimiento::getEvaluations();
+			return EvaluacionEmprendimiento::getEvaluations($request->all());
 		}
 		abort(404);
 	}

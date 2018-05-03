@@ -763,23 +763,23 @@ class Innpulsa
 			$query->whereRaw("lower(trim(person.correo_electronico)) ilike lower(trim('%$email%'))");
 		}
 
-		if( isset($filters['fecha_inicio']) && !empty($filters['fecha_inicio']) ) {	
+		if( isset($filters['fecha_inicio']) && !empty($filters['fecha_inicio']) ) {
 			$query->whereBetween('fecha_registro_fase_usuario',[$filters['fecha_inicio'], $filters['fecha_fin']]);
 		}
 
-		if( isset($filters['visualizacion']) && !empty($filters['visualizacion']) ) {	
+		if( isset($filters['visualizacion']) && !empty($filters['visualizacion']) ) {
 			$query->where('registro_fase_usuario.visualizacion_usuario', '=', $filters['visualizacion']);
 		}
 
-		if( isset($filters['phase']) && $filters['phase'] != Fase::getIdPhase('general')) {	
+		if( isset($filters['phase']) && $filters['phase'] != Fase::getIdPhase('general')) {
 			$query->where('registro_fase_usuario.codigo_fase', '=', $filters['phase']);
 		}
 
-		if( isset($filters['emprendimiento']) && !empty($filters['emprendimiento']) ) {	
+		if( isset($filters['emprendimiento']) && !empty($filters['emprendimiento']) ) {
 			$query->whereRaw("entity.nombre_usuario ilike '%".trim($filters['emprendimiento'])."%'");
 		}
 
-		if( isset($filters['number_register']) && !empty($filters['number_register']) ) {	
+		if( isset($filters['number_register']) && !empty($filters['number_register']) ) {
 			$query->where('registro_convocatoria.numero_registro_convocatoria', '=', $filters['number_register']);
 		}
 

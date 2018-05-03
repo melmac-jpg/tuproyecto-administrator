@@ -94,7 +94,7 @@
 			<div class="row">
 				<div class="col-xs-4 col-lg-2">
 					<div class="image-list">
-						<a href="<%= window.Misc.urlFull( Route.route('convocatoria.show', {convocatoria: codigo_convocatoria }) ) %>" class="image-thumb">
+						<a href="<%= window.Misc.urlFull( Route.route('convocatoria.show', {convocatorium: codigo_convocatoria}) ) %>" class="image-thumb">
 							<img src="<%= imagen_convocatoria %>" onerror="imageDefault(this, '{{ config('tuproyecto.no_image') }}')" alt="img" />
 						</a>
 					</div>
@@ -103,7 +103,7 @@
 					<div class="content-item-list">
 						<div class="inner-content-list">
 							<h5 class="title-item-list ellipsis">
-								<a href="<%= window.Misc.urlFull( Route.route('convocatoria.show', {convocatoria: codigo_convocatoria }) ) %>" title="Ver convocatoria" class="hover-list"><%- nombre_convocatoria %>
+								<a href="<%= window.Misc.urlFull( Route.route('convocatoria.show', {convocatorium: codigo_convocatoria}) ) %>" title="Ver convocatoria" class="hover-list"><%- nombre_convocatoria %>
 								</a>
 							</h5>
 							<p class="description-project-item text-justify ellipsis"><%- resumen_convocatoria %></p>
@@ -140,7 +140,7 @@
 									<% } %>
 									<li class="divider"></li>
 		                        	<li>
-										<a href="<%= window.Misc.urlFull(Route.route('convocatoria.edit', {convocatoria: codigo_convocatoria}) ) %>" title="Editar contenido"><i class="fa fa-pencil"></i> Editar
+										<a href="<%= window.Misc.urlFull(Route.route('convocatoria.edit', {convocatorium: codigo_convocatoria}) ) %>" title="Editar contenido"><i class="fa fa-pencil"></i> Editar
 										</a>
 		                        	</li>
 		                      	</ul>

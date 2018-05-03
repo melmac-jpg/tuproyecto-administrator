@@ -15,7 +15,7 @@
 	                      		<a href="" id="history-back"><i class="fa fa-chevron-left"></i> Atrás</a>
 	                      	</li>
 	                      	<li>
-								<a href="<%= window.Misc.urlFull(Route.route('convocatoria.edit', {convocatoria: codigo_convocatoria}) ) %>" title="Editar convocatoria">
+								<a href="<%= window.Misc.urlFull(Route.route('convocatoria.edit', {convocatorium: codigo_convocatoria}) ) %>" title="Editar convocatoria">
 									<i class="glyphicon glyphicon-pencil"></i> Editar
 								</a>
 	                      	</li>
@@ -337,7 +337,7 @@
                 	<h2>Vista <small>Documentador</small></h2>
                 		<ul class="nav navbar-right panel_toolbox">
 	                      	<li>
-	                      	<a href="<%= window.Misc.urlFull(Route.route('convocatoria.show', {'convocatoria': codigo_convocatoria, 'tab': 'inscritos'}))%>"><i class="fa fa-chevron-left"></i> Atrás</a>
+	                      	<a href="<%= window.Misc.urlFull(Route.route('convocatoria.show', {'convocatorium': codigo_convocatoria, 'tab': 'inscritos'}))%>"><i class="fa fa-chevron-left"></i> Atrás</a>
 	                      	</li>
 	                    </ul>
                 	<div class="clearfix"></div>
@@ -503,7 +503,7 @@
 		                      	<button type="submit" class="btn btn-block btn-success data-filter">Guardar</button>
 							</div>
 							<div class="col-md-2">
-								<a href="<%- window.Misc.urlFull(Route.route('documentador.exportar', {'register': codigo_registro_fase_usuario })) %>" class="btn btn-block btn-primary" target="_blank"><i class="fa fa-download"></i> Generar PDF</a>
+								<a href="<%- window.Misc.urlFull(Route.route('convocatoria.fase.documentador.exportar', {'register': codigo_registro_fase_usuario })) %>" class="btn btn-block btn-primary" target="_blank"><i class="fa fa-download"></i> Generar PDF</a>
 							</div>
 						</div>
 
@@ -521,7 +521,7 @@
               		<input type="checkbox" class="valid-checkbox" name="codigo_categoria_producto_<%-codigo_categoria_producto%>" id="codigo_categoria_producto_<%-codigo_categoria_producto%>" value='<%-codigo_categoria_producto%>' <%- cod_categoria == codigo_categoria_producto ? 'checked' : '' %> >
             	</label>
           	</div>
-          </td>
+		</td>
 		<td><%- nombre_categoria_producto %></td>
 	</script>
 
@@ -553,7 +553,7 @@
                 	<h2>Vista <small>Carta Compromiso</small></h2>
                 		<ul class="nav navbar-right panel_toolbox">
 	                      	<li>
-	                      	<a href="<%= window.Misc.urlFull(Route.route('convocatoria.show', {'convocatoria': codigo_convocatoria, 'tab': 'inscritos'}))%>"><i class="fa fa-chevron-left"></i> Atrás</a>
+	                      	<a href="<%= window.Misc.urlFull(Route.route('convocatoria.show', {'convocatorium': codigo_convocatoria, 'tab': 'inscritos'}))%>"><i class="fa fa-chevron-left"></i> Atrás</a>
 	                      	</li>
 	                    </ul>
                 	<div class="clearfix"></div>

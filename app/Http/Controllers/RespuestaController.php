@@ -169,7 +169,7 @@ class RespuestaController extends Controller
             if(!in_array($question->tipo_campo_pregunta, [6, 7])) {
                 switch ($question->clase_pregunta_encuesta) {
                     case VerPregEncuesta::surveyQuestionClass('question'):
-                        if(isset($question->codigo_grupo_pregunta_encuesta) && !empty($question->codigo_grupo_pregunta_encuesta)) {         
+                        if(isset($question->codigo_grupo_pregunta_encuesta) && !empty($question->codigo_grupo_pregunta_encuesta)) {
                             $questions[$question->codigo_grupo_pregunta_encuesta][$question->codigo_pregunta_encuesta] = $question;
                         }else{
                             $questions['detached'][$question->codigo_pregunta_encuesta] = $question;
@@ -219,10 +219,10 @@ class RespuestaController extends Controller
 
         // Preparar sectores
         $sectors = SectorInteres::pluck('nombre_sector_interes', 'codigo_sector_interes')->toArray();
-        
+
         // Preparar Nivel de educación
         $levels = NivelEducacion::pluck('nombre_nivel_educacion', 'codigo_nivel_educacion')->toArray();
-        
+
         // Prepare data
         $data = [];
         $data['title'] = "$survey->nombre_encuesta";
@@ -245,7 +245,7 @@ class RespuestaController extends Controller
 				Innpulsa::report($userSurvey, $data);
                 $pdf->loadHTML(view('reports.program.innpulsa.resultadopostulacion', $data)->render());
             break;
-        
+
             default:
                 $pdf->loadHTML(view('reports.forms.default', $data)->render());
             break;

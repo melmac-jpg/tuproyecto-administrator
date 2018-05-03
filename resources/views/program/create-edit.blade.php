@@ -367,7 +367,7 @@
 									</div>
 									<br>
 									<div class="row">
-										<div class="col-md-6 col-sm-8 col-xs-12">
+										<div class="col-md-4 col-sm-8 col-xs-12">
 											<div class="checkbox-inline">
 												<label class="checkbox-inline">
 													<input type="checkbox" name="edicion_formulario_registro" id="edicion_formulario_registro" class="flat" <%- edicion_formulario_registro ? 'checked' : '' %> > <strong>Edición formulario registro</strong>
