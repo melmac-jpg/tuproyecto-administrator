@@ -33,7 +33,7 @@ class ContenidoCursoController extends Controller
     {
 		if($request->has('themeCourse')){
 			if ($request->ajax()) {
-				$courseContents = ContenidoCurso::getCourseContents();
+				$courseContents = ContenidoCurso::getCourseContents( $request->all() );
 				if(!$courseContents instanceof ContenidoCurso) {
 					response()->json(['success' => false, 'errors' => 'El código del Tema no se encuentra en el sistema, verifique!!! ']);
 				}
@@ -66,7 +66,7 @@ class ContenidoCursoController extends Controller
 			$course_content_order = 1;
 			$validationCodeAttachment = '';
 
-			$courseContentOrder = ContenidoCurso::getOrderMax();
+			$courseContentOrder = ContenidoCurso::getOrderMax( $request->all() );
 			if(isset($courseContentOrder)){
 				$course_content_order = $courseContentOrder + 1;
 			}
@@ -168,7 +168,7 @@ class ContenidoCursoController extends Controller
 					throw new \Exception("Contenido curso no encontrado {$request->codigo_contenido_curso}");
 				}
 
-				if($request->has('change_state')){
+				if($request->has('change_state') && !empty($request->change_state)){
 					$coursecontent->codigo_estado =  $request->codigo_estado == Estado::getState('active') ? Estado::getState('inactive') : Estado::getState('active');
 
 					$event = $coursecontent->codigo_estado == Estado::getState('active') ? 'activado' : 'inactivado';

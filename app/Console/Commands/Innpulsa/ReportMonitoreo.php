@@ -42,7 +42,7 @@ class ReportMonitoreo extends Command
     public function handle()
     {
         try {
-            // Valid user 
+            // Valid user
             $user = Usuario::find($this->argument('user'));
             if(!$user instanceof Usuario) {
                 throw new \Exception("Error recuperando usuario {$this->argument('user')}.");
@@ -330,7 +330,7 @@ class ReportMonitoreo extends Command
                             JOIN core.consumo_voucher ON detalle_voucher.codigo_detalle_voucher = consumo_voucher.codigo_detalle_voucher
                             JOIN core.compra ON consumo_voucher.codigo_compra = compra.codigo_compra
                             JOIN core.acuerdo_compra ON compra.codigo_compra = acuerdo_compra.codigo_compra
-                            WHERE registro_fase_usuario.codigo_registro_fase_usuario = rfu_reto3.codigo_registro_fase_usuario 
+                            WHERE registro_fase_usuario.codigo_registro_fase_usuario = rfu_reto3.codigo_registro_fase_usuario
                             AND acuerdo_compra.codigo_estado IN (7, 29)
                         )
                     ELSE 0
@@ -346,7 +346,7 @@ class ReportMonitoreo extends Command
                             JOIN core.consumo_voucher ON detalle_voucher.codigo_detalle_voucher = consumo_voucher.codigo_detalle_voucher
                             JOIN core.compra ON consumo_voucher.codigo_compra = compra.codigo_compra
                             JOIN core.acuerdo_compra ON compra.codigo_compra = acuerdo_compra.codigo_compra
-                            WHERE registro_fase_usuario.codigo_registro_fase_usuario = rfu_reto3.codigo_registro_fase_usuario 
+                            WHERE registro_fase_usuario.codigo_registro_fase_usuario = rfu_reto3.codigo_registro_fase_usuario
                             AND acuerdo_compra.codigo_estado IN (7, 29)
                         )
                     ELSE 0
@@ -363,7 +363,7 @@ class ReportMonitoreo extends Command
                             JOIN core.compra ON consumo_voucher.codigo_compra = compra.codigo_compra
                             JOIN core.acuerdo_compra ON compra.codigo_compra = acuerdo_compra.codigo_compra
                             JOIN core.actividad_acuerdo ON actividad_acuerdo.codigo_acuerdo_compra = acuerdo_compra.codigo_acuerdo_compra
-                            WHERE registro_fase_usuario.codigo_registro_fase_usuario = rfu_reto3.codigo_registro_fase_usuario          
+                            WHERE registro_fase_usuario.codigo_registro_fase_usuario = rfu_reto3.codigo_registro_fase_usuario
                         )
                     ELSE null END ) AS fecha_final_actividades_acuerdo")
             );
@@ -417,7 +417,7 @@ class ReportMonitoreo extends Command
             $query->leftJoin('core.carta_compormiso_compra', 'rfu_reto3.codigo_registro_fase_usuario', '=', 'carta_compormiso_compra.codigo_registro_fase_usuario');
             $query->leftJoin('core.ciudad as ciudadrepresentante', 'carta_compormiso_compra.codigo_ciudad', '=', 'ciudadrepresentante.codigo_ciudad');
             $query->leftJoin('core.detalle_voucher', 'detalle_voucher.codigo_registro_fase_usuario', '=', 'rfu_reto3.codigo_registro_fase_usuario');
-           
+
             $query->where('registro_convocatoria.codigo_convocatoria', '=', 113);
             $query->orderBy('fecha_registro_convocatoria','asc');
             $query->orderBy('hora_registro_convocatoria','asc');
@@ -659,7 +659,7 @@ class ReportMonitoreo extends Command
                         '','','','','',
                         // TRANSVERSAL
                         '',
-                        // RETO 3 
+                        // RETO 3
                         '','','','','','','',
                         // RETO 4
                         '','','','','','','','','','','',''
@@ -802,7 +802,7 @@ class ReportMonitoreo extends Command
 
             // Get url
             $fileurl = \AWS::createClient('s3')->getObjectUrl(config('filesystems.disks.s3.bucket'), $filepath);
-            
+
             // Send mail
             $data = [];
             $data['_template'] = 'emails.report';

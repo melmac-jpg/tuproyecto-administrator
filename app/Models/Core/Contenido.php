@@ -4,7 +4,7 @@ namespace App\Models\Core;
 
 use Illuminate\Database\Eloquent\Model;
 
-use Validator, Input, Auth, DB, Lang, App;
+use Validator, Auth, DB, Lang, App;
 
 use TuProyecto, Datatables;
 
@@ -62,7 +62,7 @@ class Contenido extends Model
 		endswitch;
 	}
 
-	public static function getArticles()
+	public static function getArticles(array $filters = [])
    	{
 		$query = Contenido::query();
 		$query->select('contenido.codigo_contenido', 'nombre_contenido', 'imagen_contenido', 'texto_contenido', 'resumen_contenido', 'fecha_contenido', 'hora_contenido', 'contenido_institucion.codigo_estado', 'nombre_estado', 'url_contenido', 'privacidad_contenido', 'contenido.landing_contenido', 'contenido_institucion.codigo_tipo_cont_institucion', 'contenido.codigo_usuario');
@@ -81,24 +81,24 @@ class Contenido extends Model
 
 		$query->join('core.estado', 'contenido_institucion.codigo_estado', '=', 'estado.codigo_estado');
 
-		if(Input::has('nombre_contenido')){
-			$query->whereRaw("nombre_contenido ilike '%".trim(Input::get('nombre_contenido'))."%'");
+		if(isset($filters['nombre_contenido']) && !empty($filters['nombre_contenido'])){
+			$query->whereRaw("nombre_contenido ilike '%".trim($filters['nombre_contenido'])."%'");
 		}
 
-		if(Input::has('landing_contenido')){
-			$query->where("contenido_institucion.landing_contenido", "=", Input::get('landing_contenido'));
+		if(isset($filters['landing_contenido']) && !empty($filters['landing_contenido'])){
+			$query->where("contenido_institucion.landing_contenido", "=", $filters['landing_contenido']);
 		}
 
-		if(Input::has('privacidad_contenido')){
-			$query->where("privacidad_contenido", "=", Input::get('privacidad_contenido'));
+		if(isset($filters['privacidad_contenido']) && !empty($filters['privacidad_contenido'])){
+			$query->where("privacidad_contenido", "=", $filters['privacidad_contenido']);
 		}
 
-		if(Input::has('codigo_tipo_cont_institucion')){
-			$query->where("contenido_institucion.codigo_tipo_cont_institucion", "=", Input::get('codigo_tipo_cont_institucion'));
+		if(isset($filters['codigo_tipo_cont_institucion']) && !empty($filters['codigo_tipo_cont_institucion'])){
+			$query->where("contenido_institucion.codigo_tipo_cont_institucion", "=", $filters['codigo_tipo_cont_institucion']);
 		}
 
-		if(Input::has('codigo_estado')){
-			$query->where("contenido_institucion.codigo_estado", "=", Input::get('codigo_estado'));
+		if(isset($filters['codigo_estado']) && !empty($filters['codigo_estado'])){
+			$query->where("contenido_institucion.codigo_estado", "=", $filters['codigo_estado']);
 		}
 
 		$query->whereIn('contenido_institucion.codigo_estado', [Estado::getState('review'), Estado::getState('active'), Estado::getState('inactive')]);
@@ -110,7 +110,7 @@ class Contenido extends Model
 		$query->orderby('fecha_contenido','desc');
 
 		// Get posts
-		$data = $query->skip(Input::get('offset'))->take(Input::get('limit'))->get();
+		$data = $query->skip($filters['offset'])->take($filters['limit'])->get();
 
 		$response = new \stdClass();
 		$response->total_entries = $data->count() > 0 ? $total_entries: 0;
@@ -140,7 +140,7 @@ class Contenido extends Model
 		return $query->first();
 	}
 
-    public static function getArticlesList()
+    public static function getArticlesList(array $filters = [])
     {
         $query = Contenido::query();
 		$query->select('contenido.codigo_contenido as id', DB::raw('initcap(nombre_contenido) as text'));
@@ -152,8 +152,8 @@ class Contenido extends Model
 		});
 
 		// Filters
-		if(Input::has('q')) {
- 			$query->whereRaw("nombre_contenido ilike '%".Input::get('q')."%'");
+		if(isset($filters['q']) && !empty($filters['q'])) {
+ 			$query->whereRaw("nombre_contenido ilike '%".$filters['q']."%'");
  		}
 
 		// Order

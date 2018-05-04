@@ -32,7 +32,7 @@ class CategoriaCanalController extends Controller
     public function index(Request $request)
     {
         if($request->ajax()){
-			return Datatables::of( CategoriaCanal::getChannelCategories() )->make(true);
+			return Datatables::of( CategoriaCanal::getChannelCategories( $request->all() ) )->make(true);
 		}
 
 		$states = Estado::getStates([], [Estado::getState('active'), Estado::getState('inactive')], $filter = null);
@@ -128,7 +128,7 @@ class CategoriaCanalController extends Controller
 			}
 			DB::beginTransaction();
 			try {
-				if($request->has('change_state')){
+				if($request->has('change_state') && !empty($request->change_state)){
 					$channelCategory->codigo_estado = $channelCategory->codigo_estado == Estado::getState('active') ? Estado::getState('inactive') : Estado::getState('active');
 
 					$event = $channelCategory->codigo_estado == Estado::getState('active') ? 'activada' : 'inactivada';
@@ -166,7 +166,7 @@ class CategoriaCanalController extends Controller
 	public function categories(Request $request)
 	{
 		if($request->ajax()){
-			return CategoriaCanal::getCategoriesAll();
+			return CategoriaCanal::getCategoriesAll( $request->all() );
 		}
 	}
 }

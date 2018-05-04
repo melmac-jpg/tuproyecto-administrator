@@ -34,10 +34,10 @@ class CursoController extends Controller
 		if($request->ajax()) {
 			switch ($request->data) {
 				case 'list':
-					return response()->json(Curso::getCoursesList());
+					return response()->json(Curso::getCoursesList( $request->all() ));
 					break;
 				default:
-					return response()->json(Curso::getCourses());
+					return response()->json(Curso::getCourses( $request->all() ));
 			}
         }
 
@@ -231,7 +231,7 @@ class CursoController extends Controller
 	public function search(Request $request)
 	{
 		if($request->ajax()){
-			return response()->json(Curso::getCoursesList());
+			return response()->json(Curso::getCoursesList($request->all()));
 		}
 		abort(403);
 	}

@@ -109,7 +109,7 @@ class MentorController extends Controller
 				throw new \Exception("Mentor no encontrado {$id}");
 			}
 
-			$userRole = RolUsuario::getRoleUser();
+			$userRole = RolUsuario::getRoleUser( $request->all() );
 			if(!$userRole instanceof RolUsuario){
 				throw new \Exception("Rol usuario no encontrado");
 			}

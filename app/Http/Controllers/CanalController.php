@@ -31,7 +31,7 @@ class CanalController extends Controller
     public function index(Request $request)
     {
 		if($request->ajax()){
-			return Datatables::of( Canal::getChannels() )->make(true);
+			return Datatables::of( Canal::getChannels( $request->all() ) )->make(true);
 		}
 
 		$states = Estado::getStates([], [Estado::getState('active'), Estado::getState('inactive')], $filter = null);
@@ -135,7 +135,7 @@ class CanalController extends Controller
 
 			DB::beginTransaction();
 			try {
-				if($request->has('change_state')){
+				if($request->has('change_state') && !empty($request->change_state)){
 					$channel->codigo_estado = $channel->codigo_estado == Estado::getState('active') ? Estado::getState('inactive') : Estado::getState('active');
 				}else {
 					$channel->fill($data);

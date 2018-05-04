@@ -174,7 +174,7 @@
 				                        <div class="col-md-12 col-sm-12 col-xs-12 text-center">
 				                          	<button type="button" class="btn btn-primary btn-search"> Buscar</button>
 				                			<button type="button" class="btn btn-default btn-clear"> Limpiar</button>
-				                			@if(Auth::user()->hasRole('admin'))
+				                			@if( Auth::user()->ability('admin,super-admin', 'export', ['module'  => '/marketplace']) )
 							                	<button type="button" class="btn btn-success data-export"> Exportar</button>
 								           	@endif
 				                        </div>
@@ -499,7 +499,7 @@
 				<div class="form-group">
 					<div class="row">
 			            <div class="col-md-2 col-md-offset-5">
-			                <a href="<%- window.Misc.urlFull(Route.route('transacciones.acuerdo.exportar', {'acuerdo': codigo_acuerdo_compra })) %>" class="btn btn-block btn-primary" target="_blank" ><i class="fa fa-file-pdf-o"></i> Generar PDF</a>
+			                <a href="<%- window.Misc.urlFull(Route.route('marketplace.transacciones.acuerdo.exportar', {'acuerdo': codigo_acuerdo_compra })) %>" class="btn btn-block btn-primary" target="_blank" ><i class="fa fa-file-pdf-o"></i> Generar PDF</a>
 			            </div>
 		            </div>
 		        </div>
@@ -822,7 +822,7 @@
 					<% } %>
 				</div>
 			<div class="col-md-2 col-sm-2 col-xs-12 text-right">
-				<a href="<%- window.Misc.urlFull(Route.route('transacciones.acuerdo.exportar', {'acuerdo': codigo_acuerdo_compra })) %>" class="btn btn-primary" target="_blank" ><i class="fa fa-file-pdf-o"></i> Generar PDF</a>
+				<a href="<%- window.Misc.urlFull(Route.route('marketplace.transacciones.acuerdo.exportar', {'acuerdo': codigo_acuerdo_compra })) %>" class="btn btn-primary" target="_blank" ><i class="fa fa-file-pdf-o"></i> Generar PDF</a>
 			</div>
 		</div>
 	</script>

@@ -2,7 +2,7 @@
 
 namespace App\Models\Core;
 
-use Input, Cache, Validator, DB;
+use Cache, Validator, DB;
 
 use App\Models\BaseModel;
 
@@ -53,21 +53,21 @@ class Canal extends BaseModel
 		return false;
 	}
 
-	public static function getChannels()
+	public static function getChannels(array $filters = [])
 	{
 		$query = Canal::query();
 		$query->select('codigo_canal', 'codigo_estado', 'codigo_institucion', 'nombre_canal', 'descripcion_canal', 'canal_abierto', 'canal_defecto', 'codigo_categoria_canal', 'contador_inscritos');
 
-		if(Input::has('nombre_canal')){
-			$query->whereRaw("nombre_canal  ilike '%".Input::get("nombre_canal")."%'");
+		if(isset($filters['nombre_canal']) && !empty($filters['nombre_canal'])){
+			$query->whereRaw("nombre_canal  ilike '%".$filters['nombre_canal']."%'");
 		}
 
-		if(Input::has('tipo_canal')){
-			$query->where('tipo_canal', Input::get('tipo_canal'));
+		if(isset($filters['tipo_canal']) && !empty($filters['tipo_canal'])){
+			$query->where('tipo_canal', $filters['tipo_canal']);
 		}
 
-		if(Input::has('codigo_estado')){
-			$query->where('codigo_estado', Input::get('codigo_estado'));
+		if(isset($filters['codigo_estado']) && !empty($filters['codigo_estado'])){
+			$query->where('codigo_estado', $filters['codigo_estado']);
 		}
 
 		$query->where('codigo_institucion', session('institution')->codigo_institucion);

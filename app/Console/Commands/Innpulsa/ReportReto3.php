@@ -44,14 +44,14 @@ class ReportReto3 extends Command
     public function handle()
     {
         try {
-            // Valid user 
+            // Valid user
             $user = Usuario::find($this->argument('user'));
             if(!$user instanceof Usuario) {
                 throw new \Exception("Error recuperando usuario {$this->argument('user')}.");
             }
 
             // Prepare data
-            $query = RegistroFaseUsuario::query();        
+            $query = RegistroFaseUsuario::query();
             $query->select('numero_registro_convocatoria', 'fecha_registro_convocatoria', 'ue.nombre_usuario as nombre_proyecto', 'nombre_clase_emprendimiento', 'uo.nombre_usuario', 'persona.genero_persona', 'ue.identificacion_usuario', 'uo.correo_electronico', 'persona.primer_apellido_persona', 'persona.segundo_apellido_persona', 'categoria_proyecto.nombre_categoria_proyecto', 'carta_compormiso_compra.nombre_representante_legal', 'carta_compormiso_compra.apellidos_representante_legal', 'carta_compormiso_compra.identificacion_rep_legal', 'ciudadrepresentante.nombre_ciudad as ciudad_expedicion_epresentante', 'rfu_reto2.valor_asignacion_rfu as llaves_de_acceso', 'fecha_aceptacion_carta_compormiso_compra', 'fecha_acuerdo_aceptacion_compra', 'fecha_acuerdo_aprobacion_compra', 'fecha_aprobacion_asesor_acuerdo_compra',
                 DB::raw("COALESCE(usentity.nombre_usuario, '') as entity_name"), 'usentity.numero_contrato', 'usentity.fecha_inicio_contrato', 'usentity.fecha_fin_contrato', 'producto.nombre_producto', 'nombre_categoria_producto', 'nombre_cat_padre_producto', 'valor_total_compra', 'saldo_detalle_voucher',
                 DB::raw("(detalle_voucher.valor_detalle_voucher - detalle_voucher.saldo_detalle_voucher) as valor_total_acuerdos"),
@@ -109,23 +109,23 @@ class ReportReto3 extends Command
                     (CASE WHEN acuerdo_compra.codigo_acuerdo_compra IS NOT NULL
                         THEN
                         (
-                            SELECT STRING_AGG(usuario.correo_electronico::text, ',') FROM core.usuario_acuerdo 
+                            SELECT STRING_AGG(usuario.correo_electronico::text, ',') FROM core.usuario_acuerdo
                             INNER JOIN core.grupo_usuario ON usuario_acuerdo.codigo_grupo_usuario = grupo_usuario.codigo_grupo_usuario
                             INNER JOIN seguridad.usuario ON grupo_usuario.seg_codigo_usuario = usuario.codigo_usuario
                             WHERE usuario_acuerdo.codigo_acuerdo_compra = acuerdo_compra.codigo_acuerdo_compra AND usuario_acuerdo.codigo_estado = 8
                         )
-                    ELSE null END ) AS equipo_trabajo_acuerdo"),          
+                    ELSE null END ) AS equipo_trabajo_acuerdo"),
                 DB::raw("
                     (CASE
                         WHEN (carta_compormiso_compra.codigo_estado = 16 AND valor_detalle_voucher = saldo_detalle_voucher) THEN 'CATÁLOGO ENVIADO'
                         WHEN acuerdo_compra.codigo_estado = 8 THEN 'ACUERDO EN REVISIÓN ASESOR EMPRESARIO'
                         WHEN acuerdo_compra.codigo_estado = 6 THEN 'ACUERDO EN REVISIÓN DE INNPULSA'
                         WHEN fecha_acuerdo_aprobacion_compra IS NOT NULL THEN 'ACUERDO FIRMADO'
-                        WHEN acuerdo_compra.codigo_acuerdo_compra IS NOT NULL AND ( now() > (SELECT MAX(fecha_final_actividad_acuerdo) FROM core.actividad_acuerdo WHERE actividad_acuerdo.codigo_acuerdo_compra = acuerdo_compra.codigo_acuerdo_compra AND codigo_estado = 8) ) THEN 'SERVICIO FINALIZADO'   
+                        WHEN acuerdo_compra.codigo_acuerdo_compra IS NOT NULL AND ( now() > (SELECT MAX(fecha_final_actividad_acuerdo) FROM core.actividad_acuerdo WHERE actividad_acuerdo.codigo_acuerdo_compra = acuerdo_compra.codigo_acuerdo_compra AND codigo_estado = 8) ) THEN 'SERVICIO FINALIZADO'
                     ELSE null END)  AS estado_acuerdo"),
                 DB::raw("
                     (
-                        SELECT STRING_AGG(usuario.correo_electronico::text, ',') FROM core.asignacion_marketplace 
+                        SELECT STRING_AGG(usuario.correo_electronico::text, ',') FROM core.asignacion_marketplace
                         INNER JOIN seguridad.usuario ON asignacion_marketplace.codigo_usuario = usuario.codigo_usuario
                         WHERE asignacion_marketplace.codigo_registro_fase_usuario = registro_fase_usuario.codigo_registro_fase_usuario AND asignacion_marketplace.codigo_estado = 8
                     ) AS responsable_proceso"),
@@ -134,9 +134,9 @@ class ReportReto3 extends Command
                         THEN
                         (
                             (CASE
-                                WHEN (compra.codigo_estado = 29 AND acuerdo_compra.codigo_estado = 29) THEN 'COMPLETOS' 
-                                WHEN (compra.codigo_estado = 7 AND acuerdo_compra.codigo_estado = 29) THEN 'INCOMPLETOS' 
-                                WHEN (compra.codigo_estado = 6 AND acuerdo_compra.codigo_estado = 7) THEN 'EN AJUSTES' 
+                                WHEN (compra.codigo_estado = 29 AND acuerdo_compra.codigo_estado = 29) THEN 'COMPLETOS'
+                                WHEN (compra.codigo_estado = 7 AND acuerdo_compra.codigo_estado = 29) THEN 'INCOMPLETOS'
+                                WHEN (compra.codigo_estado = 6 AND acuerdo_compra.codigo_estado = 7) THEN 'EN AJUSTES'
                             ELSE null END)
                         )
                     ELSE null END ) AS estado_entregables")
@@ -185,7 +185,7 @@ class ReportReto3 extends Command
 
             $query->leftJoin('seguridad.usuario as usentity', 'producto.seg_codigo_usuario', '=', 'usentity.codigo_usuario');
             $query->leftJoin('core.entidad as sentity', 'usentity.codigo_usuario', '=', 'sentity.codigo_usuario');
-                
+
             $query->where('registro_fase_usuario.codigo_fase', '=', Innpulsa::$stage_challenge_3);
             $query->where('registro_convocatoria.codigo_convocatoria', '=', Innpulsa::$challenge_reto1);
             $query->orderBy('fecha_registro_convocatoria','asc');
@@ -195,7 +195,7 @@ class ReportReto3 extends Command
             // Prepare file
             $filename = sprintf('%s_%s.xlsx', 'reporte_reto3', date('YmdHms'));
             $filepath = sprintf('reports/%s/%s/%s', Institucion::institution('innpulsa'), $user->codigo_usuario, $filename);
-            
+
             $file = Excel::create($filename, function($excel) use($data) {
                 $excel->sheet('Reporte reto 3', function($sheet) use($data) {
                     $sheet->setAllBorders('thin');
@@ -391,7 +391,7 @@ class ReportReto3 extends Command
 
                     $sheet->setMergeColumn([ 'columns' => ['A','B','C','D','E','AP','AQ','AR','AS','AT','AU','AV','AW'], 'rows' => [ [2,4] ] ]);
                     $sheet->setMergeColumn([ 'columns' => ['F','G','H','I','J','K','L','M','N','O','P','Q','R','S','AN','AO'], 'rows' => [ [3,4] ] ]);
-                
+
                     foreach ($data as $value) {
                         $categorias_marketplace = explode(',', $value->categorias_marketplace);
 
@@ -489,7 +489,7 @@ class ReportReto3 extends Command
                     }
                 });
             })->string('xlsx');
-            
+
             // Store file to s3
             Storage::put($filepath, $file, 'public');
 
@@ -500,7 +500,7 @@ class ReportReto3 extends Command
 
             // Get url
             $fileurl = \AWS::createClient('s3')->getObjectUrl(config('filesystems.disks.s3.bucket'), $filepath);
-            
+
             // Send mail
             $data = [];
             $data['_template'] = 'emails.report';

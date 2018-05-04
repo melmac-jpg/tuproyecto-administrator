@@ -127,34 +127,34 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 				->where('usuario_institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
 		});
 
-		if( isset($filters['nombre_usuario']) && $filters['nombre_usuario'] ) {
+		if( isset($filters['nombre_usuario']) && !empty($filters['nombre_usuario']) ) {
 			$query->whereRaw("usuario.nombre_usuario ilike '%".trim($filters['nombre_usuario'])."%'");
 		}
 
-		if( isset($filters['correo_electronico']) && $filters['correo_electronico'] ) {
+		if( isset($filters['correo_electronico']) && !empty($filters['correo_electronico']) ) {
 			$query->whereRaw("usuario.correo_electronico ilike '%".trim($filters['correo_electronico'])."%'");
 		}
 
-		if( isset($filters['nombre_ciudad']) && $filters['nombre_ciudad'] ) {
+		if( isset($filters['nombre_ciudad']) && !empty($filters['nombre_ciudad']) ) {
 			$query->where("usuario.codigo_ciudad", '=', $filters['nombre_ciudad']);
 		}
 
-		if( isset($filters['nickname_usuario']) && $filters['nickname_usuario'] ) {
+		if( isset($filters['nickname_usuario']) && !empty($filters['nickname_usuario']) ) {
 			$query->whereRaw("usuario.nickname_usuario ilike '%".trim($filters['nickname_usuario'])."%'");
 		}
 
 		// Filter Role
-		if( isset($filters['role']) && $filters['role'] ) {
+		if( isset($filters['role']) && !empty($filters['role']) ) {
 			$query->join('seguridad.rol_usuario as mentor', function($join) use($filters) {
 				$join->on('mentor.codigo_institucion', '=', 'usuario_institucion.codigo_institucion')
 					->on('mentor.user_id', '=', 'usuario_institucion.codigo_usuario')
 					->where('mentor.role_id', '=', is_numeric($filters['role']) ? $filters['role'] : Rol::getRol($filters['role']) );
 	        });
 
-			if( isset($filters['codigo_estado']) && $filters['codigo_estado'] ) {
+			if( isset($filters['codigo_estado']) && !empty($filters['codigo_estado']) ) {
 				$query->where('mentor.codigo_estado', '=', $filters['codigo_estado']);
 			}
-			
+
 			$query->orderBy(DB::raw("(CASE mentor.codigo_estado WHEN ".Estado::getState('review')." THEN mentor.codigo_estado END)"));
 		}
 

@@ -4,8 +4,6 @@ namespace App\Models\Core;
 
 use Illuminate\Database\Eloquent\Model;
 
-use Input;
-
 use App\Models\Aprende\Patrocinador;
 
 class OrganizadorEvento extends Model
@@ -28,25 +26,25 @@ class OrganizadorEvento extends Model
 		return $query->first();
 	}
 
-	public static function getEventOrganizers()
+	public static function getEventOrganizers(array $filters = [])
 	{
 		$query = Patrocinador::query();
 		$query->select('codigo_organizador_evento', 'nombre_patrocinador');
-		$query->join('core.organizador_evento', function($join){
+		$query->join('core.organizador_evento', function($join) use($filters){
 			$join->on('patrocinador.codigo_patrocinador', '=', 'organizador_evento.codigo_patrocinador')
-				->where('organizador_evento.codigo_evento', '=', Input::get('evento'));
+				->where('organizador_evento.codigo_evento', '=', $filters['evento']);
 		});
 		return $query->get();
 	}
 
-	public static function getEventOrganizer()
+	public static function getEventOrganizer(array $filters = [])
 	{
 		$query = Patrocinador::query();
 		$query->select('patrocinador.codigo_patrocinador', 'nombre_patrocinador');
-		$query->join('core.organizador_evento', function($join){
+		$query->join('core.organizador_evento', function($join) use($filters){
 			$join->on('patrocinador.codigo_patrocinador', '=', 'organizador_evento.codigo_patrocinador')
-				->where('organizador_evento.codigo_patrocinador', '=', Input::get('codigo_patrocinador'))
-				->where('organizador_evento.codigo_evento', '=', Input::get('codigo_evento'));
+				->where('organizador_evento.codigo_patrocinador', '=', $filters['codigo_patrocinador'])
+				->where('organizador_evento.codigo_evento', '=', $filters['codigo_evento']);
 		});
 		return $query->first();
 	}

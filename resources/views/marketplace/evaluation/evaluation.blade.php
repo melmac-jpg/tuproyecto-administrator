@@ -10,7 +10,7 @@
 							<h2>Detalle<small>Evaluación</small></h2>
 							<ul class="nav navbar-right panel_toolbox">
 								<li>
-									<a href="{{route('transacciones.index')}}"><i class="fa fa-chevron-left"></i> Atrás</a>
+									<a href="{{route('marketplace.transacciones.index')}}"><i class="fa fa-chevron-left"></i> Atrás</a>
 								</li>
 							</ul>
 							<div class="clearfix"></div>

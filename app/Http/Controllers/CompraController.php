@@ -9,7 +9,7 @@ use App\Http\Controllers\Controller;
 
 use Excel;
 
-use DB, Lang, App, Log, SendEmail, Response, Input;
+use DB, Lang, App, Log, SendEmail, Response;
 
 use App\Models\Core\Compra, App\Models\Core\Estado, App\Models\Seguridad\Usuario, App\Models\Core\Voucher, App\Models\Param\Institucion, App\Models\Core\Producto, App\Models\Core\AcuerdoCompra;
 
@@ -26,6 +26,7 @@ class CompraController extends Controller
         $this->middleware('ability:admin|super-admin,create,marketplace/transacciones', ['only' => ['create', 'store']]);
         $this->middleware('ability:admin|super-admin,edit,marketplace/transacciones/acuerdo', ['only' => ['edit', 'update']]);
         $this->middleware('ability:admin|super-admin,remove,marketplace/transacciones', ['only' => ['destroy']]);
+        $this->middleware('ability:admin|super-admin,export,marketplace/transacciones', ['only' => ['exportar']]);
     }
 
     /**
@@ -227,29 +228,29 @@ class CompraController extends Controller
 
 		$query->leftJoin('core.acuerdo_compra', 'compra.codigo_compra', '=', 'acuerdo_compra.codigo_compra');
 
-		if(Input::has('name_product')) {
-			$query->whereRaw("nombre_producto ilike '%".trim(Input::get('name_product'))."%'");
+		if($request->has('name_product') && !empty($request->name_product)) {
+			$query->whereRaw("nombre_producto ilike '%".trim($request->name_product)."%'");
 		}
 
-		if(Input::has('category')){
-			$query->where('categoria_producto_insti.codigo_categoria_prod_insti', Input::get('category'));
+		if($request->has('category') && !empty($request->category)){
+			$query->where('categoria_producto_insti.codigo_categoria_prod_insti', '=', $request->category);
 		}
 
-		if(Input::has('state')){
-			if(Input::get('state') == Estado::getState('active')){
-				$query->where('acuerdo_compra.codigo_estado', Input::get('state'))
+		if($request->has('state') && !empty($request->state)){
+			if($request->get('state') == Estado::getState('active')){
+				$query->where('acuerdo_compra.codigo_estado', '=', $request->state)
 						->orwhereNull('acuerdo_compra.codigo_acuerdo_compra');
 			}else{
-				$query->where('acuerdo_compra.codigo_estado', Input::get('state'));
+				$query->where('acuerdo_compra.codigo_estado', '=', $request->state);
 			}
 		}
 
-		if(Input::has('state_purchase')){
-			$query->where('compra.codigo_estado', Input::get('state_purchase'));
+		if($request->has('state_purchase') && !empty($request->state_purchase)){
+			$query->where('compra.codigo_estado', '=', $request->state_purchase);
 		}
 
-		if(Input::has('number_register') ){
-			$query->where('compra.codigo_compra', '=', Input::get('number_register'));
+		if($request->has('number_register') && !empty($request->number_register)){
+			$query->where('compra.codigo_compra', '=', $request->number_register);
 		}
 
 		$query->where('producto.codigo_institucion', '=', session('institution')->codigo_institucion);
@@ -286,8 +287,6 @@ class CompraController extends Controller
 			{
 				// Titles
 				$sheet->appendRow($header);
-				// Auto Filters
-				$sheet->setAutoFilter($range = false);
 				// Data
 				$sheet->rows($data);
 			});

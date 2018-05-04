@@ -2,7 +2,7 @@
 
 namespace App\Models\Core;
 
-use DB, Input;
+use DB;
 
 use App\Models\Seguridad\Usuario, App\Models\Core\Estado;
 
@@ -21,36 +21,36 @@ class CanalUsuario extends Model
 
    	public $timestamps = false;
 
-	public static function getUsersChannel()
+	public static function getUsersChannel(array $filters = [])
 	{
 		$query = Usuario::query();
 		$query->select('usuario.codigo_usuario', 'usuario.imagen_usuario', 'usuario.correo_electronico', 'usuario.nickname_usuario', DB::raw('initcap(nombre_ciudad) as nombre_ciudad'), DB::raw("(usuario.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '')) as user_name"), 'canal_usuario.codigo_canal_usuario');
 		$query->join('core.usuario_institucion', function($join) {
 			$join->on('usuario.codigo_usuario', '=', 'usuario_institucion.codigo_usuario')
-				->where('usuario_institucion.codigo_institucion', '=', session('institution')->codigo_institucion)
-				->where('usuario_institucion.codigo_estado', '=', Estado::getState('active'));
+				->where('usuario_institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
+				// ->where('usuario_institucion.codigo_estado', '=', Estado::getState('active'));
 		});
 
-		$query->join('core.canal_usuario', function($join) {
+		$query->join('core.canal_usuario', function($join) use($filters) {
 			$join->on('usuario_institucion.codigo_usuario_institucion', '=', 'canal_usuario.codigo_usuario_institucion')
-				->where('canal_usuario.codigo_canal', '=', Input::get('channel'));
+				->where('canal_usuario.codigo_canal', '=', $filters['channel']);
 		});
 
 		$query->join('core.persona','usuario.codigo_usuario','=','persona.codigo_usuario');
 		$query->leftjoin('core.ciudad', 'usuario.codigo_ciudad', '=', 'ciudad.codigo_ciudad');
 
-		if(Input::has('correo_electronico')){
-			$query->whereRaw("correo_electronico ilike '%".Input::get('correo_electronico')."%'");
+		if(isset($filters['correo_electronico']) && !empty($filters['correo_electronico'])){
+			$query->whereRaw("correo_electronico ilike '%".$filters['correo_electronico']."%'");
 		}
 
-		if(Input::has('nombre_usuario')){
-			$query->whereRaw("nombre_usuario ilike '%".Input::get('nombre_usuario')."%'");
+		if(isset($filters['nombre_usuario']) && !empty($filters['nombre_usuario'])){
+			$query->whereRaw("nombre_usuario ilike '%".$filters['nombre_usuario']."%'");
 		}
 
 		// Get total posts
 		$total_entries = $query->count();
 
-		$data = $query->skip(Input::get('offset'))->take(Input::get('limit'))->get();
+		$data = $query->skip($filters['offset'])->take($filters['limit'])->get();
 
 		$response = new \stdClass();
 		$response->total_entries = $data->count() > 0 ? $total_entries: 0;
@@ -61,6 +61,7 @@ class CanalUsuario extends Model
 	public static function getUserchannel($cahnnel, $user, $institution)
 	{
 		$query = CanalUsuario::query();
+		$query->select('codigo_canal', 'codigo_usuario', 'canal_usuario.codigo_estado', 'canal_usuario.codigo_usuario_institucion', 'codigo_rol');
 		$query->join('core.usuario_institucion', 'canal_usuario.codigo_usuario_institucion', '=', 'usuario_institucion.codigo_usuario_institucion');
 		$query->where('usuario_institucion.codigo_usuario_institucion', '=', $institution);
 		$query->where('usuario_institucion.codigo_usuario', '=', $user);
