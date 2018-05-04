@@ -3,13 +3,13 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use App\Http\Controllers\Controller;
 
 use DB, Log;
 
 use App\Models\Seguridad\PermisoModulo, App\Models\Seguridad\Rol, App\Models\Seguridad\Permiso, App\Models\Seguridad\PermisoRol;
 
-use App\Http\Requests;
-use App\Http\Controllers\Controller;
+use App\Models\Bita\LogActivity;
 
 class PermisoModuloController extends Controller
 {
@@ -23,6 +23,7 @@ class PermisoModuloController extends Controller
         if($request->ajax()){
 			return PermisoModulo::getPermissionsByRole($request->role, $request->type);
 		}
+        abort(404);
     }
 
     /**
@@ -57,7 +58,10 @@ class PermisoModuloController extends Controller
 						foreach($value['option_id'] as $permission){
 							list($permission_id, $module_id) = explode("_", $permission);
 							$role->attachPermission($permission_id, ['codigo_modulo' => $module_id]);
-						}
+						
+                            $activity = LogActivity::all()->last();
+                            dd($activity);
+                        }
 					}
 		        }
 
