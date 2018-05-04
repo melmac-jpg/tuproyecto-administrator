@@ -25,9 +25,9 @@ class FormularioController extends Controller
 			}
 
 			if($request->has('data')){
-				return response()->json( Formulario::getForms($request->all()) );
+				return response()->json( Formulario::getForms( $request->all() ) );
 			}
-            return Datatables::of( Formulario::getFormsAlls() )->make(true);
+            return Datatables::of( Formulario::getFormsAlls( $request->all() ) )->make(true);
         }
 
 		$states = Estado::getStates([], [Estado::getState('active'), Estado::getState('inactive')], $filter = null);

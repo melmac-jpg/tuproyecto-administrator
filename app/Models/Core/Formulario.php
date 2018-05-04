@@ -73,7 +73,7 @@ class Formulario extends Model
 		endswitch;
     }
 
-	public static function getFormsAlls()
+	public static function getFormsAlls(array $filters = [])
 	{
 		$query = Formulario::query();
 		$query->select('encuesta.codigo_encuesta', 'nombre_encuesta', 'descripcion_encuesta', 'encuesta_institucion.codigo_estado', 'codigo_version_encuesta');
@@ -82,12 +82,12 @@ class Formulario extends Model
 				->where('encuesta_institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
 		});
 
-		if(Input::has('nombre_encuesta')){
-			$query->whereRaw("nombre_encuesta ilike '%".trim(Input::get('nombre_encuesta'))."%'");
+		if(isset($filters['nombre_encuesta']) && !empty($filters['nombre_encuesta'])){
+			$query->whereRaw("nombre_encuesta ilike '%".trim($filters['nombre_encuesta'])."%'");
 		}
 
-		if(Input::has('codigo_estado')){
-			$query->where("encuesta_institucion.codigo_estado", Input::get('codigo_estado'));
+		if(isset($filters['codigo_estado']) && !empty($filters['codigo_estado'])){
+			$query->where("encuesta_institucion.codigo_estado", $filters['codigo_estado']);
 		}
 
 		$query->orderby('fecha_encuesta', 'desc');
