@@ -251,7 +251,6 @@ app || (app = {});
         * on filter export
         */
         onFilterExport: function (e) {
-
             e.preventDefault();
             data = window.Misc.formToJson(this.$formFilters);
             window.Misc.redirect( window.Misc.urlFull( Route.route( 'marketplace.transacciones.exportar', data) ) );

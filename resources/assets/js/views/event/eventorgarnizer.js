@@ -82,7 +82,7 @@ app || (app = {});
                 data['codigo_evento'] = this.model.get('codigo_evento');
 
             if(data.codigo_patrocinador){
-                this.collection.create(data, {reset: true, wait: true, success: function(model, resp, opts){
+                this.collection.create(data, {wait: true, success: function(model, resp, opts){
 
                     window.Misc.removeSpinner({
                         'wrap': this.$el,
@@ -117,9 +117,9 @@ app || (app = {});
                     if( resp.success !== undefined ){
                         if( resp.success ){
                             window.Misc.showAlertBox( _this.configAlert );
-
                             this.resetFields();
                         }else{
+                            this.collection.remove(model);
                             window.Misc.showAlertBox( _this.configAlert );
                         }
                     }

@@ -76,7 +76,7 @@ app || (app = {});
                         render: function ( data, type, full, row ) {
                             var ucFirst = full.nombre_categoria_canal.charAt(0).toUpperCase() + full.nombre_categoria_canal.slice(1)
 
-                            return '<a href="' + window.Misc.urlFull(Route.route('comunidad.categoria.edit', {categoria: full.codigo_categoria_canal}) ) + '" title="Ver categoría" style="color:#3FC1A5">'+ucFirst+'</a>';
+                            return '<a href="' + window.Misc.urlFull(Route.route('comunidad.categoria.edit', {categorium: full.codigo_categoria_canal}) ) + '" title="Ver categoría" style="color:#3FC1A5">'+ucFirst+'</a>';
                         }
                     },
                     {
@@ -84,7 +84,7 @@ app || (app = {});
                         width: '10%',
                         orderable: false,
                         render: function ( data, type, full, row ) {
-                            return '<a href="'+ window.Misc.urlFull(Route.route('comunidad.categoria.edit', {categoria: full.codigo_categoria_canal}) ) +'" title="Editar categoría" class="btn btn-default btn-xs primary"><i class="glyphicon glyphicon-pencil blue"></i></a>'+
+                            return '<a href="'+ window.Misc.urlFull(Route.route('comunidad.categoria.edit', {categorium: full.codigo_categoria_canal}) ) +'" title="Editar categoría" class="btn btn-default btn-xs primary"><i class="glyphicon glyphicon-pencil blue"></i></a>'+
                                 '<a title="Inactivar categoría" data-id="'+ full.codigo_categoria_canal +'" class="btn btn-default btn-xs success"><i class="glyphicon glyphicon-ok green"></i></a>';
                         }
                     }

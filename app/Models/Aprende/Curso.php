@@ -2,7 +2,7 @@
 
 namespace App\Models\Aprende;
 
-use DB, Auth, Input, Validator;
+use DB, Auth, Validator;
 
 use Illuminate\Database\Eloquent\Model, App\Models\Core\Estado, App\Models\Core\PrivacidadContenido;
 
@@ -60,9 +60,8 @@ class Curso extends Model
 		endswitch;
     }
 
-	public static function getCourses()
+	public static function getCourses(array $filters = [])
    	{
-   		$courses = [];
 		$query = Curso::query();
 		$query->select('curso.codigo_curso', 'nombre_curso', 'imagen_curso', 'descripcion_curso', 'url_curso', 'url_categoria_curso', 'url_tipo_curso', 'url_externa_curso', 'fecha_apertura_curso', 'fecha_cierre_curso', 'codigo_orientacion_curso', 'curso.tipo_curso', 'tipo_curso.nombre_tipo_curso', 'codigo_privacidad_contenido', 'curso.codigo_categoria_curso', 'categoria_curso.nombre_categoria_curso', 'curso_institucion.codigo_estado');
     	$query->join('aprende.categoria_curso', 'curso.codigo_categoria_curso', '=', 'categoria_curso.codigo_categoria_curso');
@@ -73,25 +72,25 @@ class Curso extends Model
       	});
 
 		// Filters
-		if(Input::has('nombre_curso')) {
- 			$query->whereRaw("curso.nombre_curso ilike '%".Input::get('nombre_curso')."%'");
+		if(isset($filters['nombre_curso']) && !empty($filters['nombre_curso'])) {
+ 			$query->whereRaw("curso.nombre_curso ilike '%".$filters['nombre_curso']."%'");
  		}
 
-		if(Input::has('tipo_curso')) {
- 			$query->where('curso.tipo_curso', Input::get('tipo_curso'));
+		if(isset($filters['tipo_curso']) && !empty($filters['tipo_curso'])) {
+ 			$query->where('curso.tipo_curso', $filters['tipo_curso']);
  		}
 
-		if(Input::has('codigo_categoria_curso')) {
- 			$query->where("categoria_curso.codigo_categoria_curso", Input::get('codigo_categoria_curso'));
+		if(isset($filters['codigo_categoria_curso']) && !empty($filters['codigo_categoria_curso'])) {
+ 			$query->where("categoria_curso.codigo_categoria_curso", $filters['codigo_categoria_curso']);
  		}
 
-		if(Input::has('codigo_estado')) {
- 			$query->where("curso_institucion.codigo_estado", Input::get('codigo_estado'));
+		if(isset($filters['codigo_estado']) && !empty($filters['codigo_estado'])) {
+ 			$query->where("curso_institucion.codigo_estado", $filters['codigo_estado']);
  		}
 
 		// Privacy
-		if(Input::has('codigo_privacidad_contenido')){
-			$query->where('curso.codigo_privacidad_contenido', Input::get('codigo_privacidad_contenido'));
+		if(isset($filters['codigo_privacidad_contenido']) && !empty($filters['codigo_privacidad_contenido'])){
+			$query->where('curso.codigo_privacidad_contenido', $filters['codigo_privacidad_contenido']);
 		}
 
  		// Order
@@ -102,7 +101,7 @@ class Curso extends Model
 		// Get total posts
 		$total_entries = $query->get()->count();
 
-		$data = $query->skip(Input::get('offset'))->take(Input::get('limit'))->get();
+		$data = $query->skip($filters['offset'])->take($filters['limit'])->get();
 
 		$response = new \stdClass();
 		$response->total_entries = $data->count() > 0 ? $total_entries: 0;
@@ -126,7 +125,7 @@ class Curso extends Model
    		return $query->first();
    	}
 
-	public static function getCoursesList()
+	public static function getCoursesList(array $filters = [])
 	{
 		$query = Curso::query();
 		$query->select('curso.codigo_curso as id', DB::raw('initcap(nombre_curso) as text'));
@@ -137,8 +136,8 @@ class Curso extends Model
       	});
 
 		// Filters
-		if(Input::has('q')) {
- 			$query->whereRaw("nombre_curso ilike '%".Input::get('q')."%'");
+		if(isset($filters['q']) && !empty($filters['q'])) {
+ 			$query->whereRaw("nombre_curso ilike '%".$filters['q']."%'");
  		}
 
 		// Order

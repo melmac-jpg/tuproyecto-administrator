@@ -35,7 +35,7 @@
 						<div class="row">
 							<div class="col-md-4 col-md-offset-4 col-sm-11 col-xs-9">
 								<label>Categoría</label>
-								<select name="codigo_categoria_canal" id="codigo_categoria_canal" class="form-control choice-select-autocomplete" data-ajax--url="{{ route('categoria.categories') }}" data-initial-value="{{ isset($channel) ? $channel->codigo_categoria_canal : '' }}" data-placeholder="Seleccione..." placeholder="Seleccione..." style="width: 100%">
+								<select name="codigo_categoria_canal" id="codigo_categoria_canal" class="form-control choice-select-autocomplete" data-ajax--url="{{ route('comunidad.categoria.categories') }}" data-initial-value="{{ isset($channel) ? $channel->codigo_categoria_canal : '' }}" data-placeholder="Seleccione..." placeholder="Seleccione..." style="width: 100%">
 								</select>
 							</div>
 							<div class="col-md-1 col-sm-1 col-xs-2">

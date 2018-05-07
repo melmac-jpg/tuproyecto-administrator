@@ -10,7 +10,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Support\Collection as Collection;
 
 use Excel, TuProyecto;
-use DB, Lang, App, Log, SendEmail, Response, Input;
+use DB, Lang, App, Log, SendEmail, Response;
 
 use App\Models\Core\Producto, App\Models\Core\CategoriaProducto, App\Models\Core\CategoriaPadreProducto, App\Models\Core\Estado;
 

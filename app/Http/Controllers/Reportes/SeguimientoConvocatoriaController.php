@@ -40,7 +40,7 @@ class SeguimientoConvocatoriaController extends Controller
      */
     public function store(Request $request)
     {
-    	if($request->has('convocatoria'))
+    	if($request->has('convocatoria') && !empty($request->convocatoria))
 		{
 	        \Artisan::queue('reports:monitoringprogram', [
     	        'user' => \Auth::user()->codigo_usuario,

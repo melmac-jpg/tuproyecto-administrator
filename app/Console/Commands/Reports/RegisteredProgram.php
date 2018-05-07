@@ -49,8 +49,8 @@ class RegisteredProgram extends Command
     {
         try {
             $header = $data = $matriz = [];
-    
-            // Valid arguments 
+
+            // Valid arguments
             $user = Usuario::find($this->argument('user'));
             if(!$user instanceof Usuario) {
                 throw new \Exception("Error recuperando usuario {$this->argument('user')}.");
@@ -204,7 +204,7 @@ class RegisteredProgram extends Command
                                 $record = RespuestaEncuesta::buildAnswers($arQuestions, $answers, $matriz, $cities, $sectors, $levels, $register->codigo_usuario_encuesta, $record);
 
                                 $data[] = $record;
-                            }   
+                            }
                         break;
                     }
                 break;
@@ -295,7 +295,7 @@ class RegisteredProgram extends Command
                             $header[] = 'Fecha registro';
                             $header[] = 'Proyecto';
                             $header[] = transtp('entities.project.industry', [], $institution->slug_institucion);
-                            
+
                             $result = RespuestaEncuesta::buildReportHeaders($arQuestions, $header, $matriz);
                             $header = $result->header;
                             $matriz = $result->matriz;
@@ -349,7 +349,7 @@ class RegisteredProgram extends Command
 
             // Get url
             $fileurl = \AWS::createClient('s3')->getObjectUrl(config('filesystems.disks.s3.bucket'), $filepath);
-            
+
             // Send mail
             $data = [];
             $data['_template'] = 'emails.report';

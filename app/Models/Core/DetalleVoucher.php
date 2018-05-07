@@ -2,7 +2,7 @@
 
 namespace App\Models\Core;
 
-use DB, Input, Datatables;
+use DB, Datatables;
 use Illuminate\Database\Eloquent\Model;
 
 class DetalleVoucher extends Model
@@ -19,7 +19,7 @@ class DetalleVoucher extends Model
    	public $timestamps = false;
 
 	// get vouchers details institution
-	public static function getVoucherDetailInstitution($voucher = null){
+	public static function getVoucherDetailInstitution(array $filters = []){
 		$query = DetalleVoucher::query();
 		$query->select('detalle_voucher.codigo_detalle_voucher', 'valor_detalle_voucher', 'saldo_detalle_voucher', DB::raw("(usuario.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '')) as nombre_usuario"), 'usuario.correo_electronico', DB::raw("(enterprise.nombre_usuario || ' ' || COALESCE(business.primer_apellido_persona, '') || ' ' || COALESCE(business.segundo_apellido_persona, '')) as nombre_emprendimiento"), 'estado.nombre_estado as estado');
 
@@ -44,16 +44,16 @@ class DetalleVoucher extends Model
 
 		$query->join('core.estado', 'detalle_voucher.codigo_estado', '=', 'estado.codigo_estado');
 
-		if(Input::has('correo_electronico')){
-            $query->whereRaw("trim(lower(usuario.correo_electronico)) = trim(lower('".Input::get('correo_electronico')."'))");
+		if(isset($filters['correo_electronico']) && !empty($filters['correo_electronico'])){
+            $query->whereRaw("trim(lower(usuario.correo_electronico)) = trim(lower('".$filters['correo_electronico']."'))");
         }
 
-       	if(Input::has('emprendimiento')) {
-			$query->whereRaw("enterprise.nombre_usuario ilike '%".trim(Input::get('emprendimiento'))."%'");
+       	if(isset($filters['emprendimiento']) && !empty($filters['emprendimiento'])) {
+			$query->whereRaw("enterprise.nombre_usuario ilike '%".trim($filters['emprendimiento'])."%'");
  		}
 
-		if(!empty($voucher)){
-			$query->where('detalle_voucher.codigo_detalle_voucher', '=', $voucher);
+		if(isset($filters['voucher']) && !empty($filters['voucher'])){
+			$query->where('detalle_voucher.codigo_detalle_voucher', '=', $filters['voucher']);
 			return $query->first();
 		}
 

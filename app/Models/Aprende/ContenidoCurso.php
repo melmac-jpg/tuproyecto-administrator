@@ -2,8 +2,6 @@
 
 namespace App\Models\Aprende;
 
-use Input;
-
 use Illuminate\Database\Eloquent\Model;
 
 use App\Models\Core\Estado;
@@ -31,19 +29,27 @@ class ContenidoCurso extends Model
 		endswitch;
     }
 
-	public static function getOrderMax() {
+	public static function getOrderMax(array $filters = []) {
 		$query = ContenidoCurso::query();
-		$query->where('codigo_tema_curso', Input::get('codigo_tema_curso'));
+
+		if(isset($filters['codigo_tema_curso']) && !empty($filters['codigo_tema_curso'])){
+			$query->where('codigo_tema_curso', '=', $filters['codigo_tema_curso']);
+		}
+
 		$query->where('codigo_estado', Estado::getState('active'));
 		return $query->max('orden_contenido_curso');
 	}
 
-	public static function getCourseContents() {
+	public static function getCourseContents(array $filters = []) {
 		$query = ContenidoCurso::query();
 		$query->select('contenido_curso.*', 'adjunto.codigo_adjunto', 'adjunto.direccion_adjunto', 'adjunto.codigo_privacidad_contenido', 'adjunto.codigo_tipo_adjunto');
 		$query->leftjoin('aprende.adjunto_tema', 'contenido_curso.codigo_contenido_curso', '=', 'adjunto_tema.codigo_contenido_curso');
 		$query->leftjoin('core.adjunto', 'adjunto_tema.codigo_adjunto', '=', 'adjunto.codigo_adjunto');
-		$query->where('contenido_curso.codigo_tema_curso', Input::get('themeCourse'));
+
+		if(isset($filters['themeCourse']) && !empty($filters['themeCourse'])){
+			$query->where('contenido_curso.codigo_tema_curso', $filters['themeCourse']);
+		}
+
 		$query->orderby('contenido_curso.orden_contenido_curso', 'asc');
 		return $query->get();
 	}

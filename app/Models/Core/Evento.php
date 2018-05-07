@@ -4,7 +4,7 @@ namespace App\Models\Core;
 
 use App\Models\BaseModel;
 
-use Input, DB, Validator;
+use DB, Validator;
 
 use App\Models\Core\ClaseTipoEvento;
 
@@ -53,7 +53,7 @@ class Evento extends BaseModel
 		return false;
 	}
 
-	public static function getEvents()
+	public static function getEvents(array $filters = [])
 	{
 		$query = Evento::query();
 		$query->join('core.evento_institucion', function ($join){
@@ -66,12 +66,12 @@ class Evento extends BaseModel
 				->where('tipo_evento_calendario.codigo_clase_tipo_evento', '=', ClaseTipoEvento::getClass('platform'));
 		});
 
-		if(Input::has('nombre_evento')){
-			$query->whereRaw("nombre_evento  ilike '%".Input::get("nombre_evento")."%'");
+		if(isset($filters['nombre_evento']) && !empty($filters['nombre_evento'])){
+			$query->whereRaw("nombre_evento  ilike '%".$filters['nombre_evento']."%'");
 		}
 
-		if(Input::has('codigo_estado')){
-			$query->where('evento_institucion.codigo_estado', Input::get('codigo_estado'));
+		if(isset($filters['codigo_estado']) && !empty($filters['codigo_estado'])){
+			$query->where('evento_institucion.codigo_estado', $filters['codigo_estado']);
 		}
 
 		$query->orderBy('fecha_evento', 'desc');
@@ -95,7 +95,7 @@ class Evento extends BaseModel
 		return $query->first();
 	}
 
-	public static function getEventsList()
+	public static function getEventsList(array $filters = [])
 	{
 		$query = Evento::query();
 		$query->select('evento.codigo_evento as id', DB::raw('initcap(nombre_evento) as text'));
@@ -105,8 +105,8 @@ class Evento extends BaseModel
 		});
 
 		// Filters
-		if(Input::has('q')) {
- 			$query->whereRaw("nombre_evento ilike '%".Input::get('q')."%'");
+		if(isset($filters['q']) && !empty($filters['q'])) {
+ 			$query->whereRaw("nombre_evento ilike '%".$filters['q']."%'");
  		}
 
 		// Order

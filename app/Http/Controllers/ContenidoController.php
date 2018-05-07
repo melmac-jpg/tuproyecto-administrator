@@ -34,11 +34,11 @@ class ContenidoController extends Controller
         if($request->ajax()) {
             switch ($request->data) {
                 case 'list':
-					return response()->json(Contenido::getArticlesList());
+					return response()->json(Contenido::getArticlesList( $request->all() ));
                     break;
 
                 default:
-                    return response()->json(Contenido::getArticles());
+                    return response()->json(Contenido::getArticles( $request->all() ));
             }
         }
 
@@ -185,7 +185,7 @@ class ContenidoController extends Controller
 
 				$codigo_estado = $institutionContent->codigo_estado;
 
-				if($request->has('change_state')){
+				if($request->has('change_state') && !empty($request->change_state)){
 					switch($request->get('action')){
 						case 'aprobar':
 							$codigo_estado = Estado::getState('active');
@@ -242,7 +242,7 @@ class ContenidoController extends Controller
 	public function search(Request $request)
 	{
 		if($request->ajax()){
-			return response()->json(Contenido::getArticlesList());
+			return response()->json(Contenido::getArticlesList( $request->all() ));
 		}
 		abort(403);
 	}

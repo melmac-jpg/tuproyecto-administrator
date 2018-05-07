@@ -27,12 +27,12 @@ class VinculoCanal extends Model
 		}
 	}
 
-	public static function getChannelLink()
+	public static function getChannelLink(array $filters = [])
 	{
 		$query = VinculoCanal::query();
 		$query->join('core.tabla_vinculo_canal', 'vinculo_canal.codigo_tabla_vinculo_canal', '=', 'tabla_vinculo_canal.codigo_tabla_vinculo_canal');
 
-		switch (Input::get('resource')) {
+		switch ($filters['resource']) {
 			case VinculoCanal::getTableLinkChannel('professions'):
 				$query->join('core.profesion_persona', function($join){
 					$join->on('vinculo_canal.codigo_recurso', '=', 'profesion_persona.codigo_profesion_persona')
@@ -40,17 +40,17 @@ class VinculoCanal extends Model
 				});
 
 				if(Input::has('nombnre_profesion_persona')){
-					$query->whereRaw("nombnre_profesion_persona ilike '%".Input::get('nombnre_profesion_persona')."%'");
+					$query->whereRaw("nombnre_profesion_persona ilike '%".$filters['nombnre_profesion_persona']."%'");
 				}
 		}
 
-		$query->where('vinculo_canal.codigo_canal', '=', Input::get('channel'));
+		$query->where('vinculo_canal.codigo_canal', '=', $filters['channel']);
 		$query->where('vinculo_canal.codigo_institucion', '=', session('institution')->codigo_institucion);
 		$query->where('vinculo_canal.codigo_estado', '=', Estado::getState('active'));
 		$query->orderBy('vinculo_canal.codigo_recurso', 'asc');
 
 		$total_entries = $query->get()->count();
-		$items = $query->skip(Input::get('offset'))->take(Input::get('limit'))->get();
+		$items = $query->skip($filters['offset'])->take($filters['limit'])->get();
 
 		$response = new \stdClass();
 		$response->total_entries = $total_entries;

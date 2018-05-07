@@ -34,10 +34,10 @@ class EventoController extends Controller
         if($request->ajax()){
 			switch ($request->data) {
 				case 'list':
-					return response()->json(Evento::getEventsList());
+					return response()->json(Evento::getEventsList( $request->all() ));
 					break;
 				default:
-					return Datatables::of( Evento::getEvents() )->make(true);
+					return Datatables::of( Evento::getEvents( $request->all() ) )->make(true);
 			}
 		}
 
@@ -209,7 +209,7 @@ class EventoController extends Controller
 	public function search(Request $request)
 	{
 		if($request->ajax()){
-			return response()->json(Evento::getEventsList());
+			return response()->json(Evento::getEventsList( $request->all() ));
 		}
 		abort(403);
 	}
