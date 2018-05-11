@@ -1,5 +1,4 @@
 <?php
-
 /**
  * Get the path to a versioned Elixir file.
  *

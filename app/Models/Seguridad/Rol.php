@@ -7,12 +7,17 @@ use Input, Cache, Validator, DB;
 use App\Models\Core\Estado;
 
 use Zizaco\Entrust\EntrustRole;
+use Spatie\Activitylog\Traits\LogsActivity;
 
 class Rol extends EntrustRole
 {
+    use LogsActivity;
+
 	public $timestamps = false;
 
 	public static $admin = 2;
+
+    protected static $logAttributes = ['title', 'description'];
 
 	/**
 	* Valid create content.

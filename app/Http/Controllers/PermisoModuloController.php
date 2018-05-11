@@ -59,8 +59,9 @@ class PermisoModuloController extends Controller
 							list($permission_id, $module_id) = explode("_", $permission);
 							$role->attachPermission($permission_id, ['codigo_modulo' => $module_id]);
 						
-                            $activity = LogActivity::all()->last();
-                            dd($activity);
+                            // $activity = LogActivity::all()->last();
+                            // dd($activity);
+                            // activity()->log('Look mum, I logged something');
                         }
 					}
 		        }

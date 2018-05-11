@@ -20,6 +20,4 @@ class PermisoRol extends Model
 	protected $primaryKey = 'codigo_permiso_rol';
 
 	public $timestamps = false;
-
-    public $logFillable = true;
 }
