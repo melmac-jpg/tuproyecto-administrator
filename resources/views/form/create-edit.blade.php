@@ -241,64 +241,69 @@
 
 	{{-- Template section edit questions form --}}
 	<script type="text/template" id="form-questions-edit-tpl">
-		{!! Form::open(array('route' => null, 'id' => 'form-questions', 'class' =>'form-horizontal', 'data-parsley-validate'=>'')) !!}
-		<div class="well">
+		<!-- <div class="well"> -->
 			<div class="row">
 				<div class="col-md-10 col-md-offset-1 col-sm-10 col-sm-offset-1 col-xs-12">
-					<div id="content-questions">
+					<div id="content-pages">
 						{{-- Render id="add-item-page-tpl" --}}
 					</div>
 				</div>
 			</div>
-		</div>
-		{!! Form::close() !!}
+		<!-- </div> -->
 	</script>
 
 	{{-- Template item page --}}
-	<script type="text/template" id="add-item-buttons-tpl">
-		<div class="add-page-container text-center">
-			<div class="add-group-container">
-				<div class="btn-group">
-	                <a class="text-button add-page"><i class="fa fa-file-text"></i> Agregar página</a>
-	                <!-- <a class="add-group" ><i class="fa fa-file-text-o"></i> Agregar grupo</a> -->
-	                <a class="text-button add-question"><i class="fa fa-question-circle"></i> Agregar pregunta</a>
-	                <!-- <a class="btn btn-primary add-subquestion" ><i class="fa fa-question"></i> Agregar subpregunta</a> -->
-	          	</div>
-			</div>
-		</div>
+	<script type="text/template" id="content-pages-tpl">
+		<div class="add-page-question-container text-center">
+			{{-- Render template id="container-btn-pages-tpl" --}}
+      	</div>
 		<br>
-		<div class="add-item-page">
-			{{-- Render template id="add-item-page-tpl" --}}
+		<div class="container-pages">
+			{{-- Render template id="container-pages-tpl" --}}
 		</div>
 	</script>
 
-	<script type="text/template" id="add-item-page-tpl">
-		<section id="page-<%- page %>" class="page">
-			<header><h3><strong>Página <%- page %></strong></h3></header>
-			<div class="tile-stats add-item-group">
+	<script type="text/template" id="container-pages-tpl">
+		<div class="x_panel tile-stats ">
+			<div class="x_title">
+                <h2><strong>Página <%- page %></strong></h2>
+                <ul class="nav navbar-right panel_toolbox tp_panel-btnbox">
+                  	<li><a class="move-page" title="Mover"><i class="fa fa-arrows"></i> </a>
+                  	</li>
+                  	<li><a class="remove-page" data-value="<%- page %>" title="Eliminar"><i class="fa fa-close"></i> </a>
+                  	</li>
+                </ul>
+                <div class="clearfix"></div>
+          	</div>
+			<div class="add-item-group">
 				<div class="container-group">
-					{{-- Render id="add-item-group-tpl" --}}
+					{{-- Render id="container-group-tpl" --}}
 				</div>
 				<div class="add-actions-container text-center">
 					{{-- Render id="actions-question-tpl" --}}
 				</div>
 			</div>
-		</section>
-		<br>
-		<div class="add-page-container text-center">
-			<div class="add-group-container">
-				<div class="btn-group">
-	                <a class="text-button add-page"><i class="fa fa-file-text"></i> Agregar página</a>
-	                <a class="text-button add-question"><i class="fa fa-question-circle"></i> Agregar pregunta</a>
-	          	</div>
-			</div>
 		</div>
+		<div class="add-page-question-container text-center">
+			{{-- Render template id="container-btn-pages-tpl" --}}
+      	</div>
 	</script>
 
 	{{-- Template item group --}}
-	<script type="text/template" id="add-item-group-tpl">
-		<div class="tile-stats add-item-question">
-			<header><h2><strong><%= nombre_grupo_pregunta_encuesta %></strong></h2></header>
+	<script type="text/template" id="container-group-tpl">
+		<div class="x_panel tile-stats add-item-question">
+			<div class="x_title">
+                <h2><strong><%= nombre_grupo_pregunta_encuesta %></strong></h2>
+                <ul class="nav navbar-right panel_toolbox tp_panel-btnbox">
+                  	<li><a class="edit-group" title="Editar"><i class="fa fa-pencil"></i> </a>
+                  	</li>
+					<li><a class="move-group" title="Mover"><i class="fa fa-arrows"></i> </a>
+                  	</li>
+                  	<li><a class="remove-group" data-value="<%- codigo_grupo_pregunta_encuesta %>" title="Eliminar"><i class="fa fa-close"></i> </a>
+                  	</li>
+                </ul>
+                <div class="clearfix"></div>
+          	</div>
 			<div class="container-question">
 				{{-- Render id="add-item-question-tpl" --}}
 			</div>
@@ -309,32 +314,37 @@
 	</script>
 
 	{{-- Template item question --}}
-	<script type="text/template" id="add-item-question-tpl">
+	{{-- <script type="text/template" id="add-item-question-tpl">
 		<section id="question-" class="">
 			<div class="tile-stats">
 				<header><h2><strong></strong></h2></header>
 				<div class="container-question-type">
 					{{-- Render id="item-question-tpl" --}}
-				</div>
+				{{-- </div> --}}
 				<!-- <div class="actions-question-container text-center"> -->
 					{{-- Render id="actions-question-tpl" --}}
 				<!-- </div> -->
-			</div>
-		</section>
-	</script>
+			{{-- </div> --}}
+		{{-- </section> --}}
+	{{-- </script>  --}}
 
-	{{-- Template buttons --}}
-	<script type="text/template" id="actions-question-tpl">
-		<div class="buttons-for-question">
-			<div class="btn-group">
-				<a id="add-group-q" class="text-button add-group"><i class="fa fa-copy"></i> Agregar grupo</a>
-				<a id="add-question-q" class="text-button add-question"><i class="fa fa-question-circle"></i> Agregar pregunta</a>
-				<a id="add-subquestion-q" class="text-button add-subquestion"><i class="fa fa-question"></i> Agregar subpregunta</a>
-			</div>
+	{{-- Template buttons for pages an questions --}}
+	<script type="text/template" id="container-btn-pages-tpl">
+		<div class="btn-group">
+			<a class="text-button add-page"><i class="fa fa-file-text"></i> Agregar página</a>
+			<a class="text-button add-question"><i class="fa fa-question-circle"></i> Agregar pregunta</a>
 		</div>
 	</script>
 
-	{{-- Template buttons question --}}
+	{{-- Template buttons for goups question and subquestion--}}
+	<script type="text/template" id="actions-question-tpl">
+		<div class="btn-group buttons-for-question">
+			<a id="add-group-q" class="text-button add-group"><i class="fa fa-copy"></i> Agregar grupo</a>
+			<a id="add-question-q" class="text-button add-question"><i class="fa fa-question-circle"></i> Agregar pregunta</a>
+		</div>
+	</script>
+
+	{{-- Template buttons for question and subquestion --}}
 	<script type="text/template" id="actions-sub-question-tpl">
 		<div class="buttons-for-sub-question">
 			<div class="btn-group">
@@ -351,7 +361,7 @@
 				<label>Nombre</span></label>
 				<section id="name-question">
 					{{-- Render component pulse-editor --}}
-					<input type="hidden" name="texto_pregunta_encuesta" >
+					<input type="hidden" name="texto_pregunta_encuesta">
 				</section>
 			</div>
 		</div>
@@ -360,7 +370,7 @@
 				<label>Texto ayuda</span></label>
 				<section id="name-question-help">
 					{{-- Render component pulse-editor --}}
-					<input type="hidden" name="texto_opcional_pregunta"required="false">
+					<input type="hidden" name="texto_opcional_pregunta">
 				</section>
 			</div>
 		</div>

@@ -19,7 +19,8 @@ app || (app = {});
         events: {
             'mouseenter .question-block-left': 'onRenderButtons',
             'mouseleave .question-block-left': 'onRemoveButtons',
-            'click .edit-question': 'onModalQuestion'
+            'click .add-question': 'onModalQuestion',
+            'click .edit-question': 'onModalQuestionEdit'
         },
         parameters: {
             data: {},
@@ -37,7 +38,7 @@ app || (app = {});
             }
 
             // Events Listener
-			this.listenTo( this.model, "change:codigo_pregunta_encuesta", this.render );
+			this.listenTo( this.model, "change", this.render );
         },
 
         /*
@@ -67,19 +68,15 @@ app || (app = {});
             this.$('.buttons-for-sub-question').hide();
         },
 
-        // Render modal for question
-        onModalQuestion: function (e) {
-            e.preventDefault();
-            e.stopPropagation();
+        onViewModal: function (model) {
 
             this.optionList = new app.OptionsQuestionList();
 
             this.modalQuestionForm = new app.QuestionFormWindow({
-                model: this.model,
-                collection: this.optionList,
+                model: model,
+                collection: this.collection,
                 parameters: {
-                    template: _.template( ($('#form-options-question-tpl').html() || '') ),
-                    data: _.extend({}, _.omit(this.parameters.data, 'questions'))
+                    data: _.extend({}, _.omit(this.parameters.data, 'questions'), {options: this.optionList})
                 }
             });
             this.modalQuestionForm.render();
@@ -87,6 +84,23 @@ app || (app = {});
             if(this.model.id){
                 this.optionList.fetch( {data: {pregunta: this.model.get('codigo_pregunta_encuesta')}, reset: true} );
             }
+        },
+
+        onModalQuestion: function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+
+            this.questionFormModel = new app.FormQuestionModel();
+
+            this.onViewModal(this.questionFormModel);
+        },
+
+        // Render modal for question
+        onModalQuestionEdit: function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+
+            this.onViewModal(this.model);
         }
     });
 
