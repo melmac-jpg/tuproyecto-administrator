@@ -11,13 +11,11 @@ app || (app = {});
 
     app.FormGroupView = Backbone.View.extend({
         el: '.container-group',
-        // tagName: 'section',
-        // templateGroup: _.template( ( $('#add-item-group-tpl').html()  || '' ) ),
         templateActions: _.template( ( $('#actions-question-tpl').html()  || '' ) ),
         events: {
             // 'mouseenter .actions-question-container': 'onRenderButtons',
             // 'mouseleave .actions-question-container': 'onRemoveButtons',
-            'click .add-group': 'onAddGroup'
+            // 'click .add-group': 'onAddGroup'
         },
         parameters: {
             data: {},
@@ -55,6 +53,7 @@ app || (app = {});
             this.listenTo( this.collection, 'reset', this.addGroups );
             this.listenTo( this.collection, 'request', this.loadSpinner );
 			this.listenTo( this.collection, 'sync', this.responseServer);
+            this.listenTo( this.collection, 'remove', this.onRemoved );
 
             // Events listener custom
             this.on( 'beforeRender', this.beforeRender );
@@ -62,12 +61,7 @@ app || (app = {});
         },
 
         render: function () {
-            // var attributes = this.model.toJSON();
-            // console.log('attributes: ', attributes);
-			// this.$el.html();
-
-            // return this;
-            // this.onRenderGroups();
+            //
         },
 
         /**
@@ -101,14 +95,25 @@ app || (app = {});
 
         // Add one group
         addGroup: function (groupModel) {
-            var view = new app.FormGroupItemView({
-                id: "group-"+ groupModel.get('codigo_grupo_pregunta_encuesta'),
-                model: groupModel,
-                parameters: {
-                    data: _.extend({}, this.parameters.data)
+            if($('#group-'+groupModel.get('codigo_grupo_pregunta_encuesta')).length == 0){
+                var collectionQuestions = _.where(this.parameters.data['questions'], {
+                    codigo_grupo_pregunta_encuesta: groupModel.get('codigo_grupo_pregunta_encuesta')
+                });
+
+                var view = new app.FormGroupItemView({
+                    id: "group-"+ groupModel.get('codigo_grupo_pregunta_encuesta'),
+                    model: groupModel,
+                    collection: this.collection,
+                    parameters: {
+                        data: _.extend({}, this.parameters.data, {questions: collectionQuestions})
+                    }
+                });
+                this.$el.append( view.render().el );
+
+                if( this.$el.parents('#page-'+groupModel.get('pagina_grupo_pregunta')).length == 0 ){
+                    this.$('#group-'+groupModel.get('codigo_grupo_pregunta_encuesta')).after('<div class="add-page-question-container text-center">'+ this.templateActions() +'</div>');
                 }
-            });
-            this.$el.append( view.render().el );
+            }
         },
 
         // Add collection group
@@ -161,47 +166,9 @@ app || (app = {});
             });
         },
 
-        // Open modal view
-        onAddGroup: function (e) {
-            e.preventDefault();
-            e.stopPropagation();
-
-            // Init model
-            this.formQuestionGroupModel = new app.FormQuestionGroupModel();
-
-            this.listenToOnce( this.formQuestionGroupModel, 'change:pagina_grupo_pregunta', function (model) {
-                this.collection.add(model);
-            });
-
-            this.modalFormGroup = new app.FormWindow({
-                model: this.formQuestionGroupModel,
-                parameters: {
-                    template: _.template( ($('#form-modal-group-tpl').html() || '') ),
-                    data: _.extend({}, this.parameters.data, { pagina_grupo_pregunta: this.model.get('pagina_grupo_pregunta')}),
-                    title: 'Agregar grupo'
-                }
-            });
-
-            this.modalFormGroup.render();
-
-            // render editor
-            ReactDOM.render(React.createElement(SimpleEditor, {
-                content: this.formQuestionGroupModel,
-                formCreate: this.$formModal,
-                nameField: "nombre_grupo_pregunta_encuesta",
-                minHeight: 50,
-                column: "col-md-12",
-                previewHide: true
-            }, null), document.getElementById('title-question-group'));
-
-            // render editor
-            ReactDOM.render(React.createElement(SimpleEditor, {
-                content: this.formQuestionGroupModel,
-                formCreate: this.$formModal,
-                nameField: "desc_grupo_pregunta_encuesta",
-                column: "col-md-12",
-                previewHide: true
-            }, null), document.getElementById('description-question-group'));
+        // Execute only removed model
+        onRemoved: function () {
+            this.responseServer();
         }
     });
 

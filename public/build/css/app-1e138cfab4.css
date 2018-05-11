@@ -13853,7 +13853,7 @@ ul > li {
   .tile-stats p {
     margin-left: 20px; }
 
-.add-page-container {
+.add-page-question-container, .add-group-question-container {
   margin-top: 38px;
   margin-bottom: 18px;
   display: block;
@@ -13867,18 +13867,20 @@ ul > li {
   .add-item-group .container-group {
     min-height: 150px; }
 
-.add-item-question {
+.add-item-question, #content-questions {
   height: auto;
-  background: #b6b5c2 !important; }
-  .add-item-question .container-question {
+  background: #e3e3e7 !important; }
+  .add-item-question .container-question, #content-questions .container-question {
     min-height: 75px; }
-    .add-item-question .container-question .question-block-left {
-      border-right: 2px solid #E4E4E4; }
-      .add-item-question .container-question .question-block-left .tp_input-type {
-        margin-left: 20px; }
-    .add-item-question .container-question .question-block-right {
-      margin-top: 25px;
-      margin-right: 40px; }
+
+.question-block-left {
+  border-right: 2px solid #E4E4E4; }
+  .question-block-left .tp_input-type {
+    margin-left: 20px; }
+
+.question-block-right {
+  margin-top: 25px;
+  margin-right: 40px; }
 
 .add-actions-container, .actions-question-container, .actions-question {
   border: dashed #cfcfcf 1px;
@@ -13895,5 +13897,13 @@ ul > li {
   .text-button:hover {
     color: #337ab7;
     text-decoration: underline; }
+
+.tp_panel-btnbox li a {
+  color: #5A738E;
+  text-decoration: none; }
+
+.tp_panel-btnbox li a:hover {
+  color: #445567;
+  background: none; }
 
 /*# sourceMappingURL=app.css.map */

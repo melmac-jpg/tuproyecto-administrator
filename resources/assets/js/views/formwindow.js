@@ -11,6 +11,7 @@ app || (app = {});
 
     app.FormWindow = Backbone.View.extend({
         el: '#modal-form',
+        template: _.template( ($('#form-modal-group-tpl').html() || '') ),
         events: {
             'submit #form-modal-all': 'onSubmit',
             'click .cancel-action': 'onModalDestroy'
@@ -49,8 +50,30 @@ app || (app = {});
         */
         render: function() {
             this.$el.find('.modal-title').html(this.parameters.title);
-            this.$el.find('.content-modal').html(this.parameters.template);
+            this.$el.find('.content-modal').html(this.template(this.model.toJSON()));
             this.$el.modal("show").removeAttr('tabindex');
+
+            // render editor
+            ReactDOM.render(React.createElement(SimpleEditor, {
+                content: this.model,
+                formCreate: this.$formModal,
+                nameField: "nombre_grupo_pregunta_encuesta",
+                minHeight: 50,
+                value: this.model.get('nombre_grupo_pregunta_encuesta'),
+                column: "col-md-12",
+                previewHide: true
+            }, null), document.getElementById('title-question-group'));
+
+            // render editor
+            ReactDOM.render(React.createElement(SimpleEditor, {
+                content: this.model,
+                formCreate: this.$formModal,
+                nameField: "desc_grupo_pregunta_encuesta",
+                value: this.model.get('desc_grupo_pregunta_encuesta'),
+                column: "col-md-12",
+                previewHide: true,
+                requiredField: true
+            }, null), document.getElementById('description-question-group'));
 
             return this;
         },
@@ -71,56 +94,106 @@ app || (app = {});
         onSubmit: function (e) {
             e.preventDefault();
 
+            window.Misc.setSpinner( this.$el );
+
             var _this = this,
                 data = window.Misc.formToJson( this.$formModal );
 
             _.extend(data, this.parameters.data);
 
-            this.model.save(data, {wait: true,
-                success: function (model, resp) {
-                    // complete proccess
-                    window.Misc.removeSpinner({
-                        'wrap': _this.$el,
-                        'direct': false
-                    });
-
-                    _this.$el.modal().off();
-                    _this.$el.modal('hide');
-
-                    // response success or error
-                    var type = resp.success ? 'success' : 'alert',
-                        text = resp.success ?
-                            (resp.message !== undefined ? resp.message : '...')
-                            : resp.errors;
-
-                    if( _.isObject( resp.errors ) ){
-
-                        var listError = '<ul>';
-
-                        $.each(resp.errors, function(field, item) {
-                             listError += '<li>'+ item[0] +'</li>';
+            if(this.model.id){
+                this.model.save(data, {wait: true,
+                    success: function (model, resp) {
+                        // complete proccess
+                        window.Misc.removeSpinner({
+                            'wrap': _this.$el,
+                            'direct': false
                         });
-                        listError += '</ul>';
 
-                        text = listError;
-                    }
+                        _this.$el.modal().off();
+                        _this.$el.modal('hide');
 
-                    var config = {
-                        'text': text,
-                        'type': type
-                    }
-                    confCrop =  $.extend({}, _this.configAlert, config);
+                        // response success or error
+                        var type = resp.success ? 'success' : 'alert',
+                            text = resp.success ?
+                                (resp.message !== undefined ? resp.message : '...')
+                                : resp.errors;
 
-                    //complete proccess
-                    if( resp.success !== undefined ){
-                        if( resp.success ){
-                            window.Misc.showAlertBox( confCrop );
-                        }else{
-                            window.Misc.showAlertBox( confCrop );
+                        if( _.isObject( resp.errors ) ){
+
+                            var listError = '<ul>';
+
+                            $.each(resp.errors, function(field, item) {
+                                 listError += '<li>'+ item[0] +'</li>';
+                            });
+                            listError += '</ul>';
+
+                            text = listError;
+                        }
+
+                        var config = {
+                            'text': text,
+                            'type': type
+                        }
+                        confCrop =  $.extend({}, _this.configAlert, config);
+
+                        //complete proccess
+                        if( resp.success !== undefined ){
+                            if( resp.success ){
+                                window.Misc.showAlertBox( confCrop );
+                            }else{
+                                window.Misc.showAlertBox( confCrop );
+                            }
                         }
                     }
-                }
-            });
+                });
+            }else{
+                this.collection.create(data, {wait: true, reset: true,
+                    success: function (model, resp) {
+                        // complete proccess
+                        window.Misc.removeSpinner({
+                            'wrap': _this.$el,
+                            'direct': false
+                        });
+
+                        _this.$el.modal().off();
+                        _this.$el.modal('hide');
+
+                        // response success or error
+                        var type = resp.success ? 'success' : 'alert',
+                        text = resp.success ?
+                        (resp.message !== undefined ? resp.message : '...')
+                        : resp.errors;
+
+                        if( _.isObject( resp.errors ) ){
+
+                            var listError = '<ul>';
+
+                            $.each(resp.errors, function(field, item) {
+                                listError += '<li>'+ item[0] +'</li>';
+                            });
+                            listError += '</ul>';
+
+                            text = listError;
+                        }
+
+                        var config = {
+                            'text': text,
+                            'type': type
+                        }
+                        confCrop =  $.extend({}, _this.configAlert, config);
+
+                        //complete proccess
+                        if( resp.success !== undefined ){
+                            if( resp.success ){
+                                window.Misc.showAlertBox( confCrop );
+                            }else{
+                                window.Misc.showAlertBox( confCrop );
+                            }
+                        }
+                    }
+                });
+            }
         },
 
         onModalDestroy: function (e){

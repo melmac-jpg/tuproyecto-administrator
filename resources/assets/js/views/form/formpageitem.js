@@ -10,9 +10,12 @@ app || (app = {});
 (function ($, window, document, undefined) {
 
     app.FormPageItemView = Backbone.View.extend({
-        template: _.template( ($('#add-item-page-tpl').html() || '') ),
+        tagName: 'section',
+        template: _.template( ($('#container-pages-tpl').html() || '') ),
         templateActions: _.template( ($('#actions-question-tpl').html() || '') ),
+        templateBtnContentPages: _.template( ( $('#container-btn-pages-tpl').html()  || '' ) ),
         events: {
+            'click .remove-page': 'onRemovePage',
             'click .add-group': 'onAddGroup'
         },
         parameters: {
@@ -32,6 +35,14 @@ app || (app = {});
             // Init collection
             this.formQuestionGroup = new app.FormQuestionGroupsList();
 
+            // Init Attributes
+            this.configAlert = {
+                'wrapper': '#main-wrap',
+                'closeTime': 6000,
+                'speedOpen': 500,
+                'speedClose': 500
+            };
+
 			// Events Listener
 			this.listenTo( this.model, 'change', this.render );
         },
@@ -42,6 +53,7 @@ app || (app = {});
 
 			this.$el.html( this.template(attributes) );
             this.$('.add-actions-container').html( this.templateActions() );
+            this.$('.add-page-question-container').html( this.templateBtnContentPages() );
 
             // reference to elements
             this.$wrapperGroups = this.$('.container-group');
@@ -57,11 +69,10 @@ app || (app = {});
                 model: this.model,
                 collection: this.formQuestionGroup,
                 parameters: {
-                    data: _.extend({}, this.parameters.data)
+                    data: this.parameters.data
                 }
 			});
             view.render();
-
             this.formQuestionGroup.reset(this.model.get('agrupaciones'));
         },
 
@@ -84,6 +95,27 @@ app || (app = {});
             });
         },
 
+        // Remove page
+        onRemovePage: function (e) {
+            e.preventDefault();
+
+            var page = $(e.currentTarget).attr('data-value'),
+                groups = _.pluck(this.model.get('agrupaciones'), 'pagina_grupo_pregunta');
+
+            if( groups.length == 0 && !_.contains( groups, page ) ){
+                this.$el.remove();
+                this.collection.remove(this.model, {silent: true});
+            }else{
+                var config = {
+                    'text': 'No se puede eliminar la página porque contiene uno o más grupos',
+                    'type': 'alert'
+                }
+                confCrop =  _.extend({}, this.configAlert, config);
+
+                window.Misc.showAlertBox( confCrop );
+            }
+        },
+
         // Open modal view
         onAddGroup: function (e) {
             e.preventDefault();
@@ -98,6 +130,7 @@ app || (app = {});
 
             this.modalFormGroup = new app.FormWindow({
                 model: this.formQuestionGroupModel,
+                collection: this.formQuestionGroup,
                 parameters: {
                     template: _.template( ($('#form-modal-group-tpl').html() || '') ),
                     data: _.extend({}, this.parameters.data, { pagina_grupo_pregunta: this.model.get('pagina_grupo_pregunta')}),
@@ -106,25 +139,6 @@ app || (app = {});
             });
 
             this.modalFormGroup.render();
-
-            // render editor
-            ReactDOM.render(React.createElement(SimpleEditor, {
-                content: this.formQuestionGroupModel,
-                formCreate: this.$formModal,
-                nameField: "nombre_grupo_pregunta_encuesta",
-                minHeight: 50,
-                column: "col-md-12",
-                previewHide: true
-            }, null), document.getElementById('title-question-group'));
-
-            // render editor
-            ReactDOM.render(React.createElement(SimpleEditor, {
-                content: this.formQuestionGroupModel,
-                formCreate: this.$formModal,
-                nameField: "desc_grupo_pregunta_encuesta",
-                column: "col-md-12",
-                previewHide: true
-            }, null), document.getElementById('description-question-group'));
         }
     });
 

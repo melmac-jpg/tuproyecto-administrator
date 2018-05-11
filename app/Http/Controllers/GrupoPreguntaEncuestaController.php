@@ -50,8 +50,8 @@ class GrupoPreguntaEncuestaController extends Controller
 				DB::beginTransaction();
 				try {
 					$group->fill($data);
-					$group->desc_grupo_pregunta_encuesta = preg_replace('/\<p>/', '', $request->desc_grupo_pregunta_encuesta);
-					$group->nombre_grupo_pregunta_encuesta = preg_replace('/\<p>/', '', $request->nombre_grupo_pregunta_encuesta);
+					$group->desc_grupo_pregunta_encuesta = preg_replace('/<p[^>]*>(.*)<\/p[^>]*>/i', '$1', $request->desc_grupo_pregunta_encuesta);
+					$group->nombre_grupo_pregunta_encuesta = preg_replace('/<p[^>]*>(.*)<\/p[^>]*>/i', '$1', $request->nombre_grupo_pregunta_encuesta);
 					$group->save();
 
 					$response = $group;
@@ -104,7 +104,34 @@ class GrupoPreguntaEncuestaController extends Controller
      */
     public function update(Request $request, $id)
     {
-        //
+        if($request->ajax()){
+			$data = $request->all();
+			$group = GrupoPreguntaEncuesta::find($id);
+			if ($group->isValid($data)) {
+				DB::beginTransaction();
+				try {
+					$group->fill($data);
+					$group->desc_grupo_pregunta_encuesta = preg_replace('/<p[^>]*>(.*)<\/p[^>]*>/i', '$1', $request->desc_grupo_pregunta_encuesta);
+					$group->nombre_grupo_pregunta_encuesta = preg_replace('/<p[^>]*>(.*)<\/p[^>]*>/i', '$1', $request->nombre_grupo_pregunta_encuesta);
+					$group->save();
+
+					$response = $group;
+					$response->success = true;
+					$response->message = 'Se ha editado el grupo correctamente!!';
+
+					// Commit Transaction
+					DB::commit();
+					return response()->json($response);
+
+				}catch(\Exception $e){
+					DB::rollback();
+					Log::error(sprintf('%s:%s', 'GrupoPreguntaEncuestaController:update', $e->getMessage()));
+					return response()->json(['success' => false, 'errors' => trans('app.exception')]);
+				}
+			}
+			return response()->json(['success' => false, 'errors' => $group->errors]);
+		}
+		abort(404);
     }
 
     /**
@@ -115,6 +142,17 @@ class GrupoPreguntaEncuestaController extends Controller
      */
     public function destroy($id)
     {
-        //
+		if(!is_numeric($id)){
+			abort(404);
+		}
+
+		$group = GrupoPreguntaEncuesta::find($id);
+		if(!$group instanceof GrupoPreguntaEncuesta){
+			throw new Exception("No se encontró el grupo {$id}");
+		}
+
+		$group->delete();
+
+		return response()->json(['success' => true, 'message' => 'Se ha eliminado el grupo correctamente!!']);
     }
 }
