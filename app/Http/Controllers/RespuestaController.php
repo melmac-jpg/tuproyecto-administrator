@@ -240,16 +240,7 @@ class RespuestaController extends Controller
 
         // Prepare PDF
 		$pdf = App::make('dompdf.wrapper');
-        $contxt = stream_context_create([
-            'ssl' => [
-                'verify_peer' => FALSE,
-                'verify_peer_name' => FALSE,
-                'allow_self_signed'=> TRUE
-            ]
-        ]);
-        // $pdf->setOptions(['isHtml5ParserEnabled' => true, 'isRemoteEnabled' => true]);
-        $pdf->getDomPDF()->setHttpContext($contxt);
-
+        TuProyecto::setPDFStreamContext($pdf);
 		switch ($userSurvey->id_recurso) {
 			case Innpulsa::$challenge_reto1:
 				Innpulsa::report($userSurvey, $data);
