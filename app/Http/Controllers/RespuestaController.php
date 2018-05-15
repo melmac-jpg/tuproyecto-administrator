@@ -250,6 +250,7 @@ class RespuestaController extends Controller
                 $pdf->loadHTML(view('reports.forms.default', $data)->render());
             break;
 		}
-		return $pdf->stream(sprintf('%s_%s.pdf', 'resultado_postulacion', date('YmdHms')));
+
+		return $pdf->setOptions(['isHtml5ParserEnabled' => true, 'isRemoteEnabled' => true])->stream(sprintf('%s_%s.pdf', 'resultado_postulacion', date('YmdHms')));
 	}
 }
