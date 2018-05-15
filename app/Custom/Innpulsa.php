@@ -1352,7 +1352,7 @@ class Innpulsa
 		$api_url = sprintf('%s/api/convocatoria/informe/%s', (App::environment('local') ? 'http://localhost/plataforma/public' : session('institution')->url_institucion), $user_survey);
 
 		$client = new Client;
-		$report = $client->request('GET', $api_url, ['verify' => false])->getBody()->getContents();
+		$report = $client->request('GET', $api_url)->getBody()->getContents();
 		$report = json_decode($report);
 
 		$titles = [utf8_decode("Gestión administrativa"), utf8_decode("Gestión de la producción"), utf8_decode("Gestión comercial"), utf8_decode("Gestión financiera"), utf8_decode("Gestión humana y cultura de innovación")];
