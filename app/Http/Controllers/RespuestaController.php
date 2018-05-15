@@ -240,6 +240,16 @@ class RespuestaController extends Controller
 
         // Prepare PDF
 		$pdf = App::make('dompdf.wrapper');
+        $contxt = stream_context_create([
+            'ssl' => [
+                'verify_peer' => FALSE,
+                'verify_peer_name' => FALSE,
+                'allow_self_signed'=> TRUE
+            ]
+        ]);
+        // $pdf->setOptions(['isHtml5ParserEnabled' => true, 'isRemoteEnabled' => true]);
+        $pdf->getDomPDF()->setHttpContext($contxt);
+
 		switch ($userSurvey->id_recurso) {
 			case Innpulsa::$challenge_reto1:
 				Innpulsa::report($userSurvey, $data);
@@ -250,7 +260,6 @@ class RespuestaController extends Controller
                 $pdf->loadHTML(view('reports.forms.default', $data)->render());
             break;
 		}
-
-		return $pdf->setOptions(['isHtml5ParserEnabled' => true, 'isRemoteEnabled' => true])->stream(sprintf('%s_%s.pdf', 'resultado_postulacion', date('YmdHms')));
+		return $pdf->stream(sprintf('%s_%s.pdf', 'resultado_postulacion', date('YmdHms')));
 	}
 }
