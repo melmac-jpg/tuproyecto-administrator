@@ -240,7 +240,6 @@ class RespuestaController extends Controller
 
         // Prepare PDF
 		$pdf = App::make('dompdf.wrapper');
-        TuProyecto::setPDFStreamContext($pdf);
 		switch ($userSurvey->id_recurso) {
 			case Innpulsa::$challenge_reto1:
 				Innpulsa::report($userSurvey, $data);

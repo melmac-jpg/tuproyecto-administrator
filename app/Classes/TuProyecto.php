@@ -46,16 +46,4 @@ class TuProyecto
 	    }
 	    return $anios;
 	}
-
-	public static function setPDFStreamContext(&$pdf) 
-	{
-        $contxt = stream_context_create([
-            'ssl' => [
-                'verify_peer' => FALSE,
-                'verify_peer_name' => FALSE,
-                'allow_self_signed'=> TRUE
-            ]
-        ]);
-	    $pdf->getDomPDF()->setHttpContext($contxt);
-	}
 }
