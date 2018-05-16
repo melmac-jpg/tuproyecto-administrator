@@ -33,13 +33,13 @@
 							</div>
 							<br>
 							<div class="row">
-								<div class="col-xs-1">
-									<span>${{ number_format($producto->precio_producto,0,',','.') }} + {{ $producto->iva_producto }}%</span>
+								<div class="col-xs-2">
+									<span>${{ number_format($producto->precio_producto,0,',','.') }}</span>
 								</div>
-								<div class="col-xs-1 text-right">
+								<div class="col-xs-2 text-right">
 									<span>Estado: {{ $producto->nombre_estado }}</span>
 								</div>
-								<div class="col-xs-1 text-right">
+								<div class="col-xs-2 text-right">
 									<span><i class="glyphicon glyphicon-thumbs-up"></i>{{ $producto->contador_like }}</span>
 								</div>
 							</div>
