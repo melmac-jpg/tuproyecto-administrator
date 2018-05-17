@@ -4,7 +4,7 @@
         	<thead>
 				<tr><th class="left">{{ $group->nombre_grupo_pregunta_encuesta }}</th></tr>
 				@if(isset($group->desc_grupo_pregunta_encuesta) && !empty($group->desc_grupo_pregunta_encuesta))
-					<tr><td>{{ $group->desc_grupo_pregunta_encuesta }}</td></tr>
+					<tr><td>{!! $group->desc_grupo_pregunta_encuesta !!}</td></tr>
 				@endif
 			</thead>
 		</table>

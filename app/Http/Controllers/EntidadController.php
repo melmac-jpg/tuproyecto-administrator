@@ -135,7 +135,7 @@ class EntidadController extends Controller
     public function search(Request $request)
     {
         if($request->ajax()) {
-            return Entidad::getEntities();
+            return Entidad::getEntities($request->all());
         }
         abort(403);
     }
