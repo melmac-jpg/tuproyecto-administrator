@@ -261,23 +261,10 @@ Route::group(['middleware' => 'auth'], function()
 
 		Route::resource('version', 'VersionFormularioController', ['only' => ['index', 'store']]);
 		Route::resource('pregunta', 'PreguntaFormularioController', ['only' => ['index', 'store', 'update']]);
+		Route::resource('subpregunta', 'SubpreguntaFormularioController', ['only' => ['index', 'store', 'update']]);
 		Route::resource('grupo', 'GrupoPreguntaEncuestaController', ['only' => ['index', 'store', 'update', 'destroy']]);
 		Route::resource('respuesta', 'UsuarioEncuestaController', ['only' => ['index']]);
 	});
-	// Route::name('formulario.')->group(function () {
-	// 	Route::name('respuestas.')->group(function () {
-	// 		Route::get('exportar/{usersurvey}', ['as' => 'exportar', 'uses' => 'RespuestaController@exportar']);
-	// 	});
-	//
-	// 	Route::name('pregunta.')->group(function () {
-	// 		Route::resource('opcion', 'OpcionPreguntaEncuestaController', ['only' => ['index', 'store', 'update', 'destroy']]);
-	// 	});
-	//
-	// 	Route::resource('version', 'VersionFormularioController', ['only' => ['index', 'store']]);
-	// 	Route::resource('pregunta', 'PreguntaFormularioController', ['only' => ['index', 'store', 'update']]);
-	// 	Route::resource('grupo', 'GrupoPreguntaEncuestaController', ['only' => ['index', 'store']]);
-	// 	Route::resource('respuesta', 'UsuarioEncuestaController', ['only' => ['index']]);
-	// });
 	Route::resource('formulario', 'FormularioController', ['except' => ['destroy']]);
 
 	/*
