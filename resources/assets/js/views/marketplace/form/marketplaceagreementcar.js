@@ -44,6 +44,8 @@ app || (app = {});
                 attributes = this.model.toJSON();
 
 			attributes['tab'] = this.parameters.tab;
+            attributes.codigo_usuario_entidad = this.parameters.codigo_usuario_entidad;
+
 			this.$el.html( this[this.parameters.template](attributes) );
 
             // instance editing view

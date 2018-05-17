@@ -29,20 +29,20 @@ class Entidad extends Model
 		return $query->first();
 	}
 
-	public static function getEntities()
+	public static function getEntities(array $filters = [])
 	{
 		$query = Usuario::query();
 		$query->select('usuario.codigo_usuario as id', DB::raw("initcap(CASE WHEN usuario.tipo_usuario = ".Usuario::typeUser('person')." THEN ( (COALESCE(usuario.nombre_usuario, '') || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '')) ) ELSE usuario.nombre_usuario END) AS text") );
 
 		$query->join('core.usuario_institucion', function($join) {
 			$join->on('usuario_institucion.codigo_usuario', '=', 'usuario.codigo_usuario')
-				->where('usuario_institucion.codigo_estado', '=', Estado::getState('active'))
+				->whereNotIn('usuario_institucion.codigo_estado', [Estado::getState('inactive'), Estado::getState('removed')])
 				->where('usuario_institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
 		});
 
 		$query->leftJoin('core.persona', 'usuario.codigo_usuario', '=', 'persona.codigo_usuario');
 
-		switch (Input::get('data')) {
+		switch ($filters['data']) {
 			case Rol::getRol('seller'):
 				$query->join('core.producto', function($join){
 					$join->on('usuario.codigo_usuario', '=', 'producto.seg_codigo_usuario')
@@ -50,8 +50,8 @@ class Entidad extends Model
 				});
 				$query->leftJoin('core.entidad', 'usuario.codigo_usuario', '=', 'entidad.codigo_usuario');
 
-				if(Input::has('q')){
-					$query->whereRaw("usuario.nombre_usuario ilike '%".trim(Input::get('q'))."%'");
+				if(isset($filters['q']) && !empty($filters['q'])){
+					$query->whereRaw("usuario.nombre_usuario ilike '%".trim($filters['q'])."%'");
 				}
 
 				$query->distinct();
@@ -64,8 +64,8 @@ class Entidad extends Model
 			break;
 		}
 
-		if(Input::has('text')){
-			$query->whereRaw("usuario.nombre_usuario ilike '%".trim(Input::get('text'))."%'");
+		if(isset($filters['text']) && !empty($filters['text'])){
+			$query->whereRaw("usuario.nombre_usuario ilike '%".trim($filters['text'])."%'");
 		}
 
 		$query->where('usuario.codigo_estado', '=', Estado::getState('active'));
