@@ -684,17 +684,19 @@
 								<div class="row">
 									<div class="col-md-12 col-sm-12 col-xs-12">
 										<h2>Equipo de trabajo del asesor</h2>
-										<div class="row">
-											<div class="col-md-8 col-md-offset-2 col-sm-12 col-xs-12">
-												<label>Integrantes:</label>
-												<select name="codigo_grupo_usuario" id="codigo_grupo_usuario" class="form-control choice-select-autocomplete" data-ajax--url="<%= window.Misc.urlFull( Route.route('usuario.equipo.index', {codigo_usuario: codigo_usuario_entidad}) ) %>" data-placeholder="Seleccione..." placeholder="Seleccione..." data-parsley-group="fields_agreement_advisors" style="width: 100%" required>
-												</select>
+										<% if (codigo_usuario_entidad){ %>
+											<div class="row">
+												<div class="col-md-8 col-md-offset-2 col-sm-12 col-xs-12">
+													<label>Integrantes:</label>
+													<select name="codigo_grupo_usuario" id="codigo_grupo_usuario" class="form-control choice-select-autocomplete" data-ajax--url="<%= window.Misc.urlFull( Route.route('usuario.equipo.index', {codigo_usuario: codigo_usuario_entidad}) ) %>" data-placeholder="Seleccione..." placeholder="Seleccione..." data-parsley-group="fields_agreement_advisors" style="width: 100%" required>
+													</select>
+												</div>
 											</div>
-										</div>
-										<br>
-										<div class="text-center">
-											<a id="add-agreement-adviser" class="btn btn-primary"><i class="fa fa-plus"></i> Agregar</a>
-										</div>
+											<br>
+											<div class="text-center">
+												<a id="add-agreement-adviser" class="btn btn-primary"><i class="fa fa-plus"></i> Agregar</a>
+											</div>
+										<% } %>
 										<div class="table-responsive editable">
 											<table class="table table-hover" id="sale-agreement-advisors">
 												<thead>
@@ -702,7 +704,9 @@
 														<th style="width:40%" class="text-left"> Nombre</th>
 														<th style="width:30px" class="text-center"> Cargo</th>
 														<th style="width:30px" class="text-center"> Correo Electrónico</th>
-														<th style="width:30px" class="text-center"> Acción</th>
+														<% if(codigo_usuario_entidad){ %>
+															<th style="width:30px" class="text-center"> Acción</th>
+														<% } %>
 													</tr>
 												</thead>
 												<tbody>
@@ -959,9 +963,11 @@
 		<td class="text-center">
 			<%- correo_usuario_acuerdo %>
 		</td>
+		<% if(codigo_usuario_entidad){ %>
 		<td class="text-center">
-			<a href="#" title="Quitar elemento" class="btn btn-danger remove-item-agreement close-hover-circle"><i class="fa fa-trash"></i></a>
+				<a href="#" title="Quitar elemento" class="btn btn-danger remove-item-agreement close-hover-circle"><i class="fa fa-trash"></i></a>
 		</td>
+		<% } %>
 	</script>
 
 	{{-- template agreement businessman --}}
