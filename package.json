@@ -37,8 +37,8 @@
     "bundle-collapser": "^1.2.1",
     "envify": "^4.1.0",
     "gulp": "^3.8.8",
+    "laravel-elixir": "^4.2.1",
     "node-bourbon": "^4.2.8",
-    "react-test-renderer": "^15.6.1",
     "uglifyify": "^4.0.5"
   },
   "dependencies": {
@@ -47,7 +47,6 @@
     "bourbon": "^4.3.4",
     "codemirror": "^5.31.0",
     "g": "^2.0.1",
-    "laravel-elixir": "^4.0.0",
     "npm": "^5.5.1",
     "prop-types": "^15.5.10",
     "react": "^15.6.1",
