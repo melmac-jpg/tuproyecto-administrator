@@ -707,7 +707,7 @@
 				<% } %>
 
 				<% if(full.codigo_fase == window._tp.getPhases['three_challenge'] || full.codigo_fase == window._tp.getPhases['four_challenge']) { %>
-					<li><a href="<%- window.Misc.urlFull(Route.route('convocatoria.fase.compromiso.show', {'compromiso': full.codigo_registro_fase_usuario})) %>" title="Carta Compromiso"><i class="fa fa-envelope"></i> Carta compromiso</a>
+					<li><a href="<%- window.Misc.urlFull(Route.route('convocatoria.fase.compromiso.show', {'compromiso': full.registro_fase_reto_3})) %>" title="Carta Compromiso"><i class="fa fa-envelope"></i> Carta compromiso</a>
 					</li>
 				<% } %>
 			</ul>
