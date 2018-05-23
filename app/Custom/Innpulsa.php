@@ -730,6 +730,18 @@ class Innpulsa
 							AND rfud.codigo_fase = 137
 					)
 				END) AS registro_fase_documentador"
+			),
+			DB::raw("
+				(CASE fase.codigo_fase
+					WHEN 138 THEN registro_fase_usuario.codigo_registro_fase_usuario
+					ELSE (
+						SELECT rfud.codigo_registro_fase_usuario
+						FROM core.registro_fase_usuario as rfud
+						WHERE rfud.codigo_usuario = registro_fase_usuario.codigo_usuario
+							AND rfud.codigo_registro_convocatoria = registro_fase_usuario.codigo_registro_convocatoria
+							AND rfud.codigo_fase = 138
+					)
+				END) AS registro_fase_reto_3"
 			)
 		);
 
@@ -842,6 +854,9 @@ class Innpulsa
 			})
 			->addColumn('registro_fase_documentador', function ($data) {
 				return $data->registro_fase_documentador;
+			})
+			->addColumn('registro_fase_reto_3', function ($data) {
+				return TuProyecto::encryptSrcParams([$data->registro_fase_reto_3]);
 			})
 			->addColumn('codigo_usuario', function ($data) {
 				return TuProyecto::encryptSrcParams([$data->codigo_usuario]);
