@@ -60,7 +60,7 @@ app || (app = {});
 			this.$el.html( this.template(attributes) );
 
             // reference to elements
-            this.$wrapperQuestions = this.$('.container-question');
+            this.$wrapperQuestions = this.$('.container-questions');
 
             // render reference views
             this.referenceViews();
@@ -81,7 +81,7 @@ app || (app = {});
             view.render();
             view.ready();
 
-            this.formQuestionsList.reset(this.parameters.data['questions']);
+            this.formQuestionsList.reset(this.parameters.data['questionsFilter']);
         },
 
         /**

@@ -15,7 +15,7 @@
 							</select>
 						</div>
 					</div>
-				<% }else { %>
+				<% } else { %>
 					<div class="row">
 						<div class="col-md-12 col-sm-12 col-xs-12">
 							<ul class="list-checked-form no-bullet">
