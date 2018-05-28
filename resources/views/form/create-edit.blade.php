@@ -304,7 +304,7 @@
                 </ul>
                 <div class="clearfix"></div>
           	</div>
-			<div class="container-question">
+			<div class="container-questions">
 				{{-- Render id="add-item-question-tpl" --}}
 			</div>
 			<div class="actions-question-container text-center">
@@ -349,7 +349,7 @@
 		<div class="buttons-for-sub-question">
 			<div class="btn-group">
 				<a id="add-question-q" class="text-button add-question"><i class="fa fa-question-circle"></i> Agregar pregunta</a>
-				<a id="add-subquestion-q" class="text-button add-subquestion" data-param><i class="fa fa-question"></i> Agregar subpregunta</a>
+				<a id="add-subquestion-q" class="text-button add-subquestion" data-squestion="<%- typeof codigo_pregunta_encuesta != 'undefined' ? codigo_pregunta_encuesta : '' %>" ><i class="fa fa-question"></i> Agregar subpregunta</a>
 			</div>
 		</div>
 	</script>
@@ -381,9 +381,17 @@
 			</div>
 			<div class="col-md-6 col-sm-6 col-xs-12">
 				<label>Pregunta padre</label>
-				<select type="text" name="" id="" class="form-control">
+				<select type="text" name="pregunta_padre" id="pregunta_padre" class="form-control">
 					<option value="">Seleccione...</option>
+					<% _.each(questions, function(value){ %>
+						<option value="<%- value.codigo_pregunta_encuesta %>" <%- typeof pregunta_padre != 'undefined' ? value.codigo_pregunta_encuesta == pregunta_padre ? 'selected' : '' : '' %>><%= value.texto_pregunta_encuesta %></option>
+					<% }); %>
 				</select>
+			</div>
+		</div>
+		<div class="form-group">
+			<div id="options-question-father">
+				{{-- Template id="options-question-father-tpl" --}}
 			</div>
 		</div>
 		<div class="form-group">
@@ -391,7 +399,7 @@
 				<label>Periodo pregunta</label>
 				<select type="text" name="periodo_pregunta_encuesta" id="periodo_pregunta_encuesta" class="form-control">
 					<option value="">Seleccione...</option>
-					@foreach( TuProyecto::getPastYears() as $key => $value)
+					@foreach( TuProyecto::getPastYears(3) as $key => $value)
 						<option value="{{{ $key }}}" <%- typeof periodo_pregunta_encuesta != 'undefined' ? periodo_pregunta_encuesta == {{{ $key }}} ? 'selected' : '' : '' %>>{{{ $value }}}</option>
 					@endforeach
 				</select>
@@ -421,7 +429,7 @@
 					@foreach (App\Models\Core\TipoPreguntaEncuesta::getTypesQuestion() as $values)
 						<optgroup label="{{{ $values->nombre_tipo_pregunta_encuesta }}}">
 							<% if( {{{ $values->tipo_pregunta_encuesta }}} == window._tp.typeQuestionSurvey['single'] || {{{ $values->tipo_pregunta_encuesta }}} == window._tp.typeQuestionSurvey['multiple'] ){ %>
-								<option value="" >{{{ $values->nombre_tipo_pregunta_encuesta }}}</option>
+								<option value="{{{ "{$values->tipo_pregunta_encuesta}_" }}}" <%- typeof tipo_pregunta_encuesta != 'undefined' ? tipo_pregunta_encuesta == {{{ $values->tipo_pregunta_encuesta }}} ? 'selected' : '' : '' %>>{{{ $values->nombre_tipo_pregunta_encuesta }}}</option>
 							<% }else{ %>
 								@foreach ($values->campo_pregunta as $value)
 									<option value="{{{ "{$values->tipo_pregunta_encuesta}_{$value->codigo_tipo_campo_pregunta}" }}}" <%- typeof tipo_campo_pregunta != 'undefined' ? tipo_campo_pregunta == {{{ $value->codigo_tipo_campo_pregunta }}} ? 'selected' : '' : '' %>>{{{ $value->nombre_tipo_campo_pregunta }}}</option>
@@ -530,6 +538,25 @@
 				</div>
 			</div>
 		</td>
+	</script>
+
+	{{-- Template options question father --}}
+	<script type="text/template" id="options-question-father-tpl">
+		<div class="col-md-12 col-sm-12 col-xs-12">
+			<label>Opciones padre</label>
+			<ul class="list-checked-form no-bullet">
+				<% _.each(data.opciones, function (option) { %>
+					<li>
+						<div class="checkbox-inline">
+							<label class="checkbox-inline">
+								<input type="checkbox" name="opcion_<%- option.codigo_opcion_encuesta %>" id="opcion_<%- option.codigo_opcion_encuesta %>" class="flat">
+								<label for="opcion_<%- option.codigo_opcion_encuesta %>"><%- option.texto_opcion_encuesta %></label>
+							</label>
+						</div>
+					</li>
+				<% }) %>
+			</ul>
+		</div>
 	</script>
 
 	{{-- =================== type of questions =================== --}}

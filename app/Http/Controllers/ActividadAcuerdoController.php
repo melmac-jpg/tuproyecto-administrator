@@ -75,7 +75,7 @@ class ActividadAcuerdoController extends Controller
 				$activityAgreement->resp_proveedor_actividad = $request->resp_actividad_acuerdo == 'resp_proveedor_actividad' ? true : false;
 				$activityAgreement->save();
 
-				// update state agreement
+				// Update state agreement
 				$purchaseAgreement->codigo_estado = Estado::getState('correction');
 				$purchaseAgreement->save();
 

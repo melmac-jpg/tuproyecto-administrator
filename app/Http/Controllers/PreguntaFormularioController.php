@@ -54,7 +54,7 @@ class PreguntaFormularioController extends Controller
 				$question->codigo_grupo_pregunta_encuesta = $request->codigo_grupo_pregunta_encuesta ? $request->codigo_grupo_pregunta_encuesta : null;
 				$question->texto_pregunta_encuesta = preg_replace('/<p[^>]*>(.*)<\/p[^>]*>/i', '$1', $request->texto_pregunta_encuesta);
 				$question->texto_opcional_pregunta = preg_replace('/<p[^>]*>(.*)<\/p[^>]*>/i', '$1', $request->texto_opcional_pregunta);
-				$question->tipo_campo_pregunta = $tipo_campo_pregunta;
+				$question->tipo_campo_pregunta = $tipo_campo_pregunta != '' ? $tipo_campo_pregunta : null;
 				$question->tipo_pregunta_encuesta = $tipo_pregunta_encuesta;
 				$question->longitud_pregunta_encuesta = $request->longitud_pregunta_encuesta ? $request->longitud_pregunta_encuesta : null ;
 				$question->periodo_pregunta_encuesta = $request->periodo_pregunta_encuesta ? $request->periodo_pregunta_encuesta : null ;
@@ -66,7 +66,7 @@ class PreguntaFormularioController extends Controller
 				$version = new VerPregEncuesta;
 				$version->codigo_version_encuesta = $request->codigo_version_encuesta;
 				$version->codigo_pregunta_encuesta = $question->codigo_pregunta_encuesta;
-				$version->numero_pregunta_version = $request->numero_pregunta_encuesta;
+				$version->numero_pregunta_version = $request->numero_pregunta_encuesta ? $request->numero_pregunta_encuesta : null;
 				$version->clase_pregunta_encuesta = $question->clase_pregunta_encuesta ? $question->clase_pregunta_encuesta : 1 ;
 				$version->codigo_estado = Estado::getState('active');
 				$version->save();
@@ -78,7 +78,7 @@ class PreguntaFormularioController extends Controller
 						$option->texto_opcion_encuesta = $value['texto_opcion_encuesta'];
 						$option->orden_opcion_encuesta = $value['orden_opcion_encuesta'];
 						$option->puntaje_opcion_encuesta = $value['puntaje_opcion_encuesta'] ? $value['puntaje_opcion_encuesta'] : null;
-						$option->tipo_campo_opcion = $tipo_campo_pregunta;
+						$option->tipo_campo_opcion = $tipo_campo_pregunta != '' ? $tipo_campo_pregunta : null;
 						$option->codigo_estado = Estado::getState('active');
 						$option->save();
 					}
@@ -146,7 +146,7 @@ class PreguntaFormularioController extends Controller
 				$question->codigo_grupo_pregunta_encuesta = $request->codigo_grupo_pregunta_encuesta ? $request->codigo_grupo_pregunta_encuesta : null;
 				$question->texto_pregunta_encuesta = preg_replace('/<p[^>]*>(.*)<\/p[^>]*>/i', '$1', $request->texto_pregunta_encuesta);
 				$question->texto_opcional_pregunta = preg_replace('/<p[^>]*>(.*)<\/p[^>]*>/i', '$1', $request->texto_opcional_pregunta);
-				$question->tipo_campo_pregunta = $tipo_campo_pregunta;
+				$question->tipo_campo_pregunta = $tipo_campo_pregunta ? $tipo_campo_pregunta : null;
 				$question->tipo_pregunta_encuesta = $tipo_pregunta_encuesta;
 				$question->longitud_pregunta_encuesta = $request->longitud_pregunta_encuesta ? $request->longitud_pregunta_encuesta : null ;
 				$question->periodo_pregunta_encuesta = $request->periodo_pregunta_encuesta ? $request->periodo_pregunta_encuesta : null ;
@@ -157,7 +157,7 @@ class PreguntaFormularioController extends Controller
 
 				VerPregEncuesta::where('codigo_version_encuesta', '=', $request->codigo_version_encuesta)
 					->where('codigo_pregunta_encuesta', '=', $id)
-					->update(['codigo_version_encuesta' => $request->codigo_version_encuesta, 'codigo_pregunta_encuesta' => $question->codigo_pregunta_encuesta, 'numero_pregunta_version' => $request->numero_pregunta_encuesta, 'clase_pregunta_encuesta' => $question->clase_pregunta_encuesta ? $question->clase_pregunta_encuesta : 1, 'codigo_estado' => Estado::getState('active') ]);
+					->update(['codigo_version_encuesta' => $request->codigo_version_encuesta, 'codigo_pregunta_encuesta' => $question->codigo_pregunta_encuesta, 'numero_pregunta_version' => $request->numero_pregunta_encuesta ? $request->numero_pregunta_encuesta : null, 'clase_pregunta_encuesta' => $question->clase_pregunta_encuesta ? $question->clase_pregunta_encuesta : 1, 'codigo_estado' => Estado::getState('active') ]);
 
 				// return data
 				$response = $question;

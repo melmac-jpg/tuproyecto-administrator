@@ -227,6 +227,7 @@ app || (app = {});
                         }
 
                     }else{
+
                         var view = new app.FormQuestionsListView({
                             el: this.$wrapperPages,
                             collection: this.formQuestionsList,

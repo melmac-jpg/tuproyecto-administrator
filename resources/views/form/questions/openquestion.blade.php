@@ -7,7 +7,7 @@
 				<% if(texto_opcional_pregunta) { %>
 					<p><%= texto_opcional_pregunta %></p>
 				<% } %>
-				<% if( !tipo_campo_pregunta || !_.contains(['full_year','longText','cities','pass_confirm','agree_terms','date','before_date','number_format', 'ciiu', 'education_level', 'economic_sector', 'currency', 'negative_currency', 'phone', 'integer', 'identification'], _.findKey(window._tp.typeQuestionField, function(type){return type == tipo_campo_pregunta;})) ) { %>
+				<% if( !tipo_campo_pregunta || !_.contains(['full_year','longText','cities','pass_confirm','agree_terms','date','before_date','number_format', 'ciiu', 'education_level', 'economic_sector', 'currency', 'negative_currency', 'phone', 'integer', 'identification', 'select'], _.findKey(window._tp.typeQuestionField, function(type){return type == tipo_campo_pregunta;})) ) { %>
 
 					<div class="row">
 						<div class="col-md-4 col-sm-6 col-xs-12 tp_input-type">
@@ -144,6 +144,15 @@
 					<div class="row">
 						<div class="col-md-4 col-sm-6 col-xs-12 tp_input-type">
 							<input type="text" name="pregunta_<%- codigo_pregunta_encuesta %>" id="pregunta_<%- codigo_pregunta_encuesta %>_opcion_0"  class="form-control">
+						</div>
+					</div>
+
+				<% } else if(tipo_campo_pregunta == window._tp.typeQuestionField['select']) { %>
+					<div class="row">
+						<div class="col-md-4 col-sm-6 col-xs-12 tp_input-type">
+							<select name="pregunta_<%- codigo_pregunta_encuesta %>_opcion" id="pregunta_<%- codigo_pregunta_encuesta %>_opcion_0" class="form-control">
+								<option>Seleccione...</option>
+							</select>
 						</div>
 					</div>
 

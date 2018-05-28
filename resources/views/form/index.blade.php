@@ -40,7 +40,6 @@
 						<thead>
 						<tr class="headings">
 							<th class="column-title">Nombre</th>
-							<th class="column-title">Descripción</th>
 							<th class="column-title text-center">Acción</th>
 						</tr>
 						</thead>

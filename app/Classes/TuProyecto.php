@@ -38,10 +38,10 @@ class TuProyecto
 	    return $string;
 	}
 
-	public static function getPastYears()
+	public static function getPastYears($data)
 	{
 	    $anios = [];
-	    for($i = date('Y'); $i >= (date('Y') - 100); $i--){
+	    for($i = date('Y'); $i >= (date('Y') - $data); $i--){
 	        $anios[$i] = $i;
 	    }
 	    return $anios;
