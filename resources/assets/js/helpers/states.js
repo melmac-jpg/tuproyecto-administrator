@@ -191,7 +191,9 @@
 		    },
 
 		    getInstitution: {
+				'redcoo': 29,
 		        'terpel': 37,
+				'innpulsa': 51,
 		        'ecopetrol': 53
 		    },
 

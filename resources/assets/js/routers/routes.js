@@ -75,6 +75,7 @@ app || (app = {});
             'entidad/industria(/)' : 'getIndustryMain',
             'entidad/industria/create': 'getIndustryCreate',
             'entidad/industria/:industria/edit': 'getIndustryEdit',
+            'foro/categoria(/)' : 'getForoCategoryMain'
         },
 
         /**
@@ -208,7 +209,7 @@ app || (app = {});
             }
 
             this.programListView = new app.ProgramListView( {
-                collection:this.programList
+                collection: this.programList
             } );
 
             this.programListView.render();
@@ -446,7 +447,7 @@ app || (app = {});
             }
 
             this.courseListView = new app.CourseListView({
-                collection:this.courseList
+                collection: this.courseList
             });
             this.courseListView.render();
 
@@ -1303,6 +1304,30 @@ app || (app = {});
                 }
             });
             this.MarketplaceVoucherView.render();
+        },
+
+        /**
+        * get Forum Category
+        */
+        getForoCategoryMain: function(){
+            // Course Themes Resources
+            this.forumCategoriesList = new app.ForumCategoriesList();
+
+            if ( this.forumCategorylListView instanceof Backbone.View ){
+                this.forumCategorylListView.stopListening();
+                this.forumCategorylListView.undelegateEvents();
+            }
+
+            this.forumCategorylListView = new app.ForumCategoriesListView({
+                collection: this.forumCategoriesList,
+                parameters: {
+                    //
+                }
+			});
+            this.forumCategorylListView.trigger('getdata');
+
+            // Render list category
+            this.forumCategorylListView.render();
         }
     }) );
 

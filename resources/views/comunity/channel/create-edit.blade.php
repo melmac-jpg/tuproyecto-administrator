@@ -184,13 +184,13 @@
 									<div id="wrapper-assignment-profession" class="table-responsive">
 										<table id="profession-list-search-table" class="table table-striped table-bordered" data-page-length="15">
 											<thead>
-											<tr class="headings">
-												<th class="column-title">Nombre</th>
-												<th class="column-title text-center">Acciones</th>
-											</tr>
+												<tr class="headings">
+													<th class="column-title">Nombre</th>
+													<th class="column-title text-center">Acciones</th>
+												</tr>
 											</thead>
 											<tbody >
-											<!-- Render view id="list-assignment-profession-tpl" -->
+												<!-- Render view id="list-assignment-profession-tpl" -->
 											</tbody>
 										</table>
 										@include('public.noresults', ['message' => 'No hay resultados.'])
@@ -272,7 +272,7 @@
 
 	{{-- Template section option channel --}}
 	<script type="text/template" id="confirm-channel-profession-tpl">
-		<p>¿Estás seguro de <strong><%- action %></strong> el profesión <strong><%- profession_name %></strong> de este canal?</p>
+		<p>¿Estás seguro de <strong><%- action %></strong> la profesión <strong><%- profession_name %></strong> de este canal?</p>
 	</script>
 
 	{{-- Template search users toggle --}}

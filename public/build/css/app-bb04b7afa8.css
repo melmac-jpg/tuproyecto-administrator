@@ -12639,6 +12639,11 @@ ul.msg_list li {
 .tp_align-btn {
   padding-top: 25px; }
 
+.tp_top-btn {
+  padding-top: 10px; }
+  .tp_top-btn button {
+    margin: 0; }
+
 .profile_details .profile_view {
   width: 100%; }
 
