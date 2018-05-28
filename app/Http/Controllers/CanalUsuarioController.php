@@ -32,7 +32,7 @@ class CanalUsuarioController extends Controller
     public function index(Request $request)
     {
         if($request->ajax()){
-			return response()->json( CanalUsuario::getUsersChannel() );
+			return response()->json( CanalUsuario::getUsersChannel( $request->all() ) );
 		}
     }
 
@@ -56,7 +56,7 @@ class CanalUsuarioController extends Controller
     {
 		if($request->ajax()){
 
-			if($request->correo_electronico == ''){
+			if(empty($request->correo_electronico)){
 				return response()->json(['success' => false, 'errors' => 'Debe ingresar un correo electrónico.']);
 			}
 

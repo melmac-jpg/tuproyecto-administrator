@@ -25,7 +25,6 @@ class AppServiceProvider extends ServiceProvider
             $client = new Client();
             $response = $client->post(
                 'https://www.google.com/recaptcha/api/siteverify', [
-                    'verify' => false,
                     'form_params'=> [
                         'secret' => $institution->clave_secreta_captcha ?: config('tuproyecto.grecatcha_secret_key'),
                         'response' => $value

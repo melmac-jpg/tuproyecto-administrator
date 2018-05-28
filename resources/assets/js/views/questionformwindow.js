@@ -11,6 +11,7 @@ app || (app = {});
 
     app.QuestionFormWindow = Backbone.View.extend({
         el: '#modal-form',
+        template: _.template( ($('#form-options-question-tpl').html() || '') ),
         templateField: _.template( ($('#type-question-field-tpl').html() || '') ),
         templateOptionsQuestion: _.template( ($('#type-options-question-tpl').html() || '') ),
         events: {
@@ -21,8 +22,8 @@ app || (app = {});
 		},
         parameters: {
             data: {},
-            dataFilter: {},
-            template: _.template( ($('#form-modal-tpl').html() || '') )
+            template: '',
+            dataFilter: {}
         },
 
         /**
@@ -52,7 +53,6 @@ app || (app = {});
                 'speedClose': 500
             };
 
-            // this.listenTo( this.collection, "add", this.onOneOption );
             this.listenTo( this.optionList, "add", this.onOneOption );
             this.listenTo( this.optionList, "reset", this.onAllOptions );
             this.listenTo( this.optionList, 'request', this.loadSpinner );
@@ -64,17 +64,11 @@ app || (app = {});
         */
         render: function() {
 
-            var _this = this,
-                attributes = {};
-
-            // extend attributes confirm window
-            if( this.model instanceof Backbone.Model ){
-                _.extend(attributes, this.model.toJSON());
-            }
+            var attributes = this.model.toJSON();
 
             // Change modal text and content
             this.$el.find('.modal-title').html('Agregar pregunta');
-            this.$el.find('.content-modal').html( this.parameters.template(attributes) );
+            this.$el.find('.content-modal').html( this.template(attributes) );
 
             this.$el.modal("show").removeAttr('tabindex');
             this.ready();
@@ -186,7 +180,7 @@ app || (app = {});
                     data.codigo_pregunta_encuesta = this.model.get('codigo_pregunta_encuesta');
 
                     // New model data
-                    this.collection.create(data, {wait:true, success: function(model, resp, opts){
+                    this.optionList.create(data, {wait:true, success: function(model, resp, opts){
                         var type = resp.success ? 'success' : 'alert',
                         text = resp.success ?
                         (resp.message !== undefined ? resp.message : '')
@@ -232,7 +226,7 @@ app || (app = {});
 
         onAllOptions: function () {
             this.$wrapperOption.html('');
-            this.collection.forEach( this.onOneOption, this );
+            this.optionList.forEach( this.onOneOption, this );
         },
 
         /**
@@ -283,6 +277,7 @@ app || (app = {});
             _.extend(data, this.parameters.data);
 
             if(this.model.id){
+
                 this.model.save(data, {wait: true, patch: true,
                     success: function (model, resp) {
                         // complete proccess
@@ -321,6 +316,7 @@ app || (app = {});
                         //complete proccess
                         if( resp.success !== undefined ){
                             if( resp.success ){
+                                _this.model.changed;
                                 window.Misc.showAlertBox( confCrop );
                             }else{
                                 window.Misc.showAlertBox( confCrop );
@@ -376,7 +372,6 @@ app || (app = {});
                         }
                     }
                 });
-
             }
         },
 

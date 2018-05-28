@@ -168,11 +168,11 @@ return [
         App\Providers\AuthServiceProvider::class,
         App\Providers\EventServiceProvider::class,
         App\Providers\RouteServiceProvider::class,
+        App\Providers\PdfServiceProvider::class,
 
         Collective\Html\HtmlServiceProvider::class,
         Aws\Laravel\AwsServiceProvider::class,
         Lord\Laroute\LarouteServiceProvider::class,
-        Barryvdh\DomPDF\ServiceProvider::class,
         Maatwebsite\Excel\ExcelServiceProvider::class,
         Zizaco\Entrust\EntrustServiceProvider::class,
         Yajra\Datatables\DatatablesServiceProvider::class,

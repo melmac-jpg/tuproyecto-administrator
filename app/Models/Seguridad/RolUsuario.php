@@ -2,7 +2,7 @@
 
 namespace App\Models\Seguridad;
 
-use DB, Input;
+use DB;
 
 use App\Models\Seguridad\Rol;
 
@@ -21,16 +21,16 @@ class RolUsuario extends Model
 
 	public $timestamps = false;
 
-	public static function getRoleUser()
+	public static function getRoleUser(array $filters = [])
 	{
 		$query = RolUsuario::query();
 
-		if(Input::has('codigo_usuario')){
-			$query->where('user_id', '=', Input::get('codigo_usuario'));
+		if(isset($filters['codigo_usuario']) && !empty($filters['codigo_usuario'])){
+			$query->where('user_id', '=', $filters['codigo_usuario']);
 		}
 
-		if(Input::has('role')){
-			$query->where('role_id', '=', Input::get('role'));
+		if(isset($filters['role']) && !empty($filters['role'])){
+			$query->where('role_id', '=', $filters['role']);
 		}
 
 		return $query->first();

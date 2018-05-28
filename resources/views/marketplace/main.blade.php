@@ -174,7 +174,7 @@
 				                        <div class="col-md-12 col-sm-12 col-xs-12 text-center">
 				                          	<button type="button" class="btn btn-primary btn-search"> Buscar</button>
 				                			<button type="button" class="btn btn-default btn-clear"> Limpiar</button>
-				                			@if(Auth::user()->hasRole('admin'))
+				                			@if( Auth::user()->ability('admin,super-admin', 'export', ['module'  => '/marketplace']) )
 							                	<button type="button" class="btn btn-success data-export"> Exportar</button>
 								           	@endif
 				                        </div>
@@ -499,7 +499,7 @@
 				<div class="form-group">
 					<div class="row">
 			            <div class="col-md-2 col-md-offset-5">
-			                <a href="<%- window.Misc.urlFull(Route.route('transacciones.acuerdo.exportar', {'acuerdo': codigo_acuerdo_compra })) %>" class="btn btn-block btn-primary" target="_blank" ><i class="fa fa-file-pdf-o"></i> Generar PDF</a>
+			                <a href="<%- window.Misc.urlFull(Route.route('marketplace.transacciones.acuerdo.exportar', {'acuerdo': codigo_acuerdo_compra })) %>" class="btn btn-block btn-primary" target="_blank" ><i class="fa fa-file-pdf-o"></i> Generar PDF</a>
 			            </div>
 		            </div>
 		        </div>
@@ -684,17 +684,19 @@
 								<div class="row">
 									<div class="col-md-12 col-sm-12 col-xs-12">
 										<h2>Equipo de trabajo del asesor</h2>
-										<div class="row">
-											<div class="col-md-8 col-md-offset-2 col-sm-12 col-xs-12">
-												<label>Integrantes:</label>
-												<select name="codigo_grupo_usuario" id="codigo_grupo_usuario" class="form-control choice-select-autocomplete" data-ajax--url="<%= window.Misc.urlFull( Route.route('usuario.equipo.index', {codigo_usuario: codigo_usuario_entidad}) ) %>" data-placeholder="Seleccione..." placeholder="Seleccione..." data-parsley-group="fields_agreement_advisors" style="width: 100%" required>
-												</select>
+										<% if (codigo_usuario_entidad){ %>
+											<div class="row">
+												<div class="col-md-8 col-md-offset-2 col-sm-12 col-xs-12">
+													<label>Integrantes:</label>
+													<select name="codigo_grupo_usuario" id="codigo_grupo_usuario" class="form-control choice-select-autocomplete" data-ajax--url="<%= window.Misc.urlFull( Route.route('usuario.equipo.index', {codigo_usuario: codigo_usuario_entidad}) ) %>" data-placeholder="Seleccione..." placeholder="Seleccione..." data-parsley-group="fields_agreement_advisors" style="width: 100%" required>
+													</select>
+												</div>
 											</div>
-										</div>
-										<br>
-										<div class="text-center">
-											<a id="add-agreement-adviser" class="btn btn-primary"><i class="fa fa-plus"></i> Agregar</a>
-										</div>
+											<br>
+											<div class="text-center">
+												<a id="add-agreement-adviser" class="btn btn-primary"><i class="fa fa-plus"></i> Agregar</a>
+											</div>
+										<% } %>
 										<div class="table-responsive editable">
 											<table class="table table-hover" id="sale-agreement-advisors">
 												<thead>
@@ -702,7 +704,9 @@
 														<th style="width:40%" class="text-left"> Nombre</th>
 														<th style="width:30px" class="text-center"> Cargo</th>
 														<th style="width:30px" class="text-center"> Correo Electrónico</th>
-														<th style="width:30px" class="text-center"> Acción</th>
+														<% if(codigo_usuario_entidad){ %>
+															<th style="width:30px" class="text-center"> Acción</th>
+														<% } %>
 													</tr>
 												</thead>
 												<tbody>
@@ -822,7 +826,7 @@
 					<% } %>
 				</div>
 			<div class="col-md-2 col-sm-2 col-xs-12 text-right">
-				<a href="<%- window.Misc.urlFull(Route.route('transacciones.acuerdo.exportar', {'acuerdo': codigo_acuerdo_compra })) %>" class="btn btn-primary" target="_blank" ><i class="fa fa-file-pdf-o"></i> Generar PDF</a>
+				<a href="<%- window.Misc.urlFull(Route.route('marketplace.transacciones.acuerdo.exportar', {'acuerdo': codigo_acuerdo_compra })) %>" class="btn btn-primary" target="_blank" ><i class="fa fa-file-pdf-o"></i> Generar PDF</a>
 			</div>
 		</div>
 	</script>
@@ -959,9 +963,11 @@
 		<td class="text-center">
 			<%- correo_usuario_acuerdo %>
 		</td>
+		<% if(codigo_usuario_entidad){ %>
 		<td class="text-center">
-			<a href="#" title="Quitar elemento" class="btn btn-danger remove-item-agreement close-hover-circle"><i class="fa fa-trash"></i></a>
+				<a href="#" title="Quitar elemento" class="btn btn-danger remove-item-agreement close-hover-circle"><i class="fa fa-trash"></i></a>
 		</td>
+		<% } %>
 	</script>
 
 	{{-- template agreement businessman --}}

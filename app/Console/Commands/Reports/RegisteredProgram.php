@@ -49,8 +49,8 @@ class RegisteredProgram extends Command
     {
         try {
             $header = $data = $matriz = [];
-    
-            // Valid arguments 
+
+            // Valid arguments
             $user = Usuario::find($this->argument('user'));
             if(!$user instanceof Usuario) {
                 throw new \Exception("Error recuperando usuario {$this->argument('user')}.");
@@ -204,7 +204,7 @@ class RegisteredProgram extends Command
                                 $record = RespuestaEncuesta::buildAnswers($arQuestions, $answers, $matriz, $cities, $sectors, $levels, $register->codigo_usuario_encuesta, $record);
 
                                 $data[] = $record;
-                            }   
+                            }
                         break;
                     }
                 break;
@@ -295,7 +295,7 @@ class RegisteredProgram extends Command
                             $header[] = 'Fecha registro';
                             $header[] = 'Proyecto';
                             $header[] = transtp('entities.project.industry', [], $institution->slug_institucion);
-                            
+
                             $result = RespuestaEncuesta::buildReportHeaders($arQuestions, $header, $matriz);
                             $header = $result->header;
                             $matriz = $result->matriz;
@@ -327,7 +327,7 @@ class RegisteredProgram extends Command
             }
 
             // Prepare file
-            $filename = sprintf('%s_%s_%s.xls', 'aplicaciones', $program->url_convocatoria, date('YmdHms'));
+            $filename = sprintf('%s_%s_%s.xlsx', 'aplicaciones', $program->url_convocatoria, date('YmdHms'));
             $filepath = sprintf('reports/%s/%s/%s', $institution->codigo_institucion, $user->codigo_usuario, $filename);
 
             $file = Excel::create($filename, function($excel) use($header, $data) {
@@ -337,7 +337,7 @@ class RegisteredProgram extends Command
                     // Data
                     $sheet->rows($data);
                  });
-            })->string('xls');
+            })->string('xlsx');
 
             // Store file to s3
             Storage::put($filepath, $file, 'public');
@@ -349,7 +349,7 @@ class RegisteredProgram extends Command
 
             // Get url
             $fileurl = \AWS::createClient('s3')->getObjectUrl(config('filesystems.disks.s3.bucket'), $filepath);
-            
+
             // Send mail
             $data = [];
             $data['_template'] = 'emails.report';

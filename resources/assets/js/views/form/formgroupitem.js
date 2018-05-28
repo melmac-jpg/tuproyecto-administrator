@@ -11,15 +11,19 @@ app || (app = {});
 
     app.FormGroupItemView = Backbone.View.extend({
         tagName: 'section',
-        template: _.template( ( $('#add-item-group-tpl').html()  || '' ) ),
+        template: _.template( ( $('#container-group-tpl').html()  || '' ) ),
         templateActions: _.template( ( $('#actions-question-tpl').html()  || '' ) ),
         events: {
             'mouseenter .actions-question-container': 'onRenderButtons',
             'mouseleave .actions-question-container': 'onRemoveButtons',
-            'click .add-question': 'onModalQuestion'
+            'click .add-group': 'onAddGroup',
+            'click .add-question': 'onModalQuestion',
+            'click .edit-group': 'onModalEditGroup',
+            'click .remove-group': 'onRemoveGroup'
         },
         parameters: {
             data: {},
+            render: false,
 			dataFilter: {}
         },
 
@@ -38,12 +42,21 @@ app || (app = {});
             // Instance new collection
             this.formQuestionsList = new app.FormQuestionsList();
 
+            // Init Attributes
+            this.configAlert = {
+                'wrapper': '#main-wrap',
+                'closeTime': 6000,
+                'speedOpen': 500,
+                'speedClose': 500
+            };
+
 			// Events Listener
 			this.listenTo( this.model, 'change', this.render );
         },
 
         render: function () {
             var attributes = this.model.toJSON();
+
 			this.$el.html( this.template(attributes) );
 
             // reference to elements
@@ -56,16 +69,17 @@ app || (app = {});
         },
 
         // reference to views
-        referenceViews: function (question) {
+        referenceViews: function () {
             var view = new app.FormQuestionsListView({
                 el: this.$wrapperQuestions,
                 model: this.model,
                 collection: this.formQuestionsList,
                 parameters: {
-                    data: _.extend({}, this.parameters.data, {codigo_grupo_pregunta_encuesta: this.model.get('codigo_grupo_pregunta_encuesta')})
+                    data: _.extend({}, this.parameters.data, {codigo_grupo_pregunta_encuesta: this.model.get('codigo_grupo_pregunta_encuesta'), page: this.model.get('pagina_grupo_pregunta')})
                 }
             });
             view.render();
+            view.ready();
 
             this.formQuestionsList.reset(this.parameters.data['questions']);
         },
@@ -113,21 +127,120 @@ app || (app = {});
             });
         },
 
+        // View modal
+        onViewModalGroup: function (model) {
+
+            if (!this.parameters.data['codigo_version_encuesta']) {
+                this.parameters.data['codigo_version_encuesta'] = $('#codigo_version_encuesta').find('option:selected').val();
+            }
+
+            this.modalFormGroup = new app.FormWindow({
+                model: model,
+                collection: this.collection,
+                parameters: {
+                    data: _.extend({}, _.omit(this.parameters.data, 'questions'), { pagina_grupo_pregunta: this.model.get('pagina_grupo_pregunta'), codigo_encuesta: this.model.get('codigo_encuesta')}),
+                    title: 'Agregar grupo'
+                }
+            });
+
+            this.modalFormGroup.render();
+        },
+
+        // Open modal view
+        onAddGroup: function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            // Init model
+            this.formQuestionGroupModel = new app.FormQuestionGroupModel();
+            this.onViewModalGroup(this.formQuestionGroupModel);
+        },
+
+        // Render modal for edit group
+        onModalEditGroup: function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+
+            this.onViewModalGroup(this.model);
+        },
+
         // Render modal for question
         onModalQuestion: function (e) {
             e.preventDefault();
             e.stopPropagation();
+
+            if (!this.parameters.data['codigo_version_encuesta']) {
+                this.parameters.data['codigo_version_encuesta'] = $('#codigo_version_encuesta').find('option:selected').val();
+            }
 
             this.modalQuestionForm = new app.QuestionFormWindow({
                 model: this.formQuestionModel,
                 collection: this.formQuestionsList,
                 parameters: {
                     template: _.template( ($('#form-options-question-tpl').html() || '') ),
-                    data: _.extend({}, _.omit(this.parameters.data, 'questions'), {codigo_grupo_pregunta_encuesta: this.model.get('codigo_grupo_pregunta_encuesta')})
+                    data: _.extend({}, _.omit(this.parameters.data, 'questions'), {codigo_grupo_pregunta_encuesta: this.model.get('codigo_grupo_pregunta_encuesta'), codigo_encuesta: this.model.get('codigo_encuesta')})
                 }
             });
 
             this.modalQuestionForm.render();
+        },
+
+        // remove group
+        onRemoveGroup: function (e) {
+            e.preventDefault();
+
+            var _this = this,
+                group = $(e.currentTarget).attr('data-value'),
+                questions = _.pluck(this.parameters.data['questions'], 'codigo_grupo_pregunta_encuesta');
+
+            if( questions.length == 0 && !_.contains( questions, group ) ){
+
+                this.model.destroy({success: function (model, resp){
+                    // response success or error
+                    var type = resp.success ? 'success' : 'alert',
+                        text = resp.success ?
+                            (resp.message !== undefined ? resp.message : '...')
+                            : resp.errors;
+
+                    if( _.isObject( resp.errors ) ){
+
+                        var listError = '<ul>';
+
+                        $.each(resp.errors, function(field, item) {
+                             listError += '<li>'+ item[0] +'</li>';
+                        });
+                        listError += '</ul>';
+
+                        text = listError;
+                    }
+
+                    var config = {
+                        'text': text,
+                        'type': type
+                    }
+                    confCrop =  _.extend({}, _this.configAlert, config);
+
+                    //complete proccess
+                    if( resp.success !== undefined ){
+                        if( resp.success ){
+                            window.Misc.showAlertBox( confCrop );
+
+                            _this.$el.next().remove();
+                            _this.$el.remove();
+                            _this.collection.set();
+                        }else{
+                            window.Misc.showAlertBox( confCrop );
+                        }
+                    }
+                }});
+            }else{
+                var config = {
+                    'text': 'No se puede eliminar el grupo porque contiene una o más preguntas',
+                    'type': 'alert'
+                }
+                confCrop =  _.extend({}, this.configAlert, config);
+
+                window.Misc.showAlertBox( confCrop );
+            }
         }
     });
 

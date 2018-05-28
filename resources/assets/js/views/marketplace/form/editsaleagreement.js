@@ -401,6 +401,7 @@ app || (app = {});
         addOneAdviser: function (adviser) {
             var parameters = _.extend({ template: 'templateAdviser' }, this.parameters);
             parameters.parentview = this;
+            parameters.codigo_usuario_entidad = this.model.get('codigo_usuario_entidad');
 
             var view = new app.SaleAgreementCarView({
                 model: adviser,

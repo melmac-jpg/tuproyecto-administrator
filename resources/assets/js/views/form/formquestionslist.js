@@ -11,6 +11,7 @@ app || (app = {});
 
     app.FormQuestionsListView = Backbone.View.extend({
         tagName: 'section',
+        templateActions: _.template( ( $('#actions-question-tpl').html()  || '' ) ),
         // templateResultCount: _.template( ($('#browse-result-count-tpl').html() || '') ),
         // events: {
         //     'click .add-question': 'onModalQuestion'
@@ -30,7 +31,6 @@ app || (app = {});
             }
 
             // Events Listeners
-			this.listenTo( this.collection, 'change', this.render );
 			this.listenTo( this.collection, 'add', this.addQuestion );
 			this.listenTo( this.collection, 'reset', this.addQuestions );
 			this.listenTo( this.collection, 'request', this.loadSpinner);
@@ -66,18 +66,26 @@ app || (app = {});
                 default: renderQuestion = 'templateOpenQuestion'; break;
             }
 
-            if(question.get('codigo_grupo_pregunta_encuesta') == this.model.get('codigo_grupo_pregunta_encuesta')){
+            if($('#question-'+question.get('numero_pregunta_encuesta')).length == 0){
                 var view = new app.FormQuestionsItemView({
                     model: question,
+                    tagName: 'section',
+                    id: 'question-'+question.get('numero_pregunta_encuesta'),
                     className: 'tile-stats',
+                    collection: this.collection,
                     parameters: {
                         data: _.extend({}, this.parameters.data),
                         renderTemplate: renderQuestion,
                     }
                 });
                 this.$el.append( view.render().el );
+
+                if( this.$el.parents('#group-'+this.parameters.data['codigo_grupo_pregunta_encuesta']).length == 0 ){
+                    this.$('#question-'+question.get('numero_pregunta_encuesta')).after('<div class="add-page-question-container text-center">'+ this.templateActions() +'</div>');
+                }
+
+                this.ready();
             }
-            this.ready();
         },
 
         addQuestions: function () {
@@ -100,28 +108,7 @@ app || (app = {});
 				'wrap': this.$el,
 				'direct': false
 			});
-		},
-
-        // Render modal for question
-        onModalQuestion: function (e) {
-            e.preventDefault();
-            e.stopPropagation();
-
-            this.questionFormModel = new app.FormQuestionModel();
-
-            this.listenToOnce( this.questionFormModel, 'change:codigo_pregunta_encuesta', function (model) {
-                this.collection.add(model);
-            });
-
-            this.modalQuestionForm = new app.QuestionFormWindow({
-                model: this.questionFormModel,
-                parameters: {
-                    template: _.template( ($('#form-options-question-tpl').html() || '') ),
-                    data: _.extend({}, _.omit(this.parameters.data, 'questions'))
-                }
-            });
-            this.modalQuestionForm.render();
-        }
+		}
     });
 
 })(jQuery, this, this.document);

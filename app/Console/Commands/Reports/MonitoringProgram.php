@@ -48,7 +48,7 @@ class MonitoringProgram extends Command
         try {
             $header = $data = $matriz = [];
 
-            // Valid arguments 
+            // Valid arguments
             $user = Usuario::find($this->argument('user'));
             if(!$user instanceof Usuario) {
                 throw new \Exception("Error recuperando usuario {$this->argument('user')}.");
@@ -77,10 +77,10 @@ class MonitoringProgram extends Command
             }
 
             // Preparar sectores
-            $sectors = SectorInteres::lists('nombre_sector_interes', 'codigo_sector_interes')->toArray();
+            $sectors = SectorInteres::pluck('nombre_sector_interes', 'codigo_sector_interes')->toArray();
 
             // Preparar Nivel de educación
-            $levels = NivelEducacion::lists('nombre_nivel_educacion', 'codigo_nivel_educacion')->toArray();
+            $levels = NivelEducacion::pluck('nombre_nivel_educacion', 'codigo_nivel_educacion')->toArray();
 
             // Recuperar preguntas
             $query = $survey->questions();
@@ -113,7 +113,7 @@ class MonitoringProgram extends Command
             });
 
             $query->join('seguridad.usuario as person', 'entidad.seg_codigo_usuario', '=', 'person.codigo_usuario');
-            
+
             $query->leftJoin('core.persona', 'person.codigo_usuario', '=', 'persona.codigo_usuario');
             $query->leftJoin('core.registro_convocatoria', function($join) {
                 $join->on('registro_convocatoria.codigo_convocatoria', '=', 'usuario_encuesta.id_recurso');
@@ -156,7 +156,7 @@ class MonitoringProgram extends Command
 
             // Preparar answers
             $answers = RespuestaEncuesta::buildReportAnswers($usuarios->pluck('codigo_usuario_encuesta')->all());
-           
+
             //Prepare data
             $data = collect([]);
             foreach ($usuarios as $register)
@@ -166,7 +166,7 @@ class MonitoringProgram extends Command
                 $record[] = "$register->fecha_registro_convocatoria $register->hora_registro_convocatoria";
                 $record[] = $register->correo_electronico;
                 $record[] = $register->nombre_usuario;
-                $record[] =  isset(Usuario::$gender[$register->genero_persona]) ? Usuario::$gender[$register->genero_persona]: '';
+                $record[] = isset(Usuario::$gender[$register->genero_persona]) ? Usuario::$gender[$register->genero_persona]: '';
                 $record[] = $register->nombre_entidad;
                 $record[] = $register->nombre_ciudad;
                 $record[] = $register->distrito_ciudad;
@@ -177,7 +177,7 @@ class MonitoringProgram extends Command
                 $record = RespuestaEncuesta::buildAnswers($arQuestions, $answers, $matriz, $cities, $sectors, $levels, $register->codigo_usuario_encuesta, $record);
 
                 $data[] = $record;
-            }  
+            }
 
             // Prepare file
             $filename = sprintf('%s_%s_%s.xlsx', 'seguimiento_aplicaciones', $program->url_convocatoria, date('YmdHms'));
@@ -189,8 +189,6 @@ class MonitoringProgram extends Command
                 {
                     // Titles
                     $sheet->appendRow($header);
-                    // Auto Filters
-                    $sheet->setAutoFilter();
                     // Data
                     $sheet->rows($data);
                 });

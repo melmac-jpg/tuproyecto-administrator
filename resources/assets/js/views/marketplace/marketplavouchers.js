@@ -79,7 +79,7 @@ app || (app = {});
                         targets: 0,
                         width: '10%',
                         render: function ( data, type, full, row ) {
-                            return '<a href="' + window.Misc.urlFull( Route.route('marketplace.vouchers.show', {vouchers: full.codigo_detalle_voucher }) )  + '" title="Ver compra">'+full.codigo_detalle_voucher+'</a>';
+                            return '<a href="' + window.Misc.urlFull( Route.route('marketplace.vouchers.show', {voucher: full.codigo_detalle_voucher }) )  + '" title="Ver compra">'+full.codigo_detalle_voucher+'</a>';
                         }
                     },
                     {

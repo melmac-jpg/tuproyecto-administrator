@@ -22,7 +22,7 @@ class VinculoCanalController extends Controller
     {
         if($request->ajax()){
 			// return Datatables::of( VinculoCanal::getChannelLink() )->make(true);
-			return response()->json( VinculoCanal::getChannelLink() );
+			return response()->json( VinculoCanal::getChannelLink( $request->all() ) );
 		}
     }
 

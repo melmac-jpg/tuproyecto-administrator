@@ -18,7 +18,7 @@ class DetalleVoucherController extends Controller
     public function index(Request $request)
     {
 		if ($request->ajax()) {
-			return DetalleVoucher::getVoucherDetailInstitution();
+			return DetalleVoucher::getVoucherDetailInstitution($request->all());
 		}
 
         return view('marketplace.voucher.index');
@@ -53,7 +53,7 @@ class DetalleVoucherController extends Controller
      */
     public function show($id)
     {
-		$detalleVoucher = DetalleVoucher::getVoucherDetailInstitution($id);
+		$detalleVoucher = DetalleVoucher::getVoucherDetailInstitution($filter = ['voucher' => $id]);
         return view('marketplace.voucher.detail', compact('detalleVoucher'));
     }
 

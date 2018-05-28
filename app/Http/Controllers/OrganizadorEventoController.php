@@ -32,7 +32,7 @@ class OrganizadorEventoController extends Controller
     public function index(Request $request)
     {
         if($request->ajax()){
-			return response()->json( OrganizadorEvento::getEventOrganizers() );
+			return response()->json( OrganizadorEvento::getEventOrganizers( $request->all() ) );
 		}
     }
 
@@ -60,8 +60,8 @@ class OrganizadorEventoController extends Controller
 				return response()->json(['success' => false, 'errors' => 'El organizador no existe, verifique!!']);
 			}
 
-			$eventOrganizer = OrganizadorEvento::getEventOrganizer();
-			if( count($eventOrganizer) > 0 ){
+			$eventOrganizer = OrganizadorEvento::getEventOrganizer( $request->all() );
+			if( !empty($eventOrganizer) ){
 				return response()->json(['success' => false, 'errors' => 'El organizador ya está asignado, verifique!!']);
 			}
 

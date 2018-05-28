@@ -10,13 +10,13 @@
 		    <div class="col-md-12 col-sm-12 col-xs-12">
 		        <div class="x_panel">
 		            <div class="x_title">
-		            	<h2>Vista <small>encuesta</small></h2>
+		            	<h2>Vista <small>formulario</small></h2>
 	            		<ul class="nav navbar-right panel_toolbox">
 	                      	<li>
 	                      		<a href="<%= window.Misc.urlFull(Route.route('formulario.index') ) %>"><i class="fa fa-chevron-left"></i> Atrás</a>
 	                      	</li>
 	                      	<li>
-								<a href="<%= window.Misc.urlFull(Route.route('formulario.edit',  {formulario: codigo_encuesta}) ) %>" title="Editar encuesta">
+								<a href="<%= window.Misc.urlFull(Route.route('formulario.edit',  {formulario: codigo_encuesta}) ) %>" title="Editar formulario">
 									<i class="glyphicon glyphicon-pencil"></i> Editar
 								</a>
 	                      	</li>

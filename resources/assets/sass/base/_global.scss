@@ -736,3 +736,12 @@ p {
 		}
 	}
 }
+
+// Blockquotes
+blockquote {
+	border-left-width: 2px;
+}
+.blockquote-reverse,
+blockquote.pull-right {
+	border-right-width: 2px;
+}

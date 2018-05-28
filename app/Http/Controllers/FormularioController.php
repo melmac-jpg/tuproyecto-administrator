@@ -23,7 +23,11 @@ class FormularioController extends Controller
 			if($request->has('id')){
 				return response()->json( Formulario::select('codigo_encuesta as id', 'nombre_encuesta as text')->where('codigo_encuesta', $request->id)->get() );
 			}
-            return Datatables::of( Formulario::getFormsAlls() )->make(true);
+
+			if($request->has('data')){
+				return response()->json( Formulario::getForms( $request->all() ) );
+			}
+            return Datatables::of( Formulario::getFormsAlls( $request->all() ) )->make(true);
         }
 
 		$states = Estado::getStates([], [Estado::getState('active'), Estado::getState('inactive')], $filter = null);

@@ -158,11 +158,11 @@ class Monitoreo12Controller extends Controller
 		$query->join('core.resultado_evaluacion_emprendimiento', 'asignacion_jurado.codigo_asignacion_jurado', '=', 'resultado_evaluacion_emprendimiento.codigo_asignacion_jurado');
 		$query->join('seguridad.usuario as evaluador', 'asignacion_jurado.codigo_usuario', '=', 'evaluador.codigo_usuario');
 
-		if($request->has('notified')) {
+		if($request->has('notified') && !empty($request->notified)) {
 			$query->where('registro_fase_usuario.visualizacion_usuario', $request->notified);
 		}
 
-		if($request->has('number_register') ){
+		if($request->has('number_register') && !empty($request->number_register)){
 			$query->where('registro_convocatoria.numero_registro_convocatoria', '=', $request->number_register);
 		}
 
@@ -173,7 +173,7 @@ class Monitoreo12Controller extends Controller
 		$data = $query->get();
 
 		// Cities
-		$cities = Ciudad::whereIn('codigo_ciudad', $data->pluck('ciudad_usuario')->all())->lists('nombre_ciudad', 'codigo_ciudad')->toArray();
+		$cities = Ciudad::whereIn('codigo_ciudad', $query->pluck('ciudad_usuario')->all())->pluck('nombre_ciudad', 'codigo_ciudad')->toArray();
 
 		Excel::create(sprintf('%s_%s_%s', 'reporte_monitoreo_1_2', date('Y_m_d'), date('H_m_s')), function($excel) use($data, $cities) {
 			$excel->sheet('Monitoreo reto 1.2', function($sheet) use($data, $cities) {

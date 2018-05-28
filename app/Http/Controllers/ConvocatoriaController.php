@@ -229,13 +229,13 @@ class ConvocatoriaController extends Controller
 
 				$codigo_estado = $request->has('change_state') ? ($institutionProgram->codigo_estado == Estado::getState('active') ? Estado::getState('inactive') : Estado::getState('active')) : $institutionProgram->codigo_estado;
 
-				$codigo_cat_proceso_insti = $request->has('codigo_cat_proceso_insti') ? $request->codigo_cat_proceso_insti : $institutionProgram->codigo_cat_proceso_insti;
+				$codigo_cat_proceso_insti = $request->has('codigo_cat_proceso_insti') && !is_null($request->codigo_cat_proceso_insti) ? $request->codigo_cat_proceso_insti : $institutionProgram->codigo_cat_proceso_insti;
 
 				ConvocatoriaInstitucion::where('codigo_convocatoria', $id)
 					->where('codigo_institucion', $institutionProgram->codigo_institucion)
 					->update([
 						'codigo_estado' => $codigo_estado,
-						'codigo_cat_proceso_insti' => $codigo_cat_proceso_insti
+						'codigo_cat_proceso_insti' => $codigo_cat_proceso_insti ? $codigo_cat_proceso_insti : null
 					]);
 
 				// Commit Transaction

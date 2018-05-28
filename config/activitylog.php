@@ -18,7 +18,7 @@ return [
      * If no log name is passed to the activity() helper
      * we use this default log name.
      */
-    'default_log_name' => 'default',
+    'default_log_name' => 'administrator',
 
     /*
      * You can specify an auth driver here that gets user models.
@@ -35,5 +35,5 @@ return [
      * This model will be used to log activity. The only requirement is that
      * it should be or extend the Spatie\Activitylog\Models\Activity model.
      */
-    'activity_model' => \Spatie\Activitylog\Models\Activity::class,
+    'activity_model' => App\Models\Bita\LogActivity::class,
 ];

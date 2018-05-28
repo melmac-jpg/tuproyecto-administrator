@@ -73,7 +73,7 @@ class Formulario extends Model
 		endswitch;
     }
 
-	public static function getFormsAlls()
+	public static function getFormsAlls(array $filters = [])
 	{
 		$query = Formulario::query();
 		$query->select('encuesta.codigo_encuesta', 'nombre_encuesta', 'descripcion_encuesta', 'encuesta_institucion.codigo_estado', 'codigo_version_encuesta');
@@ -82,12 +82,12 @@ class Formulario extends Model
 				->where('encuesta_institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
 		});
 
-		if(Input::has('nombre_encuesta')){
-			$query->whereRaw("nombre_encuesta ilike '%".trim(Input::get('nombre_encuesta'))."%'");
+		if(isset($filters['nombre_encuesta']) && !empty($filters['nombre_encuesta'])){
+			$query->whereRaw("nombre_encuesta ilike '%".trim($filters['nombre_encuesta'])."%'");
 		}
 
-		if(Input::has('codigo_estado')){
-			$query->where("encuesta_institucion.codigo_estado", Input::get('codigo_estado'));
+		if(isset($filters['codigo_estado']) && !empty($filters['codigo_estado'])){
+			$query->where("encuesta_institucion.codigo_estado", $filters['codigo_estado']);
 		}
 
 		$query->orderby('fecha_encuesta', 'desc');
@@ -107,6 +107,36 @@ class Formulario extends Model
 		$query->where('encuesta.codigo_encuesta', '=', $id);
 		return $query->first();
 	}
+
+	public static function getForms(array $filters = [])
+    {
+        $query = Encuesta::query();
+		$query->select('encuesta.codigo_encuesta as id', 'nombre_encuesta as text');
+        $query->join('core.encuesta_institucion', function($join){
+            $join->on('encuesta.codigo_encuesta', '=', 'encuesta_institucion.codigo_encuesta')
+                ->where('encuesta_institucion.codigo_institucion', '=', session('institution')->codigo_institucion)
+				->where('encuesta_institucion.codigo_estado', '=', Estado::getState('active'));
+
+        });
+
+		$query->where(function($query)
+		{
+			$query->where('encuesta_institucion.codigo_lugar_aplicacion', '=', null);
+			$query->where('encuesta_institucion.codigo_recurso', '=', null);
+		});
+
+		if(isset($filters['data']) && !empty($filters['data'])) {
+			$query->orWhere('encuesta_institucion.codigo_encuesta', '=', $filters['data']);
+		}
+
+		// Filters
+		if(isset($filters['q']) && !empty($filters['q'])) {
+ 			$query->whereRaw("nombre_encuesta ilike '%".$filters['q']."%'");
+ 		}
+
+		$query->orderBy('text', 'asc');
+		return $query->get();
+    }
 
 	public static function buildForm(Formulario $survey, $userSurvey = null, $arAnswers = null)
    	{

@@ -1,7 +1,9 @@
 // Table of content
 // a. overwrite varibles bootstrap
 // b. media queries customize
-// 1. Colors
+// 01. Colors
+// 02. Fonts
+// 03. Typography
 
 // ===============================
 // a. overwrite varibles bootstrap
@@ -20,7 +22,7 @@ $screen-lg-up : "(min-width: 992px)" !default;
 $screen-xlg-only : "(min-width: 1201px) and (max-width: 1440px)" !default;
 $screen-xlg-up : "(min-width: 1201px)" !default;
 // ================================
-// 1. Colors
+// 01. Colors
 // ================================
 
 // Customize colors
@@ -57,9 +59,9 @@ $success-btn: #449D44 !default;
 $sky-blue: $tertiary-color !default;
 $color-main-wrap-alt : #615e5d !default;
 
-// ==========
-// 2. Fonts
-// ==========
+// ================================
+// 02. Fonts
+// ================================
 $font-family-sanfrancisco: "San Francisco", "Helvetica Neue", Helvetica, Roboto, Arial, sans-serif !default;
 $font-family-frutiger: Frutiger, "Helvetica Neue", Helvetica, Roboto, Arial, sans-serif !default;
 $font-family-frutiger-roman: 'Frutiger Roman' !default;
@@ -74,3 +76,8 @@ $youtube-logo: "w" !default;
 $text-small: 13px !default;
 $text-medium: 15px !default;
 $text-large: 17px !default;
+
+// ================================
+// 03. Typography
+// ================================
+$font-size-base: 15px;

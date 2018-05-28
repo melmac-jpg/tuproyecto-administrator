@@ -121,7 +121,7 @@ class EvaluacionEmprendimientoController extends Controller
 	public function evaluations(Request $request)
 	{
 		if($request->ajax()){
-			return EvaluacionEmprendimiento::getEvaluations();
+			return EvaluacionEmprendimiento::getEvaluations($request->all());
 		}
 		abort(404);
 	}
@@ -134,7 +134,7 @@ class EvaluacionEmprendimientoController extends Controller
 	 */
 	public function exportar(Request $request)
 	{
-		if($request->has('evaluation'))
+		if($request->has('evaluation') && !empty($request->evaluation))
 		{
 			$query = AsignacionJurado::query();
 			$query->select('asignacion_jurado.codigo_asignacion_jurado','asignacion_jurado.codigo_usuario as owner', 'fecha_asignacion_jurado', 'registro_fase_usuario.codigo_fase','fase.codigo_evaluacion_emprendimiento', 'asignacion_jurado.codigo_registro_fase_usuario', 'fase.url_fase', 'fase.nombre_fase', DB::raw("(CASE person.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN person.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '') ELSE person.nombre_usuario END) as nombre_usuario"), 'numero_registro_convocatoria',
@@ -170,7 +170,7 @@ class EvaluacionEmprendimientoController extends Controller
 
 			$query->join('core.registro_convocatoria', 'registro_fase_usuario.codigo_registro_convocatoria', '=', 'registro_convocatoria.codigo_registro_convocatoria');
 
-			if($request->has('evaluated')){
+			if($request->has('evaluated') && !empty($request->evaluated)){
 				if($request->evaluated == AsignacionJurado::getEvaluated('evaluated')){
 					$query->whereNotNull('codigo_resultado_evaluacion');
 				}
@@ -184,7 +184,7 @@ class EvaluacionEmprendimientoController extends Controller
 				$query->whereRaw("trim(lower(person.correo_electronico)) ilike trim(lower('%$email%'))");
 			}
 
-			if($request->has('emprendimiento')) {
+			if($request->has('emprendimiento') && !empty($request->emprendimiento)) {
 				$query->whereRaw("usuario.nombre_usuario ilike '%".$request->emprendimiento."%'");
 			}
 

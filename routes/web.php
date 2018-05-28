@@ -28,8 +28,8 @@ Route::group(['middleware' => 'auth'], function()
 	| Prefix Usuarios
 	*/
 	Route::group(['prefix' => 'usuario' , 'as' => 'usuario.'], function() {
-		Route::get('search', ['as' => 'usuario.search', 'uses' => 'UsuarioController@search']);
-		Route::get('exportar', ['as' => 'usuario.exportar', 'uses' => 'UsuarioController@exportar']);
+		Route::get('search', ['as' => 'search', 'uses' => 'UsuarioController@search']);
+		Route::get('exportar', ['as' => 'exportar', 'uses' => 'UsuarioController@exportar']);
 		Route::resource('profesion', 'ProfesionPersonaController', ['except' => ['destroy']]);
 		Route::resource('ocupacion', 'OcupacionPersonaController', ['except' => ['destroy']]);
 		Route::resource('rol', 'RolUsuarioController', ['only' => ['index', 'store', 'destroy']]);
@@ -50,11 +50,11 @@ Route::group(['middleware' => 'auth'], function()
 	/*
 	| Prefix Comunidad
 	*/
-	Route::group(['prefix' => 'comunidad'], function() {
-		Route::group(['prefix' => 'categoria'], function() {
-			Route::get('categories', ['as' => 'categoria.categories', 'uses' => 'CategoriaCanalController@categories']);
+	Route::group(['prefix' => 'comunidad', 'as' => 'comunidad.'], function() {
+		Route::group(['prefix' => 'categoria', 'as' => 'categoria.'], function() {
+			Route::get('categories', ['as' => 'categories', 'uses' => 'CategoriaCanalController@categories']);
 		});
-		Route::group(['prefix' => 'canal'], function() {
+		Route::group(['prefix' => 'canal', 'as' => 'canal.'], function() {
 			Route::resource('usuario', 'CanalUsuarioController', ['only' => ['index', 'store', 'destroy']]);
 			Route::resource('profesion', 'VinculoCanalController', ['only' => ['index', 'store', 'destroy']]);
 		});
@@ -65,7 +65,7 @@ Route::group(['middleware' => 'auth'], function()
 	/*
 	| Prefix mentoria
 	*/
-	Route::group(['prefix' => 'mentoria'], function()
+	Route::group(['prefix' => 'mentoria', 'as' => 'mentoria.'], function()
 	{
 		Route::resource('mentores', 'MentorController', ['only' => ['index', 'update', 'show']]);
 		Route::resource('discusion', 'DiscusionMentoriaController', ['only' => ['index']]);
@@ -75,20 +75,18 @@ Route::group(['middleware' => 'auth'], function()
 	/*
 	| Prefix convocatoria
 	*/
-	Route::group(['prefix' => 'convocatoria'], function()
+	Route::group(['prefix' => 'convocatoria', 'as' => 'convocatoria.'], function()
 	{
-		Route::get('search', ['as' => 'convocatoria.search', 'uses' => 'ConvocatoriaController@search']);
-		Route::group(['prefix' => 'fase'], function()
+		Route::get('search', ['as' => 'search', 'uses' => 'ConvocatoriaController@search']);
+		Route::group(['prefix' => 'fase', 'as' => 'fase.'], function()
 		{
-			Route::group(['prefix' => 'documentador'], function()
+			Route::group(['prefix' => 'documentador', 'as' => 'documentador.'], function()
 			{
-				Route::get('exportar/{register}', ['as' => 'documentador.exportar', 'uses' => 'DocumentadorController@exportar']);
+				Route::get('exportar/{register}', ['as' => 'exportar', 'uses' => 'DocumentadorController@exportar']);
 			});
-
-			Route::post('orden', ['as' => 'convocatoria.fase.orden', 'uses' => 'FaseController@order']);
-
 			Route::resource('documentador', 'DocumentadorController', ['only' => ['index', 'show', 'update']]);
 			Route::resource('compromiso', 'CartaCompromisoController', ['only' => ['index', 'show', 'update']]);
+			Route::post('orden', ['as' => 'orden', 'uses' => 'FaseController@order']);
 		});
 		Route::resource('fase', 'FaseController', ['only' => ['index', 'store', 'update']]);
 
@@ -115,10 +113,10 @@ Route::group(['middleware' => 'auth'], function()
 	/*
 	| Prefix evaluacion
 	*/
-	Route::group(['prefix' => 'evaluacion'], function()
+	Route::group(['prefix' => 'evaluacion', 'as' => 'evaluacion.'], function()
 	{
-		Route::get('emprendimiento', ['as' => 'evaluacion.emprendimiento', 'uses' => 'EvaluacionEmprendimientoController@evaluations']);
-		Route::get('exportar', ['as' => 'evaluacion.exportar', 'uses' => 'EvaluacionEmprendimientoController@exportar']);
+		Route::get('emprendimiento', ['as' => 'emprendimiento', 'uses' => 'EvaluacionEmprendimientoController@evaluations']);
+		Route::get('exportar', ['as' => 'exportar', 'uses' => 'EvaluacionEmprendimientoController@exportar']);
 		Route::resource('asignacion', 'AsignacionJuradoController', ['only' => ['index', 'show']]);
 	});
 	Route::resource('evaluacion', 'EvaluacionEmprendimientoController', ['only' => ['index', 'show']]);
@@ -126,14 +124,14 @@ Route::group(['middleware' => 'auth'], function()
 	/*
 	| Prefix course
 	*/
-	Route::group(['prefix' => 'curso'], function()
+	Route::group(['prefix' => 'curso', 'as' => 'curso.'], function()
 	{
-		Route::get('search', ['as' => 'curso.search', 'uses' => 'CursoController@search']);
-		Route::group(['prefix' => 'tema'], function()
+		Route::get('search', ['as' => 'search', 'uses' => 'CursoController@search']);
+		Route::group(['prefix' => 'tema', 'as' => 'tema.'], function()
 		{
-			Route::group(['prefix' => 'contenido'], function()
+			Route::group(['prefix' => 'contenido', 'as' => 'contenido.'], function()
 			{
-				Route::post('orden', ['as' => 'curso.tema.contenido.orden', 'uses' => 'ContenidoCursoController@order']);
+				Route::post('orden', ['as' => 'orden', 'uses' => 'ContenidoCursoController@order']);
 			});
 			Route::resource('contenido', 'ContenidoCursoController', ['only' => ['index', 'store', 'update']]);
 		});
@@ -144,9 +142,9 @@ Route::group(['middleware' => 'auth'], function()
 	/*
 	| Prefix blog
 	*/
-	Route::group(['prefix' => 'contenido'], function()
+	Route::group(['prefix' => 'contenido', 'as' => 'contenido.'], function()
 	{
-		Route::get('search', ['as' => 'contenido.search', 'uses' => 'ContenidoController@search']);
+		Route::get('search', ['as' => 'search', 'uses' => 'ContenidoController@search']);
 	});
 	Route::resource('contenido', 'ContenidoController', ['except' => ['destroy']]);
 
@@ -168,7 +166,7 @@ Route::group(['middleware' => 'auth'], function()
 	/*
 	| Prefix Attached
 	*/
-	Route::group(['prefix' => 'adjunto'], function()
+	Route::group(['prefix' => 'adjunto', 'as' => 'adjunto.'], function()
 	{
 		Route::resource('documentador', 'AdjuntoDocumentadorController', ['only' => ['index', 'store']]);
 	});
@@ -176,16 +174,16 @@ Route::group(['middleware' => 'auth'], function()
 	/*
 	| Prefix marketplace
 	*/
-	Route::group(['prefix' => 'marketplace'], function()
+	Route::group(['prefix' => 'marketplace', 'as' => 'marketplace.'], function()
 	{
-		Route::group(['prefix' => 'transacciones'], function()
+		Route::group(['prefix' => 'transacciones', 'as' => 'transacciones.'], function()
 		{
 			/*
 			| Prefix Agreement
 			*/
-			Route::group(['prefix' => 'acuerdo'], function()
+			Route::group(['prefix' => 'acuerdo', 'as' => 'acuerdo.'], function()
 			{
-				Route::get('exportar/{acuerdo}', ['as' => 'transacciones.acuerdo.exportar', 'uses' => 'AcuerdoCompraController@exportar']);
+				Route::get('exportar/{acuerdo}', ['as' => 'exportar', 'uses' => 'AcuerdoCompraController@exportar']);
 				Route::resource('actividad', 'ActividadAcuerdoController', ['only' => ['index', 'store', 'update', 'destroy']]);
 				Route::resource('entregable', 'EntregableAcuerdoController', ['only' => ['index', 'store', 'update', 'destroy']]);
 				Route::resource('usuario', 'UsuarioAcuerdoController', ['only' => ['index', 'store', 'destroy']]);
@@ -195,11 +193,11 @@ Route::group(['middleware' => 'auth'], function()
 			Route::resource('discusion', 'DiscusionAcuerdoController', ['only' => ['index','store','destroy']]);
 			Route::resource('acuerdo', 'AcuerdoCompraController', ['only' => ['index', 'show', 'store', 'update']]);
 			Route::resource('evaluacion', 'EvaluacionCompraController', ['only' => ['index', 'update', 'show']]);
-			Route::get('exportar', ['as' => 'marketplace.transacciones.exportar', 'uses' => 'CompraController@exportar']);
+			Route::get('exportar', ['as' => 'exportar', 'uses' => 'CompraController@exportar']);
 		});
 		Route::resource('transacciones', 'CompraController', ['only' => ['index']]);
 		Route::resource('compra', 'CompraController', ['only' => ['index', 'show', 'store', 'update']]);
-		Route::get('exportar', ['as' => 'marketplace.exportar', 'uses' => 'ProductoController@exportar']);
+		Route::get('exportar', ['as' => 'exportar', 'uses' => 'ProductoController@exportar']);
 
 		Route::resource('vouchers', 'DetalleVoucherController', ['only' => ['index', 'show']]);
 		Route::resource('asignaciones', 'AsignacionMarketplaceController', ['only' => ['index', 'show', 'store', 'destroy']]);
@@ -214,7 +212,7 @@ Route::group(['middleware' => 'auth'], function()
 	/*
 	| Prefix discusion
 	*/
-	Route::group(['prefix' => 'discusion'], function()
+	Route::group(['prefix' => 'discusion', 'as' => 'discusion.'], function()
 	{
 		Route::resource('comentario', 'ComentarioDiscusionController', ['only' => ['index','store','destroy']]);
 	});
@@ -229,7 +227,7 @@ Route::group(['middleware' => 'auth'], function()
 	| Reports Routes
 	|-------------------------
 	*/
-	Route::group(['prefix' => 'reportes'], function()
+	Route::group(['prefix' => 'reportes', 'as' => 'reportes.'], function()
 	{
    		Route::resource('monitoreo12', 'Reportes\Monitoreo12Controller', ['only' => ['index', 'store']]);
    		Route::resource('reto3', 'Reportes\Reto3Controller', ['only' => ['index', 'store']]);
@@ -251,19 +249,20 @@ Route::group(['middleware' => 'auth'], function()
 	/*
 	* Prefix formulario
 	*/
-	Route::group(['prefix' => 'formulario'], function()
+	Route::group(['prefix' => 'formulario', 'as' => 'formulario.'], function()
 	{
-		Route::group(['prefix' => 'respuestas'], function(){
-			Route::get('exportar/{usersurvey}', ['as' => 'formulario.respuestas.exportar', 'uses' => 'RespuestaController@exportar']);
+		Route::group(['prefix' => 'respuestas', 'as' => 'respuestas.'], function(){
+			Route::get('exportar/{usersurvey}', ['as' => 'exportar', 'uses' => 'RespuestaController@exportar']);
 		});
 
-		Route::group(['prefix' => 'pregunta'], function(){
+		Route::group(['prefix' => 'pregunta', 'as' => 'pregunta.'], function(){
 			Route::resource('opcion', 'OpcionPreguntaEncuestaController', ['only' => ['index', 'store', 'update', 'destroy']]);
 		});
 
 		Route::resource('version', 'VersionFormularioController', ['only' => ['index', 'store']]);
 		Route::resource('pregunta', 'PreguntaFormularioController', ['only' => ['index', 'store', 'update']]);
-		Route::resource('grupo', 'GrupoPreguntaEncuestaController', ['only' => ['index', 'store']]);
+		Route::resource('subpregunta', 'SubpreguntaFormularioController', ['only' => ['index', 'store', 'update']]);
+		Route::resource('grupo', 'GrupoPreguntaEncuestaController', ['only' => ['index', 'store', 'update', 'destroy']]);
 		Route::resource('respuesta', 'UsuarioEncuestaController', ['only' => ['index']]);
 	});
 	Route::resource('formulario', 'FormularioController', ['except' => ['destroy']]);
@@ -271,7 +270,7 @@ Route::group(['middleware' => 'auth'], function()
 	/*
 	* Prefix Notificaciones
 	*/
-	Route::group(['prefix' => 'notificacion'], function()
+	Route::group(['prefix' => 'notificacion', 'as' => 'notificacion.'], function()
 	{
 		Route::resource('output', 'NotificacionOutputController', ['only' => ['index', 'store']]);
 	});
@@ -279,8 +278,8 @@ Route::group(['middleware' => 'auth'], function()
 	/*
 	| Prefix Evento
 	*/
-	Route::group(['prefix' => 'evento'], function(){
-		Route::get('search', ['as' => 'evento.search', 'uses' => 'EventoController@search']);
+	Route::group(['prefix' => 'evento', 'as' => 'evento.'], function(){
+		Route::get('search', ['as' => 'search', 'uses' => 'EventoController@search']);
 		Route::resource('organizador', 'OrganizadorEventoController', ['only' => ['index', 'store', 'destroy']]);
 	});
 	Route::resource('evento', 'EventoController', ['only' => ['index', 'create', 'store', 'edit', 'update']]);

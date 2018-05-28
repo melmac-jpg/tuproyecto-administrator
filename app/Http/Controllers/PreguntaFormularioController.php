@@ -44,7 +44,7 @@ class PreguntaFormularioController extends Controller
     public function store(Request $request)
     {
 		if($request->ajax()){
-			$pattern = "=^<p>(.*)</p>$=i";
+
 			DB::beginTransaction();
 			try {
 				list($tipo_pregunta_encuesta, $tipo_campo_pregunta) = explode('_', $request->tipo_pregunta_encuesta);
@@ -71,7 +71,7 @@ class PreguntaFormularioController extends Controller
 				$version->codigo_estado = Estado::getState('active');
 				$version->save();
 
-				if( count($request->options) > 0 ){
+				if( !is_null($request->options) ){
 					foreach ($request->options as $value) {
 						$option = new OpcionPreguntaEncuesta;
 						$option->codigo_pregunta_encuesta = $question->codigo_pregunta_encuesta;
@@ -134,7 +134,7 @@ class PreguntaFormularioController extends Controller
     public function update(Request $request, $id)
     {
 		if($request->ajax()){
-			$pattern = "=^<p>(.*)</p>$=i";
+
 			$question = PreguntaEncuesta::find($id);
 			if(!$question instanceof PreguntaEncuesta){
 				throw new Exception("La pregunta no se encuentra", $id);

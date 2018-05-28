@@ -10,9 +10,10 @@ app || (app = {});
 (function ($, window, document, undefined) {
 
     app.FormPageListView = Backbone.View.extend({
-        el: '#content-questions',
+        el: '#content-pages',
         tagName: 'section',
-        templateActions: _.template( ( $('#add-item-buttons-tpl').html()  || '' ) ),
+        templateContentPages: _.template( ( $('#content-pages-tpl').html()  || '' ) ),
+        templateBtnContentPages: _.template( ( $('#container-btn-pages-tpl').html()  || '' ) ),
         events: {
             'click .add-page': 'onAddPage',
             'click .add-question': 'onModalQuestion'
@@ -55,10 +56,11 @@ app || (app = {});
         },
 
         render: function () {
-			this.$el.html( this.templateActions() );
+			this.$el.html( this.templateContentPages() );
+            this.$('.add-page-question-container').html( this.templateBtnContentPages() );
 
             // reference to elements
-            this.$wrapperPage = this.$('.add-item-page');
+            this.$wrapperPage = this.$('.container-pages');
 
             this.referenceViews();
             this.setData();
@@ -87,9 +89,6 @@ app || (app = {});
 
         // Init data
         setData: function () {
-            var data = '',
-                validation = {add: false};
-
             _.each(this.parameters.pages, function(groups, page) {
                 var model = new this.PageModel(_.extend({ agrupaciones: _.sortBy(groups, 'codigo_grupo_pregunta_encuesta') }, {
                     pagina_grupo_pregunta: page
@@ -102,12 +101,14 @@ app || (app = {});
         addPage: function (pageModel) {
             var view = new app.FormPageItemView({
                 model: pageModel,
+                id: 'page-'+pageModel.get('pagina_grupo_pregunta'),
+                className: 'page',
+                collection: this.collection,
                 parameters: {
-                    data: {
+                    data: _.extend({}, this.parameters.data, {
                         questions: this.model.get('preguntas'),
-                        codigo_encuesta: this.model.get('codigo_encuesta'),
-                        codigo_version_encuesta: $('#codigo_version_encuesta').find('option:selected').val()
-                    }
+                        codigo_encuesta: this.model.get('codigo_encuesta')
+                    })
                 }
             });
 
