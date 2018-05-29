@@ -139,12 +139,6 @@ elixir(function(mix) {
 		], 'public/js/app.js');
 
 		// browserify bundle
-		elixir.config.js.browserify.transformers.push({
-			name: 'browserify-shim',
-			options: {
-				global: true
-			}
-		});
 		if(elixir.config.production) {
 			elixir.config.js.browserify.transformers.push({
 				name: 'envify',

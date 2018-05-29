@@ -48,7 +48,7 @@ app || (app = {});
             this.$blockFiltersMenu  = this.$('#forum-category-filter-content');
             this.$wrapperAssignmentCategory = this.$('#wrapper-assignment-category');
 
-			// set paginations
+            // set paginations
 			this.$wrapPagination.each(function(index, el) {
 
 				var pagination = new app.Paginator({
@@ -90,6 +90,10 @@ app || (app = {});
             this.on( 'afterRender', this.afterRender );
 
             this.on('getdata', this.getData);
+        },
+
+        render: function () {
+            //
         },
 
         /**

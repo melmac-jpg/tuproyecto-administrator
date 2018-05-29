@@ -3,10 +3,12 @@ import PropTypes from 'prop-types';
 
 import ReactSummernote from 'react-summernote';
 import "summernote/dist/summernote.js";
+import "summernote-cleaner/summernote-cleaner.js";
 import "react-summernote/lang/summernote-es-ES.js";
-import Backbone from '../../libs/backbone/backbone';
 import Misc from '../helpers/misc.js';
 import laroute from '../helpers/routes.js';
+import $ from 'jquery';
+import Backbone from 'backbone';
 
 class ProjectEditor extends Component {
 
@@ -14,12 +16,13 @@ class ProjectEditor extends Component {
         super(props);
 
         // initialize attributes
-        let data = Misc.formToJson( props.formCreate );
+        let data = props.formCreate ? Misc.formToJson(props.formCreate) : {};
         this.defaultValue = props.content.get(props.nameField) || data[props.nameField] || '';
+        // props.content.set(props.nameField, this.defaultValue, { silent:true });
 
         // set default states
         this.state = {
-            value: ''
+            value: this.defaultValue
         };
 
         // events handler
@@ -29,11 +32,31 @@ class ProjectEditor extends Component {
     }
 
     componentDidMount() {
-        this.props.content.set(this.props.nameField, this.defaultValue);
+        const $nodeEditor = $(this.nodeEditor);
+
+        $nodeEditor.find('[data-toggle="tooltip"]').tooltip();
+        $nodeEditor.find('[data-toggle="dropdown"]').each(function(index, el) {
+            const $el = $(el);
+
+            $el.dropdown();
+        });
     }
 
     componentWillUnmount() {
-        this.props.content.off("change", this.writeValue, this);
+        this.props.content.off(`change:${this.props.nameField}`, this.writeValue, this);
+
+        const $nodeEditor = $(this.nodeEditor);
+
+        $nodeEditor.find('[data-toggle="tooltip"]').tooltip('destroy');
+        $nodeEditor.find('[data-toggle="dropdown"]').off('bs.dropdown');
+    }
+
+    componentWillReceiveProps(nextProps) {
+
+        let data = nextProps.formCreate ? Misc.formToJson(nextProps.formCreate) : {};
+        this.defaultValue = nextProps.content.get(nextProps.nameField) || data[nextProps.nameField] || '';
+
+        this.writeValue(nextProps.content, this.defaultValue);
     }
 
     /**
@@ -42,7 +65,7 @@ class ProjectEditor extends Component {
     * write value for state
     */
     writeValue(content, value) {
-        this.setState({value: value});
+        this.setState({ value: value });
     }
 
     /**
@@ -50,7 +73,15 @@ class ProjectEditor extends Component {
     * handler when editor model change
     */
     handleChange(content) {
-        this.setState({value: content});
+        // validate if the editor content is really empty
+        if(this.editor.isEmpty()) {
+            this.editor.replace('');
+            this.writeValue(this.props.content, '');
+        }else {
+            this.writeValue(this.props.content, content);
+        }
+
+        if(this.props.onChange) this.props.onChange(content);
     }
 
     /*
@@ -60,7 +91,6 @@ class ProjectEditor extends Component {
         this.editor = editor;
     }
 
-
     /**
     * @param files
     * images upload change
@@ -68,7 +98,7 @@ class ProjectEditor extends Component {
     imageUpload(files, editor, welEditable) {
         var _this = this,
             dataFile = files[0],
-            noteEditor = $('.note-editor');
+            noteEditor = this.editor.find( '.note-editor' );
 
         // load spinner
         Misc.setSpinner( noteEditor );
@@ -79,7 +109,7 @@ class ProjectEditor extends Component {
         var customHeaders = new Headers({
             "X-Requested-With": "XMLHttpRequest",
             "X-CSRF-TOKEN": $('meta[name="csrf-token"]').attr('content'),
-            "X-XSRF-TOKEN": window.Misc.getCsrf().getCookie('XSRF-TOKEN'),
+            "X-XSRF-TOKEN": Misc.getCsrf().getCookie('XSRF-TOKEN'),
         });
 
         fetch( Misc.urlFull(laroute.route('file.upload')), {
@@ -103,11 +133,12 @@ class ProjectEditor extends Component {
     }
 
     render() {
-        let options = {
+
+        let defaults = {
             lang: 'es-ES',
             minHeight: 250,
             dialogsInBody: true,
-            placeholder: '¡Edita tu contenido aquí!',
+            placeholder: this.props.placeholder,
             toolbar: [
                 ['style', ['style']],
                 ['font', ['bold', 'italic', 'underline', 'strikethrough', 'clear']],
@@ -131,52 +162,85 @@ class ProjectEditor extends Component {
                 tabMode: 'indent',
                 tabSize: 2,
                 extraKeys: {"Ctrl-Space": "autocomplete"}
+            },
+            cleaner: {
+                action: 'paste', // both|button|paste 'button' only cleans via toolbar button, 'paste' only clean when pasting content, both does both options.
+                newline: '<br>', // Summernote's default is to use '<p><br></p>'
+                notStyle: 'position:absolute;top:0;left:0;right:0', // Position of Notification
+                icon: '<i class="note-icon">[Your Button]</i>',
+                keepHtml: true, // Remove all Html formats
+                keepOnlyTags: ['<p>', '<br>', '<ul>', '<li>', '<b>', '<strong>', '<i>', '<a>', '<h1>', '<h2>', '<h3>', '<h4>', '<h5>', '<h6>'], // If keepHtml is true, remove all tags except these
+                keepClasses: false, // Remove Classes
+                badTags: ['style', 'script', 'applet', 'embed', 'noframes', 'noscript', 'html'], // Remove full tags with contents
+                badAttributes: ['style', 'start'], // Remove attributes from remaining tags
+                limitChars: false, // 0/false|# 0/false disables option
+                limitDisplay: 'both', // text|html|both
+                limitStop: false // true/false
             }
         };
 
-        if(this.props.textHeight){
-            options['height'] = this.props.textHeight;
-        }
+        const { nameField, placeholder, editorRef, options, textHeight, minHeight, required, requiredField, value, defaultValue, onChange, column, previewHide, content, ...props } = this.props;
+
+        if(textHeight){ defaults['height'] = textHeight; }
+        if(minHeight){ defaults['minHeight'] = minHeight; }
+
+        const settings = {...defaults, ...options};
 
         return (
-            <div className="row">
-                <div className={ this.props.column ? this.props.column : "col-md-6" }>
-                    <ReactSummernote
-                        value={ this.props.value ? this.props.value : this.state.value }
-                        options={options}
-                        onChange={this.handleChange}
-                        onImageUpload={this.imageUpload}
-                        ref={(el) => { this.refEditor(el); }}
-                    />
-                    <input type="hidden" name={this.props.nameField} value={this.state.value} required={this.props.requiredField ? false : true} />
-                </div>
-                { this.props.previewHide ? '' :
-                    <div className="col-md-6">
-                        <div className="x_panel" dangerouslySetInnerHTML={{ __html: this.state.value }} />
+            <div className={`editor-content ${this.props.className}`} ref={node => { this.nodeEditor = node; }}>
+                <div className="row">
+                    <div className={ column ? column : "col-md-6" }>
+                        <ReactSummernote
+                            value={this.state.value}
+                            options={settings}
+                            onChange={this.handleChange}
+                            onImageUpload={this.imageUpload}
+                            ref={(el) => { this.refEditor(el); editorRef(el); }}
+                            {...props}
+                        />
+                        <input
+                            type="hidden"
+                            name={nameField}
+                            value={this.state.value}
+                            required={required || requiredField}
+                        />
                     </div>
-                }
+                    { previewHide ? '' :
+                        <div className="col-md-6">
+                            <div className="editor-content-preview x_panel" dangerouslySetInnerHTML={{ __html: this.state.value }} />
+                        </div>
+                    }
+                </div>
             </div>
         );
     }
 }
 
-class Input extends ReactSummernote {
-
-    render() {
-
-    }
-};
-
 ProjectEditor.propTypes = {
     formCreate: PropTypes.any.isRequired,
-    content: PropTypes.object.isRequired,
-    nameField: PropTypes.string.isRequired
+    className: PropTypes.string,
+    content: PropTypes.instanceOf(Backbone.Model),
+    nameField: PropTypes.string.isRequired,
+    defaultValue: PropTypes.string,
+    value: PropTypes.string,
+    placeholder: PropTypes.string,
+    required: PropTypes.bool,
+    requiredField: PropTypes.bool,
+    options: PropTypes.object,
+    onChange: PropTypes.func,
+    editorRef: PropTypes.func
 };
 
 ProjectEditor.defaultProps = {
     formCreate: '',
-    content: {},
-    nameField: ''
+    className: '',
+    placeholder: '¡Edita tu contenido aquí!',
+    required: false,
+    requiredField: false,
+    options: {},
+    content: new Backbone.Model,
+    previewHide: false,
+    editorRef: () => {}
 };
 
 export default ProjectEditor;

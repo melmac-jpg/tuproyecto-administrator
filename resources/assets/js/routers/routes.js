@@ -1319,15 +1319,12 @@ app || (app = {});
             }
 
             this.forumCategorylListView = new app.ForumCategoriesListView({
-                collection: this.forumCategoriesList,
-                parameters: {
-                    //
-                }
+                collection: this.forumCategoriesList
 			});
-            this.forumCategorylListView.trigger('getdata');
 
             // Render list category
             this.forumCategorylListView.render();
+            this.forumCategorylListView.trigger('getdata');
         }
     }) );
 
