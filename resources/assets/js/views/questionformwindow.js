@@ -112,9 +112,10 @@ app || (app = {});
             }
 
             if(this.$('#pregunta_padre').val()){
-                var data = _.find(this.parameters.data['questions'], function(model){
+                var data = _.filter(this.parameters.data['questions'], function(model){
                     return model.codigo_pregunta_encuesta == this.$('#pregunta_padre').val();
                 });
+console.log('questions: ', this.parameters.data['questions']);
 console.log('data: ', data);
 console.log('model: ', this.model);
                 this.onOptionsQuestionFather(data);

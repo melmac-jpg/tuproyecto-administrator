@@ -13937,4 +13937,7 @@ div[class*=wrap-pagination] a {
   color: #445567;
   background: none; }
 
+.list-checked-form {
+  list-style: none; }
+
 /*# sourceMappingURL=app.css.map */
