@@ -71,7 +71,8 @@ app || (app = {});
                 value: this.model.get('descripcion_fase'),
                 nameField: "descripcion_fase",
                 column: "col-md-12",
-                previewHide: true
+                previewHide: true,
+                required: true
             }, null), document.getElementById('description-fase-editor'));
 
             if( !_.isUndefined(this.model.id) ){

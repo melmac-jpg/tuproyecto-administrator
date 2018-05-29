@@ -209,7 +209,7 @@ app || (app = {});
             e.preventDefault();
             e.stopPropagation();
 
-            this.modalChannelCategory = new app.FormWindow({
+            this.modalChannelCategory = new app.FormSampleWindow({
                 model: this.channelCategoryModel,
                 parameters: {
                     template: _.template( ($('#form-modal-tpl').html() || '') ),
