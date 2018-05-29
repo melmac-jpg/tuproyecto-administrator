@@ -1,6 +1,6 @@
 /**
-* Class FormSubquestionModel of Backbone Model
-* @author TuProyecto || Desarrollador : @danielo
+* Class ForumCategoryModel of Backbone Model
+* @author TuProyecto || Desarrollador : @dortegon
 * @link http://TuProyecto.com
 */
 
@@ -9,14 +9,14 @@ app || (app = {});
 
 (function (window, document, undefined) {
 
-     app.FormSubquestionModel = Backbone.Model.extend({
+    app.ForumCategoryModel = Backbone.Model.extend({
 
         urlRoot: function () {
-            return window.Misc.urlFull( Route.route('formulario.subpregunta.index') );
+            return window.Misc.urlFull( Route.route('foro.categoria.index') );
         },
-        idAttribute: 'codigo_subpregunta_encuesta',
+        idAttribute: 'codigo_categoria_foro',
         defaults: {
-            //
+            'nombre_categoria_foro': null
         },
 
         /**

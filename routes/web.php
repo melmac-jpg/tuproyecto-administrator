@@ -268,6 +268,14 @@ Route::group(['middleware' => 'auth'], function()
 	Route::resource('formulario', 'FormularioController', ['except' => ['destroy']]);
 
 	/*
+	* Prefix foro
+	*/
+	Route::group(['prefix' => 'foro', 'as' => 'foro.'], function()
+	{
+		Route::resource('categoria', 'CategoriaForoController', ['except' => ['edit']]);
+	});
+
+	/*
 	* Prefix Notificaciones
 	*/
 	Route::group(['prefix' => 'notificacion', 'as' => 'notificacion.'], function()

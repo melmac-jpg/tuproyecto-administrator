@@ -66,13 +66,12 @@ app || (app = {});
                 ajax: {
                     url: window.Misc.urlFull( Route.route('formulario.index') ),
                     data: function( data ) {
-                        data.nombre_encuesta   = _this.$searchNombre.val();
+                        data.nombre_encuesta  = _this.$searchNombre.val();
                         data.codigo_estado  = _this.$searchState.val();
                     },
                 },
                 columns: [
-                    { data: 'nombre_encuesta', name: 'nombre_encuesta'       },
-                    { data: 'descripcion_encuesta',  name: 'descripcion_encuesta' },
+                    { data: 'nombre_encuesta', name: 'nombre_encuesta' },
                 ],
                 order: [
                     [ 0, 'asc' ]
@@ -87,7 +86,7 @@ app || (app = {});
                         }
                     },
                     {
-                        targets: 2,
+                        targets: 1,
                         width: '10%',
                         orderable: false,
                         className: 'text-center',

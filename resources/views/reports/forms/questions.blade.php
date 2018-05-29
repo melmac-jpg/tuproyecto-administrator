@@ -52,7 +52,7 @@
 				@php $key = "{$userSurvey->codigo_usuario_encuesta}_{$question->codigo_pregunta_encuesta}" @endphp
 				@php $answer = isset($answers[$key]) ? $answers[$key] : '' @endphp
 				@php $respuesta = $answer != '' ? $answer->texto_respuesta_encuesta : '' @endphp
-		        <ul><li class="justify"><a href="{{ $respuesta }}">{{ urldecode($respuesta) }}</a></li></ul>
+		        <ul><li class="justify"><a href="{{ $respuesta }}" target="_blank">{{ $respuesta }}</a></li></ul>
 	    	@elseif($question->tipo_pregunta_encuesta == App\Models\Core\PreguntaEncuesta::getType('matriz'))
 		        <table class="rtable table-info">
 		            <thead>

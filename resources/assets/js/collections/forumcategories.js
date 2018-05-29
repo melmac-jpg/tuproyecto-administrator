@@ -1,5 +1,5 @@
 /**
-* Class FormSubquestionsList extends of Backbone Collection
+* Class ForumCategoriesList extend of Backbone Collection
 * @author TuProyecto || Desarrollador : @dortegon
 * @link http://TuProyecto.com
 */
@@ -9,12 +9,12 @@ app || (app = {});
 
 (function (window, document, undefined) {
 
-    app.FormSubquestionsList = Backbone.PageableCollection.extend({
+    app.ForumCategoriesList = Backbone.PageableCollection.extend({
         mode: 'server',
-        url: function () {
-            return window.Misc.urlFull( Route.route('formulario.subpregunta.index') );
+        url: function() {
+            return window.Misc.urlFull( Route.route('foro.categoria.index') );
         },
-        model: app.FormSubquestionModel,
+        model: app.ForumCategoryModel,
         state: {
             firstPage: 0,
             pageSize: 15 //number of records to show by page
@@ -33,6 +33,12 @@ app || (app = {});
         */
         initialize : function(){
         },
+
+        /**
+        * order by
+        */
+        // comparator: function(){
+        // },
 
         /**
         * parse state of the paginator collection

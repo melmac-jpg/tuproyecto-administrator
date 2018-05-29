@@ -105,7 +105,7 @@ app || (app = {});
                     model: groupModel,
                     collection: this.collection,
                     parameters: {
-                        data: _.extend({}, this.parameters.data, {questions: collectionQuestions})
+                        data: _.extend({}, this.parameters.data, {questionsFilter: collectionQuestions})
                     }
                 });
                 this.$el.append( view.render().el );
