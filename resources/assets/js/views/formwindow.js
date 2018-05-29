@@ -61,7 +61,8 @@ app || (app = {});
                 minHeight: 50,
                 value: this.model.get('nombre_grupo_pregunta_encuesta'),
                 column: "col-md-12",
-                previewHide: true
+                previewHide: true,
+                required: true
             }, null), document.getElementById('title-question-group'));
 
             // render editor
@@ -71,8 +72,7 @@ app || (app = {});
                 nameField: "desc_grupo_pregunta_encuesta",
                 value: this.model.get('desc_grupo_pregunta_encuesta'),
                 column: "col-md-12",
-                previewHide: true,
-                requiredField: true
+                previewHide: true
             }, null), document.getElementById('description-question-group'));
 
             return this;

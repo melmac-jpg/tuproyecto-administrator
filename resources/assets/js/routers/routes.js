@@ -238,28 +238,26 @@ app || (app = {});
             ReactDOM.render(React.createElement(ProjectEditor, {
                 content: this.programModel,
                 formCreate: this.programCreateEditView.$formCreate,
-                nameField: "descripcion_convocatoria"
+                nameField: "descripcion_convocatoria",
+                required: true
             }, null), document.getElementById('description-program-editor'));
 
             ReactDOM.render(React.createElement(ProjectEditor, {
                 content: this.programModel,
                 formCreate: this.programCreateEditView.$formCreate,
                 nameField: "terminos_convocatoria",
-                requiredField: true
             }, null), document.getElementById('terms-program-editor'));
 
             ReactDOM.render(React.createElement(ProjectEditor, {
                 content: this.programModel,
                 formCreate: this.programCreateEditView.$formCreate,
-                nameField: "contenido_aceptacion_terminos",
-                requiredField: true
+                nameField: "contenido_aceptacion_terminos"
             }, null), document.getElementById('content-acceptance-terms-editor'));
 
             ReactDOM.render(React.createElement(ProjectEditor, {
                 content: this.programModel,
                 formCreate: this.programCreateEditView.$formCreate,
-                nameField: "politicas_convocatoria",
-                requiredField: true
+                nameField: "politicas_convocatoria"
             }, null), document.getElementById('policies-program-editor'));
         },
 
@@ -290,28 +288,26 @@ app || (app = {});
             ReactDOM.render(React.createElement(ProjectEditor, {
                 content: this.programModel,
                 formCreate: this.programCreateEditView.$formCreate,
-                nameField: "descripcion_convocatoria"
+                nameField: "descripcion_convocatoria",
+                required: true
             }, null), document.getElementById('description-program-editor'));
 
             ReactDOM.render(React.createElement(ProjectEditor, {
                 content: this.programModel,
                 formCreate: this.programCreateEditView.$formCreate,
-                nameField: "terminos_convocatoria",
-                requiredField: true
+                nameField: "terminos_convocatoria"
             }, null), document.getElementById('terms-program-editor'));
 
             ReactDOM.render(React.createElement(ProjectEditor, {
                 content: this.programModel,
                 formCreate: this.programCreateEditView.$formCreate,
-                nameField: "contenido_aceptacion_terminos",
-                requiredField: true
+                nameField: "contenido_aceptacion_terminos"
             }, null), document.getElementById('content-acceptance-terms-editor'));
 
             ReactDOM.render(React.createElement(ProjectEditor, {
                 content: this.programModel,
                 formCreate: this.programCreateEditView.$formCreate,
-                nameField: "politicas_convocatoria",
-                requiredField: true
+                nameField: "politicas_convocatoria"
             }, null), document.getElementById('policies-program-editor'));
         },
 
@@ -431,7 +427,8 @@ app || (app = {});
             ReactDOM.render(React.createElement(ProjectEditor, {
                 content: this.articleModel,
                 formCreate: this.articleCreateEditView.$formCreate,
-                nameField: "texto_contenido"
+                nameField: "texto_contenido",
+                required: true
             }, null), document.getElementById('article-project-editor'));
         },
 
@@ -917,7 +914,8 @@ app || (app = {});
             ReactDOM.render(React.createElement(ProjectEditor, {
                 content: this.formModel,
                 formCreate: this.formCreateEditView.$formCreate,
-                nameField: "respuesta_encuesta"
+                nameField: "respuesta_encuesta",
+                required: true
             }, null), document.getElementById('form-project-editor'));
         },
 
@@ -942,7 +940,8 @@ app || (app = {});
             ReactDOM.render(React.createElement(ProjectEditor, {
                 content: this.formModel,
                 formCreate: this.formCreateEditView.$formCreate,
-                nameField: "respuesta_encuesta"
+                nameField: "respuesta_encuesta",
+                required: true
             }, null), document.getElementById('form-project-editor'));
         },
 
@@ -1009,7 +1008,8 @@ app || (app = {});
             ReactDOM.render(React.createElement(ProjectEditor, {
                 content: this.eventModel,
                 formCreate: this.eventCreateEditView.$formCreate,
-                nameField: "descripcion_evento"
+                nameField: "descripcion_evento",
+                required: true
             }, null), document.getElementById('event-project-editor'));
         },
 
@@ -1036,7 +1036,8 @@ app || (app = {});
             ReactDOM.render(React.createElement(ProjectEditor, {
                 content: this.eventModel,
                 formCreate: this.eventCreateEditView.$formCreate,
-                nameField: "descripcion_evento"
+                nameField: "descripcion_evento",
+                required: true
             }, null), document.getElementById('event-project-editor'));
         },
 

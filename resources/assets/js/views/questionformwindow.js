@@ -86,7 +86,8 @@ app || (app = {});
                 value: this.model.get('texto_pregunta_encuesta'),
                 minHeight: 50,
                 column: "col-md-12 col-sm-12 col-xs-12",
-                previewHide: true
+                previewHide: true,
+                required: true
             }, null), document.getElementById('name-question'));
 
             ReactDOM.render(React.createElement(SimpleEditor, {
@@ -96,8 +97,7 @@ app || (app = {});
                 value: this.model.get('texto_opcional_pregunta'),
                 minHeight: 50,
                 column: "col-md-12 col-sm-12 col-xs-12",
-                previewHide: true,
-                requiredField: true
+                previewHide: true
             }, null), document.getElementById('name-question-help'));
 
             if(this.parameters.data['squestion'] || this.model.get('pregunta_padre') ){
