@@ -162,7 +162,7 @@ app || (app = {});
             e.preventDefault();
             e.stopPropagation();
 
-            this.modalChannelCategory = new app.FormWindow({
+            this.modalChannelCategory = new app.FormSampleWindow({
                 model: this.organizer,
                 parameters: {
                     template: _.template( ($('#form-modal-tpl').html() || '') ),
