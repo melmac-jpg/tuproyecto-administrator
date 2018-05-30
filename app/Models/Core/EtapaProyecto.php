@@ -45,17 +45,17 @@ class EtapaProyecto extends Model
 		return $query->first();
 	}
 
-	public static function getStages()
+	public static function getStages(array $filters = [])
     {
         $query = EtapaProyecto::query();
         $query->where('codigo_institucion', '=', session('institution')->codigo_institucion);
 
-		if(Input::has('nombre_etapa_proyecto')) {
-			$query->whereRaw("nombre_etapa_proyecto ilike '%".Input::get('nombre_etapa_proyecto')."%'");
+		if(isset($filters['nombre_etapa_proyecto']) && !empty($filters['nombre_etapa_proyecto'])) {
+			$query->whereRaw("nombre_etapa_proyecto ilike '%".$filters['nombre_etapa_proyecto']."%'");
 		}
 
-		if(Input::has('codigo_estado')) {
-			$query->where("codigo_estado", "=", Input::get('codigo_estado'));
+		if(isset($filters['codigo_estado']) && !empty($filters['codigo_estado'])) {
+			$query->where("codigo_estado", "=", $filters['codigo_estado']);
 		}
 
         $query->orderby('codigo_etapa_proyecto','asc');

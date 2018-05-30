@@ -91,10 +91,10 @@ app || (app = {});
                 this.$('#question-'+numero_pregunta).after('<div class="add-page-question-container text-center">'+ this.templateActions() +'</div>');
             }
 
-            var subquestions = _.unique( _.filter(this.parameters.data['questions'], function(model){
-                return model.pregunta_padre == codigo_pregunta;
+            var subquestions = _.unique( _.filter(this.parameters.data['questions'], function(data){
+                return data.pregunta_padre == codigo_pregunta;
             }.bind(this)), 'codigo_pregunta_encuesta' );
-console.log('subquestions: ', subquestions);
+
             subquestions.forEach( this.addQuestion, this );
 
             view.ready();

@@ -18,7 +18,7 @@ app || (app = {});
             'convocatoria/:convocatoria/edit': 'getProgramEdit',
             'convocatoria/categoria(/)': 'getCategoryProgramMain',
             'convocatoria/categoria/create': 'getCategoryProgramCreate',
-            'convocatoria/categoria/:categoria/edit': 'getCategoryProgramEdit',
+            'convocatoria/categoria/:categorium/edit': 'getCategoryProgramEdit',
             'convocatoria/:convocatoria(?*queryString)': 'getProgram',
             'convocatoria/fase/documentador/:documentador': 'getDocumenter',
             'convocatoria/fase/compromiso/:compromiso': 'getCommitment',
@@ -74,7 +74,7 @@ app || (app = {});
             'entidad/etapa/:etapa/edit': 'getProjectStageEdit',
             'entidad/industria(/)' : 'getIndustryMain',
             'entidad/industria/create': 'getIndustryCreate',
-            'entidad/industria/:industria/edit': 'getIndustryEdit',
+            'entidad/industria/:industrium/edit': 'getIndustryEdit',
             'foro/categoria(/)' : 'getForoCategoryMain'
         },
 

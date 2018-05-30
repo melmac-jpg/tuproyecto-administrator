@@ -31,7 +31,7 @@ class EtapaProyectoController extends Controller
     public function index(Request $request)
     {
         if($request->ajax()){
-			return Datatables::of( EtapaProyecto::getStages() )->make(true);
+			return Datatables::of( EtapaProyecto::getStages( $request->all() ) )->make(true);
 		}
 
 		$states = Estado::getStates([], [Estado::getState('active'), Estado::getState('inactive')], $filter = null);

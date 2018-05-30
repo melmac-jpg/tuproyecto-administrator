@@ -16,7 +16,7 @@ app || (app = {});
         },
         idAttribute: 'codigo_pregunta_encuesta',
         defaults: {
-            //
+            codigo_opcion_encuesta: null
         },
 
         /**

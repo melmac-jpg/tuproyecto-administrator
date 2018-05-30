@@ -105,7 +105,7 @@ app || (app = {});
                     window.Misc.showAlertBox(this.configAlert);
 
                     if(resp.redirect){
-                        window.Misc.redirect( app.AppRouter.navigate( Route.route('convocatoria.categoria.edit',{categoria: this.model.get('codigo_categoria_proceso')}) ));
+                        window.Misc.redirect( app.AppRouter.navigate( Route.route('convocatoria.categoria.edit',{categorium: this.model.get('codigo_categoria_proceso')}) ));
                     }
                 }else {
                     window.Misc.showAlertBox(this.configAlert);

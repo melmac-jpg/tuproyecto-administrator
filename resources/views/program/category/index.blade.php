@@ -77,7 +77,7 @@
 					</li>
 				<% } %>
 				<li>
-					<a href="<%= window.Misc.urlFull(Route.route('convocatoria.categoria.edit', {categoria: full.codigo_categoria_proceso}) ) %>" title="Editar categoría"><i class="fa fa-pencil"></i> Editar
+					<a href="<%= window.Misc.urlFull(Route.route('convocatoria.categoria.edit', {categorium: full.codigo_categoria_proceso}) ) %>" title="Editar categoría"><i class="fa fa-pencil"></i> Editar
 					</a>
 				</li>
 			</ul>

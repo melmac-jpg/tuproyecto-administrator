@@ -31,7 +31,7 @@ class OcupacionPersonaController extends Controller
     public function index(Request $request)
     {
 		if($request->ajax()){
-			return Datatables::of( OcupacionPersona::getOccupations() )->make(true);
+			return Datatables::of( OcupacionPersona::getOccupations( $request->all() ) )->make(true);
 		}
 
 		$states = Estado::getStates([], [Estado::getState('active'), Estado::getState('inactive')], $filter = null);
@@ -104,7 +104,7 @@ class OcupacionPersonaController extends Controller
 			abort(404);
 		}
 
-		$occupation = OcupacionPersona::getOccupation($id);
+		$occupation = OcupacionPersona::find($id);
 		if(!$occupation instanceof OcupacionPersona){
 			abort(404);
 		}
@@ -123,7 +123,7 @@ class OcupacionPersonaController extends Controller
     {
 		if($request->ajax()){
 			$data = $request->all();
-			$occupation = OcupacionPersona::getOccupation($id);
+			$occupation = OcupacionPersona::find($id);
 			if(!$occupation instanceof OcupacionPersona){
 				throw new \Exception("Ocupación no encontrada {$id}");
 			}

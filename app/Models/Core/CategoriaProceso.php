@@ -36,15 +36,7 @@ class CategoriaProceso extends Model
 		return false;
 	}
 
-	public static function getCategory($category)
-	{
-		$query = CategoriaProceso::query();
-		$query->select('codigo_categoria_proceso', 'nombre_categoria_proceso', 'descripcion_categoria_proceso');
-		$query->where('codigo_categoria_proceso', '=', $category);
-		return $query->first();
-	}
-
-	public static function getProcessCategory()
+	public static function getProcessCategory(array $filters = [])
 	{
 		$query = CategoriaProceso::query();
 		$query->select('codigo_cat_proceso_insti', 'categoria_proceso.codigo_categoria_proceso', 'nombre_categoria_proceso', 'descripcion_categoria_proceso', 'codigo_estado');
@@ -53,12 +45,12 @@ class CategoriaProceso extends Model
 				->where('categoria_proceso_insti.codigo_institucion', '=', session('institution')->codigo_institucion);
 		});
 
-		if(Input::has('nombre_categoria_proceso')){
-			$query->whereRaw("nombre_categoria_proceso ilike '%".Input::get('nombre_categoria_proceso')."%'");
+		if(isset($filters['nombre_categoria_proceso']) && !empty($filters['nombre_categoria_proceso'])){
+			$query->whereRaw("nombre_categoria_proceso ilike '%".$filters['nombre_categoria_proceso']."%'");
 		}
 
-		if(Input::has('codigo_estado')){
-			$query->where('categoria_proceso_insti.codigo_estado', '=', Input::get('codigo_estado'));
+		if(isset($filters['codigo_estado']) && !empty($filters['codigo_estado'])){
+			$query->where('categoria_proceso_insti.codigo_estado', '=', $filters['codigo_estado']);
 		}else{
 			$query->where('categoria_proceso_insti.codigo_estado', '=', Estado::getState('active'));
 		}

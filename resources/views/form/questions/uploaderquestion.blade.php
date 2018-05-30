@@ -21,7 +21,7 @@
 			</div>
 			<div class="col-md-2 col-sm-2 col-xs-2 text-center">
 				<div class="question-block-right">
-					<ul>
+					<ul class="list-checked-form">
 						<li>
 							<a href="#" class="edit-question" title="Editar opción" data-option=""><i class="fa fa-pencil"></i> Editar
 							</a>

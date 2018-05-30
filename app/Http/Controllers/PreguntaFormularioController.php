@@ -9,7 +9,7 @@ use App\Http\Controllers\Controller;
 
 use Log, DB;
 
-use App\Models\Core\PreguntaEncuesta, App\Models\Core\OpcionPreguntaEncuesta, App\Models\Core\VerPregEncuesta, App\Models\Core\Estado;
+use App\Models\Core\PreguntaEncuesta, App\Models\Core\OpcionPreguntaEncuesta, App\Models\Core\VerPregEncuesta, App\Models\Core\SubpreguntaEncuesta, App\Models\Core\Estado;
 
 class PreguntaFormularioController extends Controller
 {
@@ -19,9 +19,9 @@ class PreguntaFormularioController extends Controller
      * @return \Illuminate\Http\Response
      */
     public function index(Request $request)
-    {return 'entra'; // => sino intefiere en nada hay que eliminar esta petición y el método en el modelo
+    {
 		if($request->ajax()){
-			return response()->json(PreguntaEncuesta::getQuestionsByForm($request));
+			return response()->json(PreguntaEncuesta::getQuestionsByForm( $request->all() ));
 		}
     }
 
@@ -133,8 +133,8 @@ class PreguntaFormularioController extends Controller
      */
     public function update(Request $request, $id)
     {
+		// return $request->all();
 		if($request->ajax()){
-
 			$question = PreguntaEncuesta::find($id);
 			if(!$question instanceof PreguntaEncuesta){
 				throw new Exception("La pregunta no se encuentra", $id);
@@ -158,6 +158,37 @@ class PreguntaFormularioController extends Controller
 				VerPregEncuesta::where('codigo_version_encuesta', '=', $request->codigo_version_encuesta)
 					->where('codigo_pregunta_encuesta', '=', $id)
 					->update(['codigo_version_encuesta' => $request->codigo_version_encuesta, 'codigo_pregunta_encuesta' => $question->codigo_pregunta_encuesta, 'numero_pregunta_version' => $request->numero_pregunta_encuesta ? $request->numero_pregunta_encuesta : null, 'clase_pregunta_encuesta' => $question->clase_pregunta_encuesta ? $question->clase_pregunta_encuesta : 1, 'codigo_estado' => Estado::getState('active') ]);
+
+				if( $request->has('opciones_padre[]') && count($request->get('opciones_padre[]')) > 0 ){
+					foreach ($request->get('opciones_padre[]') as $option) {
+						$subquestion = SubpreguntaEncuesta::where('codigo_pregunta_encuesta', '=', $question->codigo_pregunta_encuesta)
+							->where('codigo_estado', '=', Estado::getState('active'))
+							->where('codigo_version_encuesta', '=', $request->codigo_version_encuesta)
+							->where('codigo_opcion_encuesta', '=', $option)
+							->first();
+
+						if(!$subquestion instanceof SubpreguntaEncuesta){
+							$subquestion = new SubpreguntaEncuesta;
+							$subquestion->codigo_pregunta_encuesta = $question->codigo_pregunta_encuesta;
+							$subquestion->cor_codigo_pregunta_encuesta = $request->pregunta_padre;
+							$subquestion->codigo_estado = Estado::getState('active');
+							$subquestion->codigo_opcion_encuesta = $option;
+							$subquestion->orden_subpregunta_encuesta = $request->numero_pregunta_encuesta ? $request->numero_pregunta_encuesta : null;
+							$subquestion->codigo_version_encuesta = $request->codigo_version_encuesta;
+							$subquestion->save();
+						}
+
+						$arSubquestions[] = $subquestion;
+					}
+
+					$rSubquestions = collect($arSubquestions);
+					SubpreguntaEncuesta::whereNotIn('codigo_opcion_encuesta', $rSubquestions->pluck('codigo_opcion_encuesta'))
+						->where('codigo_pregunta_encuesta', '=', $question->codigo_pregunta_encuesta)
+						->where('cor_codigo_pregunta_encuesta', '=', $request->pregunta_padre)
+						->where('codigo_estado', '=', Estado::getState('active'))
+						->where('codigo_version_encuesta', '=', $request->codigo_version_encuesta)
+						->update(['codigo_estado' => Estado::getState('inactive')]);
+				}
 
 				// return data
 				$response = $question;
