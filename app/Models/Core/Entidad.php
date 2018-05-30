@@ -55,7 +55,7 @@ class Entidad extends Model
 				}
 
 				$query->distinct();
-				$query->orderby('text', 'asc');
+				$query->orderBy('text', 'asc');
 				return $query->take(50)->get();
 			break;
 

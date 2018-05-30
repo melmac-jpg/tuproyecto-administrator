@@ -36,25 +36,17 @@ class OcupacionPersona extends Model
 		return false;
 	}
 
-	public static function getOccupation($occupation)
-	{
-		$query = OcupacionPersona::query();
-		$query->select('codigo_ocupacion_persona', 'nombre_ocupacion_persona', 'codigo_estado');
-		$query->where('codigo_ocupacion_persona', '=', $occupation);
-		return $query->first();
-	}
-
-	public static function getOccupations()
+	public static function getOccupations(array $filters = [])
 	{
 		$query = OcupacionPersona::query();
 		$query->select('codigo_ocupacion_persona', 'nombre_ocupacion_persona', 'codigo_estado');
 
-		if(Input::has('nombre_ocupacion_persona')) {
-			$query->whereRaw("nombre_ocupacion_persona ilike '%".Input::get('nombre_ocupacion_persona')."%'");
+		if(isset($filters['nombre_ocupacion_persona']) && !empty($filters['nombre_ocupacion_persona'])) {
+			$query->whereRaw("nombre_ocupacion_persona ilike '%".$filters['nombre_ocupacion_persona']."%'");
 		}
 
-		if(Input::has('codigo_estado')){
-			$query->where('codigo_estado', '=', Input::get('codigo_estado'));
+		if(isset($filters['codigo_estado']) && !empty($filters['codigo_estado'])) {
+			$query->where('codigo_estado', '=', $filters['codigo_estado']);
 		}
 
 		$query->orderby('nombre_ocupacion_persona','asc');
