@@ -10,6 +10,7 @@
         "artisaninweb/laravel-soap": "0.3.*",
         "aws/aws-sdk-php-laravel": "~3.0",
         "barryvdh/laravel-dompdf": "^0.8.2",
+        "codedge/laravel-fpdf": "^1.2",
         "guzzlehttp/guzzle": "~5.3|~6.0",
         "intervention/image": "^2.3",
         "jpgraph/jpgraph": "^4.0",

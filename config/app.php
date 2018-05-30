@@ -177,6 +177,7 @@ return [
         Zizaco\Entrust\EntrustServiceProvider::class,
         Yajra\Datatables\DatatablesServiceProvider::class,
         Intervention\Image\ImageServiceProvider::class,
+        Codedge\Fpdf\FpdfServiceProvider::class
     ],
 
     /*
@@ -232,5 +233,6 @@ return [
         'Datatables'=> Yajra\Datatables\Datatables::class,
         'AWS'       => Aws\Laravel\AwsFacade::class,
         'Image'     => Intervention\Image\Facades\Image::class,
+        'Fpdf'      => Codedge\Fpdf\Facades\Fpdf::class
     ],
 ];
