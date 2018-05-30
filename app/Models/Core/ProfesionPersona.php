@@ -36,25 +36,17 @@ class ProfesionPersona extends Model
 		return false;
 	}
 
-	public static function getProfession($profession)
-	{
-		$query = ProfesionPersona::query();
-		$query->select('codigo_profesion_persona', 'nombnre_profesion_persona', 'codigo_estado');
-		$query->where('codigo_profesion_persona', '=', $profession);
-		return $query->first();
-	}
-
-	public static function getProfessions()
+	public static function getProfessions(array $filters = [])
 	{
 		$query = ProfesionPersona::query();
 		$query->select('codigo_profesion_persona', 'nombnre_profesion_persona', 'codigo_estado');
 
-		if(Input::has('nombnre_profesion_persona')) {
-			$query->whereRaw("nombnre_profesion_persona ilike '%".Input::get('nombnre_profesion_persona')."%'");
+		if(isset($filters['nombnre_profesion_persona']) && !empty($filters['nombnre_profesion_persona'])) {
+			$query->whereRaw("nombnre_profesion_persona ilike '%".$filters['nombnre_profesion_persona']."%'");
 		}
 
-		if(Input::has('codigo_estado')) {
-			$query->where("codigo_estado", "=", Input::get('codigo_estado'));
+		if(isset($filters['codigo_estado']) && !empty($filters['codigo_estado'])) {
+			$query->where("codigo_estado", "=", $filters['codigo_estado']);
 		}
 
 		$query->orderby('nombnre_profesion_persona', 'asc');
@@ -62,13 +54,13 @@ class ProfesionPersona extends Model
 		return $query->get();
 	}
 
-	public static function getProfessionsList()
+	public static function getProfessionsList(array $filters = [])
 	{
 		$query = ProfesionPersona::query();
 		$query->select('codigo_profesion_persona as id', 'nombnre_profesion_persona as text');
 
-		if(Input::has('q')) {
-			$query->whereRaw("nombnre_profesion_persona ilike '%".Input::get('q')."%'");
+		if(isset($filters['q']) && !empty($filters['q'])) {
+			$query->whereRaw("nombnre_profesion_persona ilike '%".$filters['q']."%'");
 		}
 
 		$query->orderby('nombnre_profesion_persona', 'asc');

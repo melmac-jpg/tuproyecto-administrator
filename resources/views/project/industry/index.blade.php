@@ -77,7 +77,7 @@
 					</li>
 				<% } %>
 				<li>
-					<a href="<%= window.Misc.urlFull(Route.route('entidad.industria.edit', {industria: full.codigo_categoria_proyecto}) ) %>" title="Editar industria"><i class="fa fa-pencil"></i> Editar
+					<a href="<%= window.Misc.urlFull(Route.route('entidad.industria.edit', {industrium: full.codigo_categoria_proyecto}) ) %>" title="Editar industria"><i class="fa fa-pencil"></i> Editar
 					</a>
 				</li>
 			</ul>

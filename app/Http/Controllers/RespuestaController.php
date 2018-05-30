@@ -242,7 +242,7 @@ class RespuestaController extends Controller
 		$pdf = App::make('dompdf.wrapper');
 		switch ($userSurvey->id_recurso) {
 			case Innpulsa::$challenge_reto1:
-				Innpulsa::report($userSurvey, $data);
+			    Innpulsa::report($userSurvey, $data);
                 $pdf->loadHTML(view('reports.program.innpulsa.resultadopostulacion', $data)->render());
             break;
 

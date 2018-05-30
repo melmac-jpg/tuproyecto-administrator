@@ -31,7 +31,7 @@ class CategoriaProcesoController extends Controller
     public function index(Request $request)
     {
         if($request->ajax()){
-			return Datatables::of( CategoriaProceso::getProcessCategory() )->make(true);
+			return Datatables::of( CategoriaProceso::getProcessCategory( $request->all() ) )->make(true);
 		}
 
 		$states = Estado::getStates([], [Estado::getState('active'), Estado::getState('inactive')], $filter = null);
@@ -110,7 +110,7 @@ class CategoriaProcesoController extends Controller
 			abort(404);
 		}
 
-		$category = CategoriaProceso::getCategory($id);
+		$category = CategoriaProceso::find($id);
 		if(!$category instanceof CategoriaProceso){
 			abort(404);
 		}
@@ -129,7 +129,7 @@ class CategoriaProcesoController extends Controller
     {
 		if($request->ajax()){
 			$data = $request->all();
-			$category = CategoriaProceso::getCategory($id);
+			$category = CategoriaProceso::find($id);
 			if(!$category instanceof CategoriaProceso){
 				throw new \Exception("Categoría no encontrada {$id}");
 			}
