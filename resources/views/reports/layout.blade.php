@@ -187,6 +187,10 @@
 				page-break-before: always;
 			}
 
+			.link {
+				text-decoration: underline;
+				color: #0000EE;
+			}
 		</style>
 	</head>
 	<body>
