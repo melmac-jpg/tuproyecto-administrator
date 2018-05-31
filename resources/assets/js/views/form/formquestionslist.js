@@ -13,9 +13,9 @@ app || (app = {});
         tagName: 'section',
         templateActions: _.template( ( $('#actions-question-tpl').html()  || '' ) ),
         // templateResultCount: _.template( ($('#browse-result-count-tpl').html() || '') ),
-        // events: {
-        //     'click .add-question': 'onModalQuestion'
-        // },
+        events: {
+            //
+        },
         parameters: {
             data:{},
 			dataFilter: {}

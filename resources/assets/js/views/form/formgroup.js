@@ -13,9 +13,7 @@ app || (app = {});
         el: '.container-group',
         templateActions: _.template( ( $('#actions-question-tpl').html()  || '' ) ),
         events: {
-            // 'mouseenter .actions-question-container': 'onRenderButtons',
-            // 'mouseleave .actions-question-container': 'onRemoveButtons',
-            // 'click .add-group': 'onAddGroup'
+            //
         },
         parameters: {
             data: {},
