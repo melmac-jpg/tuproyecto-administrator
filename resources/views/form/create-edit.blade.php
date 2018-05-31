@@ -382,11 +382,6 @@
 			<div class="col-md-6 col-sm-6 col-xs-12">
 				<label>Pregunta padre</label>
 				<select name="codigo_categoria_foro" id="codigo_categoria_foro" class="form-control choice-select-autocomplete" data-ajax--url="{{ route('formulario.pregunta.index') }}" data-initial-value="<%- typeof pregunta_padre != 'undefined' ? pregunta_padre : '' %>" data-param="<%- codigo_version_encuesta %>" data-placeholder="Seleccione..." placeholder="Seleccione..." style="width: 100%">
-				{{--<select type="text" name="pregunta_padre" id="pregunta_padre" class="form-control">
-					<option value="">Seleccione...</option>
-					<% _.each(questions, function(value){ %>
-						<option value="<%- value.codigo_pregunta_encuesta %>" <%- typeof pregunta_padre != 'undefined' ? value.codigo_pregunta_encuesta == pregunta_padre ? 'selected' : '' : '' %>><%= value.texto_pregunta_encuesta %></option>
-					<% }); %>--}}
 				</select>
 			</div>
 		</div>

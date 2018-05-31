@@ -20,7 +20,7 @@ app || (app = {});
             'click .cancel-action': 'onModalDestroy',
             'click .q-elements-content': 'onRenderTypeQuestion',
             'click .add-option': 'onAddOption',
-            'change #pregunta_padre': 'onChangeFatherQuestion'
+            'change #codigo_categoria_foro': 'onChangeFatherQuestion'
 		},
         parameters: {
             data: {},
@@ -110,12 +110,10 @@ app || (app = {});
 
                 this.onTypeQuestion({tipo_pregunta_encuesta: this.model.get('tipo_pregunta_encuesta'), tipo_campo_pregunta: this.model.get('tipo_campo_pregunta'), longitud: this.model.get('longitud_pregunta_encuesta')});
 
-                console.log('pregunta_padre: ', this.model.get('pregunta_padre'));
                 if( !_.isUndefined( this.model.get('pregunta_padre') ) && !_.isNull( this.model.get('pregunta_padre') ) ){
                     this.optionsItBelongs(this.model.get('pregunta_padre'));
                 }
             }
-
 
             this.renderElement();
 
@@ -150,21 +148,22 @@ app || (app = {});
 
         // Check options it belongs
         optionsItBelongs: function (data) {
-            var dataOptions = this.collection.find( function(model){
-                return model.get('codigo_pregunta_encuesta') == data;
+            var dataOptions = _.find(this.parameters.data['questions'], function(model){
+                return model.codigo_pregunta_encuesta == data;
             });
 
             if(this.model.get('codigo_pregunta_encuesta')){
-                var optionsItBelongs = _.pluck( this.collection.filter( function(model){
-                    return model.get('codigo_pregunta_encuesta') == this.model.get('codigo_pregunta_encuesta');
-                }.bind(this) ), 'codigo_opcion_encuesta' );
+                var optionsItBelongs = _.pluck( _.filter(this.parameters.data['questions'], function(model){
+                    return model.codigo_pregunta_encuesta == this.model.get('codigo_pregunta_encuesta');
+                }.bind(this) ), 'codigo_opcion_encuesta');
 
-                _.each(dataOptions.opciones, function (option) {
-                    option.checked = false;
-                    if( _.contains( optionsItBelongs, option.codigo_opcion_encuesta ) ){
-                        option.checked = true;
+                _.each(dataOptions.opciones, function (options) {
+                    options.checked = false;
+                    if( _.contains(optionsItBelongs, options.codigo_opcion_encuesta) ){
+                        options.checked = true;
                     }
-                    return option;
+
+                    return options;
                 });
             }
 

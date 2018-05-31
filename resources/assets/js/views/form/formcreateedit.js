@@ -91,6 +91,7 @@ app || (app = {});
         */
         render: function() {
             //
+            console.log('entra al render');
         },
 
         /**
@@ -214,12 +215,18 @@ app || (app = {});
 
         // Get pagination type
         onPaginationType: function (pageType) {
+
+            // Init questions collection
+            this.formQuestionsList.set(this.model.get('preguntas'));
+
+            console.log('questions: ', this.formQuestionsList);
+
             if(pageType == window._tp.getFormPaginationType['questions']){
                 this.$paginationForm.html( this.formPaginationTpl() );
                 this.referenceElements();
 
-                _.each(_.sortBy(this.model.get('preguntas'), 'numero_pregunta_encuesta'), function(question, el) {
-                    wrapperQuestion = _.findWhere( this.model.get('agrupaciones'), {codigo_grupo_pregunta_encuesta: question.codigo_grupo_pregunta_encuesta} );
+                _.each( _.sortBy(this.formQuestionsList.models, 'numero_pregunta_encuesta'), function(question, el) {
+                    wrapperQuestion = _.findWhere( this.model.get('agrupaciones'), {codigo_grupo_pregunta_encuesta: question.get('codigo_grupo_pregunta_encuesta')} );
 
                     if(wrapperQuestion){
                         if($('#group-'+wrapperQuestion['codigo_grupo_pregunta_encuesta']).length == 0){
@@ -624,7 +631,7 @@ app || (app = {});
 
             // Intance new model
             this.formQuestionModel = new app.FormQuestionModel();
-
+console.log('question: ', this.formQuestionModel);
             this.modalQuestionForm = new app.QuestionFormWindow({
                 model: this.formQuestionModel,
                 collection: this.formQuestionsList,

@@ -16,7 +16,7 @@ app || (app = {});
         templateBtnContentPages: _.template( ( $('#container-btn-pages-tpl').html()  || '' ) ),
         events: {
             'click .add-page': 'onAddPage',
-            'click .add-question': 'onModalQuestion'
+            // 'click .add-question': 'onModalQuestion'
         },
         parameters: {
             data: {},
@@ -122,24 +122,24 @@ app || (app = {});
         },
 
         // Add new question
-        onModalQuestion: function (e) {
-            e.preventDefault();
-            e.stopPropagation();
-
-            this.modalQuestionForm = new app.QuestionFormWindow({
-                model: this.formQuestionModel,
-                collection: this.formQuestionsList,
-                parameters: {
-                    template: _.template( ($('#form-options-question-tpl').html() || '') ),
-                    data: {
-                        codigo_encuesta: this.model.get('codigo_encuesta'),
-                        codigo_version_encuesta: $('#codigo_version_encuesta').find('option:selected').val()
-                    }
-                }
-            });
-
-            this.modalQuestionForm.render();
-        },
+        // onModalQuestion: function (e) {
+        //     e.preventDefault();
+        //     e.stopPropagation();
+        //
+        //     this.modalQuestionForm = new app.QuestionFormWindow({
+        //         model: this.formQuestionModel,
+        //         collection: this.formQuestionsList,
+        //         parameters: {
+        //             template: _.template( ($('#form-options-question-tpl').html() || '') ),
+        //             data: {
+        //                 codigo_encuesta: this.model.get('codigo_encuesta'),
+        //                 codigo_version_encuesta: $('#codigo_version_encuesta').find('option:selected').val()
+        //             }
+        //         }
+        //     });
+        //
+        //     this.modalQuestionForm.render();
+        // },
 
         /**
         * Load spinner on the request
