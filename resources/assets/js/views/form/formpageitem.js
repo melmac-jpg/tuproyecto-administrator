@@ -68,9 +68,7 @@ app || (app = {});
                 el: this.$wrapperGroups,
                 model: this.model,
                 collection: this.formQuestionGroup,
-                parameters: {
-                    data: this.parameters.data
-                }
+                parameters: _.extend({}, this.parameters)
 			});
             view.render();
             this.formQuestionGroup.reset(this.model.get('agrupaciones'));

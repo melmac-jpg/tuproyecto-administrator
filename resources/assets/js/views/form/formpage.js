@@ -104,12 +104,16 @@ app || (app = {});
                 id: 'page-'+pageModel.get('pagina_grupo_pregunta'),
                 className: 'page',
                 collection: this.collection,
-                parameters: {
-                    data: _.extend({}, this.parameters.data, {
-                        questions: this.model.get('preguntas'),
-                        codigo_encuesta: this.model.get('codigo_encuesta')
-                    })
-                }
+                parameters: _.extend({}, this.parameters)
+                    // questions: this.model.get('preguntas'),
+                    // codigo_encuesta: this.model.get('codigo_encuesta')
+
+                // parameters: {
+                //     data: _.extend({}, this.parameters.data, {
+                //         questions: this.model.get('preguntas'),
+                //         codigo_encuesta: this.model.get('codigo_encuesta')
+                //     })
+                // }
             });
 
             this.$wrapperPage.append( view.render().el );

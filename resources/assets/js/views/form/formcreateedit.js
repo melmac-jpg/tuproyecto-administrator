@@ -80,6 +80,7 @@ app || (app = {});
             this.listenTo( this.model, 'change:codigo_encuesta', this.referenceViews );
             this.listenTo( this.model, 'request', this.loadSpinner );
             this.listenTo( this.model, 'sync', this.responseServer );
+            this.on( 'edit', this.onViewModal );
 
             // Events listener custom
             this.on( 'beforeRender', this.beforeRender );
@@ -219,8 +220,6 @@ app || (app = {});
             // Init questions collection
             this.formQuestionsList.set(this.model.get('preguntas'));
 
-            console.log('questions: ', this.formQuestionsList);
-
             if(pageType == window._tp.getFormPaginationType['questions']){
                 this.$paginationForm.html( this.formPaginationTpl() );
                 this.referenceElements();
@@ -307,12 +306,15 @@ app || (app = {});
 
         // Get pages and groups from collection
         onPages: function () {
+            console.log('view: ', this);
             var pages = _.groupBy(this.model.get('agrupaciones'), function(page){ return page.pagina_grupo_pregunta; }),
                 view = new app.FormPageListView({
                     el: this.$wrapperPages,
                     model: this.model,
                     parameters: {
                         pages: pages,
+                        questions: this.formQuestionsList,
+                        view: this,
                         data: {
                             codigo_encuesta: this.model.get('codigo_encuesta'),
                             codigo_version_encuesta: $('#codigo_version_encuesta').find('option:selected').val()
@@ -624,6 +626,11 @@ app || (app = {});
             this.modalFormGroup.render();
         },
 
+        // // prueba
+        // onModalQuestionEdit: function (model) {
+        //     console.log('si funcaaaaaaaa, yujuuuuuuu');
+        // },
+
         // Render modal for question
         onModalQuestion: function (e) {
             e.preventDefault();
@@ -631,20 +638,32 @@ app || (app = {});
 
             // Intance new model
             this.formQuestionModel = new app.FormQuestionModel();
-console.log('question: ', this.formQuestionModel);
-            this.modalQuestionForm = new app.QuestionFormWindow({
-                model: this.formQuestionModel,
-                collection: this.formQuestionsList,
-                parameters: {
-                    template: _.template( ($('#form-options-question-tpl').html() || '') ),
-                    data: {
-                        codigo_encuesta: this.model.get('codigo_encuesta'),
-                        codigo_version_encuesta: $('#codigo_version_encuesta').find('option:selected').val()
-                    }
-                }
-            });
+// console.log('question: ', this.formQuestionModel);
+//             this.modalQuestionForm = new app.QuestionFormWindow({
+//                 model: this.formQuestionModel,
+//                 collection: this.formQuestionsList,
+//                 parameters: {
+//                     template: _.template( ($('#form-options-question-tpl').html() || '') ),
+//                     data: {
+//                         codigo_encuesta: this.model.get('codigo_encuesta'),
+//                         codigo_version_encuesta: $('#codigo_version_encuesta').find('option:selected').val()
+//                     }
+//                 }
+//             });
+//
+//             this.modalQuestionForm.render();
 
+            this.onViewModal(this.formQuestionModel);
+        },
+
+        onViewModal: function (model) {
+
+            this.modalQuestionForm = new app.QuestionFormWindow({
+                model: model,
+                collection: this.formQuestionsList,
+                parameters: _.extend({}, this.parameters)
+            });
             this.modalQuestionForm.render();
-        }
+        },
     });
 })(jQuery, this, this.document);

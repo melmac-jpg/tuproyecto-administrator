@@ -18,6 +18,7 @@ app || (app = {});
         },
         parameters: {
             data:{},
+            questions:{},
 			dataFilter: {}
         },
 
@@ -80,20 +81,17 @@ app || (app = {});
                 id: id,
                 className: 'tile-stats',
                 collection: this.collection,
-                parameters: {
-                    data: _.extend({}, this.parameters.data, {opciones: opciones}),
-                    tipo_pregunta_encuesta: tipo_pregunta_encuesta,
-                }
+                parameters: _.extend({}, this.parameters, {opciones: opciones, tipo_pregunta_encuesta: tipo_pregunta_encuesta})
             });
             this.$el.append( view.render().el );
 
-            if( this.$el.parents('#group-'+this.parameters.data['codigo_grupo_pregunta_encuesta']).length == 0 ){
+            if( this.$el.parents('#group-'+this.parameters.codigo_grupo_pregunta_encuesta).length == 0 ){
                 this.$('#question-'+numero_pregunta).after('<div class="add-page-question-container text-center">'+ this.templateActions() +'</div>');
             }
 
-            var subquestions = _.unique( _.filter(this.parameters.data['questions'], function(data){
-                return data.pregunta_padre == codigo_pregunta;
-            }.bind(this)), 'codigo_pregunta_encuesta' );
+            var subquestions = this.parameters.questions.filter(function(model){
+                return model.get('pregunta_padre') == codigo_pregunta;
+            }.bind(this));
 
             subquestions.forEach( this.addQuestion, this );
 

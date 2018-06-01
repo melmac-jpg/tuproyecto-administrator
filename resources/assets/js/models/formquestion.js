@@ -16,7 +16,16 @@ app || (app = {});
         },
         idAttribute: 'codigo_pregunta_encuesta',
         defaults: {
-            codigo_opcion_encuesta: null
+            codigo_pregunta_encuesta: null,
+            codigo_grupo_pregunta_encuesta: null,
+            codigo_opcion_encuesta: null,
+            numero_pregunta_encuesta: null,
+            opciones: [],
+            pregunta_padre: null,
+            texto_pregunta_encuesta: '',
+            texto_opcional_pregunta: '',
+            tipo_campo_pregunta: null,
+            tipo_pregunta_encuesta: null
         },
 
         /**

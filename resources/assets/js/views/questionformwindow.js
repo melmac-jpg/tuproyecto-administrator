@@ -23,6 +23,7 @@ app || (app = {});
             'change #codigo_categoria_foro': 'onChangeFatherQuestion'
 		},
         parameters: {
+            view: {},
             data: {},
             template: '',
             dataFilter: {}
@@ -67,8 +68,9 @@ app || (app = {});
             var attributes = this.model.toJSON();
             _.extend(attributes, this.parameters.data);
 
-            if(this.parameters.data['squestion']){
-                attributes.pregunta_padre = this.parameters.data['squestion'];
+            if(this.model.id){
+                console.log('model: ', this.model);
+                // attributes.pregunta_padre = this.parameters.data['squestion'];
             }
 
             // Change modal text and content
@@ -148,9 +150,10 @@ app || (app = {});
 
         // Check options it belongs
         optionsItBelongs: function (data) {
-            var dataOptions = _.find(this.parameters.data['questions'], function(model){
-                return model.codigo_pregunta_encuesta == data;
-            });
+            var dataOptions = [];
+            // var dataOptions = _.find(this.parameters.data['questions'], function(model){
+            //     return model.codigo_pregunta_encuesta == data;
+            // });
 
             if(this.model.get('codigo_pregunta_encuesta')){
                 var optionsItBelongs = _.pluck( _.filter(this.parameters.data['questions'], function(model){

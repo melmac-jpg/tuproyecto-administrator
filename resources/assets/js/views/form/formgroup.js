@@ -45,6 +45,7 @@ app || (app = {});
 
             // Intance new model
             this.formQuestionModel = new app.FormQuestionModel();
+            this.formQuestionsList = this.parameters.questions;
 
 			// Events Listener
             this.listenTo( this.collection, 'add', this.addGroup );
@@ -94,7 +95,8 @@ app || (app = {});
         // Add one group
         addGroup: function (groupModel) {
             if($('#group-'+groupModel.get('codigo_grupo_pregunta_encuesta')).length == 0){
-                var collectionQuestions = _.where(this.parameters.data['questions'], {
+//this.formQuestionsList.models
+                this.collectionQuestions = this.formQuestionsList.where({
                     codigo_grupo_pregunta_encuesta: groupModel.get('codigo_grupo_pregunta_encuesta')
                 });
 
@@ -102,9 +104,7 @@ app || (app = {});
                     id: "group-"+ groupModel.get('codigo_grupo_pregunta_encuesta'),
                     model: groupModel,
                     collection: this.collection,
-                    parameters: {
-                        data: _.extend({}, this.parameters.data, {questionsFilter: collectionQuestions})
-                    }
+                    parameters: _.extend({}, this.parameters, {questionsFilter: this.collectionQuestions})
                 });
                 this.$el.append( view.render().el );
 

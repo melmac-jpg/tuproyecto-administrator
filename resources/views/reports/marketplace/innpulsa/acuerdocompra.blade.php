@@ -9,7 +9,7 @@
 	</table>
 	<br>
 	<p class="justify">Los suscritos,
-		@if( $data->codigo_clase_emprendimiento ==  App\Models\Core\ClaseEmprendimiento::getClass('enterprise'))
+		@if( $data->codigo_clase_emprendimiento ==  App\Models\Core\ClaseEmprendimiento::getClass('enterprise') )
 			{{ strtoupper($data->nombre_representante_legal_comprador) }} {{ strtoupper($data->apellido_representante_legal_comprador) }}, identificado con la cédula de ciudadanía número {{ $data->identificador_representante_legal_comprador }} expedida en {{ $data->ciudad_id_representante_legal_comprador }} actuando en calidad de Representante Legal de {{ strtoupper($data->comprador) }}, con NIT. {{ $data->nit_comprador }},
 		@else
 			{{ strtoupper($data->nombre_representante_legal_comprador) }} {{ strtoupper($data->apellido_representante_legal_comprador) }}, identificado con la cédula de ciudadanía número {{ $data->identificador_representante_legal_comprador }} expedida en {{ strtoupper($data->ciudad_id_representante_legal_comprador) }},
@@ -288,6 +288,6 @@
 	</table>
 	<br><br><br>
 	<p class="text-left">
-		Aprobado por: {{ $data->nombre_funcionario }} el {{ $data->fecha_acuerdo_aprobacion_compra }}
+		Revisado por: {{ $data->nombre_funcionario }} el {{ $data->fecha_acuerdo_aprobacion_compra }}
 	</p>
 @stop
