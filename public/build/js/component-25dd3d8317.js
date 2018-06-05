@@ -46811,7 +46811,7 @@ var ProjectEditor = function (_Component) {
         value: function imageUpload(files, editor, welEditable) {
             var _this = this,
                 dataFile = files[0],
-                noteEditor = this.editor.find('.note-editor');
+                noteEditor = this.editor.editor.find('.note-editor');
 
             // load spinner
             _misc2.default.setSpinner(noteEditor);

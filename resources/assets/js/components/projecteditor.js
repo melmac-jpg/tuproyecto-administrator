@@ -98,7 +98,7 @@ class ProjectEditor extends Component {
     imageUpload(files, editor, welEditable) {
         var _this = this,
             dataFile = files[0],
-            noteEditor = this.editor.find( '.note-editor' );
+            noteEditor = this.editor.editor.find( '.note-editor' );
 
         // load spinner
         Misc.setSpinner( noteEditor );
