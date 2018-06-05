@@ -31,7 +31,7 @@ class EntidadController extends Controller
     public function index(Request $request)
     {
         if($request->ajax()) {
-            return Entidad::getEntities();
+            return Entidad::getEntities( $request->all() );
         }
 		$states = Estado::getStates([], [Estado::getState('active'), Estado::getState('inactive')], $filter = null);
 		return view('project.index', compact('states'));

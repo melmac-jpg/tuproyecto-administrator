@@ -19,7 +19,7 @@ app || (app = {});
         events: {
             'mouseenter .question-block-left': 'onRenderButtons',
             'mouseleave .question-block-left': 'onRemoveButtons',
-            'click .add-question': 'onModalQuestion',
+            // 'click .add-question': 'onModalQuestion',
             'click .add-subquestion': 'onModalQuestion',
             'click .edit-question': 'onModalQuestionEdit'
         },
@@ -117,16 +117,16 @@ app || (app = {});
             this.modalQuestionForm.render();
         },
 
-        onModalQuestion: function (e) {
-            e.preventDefault();
-            e.stopPropagation();
-
-            var squestion = this.$(e.currentTarget).attr('data-squestion');
-
-            this.questionFormModel = new app.FormQuestionModel();
-
-            this.onViewModal(this.questionFormModel, squestion);
-        },
+        // onModalQuestion: function (e) {
+        //     e.preventDefault();
+        //     e.stopPropagation();
+        //
+        //     var squestion = this.$(e.currentTarget).attr('data-squestion');
+        //
+        //     this.questionFormModel = new app.FormQuestionModel();
+        //
+        //     this.onViewModal(this.questionFormModel, squestion);
+        // },
 
         // Render modal for question
         onModalQuestionEdit: function (e) {

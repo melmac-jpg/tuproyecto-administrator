@@ -101,9 +101,9 @@ Route::group(['middleware' => 'auth'], function()
 	/*
 	| Prefix entidad
 	*/
-	Route::group(['prefix' => 'entidad'], function()
+	Route::group(['prefix' => 'entidad', 'as' => 'entidad.'], function()
 	{
-		Route::get('search', ['as' => 'entidad.search', 'uses' => 'EntidadController@search']);
+		Route::get('search', ['as' => 'search', 'uses' => 'EntidadController@search']);
 
 		Route::resource('etapa', 'EtapaProyectoController', ['except' => ['destroy']]);
 		Route::resource('industria', 'CategoriaProyectoController', ['except' => ['destroy']]);
@@ -261,7 +261,6 @@ Route::group(['middleware' => 'auth'], function()
 
 		Route::resource('version', 'VersionFormularioController', ['only' => ['index', 'store']]);
 		Route::resource('pregunta', 'PreguntaFormularioController', ['only' => ['index', 'store', 'update']]);
-		Route::resource('subpregunta', 'SubpreguntaFormularioController', ['only' => ['index', 'store', 'update']]);
 		Route::resource('grupo', 'GrupoPreguntaEncuestaController', ['only' => ['index', 'store', 'update', 'destroy']]);
 		Route::resource('respuesta', 'UsuarioEncuestaController', ['only' => ['index']]);
 	});

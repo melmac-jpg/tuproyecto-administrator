@@ -32,9 +32,9 @@ class ProfesionPersonaController extends Controller
     {
 		if($request->ajax()){
 			if( $request->has('data') && $request->data == 'list' ){
-				return response()->json( ProfesionPersona::getProfessionsList() );
+				return response()->json( ProfesionPersona::getProfessionsList( $request->all() ) );
 			}
-			return Datatables::of( ProfesionPersona::getProfessions() )->make(true);
+			return Datatables::of( ProfesionPersona::getProfessions( $request->all() ) )->make(true);
 		}
 
 		$states = Estado::getStates([], [Estado::getState('active'), Estado::getState('inactive')], $filter = null);
@@ -107,7 +107,7 @@ class ProfesionPersonaController extends Controller
 			abort(404);
 		}
 
-		$profession = ProfesionPersona::getProfession($id);
+		$profession = ProfesionPersona::find($id);
 		if(!$profession instanceof ProfesionPersona){
 			abort(404);
 		}
@@ -126,7 +126,7 @@ class ProfesionPersonaController extends Controller
     {
         if($request->ajax()){
 			$data = $request->all();
-			$profession = ProfesionPersona::getProfession($id);
+			$profession = ProfesionPersona::find($id);
 			if(!$profession instanceof ProfesionPersona){
 				throw new \Exception("Profesión no encontrada {$id}");
 			}

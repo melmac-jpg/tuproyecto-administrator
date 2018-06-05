@@ -19,7 +19,8 @@ app || (app = {});
             'submit #form-modal-all': 'onSubmit',
             'click .cancel-action': 'onModalDestroy',
             'click .q-elements-content': 'onRenderTypeQuestion',
-            'click .add-option': 'onAddOption'
+            'click .add-option': 'onAddOption',
+            'change #codigo_categoria_foro': 'onChangeFatherQuestion'
 		},
         parameters: {
             data: {},
@@ -64,12 +65,11 @@ app || (app = {});
         render: function() {
 
             var attributes = this.model.toJSON();
+            _.extend(attributes, this.parameters.data);
 
             if(this.parameters.data['squestion']){
                 attributes.pregunta_padre = this.parameters.data['squestion'];
             }
-
-            attributes.questions = _.unique(this.parameters.data['questions'], 'codigo_pregunta_encuesta');
 
             // Change modal text and content
             this.$el.find('.modal-title').html('Agregar pregunta');
@@ -109,15 +109,10 @@ app || (app = {});
                 this.$el.find('input[name=texto_opcional_pregunta]').val( this.model.get('texto_opcional_pregunta') );
 
                 this.onTypeQuestion({tipo_pregunta_encuesta: this.model.get('tipo_pregunta_encuesta'), tipo_campo_pregunta: this.model.get('tipo_campo_pregunta'), longitud: this.model.get('longitud_pregunta_encuesta')});
-            }
 
-            if(this.$('#pregunta_padre').val()){
-                var data = _.find(this.parameters.data['questions'], function(model){
-                    return model.codigo_pregunta_encuesta == this.$('#pregunta_padre').val();
-                });
-console.log('data: ', data);
-console.log('model: ', this.model);
-                this.onOptionsQuestionFather(data);
+                if( !_.isUndefined( this.model.get('pregunta_padre') ) && !_.isNull( this.model.get('pregunta_padre') ) ){
+                    this.optionsItBelongs(this.model.get('pregunta_padre'));
+                }
             }
 
             this.renderElement();
@@ -151,6 +146,39 @@ console.log('model: ', this.model);
             this.$wrapperOption = this.$('#field-option');
         },
 
+        // Check options it belongs
+        optionsItBelongs: function (data) {
+            var dataOptions = _.find(this.parameters.data['questions'], function(model){
+                return model.codigo_pregunta_encuesta == data;
+            });
+
+            if(this.model.get('codigo_pregunta_encuesta')){
+                var optionsItBelongs = _.pluck( _.filter(this.parameters.data['questions'], function(model){
+                    return model.codigo_pregunta_encuesta == this.model.get('codigo_pregunta_encuesta');
+                }.bind(this) ), 'codigo_opcion_encuesta');
+
+                _.each(dataOptions.opciones, function (options) {
+                    options.checked = false;
+                    if( _.contains(optionsItBelongs, options.codigo_opcion_encuesta) ){
+                        options.checked = true;
+                    }
+
+                    return options;
+                });
+            }
+
+            this.onOptionsQuestionFather(dataOptions);
+        },
+
+        // Change option father question
+        onChangeFatherQuestion: function (e) {
+            e.preventDefault();
+            var fatherQuestion = $(e.currentTarget).val();
+
+            this.optionsItBelongs(fatherQuestion);
+        },
+
+        // Render options question father
         onOptionsQuestionFather: function (data) {
             var optionsQuestionFather = this.$('#options-question-father');
 
@@ -159,6 +187,7 @@ console.log('model: ', this.model);
             this.ready();
         },
 
+        // render type question
         onRenderTypeQuestion: function (e) {
             var data = $(e.target).val() ? $(e.target).val().split("_") : '',
                 dataNew = [];
@@ -169,6 +198,7 @@ console.log('model: ', this.model);
             this.onTypeQuestion(dataNew);
         },
 
+        // Type question
         onTypeQuestion: function (data) {
             var typeQuestion = this.$('.type-question-field');
 
@@ -266,6 +296,7 @@ console.log('model: ', this.model);
 
         },
 
+        // Get all options
         onAllOptions: function () {
             this.$wrapperOption.html('');
             this.optionList.forEach( this.onOneOption, this );
@@ -414,6 +445,7 @@ console.log('model: ', this.model);
             }
         },
 
+        // Destroy modal
         onModalDestroy: function (e){
             this.$el.modal().off();
         }

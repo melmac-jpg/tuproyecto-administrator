@@ -381,11 +381,7 @@
 			</div>
 			<div class="col-md-6 col-sm-6 col-xs-12">
 				<label>Pregunta padre</label>
-				<select type="text" name="pregunta_padre" id="pregunta_padre" class="form-control">
-					<option value="">Seleccione...</option>
-					<% _.each(questions, function(value){ %>
-						<option value="<%- value.codigo_pregunta_encuesta %>" <%- typeof pregunta_padre != 'undefined' ? value.codigo_pregunta_encuesta == pregunta_padre ? 'selected' : '' : '' %>><%= value.texto_pregunta_encuesta %></option>
-					<% }); %>
+				<select name="codigo_categoria_foro" id="codigo_categoria_foro" class="form-control choice-select-autocomplete" data-ajax--url="{{ route('formulario.pregunta.index') }}" data-initial-value="<%- typeof pregunta_padre != 'undefined' ? pregunta_padre : '' %>" data-param="<%- codigo_version_encuesta %>" data-placeholder="Seleccione..." placeholder="Seleccione..." style="width: 100%">
 				</select>
 			</div>
 		</div>
@@ -549,7 +545,7 @@
 					<li>
 						<div class="checkbox-inline">
 							<label class="checkbox-inline">
-								<input type="checkbox" name="opcion_<%- option.codigo_opcion_encuesta %>" id="opcion_<%- option.codigo_opcion_encuesta %>" class="flat">
+								<input type="checkbox" name="opciones_padre[]" id="opcion_<%- option.codigo_opcion_encuesta %>" <%- option.checked ? 'checked' : '' %> value="<%- option.codigo_opcion_encuesta %>" class="flat">
 								<label for="opcion_<%- option.codigo_opcion_encuesta %>"><%- option.texto_opcion_encuesta %></label>
 							</label>
 						</div>
