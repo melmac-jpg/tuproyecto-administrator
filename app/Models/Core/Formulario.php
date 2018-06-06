@@ -26,7 +26,9 @@ class Formulario extends Model
      *
      * @var array
      */
-	protected $fillable = ['nombre_encuesta', 'label_boton_finalizar_encuesta', 'codigo_tipo_encuesta', 'codigo_orientacion_encuesta', 'codigo_privacidad_contenido', 'color_encuesta', 'color_fondo_encuesta', 'descripcion_encuesta', 'imagen_encuesta', 'respuesta_encuesta', 'tipo_paginacion_encuesta', 'paginacion_encuesta'];
+	protected $fillable = ['nombre_encuesta', 'label_boton_finalizar_encuesta', 'codigo_tipo_encuesta', 'codigo_orientacion_encuesta', 'codigo_privacidad_contenido', 'color_encuesta', 'color_fondo_encuesta', 'descripcion_encuesta', 'imagen_encuesta', 'respuesta_encuesta', 'tipo_paginacion_encuesta'];
+
+	protected $nullable = ['paginacion_encuesta'];
 
 	/**
 	* Valid create content.

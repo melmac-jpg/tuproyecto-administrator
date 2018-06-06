@@ -80,6 +80,8 @@ app || (app = {});
             this.listenTo( this.model, 'change:codigo_encuesta', this.referenceViews );
             this.listenTo( this.model, 'request', this.loadSpinner );
             this.listenTo( this.model, 'sync', this.responseServer );
+            // this.listenTo( this.formQuestionsList, 'reset', this.onPages );
+
             this.on( 'edit', this.onViewModal );
 
             // Events listener custom
@@ -92,7 +94,6 @@ app || (app = {});
         */
         render: function() {
             //
-            console.log('entra al render');
         },
 
         /**
@@ -168,43 +169,40 @@ app || (app = {});
         onChangeFormVersion: function (e) {
             e.preventDefault();
 
-            var optionFormVersion = $(e.target).find('option:selected').val(),
-                codigo_encuesta = this.model.get('codigo_encuesta'),
-                data = {
-                    codigo_encuesta: codigo_encuesta,
-                    version: optionFormVersion
+            var data = {
+                    codigo_encuesta: this.model.get('codigo_encuesta'),
+                    version: $(e.target).find('option:selected').val()
                 };
 
-            // this.onRenderListEdit( data );
+            this.onRenderListEdit( data );
         },
 
-        // onRenderListEdit: function (data) {
-        //     var view = '';
-        //
-        //     if( data.version == this.model.get('codigo_version_encuesta') ){
-        //         view = new app.FormQuestionsListEditView({
-        //             collection: this.formQuestionsList,
-        //             parameters: {
-        //                 dataFilter: {
-        //                     formulario: data.codigo_encuesta,
-        //                     version: data.version
-        //                 }
-        //             }
-        //         });
-        //     }else{
-        //         view = new app.FormQuestionsListView({
-        //             collection: this.formQuestionsList,
-        //             parameters: {
-        //                 dataFilter: {
-        //                     formulario: data.codigo_encuesta,
-        //                     version: data.version
-        //                 }
-        //             }
-        //         });
-        //     }
-        //     view.trigger('getdata', {formulario: data.codigo_encuesta, version: data.version});
-        //
-        // },
+        onRenderListEdit: function (data) {
+            var view = '';
+
+            if( data.version == this.model.get('codigo_version_encuesta') ){
+                view = new app.FormQuestionsListEditView({
+                    collection: this.formQuestionsList,
+                    parameters: {
+                        dataFilter: {
+                            formulario: data.codigo_encuesta,
+                            version: data.version
+                        }
+                    }
+                });
+            }else{
+                view = new app.FormQuestionsListView({
+                    collection: this.formQuestionsList,
+                    parameters: {
+                        dataFilter: {
+                            formulario: data.codigo_encuesta,
+                            version: data.version
+                        }
+                    }
+                });
+            }
+            view.trigger('getdata', {formulario: data.codigo_encuesta, version: data.version});
+        },
 
         // Change pagination type
         onChangePaginationType: function (e) {
@@ -218,7 +216,7 @@ app || (app = {});
         onPaginationType: function (pageType) {
 
             // Init questions collection
-            this.formQuestionsList.set(this.model.get('preguntas'));
+            this.formQuestionsList.add(this.model.get('preguntas'));
 
             if(pageType == window._tp.getFormPaginationType['questions']){
                 this.$paginationForm.html( this.formPaginationTpl() );
@@ -231,9 +229,7 @@ app || (app = {});
                         if($('#group-'+wrapperQuestion['codigo_grupo_pregunta_encuesta']).length == 0){
                             this.onViewQuestionGroup(wrapperQuestion);
                         }
-
                     }else{
-
                         var view = new app.FormQuestionsListView({
                             el: this.$wrapperPages,
                             collection: this.formQuestionsList,
@@ -285,8 +281,8 @@ app || (app = {});
                 collection: this.formQuestionGroup,
                 parameters: {
                     render: true,
+                    questions: this.formQuestionsList,
                     data: {
-                        questions: this.model.get('preguntas'),
                         codigo_encuesta: this.model.get('codigo_encuesta'),
                         codigo_version_encuesta: $('#codigo_version_encuesta').find('option:selected').val()
                     }
@@ -306,7 +302,7 @@ app || (app = {});
 
         // Get pages and groups from collection
         onPages: function () {
-            console.log('view: ', this);
+
             var pages = _.groupBy(this.model.get('agrupaciones'), function(page){ return page.pagina_grupo_pregunta; }),
                 view = new app.FormPageListView({
                     el: this.$wrapperPages,
@@ -556,13 +552,11 @@ app || (app = {});
             e.preventDefault();
             e.stopPropagation();
 
-            this.modalFormVersion = new app.FormWindow({
+            this.modalFormVersion = new app.FormSampleWindow({
                 model: this.formVersionModel,
                 parameters: {
                     template: _.template( ($('#form-modal-tpl').html() || '') ),
-                    data: {
-                        codigo_encuesta: this.model.get('codigo_encuesta')
-                    },
+                    codigo_encuesta: this.model.get('codigo_encuesta'),
                     title: 'Agregar versión'
                 }
             });
@@ -661,7 +655,12 @@ app || (app = {});
             this.modalQuestionForm = new app.QuestionFormWindow({
                 model: model,
                 collection: this.formQuestionsList,
-                parameters: _.extend({}, this.parameters)
+                parameters: {
+                    data: {
+                        codigo_encuesta: this.model.get('codigo_encuesta'),
+                        codigo_version_encuesta: $('#codigo_version_encuesta').find('option:selected').val()
+                    }
+                }
             });
             this.modalQuestionForm.render();
         },

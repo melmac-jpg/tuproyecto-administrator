@@ -46,6 +46,20 @@ class PreguntaEncuesta extends Model
 		endswitch;
     }
 
+	public static function getQuestions(array $filters = [])
+	{
+		$query = PreguntaEncuesta::query();
+
+		$query->join('core.subpregunta_encuesta', function($join) use($filters){
+			$join->on('pregunta_encuesta.codigo_pregunta_encuesta', '=', 'subpregunta_encuesta.codigo_pregunta_encuesta')
+				->where("subpregunta_encuesta.codigo_pregunta_encuesta", '=', $filters['codigo_pregunta_encuesta'])
+				->where('subpregunta_encuesta.codigo_version_encuesta', '=', $filters['codigo_version_encuesta'])
+				->where("subpregunta_encuesta.codigo_estado", '=', Estado::getState('active'));
+		});
+
+		return $query->get();
+	}
+
 	public static function getQuestionsByForm(array $filters = [])
 	{
 		$query = PreguntaEncuesta::query();
@@ -57,6 +71,13 @@ class PreguntaEncuesta extends Model
 			$query->join('core.encuesta', function($join) use($filters){
 				$join->on('version_encuesta.codigo_encuesta', '=', 'encuesta.codigo_encuesta')
 					->where('version_encuesta.codigo_version_encuesta', '=', $filters['data']);
+			});
+		}
+
+		if(isset($filters['codigo_pregunta_encuesta']) && !empty($filters['codigo_pregunta_encuesta'])) {
+			$query->join('core.subpregunta_encuesta', function($join) use($filters){
+				$join->on('pregunta_encuesta.codigo_pregunta_encuesta', '=', 'subpregunta_encuesta.codigo_pregunta_encuesta')
+					->where("subpregunta_encuesta.codigo_pregunta_encuesta", '=', $filters['codigo_pregunta_encuesta']);
 			});
 		}
 

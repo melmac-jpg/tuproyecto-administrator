@@ -19,7 +19,6 @@ app || (app = {});
         parameters: {
             data: {},
             title: '',
-            template: '',
             dataFilter: {}
         },
 

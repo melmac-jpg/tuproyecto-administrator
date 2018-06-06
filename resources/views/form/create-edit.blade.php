@@ -16,14 +16,14 @@
 				</div>
 				@if(isset($form))
 	              	<ul id="myTab" class="nav nav-tabs bar_tabs" role="tablist">
-						<li role="form-questions"><a href="#tab_form-questions" role="tab" id="form-questions-tab" data-toggle="tab" aria-expanded="false">General</a>
+						<li role="form-questions" class="active"><a href="#tab_form-questions" role="tab" id="form-questions-tab" data-toggle="tab" aria-expanded="false">General</a>
 						</li>
-						<li role="form_versions_platform" class="active"><a href="#tab_form_versions_platform" role="tab" id="form_versions-platform-tab" data-toggle="tab" aria-expanded="false">Versiones</a>
+						<li role="form_versions_platform"><a href="#tab_form_versions_platform" role="tab" id="form_versions-platform-tab" data-toggle="tab" aria-expanded="false">Versiones</a>
 						</li>
 	              	</ul>
 				@endif
                 <div id="myTabContent" class="tab-content">
-					<div role="tabpanel" class="tab-pane fade" id="tab_form-questions" aria-labelledby="form-questions-tab">
+					<div role="tabpanel" class="tab-pane fade active in" id="tab_form-questions" aria-labelledby="form-questions-tab">
 						<!-- start general form -->
 						<div class="well">
 							{!! Form::open(array('route' => null, 'id' => 'form-survey', 'class' =>'form-horizontal', 'data-parsley-validate'=>'')) !!}
@@ -165,7 +165,7 @@
 						</div>
 						<!-- end general form -->
 					</div>
-					<div role="tabpanel" class="tab-pane fade active in" id="tab_form_versions_platform" aria-labelledby="form_versions-platform-tab">
+					<div role="tabpanel" class="tab-pane fade" id="tab_form_versions_platform" aria-labelledby="form_versions-platform-tab">
 						<div class="row">
 							<div class="col-md-4 col-md-offset-4 col-sm-4 col-sm-offset-4 col-xs-12">
 								<div id="form-versions-content">
@@ -225,18 +225,16 @@
 
 	{{-- Template modal add question group --}}
 	<script type="text/template" id="form-modal-group-tpl">
-		<!-- <form id="form-modal-group-question"> -->
-			<label>Título <span class="required">*</span></label>
-			<section id="title-question-group">
-				{{-- Render component pulse-editor --}}
-				<input type="hidden" name="nombre_grupo_pregunta_encuesta" required>
-			</section>
-			<label>Descripción</span></label>
-			<section id="description-question-group">
-				{{-- Render component pulse-editor --}}
-				<input type="hidden" name="desc_grupo_pregunta_encuesta">
-			</section>
-		<!-- </form> -->
+		<label>Título <span class="required">*</span></label>
+		<section id="title-question-group">
+			{{-- Render component pulse-editor --}}
+			<input type="hidden" name="nombre_grupo_pregunta_encuesta" required>
+		</section>
+		<label>Descripción</span></label>
+		<section id="description-question-group">
+			{{-- Render component pulse-editor --}}
+			<input type="hidden" name="desc_grupo_pregunta_encuesta">
+		</section>
 	</script>
 
 	{{-- Template section edit questions form --}}
@@ -268,7 +266,7 @@
 			<div class="x_title">
                 <h2><strong>Página <%- page %></strong></h2>
                 <ul class="nav navbar-right panel_toolbox tp_panel-btnbox">
-                  	<li><a class="move-page" title="Mover"><i class="fa fa-arrows"></i> </a>
+                  	<!-- <li><a class="move-page" title="Mover"><i class="fa fa-arrows"></i> </a> -->
                   	</li>
                   	<li><a class="remove-page" data-value="<%- page %>" title="Eliminar"><i class="fa fa-close"></i> </a>
                   	</li>
@@ -297,7 +295,7 @@
                 <ul class="nav navbar-right panel_toolbox tp_panel-btnbox">
                   	<li><a class="edit-group" title="Editar"><i class="fa fa-pencil"></i> </a>
                   	</li>
-					<li><a class="move-group" title="Mover"><i class="fa fa-arrows"></i> </a>
+					<!-- <li><a class="move-group" title="Mover"><i class="fa fa-arrows"></i> </a> -->
                   	</li>
                   	<li><a class="remove-group" data-value="<%- codigo_grupo_pregunta_encuesta %>" title="Eliminar"><i class="fa fa-close"></i> </a>
                   	</li>
@@ -332,7 +330,7 @@
 	<script type="text/template" id="container-btn-pages-tpl">
 		<div class="btn-group">
 			<a class="text-button add-page"><i class="fa fa-file-text"></i> Agregar página</a>
-			<a class="text-button add-question"><i class="fa fa-question-circle"></i> Agregar pregunta</a>
+			<!-- <a class="text-button add-question"><i class="fa fa-question-circle"></i> Agregar pregunta</a> -->
 		</div>
 	</script>
 
@@ -381,7 +379,7 @@
 			</div>
 			<div class="col-md-6 col-sm-6 col-xs-12">
 				<label>Pregunta padre</label>
-				<select name="codigo_categoria_foro" id="codigo_categoria_foro" class="form-control choice-select-autocomplete" data-ajax--url="{{ route('formulario.pregunta.index') }}" data-initial-value="<%- typeof pregunta_padre != 'undefined' ? pregunta_padre : '' %>" data-param="<%- codigo_version_encuesta %>" data-placeholder="Seleccione..." placeholder="Seleccione..." style="width: 100%">
+				<select name="cor_codigo_pregunta_encuesta" id="cor_codigo_pregunta_encuesta" class="form-control choice-select-autocomplete" data-ajax--url="{{ route('formulario.pregunta.index') }}" data-initial-value="<%- typeof pregunta_padre != 'undefined' ? pregunta_padre : '' %>" data-param="<%- codigo_version_encuesta %>" data-placeholder="Seleccione..." placeholder="Seleccione..." style="width: 100%">
 				</select>
 			</div>
 		</div>
@@ -541,11 +539,11 @@
 		<div class="col-md-12 col-sm-12 col-xs-12">
 			<label>Opciones padre</label>
 			<ul class="list-checked-form no-bullet">
-				<% _.each(data.opciones, function (option) { %>
+				<% _.each(data.get('opciones'), function (option) { %>
 					<li>
 						<div class="checkbox-inline">
 							<label class="checkbox-inline">
-								<input type="checkbox" name="opciones_padre[]" id="opcion_<%- option.codigo_opcion_encuesta %>" <%- option.checked ? 'checked' : '' %> value="<%- option.codigo_opcion_encuesta %>" class="flat">
+								<input type="checkbox" name="opciones_padre" id="opciones_padre" <%- option.checked ? 'checked' : '' %> value="<%- option.codigo_opcion_encuesta %>" class="flat">
 								<label for="opcion_<%- option.codigo_opcion_encuesta %>"><%- option.texto_opcion_encuesta %></label>
 							</label>
 						</div>

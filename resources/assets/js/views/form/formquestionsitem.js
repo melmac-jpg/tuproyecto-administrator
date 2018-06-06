@@ -132,7 +132,7 @@ app || (app = {});
         onModalQuestionEdit: function (e) {
             e.preventDefault();
             e.stopPropagation();
-console.log('view: ', this.parameters);
+
             this.parameters.view.trigger('edit', this.model);
             // this.onViewModal(this.model);
         }

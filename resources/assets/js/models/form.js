@@ -20,7 +20,6 @@ app || (app = {});
             'descripcion_encuesta': '',
             'imagen_encuesta': '',
             'label_boton_finalizar_encuesta' : '',
-            'resumen_contenido': '',
             'color_fondo_encuesta': '',
             'color_encuesta': '',
             'respuesta_encuesta': '',

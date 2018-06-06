@@ -139,8 +139,10 @@ app || (app = {});
                 model: model,
                 collection: this.collection,
                 parameters: {
-                    data: _.extend({}, _.omit(this.parameters.questions, 'questions'), { pagina_grupo_pregunta: this.model.get('pagina_grupo_pregunta'), codigo_encuesta: this.model.get('codigo_encuesta')}),
-                    title: 'Agregar grupo'
+                    data: _.extend( this.parameters.data, {
+                        pagina_grupo_pregunta: this.model.get('pagina_grupo_pregunta')
+                    }),
+                    title: 'Grupo'
                 }
             });
 
