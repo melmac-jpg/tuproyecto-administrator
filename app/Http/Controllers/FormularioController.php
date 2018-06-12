@@ -20,13 +20,14 @@ class FormularioController extends Controller
     public function index(Request $request)
     {
         if($request->ajax()){
-			if($request->has('id')){
+			if($request->has('id') && !empty($request->id)){
 				return response()->json( Formulario::select('codigo_encuesta as id', 'nombre_encuesta as text')->where('codigo_encuesta', $request->id)->get() );
 			}
 
-			if($request->has('data')){
+			if($request->has('data') && !empty($request->data)){
 				return response()->json( Formulario::getForms( $request->all() ) );
 			}
+
             return Datatables::of( Formulario::getFormsAlls( $request->all() ) )->make(true);
         }
 
@@ -78,6 +79,7 @@ class FormularioController extends Controller
 					$formVersion->codigo_estado = Estado::getState('active');
 					$formVersion->fecha_version_encuesta = date('Y-m-d');
                     $formVersion->comentario_version_encuesta = 'Default';
+                    $formVersion->version_encuesta_editable = TRUE;
 					$formVersion->save();
 
 					$form->codigo_version_encuesta = $formVersion->codigo_version_encuesta;
@@ -92,7 +94,7 @@ class FormularioController extends Controller
 
 					// Commit Transaction
                     DB::commit();
-                    return response()->json(['success' => true, 'message' => 'El formulario ha sido creado correctamente!!', 'codigo_encuesta' => $form->codigo_encuesta, 'codigo_version_encuesta' => $form->codigo_version_encuesta, 'redirect' => true]);
+                    return response()->json(['success' => true, 'message' => 'El formulario ha sido creado correctamente.', 'codigo_encuesta' => $form->codigo_encuesta, 'codigo_version_encuesta' => $form->codigo_version_encuesta, 'redirect' => true]);
 
 				}catch(\Exception $e){
 	                DB::rollback();
@@ -172,30 +174,36 @@ class FormularioController extends Controller
 				return response()->json(['success' => false, 'errors' => 'El código del formulario no se encuentra en el sistema ']);
 			}
 
-			// $institutionCourse = $course->institutions->where('codigo_institucion', session('institution')->codigo_institucion)->first();
-			//
-			// if(!$institutionCourse instanceof CursoInstitucion) {
-			// 	return response()->json(['success' => false, 'errors' => 'El curso no se encuentra en el sistema ']);
-			// }
+			DB::beginTransaction();
+			try {
+				if($request->has('change_version') && !empty($request->change_version)){
+					$form->codigo_version_encuesta = $request->codigo_version_encuesta;
+					$form->save();
 
-			if ($form->isValid($data)) {
-				DB::beginTransaction();
-	            try {
+					$form = Formulario::buildForm($form);
+
+					$message = 'Se ha cambiado la versión del formulario correctamente.';
+				}else{
 					$form->fill($data);
 					$form->editar_encuesta = $request->editar_encuesta ? TRUE : FALSE;
 					$form->save();
 
-                    // Commit Transaction
-                    DB::commit();
-                    return response()->json(['success' => true, 'message' => 'El formulario ha sido editado correctamente!!', 'codigo_encuesta' => $form->codigo_encuesta]);
+					$message = 'El formulario ha sido editado correctamente.';
+				}
 
-				}catch(\Exception $e){
-	                DB::rollback();
-	                Log::error(sprintf('%s:%s', 'FormularioController:update', $e->getMessage()));
-	                return response()->json(['success' => false, 'errors' => trans('app.exception')]);
-	            }
+				$response = $form;
+				$response->success = true;
+				$response->message = $message;
+
+                // Commit Transaction
+                DB::commit();
+                return response()->json($response);
+
+			}catch(\Exception $e){
+				DB::rollback();
+				Log::error(sprintf('%s:%s', 'FormularioController:update', $e->getMessage()));
+				return response()->json(['success' => false, 'errors' => trans('app.exception')]);
 			}
-			return response()->json(['success' => false, 'errors' => $form->errors]);
 		}
 		abort(404);
     }

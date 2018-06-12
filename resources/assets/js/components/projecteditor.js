@@ -5,7 +5,7 @@ import ReactSummernote from 'react-summernote';
 import "summernote/dist/summernote.js";
 import "summernote-cleaner/summernote-cleaner.js";
 import "react-summernote/lang/summernote-es-ES.js";
-import Misc from '../helpers/misc.js';
+import Misc, { formToJson, getCsrf, setSpinner, removeSpinner } from '../helpers/misc.js';
 import laroute from '../helpers/routes.js';
 import $ from 'jquery';
 import Backbone from 'backbone';
@@ -16,7 +16,7 @@ class ProjectEditor extends Component {
         super(props);
 
         // initialize attributes
-        let data = props.formCreate ? Misc.formToJson(props.formCreate) : {};
+        let data = props.formCreate ? formToJson(props.formCreate) : {};
         this.defaultValue = props.content.get(props.nameField) || data[props.nameField] || '';
         // props.content.set(props.nameField, this.defaultValue, { silent:true });
 
@@ -53,7 +53,7 @@ class ProjectEditor extends Component {
 
     componentWillReceiveProps(nextProps) {
 
-        let data = nextProps.formCreate ? Misc.formToJson(nextProps.formCreate) : {};
+        let data = nextProps.formCreate ? formToJson(nextProps.formCreate) : {};
         this.defaultValue = nextProps.content.get(nextProps.nameField) || data[nextProps.nameField] || '';
 
         this.writeValue(nextProps.content, this.defaultValue);
@@ -95,21 +95,20 @@ class ProjectEditor extends Component {
     * @param files
     * images upload change
     */
-    imageUpload(files, editor, welEditable) {
-        var _this = this,
-            dataFile = files[0],
-            noteEditor = this.editor.find( '.note-editor' );
+    imageUpload(files) {
+        const dataFile = files[0];
+        const noteEditor = this.editor.noteEditable;
 
         // load spinner
-        Misc.setSpinner( noteEditor );
+        setSpinner( noteEditor );
 
         let data = new FormData();
         data.append('file', dataFile);
 
-        var customHeaders = new Headers({
+        let customHeaders = new Headers({
             "X-Requested-With": "XMLHttpRequest",
             "X-CSRF-TOKEN": $('meta[name="csrf-token"]').attr('content'),
-            "X-XSRF-TOKEN": Misc.getCsrf().getCookie('XSRF-TOKEN'),
+            "X-XSRF-TOKEN": getCsrf().getCookie('XSRF-TOKEN'),
         });
 
         fetch( Misc.urlFull(laroute.route('file.upload')), {
@@ -117,19 +116,20 @@ class ProjectEditor extends Component {
             credentials: "same-origin",
             headers: customHeaders,
             body: data
-        }).then( function(response) {
+        }).then(response => {
             return response.json();
-        }).then( function(data) {
-            _this.editor.insertImage(data.file_path, welEditable);
+        }).then(data => {
+            this.editor.insertImage(data.file_path);
 
             // remove spinner
-            Misc.removeSpinner({
+            removeSpinner({
                 wrap: noteEditor,
                 direct: false
             });
-        }).catch( function() {
+        }).catch(error => ({
+            error,
             infoStatus: 'error'
-        });
+        }));
     }
 
     render() {

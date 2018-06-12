@@ -16,7 +16,7 @@ app || (app = {});
         events: {
             'mouseenter .actions-question-container': 'onRenderButtons',
             'mouseleave .actions-question-container': 'onRemoveButtons',
-            'click .add-group': 'onAddGroup',
+            // 'click .add-group': 'onAddGroup',
             // 'click .add-question': 'onModalQuestion',
             'click .edit-group': 'onModalEditGroup',
             'click .remove-group': 'onRemoveGroup'
@@ -56,6 +56,7 @@ app || (app = {});
 
         render: function () {
             var attributes = this.model.toJSON();
+            attributes.editable = this.parameters.editable;
 
 			this.$el.html( this.template(attributes) );
 
@@ -98,9 +99,14 @@ app || (app = {});
         // Render buttons question
         onRenderButtons: function (e) {
             e.preventDefault();
-            var base = $(e.target);
-            base.html( this.templateActions() );
-            this.$('.buttons-for-question').show();
+
+            if(this.parameters.editable){
+                var base = $(e.target),
+                    attributes = this.model.toJSON();
+
+                base.html( this.templateActions(attributes) );
+                this.$('.buttons-for-question').show();
+            }
         },
 
         // Remove buttons question
@@ -150,13 +156,13 @@ app || (app = {});
         },
 
         // Open modal view
-        onAddGroup: function (e) {
-            e.preventDefault();
-            e.stopPropagation();
-            // Init model
-            this.formQuestionGroupModel = new app.FormQuestionGroupModel();
-            this.onViewModalGroup(this.formQuestionGroupModel);
-        },
+        // onAddGroup: function (e) {
+        //     e.preventDefault();
+        //     e.stopPropagation();
+        //     // Init model
+        //     this.formQuestionGroupModel = new app.FormQuestionGroupModel();
+        //     this.onViewModalGroup(this.formQuestionGroupModel);
+        // },
 
         // Render modal for edit group
         onModalEditGroup: function (e) {

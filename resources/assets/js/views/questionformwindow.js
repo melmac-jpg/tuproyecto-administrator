@@ -111,8 +111,8 @@ app || (app = {});
 
             this.renderElement();
 
-            if(!_.isUndefined(this.parameters.data['opciones']) && this.parameters.data['opciones'].length){
-                this.optionList.reset( this.parameters.data['opciones'] );
+            if(!_.isUndefined(this.model.get('opciones')) && this.model.get('opciones').length){
+                this.optionList.reset( this.model.get('opciones') );
             }
             return this;
         },
@@ -334,6 +334,8 @@ app || (app = {});
             _.extend(data, this.parameters.data);
 
             if(this.model.id){
+                console.log('model', data);
+                return;
                 this.model.save(data, {wait: true, patch: true,
                     success: function (model, resp) {
                         // complete proccess
@@ -382,6 +384,8 @@ app || (app = {});
                     }
                 });
             }else{
+                console.log('collection', data);
+                return;
                 this.collection.create(data, {wait: true,
                     success: function (model, resp) {
                         // complete proccess

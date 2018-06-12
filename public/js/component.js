@@ -46649,22 +46649,22 @@ var ProjectEditor = function (_Component) {
         _classCallCheck(this, ProjectEditor);
 
         // initialize attributes
-        var _this2 = _possibleConstructorReturn(this, (ProjectEditor.__proto__ || Object.getPrototypeOf(ProjectEditor)).call(this, props));
+        var _this = _possibleConstructorReturn(this, (ProjectEditor.__proto__ || Object.getPrototypeOf(ProjectEditor)).call(this, props));
 
-        var data = props.formCreate ? _misc2.default.formToJson(props.formCreate) : {};
-        _this2.defaultValue = props.content.get(props.nameField) || data[props.nameField] || '';
+        var data = props.formCreate ? (0, _misc.formToJson)(props.formCreate) : {};
+        _this.defaultValue = props.content.get(props.nameField) || data[props.nameField] || '';
         // props.content.set(props.nameField, this.defaultValue, { silent:true });
 
         // set default states
-        _this2.state = {
-            value: _this2.defaultValue
+        _this.state = {
+            value: _this.defaultValue
         };
 
         // events handler
-        _this2.handleChange = _this2.handleChange.bind(_this2);
-        _this2.imageUpload = _this2.imageUpload.bind(_this2);
-        props.content.on('change:' + props.nameField, _this2.writeValue, _this2);
-        return _this2;
+        _this.handleChange = _this.handleChange.bind(_this);
+        _this.imageUpload = _this.imageUpload.bind(_this);
+        props.content.on('change:' + props.nameField, _this.writeValue, _this);
+        return _this;
     }
 
     _createClass(ProjectEditor, [{
@@ -46693,7 +46693,7 @@ var ProjectEditor = function (_Component) {
         key: 'componentWillReceiveProps',
         value: function componentWillReceiveProps(nextProps) {
 
-            var data = nextProps.formCreate ? _misc2.default.formToJson(nextProps.formCreate) : {};
+            var data = nextProps.formCreate ? (0, _misc.formToJson)(nextProps.formCreate) : {};
             this.defaultValue = nextProps.content.get(nextProps.nameField) || data[nextProps.nameField] || '';
 
             this.writeValue(nextProps.content, this.defaultValue);
@@ -46747,13 +46747,14 @@ var ProjectEditor = function (_Component) {
 
     }, {
         key: 'imageUpload',
-        value: function imageUpload(files, editor, welEditable) {
-            var _this = this,
-                dataFile = files[0],
-                noteEditor = this.editor.find('.note-editor');
+        value: function imageUpload(files) {
+            var _this2 = this;
+
+            var dataFile = files[0];
+            var noteEditor = this.editor.noteEditable;
 
             // load spinner
-            _misc2.default.setSpinner(noteEditor);
+            (0, _misc.setSpinner)(noteEditor);
 
             var data = new FormData();
             data.append('file', dataFile);
@@ -46761,7 +46762,7 @@ var ProjectEditor = function (_Component) {
             var customHeaders = new Headers({
                 "X-Requested-With": "XMLHttpRequest",
                 "X-CSRF-TOKEN": (0, _jquery2.default)('meta[name="csrf-token"]').attr('content'),
-                "X-XSRF-TOKEN": _misc2.default.getCsrf().getCookie('XSRF-TOKEN')
+                "X-XSRF-TOKEN": (0, _misc.getCsrf)().getCookie('XSRF-TOKEN')
             });
 
             fetch(_misc2.default.urlFull(_routes2.default.route('file.upload')), {
@@ -46772,15 +46773,18 @@ var ProjectEditor = function (_Component) {
             }).then(function (response) {
                 return response.json();
             }).then(function (data) {
-                _this.editor.insertImage(data.file_path, welEditable);
+                _this2.editor.insertImage(data.file_path);
 
                 // remove spinner
-                _misc2.default.removeSpinner({
+                (0, _misc.removeSpinner)({
                     wrap: noteEditor,
                     direct: false
                 });
-            }).catch(function () {
-                infoStatus: 'error';
+            }).catch(function (error) {
+                return {
+                    error: error,
+                    infoStatus: 'error'
+                };
             });
         }
     }, {
@@ -46974,15 +46978,13 @@ var _typeof = typeof Symbol === "function" && typeof Symbol.iterator === "symbol
     } else if ((typeof module === 'undefined' ? 'undefined' : _typeof(module)) === 'object' && module.exports) {
         // Node/CommonJS
         if (window) {
-            exports = module.exports = factory(window.jQuery, window, window.document);
-        } else if (global) {
-            exports = module.exports = factory({}, this, this.document);
+            module.exports = exports.default = factory(window.jQuery || (typeof window !== "undefined" ? window['jQuery'] : typeof global !== "undefined" ? global['jQuery'] : null), window, window.document);
         } else {
-            exports = module.exports = factory({}, this, {});
+            module.exports = exports.default = factory((typeof window !== "undefined" ? window['jQuery'] : typeof global !== "undefined" ? global['jQuery'] : null), global, global.document);
         }
     } else {
         // Browser globals
-        window.Misc = factory(jQuery, window, window.document);
+        window.Misc = factory(window.jQuery, window, window.document);
     }
 })(function ($, window, document, undefined) {
     var Misc = {

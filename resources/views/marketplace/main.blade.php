@@ -512,6 +512,20 @@
 		{!! Form::open( array('action' => null, 'data-abide' => '', 'id' => 'form-edit-sale-agreement', 'data-parsley-validate' => '') ) !!}
 			<div class="row">
 				<div class="col-md-12 col-sm-12 col-xs-12">
+					<strong class="text-uppercase">Vendedor:</strong> <%- nombre_vendedor %>
+					<br>
+					<strong class="text-uppercase">Comprador: </strong> <%- nombre_comprador %>
+					<br>
+					<strong class="text-uppercase">Fecha Compra: </strong> <%- fecha_compra %>
+					<br>
+					<% if( fecha_acuerdo_aceptacion_compra ){ %>
+						<strong class="text-uppercase">Fecha aceptación: </strong> <%- fecha_acuerdo_aceptacion_compra %>
+						<br>
+					<% } %>
+					<% if( fecha_acuerdo_aprobacion_compra ){ %>
+						<strong class="text-uppercase">Fecha aprobación: </strong> <%- fecha_acuerdo_aprobacion_compra %> </p>
+					<% } %>
+					<br>
 					<div class="form-group">
 						<h2>Alcance del servicio</h2>
 						<div class="clearfix"></div>

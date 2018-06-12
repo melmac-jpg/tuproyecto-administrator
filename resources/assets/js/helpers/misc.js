@@ -3,23 +3,21 @@
   *
   */
  (function (factory) {
- 	if (typeof define === 'function' && define.amd) {
- 		// AMD. Register as an anonymous module.
- 		define(['jquery', window, window.document], factory);
- 	} else if (typeof module === 'object' && module.exports) {
- 		// Node/CommonJS
- 		if(window) {
-            exports = module.exports = factory(window.jQuery, window, window.document);
- 		}else if(global) {
-            exports = module.exports = factory({}, this, this.document);
- 		}else {
-            exports = module.exports = factory({}, this, {});
+    if (typeof define === 'function' && define.amd) {
+        // AMD. Register as an anonymous module.
+        define(['jquery', window, window.document], factory);
+    } else if (typeof module === 'object' && module.exports) {
+        // Node/CommonJS
+        if(window) {
+            module.exports = exports.default = factory(window.jQuery || require('jquery'), window, window.document);
+        }else {
+            module.exports = exports.default = factory(require('jquery'), global, global.document);
         }
 
- 	} else {
- 		// Browser globals
- 		window.Misc = factory(jQuery, window, window.document);
- 	}
+    } else {
+        // Browser globals
+        window.Misc = factory(window.jQuery, window, window.document);
+    }
 }(function( $, window, document, undefined ){
     var Misc = {
             /**

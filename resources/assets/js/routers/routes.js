@@ -936,6 +936,7 @@ app || (app = {});
             this.formCreateEditView = new app.FormCreateEditView({
                 model: this.formModel
             });
+
             this.formModel.fetch();
 
             ReactDOM.render(React.createElement(ProjectEditor, {

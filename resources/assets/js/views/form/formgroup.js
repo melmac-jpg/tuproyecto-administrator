@@ -95,7 +95,8 @@ app || (app = {});
         // Add one group
         addGroup: function (groupModel) {
             if($('#group-'+groupModel.get('codigo_grupo_pregunta_encuesta')).length == 0){
-//this.formQuestionsList.models
+                var attributes = groupModel.toJSON();
+
                 this.collectionQuestions = this.formQuestionsList.where({
                     codigo_grupo_pregunta_encuesta: groupModel.get('codigo_grupo_pregunta_encuesta')
                 });
@@ -108,8 +109,8 @@ app || (app = {});
                 });
                 this.$el.append( view.render().el );
 
-                if( this.$el.parents('#page-'+groupModel.get('pagina_grupo_pregunta')).length == 0 ){
-                    this.$('#group-'+groupModel.get('codigo_grupo_pregunta_encuesta')).after('<div class="add-page-question-container text-center">'+ this.templateActions() +'</div>');
+                if( this.$el.parents('#page-'+groupModel.get('pagina_grupo_pregunta')).length == 0 && this.parameters.editable){
+                    this.$('#group-'+groupModel.get('codigo_grupo_pregunta_encuesta')).after('<div class="add-page-question-container text-center">'+ this.templateActions(attributes) +'</div>');
                 }
             }
         },
