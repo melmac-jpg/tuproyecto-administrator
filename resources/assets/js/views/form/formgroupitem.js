@@ -16,7 +16,7 @@ app || (app = {});
         events: {
             'mouseenter .actions-question-container': 'onRenderButtons',
             'mouseleave .actions-question-container': 'onRemoveButtons',
-            'click .add-group': 'onAddGroup',
+            // 'click .add-group': 'onAddGroup',
             // 'click .add-question': 'onModalQuestion',
             'click .edit-group': 'onModalEditGroup',
             'click .remove-group': 'onRemoveGroup'
@@ -56,6 +56,7 @@ app || (app = {});
 
         render: function () {
             var attributes = this.model.toJSON();
+            attributes.editable = this.parameters.editable;
 
 			this.$el.html( this.template(attributes) );
 
@@ -74,14 +75,15 @@ app || (app = {});
                 el: this.$wrapperQuestions,
                 model: this.model,
                 collection: this.formQuestionsList,
-                parameters: {
-                    data: _.extend({}, this.parameters.data, {codigo_grupo_pregunta_encuesta: this.model.get('codigo_grupo_pregunta_encuesta'), page: this.model.get('pagina_grupo_pregunta')})
-                }
+                parameters:  _.extend({}, this.parameters, {
+                    codigo_grupo_pregunta_encuesta: this.model.get('codigo_grupo_pregunta_encuesta'),
+                    page: this.model.get('pagina_grupo_pregunta')
+                })
             });
             view.render();
             view.ready();
 
-            this.formQuestionsList.reset(this.parameters.data['questionsFilter']);
+            this.formQuestionsList.reset(this.parameters.questionsFilter);
         },
 
         /**
@@ -97,9 +99,14 @@ app || (app = {});
         // Render buttons question
         onRenderButtons: function (e) {
             e.preventDefault();
-            var base = $(e.target);
-            base.html( this.templateActions() );
-            this.$('.buttons-for-question').show();
+
+            if(this.parameters.editable){
+                var base = $(e.target),
+                    attributes = this.model.toJSON();
+
+                base.html( this.templateActions(attributes) );
+                this.$('.buttons-for-question').show();
+            }
         },
 
         // Remove buttons question
@@ -138,8 +145,10 @@ app || (app = {});
                 model: model,
                 collection: this.collection,
                 parameters: {
-                    data: _.extend({}, _.omit(this.parameters.data, 'questions'), { pagina_grupo_pregunta: this.model.get('pagina_grupo_pregunta'), codigo_encuesta: this.model.get('codigo_encuesta')}),
-                    title: 'Agregar grupo'
+                    data: _.extend( this.parameters.data, {
+                        pagina_grupo_pregunta: this.model.get('pagina_grupo_pregunta')
+                    }),
+                    title: 'Grupo'
                 }
             });
 
@@ -147,13 +156,13 @@ app || (app = {});
         },
 
         // Open modal view
-        onAddGroup: function (e) {
-            e.preventDefault();
-            e.stopPropagation();
-            // Init model
-            this.formQuestionGroupModel = new app.FormQuestionGroupModel();
-            this.onViewModalGroup(this.formQuestionGroupModel);
-        },
+        // onAddGroup: function (e) {
+        //     e.preventDefault();
+        //     e.stopPropagation();
+        //     // Init model
+        //     this.formQuestionGroupModel = new app.FormQuestionGroupModel();
+        //     this.onViewModalGroup(this.formQuestionGroupModel);
+        // },
 
         // Render modal for edit group
         onModalEditGroup: function (e) {
@@ -177,7 +186,7 @@ app || (app = {});
         //         collection: this.formQuestionsList,
         //         parameters: {
         //             template: _.template( ($('#form-options-question-tpl').html() || '') ),
-        //             data: _.extend({}, _.omit(this.parameters.data, 'questions'), {codigo_grupo_pregunta_encuesta: this.model.get('codigo_grupo_pregunta_encuesta'), codigo_encuesta: this.model.get('codigo_encuesta')})
+        //             data: _.extend({}, _.omit(this.parameters.questions, 'questions'), {codigo_grupo_pregunta_encuesta: this.model.get('codigo_grupo_pregunta_encuesta'), codigo_encuesta: this.model.get('codigo_encuesta')})
         //         }
         //     });
         //
@@ -190,7 +199,7 @@ app || (app = {});
 
             var _this = this,
                 group = $(e.currentTarget).attr('data-value'),
-                questions = _.pluck(this.parameters.data['questions'], 'codigo_grupo_pregunta_encuesta');
+                questions = _.pluck(this.parameters.questions, 'codigo_grupo_pregunta_encuesta');
 
             if( questions.length == 0 && !_.contains( questions, group ) ){
 

@@ -21,7 +21,7 @@ class OpcionPreguntaEncuestaController extends Controller
     public function index(Request $request)
     {
         if($request->ajax()){
-			return response()->json( OpcionPreguntaEncuesta::getOptionsByQuestion($request) );
+			return response()->json( OpcionPreguntaEncuesta::getOptionsByQuestion( $request->all() ) );
 		}
     }
 

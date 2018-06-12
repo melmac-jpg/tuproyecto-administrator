@@ -39,7 +39,7 @@ class RegistroFaseUsuario extends Model
 		return false;
 	}
 
-	public static function getProgramUser(Convocatoria $program)
+	public static function getProgramUser(Convocatoria $program, array $filters = [])
 	{
 		$query = RegistroFaseUsuario::query();
 		$query->select(
@@ -90,21 +90,21 @@ class RegistroFaseUsuario extends Model
 		$query->whereNotNull('distrito_ciudad');
 		$query->whereRaw("distrito_ciudad != ''");
 
-		if(Input::has('email')){
-			$email = trim(Input::get('email'));
+		if(isset($filters['email']) && !empty($filters['email'])){
+			$email = trim($filters['email']);
 			$query->whereRaw("trim(lower(usuario.correo_electronico)) = trim(lower('$email'))");
 		}
 
-		if(Input::has('number_register') ){
-			$query->where('registro_convocatoria.numero_registro_convocatoria', '=', Input::get('number_register'));
+		if(isset($filters['number_register']) && !empty($filters['number_register'])){
+			$query->where('registro_convocatoria.numero_registro_convocatoria', '=', $filters['number_register']);
 		}
 
-		if(Input::has('phase') && Input::get('phase') != Fase::getIdPhase('general')) {
-			$query->where('registro_fase_usuario.codigo_fase', '=', Input::get('phase'));
+		if(isset($filters['phase']) && !empty($filters['phase']) && $filters['phase'] != Fase::getIdPhase('general')) {
+			$query->where('registro_fase_usuario.codigo_fase', '=', $filters['phase']);
 		}
 
-		if(Input::has('city')){
-			$query->where('usuario.codigo_ciudad', Input::get('city'));
+		if(isset($filters['city']) && !empty($filters['city'])){
+			$query->where('usuario.codigo_ciudad', $filters['city']);
 		}
 
 		$query->where('convocatoria.codigo_convocatoria', $program->codigo_convocatoria);
@@ -119,7 +119,7 @@ class RegistroFaseUsuario extends Model
 		->make(true);
 	}
 
-	public static function getProgramEntity(Convocatoria $program)
+	public static function getProgramEntity(Convocatoria $program, array $filters = [])
 	{
 		$participants = [];
 		$query = RegistroFaseUsuario::query();
@@ -156,21 +156,21 @@ class RegistroFaseUsuario extends Model
 			Estado::getState('active'), Estado::getState('no_linked'), Estado::getState('returned'), Estado::getState('rejected')
 		]);
 
-		if(Input::has('email')){
-			$email = trim(Input::get('email'));
+		if(isset($filters['email']) && !empty($filters['email'])){
+			$email = trim($filters['email']);
 			$query->whereRaw("trim(lower(person.correo_electronico)) = trim(lower('$email'))");
 		}
 
-		if(Input::has('emprendimiento')) {
-			$query->whereRaw("entity.nombre_usuario ilike '%".trim(Input::get('emprendimiento'))."%'");
+		if(isset($filters['emprendimiento']) && !empty($filters['emprendimiento'])) {
+			$query->whereRaw("entity.nombre_usuario ilike '%".trim($filters['emprendimiento'])."%'");
 		}
 
-		if(Input::has('number_register') ){
-			$query->where('registro_convocatoria.numero_registro_convocatoria', '=', Input::get('number_register'));
+		if(isset($filters['number_register']) && !empty($filters['number_register'])){
+			$query->where('registro_convocatoria.numero_registro_convocatoria', '=', $filters['number_register']);
 		}
 
-		if(Input::has('city')){
-			$query->where('person.codigo_ciudad', Input::get('city'));
+		if(isset($filters['city']) && !empty($filters['city'])){
+			$query->where('person.codigo_ciudad', $filters['city']);
 		}
 
 		return Datatables::of($query)

@@ -49,11 +49,17 @@ app || (app = {});
 
         render: function () {
             var attributes = {};
-			attributes['page'] = this.model.get('pagina_grupo_pregunta');
+			attributes.pagina_grupo_pregunta = this.model.get('pagina_grupo_pregunta');
+            attributes.editable = this.parameters.editable;
 
 			this.$el.html( this.template(attributes) );
-            this.$('.add-actions-container').html( this.templateActions() );
-            this.$('.add-page-question-container').html( this.templateBtnContentPages() );
+
+            if(this.parameters.editable){
+                this.$('.add-actions-container').html( this.templateActions(attributes) );
+                this.$('.add-page-question-container').html( this.templateBtnContentPages() );
+            }else{
+                this.$('.add-page-question-container').remove();
+            }
 
             // reference to elements
             this.$wrapperGroups = this.$('.container-group');
@@ -68,9 +74,7 @@ app || (app = {});
                 el: this.$wrapperGroups,
                 model: this.model,
                 collection: this.formQuestionGroup,
-                parameters: {
-                    data: this.parameters.data
-                }
+                parameters: _.extend({}, this.parameters)
 			});
             view.render();
             this.formQuestionGroup.reset(this.model.get('agrupaciones'));

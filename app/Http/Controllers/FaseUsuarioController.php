@@ -354,6 +354,7 @@ class FaseUsuarioController extends Controller
 					break;
 
 					case Fase::getIdPhase('three_challenge'):
+
 						$phase_4 = Fase::find( Fase::getIdPhase('four_challenge') );
 						if(!$phase_4 instanceof Fase) {
 							DB::rollback();

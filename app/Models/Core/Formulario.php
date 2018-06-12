@@ -28,6 +28,8 @@ class Formulario extends Model
      */
 	protected $fillable = ['nombre_encuesta', 'label_boton_finalizar_encuesta', 'codigo_tipo_encuesta', 'codigo_orientacion_encuesta', 'codigo_privacidad_contenido', 'color_encuesta', 'color_fondo_encuesta', 'descripcion_encuesta', 'imagen_encuesta', 'respuesta_encuesta', 'tipo_paginacion_encuesta', 'paginacion_encuesta'];
 
+	protected $nullable = ['paginacion_encuesta'];
+
 	/**
 	* Valid create content.
 	*/
@@ -157,6 +159,8 @@ class Formulario extends Model
 		$object->tipo_paginacion_encuesta = $survey->tipo_paginacion_encuesta;
 		$object->tipo_porcentaje_avance = $survey->tipo_porcentaje_avance;
 		$object->versions = $survey->versions()->select('codigo_version_encuesta', 'codigo_encuesta', 'codigo_estado', 'fecha_version_encuesta', 'comentario_version_encuesta')->where('codigo_estado', Estado::getState('active'))->get();
+		$object->codigo_version_encuesta = $survey->codigo_version_encuesta;
+		$object->version_encuesta_editable = $survey->current_version()->where('codigo_version_encuesta', '=', $survey->codigo_version_encuesta)->first()->version_encuesta_editable;
 
 		// Survey version
 		$version = $survey->codigo_version_encuesta;
@@ -295,7 +299,10 @@ class Formulario extends Model
 			// Add questions
 			$object->preguntas = $questions;
 
+		}else{
+			$object->preguntas = [];
 		}
+
 		// Options questions closed unique or mulplique answer
 		$object->agrupaciones = $survey->groups()->select('codigo_grupo_pregunta_encuesta', 'codigo_encuesta', 'nombre_grupo_pregunta_encuesta', 'desc_grupo_pregunta_encuesta', 'pagina_grupo_pregunta')->get();
 
@@ -328,5 +335,10 @@ class Formulario extends Model
 	public function versions()
 	{
 		return $this->hasMany('App\Models\Core\VersionFormulario', 'codigo_encuesta', 'codigo_encuesta');
+	}
+
+	public function current_version()
+	{
+		return $this->belongsTo('App\Models\Core\VersionFormulario', 'codigo_encuesta', 'codigo_encuesta');
 	}
 }

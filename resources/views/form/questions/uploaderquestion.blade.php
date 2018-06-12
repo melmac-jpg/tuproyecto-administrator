@@ -20,21 +20,8 @@
 				</div>
 			</div>
 			<div class="col-md-2 col-sm-2 col-xs-2 text-center">
-				<div class="question-block-right">
-					<ul class="list-checked-form">
-						<li>
-							<a href="#" class="edit-question" title="Editar opción" data-option=""><i class="fa fa-pencil"></i> Editar
-							</a>
-						</li>
-						<li>
-							<a href="#" class="move" title="Mover opción" data-option=""><i class="fa fa-arrows"></i> Mover
-							</a>
-						</li>
-						<li>
-							<a href="#" class="inactive" title="Editar opción" data-option=""><i class="fa fa-times"></i> Eliminar
-							</a>
-						</li>
-					</ul>
+				<div id="question-block-options">
+					{{-- Render template id="question-block-options-tpl" --}}
 				</div>
 			</div>
 		</div>

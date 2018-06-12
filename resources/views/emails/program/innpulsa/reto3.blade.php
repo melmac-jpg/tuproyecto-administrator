@@ -26,7 +26,6 @@
 			Una vez se surta el proceso de vinculación de clientes te informaremos los pasos siguientes.
 		</p>
 
-
 		<p style="text-align:justify">
 			Si tienes alguna duda puedes comunicarte a los correos electrónicos <a href="mailto:darlin.rodriguez@innpulsacolombia.com">darlin.rodriguez@innpulsacolombia.com</a>, <a href="mailto:yeimy.hernandez@innpulsacolombia.com">yeimy.hernandez@innpulsacolombia.com</a> o al número 7491000 Ext. 5151 - 5158.
 		</p>

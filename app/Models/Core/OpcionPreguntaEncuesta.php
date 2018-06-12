@@ -51,11 +51,11 @@ class OpcionPreguntaEncuesta extends Model
 		endswitch;
     }
 
-	public static function getOptionsByQuestion(Request $request)
+	public static function getOptionsByQuestion(array $filters = [])
 	{
 		$query = OpcionPreguntaEncuesta::query();
 		$query->where('codigo_estado', '=', Estado::getState('active'));
-		$query->where('codigo_pregunta_encuesta', '=', $request->pregunta);
+		$query->where('codigo_pregunta_encuesta', '=', $filters['codigo_pregunta_encuesta']);
 		$query->orderBy('codigo_opcion_encuesta', 'asc');
 		return $query->get();
 	}
