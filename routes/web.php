@@ -1,5 +1,4 @@
 <?php
-
 /*
 |--------------------------------------------------------------------------
 | Web Routes
@@ -13,7 +12,6 @@
 Route::get('login', ['as' => 'login', 'uses' => 'Auth\LoginController@showLoginForm']);
 Route::post('login', ['uses' => 'Auth\LoginController@login']);
 Route::get('logout', ['as' => 'auth.logout', 'uses' => 'Auth\LoginController@logout']);
-
 /*
 |--------------------------------------------------------------------------
 | Secure Routes Application
@@ -89,7 +87,6 @@ Route::group(['middleware' => 'auth'], function()
 			Route::post('orden', ['as' => 'orden', 'uses' => 'FaseController@order']);
 		});
 		Route::resource('fase', 'FaseController', ['only' => ['index', 'store', 'update']]);
-
 		Route::resource('usuario', 'FaseUsuarioController', ['only' => ['index', 'update']]);
 		Route::resource('reporte', 'Reportes\ConvocatoriaController', ['only' => ['index']]);
 		Route::resource('categoria', 'CategoriaProcesoController', ['except' => ['destroy']]);
@@ -104,7 +101,6 @@ Route::group(['middleware' => 'auth'], function()
 	Route::group(['prefix' => 'entidad', 'as' => 'entidad.'], function()
 	{
 		Route::get('search', ['as' => 'search', 'uses' => 'EntidadController@search']);
-
 		Route::resource('etapa', 'EtapaProyectoController', ['except' => ['destroy']]);
 		Route::resource('industria', 'CategoriaProyectoController', ['except' => ['destroy']]);
 	});
@@ -189,7 +185,6 @@ Route::group(['middleware' => 'auth'], function()
 				Route::resource('usuario', 'UsuarioAcuerdoController', ['only' => ['index', 'store', 'destroy']]);
 				Route::resource('empresario', 'UsuarioEmpresarioController', ['only' => ['index', 'store', 'update', 'destroy']]);
 			});
-
 			Route::resource('discusion', 'DiscusionAcuerdoController', ['only' => ['index','store','destroy']]);
 			Route::resource('acuerdo', 'AcuerdoCompraController', ['only' => ['index', 'show', 'store', 'update']]);
 			Route::resource('evaluacion', 'EvaluacionCompraController', ['only' => ['index', 'update', 'show']]);
@@ -198,7 +193,6 @@ Route::group(['middleware' => 'auth'], function()
 		Route::resource('transacciones', 'CompraController', ['only' => ['index']]);
 		Route::resource('compra', 'CompraController', ['only' => ['index', 'show', 'store', 'update']]);
 		Route::get('exportar', ['as' => 'exportar', 'uses' => 'ProductoController@exportar']);
-
 		Route::resource('vouchers', 'DetalleVoucherController', ['only' => ['index', 'show']]);
 		Route::resource('asignaciones', 'AsignacionMarketplaceController', ['only' => ['index', 'show', 'store', 'destroy']]);
 	});
@@ -254,11 +248,9 @@ Route::group(['middleware' => 'auth'], function()
 		Route::group(['prefix' => 'respuestas', 'as' => 'respuestas.'], function(){
 			Route::get('exportar/{usersurvey}', ['as' => 'exportar', 'uses' => 'RespuestaController@exportar']);
 		});
-
 		Route::group(['prefix' => 'pregunta', 'as' => 'pregunta.'], function(){
 			Route::resource('opcion', 'OpcionPreguntaEncuestaController', ['only' => ['index', 'store', 'update', 'destroy']]);
 		});
-
 		Route::resource('version', 'VersionFormularioController', ['only' => ['index', 'store']]);
 		Route::resource('pregunta', 'PreguntaFormularioController', ['only' => ['index', 'store', 'update']]);
 		Route::resource('grupo', 'GrupoPreguntaEncuestaController', ['only' => ['index', 'store', 'update', 'destroy']]);
