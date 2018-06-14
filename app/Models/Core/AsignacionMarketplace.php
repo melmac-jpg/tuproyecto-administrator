@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 
 use DB, Auth, Input, App, Lang, Validator, URL, Log;
 
+use App\Models\Seguridad\Usuario;
+
 class AsignacionMarketplace extends Model
 {
 	/**
@@ -70,9 +72,6 @@ class AsignacionMarketplace extends Model
 		return $query->first();
 	}
 
-	/**
-	*
-	*/
 	public static function getAssignmentsMember($codigo_registro_fase)
 	{
 		$query = AsignacionMarketplace::query();
@@ -82,6 +81,24 @@ class AsignacionMarketplace extends Model
 		$query->join('core.persona','usuario.codigo_usuario','=','persona.codigo_usuario');
 		$query->whereIn('asignacion_marketplace.codigo_estado', [Estado::getState('active')]);
 		$query->where('asignacion_marketplace.codigo_registro_fase_usuario', $codigo_registro_fase);
+		return $query->get();
+	}
+
+	public static function getAssignmentMembers(array $filters = [])
+	{
+		$query = Usuario::query();
+		$query->select(DB::raw('distinct usuario.codigo_usuario as id'),
+			DB::raw("initcap( (usuario.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '') ) ) as text")
+		);
+		$query->leftJoin('core.persona','usuario.codigo_usuario','=','persona.codigo_usuario');
+		$query->join('core.asignacion_marketplace', 'usuario.codigo_usuario', '=', 'asignacion_marketplace.codigo_usuario');
+
+		if( isset($filters['q']) && !empty($filters['q']) ) {
+            $query->whereRaw("(COALESCE(trim(usuario.nombre_usuario), '') || ' ' || COALESCE(trim(persona.primer_apellido_persona), '') || ' ' || COALESCE(trim(persona.segundo_apellido_persona), '')) ilike '%".trim($filters['q'])."%'");
+        }
+
+		$query->whereIn('asignacion_marketplace.codigo_estado', [Estado::getState('active')]);
+		$query->orderBy('text', 'asc');
 		return $query->get();
 	}
 

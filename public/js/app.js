@@ -16581,58 +16581,102 @@ app || (app = {});
                     this.$('.add-page-question-container').remove();
                 }
 
-                _.each( _.sortBy(this.formQuestionsList.models, 'numero_pregunta_encuesta'), function(question, el) {
-                    wrapperQuestionGroup = this.formQuestionGroup.find( function(model){
-                        return model.get('codigo_grupo_pregunta_encuesta') == question.get('codigo_grupo_pregunta_encuesta');
-                    } );
-                    // wrapperQuestionGroup = _.difference(this.formQuestionGroup, _.pluck(this.model.get('preguntas'), 'codigo_grupo_pregunta_encuesta') );
-                    console.log('wrapperQuestionGroup: ', wrapperQuestionGroup);
-                    if(wrapperQuestionGroup){
-                        if($('#group-'+wrapperQuestionGroup.get('codigo_grupo_pregunta_encuesta')).length == 0){
-                            this.onViewQuestionGroup(wrapperQuestionGroup);
-                            // if(this.model.get('version_encuesta_editable')){
-                            //     this.$('#group-'+wrapperQuestionGroup['codigo_grupo_pregunta_encuesta']).before('<div class="add-page-question-container text-center">'+ this.templateActions() +'</div>');
-                            // }
-                        }
 
-                    }else{
+//                 console.log('questions: ', this.formQuestionsList.groupBy('codigo_grupo_pregunta_encuesta'))
+//                 console.log('keys: ', _.keys(this.formQuestionsList.groupBy('codigo_grupo_pregunta_encuesta')));
+//
+//                 var onlyGroups = _.difference(_.keys(this.formQuestionsList.groupBy('codigo_grupo_pregunta_encuesta')), this.formQuestionGroup );
+// console.log('onlyGroups: ', onlyGroups);
 
-                        var view = new app.FormQuestionsItemView({
-                            // el: this.$wrapperPages,
-                            // codigo_pregunta = question.get('codigo_pregunta_encuesta');
-                            model: question,
-                            tagName: 'section',
-                            id: 'question-'+question.get('numero_pregunta_encuesta'),
-                            className: 'tile-stats',
-                            // collection: this.collection,
-                            parameters: _.extend({}, this.parameters, {
-                                view: this,
-                                editable: this.model.get('version_encuesta_editable'),
-                                tipo_pregunta_encuesta: question.get('tipo_pregunta_encuesta')
-                            })
-                            // collection: this.formQuestionsList,
-                            // parameters: {
-                            //     data: {
-                            //         codigo_encuesta: this.model.get('codigo_encuesta'),
-                            //         codigo_version_encuesta: $('#codigo_version_encuesta').find('option:selected').val()
-                            //     }
-                            // }
-                        });
-                        this.$wrapperPages.append( view.render().el );
-
-                        // if( this.$el.parents('#group-'+this.parameters.codigo_grupo_pregunta_encuesta).length == 0 ){
-                        if(this.model.get('version_encuesta_editable')){
-                            // if( this.$el.parents('#question-'+question.get('numero_pregunta_encuesta')).length == 0 ){
-                            this.$('#question-'+question.get('numero_pregunta_encuesta')).after('<div class="add-page-question-container text-center">'+ this.templateActions() +'</div>');
-                            // }
-                        }
-                        // }
-                        // view.render();
-
-                        // this.formQuestionsList.add(question);
-                    }
-
-                }.bind(this));
+                _.each(this.formQuestionsList.groupBy('codigo_grupo_pregunta_encuesta'), function(question, group) {
+                    console.log('question: ', question.models);
+                    console.log('group: ', group);
+                //     if(_.isUndefined(group)){
+                //         var view = new app.FormQuestionsItemView({
+                //             // el: this.$wrapperPages,
+                //             // codigo_pregunta = question.get('codigo_pregunta_encuesta');
+                //             model: question,
+                //             tagName: 'section',
+                //             id: 'question-'+question.get('numero_pregunta_encuesta'),
+                //             className: 'tile-stats',
+                //             // collection: this.collection,
+                //             parameters: _.extend({}, this.parameters, {
+                //                 view: this,
+                //                 editable: this.model.get('version_encuesta_editable'),
+                //                 tipo_pregunta_encuesta: question.get('tipo_pregunta_encuesta')
+                //             })
+                //             // collection: this.formQuestionsList,
+                //             // parameters: {
+                //             //     data: {
+                //             //         codigo_encuesta: this.model.get('codigo_encuesta'),
+                //             //         codigo_version_encuesta: $('#codigo_version_encuesta').find('option:selected').val()
+                //             //     }
+                //             // }
+                //         });
+                //         this.$wrapperPages.append( view.render().el );
+                //
+                //         // if( this.$el.parents('#group-'+this.parameters.codigo_grupo_pregunta_encuesta).length == 0 ){
+                //         if(this.model.get('version_encuesta_editable')){
+                //             // if( this.$el.parents('#question-'+question.get('numero_pregunta_encuesta')).length == 0 ){
+                //             this.$('#question-'+question.get('numero_pregunta_encuesta')).after('<div class="add-page-question-container text-center">'+ this.templateActions() +'</div>');
+                //             // }
+                //         }
+                //     }
+                });
+                // this.onQuestionsGroups();
+                // _.each( _.sortBy(this.formQuestionsList.models, 'numero_pregunta_encuesta'), function(question, el) {
+                //     wrapperQuestionGroup = this.formQuestionGroup.findWhere( function(model){
+                //         return model.get('codigo_grupo_pregunta_encuesta') == question.get('codigo_grupo_pregunta_encuesta');
+                //     } );
+                //     // wrapperQuestionGroup = _.difference(this.formQuestionGroup, _.pluck(this.model.get('preguntas'), 'codigo_grupo_pregunta_encuesta') );
+                //     console.log('wrapperQuestionGroup: ', wrapperQuestionGroup);
+                //     if(wrapperQuestionGroup){
+                //         if($('#group-'+wrapperQuestionGroup.get('codigo_grupo_pregunta_encuesta')).length == 0){
+                //             this.onViewQuestionGroup(wrapperQuestionGroup);
+                //             // if(this.model.get('version_encuesta_editable')){
+                //             //     this.$('#group-'+wrapperQuestionGroup['codigo_grupo_pregunta_encuesta']).before('<div class="add-page-question-container text-center">'+ this.templateActions() +'</div>');
+                //             // }
+                //         }
+                //
+                //     }else{
+                //         // wrapperQuestionGroup = _.difference(this.formQuestionGroup, _.pluck(this.model.get('preguntas'), 'codigo_grupo_pregunta_encuesta') );
+                //
+                //         var view = new app.FormQuestionsItemView({
+                //             // el: this.$wrapperPages,
+                //             // codigo_pregunta = question.get('codigo_pregunta_encuesta');
+                //             model: question,
+                //             tagName: 'section',
+                //             id: 'question-'+question.get('numero_pregunta_encuesta'),
+                //             className: 'tile-stats',
+                //             // collection: this.collection,
+                //             parameters: _.extend({}, this.parameters, {
+                //                 view: this,
+                //                 editable: this.model.get('version_encuesta_editable'),
+                //                 tipo_pregunta_encuesta: question.get('tipo_pregunta_encuesta')
+                //             })
+                //             // collection: this.formQuestionsList,
+                //             // parameters: {
+                //             //     data: {
+                //             //         codigo_encuesta: this.model.get('codigo_encuesta'),
+                //             //         codigo_version_encuesta: $('#codigo_version_encuesta').find('option:selected').val()
+                //             //     }
+                //             // }
+                //         });
+                //         this.$wrapperPages.append( view.render().el );
+                //
+                //         // if( this.$el.parents('#group-'+this.parameters.codigo_grupo_pregunta_encuesta).length == 0 ){
+                //         if(this.model.get('version_encuesta_editable')){
+                //             // if( this.$el.parents('#question-'+question.get('numero_pregunta_encuesta')).length == 0 ){
+                //             this.$('#question-'+question.get('numero_pregunta_encuesta')).after('<div class="add-page-question-container text-center">'+ this.templateActions() +'</div>');
+                //             // }
+                //         }
+                //         // }
+                //         // view.render();
+                //
+                //         // this.formQuestionsList.add(question);
+                //     }
+                //
+                // }.bind(this));
                 // this.onQuestionsGroups();
 
             }else{
@@ -16679,7 +16723,7 @@ app || (app = {});
             view.render();
 console.log('groups: ', groups);
             if(!_.isUndefined(groups)){
-                this.formQuestionGroup.reset(groups);
+                this.formQuestionGroup.add(groups);
             }
         },
 
@@ -20568,14 +20612,18 @@ app || (app = {});
             this.$el.html( this.template(attributes) );
 
             // Initialize attributes
-            this.$productsSearchTable = this.$('#transactions-search-table');
-            this.$searchordenpCategory = this.$('#category');
-            this.$searchordenpNameProduct = this.$('#name_product');
             this.$searchordenpState = this.$('#state');
-            this.$searchordenpStatePurchase = this.$('#state_purchase');
-            this.$searchordenNumber = this.$('#number_register');
+            this.$searchordenpCategory = this.$('#category');
             this.$searchordenCity = this.$('#codigo_ciudad');
+            this.$searchordenNumber = this.$('#number_register');
+            this.$searchordenpNameProduct = this.$('#name_product');
             this.$searchordenSeller = this.$('#seg_codigo_usuario');
+            this.$searchordenpStatePurchase = this.$('#state_purchase');
+            this.$searchNumberPostulation = this.$('#number_postulation');
+            this.$searchordenChallengePeople = this.$('#challenge_people');
+            this.$productsSearchTable = this.$('#transactions-search-table');
+            this.$filterEntrepreneur  = this.$('#nombre_emprendedor_filter_data');
+            this.$searchEntrepreneur  = this.$('#correo_electronico_emprendedor_filter_data');
 
             this.$formFilters = this.$('#form-transactions-filter');
 
@@ -20636,6 +20684,9 @@ app || (app = {});
                         data.name_product = _this.$searchordenpNameProduct.val();
                         data.seg_codigo_usuario = _this.$searchordenSeller.val();
                         data.state_purchase = _this.$searchordenpStatePurchase.val();
+                        data.number_postulation = _this.$searchNumberPostulation.val();
+                        data.challenge_people = _this.$searchordenChallengePeople.val();
+                        data.correo_electronico_emprendedor = _this.$searchEntrepreneur.val();
                         data.datatables = true;
                     }
                 },
@@ -20742,11 +20793,15 @@ app || (app = {});
 
             this.$searchordenpState.val('');
             this.$searchordenNumber.val('');
+            this.$searchEntrepreneur.val('');
+            this.$filterEntrepreneur.val('');
             this.$searchordenpCategory.val('');
+            this.$searchNumberPostulation.val('');
             this.$searchordenpNameProduct.val('');
             this.$searchordenpStatePurchase.val('');
             this.$searchordenCity.select2('val', '');
             this.$searchordenSeller.select2('val', '');
+            this.$searchordenChallengePeople.select2('val', '');
 
             this.productsSearchTable.ajax.reload();
         },

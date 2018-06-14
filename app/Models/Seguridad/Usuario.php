@@ -128,7 +128,7 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 		});
 
 		if( isset($filters['nombre_usuario']) && !empty($filters['nombre_usuario']) ) {
-			$query->whereRaw("usuario.nombre_usuario ilike '%".trim($filters['nombre_usuario'])."%'");
+			$query->whereRaw("(COALESCE(trim(usuario.nombre_usuario), '') || ' ' || COALESCE(trim(persona.primer_apellido_persona), '') || ' ' || COALESCE(trim(persona.segundo_apellido_persona), '')) ilike '%".trim($filters['nombre_usuario'])."%'");
 		}
 
 		if( isset($filters['correo_electronico']) && !empty($filters['correo_electronico']) ) {

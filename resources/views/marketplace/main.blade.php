@@ -146,6 +146,15 @@
 											<select name="codigo_ciudad" id="codigo_ciudad" class="form-control choice-select-autocomplete" data-ajax--url="{{ route('ciudades.index') }}" data-placeholder="Selecciona una opción" placeholder="Selecciona una opción" style="width: 100%">
 											</select>
 										</div>
+										<div class="col-lg-1 col-md-4 col-sm-4 col-xs-12 form-group">
+											<label>Postulación</label>
+											<input type="number" name="number_postulation" id="number_postulation" class="form-control">
+										</div>
+										<div class="col-lg-3 col-md-4 col-sm-4 col-xs-12 form-group">
+											<label for="challenge_people">Personas reto 3</label>
+											<select name="challenge_people" id="challenge_people" class="form-control choice-select-autocomplete" data-ajax--url="<%- window.Misc.urlFull(Route.route('marketplace.asignaciones.index'))%>" data-param="true" data-placeholder="Selecciona una opción" placeholder="Selecciona una opción" style="width: 100%">
+											</select>
+										</div>
 										<div class="col-md-4 col-sm-4 col-xs-12">
 											<label for="seg_codigo_usuario">Proveedor</label>
 											<select name="seg_codigo_usuario" id="seg_codigo_usuario" class="form-control choice-select-autocomplete" data-ajax--url="<%- window.Misc.urlFull(Route.route('entidad.search'))%>" data-param="<%- window._tp.getRole['seller'] %>" data-placeholder="Selecciona una opción" placeholder="Selecciona una opción" style="width: 100%">
@@ -169,6 +178,27 @@
 												@endforeach
 											</select>
 								        </div>
+										<div class="col-md-6 col-sm-4 col-xs-12">
+											<div class="x_panel">
+												<div class="row">
+													<div class="col-md-6 col-sm-4 col-xs-12 form-group has-feedback">
+														<div class="control-group">
+															<div class="controls">
+																<label>Correo electrónico emprendedor</label>
+																<div class="input-prepend input-group">
+																	<span class="add-on input-group-addon tp_input-group-addon" data-title="Buscador de usuarios" data-field="correo_electronico_emprendedor_filter_data"><i class="fa fa-search"></i></span>
+																	<input type="email" name="correo_electronico" id="correo_electronico_emprendedor_filter_data" class="form-control correo_electronico_user" data-name="nombre_emprendedor_filter_data"/>
+																</div>
+															</div>
+														</div>
+													</div>
+													<div class="col-md-6 col-sm-7 col-xs-10">
+														<label>Nombre emprendedor</label>
+														<input type="text" name="nombre_emprendedor" id="nombre_emprendedor_filter_data" class="form-control" readonly>
+													</div>
+												</div>
+											</div>
+										</div>
 								    </div>
 									<div class="row">
 				                        <div class="col-md-12 col-sm-12 col-xs-12 text-center">
@@ -1060,6 +1090,50 @@
 				<li><a href="<%- window.Misc.urlFull(Route.route('marketplace.transacciones.evaluacion.show', {'evaluacion': full.codigo_compra})) %>" class="btn-evaluation"><i class="fa fa-file-text"></i> Evaluación</a>
 				</li>
 			</ul>
+		</div>
+	</script>
+
+	{{-- Template section option channel users --}}
+	<script type="text/template" id="form-users-modal-tpl">
+		<div class="row">
+			<div class="col-md-3 col-sm-6 col-xs-12">
+				<label>Correo electrónico</label>
+				<input type="text" name="correo_electronico_datatable" id="correo_electronico_datatable" class="form-control">
+			</div>
+			<div class="col-md-3 col-sm-6 col-xs-12">
+				<label>Nombre</label>
+				<input type="text" name="nombre_usuario_datatable" id="nombre_usuario_datatable" class="form-control">
+			</div>
+			<div class="col-md-3 col-sm-6 col-xs-12">
+				<label>Nickname</label>
+				<input type="text" name="nickname_usuario_datatable" id="nickname_usuario_datatable" class="form-control">
+			</div>
+			<div class="col-md-3 col-sm-6 col-xs-12">
+				<label>Ciudad</label>
+				<select name="codigo_ciudad_datatable" id="codigo_ciudad_datatable" class="form-control choice-select-autocomplete" data-ajax--url="<%- window.Misc.urlFull(Route.route('ciudades.index'))%>" data-placeholder="Selecciona una ciudad" placeholder="Selecciona una ciudad"  style="width: 100%">
+				</select>
+			</div>
+		</div>
+		<br>
+		<div class="text-center">
+			<button type="button" class="btn btn-primary btn-search-user"> Buscar</button>
+			<button type="button" class="btn btn-default btn-clear-user"> Limpiar</button>
+		</div>
+		<br>
+		<div class="table-responsive">
+			<table id="user-list-search-table" class="table table-striped table-bordered" data-page-length="15">
+				<thead>
+				<tr class="headings">
+					<th class="column-title">Nombre</th>
+					<th class="column-title">Nick Name</th>
+					<th class="column-title">Correo</th>
+					<th class="column-title">Ciudad</th>
+				</tr>
+				</thead>
+				<tbody >
+				<!-- Render view  -->
+				</tbody>
+			</table>
 		</div>
 	</script>
 @stop

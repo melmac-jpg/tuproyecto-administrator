@@ -42,16 +42,16 @@ class Entidad extends Model
 
 		$query->leftJoin('core.persona', 'usuario.codigo_usuario', '=', 'persona.codigo_usuario');
 
-		switch ($filters['data']) {
+		switch (isset($filters['data']) ? $filters['data'] : '') {
 			case Rol::getRol('seller'):
 				$query->join('core.producto', function($join){
 					$join->on('usuario.codigo_usuario', '=', 'producto.seg_codigo_usuario')
-						->where('producto.codigo_institucion', '=', session('institution')->codigo_institucion);
+					->where('producto.codigo_institucion', '=', session('institution')->codigo_institucion);
 				});
 				$query->leftJoin('core.entidad', 'usuario.codigo_usuario', '=', 'entidad.codigo_usuario');
 
 				if(isset($filters['q']) && !empty($filters['q'])){
-					$query->whereRaw("usuario.nombre_usuario ilike '%".trim($filters['q'])."%'");
+					$query->whereRaw("(COALESCE(trim(usuario.nombre_usuario), '') || ' ' || COALESCE(trim(persona.primer_apellido_persona), '') || ' ' || COALESCE(trim(persona.segundo_apellido_persona), '')) ilike '%".trim($filters['q'])."%'");
 				}
 
 				$query->distinct();
@@ -65,7 +65,7 @@ class Entidad extends Model
 		}
 
 		if(isset($filters['text']) && !empty($filters['text'])){
-			$query->whereRaw("usuario.nombre_usuario ilike '%".trim($filters['text'])."%'");
+			$query->whereRaw("(COALESCE(trim(usuario.nombre_usuario), '') || ' ' || COALESCE(trim(persona.primer_apellido_persona), '') || ' ' || COALESCE(trim(persona.segundo_apellido_persona), '')) ilike '%".trim($filters['text'])."%'");
 		}
 
 		$query->where('usuario.codigo_estado', '=', Estado::getState('active'));
