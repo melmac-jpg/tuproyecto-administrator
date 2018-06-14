@@ -64,14 +64,18 @@ app || (app = {});
             this.$el.html( this.template(attributes) );
 
             // Initialize attributes
-            this.$productsSearchTable = this.$('#transactions-search-table');
-            this.$searchordenpCategory = this.$('#category');
-            this.$searchordenpNameProduct = this.$('#name_product');
             this.$searchordenpState = this.$('#state');
-            this.$searchordenpStatePurchase = this.$('#state_purchase');
-            this.$searchordenNumber = this.$('#number_register');
+            this.$searchordenpCategory = this.$('#category');
             this.$searchordenCity = this.$('#codigo_ciudad');
+            this.$searchordenNumber = this.$('#number_register');
+            this.$searchordenpNameProduct = this.$('#name_product');
             this.$searchordenSeller = this.$('#seg_codigo_usuario');
+            this.$searchordenpStatePurchase = this.$('#state_purchase');
+            this.$searchNumberPostulation = this.$('#number_postulation');
+            this.$searchordenChallengePeople = this.$('#challenge_people');
+            this.$productsSearchTable = this.$('#transactions-search-table');
+            this.$filterEntrepreneur  = this.$('#nombre_emprendedor_filter_data');
+            this.$searchEntrepreneur  = this.$('#correo_electronico_emprendedor_filter_data');
 
             this.$formFilters = this.$('#form-transactions-filter');
 
@@ -132,6 +136,9 @@ app || (app = {});
                         data.name_product = _this.$searchordenpNameProduct.val();
                         data.seg_codigo_usuario = _this.$searchordenSeller.val();
                         data.state_purchase = _this.$searchordenpStatePurchase.val();
+                        data.number_postulation = _this.$searchNumberPostulation.val();
+                        data.challenge_people = _this.$searchordenChallengePeople.val();
+                        data.correo_electronico_emprendedor = _this.$searchEntrepreneur.val();
                         data.datatables = true;
                     }
                 },
@@ -238,11 +245,15 @@ app || (app = {});
 
             this.$searchordenpState.val('');
             this.$searchordenNumber.val('');
+            this.$searchEntrepreneur.val('');
+            this.$filterEntrepreneur.val('');
             this.$searchordenpCategory.val('');
+            this.$searchNumberPostulation.val('');
             this.$searchordenpNameProduct.val('');
             this.$searchordenpStatePurchase.val('');
             this.$searchordenCity.select2('val', '');
             this.$searchordenSeller.select2('val', '');
+            this.$searchordenChallengePeople.select2('val', '');
 
             this.productsSearchTable.ajax.reload();
         },

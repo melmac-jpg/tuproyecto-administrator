@@ -784,7 +784,7 @@ class Innpulsa
 		}
 
 		if( isset($filters['phase']) && $filters['phase'] != Fase::getIdPhase('general')) {
-			$query->where('registro_fase_usuario.codigo_fase', '=', $filters['phase']);
+			$query->whereIn('registro_fase_usuario.codigo_fase', explode(',',$filters['phase']));
 		}
 
 		if( isset($filters['emprendimiento']) && !empty($filters['emprendimiento']) ) {

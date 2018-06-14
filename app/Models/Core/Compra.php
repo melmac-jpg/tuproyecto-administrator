@@ -40,7 +40,7 @@ class Compra extends Model
     }
 
 
-	public static function getDataPurchases(array $filters = []) 
+	public static function getDataPurchases(array $filters = [])
 	{
 		$query = Compra::query();
 		$query->select('compra.codigo_compra', 'nombre_producto', 'url_producto', 'fecha_compra', 'hora_compra', 'valor_total_compra', 'acuerdo_compra.codigo_estado as state_agreement', 'estado.nombre_estado as state_purchase_name', 'compra.codigo_estado as state_purchase',
@@ -60,6 +60,15 @@ class Compra extends Model
 		$query->leftJoin('core.registro_fase_usuario', 'detalle_voucher.codigo_registro_fase_usuario', '=', 'registro_fase_usuario.codigo_registro_fase_usuario');
 		$query->leftJoin('core.registro_convocatoria', 'registro_fase_usuario.codigo_registro_convocatoria', '=', 'registro_convocatoria.codigo_registro_convocatoria');
 		$query->leftJoin('seguridad.usuario as buyer_entity', 'registro_convocatoria.codigo_usuario', '=', 'buyer_entity.codigo_usuario');
+
+		if( isset($filters['challenge_people']) && !empty($filters['challenge_people']) ) {
+			$query->leftJoin('core.asignacion_marketplace', function($join) use($filters){
+				$join->on('registro_fase_usuario.codigo_registro_fase_usuario', '=', 'asignacion_marketplace.codigo_registro_fase_usuario')
+					->where('asignacion_marketplace.codigo_estado', '=', Estado::getState('active'));
+			});
+
+			$query->where('asignacion_marketplace.codigo_usuario', '=', $filters['challenge_people']);
+        }
 
 		$query->join('seguridad.usuario as seller', 'compra.seg_codigo_usuario', '=', 'seller.codigo_usuario');
 		$query->leftJoin('core.persona as pseller', 'seller.codigo_usuario', '=', 'pseller.codigo_usuario');
@@ -86,15 +95,15 @@ class Compra extends Model
         $query->leftJoin('core.acuerdo_compra', 'compra.codigo_compra', '=', 'acuerdo_compra.codigo_compra');
 		$query->leftJoin('core.estado as state', 'acuerdo_compra.codigo_estado', '=', 'state.codigo_estado');
 
-	    if( isset($filters['name_product']) && !empty($filters['name_product']) ) {   
+	    if( isset($filters['name_product']) && !empty($filters['name_product']) ) {
             $query->whereRaw("nombre_producto ilike '%".trim($filters['name_product'])."%'");
         }
 
-	    if( isset($filters['category']) && !empty($filters['category']) ) {   
+	    if( isset($filters['category']) && !empty($filters['category']) ) {
 			$query->where('categoria_producto_insti.codigo_categoria_prod_insti', $filters['category']);
 		}
 
-	    if( isset($filters['state']) && !empty($filters['state']) ) {   
+	    if( isset($filters['state']) && !empty($filters['state']) ) {
 			if($filters['state'] == Estado::getState('active')){
 				$query->where('acuerdo_compra.codigo_estado', $filters['state'])->orwhereNull('acuerdo_compra.codigo_acuerdo_compra');
 			}else{
@@ -102,23 +111,31 @@ class Compra extends Model
 			}
 		}
 
-	    if( isset($filters['state_purchase']) && !empty($filters['state_purchase']) ) {   
+	    if( isset($filters['state_purchase']) && !empty($filters['state_purchase']) ) {
 			$query->where('compra.codigo_estado', $filters['state_purchase']);
 		}
 
-	    if( isset($filters['number_register']) && !empty($filters['number_register']) ) {   
+	    if( isset($filters['number_register']) && !empty($filters['number_register']) ) {
             $query->where('compra.codigo_compra', '=', $filters['number_register']);
         }
 
-	    if( isset($filters['codigo_ciudad']) && !empty($filters['codigo_ciudad']) ) {   
+		if( isset($filters['number_postulation']) && !empty($filters['number_postulation']) ) {
+			$query->where('registro_convocatoria.numero_registro_convocatoria', '=', $filters['number_postulation']);
+		}
+
+	    if( isset($filters['codigo_ciudad']) && !empty($filters['codigo_ciudad']) ) {
             $query->where('entity.codigo_ciudad', '=', $filters['codigo_ciudad']);
         }
 
-	    if( isset($filters['seg_codigo_usuario']) && !empty($filters['seg_codigo_usuario']) ) {   
+	    if( isset($filters['seg_codigo_usuario']) && !empty($filters['seg_codigo_usuario']) ) {
             $query->where("producto.seg_codigo_usuario", $filters['seg_codigo_usuario']);
         }
 
-	    if( isset($filters['voucher']) && !empty($filters['voucher']) ) {   
+	    if( isset($filters['correo_electronico_emprendedor']) && !empty($filters['correo_electronico_emprendedor']) ) {
+            $query->where("buyer.correo_electronico", $filters['correo_electronico_emprendedor']);
+        }
+
+	    if( isset($filters['voucher']) && !empty($filters['voucher']) ) {
 			$query->where('detalle_voucher.codigo_detalle_voucher', '=', $filters['voucher']);
 			$query->orderby('compra.fecha_compra', 'desc');
 			$query->orderby('compra.hora_compra', 'desc');
@@ -127,7 +144,7 @@ class Compra extends Model
         $query->where('producto.codigo_institucion', '=', session('institution')->codigo_institucion);
 		$query->where('core.compra.codigo_institucion', '=', session('institution')->codigo_institucion);
 
-	    if( isset($filters['datatables']) && !empty($filters['datatables']) ) {   
+	    if( isset($filters['datatables']) && !empty($filters['datatables']) ) {
 			return Datatables::of($query)
 			->addColumn('codigo_acuerdo_compra', function ($data) {
 				if($data->codigo_acuerdo_compra != null){
