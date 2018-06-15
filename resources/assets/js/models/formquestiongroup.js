@@ -16,7 +16,10 @@ app || (app = {});
         },
         idAttribute: 'codigo_grupo_pregunta_encuesta',
         defaults: {
-            //
+            codigo_encuesta: null,
+            nombre_grupo_pregunta_encuesta: '',
+            desc_grupo_pregunta_encuesta: '',
+            pagina_grupo_pregunta: null
         },
 
         /**
