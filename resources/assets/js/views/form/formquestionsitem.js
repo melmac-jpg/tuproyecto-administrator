@@ -113,17 +113,17 @@ app || (app = {});
             this.$('.buttons-for-sub-question').hide();
         },
 
-        onViewModal: function (model, squestion) {
-
-            this.modalQuestionForm = new app.QuestionFormWindow({
-                model: model,
-                collection: this.collection,
-                parameters: {
-                    data: _.extend({}, _.omit(this.parameters.data, 'questionsFilter'), {squestion: squestion})
-                }
-            });
-            this.modalQuestionForm.render();
-        },
+        // onViewModal: function (model, squestion) {
+        //
+        //     this.modalQuestionForm = new app.QuestionFormWindow({
+        //         model: model,
+        //         collection: this.collection,
+        //         parameters: {
+        //             data: _.extend({}, _.omit(this.parameters.data, 'questionsFilter'), {squestion: squestion})
+        //         }
+        //     });
+        //     this.modalQuestionForm.render();
+        // },
 
         // onModalQuestion: function (e) {
         //     e.preventDefault();

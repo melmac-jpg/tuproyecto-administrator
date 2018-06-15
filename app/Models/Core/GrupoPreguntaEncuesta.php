@@ -25,7 +25,7 @@ class GrupoPreguntaEncuesta extends Model
      *
      * @var array
      */
-	protected $fillable = ['codigo_encuesta', 'nombre_grupo_pregunta_encuesta', 'desc_grupo_pregunta_encuesta', 'pagina_grupo_pregunta'];
+	protected $fillable = ['codigo_encuesta', 'nombre_grupo_pregunta_encuesta', 'desc_grupo_pregunta_encuesta'];
 
 	/**
 	* Valid create content.
