@@ -20022,7 +20022,7 @@ app || (app = {});
                     url: window.Misc.urlFull( Route.route('convocatoria.usuario.index') ),
                     data: function( data ) {
                         data.program = window._tp.getProgram['invitation_entrepreneurs'];
-                        data.phase = window._tp.getPhases['three_challenge'];
+                        data.phase = [ window._tp.getPhases['three_challenge'], window._tp.getPhases['four_challenge'] ].join(',');
                         data.number_register = _this.$formFilter.find('#number_register').val();
                         data.emprendimiento = _this.$formFilter.find('#emprendimiento').val();
                     }
