@@ -287,4 +287,9 @@ Route::group(['middleware' => 'auth'], function()
 	| Patrocinador
 	*/
 	Route::resource('patrocinador', 'PatrocinadorController', ['only' => ['index', 'store']]);
+
+	/*
+	| Log actividad
+	*/
+	Route::resource('actividad', 'LogActividadController', ['only' => 'index']);
 });

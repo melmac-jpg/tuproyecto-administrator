@@ -100,7 +100,14 @@ app || (app = {});
 
             _.extend(data, this.parameters.data);
 
+            // this.listenToOnce( this.model, 'change:codigo_grupo_pregunta_encuesta', function (model) {
+            //     console.log('entra');
+            //     this.collection.add(model);
+            // });
+// console.log('collection: ', this.collection);
             if(this.model.id){
+                console.log('entra model', this.model);
+                // return;
                 this.model.save(data, {wait: true,
                     success: function (model, resp) {
                         // complete proccess
@@ -134,7 +141,7 @@ app || (app = {});
                             'text': text,
                             'type': type
                         }
-                        confCrop =  $.extend({}, _this.configAlert, config);
+                        confCrop =  _.extend({}, _this.configAlert, config);
 
                         //complete proccess
                         if( resp.success !== undefined ){
@@ -160,9 +167,9 @@ app || (app = {});
 
                         // response success or error
                         var type = resp.success ? 'success' : 'alert',
-                        text = resp.success ?
-                        (resp.message !== undefined ? resp.message : '...')
-                        : resp.errors;
+                            text = resp.success ?
+                                (resp.message !== undefined ? resp.message : '...')
+                                : resp.errors;
 
                         if( _.isObject( resp.errors ) ){
 
@@ -180,7 +187,7 @@ app || (app = {});
                             'text': text,
                             'type': type
                         }
-                        confCrop =  $.extend({}, _this.configAlert, config);
+                        confCrop = _.extend({}, _this.configAlert, config);
 
                         //complete proccess
                         if( resp.success !== undefined ){

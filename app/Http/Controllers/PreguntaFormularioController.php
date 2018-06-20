@@ -136,7 +136,7 @@ class PreguntaFormularioController extends Controller
      */
     public function update(Request $request, $id)
     {
-		return $request->all();
+		// return $request->all();
 		if($request->ajax()){
 			$question = PreguntaEncuesta::find($id);
 			if(!$question instanceof PreguntaEncuesta){

@@ -258,7 +258,7 @@
 
             getFormPaginationType: {
                 'questions': 1,
-                'groups': 2
+                'pages': 2
             },
 
 			getModule: {

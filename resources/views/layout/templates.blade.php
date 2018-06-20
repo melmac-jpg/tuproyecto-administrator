@@ -285,3 +285,17 @@
 		<% }); %>
 	</select>
 </script>
+
+{{-- Template for activities log --}}
+<script type="text/template" id="activities-log-tpl">
+	<p><%- causer_id %> ha <%- description %></p>
+</script>
+
+{{-- Button view more template --}}
+<script type="text/template" id="btn-view-more-tpl">
+	<div class="row">
+		<div class="col-xs-12 columns">
+			<a href="#" class="button">Mostrar más</a>
+		</div>
+	</div>
+</script>

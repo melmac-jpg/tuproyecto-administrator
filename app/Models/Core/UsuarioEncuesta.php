@@ -52,8 +52,8 @@ class UsuarioEncuesta extends Model
 			$query->whereRaw("nombre_usuario ilike '%".Input::get('nombre_usuario')."%'");
 		}
 
-		$query->orderBy('nombre_usuario', 'asc');
-		$query->orderBy('fecha_usuario_encuesta', 'asc');
+		// $query->orderBy('fecha_usuario_encuesta', 'desc');
+		// $query->orderBy('nombre_usuario', 'asc');
 
 		return Datatables::of($query)
 			->addColumn('codigo_usuario_encuesta', function ($data) {

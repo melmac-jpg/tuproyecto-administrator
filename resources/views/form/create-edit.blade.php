@@ -348,8 +348,8 @@
 	<script type="text/template" id="actions-sub-question-tpl">
 		<div class="buttons-for-sub-question">
 			<div class="btn-group">
-				<a id="add-question-q" class="text-button add-question" data-group="<%- typeof codigo_grupo_pregunta_encuesta !='undefined' ? codigo_grupo_pregunta_encuesta : '' %>"><i class="fa fa-question-circle"></i> Agregar pregunta</a>
-				<a id="add-subquestion-q" class="text-button add-subquestion" data-question="<%- codigo_pregunta_encuesta %>" ><i class="fa fa-question"></i> Agregar subpregunta</a>
+				<a id="add-question-q" class="text-button add-question" data-group="<%- typeof codigo_grupo_pregunta_encuesta != 'undefined' ? codigo_grupo_pregunta_encuesta : '' %>"><i class="fa fa-question-circle"></i> Agregar pregunta</a>
+				<a id="add-subquestion-q" class="text-button add-subquestion" data-question="<%- typeof codigo_pregunta_encuesta != 'undefined' ? codigo_pregunta_encuesta : '' %>" ><i class="fa fa-question"></i> Agregar subpregunta</a>
 			</div>
 		</div>
 	</script>

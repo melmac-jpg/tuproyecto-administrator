@@ -45,8 +45,8 @@ app || (app = {});
             // }));
 
 			// Events Listener
-            this.listenTo( this.collection, 'reset', this.addPages );
 			this.listenTo( this.collection, 'add', this.addPage );
+            this.listenTo( this.collection, 'reset', this.addPages );
             this.listenTo( this.collection, 'request', this.loadSpinner );
 			this.listenTo( this.collection, 'sync', this.responseServer);
 
@@ -126,7 +126,7 @@ app || (app = {});
 
         // Add one to one pages
         addPages: function () {
-            console.log('collection: ', this.collection);
+            console.log('collectionPage: ', this.collection);
             this.$wrapperPage.html('');
             this.collection.forEach( this.addPage, this );
         },

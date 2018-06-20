@@ -1,6 +1,5 @@
 <?php
 
-
 return [
 
     /*
@@ -18,7 +17,7 @@ return [
      * If no log name is passed to the activity() helper
      * we use this default log name.
      */
-    'default_log_name' => 'administrator',
+    'default_log_name' => 'default',
 
     /*
      * You can specify an auth driver here that gets user models.
@@ -36,4 +35,10 @@ return [
      * it should be or extend the Spatie\Activitylog\Models\Activity model.
      */
     'activity_model' => App\Models\Bita\LogActivity::class,
+
+    /*
+     * This is the name of the table that will be created by the migration and
+     * used by the Activity model shipped with this package.
+     */
+    'table_name' => 'bita.activity_log',
 ];

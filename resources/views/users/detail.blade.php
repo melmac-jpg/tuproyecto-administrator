@@ -53,16 +53,25 @@
 			  	<div class="col-md-9 col-sm-9 col-xs-12">
 					<div class="" role="tabpanel" data-example-id="togglable-tabs">
 				  		<ul id="myTab" class="nav nav-tabs bar_tabs" role="tablist">
-							<li role="presentation" class="active"><a href="#roles" id="home-tab" role="tab" data-toggle="tab" aria-expanded="true">Roles</a>
+							<li role="presentation" class="active"><a href="#roles" id="roles-tab" role="tab" data-toggle="tab" aria-expanded="true">Roles</a>
+							</li>
+							<li role="presentation"><a href="#activities" id="activities-tab" role="tab" data-toggle="tab" aria-expanded="true">Actividades</a>
 							</li>
 				  		</ul>
 				  		<div id="myTabContent" class="tab-content">
-							<div role="tabpanel" class="tab-pane fade active in" id="roles" aria-labelledby="home-tab">
+							<div role="tabpanel" class="tab-pane fade active in" id="roles" aria-labelledby="roles-tab">
 							  	<!-- start user roles -->
 								<div id="multiple-select">
 
 								</div>
 							  	<!-- end user roles -->
+			  				</div>
+							<div role="tabpanel" class="tab-pane fade" id="activities" aria-labelledby="activities-tab">
+							  	<!-- start activities log -->
+								<div id="activities-log">
+									{{-- Render template id="activities-log-tpl" --}}
+								</div>
+							  	<!-- end activities log -->
 			  				</div>
 						</div>
 					</div>

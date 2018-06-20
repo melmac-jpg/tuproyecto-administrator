@@ -965,7 +965,6 @@ app || (app = {});
                 model: this.formModel
             });
             // Render list anwers
-            // this.formDetailView.render();
             this.formModel.fetch();
         },
 
