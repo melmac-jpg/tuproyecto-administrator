@@ -115,3 +115,137 @@ Buscando usuarios en datosAsociadoVida.
 Buscando usuarios en datosAsociadoVida.
 Buscando usuarios en datosAsociadoVida.
 Buscando usuarios en datosAsociadoVida.
+Buscando usuarios en datosAsociadoVida.
+Buscando usuarios en datosAsociadoVida.
+Buscando usuarios en datosAsociadoVida.
+Buscando usuarios en datosAsociadoVida.
+Buscando usuarios en datosAsociadoVida.
+PHP Fatal error:  SOAP-ERROR: Parsing WSDL: Couldn't load from 'https://secure.coomeva.com.co/WsAsociado/services/datosAsociadoVida?wsdl' : failed to load external entity "https://secure.coomeva.com.co/WsAsociado/services/datosAsociadoVida?wsdl"
+ in /usr/local/apache/htdocs/administrator/vendor/artisaninweb/laravel-soap/src/Artisaninweb/SoapWrapper/Client.php on line 23
+
+In Client.php line 23:
+                                                                               
+  SOAP-ERROR: Parsing WSDL: Couldn't load from 'https://secure.coomeva.com.co  
+  /WsAsociado/services/datosAsociadoVida?wsdl' : failed to load external enti  
+  ty "https://secure.coomeva.com.co/WsAsociado/services/datosAsociadoVida?wsd  
+  l"                                                                           
+                                                                               
+
+Buscando usuarios en datosAsociadoVida.
+Buscando usuarios en datosAsociadoVida.
+Buscando usuarios en datosAsociadoVida.
+PHP Fatal error:  SOAP-ERROR: Parsing WSDL: Couldn't load from 'https://secure.coomeva.com.co/WsAsociado/services/datosAsociadoVida?wsdl' : failed to load external entity "https://secure.coomeva.com.co/WsAsociado/services/datosAsociadoVida?wsdl"
+ in /usr/local/apache/htdocs/administrator/vendor/artisaninweb/laravel-soap/src/Artisaninweb/SoapWrapper/Client.php on line 23
+
+In Client.php line 23:
+                                                                               
+  SOAP-ERROR: Parsing WSDL: Couldn't load from 'https://secure.coomeva.com.co  
+  /WsAsociado/services/datosAsociadoVida?wsdl' : failed to load external enti  
+  ty "https://secure.coomeva.com.co/WsAsociado/services/datosAsociadoVida?wsd  
+  l"                                                                           
+                                                                               
+
+Buscando usuarios en datosAsociadoVida.
+Buscando usuarios en datosAsociadoVida.
+Buscando usuarios en datosAsociadoVida.
+Buscando usuarios en datosAsociadoVida.
+PHP Fatal error:  SOAP-ERROR: Parsing WSDL: Couldn't load from 'https://secure.coomeva.com.co/WsAsociado/services/datosAsociadoVida?wsdl' : failed to load external entity "https://secure.coomeva.com.co/WsAsociado/services/datosAsociadoVida?wsdl"
+ in /usr/local/apache/htdocs/administrator/vendor/artisaninweb/laravel-soap/src/Artisaninweb/SoapWrapper/Client.php on line 23
+
+In Client.php line 23:
+                                                                               
+  SOAP-ERROR: Parsing WSDL: Couldn't load from 'https://secure.coomeva.com.co  
+  /WsAsociado/services/datosAsociadoVida?wsdl' : failed to load external enti  
+  ty "https://secure.coomeva.com.co/WsAsociado/services/datosAsociadoVida?wsd  
+  l"                                                                           
+                                                                               
+
+Buscando usuarios en datosAsociadoVida.
+Buscando usuarios en datosAsociadoVida.
+Buscando usuarios en datosAsociadoVida.
+PHP Fatal error:  SOAP-ERROR: Parsing WSDL: Couldn't load from 'https://secure.coomeva.com.co/WsAsociado/services/datosAsociadoVida?wsdl' : failed to load external entity "https://secure.coomeva.com.co/WsAsociado/services/datosAsociadoVida?wsdl"
+ in /usr/local/apache/htdocs/administrator/vendor/artisaninweb/laravel-soap/src/Artisaninweb/SoapWrapper/Client.php on line 23
+
+In Client.php line 23:
+                                                                               
+  SOAP-ERROR: Parsing WSDL: Couldn't load from 'https://secure.coomeva.com.co  
+  /WsAsociado/services/datosAsociadoVida?wsdl' : failed to load external enti  
+  ty "https://secure.coomeva.com.co/WsAsociado/services/datosAsociadoVida?wsd  
+  l"                                                                           
+                                                                               
+
+Buscando usuarios en datosAsociadoVida.
+Buscando usuarios en datosAsociadoVida.
+Buscando usuarios en datosAsociadoVida.
+Buscando usuarios en datosAsociadoVida.
+Buscando usuarios en datosAsociadoVida.
+PHP Fatal error:  SOAP-ERROR: Parsing WSDL: Couldn't load from 'https://secure.coomeva.com.co/WsAsociado/services/datosAsociadoVida?wsdl' : failed to load external entity "https://secure.coomeva.com.co/WsAsociado/services/datosAsociadoVida?wsdl"
+ in /usr/local/apache/htdocs/administrator/vendor/artisaninweb/laravel-soap/src/Artisaninweb/SoapWrapper/Client.php on line 23
+
+In Client.php line 23:
+                                                                               
+  SOAP-ERROR: Parsing WSDL: Couldn't load from 'https://secure.coomeva.com.co  
+  /WsAsociado/services/datosAsociadoVida?wsdl' : failed to load external enti  
+  ty "https://secure.coomeva.com.co/WsAsociado/services/datosAsociadoVida?wsd  
+  l"                                                                           
+                                                                               
+
+Buscando usuarios en datosAsociadoVida.
+PHP Fatal error:  SOAP-ERROR: Parsing WSDL: Couldn't load from 'https://secure.coomeva.com.co/WsAsociado/services/datosAsociadoVida?wsdl' : failed to load external entity "https://secure.coomeva.com.co/WsAsociado/services/datosAsociadoVida?wsdl"
+ in /usr/local/apache/htdocs/administrator/vendor/artisaninweb/laravel-soap/src/Artisaninweb/SoapWrapper/Client.php on line 23
+
+In Client.php line 23:
+                                                                               
+  SOAP-ERROR: Parsing WSDL: Couldn't load from 'https://secure.coomeva.com.co  
+  /WsAsociado/services/datosAsociadoVida?wsdl' : failed to load external enti  
+  ty "https://secure.coomeva.com.co/WsAsociado/services/datosAsociadoVida?wsd  
+  l"                                                                           
+                                                                               
+
+Buscando usuarios en datosAsociadoVida.
+PHP Fatal error:  SOAP-ERROR: Parsing WSDL: Couldn't load from 'https://secure.coomeva.com.co/WsAsociado/services/datosAsociadoVida?wsdl' : failed to load external entity "https://secure.coomeva.com.co/WsAsociado/services/datosAsociadoVida?wsdl"
+ in /usr/local/apache/htdocs/administrator/vendor/artisaninweb/laravel-soap/src/Artisaninweb/SoapWrapper/Client.php on line 23
+
+In Client.php line 23:
+                                                                               
+  SOAP-ERROR: Parsing WSDL: Couldn't load from 'https://secure.coomeva.com.co  
+  /WsAsociado/services/datosAsociadoVida?wsdl' : failed to load external enti  
+  ty "https://secure.coomeva.com.co/WsAsociado/services/datosAsociadoVida?wsd  
+  l"                                                                           
+                                                                               
+
+Buscando usuarios en datosAsociadoVida.
+Buscando usuarios en datosAsociadoVida.
+Buscando usuarios en datosAsociadoVida.
+Buscando usuarios en datosAsociadoVida.
+Buscando usuarios en datosAsociadoVida.
+PHP Fatal error:  SOAP-ERROR: Parsing WSDL: Couldn't load from 'https://secure.coomeva.com.co/WsAsociado/services/datosAsociadoVida?wsdl' : failed to load external entity "https://secure.coomeva.com.co/WsAsociado/services/datosAsociadoVida?wsdl"
+ in /usr/local/apache/htdocs/administrator/vendor/artisaninweb/laravel-soap/src/Artisaninweb/SoapWrapper/Client.php on line 23
+
+In Client.php line 23:
+                                                                               
+  SOAP-ERROR: Parsing WSDL: Couldn't load from 'https://secure.coomeva.com.co  
+  /WsAsociado/services/datosAsociadoVida?wsdl' : failed to load external enti  
+  ty "https://secure.coomeva.com.co/WsAsociado/services/datosAsociadoVida?wsd  
+  l"                                                                           
+                                                                               
+
+Buscando usuarios en datosAsociadoVida.
+Buscando usuarios en datosAsociadoVida.
+Buscando usuarios en datosAsociadoVida.
+PHP Fatal error:  SOAP-ERROR: Parsing WSDL: Couldn't load from 'https://secure.coomeva.com.co/WsAsociado/services/datosAsociadoVida?wsdl' : failed to load external entity "https://secure.coomeva.com.co/WsAsociado/services/datosAsociadoVida?wsdl"
+ in /usr/local/apache/htdocs/administrator/vendor/artisaninweb/laravel-soap/src/Artisaninweb/SoapWrapper/Client.php on line 23
+
+In Client.php line 23:
+                                                                               
+  SOAP-ERROR: Parsing WSDL: Couldn't load from 'https://secure.coomeva.com.co  
+  /WsAsociado/services/datosAsociadoVida?wsdl' : failed to load external enti  
+  ty "https://secure.coomeva.com.co/WsAsociado/services/datosAsociadoVida?wsd  
+  l"                                                                           
+                                                                               
+
+Buscando usuarios en datosAsociadoVida.
+Buscando usuarios en datosAsociadoVida.
+Buscando usuarios en datosAsociadoVida.
+Buscando usuarios en datosAsociadoVida.
+Buscando usuarios en datosAsociadoVida.
