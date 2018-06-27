@@ -16,6 +16,7 @@ app || (app = {});
         templateActions: _.template( ( $('#actions-question-tpl').html()  || '' ) ),
         formPaginationTypeTpl: _.template( $('#form-questions-edit-tpl').html() || '' ),
         events: {
+            // 'click .add-group': 'onAddGroupNew',
             'click .add-group': 'onAddGroup',
             'click .round-button': 'onModalNewVersion',
             'submit #form-survey': 'addSurvey',
@@ -82,10 +83,12 @@ app || (app = {});
             this.listenTo( this.model, 'change:codigo_encuesta', this.referenceViews );
             this.listenTo( this.model, 'request', this.loadSpinner );
             this.listenTo( this.model, 'sync', this.responseServer );
-            this.listenTo( this.formVersionModel, "change", this.newVersion );
-            // this.listenTo( this.formQuestionsList, 'add', this.onPages );
+            this.listenTo( this.formVersionModel, "change", this.onChangeVersion );
+            // this.listenTo( this.formQuestionGroup, "sync", this.referenceViews );
+            // this.listenTo( this.formQuestionsList, 'change', this.onRenderListGroup );
 
             this.on( 'edit', this.onViewModal );
+            this.on( 'create', this.onAddGroup );
 
             // Events listener custom
             this.on( 'beforeRender', this.beforeRender );
@@ -145,7 +148,7 @@ app || (app = {});
         },
 
         // Render new version
-        newVersion: function (version) {
+        onChangeVersion: function (version) {
             var data = {
                 change_version: true,
                 formulario: version.get('codigo_encuesta'),
@@ -181,9 +184,29 @@ app || (app = {});
             });
         },
 
-        onRenderListEdit: function (data) {
+        onRenderListGroup: function (model) {
+            console.log('this.formQuestionGroup: ', this.formQuestionGroup);
             // var view = '';
-
+            if(this.model.get('tipo_paginacion_encuesta') == window._tp.getFormPaginationType['pages']){
+                // this.onPages();
+                this.onPaginationType(this.model.get('tipo_paginacion_encuesta'));
+                // var view = new app.FormGroupItemView({
+                //     id: "group-"+ model.get('codigo_grupo_pregunta_encuesta'),
+                //     model: model,
+                //     parameters: {
+                //         render: true,
+                //         view: this,
+                //         editable: this.model.get('version_encuesta_editable'),
+                //         questions: this.formQuestionsList,
+                //         questionsFilter: this.formQuestionsList.filter({codigo_grupo_pregunta_encuesta: model.get('codigo_grupo_pregunta_encuesta')}),
+                //         data: {
+                //             codigo_encuesta: this.model.get('codigo_encuesta'),
+                //             codigo_version_encuesta: $('#codigo_version_encuesta').find('option:selected').val()
+                //         }
+                //     }
+                // });
+                // this.$wrapperPages.append(view.render().el);
+            }
             // if( data.version == this.model.get('codigo_version_encuesta') ){
             //     view = new app.FormQuestionsListEditView({
             //         collection: this.formQuestionsList,
@@ -195,17 +218,17 @@ app || (app = {});
             //         }
             //     });
             // }else{
-            var view = new app.FormQuestionsListView({
-                collection: this.formQuestionsList,
-                parameters: {
-                    dataFilter: {
-                        formulario: data.codigo_encuesta,
-                        version: data.version
-                    }
-                }
-            });
-            // }
-            view.trigger('getdata', {formulario: data.codigo_encuesta, version: data.version});
+            // var view = new app.FormQuestionsListView({
+            //     collection: this.formQuestionsList,
+            //     parameters: {
+            //         dataFilter: {
+            //             formulario: data.codigo_encuesta,
+            //             version: data.version
+            //         }
+            //     }
+            // });
+            // // }
+            // view.trigger('getdata', {formulario: data.codigo_encuesta, version: data.version});
         },
 
         // Change pagination type
@@ -218,10 +241,11 @@ app || (app = {});
 
         // Get pagination type
         onPaginationType: function (paginationType) {
-
-            // Init questions collection
-            this.formQuestionGroup.reset(this.model.get('agrupaciones'));
-            this.formQuestionsList.reset(this.model.get('preguntas'));
+            if(this.model.hasChanged){
+                // Init questions collection
+                this.formQuestionGroup.set(this.model.get('agrupaciones'));
+                this.formQuestionsList.set(this.model.get('preguntas'));
+            }
 
             if(paginationType == window._tp.getFormPaginationType['questions']){
                 this.$paginationForm.html( this.formPaginationTpl() );
@@ -232,20 +256,16 @@ app || (app = {});
                 }else{
                     this.$('.add-page-question-container').remove();
                 }
-// console.log('esta: ', this.formQuestionGroup);
-console.log('agrupaciones: ', this.model.get('agrupaciones'));
+
                 // this.formQuestionsList.reset(this.model.get('preguntas'));
                 // console.log('questions: ', this.formQuestionsList.groupBy('codigo_grupo_pregunta_encuesta'))
-                // console.log('filter: ', this.formQuestionsList.filter('codigo_grupo_pregunta_encuesta'));
-//
-//                 var onlyGroups = _.difference(_.keys(this.formQuestionsList.groupBy('codigo_grupo_pregunta_encuesta')), this.formQuestionGroup );
-// console.log('onlyGroups: ', onlyGroups);
+                var onlyGroups = this.formQuestionGroup.contains( {codigo_grupo_pregunta_encuesta: this.formQuestionsList.pluck('codigo_grupo_pregunta_encuesta')} );
 
                 // _.each(this.formQuestionsList.groupBy('codigo_grupo_pregunta_encuesta'), function(question, group) {
-                    // console.log('question1: ', question);
-                    // console.log('group: ', group);
-                        // groupNew = this.formQuestionGroup.findWhere({codigo_grupo_pregunta_encuesta: group});
-                        // console.log('groupNew: ', groupNew);
+                //     console.log('question1: ', question);
+                //     console.log('group: ', group);
+                //         groupNew = this.formQuestionGroup.findWhere({codigo_grupo_pregunta_encuesta: group});
+                //         console.log('groupNew: ', groupNew);
                 //     if(_.isUndefined(group)){
                 //         var view = new app.FormQuestionsItemView({
                 //             // el: this.$wrapperPages,
@@ -280,19 +300,19 @@ console.log('agrupaciones: ', this.model.get('agrupaciones'));
                 // }.bind(this));
                 // this.onQuestionsGroups();
                 _.each( this.formQuestionsList.sortBy('numero_pregunta_encuesta'), function(question, el) {
-                    wrapperQuestionGroup = this.formQuestionGroup.findWhere({codigo_grupo_pregunta_encuesta: question.get('codigo_grupo_pregunta_encuesta')});
+                    this.modelQuestionGroup = this.formQuestionGroup.findWhere({codigo_grupo_pregunta_encuesta: question.get('codigo_grupo_pregunta_encuesta')});
 
-                    if(!_.isUndefined(wrapperQuestionGroup)){
-                        if($('#group-'+wrapperQuestionGroup.get('codigo_grupo_pregunta_encuesta')).length == 0){
+                    if(!_.isUndefined(this.modelQuestionGroup)){
+                        if($('#group-'+this.modelQuestionGroup.get('codigo_grupo_pregunta_encuesta')).length == 0){
                             var view = new app.FormGroupItemView({
-                                id: "group-"+ wrapperQuestionGroup.get('codigo_grupo_pregunta_encuesta'),
-                                model: wrapperQuestionGroup,
+                                id: "group-"+ this.modelQuestionGroup.get('codigo_grupo_pregunta_encuesta'),
+                                model: this.modelQuestionGroup,
                                 parameters: {
                                     render: true,
                                     view: this,
                                     editable: this.model.get('version_encuesta_editable'),
                                     questions: this.formQuestionsList,
-                                    questionsFilter: this.formQuestionsList.filter({codigo_grupo_pregunta_encuesta: wrapperQuestionGroup.get('codigo_grupo_pregunta_encuesta')}),
+                                    questionsFilter: this.formQuestionsList.filter({codigo_grupo_pregunta_encuesta: this.modelQuestionGroup.get('codigo_grupo_pregunta_encuesta')}),
                                     data: {
                                         codigo_encuesta: this.model.get('codigo_encuesta'),
                                         codigo_version_encuesta: $('#codigo_version_encuesta').find('option:selected').val()
@@ -301,8 +321,8 @@ console.log('agrupaciones: ', this.model.get('agrupaciones'));
                             });
                             this.$wrapperPages.append(view.render().el);
 
-                            if( this.$wrapperPages.parents('#page-'+wrapperQuestionGroup.get('pagina_grupo_pregunta')).length == 0 && this.model.get('version_encuesta_editable')){
-                                this.$('#group-'+wrapperQuestionGroup.get('codigo_grupo_pregunta_encuesta')).after('<div class="add-page-question-container text-center">'+ this.templateActions() +'</div>');
+                            if( this.$wrapperPages.parents('#page-'+this.modelQuestionGroup.get('pagina_grupo_pregunta')).length == 0 && this.model.get('version_encuesta_editable')){
+                                this.$('#group-'+this.modelQuestionGroup.get('codigo_grupo_pregunta_encuesta')).after('<div class="add-page-question-container text-center">'+ this.templateActions() +'</div>');
                             }
                         }
 
@@ -343,12 +363,12 @@ console.log('agrupaciones: ', this.model.get('agrupaciones'));
                     }
 
                 }.bind(this));
-                this.onQuestionsGroups();
+                // this.onQuestionsGroups();
 
             }else{
+                this.referenceElements();
                 this.$paginationForm.html('');
                 this.$('#paginacion_encuesta').val('');
-                this.referenceElements();
                 this.onPages();
             }
         },
@@ -387,12 +407,7 @@ console.log('agrupaciones: ', this.model.get('agrupaciones'));
                 }
             });
             view.render();
-            // this.formQuestionGroup.reset(this.model.get('agrupaciones'));
-            // console.log('collection: ', this.formQuestionGroup);
-// console.log('groups: ', groups);
-//             if(!_.isUndefined(groups)){
-                // this.formQuestionGroup.add(groups);
-//             }
+            this.formQuestionGroup.add(groups);
         },
 
         // Get questions group
@@ -406,25 +421,23 @@ console.log('groupsNew: ', groupsNew);
 
         // Get pages and groups from collection
         onPages: function () {
-            var pages = this.formQuestionGroup.groupBy('pagina_grupo_pregunta'),
-                view = new app.FormPageListView({
-                    el: this.$wrapperPages,
-                    model: this.model,
-                    collection: this.formPageList,
-                    parameters: {
-                        // pages: pages,
-                        editable: this.model.get('version_encuesta_editable'),
-                        questions: this.formQuestionsList,
-                        view: this,
-                        data: {
-                            codigo_encuesta: this.model.get('codigo_encuesta'),
-                            codigo_version_encuesta: $('#codigo_version_encuesta').find('option:selected').val()
-                        }
+            var view = new app.FormPageListView({
+                model: this.model,
+                collection: this.formPageList,
+                parameters: {
+                    // pages: pages,
+                    editable: this.model.get('version_encuesta_editable'),
+                    questions: this.formQuestionsList,
+                    view: this,
+                    data: {
+                        codigo_encuesta: this.model.get('codigo_encuesta'),
+                        codigo_version_encuesta: $('#codigo_version_encuesta').find('option:selected').val()
                     }
-                });
-            view.render();
+                }
+            });
+            this.$wrapperPages.append( view.render() );
 
-            _.each(pages, function(groups, page) {
+            _.each(this.formQuestionGroup.groupBy('pagina_grupo_pregunta'), function(groups, page) {
                 model = new this.PageModel(_.extend({ agrupaciones: _.sortBy(groups, 'codigo_grupo_pregunta_encuesta') }, {
                     pagina_grupo_pregunta: page
                 }));
@@ -695,10 +708,17 @@ console.log('groupsNew: ', groupsNew);
             this.modalChangeVersion.render();
         },
 
+        // onAddGroupNew: function (e) {
+        //     e.preventDefault();
+        //
+        //     this.onAddGroup(this.formQuestionGroupModel);
+        // },
+
         // Open modal view add group
+        // onAddGroup: function (model, collection, data) {
         onAddGroup: function (e) {
             e.preventDefault();
-            e.stopPropagation();
+            // this.formQuestionGroup.add(model);
 
             this.modalFormGroup = new app.FormWindow({
                 model: this.formQuestionGroupModel,
@@ -731,7 +751,7 @@ console.log('groupsNew: ', groupsNew);
         onViewModal: function (model, data) {
 
             var codigo_pregunta_encuesta = '',
-                codigo_grupo_pregunta_encuesta = '';
+                codigo_grupo_pregunta_encuesta = model.get('codigo_grupo_pregunta_encuesta');
 
             if(!_.isUndefined(data)){
                 codigo_pregunta_encuesta = data.codigo_pregunta_encuesta;

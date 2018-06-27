@@ -89,7 +89,7 @@ app || (app = {});
                     { data: 'nombre_estado',  name: 'nombre_estado' },
                 ],
                 order: [
-                    [ 0, 'asc' ]
+                    [ 1, 'desc' ]
                 ],
                 columnDefs: [
                     {

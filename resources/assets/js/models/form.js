@@ -25,7 +25,7 @@ app || (app = {});
             'respuesta_encuesta': '',
             'tipo_paginacion_encuesta': '',
             'codigo_version_encuesta': '',
-            'paginacion_encuesta': '',
+            'paginacion_encuesta': 1,
             'versions': []
         },
 

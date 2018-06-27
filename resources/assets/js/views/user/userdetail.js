@@ -29,9 +29,6 @@ app || (app = {});
                 this.parameters = _.extend({}, this.parameters, opts.parameters);
             }
 
-            //Init Attribute
-            var _this = this;
-
             // Events Listener
             this.listenTo( this.collection, 'reset', this.render );
         },
@@ -45,9 +42,8 @@ app || (app = {});
             attributes.roles = this.collection.toJSON();
 
             this.$('#multiple-select').html( this.templateMultiSelect( attributes ) );
+            this.onShowActivitiesLog();
 
-            // overwrite model id attribute
-            this.referenceViews();
             this.ready();
         },
 
@@ -61,19 +57,16 @@ app || (app = {});
             }
         },
 
-        /**
-        * reference to views
-        */
-        referenceViews: function () {
-            var _this = this;
+        onShowActivitiesLog: function () {
+            // to render view user likes
+            this.viewActivitiesLog = new window.app.ActivitiesLogListView({
+                attributes: {
+                    'data-srcparams': this.parameters['userCode']
+                }
+            });
 
-        },
-
-        /**
-        * Load spinner on the request
-        */
-        loadSpinner: function () {
-            window.Misc.setSpinner( this.$gridSearchTable );
+            this.$('#activities-log').html( this.viewActivitiesLog.render().el );
+            this.$('#activities-log').append( this.viewActivitiesLog.$wrapViewMore )
         }
    });
 

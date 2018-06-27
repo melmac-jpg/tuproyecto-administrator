@@ -11,9 +11,9 @@ app || (app = {});
 
     app.FormGroupView = Backbone.View.extend({
         el: '.container-group',
-        templateActions: _.template( ( $('#actions-question-tpl').html()  || '' ) ),
+        templateActions: _.template( ( $('#actions-sub-question-tpl').html()  || '' ) ),
         events: {
-            //
+            // 'click .add-group': 'onAddGroup'
         },
         parameters: {
             data: {},
@@ -94,6 +94,7 @@ app || (app = {});
 
         // Add one group
         addGroup: function (groupModel) {
+            // console.log('groupModel: ', groupModel);
             if($('#group-'+groupModel.get('codigo_grupo_pregunta_encuesta')).length == 0){
                 var attributes = groupModel.toJSON();
 
@@ -126,13 +127,13 @@ app || (app = {});
             e.preventDefault();
             var base = $(e.target);
             base.html( this.templateActions() );
-            this.$('.buttons-for-question').show();
+            this.$('.buttons-for-sub-question').show();
         },
 
         // Remove buttons question
         onRemoveButtons: function (e) {
             e.preventDefault();
-            this.$('.buttons-for-question').hide();
+            this.$('.buttons-for-sub-question').hide();
         },
 
         // Render groups initial

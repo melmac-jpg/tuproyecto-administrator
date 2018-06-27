@@ -332,10 +332,11 @@ app || (app = {});
             }
 
             _.extend(data, this.parameters.data);
-
+console.log('model: ', this.model);
             if(this.model.id){
                 console.log('model', data);
-                return;
+                // return;
+                data.codigo_pregunta_encuesta = this.model.get('codigo_pregunta_encuesta');
                 this.model.save(data, {wait: true, patch: true,
                     success: function (model, resp) {
                         // complete proccess
@@ -385,7 +386,7 @@ app || (app = {});
                 });
             }else{
                 console.log('collection', data);
-                return;
+                // return;
                 this.collection.create(data, {wait: true,
                     success: function (model, resp) {
                         // complete proccess

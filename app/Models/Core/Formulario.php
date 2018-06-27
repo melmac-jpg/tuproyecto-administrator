@@ -2,13 +2,13 @@
 
 namespace App\Models\Core;
 
-use Illuminate\Database\Eloquent\Model;
+use App\Models\BaseModel;
 
 use Input, Cache, Validator, DB;
 
 use App\Models\Core\UsuarioEncuesta, App\Models\Core\PreguntaEncuesta, App\Models\Core\Estado;
 
-class Formulario extends Model
+class Formulario extends BaseModel
 {
 	/**
 	 * The database table used by the model.

@@ -12,7 +12,7 @@ app || (app = {});
     app.FormGroupItemView = Backbone.View.extend({
         tagName: 'section',
         template: _.template( ( $('#container-group-tpl').html()  || '' ) ),
-        templateActions: _.template( ( $('#actions-question-tpl').html()  || '' ) ),
+        templateActions: _.template( ( $('#actions-sub-question-tpl').html()  || '' ) ),
         events: {
             'mouseenter .actions-question-container': 'onRenderButtons',
             'mouseleave .actions-question-container': 'onRemoveButtons',
@@ -105,14 +105,14 @@ app || (app = {});
                     attributes = this.model.toJSON();
 
                 base.html( this.templateActions(attributes) );
-                this.$('.buttons-for-question').show();
+                this.$('.buttons-for-sub-question').show();
             }
         },
 
         // Remove buttons question
         onRemoveButtons: function (e) {
             e.preventDefault();
-            this.$('.buttons-for-question').hide();
+            this.$('.buttons-for-sub-question').hide();
         },
 
         /**
@@ -154,6 +154,13 @@ app || (app = {});
 
             this.modalFormGroup.render();
         },
+
+        // onAddGroup: function (e) {
+        //     e.preventDefault();
+        //     e.stopPropagation();
+        //
+        //     this.parameters.view.trigger('create', this.formQuestionModel, this.collection, {pagina_grupo_pregunta: this.model.get('pagina_grupo_pregunta')});
+        // },
 
         // Open modal view
         // onAddGroup: function (e) {
@@ -198,10 +205,9 @@ app || (app = {});
             e.preventDefault();
 
             var _this = this,
-                group = $(e.currentTarget).attr('data-value'),
-                questions = _.pluck(this.parameters.questions, 'codigo_grupo_pregunta_encuesta');
+                questions = this.formQuestionsList.filter({codigo_grupo_pregunta_encuesta: this.model.get('codigo_grupo_pregunta_encuesta')});
 
-            if( questions.length == 0 && !_.contains( questions, group ) ){
+            if( questions.length == 0 ){
 
                 this.model.destroy({success: function (model, resp){
                     // response success or error
@@ -235,7 +241,7 @@ app || (app = {});
 
                             _this.$el.next().remove();
                             _this.$el.remove();
-                            _this.collection.set();
+                            // _this.collection.set();
                         }else{
                             window.Misc.showAlertBox( confCrop );
                         }

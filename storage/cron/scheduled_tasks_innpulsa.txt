@@ -296,3 +296,28 @@ Buscando no absolutos.
 Rutina finalizada con exito! (0) Notificados.
 Buscando no absolutos.
 Rutina finalizada con exito! (0) Notificados.
+Buscando no absolutos.
+Rutina finalizada con exito! (0) Notificados.
+Buscando no absolutos.
+Notificando: 2928 (-46.17 <= 55) transformaciond6
+Notificando: 2930 (-81.84 <= 55) pizzaorganica
+Notificando: 2932 (-48.67 <= 55) hotelmucura
+Rutina finalizada con exito! (3) Notificados.
+Buscando no absolutos.
+Notificando: 2933 (42.67 <= 55) producciondema
+Notificando: 2934 (49.18 <= 55) umbrelladistrib
+Notificando: 2937 (-34.00 <= 55) triquinet
+Rutina finalizada con exito! (3) Notificados.
+Buscando no absolutos.
+Notificando: 2939 (53.51 <= 55) colorincolorado
+Notificando: 2940 (-51.34 <= 55) ipsmedigroupsa
+Rutina finalizada con exito! (2) Notificados.
+Buscando no absolutos.
+Notificando: 2944 (-122.17 <= 55) exportacioncafe
+Notificando: 2945 (-54.50 <= 55) solucionesmedic1
+Notificando: 2946 (-90.84 <= 55) senderosdelsis
+Notificando: 2947 (-23.99 <= 55) dynamicnetwork
+Notificando: 2948 (-53.33 <= 55) alorasas
+Rutina finalizada con exito! (5) Notificados.
+Buscando no absolutos.
+Rutina finalizada con exito! (0) Notificados.
