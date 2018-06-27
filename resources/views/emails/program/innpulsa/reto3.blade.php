@@ -11,7 +11,7 @@
 		</p>
 
 		<p style="text-align:justify">
-			Para hacer efectivo este beneficio debes surtir previamente un proceso de vinculación de clientes, por tanto debes cargar en el siguiente link de la plataforma a más tardar el día <strong>{{ $date_documents }}</strong> los siguientes documentos:
+			Para hacer efectivo este beneficio debes surtir previamente un proceso de vinculación de clientes, por tanto debes cargar en el siguiente link de la plataforma estos documentos:
 			<ul>
 				<li>Registro Único Tributario - RUT.</li>
 				<li>Certificado de existencia y representación legal.</li>
@@ -27,7 +27,7 @@
 		</p>
 
 		<p style="text-align:justify">
-			Si tienes alguna duda puedes comunicarte a los correos electrónicos <a href="mailto:darlin.rodriguez@innpulsacolombia.com">darlin.rodriguez@innpulsacolombia.com</a>, <a href="mailto:yeimy.hernandez@innpulsacolombia.com">yeimy.hernandez@innpulsacolombia.com</a> o al número 7491000 Ext. 5151 - 5158.
+			Si tienes alguna duda puedes comunicarte a los correos electrónicos <a href="mailto:info@innpulsacolombia.com">info@innpulsacolombia.com</a>.
 		</p>
 
 		<p style="text-align:justify">

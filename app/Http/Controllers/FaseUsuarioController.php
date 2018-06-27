@@ -326,7 +326,6 @@ class FaseUsuarioController extends Controller
 
 							// Prepare email notification
 							$data['promoted'] = true;
-							$data['date_documents'] = date('Y-m-d', strtotime("+3 day", strtotime(date('Y-m-d'))));
 						}
 
 						$registerPhase->visualizacion_usuario = true;
@@ -345,7 +344,7 @@ class FaseUsuarioController extends Controller
 						];
 						// Data Template
 						$data['url_action'] = sprintf("/%s/%s/%s", 'proyecto', $dataUser->nickname_usuario, 'documentos');
-						$data['date_documents'] = date('Y-m-d', strtotime("+3 day", strtotime(date('Y-m-d'))));
+
 						// Copy
 						$data['to_copy'] = 'desarrollo@tuproyecto.com';
 						$data['to_copy_name'] = 'Desarrollo - TuProyecto';
