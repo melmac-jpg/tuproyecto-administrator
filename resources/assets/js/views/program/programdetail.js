@@ -18,17 +18,19 @@ app || (app = {});
         templateProgramEntity: _.template( ($('#program-entity-tpl').html() || '') ),
         templateConfirm: _.template( ($('#turn-confirm-tpl').html() || '') ),
         templateButtonsAction: _.template( ($('#buttons-action-tpl').html() || '') ),
+        templateConfirmForwardFourChallenge: _.template( ($('#forward_email_four_challenge-confirm-tpl').html() || '') ),
         events: {
             'click .btn-search': 'search',
             'click .btn-clear': 'clear',
             'click .data-export': 'onFilterExport',
             'click .confirm-turn': 'onConfirm',
-            'click #history-back': 'onBack'
+            'click #history-back': 'onBack',
+            'click .forward_email_four_challenge': 'onForwardFourChallenge'
         },
         parameters: {
             dataFilter: {},
             tab: 'inscritos'
-        },
+        }, 
 
         /**
         * Constructor Method
@@ -53,6 +55,13 @@ app || (app = {});
 
                 return _this;
             });
+
+            this.configAlert = {
+                'wrapper': '#main-wrap',
+                'closeTime': 15000,
+                'speedOpen': 500,
+                'speedClose': 500
+            };
 
             // Events Listener
             this.listenTo( this.model, 'change', this.render );
@@ -486,6 +495,70 @@ app || (app = {});
             e.preventDefault();
 
             window.history.back();
+        },
+
+        /**
+        * Forward email four challenge
+        */
+        onForwardFourChallenge: function (e) {
+            e.preventDefault();
+
+            var _this = this,
+                codigo_registro_fase_usuario = $(e.currentTarget).data('register');
+
+            if( this.acceptConfirm instanceof Backbone.View ) {
+                this.acceptConfirm.stopListening();
+                this.acceptConfirm.undelegateEvents();
+            }
+
+            this.acceptConfirm = new app.ConfirmWindow({
+                parameters: {
+                    template: this.templateConfirmForwardFourChallenge(this.model.toJSON()) ,
+                    titleConfirm: "Confirmación",
+                    onConfirm: function () {
+                        // Load spinner
+                        _this.loadSpinner();
+                        
+                        // Send email
+                        $.get(document.url + Route.route('convocatoria.fase.notificacion', {'usuario': codigo_registro_fase_usuario}), function (resp) {
+                            if( resp.success !== undefined ) {
+
+                                window.Misc.removeSpinner({
+                                    'wrap': _this.$el,
+                                    'direct': false
+                                });
+
+                                var type = resp.success ? 'success' : 'alert',
+                                    text = resp.success ?
+                                           (resp.message !== undefined ? resp.message : '')
+                                           : resp.errors;
+
+                                if( _.isObject(resp.errors) ){
+                                    var listError = '<ul>';
+
+                                    $.each(resp.errors, function(field, item) {
+                                         listError += '<li>'+ item[0] +'</li>';
+                                    });
+                                    listError += '</ul>';
+
+                                    text = listError;
+                                }
+
+                                var conf = {
+                                    'text': text,
+                                    'type': type
+                                };
+                                _.extend(_this.configAlert, conf);
+
+                                // Message
+                                window.Misc.showAlertBox( _this.configAlert );
+                            }
+                        });
+                    }
+                }
+            });
+
+            this.acceptConfirm.render();
         }
    });
 
