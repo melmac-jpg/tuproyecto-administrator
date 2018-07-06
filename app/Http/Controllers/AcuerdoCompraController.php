@@ -177,6 +177,9 @@ class AcuerdoCompraController extends Controller
 							// File url
 							$purchaseAgreement->url_acuerdo_compra = $fileurl;
 
+							// Save agreement
+							$purchaseAgreement->save();
+
 							// File valid
 							if(!Storage::has($filepath)) {
 								throw new \Exception("Error recuperando PDF acuedo de acuerdo de negociacion Acuerdo($purchaseAgreement->codigo_acuerdo_compra) File($filepath).");

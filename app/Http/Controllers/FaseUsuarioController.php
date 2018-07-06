@@ -23,7 +23,7 @@ class FaseUsuarioController extends Controller
     public function __construct()
     {
         $this->middleware('ability:admin|super-admin,view,convocatoria');
-        $this->middleware('ability:admin|super-admin,notification,convocatoria', ['only' => ['edit', 'update']]);
+        $this->middleware('ability:admin|super-admin,notification,convocatoria', ['only' => ['edit', 'update', 'notification']]);
     }
 
 	/**
@@ -326,7 +326,6 @@ class FaseUsuarioController extends Controller
 
 							// Prepare email notification
 							$data['promoted'] = true;
-							$data['date_documents'] = date('Y-m-d', strtotime("+3 day", strtotime(date('Y-m-d'))));
 						}
 
 						$registerPhase->visualizacion_usuario = true;
@@ -345,7 +344,7 @@ class FaseUsuarioController extends Controller
 						];
 						// Data Template
 						$data['url_action'] = sprintf("/%s/%s/%s", 'proyecto', $dataUser->nickname_usuario, 'documentos');
-						$data['date_documents'] = date('Y-m-d', strtotime("+3 day", strtotime(date('Y-m-d'))));
+
 						// Copy
 						$data['to_copy'] = 'desarrollo@tuproyecto.com';
 						$data['to_copy_name'] = 'Desarrollo - TuProyecto';
@@ -411,5 +410,54 @@ class FaseUsuarioController extends Controller
 	public function destroy($id)
 	{
 		//
+	}
+
+	/**
+	 * Forward email notificacion the specified phase.
+	 *
+	 * @param  \Illuminate\Http\Request  $request
+	 * @param  int  $id
+	 * @return \Illuminate\Http\Response
+	 */
+	public function notification(Request $request, $id)
+	{
+		if ($request->ajax()) {
+
+			// Decrypt src-params
+			list($codigo_registro_fase_usuario) = TuProyecto::decryptSrcParams($id);
+			if(!$codigo_registro_fase_usuario || !is_numeric($codigo_registro_fase_usuario)) {
+				return response()->json(['success' => false, 'errors' => 'El código de registro fase no es un número valido']);
+			}
+
+			$registerPhase = RegistroFaseUsuario::join('core.registro_convocatoria', 'registro_convocatoria.codigo_registro_convocatoria', '=', 'registro_fase_usuario.codigo_registro_convocatoria')->find($codigo_registro_fase_usuario);
+			if(!$registerPhase instanceof RegistroFaseUsuario) {
+				return response()->json(['success' => false, 'errors' => "El código de registro fase ($codigo_registro_fase_usuario) no se encuentra en el sistema."]);
+			}
+
+			$dataUser = Usuario::getUserByEntity($registerPhase->codigo_usuario);
+			if(!$dataUser instanceof Usuario) {
+				return response()->json(['success' => false, 'errors' => 'La entidad no pertenece a un usuario registrado.']);
+			}
+
+			$phase = Fase::find($registerPhase->codigo_fase);
+			if(!$phase instanceof Fase) {
+				return response()->json(['success' => false, 'errors' => 'No se encontro la fase']);
+			}
+
+			switch ($phase->codigo_fase) {
+				case Fase::getIdPhase('four_challenge'):
+					$data = [];
+					$data['_template'] = 'emails.program.innpulsa.reto4';
+					$data['_subject'] = '¡Levantemos Capital! - ALDEA';
+					$data['_to'] = $dataUser->correo_electronico;
+					$data['_to_name'] = ucwords(strtolower($dataUser->user_name));
+					$data['_inst'] = session('institution')->codigo_institucion;
+					$data['url_action'] = sprintf('/encuesta/aplicar/aldea-reto4/%s?url_fase=%s', TuProyecto::encryptSrcParams([$registerPhase->codigo_usuario]), $phase->url_fase);
+					SendEmail::notification($data);
+				break;
+			}
+			return response()->json(['success' => true, 'message' => "Email notificación $phase->nombre_fase enviado a $dataUser->correo_electronico"]);
+		}
+		abort(404);
 	}
 }
