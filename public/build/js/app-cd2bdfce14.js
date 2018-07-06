@@ -12641,720 +12641,6 @@ app || (app = {});
 })(jQuery, this, this.document);
 
 /**
-* Class EditingView extends of Backbone View
-* @author TuProyecto || Desarrollador : @danielortegon
-* @link http://TuProyecto.com
-*/
-
-//Global App Backbone
-app || (app = {});
-
-(function ($, window, document, undefined) {
-
-    app.EditingView = Backbone.View.extend({
-
-        el: '#project-content',
-        events: {
-            'click .edit-field': 'onOpenEditForm'
-        },
-        parameters: {
-            callback: null
-        },
-        renderTo: null,
-
-        /**
-        * Constructor Method
-        */
-        initialize : function(opts) {
-
-            _.bindAll(this, 'beforeRender', 'render', 'afterRender');
-
-            // extend parameters
-            if(!_.isUndefined(opts) && _.isObject(opts.parameters))
-                this.parameters = $.extend({}, this.parameters, opts.parameters);
-
-            //Init Attributes
-            this.editForms = {
-                'form-textarea': {'nameView': 'textareaEditView', 'nameClassView': 'TextareaEditView', 'renderTo': '#edit-textarea-container .field-editing'},
-                'form-select': {'nameView': 'selectEditView', 'nameClassView': 'SelectEditView', 'renderTo': '#edit-select-container .field-editing'},
-                'form-datepicker': {'nameView': 'datepickerEditView', 'nameClassView': 'TypeFieldEditView', 'renderTo': '#edit-datepicker-container .field-editing'},
-                'form-number': {'nameView': 'numberEditView', 'nameClassView': 'TypeFieldEditView', 'renderTo': '#edit-number-container .field-editing'},
-                'form-text': {'nameView': 'textEditView', 'nameClassView': 'TypeFieldEditView', 'renderTo': '#edit-text-container .field-editing'}
-            };
-
-            var _this = this;
-
-            this.render = _.wrap(this.render, function(render) {
-
-                _this.trigger('beforeRender');
-
-                render();
-
-                _this.trigger('afterRender');
-
-                return _this;
-            });
-
-            // Events Listener
-            this.on( 'beforeRender', this.beforeRender );
-            this.on( 'afterRender', this.afterRender );
-
-        },
-
-        /*
-        * Render View Element
-        */
-        render: function() {
-
-            $(this.el).off('click', '.edit-field');
-            this.delegateEvents({
-                'click .edit-field': 'onOpenEditForm'
-            });
-
-            return this;
-        },
-
-        /**
-        * Fires before of run render function
-        */
-        beforeRender: function () {
-            //
-        },
-
-        /**
-        * Fires before of run render function
-        */
-        afterRender: function () {
-            //
-        },
-
-        /**
-        * open edit form
-        */
-        onOpenEditForm: function (e) {
-            e.preventDefault();
-
-            var nameFormTmpl = '',
-                $editField = $(e.currentTarget),
-                params = {
-                    parameters: { callback: this.parameters.callback }
-                };
-
-            if( $editField.data('edit-template') ) {
-                nameFormTmpl = $editField.data('edit-template');
-            }
-            this.renderTo = $editField.data('edit-renderto');
-
-            if( $editField.data('edit-attr') ) {
-                params['parameters']['attrField'] = $editField.data('edit-attr');
-            }
-
-            if( $editField.data('edit-type') ) {
-                params['parameters']['typeField'] = $editField.data('edit-type');
-            }
-
-            // switch form template
-            this.swicthEditForm(nameFormTmpl, params);
-        },
-
-        /**
-        * switch for edit forms
-        * @param String nameForm
-        */
-        swicthEditForm: function (nameForm, params) {
-            nameForm || (nameForm = '');
-            params || (params = {});
-
-            var _this = this;
-
-            var toRenderView = {
-                'form-textarea' : function() {
-                    _this.renderViewToEdit('form-textarea', params);
-                },
-
-                'form-select' : function() {
-                    _this.renderViewToEdit('form-select', params);
-                },
-
-                'form-datepicker' : function() {
-                    params['parameters']['typeField'] || (params['parameters']['typeField'] = 'datepicker');
-                    _this.renderViewToEdit('form-datepicker', params);
-                },
-
-                'form-number' : function() {
-                    params['parameters']['typeField'] || (params['parameters']['typeField'] = 'number');
-                    _this.renderViewToEdit('form-number', params);
-                },
-
-                'default' : function() {
-                    params['parameters']['typeField'] || (params['parameters']['typeField'] = 'text');
-                    _this.renderViewToEdit('form-text', params);
-                }
-            };
-
-            if (toRenderView[nameForm]) {
-                toRenderView[nameForm]();
-            } else {
-                toRenderView['default']();
-            }
-        },
-
-        /**
-        * to render edit view
-        * @param String nameForm
-        * @param Object params
-        */
-        renderViewToEdit: function (nameForm, params) {
-            params || (params = {});
-
-            var config = {
-                model: this.model
-            };
-            _.extend( config, params );
-
-            // if it exists form template
-            if( this.editForms[nameForm] ) {
-
-                if( this[this.editForms[nameForm].nameView] instanceof Backbone.View ){
-                    this[this.editForms[nameForm].nameView].stopListening();
-                    this[this.editForms[nameForm].nameView].undelegateEvents();
-                }
-
-                if( window.app[this.editForms[nameForm].nameClassView] !== undefined ) {
-
-                    this[this.editForms[nameForm].nameView] = new window.app[this.editForms[nameForm].nameClassView]( config );
-                    // set view inside container
-                    if( this.renderTo ) {
-                        this.$(this.renderTo).html( this[this.editForms[nameForm].nameView].render().el );
-                        this.renderTo = null;
-
-                    }else if( this.editForms[nameForm].renderTo ){
-                        this.$(this.editForms[nameForm].renderTo).html( this[this.editForms[nameForm].nameView].render().el );
-                    }else {
-                        this[this.editForms[nameForm].nameView].render();
-                    }
-
-                    // render tags
-                    if( typeof this[this.editForms[nameForm].nameView].renderTagsPost == 'function' )
-                        this[this.editForms[nameForm].nameView].renderTagsPost();
-
-                    if( typeof this[this.editForms[nameForm].nameView].renderImportTags == 'function' )
-                        this[this.editForms[nameForm].nameView].renderImportTags();
-
-                    // fire plugins
-                    if( typeof window.initComponent.select2Trigger == 'function' && _.has($.fn, 'select2') ) {
-                        window.initComponent.select2Trigger();
-                    }
-
-                    if( typeof window.initComponent.datepickerTrigger == 'function' ) {
-                        window.initComponent.datepickerTrigger();
-                    }
-
-                    this.$(':input[data-inputmask]').inputmask();
-                }
-            }
-        }
-    });
-
-})(jQuery, this, this.document);
-
-/**
-* Class SelectEditView extends of Backbone View
-* @author TuProyecto || Desarrollador : @danielortegon
-* @link http://TuProyecto.com
-*/
-
-//Global App Backbone
-app || (app = {});
-
-(function ($, window, document, undefined) {
-
-	app.SelectEditView = Backbone.View.extend({
-
-        tagName: 'div',
-        className: 'edit-form',
-		template: _.template( ($('#edit-form-select-field-tpl').html() || '') ),
-		events: {
-            'submit #form-edit-select-field': 'onEditForm',
-            'change .edit-field-text': 'onEditForm',
-            'keydown .edit-field-text': 'revertOnEscape'
-		},
-		parameters: {
-            callback: null,
-            attrField: ''
-		},
-
-		/**
-		* Constructor Method
-		*/
-		initialize : function(opts) {
-
-			// extend parameters
-			if(!_.isUndefined(opts) && _.isObject(opts.parameters))
-				this.parameters = $.extend({}, this.parameters, opts.parameters);
-
-			// Events Listener
-			this.listenTo( this.model, 'change', this.render );
-
-            // Config alert
-            this.configAlert = {
-                'wrapper': '#main-wrap',
-                'closeTime': 20000,
-                'speedOpen': 500,
-                'speedClose': 500
-            };
-		},
-
-		// view render
-		render : function () {
-            var attributes = this.model.toJSON();
-            attributes['attrField'] = this.parameters.attrField;
-
-            this.$el.html( this.template(attributes) );
-
-            // Initialize references
-            this.$editFieldTxt = this.$('.edit-field-text');
-            this.$formEdit = this.$('#form-edit-select-field');
-
-            return this;
-		},
-
-        /**
-        * update user fields
-        */
-        onEditForm: function (e) {
-            e.preventDefault();
-            var _this = this;
-
-            // if it is not editing
-            if( !this.$el.parents('.editable-item').hasClass('editing') ){
-                return;
-            }
-
-            // if the value was not modified
-            var data = window.Misc.formToJson( this.$formEdit );
-            if( data[this.parameters.attrField] == this.model.get(this.parameters.attrField) && this.$formEdit.parsley().isValid() ){
-                this.close();
-                this.$editFieldTxt.blur();
-
-                return;
-            }
-
-            if( this.$formEdit.parsley().isValid() ) {
-                this.model.save(data, {patch:false, wait:true, success: function(model, resp, opts){
-                    // response success or error
-                    var type = resp.success ? 'success' : 'alert',
-                        text = resp.success ?
-                                    (resp.message !== undefined ? resp.message : '')
-                                    : resp.errors;
-
-                    if( _.isObject( resp.errors ) ) {
-                        var listError = '<ul>';
-
-                        $.each(resp.errors, function(field, item) {
-                             listError += '<li>'+ item[0] +'</li>';
-                        });
-                        listError += '</ul>';
-
-                        text = listError;
-                    }
-
-                    var config = {
-                        'text': text,
-                        'type': type
-                    };
-                    _.extend( _this.configAlert, config );
-
-                    if( resp.success ) {
-                        if(resp.message) {
-                            window.Misc.showAlertBox( _this.configAlert );
-                        }
-
-                        // return callback
-                        if( ({}).toString.call(_this.parameters.callback).slice(8,-1) === 'Function' )
-                            _this.parameters.callback( resp );
-
-                    }else {
-                        window.Misc.showAlertBox( _this.configAlert );
-                    }
-                }});
-            }
-        },
-
-        /**
-        * Load spinner on the request
-        */
-        loadSpinner: function ( target, xhr, opts ) {
-            window.Misc.setSpinner( this.$el );
-        },
-
-        /**
-        * response of server
-        */
-        responseServer: function ( target, resp, opts ) {
-            if( resp.success ) {
-                this.close();
-            }
-        },
-
-        /**
-        * revert with scape key
-        */
-        revertOnEscape: function  (e) {
-            if( e.which === 27 ){
-                this.close();
-                this.$editFieldTxt.blur();
-            }
-        },
-
-        /**
-        * close text edit form
-        */
-        close: function () {
-            this.$el.parents('.editable-item').removeClass('editing');
-            this.$editFieldTxt.find('options[value="'+ this.model.get(this.parameters.attrField) +'"]').attr('selected', true);
-        }
-	});
-
-})(jQuery, this, this.document);
-
-/**
-* Class TextareaEditView extends of Backbone View
-* @author TuProyecto || Desarrollador : @danielortegon
-* @link http://TuProyecto.com
-*/
-
-//Global App Backbone
-app || (app = {});
-
-(function ($, window, document, undefined) {
-
-	app.TextareaEditView = Backbone.View.extend({
-
-        tagName: 'div',
-        className: 'edit-form',
-		template: _.template( ($('#edit-form-textarea-field-tpl').html() || '') ),
-		events: {
-            'submit #form-edit-textarea-field': 'onEditForm',
-            'blur .edit-field-text': 'onEditForm',
-            'keydown .edit-field-text': 'revertOnEscape'
-		},
-		parameters: {
-            callback: null,
-            attrField: ''
-		},
-
-		/**
-		* Constructor Method
-		*/
-		initialize : function(opts) {
-
-			// extend parameters
-			if(!_.isUndefined(opts) && _.isObject(opts.parameters))
-				this.parameters = $.extend({}, this.parameters, opts.parameters);
-
-			// Events Listener
-			this.listenTo( this.model, 'change', this.render );
-
-            this.configAlert = {
-                'wrapper': '#main-wrap',
-                'closeTime': 20000,
-                'speedOpen': 500,
-                'speedClose': 500
-            };
-		},
-
-		// view render
-		render : function () {
-            var attributes = this.model.toJSON();
-            attributes['attrField'] = this.parameters.attrField;
-
-            this.$el.html( this.template(attributes) );
-
-            // Initialize references
-            this.$editFieldTxt = this.$('.edit-field-text');
-            this.$formEdit = this.$('#form-edit-textarea-field');
-
-            return this;
-		},
-
-        /**
-        * update user fields
-        */
-        onEditForm: function (e) {
-            e.preventDefault();
-            var _this = this;
-
-            // if it is not editing
-            if( !this.$el.parents('.editable-item').hasClass('editing') ){
-                return;
-            }
-
-            // if the value was not modified
-            var data = window.Misc.formToJson( this.$formEdit );
-            if( window.Misc.trim(data[this.parameters.attrField]) == window.Misc.trim(this.model.get(this.parameters.attrField)) && this.$formEdit.parsley().isValid() ){
-
-                this.close();
-                this.$editFieldTxt.blur();
-
-                return;
-            }
-
-            if( this.$formEdit.parsley().isValid() ) {
-
-                this.model.save(data, {patch:false, wait:true, success: function(model, resp, opts) {
-                    // response success or error
-                    var type = resp.success ? 'success' : 'alert',
-                        text = resp.success ?
-                                    (resp.message !== undefined ? resp.message : '')
-                                    : resp.errors;
-
-                    if( _.isObject( resp.errors ) ) {
-                        var listError = '<ul>';
-
-                        $.each(resp.errors, function(field, item) {
-                             listError += '<li>'+ item[0] +'</li>';
-                        });
-                        listError += '</ul>';
-
-                        text = listError;
-                    }
-
-                    var config = {
-                        'text': text,
-                        'type': type
-                    };
-                    _.extend( _this.configAlert, config );
-
-                    if( resp.success ) {
-                        if(resp.message) {
-                            window.Misc.showAlertBox( _this.configAlert );
-                        }
-
-                        // return callback
-                        if( ({}).toString.call(_this.parameters.callback).slice(8,-1) === 'Function' )
-                            _this.parameters.callback( resp );
-
-                    }else {
-                        window.Misc.showAlertBox( _this.configAlert );
-                    }
-                }});
-
-            }
-        },
-
-        /**
-        * Load spinner on the request
-        */
-        loadSpinner: function ( target, xhr, opts ) {
-            window.Misc.setSpinner( this.$el );
-        },
-
-        /**
-        * response of server
-        */
-        responseServer: function ( target, resp, opts ) {
-            if( resp.success ) {
-                this.close();
-            }
-        },
-
-        /**
-        * revert with scape key
-        */
-        revertOnEscape: function  (e) {
-            if( e.which === 27 ){
-                this.close();
-                this.$editFieldTxt.blur();
-            }
-        },
-
-        /**
-        * close text edit form
-        */
-        close: function () {
-            this.$el.parents('.editable-item').removeClass('editing');
-            this.$editFieldTxt.val( this.model.get(this.parameters.attrField) );
-            this.$editFieldTxt.trigger('autoresize');
-        }
-	});
-
-})(jQuery, this, this.document);
-
-/**
-* Class TypeFieldEditView extends of Backbone View
-* @author TuProyecto || Desarrollador : @danielortegon
-* @link http://TuProyecto.com
-*/
-
-//Global App Backbone
-app || (app = {});
-
-(function ($, window, document, undefined) {
-
-	app.TypeFieldEditView = Backbone.View.extend({
-        tagName: 'div',
-        className: 'edit-form',
-		template: _.template( ($('#edit-form-type-field-tpl').html() || '') ),
-		events: {
-            'submit .form-edit-type-field' : 'onEditForm',
-            'keydown .edit-field-text'     : 'revertOnEscape'
-		},
-		parameters: {
-            callback: null,
-            attrField: '',
-			typeField: ''
-		},
-
-		/**
-		* Constructor Method
-		*/
-		initialize : function(opts) {
-            this.setElement(this.el);
-
-			// extend parameters
-			if(!_.isUndefined(opts) && _.isObject(opts.parameters))
-				this.parameters = $.extend({}, this.parameters, opts.parameters);
-
-            // delegate events
-            if( this.parameters.typeField == 'datepicker' ) {
-                this.events['change .edit-field-text'] = 'onEditForm';
-                this.events['apply.daterangepicker .edit-field-text'] = 'onEditForm';
-            }
-            if( this.parameters.typeField != 'datepicker' ) {
-                this.events['blur .edit-field-text'] = 'onEditForm';
-            }
-            this.undelegateEvents();
-            this.delegateEvents( this.events );
-
-			// Events Listener
-			this.listenTo( this.model, 'change', this.render );
-
-            // Config alert
-            this.configAlert = {
-                'wrapper': '#main-wrap',
-                'closeTime': 20000,
-                'speedOpen': 500,
-                'speedClose': 500
-            };
-		},
-
-		// view render
-		render : function () {
-            var attributes = this.model.toJSON();
-            attributes['attrField'] = this.parameters.attrField;
-            attributes['typeField'] = this.parameters.typeField;
-
-            this.$el.html( this.template(attributes) );
-
-            // Initialize references
-            this.$editFieldTxt = this.$('.edit-field-text');
-            this.$formEdit = this.$('.form-edit-type-field');
-
-            return this;
-		},
-
-        /**
-        * update user fields
-        */
-        onEditForm: function (e) {
-            e.preventDefault();
-            var _this = this;
-
-            // if it is not editing
-            if( !this.$el.parents('.editable-item').hasClass('editing') ){
-                return;
-            }
-
-            // if the value was not modified
-            var data = window.Misc.formToJson( this.$formEdit );
-            if( window.Misc.trim(data[this.parameters.attrField]) == window.Misc.trim(this.model.get(this.parameters.attrField)) && this.$formEdit.parsley().isValid() ){
-                this.close();
-                this.$editFieldTxt.blur();
-
-                return;
-            }
-
-            if( this.$formEdit.parsley().isValid() ) {
-                this.model.save(data, {patch:false, wait:true, success: function(model, resp, opts){
-                    // response success or error
-                    var type = resp.success ? 'success' : 'alert',
-                        text = resp.success ?
-                                    (resp.message !== undefined ? resp.message : '')
-                                    : resp.errors;
-
-                    if( _.isObject( resp.errors ) ) {
-                        var listError = '<ul>';
-
-                        $.each(resp.errors, function(field, item) {
-                             listError += '<li>'+ item[0] +'</li>';
-                        });
-                        listError += '</ul>';
-
-                        text = listError;
-                    }
-
-                    var config = {
-                        'text': text,
-                        'type': type
-                    };
-                    _.extend( _this.configAlert, config );
-
-                    if( resp.success ) {
-                        if(resp.message) {
-                            window.Misc.showAlertBox( _this.configAlert );
-                        }
-
-                        // return callback
-                        if( ({}).toString.call(_this.parameters.callback).slice(8,-1) === 'Function' )
-                            _this.parameters.callback( resp );
-
-                    }else {
-                        window.Misc.showAlertBox( _this.configAlert );
-                    }
-                }});
-            }
-        },
-
-        /**
-        * Load spinner on the request
-        */
-        loadSpinner: function ( target, xhr, opts ) {
-            window.Misc.setSpinner( this.$el );
-        },
-
-        /**
-        * response of server
-        */
-        responseServer: function ( target, resp, opts ) {
-            if( resp.success ) {
-                this.close();
-            }
-        },
-
-        /**
-        * revert with scape key
-        */
-        revertOnEscape: function  (e) {
-            if( e.which === 27 ){
-                this.close();
-                this.$editFieldTxt.blur();
-            }
-        },
-
-        /**
-        * close text edit form
-        */
-        close: function () {
-            this.$el.parents('.editable-item').removeClass('editing');
-            this.$editFieldTxt.val( this.model.get(this.parameters.attrField) );
-            this.$editFieldTxt.trigger('autoresize');
-        }
-	});
-
-})(jQuery, this, this.document);
-
-/**
 * Class DiscussionView of Backbone View
 * @author TuProyecto || Desarrollador : @xindykatalina
 * @link http://TuProyecto.com
@@ -14398,6 +13684,720 @@ app || (app = {});
             }
         }
    });
+
+})(jQuery, this, this.document);
+
+/**
+* Class EditingView extends of Backbone View
+* @author TuProyecto || Desarrollador : @danielortegon
+* @link http://TuProyecto.com
+*/
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+
+    app.EditingView = Backbone.View.extend({
+
+        el: '#project-content',
+        events: {
+            'click .edit-field': 'onOpenEditForm'
+        },
+        parameters: {
+            callback: null
+        },
+        renderTo: null,
+
+        /**
+        * Constructor Method
+        */
+        initialize : function(opts) {
+
+            _.bindAll(this, 'beforeRender', 'render', 'afterRender');
+
+            // extend parameters
+            if(!_.isUndefined(opts) && _.isObject(opts.parameters))
+                this.parameters = $.extend({}, this.parameters, opts.parameters);
+
+            //Init Attributes
+            this.editForms = {
+                'form-textarea': {'nameView': 'textareaEditView', 'nameClassView': 'TextareaEditView', 'renderTo': '#edit-textarea-container .field-editing'},
+                'form-select': {'nameView': 'selectEditView', 'nameClassView': 'SelectEditView', 'renderTo': '#edit-select-container .field-editing'},
+                'form-datepicker': {'nameView': 'datepickerEditView', 'nameClassView': 'TypeFieldEditView', 'renderTo': '#edit-datepicker-container .field-editing'},
+                'form-number': {'nameView': 'numberEditView', 'nameClassView': 'TypeFieldEditView', 'renderTo': '#edit-number-container .field-editing'},
+                'form-text': {'nameView': 'textEditView', 'nameClassView': 'TypeFieldEditView', 'renderTo': '#edit-text-container .field-editing'}
+            };
+
+            var _this = this;
+
+            this.render = _.wrap(this.render, function(render) {
+
+                _this.trigger('beforeRender');
+
+                render();
+
+                _this.trigger('afterRender');
+
+                return _this;
+            });
+
+            // Events Listener
+            this.on( 'beforeRender', this.beforeRender );
+            this.on( 'afterRender', this.afterRender );
+
+        },
+
+        /*
+        * Render View Element
+        */
+        render: function() {
+
+            $(this.el).off('click', '.edit-field');
+            this.delegateEvents({
+                'click .edit-field': 'onOpenEditForm'
+            });
+
+            return this;
+        },
+
+        /**
+        * Fires before of run render function
+        */
+        beforeRender: function () {
+            //
+        },
+
+        /**
+        * Fires before of run render function
+        */
+        afterRender: function () {
+            //
+        },
+
+        /**
+        * open edit form
+        */
+        onOpenEditForm: function (e) {
+            e.preventDefault();
+
+            var nameFormTmpl = '',
+                $editField = $(e.currentTarget),
+                params = {
+                    parameters: { callback: this.parameters.callback }
+                };
+
+            if( $editField.data('edit-template') ) {
+                nameFormTmpl = $editField.data('edit-template');
+            }
+            this.renderTo = $editField.data('edit-renderto');
+
+            if( $editField.data('edit-attr') ) {
+                params['parameters']['attrField'] = $editField.data('edit-attr');
+            }
+
+            if( $editField.data('edit-type') ) {
+                params['parameters']['typeField'] = $editField.data('edit-type');
+            }
+
+            // switch form template
+            this.swicthEditForm(nameFormTmpl, params);
+        },
+
+        /**
+        * switch for edit forms
+        * @param String nameForm
+        */
+        swicthEditForm: function (nameForm, params) {
+            nameForm || (nameForm = '');
+            params || (params = {});
+
+            var _this = this;
+
+            var toRenderView = {
+                'form-textarea' : function() {
+                    _this.renderViewToEdit('form-textarea', params);
+                },
+
+                'form-select' : function() {
+                    _this.renderViewToEdit('form-select', params);
+                },
+
+                'form-datepicker' : function() {
+                    params['parameters']['typeField'] || (params['parameters']['typeField'] = 'datepicker');
+                    _this.renderViewToEdit('form-datepicker', params);
+                },
+
+                'form-number' : function() {
+                    params['parameters']['typeField'] || (params['parameters']['typeField'] = 'number');
+                    _this.renderViewToEdit('form-number', params);
+                },
+
+                'default' : function() {
+                    params['parameters']['typeField'] || (params['parameters']['typeField'] = 'text');
+                    _this.renderViewToEdit('form-text', params);
+                }
+            };
+
+            if (toRenderView[nameForm]) {
+                toRenderView[nameForm]();
+            } else {
+                toRenderView['default']();
+            }
+        },
+
+        /**
+        * to render edit view
+        * @param String nameForm
+        * @param Object params
+        */
+        renderViewToEdit: function (nameForm, params) {
+            params || (params = {});
+
+            var config = {
+                model: this.model
+            };
+            _.extend( config, params );
+
+            // if it exists form template
+            if( this.editForms[nameForm] ) {
+
+                if( this[this.editForms[nameForm].nameView] instanceof Backbone.View ){
+                    this[this.editForms[nameForm].nameView].stopListening();
+                    this[this.editForms[nameForm].nameView].undelegateEvents();
+                }
+
+                if( window.app[this.editForms[nameForm].nameClassView] !== undefined ) {
+
+                    this[this.editForms[nameForm].nameView] = new window.app[this.editForms[nameForm].nameClassView]( config );
+                    // set view inside container
+                    if( this.renderTo ) {
+                        this.$(this.renderTo).html( this[this.editForms[nameForm].nameView].render().el );
+                        this.renderTo = null;
+
+                    }else if( this.editForms[nameForm].renderTo ){
+                        this.$(this.editForms[nameForm].renderTo).html( this[this.editForms[nameForm].nameView].render().el );
+                    }else {
+                        this[this.editForms[nameForm].nameView].render();
+                    }
+
+                    // render tags
+                    if( typeof this[this.editForms[nameForm].nameView].renderTagsPost == 'function' )
+                        this[this.editForms[nameForm].nameView].renderTagsPost();
+
+                    if( typeof this[this.editForms[nameForm].nameView].renderImportTags == 'function' )
+                        this[this.editForms[nameForm].nameView].renderImportTags();
+
+                    // fire plugins
+                    if( typeof window.initComponent.select2Trigger == 'function' && _.has($.fn, 'select2') ) {
+                        window.initComponent.select2Trigger();
+                    }
+
+                    if( typeof window.initComponent.datepickerTrigger == 'function' ) {
+                        window.initComponent.datepickerTrigger();
+                    }
+
+                    this.$(':input[data-inputmask]').inputmask();
+                }
+            }
+        }
+    });
+
+})(jQuery, this, this.document);
+
+/**
+* Class SelectEditView extends of Backbone View
+* @author TuProyecto || Desarrollador : @danielortegon
+* @link http://TuProyecto.com
+*/
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+
+	app.SelectEditView = Backbone.View.extend({
+
+        tagName: 'div',
+        className: 'edit-form',
+		template: _.template( ($('#edit-form-select-field-tpl').html() || '') ),
+		events: {
+            'submit #form-edit-select-field': 'onEditForm',
+            'change .edit-field-text': 'onEditForm',
+            'keydown .edit-field-text': 'revertOnEscape'
+		},
+		parameters: {
+            callback: null,
+            attrField: ''
+		},
+
+		/**
+		* Constructor Method
+		*/
+		initialize : function(opts) {
+
+			// extend parameters
+			if(!_.isUndefined(opts) && _.isObject(opts.parameters))
+				this.parameters = $.extend({}, this.parameters, opts.parameters);
+
+			// Events Listener
+			this.listenTo( this.model, 'change', this.render );
+
+            // Config alert
+            this.configAlert = {
+                'wrapper': '#main-wrap',
+                'closeTime': 20000,
+                'speedOpen': 500,
+                'speedClose': 500
+            };
+		},
+
+		// view render
+		render : function () {
+            var attributes = this.model.toJSON();
+            attributes['attrField'] = this.parameters.attrField;
+
+            this.$el.html( this.template(attributes) );
+
+            // Initialize references
+            this.$editFieldTxt = this.$('.edit-field-text');
+            this.$formEdit = this.$('#form-edit-select-field');
+
+            return this;
+		},
+
+        /**
+        * update user fields
+        */
+        onEditForm: function (e) {
+            e.preventDefault();
+            var _this = this;
+
+            // if it is not editing
+            if( !this.$el.parents('.editable-item').hasClass('editing') ){
+                return;
+            }
+
+            // if the value was not modified
+            var data = window.Misc.formToJson( this.$formEdit );
+            if( data[this.parameters.attrField] == this.model.get(this.parameters.attrField) && this.$formEdit.parsley().isValid() ){
+                this.close();
+                this.$editFieldTxt.blur();
+
+                return;
+            }
+
+            if( this.$formEdit.parsley().isValid() ) {
+                this.model.save(data, {patch:false, wait:true, success: function(model, resp, opts){
+                    // response success or error
+                    var type = resp.success ? 'success' : 'alert',
+                        text = resp.success ?
+                                    (resp.message !== undefined ? resp.message : '')
+                                    : resp.errors;
+
+                    if( _.isObject( resp.errors ) ) {
+                        var listError = '<ul>';
+
+                        $.each(resp.errors, function(field, item) {
+                             listError += '<li>'+ item[0] +'</li>';
+                        });
+                        listError += '</ul>';
+
+                        text = listError;
+                    }
+
+                    var config = {
+                        'text': text,
+                        'type': type
+                    };
+                    _.extend( _this.configAlert, config );
+
+                    if( resp.success ) {
+                        if(resp.message) {
+                            window.Misc.showAlertBox( _this.configAlert );
+                        }
+
+                        // return callback
+                        if( ({}).toString.call(_this.parameters.callback).slice(8,-1) === 'Function' )
+                            _this.parameters.callback( resp );
+
+                    }else {
+                        window.Misc.showAlertBox( _this.configAlert );
+                    }
+                }});
+            }
+        },
+
+        /**
+        * Load spinner on the request
+        */
+        loadSpinner: function ( target, xhr, opts ) {
+            window.Misc.setSpinner( this.$el );
+        },
+
+        /**
+        * response of server
+        */
+        responseServer: function ( target, resp, opts ) {
+            if( resp.success ) {
+                this.close();
+            }
+        },
+
+        /**
+        * revert with scape key
+        */
+        revertOnEscape: function  (e) {
+            if( e.which === 27 ){
+                this.close();
+                this.$editFieldTxt.blur();
+            }
+        },
+
+        /**
+        * close text edit form
+        */
+        close: function () {
+            this.$el.parents('.editable-item').removeClass('editing');
+            this.$editFieldTxt.find('options[value="'+ this.model.get(this.parameters.attrField) +'"]').attr('selected', true);
+        }
+	});
+
+})(jQuery, this, this.document);
+
+/**
+* Class TextareaEditView extends of Backbone View
+* @author TuProyecto || Desarrollador : @danielortegon
+* @link http://TuProyecto.com
+*/
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+
+	app.TextareaEditView = Backbone.View.extend({
+
+        tagName: 'div',
+        className: 'edit-form',
+		template: _.template( ($('#edit-form-textarea-field-tpl').html() || '') ),
+		events: {
+            'submit #form-edit-textarea-field': 'onEditForm',
+            'blur .edit-field-text': 'onEditForm',
+            'keydown .edit-field-text': 'revertOnEscape'
+		},
+		parameters: {
+            callback: null,
+            attrField: ''
+		},
+
+		/**
+		* Constructor Method
+		*/
+		initialize : function(opts) {
+
+			// extend parameters
+			if(!_.isUndefined(opts) && _.isObject(opts.parameters))
+				this.parameters = $.extend({}, this.parameters, opts.parameters);
+
+			// Events Listener
+			this.listenTo( this.model, 'change', this.render );
+
+            this.configAlert = {
+                'wrapper': '#main-wrap',
+                'closeTime': 20000,
+                'speedOpen': 500,
+                'speedClose': 500
+            };
+		},
+
+		// view render
+		render : function () {
+            var attributes = this.model.toJSON();
+            attributes['attrField'] = this.parameters.attrField;
+
+            this.$el.html( this.template(attributes) );
+
+            // Initialize references
+            this.$editFieldTxt = this.$('.edit-field-text');
+            this.$formEdit = this.$('#form-edit-textarea-field');
+
+            return this;
+		},
+
+        /**
+        * update user fields
+        */
+        onEditForm: function (e) {
+            e.preventDefault();
+            var _this = this;
+
+            // if it is not editing
+            if( !this.$el.parents('.editable-item').hasClass('editing') ){
+                return;
+            }
+
+            // if the value was not modified
+            var data = window.Misc.formToJson( this.$formEdit );
+            if( window.Misc.trim(data[this.parameters.attrField]) == window.Misc.trim(this.model.get(this.parameters.attrField)) && this.$formEdit.parsley().isValid() ){
+
+                this.close();
+                this.$editFieldTxt.blur();
+
+                return;
+            }
+
+            if( this.$formEdit.parsley().isValid() ) {
+
+                this.model.save(data, {patch:false, wait:true, success: function(model, resp, opts) {
+                    // response success or error
+                    var type = resp.success ? 'success' : 'alert',
+                        text = resp.success ?
+                                    (resp.message !== undefined ? resp.message : '')
+                                    : resp.errors;
+
+                    if( _.isObject( resp.errors ) ) {
+                        var listError = '<ul>';
+
+                        $.each(resp.errors, function(field, item) {
+                             listError += '<li>'+ item[0] +'</li>';
+                        });
+                        listError += '</ul>';
+
+                        text = listError;
+                    }
+
+                    var config = {
+                        'text': text,
+                        'type': type
+                    };
+                    _.extend( _this.configAlert, config );
+
+                    if( resp.success ) {
+                        if(resp.message) {
+                            window.Misc.showAlertBox( _this.configAlert );
+                        }
+
+                        // return callback
+                        if( ({}).toString.call(_this.parameters.callback).slice(8,-1) === 'Function' )
+                            _this.parameters.callback( resp );
+
+                    }else {
+                        window.Misc.showAlertBox( _this.configAlert );
+                    }
+                }});
+
+            }
+        },
+
+        /**
+        * Load spinner on the request
+        */
+        loadSpinner: function ( target, xhr, opts ) {
+            window.Misc.setSpinner( this.$el );
+        },
+
+        /**
+        * response of server
+        */
+        responseServer: function ( target, resp, opts ) {
+            if( resp.success ) {
+                this.close();
+            }
+        },
+
+        /**
+        * revert with scape key
+        */
+        revertOnEscape: function  (e) {
+            if( e.which === 27 ){
+                this.close();
+                this.$editFieldTxt.blur();
+            }
+        },
+
+        /**
+        * close text edit form
+        */
+        close: function () {
+            this.$el.parents('.editable-item').removeClass('editing');
+            this.$editFieldTxt.val( this.model.get(this.parameters.attrField) );
+            this.$editFieldTxt.trigger('autoresize');
+        }
+	});
+
+})(jQuery, this, this.document);
+
+/**
+* Class TypeFieldEditView extends of Backbone View
+* @author TuProyecto || Desarrollador : @danielortegon
+* @link http://TuProyecto.com
+*/
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+
+	app.TypeFieldEditView = Backbone.View.extend({
+        tagName: 'div',
+        className: 'edit-form',
+		template: _.template( ($('#edit-form-type-field-tpl').html() || '') ),
+		events: {
+            'submit .form-edit-type-field' : 'onEditForm',
+            'keydown .edit-field-text'     : 'revertOnEscape'
+		},
+		parameters: {
+            callback: null,
+            attrField: '',
+			typeField: ''
+		},
+
+		/**
+		* Constructor Method
+		*/
+		initialize : function(opts) {
+            this.setElement(this.el);
+
+			// extend parameters
+			if(!_.isUndefined(opts) && _.isObject(opts.parameters))
+				this.parameters = $.extend({}, this.parameters, opts.parameters);
+
+            // delegate events
+            if( this.parameters.typeField == 'datepicker' ) {
+                this.events['change .edit-field-text'] = 'onEditForm';
+                this.events['apply.daterangepicker .edit-field-text'] = 'onEditForm';
+            }
+            if( this.parameters.typeField != 'datepicker' ) {
+                this.events['blur .edit-field-text'] = 'onEditForm';
+            }
+            this.undelegateEvents();
+            this.delegateEvents( this.events );
+
+			// Events Listener
+			this.listenTo( this.model, 'change', this.render );
+
+            // Config alert
+            this.configAlert = {
+                'wrapper': '#main-wrap',
+                'closeTime': 20000,
+                'speedOpen': 500,
+                'speedClose': 500
+            };
+		},
+
+		// view render
+		render : function () {
+            var attributes = this.model.toJSON();
+            attributes['attrField'] = this.parameters.attrField;
+            attributes['typeField'] = this.parameters.typeField;
+
+            this.$el.html( this.template(attributes) );
+
+            // Initialize references
+            this.$editFieldTxt = this.$('.edit-field-text');
+            this.$formEdit = this.$('.form-edit-type-field');
+
+            return this;
+		},
+
+        /**
+        * update user fields
+        */
+        onEditForm: function (e) {
+            e.preventDefault();
+            var _this = this;
+
+            // if it is not editing
+            if( !this.$el.parents('.editable-item').hasClass('editing') ){
+                return;
+            }
+
+            // if the value was not modified
+            var data = window.Misc.formToJson( this.$formEdit );
+            if( window.Misc.trim(data[this.parameters.attrField]) == window.Misc.trim(this.model.get(this.parameters.attrField)) && this.$formEdit.parsley().isValid() ){
+                this.close();
+                this.$editFieldTxt.blur();
+
+                return;
+            }
+
+            if( this.$formEdit.parsley().isValid() ) {
+                this.model.save(data, {patch:false, wait:true, success: function(model, resp, opts){
+                    // response success or error
+                    var type = resp.success ? 'success' : 'alert',
+                        text = resp.success ?
+                                    (resp.message !== undefined ? resp.message : '')
+                                    : resp.errors;
+
+                    if( _.isObject( resp.errors ) ) {
+                        var listError = '<ul>';
+
+                        $.each(resp.errors, function(field, item) {
+                             listError += '<li>'+ item[0] +'</li>';
+                        });
+                        listError += '</ul>';
+
+                        text = listError;
+                    }
+
+                    var config = {
+                        'text': text,
+                        'type': type
+                    };
+                    _.extend( _this.configAlert, config );
+
+                    if( resp.success ) {
+                        if(resp.message) {
+                            window.Misc.showAlertBox( _this.configAlert );
+                        }
+
+                        // return callback
+                        if( ({}).toString.call(_this.parameters.callback).slice(8,-1) === 'Function' )
+                            _this.parameters.callback( resp );
+
+                    }else {
+                        window.Misc.showAlertBox( _this.configAlert );
+                    }
+                }});
+            }
+        },
+
+        /**
+        * Load spinner on the request
+        */
+        loadSpinner: function ( target, xhr, opts ) {
+            window.Misc.setSpinner( this.$el );
+        },
+
+        /**
+        * response of server
+        */
+        responseServer: function ( target, resp, opts ) {
+            if( resp.success ) {
+                this.close();
+            }
+        },
+
+        /**
+        * revert with scape key
+        */
+        revertOnEscape: function  (e) {
+            if( e.which === 27 ){
+                this.close();
+                this.$editFieldTxt.blur();
+            }
+        },
+
+        /**
+        * close text edit form
+        */
+        close: function () {
+            this.$el.parents('.editable-item').removeClass('editing');
+            this.$editFieldTxt.val( this.model.get(this.parameters.attrField) );
+            this.$editFieldTxt.trigger('autoresize');
+        }
+	});
 
 })(jQuery, this, this.document);
 
@@ -19360,14 +19360,15 @@ app || (app = {});
 (function ($, window, document, undefined) {
 
 	app.ActivitiesLogListView = Backbone.View.extend({
-
 		tagName: 'ul',
 		className: 'list-activities-log',
 		attributes: {
 			'data-srcparams': ''
 		},
 		parameters: {
-			'data-srcparams': ''
+            'causer': '',
+			'subject': '',
+            'permissions': ''
 		},
 		templateBtnMore: _.template( ($('#btn-view-more-tpl').html() || '') ),
 		events: {
@@ -19406,7 +19407,7 @@ app || (app = {});
 		render: function(){
 
 			this.$wrapViewMore.hide();
-			this.collection.getFirstPage( {data: {'srcparams': this.parameters['data-srcparams']}, reset: true} );
+			this.collection.getFirstPage( {data: {'causer': this.parameters['causer'], 'subject': this.parameters['subject'], 'permissions': this.parameters['permissions']}, reset: true} );
 
 			return this;
 		},
@@ -19432,7 +19433,6 @@ app || (app = {});
 		* Load spinner on the request
 		*/
 		loadSpinner: function ( target, xhr, opts ) {
-
 			if( this.collection.state.currentPage >= this.collection.state.lastPage ){
 				this.$elmSpinner = this.$el;
 			}else{
@@ -19469,7 +19469,7 @@ app || (app = {});
 			e.preventDefault();
 
 			if( this.collection.hasNextPage() ){
-				this.collection.getNextPage( {wait:true, data:{'srcparams': this.parameters['data-srcparams']}} );
+				this.collection.getNextPage( {wait:true, data:{'causer': this.parameters['causer'],'subject': this.parameters['subject'], 'permissions': this.parameters['permissions']}} );
 			}
 		}
    });
@@ -24084,7 +24084,7 @@ app || (app = {});
                     window.Misc.showAlertBox(this.configAlert);
 
                     if(resp.redirect){
-                        window.Misc.redirect( app.AppRouter.navigate( Route.route('convocatoria.edit',{convocatoria: this.model.get('codigo_convocatoria')}) ) );
+                        window.Misc.redirect( app.AppRouter.navigate( Route.route('convocatoria.edit',{convocatorium: this.model.get('codigo_convocatoria')}) ) );
                     }
                 }else {
                     window.Misc.showAlertBox(this.configAlert);
@@ -26883,7 +26883,9 @@ app || (app = {});
         templateMultiSelectAdministrator: _.template( ($('#multiselect-administrator-tpl').html() || '') ),
         templateMultiSelectPlatform: _.template( ($('#multiselect-platform-tpl').html() || '') ),
         events: {
-            'submit #form-role': 'addRole'
+            'submit #form-role': 'addRole',
+            'click .activity-view-more': 'viewMore',
+            'click .activity-view-less': 'viewLess'
         },
         parameters: {
             'role': ''
@@ -26910,8 +26912,9 @@ app || (app = {});
             this.$wrapperCourseUsers = this.$('#wrapper-render-users');
 
             // Collection permissions
-            this.modulePermissionsAdministratorList = new app.ModulePermissionsList();
+            this.modulePermissions = new app.ModulePermissionsList();
             this.modulePermissionsPlatformList = new app.ModulePermissionsList();
+            this.modulePermissionsAdministratorList = new app.ModulePermissionsList();
 
             // Events Listener
             this.listenTo( this.model, 'change:id', this.render );
@@ -26934,11 +26937,12 @@ app || (app = {});
                 this.modulePermissionsAdministratorList.fetch( {data: {role: this.model.get('id'), type: window._tp.getTypeModule['administrator']}, reset: true} );
             }
 
-            console.log(this.$('li[role="permissions_platform"]').length);
             if(this.$('li[role="permissions_platform"]').length) {
                 // Collection permissions platform
                 this.modulePermissionsPlatformList.fetch( {data: {role: this.model.get('id'), type: window._tp.getTypeModule['platform']}, reset: true} );
             }
+
+            this.modulePermissions.fetch( {data: {role: this.model.get('id'), assignment: true}} );
         },
 
         /**
@@ -26960,7 +26964,6 @@ app || (app = {});
             var attributesPlatform = {};
             attributesPlatform.role = this.model.get('id');
             attributesPlatform.permissionsPlatform = this.modulePermissionsPlatformList.toJSON();
-            // attributesPlatform.permissionsPlatform = [];
             this.$multipleSelectPlatform.html( this.templateMultiSelectPlatform( attributesPlatform ) );
 
             this.ready();
@@ -27044,6 +27047,44 @@ app || (app = {});
                     return false;
                 }
             }
+        },
+
+        // Load activities log
+        viewMore: function (e) {
+            e.preventDefault();
+
+            $(e.currentTarget).text('Ocultar historial de actividad')
+                .removeClass('activity-view-more')
+                .addClass('activity-view-less');
+
+            this.onShowActivitiesLog();
+        },
+
+        // Remove activities log
+        viewLess: function (e) {
+            e.preventDefault();
+
+            $(e.currentTarget).text('Mostrar historial de actividad')
+                .removeClass('activity-view-less')
+                .addClass('activity-view-more');
+
+            $('#activities-log').html('');
+        },
+
+        // show activities log
+        onShowActivitiesLog: function () {
+
+            // to render view user likes
+            this.viewActivitiesLog = new window.app.ActivitiesLogListView({
+                parameters: {
+                    'subject': this.model.get('id'),
+                    'permissions': this.modulePermissions.pluck('codigo_permiso_rol')
+                }
+            });
+
+
+            this.$('#activities-log').html( this.viewActivitiesLog.render().el );
+            this.$('#activities-log').append( this.viewActivitiesLog.$wrapViewMore )
         }
     });
 })(jQuery, this, this.document);
@@ -28230,11 +28271,12 @@ app || (app = {});
             }
         },
 
+        // show activities log
         onShowActivitiesLog: function () {
             // to render view user likes
             this.viewActivitiesLog = new window.app.ActivitiesLogListView({
-                attributes: {
-                    'data-srcparams': this.parameters['userCode']
+                parameters: {
+                    'causer': this.parameters['userCode']
                 }
             });
 

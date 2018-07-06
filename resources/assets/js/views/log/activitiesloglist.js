@@ -10,14 +10,15 @@ app || (app = {});
 (function ($, window, document, undefined) {
 
 	app.ActivitiesLogListView = Backbone.View.extend({
-
 		tagName: 'ul',
 		className: 'list-activities-log',
 		attributes: {
 			'data-srcparams': ''
 		},
 		parameters: {
-			'data-srcparams': ''
+            'causer': '',
+			'subject': '',
+            'permissions': ''
 		},
 		templateBtnMore: _.template( ($('#btn-view-more-tpl').html() || '') ),
 		events: {
@@ -56,7 +57,7 @@ app || (app = {});
 		render: function(){
 
 			this.$wrapViewMore.hide();
-			this.collection.getFirstPage( {data: {'srcparams': this.parameters['data-srcparams']}, reset: true} );
+			this.collection.getFirstPage( {data: {'causer': this.parameters['causer'], 'subject': this.parameters['subject'], 'permissions': this.parameters['permissions']}, reset: true} );
 
 			return this;
 		},
@@ -82,7 +83,6 @@ app || (app = {});
 		* Load spinner on the request
 		*/
 		loadSpinner: function ( target, xhr, opts ) {
-
 			if( this.collection.state.currentPage >= this.collection.state.lastPage ){
 				this.$elmSpinner = this.$el;
 			}else{
@@ -119,7 +119,7 @@ app || (app = {});
 			e.preventDefault();
 
 			if( this.collection.hasNextPage() ){
-				this.collection.getNextPage( {wait:true, data:{'srcparams': this.parameters['data-srcparams']}} );
+				this.collection.getNextPage( {wait:true, data:{'causer': this.parameters['causer'],'subject': this.parameters['subject'], 'permissions': this.parameters['permissions']}} );
 			}
 		}
    });

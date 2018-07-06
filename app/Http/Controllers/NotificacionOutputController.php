@@ -108,7 +108,7 @@ class NotificacionOutputController extends Controller
 					break;
 				}
 
-				if($request->channel == 'on' || count($request->channel) == 1){
+				if($request->channel == 'on' || !is_array($request->channel)){
 					$wall = Muro::store($data);
 					if( !$wall instanceof Muro ) {
 						throw new \Exception("Error creando post muro");

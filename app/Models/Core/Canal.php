@@ -5,9 +5,12 @@ namespace App\Models\Core;
 use Cache, Validator, DB;
 
 use App\Models\BaseModel;
+use Spatie\Activitylog\Traits\LogsActivity;
 
 class Canal extends BaseModel
 {
+	use LogsActivity;
+
 	/**
 	 * The database table used by the model.
 	 *
@@ -18,6 +21,8 @@ class Canal extends BaseModel
    	protected $primaryKey = 'codigo_canal';
 
    	public $timestamps = false;
+
+	protected static $logAttributes = ['nombre_canal', 'descripcion_canal', 'canal_abierto', 'codigo_categoria_canal'];
 
 	/**
 	 * Type

@@ -33,7 +33,8 @@ class CiudadController extends Controller
 		if($request->ajax()){
 			$data = [];
 			$query = Ciudad::query();
-            $query->select('codigo_ciudad as id', DB::raw("trim(initcap(nombre_ciudad) || ' - ' || COALESCE(initcap(distrito_ciudad), '') || ' - ' || COALESCE(pais.codigo_pais, '')) as text"));
+            $query->select('codigo_ciudad as id',
+				DB::raw("trim(initcap(nombre_ciudad) || ' - ' || COALESCE(initcap(distrito_ciudad), '') || ' - ' || COALESCE(pais.codigo_pais, '')) as text"));
             $query->join('core.pais', 'ciudad.codigo_pais', '=', 'pais.codigo_pais');
             $query->join('core.pais_institucion', function($join) {
                 $join->on('pais.codigo_pais', '=', 'pais_institucion.codigo_pais')

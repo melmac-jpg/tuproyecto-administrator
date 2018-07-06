@@ -2,7 +2,7 @@
 
 namespace App\Models\Seguridad;
 
-use Input, Cache, Validator, DB;
+use Input, Cache, Validator, Auth, DB;
 
 use App\Models\Core\Estado;
 
@@ -18,6 +18,17 @@ class Rol extends EntrustRole
 	public static $admin = 2;
 
     protected static $logAttributes = ['title', 'description'];
+
+	public function getDescriptionForEvent(string $eventName): string
+    {
+		if($eventName == 'created'){
+			return "Se ha creado el rol :properties.attributes.title";
+		}
+
+		if($eventName == 'updated'){
+			return "Se ha editado el rol :properties.old.title con descripción :properties.old.description a :properties.attributes.title con descripción :properties.attributes.description";
+		}
+    }
 
 	/**
 	* Valid create content.

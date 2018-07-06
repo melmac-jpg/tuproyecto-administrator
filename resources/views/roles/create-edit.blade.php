@@ -49,6 +49,17 @@
 						</div>
 					</div>
 					{!! Form::close() !!}
+
+					<div class="content-btn-view-more">
+						<a href='' class='activity-view-more'>Mostrar historial de actividad</a>
+					</div>
+
+					<!-- start activities log -->
+					<div id="activities-log">
+						@include('public.noresults', ['message' => 'No hay resultados.'])
+						{{-- Render template id="activities-log-tpl" --}}
+					</div>
+					<!-- end activities log -->
 				</div>
 				<div class="" role="tabpanel" data-example-id="togglable-tabs">
 					@if(isset($role))

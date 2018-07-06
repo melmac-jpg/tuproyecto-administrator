@@ -220,7 +220,7 @@ app || (app = {});
                     window.Misc.showAlertBox(this.configAlert);
 
                     if(resp.redirect){
-                        window.Misc.redirect( app.AppRouter.navigate( Route.route('convocatoria.edit',{convocatoria: this.model.get('codigo_convocatoria')}) ) );
+                        window.Misc.redirect( app.AppRouter.navigate( Route.route('convocatoria.edit',{convocatorium: this.model.get('codigo_convocatoria')}) ) );
                     }
                 }else {
                     window.Misc.showAlertBox(this.configAlert);

@@ -110,12 +110,12 @@ class FileController extends Controller
 				$output_file_path = sprintf('%s/temp/%s', public_path(), rand().'.jpg');
 				$file_name = rand().'.jpg';
 
-				if(Input::has('file_name'))
+				if($request->has('file_name') && !empty($request->file_name))
 				{
-					switch (Input::get('crop_type')) {
+					switch ($request->crop_type) {
 						case 'name':
 							// Local file
-							$input_file_path = sprintf('%s/temp/%s', public_path(), Input::get('file_name'));
+							$input_file_path = sprintf('%s/temp/%s', public_path(), $request->file_name);
 							if(!File::exists($input_file_path)) {
 								throw new \Exception('file crop is undefined');
 							}
@@ -125,8 +125,8 @@ class FileController extends Controller
 
 						case 'url':
 							// Remote Input
-							$input_file_path = sprintf('%s/temp/%s', public_path(), rand().'.'.Input::get('file_type'));
-							copy(Input::get('file_name'), $input_file_path);
+							$input_file_path = sprintf('%s/temp/%s', public_path(), rand().'.'.$request->file_type);
+							copy($request->file_name, $input_file_path);
 
 							// open file a image resource
 							$img = Image::make($input_file_path);
@@ -136,7 +136,8 @@ class FileController extends Controller
 							throw new \Exception('crop type is undefined');
 					}
 				}else{
-					throw new \Exception('file crop is undefined');
+					return response()->json(['success' => false, 'errors' => 'Debe insertar una nueva imagen']);
+					// throw new \Exception('file crop is undefined');
 				}
 
 				// crop image

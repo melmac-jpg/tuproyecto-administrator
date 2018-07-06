@@ -12926,6 +12926,15 @@ blockquote.pull-right {
 .no-margin {
   margin-right: 0; }
 
+.content-btn-view-more {
+  margin-top: 50px;
+  text-decoration: underline; }
+
+#activities-log {
+  margin-top: 25px; }
+  #activities-log .btn-activity-view-more {
+    margin-top: 25px; }
+
 .wall-post-box, .comment-post-box {
   position: relative;
   background-color: #FFFFFF;

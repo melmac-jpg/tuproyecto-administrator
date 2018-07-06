@@ -14,7 +14,9 @@ app || (app = {});
         templateMultiSelectAdministrator: _.template( ($('#multiselect-administrator-tpl').html() || '') ),
         templateMultiSelectPlatform: _.template( ($('#multiselect-platform-tpl').html() || '') ),
         events: {
-            'submit #form-role': 'addRole'
+            'submit #form-role': 'addRole',
+            'click .activity-view-more': 'viewMore',
+            'click .activity-view-less': 'viewLess'
         },
         parameters: {
             'role': ''
@@ -41,8 +43,9 @@ app || (app = {});
             this.$wrapperCourseUsers = this.$('#wrapper-render-users');
 
             // Collection permissions
-            this.modulePermissionsAdministratorList = new app.ModulePermissionsList();
+            this.modulePermissions = new app.ModulePermissionsList();
             this.modulePermissionsPlatformList = new app.ModulePermissionsList();
+            this.modulePermissionsAdministratorList = new app.ModulePermissionsList();
 
             // Events Listener
             this.listenTo( this.model, 'change:id', this.render );
@@ -65,11 +68,12 @@ app || (app = {});
                 this.modulePermissionsAdministratorList.fetch( {data: {role: this.model.get('id'), type: window._tp.getTypeModule['administrator']}, reset: true} );
             }
 
-            console.log(this.$('li[role="permissions_platform"]').length);
             if(this.$('li[role="permissions_platform"]').length) {
                 // Collection permissions platform
                 this.modulePermissionsPlatformList.fetch( {data: {role: this.model.get('id'), type: window._tp.getTypeModule['platform']}, reset: true} );
             }
+
+            this.modulePermissions.fetch( {data: {role: this.model.get('id'), assignment: true}} );
         },
 
         /**
@@ -91,7 +95,6 @@ app || (app = {});
             var attributesPlatform = {};
             attributesPlatform.role = this.model.get('id');
             attributesPlatform.permissionsPlatform = this.modulePermissionsPlatformList.toJSON();
-            // attributesPlatform.permissionsPlatform = [];
             this.$multipleSelectPlatform.html( this.templateMultiSelectPlatform( attributesPlatform ) );
 
             this.ready();
@@ -175,6 +178,44 @@ app || (app = {});
                     return false;
                 }
             }
+        },
+
+        // Load activities log
+        viewMore: function (e) {
+            e.preventDefault();
+
+            $(e.currentTarget).text('Ocultar historial de actividad')
+                .removeClass('activity-view-more')
+                .addClass('activity-view-less');
+
+            this.onShowActivitiesLog();
+        },
+
+        // Remove activities log
+        viewLess: function (e) {
+            e.preventDefault();
+
+            $(e.currentTarget).text('Mostrar historial de actividad')
+                .removeClass('activity-view-less')
+                .addClass('activity-view-more');
+
+            $('#activities-log').html('');
+        },
+
+        // show activities log
+        onShowActivitiesLog: function () {
+
+            // to render view user likes
+            this.viewActivitiesLog = new window.app.ActivitiesLogListView({
+                parameters: {
+                    'subject': this.model.get('id'),
+                    'permissions': this.modulePermissions.pluck('codigo_permiso_rol')
+                }
+            });
+
+
+            this.$('#activities-log').html( this.viewActivitiesLog.render().el );
+            this.$('#activities-log').append( this.viewActivitiesLog.$wrapViewMore )
         }
     });
 })(jQuery, this, this.document);

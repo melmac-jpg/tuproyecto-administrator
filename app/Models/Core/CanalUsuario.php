@@ -4,12 +4,14 @@ namespace App\Models\Core;
 
 use DB;
 
-use App\Models\Seguridad\Usuario, App\Models\Core\Estado;
-
 use Illuminate\Database\Eloquent\Model;
+
+use App\Models\Seguridad\Usuario, App\Models\Core\Estado;
+use Spatie\Activitylog\Traits\LogsActivity;
 
 class CanalUsuario extends Model
 {
+	use LogsActivity;
 	/**
 	 * The database table used by the model.
 	 *
@@ -20,6 +22,8 @@ class CanalUsuario extends Model
    	protected $primaryKey = 'codigo_canal_usuario';
 
    	public $timestamps = false;
+
+	protected static $logAttributes = ['codigo_canal', 'codigo_usuario', 'codigo_estado', 'codigo_usuario_institucion'];
 
 	public static function getUsersChannel(array $filters = [])
 	{

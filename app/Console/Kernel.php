@@ -21,7 +21,7 @@ class Kernel extends ConsoleKernel
 
         // Notifications
         Commands\Notifications\MentorAlerts::class,
-        
+
         // Innpulsa
         Commands\Innpulsa\ReportNotAbsolute::class,
         Commands\Innpulsa\ReportReto3::class,
@@ -44,7 +44,7 @@ class Kernel extends ConsoleKernel
         $schedule->command('innpulsa:notabsolute')->dailyAt('08:00')
             ->appendOutputTo($filePath)
             ->emailOutputTo(['desarrollo@tuproyecto.com', 'diego.gomez@tuproyecto.com']);
-        
+
         // Redcoomeva
         $filePath = storage_path('cron/scheduled_tasks_redcoomeva.txt');
         $schedule->command('redcoomeva:syncmembership')->dailyAt('01:00')
