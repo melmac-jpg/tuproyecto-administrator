@@ -31,7 +31,10 @@ class CategoriaProyectoController extends Controller
     public function index(Request $request)
     {
 		if($request->ajax()){
-			return Datatables::of( CategoriaProyecto::getIndustries() )->make(true);
+			if($request->has('data') && !empty($request->data)){
+				return response()->json( CategoriaProyecto::industries( $request->all() ) );
+			}
+			return Datatables::of( CategoriaProyecto::getIndustries( $request->all() ) )->make(true);
 		}
 
 		$states = Estado::getStates([], [Estado::getState('active'), Estado::getState('inactive')], $filter = null);

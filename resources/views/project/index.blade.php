@@ -14,19 +14,45 @@
 					<div class="well">
 						{!! Form::open(array('route' => null, 'id' => 'form-projects-filter', 'class' =>'')) !!}
 						<div class="row">
-							<div class="col-md-4 col-md-offset-4 col-sm-12 col-xs-12 form-group">
+							<div class="col-md-4 col-sm-12 col-xs-12 form-group">
 								<label>Nombre</label>
 								<input type="text" name="nombre_proyecto" id="nombre_proyecto" class="form-control">
 							</div>
-							{{--<div class="col-md-3 col-sm-12 col-xs-12 form-group">
-								<label>Estado</label>
-								<select type="text" name="codigo_estado" id="codigo_estado" class="form-control">
-									<option value="">Seleccione...</option>
-									@foreach ($states as $state)
-										<option value="{{ $state->codigo_estado }}">{{ $state->nombre_estado }}</option>
-									@endforeach
+
+							<div class="col-md-4 col-sm-12 col-xs-12 form-group">
+								<label>Etapa</label>
+								<select name="codigo_etapa_proyecto" id="codigo_etapa_proyecto" class="form-control choice-select-autocomplete" data-ajax--url="{{ route('entidad.etapa.index') }}" data-param="true" data-placeholder="Seleccione..."  placeholder="Seleccione..." style="width: 100%">
 								</select>
-							</div>--}}
+							</div>
+
+							<div class="col-md-4 col-sm-12 col-xs-12 form-group">
+								<label>Categoría</label>
+								<select name="codigo_categoria_proyecto" id="codigo_categoria_proyecto" class="form-control choice-select-autocomplete" data-ajax--url="{{ route('entidad.industria.index') }}" data-param="true" data-placeholder="Seleccione..."  placeholder="Seleccione..." style="width: 100%">
+								</select>
+							</div>
+						</div>
+						<div class="row">
+							<div class="col-md-6 col-sm-4 col-xs-12">
+								<div class="x_panel">
+									<div class="row">
+										<div class="col-md-6 col-sm-4 col-xs-12 form-group has-feedback">
+											<div class="control-group">
+												<div class="controls">
+													<label>Correo electrónico emprendedor</label>
+													<div class="input-prepend input-group">
+														<span class="add-on input-group-addon tp_input-group-addon" data-title="Buscador de usuarios" data-field="correo_electronico_emprendedor_filter_data"><i class="fa fa-search"></i></span>
+														<input type="email" name="correo_electronico" id="correo_electronico_emprendedor_filter_data" class="form-control correo_electronico_user" data-name="nombre_emprendedor_filter_data"/>
+													</div>
+												</div>
+											</div>
+										</div>
+										<div class="col-md-6 col-sm-7 col-xs-10">
+											<label>Nombre emprendedor</label>
+											<input type="text" name="nombre_emprendedor" id="nombre_emprendedor_filter_data" class="form-control" readonly>
+										</div>
+									</div>
+								</div>
+							</div>
 						</div>
 						<div class="text-center">
 							<button type="button" class="btn btn-primary btn-search"> Buscar</button>

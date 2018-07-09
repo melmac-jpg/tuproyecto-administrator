@@ -31,6 +31,9 @@ class EtapaProyectoController extends Controller
     public function index(Request $request)
     {
         if($request->ajax()){
+			if($request->has('data') && !empty($request->data)){
+				return response()->json( EtapaProyecto::stages( $request->all() ) );
+			}
 			return Datatables::of( EtapaProyecto::getStages( $request->all() ) )->make(true);
 		}
 

@@ -4,7 +4,7 @@ namespace App\Models\Seguridad;
 
 use Input, Cache, Validator, Auth, DB;
 
-use App\Models\Core\Estado;
+use App\Models\Core\Estado, App\Models\BaseModel;
 
 use Zizaco\Entrust\EntrustRole;
 use Spatie\Activitylog\Traits\LogsActivity;
