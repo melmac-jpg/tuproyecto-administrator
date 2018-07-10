@@ -4,10 +4,11 @@ namespace App\Models\Seguridad;
 
 use Input, Cache, Validator, Auth, DB;
 
-use App\Models\Core\Estado, App\Models\BaseModel;
-
 use Zizaco\Entrust\EntrustRole;
-use Spatie\Activitylog\Traits\LogsActivity;
+
+use App\Traits\LogsActivity;
+
+use App\Models\Core\Estado, App\Models\BaseModel;
 
 class Rol extends EntrustRole
 {

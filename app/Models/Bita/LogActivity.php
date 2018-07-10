@@ -5,6 +5,7 @@ namespace App\Models\Bita;
 use DB;
 
 use App\Models\Seguridad\Usuario;
+
 use Spatie\Activitylog\Models\Activity;
 
 class LogActivity extends Activity
@@ -19,6 +20,7 @@ class LogActivity extends Activity
 			DB::raw("initcap( (usuario.nombre_usuario || ' ' || persona.primer_apellido_persona || ' ' || persona.segundo_apellido_persona) ) as nombre_usuario"));
 		$query->join('seguridad.usuario', 'activity_log.causer_id', '=', 'usuario.codigo_usuario');
 		$query->join('core.persona','usuario.codigo_usuario','=','persona.codigo_usuario');
+		$query->where('activity_log.codigo_institucion', '=', session('institution')->codigo_institucion);
 
 		if(isset($filters['causer']) && !empty($filters['causer'])){
 			$query->where('causer_id', '=', $filters['causer']);

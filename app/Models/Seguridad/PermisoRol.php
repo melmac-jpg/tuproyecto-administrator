@@ -4,7 +4,7 @@ namespace App\Models\Seguridad;
 
 use Illuminate\Database\Eloquent\Model;
 
-use Spatie\Activitylog\Traits\LogsActivity;
+use App\Traits\LogsActivity;
 
 class PermisoRol extends Model
 {
