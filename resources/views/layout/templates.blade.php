@@ -288,14 +288,16 @@
 
 {{-- Template for activities log --}}
 <script type="text/template" id="activities-log-tpl">
-	<p><%- causer_id %> ha <%- description %></p>
+	<div class="block_content">
+		<%- description %> por <a href="<%- window.Misc.urlFull( Route.route('usuario.show', {usuario: codigo_usuario})) %>"><%- nombre_usuario %></a>, <cite><%- moment(created_at).fromNow() %></cite>
+	</div>
 </script>
 
 {{-- Button view more template --}}
 <script type="text/template" id="btn-view-more-tpl">
-	<div class="row">
+	<div class="row btn-activity-view-more">
 		<div class="col-xs-12 columns">
-			<a href="#" class="button">Mostrar más</a>
+			<a href="" class="btn-view-more">Mostrar más</a>
 		</div>
 	</div>
 </script>

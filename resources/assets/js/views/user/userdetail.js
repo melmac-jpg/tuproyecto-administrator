@@ -57,11 +57,12 @@ app || (app = {});
             }
         },
 
+        // show activities log
         onShowActivitiesLog: function () {
             // to render view user likes
             this.viewActivitiesLog = new window.app.ActivitiesLogListView({
-                attributes: {
-                    'data-srcparams': this.parameters['userCode']
+                parameters: {
+                    'causer': this.parameters['userCode']
                 }
             });
 

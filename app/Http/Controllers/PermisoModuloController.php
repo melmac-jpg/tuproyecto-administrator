@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 
-use DB, Log;
+use Auth, DB, Log;
 
 use App\Models\Seguridad\PermisoModulo, App\Models\Seguridad\Rol, App\Models\Seguridad\Permiso, App\Models\Seguridad\PermisoRol;
 
@@ -21,7 +21,10 @@ class PermisoModuloController extends Controller
     public function index(Request $request)
     {
         if($request->ajax()){
-			return PermisoModulo::getPermissionsByRole($request->role, $request->type);
+			if($request->has('assignment') && !empty($request->assignment)){
+				return PermisoModulo::getPermissionsAssignment($request->all());
+			}
+			return PermisoModulo::getPermissionsByRole($request->all());
 		}
         abort(404);
     }
@@ -58,10 +61,19 @@ class PermisoModuloController extends Controller
 						foreach($value['option_id'] as $permission){
 							list($permission_id, $module_id) = explode("_", $permission);
 							$role->attachPermission($permission_id, ['codigo_modulo' => $module_id]);
-						
-                            // $activity = LogActivity::all()->last();
-                            // dd($activity);
-                            // activity()->log('Look mum, I logged something');
+
+							$permisoRol = PermisoRol::where('role_id', $role->id)->where('permission_id', $permission_id)->where('codigo_modulo', $module_id)->first();
+
+							activity()
+							    ->causedBy(Auth::user())
+							    ->performedOn($permisoRol)
+							    ->withProperties(['attributes' => [
+								   		'title' => $role->title,
+										'display_name' => $permisoRol->permiso->display_name,
+										'nombre_modulo' => $permisoRol->modulo->nombre_modulo
+							   		]
+						   		])
+							    ->log('Se ha asignado el permiso :properties.attributes.display_name del módulo :properties.attributes.nombre_modulo al rol :properties.attributes.title');
                         }
 					}
 		        }

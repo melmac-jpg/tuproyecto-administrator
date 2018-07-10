@@ -44,21 +44,37 @@ class CategoriaProyecto extends Model
 		return $query->first();
 	}
 
-	public static function getIndustries()
+	public static function industries(array $filters = [])
+	{
+		$query = CategoriaProyecto::query();
+		$query->select('codigo_categoria_proyecto as id', 'nombre_categoria_proyecto as text');
+		$query->where('codigo_institucion', '=', session('institution')->codigo_institucion);
+
+		if(isset($filters['q']) && !empty($filters['q'])){
+			$query->whereRaw("nombre_categoria_proyecto ilike '%".$filters['q']."%'");
+		}
+
+		$query->where('codigo_estado', '=', Estado::getState('active'));
+
+		$query->orderBy('text', 'asc');
+		return $query->get();
+	}
+
+	public static function getIndustries(array $filters = [])
 	{
 		$query = CategoriaProyecto::query();
 		$query->select('codigo_categoria_proyecto', 'nombre_categoria_proyecto', 'descripcion_categoria_proyecto', 'codigo_estado', 'codigo_institucion');
 		$query->where('codigo_institucion', '=', session('institution')->codigo_institucion);
 
-		if(Input::has('nombre_categoria_proyecto')){
-			$query->whereRaw("nombre_categoria_proyecto ilike '%".Input::get('nombre_categoria_proyecto')."%'");
+		if(isset($filters['nombre_categoria_proyecto']) && !empty($filters['nombre_categoria_proyecto'])){
+			$query->whereRaw("nombre_categoria_proyecto ilike '%".$filters['nombre_categoria_proyecto']."%'");
 		}
 
-		if(Input::get('codigo_estado')){
-			$query->where('codigo_estado', '=', Input::get('codigo_estado'));
+		if(isset($filters['codigo_estado']) && !empty($filters['codigo_estado'])){
+			$query->where('codigo_estado', '=', $filters['codigo_estado']);
 		}
 
-		$query->orderby('nombre_categoria_proyecto', 'asc');
+		$query->orderBy('nombre_categoria_proyecto', 'asc');
 		return $query->get();
 	}
 }

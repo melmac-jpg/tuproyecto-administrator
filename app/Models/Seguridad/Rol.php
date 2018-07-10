@@ -2,12 +2,13 @@
 
 namespace App\Models\Seguridad;
 
-use Input, Cache, Validator, DB;
-
-use App\Models\Core\Estado;
+use Input, Cache, Validator, Auth, DB;
 
 use Zizaco\Entrust\EntrustRole;
-use Spatie\Activitylog\Traits\LogsActivity;
+
+use App\Traits\LogsActivity;
+
+use App\Models\Core\Estado, App\Models\BaseModel;
 
 class Rol extends EntrustRole
 {
@@ -18,6 +19,17 @@ class Rol extends EntrustRole
 	public static $admin = 2;
 
     protected static $logAttributes = ['title', 'description'];
+
+	public function getDescriptionForEvent(string $eventName): string
+    {
+		if($eventName == 'created'){
+			return "Se ha creado el rol :properties.attributes.title";
+		}
+
+		if($eventName == 'updated'){
+			return "Se ha editado el rol :properties.old.title con descripción :properties.old.description a :properties.attributes.title con descripción :properties.attributes.description";
+		}
+    }
 
 	/**
 	* Valid create content.

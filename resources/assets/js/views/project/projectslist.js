@@ -46,9 +46,13 @@ app || (app = {});
 
             // Initialize attributes
             this.$searchState   = this.$('#codigo_estado');
-            this.$formFilters   = this.$('#form-projects-filter');
             this.$searchNombre  = this.$('#nombre_proyecto');
+            this.$formFilters   = this.$('#form-projects-filter');
+            this.$searchStageProyect  = this.$('#codigo_etapa_proyecto');
+            this.$searchCategoryProyect  = this.$('#codigo_categoria_proyecto');
+            this.$searchCategoryProyect  = this.$('#codigo_categoria_proyecto');
             this.$projectsListSearchTable = this.$('#projects-list-search-table');
+            this.$searchEntrepreneur  = this.$('#correo_electronico_emprendedor_filter_data');
 
             // overwrite model id attribute
             this.referenceViews();
@@ -69,12 +73,14 @@ app || (app = {});
                 ajax: {
                     url: window.Misc.urlFull( Route.route('entidad.index') ),
                     data: function( data ) {
-                        data.text   = _this.$searchNombre.val();
-                        data.codigo_estado  = _this.$searchState.val();
+                        data.nombre_usuario   = _this.$searchNombre.val();
+                        data.codigo_etapa_proyecto  = _this.$searchStageProyect.val();
+                        data.codigo_categoria_proyecto  = _this.$searchCategoryProyect.val();
+                        data.correo_electronico_emprendedor = _this.$searchEntrepreneur.val();
                     },
                 },
                 columns: [
-                    { data: 'text', name: 'text' }
+                    { data: 'nombre_usuario', name: 'nombre_usuario' }
                 ],
                 order: [
                     [ 0, 'asc' ]
@@ -101,7 +107,9 @@ app || (app = {});
             e.preventDefault();
 
             this.$searchNombre.val('');
-            this.$searchState.val('');
+            this.$searchEntrepreneur.val('');
+            this.$searchStageProyect.val('');
+            this.$searchCategoryProyect.val('');
 
             this.projectsListSearchTable.ajax.reload();
         },
@@ -116,7 +124,7 @@ app || (app = {});
                 action = $(e.currentTarget).attr('data-action'),
                 project_name = $(e.currentTarget).attr('data-name'),
                 data = {
-                    'id': $(e.currentTarget).data('id'),
+                    'codigo_usuario': $(e.currentTarget).data('codigo_usuario'),
                     'change_state': true
                 };
 

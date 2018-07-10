@@ -100,7 +100,7 @@ class ConvocatoriaController extends Controller
 					$institutionProgram->codigo_convocatoria = $program->codigo_convocatoria;
 					$institutionProgram->codigo_institucion = session('institution')->codigo_institucion;
 					$institutionProgram->codigo_estado = Estado::getState('active');
-					$institutionProgram->codigo_cat_proceso_insti = $request->has('codigo_cat_proceso_insti') ? $request->codigo_cat_proceso_insti : null;
+					$institutionProgram->codigo_cat_proceso_insti = $request->has('codigo_cat_proceso_insti') && !empty($request->codigo_cat_proceso_insti) ? $request->codigo_cat_proceso_insti : null;
 					$institutionProgram->save();
 
 					EncuestaInstitucion::where('codigo_institucion', session('institution')->codigo_institucion)
