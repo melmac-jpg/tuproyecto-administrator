@@ -84,7 +84,7 @@
 								</div>
 								<!-- end user roles administrator -->
 							</div>
-							<div role="tabpanel" class="tab-pane fade @if(in_array($role->tipo_rol, [App\Models\Seguridad\Rol::getTypeRole('platform')])) active in @endif"" id="tab_permissions_platform" aria-labelledby="permissions-platform-tab">
+							<div role="tabpanel" class="tab-pane fade @if(in_array($role->tipo_rol, [App\Models\Seguridad\Rol::getTypeRole('platform')])) active in @endif" id="tab_permissions_platform" aria-labelledby="permissions-platform-tab">
 								<!-- start user roles platform -->
 								<div id="multiple-select-platform">
 
@@ -139,7 +139,7 @@
 	</div>
 
 	<script type="text/template" id="user-role-list-tpl">
-		<a href="<%= window.Misc.urlFull( Route.route('usuario.show', {usuario: codigo_usuario }) ) %>" class="hover-list">
+		<a href="<%- window.Misc.urlFull( Route.route('usuario.show', {usuario: codigo_usuario }) ) %>" class="hover-list">
 		  	<span class="image">
 				<img src="<%= imagen_usuario %>" onerror="imageDefault(this, '{{ config('tuproyecto.avatar_image') }}')" alt="img" />
 		  	</span>

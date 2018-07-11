@@ -58,7 +58,7 @@ app || (app = {});
 
 			this.$wrapViewMore.hide();
 			this.collection.getFirstPage( {data: {
-				'causer': this.parameters['causer'], 
+				'causer': this.parameters['causer'],
 				'subject': this.parameters['subject']
 			}, reset: true });
 
@@ -122,9 +122,11 @@ app || (app = {});
 			e.preventDefault();
 
 			if( this.collection.hasNextPage() ){
-				this.collection.getNextPage( {wait:true, data: {
-					'causer': this.parameters['causer'],
-					'subject': this.parameters['subject'] }
+				this.collection.getNextPage( {
+                    data: {
+    					'causer': this.parameters['causer'],
+    					'subject': this.parameters['subject']
+                    }, wait:true
 				});
 			}
 		}

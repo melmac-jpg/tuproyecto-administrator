@@ -1,6 +1,6 @@
 /**
 * Class ArticleList extend of Backbone Collection
-* @author TuProyecto || Desarrollador : @danielo
+* @author TuProyecto || Desarrollador : @dortegon
 * @link http://TuProyecto.com
 */
 

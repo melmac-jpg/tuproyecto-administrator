@@ -15,7 +15,7 @@ class LogActivity extends Activity
 	public static function getActivitiesList(array $filters = [])
 	{
 		$query = LogActivity::query();
-		$query->select('activity_log.*',
+		$query->select('activity_log.*', 'usuario.codigo_usuario',
 			DB::raw("initcap( (usuario.nombre_usuario || ' ' || persona.primer_apellido_persona || ' ' || persona.segundo_apellido_persona) ) as nombre_usuario"));
 		$query->join('seguridad.usuario', 'activity_log.causer_id', '=', 'usuario.codigo_usuario');
 		$query->join('core.persona','usuario.codigo_usuario','=','persona.codigo_usuario');
@@ -30,8 +30,8 @@ class LogActivity extends Activity
 		}
 
 		$total_entries = $query->count();
-	
-		$query->orderBy('created_at', 'desc');	
+
+		$query->orderBy('created_at', 'desc');
 		$data = $query->skip($filters['offset'])->take($filters['limit'])->get();
 
 		foreach ($data as $item) {

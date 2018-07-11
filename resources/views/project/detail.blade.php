@@ -4,7 +4,7 @@
 @section('marketplace.content')
 	<div class="col-xs-12">
 		<div class="x_panel">
-			<div class="x_content">
+			<div class="x_content tp_x_content">
 				<div class="" role="tabpanel" data-example-id="togglable-tabs">
 					<div class="x_title title">
 						<ul class="nav navbar-right panel_toolbox">
@@ -51,7 +51,28 @@
 							</div>
 						</div>
 						<div role="tabpanel" class="tab-pane fade" id="tab_mentors" aria-labelledby="profile-tab">
-							<button type="button" class="btn btn-success btn-add"> Agregar</button>
+							<div class="x_content">
+								<div id="user-filter-content" class="well">
+									{!! Form::open(array('route' => null,'id' => 'user-filter', 'class' =>'form-horizontal')) !!}
+										<div class="row">
+											<div class="col-md-4 col-md-offset-2 col-xs-12">
+												<label>Correo electrónico</label>
+												<input type="text" name="correo_electronico" id="user_correo_electronico" class="form-control">
+											</div>
+											<div class="col-md-4 col-xs-12">
+												<label>Nombre</label>
+												<input type="text" name="nombre_usuario" id="user_nombre_usuario" class="form-control">
+											</div>
+										</div>
+										<br>
+										<div class="text-center">
+											<button type="button" class="btn btn-primary btn-search"> Buscar</button>
+											<button type="button" class="btn btn-default clean-filters"> Limpiar</button>
+											<button type="button" class="btn btn-success btn-add"> Agregar</button>
+										</div>
+									{!! Form::close() !!}
+								</div>
+							</div>
 							<div class="row">
 								<div class="col-lg-8 col-lg-offset-2 col-md-12 col-sm-12 col-xs-12">
 									<div id="search-users-toggle">
