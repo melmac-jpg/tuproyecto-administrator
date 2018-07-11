@@ -14,9 +14,7 @@ app || (app = {});
         templateMultiSelectAdministrator: _.template( ($('#multiselect-administrator-tpl').html() || '') ),
         templateMultiSelectPlatform: _.template( ($('#multiselect-platform-tpl').html() || '') ),
         events: {
-            'submit #form-role': 'addRole',
-            'click .activity-view-more': 'viewMore',
-            'click .activity-view-less': 'viewLess'
+            'submit #form-role': 'addRole'
         },
         parameters: {
             'role': ''
@@ -111,6 +109,11 @@ app || (app = {});
     			parameters: _.extend(this.parameters, {
     				template: 'templateUserRole'
     			})
+            }),
+            viewActivityLog = new app.ActivityLogView({
+                parameters: {
+                    'subject': this.model.get('id')
+                }
             });
         },
 
@@ -178,44 +181,6 @@ app || (app = {});
                     return false;
                 }
             }
-        },
-
-        // Load activities log
-        viewMore: function (e) {
-            e.preventDefault();
-
-            $(e.currentTarget).text('Ocultar historial de actividad')
-                .removeClass('activity-view-more')
-                .addClass('activity-view-less');
-
-            this.onShowActivitiesLog();
-        },
-
-        // Remove activities log
-        viewLess: function (e) {
-            e.preventDefault();
-
-            $(e.currentTarget).text('Mostrar historial de actividad')
-                .removeClass('activity-view-less')
-                .addClass('activity-view-more');
-
-            $('#activities-log').html('');
-        },
-
-        // show activities log
-        onShowActivitiesLog: function () {
-
-            // to render view user likes
-            this.viewActivitiesLog = new window.app.ActivitiesLogListView({
-                parameters: {
-                    'subject': this.model.get('id'),
-                    'permissions': this.modulePermissions.pluck('codigo_permiso_rol')
-                }
-            });
-
-
-            this.$('#activities-log').html( this.viewActivitiesLog.render().el );
-            this.$('#activities-log').append( this.viewActivitiesLog.$wrapViewMore )
         }
     });
 })(jQuery, this, this.document);

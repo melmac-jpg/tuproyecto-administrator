@@ -1,6 +1,6 @@
 /**
-* Class ActivityLogView extend of Backbone View
-* @author TuProyecto || Desarrollador : @krobing
+* Class ActivityLogItemView extend of Backbone View
+* @author TuProyecto || Desarrollador : @dortegon
 * @link http://TuProyecto.com
 */
 
@@ -9,7 +9,7 @@ app || (app = {});
 
 (function ($, window, document, undefined) {
 
-    app.ActivityLogView = Backbone.View.extend({
+    app.ActivityLogItemView = Backbone.View.extend({
 
         tagName: 'li',
         template: _.template( ($('#activities-log-tpl').html() || '') ),

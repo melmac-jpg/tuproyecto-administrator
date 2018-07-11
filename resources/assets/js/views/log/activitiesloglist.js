@@ -12,6 +12,9 @@ app || (app = {});
 	app.ActivitiesLogListView = Backbone.View.extend({
 		tagName: 'ul',
 		className: 'list-activities-log',
+        events: {
+            //
+        },
 		attributes: {
 			'data-srcparams': ''
 		},
@@ -21,8 +24,6 @@ app || (app = {});
             'permissions': ''
 		},
 		templateBtnMore: _.template( ($('#btn-view-more-tpl').html() || '') ),
-		events: {
-		},
 
 		/**
 		* Constructor Method
@@ -67,7 +68,7 @@ app || (app = {});
 		* @param Object activityLogModel Model instance
 		*/
 		addOne: function (activityLogModel) {
-			var view = new app.ActivityLogView( {model: activityLogModel} );
+			var view = new app.ActivityLogItemView( {model: activityLogModel} );
 			this.$el.append( view.render().el );
 		},
 
