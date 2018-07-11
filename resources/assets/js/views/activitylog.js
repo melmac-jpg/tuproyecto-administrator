@@ -50,6 +50,7 @@ app || (app = {});
         // Load activities log
         viewMore: function (e) {
             e.preventDefault();
+            e.stopPropagation();
 
             $(e.currentTarget).text('Ocultar historial de actividad')
                 .removeClass('activity-view-more')
@@ -71,6 +72,7 @@ app || (app = {});
 
         // Show activities log
         onShowActivitiesLog: function () {
+
             // to render view activities log
             this.viewActivitiesLog = new app.ActivitiesLogListView({
                 parameters: {

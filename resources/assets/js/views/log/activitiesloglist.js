@@ -20,8 +20,7 @@ app || (app = {});
 		},
 		parameters: {
             'causer': '',
-			'subject': '',
-            'permissions': ''
+			'subject': ''
 		},
 		templateBtnMore: _.template( ($('#btn-view-more-tpl').html() || '') ),
 
@@ -58,7 +57,10 @@ app || (app = {});
 		render: function(){
 
 			this.$wrapViewMore.hide();
-			this.collection.getFirstPage( {data: {'causer': this.parameters['causer'], 'subject': this.parameters['subject'], 'permissions': this.parameters['permissions']}, reset: true} );
+			this.collection.getFirstPage( {data: {
+				'causer': this.parameters['causer'],
+				'subject': this.parameters['subject']
+			}, reset: true });
 
 			return this;
 		},
@@ -120,7 +122,12 @@ app || (app = {});
 			e.preventDefault();
 
 			if( this.collection.hasNextPage() ){
-				this.collection.getNextPage( {wait:true, data:{'causer': this.parameters['causer'],'subject': this.parameters['subject'], 'permissions': this.parameters['permissions']}} );
+				this.collection.getNextPage( {
+                    data: {
+    					'causer': this.parameters['causer'],
+    					'subject': this.parameters['subject']
+                    }, wait:true
+				});
 			}
 		}
    });

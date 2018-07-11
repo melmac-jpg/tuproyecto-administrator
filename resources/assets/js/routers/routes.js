@@ -711,7 +711,7 @@ app || (app = {});
         */
         getRoleEdit: function(role){
             this.roleModel = new app.RoleModel();
-            this.roleModel.set( {'id': role}, {'silent':true} );
+            this.roleModel.set( {'id': role} );
 
             // Render list role
             this.roleCreateEditView = new app.RoleCreateEditView({

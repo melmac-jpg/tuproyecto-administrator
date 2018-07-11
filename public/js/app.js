@@ -6434,6 +6434,7 @@ app || (app = {});
         // Load activities log
         viewMore: function (e) {
             e.preventDefault();
+            e.stopPropagation();
 
             $(e.currentTarget).text('Ocultar historial de actividad')
                 .removeClass('activity-view-more')
@@ -6455,6 +6456,7 @@ app || (app = {});
 
         // Show activities log
         onShowActivitiesLog: function () {
+
             // to render view activities log
             this.viewActivitiesLog = new app.ActivitiesLogListView({
                 parameters: {
@@ -19552,8 +19554,7 @@ app || (app = {});
 		},
 		parameters: {
             'causer': '',
-			'subject': '',
-            'permissions': ''
+			'subject': ''
 		},
 		templateBtnMore: _.template( ($('#btn-view-more-tpl').html() || '') ),
 
@@ -19590,7 +19591,10 @@ app || (app = {});
 		render: function(){
 
 			this.$wrapViewMore.hide();
-			this.collection.getFirstPage( {data: {'causer': this.parameters['causer'], 'subject': this.parameters['subject'], 'permissions': this.parameters['permissions']}, reset: true} );
+			this.collection.getFirstPage( {data: {
+				'causer': this.parameters['causer'],
+				'subject': this.parameters['subject']
+			}, reset: true });
 
 			return this;
 		},
@@ -19652,7 +19656,12 @@ app || (app = {});
 			e.preventDefault();
 
 			if( this.collection.hasNextPage() ){
-				this.collection.getNextPage( {wait:true, data:{'causer': this.parameters['causer'],'subject': this.parameters['subject'], 'permissions': this.parameters['permissions']}} );
+				this.collection.getNextPage( {
+                    data: {
+    					'causer': this.parameters['causer'],
+    					'subject': this.parameters['subject']
+                    }, wait:true
+				});
 			}
 		}
    });
@@ -27483,12 +27492,10 @@ app || (app = {});
             this.$wrapperCourseUsers = this.$('#wrapper-render-users');
 
             // Collection permissions
-            this.modulePermissions = new app.ModulePermissionsList();
             this.modulePermissionsPlatformList = new app.ModulePermissionsList();
             this.modulePermissionsAdministratorList = new app.ModulePermissionsList();
 
             // Events Listener
-            this.listenTo( this.model, 'change:id', this.render );
             this.listenTo( this.model, 'request', this.loadSpinner );
             this.listenTo( this.model, 'sync', this.responseServer );
             this.listenTo( this.modulePermissionsAdministratorList, 'reset', this.loadPermissions );
@@ -27512,8 +27519,6 @@ app || (app = {});
                 // Collection permissions platform
                 this.modulePermissionsPlatformList.fetch( {data: {role: this.model.get('id'), type: window._tp.getTypeModule['platform']}, reset: true} );
             }
-
-            this.modulePermissions.fetch( {data: {role: this.model.get('id'), assignment: true}} );
         },
 
         /**
@@ -30431,7 +30436,7 @@ app || (app = {});
         */
         getRoleEdit: function(role){
             this.roleModel = new app.RoleModel();
-            this.roleModel.set( {'id': role}, {'silent':true} );
+            this.roleModel.set( {'id': role} );
 
             // Render list role
             this.roleCreateEditView = new app.RoleCreateEditView({
