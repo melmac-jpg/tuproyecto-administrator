@@ -18,17 +18,24 @@
 	                <div class="bs-example" data-example-id="simple-jumbotron">
 	                    <div class="jumbotron">
 							<div class="row">
-								<div class="col-xs-3">
+								<div class="col-md-3 col-sm-6 col-xs-12">
 									<div class="profile_img">
 				                        <div id="crop-avatar">
 				                            <!-- Current avatar -->
-				                            <img src="{{ $producto->imagen_producto }}" alt="{{ $producto->nombre_producto }}" />
+				                            <img class="img-responsive avatar-view" src="{{ $producto->imagen_producto }}" alt="{{ $producto->nombre_producto }}" />
 				                        </div>
 				                    </div>
 			                    </div>
-		                        <h3><strong>{{ $producto->nombre_producto }}</strong></h3>
-								<div class="text-justify">
-		                        	<span>{{ $producto->descripcion_producto }}</span>
+								<div class="col-md-8 col-sm-6 col-xs-12">
+			                        <h3><strong>{{ $producto->nombre_producto }}</strong></h3>
+								</div>
+							</div>
+							<br>
+							<div class="row">
+								<div class="col-md-12 col-sm-12 col-xs-12">
+									<div class="text-justify">
+										<span>{{ $producto->descripcion_producto }}</span>
+									</div>
 								</div>
 							</div>
 							<br>

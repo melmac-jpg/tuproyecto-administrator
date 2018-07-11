@@ -69,6 +69,7 @@ app || (app = {});
             'evento/create': 'getEventCreate',
             'evento/:evento/edit': 'getEventEdit',
             'entidad(/)' : 'getProjectMain',
+            'entidad/:entidad' : 'getProjectDetail',
             'entidad/etapa(/)' : 'getProjectStagesMain',
             'entidad/etapa/create': 'getProjectStageCreate',
             'entidad/etapa/:etapa/edit': 'getProjectStageEdit',
@@ -1199,6 +1200,27 @@ app || (app = {});
 
             // Render list ProjectStages
             this.projectsView.render();
+        },
+
+        /**
+        * Detail Projects
+        */
+        getProjectDetail : function(entity) {
+
+
+            // if ( this.projectMentorsView instanceof Backbone.View ){
+            //     this.projectMentorsView.stopListening();
+            //     this.projectMentorsView.undelegateEvents();
+            // }
+            //
+            // this.projectMentorsView = new app.PojectMentorsListView({
+            //     collection: this.rolesUserList,
+            //     parameters: {
+            //         entityCode: entity
+            //     }
+            // });
+            //
+            // this.rolesUserList.fetch( {data: {user: user}, reset:true} );
         },
 
         /**

@@ -59,15 +59,12 @@ app || (app = {});
 
         // show activities log
         onShowActivitiesLog: function () {
-            // to render view user likes
-            this.viewActivitiesLog = new window.app.ActivitiesLogListView({
+            this.viewActivityLog = new app.ActivityLogView({
                 parameters: {
                     'causer': this.parameters['userCode']
                 }
             });
-
-            this.$('#activities-log').html( this.viewActivitiesLog.render().el );
-            this.$('#activities-log').append( this.viewActivitiesLog.$wrapViewMore )
+            this.viewActivityLog.render();
         }
    });
 

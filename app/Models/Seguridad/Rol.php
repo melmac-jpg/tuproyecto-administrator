@@ -6,13 +6,13 @@ use Input, Cache, Validator, Auth, DB;
 
 use Zizaco\Entrust\EntrustRole;
 
-use App\Traits\LogsActivity;
+use App\Traits\AppLogsActivity;
 
 use App\Models\Core\Estado, App\Models\BaseModel;
 
 class Rol extends EntrustRole
 {
-    use LogsActivity;
+    use AppLogsActivity;
 
 	public $timestamps = false;
 
@@ -22,13 +22,7 @@ class Rol extends EntrustRole
 
 	public function getDescriptionForEvent(string $eventName): string
     {
-		if($eventName == 'created'){
-			return "Se ha creado el rol :properties.attributes.title";
-		}
-
-		if($eventName == 'updated'){
-			return "Se ha editado el rol :properties.old.title con descripción :properties.old.description a :properties.attributes.title con descripción :properties.attributes.description";
-		}
+    	return "activitylog.role.$eventName";
     }
 
 	/**

@@ -24,7 +24,8 @@ class Asesoria extends Model
 	public static function getMentoring(array $filters = [])
 	{
 		$query = Asesoria::query();
-		$query->select('asesoria.codigo_asesoria', 'descripcion_asesoria', 'fecha_asesoria', 'hora_asesoria', 'contador_discusiones_asesoria', 'asesoria_institucion.codigo_estado', DB::raw("initcap(nombre_estado) as nombre_estado"),
+		$query->select('asesoria.codigo_asesoria', 'descripcion_asesoria', 'fecha_asesoria', 'hora_asesoria', 'contador_discusiones_asesoria', 'asesoria_institucion.codigo_estado',
+			DB::raw("initcap(nombre_estado) as nombre_estado"),
 			DB::raw("initcap( (CASE mentor.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN mentor.nombre_usuario || ' ' || COALESCE(pmentor.primer_apellido_persona, '') || ' ' || COALESCE(pmentor.segundo_apellido_persona, '') ELSE mentor.nombre_usuario END) ) as nombre_mentor"),
 			DB::raw("initcap( (CASE emprendedor.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN emprendedor.nombre_usuario || ' ' || COALESCE(pemprendedor.primer_apellido_persona, '') || ' ' || COALESCE(pemprendedor.segundo_apellido_persona, '') ELSE emprendedor.nombre_usuario END) ) as nombre_emprendedor"),
 			DB::raw("(CURRENT_DATE - fecha_asesoria ) as dias")
@@ -46,19 +47,19 @@ class Asesoria extends Model
 		$query->join('seguridad.usuario as emprendedor', 'asesoria.codigo_usuario', '=', 'emprendedor.codigo_usuario');
 		$query->leftJoin('core.persona as pemprendedor', 'emprendedor.codigo_usuario', '=', 'pemprendedor.codigo_usuario');
 
-	    if( isset($filters['codigo_estado']) && !empty($filters['codigo_estado']) ) {   
+	    if( isset($filters['codigo_estado']) && !empty($filters['codigo_estado']) ) {
 			$query->where('asesoria_institucion.codigo_estado', '=', $filters['codigo_estado']);
 		}
 
-	    if( isset($filters['correo_electronico_mentor']) && !empty($filters['correo_electronico_mentor']) ) {   
+	    if( isset($filters['correo_electronico_mentor']) && !empty($filters['correo_electronico_mentor']) ) {
 			$query->whereRaw("mentor.correo_electronico ilike '%".$filters['correo_electronico_mentor']."%'" );
 		}
 
-	    if( isset($filters['correo_electronico_emprendedor']) && !empty($filters['correo_electronico_emprendedor']) ) {   
+	    if( isset($filters['correo_electronico_emprendedor']) && !empty($filters['correo_electronico_emprendedor']) ) {
 			$query->whereRaw("emprendedor.correo_electronico ilike '%".$filters['correo_electronico_emprendedor']."%'" );
 		}
 
-	    if( isset($filters['codigo_tipo_asesoria']) && !empty($filters['codigo_tipo_asesoria']) ) {   
+	    if( isset($filters['codigo_tipo_asesoria']) && !empty($filters['codigo_tipo_asesoria']) ) {
 			$query->where('tipo_asesoria.codigo_tipo_asesoria', $filters['codigo_tipo_asesoria']);
 		}
 

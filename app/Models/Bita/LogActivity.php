@@ -14,15 +14,12 @@ class LogActivity extends Activity
 
 	public static function getActivitiesList(array $filters = [])
 	{
-		$response = new \stdClass();
-	
 		$query = LogActivity::query();
-		$query->select('description', 'properties', 'created_at', 'usuario.codigo_usuario',
+		$query->select('activity_log.*',
 			DB::raw("initcap( (usuario.nombre_usuario || ' ' || persona.primer_apellido_persona || ' ' || persona.segundo_apellido_persona) ) as nombre_usuario"));
 		$query->join('seguridad.usuario', 'activity_log.causer_id', '=', 'usuario.codigo_usuario');
 		$query->join('core.persona','usuario.codigo_usuario','=','persona.codigo_usuario');
 		$query->where('activity_log.codigo_institucion', '=', session('institution')->codigo_institucion);
-
 
 		if(isset($filters['causer']) && !empty($filters['causer'])){
 			$query->where('causer_id', '=', $filters['causer']);
@@ -32,14 +29,28 @@ class LogActivity extends Activity
 			$query->where('subject_id', '=', $filters['subject']);
 		}
 
-		if(!is_null($query)){
-			$query->orderBy('created_at', 'desc');
-			$total_entries = $query->count();
-			$data = $query->skip($filters['offset'])->take($filters['limit'])->get();
-			$response->total_entries = $total_entries;
-			$response->items = $data;
-		}
+		$total_entries = $query->count();
+	
+		$query->orderBy('created_at', 'desc');	
+		$data = $query->skip($filters['offset'])->take($filters['limit'])->get();
 
+		// foreach ($data as $item) {
+		// 	$s = trans($item->description, $item->changes()['attributes']);
+		// 	foreach ($item->changes()['attributes'] as $field => $value) {
+		// 		$s .= trans('activitylog.field_change', ['field' => $field, 'old_value' => $item->changes()['old'][$field], 'new_value' => $item->changes()['attributes'][$field]]);
+		// 	}
+
+		// 	// @foreach($activityLog->changes['attributes'] as $field => $value)
+		// 	//     {{ trans('activitylog.field_change', ['field' => $field, 'old_value' => $activityLog->changes['old'][$field], 'new_value' => $activityLog->changes['attributes'][$key]]) }}
+		// 	// @endforeach
+		// 	dd($s);
+		// 	// $item->description = trans($item->description, $item->changes()['attributes']);
+		// 	// dd($item->description);
+		// }
+
+		$response = new \stdClass();
+		$response->total_entries = $total_entries;
+		$response->items = $data;
 		return $response;
 	}
 }
