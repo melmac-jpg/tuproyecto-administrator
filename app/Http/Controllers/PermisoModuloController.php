@@ -66,7 +66,7 @@ class PermisoModuloController extends Controller
 
 							activity()
 							    ->causedBy(Auth::user())
-							    ->performedOn($permisoRol)
+							    ->performedOn($role)
 							    ->withProperties(['attributes' => [
 								   		'title' => $role->title,
 										'display_name' => $permisoRol->permiso->display_name,

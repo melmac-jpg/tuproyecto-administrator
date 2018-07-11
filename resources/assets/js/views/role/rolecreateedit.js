@@ -43,7 +43,7 @@ app || (app = {});
             this.$wrapperCourseUsers = this.$('#wrapper-render-users');
 
             // Collection permissions
-            this.modulePermissions = new app.ModulePermissionsList();
+            // this.modulePermissions = new app.ModulePermissionsList();
             this.modulePermissionsPlatformList = new app.ModulePermissionsList();
             this.modulePermissionsAdministratorList = new app.ModulePermissionsList();
 
@@ -73,7 +73,7 @@ app || (app = {});
                 this.modulePermissionsPlatformList.fetch( {data: {role: this.model.get('id'), type: window._tp.getTypeModule['platform']}, reset: true} );
             }
 
-            this.modulePermissions.fetch( {data: {role: this.model.get('id'), assignment: true}} );
+            // this.modulePermissions.fetch( {data: {role: this.model.get('id'), assignment: true}} );
         },
 
         /**
@@ -208,8 +208,7 @@ app || (app = {});
             // to render view user likes
             this.viewActivitiesLog = new window.app.ActivitiesLogListView({
                 parameters: {
-                    'subject': this.model.get('id'),
-                    'permissions': this.modulePermissions.pluck('codigo_permiso_rol')
+                    'subject': this.model.get('id')
                 }
             });
 

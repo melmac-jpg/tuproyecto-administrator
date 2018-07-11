@@ -22,7 +22,7 @@ class PermisoRol extends Model
 	public $timestamps = false;
 
     protected static $logAttributes = ['title', 'display_name', 'nombre_modulo'];
-
+    
 	public function getDescriptionForEvent(string $eventName): string
     {
 		if($eventName == 'created'){

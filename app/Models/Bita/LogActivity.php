@@ -15,6 +15,7 @@ class LogActivity extends Activity
 	public static function getActivitiesList(array $filters = [])
 	{
 		$response = new \stdClass();
+	
 		$query = LogActivity::query();
 		$query->select('description', 'properties', 'created_at', 'usuario.codigo_usuario',
 			DB::raw("initcap( (usuario.nombre_usuario || ' ' || persona.primer_apellido_persona || ' ' || persona.segundo_apellido_persona) ) as nombre_usuario"));
@@ -22,16 +23,13 @@ class LogActivity extends Activity
 		$query->join('core.persona','usuario.codigo_usuario','=','persona.codigo_usuario');
 		$query->where('activity_log.codigo_institucion', '=', session('institution')->codigo_institucion);
 
+
 		if(isset($filters['causer']) && !empty($filters['causer'])){
 			$query->where('causer_id', '=', $filters['causer']);
 		}
 
 		if(isset($filters['subject']) && !empty($filters['subject'])){
 			$query->where('subject_id', '=', $filters['subject']);
-		}
-
-		if(isset($filters['permissions']) && !empty($filters['permissions'])){
-			$query->orWhereIn('subject_id', $filters['permissions']);
 		}
 
 		if(!is_null($query)){
