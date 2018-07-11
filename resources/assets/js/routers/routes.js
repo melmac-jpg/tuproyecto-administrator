@@ -1206,20 +1206,22 @@ app || (app = {});
         * Detail Projects
         */
         getProjectDetail : function(entity) {
+            this.mentoring = new app.MentoringList();
 
+            if ( this.projectMentorsView instanceof Backbone.View ){
+                this.projectMentorsView.stopListening();
+                this.projectMentorsView.undelegateEvents();
+            }
 
-            // if ( this.projectMentorsView instanceof Backbone.View ){
-            //     this.projectMentorsView.stopListening();
-            //     this.projectMentorsView.undelegateEvents();
-            // }
-            //
-            // this.projectMentorsView = new app.PojectMentorsListView({
-            //     collection: this.rolesUserList,
-            //     parameters: {
-            //         entityCode: entity
-            //     }
-            // });
-            //
+            var projectMentorsView = new app.PojectMentorsListView({
+                collection: this.mentoring,
+                parameters: {
+                    entity: entity
+                }
+            });
+
+            projectMentorsView.trigger('getdata', {entidad: entity});
+
             // this.rolesUserList.fetch( {data: {user: user}, reset:true} );
         },
 

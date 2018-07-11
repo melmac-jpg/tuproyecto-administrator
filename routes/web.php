@@ -1,4 +1,4 @@
-<?php
+2011<?php
 /*
 |--------------------------------------------------------------------------
 | Web Routes
@@ -68,7 +68,7 @@ Route::group(['middleware' => 'auth'], function()
 		Route::resource('mentores', 'MentorController', ['only' => ['index', 'update', 'show']]);
 		Route::resource('discusion', 'DiscusionMentoriaController', ['only' => ['index']]);
 	});
-	Route::resource('mentoria', 'AsesoriaController', ['only' => ['index', 'show']]);
+	Route::resource('mentoria', 'AsesoriaController', ['only' => ['index', 'store', 'show']]);
 
 	/*
 	| Prefix convocatoria

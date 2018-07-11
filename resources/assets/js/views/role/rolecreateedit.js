@@ -102,15 +102,21 @@ app || (app = {});
         * reference to views
         */
         referenceViews: function () {
-            var userRolListView = new app.UserRoleListView({
+            this.userRolListView = new app.UserRoleListView({
                 el: this.$wrapperCourseUsers,
     			model: this.model,
                 collection: this.collection,
     			parameters: _.extend(this.parameters, {
     				template: 'templateUserRole'
     			})
-            }),
-            viewActivityLog = new app.ActivityLogView({
+            });
+
+            if ( this.viewActivityLog instanceof Backbone.View ){
+                this.viewActivityLog.stopListening();
+                this.viewActivityLog.undelegateEvents();
+            }
+
+            this.viewActivityLog = new app.ActivityLogView({
                 parameters: {
                     'subject': this.model.get('id')
                 }
