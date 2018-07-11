@@ -18,5 +18,6 @@ class LogActividadController extends Controller
 		if($request->ajax()){
 			return response()->json(LogActivity::getActivitiesList($request->all()));
 		}
+        abort(404);
     }
 }
