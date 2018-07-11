@@ -21,11 +21,11 @@ class LogActivity extends Activity
 		$query->join('core.persona','usuario.codigo_usuario','=','persona.codigo_usuario');
 		$query->where('activity_log.codigo_institucion', '=', session('institution')->codigo_institucion);
 
-		if(isset($filters['causer']) && !empty($filters['causer'])){
+		if(isset($filters['causer']) && !empty($filters['causer'])) {
 			$query->where('causer_id', '=', $filters['causer']);
 		}
 
-		if(isset($filters['subject']) && !empty($filters['subject'])){
+		if(isset($filters['subject']) && !empty($filters['subject'])) {
 			$query->where('subject_id', '=', $filters['subject']);
 		}
 
@@ -34,19 +34,26 @@ class LogActivity extends Activity
 		$query->orderBy('created_at', 'desc');	
 		$data = $query->skip($filters['offset'])->take($filters['limit'])->get();
 
-		// foreach ($data as $item) {
-		// 	$s = trans($item->description, $item->changes()['attributes']);
-		// 	foreach ($item->changes()['attributes'] as $field => $value) {
-		// 		$s .= trans('activitylog.field_change', ['field' => $field, 'old_value' => $item->changes()['old'][$field], 'new_value' => $item->changes()['attributes'][$field]]);
-		// 	}
+		foreach ($data as $item) {
+			$changes = $item->changes();
+			$attributes = isset($changes['attributes']) ? $changes['attributes'] : [];
+			$old = isset($changes['old']) ? $changes['old'] : [];
 
-		// 	// @foreach($activityLog->changes['attributes'] as $field => $value)
-		// 	//     {{ trans('activitylog.field_change', ['field' => $field, 'old_value' => $activityLog->changes['old'][$field], 'new_value' => $activityLog->changes['attributes'][$key]]) }}
-		// 	// @endforeach
-		// 	dd($s);
-		// 	// $item->description = trans($item->description, $item->changes()['attributes']);
-		// 	// dd($item->description);
-		// }
+			// $activity = trans($item->description, $item->changes()['attributes']);
+
+			$fields = [];
+			if(is_array($old) && count($old) > 0) {
+				foreach ($attributes as $field => $value) {
+					$fields[] = trans('activitylog.field_change', ['field' => ucfirst($field), 'old_value' => $old[$field], 'new_value' => $attributes[$field]]);
+				}
+			}
+
+			$activity = trim(sprintf('%s %s.', ' ', implode(',', $fields)));
+			dd($activity);
+
+			// $item->description = trans($item->description, $item->changes()['attributes']);
+			// dd($item->description);
+		}
 
 		$response = new \stdClass();
 		$response->total_entries = $total_entries;

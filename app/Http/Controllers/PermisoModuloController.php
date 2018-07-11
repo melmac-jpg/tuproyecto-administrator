@@ -72,8 +72,7 @@ class PermisoModuloController extends Controller
 								   		'title' => $role->title,
 										'display_name' => $permisoRol->permiso->display_name,
 										'nombre_modulo' => $permisoRol->modulo->nombre_modulo
-							   		]
-						   		])
+							   		] ])
 							    ->log('activitylog.role.permission.create');
                         }
 					}
