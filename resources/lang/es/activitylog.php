@@ -15,8 +15,8 @@ return [
 
 	'user' => [
 		'role' => [
-			'created' => 'Se ha asignado el rol <strong>:title</strong> a <a class="blue" href=":user_id">:user</a>',
-			'deleted' => 'Se ha removido el rol <strong>:title</strong> a <a class="blue" href=":user_id">:user</a>'
+			'created' => 'Se ha asignado el rol <strong>:title</strong> a <a class="blue" href="/usuario/:user_id">:user</a>',
+			'deleted' => 'Se ha removido el rol <strong>:title</strong> a <a class="blue" href="/usuario/:user_id">:user</a>'
 		]
 	]
 ];
