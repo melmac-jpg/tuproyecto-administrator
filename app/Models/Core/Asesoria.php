@@ -47,7 +47,7 @@ class Asesoria extends Model
 		$query->join('seguridad.usuario as emprendedor', 'asesoria.codigo_usuario', '=', 'emprendedor.codigo_usuario');
 		$query->leftJoin('core.persona as pemprendedor', 'emprendedor.codigo_usuario', '=', 'pemprendedor.codigo_usuario');
 
-		$query->where('emprendedor.nickname_usuario', '=', $filters['entidad']);
+		$query->where('emprendedor.nickname_usuario', '=', $filters['entity']);
 
 		$query->orderBy('fecha_asesoria', 'desc');
 		$query->orderBy('hora_asesoria', 'desc');

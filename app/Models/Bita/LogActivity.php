@@ -23,6 +23,10 @@ class LogActivity extends Activity
 
 		if(isset($filters['causer']) && !empty($filters['causer'])) {
 			$query->where('causer_id', '=', $filters['causer']);
+			$query->orWhere( function($query) use($filters) {
+				$query->where('subject_type', '=', 'App\Models\Seguridad\Usuario');
+				$query->where('subject_id', '=', $filters['causer']);
+			});
 		}
 
 		if(isset($filters['subject']) && !empty($filters['subject'])) {
