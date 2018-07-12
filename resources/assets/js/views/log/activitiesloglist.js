@@ -19,8 +19,10 @@ app || (app = {});
 			'data-srcparams': ''
 		},
 		parameters: {
+			'subject': '',
+			'subject_type': '',
             'causer': '',
-			'subject': ''
+			'type': 'basic'
 		},
 		templateBtnMore: _.template( ($('#btn-view-more-tpl').html() || '') ),
 
@@ -58,8 +60,10 @@ app || (app = {});
 
 			this.$wrapViewMore.hide();
 			this.collection.getFirstPage( {data: {
+				'subject': this.parameters['subject'],
+				'subject_type': this.parameters['subject_type'],
 				'causer': this.parameters['causer'],
-				'subject': this.parameters['subject']
+				'type': this.parameters['type']
 			}, reset: true });
 
 			return this;
@@ -124,8 +128,10 @@ app || (app = {});
 			if( this.collection.hasNextPage() ){
 				this.collection.getNextPage( {
                     data: {
+    					'subject': this.parameters['subject'],
+    					'subject_type': this.parameters['subject_type'],
     					'causer': this.parameters['causer'],
-    					'subject': this.parameters['subject']
+    					'type': this.parameters['type']
                     }, wait:true
 				});
 			}

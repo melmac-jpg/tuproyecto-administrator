@@ -19,7 +19,9 @@ app || (app = {});
 		},
 		parameters: {
             'subject': '',
-            'causer': ''
+            'subject_type': '',
+            'causer': '',
+            'type': 'basic'
 		},
 
 		/**
@@ -77,7 +79,9 @@ app || (app = {});
             this.viewActivitiesLog = new app.ActivitiesLogListView({
                 parameters: {
                     'subject': this.parameters['subject'],
-                    'causer': this.parameters['causer']
+                    'subject_type': this.parameters['subject_type'],
+                    'causer': this.parameters['causer'],
+                    'type': this.parameters['type'],
                 }
             });
 

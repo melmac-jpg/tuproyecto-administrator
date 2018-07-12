@@ -29,6 +29,10 @@ class LogActivity extends Activity
 			$query->where('subject_id', '=', $filters['subject']);
 		}
 
+		if(isset($filters['subject_type']) && !empty($filters['subject_type'])) {
+			$query->where('subject_type', '=', str_replace('.', '\\', $filters['subject_type']));
+		}
+
 		$total_entries = $query->count();
 
 		$query->orderBy('created_at', 'desc');
@@ -39,20 +43,18 @@ class LogActivity extends Activity
 			$attributes = isset($changes['attributes']) ? $changes['attributes'] : [];
 			$old = isset($changes['old']) ? $changes['old'] : [];
 
-			// $activity = trans($item->description, $item->changes()['attributes']);
-
 			$fields = [];
 			if(is_array($old) && count($old) > 0) {
 				foreach ($attributes as $field => $value) {
-					$fields[] = trans('activitylog.field_change', ['field' => ucfirst($field), 'old_value' => $old[$field], 'new_value' => $attributes[$field]]);
+					if($old[$field] != $attributes[$field]) {
+						$fields[] = trans( 'activitylog.field_change', ['field' => transtp("fields.rol.$field"), 'old_value' => trim($old[$field]), 'new_value' => trim($attributes[$field]) ]);
+					}
 				}
 			}
 
-			$activity = trim(sprintf('%s %s.', ' ', implode(',', $fields)));
-			dd($activity);
+			$activity = sprintf('%s %s', ( (isset($filters['type']) && $filters['type'] == 'full') || count($old) <= 0) ? trans($item->description, $attributes) : '', implode(',', $fields));
 
-			// $item->description = trans($item->description, $item->changes()['attributes']);
-			// dd($item->description);
+			$item->description = trim($activity);
 		}
 
 		$response = new \stdClass();

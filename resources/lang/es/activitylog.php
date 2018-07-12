@@ -1,13 +1,14 @@
 <?php
 
 return [
-    'field_change' => ':field cambió de :old_value a :new_value',
+    'field_change' => '<strong>:field</strong> cambió de :old_value a :new_value',
 
 	'role' => [
 		'updated' => 'Rol :title actualizado',
 		
 		'permission' => [
-			'create' => 'Se ha asignado el permiso :display_name del módulo :nombre_modulo al rol :title'
+			'created' => 'Se ha asignado el permiso <strong>:display_name</strong> del módulo <strong>:nombre_modulo</strong> al rol :title',
+			'deleted' => 'Se ha removido el permiso <strong>:display_name</strong> del módulo <strong>:nombre_modulo</strong> al rol :title'
 		]
 	]
 ];
