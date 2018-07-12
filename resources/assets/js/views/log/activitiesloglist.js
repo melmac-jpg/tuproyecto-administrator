@@ -12,17 +12,19 @@ app || (app = {});
 	app.ActivitiesLogListView = Backbone.View.extend({
 		tagName: 'ul',
 		className: 'list-activities-log',
+        events: {
+            //
+        },
 		attributes: {
 			'data-srcparams': ''
 		},
 		parameters: {
-            'causer': '',
 			'subject': '',
-            'permissions': ''
+			'subject_type': '',
+            'causer': '',
+			'type': 'basic'
 		},
 		templateBtnMore: _.template( ($('#btn-view-more-tpl').html() || '') ),
-		events: {
-		},
 
 		/**
 		* Constructor Method
@@ -57,7 +59,12 @@ app || (app = {});
 		render: function(){
 
 			this.$wrapViewMore.hide();
-			this.collection.getFirstPage( {data: {'causer': this.parameters['causer'], 'subject': this.parameters['subject'], 'permissions': this.parameters['permissions']}, reset: true} );
+			this.collection.getFirstPage( {data: {
+				'subject': this.parameters['subject'],
+				'subject_type': this.parameters['subject_type'],
+				'causer': this.parameters['causer'],
+				'type': this.parameters['type']
+			}, reset: true });
 
 			return this;
 		},
@@ -67,7 +74,7 @@ app || (app = {});
 		* @param Object activityLogModel Model instance
 		*/
 		addOne: function (activityLogModel) {
-			var view = new app.ActivityLogView( {model: activityLogModel} );
+			var view = new app.ActivityLogItemView( {model: activityLogModel} );
 			this.$el.append( view.render().el );
 		},
 
@@ -119,7 +126,14 @@ app || (app = {});
 			e.preventDefault();
 
 			if( this.collection.hasNextPage() ){
-				this.collection.getNextPage( {wait:true, data:{'causer': this.parameters['causer'],'subject': this.parameters['subject'], 'permissions': this.parameters['permissions']}} );
+				this.collection.getNextPage( {
+                    data: {
+    					'subject': this.parameters['subject'],
+    					'subject_type': this.parameters['subject_type'],
+    					'causer': this.parameters['causer'],
+    					'type': this.parameters['type']
+                    }, wait:true
+				});
 			}
 		}
    });

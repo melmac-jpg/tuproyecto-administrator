@@ -4,12 +4,8 @@ namespace App\Models\Seguridad;
 
 use Illuminate\Database\Eloquent\Model;
 
-use App\Traits\LogsActivity;
-
 class PermisoRol extends Model
 {
-    use LogsActivity;
-
 	/**
 	 * The database table used by the model.
 	 *
@@ -20,29 +16,6 @@ class PermisoRol extends Model
 	protected $primaryKey = 'codigo_permiso_rol';
 
 	public $timestamps = false;
-
-    protected static $logAttributes = ['title', 'display_name', 'nombre_modulo'];
-
-	public function getDescriptionForEvent(string $eventName): string
-    {
-		if($eventName == 'created'){
-			return "Se ha asignado el permiso :properties.attributes.display_name";
-		}
-
-		if($eventName == 'deleted'){
-			return "Se ha removido el permiso :properties.attributes.display_name del módulo :properties.attributes.nombre_modulo asignado al rol :properties.attributes.title";
-		}
-    }
-
-	public static function logChanges(Model $model): array
-	{
-	    return [
-			'title' => $model->rol->title,
-			'display_name' => $model->permiso->display_name,
-			'nombre_modulo' => $model->modulo->nombre_modulo
-
-		];
-	}
 
 	public function rol()
 	{

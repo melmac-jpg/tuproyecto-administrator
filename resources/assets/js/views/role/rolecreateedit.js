@@ -14,9 +14,7 @@ app || (app = {});
         templateMultiSelectAdministrator: _.template( ($('#multiselect-administrator-tpl').html() || '') ),
         templateMultiSelectPlatform: _.template( ($('#multiselect-platform-tpl').html() || '') ),
         events: {
-            'submit #form-role': 'addRole',
-            'click .activity-view-more': 'viewMore',
-            'click .activity-view-less': 'viewLess'
+            'submit #form-role': 'addRole'
         },
         parameters: {
             'role': ''
@@ -43,12 +41,10 @@ app || (app = {});
             this.$wrapperCourseUsers = this.$('#wrapper-render-users');
 
             // Collection permissions
-            this.modulePermissions = new app.ModulePermissionsList();
             this.modulePermissionsPlatformList = new app.ModulePermissionsList();
             this.modulePermissionsAdministratorList = new app.ModulePermissionsList();
 
             // Events Listener
-            this.listenTo( this.model, 'change:id', this.render );
             this.listenTo( this.model, 'request', this.loadSpinner );
             this.listenTo( this.model, 'sync', this.responseServer );
             this.listenTo( this.modulePermissionsAdministratorList, 'reset', this.loadPermissions );
@@ -72,8 +68,6 @@ app || (app = {});
                 // Collection permissions platform
                 this.modulePermissionsPlatformList.fetch( {data: {role: this.model.get('id'), type: window._tp.getTypeModule['platform']}, reset: true} );
             }
-
-            this.modulePermissions.fetch( {data: {role: this.model.get('id'), assignment: true}} );
         },
 
         /**
@@ -104,13 +98,25 @@ app || (app = {});
         * reference to views
         */
         referenceViews: function () {
-            var userRolListView = new app.UserRoleListView({
+            this.userRolListView = new app.UserRoleListView({
                 el: this.$wrapperCourseUsers,
     			model: this.model,
                 collection: this.collection,
     			parameters: _.extend(this.parameters, {
     				template: 'templateUserRole'
     			})
+            });
+
+            if ( this.viewActivityLog instanceof Backbone.View ){
+                this.viewActivityLog.stopListening();
+                this.viewActivityLog.undelegateEvents();
+            }
+
+            this.viewActivityLog = new app.ActivityLogView({
+                parameters: {
+                    'subject': this.model.get('id'),
+                    'subject_type' : _.escape('App.Models.Seguridad.Rol'),
+                }
             });
         },
 
@@ -178,44 +184,6 @@ app || (app = {});
                     return false;
                 }
             }
-        },
-
-        // Load activities log
-        viewMore: function (e) {
-            e.preventDefault();
-
-            $(e.currentTarget).text('Ocultar historial de actividad')
-                .removeClass('activity-view-more')
-                .addClass('activity-view-less');
-
-            this.onShowActivitiesLog();
-        },
-
-        // Remove activities log
-        viewLess: function (e) {
-            e.preventDefault();
-
-            $(e.currentTarget).text('Mostrar historial de actividad')
-                .removeClass('activity-view-less')
-                .addClass('activity-view-more');
-
-            $('#activities-log').html('');
-        },
-
-        // show activities log
-        onShowActivitiesLog: function () {
-
-            // to render view user likes
-            this.viewActivitiesLog = new window.app.ActivitiesLogListView({
-                parameters: {
-                    'subject': this.model.get('id'),
-                    'permissions': this.modulePermissions.pluck('codigo_permiso_rol')
-                }
-            });
-
-
-            this.$('#activities-log').html( this.viewActivitiesLog.render().el );
-            this.$('#activities-log').append( this.viewActivitiesLog.$wrapViewMore )
         }
     });
 })(jQuery, this, this.document);

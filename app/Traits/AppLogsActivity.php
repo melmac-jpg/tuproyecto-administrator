@@ -3,12 +3,14 @@
 namespace App\Traits;
 
 use Illuminate\Support\Collection;
+use Illuminate\Database\Eloquent\Model;
 
+use Spatie\Activitylog\Traits\LogsActivity;
 use App\Classes\ActivityLogger;
 
-trait LogsActivity
+trait AppLogsActivity
 {
-    use \Spatie\Activitylog\Traits\LogsActivity;
+    use LogsActivity;
 
     protected static function bootLogsActivity()
     {

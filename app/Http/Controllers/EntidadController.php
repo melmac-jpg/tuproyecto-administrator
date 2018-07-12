@@ -67,9 +67,16 @@ class EntidadController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function show($id)
+    public function show($url)
     {
-        //
+		$entity =  Entidad::getEntityUrl($url);
+
+		if(!$entity instanceof Entidad) {
+            abort(404);
+		}
+		$entityBuild = Entidad::buildEntity($entity);
+
+        return view('project.detail', compact('entityBuild'));
     }
 
     /**

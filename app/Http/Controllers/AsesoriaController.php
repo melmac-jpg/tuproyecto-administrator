@@ -27,6 +27,9 @@ class AsesoriaController extends Controller
     public function index(Request $request)
     {
         if($request->ajax()){
+			if($request->has('entidad') && !empty($request->entidad)){
+				return Asesoria::getMentoring( $request->all() );
+			}
 			return Asesoria::getMentoring( $request->all() );
 		}
 

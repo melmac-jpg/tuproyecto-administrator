@@ -66,6 +66,9 @@
                             <thead>
                             <tr class="headings">
                                 <th class="column-title">Nombre</th>
+                                <th class="column-title">Creador</th>
+								<th class="column-title">Etapa</th>
+                                <th class="column-title">Categoría</th>
                             </tr>
                             </thead>
                             <tbody >
@@ -103,6 +106,50 @@
 					</a>
 				</li>
 			</ul>
+		</div>
+	</script>
+
+	{{-- Template section option channel users --}}
+	<script type="text/template" id="form-users-modal-tpl">
+		<div class="row">
+			<div class="col-md-3 col-sm-6 col-xs-12">
+				<label>Correo electrónico</label>
+				<input type="text" name="correo_electronico_datatable" id="correo_electronico_datatable" class="form-control">
+			</div>
+			<div class="col-md-3 col-sm-6 col-xs-12">
+				<label>Nombre</label>
+				<input type="text" name="nombre_usuario_datatable" id="nombre_usuario_datatable" class="form-control">
+			</div>
+			<div class="col-md-3 col-sm-6 col-xs-12">
+				<label>Nickname</label>
+				<input type="text" name="nickname_usuario_datatable" id="nickname_usuario_datatable" class="form-control">
+			</div>
+			<div class="col-md-3 col-sm-6 col-xs-12">
+				<label>Ciudad</label>
+				<select name="codigo_ciudad_datatable" id="codigo_ciudad_datatable" class="form-control choice-select-autocomplete" data-ajax--url="<%- window.Misc.urlFull(Route.route('ciudades.index'))%>" data-placeholder="Selecciona una ciudad" placeholder="Selecciona una ciudad"  style="width: 100%">
+				</select>
+			</div>
+		</div>
+		<br>
+		<div class="text-center">
+			<button type="button" class="btn btn-primary btn-search-user"> Buscar</button>
+			<button type="button" class="btn btn-default btn-clear-user"> Limpiar</button>
+		</div>
+		<br>
+		<div class="table-responsive">
+			<table id="user-list-search-table" class="table table-striped table-bordered" data-page-length="15">
+				<thead>
+				<tr class="headings">
+					<th class="column-title">Nombre</th>
+					<th class="column-title">Nick Name</th>
+					<th class="column-title">Correo</th>
+					<th class="column-title">Ciudad</th>
+				</tr>
+				</thead>
+				<tbody >
+				<!-- Render view  -->
+				</tbody>
+			</table>
 		</div>
 	</script>
 @stop

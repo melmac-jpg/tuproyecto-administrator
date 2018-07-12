@@ -68,7 +68,7 @@ Route::group(['middleware' => 'auth'], function()
 		Route::resource('mentores', 'MentorController', ['only' => ['index', 'update', 'show']]);
 		Route::resource('discusion', 'DiscusionMentoriaController', ['only' => ['index']]);
 	});
-	Route::resource('mentoria', 'AsesoriaController', ['only' => ['index', 'show']]);
+	Route::resource('mentoria', 'AsesoriaController', ['only' => ['index', 'store', 'show']]);
 
 	/*
 	| Prefix convocatoria
@@ -106,7 +106,7 @@ Route::group(['middleware' => 'auth'], function()
 		Route::resource('etapa', 'EtapaProyectoController', ['except' => ['destroy']]);
 		Route::resource('industria', 'CategoriaProyectoController', ['except' => ['destroy']]);
 	});
-	Route::resource('entidad', 'EntidadController', ['only' => ['index', 'update']]);
+	Route::resource('entidad', 'EntidadController', ['only' => ['index', 'update', 'show']]);
 
 	/*
 	| Prefix evaluacion

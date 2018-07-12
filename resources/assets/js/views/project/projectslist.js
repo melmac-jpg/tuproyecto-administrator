@@ -80,13 +80,21 @@ app || (app = {});
                     },
                 },
                 columns: [
-                    { data: 'nombre_usuario', name: 'nombre_usuario' }
+                    { data: 'nombre_usuario', name: 'nombre_usuario' },
+                    { data: 'nombre_founder', name: 'nombre_founder' },
+                    { data: 'nombre_etapa_proyecto', name: 'nombre_etapa_proyecto' },
+                    { data: 'nombre_categoria_proyecto', name: 'nombre_categoria_proyecto' }
                 ],
                 order: [
                     [ 0, 'asc' ]
                 ],
                 columnDefs: [
-                    //
+                    {
+                        targets: 0,
+                        render: function ( data, type, full, row ) {
+                            return '<a href="' + window.Misc.urlFull( Route.route('entidad.show', {entidad: full.nickname_usuario})) + '" title="Ver proyecto">'+full.nombre_usuario+'</a>';
+                        }
+                    }
                 ]
             });
         },
@@ -108,8 +116,8 @@ app || (app = {});
 
             this.$searchNombre.val('');
             this.$searchEntrepreneur.val('');
-            this.$searchStageProyect.val('');
-            this.$searchCategoryProyect.val('');
+            this.$searchStageProyect.select2('val', '');
+            this.$searchCategoryProyect.select2('val', '');
 
             this.projectsListSearchTable.ajax.reload();
         },
