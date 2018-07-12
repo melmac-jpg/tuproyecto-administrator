@@ -9,7 +9,7 @@ use App\Http\Controllers\Controller;
 
 use DB, Log, TuProyecto;
 
-use App\Models\Core\Entidad, App\Models\Core\Estado;
+use App\Models\Core\Entidad, App\Models\Core\Estado, App\Models\Core\TemaMentoria;
 
 class EntidadController extends Controller
 {
@@ -75,8 +75,9 @@ class EntidadController extends Controller
             abort(404);
 		}
 		$entityBuild = Entidad::buildEntity($entity);
+		$mentorThemes = TemaMentoria::getThemesList();
 
-        return view('project.detail', compact('entityBuild'));
+        return view('project.detail', compact('entityBuild', 'mentorThemes'));
     }
 
     /**
