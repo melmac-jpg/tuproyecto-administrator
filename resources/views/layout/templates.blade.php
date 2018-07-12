@@ -289,7 +289,7 @@
 {{-- Template for activities log --}}
 <script type="text/template" id="activities-log-tpl">
 	<div class="block_content">
-		<%- description %> por <a href="<%- window.Misc.urlFull( Route.route('usuario.show', {usuario: codigo_usuario})) %>"><%- nombre_usuario %></a>, <cite><%- moment(created_at).format("MMM DD YYYY, hh:mm a") %></cite>
+		<%= description %> por <a class="blue" href="<%- window.Misc.urlFull( Route.route('usuario.show', {usuario: codigo_usuario})) %>"><%- nombre_usuario %></a>, <cite><%- moment(created_at).format("MMM DD YYYY, hh:mm a") %></cite>
 	</div>
 </script>
 

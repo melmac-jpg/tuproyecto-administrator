@@ -114,7 +114,8 @@ app || (app = {});
 
             this.viewActivityLog = new app.ActivityLogView({
                 parameters: {
-                    'subject': this.model.get('id')
+                    'subject': this.model.get('id'),
+                    'subject_type' : _.escape('App.Models.Seguridad.Rol'),
                 }
             });
         },

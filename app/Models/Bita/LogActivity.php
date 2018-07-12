@@ -21,12 +21,20 @@ class LogActivity extends Activity
 		$query->join('core.persona','usuario.codigo_usuario','=','persona.codigo_usuario');
 		$query->where('activity_log.codigo_institucion', '=', session('institution')->codigo_institucion);
 
-		if(isset($filters['causer']) && !empty($filters['causer'])){
+		if(isset($filters['causer']) && !empty($filters['causer'])) {
 			$query->where('causer_id', '=', $filters['causer']);
+			$query->orWhere( function($query) use($filters) {
+				$query->where('subject_type', '=', 'App\Models\Seguridad\Usuario');
+				$query->where('subject_id', '=', $filters['causer']);
+			});
 		}
 
-		if(isset($filters['subject']) && !empty($filters['subject'])){
+		if(isset($filters['subject']) && !empty($filters['subject'])) {
 			$query->where('subject_id', '=', $filters['subject']);
+		}
+
+		if(isset($filters['subject_type']) && !empty($filters['subject_type'])) {
+			$query->where('subject_type', '=', str_replace('.', '\\', $filters['subject_type']));
 		}
 
 		$total_entries = $query->count();
@@ -34,19 +42,24 @@ class LogActivity extends Activity
 		$query->orderBy('created_at', 'desc');
 		$data = $query->skip($filters['offset'])->take($filters['limit'])->get();
 
-		// foreach ($data as $item) {
-		// 	$s = trans($item->description, $item->changes()['attributes']);
-		// 	foreach ($item->changes()['attributes'] as $field => $value) {
-		// 		$s .= trans('activitylog.field_change', ['field' => $field, 'old_value' => $item->changes()['old'][$field], 'new_value' => $item->changes()['attributes'][$field]]);
-		// 	}
+		foreach ($data as $item) {
+			$changes = $item->changes();
+			$attributes = isset($changes['attributes']) ? $changes['attributes'] : [];
+			$old = isset($changes['old']) ? $changes['old'] : [];
 
-		// 	// @foreach($activityLog->changes['attributes'] as $field => $value)
-		// 	//     {{ trans('activitylog.field_change', ['field' => $field, 'old_value' => $activityLog->changes['old'][$field], 'new_value' => $activityLog->changes['attributes'][$key]]) }}
-		// 	// @endforeach
-		// 	dd($s);
-		// 	// $item->description = trans($item->description, $item->changes()['attributes']);
-		// 	// dd($item->description);
-		// }
+			$fields = [];
+			if(is_array($old) && count($old) > 0) {
+				foreach ($attributes as $field => $value) {
+					if($old[$field] != $attributes[$field]) {
+						$fields[] = trans( 'activitylog.field_change', ['field' => transtp("fields.rol.$field"), 'old_value' => trim($old[$field]), 'new_value' => trim($attributes[$field]) ]);
+					}
+				}
+			}
+
+			$activity = sprintf('%s %s', ( (isset($filters['type']) && $filters['type'] == 'full') || count($old) <= 0) ? trans($item->description, $attributes) : '', implode(',', $fields));
+
+			$item->description = trim($activity);
+		}
 
 		$response = new \stdClass();
 		$response->total_entries = $total_entries;

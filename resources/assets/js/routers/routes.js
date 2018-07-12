@@ -69,13 +69,13 @@ app || (app = {});
             'evento/create': 'getEventCreate',
             'evento/:evento/edit': 'getEventEdit',
             'entidad(/)' : 'getProjectMain',
-            'entidad/:entidad' : 'getProjectDetail',
             'entidad/etapa(/)' : 'getProjectStagesMain',
             'entidad/etapa/create': 'getProjectStageCreate',
             'entidad/etapa/:etapa/edit': 'getProjectStageEdit',
             'entidad/industria(/)' : 'getIndustryMain',
             'entidad/industria/create': 'getIndustryCreate',
             'entidad/industria/:industrium/edit': 'getIndustryEdit',
+            'entidad/:entidad' : 'getProjectDetail',
             'foro/categoria(/)' : 'getForoCategoryMain'
         },
 

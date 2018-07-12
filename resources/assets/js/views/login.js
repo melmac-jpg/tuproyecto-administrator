@@ -21,7 +21,7 @@ app || (app = {});
         */
         initialize : function() {
             // Google recaptcha
-            if( this.$('.widget-login-recaptcha').length ) 
+            if( this.$('.widget-login-recaptcha').length )
             {
                 var widgetGRecaptcha = this.$('.widget-login-recaptcha')[0];
                 setTimeout(function() {
@@ -41,10 +41,10 @@ app || (app = {});
             //
         },
 
-        /*  
+        /*
         * Event onLogin
         */
-        onLogin: function(token) { 
+        onLogin: function(token) {
             // Google recaptcha
             this.$('#form-login-account').submit();
         }

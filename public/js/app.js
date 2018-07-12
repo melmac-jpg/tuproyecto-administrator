@@ -6403,7 +6403,9 @@ app || (app = {});
 		},
 		parameters: {
             'subject': '',
-            'causer': ''
+            'subject_type': '',
+            'causer': '',
+            'type': 'basic'
 		},
 
 		/**
@@ -6461,7 +6463,9 @@ app || (app = {});
             this.viewActivitiesLog = new app.ActivitiesLogListView({
                 parameters: {
                     'subject': this.parameters['subject'],
-                    'causer': this.parameters['causer']
+                    'subject_type': this.parameters['subject_type'],
+                    'causer': this.parameters['causer'],
+                    'type': this.parameters['type'],
                 }
             });
 
@@ -7894,7 +7898,7 @@ app || (app = {});
         */
         initialize : function() {
             // Google recaptcha
-            if( this.$('.widget-login-recaptcha').length ) 
+            if( this.$('.widget-login-recaptcha').length )
             {
                 var widgetGRecaptcha = this.$('.widget-login-recaptcha')[0];
                 setTimeout(function() {
@@ -7914,10 +7918,10 @@ app || (app = {});
             //
         },
 
-        /*  
+        /*
         * Event onLogin
         */
-        onLogin: function(token) { 
+        onLogin: function(token) {
             // Google recaptcha
             this.$('#form-login-account').submit();
         }
@@ -19553,8 +19557,10 @@ app || (app = {});
 			'data-srcparams': ''
 		},
 		parameters: {
+			'subject': '',
+			'subject_type': '',
             'causer': '',
-			'subject': ''
+			'type': 'basic'
 		},
 		templateBtnMore: _.template( ($('#btn-view-more-tpl').html() || '') ),
 
@@ -19592,8 +19598,10 @@ app || (app = {});
 
 			this.$wrapViewMore.hide();
 			this.collection.getFirstPage( {data: {
+				'subject': this.parameters['subject'],
+				'subject_type': this.parameters['subject_type'],
 				'causer': this.parameters['causer'],
-				'subject': this.parameters['subject']
+				'type': this.parameters['type']
 			}, reset: true });
 
 			return this;
@@ -19658,8 +19666,10 @@ app || (app = {});
 			if( this.collection.hasNextPage() ){
 				this.collection.getNextPage( {
                     data: {
+    					'subject': this.parameters['subject'],
+    					'subject_type': this.parameters['subject_type'],
     					'causer': this.parameters['causer'],
-    					'subject': this.parameters['subject']
+    					'type': this.parameters['type']
                     }, wait:true
 				});
 			}
@@ -27565,7 +27575,8 @@ app || (app = {});
 
             this.viewActivityLog = new app.ActivityLogView({
                 parameters: {
-                    'subject': this.model.get('id')
+                    'subject': this.model.get('id'),
+                    'subject_type' : _.escape('App.Models.Seguridad.Rol'),
                 }
             });
         },
@@ -28824,7 +28835,8 @@ app || (app = {});
         onShowActivitiesLog: function () {
             this.viewActivityLog = new app.ActivityLogView({
                 parameters: {
-                    'causer': this.parameters['userCode']
+                    'causer': this.parameters['userCode'],
+                    'type': 'full'
                 }
             });
             this.viewActivityLog.render();
@@ -29794,13 +29806,13 @@ app || (app = {});
             'evento/create': 'getEventCreate',
             'evento/:evento/edit': 'getEventEdit',
             'entidad(/)' : 'getProjectMain',
-            'entidad/:entidad' : 'getProjectDetail',
             'entidad/etapa(/)' : 'getProjectStagesMain',
             'entidad/etapa/create': 'getProjectStageCreate',
             'entidad/etapa/:etapa/edit': 'getProjectStageEdit',
             'entidad/industria(/)' : 'getIndustryMain',
             'entidad/industria/create': 'getIndustryCreate',
             'entidad/industria/:industrium/edit': 'getIndustryEdit',
+            'entidad/:entidad' : 'getProjectDetail',
             'foro/categoria(/)' : 'getForoCategoryMain'
         },
 

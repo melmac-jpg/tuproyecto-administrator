@@ -12,8 +12,6 @@ trait AppLogsActivity
 {
     use LogsActivity;
 
-    protected static $logOnlyDirty = true;
-
     protected static function bootLogsActivity()
     {
         static::eventsToBeRecorded()->each(function ($eventName) {

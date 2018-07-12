@@ -11,6 +11,8 @@ use App\Models\Seguridad\Usuario, App\Models\Seguridad\RolUsuario, App\Models\Se
 use App\Http\Requests;
 use App\Http\Controllers\Controller;
 
+use App\Models\Bita\LogActivity;
+
 class RolUsuarioController extends Controller
 {
     /**
@@ -58,6 +60,16 @@ class RolUsuarioController extends Controller
 			DB::beginTransaction();
 			try {
 				$user->attachRole($role->id);
+
+				activity()
+					->performedOn($user)
+					->withProperties([
+						'attributes' => [
+							'title' => $role->title,
+							'user' => $user->nombre_usuario,
+							'user_id' => $user->codigo_usuario
+						] ])
+					->log('activitylog.user.role.created');
 
 				// Commit Transaction
 				DB::commit();
@@ -128,6 +140,16 @@ class RolUsuarioController extends Controller
 			DB::beginTransaction();
 			try {
 				$user->detachRole($role->id);
+
+				activity()
+					->performedOn($user)
+					->withProperties([
+						'attributes' => [
+							'title' => $role->title,
+							'user' => $user->nombre_usuario,
+							'user_id' => $user->codigo_usuario
+						] ])
+					->log('activitylog.user.role.deleted');
 
 				// Commit Transaction
 				DB::commit();
