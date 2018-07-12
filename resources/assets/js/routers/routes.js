@@ -1220,9 +1220,7 @@ app || (app = {});
                 }
             });
 
-            projectMentorsView.trigger('getdata', {entidad: entity});
-
-            // this.rolesUserList.fetch( {data: {user: user}, reset:true} );
+            projectMentorsView.trigger('getdata', {entity: entity});
         },
 
         /**

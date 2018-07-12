@@ -26676,20 +26676,20 @@ app || (app = {});
             this.$noResults = this.$('#article-list > .no-results-filter');
 
 			// set paginations
-			// this.$wrapPagination.each(function(index, el) {
-            //
-			// 	var pagination = new app.Paginator({
-			// 		className: 'right pagination tablet-text-right',
-			// 		collection: _this.collection,
-			// 		parameters: {
-			// 			'nameForm': this.$formFilter,
-			// 			'data': _.extend(_this.parameters.dataFilter, _this.parameters.data)
-			// 		}
-			// 	});
-            //
-			// 	$(el).html( pagination.render().el );
-            //
-			// }.bind(this));
+			this.$wrapPagination.each(function(index, el) {
+
+				var pagination = new app.Paginator({
+					className: 'right pagination tablet-text-right',
+					collection: _this.collection,
+					parameters: {
+						'nameForm': this.$formFilter,
+						'data': _.extend(_this.parameters.dataFilter, _this.parameters.data)
+					}
+				});
+
+				$(el).html( pagination.render().el );
+
+			}.bind(this));
 
             // set block filter
             this.$blockFiltersMenu.each(function(index, el) {
@@ -26699,10 +26699,10 @@ app || (app = {});
                     parameters: {
                         'nameForm': _this.$formFilter,
                         'callBackFilter': function (newDataFilter) {
-                            _this.getData(_.extend(newDataFilter, _this.parameters.data ? { entidad: _this.parameters.entity } : _this.parameters.data ), true);
+                            _this.getData(_.extend(newDataFilter, _this.parameters.data ? { entity: _this.parameters.entity } : _this.parameters.data ), true);
                         },
                         'dataFilter': _.extend({
-                            entidad: _this.parameters.entity
+                            entity: _this.parameters.entity
                         }, _this.parameters.dataFilter)
                     }
                 });
@@ -30945,9 +30945,7 @@ app || (app = {});
                 }
             });
 
-            projectMentorsView.trigger('getdata', {entidad: entity});
-
-            // this.rolesUserList.fetch( {data: {user: user}, reset:true} );
+            projectMentorsView.trigger('getdata', {entity: entity});
         },
 
         /**
