@@ -28,6 +28,7 @@ class Institucion extends Model
 		    case 'demo': return 48;
 		    case 'innpulsa': return 51;
 		    case 'ecopetrol': return 53;
+		    case 'creame': return 64;
 		    case 'medellinstartupcity': return 66;
 		    case 'copo': return 68;
 			default: return 'Not institution identified';
@@ -54,6 +55,8 @@ class Institucion extends Model
 			$institution = self::institution('copo');
 		}elseif (strpos(Request::getHost(), 'andi') !== false) {
 			$institution = self::institution('andi');
+		}elseif (strpos(Request::getHost(), 'emprendimientometropol') !== false) {
+			$institution = self::institution('creame');
 		}
 		$institution = self::findOrFail($institution);
 		return $institution;
