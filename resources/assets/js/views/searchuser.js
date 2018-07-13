@@ -135,7 +135,8 @@ app || (app = {});
 			this.$inputName = this.$("#"+$(e.currentTarget).attr("data-name"));
 			this.$wraperConten = this.$("#users-search-toggle");
 
-			var userSearch = this.$inputContent.val();
+			var userSearch = this.$inputContent.val(),
+                role = $(e.currentTarget).attr("data-role");
 
             // Before eval clear data
             this.$inputName.val('');
@@ -145,7 +146,7 @@ app || (app = {});
 	            $.ajax({
 	                url: window.Misc.urlFull(Route.route('usuario.valid.email')),
 	                type: 'GET',
-	                data: { email: userSearch },
+	                data: { email: userSearch, role: role },
 	                beforeSend: function() {
 						_this.$inputName.val('');
 	                    window.Misc.setSpinner( _this.$wraperConten );

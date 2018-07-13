@@ -339,7 +339,7 @@
 				</button>
 				<ul class="dropdown-menu dropdown-menu-right" role="menu">
 					<li>
-						<a href="#" title="Eliminar usuario" data-action="eliminar" data-id="<%- codigo_vinculo_canal %>" data-name="<%- nombnre_profesion_persona %>" data-state="<%- codigo_estado %>" class="danger"><i class="fa fa-trash"></i> Eliminar</a>
+						<a href="#" title="Eliminar profesión" data-action="eliminar" data-id="<%- codigo_vinculo_canal %>" data-name="<%- nombnre_profesion_persona %>" data-state="<%- codigo_estado %>" class="danger"><i class="fa fa-trash"></i> Eliminar</a>
 					</li>
 				</ul>
 			</div>

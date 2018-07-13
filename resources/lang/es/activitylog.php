@@ -18,5 +18,9 @@ return [
 			'created' => 'Se ha asignado el rol <strong>:title</strong> a <a class="blue" href=":user_id">:user</a>',
 			'deleted' => 'Se ha removido el rol <strong>:title</strong> a <a class="blue" href=":user_id">:user</a>'
 		]
+	],
+
+	'mentoring' => [
+		'created' => 'Se ha creado la asesoria <strong>No.</strong> <a class="blue">:mentoring</a>'
 	]
 ];

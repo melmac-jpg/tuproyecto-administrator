@@ -1216,7 +1216,9 @@ app || (app = {});
             var projectMentorsView = new app.PojectMentorsListView({
                 collection: this.mentoring,
                 parameters: {
-                    entity: entity
+                    data: {
+                        entity: entity
+                    }
                 }
             });
 

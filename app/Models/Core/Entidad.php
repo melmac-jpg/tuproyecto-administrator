@@ -159,13 +159,6 @@ class Entidad extends Model
 		$query->leftjoin('core.categoria_proyecto as scategoria', 'dato_entidad.cor_codigo_categoria_proyecto', '=', 'scategoria.codigo_categoria_proyecto');
 		$query->leftjoin('core.privacidad_contenido', 'dato_entidad.codigo_privacidad_contenido', '=', 'privacidad_contenido.codigo_privacidad_contenido');
 
-		// $query->where(function ($query) {
-		// 	$query->whereIn('dato_entidad.codigo_privacidad_contenido', [PrivacidadContenido::getPrivacy('public'), PrivacidadContenido::getPrivacy('hidden')]);
-		// 	if(Auth::check()) {
-		// 		$query->orWhere('entidad.seg_codigo_usuario', '=', Auth::user()->codigo_usuario);
-		// 	}
-		// });
-
 		$query->whereRaw("trim(lower(usuario.nickname_usuario)) = trim(lower('$nickname'))");
 		return $query->first();
 	}

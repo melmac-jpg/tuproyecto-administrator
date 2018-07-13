@@ -51,13 +51,12 @@ app || (app = {});
 
 			// set paginations
 			this.$wrapPagination.each(function(index, el) {
-
 				var pagination = new app.Paginator({
 					className: 'right pagination tablet-text-right',
 					collection: _this.collection,
 					parameters: {
 						'nameForm': this.$formFilter,
-						'data': _.extend(_this.parameters.dataFilter, _this.parameters.data)
+						'data': _this.parameters.data
 					}
 				});
 
@@ -73,11 +72,11 @@ app || (app = {});
                     parameters: {
                         'nameForm': _this.$formFilter,
                         'callBackFilter': function (newDataFilter) {
-                            _this.getData(_.extend(newDataFilter, _this.parameters.data ? { entity: _this.parameters.entity } : _this.parameters.data ), true);
+                            _this.getData(_.extend(newDataFilter, _this.parameters.data ), true);
                         },
                         'dataFilter': _.extend({
-                            entity: _this.parameters.entity
-                        }, _this.parameters.dataFilter)
+                            entity: _this.parameters.data['entity']
+                        })
                     }
                 });
             });
@@ -87,7 +86,7 @@ app || (app = {});
             this.listenTo( this.collection, 'reset', this.addAll );
 			this.listenTo( this.collection, 'request', this.loadSpinner);
 			this.listenTo( this.collection, 'sync', this.responseServer);
-            if(!_.isUndefined(this.parameters.entity)){
+            if(!_.isUndefined(this.parameters.data['entity'])){
                 this.on('getdata', this.getData);
             }
         },
@@ -143,20 +142,18 @@ app || (app = {});
 		* @param Object mentoringModel Model instance
 		*/
 		addOne: function (mentoringModel) {
-            // if (UserChannelModel.changed && UserChannelModel.changed.success != false) {
-            //     var view = new app.ChannelUserItemView({
-            //         model: UserChannelModel,
-            //         parameters: {
-            //             dataFilter: this.parameters.dataFilter
-            //         }
-            //     });
-            //
-            //     this.$postsWrap.append( view.render().el );
-            //
-            //     if( (this.collection.indexOf(UserChannelModel) + 1) >= this.collection.length ) {
-            //         this.ready();
-            //     }
-            // }
+            var view = new app.ProjectMentorsItemView({
+                model: mentoringModel,
+                parameters: {
+                    dataFilter: this.parameters.dataFilter
+                }
+            });
+
+            this.$postsWrap.append( view.render().el );
+
+            if( (this.collection.indexOf(mentoringModel) + 1) >= this.collection.length ) {
+                this.ready();
+            }
 		},
 
 		/**
@@ -211,7 +208,7 @@ app || (app = {});
             var _this = this,
                 data = window.Misc.formToJson( e.target );
 
-            data.entity = this.parameters.entity;
+            data.entity = this.parameters.data['entity'];
 
             window.Misc.setSpinner( this.$el );
 
@@ -251,8 +248,9 @@ app || (app = {});
                 if( resp.success !== undefined ){
                     if( resp.success ){
                         window.Misc.showAlertBox( _this.configAlert );
-                        this.$('#correo_electronico_filter_data').val('');
+                        this.$('#codigo_tipo_asesoria').val('');
                         this.$('#nombre_usuario_filter_data').val('');
+                        this.$('#correo_electronico_filter_data').val('');
                     }else{
                         window.Misc.showAlertBox( _this.configAlert );
                     }

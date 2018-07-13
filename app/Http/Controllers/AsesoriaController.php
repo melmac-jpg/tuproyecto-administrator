@@ -11,6 +11,8 @@ use SendEmail, TuProyecto, Log, DB;
 
 use App\Models\Core\Asesoria, App\Models\Core\TemaMentoria, App\Models\Core\Estado , App\Models\Seguridad\Usuario, App\Models\Aprende\AsesoriaInstitucion, App\Models\Core\Entidad;
 
+use App\Models\Bita\LogActivity;
+
 class AsesoriaController extends Controller
 {
 	/**
@@ -99,8 +101,6 @@ class AsesoriaController extends Controller
 				$questionInstitution->codigo_estado = Estado::getState('pending');
 				$questionInstitution->save();
 
-				$codigo_asesoria = TuProyecto::encryptSrcParams([$asesoria->codigo_asesoria]);
-
 				// Send notification
 				$data = [];
 				$data['_template'] = 'emails.mentoring.requestprocess';
@@ -108,15 +108,37 @@ class AsesoriaController extends Controller
 				$data['_subject'] = 'Solicitud de proceso de acompañamiento';
 				$data['_to'] = $user_mentoring->correo_electronico;
 				$data['_to_name'] = ucwords(strtolower($user_mentoring->nombre_usuario));
-				$data['_url_action'] = sprintf("/%s/%s", 'mentoria/preguntas/aceptar', $codigo_asesoria);
+				$data['_url_action'] = sprintf("/%s/%s", 'mentoria/preguntas/aceptar', TuProyecto::encryptSrcParams([$asesoria->codigo_asesoria]));
 				$data['_requesting'] = ucwords(strtolower($user->nombre_usuario));
 				$data['_entity'] = ucwords(strtolower($entity->nombre_usuario));
 				$data['_desc'] = $asesoria->descripcion_asesoria;
 				SendEmail::notification($data);
 
+				activity()
+					->performedOn($asesoria)
+					->withProperties([
+						'attributes' => [
+							'title' => $role->title,
+							'display_name' => $permisoRol->permiso->display_name,
+							'nombre_modulo' => $permisoRol->modulo->nombre_modulo
+						] ])
+					->log('activitylog.role.permission.created');
+
+				$mentoring = new \stdClass();
+				$mentoring->ciudad_mentor = '';
+				$mentoring->codigo_asesoria = $asesoria->codigo_asesoria;
+				$mentoring->codigo_mentor = $user_mentoring->codigo_usuario;
+				$mentoring->imagen_mentor = $user_mentoring->imagen_usuario;
+				$mentoring->nombre_mentor = $user_mentoring->nombre_usuario;
+				$mentoring->correo_mentor = $user_mentoring->correo_electronico;
+				$mentoring->nickname_mentor = $user_mentoring->nickname_usuario;
+				$mentoring->codigo_estado = $questionInstitution->codigo_estado;
+				$mentoring->success = true;
+				$mentoring->message = 'Se ha creado la asesoría correctamente.';
+
 				// Commit Transaction
 				DB::commit();
-				return response()->json(['success' => true, 'codigo_asesoria' => $asesoria->codigo_asesoria, 'message' => 'Se ha creado la asesoría correctamente.']);
+				return response()->json($mentoring);
 
 			}catch(\Exception $e){
 				DB::rollback();
@@ -180,6 +202,21 @@ class AsesoriaController extends Controller
      */
     public function destroy($id)
     {
-        //
+		if(!is_numeric($id)){
+			abort(404);
+		}
+
+		$mentoring = Asesoria::find($id);
+		if(!$mentoring instanceof Asesoria){
+			throw new Exception("La asesoría no existe, verifique {$id}");
+		}
+
+		AsesoriaInstitucion::where('codigo_asesoria', $mentoring->codigo_asesoria)
+			->where('codigo_institucion', session('institution')->codigo_institucion)
+			->update([
+				'codigo_estado' => Estado::getState('inactive')
+			]);
+
+		return response()->json(['success' => true, 'message' => 'Se ha removido correctamente el mentor correctamente!!']);
     }
 }
