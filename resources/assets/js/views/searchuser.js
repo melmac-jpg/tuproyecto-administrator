@@ -189,6 +189,7 @@ app || (app = {});
 	                    }
                     }else {
                         window.Misc.showAlertBox( _this.configAlert );
+                        _this.$inputContent.val('');
                     }
 	            });
 	     	}

@@ -61,16 +61,12 @@ class AsesoriaController extends Controller
      */
     public function store(Request $request)
     {
-        // return $request->all();
-		$user_mentoring = Usuario::where('correo_electronico', $request->correo_electronico)->first();
+		$user_mentoring = Usuario::getUserMail(['email' => $request->correo_electronico]);
 		if(!$user_mentoring instanceof Usuario) {
 			abort(404);
 		}
 
-		$entity = Entidad::select('usuario.codigo_usuario','usuario.nombre_usuario','entidad.codigo_entidad', 'seg_codigo_usuario')
-			->join('seguridad.usuario','entidad.codigo_usuario','=','usuario.codigo_usuario')
-			->where('nickname_usuario', '=', $request->entity)
-			->first();
+		$entity = Entidad::getEntityUrl($request->entity);
 		if(!$entity instanceof Entidad) {
 			abort(404);
 		}
@@ -78,6 +74,17 @@ class AsesoriaController extends Controller
 		$user = Usuario::find($entity->seg_codigo_usuario);
 		if(!$user instanceof Usuario) {
 			abort(404);
+		}
+
+		// validation if mentor have mentoring active with the same project
+		$validationMentoring = Asesoria::join('aprende.asesoria_institucion', 'asesoria.codigo_asesoria', '=', 'asesoria_institucion.codigo_asesoria')
+			->where('asesoria_institucion.codigo_institucion', session('institution')->codigo_institucion)
+			->where('seg_codigo_usuario', $user_mentoring->codigo_usuario)
+			->where('codigo_entidad', $entity->codigo_entidad)
+			->where('asesoria_institucion.codigo_estado', Estado::getState('active'))
+			->first();
+		if($validationMentoring instanceof Asesoria){
+			return response()->json(['success' => false, 'errors' => 'El asesor tiene una asesoría activa con este proyecto.']);
 		}
 
 		if($request->ajax()){
@@ -115,14 +122,12 @@ class AsesoriaController extends Controller
 				SendEmail::notification($data);
 
 				activity()
-					->performedOn($asesoria)
+					->performedOn($entity)
 					->withProperties([
 						'attributes' => [
-							'title' => $role->title,
-							'display_name' => $permisoRol->permiso->display_name,
-							'nombre_modulo' => $permisoRol->modulo->nombre_modulo
+							'mentoring' => $asesoria->codigo_asesoria
 						] ])
-					->log('activitylog.role.permission.created');
+					->log('activitylog.mentoring.created');
 
 				$mentoring = new \stdClass();
 				$mentoring->ciudad_mentor = '';
@@ -211,11 +216,25 @@ class AsesoriaController extends Controller
 			throw new Exception("La asesoría no existe, verifique {$id}");
 		}
 
+		$entity = Entidad::where('codigo_entidad', $mentoring->codigo_entidad)->first();
+		if(!$entity instanceof Entidad){
+			throw new Exception("Entidad no encontrada {$mentoring->codigo_entidad}");
+
+		}
+
 		AsesoriaInstitucion::where('codigo_asesoria', $mentoring->codigo_asesoria)
 			->where('codigo_institucion', session('institution')->codigo_institucion)
 			->update([
 				'codigo_estado' => Estado::getState('inactive')
 			]);
+
+		activity()
+			->performedOn($entity)
+			->withProperties([
+				'attributes' => [
+					'mentoring' => $mentoring->codigo_asesoria
+				] ])
+			->log('activitylog.mentoring.deleted');
 
 		return response()->json(['success' => true, 'message' => 'Se ha removido correctamente el mentor correctamente!!']);
     }

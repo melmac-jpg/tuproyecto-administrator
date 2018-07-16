@@ -45,6 +45,17 @@
 													</div>
 												</div>
 											</div>
+
+											<div class="content-btn-view-more">
+												<a href='' class='activity-view-more'>Mostrar historial de actividad</a>
+											</div>
+
+											<!-- start activities log -->
+											<div id="activities-log">
+												@include('public.noresults', ['message' => 'No hay resultados.'])
+												{{-- Render template id="activities-log-tpl" --}}
+											</div>
+											<!-- end activities log -->
 					                    </div>
 					                </div>
 								</section>
@@ -68,13 +79,13 @@
 										<div class="text-center">
 											<button type="button" class="btn btn-primary btn-search"> Buscar</button>
 											<button type="button" class="btn btn-default clean-filters"> Limpiar</button>
+											<button type="button" class="btn btn-success btn-add"> Agregar</button>
 										</div>
 									{!! Form::close() !!}
 								</div>
 							</div>
 							<div class="row">
 								<div class="col-lg-8 col-lg-offset-2 col-md-12 col-sm-12 col-xs-12">
-									<button type="button" class="btn btn-success btn-add"> Agregar</button>
 									<div id="search-users-toggle">
 										{{-- Render id=search-users-toggle-tpl --}}
 									</div>

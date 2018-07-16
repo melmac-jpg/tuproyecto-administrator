@@ -21,6 +21,8 @@ class Asesoria extends Model
 
    	public $timestamps = false;
 
+
+
 	public static function mentoring(array $filters = [])
 	{
 		$query = Asesoria::query();
@@ -29,6 +31,7 @@ class Asesoria extends Model
 			DB::raw("initcap( (CASE mentor.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN mentor.nombre_usuario || ' ' || COALESCE(pmentor.primer_apellido_persona, '') || ' ' || COALESCE(pmentor.segundo_apellido_persona, '') ELSE mentor.nombre_usuario END) ) as nombre_mentor"), 'mentor.codigo_usuario as codigo_mentor', 'mentor.imagen_usuario as imagen_mentor', 'mentor.correo_electronico as correo_mentor', 'mentor.nickname_usuario as nickname_mentor', 'cmentor.nombre_ciudad as ciudad_mentor',
 			DB::raw("(CURRENT_DATE - fecha_asesoria ) as dias")
 		);
+
 		$query->join('aprende.asesoria_institucion', function($join) {
 			$join->on('asesoria.codigo_asesoria', '=', 'asesoria_institucion.codigo_asesoria')
 				->where('asesoria_institucion.codigo_institucion', '=', session('institution')->codigo_institucion)

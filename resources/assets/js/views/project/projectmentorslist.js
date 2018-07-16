@@ -142,17 +142,19 @@ app || (app = {});
 		* @param Object mentoringModel Model instance
 		*/
 		addOne: function (mentoringModel) {
-            var view = new app.ProjectMentorsItemView({
-                model: mentoringModel,
-                parameters: {
-                    dataFilter: this.parameters.dataFilter
+            if(!_.isUndefined(mentoringModel.id)){
+                var view = new app.ProjectMentorsItemView({
+                    model: mentoringModel,
+                    parameters: {
+                        dataFilter: this.parameters.dataFilter
+                    }
+                });
+
+                this.$postsWrap.append( view.render().el );
+
+                if( (this.collection.indexOf(mentoringModel) + 1) >= this.collection.length ) {
+                    this.ready();
                 }
-            });
-
-            this.$postsWrap.append( view.render().el );
-
-            if( (this.collection.indexOf(mentoringModel) + 1) >= this.collection.length ) {
-                this.ready();
             }
 		},
 

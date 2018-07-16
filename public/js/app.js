@@ -9003,7 +9003,7 @@ app || (app = {});
 			this.$inputContent = $(e.currentTarget);
 			this.$inputName = this.$("#"+$(e.currentTarget).attr("data-name"));
 			this.$wraperConten = this.$("#users-search-toggle");
-console.log('role: ', $(e.currentTarget).attr("data-role"));
+
 			var userSearch = this.$inputContent.val(),
                 role = $(e.currentTarget).attr("data-role");
 
@@ -9058,6 +9058,7 @@ console.log('role: ', $(e.currentTarget).attr("data-role"));
 	                    }
                     }else {
                         window.Misc.showAlertBox( _this.configAlert );
+                        _this.$inputContent.val('');
                     }
 	            });
 	     	}
@@ -26635,6 +26636,82 @@ app || (app = {});
 })(jQuery, this, this.document);
 
 /**
+* Class ProjectDetailView extends of Backbone View
+* @author TuProyecto || Desarrollador : @dortegon
+* @link http://TuProyecto.com
+*/
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+
+    app.ProjectDetailView = Backbone.View.extend({
+
+        el: '#user-content',
+        events: {
+            //
+        },
+        parameters: {
+            entity: ''
+        },
+
+        /**
+        * Constructor Method
+        */
+        initialize : function(opts) {
+
+            if( _.isObject(opts) && opts.parameters ) {
+                this.parameters = _.extend({}, this.parameters, opts.parameters);
+            }
+
+            this.mentoringList = new app.MentoringList();
+
+        },
+
+        /*
+        * Render View Element
+        */
+        render: function() {
+
+            this.onShowActivitiesLog();
+
+            var projectMentorsView = new app.PojectMentorsListView({
+                collection: this.mentoringList,
+                parameters: {
+                    data: {
+                        entity: this.parameters.entity
+                    }
+                }
+            });
+
+            projectMentorsView.trigger('getdata', {entity: this.parameters.entity});
+        },
+
+        // show activities log
+        onShowActivitiesLog: function () {
+            $.get(window.Misc.urlFull( Route.route('entidad.index', {
+                entity: this.parameters.entity
+            }) ) )
+            .done(function( data ) {
+                if ( this.viewActivityLog instanceof Backbone.View ){
+                    this.viewActivityLog.stopListening();
+                    this.viewActivityLog.undelegateEvents();
+                }
+
+                this.viewActivityLog = new app.ActivityLogView({
+                    parameters: {
+                        'subject': data.codigo_entidad,
+                        'subject_type' : _.escape('App.Models.Core.Entidad'),
+                    }
+                });
+            });
+        }
+   });
+
+})(jQuery, this, this.document);
+
+/**
 * Class ProjectMentorsItemView extends of Backbone View
 * @author TuProyecto || Desarrollador : @dortegon
 * @link http://TuProyecto.com
@@ -26872,17 +26949,19 @@ app || (app = {});
 		* @param Object mentoringModel Model instance
 		*/
 		addOne: function (mentoringModel) {
-            var view = new app.ProjectMentorsItemView({
-                model: mentoringModel,
-                parameters: {
-                    dataFilter: this.parameters.dataFilter
+            if(!_.isUndefined(mentoringModel.id)){
+                var view = new app.ProjectMentorsItemView({
+                    model: mentoringModel,
+                    parameters: {
+                        dataFilter: this.parameters.dataFilter
+                    }
+                });
+
+                this.$postsWrap.append( view.render().el );
+
+                if( (this.collection.indexOf(mentoringModel) + 1) >= this.collection.length ) {
+                    this.ready();
                 }
-            });
-
-            this.$postsWrap.append( view.render().el );
-
-            if( (this.collection.indexOf(mentoringModel) + 1) >= this.collection.length ) {
-                this.ready();
             }
 		},
 
@@ -31035,23 +31114,19 @@ app || (app = {});
         * Detail Projects
         */
         getProjectDetail : function(entity) {
-            this.mentoring = new app.MentoringList();
 
-            if ( this.projectMentorsView instanceof Backbone.View ){
-                this.projectMentorsView.stopListening();
-                this.projectMentorsView.undelegateEvents();
+            if ( this.projectDetailView instanceof Backbone.View ){
+                this.projectDetailView.stopListening();
+                this.projectDetailView.undelegateEvents();
             }
 
-            var projectMentorsView = new app.PojectMentorsListView({
-                collection: this.mentoring,
+            this.projectDetailView = new app.ProjectDetailView({
                 parameters: {
-                    data: {
-                        entity: entity
-                    }
+                    entity: entity
                 }
             });
 
-            projectMentorsView.trigger('getdata', {entity: entity});
+            this.projectDetailView.render();
         },
 
         /**
