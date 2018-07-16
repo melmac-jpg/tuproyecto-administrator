@@ -15,6 +15,9 @@ class Kernel extends ConsoleKernel
      * @var array
      */
     protected $commands = [
+        // Admin
+        Commands\SendEmails::class,
+
         // Reports
         Commands\Reports\RegisteredProgram::class,
         Commands\Reports\MonitoringProgram::class,
