@@ -9,7 +9,7 @@ use App\Http\Controllers\Controller;
 
 use SendEmail, TuProyecto, Log, DB;
 
-use App\Models\Core\Asesoria, App\Models\Core\TemaMentoria, App\Models\Core\Estado , App\Models\Seguridad\Usuario, App\Models\Aprende\AsesoriaInstitucion, App\Models\Core\Entidad;
+use App\Models\Core\Asesoria, App\Models\Core\TemaMentoria, App\Models\Core\Estado , App\Models\Seguridad\Usuario, App\Models\Aprende\AsesoriaInstitucion, App\Models\Core\Entidad, App\Models\Aprende\EvaluacionAsesoria;
 
 use App\Models\Bita\LogActivity;
 
@@ -172,8 +172,10 @@ class AsesoriaController extends Controller
 		}
 
 		$attached = $mentor->attachedAdvice()->get();
+		$evaluationAdviser = EvaluacionAsesoria::evaluacionAsesoria(['codigo_asesoria' => $mentor->codigo_asesoria, 'type' => EvaluacionAsesoria::typeEvaluation('adviser')]);
+		$evaluationEntrepreneur = EvaluacionAsesoria::evaluacionAsesoria(['codigo_asesoria' => $mentor->codigo_asesoria, 'type' => EvaluacionAsesoria::typeEvaluation('entrepreneur')]);
 
-        return view('mentor.detail', compact('mentor', 'attached'));
+        return view('mentor.detail', compact('mentor', 'attached', 'evaluationAdviser', 'evaluationEntrepreneur'));
     }
 
     /**
