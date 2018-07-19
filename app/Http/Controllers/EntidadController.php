@@ -34,6 +34,10 @@ class EntidadController extends Controller
 			if($request->has('data') && !empty($request->data)){
 				return Entidad::getEntities( $request->all() );
 			}
+
+			if($request->has('entity') && !empty($request->entity)){
+				return Entidad::getEntityUrl($request->entity);
+			}
             return Entidad::entities( $request->all() );
         }
 		$states = Estado::getStates([], [Estado::getState('active'), Estado::getState('inactive')], $filter = null);

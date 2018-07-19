@@ -89,13 +89,13 @@
 										<div class="text-center">
 											<button type="button" class="btn btn-primary btn-search"> Buscar</button>
 											<button type="button" class="btn btn-default clean-filters"> Limpiar</button>
+											<button type="button" class="btn btn-success btn-add"> Agregar</button>
 										</div>
 									{!! Form::close() !!}
 								</div>
 							</div>
 							<div class="row">
 								<div class="col-lg-8 col-lg-offset-2 col-md-12 col-sm-12 col-xs-12">
-									<button type="button" class="btn btn-success btn-add"> Agregar</button>
 									<div id="search-users-toggle">
 										{{-- Render id=search-users-toggle-tpl --}}
 									</div>
@@ -339,7 +339,7 @@
 				</button>
 				<ul class="dropdown-menu dropdown-menu-right" role="menu">
 					<li>
-						<a href="#" title="Eliminar usuario" data-action="eliminar" data-id="<%- codigo_vinculo_canal %>" data-name="<%- nombnre_profesion_persona %>" data-state="<%- codigo_estado %>" class="danger"><i class="fa fa-trash"></i> Eliminar</a>
+						<a href="#" title="Eliminar profesión" data-action="eliminar" data-id="<%- codigo_vinculo_canal %>" data-name="<%- nombnre_profesion_persona %>" data-state="<%- codigo_estado %>" class="danger"><i class="fa fa-trash"></i> Eliminar</a>
 					</li>
 				</ul>
 			</div>
