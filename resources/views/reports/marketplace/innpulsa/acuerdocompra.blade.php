@@ -10,15 +10,15 @@
 	<br>
 	<p class="justify">Los suscritos,
 		@if( $data->codigo_clase_emprendimiento ==  App\Models\Core\ClaseEmprendimiento::getClass('enterprise'))
-			{{ strtoupper($data->nombre_representante_legal_comprador) }} {{ strtoupper($data->apellido_representante_legal_comprador) }}, identificado con la cédula de ciudadanía número {{ $data->identificador_representante_legal_comprador }} expedida en {{ $data->ciudad_id_representante_legal_comprador }} actuando en calidad de Representante Legal de {{ strtoupper($data->comprador) }}, con NIT. {{ $data->nit_comprador }},
+			{{ strtoupper($data->nombre_representante_legal_comprador) }} {{ strtoupper($data->apellido_representante_legal_comprador) }}, identificado con {{ $data->tipo_identificacion_comprador }} número {{ $data->identificador_representante_legal_comprador }} expedida en {{ $data->ciudad_id_representante_legal_comprador }} actuando en calidad de Representante Legal de {{ strtoupper($data->comprador) }}, con NIT. {{ $data->nit_comprador }},
 		@else
-			{{ strtoupper($data->nombre_representante_legal_comprador) }} {{ strtoupper($data->apellido_representante_legal_comprador) }}, identificado con la cédula de ciudadanía número {{ $data->identificador_representante_legal_comprador }} expedida en {{ strtoupper($data->ciudad_id_representante_legal_comprador) }},
+			{{ strtoupper($data->nombre_representante_legal_comprador) }} {{ strtoupper($data->apellido_representante_legal_comprador) }}, identificado con {{ $data->tipo_identificacion_comprador }} número {{ $data->identificador_representante_legal_comprador }} expedida en {{ strtoupper($data->ciudad_id_representante_legal_comprador) }},
 		@endif
 		quien en adelante se denominará LA EMPRESA y {{ strtoupper(trim($data->nombre_representante_legal_proveedor)) }}, identificado con
 		@if($data->internacional_proveedor)
-			documento de identidad número {{ trim($data->identificacion_representate_legal_proveedor) }}, en representación de {{ strtoupper($data->nombre_proveedor) }}
+			{{ $data->tipo_identificacion_vendedor }} número {{ trim($data->identificacion_representate_legal_proveedor) }}, en representación de {{ strtoupper($data->nombre_proveedor) }}
 		@else
-			la cédula de ciudadanía número {{ $data->identificacion_representate_legal_proveedor }} expedida en {{ $data->seller_city }},
+			{{ $data->tipo_identificacion_vendedor }} número {{ $data->identificacion_representate_legal_proveedor }} expedida en {{ $data->seller_city }},
 			@if($data->tipo_usuario_proveedor == App\Models\Seguridad\Usuario::typeUser('entity'))
 				actuando en calidad de Representante Legal de {{ strtoupper($data->nombre_proveedor) }} con NIT {{ $data->nit_proveedor }},
 			@endif
