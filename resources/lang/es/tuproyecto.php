@@ -3,10 +3,20 @@
 return [
 	// Entidades
 	'entities' => [
-
 		'project' => [
 			'stage' => 'Etapa',
 			'industry' => 'Industria'
 		]
+	],
+
+	'fields' => [
+		'rol' => [
+			'title' => 'Nombre',
+			'description' => 'Descripción'
+		]
+	],
+
+	'mentoring' => [
+		'description' => 'Este espacio esta diseñado para centralizar el proceso de acompañamiento que a partir de este momento desarrollaran mentor y mentorizado, recuerden que todos los documento o información que requieran deberá enviarse por este canal en la opción de adjuntos.'
 	]
 ];

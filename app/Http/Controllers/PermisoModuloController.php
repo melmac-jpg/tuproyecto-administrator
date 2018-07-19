@@ -64,16 +64,15 @@ class PermisoModuloController extends Controller
 
 							$permisoRol = PermisoRol::where('role_id', $role->id)->where('permission_id', $permission_id)->where('codigo_modulo', $module_id)->first();
 
-							activity()
-							    ->causedBy(Auth::user())
-							    ->performedOn($permisoRol)
-							    ->withProperties(['attributes' => [
+                            activity()
+							    ->performedOn($role)
+							    ->withProperties([
+                                    'attributes' => [
 								   		'title' => $role->title,
 										'display_name' => $permisoRol->permiso->display_name,
 										'nombre_modulo' => $permisoRol->modulo->nombre_modulo
-							   		]
-						   		])
-							    ->log('Se ha asignado el permiso :properties.attributes.display_name del módulo :properties.attributes.nombre_modulo al rol :properties.attributes.title');
+							   		] ])
+							    ->log('activitylog.role.permission.created');
                         }
 					}
 		        }
@@ -147,9 +146,19 @@ class PermisoModuloController extends Controller
 						foreach($value['option_id'] as $permission){
 							list($permission_id, $module_id) = explode("_", $permission);
 
-							$permission_role = PermisoRol::where('codigo_modulo', $module_id)->where('role_id', $role->id)->where('permission_id', $permission_id)->first();
-							if($permission_role instanceof PermisoRol) {
-								$permission_role->delete();
+							$permisoRol = PermisoRol::where('codigo_modulo', $module_id)->where('role_id', $role->id)->where('permission_id', $permission_id)->first();
+							if($permisoRol instanceof PermisoRol) {
+								$permisoRol->delete();
+
+                                activity()
+                                    ->performedOn($role)
+                                    ->withProperties([
+                                        'attributes' => [
+                                            'title' => $role->title,
+                                            'display_name' => $permisoRol->permiso->display_name,
+                                            'nombre_modulo' => $permisoRol->modulo->nombre_modulo
+                                        ] ])
+                                    ->log('activitylog.role.permission.deleted');
 							}
 						}
 					}

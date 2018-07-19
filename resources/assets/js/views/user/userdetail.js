@@ -61,7 +61,8 @@ app || (app = {});
         onShowActivitiesLog: function () {
             this.viewActivityLog = new app.ActivityLogView({
                 parameters: {
-                    'causer': this.parameters['userCode']
+                    'causer': this.parameters['userCode'],
+                    'type': 'full'
                 }
             });
             this.viewActivityLog.render();

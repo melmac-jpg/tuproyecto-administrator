@@ -69,13 +69,13 @@ app || (app = {});
             'evento/create': 'getEventCreate',
             'evento/:evento/edit': 'getEventEdit',
             'entidad(/)' : 'getProjectMain',
-            'entidad/:entidad' : 'getProjectDetail',
             'entidad/etapa(/)' : 'getProjectStagesMain',
             'entidad/etapa/create': 'getProjectStageCreate',
             'entidad/etapa/:etapa/edit': 'getProjectStageEdit',
             'entidad/industria(/)' : 'getIndustryMain',
             'entidad/industria/create': 'getIndustryCreate',
             'entidad/industria/:industrium/edit': 'getIndustryEdit',
+            'entidad/:entidad' : 'getProjectDetail',
             'foro/categoria(/)' : 'getForoCategoryMain'
         },
 
@@ -711,7 +711,7 @@ app || (app = {});
         */
         getRoleEdit: function(role){
             this.roleModel = new app.RoleModel();
-            this.roleModel.set( {'id': role}, {'silent':true} );
+            this.roleModel.set( {'id': role} );
 
             // Render list role
             this.roleCreateEditView = new app.RoleCreateEditView({
@@ -1206,21 +1206,21 @@ app || (app = {});
         * Detail Projects
         */
         getProjectDetail : function(entity) {
+            this.mentoring = new app.MentoringList();
 
+            if ( this.projectMentorsView instanceof Backbone.View ){
+                this.projectMentorsView.stopListening();
+                this.projectMentorsView.undelegateEvents();
+            }
 
-            // if ( this.projectMentorsView instanceof Backbone.View ){
-            //     this.projectMentorsView.stopListening();
-            //     this.projectMentorsView.undelegateEvents();
-            // }
-            //
-            // this.projectMentorsView = new app.PojectMentorsListView({
-            //     collection: this.rolesUserList,
-            //     parameters: {
-            //         entityCode: entity
-            //     }
-            // });
-            //
-            // this.rolesUserList.fetch( {data: {user: user}, reset:true} );
+            var projectMentorsView = new app.PojectMentorsListView({
+                collection: this.mentoring,
+                parameters: {
+                    entity: entity
+                }
+            });
+
+            projectMentorsView.trigger('getdata', {entity: entity});
         },
 
         /**

@@ -41,12 +41,10 @@ app || (app = {});
             this.$wrapperCourseUsers = this.$('#wrapper-render-users');
 
             // Collection permissions
-            this.modulePermissions = new app.ModulePermissionsList();
             this.modulePermissionsPlatformList = new app.ModulePermissionsList();
             this.modulePermissionsAdministratorList = new app.ModulePermissionsList();
 
             // Events Listener
-            this.listenTo( this.model, 'change:id', this.render );
             this.listenTo( this.model, 'request', this.loadSpinner );
             this.listenTo( this.model, 'sync', this.responseServer );
             this.listenTo( this.modulePermissionsAdministratorList, 'reset', this.loadPermissions );
@@ -70,8 +68,6 @@ app || (app = {});
                 // Collection permissions platform
                 this.modulePermissionsPlatformList.fetch( {data: {role: this.model.get('id'), type: window._tp.getTypeModule['platform']}, reset: true} );
             }
-
-            this.modulePermissions.fetch( {data: {role: this.model.get('id'), assignment: true}} );
         },
 
         /**
@@ -102,17 +98,24 @@ app || (app = {});
         * reference to views
         */
         referenceViews: function () {
-            var userRolListView = new app.UserRoleListView({
+            this.userRolListView = new app.UserRoleListView({
                 el: this.$wrapperCourseUsers,
     			model: this.model,
                 collection: this.collection,
     			parameters: _.extend(this.parameters, {
     				template: 'templateUserRole'
     			})
-            }),
-            viewActivityLog = new app.ActivityLogView({
+            });
+
+            if ( this.viewActivityLog instanceof Backbone.View ){
+                this.viewActivityLog.stopListening();
+                this.viewActivityLog.undelegateEvents();
+            }
+
+            this.viewActivityLog = new app.ActivityLogView({
                 parameters: {
-                    'subject': this.model.get('id')
+                    'subject': this.model.get('id'),
+                    'subject_type' : _.escape('App.Models.Seguridad.Rol'),
                 }
             });
         },

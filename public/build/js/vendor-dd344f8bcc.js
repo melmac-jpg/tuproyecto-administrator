@@ -15731,9 +15731,9 @@ if (typeof jQuery === 'undefined') {
   var _clone = _.clone;
   var _each = _.each;
   var _pick = _.pick;
-  var _contains = _.includes;
+  var _contains = _.contains;
   var _isEmpty = _.isEmpty;
-  var _pairs = _.pairs || _.toPairs;
+  var _pairs = _.pairs;
   var _invert = _.invert;
   var _isArray = _.isArray;
   var _isFunction = _.isFunction;
@@ -15885,13 +15885,13 @@ if (typeof jQuery === 'undefined') {
        You can override the default state by extending this class or specifying
        them in `options.queryParams` object hash to the constructor.
 
-       @property {string|function():string} currentPage = "page"
-       @property {string|function():string} pageSize = "per_page"
-       @property {string|function():string} totalPages = "total_pages"
-       @property {string|function():string} totalRecords = "total_entries"
-       @property {string|function():string} sortKey = "sort_by"
-       @property {string|function():string} order = "order"
-       @property {Object} directions = {"-1": "asc", "1": "desc"} - A map for
+       @property {string} currentPage = "page"
+       @property {string} pageSize = "per_page"
+       @property {string} totalPages = "total_pages"
+       @property {string} totalRecords = "total_entries"
+       @property {string} sortKey = "sort_by"
+       @property {string} order = "order"
+       @property {string} directions = {"-1": "asc", "1": "desc"} - A map for
        translating a PageableCollection#state.order constant to the ones your
        server API accepts.
     */
@@ -15989,9 +15989,7 @@ if (typeof jQuery === 'undefined') {
       models = models.slice();
 
       if (mode != "server" && state.totalRecords == null && !_isEmpty(models)) {
-        // Can't use models.length naively here because Backbone.Collection will
-        // dedupe by `idAttribute`
-        state.totalRecords = this.length;
+        state.totalRecords = models.length;
       }
 
       this.switchMode(mode, _extend({fetch: false,
@@ -16017,7 +16015,9 @@ if (typeof jQuery === 'undefined') {
         // make sure the models in the current page and full collection have the
         // same references
         if (!_isEmpty(models)) {
+          this.reset(models, _extend({silent: true}, options));
           this.getPage(state.currentPage);
+          models.splice.apply(models, [0, models.length].concat(this.models));
         }
       }
 
@@ -16279,7 +16279,7 @@ if (typeof jQuery === 'undefined') {
         state.lastPage = firstPage === 0 ? max(0, totalPages - 1) : totalPages || firstPage;
 
         if (mode == "infinite") {
-          if (!links[currentPage]) {
+          if (!links[currentPage + '']) {
             throw new RangeError("No link found for page " + currentPage);
           }
         }
@@ -16610,7 +16610,7 @@ if (typeof jQuery === 'undefined') {
       if (offset < 0) {
         throw new RangeError("`offset must be > 0`");
       }
-      offset = finiteInt(offset, "offset");
+      offset = finiteInt(offset);
 
       var page = floor(offset / this.state.pageSize);
       if (this.state.firstPage !== 0) page++;
@@ -16714,8 +16714,6 @@ if (typeof jQuery === 'undefined') {
        new code is encouraged to overridePageableCollection#parseState
        andPageableCollection#parseRecords instead.
 
-       @fires PageableCollection#pageable:state:change
-
        @param {Object} resp The deserialized response data from the server.
        @param {Object} the options for the ajax request
 
@@ -16723,10 +16721,7 @@ if (typeof jQuery === 'undefined') {
     */
     parse: function (resp, options) {
       var newState = this.parseState(resp, _clone(this.queryParams), _clone(this.state), options);
-      if (newState) {
-        this.state = this._checkState(_extend({}, this.state, newState));
-        if (!(options || {}).silent) this.trigger("pageable:state:change", this.state);
-      }
+      if (newState) this.state = this._checkState(_extend({}, this.state, newState));
       return this.parseRecords(resp, options);
     },
 
@@ -16852,49 +16847,47 @@ if (typeof jQuery === 'undefined') {
       options.url = url;
       options.data = data;
 
-      // pick the appropriate query param keys to map according to the mode
+      // map params except directions
       var queryParams = this.mode == "client" ?
-          _pick(this.queryParams, "sortKey") :
-          _omit(_pick(this.queryParams, _keys(PageableProto.queryParams)),
-                "order", "directions", "totalPages", "totalRecords");
+        _pick(this.queryParams, "sortKey", "order") :
+        _omit(_pick(this.queryParams, _keys(PageableProto.queryParams)),
+              "directions");
 
-      // map the query params to the data object used by the underlying ajax lib
-      // to construct the query string
-      _each(queryParams, function (v, k) {
-        v = _isFunction(v) ? v.call(this) : v;
+      var thisCopy = _.clone(this);
+      _.each(queryParams, function (v, k) {
+        v = _isFunction(v) ? v.call(thisCopy) : v;
         if (state[k] != null && v != null && _.isUndefined(data[v])) {
           data[v] = state[k];
         }
       }, this);
 
-      var sortKey = _isFunction(this.queryParams.sortKey) ?
-          this.queryParams.sortKey.call(this) :
-          this.queryParams.sortKey;
-
-      var order = _isFunction(this.queryParams.order) ?
-          this.queryParams.order.call(this) :
-          this.queryParams.order;
-
-      if (sortKey != null && state.sortKey != null &&
-          order != null && state.order != null) {
-        if (_isArray(state.order)) {
-          data[order] = [];
-          for (var i = 0; i < state.order.length; i++) {
-            data[order].push(this.queryParams.directions[state.order[i]]);
+      // fix up sorting parameters
+      var i;
+      if (state.sortKey && state.order) {
+        var o = _isFunction(queryParams.order) ?
+          queryParams.order.call(thisCopy) :
+          queryParams.order;
+          if (!_isArray(state.order)) {
+              data[o] = this.queryParams.directions[state.order + ""];
           }
-        }
-        else {
-          data[order] = this.queryParams.directions[state.order + ""];
-        }
+          else {
+              data[o] = [];
+              for (i = 0; i < state.order.length; i += 1) {
+                  data[o].push(this.queryParams.directions[state.order[i]]);
+              }
+          }
       }
+      else if (!state.sortKey) delete data[queryParams.order];
 
       // map extra query parameters
       var extraKvps = _pairs(_omit(this.queryParams,
-                                   _keys(PageableProto.queryParams)));
-      for (var i = 0; i < extraKvps.length; i++) {
-        var kvp = extraKvps[i];
-        var v = kvp[1];
-        v = _isFunction(v) ? v.call(this) : v;
+                                   _keys(PageableProto.queryParams))),
+          kvp,
+          v;
+      for (i = 0; i < extraKvps.length; i++) {
+        kvp = extraKvps[i];
+        v = kvp[1];
+        v = _isFunction(v) ? v.call(thisCopy) : v;
         if (v != null) data[kvp[0]] = v;
       }
 
@@ -62875,7 +62868,7 @@ function addChangeToHistory(doc, change, selAfter, opId) {
 
   if ((hist.lastOp == opId ||
        hist.lastOrigin == change.origin && change.origin &&
-       ((change.origin.charAt(0) == "+" && hist.lastModTime > time - (doc.cm ? doc.cm.options.historyEventDelay : 500)) ||
+       ((change.origin.charAt(0) == "+" && doc.cm && hist.lastModTime > time - doc.cm.options.historyEventDelay) ||
         change.origin.charAt(0) == "*")) &&
       (cur = lastChangeEvent(hist, hist.lastOp == opId))) {
     // Merge this change into the last event
@@ -63304,8 +63297,7 @@ function makeChangeInner(doc, change) {
 
 // Revert a change stored in a document's history.
 function makeChangeFromHistory(doc, type, allowSelectionOnly) {
-  var suppress = doc.cm && doc.cm.state.suppressEdits;
-  if (suppress && !allowSelectionOnly) { return }
+  if (doc.cm && doc.cm.state.suppressEdits && !allowSelectionOnly) { return }
 
   var hist = doc.history, event, selAfter = doc.sel;
   var source = type == "undo" ? hist.done : hist.undone, dest = type == "undo" ? hist.undone : hist.done;
@@ -63330,10 +63322,8 @@ function makeChangeFromHistory(doc, type, allowSelectionOnly) {
         return
       }
       selAfter = event;
-    } else if (suppress) {
-      source.push(event);
-      return
-    } else { break }
+    }
+    else { break }
   }
 
   // Build up a reverse change object to add to the opposite history
@@ -63489,7 +63479,7 @@ function makeChangeSingleDocInEditor(cm, change, spans) {
 function replaceRange(doc, code, from, to, origin) {
   if (!to) { to = from; }
   if (cmp(to, from) < 0) { var assign;
-    (assign = [to, from], from = assign[0], to = assign[1]); }
+    (assign = [to, from], from = assign[0], to = assign[1], assign); }
   if (typeof code == "string") { code = doc.splitLines(code); }
   makeChange(doc, {from: from, to: to, text: code, origin: origin});
 }
@@ -63585,10 +63575,10 @@ function LeafChunk(lines) {
 }
 
 LeafChunk.prototype = {
-  chunkSize: function() { return this.lines.length },
+  chunkSize: function chunkSize() { return this.lines.length },
 
   // Remove the n lines at offset 'at'.
-  removeInner: function(at, n) {
+  removeInner: function removeInner(at, n) {
     var this$1 = this;
 
     for (var i = at, e = at + n; i < e; ++i) {
@@ -63601,13 +63591,13 @@ LeafChunk.prototype = {
   },
 
   // Helper used to collapse a small branch into a single leaf.
-  collapse: function(lines) {
+  collapse: function collapse(lines) {
     lines.push.apply(lines, this.lines);
   },
 
   // Insert the given array of lines at offset 'at', count them as
   // having the given height.
-  insertInner: function(at, lines, height) {
+  insertInner: function insertInner(at, lines, height) {
     var this$1 = this;
 
     this.height += height;
@@ -63616,7 +63606,7 @@ LeafChunk.prototype = {
   },
 
   // Used to iterate over a part of the tree.
-  iterN: function(at, n, op) {
+  iterN: function iterN(at, n, op) {
     var this$1 = this;
 
     for (var e = at + n; at < e; ++at)
@@ -63640,9 +63630,9 @@ function BranchChunk(children) {
 }
 
 BranchChunk.prototype = {
-  chunkSize: function() { return this.size },
+  chunkSize: function chunkSize() { return this.size },
 
-  removeInner: function(at, n) {
+  removeInner: function removeInner(at, n) {
     var this$1 = this;
 
     this.size -= n;
@@ -63668,13 +63658,13 @@ BranchChunk.prototype = {
     }
   },
 
-  collapse: function(lines) {
+  collapse: function collapse(lines) {
     var this$1 = this;
 
     for (var i = 0; i < this.children.length; ++i) { this$1.children[i].collapse(lines); }
   },
 
-  insertInner: function(at, lines, height) {
+  insertInner: function insertInner(at, lines, height) {
     var this$1 = this;
 
     this.size += lines.length;
@@ -63703,7 +63693,7 @@ BranchChunk.prototype = {
   },
 
   // When a node has grown, check whether it should be split.
-  maybeSpill: function() {
+  maybeSpill: function maybeSpill() {
     if (this.children.length <= 10) { return }
     var me = this;
     do {
@@ -63725,7 +63715,7 @@ BranchChunk.prototype = {
     me.parent.maybeSpill();
   },
 
-  iterN: function(at, n, op) {
+  iterN: function iterN(at, n, op) {
     var this$1 = this;
 
     for (var i = 0; i < this.children.length; ++i) {
@@ -63809,7 +63799,7 @@ function addLineWidget(doc, handle, node, options) {
     }
     return true
   });
-  if (cm) { signalLater(cm, "lineWidgetAdded", cm, widget, typeof handle == "number" ? handle : lineNo(handle)); }
+  signalLater(cm, "lineWidgetAdded", cm, widget, typeof handle == "number" ? handle : lineNo(handle));
   return widget
 }
 
@@ -65403,8 +65393,8 @@ function leftButtonStartDrag(cm, event, pos, behavior) {
   var dragEnd = operation(cm, function (e) {
     if (webkit) { display.scroller.draggable = false; }
     cm.state.draggingText = false;
-    off(display.wrapper.ownerDocument, "mouseup", dragEnd);
-    off(display.wrapper.ownerDocument, "mousemove", mouseMove);
+    off(document, "mouseup", dragEnd);
+    off(document, "mousemove", mouseMove);
     off(display.scroller, "dragstart", dragStart);
     off(display.scroller, "drop", dragEnd);
     if (!moved) {
@@ -65413,7 +65403,7 @@ function leftButtonStartDrag(cm, event, pos, behavior) {
         { extendSelection(cm.doc, pos, null, null, behavior.extend); }
       // Work around unexplainable focus problem in IE9 (#2127) and Chrome (#3081)
       if (webkit || ie && ie_version == 9)
-        { setTimeout(function () {display.wrapper.ownerDocument.body.focus(); display.input.focus();}, 20); }
+        { setTimeout(function () {document.body.focus(); display.input.focus();}, 20); }
       else
         { display.input.focus(); }
     }
@@ -65428,8 +65418,8 @@ function leftButtonStartDrag(cm, event, pos, behavior) {
   dragEnd.copy = !behavior.moveOnDrag;
   // IE's approach to draggable
   if (display.scroller.dragDrop) { display.scroller.dragDrop(); }
-  on(display.wrapper.ownerDocument, "mouseup", dragEnd);
-  on(display.wrapper.ownerDocument, "mousemove", mouseMove);
+  on(document, "mouseup", dragEnd);
+  on(document, "mousemove", mouseMove);
   on(display.scroller, "dragstart", dragStart);
   on(display.scroller, "drop", dragEnd);
 
@@ -65561,8 +65551,8 @@ function leftButtonSelect(cm, event, start, behavior) {
     counter = Infinity;
     e_preventDefault(e);
     display.input.focus();
-    off(display.wrapper.ownerDocument, "mousemove", move);
-    off(display.wrapper.ownerDocument, "mouseup", up);
+    off(document, "mousemove", move);
+    off(document, "mouseup", up);
     doc.history.lastSelOrigin = null;
   }
 
@@ -65572,8 +65562,8 @@ function leftButtonSelect(cm, event, start, behavior) {
   });
   var up = operation(cm, done);
   cm.state.selectingText = up;
-  on(display.wrapper.ownerDocument, "mousemove", move);
-  on(display.wrapper.ownerDocument, "mouseup", up);
+  on(document, "mousemove", move);
+  on(document, "mouseup", up);
 }
 
 // Used when mouse-selecting to adjust the anchor to the proper side
@@ -67096,7 +67086,7 @@ ContentEditableInput.prototype.setUneditable = function (node) {
 };
 
 ContentEditableInput.prototype.onKeyPress = function (e) {
-  if (e.charCode == 0 || this.composing) { return }
+  if (e.charCode == 0) { return }
   e.preventDefault();
   if (!this.cm.isReadOnly())
     { operation(this.cm, applyTextInput)(this.cm, String.fromCharCode(e.charCode == null ? e.keyCode : e.charCode), 0); }
@@ -67278,10 +67268,13 @@ TextareaInput.prototype.init = function (display) {
     var this$1 = this;
 
   var input = this, cm = this.cm;
-  this.createField(display);
-  var te = this.textarea;
 
-  display.wrapper.insertBefore(this.wrapper, display.wrapper.firstChild);
+  // Wraps and hides input textarea
+  var div = this.wrapper = hiddenTextarea();
+  // The semihidden textarea that is focused when the editor is
+  // focused, and receives input.
+  var te = this.textarea = div.firstChild;
+  display.wrapper.insertBefore(div, display.wrapper.firstChild);
 
   // Needed to hide big blue blinking cursor on Mobile Safari (doesn't seem to work in iOS 8 anymore)
   if (ios) { te.style.width = "0px"; }
@@ -67346,14 +67339,6 @@ TextareaInput.prototype.init = function (display) {
       input.composing = null;
     }
   });
-};
-
-TextareaInput.prototype.createField = function (_display) {
-  // Wraps and hides input textarea
-  this.wrapper = hiddenTextarea();
-  // The semihidden textarea that is focused when the editor is
-  // focused, and receives input.
-  this.textarea = this.wrapper.firstChild;
 };
 
 TextareaInput.prototype.prepareSelection = function () {
@@ -67749,7 +67734,7 @@ CodeMirror$1.fromTextArea = fromTextArea;
 
 addLegacyProps(CodeMirror$1);
 
-CodeMirror$1.version = "5.37.0";
+CodeMirror$1.version = "5.34.0";
 
 return CodeMirror$1;
 
@@ -68154,13 +68139,12 @@ return CodeMirror$1;
   });
 
   CodeMirror.registerHelper("hint", "fromList", function(cm, options) {
-    var cur = cm.getCursor(), token = cm.getTokenAt(cur)
-    var term, from = CodeMirror.Pos(cur.line, token.start), to = cur
-    if (token.start < cur.ch && /\w/.test(token.string.charAt(cur.ch - token.start - 1))) {
-      term = token.string.substr(0, cur.ch - token.start)
+    var cur = cm.getCursor(), token = cm.getTokenAt(cur);
+    var to = CodeMirror.Pos(cur.line, token.end);
+    if (token.string && /\w/.test(token.string[token.string.length - 1])) {
+      var term = token.string, from = CodeMirror.Pos(cur.line, token.start);
     } else {
-      term = ""
-      from = cur
+      var term = "", from = to;
     }
     var found = [];
     for (var i = 0; i < options.words.length; i++) {

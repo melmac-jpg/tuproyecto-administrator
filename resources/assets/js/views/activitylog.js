@@ -19,7 +19,9 @@ app || (app = {});
 		},
 		parameters: {
             'subject': '',
-            'causer': ''
+            'subject_type': '',
+            'causer': '',
+            'type': 'basic'
 		},
 
 		/**
@@ -50,6 +52,7 @@ app || (app = {});
         // Load activities log
         viewMore: function (e) {
             e.preventDefault();
+            e.stopPropagation();
 
             $(e.currentTarget).text('Ocultar historial de actividad')
                 .removeClass('activity-view-more')
@@ -71,11 +74,14 @@ app || (app = {});
 
         // Show activities log
         onShowActivitiesLog: function () {
+
             // to render view activities log
             this.viewActivitiesLog = new app.ActivitiesLogListView({
                 parameters: {
                     'subject': this.parameters['subject'],
-                    'causer': this.parameters['causer']
+                    'subject_type': this.parameters['subject_type'],
+                    'causer': this.parameters['causer'],
+                    'type': this.parameters['type'],
                 }
             });
 
