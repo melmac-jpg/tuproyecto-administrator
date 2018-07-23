@@ -11,6 +11,7 @@ app || (app = {});
 
     app.AppRouter = new( Backbone.Router.extend({
         routes : {
+            // '(/)': 'getDashboard',
             'login': 'getLogin',
             'menu(/)': 'getMenuMain',
             'convocatoria(/)': 'getProgramMain',
@@ -175,6 +176,16 @@ app || (app = {});
             /*Menu Resources*/
             this.baseMenuView = new app.BaseMenuView();
             this.baseMenuView.render();
+        },
+
+        /**
+        * get dashboard for institution
+        */
+        getDashboard : function() {
+            this.dashboardModel = new app.DashboardModel();
+
+            this.dashboardView = new app.DashboardView({model: this.dashboardModel});
+            this.dashboardModel.fetch();
         },
 
         /**

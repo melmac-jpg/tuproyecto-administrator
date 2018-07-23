@@ -60,7 +60,7 @@ class CanalUsuarioController extends Controller
 				return response()->json(['success' => false, 'errors' => 'Debe ingresar un correo electrónico.']);
 			}
 
-			$user = Usuario::getUserMail($request->correo_electronico);
+			$user = Usuario::getUserMail(['email' => $request->correo_electronico]);
 			if(!$user instanceof Usuario){
 				return response()->json(['success' => false, 'errors' => 'El correo que ingresaste no existe']);
 			}
