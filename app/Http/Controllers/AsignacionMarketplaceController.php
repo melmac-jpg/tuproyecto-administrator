@@ -54,7 +54,7 @@ class AsignacionMarketplaceController extends Controller
 			$data = $request->all();
 			$assignmentMarketplace = new AsignacionMarketplace;
 
-			$user = Usuario::getUserMail($request->email);
+			$user = Usuario::getUserMail(['email' => $request->email]);
             if(!$user instanceof Usuario) {
                 return response()->json(['success' => false, 'errors' => 'No existe un usuario asociado a esta dirección de correo electrónico.']);
             }

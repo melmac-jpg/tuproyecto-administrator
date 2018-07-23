@@ -94,7 +94,7 @@ class AcuerdoCompra extends Model
 
 		$query->where('acuerdo_compra.codigo_acuerdo_compra', '=', $agreement);
 		$query->orderBy('acuerdo_compra.codigo_acuerdo_compra','desc');
-// dd($query->first());
+
 		return $query->first();
    	}
 

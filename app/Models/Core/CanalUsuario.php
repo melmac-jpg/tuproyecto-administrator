@@ -7,11 +7,9 @@ use DB;
 use Illuminate\Database\Eloquent\Model;
 
 use App\Models\Seguridad\Usuario, App\Models\Core\Estado;
-use Spatie\Activitylog\Traits\LogsActivity;
 
 class CanalUsuario extends Model
 {
-	use LogsActivity;
 	/**
 	 * The database table used by the model.
 	 *

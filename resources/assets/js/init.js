@@ -11,7 +11,7 @@ var app = app || {};
 
         //Init Attributes
         $.ajaxSetup({
-            cache: false, 
+            cache: false,
             headers: {
                 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
             }
@@ -666,7 +666,14 @@ var app = app || {};
                     'danger': '#d9534f'
                 }
             });
-        }
+        },
+
+        /*
+        * Echarts
+        */
+        // eCharts: function () {
+        //
+        // }
     };
 
     // load plugin currency

@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 
+use App\Models\Param\Dashboard;
+
 class HomeController extends Controller
 {
     /**
@@ -21,8 +23,11 @@ class HomeController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function index()
+    public function index(Request $request)
     {
-        return view('dashboard.main');
+		if($request->ajax()){
+			return response()->json( Dashboard::data( $request->all() ) );
+		}
+        return view('dashboard.index');
     }
 }

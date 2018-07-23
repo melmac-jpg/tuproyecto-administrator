@@ -67,7 +67,7 @@ class AsignacionController extends Controller
     public function store(Request $request)
     {
         if($request->ajax()) {
-            $user = Usuario::getUserMail($request->email);
+            $user = Usuario::getUserMail(['email' => $request->email]);
             if(!$user instanceof Usuario) {
                 return response()->json(['success' => false, 'errors' => 'No existe evaluador asociado a esta dirección de correo electrónico.']);
             }
