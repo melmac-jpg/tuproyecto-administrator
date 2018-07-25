@@ -666,14 +666,7 @@ var app = app || {};
                     'danger': '#d9534f'
                 }
             });
-        },
-
-        /*
-        * Echarts
-        */
-        // eCharts: function () {
-        //
-        // }
+        }
     };
 
     // load plugin currency

@@ -7301,6 +7301,166 @@ app || (app = {});
 })(jQuery, this, this.document);
 
 /**
+* Class EchartsView extends of Backbone View
+* @author TuProyecto || Desarrollador : @dortegon
+* @link http://TuProyecto.com
+*/
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+
+    app.EchartsView = Backbone.View.extend({
+        // el: '#dashboard-list',
+        template: _.template( ($('#dashboard-list-tpl').html() || '') ),
+        events: {
+            //
+        },
+        parameters: {
+            data: {}
+        },
+
+        /**
+        * Constructor Method
+        */
+        initialize : function(opts) {
+
+            if ( opts !== undefined && _.isObject(opts.parameters) ) {
+                this.parameters = $.extend({},this.parameters, opts.parameters);
+            };
+
+        },
+
+        /*
+        * Render View Element
+        */
+        render: function() {
+            var _this = this,
+                attributes = this.parameters.data;
+
+            this.$el.html( this.template( attributes ) );
+            return this;
+        },
+
+        referenceChartsViews: function () {
+            var valuesEchart = [],
+                nameEchart = [],
+                arrayValues = [];
+
+            if(this.parameters.data['type'] == 'pie'){
+                $.each(this.parameters.data['values'], function(key, value){
+                    // valuesEchart
+                    arrayValues = {
+                        value: value,
+                        name: key
+                    };
+
+                    nameEchart.push(key);
+                    valuesEchart.push(arrayValues);
+                });
+
+                this.echartPie(nameEchart, valuesEchart);
+            }
+
+            if(this.parameters.data['type'] == 'bar'){
+                $.each(this.parameters.data['values'], function(key, value){
+
+                    nameEchart.push(key);
+                    valuesEchart.push(value);
+                });
+
+                this.echartBar(nameEchart, valuesEchart);
+            }
+        },
+
+        echartPie: function (nameEchart, valuesEchart) {
+            // specify chart configuration item and data
+            var option = {
+                tooltip : {
+                    trigger: 'item',
+                    formatter: "{a} <br/>{b} : {c} ({d}%)"
+                },
+                legend: {
+                    orient: 'vertical',
+                    left: 'left',
+                    data: nameEchart
+                },
+                series : [
+                    {
+                        name: this.parameters.data['title'],
+                        type: this.parameters.data['type'],
+                        radius : '55%',
+                        center: ['50%', '60%'],
+                        data: valuesEchart,
+                        color: this.parameters.data['colors'],
+                        itemStyle: {
+                            emphasis: {
+                                shadowBlur: 10,
+                                shadowOffsetX: 0,
+                                shadowColor: 'rgba(0, 0, 0, 0.5)'
+                            }
+                        }
+                    }
+                ]
+            };
+
+            this.renderEchart(option);
+        },
+
+        echartBar: function (nameEchart, valuesEchart) {
+            var option = {
+                color: this.parameters.data['colors'],
+                tooltip : {
+                    trigger: 'axis',
+                    axisPointer : {
+                        type : 'shadow'
+                    }
+                },
+                grid: {
+                    left: '3%',
+                    right: '4%',
+                    bottom: '3%',
+                    containLabel: true
+                },
+                xAxis : [
+                    {
+                        type : 'category',
+                        data : nameEchart,
+                        axisTick: {
+                            alignWithLabel: true
+                        }
+                    }
+                ],
+                yAxis : [
+                    {
+                        type : 'value'
+                    }
+                ],
+                series : [
+                    {
+                        name: this.parameters.data['title'],
+                        type: this.parameters.data['type'],
+                        barWidth: '60%',
+                        data: valuesEchart
+                    }
+                ]
+            };
+
+            this.renderEchart(option);
+        },
+
+        renderEchart: function (option) {
+            var _this = this;
+
+            // based on prepared DOM, initialize echarts instance use configuration item and data specified to show chart
+            var eChart = echarts.init(_this.$('#echart_'+_this.parameters.data['elementId'])[0]).setOption(option);
+        }
+    });
+
+})(jQuery, this, this.document);
+
+/**
 * Class FilterData extends of Backbone View
 * @author TuProyecto || Desarrollador : @krobing
 * @link http://TuProyecto.com
@@ -12884,7 +13044,7 @@ app || (app = {});
 
     app.DashboardView = Backbone.View.extend({
         el: '#dashboard-content',
-        template: _.template( ($('#dashboard-list-tpl').html() || '') ),
+        // template: _.template( ($('#dashboard-list-tpl').html() || '') ),
         events: {
             //
         },
@@ -12904,44 +13064,35 @@ app || (app = {});
                 this.parameters = _.extend({}, this.parameters, opts.parameters);
             }
 
+            this.$rowContent = this.$('.tp_row-content');
+            this.$wrapDashboard = this.$('#dashboard-list');
+
             // Events Listeners
 			this.listenTo( this.model, 'change', this.render );
-			// this.listenTo( this.collection, 'reset', this.addAll );
 			this.listenTo( this.model, 'request', this.loadSpinner);
 			this.listenTo( this.model, 'sync', this.responseServer);
-            // this.on('getdata', this.getData);
         },
 
         render: function () {
             // Initialize Attributes
-            var attributes = {};
-            this.$el.html( this.template(attributes) );
+            var _this = this,
+                attributes = this.model.toJSON();
 
-            // based on prepared DOM, initialize echarts instance
-        var myChart = echarts.init(document.getElementById('echart_pie2'));
-
-        // specify chart configuration item and data
-        var option = {
-            title: {
-                text: 'ECharts entry example'
-            },
-            tooltip: {},
-            legend: {
-                data:['Sales']
-            },
-            xAxis: {
-                data: ["shirt","cardign","chiffon shirt","pants","heels","socks"]
-            },
-            yAxis: {},
-            series: [{
-                name: 'Sales',
-                type: 'bar',
-                data: [5, 20, 36, 10, 10, 20]
-            }]
-        };
-
-        // use configuration item and data specified to show chart
-        myChart.setOption(option);
+            $.each(attributes, function(key, value){
+                var view = new app.EchartsView({
+                    parameters: {
+                        data: {
+                            title: !_.isUndefined(value['name']) ? value['name'] : key,
+                            elementId: key,
+                            type: value.type,
+                            values: value['data'],
+                            colors: value['colors']
+                        }
+                    }
+                });
+                _this.$wrapDashboard.append( view.render().el );
+                view.referenceChartsViews();
+            });
         },
 
         /**
@@ -12958,7 +13109,7 @@ app || (app = {});
 		*/
 		loadSpinner: function ( target, xhr, opts ) {
 
-			window.Misc.setSpinner( this.$el );
+			window.Misc.setSpinner( this.$rowContent );
 		},
 
         /**
@@ -12967,12 +13118,9 @@ app || (app = {});
 		responseServer: function ( target, resp, opts ) {
 
 			window.Misc.removeSpinner({
-				'wrap': this.$el,
+				'wrap': this.$rowContent,
 				'direct': false
 			});
-
-			window.Misc.removeSpinner({'wrap': this.$el})
-
 		}
     });
 
@@ -30067,7 +30215,7 @@ app || (app = {});
 
     app.AppRouter = new( Backbone.Router.extend({
         routes : {
-            // '(/)': 'getDashboard',
+            '(/)': 'getDashboard',
             'login': 'getLogin',
             'menu(/)': 'getMenuMain',
             'convocatoria(/)': 'getProgramMain',
@@ -32086,14 +32234,7 @@ var app = app || {};
                     'danger': '#d9534f'
                 }
             });
-        },
-
-        /*
-        * Echarts
-        */
-        // eCharts: function () {
-        //
-        // }
+        }
     };
 
     // load plugin currency
