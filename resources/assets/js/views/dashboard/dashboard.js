@@ -57,6 +57,8 @@ app || (app = {});
                         }
                     }
                 });
+                // view.render();
+                // _this.$el.append( view.render() );
                 _this.$wrapDashboard.append( view.render().el );
                 view.referenceChartsViews();
             });
