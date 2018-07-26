@@ -64,7 +64,7 @@ class SyncMembership extends Command
                     ->where('usuario_institucion.codigo_institucion', '=', 29)
                     ->where('usuario_institucion.codigo_estado', '=', Estado::getState('active'));
             });
-            $query->whereNotIn('usuario.codigo_usuario', [82730, 82737, 233896]);
+            $query->whereNotIn('usuario.codigo_usuario', [82730, 82737, 233896, 238918]);
             $query->whereNotNull('usuario.identificacion_usuario');
             $query->where('usuario_institucion.usuario_verificado', true);
             $query->orderBy('usuario.codigo_usuario', 'asc');

@@ -124,7 +124,8 @@ elixir(function(mix) {
 			paths.modules + 'codemirror/addon/hint/show-hint.js',
 			paths.modules + 'codemirror/addon/hint/xml-hint.js',
 			paths.modules + 'codemirror/addon/hint/html-hint.js',
-			paths.modules + 'codemirror/mode/xml/xml.js'
+			paths.modules + 'codemirror/mode/xml/xml.js',
+			paths.modules + 'echarts/dist/echarts.js'
 		], 'public/js/vendor.js')
 		.scripts([
 			'helpers/misc.js',
