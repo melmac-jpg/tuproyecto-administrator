@@ -5,7 +5,7 @@ namespace App\Console\Commands;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Mail;
 
-use App\Models\Seguridad\Usuario;
+use App\Models\Seguridad\Usuario, App\Models\Core\RegistroConvocatoria;
 
 class SendEmails extends Command
 {
@@ -43,6 +43,8 @@ class SendEmails extends Command
         try{
 
             $codigo_institucion = 51;
+            $codigo_convocatoria = 113;
+            /*
             $query = Usuario::query();
             $query -> select("usuario.*");                
             $query->join('core.usuario_institucion', 'usuario_institucion.codigo_usuario', '=', 'usuario.codigo_usuario'); 
@@ -58,6 +60,17 @@ class SendEmails extends Command
             $query -> where('usuario.correo_electronico', '!=', '');
             $query -> whereNotNull('usuario.correo_electronico');
             $query -> orderby('usuario.codigo_usuario', 'asc');
+            */
+
+            $query = RegistroConvocatoria::query();
+            $query->select('propietario.correo_electronico', 'propietario.nombre_usuario');                
+            $query->join('seguridad.usuario as u', 'registro_convocatoria.codigo_usuario', '=', 'u.codigo_usuario'); 
+            $query->join('core.entidad', 'u.codigo_usuario', '=', 'entidad.codigo_usuario');
+            $query->join('seguridad.usuario as propietario', 'entidad.seg_codigo_usuario', '=', 'propietario.codigo_usuario');            
+            $query->where('registro_convocatoria.codigo_convocatoria', '=', $codigo_convocatoria);
+            $query->where('registro_convocatoria.codigo_estado', '=', 8);            
+            $query->whereNotNull('propietario.correo_electronico');
+            $query->groupBy('u.codigo_usuario', 'propietario.correo_electronico', 'propietario.nombre_usuario');
             
             $users = $query -> get();
 
@@ -65,7 +78,7 @@ class SendEmails extends Command
 
             $data['_template'] = 'emails.mailing.mail';
             $data['_inst_name'] = 'ALDEA - INNPULSA';
-            $data['_subject'] = 'LANZAMIENTO OFICIAL RUTA DE LOS HÉROES.';
+            $data['_subject'] = 'Premio Zayed a la Sostenibilidad.';
                     
             $contador_enviados = 0;
             $enviar = 0;
@@ -74,7 +87,7 @@ class SendEmails extends Command
                 $email = $registrado->correo_electronico;
                 
                 if($registrado->nombre_usuario != ""){
-                    $nombre = $registrado->nombre_usuario." ".$registrado->primer_apellido_persona;
+                    $nombre = $registrado->nombre_usuario;
                 }
                 else{
                     $nombre = "Apreciado usuario";
@@ -89,7 +102,7 @@ class SendEmails extends Command
                     $message->to($data['_to'], isset($data['_to_name']) ? $data['_to_name'] : null);
                 }); 
                 $contador_enviados++;
-                \Log::info("Se envio: ".$contador_enviados." -> ".$data['_to']);  
+                \Log::info("Se envio: Zayed ".$contador_enviados." -> ".$data['_to']);  
             }
             \Log::info("Se termino el proceso de envio");             
         }catch(\Exception $e) {

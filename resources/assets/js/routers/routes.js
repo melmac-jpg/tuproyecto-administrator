@@ -1206,21 +1206,19 @@ app || (app = {});
         * Detail Projects
         */
         getProjectDetail : function(entity) {
-            this.mentoring = new app.MentoringList();
 
-            if ( this.projectMentorsView instanceof Backbone.View ){
-                this.projectMentorsView.stopListening();
-                this.projectMentorsView.undelegateEvents();
+            if ( this.projectDetailView instanceof Backbone.View ){
+                this.projectDetailView.stopListening();
+                this.projectDetailView.undelegateEvents();
             }
 
-            var projectMentorsView = new app.PojectMentorsListView({
-                collection: this.mentoring,
+            this.projectDetailView = new app.ProjectDetailView({
                 parameters: {
                     entity: entity
                 }
             });
 
-            projectMentorsView.trigger('getdata', {entity: entity});
+            this.projectDetailView.render();
         },
 
         /**

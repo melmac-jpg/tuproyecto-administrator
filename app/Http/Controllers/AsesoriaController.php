@@ -9,7 +9,9 @@ use App\Http\Controllers\Controller;
 
 use SendEmail, TuProyecto, Log, DB;
 
-use App\Models\Core\Asesoria, App\Models\Core\TemaMentoria, App\Models\Core\Estado , App\Models\Seguridad\Usuario, App\Models\Aprende\AsesoriaInstitucion, App\Models\Core\Entidad;
+use App\Models\Core\Asesoria, App\Models\Core\TemaMentoria, App\Models\Core\Estado , App\Models\Seguridad\Usuario, App\Models\Aprende\AsesoriaInstitucion, App\Models\Core\Entidad, App\Models\Aprende\EvaluacionAsesoria;
+
+use App\Models\Bita\LogActivity;
 
 class AsesoriaController extends Controller
 {
@@ -59,16 +61,12 @@ class AsesoriaController extends Controller
      */
     public function store(Request $request)
     {
-        // return $request->all();
-		$user_mentoring = Usuario::where('correo_electronico', $request->correo_electronico)->first();
+		$user_mentoring = Usuario::getUserMail(['email' => $request->correo_electronico]);
 		if(!$user_mentoring instanceof Usuario) {
 			abort(404);
 		}
 
-		$entity = Entidad::select('usuario.codigo_usuario','usuario.nombre_usuario','entidad.codigo_entidad', 'seg_codigo_usuario')
-			->join('seguridad.usuario','entidad.codigo_usuario','=','usuario.codigo_usuario')
-			->where('nickname_usuario', '=', $request->entity)
-			->first();
+		$entity = Entidad::getEntityUrl($request->entity);
 		if(!$entity instanceof Entidad) {
 			abort(404);
 		}
@@ -76,6 +74,17 @@ class AsesoriaController extends Controller
 		$user = Usuario::find($entity->seg_codigo_usuario);
 		if(!$user instanceof Usuario) {
 			abort(404);
+		}
+
+		// validation if mentor have mentoring active with the same project
+		$validationMentoring = Asesoria::join('aprende.asesoria_institucion', 'asesoria.codigo_asesoria', '=', 'asesoria_institucion.codigo_asesoria')
+			->where('asesoria_institucion.codigo_institucion', session('institution')->codigo_institucion)
+			->where('seg_codigo_usuario', $user_mentoring->codigo_usuario)
+			->where('codigo_entidad', $entity->codigo_entidad)
+			->where('asesoria_institucion.codigo_estado', Estado::getState('active'))
+			->first();
+		if($validationMentoring instanceof Asesoria){
+			return response()->json(['success' => false, 'errors' => 'El asesor tiene una asesoría activa con este proyecto.']);
 		}
 
 		if($request->ajax()){
@@ -99,8 +108,6 @@ class AsesoriaController extends Controller
 				$questionInstitution->codigo_estado = Estado::getState('pending');
 				$questionInstitution->save();
 
-				$codigo_asesoria = TuProyecto::encryptSrcParams([$asesoria->codigo_asesoria]);
-
 				// Send notification
 				$data = [];
 				$data['_template'] = 'emails.mentoring.requestprocess';
@@ -108,15 +115,35 @@ class AsesoriaController extends Controller
 				$data['_subject'] = 'Solicitud de proceso de acompañamiento';
 				$data['_to'] = $user_mentoring->correo_electronico;
 				$data['_to_name'] = ucwords(strtolower($user_mentoring->nombre_usuario));
-				$data['_url_action'] = sprintf("/%s/%s", 'mentoria/preguntas/aceptar', $codigo_asesoria);
+				$data['_url_action'] = sprintf("/%s/%s", 'mentoria/preguntas/aceptar', TuProyecto::encryptSrcParams([$asesoria->codigo_asesoria]));
 				$data['_requesting'] = ucwords(strtolower($user->nombre_usuario));
 				$data['_entity'] = ucwords(strtolower($entity->nombre_usuario));
 				$data['_desc'] = $asesoria->descripcion_asesoria;
 				SendEmail::notification($data);
 
+				activity()
+					->performedOn($entity)
+					->withProperties([
+						'attributes' => [
+							'mentoring' => $asesoria->codigo_asesoria
+						] ])
+					->log('activitylog.mentoring.created');
+
+				$mentoring = new \stdClass();
+				$mentoring->ciudad_mentor = '';
+				$mentoring->codigo_asesoria = $asesoria->codigo_asesoria;
+				$mentoring->codigo_mentor = $user_mentoring->codigo_usuario;
+				$mentoring->imagen_mentor = $user_mentoring->imagen_usuario;
+				$mentoring->nombre_mentor = $user_mentoring->nombre_usuario;
+				$mentoring->correo_mentor = $user_mentoring->correo_electronico;
+				$mentoring->nickname_mentor = $user_mentoring->nickname_usuario;
+				$mentoring->codigo_estado = $questionInstitution->codigo_estado;
+				$mentoring->success = true;
+				$mentoring->message = 'Se ha creado la asesoría correctamente.';
+
 				// Commit Transaction
 				DB::commit();
-				return response()->json(['success' => true, 'codigo_asesoria' => $asesoria->codigo_asesoria, 'message' => 'Se ha creado la asesoría correctamente.']);
+				return response()->json($mentoring);
 
 			}catch(\Exception $e){
 				DB::rollback();
@@ -145,8 +172,10 @@ class AsesoriaController extends Controller
 		}
 
 		$attached = $mentor->attachedAdvice()->get();
+		$evaluationAdviser = EvaluacionAsesoria::evaluacionAsesoria(['codigo_asesoria' => $mentor->codigo_asesoria, 'type' => EvaluacionAsesoria::typeEvaluation('adviser')]);
+		$evaluationEntrepreneur = EvaluacionAsesoria::evaluacionAsesoria(['codigo_asesoria' => $mentor->codigo_asesoria, 'type' => EvaluacionAsesoria::typeEvaluation('entrepreneur')]);
 
-        return view('mentor.detail', compact('mentor', 'attached'));
+        return view('mentor.detail', compact('mentor', 'attached', 'evaluationAdviser', 'evaluationEntrepreneur'));
     }
 
     /**
@@ -180,6 +209,35 @@ class AsesoriaController extends Controller
      */
     public function destroy($id)
     {
-        //
+		if(!is_numeric($id)){
+			abort(404);
+		}
+
+		$mentoring = Asesoria::find($id);
+		if(!$mentoring instanceof Asesoria){
+			throw new Exception("La asesoría no existe, verifique {$id}");
+		}
+
+		$entity = Entidad::where('codigo_entidad', $mentoring->codigo_entidad)->first();
+		if(!$entity instanceof Entidad){
+			throw new Exception("Entidad no encontrada {$mentoring->codigo_entidad}");
+
+		}
+
+		AsesoriaInstitucion::where('codigo_asesoria', $mentoring->codigo_asesoria)
+			->where('codigo_institucion', session('institution')->codigo_institucion)
+			->update([
+				'codigo_estado' => Estado::getState('inactive')
+			]);
+
+		activity()
+			->performedOn($entity)
+			->withProperties([
+				'attributes' => [
+					'mentoring' => $mentoring->codigo_asesoria
+				] ])
+			->log('activitylog.mentoring.deleted');
+
+		return response()->json(['success' => true, 'message' => 'Se ha removido correctamente el mentor correctamente!!']);
     }
 }

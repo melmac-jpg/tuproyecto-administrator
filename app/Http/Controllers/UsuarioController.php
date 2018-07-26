@@ -115,9 +115,9 @@ class UsuarioController extends Controller
     {
         if ($request->ajax()) {
             try {
-                if($request->has('email'))
+                if($request->has('email') && !empty($request->email))
                 {
-                    $user = Usuario::getUserMail($request->get('email'));
+                    $user = Usuario::getUserMail($request->all());
                     if($user instanceof Usuario)
                     {
                         $lastname = '';

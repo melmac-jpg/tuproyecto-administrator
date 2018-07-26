@@ -17,6 +17,7 @@ class Kernel extends ConsoleKernel
     protected $commands = [
         // Admin
         Commands\SendEmails::class,
+        Commands\PercentageAccompaniments::class,
 
         // Reports
         Commands\Reports\RegisteredProgram::class,
@@ -42,6 +43,9 @@ class Kernel extends ConsoleKernel
      */
     protected function schedule(Schedule $schedule)
     {
+        // Admin
+        $schedule->command('admin:percentageaccompaniments')->daily();
+
         // Innpulsa
         $filePath = storage_path('cron/scheduled_tasks_innpulsa.txt');
         $schedule->command('innpulsa:notabsolute')->dailyAt('08:00')
