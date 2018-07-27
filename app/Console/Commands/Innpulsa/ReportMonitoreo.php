@@ -42,6 +42,8 @@ class ReportMonitoreo extends Command
     public function handle()
     {
         try {
+            \Log::info("Inicio generacion reporte");
+
             // Valid user
             $user = Usuario::find($this->argument('user'));
             if(!$user instanceof Usuario) {
@@ -793,6 +795,8 @@ class ReportMonitoreo extends Command
                     }
                 });
             })->string('xlsx');
+            
+            \Log::info("Finalizo xlsx, enviando amazon");
 
             // Store file to s3
             Storage::put($filepath, $file, 'public');
@@ -805,6 +809,8 @@ class ReportMonitoreo extends Command
             // Get url
             $fileurl = \AWS::createClient('s3')->getObjectUrl(config('filesystems.disks.s3.bucket'), $filepath);
 
+            \Log::info("Finalizo amazon, enviando mail");
+
             // Send mail
             $data = [];
             $data['_template'] = 'emails.report';
@@ -815,8 +821,7 @@ class ReportMonitoreo extends Command
             $data['_url'] = $fileurl;
             // SendEmail::notification($data);
 
-            \Log::info("Finalizada OK");
-
+            \Log::info("Finalizo email");
         }catch(\Exception $e) {
             \Log::error(sprintf('%s:%s', 'ReportReto3:Command', $e->getMessage()));
             abort(500);
