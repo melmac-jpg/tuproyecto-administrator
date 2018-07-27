@@ -38,7 +38,7 @@ class Dashboard extends Model
 					transtp('dashboard.events.expired') => $data->eventos_vencidos
 				],
 				'colors' => [
-					'#272275', '#6C181E'
+					'#274555', '#58C9B9'
 				]
 			];
 
@@ -51,7 +51,8 @@ class Dashboard extends Model
 					transtp('dashboard.programs.closed') => $data->convocatorias_cerradas
 				],
 				'colors' => [
-					'#3B9B88', '#CA1919'
+					'#2b90d9', '#3f4040'
+					// '#fff1b9', '#3f4040'
 				]
 			];
 
@@ -63,7 +64,7 @@ class Dashboard extends Model
 					transtp('dashboard.articles.approved') => $data->articulos_aprobados,
 					transtp('dashboard.articles.rejected') => $data->articulos_rechazados
 				],
-				'colors' => ['#2A611C', '#2D6362']
+				'colors' => ['#E71D36', '#2EC4B6']
 			];
 
 			// etapa proyecto
@@ -92,7 +93,33 @@ class Dashboard extends Model
 			$newData['claseentidad'] = [
 				'name' => 'Clase entidad',
 				'type' => 'pie',
-				'data' => $arrayEntrePreneur
+				'data' => $arrayEntrePreneur,
+				'colors' => ['#ff7473', '#ffc952']
+			];
+
+			// array acompañamientos
+			$newData['acompanamientos'] = [
+				'name' => 'Acompañamientos',
+				'type' => 'pie',
+				'data' => [
+					transtp('dashboard.accompaniments.minusthree') => $data->numero_acompanamientos_menos_tres,
+					transtp('dashboard.accompaniments.three') => $data->numero_acompanamientos_tres,
+					transtp('dashboard.accompaniments.six') => $data->numero_acompanamientos_seis
+				],
+				'colors' => ['#C16200', '#881600', '#49010F']
+			];
+
+			// array acompañamientos
+			$newData['discusiones'] = [
+				'name' => 'Discusiones',
+				'type' => 'bar',
+				'data' => [
+					transtp('dashboard.discussions.articles') => $data->numero_discusiones_articulos,
+					transtp('dashboard.discussions.courses') => $data->numero_discusiones_cursos,
+					transtp('dashboard.discussions.forums') => $data->numero_discusiones_foros,
+					transtp('dashboard.discussions.programas') => $data->numero_discusiones_convocatorias
+				],
+				'colors' => ['#50198B']
 			];
 
 			// top mentores
