@@ -41,389 +41,389 @@ class ReportMonitoreo extends Command
      */
     public function handle()
     {
-        \Log::error("Rutina ejecutada OK");
+        try {
+            // Valid user
+            $user = Usuario::find($this->argument('user'));
+            if(!$user instanceof Usuario) {
+                throw new \Exception("Error recuperando usuario {$this->argument('user')}.");
+            }
 
-        // try {
-        //     // Valid user
-        //     $user = Usuario::find($this->argument('user'));
-        //     if(!$user instanceof Usuario) {
-        //         throw new \Exception("Error recuperando usuario {$this->argument('user')}.");
-        //     }
+            $query = RegistroConvocatoria::query();
+            $query->select('registro_convocatoria.numero_registro_convocatoria', 'rfu_reto2.codigo_registro_fase_usuario as crfu_reto2', 'rfu_reto2.valor_asignacion_rfu as llaves_de_acceso', 'fecha_registro_convocatoria', 'hora_registro_convocatoria', 'ue.nombre_usuario as nombre_proyecto', 'uo.nombre_usuario', 'persona.genero_persona', 'ue.identificacion_usuario', 'uo.correo_electronico', 'persona.primer_apellido_persona', 'persona.segundo_apellido_persona', 'categoria_proyecto.nombre_categoria_proyecto', 'ce.nombre_categoria_proyecto as nombre_categoria_proyecto_evaluador', 'usuario_encuesta.puntaje_total_encuesta', 'resultado_evaluacion_emprendimiento.puntaje_total_eval_emprendi', 'resultado_evaluacion_emprendimiento.comentario_resultado_evaluacion', 'resultado_evaluacion_emprendimiento.fecha_resultado_evaluacion', 'asignacion_jurado.fecha_asignacion_jurado', 'rfu_reto1.rango_inferior_eval_fase as rango_reto1', 'rfu_reto12.rango_inferior_eval_fase as rango_inferior_reto12', 'rfu_reto12.rango_superior_eval_fase as rango_superior_reto12',
+            DB::raw("(CASE WHEN rfu_reto12.codigo_registro_fase_usuario IS NOT NULL THEN rfu_reto12.notificacion_cambio_registro_fase ELSE rfu_reto1.notificacion_cambio_registro_fase END) as notificacion_cambio_registro_fase"), 'rfu_reto2.notificacion_cambio_registro_fase as notificacion_cambio_registro_fase2', 'rfu_reto2.observaciones_registro_fase_usuario', 'nombre_clase_emprendimiento', 'carta_compormiso_compra.nombre_representante_legal', 'carta_compormiso_compra.apellidos_representante_legal', 'carta_compormiso_compra.identificacion_rep_legal', 'ciudadrepresentante.nombre_ciudad as ciudad_expedicion_epresentante', 'carta_compormiso_compra.fecha_aceptacion_carta_compormiso_compra',
+            DB::raw("trim(initcap(ciudad.distrito_ciudad)) as departamento_usuario"),
+            DB::raw("trim(initcap(ciudad.nombre_ciudad)) as ciudad_usuario"),
+            DB::raw("(uev.nombre_usuario || ' ' || COALESCE(puev.primer_apellido_persona, '') || ' ' || COALESCE(puev.segundo_apellido_persona, '')) as nombre_evaluador"),
 
-        //     $query = RegistroConvocatoria::query();
-        //     $query->select('registro_convocatoria.numero_registro_convocatoria', 'rfu_reto2.codigo_registro_fase_usuario as crfu_reto2', 'rfu_reto2.valor_asignacion_rfu as llaves_de_acceso', 'fecha_registro_convocatoria', 'hora_registro_convocatoria', 'ue.nombre_usuario as nombre_proyecto', 'uo.nombre_usuario', 'persona.genero_persona', 'ue.identificacion_usuario', 'uo.correo_electronico', 'persona.primer_apellido_persona', 'persona.segundo_apellido_persona', 'categoria_proyecto.nombre_categoria_proyecto', 'ce.nombre_categoria_proyecto as nombre_categoria_proyecto_evaluador', 'usuario_encuesta.puntaje_total_encuesta', 'resultado_evaluacion_emprendimiento.puntaje_total_eval_emprendi', 'resultado_evaluacion_emprendimiento.comentario_resultado_evaluacion', 'resultado_evaluacion_emprendimiento.fecha_resultado_evaluacion', 'asignacion_jurado.fecha_asignacion_jurado', 'rfu_reto1.rango_inferior_eval_fase as rango_reto1', 'rfu_reto12.rango_inferior_eval_fase as rango_inferior_reto12', 'rfu_reto12.rango_superior_eval_fase as rango_superior_reto12',
-        //     DB::raw("(CASE WHEN rfu_reto12.codigo_registro_fase_usuario IS NOT NULL THEN rfu_reto12.notificacion_cambio_registro_fase ELSE rfu_reto1.notificacion_cambio_registro_fase END) as notificacion_cambio_registro_fase"), 'rfu_reto2.notificacion_cambio_registro_fase as notificacion_cambio_registro_fase2', 'rfu_reto2.observaciones_registro_fase_usuario', 'nombre_clase_emprendimiento', 'carta_compormiso_compra.nombre_representante_legal', 'carta_compormiso_compra.apellidos_representante_legal', 'carta_compormiso_compra.identificacion_rep_legal', 'ciudadrepresentante.nombre_ciudad as ciudad_expedicion_epresentante', 'carta_compormiso_compra.fecha_aceptacion_carta_compormiso_compra',
-        //     DB::raw("trim(initcap(ciudad.distrito_ciudad)) as departamento_usuario"),
-        //     DB::raw("trim(initcap(ciudad.nombre_ciudad)) as ciudad_usuario"),
-        //     DB::raw("(uev.nombre_usuario || ' ' || COALESCE(puev.primer_apellido_persona, '') || ' ' || COALESCE(puev.segundo_apellido_persona, '')) as nombre_evaluador"),
+            DB::raw("(SELECT opencu.texto_opcion_encuesta FROM core.respuesta_encuesta as pgencu JOIN core.opcion_encuesta as opencu ON opencu.codigo_opcion_encuesta = pgencu.codigo_opcion_encuesta WHERE pgencu.codigo_pregunta_encuesta = 1913 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as empresa_constituida"),
+            DB::raw("(SELECT opencu.texto_opcion_encuesta FROM core.respuesta_encuesta as pgencu JOIN core.opcion_encuesta as opencu ON opencu.codigo_opcion_encuesta = pgencu.codigo_opcion_encuesta WHERE pgencu.codigo_pregunta_encuesta = 1222 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as tipo_documento"),
+            DB::raw("(SELECT pgencu.texto_respuesta_encuesta FROM core.respuesta_encuesta as pgencu WHERE pgencu.codigo_pregunta_encuesta = 1223 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as numero_documento"),
+            DB::raw("(SELECT pgencu.texto_respuesta_encuesta FROM core.respuesta_encuesta as pgencu WHERE pgencu.codigo_pregunta_encuesta = 1225 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as telefono_usuario"),
+            DB::raw("(SELECT pgencu.texto_respuesta_encuesta FROM core.respuesta_encuesta as pgencu WHERE pgencu.codigo_pregunta_encuesta = 1226 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as movil_usuario"),
+            DB::raw("(SELECT pgencu.texto_respuesta_encuesta FROM core.respuesta_encuesta as pgencu WHERE pgencu.codigo_pregunta_encuesta = 1928 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as direccion_usuario"),
+            DB::raw("(SELECT pgencu.texto_respuesta_encuesta FROM core.respuesta_encuesta as pgencu WHERE pgencu.codigo_pregunta_encuesta = 1929 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as codigo_postal_usuario"),
+            DB::raw("(SELECT nombre_ciudad FROM core.respuesta_encuesta as pgencu JOIN core.ciudad ON codigo_ciudad = pgencu.texto_respuesta_encuesta::integer WHERE pgencu.codigo_pregunta_encuesta = 1954 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as lugar_expedicion_documento"),
+            DB::raw("(SELECT nombre_sector_interes FROM core.respuesta_encuesta as pgencu JOIN core.sector_interes ON codigo_sector_interes = pgencu.texto_respuesta_encuesta::integer WHERE pgencu.codigo_pregunta_encuesta = 1234 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as ciiu"),
+            DB::raw("(SELECT nombre_sector_economico FROM core.respuesta_encuesta as pgencu JOIN core.sector_interes ON codigo_sector_interes = pgencu.texto_respuesta_encuesta::integer JOIN core.sector_economico ON sector_interes.codigo_sector_economico = sector_economico.codigo_sector_economico WHERE pgencu.codigo_pregunta_encuesta = 1234 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as actividad_economica"),
+            DB::raw("
+                (CASE WHEN rfu_reto12.codigo_registro_fase_usuario IS NOT NULL THEN
+                    (
+                        SELECT ROUND(SUM( ( t.evaluacion + t.scoring ) / 2 ), 2)::text
+                            FROM (
+                                SELECT codigo_grupo_item_eval,
+                                SUM( COALESCE(puntaje_resul_eval_empren, 0) ) AS evaluacion,
+                                (
+                                    SELECT SUM(puntaje_respuesta_encuesta)
+                                    FROM core.respuesta_encuesta
+                                    INNER JOIN core.pregunta_encuesta ON respuesta_encuesta.codigo_pregunta_encuesta = pregunta_encuesta.codigo_pregunta_encuesta
+                                    WHERE pregunta_encuesta.codigo_encuesta = 49
+                                    AND respuesta_encuesta.codigo_usuario_encuesta = registro_convocatoria.codigo_usuario_encuesta
+                                    AND pregunta_encuesta.codigo_pregunta_encuesta in (1245, 1249, 1246, 1247)
+                                    AND respuesta_encuesta.codigo_estado = 8
+                                ) AS scoring
 
-        //     DB::raw("(SELECT opencu.texto_opcion_encuesta FROM core.respuesta_encuesta as pgencu JOIN core.opcion_encuesta as opencu ON opencu.codigo_opcion_encuesta = pgencu.codigo_opcion_encuesta WHERE pgencu.codigo_pregunta_encuesta = 1913 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as empresa_constituida"),
-        //     DB::raw("(SELECT opencu.texto_opcion_encuesta FROM core.respuesta_encuesta as pgencu JOIN core.opcion_encuesta as opencu ON opencu.codigo_opcion_encuesta = pgencu.codigo_opcion_encuesta WHERE pgencu.codigo_pregunta_encuesta = 1222 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as tipo_documento"),
-        //     DB::raw("(SELECT pgencu.texto_respuesta_encuesta FROM core.respuesta_encuesta as pgencu WHERE pgencu.codigo_pregunta_encuesta = 1223 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as numero_documento"),
-        //     DB::raw("(SELECT pgencu.texto_respuesta_encuesta FROM core.respuesta_encuesta as pgencu WHERE pgencu.codigo_pregunta_encuesta = 1225 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as telefono_usuario"),
-        //     DB::raw("(SELECT pgencu.texto_respuesta_encuesta FROM core.respuesta_encuesta as pgencu WHERE pgencu.codigo_pregunta_encuesta = 1226 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as movil_usuario"),
-        //     DB::raw("(SELECT pgencu.texto_respuesta_encuesta FROM core.respuesta_encuesta as pgencu WHERE pgencu.codigo_pregunta_encuesta = 1928 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as direccion_usuario"),
-        //     DB::raw("(SELECT pgencu.texto_respuesta_encuesta FROM core.respuesta_encuesta as pgencu WHERE pgencu.codigo_pregunta_encuesta = 1929 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as codigo_postal_usuario"),
-        //     DB::raw("(SELECT nombre_ciudad FROM core.respuesta_encuesta as pgencu JOIN core.ciudad ON codigo_ciudad = pgencu.texto_respuesta_encuesta::integer WHERE pgencu.codigo_pregunta_encuesta = 1954 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as lugar_expedicion_documento"),
-        //     DB::raw("(SELECT nombre_sector_interes FROM core.respuesta_encuesta as pgencu JOIN core.sector_interes ON codigo_sector_interes = pgencu.texto_respuesta_encuesta::integer WHERE pgencu.codigo_pregunta_encuesta = 1234 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as ciiu"),
-        //     DB::raw("(SELECT nombre_sector_economico FROM core.respuesta_encuesta as pgencu JOIN core.sector_interes ON codigo_sector_interes = pgencu.texto_respuesta_encuesta::integer JOIN core.sector_economico ON sector_interes.codigo_sector_economico = sector_economico.codigo_sector_economico WHERE pgencu.codigo_pregunta_encuesta = 1234 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as actividad_economica"),
-        //     DB::raw("
-        //         (CASE WHEN rfu_reto12.codigo_registro_fase_usuario IS NOT NULL THEN
-        //             (
-        //                 SELECT ROUND(SUM( ( t.evaluacion + t.scoring ) / 2 ), 2)::text
-        //                     FROM (
-        //                         SELECT codigo_grupo_item_eval,
-        //                         SUM( COALESCE(puntaje_resul_eval_empren, 0) ) AS evaluacion,
-        //                         (
-        //                             SELECT SUM(puntaje_respuesta_encuesta)
-        //                             FROM core.respuesta_encuesta
-        //                             INNER JOIN core.pregunta_encuesta ON respuesta_encuesta.codigo_pregunta_encuesta = pregunta_encuesta.codigo_pregunta_encuesta
-        //                             WHERE pregunta_encuesta.codigo_encuesta = 49
-        //                             AND respuesta_encuesta.codigo_usuario_encuesta = registro_convocatoria.codigo_usuario_encuesta
-        //                             AND pregunta_encuesta.codigo_pregunta_encuesta in (1245, 1249, 1246, 1247)
-        //                             AND respuesta_encuesta.codigo_estado = 8
-        //                         ) AS scoring
+                                FROM core.item_evaluacion_emprendimiento
+                                LEFT JOIN core.evaluacion_item_emprendimiento ON evaluacion_item_emprendimiento.codigo_item_evaluacion = item_evaluacion_emprendimiento.codigo_item_evaluacion
+                                LEFT JOIN core.resultado_evaluacion_emprendimiento ON resultado_evaluacion_emprendimiento.codigo_resultado_evaluacion = evaluacion_item_emprendimiento.codigo_resultado_evaluacion
+                                LEFT JOIN core.asignacion_jurado ON resultado_evaluacion_emprendimiento.codigo_asignacion_jurado = asignacion_jurado.codigo_asignacion_jurado
 
-        //                         FROM core.item_evaluacion_emprendimiento
-        //                         LEFT JOIN core.evaluacion_item_emprendimiento ON evaluacion_item_emprendimiento.codigo_item_evaluacion = item_evaluacion_emprendimiento.codigo_item_evaluacion
-        //                         LEFT JOIN core.resultado_evaluacion_emprendimiento ON resultado_evaluacion_emprendimiento.codigo_resultado_evaluacion = evaluacion_item_emprendimiento.codigo_resultado_evaluacion
-        //                         LEFT JOIN core.asignacion_jurado ON resultado_evaluacion_emprendimiento.codigo_asignacion_jurado = asignacion_jurado.codigo_asignacion_jurado
+                                WHERE
+                                item_evaluacion_emprendimiento.codigo_evaluacion_emprendimiento = 9 AND codigo_grupo_item_eval = 1
+                                AND (asignacion_jurado.codigo_registro_fase_usuario = rfu_reto12.codigo_registro_fase_usuario OR asignacion_jurado.codigo_registro_fase_usuario IS NULL)
 
-        //                         WHERE
-        //                         item_evaluacion_emprendimiento.codigo_evaluacion_emprendimiento = 9 AND codigo_grupo_item_eval = 1
-        //                         AND (asignacion_jurado.codigo_registro_fase_usuario = rfu_reto12.codigo_registro_fase_usuario OR asignacion_jurado.codigo_registro_fase_usuario IS NULL)
+                                GROUP BY codigo_grupo_item_eval
+                                ORDER BY codigo_grupo_item_eval
+                            ) as t
+                        )
+                    ELSE ''
+                END ) as average_differential"
+            ),
+            DB::raw("
+                (CASE WHEN rfu_reto12.codigo_registro_fase_usuario IS NOT NULL THEN
+                    (
+                        SELECT ROUND(SUM( ( t.evaluacion + t.scoring ) / 2 ), 2)::text
+                            FROM (
+                                SELECT codigo_grupo_item_eval,
+                                SUM( COALESCE(puntaje_resul_eval_empren, 0) ) AS evaluacion,
+                                (
+                                    ( SELECT
+                                        SUM((CASE pregunta_encuesta.codigo_pregunta_encuesta
+                                            WHEN 1395
+                                            THEN (
+                                                (CASE WHEN (pregunta_encuesta.codigo_pregunta_encuesta = 1395 and respuesta_encuesta.codigo_opcion_encuesta = 1851)
+                                                    THEN ( CASE
+                                                        WHEN (
+                                                            (SELECT COALESCE(r1260.texto_respuesta_encuesta::double precision, 0)
+                                                                FROM core.respuesta_encuesta as r1260
+                                                                WHERE r1260.codigo_usuario_encuesta = respuesta_encuesta.codigo_usuario_encuesta
+                                                                AND r1260.codigo_pregunta_encuesta = 1260
+                                                            ) >= 300000
+                                                        )
+                                                    THEN 7.5 ELSE -7.5 END)
+                                                ELSE 0 END)
+                                            )
+                                            ELSE puntaje_respuesta_encuesta
+                                        END))
+                                    FROM core.respuesta_encuesta
+                                    INNER JOIN core.pregunta_encuesta ON respuesta_encuesta.codigo_pregunta_encuesta = pregunta_encuesta.codigo_pregunta_encuesta
+                                    WHERE pregunta_encuesta.codigo_encuesta = 49 AND respuesta_encuesta.codigo_estado = 8
+                                    AND respuesta_encuesta.codigo_usuario_encuesta = registro_convocatoria.codigo_usuario_encuesta
+                                    AND pregunta_encuesta.codigo_pregunta_encuesta IN (1395, 1252, 1253, 1248) )
 
-        //                         GROUP BY codigo_grupo_item_eval
-        //                         ORDER BY codigo_grupo_item_eval
-        //                     ) as t
-        //                 )
-        //             ELSE ''
-        //         END ) as average_differential"
-        //     ),
-        //     DB::raw("
-        //         (CASE WHEN rfu_reto12.codigo_registro_fase_usuario IS NOT NULL THEN
-        //             (
-        //                 SELECT ROUND(SUM( ( t.evaluacion + t.scoring ) / 2 ), 2)::text
-        //                     FROM (
-        //                         SELECT codigo_grupo_item_eval,
-        //                         SUM( COALESCE(puntaje_resul_eval_empren, 0) ) AS evaluacion,
-        //                         (
-        //                             ( SELECT
-        //                                 SUM((CASE pregunta_encuesta.codigo_pregunta_encuesta
-        //                                     WHEN 1395
-        //                                     THEN (
-        //                                         (CASE WHEN (pregunta_encuesta.codigo_pregunta_encuesta = 1395 and respuesta_encuesta.codigo_opcion_encuesta = 1851)
-        //                                             THEN ( CASE
-        //                                                 WHEN (
-        //                                                     (SELECT COALESCE(r1260.texto_respuesta_encuesta::double precision, 0)
-        //                                                         FROM core.respuesta_encuesta as r1260
-        //                                                         WHERE r1260.codigo_usuario_encuesta = respuesta_encuesta.codigo_usuario_encuesta
-        //                                                         AND r1260.codigo_pregunta_encuesta = 1260
-        //                                                     ) >= 300000
-        //                                                 )
-        //                                             THEN 7.5 ELSE -7.5 END)
-        //                                         ELSE 0 END)
-        //                                     )
-        //                                     ELSE puntaje_respuesta_encuesta
-        //                                 END))
-        //                             FROM core.respuesta_encuesta
-        //                             INNER JOIN core.pregunta_encuesta ON respuesta_encuesta.codigo_pregunta_encuesta = pregunta_encuesta.codigo_pregunta_encuesta
-        //                             WHERE pregunta_encuesta.codigo_encuesta = 49 AND respuesta_encuesta.codigo_estado = 8
-        //                             AND respuesta_encuesta.codigo_usuario_encuesta = registro_convocatoria.codigo_usuario_encuesta
-        //                             AND pregunta_encuesta.codigo_pregunta_encuesta IN (1395, 1252, 1253, 1248) )
+                                ) AS scoring
 
-        //                         ) AS scoring
+                                FROM core.item_evaluacion_emprendimiento
+                                LEFT JOIN core.evaluacion_item_emprendimiento ON evaluacion_item_emprendimiento.codigo_item_evaluacion = item_evaluacion_emprendimiento.codigo_item_evaluacion
+                                LEFT JOIN core.resultado_evaluacion_emprendimiento ON resultado_evaluacion_emprendimiento.codigo_resultado_evaluacion = evaluacion_item_emprendimiento.codigo_resultado_evaluacion
+                                LEFT JOIN core.asignacion_jurado ON resultado_evaluacion_emprendimiento.codigo_asignacion_jurado = asignacion_jurado.codigo_asignacion_jurado
 
-        //                         FROM core.item_evaluacion_emprendimiento
-        //                         LEFT JOIN core.evaluacion_item_emprendimiento ON evaluacion_item_emprendimiento.codigo_item_evaluacion = item_evaluacion_emprendimiento.codigo_item_evaluacion
-        //                         LEFT JOIN core.resultado_evaluacion_emprendimiento ON resultado_evaluacion_emprendimiento.codigo_resultado_evaluacion = evaluacion_item_emprendimiento.codigo_resultado_evaluacion
-        //                         LEFT JOIN core.asignacion_jurado ON resultado_evaluacion_emprendimiento.codigo_asignacion_jurado = asignacion_jurado.codigo_asignacion_jurado
+                                WHERE
+                                item_evaluacion_emprendimiento.codigo_evaluacion_emprendimiento = 9 AND codigo_grupo_item_eval = 2
+                                AND (asignacion_jurado.codigo_registro_fase_usuario = rfu_reto12.codigo_registro_fase_usuario OR asignacion_jurado.codigo_registro_fase_usuario IS NULL)
 
-        //                         WHERE
-        //                         item_evaluacion_emprendimiento.codigo_evaluacion_emprendimiento = 9 AND codigo_grupo_item_eval = 2
-        //                         AND (asignacion_jurado.codigo_registro_fase_usuario = rfu_reto12.codigo_registro_fase_usuario OR asignacion_jurado.codigo_registro_fase_usuario IS NULL)
+                                GROUP BY codigo_grupo_item_eval
+                                ORDER BY codigo_grupo_item_eval
+                            ) as t
+                        )
+                    ELSE ''
+                END ) as average_commercial"
+            ),
+            DB::raw("
+                (CASE WHEN rfu_reto12.codigo_registro_fase_usuario IS NOT NULL THEN
+                    (SELECT SUM(puntaje_respuesta_encuesta)::text
+                        FROM core.respuesta_encuesta
+                        INNER JOIN core.pregunta_encuesta ON respuesta_encuesta.codigo_pregunta_encuesta = pregunta_encuesta.codigo_pregunta_encuesta
+                        WHERE pregunta_encuesta.codigo_encuesta = 49 AND respuesta_encuesta.codigo_estado = 8
+                        AND respuesta_encuesta.codigo_usuario_encuesta = registro_convocatoria.codigo_usuario_encuesta
+                        AND pregunta_encuesta.codigo_pregunta_encuesta IN (1254, 1395, 1256) )
+                    ELSE ''
+                END ) as validation_commercial"),
+            DB::raw("
+                (CASE WHEN rfu_reto12.codigo_registro_fase_usuario IS NOT NULL THEN
+                    (SELECT SUM(puntaje_respuesta_encuesta)::text
+                        FROM core.respuesta_encuesta
+                        INNER JOIN core.pregunta_encuesta ON respuesta_encuesta.codigo_pregunta_encuesta = pregunta_encuesta.codigo_pregunta_encuesta
+                        WHERE pregunta_encuesta.codigo_encuesta = 49 AND respuesta_encuesta.codigo_estado = 8
+                        AND respuesta_encuesta.codigo_usuario_encuesta = registro_convocatoria.codigo_usuario_encuesta
+                        AND pregunta_encuesta.codigo_pregunta_encuesta IN (1250, 1251) )
+                    ELSE ''
+                END ) as average_work_team"),
+            // Reto 2
+            DB::raw("
+                (CASE WHEN rfu_reto2.codigo_registro_fase_usuario IS NOT NULL
+                    THEN
+                        ( SELECT asigjug1_reto2.lugar_evaluacion_jurado
+                            FROM core.asignacion_jurado as asigjug1_reto2
+                            WHERE rfu_reto2.codigo_registro_fase_usuario = asigjug1_reto2.codigo_registro_fase_usuario
+                            AND asigjug1_reto2.codigo_estado != 13
+                            ORDER BY asigjug1_reto2.codigo_asignacion_jurado ASC
+                            LIMIT 1
+                        )
+                    ELSE ''
+                END )
+                AS lugar_conversatorio"),
 
-        //                         GROUP BY codigo_grupo_item_eval
-        //                         ORDER BY codigo_grupo_item_eval
-        //                     ) as t
-        //                 )
-        //             ELSE ''
-        //         END ) as average_commercial"
-        //     ),
-        //     DB::raw("
-        //         (CASE WHEN rfu_reto12.codigo_registro_fase_usuario IS NOT NULL THEN
-        //             (SELECT SUM(puntaje_respuesta_encuesta)::text
-        //                 FROM core.respuesta_encuesta
-        //                 INNER JOIN core.pregunta_encuesta ON respuesta_encuesta.codigo_pregunta_encuesta = pregunta_encuesta.codigo_pregunta_encuesta
-        //                 WHERE pregunta_encuesta.codigo_encuesta = 49 AND respuesta_encuesta.codigo_estado = 8
-        //                 AND respuesta_encuesta.codigo_usuario_encuesta = registro_convocatoria.codigo_usuario_encuesta
-        //                 AND pregunta_encuesta.codigo_pregunta_encuesta IN (1254, 1395, 1256) )
-        //             ELSE ''
-        //         END ) as validation_commercial"),
-        //     DB::raw("
-        //         (CASE WHEN rfu_reto12.codigo_registro_fase_usuario IS NOT NULL THEN
-        //             (SELECT SUM(puntaje_respuesta_encuesta)::text
-        //                 FROM core.respuesta_encuesta
-        //                 INNER JOIN core.pregunta_encuesta ON respuesta_encuesta.codigo_pregunta_encuesta = pregunta_encuesta.codigo_pregunta_encuesta
-        //                 WHERE pregunta_encuesta.codigo_encuesta = 49 AND respuesta_encuesta.codigo_estado = 8
-        //                 AND respuesta_encuesta.codigo_usuario_encuesta = registro_convocatoria.codigo_usuario_encuesta
-        //                 AND pregunta_encuesta.codigo_pregunta_encuesta IN (1250, 1251) )
-        //             ELSE ''
-        //         END ) as average_work_team"),
-        //     // Reto 2
-        //     DB::raw("
-        //         (CASE WHEN rfu_reto2.codigo_registro_fase_usuario IS NOT NULL
-        //             THEN
-        //                 ( SELECT asigjug1_reto2.lugar_evaluacion_jurado
-        //                     FROM core.asignacion_jurado as asigjug1_reto2
-        //                     WHERE rfu_reto2.codigo_registro_fase_usuario = asigjug1_reto2.codigo_registro_fase_usuario
-        //                     AND asigjug1_reto2.codigo_estado != 13
-        //                     ORDER BY asigjug1_reto2.codigo_asignacion_jurado ASC
-        //                     LIMIT 1
-        //                 )
-        //             ELSE ''
-        //         END )
-        //         AS lugar_conversatorio"),
+            DB::raw("
+                (CASE WHEN rfu_reto2.codigo_registro_fase_usuario IS NOT NULL
+                    THEN
+                        ( SELECT asigjug1_reto2.fecha_evaluacion_jurado
+                            FROM core.asignacion_jurado as asigjug1_reto2
+                            WHERE rfu_reto2.codigo_registro_fase_usuario = asigjug1_reto2.codigo_registro_fase_usuario
+                            AND asigjug1_reto2.codigo_estado != 13
+                            ORDER BY asigjug1_reto2.codigo_asignacion_jurado ASC
+                            LIMIT 1
+                        )
+                    ELSE null
+                END )
+                AS fecha_conversatorio"),
 
-        //     DB::raw("
-        //         (CASE WHEN rfu_reto2.codigo_registro_fase_usuario IS NOT NULL
-        //             THEN
-        //                 ( SELECT asigjug1_reto2.fecha_evaluacion_jurado
-        //                     FROM core.asignacion_jurado as asigjug1_reto2
-        //                     WHERE rfu_reto2.codigo_registro_fase_usuario = asigjug1_reto2.codigo_registro_fase_usuario
-        //                     AND asigjug1_reto2.codigo_estado != 13
-        //                     ORDER BY asigjug1_reto2.codigo_asignacion_jurado ASC
-        //                     LIMIT 1
-        //                 )
-        //             ELSE null
-        //         END )
-        //         AS fecha_conversatorio"),
+            DB::raw("
+                (CASE WHEN rfu_reto2.codigo_registro_fase_usuario IS NOT NULL
+                    THEN
+                        ( SELECT (ujug1_reto2.nombre_usuario || ' ' || COALESCE(pjug1_reto2.primer_apellido_persona, '') || ' ' || COALESCE(pjug1_reto2.segundo_apellido_persona, '')) FROM core.asignacion_jurado as asigjug1_reto2
+                            JOIN seguridad.usuario as ujug1_reto2 ON ujug1_reto2.codigo_usuario = asigjug1_reto2.codigo_usuario
+                            JOIN core.persona as pjug1_reto2 ON ujug1_reto2.codigo_usuario = pjug1_reto2.codigo_usuario
+                            WHERE rfu_reto2.codigo_registro_fase_usuario = asigjug1_reto2.codigo_registro_fase_usuario
+                            AND asigjug1_reto2.codigo_estado != 13
+                            AND asigjug1_reto2.codigo_especialidad = 24
+                            LIMIT 1
+                        )
+                    ELSE ''
+                END )
+                AS expert_investor"),
 
-        //     DB::raw("
-        //         (CASE WHEN rfu_reto2.codigo_registro_fase_usuario IS NOT NULL
-        //             THEN
-        //                 ( SELECT (ujug1_reto2.nombre_usuario || ' ' || COALESCE(pjug1_reto2.primer_apellido_persona, '') || ' ' || COALESCE(pjug1_reto2.segundo_apellido_persona, '')) FROM core.asignacion_jurado as asigjug1_reto2
-        //                     JOIN seguridad.usuario as ujug1_reto2 ON ujug1_reto2.codigo_usuario = asigjug1_reto2.codigo_usuario
-        //                     JOIN core.persona as pjug1_reto2 ON ujug1_reto2.codigo_usuario = pjug1_reto2.codigo_usuario
-        //                     WHERE rfu_reto2.codigo_registro_fase_usuario = asigjug1_reto2.codigo_registro_fase_usuario
-        //                     AND asigjug1_reto2.codigo_estado != 13
-        //                     AND asigjug1_reto2.codigo_especialidad = 24
-        //                     LIMIT 1
-        //                 )
-        //             ELSE ''
-        //         END )
-        //         AS expert_investor"),
+            DB::raw("
+                (CASE WHEN rfu_reto2.codigo_registro_fase_usuario IS NOT NULL
+                    THEN
+                        ( SELECT (ujug1_reto2.nombre_usuario || ' ' || COALESCE(pjug1_reto2.primer_apellido_persona, '') || ' ' || COALESCE(pjug1_reto2.segundo_apellido_persona, '')) FROM core.asignacion_jurado as asigjug1_reto2
+                            JOIN seguridad.usuario as ujug1_reto2 ON ujug1_reto2.codigo_usuario = asigjug1_reto2.codigo_usuario
+                            JOIN core.persona as pjug1_reto2 ON ujug1_reto2.codigo_usuario = pjug1_reto2.codigo_usuario
+                            WHERE rfu_reto2.codigo_registro_fase_usuario = asigjug1_reto2.codigo_registro_fase_usuario
+                            AND asigjug1_reto2.codigo_estado != 13
+                            AND asigjug1_reto2.codigo_especialidad = 23
+                            LIMIT 1
+                        )
+                    ELSE ''
+                END )
+                AS expert_business"),
 
-        //     DB::raw("
-        //         (CASE WHEN rfu_reto2.codigo_registro_fase_usuario IS NOT NULL
-        //             THEN
-        //                 ( SELECT (ujug1_reto2.nombre_usuario || ' ' || COALESCE(pjug1_reto2.primer_apellido_persona, '') || ' ' || COALESCE(pjug1_reto2.segundo_apellido_persona, '')) FROM core.asignacion_jurado as asigjug1_reto2
-        //                     JOIN seguridad.usuario as ujug1_reto2 ON ujug1_reto2.codigo_usuario = asigjug1_reto2.codigo_usuario
-        //                     JOIN core.persona as pjug1_reto2 ON ujug1_reto2.codigo_usuario = pjug1_reto2.codigo_usuario
-        //                     WHERE rfu_reto2.codigo_registro_fase_usuario = asigjug1_reto2.codigo_registro_fase_usuario
-        //                     AND asigjug1_reto2.codigo_estado != 13
-        //                     AND asigjug1_reto2.codigo_especialidad = 23
-        //                     LIMIT 1
-        //                 )
-        //             ELSE ''
-        //         END )
-        //         AS expert_business"),
+            DB::raw("
+                (CASE WHEN rfu_reto2.codigo_registro_fase_usuario IS NOT NULL
+                    THEN
+                        ( SELECT (ujug1_reto2.nombre_usuario || ' ' || COALESCE(pjug1_reto2.primer_apellido_persona, '') || ' ' || COALESCE(pjug1_reto2.segundo_apellido_persona, '')) FROM core.asignacion_jurado as asigjug1_reto2
+                            JOIN seguridad.usuario as ujug1_reto2 ON ujug1_reto2.codigo_usuario = asigjug1_reto2.codigo_usuario
+                            JOIN core.persona as pjug1_reto2 ON ujug1_reto2.codigo_usuario = pjug1_reto2.codigo_usuario
+                            WHERE rfu_reto2.codigo_registro_fase_usuario = asigjug1_reto2.codigo_registro_fase_usuario
+                            AND asigjug1_reto2.codigo_estado != 13
+                            AND asigjug1_reto2.codigo_especialidad = 22
+                            LIMIT 1
+                        )
+                    ELSE ''
+                END )
+                AS sector_expert"),
 
-        //     DB::raw("
-        //         (CASE WHEN rfu_reto2.codigo_registro_fase_usuario IS NOT NULL
-        //             THEN
-        //                 ( SELECT (ujug1_reto2.nombre_usuario || ' ' || COALESCE(pjug1_reto2.primer_apellido_persona, '') || ' ' || COALESCE(pjug1_reto2.segundo_apellido_persona, '')) FROM core.asignacion_jurado as asigjug1_reto2
-        //                     JOIN seguridad.usuario as ujug1_reto2 ON ujug1_reto2.codigo_usuario = asigjug1_reto2.codigo_usuario
-        //                     JOIN core.persona as pjug1_reto2 ON ujug1_reto2.codigo_usuario = pjug1_reto2.codigo_usuario
-        //                     WHERE rfu_reto2.codigo_registro_fase_usuario = asigjug1_reto2.codigo_registro_fase_usuario
-        //                     AND asigjug1_reto2.codigo_estado != 13
-        //                     AND asigjug1_reto2.codigo_especialidad = 22
-        //                     LIMIT 1
-        //                 )
-        //             ELSE ''
-        //         END )
-        //         AS sector_expert"),
+                DB::raw("
+                    (CASE WHEN rfu_reto2.codigo_registro_fase_usuario IS NOT NULL
+                        THEN
+                        (
+                            SELECT round( ( ( sum(valor_opc_eval_pregunta) / 3) / 40) * 100) FROM core.resultado_evaluacion_emprendimiento as revem_reto2
+                            JOIN core.evaluacion_item_emprendimiento ON evaluacion_item_emprendimiento.codigo_resultado_evaluacion = revem_reto2.codigo_resultado_evaluacion
+                            JOIN core.item_evaluacion_emprendimiento ON evaluacion_item_emprendimiento.codigo_item_evaluacion = item_evaluacion_emprendimiento.codigo_item_evaluacion
+                            JOIN core.opc_eval_pregunta ON opc_eval_pregunta.codigo_opc_eval_pregunta = evaluacion_item_emprendimiento.valor_evaluacion_item
+                            JOIN core.asignacion_jurado ON asignacion_jurado.codigo_asignacion_jurado = revem_reto2.codigo_asignacion_jurado
+                            WHERE asignacion_jurado.codigo_registro_fase_usuario = rfu_reto2.codigo_registro_fase_usuario
+                            AND revem_reto2.codigo_evaluacion_emprendimiento = 10
+                            AND item_evaluacion_emprendimiento.codigo_grupo_item_eval = 5
+                        )
+                    ELSE null
+                END )
+                AS enterprising_team"),
 
-        //         DB::raw("
-        //             (CASE WHEN rfu_reto2.codigo_registro_fase_usuario IS NOT NULL
-        //                 THEN
-        //                 (
-        //                     SELECT round( ( ( sum(valor_opc_eval_pregunta) / 3) / 40) * 100) FROM core.resultado_evaluacion_emprendimiento as revem_reto2
-        //                     JOIN core.evaluacion_item_emprendimiento ON evaluacion_item_emprendimiento.codigo_resultado_evaluacion = revem_reto2.codigo_resultado_evaluacion
-        //                     JOIN core.item_evaluacion_emprendimiento ON evaluacion_item_emprendimiento.codigo_item_evaluacion = item_evaluacion_emprendimiento.codigo_item_evaluacion
-        //                     JOIN core.opc_eval_pregunta ON opc_eval_pregunta.codigo_opc_eval_pregunta = evaluacion_item_emprendimiento.valor_evaluacion_item
-        //                     JOIN core.asignacion_jurado ON asignacion_jurado.codigo_asignacion_jurado = revem_reto2.codigo_asignacion_jurado
-        //                     WHERE asignacion_jurado.codigo_registro_fase_usuario = rfu_reto2.codigo_registro_fase_usuario
-        //                     AND revem_reto2.codigo_evaluacion_emprendimiento = 10
-        //                     AND item_evaluacion_emprendimiento.codigo_grupo_item_eval = 5
-        //                 )
-        //             ELSE null
-        //         END )
-        //         AS enterprising_team"),
+                DB::raw("
+                    (CASE WHEN rfu_reto2.codigo_registro_fase_usuario IS NOT NULL
+                        THEN
+                        (
+                            SELECT round( ( ( sum(valor_opc_eval_pregunta) / 3) / 25) * 100) FROM core.resultado_evaluacion_emprendimiento as revem_reto2
+                            JOIN core.evaluacion_item_emprendimiento ON evaluacion_item_emprendimiento.codigo_resultado_evaluacion = revem_reto2.codigo_resultado_evaluacion
+                            JOIN core.item_evaluacion_emprendimiento ON evaluacion_item_emprendimiento.codigo_item_evaluacion = item_evaluacion_emprendimiento.codigo_item_evaluacion
+                            JOIN core.opc_eval_pregunta ON opc_eval_pregunta.codigo_opc_eval_pregunta = evaluacion_item_emprendimiento.valor_evaluacion_item
+                            JOIN core.asignacion_jurado ON asignacion_jurado.codigo_asignacion_jurado = revem_reto2.codigo_asignacion_jurado
+                            WHERE asignacion_jurado.codigo_registro_fase_usuario = rfu_reto2.codigo_registro_fase_usuario
+                            AND revem_reto2.codigo_evaluacion_emprendimiento = 10
+                            AND item_evaluacion_emprendimiento.codigo_grupo_item_eval = 6
+                        )
+                    ELSE null
+                END )
+                AS market"),
 
-        //         DB::raw("
-        //             (CASE WHEN rfu_reto2.codigo_registro_fase_usuario IS NOT NULL
-        //                 THEN
-        //                 (
-        //                     SELECT round( ( ( sum(valor_opc_eval_pregunta) / 3) / 25) * 100) FROM core.resultado_evaluacion_emprendimiento as revem_reto2
-        //                     JOIN core.evaluacion_item_emprendimiento ON evaluacion_item_emprendimiento.codigo_resultado_evaluacion = revem_reto2.codigo_resultado_evaluacion
-        //                     JOIN core.item_evaluacion_emprendimiento ON evaluacion_item_emprendimiento.codigo_item_evaluacion = item_evaluacion_emprendimiento.codigo_item_evaluacion
-        //                     JOIN core.opc_eval_pregunta ON opc_eval_pregunta.codigo_opc_eval_pregunta = evaluacion_item_emprendimiento.valor_evaluacion_item
-        //                     JOIN core.asignacion_jurado ON asignacion_jurado.codigo_asignacion_jurado = revem_reto2.codigo_asignacion_jurado
-        //                     WHERE asignacion_jurado.codigo_registro_fase_usuario = rfu_reto2.codigo_registro_fase_usuario
-        //                     AND revem_reto2.codigo_evaluacion_emprendimiento = 10
-        //                     AND item_evaluacion_emprendimiento.codigo_grupo_item_eval = 6
-        //                 )
-        //             ELSE null
-        //         END )
-        //         AS market"),
+                DB::raw("
+                    (CASE WHEN rfu_reto2.codigo_registro_fase_usuario IS NOT NULL
+                        THEN
+                        (
+                            SELECT round( ( ( sum(valor_opc_eval_pregunta) / 3) / 25) * 100) FROM core.resultado_evaluacion_emprendimiento as revem_reto2
+                            JOIN core.evaluacion_item_emprendimiento ON evaluacion_item_emprendimiento.codigo_resultado_evaluacion = revem_reto2.codigo_resultado_evaluacion
+                            JOIN core.item_evaluacion_emprendimiento ON evaluacion_item_emprendimiento.codigo_item_evaluacion = item_evaluacion_emprendimiento.codigo_item_evaluacion
+                            JOIN core.opc_eval_pregunta ON opc_eval_pregunta.codigo_opc_eval_pregunta = evaluacion_item_emprendimiento.valor_evaluacion_item
+                            JOIN core.asignacion_jurado ON asignacion_jurado.codigo_asignacion_jurado = revem_reto2.codigo_asignacion_jurado
+                            WHERE asignacion_jurado.codigo_registro_fase_usuario = rfu_reto2.codigo_registro_fase_usuario
+                            AND revem_reto2.codigo_evaluacion_emprendimiento = 10
+                            AND item_evaluacion_emprendimiento.codigo_grupo_item_eval = 7
+                        )
+                    ELSE null
+                END )
+                AS product"),
 
-        //         DB::raw("
-        //             (CASE WHEN rfu_reto2.codigo_registro_fase_usuario IS NOT NULL
-        //                 THEN
-        //                 (
-        //                     SELECT round( ( ( sum(valor_opc_eval_pregunta) / 3) / 25) * 100) FROM core.resultado_evaluacion_emprendimiento as revem_reto2
-        //                     JOIN core.evaluacion_item_emprendimiento ON evaluacion_item_emprendimiento.codigo_resultado_evaluacion = revem_reto2.codigo_resultado_evaluacion
-        //                     JOIN core.item_evaluacion_emprendimiento ON evaluacion_item_emprendimiento.codigo_item_evaluacion = item_evaluacion_emprendimiento.codigo_item_evaluacion
-        //                     JOIN core.opc_eval_pregunta ON opc_eval_pregunta.codigo_opc_eval_pregunta = evaluacion_item_emprendimiento.valor_evaluacion_item
-        //                     JOIN core.asignacion_jurado ON asignacion_jurado.codigo_asignacion_jurado = revem_reto2.codigo_asignacion_jurado
-        //                     WHERE asignacion_jurado.codigo_registro_fase_usuario = rfu_reto2.codigo_registro_fase_usuario
-        //                     AND revem_reto2.codigo_evaluacion_emprendimiento = 10
-        //                     AND item_evaluacion_emprendimiento.codigo_grupo_item_eval = 7
-        //                 )
-        //             ELSE null
-        //         END )
-        //         AS product"),
+                DB::raw("
+                    (CASE WHEN rfu_reto2.codigo_registro_fase_usuario IS NOT NULL
+                        THEN
+                        (
+                            SELECT round( ( ( sum(valor_opc_eval_pregunta) / 3) / 10) * 100) FROM core.resultado_evaluacion_emprendimiento as revem_reto2
+                            JOIN core.evaluacion_item_emprendimiento ON evaluacion_item_emprendimiento.codigo_resultado_evaluacion = revem_reto2.codigo_resultado_evaluacion
+                            JOIN core.item_evaluacion_emprendimiento ON evaluacion_item_emprendimiento.codigo_item_evaluacion = item_evaluacion_emprendimiento.codigo_item_evaluacion
+                            JOIN core.opc_eval_pregunta ON opc_eval_pregunta.codigo_opc_eval_pregunta = evaluacion_item_emprendimiento.valor_evaluacion_item
+                            JOIN core.asignacion_jurado ON asignacion_jurado.codigo_asignacion_jurado = revem_reto2.codigo_asignacion_jurado
+                            WHERE asignacion_jurado.codigo_registro_fase_usuario = rfu_reto2.codigo_registro_fase_usuario
+                            AND revem_reto2.codigo_evaluacion_emprendimiento = 10
+                            AND item_evaluacion_emprendimiento.codigo_grupo_item_eval = 8
+                        )
+                    ELSE null
+                END )
+                AS productive_chains"),
+                DB::raw("
+                    (CASE WHEN rfu_reto2.codigo_registro_fase_usuario IS NOT NULL
+                        THEN
+                        (
+                            SELECT STRING_AGG(categoria_producto.nombre_categoria_producto::text, ',') FROM core.recom_producto_eval
+                            JOIN core.categoria_producto ON recom_producto_eval.codigo_categoria_producto = categoria_producto.codigo_categoria_producto
+                            WHERE rfu_reto2.codigo_registro_fase_usuario = recom_producto_eval.codigo_registro_fase_usuario
+                        )
+                    ELSE null
+                END )
+                AS categorias_marketplace"),
+                DB::raw("
+                    (CASE WHEN rfu_reto3.codigo_registro_fase_usuario IS NOT NULL
+                        THEN
+                        (
+                            SELECT COALESCE(COUNT(acuerdo_compra.codigo_acuerdo_compra), 0)
+                            FROM core.registro_fase_usuario
+                            JOIN core.detalle_voucher ON detalle_voucher.codigo_registro_fase_usuario = registro_fase_usuario.codigo_registro_fase_usuario
+                            JOIN core.consumo_voucher ON detalle_voucher.codigo_detalle_voucher = consumo_voucher.codigo_detalle_voucher
+                            JOIN core.compra ON consumo_voucher.codigo_compra = compra.codigo_compra
+                            JOIN core.acuerdo_compra ON compra.codigo_compra = acuerdo_compra.codigo_compra
+                            WHERE registro_fase_usuario.codigo_registro_fase_usuario = rfu_reto3.codigo_registro_fase_usuario
+                            AND acuerdo_compra.codigo_estado IN (7, 29)
+                        )
+                    ELSE 0
+                END )
+                AS acuerdos_validados_innpulsa"),
+                DB::raw("
+                    (CASE WHEN rfu_reto3.codigo_registro_fase_usuario IS NOT NULL
+                        THEN
+                        (
+                            SELECT COALESCE(SUM(consumo_voucher.valor_consumo_voucher), 0)
+                            FROM core.registro_fase_usuario
+                            JOIN core.detalle_voucher ON detalle_voucher.codigo_registro_fase_usuario = registro_fase_usuario.codigo_registro_fase_usuario
+                            JOIN core.consumo_voucher ON detalle_voucher.codigo_detalle_voucher = consumo_voucher.codigo_detalle_voucher
+                            JOIN core.compra ON consumo_voucher.codigo_compra = compra.codigo_compra
+                            JOIN core.acuerdo_compra ON compra.codigo_compra = acuerdo_compra.codigo_compra
+                            WHERE registro_fase_usuario.codigo_registro_fase_usuario = rfu_reto3.codigo_registro_fase_usuario
+                            AND acuerdo_compra.codigo_estado IN (7, 29)
+                        )
+                    ELSE 0
+                END )
+                AS valor_acuerdos_validados_innpulsa"),
+                DB::raw("
+                    (CASE WHEN rfu_reto3.codigo_registro_fase_usuario IS NOT NULL
+                        THEN
+                        (
+                            SELECT MAX(actividad_acuerdo.fecha_final_actividad_acuerdo)
+                            FROM core.registro_fase_usuario
+                            JOIN core.detalle_voucher ON detalle_voucher.codigo_registro_fase_usuario = registro_fase_usuario.codigo_registro_fase_usuario
+                            JOIN core.consumo_voucher ON detalle_voucher.codigo_detalle_voucher = consumo_voucher.codigo_detalle_voucher
+                            JOIN core.compra ON consumo_voucher.codigo_compra = compra.codigo_compra
+                            JOIN core.acuerdo_compra ON compra.codigo_compra = acuerdo_compra.codigo_compra
+                            JOIN core.actividad_acuerdo ON actividad_acuerdo.codigo_acuerdo_compra = acuerdo_compra.codigo_acuerdo_compra
+                            WHERE registro_fase_usuario.codigo_registro_fase_usuario = rfu_reto3.codigo_registro_fase_usuario
+                        )
+                    ELSE null END ) AS fecha_final_actividades_acuerdo")
+            );
+            $query->join('seguridad.usuario as ue', 'registro_convocatoria.codigo_usuario', '=', 'ue.codigo_usuario');
+            $query->join('core.entidad', 'ue.codigo_usuario', '=', 'entidad.codigo_usuario');
+            $query->join('seguridad.usuario as uo', 'entidad.seg_codigo_usuario', '=', 'uo.codigo_usuario');
+            $query->join('core.persona', 'uo.codigo_usuario', '=', 'persona.codigo_usuario');
+            $query->join('core.ciudad', 'uo.codigo_ciudad', '=', 'ciudad.codigo_ciudad');
+            $query->join('core.usuario_institucion', function($join) {
+                $join->on('usuario_institucion.codigo_usuario', '=', 'ue.codigo_usuario')
+                    ->where('usuario_institucion.codigo_institucion', '=', 51);
+            });
+            $query->join('core.clase_emprendimiento_insti', 'entidad.codigo_clase_empre_insti', '=', 'clase_emprendimiento_insti.codigo_clase_empre_insti');
+            $query->join('core.clase_emprendimiento', 'clase_emprendimiento_insti.codigo_clase_emprendimiento', '=', 'clase_emprendimiento.codigo_clase_emprendimiento');
 
-        //         DB::raw("
-        //             (CASE WHEN rfu_reto2.codigo_registro_fase_usuario IS NOT NULL
-        //                 THEN
-        //                 (
-        //                     SELECT round( ( ( sum(valor_opc_eval_pregunta) / 3) / 10) * 100) FROM core.resultado_evaluacion_emprendimiento as revem_reto2
-        //                     JOIN core.evaluacion_item_emprendimiento ON evaluacion_item_emprendimiento.codigo_resultado_evaluacion = revem_reto2.codigo_resultado_evaluacion
-        //                     JOIN core.item_evaluacion_emprendimiento ON evaluacion_item_emprendimiento.codigo_item_evaluacion = item_evaluacion_emprendimiento.codigo_item_evaluacion
-        //                     JOIN core.opc_eval_pregunta ON opc_eval_pregunta.codigo_opc_eval_pregunta = evaluacion_item_emprendimiento.valor_evaluacion_item
-        //                     JOIN core.asignacion_jurado ON asignacion_jurado.codigo_asignacion_jurado = revem_reto2.codigo_asignacion_jurado
-        //                     WHERE asignacion_jurado.codigo_registro_fase_usuario = rfu_reto2.codigo_registro_fase_usuario
-        //                     AND revem_reto2.codigo_evaluacion_emprendimiento = 10
-        //                     AND item_evaluacion_emprendimiento.codigo_grupo_item_eval = 8
-        //                 )
-        //             ELSE null
-        //         END )
-        //         AS productive_chains"),
-        //         DB::raw("
-        //             (CASE WHEN rfu_reto2.codigo_registro_fase_usuario IS NOT NULL
-        //                 THEN
-        //                 (
-        //                     SELECT STRING_AGG(categoria_producto.nombre_categoria_producto::text, ',') FROM core.recom_producto_eval
-        //                     JOIN core.categoria_producto ON recom_producto_eval.codigo_categoria_producto = categoria_producto.codigo_categoria_producto
-        //                     WHERE rfu_reto2.codigo_registro_fase_usuario = recom_producto_eval.codigo_registro_fase_usuario
-        //                 )
-        //             ELSE null
-        //         END )
-        //         AS categorias_marketplace"),
-        //         DB::raw("
-        //             (CASE WHEN rfu_reto3.codigo_registro_fase_usuario IS NOT NULL
-        //                 THEN
-        //                 (
-        //                     SELECT COALESCE(COUNT(acuerdo_compra.codigo_acuerdo_compra), 0)
-        //                     FROM core.registro_fase_usuario
-        //                     JOIN core.detalle_voucher ON detalle_voucher.codigo_registro_fase_usuario = registro_fase_usuario.codigo_registro_fase_usuario
-        //                     JOIN core.consumo_voucher ON detalle_voucher.codigo_detalle_voucher = consumo_voucher.codigo_detalle_voucher
-        //                     JOIN core.compra ON consumo_voucher.codigo_compra = compra.codigo_compra
-        //                     JOIN core.acuerdo_compra ON compra.codigo_compra = acuerdo_compra.codigo_compra
-        //                     WHERE registro_fase_usuario.codigo_registro_fase_usuario = rfu_reto3.codigo_registro_fase_usuario
-        //                     AND acuerdo_compra.codigo_estado IN (7, 29)
-        //                 )
-        //             ELSE 0
-        //         END )
-        //         AS acuerdos_validados_innpulsa"),
-        //         DB::raw("
-        //             (CASE WHEN rfu_reto3.codigo_registro_fase_usuario IS NOT NULL
-        //                 THEN
-        //                 (
-        //                     SELECT COALESCE(SUM(consumo_voucher.valor_consumo_voucher), 0)
-        //                     FROM core.registro_fase_usuario
-        //                     JOIN core.detalle_voucher ON detalle_voucher.codigo_registro_fase_usuario = registro_fase_usuario.codigo_registro_fase_usuario
-        //                     JOIN core.consumo_voucher ON detalle_voucher.codigo_detalle_voucher = consumo_voucher.codigo_detalle_voucher
-        //                     JOIN core.compra ON consumo_voucher.codigo_compra = compra.codigo_compra
-        //                     JOIN core.acuerdo_compra ON compra.codigo_compra = acuerdo_compra.codigo_compra
-        //                     WHERE registro_fase_usuario.codigo_registro_fase_usuario = rfu_reto3.codigo_registro_fase_usuario
-        //                     AND acuerdo_compra.codigo_estado IN (7, 29)
-        //                 )
-        //             ELSE 0
-        //         END )
-        //         AS valor_acuerdos_validados_innpulsa"),
-        //         DB::raw("
-        //             (CASE WHEN rfu_reto3.codigo_registro_fase_usuario IS NOT NULL
-        //                 THEN
-        //                 (
-        //                     SELECT MAX(actividad_acuerdo.fecha_final_actividad_acuerdo)
-        //                     FROM core.registro_fase_usuario
-        //                     JOIN core.detalle_voucher ON detalle_voucher.codigo_registro_fase_usuario = registro_fase_usuario.codigo_registro_fase_usuario
-        //                     JOIN core.consumo_voucher ON detalle_voucher.codigo_detalle_voucher = consumo_voucher.codigo_detalle_voucher
-        //                     JOIN core.compra ON consumo_voucher.codigo_compra = compra.codigo_compra
-        //                     JOIN core.acuerdo_compra ON compra.codigo_compra = acuerdo_compra.codigo_compra
-        //                     JOIN core.actividad_acuerdo ON actividad_acuerdo.codigo_acuerdo_compra = acuerdo_compra.codigo_acuerdo_compra
-        //                     WHERE registro_fase_usuario.codigo_registro_fase_usuario = rfu_reto3.codigo_registro_fase_usuario
-        //                 )
-        //             ELSE null END ) AS fecha_final_actividades_acuerdo")
-        //     );
-        //     $query->join('seguridad.usuario as ue', 'registro_convocatoria.codigo_usuario', '=', 'ue.codigo_usuario');
-        //     $query->join('core.entidad', 'ue.codigo_usuario', '=', 'entidad.codigo_usuario');
-        //     $query->join('seguridad.usuario as uo', 'entidad.seg_codigo_usuario', '=', 'uo.codigo_usuario');
-        //     $query->join('core.persona', 'uo.codigo_usuario', '=', 'persona.codigo_usuario');
-        //     $query->join('core.ciudad', 'uo.codigo_ciudad', '=', 'ciudad.codigo_ciudad');
-        //     $query->join('core.usuario_institucion', function($join) {
-        //         $join->on('usuario_institucion.codigo_usuario', '=', 'ue.codigo_usuario')
-        //             ->where('usuario_institucion.codigo_institucion', '=', 51);
-        //     });
-        //     $query->join('core.clase_emprendimiento_insti', 'entidad.codigo_clase_empre_insti', '=', 'clase_emprendimiento_insti.codigo_clase_empre_insti');
-        //     $query->join('core.clase_emprendimiento', 'clase_emprendimiento_insti.codigo_clase_emprendimiento', '=', 'clase_emprendimiento.codigo_clase_emprendimiento');
+            $query->join('core.dato_entidad', 'usuario_institucion.codigo_usuario_institucion', '=', 'dato_entidad.codigo_usuario_institucion');
+            $query->join('core.categoria_proyecto', 'dato_entidad.codigo_categoria_proyecto', '=', 'categoria_proyecto.codigo_categoria_proyecto');
+            $query->leftJoin('core.categoria_proyecto as ce', 'dato_entidad.cor_codigo_categoria_proyecto', '=', 'ce.codigo_categoria_proyecto');
+            $query->join('core.usuario_encuesta', 'registro_convocatoria.codigo_usuario_encuesta', '=', 'usuario_encuesta.codigo_usuario_encuesta');
 
-        //     $query->join('core.dato_entidad', 'usuario_institucion.codigo_usuario_institucion', '=', 'dato_entidad.codigo_usuario_institucion');
-        //     $query->join('core.categoria_proyecto', 'dato_entidad.codigo_categoria_proyecto', '=', 'categoria_proyecto.codigo_categoria_proyecto');
-        //     $query->leftJoin('core.categoria_proyecto as ce', 'dato_entidad.cor_codigo_categoria_proyecto', '=', 'ce.codigo_categoria_proyecto');
-        //     $query->join('core.usuario_encuesta', 'registro_convocatoria.codigo_usuario_encuesta', '=', 'usuario_encuesta.codigo_usuario_encuesta');
+            // Reto1
+            $query->join('core.registro_fase_usuario as rfu_reto1', function($join){
+                $join->on('registro_convocatoria.codigo_registro_convocatoria', '=', 'rfu_reto1.codigo_registro_convocatoria')
+                    ->where('rfu_reto1.codigo_fase', '=', 134);
+            });
 
-        //     // Reto1
-        //     $query->join('core.registro_fase_usuario as rfu_reto1', function($join){
-        //         $join->on('registro_convocatoria.codigo_registro_convocatoria', '=', 'rfu_reto1.codigo_registro_convocatoria')
-        //             ->where('rfu_reto1.codigo_fase', '=', 134);
-        //     });
+            // Reto1.2
+            $query->leftJoin('core.registro_fase_usuario as rfu_reto12', function($join){
+                $join->on('registro_convocatoria.codigo_registro_convocatoria', '=', 'rfu_reto12.codigo_registro_convocatoria')
+                    ->where('rfu_reto12.codigo_fase', '=', 150);
+            });
+            $query->leftJoin('core.asignacion_jurado', function($join) {
+                $join->on('rfu_reto12.codigo_registro_fase_usuario', '=', 'asignacion_jurado.codigo_registro_fase_usuario')
+                    ->where('asignacion_jurado.codigo_estado', '!=', Estado::getState('removed'));
+            });
+            $query->leftJoin('core.resultado_evaluacion_emprendimiento', 'asignacion_jurado.codigo_asignacion_jurado', '=', 'resultado_evaluacion_emprendimiento.codigo_asignacion_jurado');
+            $query->leftJoin('seguridad.usuario as uev', 'asignacion_jurado.codigo_usuario', '=', 'uev.codigo_usuario');
+            $query->leftJoin('core.persona as puev', 'uev.codigo_usuario', '=', 'puev.codigo_usuario');
 
-        //     // Reto1.2
-        //     $query->leftJoin('core.registro_fase_usuario as rfu_reto12', function($join){
-        //         $join->on('registro_convocatoria.codigo_registro_convocatoria', '=', 'rfu_reto12.codigo_registro_convocatoria')
-        //             ->where('rfu_reto12.codigo_fase', '=', 150);
-        //     });
-        //     $query->leftJoin('core.asignacion_jurado', function($join) {
-        //         $join->on('rfu_reto12.codigo_registro_fase_usuario', '=', 'asignacion_jurado.codigo_registro_fase_usuario')
-        //             ->where('asignacion_jurado.codigo_estado', '!=', Estado::getState('removed'));
-        //     });
-        //     $query->leftJoin('core.resultado_evaluacion_emprendimiento', 'asignacion_jurado.codigo_asignacion_jurado', '=', 'resultado_evaluacion_emprendimiento.codigo_asignacion_jurado');
-        //     $query->leftJoin('seguridad.usuario as uev', 'asignacion_jurado.codigo_usuario', '=', 'uev.codigo_usuario');
-        //     $query->leftJoin('core.persona as puev', 'uev.codigo_usuario', '=', 'puev.codigo_usuario');
+            // Reto 2
+            $query->leftJoin('core.registro_fase_usuario as rfu_reto2', function($join){
+                $join->on('registro_convocatoria.codigo_registro_convocatoria', '=', 'rfu_reto2.codigo_registro_convocatoria')
+                    ->where('rfu_reto2.codigo_fase', '=', 137);
+            });
 
-        //     // Reto 2
-        //     $query->leftJoin('core.registro_fase_usuario as rfu_reto2', function($join){
-        //         $join->on('registro_convocatoria.codigo_registro_convocatoria', '=', 'rfu_reto2.codigo_registro_convocatoria')
-        //             ->where('rfu_reto2.codigo_fase', '=', 137);
-        //     });
+            // Reto 3
+            $query->leftJoin('core.registro_fase_usuario as rfu_reto3', function($join){
+                $join->on('registro_convocatoria.codigo_registro_convocatoria', '=', 'rfu_reto3.codigo_registro_convocatoria')
+                    ->where('rfu_reto3.codigo_fase', '=', 138);
+            });
+            $query->leftJoin('core.carta_compormiso_compra', 'rfu_reto3.codigo_registro_fase_usuario', '=', 'carta_compormiso_compra.codigo_registro_fase_usuario');
+            $query->leftJoin('core.ciudad as ciudadrepresentante', 'carta_compormiso_compra.codigo_ciudad', '=', 'ciudadrepresentante.codigo_ciudad');
+            $query->leftJoin('core.detalle_voucher', 'detalle_voucher.codigo_registro_fase_usuario', '=', 'rfu_reto3.codigo_registro_fase_usuario');
 
-        //     // Reto 3
-        //     $query->leftJoin('core.registro_fase_usuario as rfu_reto3', function($join){
-        //         $join->on('registro_convocatoria.codigo_registro_convocatoria', '=', 'rfu_reto3.codigo_registro_convocatoria')
-        //             ->where('rfu_reto3.codigo_fase', '=', 138);
-        //     });
-        //     $query->leftJoin('core.carta_compormiso_compra', 'rfu_reto3.codigo_registro_fase_usuario', '=', 'carta_compormiso_compra.codigo_registro_fase_usuario');
-        //     $query->leftJoin('core.ciudad as ciudadrepresentante', 'carta_compormiso_compra.codigo_ciudad', '=', 'ciudadrepresentante.codigo_ciudad');
-        //     $query->leftJoin('core.detalle_voucher', 'detalle_voucher.codigo_registro_fase_usuario', '=', 'rfu_reto3.codigo_registro_fase_usuario');
+            $query->where('registro_convocatoria.codigo_convocatoria', '=', 113);
+            $query->orderBy('fecha_registro_convocatoria','asc');
+            $query->orderBy('hora_registro_convocatoria','asc');
+            $data = $query->get();
 
-        //     $query->where('registro_convocatoria.codigo_convocatoria', '=', 113);
-        //     $query->orderBy('fecha_registro_convocatoria','asc');
-        //     $query->orderBy('hora_registro_convocatoria','asc');
-        //     $data = $query->get();
+            \Log::error("Rutina ejecutada OK");
 
         //     // Prepare file
         //     $filename = sprintf('%s_%s.xlsx', 'reporte_unico', date('YmdHms'));
@@ -815,9 +815,9 @@ class ReportMonitoreo extends Command
         //     $data['_url'] = $fileurl;
         //     SendEmail::notification($data);
 
-        // }catch(\Exception $e) {
-        //     \Log::error(sprintf('%s:%s', 'ReportReto3:Command', $e->getMessage()));
-        //     abort(500);
-        // }
+        }catch(\Exception $e) {
+            \Log::error(sprintf('%s:%s', 'ReportReto3:Command', $e->getMessage()));
+            abort(500);
+        }
     }
 }
