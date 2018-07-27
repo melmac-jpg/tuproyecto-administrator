@@ -815,6 +815,8 @@ class ReportMonitoreo extends Command
             $data['_url'] = $fileurl;
             // SendEmail::notification($data);
 
+            \Log::info("Finalizada OK");
+
         }catch(\Exception $e) {
             \Log::error(sprintf('%s:%s', 'ReportReto3:Command', $e->getMessage()));
             abort(500);
