@@ -423,397 +423,395 @@ class ReportMonitoreo extends Command
             $query->orderBy('hora_registro_convocatoria','asc');
             $data = $query->get();
 
-            \Log::error("Rutina ejecutada OK");
+            // Prepare file
+            $filename = sprintf('%s_%s.xlsx', 'reporte_unico', date('YmdHms'));
+            $filepath = sprintf('reports/%s/%s/%s', Institucion::institution('innpulsa'), $user->codigo_usuario, $filename);
 
-        //     // Prepare file
-        //     $filename = sprintf('%s_%s.xlsx', 'reporte_unico', date('YmdHms'));
-        //     $filepath = sprintf('reports/%s/%s/%s', Institucion::institution('innpulsa'), $user->codigo_usuario, $filename);
+            $file = Excel::create($filename, function($excel) use($data) {
+                $excel->sheet('Reporte único', function($sheet)  use($data) {
+                    $sheet->setAllBorders('thin');
 
-        //     $file = Excel::create($filename, function($excel) use($data) {
-        //         $excel->sheet('Reporte único', function($sheet)  use($data) {
-        //             $sheet->setAllBorders('thin');
+                    // One level titles
+                    $sheet->appendRow([
+                        'TRANSVERSAL','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','RETO 1 - RETO 4','','','','','','','','','','','','','','','RETO 2 - RETO 4','','','','','','','','','','','','','','','','','','','RETO 2 - RETO 3 - RETO 4','','','','','TRANSVERSAL','RETO 3','','','','','','','RETO 4','','','','','','','','','','',''
+                    ]);
 
-        //             // One level titles
-        //             $sheet->appendRow([
-        //                 'TRANSVERSAL','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','RETO 1 - RETO 4','','','','','','','','','','','','','','','RETO 2 - RETO 4','','','','','','','','','','','','','','','','','','','RETO 2 - RETO 3 - RETO 4','','','','','TRANSVERSAL','RETO 3','','','','','','','RETO 4','','','','','','','','','','',''
-        //             ]);
+                    $sheet->mergeCells('A1:AR1');
+                    $sheet->mergeCells('AS1:BG1');
+                    $sheet->mergeCells('BH1:BZ1');
+                    $sheet->mergeCells('CA1:CE1');
+                    $sheet->mergeCells('CG1:CM1');
+                    $sheet->mergeCells('CN1:CY1');
 
-        //             $sheet->mergeCells('A1:AR1');
-        //             $sheet->mergeCells('AS1:BG1');
-        //             $sheet->mergeCells('BH1:BZ1');
-        //             $sheet->mergeCells('CA1:CE1');
-        //             $sheet->mergeCells('CG1:CM1');
-        //             $sheet->mergeCells('CN1:CY1');
+                    $sheet->cells('A1:AR1', function($cells) {
+                        $cells->setBackground('#A9F5F2');
+                        $cells->setAlignment('center');
+                    });
 
-        //             $sheet->cells('A1:AR1', function($cells) {
-        //                 $cells->setBackground('#A9F5F2');
-        //                 $cells->setAlignment('center');
-        //             });
+                    $sheet->cells('AS1:BG1', function($cells) {
+                        $cells->setBackground('#F5D0A9');
+                        $cells->setAlignment('center');
+                    });
 
-        //             $sheet->cells('AS1:BG1', function($cells) {
-        //                 $cells->setBackground('#F5D0A9');
-        //                 $cells->setAlignment('center');
-        //             });
+                    $sheet->cells('BH1:BZ1', function($cells) {
+                        $cells->setBackground('#F5BCA9');
+                        $cells->setAlignment('center');
+                    });
 
-        //             $sheet->cells('BH1:BZ1', function($cells) {
-        //                 $cells->setBackground('#F5BCA9');
-        //                 $cells->setAlignment('center');
-        //             });
+                    $sheet->cells('CA1:CE1', function($cells) {
+                        $cells->setBackground('#A9A9F5');
+                        $cells->setAlignment('center');
+                    });
 
-        //             $sheet->cells('CA1:CE1', function($cells) {
-        //                 $cells->setBackground('#A9A9F5');
-        //                 $cells->setAlignment('center');
-        //             });
+                    $sheet->cells('CF1:CF1', function($cells) {
+                        $cells->setBackground('#A9F5F2');
+                        $cells->setAlignment('center');
+                    });
 
-        //             $sheet->cells('CF1:CF1', function($cells) {
-        //                 $cells->setBackground('#A9F5F2');
-        //                 $cells->setAlignment('center');
-        //             });
+                    $sheet->cells('CG1:CM1', function($cells) {
+                        $cells->setBackground('#9FF781');
+                        $cells->setAlignment('center');
+                    });
 
-        //             $sheet->cells('CG1:CM1', function($cells) {
-        //                 $cells->setBackground('#9FF781');
-        //                 $cells->setAlignment('center');
-        //             });
+                    $sheet->cells('CN1:CY1', function($cells) {
+                        $cells->setBackground('#81BEF7');
+                        $cells->setAlignment('center');
+                    });
 
-        //             $sheet->cells('CN1:CY1', function($cells) {
-        //                 $cells->setBackground('#81BEF7');
-        //                 $cells->setAlignment('center');
-        //             });
+                    // Two level titles
+                    $sheet->appendRow([
+                        'Código Secuencial',
+                        'Fecha de Postulación/Registro',
+                        'Tienes empresa legalmente constituida (SI/NO)',
+                        'Tipo de Postulación (Persona Natural / Persona Jurídica) Proyecto-Empresa',
+                        'Nombre proyecto/Empresa',
+                        'Emprendedor (No tiene empresa legalmente constituida)',
+                        '','','','','','','','','','','','','',
+                        'Persona Jurídica',
+                        '','','','','','','','','','','','','','','','','','','','','',
+                        'CIIU',
+                        'Actividad Económica',
+                        'Sector Económico o Industria',
+                        'Rango Evaluacion Reto 1',
+                        'Puntaje Inicial Reto 1',
+                        'Puntaje Criterio 1 Reto 1',
+                        'Puntaje Criterio 2 Reto 1',
+                        'Puntaje Criterio 3 Reto 1',
+                        'Puntaje Criterio 4 Reto 1',
+                        'Total Puntaje Final Reto 1',
+                        'Rango Inferior Reto 1.2',
+                        'Rango Superior Reto 1.2',
+                        'Sector Económico o Industria Ajustado por Evaluador',
+                        'Observaciones Evaluación Reto 1',
+                        'Nombre del Evaluador Reto 1.2',
+                        'Fecha de asignación de la postulación al evaluador',
+                        'Fecha Evaluación Reto 1.2',
+                        'Fecha de Notificación',
+                        // RETO 2 - RETO 4
+                        'Fecha del Conversatorio',
+                        'Lugar del conversatorio',
+                        'Experto 1. Inversionista',
+                        'Experto 2. Desarrollo de Negocios',
+                        'Experto 3. Experto Sectorial',
+                        'Puntaje Criterio 1 Reto 2',
+                        'Puntaje Criterio 2 Reto 2',
+                        'Puntaje Criterio 3 Reto 2',
+                        'Puntaje Criterio 4 Reto 2',
+                        'Puntaje Final Reto 2',
+                        'Recomendaciones / Comentarios de Líder Reto 2 a Reto 4',
+                        'Fecha Notificación Reto 2',
+                        'Número de Notificación',
+                        'Recomendación 1',
+                        'Recomendación 2',
+                        'Recomendación 3',
+                        'Recomendación 4',
+                        'Recomendación 5',
+                        'Recomendación 6',
+                        // RETO 2 - RETO 3 - RETO 4
+                        'Valor de la Llave en Números',
+                        'Valor de la Llave en Letras',
+                        'Categoría de Servicio  1',
+                        'Categoría de Servicio  2',
+                        'Categoría de Servicio  3',
+                        // TRANSVERSAL
+                        'Estado del Empresario',
+                        // RETO 3
+                        'Fecha de aceptación carta de compromiso',
+                        'Estado de la llave',
+                        'Número de acuerdos suscritos (validados por iNNpulsa Colombia)',
+                        'Valor de los acuerdos suscritos (Validados por iNNpulsa Colombia)',
+                        'Valor recursos liberados',
+                        'Fecha de finalización servicios',
+                        'Valor total de los servicios pagados',
+                        // RETO 4
+                        '¿Cómo genera ingresos tu empresa o negocio?',
+                        'Describe tu producto (bien o servicio) innovador',
+                        '¿Qué problema o necesidad del mercado resuelve tu producto (bien o servicio) innovador?',
+                        '¿Cómo resuelve ese problema tu producto (bien o servicio) innovador? ¿Qué es lo innovador de tu producto (bien o servicio) ¿qué tiene de diferente con respecto a otros productos que resuelven el mismo problema o necesidad)?',
+                        '¿Cuál es el perfil de tu cliente?',
+                        '¿Cuál es el tamaño de mercado al que puede llegar tu producto (bien o servicio)? ¿Cuántos clientes, cuánto dinero, eso representa qué porcentaje del total?',
+                        '¿La empresa tiene intenciones de expandirse a otros mercados fuera de su mercado actual ? Describe.',
+                        '¿Qué haces mejor que tu competencia? ¿Qué distingue a tu empresa frente a la competencia? ¿Quiénes son tus competidores?',
+                        '¿Cuáles son los principales retos que tu empresa enfrentará en los próximos 5 años? ¿Cómo te estás preparando?',
+                        'Indica las ventas registradas de tu empresa o negocio en pesos colombianos del año en curso',
+                        'Indica las ventas específicas de TU PRODUCTO (bien o servicio innovador) en pesos colombianos del año en curso',
+                        'Indica las ventas específicas de TU PRODUCTO (bien o servicio innovador)  en pesos colombianos en el año 2015'
+                    ]);
+                    $sheet->mergeCells('F2:S2');
+                    $sheet->mergeCells('T2:AO2');
 
-        //             // Two level titles
-        //             $sheet->appendRow([
-        //                 'Código Secuencial',
-        //                 'Fecha de Postulación/Registro',
-        //                 'Tienes empresa legalmente constituida (SI/NO)',
-        //                 'Tipo de Postulación (Persona Natural / Persona Jurídica) Proyecto-Empresa',
-        //                 'Nombre proyecto/Empresa',
-        //                 'Emprendedor (No tiene empresa legalmente constituida)',
-        //                 '','','','','','','','','','','','','',
-        //                 'Persona Jurídica',
-        //                 '','','','','','','','','','','','','','','','','','','','','',
-        //                 'CIIU',
-        //                 'Actividad Económica',
-        //                 'Sector Económico o Industria',
-        //                 'Rango Evaluacion Reto 1',
-        //                 'Puntaje Inicial Reto 1',
-        //                 'Puntaje Criterio 1 Reto 1',
-        //                 'Puntaje Criterio 2 Reto 1',
-        //                 'Puntaje Criterio 3 Reto 1',
-        //                 'Puntaje Criterio 4 Reto 1',
-        //                 'Total Puntaje Final Reto 1',
-        //                 'Rango Inferior Reto 1.2',
-        //                 'Rango Superior Reto 1.2',
-        //                 'Sector Económico o Industria Ajustado por Evaluador',
-        //                 'Observaciones Evaluación Reto 1',
-        //                 'Nombre del Evaluador Reto 1.2',
-        //                 'Fecha de asignación de la postulación al evaluador',
-        //                 'Fecha Evaluación Reto 1.2',
-        //                 'Fecha de Notificación',
-        //                 // RETO 2 - RETO 4
-        //                 'Fecha del Conversatorio',
-        //                 'Lugar del conversatorio',
-        //                 'Experto 1. Inversionista',
-        //                 'Experto 2. Desarrollo de Negocios',
-        //                 'Experto 3. Experto Sectorial',
-        //                 'Puntaje Criterio 1 Reto 2',
-        //                 'Puntaje Criterio 2 Reto 2',
-        //                 'Puntaje Criterio 3 Reto 2',
-        //                 'Puntaje Criterio 4 Reto 2',
-        //                 'Puntaje Final Reto 2',
-        //                 'Recomendaciones / Comentarios de Líder Reto 2 a Reto 4',
-        //                 'Fecha Notificación Reto 2',
-        //                 'Número de Notificación',
-        //                 'Recomendación 1',
-        //                 'Recomendación 2',
-        //                 'Recomendación 3',
-        //                 'Recomendación 4',
-        //                 'Recomendación 5',
-        //                 'Recomendación 6',
-        //                 // RETO 2 - RETO 3 - RETO 4
-        //                 'Valor de la Llave en Números',
-        //                 'Valor de la Llave en Letras',
-        //                 'Categoría de Servicio  1',
-        //                 'Categoría de Servicio  2',
-        //                 'Categoría de Servicio  3',
-        //                 // TRANSVERSAL
-        //                 'Estado del Empresario',
-        //                 // RETO 3
-        //                 'Fecha de aceptación carta de compromiso',
-        //                 'Estado de la llave',
-        //                 'Número de acuerdos suscritos (validados por iNNpulsa Colombia)',
-        //                 'Valor de los acuerdos suscritos (Validados por iNNpulsa Colombia)',
-        //                 'Valor recursos liberados',
-        //                 'Fecha de finalización servicios',
-        //                 'Valor total de los servicios pagados',
-        //                 // RETO 4
-        //                 '¿Cómo genera ingresos tu empresa o negocio?',
-        //                 'Describe tu producto (bien o servicio) innovador',
-        //                 '¿Qué problema o necesidad del mercado resuelve tu producto (bien o servicio) innovador?',
-        //                 '¿Cómo resuelve ese problema tu producto (bien o servicio) innovador? ¿Qué es lo innovador de tu producto (bien o servicio) ¿qué tiene de diferente con respecto a otros productos que resuelven el mismo problema o necesidad)?',
-        //                 '¿Cuál es el perfil de tu cliente?',
-        //                 '¿Cuál es el tamaño de mercado al que puede llegar tu producto (bien o servicio)? ¿Cuántos clientes, cuánto dinero, eso representa qué porcentaje del total?',
-        //                 '¿La empresa tiene intenciones de expandirse a otros mercados fuera de su mercado actual ? Describe.',
-        //                 '¿Qué haces mejor que tu competencia? ¿Qué distingue a tu empresa frente a la competencia? ¿Quiénes son tus competidores?',
-        //                 '¿Cuáles son los principales retos que tu empresa enfrentará en los próximos 5 años? ¿Cómo te estás preparando?',
-        //                 'Indica las ventas registradas de tu empresa o negocio en pesos colombianos del año en curso',
-        //                 'Indica las ventas específicas de TU PRODUCTO (bien o servicio innovador) en pesos colombianos del año en curso',
-        //                 'Indica las ventas específicas de TU PRODUCTO (bien o servicio innovador)  en pesos colombianos en el año 2015'
-        //             ]);
-        //             $sheet->mergeCells('F2:S2');
-        //             $sheet->mergeCells('T2:AO2');
+                    $sheet->cells('A2:AR2', function($cells) {
+                        $cells->setBackground('#A9F5F2');
+                        $cells->setAlignment('center');
+                    });
 
-        //             $sheet->cells('A2:AR2', function($cells) {
-        //                 $cells->setBackground('#A9F5F2');
-        //                 $cells->setAlignment('center');
-        //             });
+                    $sheet->cells('AS2:BG2', function($cells) {
+                        $cells->setBackground('#F5D0A9');
+                        $cells->setAlignment('center');
+                    });
 
-        //             $sheet->cells('AS2:BG2', function($cells) {
-        //                 $cells->setBackground('#F5D0A9');
-        //                 $cells->setAlignment('center');
-        //             });
+                    $sheet->cells('BH2:CA2', function($cells) {
+                        $cells->setBackground('#F5BCA9');
+                        $cells->setAlignment('center');
+                    });
 
-        //             $sheet->cells('BH2:CA2', function($cells) {
-        //                 $cells->setBackground('#F5BCA9');
-        //                 $cells->setAlignment('center');
-        //             });
+                    $sheet->cells('CA1:CE2', function($cells) {
+                        $cells->setBackground('#A9A9F5');
+                        $cells->setAlignment('center');
+                    });
 
-        //             $sheet->cells('CA1:CE2', function($cells) {
-        //                 $cells->setBackground('#A9A9F5');
-        //                 $cells->setAlignment('center');
-        //             });
+                    $sheet->cells('CF2:CF2', function($cells) {
+                        $cells->setBackground('#A9F5F2');
+                        $cells->setAlignment('center');
+                    });
 
-        //             $sheet->cells('CF2:CF2', function($cells) {
-        //                 $cells->setBackground('#A9F5F2');
-        //                 $cells->setAlignment('center');
-        //             });
+                    $sheet->cells('CG2:CM2', function($cells) {
+                        $cells->setBackground('#9FF781');
+                        $cells->setAlignment('center');
+                    });
 
-        //             $sheet->cells('CG2:CM2', function($cells) {
-        //                 $cells->setBackground('#9FF781');
-        //                 $cells->setAlignment('center');
-        //             });
+                    $sheet->cells('CN2:CY2', function($cells) {
+                        $cells->setBackground('#81BEF7');
+                        $cells->setAlignment('center');
+                    });
 
-        //             $sheet->cells('CN2:CY2', function($cells) {
-        //                 $cells->setBackground('#81BEF7');
-        //                 $cells->setAlignment('center');
-        //             });
+                    // Three level titles
+                    $sheet->appendRow([
+                        '','','','','',
+                        'Género',
+                        'Nombres',
+                        'Primer Apellido',
+                        'Segundo Apellido',
+                        'Tipo de Documento',
+                        'No. Identificación',
+                        'Lugar de Expedición',
+                        'Número de Teléfono',
+                        'Número de Celular',
+                        'Correo Electrónico',
+                        'Ciudad de Residencia',
+                        'Departamento',
+                        'Dirección de Correspondencia',
+                        'Código Postal',
+                        // Datos de Representante Legal
+                        'Datos de Representante Legal',
+                        '','','','','','','','','','','',
+                        'Datos de Contacto','','','','','','','',
+                        'NIT',
+                        'Razón Social','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','',
+                    ]);
+                    $sheet->mergeCells('T3:AE3');
+                    $sheet->mergeCells('AF3:AM3');
 
-        //             // Three level titles
-        //             $sheet->appendRow([
-        //                 '','','','','',
-        //                 'Género',
-        //                 'Nombres',
-        //                 'Primer Apellido',
-        //                 'Segundo Apellido',
-        //                 'Tipo de Documento',
-        //                 'No. Identificación',
-        //                 'Lugar de Expedición',
-        //                 'Número de Teléfono',
-        //                 'Número de Celular',
-        //                 'Correo Electrónico',
-        //                 'Ciudad de Residencia',
-        //                 'Departamento',
-        //                 'Dirección de Correspondencia',
-        //                 'Código Postal',
-        //                 // Datos de Representante Legal
-        //                 'Datos de Representante Legal',
-        //                 '','','','','','','','','','','',
-        //                 'Datos de Contacto','','','','','','','',
-        //                 'NIT',
-        //                 'Razón Social','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','',
-        //             ]);
-        //             $sheet->mergeCells('T3:AE3');
-        //             $sheet->mergeCells('AF3:AM3');
+                    $sheet->cells('F3:AR3', function($cells) {
+                        $cells->setBackground('#A9F5F2');
+                        $cells->setAlignment('center');
+                    });
 
-        //             $sheet->cells('F3:AR3', function($cells) {
-        //                 $cells->setBackground('#A9F5F2');
-        //                 $cells->setAlignment('center');
-        //             });
+                    // Headers
+                    $sheet->appendRow([
+                        '','','','','','','','','','','','','','','','','','','',
+                        'Género',
+                        'Nombres Completos',
+                        'Apellidos Completos',
+                        'Tipo de Documento',
+                        'No. Identificación',
+                        'Lugar de Expedición',
+                        'Número de Teléfono',
+                        'Número de Celular',
+                        'Correo Electrónico',
+                        'Ciudad de Residencia',
+                        'Departamento',
+                        'Dirección de Domicilio',
+                        'Nombres',
+                        'Primer Apellido',
+                        'Segundo Apellido',
+                        'Número de Teléfono',
+                        'Número Celular',
+                        'Correo Electrónico',
+                        'Dirección de Correspondencia',
+                        'Codigo Postal',
+                        '','','','','',
+                        // RETO 1 - RETO 4
+                        '','','','','','','','','','','','','','','',
+                        // RETO 2 - RETO 4
+                        '','','','','','','','','','','','','','','','','','','',
+                        // RETO 2 - RETO 3 - RETO 4
+                        '','','','','',
+                        // TRANSVERSAL
+                        '',
+                        // RETO 3
+                        '','','','','','','',
+                        // RETO 4
+                        '','','','','','','','','','','',''
+                    ]);
 
-        //             // Headers
-        //             $sheet->appendRow([
-        //                 '','','','','','','','','','','','','','','','','','','',
-        //                 'Género',
-        //                 'Nombres Completos',
-        //                 'Apellidos Completos',
-        //                 'Tipo de Documento',
-        //                 'No. Identificación',
-        //                 'Lugar de Expedición',
-        //                 'Número de Teléfono',
-        //                 'Número de Celular',
-        //                 'Correo Electrónico',
-        //                 'Ciudad de Residencia',
-        //                 'Departamento',
-        //                 'Dirección de Domicilio',
-        //                 'Nombres',
-        //                 'Primer Apellido',
-        //                 'Segundo Apellido',
-        //                 'Número de Teléfono',
-        //                 'Número Celular',
-        //                 'Correo Electrónico',
-        //                 'Dirección de Correspondencia',
-        //                 'Codigo Postal',
-        //                 '','','','','',
-        //                 // RETO 1 - RETO 4
-        //                 '','','','','','','','','','','','','','','',
-        //                 // RETO 2 - RETO 4
-        //                 '','','','','','','','','','','','','','','','','','','',
-        //                 // RETO 2 - RETO 3 - RETO 4
-        //                 '','','','','',
-        //                 // TRANSVERSAL
-        //                 '',
-        //                 // RETO 3
-        //                 '','','','','','','',
-        //                 // RETO 4
-        //                 '','','','','','','','','','','',''
-        //             ]);
+                    $sheet->cells('T4:AM4', function($cells) {
+                        $cells->setBackground('#A9F5F2');
+                        $cells->setAlignment('center');
+                    });
 
-        //             $sheet->cells('T4:AM4', function($cells) {
-        //                 $cells->setBackground('#A9F5F2');
-        //                 $cells->setAlignment('center');
-        //             });
+                    $sheet->setMergeColumn([ 'columns' => ['A','B','C','D','E','AP','AQ','AR','AS','AT','AU','AV','AW','AX','AY','AZ','BA','BB','BC','BD','BE','BF','BG','BH','BI','BJ','BK','BL','BM','BN','BO','BP','BQ','BR','BS','BT','BU','BV','BW','BX','BY','BZ','CA','CB','CC','CD','CE','CF','CG','CH','CI','CJ','CK','CL','CM','CN','CO','CP','CQ','CR','CS','CT','CU','CV','CW','CX','CY'], 'rows' => [ [2,4] ] ]);
+                    $sheet->setMergeColumn([ 'columns' => ['F','G','H','I','J','K','L','M','N','O','P','Q','R','S','AN','AO'], 'rows' => [ [3,4] ] ]);
 
-        //             $sheet->setMergeColumn([ 'columns' => ['A','B','C','D','E','AP','AQ','AR','AS','AT','AU','AV','AW','AX','AY','AZ','BA','BB','BC','BD','BE','BF','BG','BH','BI','BJ','BK','BL','BM','BN','BO','BP','BQ','BR','BS','BT','BU','BV','BW','BX','BY','BZ','CA','CB','CC','CD','CE','CF','CG','CH','CI','CJ','CK','CL','CM','CN','CO','CP','CQ','CR','CS','CT','CU','CV','CW','CX','CY'], 'rows' => [ [2,4] ] ]);
-        //             $sheet->setMergeColumn([ 'columns' => ['F','G','H','I','J','K','L','M','N','O','P','Q','R','S','AN','AO'], 'rows' => [ [3,4] ] ]);
+                    foreach ($data as $value) {
+                        $categorias_marketplace = explode(',', $value->categorias_marketplace);
 
-        //             foreach ($data as $value) {
-        //                 $categorias_marketplace = explode(',', $value->categorias_marketplace);
+                        $sheet->appendRow([
+                            $value->numero_registro_convocatoria,
+                            "$value->fecha_registro_convocatoria $value->hora_registro_convocatoria",
+                            $value->empresa_constituida,
+                            $value->nombre_clase_emprendimiento,
+                            $value->nombre_proyecto,
+                            isset(Usuario::$gender[$value->genero_persona]) ? Usuario::$gender[$value->genero_persona]: '',
+                            $value->nombre_usuario,
+                            $value->primer_apellido_persona,
+                            $value->segundo_apellido_persona,
+                            $value->tipo_documento,
+                            $value->numero_documento,
+                            $value->lugar_expedicion_documento,
+                            $value->telefono_usuario,
+                            $value->movil_usuario,
+                            $value->correo_electronico,
+                            $value->ciudad_usuario,
+                            $value->departamento_usuario,
+                            $value->direccion_usuario,
+                            $value->codigo_postal_usuario,
+                            // TRANSVERSAL
+                            '',
+                            $value->nombre_representante_legal,
+                            $value->apellidos_representante_legal,
+                            '',
+                            $value->identificacion_rep_legal,
+                            $value->ciudad_expedicion_epresentante,
+                            '',
+                            '',
+                            '',
+                            '',
+                            '',
+                            '',
+                            $value->nombre_usuario,
+                            $value->primer_apellido_persona,
+                            $value->segundo_apellido_persona,
+                            $value->telefono_usuario,
+                            $value->movil_usuario,
+                            $value->correo_electronico,
+                            $value->direccion_usuario,
+                            $value->codigo_postal_usuario,
+                            $value->identificacion_usuario,
+                            $value->nombre_proyecto,
+                            $value->ciiu,
+                            $value->actividad_economica,
+                            $value->nombre_categoria_proyecto,
+                            // RETO 1 - RETO 4
+                            $value->rango_reto1,
+                            $value->puntaje_total_encuesta,
+                            $value->average_differential,
+                            $value->average_commercial,
+                            $value->validation_commercial,
+                            $value->average_work_team,
+                            $value->puntaje_total_eval_emprendi,
+                            $value->rango_inferior_reto12,
+                            $value->rango_superior_reto12,
+                            $value->nombre_categoria_proyecto_evaluador,
+                            $value->comentario_resultado_evaluacion,
+                            $value->nombre_evaluador,
+                            $value->fecha_asignacion_jurado,
+                            $value->fecha_resultado_evaluacion,
+                            $value->notificacion_cambio_registro_fase,
+                            // RETO 2 - RETO 4
+                            $value->fecha_conversatorio,
+                            $value->lugar_conversatorio,
+                            $value->expert_investor,
+                            $value->expert_business,
+                            $value->sector_expert,
+                            $value->enterprising_team,
+                            $value->market,
+                            $value->product,
+                            $value->productive_chains,
+                            !is_null($value->crfu_reto2) ? round( (($value->enterprising_team / 100) * 40) + (($value->market / 100) * 25) + (($value->product / 100) * 25) + (($value->productive_chains / 100) * 10) ) : '',
+                            $value->observaciones_registro_fase_usuario,
+                            $value->notificacion_cambio_registro_fase2,
+                            '',
+                            '',
+                            '',
+                            '',
+                            '',
+                            '',
+                            '',
+                            // RETO 2 - RETO 3 - RETO 4
+                            (!empty($value->llaves_de_acceso) && $value->llaves_de_acceso > 0) ? $value->llaves_de_acceso : '',
+                            (!empty($value->llaves_de_acceso) && $value->llaves_de_acceso > 0) ? \NumeroALetras::convertir($value->llaves_de_acceso) : '',
+                            isset($categorias_marketplace[0]) ? $categorias_marketplace[0] : '',
+                            isset($categorias_marketplace[1]) ? $categorias_marketplace[1] : '',
+                            isset($categorias_marketplace[2]) ? $categorias_marketplace[2] : '',
+                            // TRANSVERSAL
+                            '',
+                            // RETO 3 - RETO 4
+                            $value->fecha_aceptacion_carta_compormiso_compra,
+                            (($value->llaves_de_acceso > 0 && $value->llaves_de_acceso == $value->valor_acuerdos_validados_innpulsa) ? 'CERRADA' : 'PENDIENTE'),
+                            $value->acuerdos_validados_innpulsa,
+                            $value->valor_acuerdos_validados_innpulsa,
+                            '',
+                            $value->fecha_final_actividades_acuerdo,
+                            '',
+                            // RETO 4
+                            '',
+                            '',
+                            '',
+                            '',
+                            '',
+                            '',
+                            '',
+                            '',
+                            '',
+                            '',
+                            '',
+                            ''
+                        ]);
+                    }
+                });
+            })->string('xlsx');
 
-        //                 $sheet->appendRow([
-        //                     $value->numero_registro_convocatoria,
-        //                     "$value->fecha_registro_convocatoria $value->hora_registro_convocatoria",
-        //                     $value->empresa_constituida,
-        //                     $value->nombre_clase_emprendimiento,
-        //                     $value->nombre_proyecto,
-        //                     isset(Usuario::$gender[$value->genero_persona]) ? Usuario::$gender[$value->genero_persona]: '',
-        //                     $value->nombre_usuario,
-        //                     $value->primer_apellido_persona,
-        //                     $value->segundo_apellido_persona,
-        //                     $value->tipo_documento,
-        //                     $value->numero_documento,
-        //                     $value->lugar_expedicion_documento,
-        //                     $value->telefono_usuario,
-        //                     $value->movil_usuario,
-        //                     $value->correo_electronico,
-        //                     $value->ciudad_usuario,
-        //                     $value->departamento_usuario,
-        //                     $value->direccion_usuario,
-        //                     $value->codigo_postal_usuario,
-        //                     // TRANSVERSAL
-        //                     '',
-        //                     $value->nombre_representante_legal,
-        //                     $value->apellidos_representante_legal,
-        //                     '',
-        //                     $value->identificacion_rep_legal,
-        //                     $value->ciudad_expedicion_epresentante,
-        //                     '',
-        //                     '',
-        //                     '',
-        //                     '',
-        //                     '',
-        //                     '',
-        //                     $value->nombre_usuario,
-        //                     $value->primer_apellido_persona,
-        //                     $value->segundo_apellido_persona,
-        //                     $value->telefono_usuario,
-        //                     $value->movil_usuario,
-        //                     $value->correo_electronico,
-        //                     $value->direccion_usuario,
-        //                     $value->codigo_postal_usuario,
-        //                     $value->identificacion_usuario,
-        //                     $value->nombre_proyecto,
-        //                     $value->ciiu,
-        //                     $value->actividad_economica,
-        //                     $value->nombre_categoria_proyecto,
-        //                     // RETO 1 - RETO 4
-        //                     $value->rango_reto1,
-        //                     $value->puntaje_total_encuesta,
-        //                     $value->average_differential,
-        //                     $value->average_commercial,
-        //                     $value->validation_commercial,
-        //                     $value->average_work_team,
-        //                     $value->puntaje_total_eval_emprendi,
-        //                     $value->rango_inferior_reto12,
-        //                     $value->rango_superior_reto12,
-        //                     $value->nombre_categoria_proyecto_evaluador,
-        //                     $value->comentario_resultado_evaluacion,
-        //                     $value->nombre_evaluador,
-        //                     $value->fecha_asignacion_jurado,
-        //                     $value->fecha_resultado_evaluacion,
-        //                     $value->notificacion_cambio_registro_fase,
-        //                     // RETO 2 - RETO 4
-        //                     $value->fecha_conversatorio,
-        //                     $value->lugar_conversatorio,
-        //                     $value->expert_investor,
-        //                     $value->expert_business,
-        //                     $value->sector_expert,
-        //                     $value->enterprising_team,
-        //                     $value->market,
-        //                     $value->product,
-        //                     $value->productive_chains,
-        //                     !is_null($value->crfu_reto2) ? round( (($value->enterprising_team / 100) * 40) + (($value->market / 100) * 25) + (($value->product / 100) * 25) + (($value->productive_chains / 100) * 10) ) : '',
-        //                     $value->observaciones_registro_fase_usuario,
-        //                     $value->notificacion_cambio_registro_fase2,
-        //                     '',
-        //                     '',
-        //                     '',
-        //                     '',
-        //                     '',
-        //                     '',
-        //                     '',
-        //                     // RETO 2 - RETO 3 - RETO 4
-        //                     (!empty($value->llaves_de_acceso) && $value->llaves_de_acceso > 0) ? $value->llaves_de_acceso : '',
-        //                     (!empty($value->llaves_de_acceso) && $value->llaves_de_acceso > 0) ? \NumeroALetras::convertir($value->llaves_de_acceso) : '',
-        //                     isset($categorias_marketplace[0]) ? $categorias_marketplace[0] : '',
-        //                     isset($categorias_marketplace[1]) ? $categorias_marketplace[1] : '',
-        //                     isset($categorias_marketplace[2]) ? $categorias_marketplace[2] : '',
-        //                     // TRANSVERSAL
-        //                     '',
-        //                     // RETO 3 - RETO 4
-        //                     $value->fecha_aceptacion_carta_compormiso_compra,
-        //                     (($value->llaves_de_acceso > 0 && $value->llaves_de_acceso == $value->valor_acuerdos_validados_innpulsa) ? 'CERRADA' : 'PENDIENTE'),
-        //                     $value->acuerdos_validados_innpulsa,
-        //                     $value->valor_acuerdos_validados_innpulsa,
-        //                     '',
-        //                     $value->fecha_final_actividades_acuerdo,
-        //                     '',
-        //                     // RETO 4
-        //                     '',
-        //                     '',
-        //                     '',
-        //                     '',
-        //                     '',
-        //                     '',
-        //                     '',
-        //                     '',
-        //                     '',
-        //                     '',
-        //                     '',
-        //                     ''
-        //                 ]);
-        //             }
-        //         });
-        //     })->string('xlsx');
+            // Store file to s3
+            Storage::put($filepath, $file, 'public');
 
-        //     // Store file to s3
-        //     Storage::put($filepath, $file, 'public');
+            // File valid
+            if(!Storage::has($filepath)) {
+                throw new \Exception("Error recuperando xls reporte reto monitoreo File($filepath).");
+            }
 
-        //     // File valid
-        //     if(!Storage::has($filepath)) {
-        //         throw new \Exception("Error recuperando xls reporte reto monitoreo File($filepath).");
-        //     }
+            // Get url
+            $fileurl = \AWS::createClient('s3')->getObjectUrl(config('filesystems.disks.s3.bucket'), $filepath);
 
-        //     // Get url
-        //     $fileurl = \AWS::createClient('s3')->getObjectUrl(config('filesystems.disks.s3.bucket'), $filepath);
-
-        //     // Send mail
-        //     $data = [];
-        //     $data['_template'] = 'emails.report';
-        //     $data['_subject'] = 'Reporte único';
-        //     $data['_to'] = $user->correo_electronico;
-        //     $data['_to_name'] = ucwords(strtolower($user->nombre_usuario));
-        //     $data['_inst'] = Institucion::institution('innpulsa');
-        //     $data['_url'] = $fileurl;
-        //     SendEmail::notification($data);
+            // Send mail
+            $data = [];
+            $data['_template'] = 'emails.report';
+            $data['_subject'] = 'Reporte único';
+            $data['_to'] = $user->correo_electronico;
+            $data['_to_name'] = ucwords(strtolower($user->nombre_usuario));
+            $data['_inst'] = Institucion::institution('innpulsa');
+            $data['_url'] = $fileurl;
+            SendEmail::notification($data);
 
         }catch(\Exception $e) {
             \Log::error(sprintf('%s:%s', 'ReportReto3:Command', $e->getMessage()));
