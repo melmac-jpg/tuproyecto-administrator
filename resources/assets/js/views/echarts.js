@@ -10,7 +10,6 @@ app || (app = {});
 (function ($, window, document, undefined) {
 
     app.EchartsView = Backbone.View.extend({
-        // el: '#dashboard-list',
         template: _.template( ($('#dashboard-list-tpl').html() || '') ),
         events: {
             //
@@ -72,6 +71,7 @@ app || (app = {});
             }
         },
 
+        // Pie
         echartPie: function (nameEchart, valuesEchart) {
             // specify chart configuration item and data
             var option = {
@@ -80,16 +80,35 @@ app || (app = {});
                     formatter: "{a} <br/>{b} : {c} ({d}%)"
                 },
                 legend: {
-                    orient: 'vertical',
-                    left: 'left',
+                    // orient: 'vertical',
+                    bottom: 10,
+                    left: 'center',
                     data: nameEchart
                 },
                 series : [
                     {
                         name: this.parameters.data['title'],
                         type: this.parameters.data['type'],
-                        radius : '55%',
+                        radius: ['25%', '40%'],
                         center: ['50%', '60%'],
+                        label: {
+                            normal: {
+                                show: false,
+                                position: 'left'
+                            },
+                            emphasis: {
+                                show: true,
+                                textStyle: {
+                                    fontSize: '16',
+                                    fontWeight: 'bold'
+                                }
+                            }
+                        },
+                        labelLine: {
+                            normal: {
+                                show: false
+                            }
+                        },
                         data: valuesEchart,
                         color: this.parameters.data['colors'],
                         itemStyle: {
@@ -106,6 +125,7 @@ app || (app = {});
             this.renderEchart(option);
         },
 
+        // Bar
         echartBar: function (nameEchart, valuesEchart) {
             var option = {
                 color: this.parameters.data['colors'],
@@ -127,7 +147,11 @@ app || (app = {});
                         data : nameEchart,
                         axisTick: {
                             alignWithLabel: true
-                        }
+                        },
+                        axisLabel: {
+                            interval: 0,
+                            rotate: 45
+                        },
                     }
                 ],
                 yAxis : [
@@ -139,7 +163,7 @@ app || (app = {});
                     {
                         name: this.parameters.data['title'],
                         type: this.parameters.data['type'],
-                        barWidth: '60%',
+                        barWidth: '40%',
                         data: valuesEchart
                     }
                 ]

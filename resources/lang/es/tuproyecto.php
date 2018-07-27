@@ -22,12 +22,16 @@ return [
 
 	'dashboard' => [
 		'events' => [
-			'course' => 'Curso',
+			'course' => 'En curso',
 			'expired' => 'Vencidos'
 		],
 		'programs' => [
 			'open' => 'Abiertas',
 			'closed' => 'Cerradas'
+		],
+		'articles' => [
+			'approved' => 'Aprobados',
+			'rejected' => 'No aprobados'
 		]
 	]
 ];
