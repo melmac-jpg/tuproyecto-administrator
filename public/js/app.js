@@ -7377,12 +7377,16 @@ app || (app = {});
         echartPie: function (nameEchart, valuesEchart) {
             // specify chart configuration item and data
             var option = {
+                title : {
+                    text: this.parameters.data['title'],
+                    x:'center',
+                    top: 40
+                },
                 tooltip : {
                     trigger: 'item',
                     formatter: "{a} <br/>{b} : {c} ({d}%)"
                 },
                 legend: {
-                    // orient: 'vertical',
                     bottom: 10,
                     left: 'center',
                     data: nameEchart
@@ -7391,19 +7395,12 @@ app || (app = {});
                     {
                         name: this.parameters.data['title'],
                         type: this.parameters.data['type'],
-                        radius: ['25%', '40%'],
+                        radius: ['30%', '50%'],
                         center: ['50%', '60%'],
                         label: {
                             normal: {
                                 show: false,
                                 position: 'left'
-                            },
-                            emphasis: {
-                                show: true,
-                                textStyle: {
-                                    fontSize: '16',
-                                    fontWeight: 'bold'
-                                }
                             }
                         },
                         labelLine: {
@@ -7430,6 +7427,10 @@ app || (app = {});
         // Bar
         echartBar: function (nameEchart, valuesEchart) {
             var option = {
+                title : {
+                    text: this.parameters.data['title'],
+                    x:'center'
+                },
                 color: this.parameters.data['colors'],
                 tooltip : {
                     trigger: 'axis',

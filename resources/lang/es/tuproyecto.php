@@ -32,6 +32,17 @@ return [
 		'articles' => [
 			'approved' => 'Aprobados',
 			'rejected' => 'No aprobados'
+		],
+		'accompaniments' => [
+			'minusthree' => 'Menos de tres días',
+			'three' => 'Tres días',
+			'six' => 'Seis días'
+		],
+		'discussions' => [
+			'articles' => 'Artículos',
+			'courses' => 'Cursos',
+			'forums' => 'Foros',
+			'programas' => 'Convocatorias'
 		]
 	]
 ];
