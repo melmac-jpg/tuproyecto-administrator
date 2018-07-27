@@ -41,7 +41,7 @@ class ReportMonitoreo extends Command
      */
     public function handle()
     {
-        // try {
+        try {
             // Valid user
             $user = Usuario::find($this->argument('user'));
             if(!$user instanceof Usuario) {
@@ -815,9 +815,9 @@ class ReportMonitoreo extends Command
         //     $data['_url'] = $fileurl;
         //     SendEmail::notification($data);
 
-        // }catch(\Exception $e) {
-        //     \Log::error(sprintf('%s:%s', 'ReportReto3:Command', $e->getMessage()));
-        //     abort(500);
-        // }
+        }catch(\Exception $e) {
+            \Log::error(sprintf('%s:%s', 'ReportReto3:Command', $e->getMessage()));
+            abort(500);
+        }
     }
 }
