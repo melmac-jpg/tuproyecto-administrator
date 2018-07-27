@@ -11,7 +11,7 @@ app || (app = {});
 
     app.AppRouter = new( Backbone.Router.extend({
         routes : {
-            // '(/)': 'getDashboard',
+            '(/)': 'getDashboard',
             'login': 'getLogin',
             'menu(/)': 'getMenuMain',
             'convocatoria(/)': 'getProgramMain',

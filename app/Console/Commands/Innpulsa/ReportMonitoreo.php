@@ -421,6 +421,8 @@ class ReportMonitoreo extends Command
             $query->where('registro_convocatoria.codigo_convocatoria', '=', 113);
             $query->orderBy('fecha_registro_convocatoria','asc');
             $query->orderBy('hora_registro_convocatoria','asc');
+
+            $query->limit(100);
             $data = $query->get();
 
             // Prepare file
@@ -811,7 +813,9 @@ class ReportMonitoreo extends Command
             $data['_to_name'] = ucwords(strtolower($user->nombre_usuario));
             $data['_inst'] = Institucion::institution('innpulsa');
             $data['_url'] = $fileurl;
-            SendEmail::notification($data);
+            // SendEmail::notification($data);
+
+            \Log::info("Finalizada OK");
 
         }catch(\Exception $e) {
             \Log::error(sprintf('%s:%s', 'ReportReto3:Command', $e->getMessage()));
