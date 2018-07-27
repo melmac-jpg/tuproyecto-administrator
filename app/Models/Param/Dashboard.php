@@ -4,9 +4,9 @@ namespace App\Models\Param;
 
 use Illuminate\Database\Eloquent\Model;
 
-use DB;
-
 use App\Models\Core\Estado, App\Models\Core\EtapaProyecto, App\Models\Core\ClaseEmprendimiento, App\Models\Seguridad\RolUsuario, App\Models\Seguridad\Rol, App\Models\Seguridad\Usuario;
+
+use DB;
 
 class Dashboard extends Model
 {
