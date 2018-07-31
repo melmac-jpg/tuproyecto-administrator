@@ -53,17 +53,9 @@ return [
             'driver' => 'sqs',
             'key'    => 'AKIAI45LNQ73LGTDJRPA',
             'secret' => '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',
-            'queue'  => 'https://sqs.us-west-2.amazonaws.com/867364628170/AdminSQS.fifo',
+            'queue'  => 'https://sqs.us-west-2.amazonaws.com/867364628170/AdminSQS',
             'region' => 'us-west-2',
         ],
-
-        // 'sqs' => [
-        //     'driver' => 'sqs',
-        //     'key'    => 'AKIAI45LNQ73LGTDJRPA',
-        //     'secret' => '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',
-        //     'queue'  => 'https://sqs.us-west-2.amazonaws.com/867364628170/AdminSQS',
-        //     'region' => 'us-west-2',
-        // ],
 
         'iron' => [
             'driver'  => 'iron',
