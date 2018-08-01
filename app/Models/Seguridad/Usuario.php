@@ -117,6 +117,7 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 
 	public static function getUsers(array $filters = [])
 	{
+		dd('gola');
 		$query = Usuario::query();
 		$query->select(
 			'usuario.codigo_usuario', DB::raw('lower(usuario.correo_electronico) as correo_electronico'), 'telefono_usuario', 'direccion_usuario', 'movil_usuario', 'usuario.nickname_usuario', 'persona.genero_persona', 'usuario.identificacion_usuario',
