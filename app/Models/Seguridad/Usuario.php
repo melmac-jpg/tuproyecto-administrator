@@ -117,7 +117,6 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 
 	public static function getUsers(array $filters = [])
 	{
-		dd('gola');
 		$query = Usuario::query();
 		$query->select(
 			'usuario.codigo_usuario', DB::raw('lower(usuario.correo_electronico) as correo_electronico'), 'telefono_usuario', 'direccion_usuario', 'movil_usuario', 'usuario.nickname_usuario', 'persona.genero_persona', 'usuario.identificacion_usuario',
@@ -142,7 +141,7 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 		$query->join('core.usuario_institucion', function($join) {
 			$join->on('usuario_institucion.codigo_usuario', '=', 'usuario.codigo_usuario')
 				->where('usuario_institucion.codigo_institucion', '=', session('institution')->codigo_institucion)
-				->whereNotIn('usuario_institucion.codigo_institucion', [Estado::getState('inactive'), Estado::getState('removed')]);
+				->whereNotIn('usuario_institucion.codigo_estado', [Estado::getState('inactive'), Estado::getState('removed')]);
 		});
 
 		if( isset($filters['nombre_usuario']) && !empty($filters['nombre_usuario']) ) {
