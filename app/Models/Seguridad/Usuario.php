@@ -140,7 +140,8 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 		//  User institution
 		$query->join('core.usuario_institucion', function($join) {
 			$join->on('usuario_institucion.codigo_usuario', '=', 'usuario.codigo_usuario')
-				->where('usuario_institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
+				->where('usuario_institucion.codigo_institucion', '=', session('institution')->codigo_institucion)
+				->whereNotIn('usuario_institucion.codigo_institucion', [Estado::getState('inactive'), Estado::getState('removed')]);
 		});
 
 		if( isset($filters['nombre_usuario']) && !empty($filters['nombre_usuario']) ) {
