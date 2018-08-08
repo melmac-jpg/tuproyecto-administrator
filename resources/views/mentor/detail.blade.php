@@ -100,15 +100,14 @@
 						</div>
 				  		<div role="tabpanel" class="tab-pane fade" id="tab_mentor" aria-labelledby="mentor-tab">
 							@if(!is_null($evaluationAdviser))
-								<div class="col-md-8 col-sm-12 col-xs-12 col-md-offset-2">
+								<div class="col-md-8 col-md-offset-2 col-sm-12 col-xs-12">
 									<div class="row">
-										<div class="col-md-12">
-											<dl id="items-purchase-evaluation" class="list-unstyled">
+										<div class="col-md-12 col-sm-12 col-xs-12">
+											<ul id="items-purchase-evaluation" class="list-unstyled">
 												@foreach ($evaluationAdviser->respuestaevalasesoria as $adviser)
-													<dt>{{ $adviser->nombre_item_general_mentoria }}</dt>
-													<dd>
+													<li>
 														<div class="clearfix">
-															{{-- <p class="pull-left">{{ $adviser->descripcion_item_general_mentoria }}</p> --}}
+															<span><strong>{{ $adviser->nombre_item_general_mentoria }}</strong></span>
 															<div class="pull-right stars-rating stars-30 readonly disabled">
 																<input type="radio" name="evaluacion_item_asesoria_{{ $adviser->codigo_item_general_mentoria }}" id="evaluacion_item_asesoria_{{ $adviser->codigo_item_general_mentoria }}_5" @if($adviser->evaluacion_item_asesoria == 5) checked @endif value="5"  disabled="disabled" class="check-star">
 																<label for="evaluacion_item_asesoria_{{ $adviser->codigo_item_general_mentoria }}_5" class="label-terms"><i class="fa fa-star"></i></label>
@@ -126,16 +125,21 @@
 																<label for="evaluacion_item_asesoria_{{ $adviser->codigo_item_general_mentoria }}_1" class="label-terms"><i class="fa fa-star"></i></label>
 															</div>
 														</div>
-													</dd>
+													</li>
+													<br>
 												@endforeach
-											</dl>
+											</ul>
 										</div>
 									</div>
 									<div class="ln_solid"></div>
 									<div class="row col-equal-height align-bottom">
-										<div class="col-md-12">
+										<div class="col-md-6 col-sm-6 col-xs-12">
 											<label>Comentario Evaluación Asesoría:</label>
 											<p>{{ $evaluationAdviser->evaluacionasesoria->comentario_evaluacion_asesoria }}</p>
+										</div>
+										<div class="col-md-6 col-sm-6 col-xs-12">
+											<label>Tipo comentario:</label>
+											<p>{{ $evaluationAdviser->evaluacionasesoria->nombre_tipo_come_eval }}</p>
 										</div>
 									</div>
 								</div>
@@ -143,19 +147,14 @@
 						</div>
 				  		<div role="tabpanel" class="tab-pane fade" id="tab_entrepreneur" aria-labelledby="mentors-tab">
 							@if(!is_null($evaluationEntrepreneur))
-								<div class="col-md-8 col-sm-12 col-xs-12 col-md-offset-2">
+								<div class="col-md-8 col-md-offset-2 col-sm-12 col-xs-12">
 									<div class="row">
-										<div class="col-md-12">
-											<dl id="items-purchase-evaluation" class="list-unstyled">
+										<div class="col-md-12 col-sm-12 col-xs-12">
+											<ul id="items-purchase-evaluation" class="list-unstyled">
 												@foreach ($evaluationEntrepreneur->respuestaevalasesoria as $entrepreneur)
-													<dt>{{ $entrepreneur->nombre_item_general_mentoria }}</dt>
-													<dd>
+													<li>
 														<div class="clearfix">
-
-															{{-- <ul>
-															{{ $entrepreneur->descripcion_item_general_mentoria }}
-														</ul> --}}
-
+															<span><strong>{{ $entrepreneur->nombre_item_general_mentoria }}</strong></span>
 															<div class="pull-right stars-rating stars-30 readonly disabled">
 																<input type="radio" name="evaluacion_item_asesoria_{{ $entrepreneur->codigo_item_general_mentoria }}" id="evaluacion_item_asesoria_{{ $entrepreneur->codigo_item_general_mentoria }}_5" @if($entrepreneur->evaluacion_item_asesoria == 5) checked @endif value="5"  disabled="disabled" class="check-star">
 																<label for="evaluacion_item_asesoria_{{ $entrepreneur->codigo_item_general_mentoria }}_5" class="label-terms"><i class="fa fa-star"></i></label>
@@ -173,16 +172,21 @@
 																<label for="evaluacion_item_asesoria_{{ $entrepreneur->codigo_item_general_mentoria }}_1" class="label-terms"><i class="fa fa-star"></i></label>
 															</div>
 														</div>
-													</dd>
+													</li>
+													<br>
 												@endforeach
-											</dl>
+											</ul>
 										</div>
 									</div>
 									<div class="ln_solid"></div>
 									<div class="row col-equal-height align-bottom">
-										<div class="col-md-12">
+										<div class="col-md-6 col-sm-6 col-xs-12">
 											<label>Comentario Evaluación Asesoría:</label>
 											<p>{{ $evaluationEntrepreneur->evaluacionasesoria->comentario_evaluacion_asesoria }}</p>
+										</div>
+										<div class="col-md-6 col-sm-6 col-xs-12">
+											<label>Tipo comentario:</label>
+											<p>{{ $evaluationEntrepreneur->evaluacionasesoria->nombre_tipo_come_eval }}</p>
 										</div>
 									</div>
 								</div>
