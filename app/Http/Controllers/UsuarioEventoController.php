@@ -6,7 +6,9 @@ use Illuminate\Http\Request;
 
 use Datatables, Log, DB;
 
-use App\Models\Core\UsuarioEvento;
+use App\Models\Core\UsuarioEvento, App\Models\Core\Evento, App\Models\Seguridad\Usuario;
+
+use App\Models\Bita\LogActivity;
 
 class UsuarioEventoController extends Controller
 {
@@ -15,10 +17,8 @@ class UsuarioEventoController extends Controller
      */
     public function __construct()
     {
-        // $this->middleware('ability:admin|super-admin,view,evento', ['except' => ['search']]);
-        // $this->middleware('ability:admin|super-admin,create,evento', ['only' => ['create', 'store']]);
-        // $this->middleware('ability:admin|super-admin,edit,evento', ['only' => ['edit', 'update']]);
-        // $this->middleware('ability:admin|super-admin,remove,evento', ['only' => ['destroy']]);
+        $this->middleware('ability:admin|super-admin,view,evento/participante', ['except' => ['search']]);
+        $this->middleware('ability:admin|super-admin,edit,evento/participante', ['only' => ['update']]);
     }
 
 	/**
@@ -48,16 +48,40 @@ class UsuarioEventoController extends Controller
 				abort(404);
 			}
 
+			$event = Evento::find($userEvent->codigo_evento);
+			if(!$event instanceof Evento){
+				abort(404);
+			}
+
+			$user = Usuario::select('usuario.codigo_usuario', 'nombre_usuario')
+				->join('core.usuario_institucion', 'usuario.codigo_usuario', '=', 'usuario_institucion.codigo_usuario')
+				->where('usuario_institucion.codigo_usuario_institucion', $userEvent->codigo_usuario_institucion)->first();
+			if(!$user instanceof Usuario){
+				abort(404);
+			}
+
 			DB::beginTransaction();
 			try {
 				$message = 'Se ha removido la asistencia correctamente!!';
+				$log = 'activitylog.event.removed';
 
 				$userEvent->asistencia_evento = $request->turn;
 				$userEvent->save();
 
 				if($userEvent->asistencia_evento == 'true'){
 					$message = 'Se ha registrado la asistencia correctamente!!';
+					$log = 'activitylog.event.attended';
 				}
+
+				activity()
+					->performedOn($userEvent)
+					->withProperties([
+						'attributes' => [
+							'title' => $event->nombre_evento,
+							'user' => $user->nombre_usuario,
+							'user_id' => $user->codigo_usuario
+						] ])
+					->log($log);
 
 				// Commit Transaction
 				DB::commit();

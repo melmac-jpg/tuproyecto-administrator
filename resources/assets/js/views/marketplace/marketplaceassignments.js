@@ -63,6 +63,7 @@ app || (app = {});
                         data.phase = [ window._tp.getPhases['three_challenge'], window._tp.getPhases['four_challenge'] ].join(',');
                         data.number_register = _this.$formFilter.find('#number_register').val();
                         data.emprendimiento = _this.$formFilter.find('#emprendimiento').val();
+                        data.asignacion = _this.$formFilter.find('#asignacion').val();
                     }
                 },
                 columns: [
@@ -81,6 +82,7 @@ app || (app = {});
                     {
                         targets: 3,
                         width: '10%',
+                        className: 'text-center',
                         orderable: false,
                         render: function ( data, type, full, row ) {
                             return '<a href="'+ window.Misc.urlFull(Route.route('marketplace.asignaciones.show', {asignacione: full.codigo_registro_fase})) +'" title="Asignar integrantes" class="btn btn-default btn-xs" data-turn="false"><i class="fa fa-file-text-o"></i></a>';
