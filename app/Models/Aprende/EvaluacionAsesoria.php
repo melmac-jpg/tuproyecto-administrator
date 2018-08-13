@@ -31,6 +31,7 @@ class EvaluacionAsesoria extends Model
 		$object = new \stdClass();
 
 		$query = self::query();
+		$query->join('core.tipo_comentario_evaluacion', 'evaluacion_asesoria.tipo_comentario_evaluacion', '=', 'tipo_comentario_evaluacion.cod_tip_comen_eval');
 		$query->where('codigo_asesoria', $filters['codigo_asesoria']);
 
 		if($filters['type'] == self::typeEvaluation('adviser')){

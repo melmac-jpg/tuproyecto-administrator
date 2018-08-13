@@ -66,7 +66,7 @@
 					                </div>
 				                    <div role="tabpanel" class="tab-pane fade <%- dataFilter.tab == 'inscritos' ? 'active in' : '' %>" id="tab_inscritos" aria-labelledby="profile-tab">
 		                      			<div id="grid-container">
-											{{-- Render Grid Container  --}}
+											{{-- Render template id="program-participants-tpl" --}}
 										</div>
 			                    	</div>
 			                    </div>

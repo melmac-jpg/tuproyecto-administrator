@@ -44,5 +44,13 @@ return [
 			'forums' => 'Foros',
 			'programas' => 'Convocatorias'
 		]
+	],
+	// Evaliations
+	'evaluation' => [
+		'tabs' => [
+			'provider' => 'Proveedor',
+			'evaluation' => 'Evaluación',
+			'entreprenaur' => 'Comprador'
+		]
 	]
 ];

@@ -15,12 +15,14 @@
 						</ul>
 					</div>
                     <ul id="myTab" class="nav nav-tabs bar_tabs" role="tablist">
-                    	<li role="presentation" class="active"><a href="#tab_event" id="home-tab" role="tab" data-toggle="tab" aria-expanded="true">Evento</a>
+                    	<li role="presentation" class="active"><a href="#tab_event" id="event-tab" role="tab" data-toggle="tab" aria-expanded="true">Evento</a>
                         </li>
-                        <li role="presentation"><a href="#tab_organizers" role="tab" id="profile-tab" data-toggle="tab" aria-expanded="false">Organizadores</a>
+                        <li role="presentation"><a href="#tab_organizers" role="tab" id="organizers-tab" data-toggle="tab" aria-expanded="false">Organizadores</a>
+                        </li>
+                        <li role="presentation"><a href="#tab_paticipants" role="tab" id="paticipants-tab" data-toggle="tab" aria-expanded="false">Participantes</a>
                         </li>
 						@if( Auth::user()->ability('super-admin,admin', 'view,create,remove', ['module'  => '/contenidocanal']) )
-	                        <li role="channel"><a href="#tab_channels" role="tab" id="profile-tab" data-toggle="tab" aria-expanded="false">Canales</a>
+	                        <li role="channel"><a href="#tab_channels" role="tab" id="channels-tab" data-toggle="tab" aria-expanded="false">Canales</a>
 	                        </li>
 						@endif
                   	</ul>
@@ -36,7 +38,7 @@
 						</div>
 					@endif
 					<div id="myTabContent" class="tab-content">
-				  		<div role="tabpanel" class="tab-pane fade active in" id="tab_event" aria-labelledby="home-tab">
+				  		<div role="tabpanel" class="tab-pane fade active in" id="tab_event" aria-labelledby="event-tab">
 							<div class="well">
 								{!! Form::open(array('route' => null,'id' => 'form-event', 'class' =>'form-horizontal', 'data-parsley-validate'=>'')) !!}
 									<div class="row">
@@ -141,7 +143,7 @@
 								{!! Form::close() !!}
 							</div>
 						</div>
-						<div role="tabpanel" class="tab-pane fade" id="tab_organizers" aria-labelledby="profile-tab">
+						<div role="tabpanel" class="tab-pane fade" id="tab_organizers" aria-labelledby="organizers-tab">
 							<div id="wrapper-render-organizers">
 								{!! Form::open( array('action' => null, 'data-abide' => '', 'id' => 'form-add-organizers-event', 'data-parsley-validate' => '') ) !!}
 									<div class="row">
@@ -214,8 +216,13 @@
 								{!! Form::close() !!}
 							</div>
 						</div>
+						<div role="tabpanel" class="tab-pane fade" id="tab_paticipants" aria-labelledby="paticipants-tab">
+							<div id="participants-event-grid">
+								{{-- Render template id="participants-event-grid-tpl" --}}
+							</div>
+						</div>
 						@if( Auth::user()->ability('super-admin,admin', 'view,create,remove', ['module'  => '/contenidocanal']) )
-							<div role="tabpanel" class="tab-pane fade" id="tab_channels" aria-labelledby="profile-tab">
+							<div role="tabpanel" class="tab-pane fade" id="tab_channels" aria-labelledby="channels-tab">
 								<div id="section-channel-content">
 									{{-- Tempalete id=multiselect-channel-content-tpl --}}
 								</div>
@@ -226,6 +233,49 @@
 			</div>
 		</div>
 	</div>
+
+	{{-- Render template participants grid --}}
+	<script type="text/template" id="participants-event-grid-tpl">
+		<div id="participant-list-event">
+		  	<div class="well">
+	            {!! Form::open(array('route' => null,'id' => 'form-filter-event', 'class' =>'')) !!}
+					<div class="row">
+		                <div class="col-md-4 col-md-offset-2 col-sm-12 col-xs-12 form-group">
+				        	<label>Email</label>
+				            <input type="text" id="correo_electronico" name="correo_electronico" class="form-control">
+				        </div>
+					    <div class="col-md-4 col-sm-12 col-xs-12 form-group">
+					        <label>Número de documento</label>
+                            <input type="text" name="identificacion_usuario" id="identificacion_usuario" class="form-control">
+                     	</div>
+                    </div>
+
+                    <div class="text-center">
+                  		<button type="button" class="btn btn-primary btn-search">Buscar</button>
+						<button type="button" class="btn btn-default btn-clear">Limpiar</button>
+		            </div>
+			    {!! Form::close() !!}
+		   	</div>
+			<br/>
+            <!-- start user participants -->
+            <div class="table-responsive">
+				<table id="participants-event-search-table" class="table table-striped table-bordered" data-page-length="15">
+					<thead>
+						<tr>
+							<th>Nombre</th>
+							<th>Correo electrónico</th>
+							<th>Número de documento</th>
+							<th>Número de celular</th>
+							<th>Asistió</th>
+						</tr>
+					</thead>
+					<tbody>
+						<!-- Render view  -->
+					</tbody>
+				</table>
+			</div>
+      	</div>
+	</script>
 
 	{{-- template item organizers --}}
 	<script type="text/template" id="item-organizers-tpl">

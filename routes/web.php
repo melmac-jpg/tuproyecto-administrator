@@ -282,6 +282,7 @@ Route::group(['middleware' => 'auth'], function()
 	Route::group(['prefix' => 'evento', 'as' => 'evento.'], function(){
 		Route::get('search', ['as' => 'search', 'uses' => 'EventoController@search']);
 		Route::resource('organizador', 'OrganizadorEventoController', ['only' => ['index', 'store', 'destroy']]);
+		Route::resource('participante', 'UsuarioEventoController', ['only' => ['index', 'update']]);
 	});
 	Route::resource('evento', 'EventoController', ['only' => ['index', 'create', 'store', 'edit', 'update']]);
 

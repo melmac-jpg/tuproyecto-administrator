@@ -695,8 +695,9 @@ class Innpulsa
 	{
 		$participants = [];
 		$query = RegistroFaseUsuario::query();
-		$query->select('registro_fase_usuario.codigo_registro_fase_usuario as codigo_registro_fase', 'registro_convocatoria.codigo_usuario_encuesta', "fase.codigo_evaluacion_emprendimiento", "observaciones_registro_fase_usuario", "registro_fase_usuario.codigo_registro_fase_usuario", "registro_fase_usuario.codigo_usuario",  DB::raw("CONCAT(fecha_registro_fase_usuario, ' ', hora_registro_fase_usuario) as fecha_registro_fase_usuario"), "registro_fase_usuario.codigo_fase", "entity.nombre_usuario as nombre_entidad", "registro_fase_usuario.visualizacion_usuario", "convocatoria.codigo_convocatoria", "codigo_orientacion_convocatoria", "entity.nickname_usuario", "person.correo_electronico as correo_electronico", 'url_encuesta', 'encuesta.codigo_encuesta', 'nombre_estado', DB::raw('(CASE  WHEN observaciones_registro_fase_usuario IS NULL THEN false ELSE true END) as documentado'),
-			DB::raw("(CASE person.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN person.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '') ELSE person.nombre_usuario END) as nombre_usuario"), 'nombre_fase', 'numero_registro_convocatoria',
+		$query->select('registro_fase_usuario.codigo_registro_fase_usuario as codigo_registro_fase', 'registro_convocatoria.codigo_usuario_encuesta', "fase.codigo_evaluacion_emprendimiento", "observaciones_registro_fase_usuario", "registro_fase_usuario.codigo_registro_fase_usuario", "registro_fase_usuario.codigo_usuario",  DB::raw("CONCAT(fecha_registro_fase_usuario, ' ', hora_registro_fase_usuario) as fecha_registro_fase_usuario"), "registro_fase_usuario.codigo_fase", "entity.nombre_usuario as nombre_entidad", "registro_fase_usuario.visualizacion_usuario", "convocatoria.codigo_convocatoria", "codigo_orientacion_convocatoria", "entity.nickname_usuario", "person.correo_electronico as correo_electronico", 'url_encuesta', 'encuesta.codigo_encuesta', 'nombre_estado',
+			DB::raw('(CASE  WHEN observaciones_registro_fase_usuario IS NULL THEN false ELSE true END) as documentado'),
+			DB::raw("initcap(CASE person.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN person.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '') ELSE person.nombre_usuario END) as nombre_usuario"), 'nombre_fase', 'numero_registro_convocatoria',
 			DB::raw("
 				(CASE fase.codigo_fase
 					WHEN 134
@@ -762,10 +763,39 @@ class Innpulsa
 		});
 		$query->leftJoin('core.encuesta', 'convocatoria.codigo_encuesta', '=', 'encuesta.codigo_encuesta');
 
+		if( isset($filters['asignacion']) && !empty($filters['asignacion']) ){
+
+			if($filters['asignacion'] == 'si'){
+				$query->join('core.asignacion_marketplace', function($join){
+					$join->on('registro_fase_usuario.codigo_registro_fase_usuario', '=', 'asignacion_marketplace.codigo_registro_fase_usuario')
+						->where('asignacion_marketplace.codigo_estado', Estado::getState('active'))
+						->whereIn('asignacion_marketplace.codigo_registro_fase_usuario', function($query)
+							{
+								$query->select(DB::raw(' codigo_registro_fase_usuario
+									FROM "core"."registro_fase_usuario"
+									WHERE codigo_fase = 138 ')
+								);
+							});
+				});
+			}
+
+			if($filters['asignacion'] == 'no'){
+				$query->whereNotIn('registro_fase_usuario.codigo_registro_fase_usuario', function($query)
+				{
+					$query->select(DB::raw(' "asignacion_marketplace"."codigo_registro_fase_usuario"
+						FROM "core"."asignacion_marketplace"
+						INNER JOIN "core"."registro_fase_usuario" ON "asignacion_marketplace"."codigo_registro_fase_usuario" = "registro_fase_usuario"."codigo_registro_fase_usuario"
+						WHERE codigo_fase = 138 AND "asignacion_marketplace"."codigo_estado" = '.Estado::getState('active').' ')
+					);
+				});
+			}
+		}
+
 		$query->where('convocatoria.codigo_convocatoria', $program->codigo_convocatoria);
 		$query->where('convocatoria.codigo_estado', Estado::getState('active'));
+
 		// States filter
-		$query-> whereIn('registro_fase_usuario.codigo_estado', [
+		$query->whereIn('registro_fase_usuario.codigo_estado', [
 			Estado::getState('active'), Estado::getState('no_linked'), Estado::getState('returned'), Estado::getState('rejected'), Estado::getState('linked')
 		]);
 		$query->whereNotIn('registro_fase_usuario.codigo_estado', [Estado::getState('inactive')]);
@@ -846,7 +876,6 @@ class Innpulsa
 						)
 				END) $sortby_2 $scoring_2");
 		}
-
 
 		return Datatables::of($query)
 			->addColumn('codigo_registro_fase_usuario', function ($data) {
