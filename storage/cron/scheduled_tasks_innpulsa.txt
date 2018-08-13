@@ -417,3 +417,53 @@ Buscando no absolutos.
 Rutina finalizada con exito! (0) Notificados.
 Buscando no absolutos.
 Rutina finalizada con exito! (0) Notificados.
+Buscando no absolutos.
+Notificando: 3048 (-93.67 <= 55) energiarenovabl1
+Notificando: 3049 (-79.01 <= 55) consultoriainte1
+Rutina finalizada con exito! (2) Notificados.
+Buscando no absolutos.
+Rutina finalizada con exito! (0) Notificados.
+Buscando no absolutos.
+Rutina finalizada con exito! (0) Notificados.
+Buscando no absolutos.
+Rutina finalizada con exito! (0) Notificados.
+Buscando no absolutos.
+Rutina finalizada con exito! (0) Notificados.
+Buscando no absolutos.
+Notificando: 3062 (-63.00 <= 55) fasttrack4r
+Notificando: 3064 (-101.34 <= 55) carroselectrico
+Notificando: 3065 (-36.17 <= 55) rubendariocard
+Notificando: 3066 (-91.01 <= 55) centroderemode
+Rutina finalizada con exito! (4) Notificados.
+Buscando no absolutos.
+Notificando: 3067 (-58.17 <= 55) carlosarturoca
+Notificando: 3068 (-87.01 <= 55) gscateringga
+Rutina finalizada con exito! (2) Notificados.
+Buscando no absolutos.
+Notificando: 3072 (-48.67 <= 55) chelos
+Rutina finalizada con exito! (1) Notificados.
+Buscando no absolutos.
+Notificando: 3077 (-111.67 <= 55) hongoscomestibl
+Rutina finalizada con exito! (1) Notificados.
+Buscando no absolutos.
+Notificando: 3079 (-98.33 <= 55) elcastillovaga
+Rutina finalizada con exito! (1) Notificados.
+Buscando no absolutos.
+Rutina finalizada con exito! (0) Notificados.
+Buscando no absolutos.
+Notificando: 3086 (-48.33 <= 55) tramitcolombia
+Notificando: 3084 (22.51 <= 55) centrodediseno
+Rutina finalizada con exito! (2) Notificados.
+Buscando no absolutos.
+Rutina finalizada con exito! (0) Notificados.
+Buscando no absolutos.
+Rutina finalizada con exito! (0) Notificados.
+Buscando no absolutos.
+Rutina finalizada con exito! (0) Notificados.
+Buscando no absolutos.
+Rutina finalizada con exito! (0) Notificados.
+Buscando no absolutos.
+Notificando: 3093 (-102.17 <= 55) centrodesoluci2
+Notificando: 3094 (-86.34 <= 55) pequenosproyect
+Notificando: 3098 (-25.99 <= 55) jhonharrisonhe
+Rutina finalizada con exito! (3) Notificados.
