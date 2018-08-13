@@ -15,7 +15,7 @@ app || (app = {});
         template: _.template( ($('#event-list-tpl').html() || '') ),
         templateConfirm: _.template( ($('#confirm-event-tpl').html() || '') ),
         events: {
-            'click .btn-search': 'search',
+            'submit #form-event-filter': 'search',
             'click .btn-clear': 'clear',
             'click .success': 'onModalConfirm',
             'click .danger': 'onModalConfirm'
