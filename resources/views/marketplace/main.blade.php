@@ -1087,8 +1087,10 @@
 				<i class="fa fa-ellipsis-v"></i>
 			</button>
 			<ul class="dropdown-menu dropdown-menu-right" role="menu">
-				<li><a href="<%- window.Misc.urlFull(Route.route('marketplace.transacciones.acuerdo.show', {'acuerdo': full.codigo_acuerdo_compra})) %>" class="btn-agreement"><i class="fa fa-file-text-o"></i> Acuerdo</a>
-				</li>
+				<% if(full.acuerdo_producto){ %>
+					<li><a href="<%- window.Misc.urlFull(Route.route('marketplace.transacciones.acuerdo.show', {'acuerdo': full.codigo_acuerdo_compra})) %>" class="btn-agreement"><i class="fa fa-file-text-o"></i> Acuerdo</a>
+					</li>
+				<% } %>
 				<li><a href="<%- window.Misc.urlFull(Route.route('marketplace.transacciones.evaluacion.show', {'evaluacion': full.codigo_compra})) %>" class="btn-evaluation"><i class="fa fa-file-text"></i> Evaluación</a>
 				</li>
 			</ul>

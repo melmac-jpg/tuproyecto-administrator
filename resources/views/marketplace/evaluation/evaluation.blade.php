@@ -18,10 +18,12 @@
 						<div class="x_content">
 							<div class="" role="tabpanel" data-example-id="togglable-tabs">
 								<ul id="myTab" class="nav nav-tabs bar_tabs" role="tablist">
-									<li role="presentation" class="active">
-										<a href="#tab_agreement_deliverables" role="tab" id="deliverables-tab" data-toggle="tab" aria-expanded="true">Entregables</a>
-									</li>
-									<li role="presentation">
+									@if($purchase->acuerdo_producto)
+										<li role="presentation" class="active">
+											<a href="#tab_agreement_deliverables" role="tab" id="deliverables-tab" data-toggle="tab" aria-expanded="true">Entregables</a>
+										</li>
+									@endif
+									<li role="presentation" class="{{ !$purchase->acuerdo_producto ? 'active' : ''}}">
 										<a href="#tab_agreement_evaluacion" role="tab" id="evaluation-tab" data-toggle="tab" aria-expanded="true">{{ transtp('evaluation.tabs.evaluation') }}</a>
 									</li>
 									<li role="presentation">
@@ -32,7 +34,7 @@
 									</li>
 								</ul>
 								<div id="myTabContent" class="tab-content">
-									<div role="tabpanel" class="tab-pane fade active in" id="tab_agreement_deliverables" aria-labelledby="profile-tab">
+									<div role="tabpanel" class="tab-pane fade {{ $purchase->acuerdo_producto ? 'active in' : ''}}" id="tab_agreement_deliverables" aria-labelledby="profile-tab">
 										<div id="wrapper-sale-agreement-deliverables" class="panel panel-default">
 											<!-- Tab panes -->
 											<div class="tab-content">
@@ -81,7 +83,7 @@
 											</div>
 										</div>
 									</div>
-									<div role="tabpanel" class="tab-pane fade" id="tab_agreement_evaluacion" aria-labelledby="profile-tab">
+									<div role="tabpanel" class="tab-pane fade {{ !$purchase->acuerdo_producto ? 'active in' : ''}}" id="tab_agreement_evaluacion" aria-labelledby="profile-tab">
 										<div id="wrapper-sale-agreement-discussion" class="panel panel-default">
 											<!-- Tab panes -->
 											<div class="tab-content">
@@ -200,7 +202,11 @@
 													</div>
 												</div>
 											</div>
-											@endif
+										@else
+											<div class="col-md-12 text-center">
+												<span>No hay resultados.</span>
+											</div>
+										@endif
 										</div>
 									</div>
 									<div role="tabpanel" class="tab-pane fade" id="tab_agreement_comprador" aria-labelledby="profile-tab">
@@ -245,6 +251,10 @@
 													</div>
 												</div>
 											</div>
+											@else
+												<div class="col-md-12 text-center">
+													<span>No hay resultados.</span>
+												</div>
 											@endif
 										</div>
 									</div>

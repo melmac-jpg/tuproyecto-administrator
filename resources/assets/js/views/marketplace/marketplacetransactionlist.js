@@ -198,7 +198,7 @@ app || (app = {});
                         width: '63px',
                         className: 'text-center',
                         render: function ( data, type, full, row ) {
-                            if(full.codigo_acuerdo_compra !== null){
+                            if(!full.acuerdo_producto || full.codigo_acuerdo_compra !== null){
                                 return _this.templateButtonsAction( {full: full} );
                             }else{
                                 return '';

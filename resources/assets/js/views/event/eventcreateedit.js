@@ -279,7 +279,7 @@ app || (app = {});
                         'wrap': _this.$el,
                         'direct': false
                     });
-console.log('success: ', resp);
+
                     // response success or error
                     var text = resp.success ? resp.message : resp.errors,
                         type = resp.success ? 'success' : 'alert';
