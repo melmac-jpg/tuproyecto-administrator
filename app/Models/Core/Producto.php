@@ -51,22 +51,21 @@ class Producto extends Model
 	{
 		$products = [];
         $query = Producto::query();
-        $query->select('producto.*', 'nombre_estado',
+        $query->select('producto.*', 'nombre_estado', 'nombre_categoria_producto', 'nombre_cat_padre_producto',
 		(Auth::check() ? DB::raw(sprintf('%s %s', Producto::$raw_product, 'as state_product')) : DB::raw('\'\' as state_product')), 'entity.nombre_usuario as entity_name', DB::raw("COALESCE(usuario.correo_electronico, '') as entity_email"), 'nombre_clase_producto'
 		);
 
 		$query->join('seguridad.usuario as entity', 'producto.seg_codigo_usuario', '=', 'entity.codigo_usuario');
 		$query->join('seguridad.usuario', 'producto.codigo_usuario', '=', 'usuario.codigo_usuario');
-
-      	$query->join('core.categoria_producto_insti', function($join) {
+		$query->join('core.clase_producto', 'producto.codigo_clase_producto', '=', 'clase_producto.codigo_clase_producto');
+      	$query->leftJoin('core.categoria_producto_insti', function($join) {
             $join->on('producto.codigo_categoria_prod_insti', '=', 'categoria_producto_insti.codigo_categoria_prod_insti')
                 ->where('categoria_producto_insti.codigo_institucion', '=', session('institution')->codigo_institucion)
                 ->where('categoria_producto_insti.codigo_estado', '=', Estado::getState('active'));
 		});
 
-        $query->join('core.clase_producto', 'producto.codigo_clase_producto', '=', 'clase_producto.codigo_clase_producto');
-        $query->join('core.categoria_producto', 'categoria_producto_insti.codigo_categoria_producto', '=', 'categoria_producto.codigo_categoria_producto');
-		$query->join('core.cat_padre_producto', 'categoria_producto_insti.codigo_cat_padre_producto', '=', 'cat_padre_producto.codigo_cat_padre_producto');
+        $query->leftJoin('core.categoria_producto', 'categoria_producto_insti.codigo_categoria_producto', '=', 'categoria_producto.codigo_categoria_producto');
+		$query->leftJoin('core.cat_padre_producto', 'categoria_producto_insti.codigo_cat_padre_producto', '=', 'cat_padre_producto.codigo_cat_padre_producto');
       	$query->join('core.estado', 'producto.codigo_estado', '=', 'estado.codigo_estado');
 
         if( isset($filters['name_product']) && !empty($filters['name_product']) ) {
