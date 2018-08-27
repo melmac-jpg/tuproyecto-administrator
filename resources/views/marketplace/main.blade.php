@@ -8,7 +8,7 @@
             <div class="col-md-12 col-sm-12 col-xs-12">
                 <div class="x_panel">
 	                <div class="x_title">
-	                	<h2>Lista Productos</h2>
+	                	<h2>Productos</h2>
 	                    <div class="clearfix"></div>
 	                </div>
 	                <div class="x_content">
@@ -1080,6 +1080,7 @@
 			</ul>
 		</div>
 	</script>
+
 	{{-- buttons acction --}}
 	<script type="text/template" id="buttons-action-transactions-tpl">
 		<div class="btn-group tp_btn-group">
@@ -1087,8 +1088,10 @@
 				<i class="fa fa-ellipsis-v"></i>
 			</button>
 			<ul class="dropdown-menu dropdown-menu-right" role="menu">
-				<li><a href="<%- window.Misc.urlFull(Route.route('marketplace.transacciones.acuerdo.show', {'acuerdo': full.codigo_acuerdo_compra})) %>" class="btn-agreement"><i class="fa fa-file-text-o"></i> Acuerdo</a>
-				</li>
+				<% if(full.acuerdo_producto){ %>
+					<li><a href="<%- window.Misc.urlFull(Route.route('marketplace.transacciones.acuerdo.show', {'acuerdo': full.codigo_acuerdo_compra})) %>" class="btn-agreement"><i class="fa fa-file-text-o"></i> Acuerdo</a>
+					</li>
+				<% } %>
 				<li><a href="<%- window.Misc.urlFull(Route.route('marketplace.transacciones.evaluacion.show', {'evaluacion': full.codigo_compra})) %>" class="btn-evaluation"><i class="fa fa-file-text"></i> Evaluación</a>
 				</li>
 			</ul>

@@ -1,0 +1,122 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+
+use Log, DB;
+
+use App\Models\Core\Promocion, App\Models\Core\Estado;
+
+use App\Models\Bita\LogActivity;
+
+class PromocionController extends Controller
+{
+	/**
+     * Display a listing of the resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function index(Request $request)
+    {
+        if($request->ajax()) {
+			return Promocion::promotions( $request->all() );
+		}
+
+		$states = Estado::getStates([], [Estado::getState('active'), Estado::getState('pending')], $filter = null);
+        return view('marketplace.promotion.index', compact('states'));
+    }
+
+	/**
+     * Update the specified resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function update(Request $request, $id)
+    {
+        if ($request->ajax()) {
+
+			$promotion = Promocion::find($id);
+			if(!$promotion instanceof Promocion) {
+				throw new \Exception("Promoción no encontrada {$id}");
+			}
+
+            DB::beginTransaction();
+            try {
+				if($promotion->tipo_promocion == Promocion::getTypePromo('promotion')){
+					$tipo = 'La promoción';
+				}
+
+				if($promotion->tipo_promocion == Promocion::getTypePromo('advertisement')){
+					$tipo = 'El anuncio';
+				}
+
+				if($request->has('change_state')){
+					switch($request->get('action')){
+						case 'aprobar':
+							$message = 'aprobado';
+							$codigo_estado = Estado::getState('active');
+							$activityLog = 'activitylog.promotion.approve';
+							break;
+						case 'rechazar':
+							$message = 'rechazado';
+							$codigo_estado = Estado::getState('pending');
+							$activityLog = 'activitylog.promotion.back';
+							break;
+					}
+				}
+
+				$promotion->codigo_estado = $codigo_estado;
+				$promotion->save();
+
+				activity()
+					->performedOn($promotion)
+					->withProperties([
+						'attributes' => [
+							'title' => $tipo,
+							'promotion_id' => $promotion->codigo_promocion
+						] ])
+					->log($activityLog);
+
+                // Commit Transaction
+                DB::commit();
+                return response()->json(['success' => true, 'message' => "{$tipo} se ha {$message} correctamente.", 'codigo_estado' => $promotion->codigo_estado]);
+            }catch(\Exception $e){
+                DB::rollback();
+                Log::error(sprintf('%s:%s', 'PromocionController:update', $e->getMessage()));
+                return response()->json(['success' => false, 'errors' => trans('app.exception')]);
+            }
+        }
+        abort(404);
+    }
+
+	/**
+     * Display the specified resource.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function show($id)
+    {
+		if(!is_numeric($id)){
+			abort(404);
+		}
+
+		$promotion = Promocion::find($id);
+		if(!$promotion instanceof Promocion) {
+			abort(404);
+		}
+
+		if($promotion->tipo_promocion == Promocion::getTypePromo('promotion')){
+			$type = 'Promoción';
+		}
+
+		if($promotion->tipo_promocion == Promocion::getTypePromo('advertisement')){
+			$type = 'Anuncio';
+		}
+
+        return view('marketplace.promotion.detail', compact('promotion', 'type'));
+    }
+}

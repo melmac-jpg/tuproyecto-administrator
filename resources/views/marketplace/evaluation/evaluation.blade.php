@@ -18,10 +18,12 @@
 						<div class="x_content">
 							<div class="" role="tabpanel" data-example-id="togglable-tabs">
 								<ul id="myTab" class="nav nav-tabs bar_tabs" role="tablist">
-									<li role="presentation" class="active">
-										<a href="#tab_agreement_deliverables" role="tab" id="deliverables-tab" data-toggle="tab" aria-expanded="true">Entregables</a>
-									</li>
-									<li role="presentation">
+									@if($purchase->acuerdo_producto)
+										<li role="presentation" class="active">
+											<a href="#tab_agreement_deliverables" role="tab" id="deliverables-tab" data-toggle="tab" aria-expanded="true">Entregables</a>
+										</li>
+									@endif
+									<li role="presentation" class="{{ !$purchase->acuerdo_producto ? 'active' : ''}}">
 										<a href="#tab_agreement_evaluacion" role="tab" id="evaluation-tab" data-toggle="tab" aria-expanded="true">{{ transtp('evaluation.tabs.evaluation') }}</a>
 									</li>
 									<li role="presentation">
@@ -32,13 +34,27 @@
 									</li>
 								</ul>
 								<div id="myTabContent" class="tab-content">
-									<div role="tabpanel" class="tab-pane fade active in" id="tab_agreement_deliverables" aria-labelledby="profile-tab">
+									<div role="tabpanel" class="tab-pane fade {{ $purchase->acuerdo_producto ? 'active in' : ''}}" id="tab_agreement_deliverables" aria-labelledby="profile-tab">
 										<div id="wrapper-sale-agreement-deliverables" class="panel panel-default">
 											<!-- Tab panes -->
 											<div class="tab-content">
 												<div class="tab-pane active" id="entregables">
 													<!-- Table deliverable agreement-->
 													<div class="row">
+														<div class="col-lg-8 col-lg-offset-2 col-md-12 col-sm-12 col-xs-12">
+													        <h3 class="agreement_name_product">{{ $purchase->nombre_producto }}</h3>
+															<strong class="text-uppercase">Vendedor:</strong> {{ $purchase->nombre_vendedor }}
+															<br>
+															<strong class="text-uppercase">Comprador: </strong> {{ $purchase->nombre_comprador }}
+															<br>
+															<strong class="text-uppercase">Fecha Compra: </strong> {{ $purchase->fecha_compra }}
+															<br>
+															@if(  $purchase->fecha_acuerdo_aceptacion_compra )
+																<strong class="text-uppercase">Fecha aceptación: </strong> {{  $purchase->fecha_acuerdo_aceptacion_compra }}
+																<br>
+															@endif
+															<strong class="text-uppercase">Valor Compra: </strong> $ {{ number_format($purchase->valor_total_compra, 0,'.','.') }}
+													    </div>
 														<div class="col-lg-8 col-lg-offset-2 col-md-12 col-sm-12 col-xs-12">
 															<div class="table-responsive">
 																<table class="table table-striped jambo_table bulk_action" ><!-- data table table-striped no-margin-->
@@ -81,7 +97,7 @@
 											</div>
 										</div>
 									</div>
-									<div role="tabpanel" class="tab-pane fade" id="tab_agreement_evaluacion" aria-labelledby="profile-tab">
+									<div role="tabpanel" class="tab-pane fade {{ !$purchase->acuerdo_producto ? 'active in' : ''}}" id="tab_agreement_evaluacion" aria-labelledby="profile-tab">
 										<div id="wrapper-sale-agreement-discussion" class="panel panel-default">
 											<!-- Tab panes -->
 											<div class="tab-content">
@@ -200,7 +216,11 @@
 													</div>
 												</div>
 											</div>
-											@endif
+										@else
+											<div class="col-md-12 text-center">
+												<span>No hay resultados.</span>
+											</div>
+										@endif
 										</div>
 									</div>
 									<div role="tabpanel" class="tab-pane fade" id="tab_agreement_comprador" aria-labelledby="profile-tab">
@@ -245,6 +265,10 @@
 													</div>
 												</div>
 											</div>
+											@else
+												<div class="col-md-12 text-center">
+													<span>No hay resultados.</span>
+												</div>
 											@endif
 										</div>
 									</div>

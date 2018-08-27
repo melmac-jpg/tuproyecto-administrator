@@ -41,6 +41,7 @@ app || (app = {});
             'marketplace/vouchers/:vouchers': 'getMarketplaceVoucher',
             'marketplace/asignaciones(/)': 'getMarketplaceAssignmentsMain',
             'marketplace/asignaciones/:assignment': 'getMarketplaceAssignment',
+            'marketplace/promociones(/)': 'getMarketplacePromotionsMain',
             'usuario/profesion(/)' : 'getProfessionMain',
             'usuario/profesion/create': 'getProfessionCreate',
             'usuario/profesion/:profesion/edit': 'getProfessionEdit',
@@ -1315,6 +1316,14 @@ app || (app = {});
                 }
             });
             this.MarketplaceAssignmentView.render();
+        },
+
+        /**
+        * get marketplace promotion
+        */
+        getMarketplacePromotionsMain: function () {
+            this.marketplacePromotionListView = new app.MarketplacePromotionListView();
+            this.marketplacePromotionListView.render();
         },
 
         /**

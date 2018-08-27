@@ -297,7 +297,12 @@
 
 			getResource: {
 				professions: 1
-			}
+			},
+
+            getTypePromo: {
+                promotion: 1,
+                advertisement: 2
+            }
 		};
 
 	}).call(this);

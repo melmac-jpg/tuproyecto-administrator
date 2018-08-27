@@ -57,39 +57,38 @@ class Producto extends Model
 
 		$query->join('seguridad.usuario as entity', 'producto.seg_codigo_usuario', '=', 'entity.codigo_usuario');
 		$query->join('seguridad.usuario', 'producto.codigo_usuario', '=', 'usuario.codigo_usuario');
-
-      	$query->join('core.categoria_producto_insti', function($join) {
+		$query->join('core.clase_producto', 'producto.codigo_clase_producto', '=', 'clase_producto.codigo_clase_producto');
+      	$query->leftJoin('core.categoria_producto_insti', function($join) {
             $join->on('producto.codigo_categoria_prod_insti', '=', 'categoria_producto_insti.codigo_categoria_prod_insti')
                 ->where('categoria_producto_insti.codigo_institucion', '=', session('institution')->codigo_institucion)
                 ->where('categoria_producto_insti.codigo_estado', '=', Estado::getState('active'));
-        });
+		});
 
-        $query->join('core.clase_producto', 'producto.codigo_clase_producto', '=', 'clase_producto.codigo_clase_producto');
-        $query->join('core.categoria_producto', 'categoria_producto_insti.codigo_categoria_producto', '=', 'categoria_producto.codigo_categoria_producto');
-		$query->join('core.cat_padre_producto', 'categoria_producto_insti.codigo_cat_padre_producto', '=', 'cat_padre_producto.codigo_cat_padre_producto');
+        $query->leftJoin('core.categoria_producto', 'categoria_producto_insti.codigo_categoria_producto', '=', 'categoria_producto.codigo_categoria_producto');
+		$query->leftJoin('core.cat_padre_producto', 'categoria_producto_insti.codigo_cat_padre_producto', '=', 'cat_padre_producto.codigo_cat_padre_producto');
       	$query->join('core.estado', 'producto.codigo_estado', '=', 'estado.codigo_estado');
 
-        if( isset($filters['name_product']) && !empty($filters['name_product']) ) {   
+        if( isset($filters['name_product']) && !empty($filters['name_product']) ) {
             $query->whereRaw("nombre_producto ilike '%".trim($filters['name_product'])."%'");
         }
 
-	    if( isset($filters['seg_codigo_usuario']) && !empty($filters['seg_codigo_usuario']) ) {   
+	    if( isset($filters['seg_codigo_usuario']) && !empty($filters['seg_codigo_usuario']) ) {
             $query->where("producto.seg_codigo_usuario", $filters['seg_codigo_usuario']);
         }
 
-	    if( isset($filters['category']) && !empty($filters['category']) ) {   
+	    if( isset($filters['category']) && !empty($filters['category']) ) {
 			$query->where('cat_padre_producto.codigo_cat_padre_producto', $filters['category']);
 		}
 
-	    if( isset($filters['subcategory']) && !empty($filters['subcategory']) ) {   
+	    if( isset($filters['subcategory']) && !empty($filters['subcategory']) ) {
 			$query->where('categoria_producto_insti.codigo_categoria_prod_insti', $filters['subcategory']);
 		}
 
-	    if( isset($filters['codigo_ciudad']) && !empty($filters['codigo_ciudad']) ) {   
+	    if( isset($filters['codigo_ciudad']) && !empty($filters['codigo_ciudad']) ) {
 			$query->where('entity.codigo_ciudad', $filters['codigo_ciudad']);
 		}
 
-	    if( isset($filters['codigo_estado']) && !empty($filters['codigo_estado']) ) {   
+	    if( isset($filters['codigo_estado']) && !empty($filters['codigo_estado']) ) {
 			$query->where('producto.codigo_estado', $filters['codigo_estado']);
 		}
 
