@@ -30,5 +30,10 @@ return [
 		'unsuscribe' => '<a class="blue" href="/usuario/:user_id">:user</a> ha cancelado la inscripción al evento <strong>:title</strong>',
 		'attended' => 'Se ha confirmado la asistencia de <a class="blue" href="/usuario/:user_id">:user</a> al evento <strong>:title</strong>',
 		'removed' => 'Se ha eliminado la confirmación de <a class="blue" href="/usuario/:user_id">:user</a> al evento <strong>:title</strong>'
+	],
+
+	'promotion' => [
+		'approve' => 'Se ha aprobado <strong>:title</strong> No. <a class="blue" href="/marketplace/promociones/:promotion_id">:promotion_id</a>',
+		'back' => 'Se ha rechazado <strong>:title</strong> No. <a class="blue" href="/marketplace/promociones/:promotion_id">:promotion_id</a>'
 	]
 ];
