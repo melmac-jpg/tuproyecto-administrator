@@ -7,12 +7,30 @@
 				<div class="col-md-12 col-sm-12 col-xs-12">
 					<div class="x_panel">
 						<div class="x_title">
-							<h2>Detalle<small>Evaluación</small></h2>
+							<h2>Detalle <small>Evaluación</small></h2>
 							<ul class="nav navbar-right panel_toolbox">
 								<li>
 									<a href="{{route('marketplace.transacciones.index')}}"><i class="fa fa-chevron-left"></i> Atrás</a>
 								</li>
 							</ul>
+							@if($purchase->acuerdo_producto)
+								<div class="row">
+									<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
+										<h4 class="agreement_name_product">{{ $purchase->nombre_producto }}</h4>
+										<strong class="text-uppercase">Vendedor:</strong> {{ $purchase->nombre_vendedor }}
+										<br>
+										<strong class="text-uppercase">Comprador: </strong> {{ $purchase->nombre_comprador }}
+										<br>
+										<strong class="text-uppercase">Fecha Compra: </strong> {{ $purchase->fecha_compra }}
+										<br>
+										@if(  $purchase->fecha_acuerdo_aceptacion_compra )
+											<strong class="text-uppercase">Fecha aceptación: </strong> {{  $purchase->fecha_acuerdo_aceptacion_compra }}
+											<br>
+										@endif
+										<strong class="text-uppercase">Valor Compra: </strong> $ {{ number_format($purchase->valor_total_compra, 0,'.','.') }}
+									</div>
+								</div>
+							@endif
 							<div class="clearfix"></div>
 						</div>
 						<div class="x_content">
@@ -41,20 +59,6 @@
 												<div class="tab-pane active" id="entregables">
 													<!-- Table deliverable agreement-->
 													<div class="row">
-														<div class="col-lg-8 col-lg-offset-2 col-md-12 col-sm-12 col-xs-12">
-													        <h3 class="agreement_name_product">{{ $purchase->nombre_producto }}</h3>
-															<strong class="text-uppercase">Vendedor:</strong> {{ $purchase->nombre_vendedor }}
-															<br>
-															<strong class="text-uppercase">Comprador: </strong> {{ $purchase->nombre_comprador }}
-															<br>
-															<strong class="text-uppercase">Fecha Compra: </strong> {{ $purchase->fecha_compra }}
-															<br>
-															@if(  $purchase->fecha_acuerdo_aceptacion_compra )
-																<strong class="text-uppercase">Fecha aceptación: </strong> {{  $purchase->fecha_acuerdo_aceptacion_compra }}
-																<br>
-															@endif
-															<strong class="text-uppercase">Valor Compra: </strong> $ {{ number_format($purchase->valor_total_compra, 0,'.','.') }}
-													    </div>
 														<div class="col-lg-8 col-lg-offset-2 col-md-12 col-sm-12 col-xs-12">
 															<div class="table-responsive">
 																<table class="table table-striped jambo_table bulk_action" ><!-- data table table-striped no-margin-->

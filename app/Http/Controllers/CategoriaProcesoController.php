@@ -58,7 +58,7 @@ class CategoriaProcesoController extends Controller
     {
 		if($request->ajax()){
 			$data = $request->all();
-			$category = new CategoriaProceso();
+			$category = new CategoriaProceso;
 			if($category->isValid($data)){
 				DB::beginTransaction();
 				try {
@@ -145,7 +145,7 @@ class CategoriaProcesoController extends Controller
 				$codigo_estado = $request->has('change_state') ? $categoryInstitution->codigo_estado == Estado::getState('active') ? Estado::getState('inactive') : Estado::getState('active') : $categoryInstitution->codigo_estado;
 
 				if ( !$request->has('change_state') ) {
-					if($category->isValid($data)){
+					if($category->isValidUpdate($data)){
 						$category->nombre_categoria_proceso = $request->nombre_categoria_proceso;
 						$category->descripcion_categoria_proceso = $request->descripcion_categoria_proceso;
 						$category->save();

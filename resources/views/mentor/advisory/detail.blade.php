@@ -58,7 +58,7 @@
 										<div class="clearfix"></div>
 										<h3 class="brief"><i><strong>Mi experiencia</strong></i></h3>
 										<p class="text-justify">
-											{{ $advisory->experiencia_usuario }}
+											{{ strip_tags($advisory->experiencia_usuario) }}
 										</p>
 										<div class="clearfix"></div>
 										<h3 class="brief"><i><strong>Nivel de desarrollo</strong></i></h3>
