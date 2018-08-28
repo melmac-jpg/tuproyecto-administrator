@@ -508,3 +508,7 @@ Rutina finalizada con exito! (2) Notificados.
 Buscando no absolutos.
 Notificando: 3156 (-76.84 <= 55) prodentexsas
 Rutina finalizada con exito! (1) Notificados.
+Buscando no absolutos.
+Notificando: 3161 (-58.67 <= 55) 9meses1
+Notificando: 3162 (-77.34 <= 55) wheeli
+Rutina finalizada con exito! (2) Notificados.
