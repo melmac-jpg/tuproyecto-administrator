@@ -30,6 +30,45 @@ class CategoriaProceso extends Model
 
 		$validator = Validator::make($data, $rules);
 		if ($validator->passes()) {
+			$query = self::query();
+			$query->join('core.categoria_proceso_insti', function($join) use($data){
+				$join->on('categoria_proceso.codigo_categoria_proceso', '=', 'categoria_proceso_insti.codigo_categoria_proceso')
+					->where('categoria_proceso_insti.codigo_institucion', '=', session('institution')->codigo_institucion);
+			});
+			$query->whereRaw("nombre_categoria_proceso ilike trim('%".$data['nombre_categoria_proceso']."%')");
+			$exist = $query->first();
+
+			if($exist instanceof CategoriaProceso){
+				$this->errors = "El nombre de la categoría ya se encuentra creado.";
+				return false;
+			}
+			return true;
+		}
+		$this->errors = $validator->errors();
+		return false;
+	}
+
+	public function isValidUpdate($data)
+	{
+		$rules = [
+			'nombre_categoria_proceso'	=> 'required'
+		];
+
+		$validator = Validator::make($data, $rules);
+		if ($validator->passes()) {
+			$query = self::query();
+			$query->join('core.categoria_proceso_insti', function($join) use($data){
+				$join->on('categoria_proceso.codigo_categoria_proceso', '=', 'categoria_proceso_insti.codigo_categoria_proceso')
+					->where('categoria_proceso_insti.codigo_institucion', '=', session('institution')->codigo_institucion);
+			});
+			$query->whereRaw("nombre_categoria_proceso ilike trim('%".$data['nombre_categoria_proceso']."%')");
+			$query->where('categoria_proceso.codigo_categoria_proceso', '<>', $this->codigo_categoria_proceso);
+			$exist = $query->first();
+
+			if($exist instanceof CategoriaProceso){
+				$this->errors = "El nombre de la categoría ya se encuentra creado.";
+				return false;
+			}
 			return true;
 		}
 		$this->errors = $validator->errors();
