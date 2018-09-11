@@ -183,9 +183,9 @@ class UsuarioController extends Controller
 			$data[] = $record;
 		}
 
-		Excel::create("Usuarios", function($excel) use($header, $data)
+		Excel::create("Exportar Usuarios", function($excel) use($header, $data)
 		{
-			$excel->sheet('Usuarios', function($sheet) use($header, $data)
+			$excel->sheet('Exportar Usuarios', function($sheet) use($header, $data)
 			{
 				// Titles
 				$sheet->appendRow($header);
