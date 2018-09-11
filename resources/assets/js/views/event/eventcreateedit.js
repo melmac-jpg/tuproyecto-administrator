@@ -18,7 +18,9 @@ app || (app = {});
             'submit #form-event': 'addEvent',
             'click .confirm-turn': 'onConfirm',
             'click .round-button': 'onAddOrganizer',
-            'apply.daterangepicker #fecha_evento': 'onDate'
+            'click #twitter-tab': 'onRenderViewTabTwitter',
+            'apply.daterangepicker #fecha_evento': 'onDate',
+            'click #facebook-tab': 'onRenderViewTabFacebook'
         },
         parameters: {
             //
@@ -93,10 +95,58 @@ app || (app = {});
                 });
             }
 
-            this.$('#participants-event-grid').html( this.template() );
-            this.$searchEmail = this.$('#correo_electronico');
-            this.$searchIdentification = this.$('#identificacion_usuario');
-            this.renderParticipants();
+            
+            if(this.model.id){
+                this.$('#participants-event-grid').html( this.template() );
+                this.$searchEmail = this.$('#correo_electronico');
+                this.$searchIdentification = this.$('#identificacion_usuario');
+                this.renderParticipants();
+                
+                this.eventSeoView = new app.EventSeoView({
+                    model: this.model
+                });
+                this.eventSeoView.render();
+            }
+        },
+
+        /**
+        * Render view tap facebook
+        */
+        onRenderViewTabFacebook: function () {
+            if ( this.eventSeoFacebookView instanceof Backbone.View ){
+                this.eventSeoFacebookView.stopListening();
+                this.eventSeoFacebookView.undelegateEvents();
+            }
+
+            // Tab facebook
+            this.eventSeoFacebookView = new app.EventSeoFacebookView({
+                model: this.model
+            });
+
+            this.eventSeoFacebookView.render();
+            setTimeout(function(){
+                this.eventSeoFacebookView.setImgUploaderCropFacebook();
+            }.bind(this), 200);
+        },
+
+        /**
+        * Render view tap twitter
+        */
+        onRenderViewTabTwitter: function () {
+            if ( this.eventSeoTwitterView instanceof Backbone.View ){
+                this.eventSeoTwitterView.stopListening();
+                this.eventSeoTwitterView.undelegateEvents();
+            }
+
+            // Tab twitter
+            this.eventSeoTwitterView = new app.EventSeoTwitterView({
+                model: this.model
+            });
+
+            this.eventSeoTwitterView.render();
+            setTimeout(function(){
+                this.eventSeoTwitterView.setImgUploaderCropTwitter();
+            }.bind(this), 200);
         },
 
         /**

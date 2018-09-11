@@ -24,7 +24,7 @@ class Curso extends Model
      *
      * @var array
      */
-	protected $fillable = ['nombre_curso', 'descripcion_curso', 'fecha_apertura_curso', 'fecha_cierre_curso', 'codigo_categoria_curso', 'imagen_curso', 'codigo_orientacion_curso',  'codigo_privacidad_contenido', 'tipo_curso'];
+	protected $fillable = ['nombre_curso', 'descripcion_curso', 'fecha_apertura_curso', 'fecha_cierre_curso', 'codigo_categoria_curso', 'imagen_curso', 'codigo_orientacion_curso',  'codigo_privacidad_contenido', 'tipo_curso', 'titulo_facebook_curso', 'descripcion_facebook_curso', 'imagen_facebook_curso', 'titulo_twitter_curso', 'descripcion_twitter_curso', 'imagen_twitter_curso'];
 
 	/**
 	* Valid create content.
@@ -112,7 +112,7 @@ class Curso extends Model
 	public static function getCourse($course_code)
    	{
 		$query = Curso::query();
-		$query->select('curso.codigo_curso', 'nombre_curso', 'imagen_curso', 'descripcion_curso', 'url_curso', 'url_categoria_curso', 'url_tipo_curso', 'url_externa_curso', 'fecha_apertura_curso', 'fecha_cierre_curso', 'codigo_orientacion_curso', 'curso.tipo_curso', 'tipo_curso.url_tipo_curso', 'codigo_privacidad_contenido', 'curso.codigo_categoria_curso', DB::raw('lower(categoria_curso.nombre_categoria_curso) as nombre_categoria_curso'), 'curso_institucion.codigo_estado', 'curso_institucion.codigo_institucion', 'contador_inscritos', 'curso_gratis');
+		$query->select('curso.codigo_curso', 'nombre_curso', 'imagen_curso', 'descripcion_curso', 'url_curso', 'url_categoria_curso', 'url_tipo_curso', 'url_externa_curso', 'fecha_apertura_curso', 'fecha_cierre_curso', 'codigo_orientacion_curso', 'curso.tipo_curso', 'tipo_curso.url_tipo_curso', 'codigo_privacidad_contenido', 'curso.codigo_categoria_curso', DB::raw('lower(categoria_curso.nombre_categoria_curso) as nombre_categoria_curso'), 'curso_institucion.codigo_estado', 'curso_institucion.codigo_institucion', 'contador_inscritos', 'curso_gratis', 'titulo_facebook_curso', 'descripcion_facebook_curso', 'imagen_facebook_curso', 'titulo_twitter_curso', 'descripcion_twitter_curso', 'imagen_twitter_curso');
     	$query->join('aprende.categoria_curso', 'curso.codigo_categoria_curso', '=', 'categoria_curso.codigo_categoria_curso');
     	$query->join('aprende.tipo_curso', 'curso.tipo_curso', '=', 'tipo_curso.codigo_tipo_curso');
 		$query->join('aprende.curso_institucion', function($join) {
@@ -145,6 +145,39 @@ class Curso extends Model
 		return $query->get()->take(50);
 	}
 
+	public static function buidCourse($course)
+	{
+		$object = new \stdClass();
+		$object->codigo_curso = $course->codigo_curso;
+		$object->nombre_curso = $course->nombre_curso;
+		$object->descripcion_curso = $course->descripcion_curso;
+		$object->imagen_curso = $course->imagen_curso;
+		$object->url_curso = $course->url_curso;
+		$object->url_categoria_curso = $course->url_categoria_curso;
+		$object->url_tipo_curso = $course->url_tipo_curso;
+		$object->url_externa_curso = $course->url_externa_curso;
+		$object->fecha_apertura_curso = $course->fecha_apertura_curso;
+		$object->fecha_cierre_curso = $course->fecha_cierre_curso;
+		$object->codigo_orientacion_curso = $course->codigo_orientacion_curso;
+		$object->tipo_curso = $course->tipo_curso;
+		$object->url_tipo_curso = $course->url_tipo_curso;
+		$object->codigo_privacidad_contenido = $course->codigo_privacidad_contenido;
+		$object->codigo_categoria_curso = $course->codigo_categoria_curso;
+		$object->nombre_categoria_curso = $course->nombre_categoria_curso;
+		$object->codigo_estado = $course->codigo_estado;
+		$object->codigo_institucion = $course->codigo_institucion;
+		$object->contador_inscritos = $course->contador_inscritos;
+		$object->curso_gratis = $course->curso_gratis;
+		$object->titulo_facebook_curso = $course->titulo_facebook_curso;
+		$object->descripcion_facebook_curso = $course->descripcion_facebook_curso;
+		$object->imagen_facebook_curso = $course->imagen_facebook_curso;
+		$object->titulo_twitter_curso = $course->titulo_twitter_curso;
+		$object->descripcion_twitter_curso = $course->descripcion_twitter_curso;
+		$object->imagen_twitter_curso = $course->imagen_twitter_curso;
+		$object->tags = $course->tags()->get()->implode('texto_tag', ',');
+		return $object;
+	}
+
 	/**
 	 * Get the institutions course for the blog post.
 	 */
@@ -160,4 +193,12 @@ class Curso extends Model
 	{
 		return $this->hasMany('App\Models\Aprende\TemaCurso', 'codigo_curso', 'codigo_curso');
 	}
+
+	/**
+	 * Get the tags course.
+	 */
+	public function tags()
+    {
+        return $this->belongsToMany('App\Models\Core\Tag', 'core.tag_curso', 'codigo_curso', 'codigo_tag');
+    }
 }

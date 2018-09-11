@@ -9,7 +9,7 @@ use App\Http\Controllers\Controller;
 
 use TuProyecto;
 use DB, Lang, Log, Auth, App;
-use App\Models\Core\Contenido, App\Models\Core\TipoContenido, App\Models\Seguridad\Usuario, App\Models\Core\Estado, App\Models\Core\ContenidoInstitucion, App\Models\Core\PrivacidadContenido;
+use App\Models\Core\Contenido, App\Models\Core\TipoContenido, App\Models\Seguridad\Usuario, App\Models\Core\Estado, App\Models\Core\ContenidoInstitucion, App\Models\Core\PrivacidadContenido, App\Models\Core\Tag;
 
 class ContenidoController extends Controller
 {
@@ -126,6 +126,8 @@ class ContenidoController extends Controller
 			abort(404);
 		}
 
+		$content = Contenido::buidContent( $content );
+
 		if($request->ajax()){
 			return response()->json($content);
 		}
@@ -150,6 +152,8 @@ class ContenidoController extends Controller
 		if(!$content instanceof Contenido){
 			abort(404);
 		}
+
+		$content = Contenido::buidContent( $content );
 
 		$contentTypes = TipoContenido::getTypes();
         $public = PrivacidadContenido::getPrivacy('public');
@@ -207,13 +211,41 @@ class ContenidoController extends Controller
 					$content->save();
 				}
 
-				ContenidoInstitucion::where('codigo_institucion', $institutionContent->codigo_institucion)
+				if(!$request->has('seo')){
+					ContenidoInstitucion::where('codigo_institucion', $institutionContent->codigo_institucion)
 					->where('codigo_contenido', $institutionContent->codigo_contenido)
 					->update([
 						'landing_contenido' => $request->landing_contenido,
 						'codigo_tipo_cont_institucion' => $request->codigo_tipo_cont_institucion,
 						'codigo_estado' => $codigo_estado
 					]);
+				}
+
+				if($request->has('seo')){
+					// Tags user
+					$inputTags = [];
+					if($request->update_tags){
+						$inputTags = explode(',', $request->tags_contenido);
+						$tags = $content->tags()->get();
+						foreach ($tags as $tag) {
+							if(!in_array($tag->texto_tag, $inputTags)) {
+								$content->tags()->detach($tag);
+							}
+						}
+					}
+
+					if($request->has('tags_contenido') && is_array($inputTags) && count($inputTags) > 0) {
+						foreach($inputTags as $item) {
+							if(!$tags->contains('texto_tag', $item)){
+								$tag = Tag::firstOrCreate(['texto_tag' => $item]);
+								if(!$tag instanceof Tag) {
+									throw new \Exception('tag not found');
+								}
+								$content->tags()->attach($tag);
+							}
+						}
+					}
+				}
 
                 // Commit Transaction
                 DB::commit();

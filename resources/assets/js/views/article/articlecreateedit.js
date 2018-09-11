@@ -12,7 +12,9 @@ app || (app = {});
     app.ArticleCreateEditView = Backbone.View.extend({
         el: '#articles-content',
         events: {
-            'submit #form-article': 'addArticle'
+            'submit #form-article': 'addArticle',
+            'click #twitter-tab': 'onRenderViewTabTwitter',
+            'click #facebook-tab': 'onRenderViewTabFacebook'
         },
         parameters: {
             codigo_contenido: null
@@ -63,8 +65,8 @@ app || (app = {});
         render: function() {
 
             // Initialize attributes
-            this.$wrapperImgToCrop = this.$('#wrap-article-uploader-tocrop');
             this.$formCreate = this.$('#form-article');
+            this.$wrapperImgToCrop = this.$('#wrap-article-uploader-tocrop');
 
             if(this.model.id){
                 this.referenceViews();
@@ -113,6 +115,53 @@ app || (app = {});
                     }
                 });
             }
+
+            if(this.model.id){
+                this.articleSeoView = new app.ArticleSeoView({
+                    model: this.model
+                });
+                this.articleSeoView.render();
+            }
+        },
+
+        /**
+        * Render view tap facebook
+        */
+        onRenderViewTabFacebook: function (e) {
+            e.preventDefault();
+
+            if( this.$articleSeoFacebookView instanceof Backbone.View ){
+                this.$articleSeoFacebookView.stopListening();
+                this.$articleSeoFacebookView.undelegateEvents();
+                this.$articleSeoTwitterView.unbind();
+            }
+
+            // Tab facebook
+            this.$articleSeoFacebookView = new app.ArticleSeoFacebookView({
+                model: this.model
+            });
+
+            this.$articleSeoFacebookView.render();
+        },
+
+        /**
+        * Render view tap twitter
+        */
+        onRenderViewTabTwitter: function (e) {
+            e.preventDefault();
+
+            if( this.$articleSeoTwitterView instanceof Backbone.View ){
+                this.$articleSeoTwitterView.stopListening();
+                this.$articleSeoTwitterView.undelegateEvents();
+                this.$articleSeoFacebookView.unbind();
+            }
+
+            // Tab twitter
+            this.$articleSeoTwitterView = new app.ArticleSeoTwitterView({
+                model: this.model
+            });
+
+            this.$articleSeoTwitterView.render();
         },
 
         /**

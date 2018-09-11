@@ -9,7 +9,7 @@ use DB, Auth, Log;
 use App\Http\Requests;
 use App\Http\Controllers\Controller;
 
-use App\Models\Aprende\Curso, App\Models\Aprende\TipoCurso, App\Models\Aprende\CategoriaCurso, App\Models\Aprende\CursoInstitucion, App\Models\Aprende\OrientacionCurso, App\Models\Core\Estado, App\Models\Core\PrivacidadContenido;
+use App\Models\Aprende\Curso, App\Models\Aprende\TipoCurso, App\Models\Aprende\CategoriaCurso, App\Models\Aprende\CursoInstitucion, App\Models\Aprende\OrientacionCurso, App\Models\Core\Estado, App\Models\Core\PrivacidadContenido, App\Models\Core\Tag;
 
 class CursoController extends Controller
 {
@@ -129,6 +129,8 @@ class CursoController extends Controller
 			abort(404);
 		}
 
+		$course = Curso::buidCourse( $course );
+
 		if($request->ajax()){
 			return response()->json($course);
 		}
@@ -152,6 +154,8 @@ class CursoController extends Controller
 		if(!$course instanceof Curso){
 			abort(404);
 		}
+
+		$course = Curso::buidCourse( $course );
 
 		$coursesType = TipoCurso::getCourseType();
 		$courseCategories = CategoriaCurso::getCourseCategory();
@@ -184,35 +188,60 @@ class CursoController extends Controller
 				return response()->json(['success' => false, 'errors' => 'El curso no se encuentra en el sistema ']);
 			}
 
-			if ($course->isValid($data)) {
-				DB::beginTransaction();
-	            try {
-					$course->fill($data);
-					$course->fecha_registro_curso = date('Y-m-d');
-					$course->codigo_usuario = Auth::user()->codigo_usuario;
-					$course->url_externa_curso = $request->url_externa_curso ? $request->url_externa_curso : '';
-					$course->curso_gratis = $request->curso_gratis ? TRUE : FALSE;
-					$course->save();
+			DB::beginTransaction();
+            try {
+				$course->fill($data);
+				$course->fecha_registro_curso = date('Y-m-d');
+				$course->codigo_usuario = Auth::user()->codigo_usuario;
+				$course->url_externa_curso = $request->url_externa_curso ? $request->url_externa_curso : '';
+				$course->curso_gratis = $request->curso_gratis ? TRUE : FALSE;
+				$course->save();
 
-					$codigo_estado = $request->has('change_state') ? ($institutionCourse->codigo_estado == Estado::getState('active') ? Estado::getState('inactive') : Estado::getState('active')) : $institutionCourse->codigo_estado;
+				$codigo_estado = $request->has('change_state') ? ($institutionCourse->codigo_estado == Estado::getState('active') ? Estado::getState('inactive') : Estado::getState('active')) : $institutionCourse->codigo_estado;
 
+				if(!$request->has('seo')){
 					CursoInstitucion::where('codigo_institucion', $institutionCourse->codigo_institucion)
 						->where('codigo_curso', $institutionCourse->codigo_curso)
 						->update([
 							'codigo_estado' => $codigo_estado
 						]);
+				}
 
-                    // Commit Transaction
-                    DB::commit();
-                    return response()->json(['success' => true, 'message' => 'El curso ha sido editado correctamente!!', 'codigo_curso' => $course->codigo_curso, 'codigo_estado' => $codigo_estado]);
+				if($request->has('seo')){
+					// Tags user
+					$inputTags = [];
+					if($request->update_tags){
+						$inputTags = explode(',', $request->tags_curso);
+						$tags = $course->tags()->get();
+						foreach ($tags as $tag) {
+							if(!in_array($tag->texto_tag, $inputTags)) {
+								$course->tags()->detach($tag);
+							}
+						}
+					}
 
-				}catch(\Exception $e){
-	                DB::rollback();
-	                Log::error(sprintf('%s:%s', 'CursoController:update', $e->getMessage()));
-	                return response()->json(['success' => false, 'errors' => trans('app.exception')]);
-	            }
-			}
-			return response()->json(['success' => false, 'errors' => $course->errors]);
+					if($request->has('tags_curso') && is_array($inputTags) && count($inputTags) > 0) {
+						foreach($inputTags as $item) {
+							if(!$tags->contains('texto_tag', $item)){
+								$tag = Tag::firstOrCreate(['texto_tag' => $item]);
+								if(!$tag instanceof Tag) {
+									throw new \Exception('tag not found');
+								}
+								$course->tags()->attach($tag);
+							}
+						}
+					}
+				}
+
+                // Commit Transaction
+                DB::commit();
+                return response()->json(['success' => true, 'message' => 'El curso ha sido editado correctamente!!', 'codigo_curso' => $course->codigo_curso, 'codigo_estado' => $codigo_estado]);
+
+			}catch(\Exception $e){
+                DB::rollback();
+                Log::error(sprintf('%s:%s', 'CursoController:update', $e->getMessage()));
+                return response()->json(['success' => false, 'errors' => trans('app.exception')]);
+            }
 		}
 		abort(404);
     }

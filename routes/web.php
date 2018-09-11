@@ -231,6 +231,7 @@ Route::group(['middleware' => 'auth'], function()
    		Route::resource('monitoreo', 'Reportes\MonitoreoController', ['only' => ['index', 'store']]);
    		Route::resource('seguimiento', 'Reportes\SeguimientoConvocatoriaController', ['only' => ['index', 'store']]);
    		Route::resource('votos', 'Reportes\VotoController', ['only' => ['index', 'store']]);
+   		Route::resource('usuarios', 'Reportes\ReporteUsuarioController', ['only' => ['index', 'store']]);
    	});
 
 	/*
@@ -296,4 +297,9 @@ Route::group(['middleware' => 'auth'], function()
 	| Log actividad
 	*/
 	Route::resource('actividad', 'LogActividadController', ['only' => 'index']);
+
+	/*
+	| Prefix Tag
+	*/
+	Route::resource('tag', 'TagController', ['only' => ['index']]);
 });

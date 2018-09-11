@@ -20,6 +20,7 @@ class Kernel extends ConsoleKernel
         Commands\PercentageAccompaniments::class,
 
         // Reports
+        Commands\Reports\Users::class,
         Commands\Reports\RegisteredProgram::class,
         Commands\Reports\MonitoringProgram::class,
 
