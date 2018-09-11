@@ -1,6 +1,6 @@
 /**
 * Class ArticleModel of Backbone Model
-* @author TuProyecto || Desarrollador : @danielo
+* @author TuProyecto || Desarrollador : @dortegon
 * @link http://TuProyecto.com
 */
 
@@ -24,7 +24,14 @@ app || (app = {});
             'imagen_contenido': '',
             'fuente_contenido': '',
             'landing_contenido': '',
-            'privacidad_contenido': ''
+            'privacidad_contenido': '',
+            'titulo_facebook_contenido': '',
+            'descripcion_facebook_contenido': '',
+            'imagen_facebook_contenido': '',
+            'titulo_twitter_contenido': '',
+            'descripcion_twitter_contenido': '',
+            'imagen_twitter_contenido': '',
+            'tags': ''
         },
 
         /**

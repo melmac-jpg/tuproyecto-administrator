@@ -40,7 +40,15 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 	 *
 	 * @var array
 	 */
-	public static $gender = [1 => 'Hombre', 2  => 'Mujer'];
+	public static $gender = [1 => 'Hombre', 2  => 'Mujer', 3 => 'Prefiero no decirlo'];
+
+	public static function getGender($gender)
+	{
+		if(in_array($gender, array_keys(Usuario::$gender))) {
+			return Usuario::$gender[$gender];
+		}
+		return '';
+	}
 
 	public static function typeUser($type)
 	{
