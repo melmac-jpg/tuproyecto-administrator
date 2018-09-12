@@ -6,9 +6,5 @@
 			{{-- event dinamic content  --}}
 			@yield('event.content')
 		</section>
-
-		<script type="text/template" id="confirm-event-tpl">
-			<p>¿Estas seguro que deseas realizar esta acción en este evento?</p>
-		</script>
 	</section>
 @stop

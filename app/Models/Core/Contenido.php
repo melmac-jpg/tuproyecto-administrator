@@ -28,7 +28,7 @@ class Contenido extends Model
      *
      * @var array
      */
-	protected $fillable = ['codigo_institucion', 'codigo_usuario', 'nombre_contenido', 'resumen_contenido', 'texto_contenido', 'imagen_contenido', 'url_contenido', 'fuente_contenido', 'privacidad_contenido', 'landing_contenido'];
+	protected $fillable = ['codigo_institucion', 'codigo_usuario', 'nombre_contenido', 'resumen_contenido', 'texto_contenido', 'imagen_contenido', 'url_contenido', 'fuente_contenido', 'privacidad_contenido', 'landing_contenido', 'titulo_facebook_contenido', 'descripcion_facebook_contenido', 'imagen_facebook_contenido', 'titulo_twitter_contenido', 'descripcion_twitter_contenido', 'imagen_twitter_contenido'];
 
 	/**
 	* Valid create content.
@@ -122,7 +122,7 @@ class Contenido extends Model
 	public static function getArticle($codigo_contenido)
 	{
 		$query = Contenido::query();
-		$query->select('contenido.codigo_contenido', 'nombre_contenido', 'resumen_contenido', 'texto_contenido', 'url_contenido', 'fuente_contenido', 'contenido.landing_contenido', 'privacidad_contenido', 'contenido_institucion.codigo_tipo_cont_institucion', 'nombre_tipo_contenido', 'imagen_contenido');
+		$query->select('contenido.codigo_contenido', 'nombre_contenido', 'resumen_contenido', 'texto_contenido', 'url_contenido', 'fuente_contenido', 'contenido.landing_contenido', 'privacidad_contenido', 'contenido_institucion.codigo_tipo_cont_institucion', 'nombre_tipo_contenido', 'imagen_contenido', 'titulo_facebook_contenido', 'descripcion_facebook_contenido', 'imagen_facebook_contenido', 'titulo_twitter_contenido', 'descripcion_twitter_contenido', 'imagen_twitter_contenido');
 
 		$query->join('core.contenido_institucion', function($join){
 			$join->on('contenido.codigo_contenido', '=', 'contenido_institucion.codigo_contenido')
@@ -161,6 +161,30 @@ class Contenido extends Model
 		return $query->get()->take(50);
     }
 
+	public static function buidContent($content)
+	{
+		$object = new \stdClass();
+		$object->codigo_contenido = $content->codigo_contenido;
+		$object->nombre_contenido = $content->nombre_contenido;
+		$object->resumen_contenido = $content->resumen_contenido;
+		$object->texto_contenido = $content->texto_contenido;
+		$object->url_contenido = $content->url_contenido;
+		$object->fuente_contenido = $content->fuente_contenido;
+		$object->landing_contenido = $content->landing_contenido;
+		$object->privacidad_contenido = $content->privacidad_contenido;
+		$object->codigo_tipo_cont_institucion = $content->codigo_tipo_cont_institucion;
+		$object->nombre_tipo_contenido = $content->nombre_tipo_contenido;
+		$object->imagen_contenido = $content->imagen_contenido;
+		$object->titulo_facebook_contenido = $content->titulo_facebook_contenido;
+		$object->descripcion_facebook_contenido = $content->descripcion_facebook_contenido;
+		$object->imagen_facebook_contenido = $content->imagen_facebook_contenido;
+		$object->titulo_twitter_contenido = $content->titulo_twitter_contenido;
+		$object->descripcion_twitter_contenido = $content->descripcion_twitter_contenido;
+		$object->imagen_twitter_contenido = $content->imagen_twitter_contenido;
+		$object->tags = $content->tags()->get()->implode('texto_tag', ',');
+		return $object;
+	}
+
 	/**
 	 * Get the institutions content for the blog post.
 	 */
@@ -169,5 +193,8 @@ class Contenido extends Model
 		return $this->hasMany('App\Models\Core\ContenidoInstitucion', 'codigo_contenido', 'codigo_contenido');
 	}
 
-
+	public function tags()
+    {
+        return $this->belongsToMany('App\Models\Core\Tag', 'core.tag_contenido', 'codigo_contenido', 'codigo_tag');
+    }
 }

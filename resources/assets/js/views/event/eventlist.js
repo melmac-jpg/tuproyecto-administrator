@@ -14,8 +14,9 @@ app || (app = {});
         el: '#events-content',
         template: _.template( ($('#event-list-tpl').html() || '') ),
         templateConfirm: _.template( ($('#confirm-event-tpl').html() || '') ),
+        templateButtonsAction: _.template( ($('#buttons-action-tpl').html() || '') ),
         events: {
-            'submit #form-event-filter': 'search',
+            'click .btn-search': 'search',
             'click .btn-clear': 'clear',
             'click .success': 'onModalConfirm',
             'click .danger': 'onModalConfirm'
@@ -87,9 +88,11 @@ app || (app = {});
                         targets: 2,
                         width: '10%',
                         orderable: false,
+                        className: 'text-center',
                         render: function ( data, type, full, row ) {
-                            return '<a href="'+ window.Misc.urlFull(Route.route('evento.edit', {evento: full.codigo_evento}) ) +'" title="Editar evento" class="btn btn-default btn-xs primary"><i class="glyphicon glyphicon-pencil blue"></i></a>'+
-                                '<a title="Inactivar evento" data-id="'+ full.codigo_evento +'" class="btn btn-default btn-xs success"><i class="glyphicon glyphicon-ok green"></i></a>';
+                            return _this.templateButtonsAction( {full: full} );
+                            // return '<a href="'+ window.Misc.urlFull(Route.route('evento.edit', {evento: full.codigo_evento}) ) +'" title="Editar evento" class="btn btn-default btn-xs primary"><i class="glyphicon glyphicon-pencil blue"></i></a>'+
+                            //     '<a title="Inactivar evento" data-id="'+ full.codigo_evento +'" class="btn btn-default btn-xs success"><i class="glyphicon glyphicon-ok green"></i></a>';
                         }
                     }
                 ],
@@ -132,6 +135,8 @@ app || (app = {});
             this.listenToOnce( this.eventModel, 'request', this.loadSpinner );
 
             var _this = this,
+                action = $(e.currentTarget).attr('data-action'),
+                event_name = $(e.currentTarget).attr('data-name'),
                 data = {
                     'codigo_evento': $(e.currentTarget).data('id'),
                     'change_state': true
@@ -144,7 +149,10 @@ app || (app = {});
 
             this.acceptConfirm = new app.ConfirmWindow({
                 parameters: {
-                    template: this.templateConfirm,
+                    template: this.templateConfirm({
+                        action : action,
+                        event_name: event_name
+                    }),
                     titleConfirm: "Confirmación",
                     onConfirm: function () {
                         _this.eventModel.save(data, {wait: true, patch: true,

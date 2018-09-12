@@ -15,6 +15,8 @@ app || (app = {});
         events: {
             'submit #form-course': 'addCourse',
             'change #codigo_orientacion_curso': 'onFields',
+            'click #twitter-tab': 'onRenderViewTabTwitter',
+            'click #facebook-tab': 'onRenderViewTabFacebook',
             'apply.daterangepicker #fecha_apertura_curso': 'onDate'
         },
         parameters: {
@@ -132,6 +134,53 @@ app || (app = {});
                     }
                 });
             }
+
+            if(this.model.id){
+                this.courseSeoView = new app.CourseSeoView({
+                    model: this.model
+                });
+                this.courseSeoView.render();
+            }
+        },
+
+        /**
+        * Render view tap facebook
+        */
+        onRenderViewTabFacebook: function () {
+            if ( this.courseSeoFacebookView instanceof Backbone.View ){
+                this.courseSeoFacebookView.stopListening();
+                this.courseSeoFacebookView.undelegateEvents();
+            }
+
+            // Tab facebook
+            this.courseSeoFacebookView = new app.CourseSeoFacebookView({
+                model: this.model
+            });
+
+            this.courseSeoFacebookView.render();
+            setTimeout(function(){
+                this.courseSeoFacebookView.setImgUploaderCropFacebook();
+            }.bind(this), 200);
+        },
+
+        /**
+        * Render view tap twitter
+        */
+        onRenderViewTabTwitter: function () {
+            if ( this.courseSeoTwitterView instanceof Backbone.View ){
+                this.courseSeoTwitterView.stopListening();
+                this.courseSeoTwitterView.undelegateEvents();
+            }
+
+            // Tab twitter
+            this.courseSeoTwitterView = new app.CourseSeoTwitterView({
+                model: this.model
+            });
+
+            this.courseSeoTwitterView.render();
+            setTimeout(function(){
+                this.courseSeoTwitterView.setImgUploaderCropTwitter();
+            }.bind(this), 200);
         },
 
         // Event change field

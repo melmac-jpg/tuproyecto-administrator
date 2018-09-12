@@ -12,6 +12,7 @@ Homestead.json
 *.log
 .DS_Store
 package-lock.json
+.vscode
 
 # Public
 /public/temp

@@ -9,7 +9,7 @@ use App\Http\Controllers\Controller;
 
 use Datatables, Log, DB, Auth;
 
-use App\Models\Core\Evento, App\Models\Core\EventoInstitucion, App\Models\Core\Estado, App\Models\Core\PrivacidadContenido, App\Models\Core\Calendario, App\Models\Core\TipoEvento, App\Models\Core\ClaseTipoEvento;
+use App\Models\Core\Evento, App\Models\Core\EventoInstitucion, App\Models\Core\Estado, App\Models\Core\PrivacidadContenido, App\Models\Core\Calendario, App\Models\Core\TipoEvento, App\Models\Core\ClaseTipoEvento, App\Models\Core\Tag;
 
 class EventoController extends Controller
 {
@@ -129,6 +129,8 @@ class EventoController extends Controller
 			abort(404);
 		}
 
+		$event = Evento::buidEvent( $event );
+
 		$calendars = Calendario::getCalendars();
 		$eventType = TipoEvento::getEventType(ClaseTipoEvento::getClass('platform'));
 		$privacyContent = PrivacidadContenido::getContentPrivacy();
@@ -167,20 +169,50 @@ class EventoController extends Controller
                     $event->fill($data);
                     $event->save();
 
-                    EventoInstitucion::where('codigo_institucion', $eventInstitucion->codigo_institucion)
-    					->where('codigo_evento', $eventInstitucion->codigo_evento)
-    					->update([
-    						'codigo_tipo_evento_calendario' => $request->codigo_tipo_evento_calendario
-    					]);
+					if(!$request->has('seo')){
+	                    EventoInstitucion::where('codigo_institucion', $eventInstitucion->codigo_institucion)
+	    					->where('codigo_evento', $eventInstitucion->codigo_evento)
+	    					->update([
+	    						'codigo_tipo_evento_calendario' => $request->codigo_tipo_evento_calendario
+	    					]);
+					}
                 }
 
 				$codigo_estado = $request->has('change_state') ? ($eventInstitucion->codigo_estado == Estado::getState('active') ? Estado::getState('inactive') : Estado::getState('active')) : $eventInstitucion->codigo_estado;
 
-				EventoInstitucion::where('codigo_institucion', $eventInstitucion->codigo_institucion)
-					->where('codigo_evento', $eventInstitucion->codigo_evento)
-					->update([
-						'codigo_estado' => $codigo_estado
-					]);
+				if(!$request->has('seo')){
+					EventoInstitucion::where('codigo_institucion', $eventInstitucion->codigo_institucion)
+						->where('codigo_evento', $eventInstitucion->codigo_evento)
+						->update([
+							'codigo_estado' => $codigo_estado
+						]);
+				}
+
+				if($request->has('seo')){
+					// Tags user
+					$inputTags = [];
+					if($request->update_tags){
+						$inputTags = explode(',', $request->tags_evento);
+						$tags = $event->tags()->get();
+						foreach ($tags as $tag) {
+							if(!in_array($tag->texto_tag, $inputTags)) {
+								$event->tags()->detach($tag);
+							}
+						}
+					}
+
+					if($request->has('tags_evento') && is_array($inputTags) && count($inputTags) > 0) {
+						foreach($inputTags as $item) {
+							if(!$tags->contains('texto_tag', $item)){
+								$tag = Tag::firstOrCreate(['texto_tag' => $item]);
+								if(!$tag instanceof Tag) {
+									throw new \Exception('tag not found');
+								}
+								$event->tags()->attach($tag);
+							}
+						}
+					}
+				}
 
 				// Commit Transaction
 				DB::commit();
