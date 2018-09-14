@@ -147,20 +147,29 @@ app || (app = {});
         * Render view tap facebook
         */
         onRenderViewTabFacebook: function () {
+            var validation = false;
+
             if ( this.courseSeoFacebookView instanceof Backbone.View ){
                 this.courseSeoFacebookView.stopListening();
                 this.courseSeoFacebookView.undelegateEvents();
+                validation = true;
             }
 
             // Tab facebook
             this.courseSeoFacebookView = new app.CourseSeoFacebookView({
-                model: this.model
+                model: this.model,
+                parameters: {
+                    validation: validation
+                }
             });
 
-            this.courseSeoFacebookView.render();
-            setTimeout(function(){
-                this.courseSeoFacebookView.setImgUploaderCropFacebook();
-            }.bind(this), 200);
+            // setTimeout(function(){
+            //     this.courseSeoFacebookView.setImgUploaderCropFacebook();
+            // }.bind(this), 200);
+
+            // if ( !validation ){
+                // this.courseSeoFacebookView.render();
+            // }
         },
 
         /**

@@ -56014,7 +56014,7 @@ var FormatOptions = [
 		*/
 		submitCropImage: function(e) {
 			e.preventDefault();
-console.log('entra');
+
 			var _this = this;
 
 			var data = formToJson( this.settings.formCrop );

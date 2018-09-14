@@ -12810,20 +12810,29 @@ app || (app = {});
         * Render view tap facebook
         */
         onRenderViewTabFacebook: function () {
+            var validation = false;
+
             if ( this.courseSeoFacebookView instanceof Backbone.View ){
                 this.courseSeoFacebookView.stopListening();
                 this.courseSeoFacebookView.undelegateEvents();
+                validation = true;
             }
 
             // Tab facebook
             this.courseSeoFacebookView = new app.CourseSeoFacebookView({
-                model: this.model
+                model: this.model,
+                parameters: {
+                    validation: validation
+                }
             });
 
-            this.courseSeoFacebookView.render();
-            setTimeout(function(){
-                this.courseSeoFacebookView.setImgUploaderCropFacebook();
-            }.bind(this), 200);
+            // setTimeout(function(){
+            //     this.courseSeoFacebookView.setImgUploaderCropFacebook();
+            // }.bind(this), 200);
+
+            // if ( !validation ){
+                // this.courseSeoFacebookView.render();
+            // }
         },
 
         /**
@@ -13600,7 +13609,7 @@ app || (app = {});
             'submit #form-course-seo-facebook': 'addCourseSeoFacebook'
         },
         parameters: {
-            //
+            validation: false
         },
 
         /**
@@ -13634,6 +13643,13 @@ app || (app = {});
                 return _this;
             });
 
+            if(!this.parameters.validation){
+                this.$wrapperImgToCropFacebook = this.$('#wrap-facebook-uploader-tocrop');
+                setTimeout(function(){
+                    this.setImgUploaderCropFacebook();
+                }.bind(this), 200);
+            }
+
             // Events listener custom
             this.on( 'beforeRender', this.beforeRender );
             this.on( 'afterRender', this.afterRender );
@@ -13643,8 +13659,9 @@ app || (app = {});
         * Render View Element
         */
         render: function() {
+
             // Initialize attributes
-            this.$wrapperImgToCropFacebook = this.$('#wrap-facebook-uploader-tocrop');
+            // this.$wrapperImgToCropFacebook = this.$('#wrap-facebook-uploader-tocrop');
         },
 
         /**
@@ -13658,7 +13675,9 @@ app || (app = {});
         * Fires before of run render function
         */
         afterRender: function () {
-            //
+            // setTimeout(function(){
+            //     this.setImgUploaderCropFacebook();
+            // }.bind(this), 200);
         },
 
         /*
