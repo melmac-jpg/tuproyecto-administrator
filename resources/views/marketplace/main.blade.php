@@ -161,23 +161,23 @@
 											</select>
 										</div>
 								        <div class="col-lg-2 col-md-4 col-sm-4 col-xs-12 form-group">
-								            <label>Estado Acuerdo</label>
-								            <select name="state" id="state" class="form-control">
-							                    <option value="">Selecciona una opción</option>
-									            @foreach( App\Models\Core\Estado::getStatelist('state_agreement') as $value)
-													<option value="{{ $value->codigo_estado }}">{{ $value->nombre_estado}}</option>
-												@endforeach
-											</select>
-								        </div>
-								        <div class="col-lg-2 col-md-4 col-sm-4 col-xs-12 form-group">
-								            <label>Estado Compra</label>
+											<label>Estado Compra</label>
 								            <select name="state_purchase" id="state_purchase" class="form-control">
-							                    <option value="">Selecciona una opción</option>
+												<option value="">Selecciona una opción</option>
 									            @foreach( App\Models\Core\Estado::getStatelist('state_purchase') as $value)
-													<option value="{{ $value->codigo_estado }}">{{ $value->nombre_estado}}</option>
+												<option value="{{ $value->codigo_estado }}">{{ $value->nombre_estado}}</option>
 												@endforeach
 											</select>
 								        </div>
+										<div class="col-lg-2 col-md-4 col-sm-4 col-xs-12 form-group">
+											<label>Estado Acuerdo</label>
+											<select name="state" id="state" class="form-control">
+												<option value="">Selecciona una opción</option>
+												@foreach( App\Models\Core\Estado::getStatelist('state_agreement') as $value)
+													<option value="{{ $value->codigo_estado }}">{{ $value->nombre_estado}}</option>
+												@endforeach
+											</select>
+										</div>
 										<div class="col-md-6 col-sm-4 col-xs-12">
 											<div class="x_panel">
 												<div class="row">

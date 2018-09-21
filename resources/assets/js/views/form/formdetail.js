@@ -85,6 +85,7 @@ app || (app = {});
                 columns: [
                     { data: 'nombre_usuario', name: 'nombre_usuario' },
                     { data: 'fecha_usuario_encuesta',  name: 'fecha_usuario_encuesta' },
+                    { data: 'fecha_fin_usuario_encuesta',  name: 'fecha_fin_usuario_encuesta' },
                     { data: 'nombre_modulo',  name: 'nombre_modulo' },
                     { data: 'nombre_estado',  name: 'nombre_estado' },
                 ],
@@ -93,7 +94,11 @@ app || (app = {});
                 ],
                 columnDefs: [
                     {
-                        targets: 4,
+                        targets: [1, 2],
+                        className: 'nowrap'
+                    },
+                    {
+                        targets: 5,
                         width: '10%',
                         orderable: false,
                         className: 'text-center',

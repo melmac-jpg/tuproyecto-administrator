@@ -39,7 +39,10 @@ class Estado extends Model
             case 'linked': return 24;
             case 'rejected': return 25;
             case 'returned': return 26;
+            case 'replaced': return 27;
+            case 'incomplete': return 28;
             case 'finalized': return 29;
+            case 'to_finalize': return 30;
 			default: return 'Not state identified';
 		endswitch;
     }
@@ -51,11 +54,11 @@ class Estado extends Model
 
         switch ($filter) {
             case 'state_purchase':
-                 $query->whereIn('codigo_estado', [self::getState('cancelled'),self::getState('confirm'), self::getState('confirmed'), self::getState('removed'), self::getState('pending'), self::getState('finalized')]);
+                 $query->whereIn('codigo_estado', [self::getState('cancelled'),self::getState('confirm'), self::getState('confirmed'), self::getState('removed'), self::getState('pending'), self::getState('finalized'), self::getState('offer'), self::getState('rejected')]);
             break;
 
             case 'state_agreement':
-                 $query->whereIn('codigo_estado', [self::getState('confirm'), self::getState('confirmed'), self::getState('active'), self::getState('finalized')]);
+                 $query->whereIn('codigo_estado', [self::getState('confirm'), self::getState('confirmed'), self::getState('active'), self::getState('finalized'), self::getState('progress'), self::getState('to_finalize')]);
             break;
 
             case 'state_product':

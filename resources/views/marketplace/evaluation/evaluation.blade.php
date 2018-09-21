@@ -291,7 +291,7 @@
 	{{-- section comment refused deliberables --}}
 	<script type="text/template" id="comment-refused-deliverables-tpl">
 		<label>Describa el por qué se hace la devolución de los entregables. <span class="required">*</span></label>
-		<textarea id="comment_refused_deliverables" required="required" class="form-control" name="comment_refused_deliverables" data-parsley-trigger="keyup" data-parsley-maxlength="100" ></textarea>
+		<textarea id="comment_refused_deliverables" required="required" class="form-control" name="comment_refused_deliverables" data-parsley-trigger="keyup"></textarea>
 	</script>
 
 	{{-- section comment approve deliberables --}}

@@ -146,41 +146,40 @@ app || (app = {});
         /**
         * Render view tap facebook
         */
-        onRenderViewTabFacebook: function () {
-            if ( this.courseSeoFacebookView instanceof Backbone.View ){
-                this.courseSeoFacebookView.stopListening();
-                this.courseSeoFacebookView.undelegateEvents();
+        onRenderViewTabFacebook: function () {     
+            // Tab facebook
+            if ( this.socialSeoView instanceof Backbone.View ){
+                this.socialSeoView.stopListening();
+                this.socialSeoView.undelegateEvents();
             }
 
             // Tab facebook
-            this.courseSeoFacebookView = new app.CourseSeoFacebookView({
-                model: this.model
+            this.socialSeoView = new app.SocialSeoView({
+                el: '#tab_facebook',
+                model: this.model,
+                parameters: {
+                    fieldimage: 'imagen_facebook_curso'
+                }
             });
-
-            this.courseSeoFacebookView.render();
-            setTimeout(function(){
-                this.courseSeoFacebookView.setImgUploaderCropFacebook();
-            }.bind(this), 200);
         },
 
         /**
         * Render view tap twitter
         */
         onRenderViewTabTwitter: function () {
-            if ( this.courseSeoTwitterView instanceof Backbone.View ){
-                this.courseSeoTwitterView.stopListening();
-                this.courseSeoTwitterView.undelegateEvents();
+            if ( this.socialSeoView instanceof Backbone.View ){
+                this.socialSeoView.stopListening();
+                this.socialSeoView.undelegateEvents();
             }
 
             // Tab twitter
-            this.courseSeoTwitterView = new app.CourseSeoTwitterView({
-                model: this.model
+            this.socialSeoView = new app.SocialSeoView({
+                el: '#tab_twitter',
+                model: this.model,
+                parameters: {
+                    fieldimage: 'imagen_twitter_curso'
+                }
             });
-
-            this.courseSeoTwitterView.render();
-            setTimeout(function(){
-                this.courseSeoTwitterView.setImgUploaderCropTwitter();
-            }.bind(this), 200);
         },
 
         // Event change field

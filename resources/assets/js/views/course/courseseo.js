@@ -14,9 +14,6 @@ app || (app = {});
         events: {
             'submit #form-course-seo-general': 'addCourseSeo'
         },
-        parameters: {
-            codigo_contenido: null
-        },
 
         /**
         * Constructor Method

@@ -83,7 +83,8 @@
 					<thead>
 						<tr>
 							<th>Usuario</th>
-							<th>Fecha</th>
+							<th>Inicio</th>
+							<th>Fin</th>
 							<th>Módulo</th>
 							<th>Estado</th>
 							<th class="text-center">Acciones</th>

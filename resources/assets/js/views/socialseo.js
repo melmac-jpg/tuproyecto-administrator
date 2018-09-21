@@ -1,6 +1,6 @@
 /**
-* Class CourseSeoFacebookView extends of Backbone View
-* @author TuProyecto || Desarrollador : @dortegon
+* Class SocialSeoView extends of Backbone View
+* @author TuProyecto || Desarrollador : @dropecamargo
 * @link http://TuProyecto.com
 */
 
@@ -9,27 +9,23 @@ app || (app = {});
 
 (function ($, window, document, undefined) {
 
-    app.CourseSeoFacebookView = Backbone.View.extend({
-        el: '#tab_facebook',
+    app.SocialSeoView = Backbone.View.extend({
         events: {
-            'submit #form-course-seo-facebook': 'addCourseSeoFacebook'
-        },
+            'submit #form-social-seo': 'addSocialSeo'
+        },        
         parameters: {
-            //
+            fieldimage: null
         },
 
         /**
         * Constructor Method
         */
         initialize : function(opts) {
-            _.bindAll(this, 'beforeRender', 'render', 'afterRender');
-
             // extends parameters
             if( opts.parameters !== undefined && _.isObject(opts.parameters) ){
                 this.parameters = $.extend({}, this.parameters, opts.parameters);
-            }
-
-            //Init Attribute
+			}
+			
             this.configAlert = {
                 'wrapper': '#main-wrap',
                 'closeTime': 6000,
@@ -37,49 +33,17 @@ app || (app = {});
                 'speedClose': 500
             };
 
-            var _this = this;
-            this.render = _.wrap(this.render, function(render) {
-
-                _this.trigger('beforeRender');
-
-                render();
-
-                _this.trigger('afterRender');
-
-                return _this;
-            });
-
-            // Events listener custom
-            this.on( 'beforeRender', this.beforeRender );
-            this.on( 'afterRender', this.afterRender );
-        },
-
-        /*
-        * Render View Element
-        */
-        render: function() {
-            // Initialize attributes
-            this.$wrapperImgToCropFacebook = this.$('#wrap-facebook-uploader-tocrop');
-        },
-
-        /**
-        * Fires before of run render function
-        */
-        beforeRender: function () {
-            //
-        },
-
-        /**
-        * Fires before of run render function
-        */
-        afterRender: function () {
-            //
+			this.$wrapperImgToCrop = this.$('#wrap-uploader-tocrop');
+			
+            setTimeout(function(){
+                this.setImgUploaderCrop();
+            }.bind(this), 200);
         },
 
         /*
          * Add course seo
         */
-        addCourseSeoFacebook: function (e) {
+	   	addSocialSeo: function (e) {
             e.preventDefault();
 
             var data = window.Misc.formToJson( e.target );
@@ -95,17 +59,19 @@ app || (app = {});
 		/**
 		* set image uploader crop
 		*/
-		setImgUploaderCropFacebook: function () {
-
+		setImgUploaderCrop: function () {            
 			var _this = this;
 
-			this.$wrapperImgToCropFacebook.imageUploaderCrop({
-                formCrop: this.$('#form-course-seo-facebook'),
-                imgCrop: this.$('#img-facebook-tocrop'),
-                previewImg: this.$('#facebook-preview-tocrop'),
-                uploaderImg: this.$('#uploader-facebook-image'),
+			this.$('#btn-to-crop-social-seo').off();
+			this.$('#btn-to-crop-social-seo').unbind();
+
+			this.$wrapperImgToCrop.imageUploaderCrop({
+                formCrop: this.$('#form-social-seo'),
+                imgCrop: this.$('#img-social-seo-tocrop'),
+                previewImg: this.$('#social-seo-preview-tocrop'),
+                uploaderImg: this.$('#uploader-social-seo-image'),
 				templateImgUploader: 'qq-img-uploader-crop-template',
-                btnToCrop: this.$('#btn-to-crop-facebook'),
+                btnToCrop: this.$('#btn-to-crop-social-seo'),
 				configImg: {
 					maxWidthImg : 780 * 4,
 					maxHeightImg : 520 * 4,
@@ -128,7 +94,7 @@ app || (app = {});
 					endpoint: document.url + Route.route('file.crop'),
 					params: {}
 				},
-				extraDropzones: [this.$('#image-crop-facebook')],
+				extraDropzones: [this.$('#image-crop-social-seo')],
 				// Events handlers
 				callbacks: {
 					onLoadImg: function ($uploaderImg, id, name) {
@@ -182,8 +148,8 @@ app || (app = {});
 
 						if( resp.success !== undefined ) {
 							if( resp.success ){
-								_this.model.set('imagen_facebook_curso', resp.file_path);
-                                _this.$('[name="imagen_facebook_curso"]').val(resp.file_path);
+								_this.model.set(_this.parameters.fieldimage, resp.file_path);
+                                _this.$('[name="'+_this.parameters.fieldimage+'"]').val(resp.file_path);
                                 window.Misc.showAlertBox( confCrop );
 							}else{
 								window.Misc.showAlertBox( confCrop );
