@@ -1,5 +1,5 @@
 /**
-* Class MarketplaceListView extends of Backbone View
+* Class ManagementListView extends of Backbone View
 * @author TuProyecto || Desarrollador : @dortegon
 * @link http://TuProyecto.com
 */
@@ -9,11 +9,13 @@ app || (app = {});
 
 (function ($, window, document, undefined) {
 
-    app.MarketplaceListView = Backbone.View.extend({
+    app.ManagementListView = Backbone.View.extend({
         el: '#managements-content',
         template: _.template( ($('#management-list-tpl').html() || '') ),
+        templateButtonsAction: _.template( ($('#buttons-action-report-tpl').html() || '') ),
+        templateReportConfirm: _.template( ($('#report-delete-confirm-tpl').html() || '') ),
         events: {
-            //
+            'click .btn-delete': 'onDeleteReport'
         },
         parameters: {
             dataFilter: {}
@@ -113,16 +115,18 @@ app || (app = {});
                 ],
                 columnDefs: [
                     {
-                        // targets: 0,
-                        // render: function ( data, type, full, row ) {
-                        //     if( full.codigo_estado == window._tp.getState['review'] ) {
-                        //         return '<a href="' + window.Misc.urlFull( Route.route('marketplace.show', {marketplace: full.url_producto})) + '" title="Ver producto" style="color:#F88B26">'+full.nombre_producto+'</a>';
-                        //     }else if(full.codigo_estado == window._tp.getState['inactive']){
-                        //         return '<a href="' + window.Misc.urlFull( Route.route('marketplace.show', {marketplace: full.url_producto})) + '" title="Ver producto" style="color:#C9302C">'+full.nombre_producto+'</a>';
-                        //     }else{
-                        //         return '<a href="' + window.Misc.urlFull( Route.route('marketplace.show', {marketplace: full.url_producto})) + '" title="Ver producto">'+full.nombre_producto+'</a>';
-                        //     }
-                        // }
+                        targets: 0,
+                        render: function ( data, type, full, row ) {
+                            return '<a href="' + full.download + '" title="Descargar" style="color:#3FC1A5">'+full.key+'</a>';
+                        }
+                    },
+                    {
+                        targets: 3,
+                        orderable: false, 
+                        className: 'text-center',
+                        render: function ( data, type, full, row ) {
+                            return _this.templateButtonsAction( {full: full} )
+                        }
                     }
                 ],
                 fnRowCallback: function( row, data ) {
@@ -147,6 +151,83 @@ app || (app = {});
                 'wrap': this.$el,
                 'direct': true
             });
+        },
+
+        onDeleteReport: function (e) {
+            e.preventDefault();
+
+            var _this = this,
+                target = $(e.currentTarget),
+                data = {
+                    key: encodeURI(target.data('id'))
+                };
+            
+            this.gestionReport = new app.ManagementModel();
+            this.gestionReport.set(data);
+
+            if( this.acceptConfirm instanceof Backbone.View ) {
+                this.acceptConfirm.stopListening();
+                this.acceptConfirm.undelegateEvents();
+            }
+
+            this.acceptConfirm = new app.ConfirmWindow({
+                model: this.gestionReport,
+                parameters: {
+                    template: this.templateReportConfirm( {
+                        report: target.data('name'),
+                        action: target.data('action')
+                    } ),
+                    titleConfirm: "Confirmación",
+                    onConfirm: function () {
+                        _this.gestionReport.destroy({wait:true,
+                            success: function (model, resp) { 
+                            
+                                // complete proccess
+                                window.Misc.removeSpinner({
+                                    'wrap': _this.$el,
+                                    'direct': false
+                                });
+
+                                // response success or error
+                                var type = resp.success ? 'success' : 'alert',
+                                    text = resp.success ?
+                                        (resp.message !== undefined ? resp.message : '...')
+                                        : resp.errors;
+
+                                if( _.isObject( resp.errors ) ){
+
+                                    var listError = '<ul>';
+
+                                    $.each(resp.errors, function(field, item) {
+                                         listError += '<li>'+ item[0] +'</li>';
+                                    });
+                                    listError += '</ul>';
+
+                                    text = listError;
+                                }
+
+                                var config = {
+                                    'text': text,
+                                    'type': type
+                                }
+                                _.extend(_this.configAlert, config);
+                                
+                                //complete proccess
+                                if( resp.success !== undefined ){
+                                    if( resp.success ){
+                                        window.Misc.showAlertBox( _this.configAlert );
+                                        _this.managementSearchTable.ajax.reload( null, false );
+                                    }else{
+                                        window.Misc.showAlertBox( _this.configAlert );
+                                    }
+                                }
+                            }
+                        });
+                    }
+                }
+            });
+
+            this.acceptConfirm.render();
         }
    });
 

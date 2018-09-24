@@ -46,4 +46,15 @@ class TuProyecto
 	    }
 	    return $anios;
 	}
+
+	public static function formatBytes($bytes, $precision = 2) { 
+        $units = array('B', 'KB', 'MB', 'GB', 'TB'); 
+    
+        $bytes = max($bytes, 0); 
+        $pow = floor(($bytes ? log($bytes) : 0) / log(1024)); 
+        $pow = min($pow, count($units) - 1); 
+	
+		$exp = floor(log($bytes, 1024)) | 0;
+        return round($bytes / (pow(1024, $exp)), 1) . ' ' . $units[$pow]; 
+    } 
 }

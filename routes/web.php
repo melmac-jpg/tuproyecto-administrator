@@ -232,7 +232,7 @@ Route::group(['middleware' => 'auth'], function()
    		Route::resource('seguimiento', 'Reportes\SeguimientoConvocatoriaController', ['only' => ['index', 'store']]);
    		Route::resource('votos', 'Reportes\VotoController', ['only' => ['index', 'store']]);
 		Route::resource('usuarios', 'Reportes\ReporteUsuarioController', ['only' => ['index', 'store']]);
-		Route::resource('gestion', 'Reportes\GestionController', ['only' => ['index']]);
+		Route::resource('gestion', 'Reportes\GestionController', ['only' => ['index', 'destroy']]);
    	});
 
 	/*

@@ -1,12 +1,10 @@
 (function e(t,n,r){function s(o,u){if(!n[o]){if(!t[o]){var a=typeof require=="function"&&require;if(!u&&a)return a(o,!0);if(i)return i(o,!0);var f=new Error("Cannot find module '"+o+"'");throw f.code="MODULE_NOT_FOUND",f}var l=n[o]={exports:{}};t[o][0].call(l.exports,function(e){var n=t[o][1][e];return s(n?n:e)},l,l.exports,e,t,n,r)}return n[o].exports}var i=typeof require=="function"&&require;for(var o=0;o<r.length;o++)s(r[o]);return s})({1:[function(require,module,exports){
 (function (process){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -274,6 +272,27 @@ function factory(ReactComponent, isValidElement, ReactNoopUpdateQueue) {
      */
     componentWillUnmount: 'DEFINE_MANY',
 
+    /**
+     * Replacement for (deprecated) `componentWillMount`.
+     *
+     * @optional
+     */
+    UNSAFE_componentWillMount: 'DEFINE_MANY',
+
+    /**
+     * Replacement for (deprecated) `componentWillReceiveProps`.
+     *
+     * @optional
+     */
+    UNSAFE_componentWillReceiveProps: 'DEFINE_MANY',
+
+    /**
+     * Replacement for (deprecated) `componentWillUpdate`.
+     *
+     * @optional
+     */
+    UNSAFE_componentWillUpdate: 'DEFINE_MANY',
+
     // ==== Advanced methods ====
 
     /**
@@ -287,6 +306,23 @@ function factory(ReactComponent, isValidElement, ReactNoopUpdateQueue) {
      * @overridable
      */
     updateComponent: 'OVERRIDE_BASE'
+  };
+
+  /**
+   * Similar to ReactClassInterface but for static methods.
+   */
+  var ReactClassStaticInterface = {
+    /**
+     * This method is invoked after a component is instantiated and when it
+     * receives new props. Return an object to update state in response to
+     * prop changes. Return null to indicate no change to state.
+     *
+     * If an object is returned, its keys will be merged into the existing state.
+     *
+     * @return {object || null}
+     * @optional
+     */
+    getDerivedStateFromProps: 'DEFINE_MANY_MERGED'
   };
 
   /**
@@ -523,6 +559,7 @@ function factory(ReactComponent, isValidElement, ReactNoopUpdateQueue) {
     if (!statics) {
       return;
     }
+
     for (var name in statics) {
       var property = statics[name];
       if (!statics.hasOwnProperty(name)) {
@@ -539,14 +576,25 @@ function factory(ReactComponent, isValidElement, ReactNoopUpdateQueue) {
         name
       );
 
-      var isInherited = name in Constructor;
-      _invariant(
-        !isInherited,
-        'ReactClass: You are attempting to define ' +
-          '`%s` on your component more than once. This conflict may be ' +
-          'due to a mixin.',
-        name
-      );
+      var isAlreadyDefined = name in Constructor;
+      if (isAlreadyDefined) {
+        var specPolicy = ReactClassStaticInterface.hasOwnProperty(name)
+          ? ReactClassStaticInterface[name]
+          : null;
+
+        _invariant(
+          specPolicy === 'DEFINE_MANY_MERGED',
+          'ReactClass: You are attempting to define ' +
+            '`%s` on your component more than once. This conflict may be ' +
+            'due to a mixin.',
+          name
+        );
+
+        Constructor[name] = createMergedResultFunction(Constructor[name], property);
+
+        return;
+      }
+
       Constructor[name] = property;
     }
   }
@@ -856,6 +904,12 @@ function factory(ReactComponent, isValidElement, ReactNoopUpdateQueue) {
           'componentWillRecieveProps(). Did you mean componentWillReceiveProps()?',
         spec.displayName || 'A component'
       );
+      warning(
+        !Constructor.prototype.UNSAFE_componentWillRecieveProps,
+        '%s has a method called UNSAFE_componentWillRecieveProps(). ' +
+          'Did you mean UNSAFE_componentWillReceiveProps()?',
+        spec.displayName || 'A component'
+      );
     }
 
     // Reduce time spent doing lookups by setting these on the prototype.
@@ -881,17 +935,8 @@ module.exports = factory;
 /**
  * Copyright (c) 2013-present, Facebook, Inc.
  *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- * http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  * @typechecks
  */
@@ -963,11 +1008,9 @@ module.exports = EventListener;
 },{"./emptyFunction":9,"_process":26}],3:[function(require,module,exports){
 /**
  * Copyright (c) 2013-present, Facebook, Inc.
- * All rights reserved.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -1001,11 +1044,9 @@ module.exports = ExecutionEnvironment;
 
 /**
  * Copyright (c) 2013-present, Facebook, Inc.
- * All rights reserved.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  * @typechecks
  */
@@ -1031,11 +1072,9 @@ module.exports = camelize;
 },{}],5:[function(require,module,exports){
 /**
  * Copyright (c) 2013-present, Facebook, Inc.
- * All rights reserved.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  * @typechecks
  */
@@ -1073,11 +1112,9 @@ module.exports = camelizeStyleName;
 
 /**
  * Copyright (c) 2013-present, Facebook, Inc.
- * All rights reserved.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  * 
  */
@@ -1114,11 +1151,9 @@ module.exports = containsNode;
 
 /**
  * Copyright (c) 2013-present, Facebook, Inc.
- * All rights reserved.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  * @typechecks
  */
@@ -1243,11 +1278,9 @@ module.exports = createArrayFromMixed;
 
 /**
  * Copyright (c) 2013-present, Facebook, Inc.
- * All rights reserved.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  * @typechecks
  */
@@ -1328,11 +1361,9 @@ module.exports = createNodesFromMarkup;
 
 /**
  * Copyright (c) 2013-present, Facebook, Inc.
- * All rights reserved.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  * 
  */
@@ -1366,11 +1397,9 @@ module.exports = emptyFunction;
 (function (process){
 /**
  * Copyright (c) 2013-present, Facebook, Inc.
- * All rights reserved.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -1387,11 +1416,9 @@ module.exports = emptyObject;
 },{"_process":26}],11:[function(require,module,exports){
 /**
  * Copyright (c) 2013-present, Facebook, Inc.
- * All rights reserved.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -1416,11 +1443,9 @@ module.exports = focusNode;
 
 /**
  * Copyright (c) 2013-present, Facebook, Inc.
- * All rights reserved.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  * @typechecks
  */
@@ -1456,11 +1481,9 @@ module.exports = getActiveElement;
 
 /**
  * Copyright (c) 2013-present, Facebook, Inc.
- * All rights reserved.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -1550,11 +1573,9 @@ module.exports = getMarkupWrap;
 },{"./ExecutionEnvironment":3,"./invariant":17,"_process":26}],14:[function(require,module,exports){
 /**
  * Copyright (c) 2013-present, Facebook, Inc.
- * All rights reserved.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  * @typechecks
  */
@@ -1591,11 +1612,9 @@ module.exports = getUnboundedScrollPosition;
 
 /**
  * Copyright (c) 2013-present, Facebook, Inc.
- * All rights reserved.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  * @typechecks
  */
@@ -1622,11 +1641,9 @@ module.exports = hyphenate;
 },{}],16:[function(require,module,exports){
 /**
  * Copyright (c) 2013-present, Facebook, Inc.
- * All rights reserved.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  * @typechecks
  */
@@ -1662,11 +1679,9 @@ module.exports = hyphenateStyleName;
 (function (process){
 /**
  * Copyright (c) 2013-present, Facebook, Inc.
- * All rights reserved.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -1721,11 +1736,9 @@ module.exports = invariant;
 
 /**
  * Copyright (c) 2013-present, Facebook, Inc.
- * All rights reserved.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  * @typechecks
  */
@@ -1746,11 +1759,9 @@ module.exports = isNode;
 
 /**
  * Copyright (c) 2013-present, Facebook, Inc.
- * All rights reserved.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  * @typechecks
  */
@@ -1769,11 +1780,9 @@ module.exports = isTextNode;
 },{"./isNode":18}],20:[function(require,module,exports){
 /**
  * Copyright (c) 2013-present, Facebook, Inc.
- * All rights reserved.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  * 
  * @typechecks static-only
@@ -1799,11 +1808,9 @@ module.exports = memoizeStringOnly;
 },{}],21:[function(require,module,exports){
 /**
  * Copyright (c) 2013-present, Facebook, Inc.
- * All rights reserved.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  * @typechecks
  */
@@ -1824,11 +1831,9 @@ module.exports = performance || {};
 
 /**
  * Copyright (c) 2013-present, Facebook, Inc.
- * All rights reserved.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  * @typechecks
  */
@@ -1856,11 +1861,9 @@ module.exports = performanceNow;
 },{"./performance":21}],23:[function(require,module,exports){
 /**
  * Copyright (c) 2013-present, Facebook, Inc.
- * All rights reserved.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  * @typechecks
  * 
@@ -1924,12 +1927,10 @@ module.exports = shallowEqual;
 },{}],24:[function(require,module,exports){
 (function (process){
 /**
- * Copyright 2014-2015, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2014-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -1947,45 +1948,43 @@ var emptyFunction = require('./emptyFunction');
 var warning = emptyFunction;
 
 if (process.env.NODE_ENV !== 'production') {
-  (function () {
-    var printWarning = function printWarning(format) {
-      for (var _len = arguments.length, args = Array(_len > 1 ? _len - 1 : 0), _key = 1; _key < _len; _key++) {
-        args[_key - 1] = arguments[_key];
+  var printWarning = function printWarning(format) {
+    for (var _len = arguments.length, args = Array(_len > 1 ? _len - 1 : 0), _key = 1; _key < _len; _key++) {
+      args[_key - 1] = arguments[_key];
+    }
+
+    var argIndex = 0;
+    var message = 'Warning: ' + format.replace(/%s/g, function () {
+      return args[argIndex++];
+    });
+    if (typeof console !== 'undefined') {
+      console.error(message);
+    }
+    try {
+      // --- Welcome to debugging React ---
+      // This error was thrown as a convenience so that you can use this stack
+      // to find the callsite that caused this warning to fire.
+      throw new Error(message);
+    } catch (x) {}
+  };
+
+  warning = function warning(condition, format) {
+    if (format === undefined) {
+      throw new Error('`warning(condition, format, ...args)` requires a warning ' + 'message argument');
+    }
+
+    if (format.indexOf('Failed Composite propType: ') === 0) {
+      return; // Ignore CompositeComponent proptype check.
+    }
+
+    if (!condition) {
+      for (var _len2 = arguments.length, args = Array(_len2 > 2 ? _len2 - 2 : 0), _key2 = 2; _key2 < _len2; _key2++) {
+        args[_key2 - 2] = arguments[_key2];
       }
 
-      var argIndex = 0;
-      var message = 'Warning: ' + format.replace(/%s/g, function () {
-        return args[argIndex++];
-      });
-      if (typeof console !== 'undefined') {
-        console.error(message);
-      }
-      try {
-        // --- Welcome to debugging React ---
-        // This error was thrown as a convenience so that you can use this stack
-        // to find the callsite that caused this warning to fire.
-        throw new Error(message);
-      } catch (x) {}
-    };
-
-    warning = function warning(condition, format) {
-      if (format === undefined) {
-        throw new Error('`warning(condition, format, ...args)` requires a warning ' + 'message argument');
-      }
-
-      if (format.indexOf('Failed Composite propType: ') === 0) {
-        return; // Ignore CompositeComponent proptype check.
-      }
-
-      if (!condition) {
-        for (var _len2 = arguments.length, args = Array(_len2 > 2 ? _len2 - 2 : 0), _key2 = 2; _key2 < _len2; _key2++) {
-          args[_key2 - 2] = arguments[_key2];
-        }
-
-        printWarning.apply(undefined, [format].concat(args));
-      }
-    };
-  })();
+      printWarning.apply(undefined, [format].concat(args));
+    }
+  };
 }
 
 module.exports = warning;
@@ -2271,21 +2270,32 @@ process.umask = function() { return 0; };
 },{}],27:[function(require,module,exports){
 (function (process){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  */
 
 'use strict';
 
+var printWarning = function() {};
+
 if (process.env.NODE_ENV !== 'production') {
-  var invariant = require('fbjs/lib/invariant');
-  var warning = require('fbjs/lib/warning');
   var ReactPropTypesSecret = require('./lib/ReactPropTypesSecret');
   var loggedTypeFailures = {};
+
+  printWarning = function(text) {
+    var message = 'Warning: ' + text;
+    if (typeof console !== 'undefined') {
+      console.error(message);
+    }
+    try {
+      // --- Welcome to debugging React ---
+      // This error was thrown as a convenience so that you can use this stack
+      // to find the callsite that caused this warning to fire.
+      throw new Error(message);
+    } catch (x) {}
+  };
 }
 
 /**
@@ -2310,12 +2320,29 @@ function checkPropTypes(typeSpecs, values, location, componentName, getStack) {
         try {
           // This is intentionally an invariant that gets caught. It's the same
           // behavior as without this statement except with a better message.
-          invariant(typeof typeSpecs[typeSpecName] === 'function', '%s: %s type `%s` is invalid; it must be a function, usually from ' + 'React.PropTypes.', componentName || 'React class', location, typeSpecName);
+          if (typeof typeSpecs[typeSpecName] !== 'function') {
+            var err = Error(
+              (componentName || 'React class') + ': ' + location + ' type `' + typeSpecName + '` is invalid; ' +
+              'it must be a function, usually from the `prop-types` package, but received `' + typeof typeSpecs[typeSpecName] + '`.'
+            );
+            err.name = 'Invariant Violation';
+            throw err;
+          }
           error = typeSpecs[typeSpecName](values, typeSpecName, componentName, location, null, ReactPropTypesSecret);
         } catch (ex) {
           error = ex;
         }
-        warning(!error || error instanceof Error, '%s: type specification of %s `%s` is invalid; the type checker ' + 'function must return `null` or an `Error` but returned a %s. ' + 'You may have forgotten to pass an argument to the type checker ' + 'creator (arrayOf, instanceOf, objectOf, oneOf, oneOfType, and ' + 'shape all require an argument).', componentName || 'React class', location, typeSpecName, typeof error);
+        if (error && !(error instanceof Error)) {
+          printWarning(
+            (componentName || 'React class') + ': type specification of ' +
+            location + ' `' + typeSpecName + '` is invalid; the type checker ' +
+            'function must return `null` or an `Error` but returned a ' + typeof error + '. ' +
+            'You may have forgotten to pass an argument to the type checker ' +
+            'creator (arrayOf, instanceOf, objectOf, oneOf, oneOfType, and ' +
+            'shape all require an argument).'
+          )
+
+        }
         if (error instanceof Error && !(error.message in loggedTypeFailures)) {
           // Only monitor this failure once because there tends to be a lot of the
           // same error.
@@ -2323,7 +2350,9 @@ function checkPropTypes(typeSpecs, values, location, componentName, getStack) {
 
           var stack = getStack ? getStack() : '';
 
-          warning(false, 'Failed %s type: %s%s', location, error.message, stack != null ? stack : '');
+          printWarning(
+            'Failed ' + location + ' type: ' + error.message + (stack != null ? stack : '')
+          );
         }
       }
     }
@@ -2333,14 +2362,12 @@ function checkPropTypes(typeSpecs, values, location, componentName, getStack) {
 module.exports = checkPropTypes;
 
 }).call(this,require('_process'))
-},{"./lib/ReactPropTypesSecret":32,"_process":26,"fbjs/lib/invariant":17,"fbjs/lib/warning":24}],28:[function(require,module,exports){
+},{"./lib/ReactPropTypesSecret":32,"_process":26}],28:[function(require,module,exports){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  */
 
 'use strict';
@@ -2358,19 +2385,17 @@ module.exports = function(isValidElement) {
 
 },{"./factoryWithTypeCheckers":30}],29:[function(require,module,exports){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  */
 
 'use strict';
 
-var emptyFunction = require('fbjs/lib/emptyFunction');
-var invariant = require('fbjs/lib/invariant');
 var ReactPropTypesSecret = require('./lib/ReactPropTypesSecret');
+
+function emptyFunction() {}
 
 module.exports = function() {
   function shim(props, propName, componentName, location, propFullName, secret) {
@@ -2378,12 +2403,13 @@ module.exports = function() {
       // It is still safe when called from React.
       return;
     }
-    invariant(
-      false,
+    var err = new Error(
       'Calling PropTypes validators directly is not supported by the `prop-types` package. ' +
       'Use PropTypes.checkPropTypes() to call them. ' +
       'Read more at http://fb.me/use-check-prop-types'
     );
+    err.name = 'Invariant Violation';
+    throw err;
   };
   shim.isRequired = shim;
   function getShim() {
@@ -2408,7 +2434,8 @@ module.exports = function() {
     objectOf: getShim,
     oneOf: getShim,
     oneOfType: getShim,
-    shape: getShim
+    shape: getShim,
+    exact: getShim
   };
 
   ReactPropTypes.checkPropTypes = emptyFunction;
@@ -2417,25 +2444,42 @@ module.exports = function() {
   return ReactPropTypes;
 };
 
-},{"./lib/ReactPropTypesSecret":32,"fbjs/lib/emptyFunction":9,"fbjs/lib/invariant":17}],30:[function(require,module,exports){
+},{"./lib/ReactPropTypesSecret":32}],30:[function(require,module,exports){
 (function (process){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  */
 
 'use strict';
 
-var emptyFunction = require('fbjs/lib/emptyFunction');
-var invariant = require('fbjs/lib/invariant');
-var warning = require('fbjs/lib/warning');
+var assign = require('object-assign');
 
 var ReactPropTypesSecret = require('./lib/ReactPropTypesSecret');
 var checkPropTypes = require('./checkPropTypes');
+
+var printWarning = function() {};
+
+if (process.env.NODE_ENV !== 'production') {
+  printWarning = function(text) {
+    var message = 'Warning: ' + text;
+    if (typeof console !== 'undefined') {
+      console.error(message);
+    }
+    try {
+      // --- Welcome to debugging React ---
+      // This error was thrown as a convenience so that you can use this stack
+      // to find the callsite that caused this warning to fire.
+      throw new Error(message);
+    } catch (x) {}
+  };
+}
+
+function emptyFunctionThatReturnsNull() {
+  return null;
+}
 
 module.exports = function(isValidElement, throwOnDirectAccess) {
   /* global Symbol */
@@ -2531,7 +2575,8 @@ module.exports = function(isValidElement, throwOnDirectAccess) {
     objectOf: createObjectOfTypeChecker,
     oneOf: createEnumTypeChecker,
     oneOfType: createUnionTypeChecker,
-    shape: createShapeTypeChecker
+    shape: createShapeTypeChecker,
+    exact: createStrictShapeTypeChecker,
   };
 
   /**
@@ -2578,12 +2623,13 @@ module.exports = function(isValidElement, throwOnDirectAccess) {
       if (secret !== ReactPropTypesSecret) {
         if (throwOnDirectAccess) {
           // New behavior only for users of `prop-types` package
-          invariant(
-            false,
+          var err = new Error(
             'Calling PropTypes validators directly is not supported by the `prop-types` package. ' +
             'Use `PropTypes.checkPropTypes()` to call them. ' +
             'Read more at http://fb.me/use-check-prop-types'
           );
+          err.name = 'Invariant Violation';
+          throw err;
         } else if (process.env.NODE_ENV !== 'production' && typeof console !== 'undefined') {
           // Old behavior for people using React.PropTypes
           var cacheKey = componentName + ':' + propName;
@@ -2592,15 +2638,12 @@ module.exports = function(isValidElement, throwOnDirectAccess) {
             // Avoid spamming the console because they are often not actionable except for lib authors
             manualPropTypeWarningCount < 3
           ) {
-            warning(
-              false,
+            printWarning(
               'You are manually calling a React.PropTypes validation ' +
-              'function for the `%s` prop on `%s`. This is deprecated ' +
+              'function for the `' + propFullName + '` prop on `' + componentName  + '`. This is deprecated ' +
               'and will throw in the standalone `prop-types` package. ' +
               'You may be seeing this warning due to a third-party PropTypes ' +
-              'library. See https://fb.me/react-warning-dont-call-proptypes ' + 'for details.',
-              propFullName,
-              componentName
+              'library. See https://fb.me/react-warning-dont-call-proptypes ' + 'for details.'
             );
             manualPropTypeCallCache[cacheKey] = true;
             manualPropTypeWarningCount++;
@@ -2644,7 +2687,7 @@ module.exports = function(isValidElement, throwOnDirectAccess) {
   }
 
   function createAnyTypeChecker() {
-    return createChainableTypeChecker(emptyFunction.thatReturnsNull);
+    return createChainableTypeChecker(emptyFunctionThatReturnsNull);
   }
 
   function createArrayOfTypeChecker(typeChecker) {
@@ -2694,8 +2737,8 @@ module.exports = function(isValidElement, throwOnDirectAccess) {
 
   function createEnumTypeChecker(expectedValues) {
     if (!Array.isArray(expectedValues)) {
-      process.env.NODE_ENV !== 'production' ? warning(false, 'Invalid argument supplied to oneOf, expected an instance of array.') : void 0;
-      return emptyFunction.thatReturnsNull;
+      process.env.NODE_ENV !== 'production' ? printWarning('Invalid argument supplied to oneOf, expected an instance of array.') : void 0;
+      return emptyFunctionThatReturnsNull;
     }
 
     function validate(props, propName, componentName, location, propFullName) {
@@ -2737,21 +2780,18 @@ module.exports = function(isValidElement, throwOnDirectAccess) {
 
   function createUnionTypeChecker(arrayOfTypeCheckers) {
     if (!Array.isArray(arrayOfTypeCheckers)) {
-      process.env.NODE_ENV !== 'production' ? warning(false, 'Invalid argument supplied to oneOfType, expected an instance of array.') : void 0;
-      return emptyFunction.thatReturnsNull;
+      process.env.NODE_ENV !== 'production' ? printWarning('Invalid argument supplied to oneOfType, expected an instance of array.') : void 0;
+      return emptyFunctionThatReturnsNull;
     }
 
     for (var i = 0; i < arrayOfTypeCheckers.length; i++) {
       var checker = arrayOfTypeCheckers[i];
       if (typeof checker !== 'function') {
-        warning(
-          false,
-          'Invalid argument supplid to oneOfType. Expected an array of check functions, but ' +
-          'received %s at index %s.',
-          getPostfixForTypeWarning(checker),
-          i
+        printWarning(
+          'Invalid argument supplied to oneOfType. Expected an array of check functions, but ' +
+          'received ' + getPostfixForTypeWarning(checker) + ' at index ' + i + '.'
         );
-        return emptyFunction.thatReturnsNull;
+        return emptyFunctionThatReturnsNull;
       }
     }
 
@@ -2797,6 +2837,36 @@ module.exports = function(isValidElement, throwOnDirectAccess) {
       }
       return null;
     }
+    return createChainableTypeChecker(validate);
+  }
+
+  function createStrictShapeTypeChecker(shapeTypes) {
+    function validate(props, propName, componentName, location, propFullName) {
+      var propValue = props[propName];
+      var propType = getPropType(propValue);
+      if (propType !== 'object') {
+        return new PropTypeError('Invalid ' + location + ' `' + propFullName + '` of type `' + propType + '` ' + ('supplied to `' + componentName + '`, expected `object`.'));
+      }
+      // We need to check all keys in case some are required but missing from
+      // props.
+      var allKeys = assign({}, props[propName], shapeTypes);
+      for (var key in allKeys) {
+        var checker = shapeTypes[key];
+        if (!checker) {
+          return new PropTypeError(
+            'Invalid ' + location + ' `' + propFullName + '` key `' + key + '` supplied to `' + componentName + '`.' +
+            '\nBad object: ' + JSON.stringify(props[propName], null, '  ') +
+            '\nValid keys: ' +  JSON.stringify(Object.keys(shapeTypes), null, '  ')
+          );
+        }
+        var error = checker(propValue, key, componentName, location, propFullName + '.' + key, ReactPropTypesSecret);
+        if (error) {
+          return error;
+        }
+      }
+      return null;
+    }
+
     return createChainableTypeChecker(validate);
   }
 
@@ -2933,15 +3003,13 @@ module.exports = function(isValidElement, throwOnDirectAccess) {
 };
 
 }).call(this,require('_process'))
-},{"./checkPropTypes":27,"./lib/ReactPropTypesSecret":32,"_process":26,"fbjs/lib/emptyFunction":9,"fbjs/lib/invariant":17,"fbjs/lib/warning":24}],31:[function(require,module,exports){
+},{"./checkPropTypes":27,"./lib/ReactPropTypesSecret":32,"_process":26,"object-assign":25}],31:[function(require,module,exports){
 (function (process){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  */
 
 if (process.env.NODE_ENV !== 'production') {
@@ -2969,12 +3037,10 @@ if (process.env.NODE_ENV !== 'production') {
 }).call(this,require('_process'))
 },{"./factoryWithThrowingShims":29,"./factoryWithTypeCheckers":30,"_process":26}],32:[function(require,module,exports){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  */
 
 'use strict';
@@ -2990,12 +3056,10 @@ module.exports = require('./lib/ReactDOM');
 
 },{"./lib/ReactDOM":63}],34:[function(require,module,exports){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -3064,12 +3128,10 @@ var ARIADOMPropertyConfig = {
 module.exports = ARIADOMPropertyConfig;
 },{}],35:[function(require,module,exports){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -3088,12 +3150,10 @@ var AutoFocusUtils = {
 module.exports = AutoFocusUtils;
 },{"./ReactDOMComponentTree":66,"fbjs/lib/focusNode":11}],36:[function(require,module,exports){
 /**
- * Copyright 2013-present Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -3472,12 +3532,10 @@ var BeforeInputEventPlugin = {
 module.exports = BeforeInputEventPlugin;
 },{"./EventPropagators":52,"./FallbackCompositionState":53,"./SyntheticCompositionEvent":117,"./SyntheticInputEvent":121,"fbjs/lib/ExecutionEnvironment":3}],37:[function(require,module,exports){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -3496,6 +3554,7 @@ var isUnitlessNumber = {
   boxFlexGroup: true,
   boxOrdinalGroup: true,
   columnCount: true,
+  columns: true,
   flex: true,
   flexGrow: true,
   flexPositive: true,
@@ -3627,12 +3686,10 @@ module.exports = CSSProperty;
 },{}],38:[function(require,module,exports){
 (function (process){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -3844,12 +3901,10 @@ module.exports = CSSPropertyOperations;
 },{"./CSSProperty":37,"./ReactInstrumentation":95,"./dangerousStyleValue":134,"_process":26,"fbjs/lib/ExecutionEnvironment":3,"fbjs/lib/camelizeStyleName":5,"fbjs/lib/hyphenateStyleName":16,"fbjs/lib/memoizeStringOnly":20,"fbjs/lib/warning":24}],39:[function(require,module,exports){
 (function (process){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  * 
  */
@@ -3964,12 +4019,10 @@ module.exports = PooledClass.addPoolingTo(CallbackQueue);
 }).call(this,require('_process'))
 },{"./PooledClass":57,"./reactProdInvariant":153,"_process":26,"fbjs/lib/invariant":17}],40:[function(require,module,exports){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -4094,7 +4147,7 @@ if (ExecutionEnvironment.canUseDOM) {
   // IE9 claims to support the input event but fails to trigger it when
   // deleting text, so we ignore its input events.
 
-  isInputEventSupported = isEventSupported('input') && (!('documentMode' in document) || document.documentMode > 9);
+  isInputEventSupported = isEventSupported('input') && (!document.documentMode || document.documentMode > 9);
 }
 
 /**
@@ -4277,12 +4330,10 @@ module.exports = ChangeEventPlugin;
 },{"./EventPluginHub":49,"./EventPropagators":52,"./ReactDOMComponentTree":66,"./ReactUpdates":110,"./SyntheticEvent":119,"./getEventTarget":142,"./inputValueTracking":148,"./isEventSupported":150,"./isTextInputElement":151,"fbjs/lib/ExecutionEnvironment":3}],41:[function(require,module,exports){
 (function (process){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -4504,12 +4555,10 @@ module.exports = DOMChildrenOperations;
 }).call(this,require('_process'))
 },{"./DOMLazyTree":42,"./Danger":46,"./ReactDOMComponentTree":66,"./ReactInstrumentation":95,"./createMicrosoftUnsafeLocalFunction":133,"./setInnerHTML":155,"./setTextContent":156,"_process":26}],42:[function(require,module,exports){
 /**
- * Copyright 2015-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2015-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -4622,12 +4671,10 @@ DOMLazyTree.queueText = queueText;
 module.exports = DOMLazyTree;
 },{"./DOMNamespaces":43,"./createMicrosoftUnsafeLocalFunction":133,"./setInnerHTML":155,"./setTextContent":156}],43:[function(require,module,exports){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -4643,12 +4690,10 @@ module.exports = DOMNamespaces;
 },{}],44:[function(require,module,exports){
 (function (process){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -4854,12 +4899,10 @@ module.exports = DOMProperty;
 },{"./reactProdInvariant":153,"_process":26,"fbjs/lib/invariant":17}],45:[function(require,module,exports){
 (function (process){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -5091,12 +5134,10 @@ module.exports = DOMPropertyOperations;
 },{"./DOMProperty":44,"./ReactDOMComponentTree":66,"./ReactInstrumentation":95,"./quoteAttributeValueForBrowser":152,"_process":26,"fbjs/lib/warning":24}],46:[function(require,module,exports){
 (function (process){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -5138,12 +5179,10 @@ module.exports = Danger;
 }).call(this,require('_process'))
 },{"./DOMLazyTree":42,"./reactProdInvariant":153,"_process":26,"fbjs/lib/ExecutionEnvironment":3,"fbjs/lib/createNodesFromMarkup":8,"fbjs/lib/emptyFunction":9,"fbjs/lib/invariant":17}],47:[function(require,module,exports){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -5164,12 +5203,10 @@ var DefaultEventPluginOrder = ['ResponderEventPlugin', 'SimpleEventPlugin', 'Tap
 module.exports = DefaultEventPluginOrder;
 },{}],48:[function(require,module,exports){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -5263,12 +5300,10 @@ module.exports = EnterLeaveEventPlugin;
 },{"./EventPropagators":52,"./ReactDOMComponentTree":66,"./SyntheticMouseEvent":123}],49:[function(require,module,exports){
 (function (process){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -5539,12 +5574,10 @@ module.exports = EventPluginHub;
 },{"./EventPluginRegistry":50,"./EventPluginUtils":51,"./ReactErrorUtils":86,"./accumulateInto":130,"./forEachAccumulated":138,"./reactProdInvariant":153,"_process":26,"fbjs/lib/invariant":17}],50:[function(require,module,exports){
 (function (process){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  * 
  */
@@ -5794,12 +5827,10 @@ module.exports = EventPluginRegistry;
 },{"./reactProdInvariant":153,"_process":26,"fbjs/lib/invariant":17}],51:[function(require,module,exports){
 (function (process){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -6022,12 +6053,10 @@ module.exports = EventPluginUtils;
 },{"./ReactErrorUtils":86,"./reactProdInvariant":153,"_process":26,"fbjs/lib/invariant":17,"fbjs/lib/warning":24}],52:[function(require,module,exports){
 (function (process){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -6157,12 +6186,10 @@ module.exports = EventPropagators;
 }).call(this,require('_process'))
 },{"./EventPluginHub":49,"./EventPluginUtils":51,"./accumulateInto":130,"./forEachAccumulated":138,"_process":26,"fbjs/lib/warning":24}],53:[function(require,module,exports){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -6252,12 +6279,10 @@ PooledClass.addPoolingTo(FallbackCompositionState);
 module.exports = FallbackCompositionState;
 },{"./PooledClass":57,"./getTextContentAccessor":146,"object-assign":25}],54:[function(require,module,exports){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -6306,6 +6331,7 @@ var HTMLDOMPropertyConfig = {
     contentEditable: 0,
     contextMenu: 0,
     controls: HAS_BOOLEAN_VALUE,
+    controlsList: 0,
     coords: 0,
     crossOrigin: 0,
     data: 0, // For `<object />` acts as `src`.
@@ -6488,12 +6514,10 @@ var HTMLDOMPropertyConfig = {
 module.exports = HTMLDOMPropertyConfig;
 },{"./DOMProperty":44}],55:[function(require,module,exports){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  * 
  */
@@ -6548,12 +6572,10 @@ module.exports = KeyEscapeUtils;
 },{}],56:[function(require,module,exports){
 (function (process){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -6688,12 +6710,10 @@ module.exports = LinkedValueUtils;
 },{"./ReactPropTypesSecret":103,"./reactProdInvariant":153,"_process":26,"fbjs/lib/invariant":17,"fbjs/lib/warning":24,"prop-types/factory":28,"react/lib/React":164}],57:[function(require,module,exports){
 (function (process){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  * 
  */
@@ -6801,12 +6821,10 @@ module.exports = PooledClass;
 }).call(this,require('_process'))
 },{"./reactProdInvariant":153,"_process":26,"fbjs/lib/invariant":17}],58:[function(require,module,exports){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -7126,12 +7144,10 @@ module.exports = ReactBrowserEventEmitter;
 },{"./EventPluginRegistry":50,"./ReactEventEmitterMixin":87,"./ViewportMetrics":129,"./getVendorPrefixedEventName":147,"./isEventSupported":150,"object-assign":25}],59:[function(require,module,exports){
 (function (process){
 /**
- * Copyright 2014-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2014-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -7280,12 +7296,10 @@ module.exports = ReactChildReconciler;
 }).call(this,require('_process'))
 },{"./KeyEscapeUtils":55,"./ReactReconciler":105,"./instantiateReactComponent":149,"./shouldUpdateReactComponent":157,"./traverseAllChildren":158,"_process":26,"fbjs/lib/warning":24,"react/lib/ReactComponentTreeHook":167}],60:[function(require,module,exports){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -7309,12 +7323,10 @@ module.exports = ReactComponentBrowserEnvironment;
 },{"./DOMChildrenOperations":41,"./ReactDOMIDOperations":70}],61:[function(require,module,exports){
 (function (process){
 /**
- * Copyright 2014-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2014-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  * 
  */
@@ -7355,12 +7367,10 @@ module.exports = ReactComponentEnvironment;
 },{"./reactProdInvariant":153,"_process":26,"fbjs/lib/invariant":17}],62:[function(require,module,exports){
 (function (process){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -7629,7 +7639,7 @@ var ReactCompositeComponent = {
   },
 
   _constructComponent: function (doConstruct, publicProps, publicContext, updateQueue) {
-    if (process.env.NODE_ENV !== 'production') {
+    if (process.env.NODE_ENV !== 'production' && !doConstruct) {
       ReactCurrentOwner.current = this;
       try {
         return this._constructComponentWithoutOwner(doConstruct, publicProps, publicContext, updateQueue);
@@ -8257,12 +8267,10 @@ module.exports = ReactCompositeComponent;
 },{"./ReactComponentEnvironment":61,"./ReactErrorUtils":86,"./ReactInstanceMap":94,"./ReactInstrumentation":95,"./ReactNodeTypes":100,"./ReactReconciler":105,"./checkReactTypeSpec":132,"./reactProdInvariant":153,"./shouldUpdateReactComponent":157,"_process":26,"fbjs/lib/emptyObject":10,"fbjs/lib/invariant":17,"fbjs/lib/shallowEqual":23,"fbjs/lib/warning":24,"object-assign":25,"react/lib/React":164,"react/lib/ReactCurrentOwner":168}],63:[function(require,module,exports){
 (function (process){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -8370,12 +8378,10 @@ module.exports = ReactDOM;
 },{"./ReactDOMComponentTree":66,"./ReactDOMInvalidARIAHook":72,"./ReactDOMNullInputValuePropHook":73,"./ReactDOMUnknownPropertyHook":80,"./ReactDefaultInjection":83,"./ReactInstrumentation":95,"./ReactMount":98,"./ReactReconciler":105,"./ReactUpdates":110,"./ReactVersion":111,"./findDOMNode":136,"./getHostComponentFromComposite":143,"./renderSubtreeIntoContainer":154,"_process":26,"fbjs/lib/ExecutionEnvironment":3,"fbjs/lib/warning":24}],64:[function(require,module,exports){
 (function (process){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -9136,6 +9142,10 @@ ReactDOMComponent.Mixin = {
         // happen after `_updateDOMProperties`. Otherwise HTML5 input validations
         // raise warnings and prevent the new value from being assigned.
         ReactDOMInput.updateWrapper(this);
+
+        // We also check that we haven't missed a value update, such as a
+        // Radio group shifting the checked value to another named radio input.
+        inputValueTracking.updateValueIfChanged(this);
         break;
       case 'textarea':
         ReactDOMTextarea.updateWrapper(this);
@@ -9381,12 +9391,10 @@ module.exports = ReactDOMComponent;
 }).call(this,require('_process'))
 },{"./AutoFocusUtils":35,"./CSSPropertyOperations":38,"./DOMLazyTree":42,"./DOMNamespaces":43,"./DOMProperty":44,"./DOMPropertyOperations":45,"./EventPluginHub":49,"./EventPluginRegistry":50,"./ReactBrowserEventEmitter":58,"./ReactDOMComponentFlags":65,"./ReactDOMComponentTree":66,"./ReactDOMInput":71,"./ReactDOMOption":74,"./ReactDOMSelect":75,"./ReactDOMTextarea":78,"./ReactInstrumentation":95,"./ReactMultiChild":99,"./ReactServerRenderingTransaction":107,"./escapeTextContentForBrowser":135,"./inputValueTracking":148,"./isEventSupported":150,"./reactProdInvariant":153,"./validateDOMNesting":159,"_process":26,"fbjs/lib/emptyFunction":9,"fbjs/lib/invariant":17,"fbjs/lib/shallowEqual":23,"fbjs/lib/warning":24,"object-assign":25}],65:[function(require,module,exports){
 /**
- * Copyright 2015-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2015-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -9400,12 +9408,10 @@ module.exports = ReactDOMComponentFlags;
 },{}],66:[function(require,module,exports){
 (function (process){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -9597,12 +9603,10 @@ module.exports = ReactDOMComponentTree;
 },{"./DOMProperty":44,"./ReactDOMComponentFlags":65,"./reactProdInvariant":153,"_process":26,"fbjs/lib/invariant":17}],67:[function(require,module,exports){
 (function (process){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -9631,12 +9635,10 @@ module.exports = ReactDOMContainerInfo;
 }).call(this,require('_process'))
 },{"./validateDOMNesting":159,"_process":26}],68:[function(require,module,exports){
 /**
- * Copyright 2014-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2014-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -9691,12 +9693,10 @@ _assign(ReactDOMEmptyComponent.prototype, {
 module.exports = ReactDOMEmptyComponent;
 },{"./DOMLazyTree":42,"./ReactDOMComponentTree":66,"object-assign":25}],69:[function(require,module,exports){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -9710,12 +9710,10 @@ var ReactDOMFeatureFlags = {
 module.exports = ReactDOMFeatureFlags;
 },{}],70:[function(require,module,exports){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -9744,12 +9742,10 @@ module.exports = ReactDOMIDOperations;
 },{"./DOMChildrenOperations":41,"./ReactDOMComponentTree":66}],71:[function(require,module,exports){
 (function (process){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -10033,12 +10029,10 @@ module.exports = ReactDOMInput;
 },{"./DOMPropertyOperations":45,"./LinkedValueUtils":56,"./ReactDOMComponentTree":66,"./ReactUpdates":110,"./reactProdInvariant":153,"_process":26,"fbjs/lib/invariant":17,"fbjs/lib/warning":24,"object-assign":25}],72:[function(require,module,exports){
 (function (process){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -10128,12 +10122,10 @@ module.exports = ReactDOMInvalidARIAHook;
 },{"./DOMProperty":44,"_process":26,"fbjs/lib/warning":24,"react/lib/ReactComponentTreeHook":167}],73:[function(require,module,exports){
 (function (process){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -10173,12 +10165,10 @@ module.exports = ReactDOMNullInputValuePropHook;
 },{"_process":26,"fbjs/lib/warning":24,"react/lib/ReactComponentTreeHook":167}],74:[function(require,module,exports){
 (function (process){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -10297,12 +10287,10 @@ module.exports = ReactDOMOption;
 },{"./ReactDOMComponentTree":66,"./ReactDOMSelect":75,"_process":26,"fbjs/lib/warning":24,"object-assign":25,"react/lib/React":164}],75:[function(require,module,exports){
 (function (process){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -10498,12 +10486,10 @@ module.exports = ReactDOMSelect;
 }).call(this,require('_process'))
 },{"./LinkedValueUtils":56,"./ReactDOMComponentTree":66,"./ReactUpdates":110,"_process":26,"fbjs/lib/warning":24,"object-assign":25}],76:[function(require,module,exports){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -10711,12 +10697,10 @@ module.exports = ReactDOMSelection;
 },{"./getNodeForCharacterOffset":145,"./getTextContentAccessor":146,"fbjs/lib/ExecutionEnvironment":3}],77:[function(require,module,exports){
 (function (process){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -10875,12 +10859,10 @@ module.exports = ReactDOMTextComponent;
 },{"./DOMChildrenOperations":41,"./DOMLazyTree":42,"./ReactDOMComponentTree":66,"./escapeTextContentForBrowser":135,"./reactProdInvariant":153,"./validateDOMNesting":159,"_process":26,"fbjs/lib/invariant":17,"object-assign":25}],78:[function(require,module,exports){
 (function (process){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -11037,12 +11019,10 @@ module.exports = ReactDOMTextarea;
 },{"./LinkedValueUtils":56,"./ReactDOMComponentTree":66,"./ReactUpdates":110,"./reactProdInvariant":153,"_process":26,"fbjs/lib/invariant":17,"fbjs/lib/warning":24,"object-assign":25}],79:[function(require,module,exports){
 (function (process){
 /**
- * Copyright 2015-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2015-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -11175,12 +11155,10 @@ module.exports = {
 },{"./reactProdInvariant":153,"_process":26,"fbjs/lib/invariant":17}],80:[function(require,module,exports){
 (function (process){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -11289,12 +11267,10 @@ module.exports = ReactDOMUnknownPropertyHook;
 },{"./DOMProperty":44,"./EventPluginRegistry":50,"_process":26,"fbjs/lib/warning":24,"react/lib/ReactComponentTreeHook":167}],81:[function(require,module,exports){
 (function (process){
 /**
- * Copyright 2016-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2016-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  * 
  */
@@ -11651,12 +11627,10 @@ module.exports = ReactDebugTool;
 }).call(this,require('_process'))
 },{"./ReactHostOperationHistoryHook":91,"./ReactInvalidSetStateWarningHook":96,"_process":26,"fbjs/lib/ExecutionEnvironment":3,"fbjs/lib/performanceNow":22,"fbjs/lib/warning":24,"react/lib/ReactComponentTreeHook":167}],82:[function(require,module,exports){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -11719,12 +11693,10 @@ var ReactDefaultBatchingStrategy = {
 module.exports = ReactDefaultBatchingStrategy;
 },{"./ReactUpdates":110,"./Transaction":128,"fbjs/lib/emptyFunction":9,"object-assign":25}],83:[function(require,module,exports){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -11805,12 +11777,10 @@ module.exports = {
 };
 },{"./ARIADOMPropertyConfig":34,"./BeforeInputEventPlugin":36,"./ChangeEventPlugin":40,"./DefaultEventPluginOrder":47,"./EnterLeaveEventPlugin":48,"./HTMLDOMPropertyConfig":54,"./ReactComponentBrowserEnvironment":60,"./ReactDOMComponent":64,"./ReactDOMComponentTree":66,"./ReactDOMEmptyComponent":68,"./ReactDOMTextComponent":77,"./ReactDOMTreeTraversal":79,"./ReactDefaultBatchingStrategy":82,"./ReactEventListener":88,"./ReactInjection":92,"./ReactReconcileTransaction":104,"./SVGDOMPropertyConfig":112,"./SelectEventPlugin":113,"./SimpleEventPlugin":114}],84:[function(require,module,exports){
 /**
- * Copyright 2014-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2014-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  * 
  */
@@ -11825,12 +11795,10 @@ var REACT_ELEMENT_TYPE = typeof Symbol === 'function' && Symbol['for'] && Symbol
 module.exports = REACT_ELEMENT_TYPE;
 },{}],85:[function(require,module,exports){
 /**
- * Copyright 2014-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2014-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -11856,12 +11824,10 @@ module.exports = ReactEmptyComponent;
 },{}],86:[function(require,module,exports){
 (function (process){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  * 
  */
@@ -11918,7 +11884,9 @@ if (process.env.NODE_ENV !== 'production') {
   if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function' && typeof document !== 'undefined' && typeof document.createEvent === 'function') {
     var fakeNode = document.createElement('react');
     ReactErrorUtils.invokeGuardedCallback = function (name, func, a) {
-      var boundFunc = func.bind(null, a);
+      var boundFunc = function () {
+        func(a);
+      };
       var evtType = 'react-' + name;
       fakeNode.addEventListener(evtType, boundFunc, false);
       var evt = document.createEvent('Event');
@@ -11933,12 +11901,10 @@ module.exports = ReactErrorUtils;
 }).call(this,require('_process'))
 },{"_process":26}],87:[function(require,module,exports){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -11965,12 +11931,10 @@ var ReactEventEmitterMixin = {
 module.exports = ReactEventEmitterMixin;
 },{"./EventPluginHub":49}],88:[function(require,module,exports){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -12120,12 +12084,10 @@ var ReactEventListener = {
 module.exports = ReactEventListener;
 },{"./PooledClass":57,"./ReactDOMComponentTree":66,"./ReactUpdates":110,"./getEventTarget":142,"fbjs/lib/EventListener":2,"fbjs/lib/ExecutionEnvironment":3,"fbjs/lib/getUnboundedScrollPosition":14,"object-assign":25}],89:[function(require,module,exports){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  * 
  */
@@ -12143,12 +12105,10 @@ module.exports = ReactFeatureFlags;
 },{}],90:[function(require,module,exports){
 (function (process){
 /**
- * Copyright 2014-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2014-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -12212,12 +12172,10 @@ module.exports = ReactHostComponent;
 }).call(this,require('_process'))
 },{"./reactProdInvariant":153,"_process":26,"fbjs/lib/invariant":17}],91:[function(require,module,exports){
 /**
- * Copyright 2016-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2016-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  * 
  */
@@ -12246,12 +12204,10 @@ var ReactHostOperationHistoryHook = {
 module.exports = ReactHostOperationHistoryHook;
 },{}],92:[function(require,module,exports){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -12280,12 +12236,10 @@ var ReactInjection = {
 module.exports = ReactInjection;
 },{"./DOMProperty":44,"./EventPluginHub":49,"./EventPluginUtils":51,"./ReactBrowserEventEmitter":58,"./ReactComponentEnvironment":61,"./ReactEmptyComponent":85,"./ReactHostComponent":90,"./ReactUpdates":110}],93:[function(require,module,exports){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -12403,12 +12357,10 @@ var ReactInputSelection = {
 module.exports = ReactInputSelection;
 },{"./ReactDOMSelection":76,"fbjs/lib/containsNode":6,"fbjs/lib/focusNode":11,"fbjs/lib/getActiveElement":12}],94:[function(require,module,exports){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -12450,12 +12402,10 @@ module.exports = ReactInstanceMap;
 },{}],95:[function(require,module,exports){
 (function (process){
 /**
- * Copyright 2016-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2016-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  * 
  */
@@ -12476,12 +12426,10 @@ module.exports = { debugTool: debugTool };
 },{"./ReactDebugTool":81,"_process":26}],96:[function(require,module,exports){
 (function (process){
 /**
- * Copyright 2016-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2016-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  * 
  */
@@ -12514,12 +12462,10 @@ module.exports = ReactInvalidSetStateWarningHook;
 }).call(this,require('_process'))
 },{"_process":26,"fbjs/lib/warning":24}],97:[function(require,module,exports){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -12565,12 +12511,10 @@ module.exports = ReactMarkupChecksum;
 },{"./adler32":131}],98:[function(require,module,exports){
 (function (process){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -13105,12 +13049,10 @@ module.exports = ReactMount;
 },{"./DOMLazyTree":42,"./DOMProperty":44,"./ReactBrowserEventEmitter":58,"./ReactDOMComponentTree":66,"./ReactDOMContainerInfo":67,"./ReactDOMFeatureFlags":69,"./ReactFeatureFlags":89,"./ReactInstanceMap":94,"./ReactInstrumentation":95,"./ReactMarkupChecksum":97,"./ReactReconciler":105,"./ReactUpdateQueue":109,"./ReactUpdates":110,"./instantiateReactComponent":149,"./reactProdInvariant":153,"./setInnerHTML":155,"./shouldUpdateReactComponent":157,"_process":26,"fbjs/lib/emptyObject":10,"fbjs/lib/invariant":17,"fbjs/lib/warning":24,"react/lib/React":164,"react/lib/ReactCurrentOwner":168}],99:[function(require,module,exports){
 (function (process){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -13553,12 +13495,10 @@ module.exports = ReactMultiChild;
 },{"./ReactChildReconciler":59,"./ReactComponentEnvironment":61,"./ReactInstanceMap":94,"./ReactInstrumentation":95,"./ReactReconciler":105,"./flattenChildren":137,"./reactProdInvariant":153,"_process":26,"fbjs/lib/emptyFunction":9,"fbjs/lib/invariant":17,"react/lib/ReactCurrentOwner":168}],100:[function(require,module,exports){
 (function (process){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  * 
  */
@@ -13595,12 +13535,10 @@ module.exports = ReactNodeTypes;
 },{"./reactProdInvariant":153,"_process":26,"fbjs/lib/invariant":17,"react/lib/React":164}],101:[function(require,module,exports){
 (function (process){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  * 
  */
@@ -13690,12 +13628,10 @@ module.exports = ReactOwner;
 },{"./reactProdInvariant":153,"_process":26,"fbjs/lib/invariant":17}],102:[function(require,module,exports){
 (function (process){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  * 
  */
@@ -13716,12 +13652,10 @@ module.exports = ReactPropTypeLocationNames;
 }).call(this,require('_process'))
 },{"_process":26}],103:[function(require,module,exports){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  * 
  */
@@ -13734,12 +13668,10 @@ module.exports = ReactPropTypesSecret;
 },{}],104:[function(require,module,exports){
 (function (process){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -13914,12 +13846,10 @@ module.exports = ReactReconcileTransaction;
 },{"./CallbackQueue":39,"./PooledClass":57,"./ReactBrowserEventEmitter":58,"./ReactInputSelection":93,"./ReactInstrumentation":95,"./ReactUpdateQueue":109,"./Transaction":128,"_process":26,"object-assign":25}],105:[function(require,module,exports){
 (function (process){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -14081,12 +14011,10 @@ module.exports = ReactReconciler;
 }).call(this,require('_process'))
 },{"./ReactInstrumentation":95,"./ReactRef":106,"_process":26,"fbjs/lib/warning":24}],106:[function(require,module,exports){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  * 
  */
@@ -14171,12 +14099,10 @@ module.exports = ReactRef;
 },{"./ReactOwner":101}],107:[function(require,module,exports){
 (function (process){
 /**
- * Copyright 2014-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2014-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -14263,12 +14189,10 @@ module.exports = ReactServerRenderingTransaction;
 },{"./PooledClass":57,"./ReactInstrumentation":95,"./ReactServerUpdateQueue":108,"./Transaction":128,"_process":26,"object-assign":25}],108:[function(require,module,exports){
 (function (process){
 /**
- * Copyright 2015-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2015-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  * 
  */
@@ -14404,12 +14328,10 @@ module.exports = ReactServerUpdateQueue;
 },{"./ReactUpdateQueue":109,"_process":26,"fbjs/lib/warning":24}],109:[function(require,module,exports){
 (function (process){
 /**
- * Copyright 2015-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2015-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -14640,12 +14562,10 @@ module.exports = ReactUpdateQueue;
 },{"./ReactInstanceMap":94,"./ReactInstrumentation":95,"./ReactUpdates":110,"./reactProdInvariant":153,"_process":26,"fbjs/lib/invariant":17,"fbjs/lib/warning":24,"react/lib/ReactCurrentOwner":168}],110:[function(require,module,exports){
 (function (process){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -14853,7 +14773,7 @@ function enqueueUpdate(component) {
  * if no updates are currently being performed.
  */
 function asap(callback, context) {
-  !batchingStrategy.isBatchingUpdates ? process.env.NODE_ENV !== 'production' ? invariant(false, 'ReactUpdates.asap: Can\'t enqueue an asap callback in a context whereupdates are not being batched.') : _prodInvariant('125') : void 0;
+  invariant(batchingStrategy.isBatchingUpdates, "ReactUpdates.asap: Can't enqueue an asap callback in a context where" + 'updates are not being batched.');
   asapCallbackQueue.enqueue(callback, context);
   asapEnqueued = true;
 }
@@ -14892,26 +14812,22 @@ module.exports = ReactUpdates;
 }).call(this,require('_process'))
 },{"./CallbackQueue":39,"./PooledClass":57,"./ReactFeatureFlags":89,"./ReactReconciler":105,"./Transaction":128,"./reactProdInvariant":153,"_process":26,"fbjs/lib/invariant":17,"object-assign":25}],111:[function(require,module,exports){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
 'use strict';
 
-module.exports = '15.6.1';
+module.exports = '15.6.2';
 },{}],112:[function(require,module,exports){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -15208,12 +15124,10 @@ Object.keys(ATTRS).forEach(function (key) {
 module.exports = SVGDOMPropertyConfig;
 },{}],113:[function(require,module,exports){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -15397,12 +15311,10 @@ module.exports = SelectEventPlugin;
 },{"./EventPropagators":52,"./ReactDOMComponentTree":66,"./ReactInputSelection":93,"./SyntheticEvent":119,"./isTextInputElement":151,"fbjs/lib/ExecutionEnvironment":3,"fbjs/lib/getActiveElement":12,"fbjs/lib/shallowEqual":23}],114:[function(require,module,exports){
 (function (process){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  * 
  */
@@ -15624,12 +15536,10 @@ module.exports = SimpleEventPlugin;
 }).call(this,require('_process'))
 },{"./EventPropagators":52,"./ReactDOMComponentTree":66,"./SyntheticAnimationEvent":115,"./SyntheticClipboardEvent":116,"./SyntheticDragEvent":118,"./SyntheticEvent":119,"./SyntheticFocusEvent":120,"./SyntheticKeyboardEvent":122,"./SyntheticMouseEvent":123,"./SyntheticTouchEvent":124,"./SyntheticTransitionEvent":125,"./SyntheticUIEvent":126,"./SyntheticWheelEvent":127,"./getEventCharCode":139,"./reactProdInvariant":153,"_process":26,"fbjs/lib/EventListener":2,"fbjs/lib/emptyFunction":9,"fbjs/lib/invariant":17}],115:[function(require,module,exports){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -15663,12 +15573,10 @@ SyntheticEvent.augmentClass(SyntheticAnimationEvent, AnimationEventInterface);
 module.exports = SyntheticAnimationEvent;
 },{"./SyntheticEvent":119}],116:[function(require,module,exports){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -15701,12 +15609,10 @@ SyntheticEvent.augmentClass(SyntheticClipboardEvent, ClipboardEventInterface);
 module.exports = SyntheticClipboardEvent;
 },{"./SyntheticEvent":119}],117:[function(require,module,exports){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -15737,12 +15643,10 @@ SyntheticEvent.augmentClass(SyntheticCompositionEvent, CompositionEventInterface
 module.exports = SyntheticCompositionEvent;
 },{"./SyntheticEvent":119}],118:[function(require,module,exports){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -15774,12 +15678,10 @@ module.exports = SyntheticDragEvent;
 },{"./SyntheticMouseEvent":123}],119:[function(require,module,exports){
 (function (process){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -15955,6 +15857,33 @@ _assign(SyntheticEvent.prototype, {
 
 SyntheticEvent.Interface = EventInterface;
 
+/**
+ * Helper to reduce boilerplate when creating subclasses.
+ *
+ * @param {function} Class
+ * @param {?object} Interface
+ */
+SyntheticEvent.augmentClass = function (Class, Interface) {
+  var Super = this;
+
+  var E = function () {};
+  E.prototype = Super.prototype;
+  var prototype = new E();
+
+  _assign(prototype, Class.prototype);
+  Class.prototype = prototype;
+  Class.prototype.constructor = Class;
+
+  Class.Interface = _assign({}, Super.Interface, Interface);
+  Class.augmentClass = Super.augmentClass;
+
+  PooledClass.addPoolingTo(Class, PooledClass.fourArgumentPooler);
+};
+
+/** Proxying after everything set on SyntheticEvent
+  * to resolve Proxy issue on some WebKit browsers
+  * in which some Event properties are set to undefined (GH#10010)
+  */
 if (process.env.NODE_ENV !== 'production') {
   if (isProxySupported) {
     /*eslint-disable no-func-assign */
@@ -15978,28 +15907,6 @@ if (process.env.NODE_ENV !== 'production') {
     /*eslint-enable no-func-assign */
   }
 }
-/**
- * Helper to reduce boilerplate when creating subclasses.
- *
- * @param {function} Class
- * @param {?object} Interface
- */
-SyntheticEvent.augmentClass = function (Class, Interface) {
-  var Super = this;
-
-  var E = function () {};
-  E.prototype = Super.prototype;
-  var prototype = new E();
-
-  _assign(prototype, Class.prototype);
-  Class.prototype = prototype;
-  Class.prototype.constructor = Class;
-
-  Class.Interface = _assign({}, Super.Interface, Interface);
-  Class.augmentClass = Super.augmentClass;
-
-  PooledClass.addPoolingTo(Class, PooledClass.fourArgumentPooler);
-};
 
 PooledClass.addPoolingTo(SyntheticEvent, PooledClass.fourArgumentPooler);
 
@@ -16041,12 +15948,10 @@ function getPooledWarningPropertyDefinition(propName, getVal) {
 }).call(this,require('_process'))
 },{"./PooledClass":57,"_process":26,"fbjs/lib/emptyFunction":9,"fbjs/lib/warning":24,"object-assign":25}],120:[function(require,module,exports){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -16077,12 +15982,10 @@ SyntheticUIEvent.augmentClass(SyntheticFocusEvent, FocusEventInterface);
 module.exports = SyntheticFocusEvent;
 },{"./SyntheticUIEvent":126}],121:[function(require,module,exports){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -16114,12 +16017,10 @@ SyntheticEvent.augmentClass(SyntheticInputEvent, InputEventInterface);
 module.exports = SyntheticInputEvent;
 },{"./SyntheticEvent":119}],122:[function(require,module,exports){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -16198,12 +16099,10 @@ SyntheticUIEvent.augmentClass(SyntheticKeyboardEvent, KeyboardEventInterface);
 module.exports = SyntheticKeyboardEvent;
 },{"./SyntheticUIEvent":126,"./getEventCharCode":139,"./getEventKey":140,"./getEventModifierState":141}],123:[function(require,module,exports){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -16270,12 +16169,10 @@ SyntheticUIEvent.augmentClass(SyntheticMouseEvent, MouseEventInterface);
 module.exports = SyntheticMouseEvent;
 },{"./SyntheticUIEvent":126,"./ViewportMetrics":129,"./getEventModifierState":141}],124:[function(require,module,exports){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -16315,12 +16212,10 @@ SyntheticUIEvent.augmentClass(SyntheticTouchEvent, TouchEventInterface);
 module.exports = SyntheticTouchEvent;
 },{"./SyntheticUIEvent":126,"./getEventModifierState":141}],125:[function(require,module,exports){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -16354,12 +16249,10 @@ SyntheticEvent.augmentClass(SyntheticTransitionEvent, TransitionEventInterface);
 module.exports = SyntheticTransitionEvent;
 },{"./SyntheticEvent":119}],126:[function(require,module,exports){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -16413,12 +16306,10 @@ SyntheticEvent.augmentClass(SyntheticUIEvent, UIEventInterface);
 module.exports = SyntheticUIEvent;
 },{"./SyntheticEvent":119,"./getEventTarget":142}],127:[function(require,module,exports){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -16465,12 +16356,10 @@ module.exports = SyntheticWheelEvent;
 },{"./SyntheticMouseEvent":123}],128:[function(require,module,exports){
 (function (process){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  * 
  */
@@ -16694,12 +16583,10 @@ module.exports = TransactionImpl;
 }).call(this,require('_process'))
 },{"./reactProdInvariant":153,"_process":26,"fbjs/lib/invariant":17}],129:[function(require,module,exports){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -16720,12 +16607,10 @@ module.exports = ViewportMetrics;
 },{}],130:[function(require,module,exports){
 (function (process){
 /**
- * Copyright 2014-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2014-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  * 
  */
@@ -16779,12 +16664,10 @@ module.exports = accumulateInto;
 }).call(this,require('_process'))
 },{"./reactProdInvariant":153,"_process":26,"fbjs/lib/invariant":17}],131:[function(require,module,exports){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  * 
  */
@@ -16824,12 +16707,10 @@ module.exports = adler32;
 },{}],132:[function(require,module,exports){
 (function (process){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -16912,12 +16793,10 @@ module.exports = checkReactTypeSpec;
 }).call(this,require('_process'))
 },{"./ReactPropTypeLocationNames":102,"./ReactPropTypesSecret":103,"./reactProdInvariant":153,"_process":26,"fbjs/lib/invariant":17,"fbjs/lib/warning":24,"react/lib/ReactComponentTreeHook":167}],133:[function(require,module,exports){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -16945,12 +16824,10 @@ module.exports = createMicrosoftUnsafeLocalFunction;
 },{}],134:[function(require,module,exports){
 (function (process){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -17025,12 +16902,10 @@ module.exports = dangerousStyleValue;
 }).call(this,require('_process'))
 },{"./CSSProperty":37,"_process":26,"fbjs/lib/warning":24}],135:[function(require,module,exports){
 /**
- * Copyright 2016-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2016-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  * Based on the escape-html library, which is used under the MIT License below:
  *
@@ -17148,12 +17023,10 @@ module.exports = escapeTextContentForBrowser;
 },{}],136:[function(require,module,exports){
 (function (process){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -17210,12 +17083,10 @@ module.exports = findDOMNode;
 },{"./ReactDOMComponentTree":66,"./ReactInstanceMap":94,"./getHostComponentFromComposite":143,"./reactProdInvariant":153,"_process":26,"fbjs/lib/invariant":17,"fbjs/lib/warning":24,"react/lib/ReactCurrentOwner":168}],137:[function(require,module,exports){
 (function (process){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  * 
  */
@@ -17287,12 +17158,10 @@ module.exports = flattenChildren;
 }).call(this,require('_process'))
 },{"./KeyEscapeUtils":55,"./traverseAllChildren":158,"_process":26,"fbjs/lib/warning":24,"react/lib/ReactComponentTreeHook":167}],138:[function(require,module,exports){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  * 
  */
@@ -17318,12 +17187,10 @@ function forEachAccumulated(arr, cb, scope) {
 module.exports = forEachAccumulated;
 },{}],139:[function(require,module,exports){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -17368,12 +17235,10 @@ function getEventCharCode(nativeEvent) {
 module.exports = getEventCharCode;
 },{}],140:[function(require,module,exports){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -17480,12 +17345,10 @@ function getEventKey(nativeEvent) {
 module.exports = getEventKey;
 },{"./getEventCharCode":139}],141:[function(require,module,exports){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -17523,12 +17386,10 @@ function getEventModifierState(nativeEvent) {
 module.exports = getEventModifierState;
 },{}],142:[function(require,module,exports){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -17558,12 +17419,10 @@ function getEventTarget(nativeEvent) {
 module.exports = getEventTarget;
 },{}],143:[function(require,module,exports){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -17588,12 +17447,10 @@ function getHostComponentFromComposite(inst) {
 module.exports = getHostComponentFromComposite;
 },{"./ReactNodeTypes":100}],144:[function(require,module,exports){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  * 
  */
@@ -17629,12 +17486,10 @@ function getIteratorFn(maybeIterable) {
 module.exports = getIteratorFn;
 },{}],145:[function(require,module,exports){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -17703,12 +17558,10 @@ function getNodeForCharacterOffset(root, offset) {
 module.exports = getNodeForCharacterOffset;
 },{}],146:[function(require,module,exports){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -17736,12 +17589,10 @@ function getTextContentAccessor() {
 module.exports = getTextContentAccessor;
 },{"fbjs/lib/ExecutionEnvironment":3}],147:[function(require,module,exports){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -17837,12 +17688,10 @@ function getVendorPrefixedEventName(eventName) {
 module.exports = getVendorPrefixedEventName;
 },{"fbjs/lib/ExecutionEnvironment":3}],148:[function(require,module,exports){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -17865,7 +17714,7 @@ function attachTracker(inst, tracker) {
 }
 
 function detachTracker(inst) {
-  delete inst._wrapperState.valueTracker;
+  inst._wrapperState.valueTracker = null;
 }
 
 function getValueFromNode(node) {
@@ -17961,12 +17810,10 @@ module.exports = inputValueTracking;
 },{"./ReactDOMComponentTree":66}],149:[function(require,module,exports){
 (function (process){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -18091,12 +17938,10 @@ module.exports = instantiateReactComponent;
 }).call(this,require('_process'))
 },{"./ReactCompositeComponent":62,"./ReactEmptyComponent":85,"./ReactHostComponent":90,"./reactProdInvariant":153,"_process":26,"fbjs/lib/invariant":17,"fbjs/lib/warning":24,"object-assign":25,"react/lib/getNextDebugID":182}],150:[function(require,module,exports){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -18151,12 +17996,10 @@ function isEventSupported(eventNameSuffix, capture) {
 module.exports = isEventSupported;
 },{"fbjs/lib/ExecutionEnvironment":3}],151:[function(require,module,exports){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  * 
  */
@@ -18202,12 +18045,10 @@ function isTextInputElement(elem) {
 module.exports = isTextInputElement;
 },{}],152:[function(require,module,exports){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -18229,11 +18070,9 @@ module.exports = quoteAttributeValueForBrowser;
 },{"./escapeTextContentForBrowser":135}],153:[function(require,module,exports){
 /**
  * Copyright (c) 2013-present, Facebook, Inc.
- * All rights reserved.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  * 
  */
@@ -18267,12 +18106,10 @@ function reactProdInvariant(code) {
 module.exports = reactProdInvariant;
 },{}],154:[function(require,module,exports){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -18283,12 +18120,10 @@ var ReactMount = require('./ReactMount');
 module.exports = ReactMount.renderSubtreeIntoContainer;
 },{"./ReactMount":98}],155:[function(require,module,exports){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -18381,12 +18216,10 @@ if (ExecutionEnvironment.canUseDOM) {
 module.exports = setInnerHTML;
 },{"./DOMNamespaces":43,"./createMicrosoftUnsafeLocalFunction":133,"fbjs/lib/ExecutionEnvironment":3}],156:[function(require,module,exports){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -18433,12 +18266,10 @@ if (ExecutionEnvironment.canUseDOM) {
 module.exports = setTextContent;
 },{"./escapeTextContentForBrowser":135,"./setInnerHTML":155,"fbjs/lib/ExecutionEnvironment":3}],157:[function(require,module,exports){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -18476,12 +18307,10 @@ module.exports = shouldUpdateReactComponent;
 },{}],158:[function(require,module,exports){
 (function (process){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -18654,12 +18483,10 @@ module.exports = traverseAllChildren;
 },{"./KeyEscapeUtils":55,"./ReactElementSymbol":84,"./getIteratorFn":144,"./reactProdInvariant":153,"_process":26,"fbjs/lib/invariant":17,"fbjs/lib/warning":24,"react/lib/ReactCurrentOwner":168}],159:[function(require,module,exports){
 (function (process){
 /**
- * Copyright 2015-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2015-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -37088,12 +36915,10 @@ arguments[4][57][0].apply(exports,arguments)
 },{"./reactProdInvariant":185,"_process":26,"dup":57,"fbjs/lib/invariant":17}],164:[function(require,module,exports){
 (function (process){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -37222,12 +37047,10 @@ module.exports = React;
 },{"./ReactBaseClasses":165,"./ReactChildren":166,"./ReactDOMFactories":169,"./ReactElement":170,"./ReactElementValidator":172,"./ReactPropTypes":175,"./ReactVersion":177,"./canDefineProperty":178,"./createClass":180,"./lowPriorityWarning":183,"./onlyChild":184,"_process":26,"object-assign":25}],165:[function(require,module,exports){
 (function (process){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -37366,12 +37189,10 @@ module.exports = {
 }).call(this,require('_process'))
 },{"./ReactNoopUpdateQueue":173,"./canDefineProperty":178,"./lowPriorityWarning":183,"./reactProdInvariant":185,"_process":26,"fbjs/lib/emptyObject":10,"fbjs/lib/invariant":17,"object-assign":25}],166:[function(require,module,exports){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -37558,12 +37379,10 @@ module.exports = ReactChildren;
 },{"./PooledClass":163,"./ReactElement":170,"./traverseAllChildren":186,"fbjs/lib/emptyFunction":9}],167:[function(require,module,exports){
 (function (process){
 /**
- * Copyright 2016-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2016-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  * 
  */
@@ -37938,12 +37757,10 @@ module.exports = ReactComponentTreeHook;
 }).call(this,require('_process'))
 },{"./ReactCurrentOwner":168,"./reactProdInvariant":185,"_process":26,"fbjs/lib/invariant":17,"fbjs/lib/warning":24}],168:[function(require,module,exports){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  * 
  */
@@ -37968,12 +37785,10 @@ module.exports = ReactCurrentOwner;
 },{}],169:[function(require,module,exports){
 (function (process){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -38139,12 +37954,10 @@ module.exports = ReactDOMFactories;
 },{"./ReactElement":170,"./ReactElementValidator":172,"_process":26}],170:[function(require,module,exports){
 (function (process){
 /**
- * Copyright 2014-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2014-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -38484,12 +38297,10 @@ arguments[4][84][0].apply(exports,arguments)
 },{"dup":84}],172:[function(require,module,exports){
 (function (process){
 /**
- * Copyright 2014-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2014-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -38741,12 +38552,10 @@ module.exports = ReactElementValidator;
 },{"./ReactComponentTreeHook":167,"./ReactCurrentOwner":168,"./ReactElement":170,"./canDefineProperty":178,"./checkReactTypeSpec":179,"./getIteratorFn":181,"./lowPriorityWarning":183,"_process":26,"fbjs/lib/warning":24}],173:[function(require,module,exports){
 (function (process){
 /**
- * Copyright 2015-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2015-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -38839,12 +38648,10 @@ module.exports = ReactNoopUpdateQueue;
 arguments[4][102][0].apply(exports,arguments)
 },{"_process":26,"dup":102}],175:[function(require,module,exports){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -38863,12 +38670,10 @@ arguments[4][111][0].apply(exports,arguments)
 },{"dup":111}],178:[function(require,module,exports){
 (function (process){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  * 
  */
@@ -38891,12 +38696,10 @@ module.exports = canDefineProperty;
 },{"_process":26}],179:[function(require,module,exports){
 (function (process){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -38979,12 +38782,10 @@ module.exports = checkReactTypeSpec;
 }).call(this,require('_process'))
 },{"./ReactComponentTreeHook":167,"./ReactPropTypeLocationNames":174,"./ReactPropTypesSecret":176,"./reactProdInvariant":185,"_process":26,"fbjs/lib/invariant":17,"fbjs/lib/warning":24}],180:[function(require,module,exports){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -39004,12 +38805,10 @@ module.exports = factory(Component, isValidElement, ReactNoopUpdateQueue);
 arguments[4][144][0].apply(exports,arguments)
 },{"dup":144}],182:[function(require,module,exports){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  * 
  */
@@ -39026,12 +38825,10 @@ module.exports = getNextDebugID;
 },{}],183:[function(require,module,exports){
 (function (process){
 /**
- * Copyright 2014-2015, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2014-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -39093,12 +38890,10 @@ module.exports = lowPriorityWarning;
 },{"_process":26}],184:[function(require,module,exports){
 (function (process){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 'use strict';
@@ -39135,12 +38930,10 @@ arguments[4][153][0].apply(exports,arguments)
 },{"dup":153}],186:[function(require,module,exports){
 (function (process){
 /**
- * Copyright 2013-present, Facebook, Inc.
- * All rights reserved.
+ * Copyright (c) 2013-present, Facebook, Inc.
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree. An additional grant
- * of patent rights can be found in the PATENTS file in the same directory.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  *
  */
 
@@ -39403,13 +39196,14 @@ module.exports = require('./lib/React');
           var button = ui.button({
             contents: options.cleaner.icon,
             tooltip: lang.cleaner.tooltip,
+            container: 'body',
             click:function () {
               if ($note.summernote('createRange').toString())
                 $note.summernote('pasteHTML', $note.summernote('createRange').toString());
               else
                 $note.summernote('code', cleanText($note.summernote('code')));
-              if ($('.note-status-output').length > 0)
-                $('.note-status-output').html('<div class="alert alert-success">' + lang.cleaner.not + '</div>');
+              if ($editor.find('.note-status-output').length > 0)
+                $editor.find('.note-status-output').html('<div class="alert alert-success">' + lang.cleaner.not + '</div>');
               else
                 $editor.find('.note-editing-area').append('<div class="alert alert-success" style="' + options.cleaner.notStyle + '">' + lang.cleaner.not + '</div>');
             }
@@ -39419,13 +39213,13 @@ module.exports = require('./lib/React');
       }
       this.events = {
         'summernote.init':function () { 
-          if ($('.note-status-output').length < 1) {
-            $('.note-statusbar').prepend('<output class="note-status-output"></output>');
+          if ($editor.find('.note-status-output').length < 1) {
+            $editor.find('.note-statusbar').prepend('<output class="note-status-output"></output>');
             $("head").append('<style>.note-statusbar .note-status-output{display:block;padding-top:7px;width:100%;font-size:14px;line-height:1.42857143;height:25px;color:#000}.note-statusbar .pull-right{float:right!important}.note-statusbar .note-status-output .text-muted{color:#777}.note-statusbar .note-status-output .text-primary{color:#286090}.note-statusbar .note-status-output .text-success{color:#3c763d}.note-statusbar .note-status-output .text-info{color:#31708f}.note-statusbar .note-status-output .text-warning{color:#8a6d3b}.note-statusbar .note-status-output .text-danger{color:#a94442}.note-statusbar .alert{margin:-7px 0 0 0;padding:2px 10px;border:1px solid transparent;border-radius:0}.note-statusbar .alert .note-icon{margin-right:5px}.note-statusbar .alert-success{color:#3c763d!important;background-color: #dff0d8 !important;border-color:#d6e9c6}.note-statusbar .alert-info{color:#31708f;background-color:#d9edf7;border-color:#bce8f1}.note-statusbar .alert-warning{color:#8a6d3b;background-color:#fcf8e3;border-color:#faebcc}.note-statusbar .alert-danger{color:#a94442;background-color:#f2dede;border-color:#ebccd1}</style>');
           }
           if (options.cleaner.limitChars != 0 || options.cleaner.limitDisplay != 'none') {
-              var textLength = $(".note-editable").text().replace(/(<([^>]+)>)/ig, "").replace(/( )/, " ");
-              var codeLength = $('.note-editable').html();
+              var textLength = $editor.find(".note-editable").text().replace(/(<([^>]+)>)/ig, "").replace(/( )/, " ");
+              var codeLength = $editor.find('.note-editable').html();
             var lengthStatus = '';
             if (textLength.length > options.cleaner.limitChars && options.cleaner.limitChars > 0)
               lengthStatus += 'text-danger">';
@@ -39434,22 +39228,22 @@ module.exports = require('./lib/React');
             if (options.cleaner.limitDisplay == 'text' || options.cleaner.limitDisplay == 'both') lengthStatus += lang.cleaner.limitText + ': ' + textLength.length;
             if (options.cleaner.limitDisplay == 'both') lengthStatus += ' / ';
             if (options.cleaner.limitDisplay == 'html' || options.cleaner.limitDisplay == 'both') lengthStatus += lang.cleaner.limitHTML + ': ' + codeLength.length;
-            $('.note-status-output').html('<small class="pull-right ' + lengthStatus + '&nbsp;</small>');
+            $editor.find('.note-status-output').html('<small class="pull-right ' + lengthStatus + '&nbsp;</small>');
           }
         },
         'summernote.keydown':function (we, e) {
           if (options.cleaner.limitChars != 0 || options.cleaner.limitDisplay != 'none') {
-              var textLength = $(".note-editable").text().replace(/(<([^>]+)>)/ig, "").replace(/( )/, " ");
-              var codeLength = $('.note-editable').html();
+              var textLength =  $editor.find(".note-editable").text().replace(/(<([^>]+)>)/ig, "").replace(/( )/, " ");
+              var codeLength =  $editor.find('.note-editable').html();
             var lengthStatus = '';
             if (options.cleaner.limitStop == true && textLength.length >= options.cleaner.limitChars) {
                    var key = e.keyCode;
               allowed_keys = [8, 37, 38, 39, 40, 46]
               if ($.inArray(key, allowed_keys) != -1) {
-                $('.cleanerLimit').removeClass('text-danger');
+                $editor.find('.cleanerLimit').removeClass('text-danger');
                 return true;
               } else {
-                $('.cleanerLimit').addClass('text-danger');
+                $editor.find('.cleanerLimit').addClass('text-danger');
                 e.preventDefault();
                 e.stopPropagation();
               }
@@ -39464,7 +39258,7 @@ module.exports = require('./lib/React');
                 lengthStatus += ' / ';
               if (options.cleaner.limitDisplay == 'html' || options.cleaner.limitDisplay == 'both')
                 lengthStatus += lang.cleaner.limitHTML + ': ' + codeLength.length;
-              $('.note-status-output').html('<small class="cleanerLimit pull-right ' + lengthStatus + '&nbsp;</small>');
+              $editor.find('.note-status-output').html('<small class="cleanerLimit pull-right ' + lengthStatus + '&nbsp;</small>');
             }
           }
         },
@@ -39484,8 +39278,8 @@ module.exports = require('./lib/React');
                 setTimeout($note.summernote('pasteHTML', cleanText(text, options.cleaner.newline)), 1);
               else
                 $note.summernote('pasteHTML', cleanText(text, options.cleaner.newline));
-              if ($('.note-status-output').length > 0)
-                $('.note-status-output').html('<div class="summernote-cleanerAlert alert alert-success">' + lang.cleaner.not + '</div>');
+              if ($editor.find('.note-status-output').length > 0)
+                $editor.find('.note-status-output').html('<div class="summernote-cleanerAlert alert alert-success">' + lang.cleaner.not + '</div>');
               else
                 $editor.find('.note-resizebar').append('<div class="summernote-cleanerAlert alert alert-success" style="' + options.cleaner.notStyle + '">' + lang.cleaner.not + '</div>');
             }
@@ -48616,7 +48410,7 @@ var _typeof = typeof Symbol === "function" && typeof Symbol.iterator === "symbol
 
             absolute: false,
             rootUrl: 'http://localhost',
-            routes: [{ "host": null, "methods": ["GET", "HEAD"], "uri": "login", "name": "login", "action": "App\Http\Controllers\Auth\LoginController@showLoginForm" }, { "host": null, "methods": ["POST"], "uri": "login", "name": null, "action": "App\Http\Controllers\Auth\LoginController@login" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "logout", "name": "auth.logout", "action": "App\Http\Controllers\Auth\LoginController@logout" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "\/", "name": "dashboard", "action": "App\Http\Controllers\HomeController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "valid", "name": "usuario.valid.email", "action": "AppHttpControllersUsuarioController@verifyEmail" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "usuario\/search", "name": "usuario.search", "action": "AppHttpControllersUsuarioController@search" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "usuario\/exportar", "name": "usuario.exportar", "action": "AppHttpControllersUsuarioController@exportar" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "usuario\/profesion", "name": "usuario.profesion.index", "action": "App\Http\Controllers\ProfesionPersonaController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "usuario\/profesion\/create", "name": "usuario.profesion.create", "action": "App\Http\Controllers\ProfesionPersonaController@create" }, { "host": null, "methods": ["POST"], "uri": "usuario\/profesion", "name": "usuario.profesion.store", "action": "App\Http\Controllers\ProfesionPersonaController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "usuario\/profesion\/{profesion}", "name": "usuario.profesion.show", "action": "App\Http\Controllers\ProfesionPersonaController@show" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "usuario\/profesion\/{profesion}\/edit", "name": "usuario.profesion.edit", "action": "App\Http\Controllers\ProfesionPersonaController@edit" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "usuario\/profesion\/{profesion}", "name": "usuario.profesion.update", "action": "App\Http\Controllers\ProfesionPersonaController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "usuario\/ocupacion", "name": "usuario.ocupacion.index", "action": "App\Http\Controllers\OcupacionPersonaController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "usuario\/ocupacion\/create", "name": "usuario.ocupacion.create", "action": "App\Http\Controllers\OcupacionPersonaController@create" }, { "host": null, "methods": ["POST"], "uri": "usuario\/ocupacion", "name": "usuario.ocupacion.store", "action": "App\Http\Controllers\OcupacionPersonaController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "usuario\/ocupacion\/{ocupacion}", "name": "usuario.ocupacion.show", "action": "App\Http\Controllers\OcupacionPersonaController@show" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "usuario\/ocupacion\/{ocupacion}\/edit", "name": "usuario.ocupacion.edit", "action": "App\Http\Controllers\OcupacionPersonaController@edit" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "usuario\/ocupacion\/{ocupacion}", "name": "usuario.ocupacion.update", "action": "App\Http\Controllers\OcupacionPersonaController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "usuario\/rol", "name": "usuario.rol.index", "action": "App\Http\Controllers\RolUsuarioController@index" }, { "host": null, "methods": ["POST"], "uri": "usuario\/rol", "name": "usuario.rol.store", "action": "App\Http\Controllers\RolUsuarioController@store" }, { "host": null, "methods": ["DELETE"], "uri": "usuario\/rol\/{rol}", "name": "usuario.rol.destroy", "action": "App\Http\Controllers\RolUsuarioController@destroy" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "usuario\/equipo", "name": "usuario.equipo.index", "action": "App\Http\Controllers\GrupoUsuarioController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "usuario\/equipo\/{equipo}", "name": "usuario.equipo.show", "action": "App\Http\Controllers\GrupoUsuarioController@show" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "usuario", "name": "usuario.index", "action": "AppHttpControllersUsuarioController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "usuario\/{usuario}", "name": "usuario.show", "action": "AppHttpControllersUsuarioController@show" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "rol\/usuario", "name": "rol.usuario.index", "action": "AppHttpControllersUsuarioRolController@index" }, { "host": null, "methods": ["POST"], "uri": "rol\/usuario", "name": "rol.usuario.store", "action": "AppHttpControllersUsuarioRolController@store" }, { "host": null, "methods": ["DELETE"], "uri": "rol\/usuario\/{usuario}", "name": "rol.usuario.destroy", "action": "AppHttpControllersUsuarioRolController@destroy" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "rol\/permiso", "name": "rol.permiso.index", "action": "App\Http\Controllers\PermisoModuloController@index" }, { "host": null, "methods": ["POST"], "uri": "rol\/permiso", "name": "rol.permiso.store", "action": "App\Http\Controllers\PermisoModuloController@store" }, { "host": null, "methods": ["DELETE"], "uri": "rol\/permiso\/{permiso}", "name": "rol.permiso.destroy", "action": "App\Http\Controllers\PermisoModuloController@destroy" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "rol", "name": "rol.index", "action": "App\Http\Controllers\RolController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "rol\/create", "name": "rol.create", "action": "App\Http\Controllers\RolController@create" }, { "host": null, "methods": ["POST"], "uri": "rol", "name": "rol.store", "action": "App\Http\Controllers\RolController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "rol\/{rol}", "name": "rol.show", "action": "App\Http\Controllers\RolController@show" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "rol\/{rol}\/edit", "name": "rol.edit", "action": "App\Http\Controllers\RolController@edit" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "rol\/{rol}", "name": "rol.update", "action": "App\Http\Controllers\RolController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "comunidad\/categoria\/categories", "name": "comunidad.categoria.categories", "action": "App\Http\Controllers\CategoriaCanalController@categories" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "comunidad\/canal\/usuario", "name": "comunidad.canal.usuario.index", "action": "App\Http\Controllers\CanalUsuarioController@index" }, { "host": null, "methods": ["POST"], "uri": "comunidad\/canal\/usuario", "name": "comunidad.canal.usuario.store", "action": "App\Http\Controllers\CanalUsuarioController@store" }, { "host": null, "methods": ["DELETE"], "uri": "comunidad\/canal\/usuario\/{usuario}", "name": "comunidad.canal.usuario.destroy", "action": "App\Http\Controllers\CanalUsuarioController@destroy" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "comunidad\/canal\/profesion", "name": "comunidad.canal.profesion.index", "action": "App\Http\Controllers\VinculoCanalController@index" }, { "host": null, "methods": ["POST"], "uri": "comunidad\/canal\/profesion", "name": "comunidad.canal.profesion.store", "action": "App\Http\Controllers\VinculoCanalController@store" }, { "host": null, "methods": ["DELETE"], "uri": "comunidad\/canal\/profesion\/{profesion}", "name": "comunidad.canal.profesion.destroy", "action": "App\Http\Controllers\VinculoCanalController@destroy" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "comunidad\/categoria", "name": "comunidad.categoria.index", "action": "App\Http\Controllers\CategoriaCanalController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "comunidad\/categoria\/create", "name": "comunidad.categoria.create", "action": "App\Http\Controllers\CategoriaCanalController@create" }, { "host": null, "methods": ["POST"], "uri": "comunidad\/categoria", "name": "comunidad.categoria.store", "action": "App\Http\Controllers\CategoriaCanalController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "comunidad\/categoria\/{categorium}", "name": "comunidad.categoria.show", "action": "App\Http\Controllers\CategoriaCanalController@show" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "comunidad\/categoria\/{categorium}\/edit", "name": "comunidad.categoria.edit", "action": "App\Http\Controllers\CategoriaCanalController@edit" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "comunidad\/categoria\/{categorium}", "name": "comunidad.categoria.update", "action": "App\Http\Controllers\CategoriaCanalController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "comunidad\/canal", "name": "comunidad.canal.index", "action": "App\Http\Controllers\CanalController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "comunidad\/canal\/create", "name": "comunidad.canal.create", "action": "App\Http\Controllers\CanalController@create" }, { "host": null, "methods": ["POST"], "uri": "comunidad\/canal", "name": "comunidad.canal.store", "action": "App\Http\Controllers\CanalController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "comunidad\/canal\/{canal}", "name": "comunidad.canal.show", "action": "App\Http\Controllers\CanalController@show" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "comunidad\/canal\/{canal}\/edit", "name": "comunidad.canal.edit", "action": "App\Http\Controllers\CanalController@edit" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "comunidad\/canal\/{canal}", "name": "comunidad.canal.update", "action": "App\Http\Controllers\CanalController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "mentoria\/mentores", "name": "mentoria.mentores.index", "action": "App\Http\Controllers\MentorController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "mentoria\/mentores\/{mentore}", "name": "mentoria.mentores.show", "action": "App\Http\Controllers\MentorController@show" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "mentoria\/mentores\/{mentore}", "name": "mentoria.mentores.update", "action": "App\Http\Controllers\MentorController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "mentoria\/discusion", "name": "mentoria.discusion.index", "action": "App\Http\Controllers\DiscusionMentoriaController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "mentoria", "name": "mentoria.index", "action": "App\Http\Controllers\AsesoriaController@index" }, { "host": null, "methods": ["POST"], "uri": "mentoria", "name": "mentoria.store", "action": "App\Http\Controllers\AsesoriaController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "mentoria\/{mentorium}", "name": "mentoria.show", "action": "App\Http\Controllers\AsesoriaController@show" }, { "host": null, "methods": ["DELETE"], "uri": "mentoria\/{mentorium}", "name": "mentoria.destroy", "action": "App\Http\Controllers\AsesoriaController@destroy" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "convocatoria\/search", "name": "convocatoria.search", "action": "App\Http\Controllers\ConvocatoriaController@search" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "convocatoria\/fase\/documentador\/exportar\/{register}", "name": "convocatoria.fase.documentador.exportar", "action": "App\Http\Controllers\DocumentadorController@exportar" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "convocatoria\/fase\/documentador", "name": "convocatoria.fase.documentador.index", "action": "App\Http\Controllers\DocumentadorController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "convocatoria\/fase\/documentador\/{documentador}", "name": "convocatoria.fase.documentador.show", "action": "App\Http\Controllers\DocumentadorController@show" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "convocatoria\/fase\/documentador\/{documentador}", "name": "convocatoria.fase.documentador.update", "action": "App\Http\Controllers\DocumentadorController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "convocatoria\/fase\/compromiso", "name": "convocatoria.fase.compromiso.index", "action": "App\Http\Controllers\CartaCompromisoController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "convocatoria\/fase\/compromiso\/{compromiso}", "name": "convocatoria.fase.compromiso.show", "action": "App\Http\Controllers\CartaCompromisoController@show" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "convocatoria\/fase\/compromiso\/{compromiso}", "name": "convocatoria.fase.compromiso.update", "action": "App\Http\Controllers\CartaCompromisoController@update" }, { "host": null, "methods": ["POST"], "uri": "convocatoria\/fase\/orden", "name": "convocatoria.fase.orden", "action": "App\Http\Controllers\FaseController@order" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "convocatoria\/fase\/notificacion\/{usuario}", "name": "convocatoria.fase.notificacion", "action": "App\Http\Controllers\FaseUsuarioController@notification" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "convocatoria\/fase", "name": "convocatoria.fase.index", "action": "App\Http\Controllers\FaseController@index" }, { "host": null, "methods": ["POST"], "uri": "convocatoria\/fase", "name": "convocatoria.fase.store", "action": "App\Http\Controllers\FaseController@store" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "convocatoria\/fase\/{fase}", "name": "convocatoria.fase.update", "action": "App\Http\Controllers\FaseController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "convocatoria\/usuario", "name": "convocatoria.usuario.index", "action": "App\Http\Controllers\FaseUsuarioController@index" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "convocatoria\/usuario\/{usuario}", "name": "convocatoria.usuario.update", "action": "App\Http\Controllers\FaseUsuarioController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "convocatoria\/reporte", "name": "convocatoria.reporte.index", "action": "App\Http\Controllers\Reportes\ConvocatoriaController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "convocatoria\/categoria", "name": "convocatoria.categoria.index", "action": "App\Http\Controllers\CategoriaProcesoController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "convocatoria\/categoria\/create", "name": "convocatoria.categoria.create", "action": "App\Http\Controllers\CategoriaProcesoController@create" }, { "host": null, "methods": ["POST"], "uri": "convocatoria\/categoria", "name": "convocatoria.categoria.store", "action": "App\Http\Controllers\CategoriaProcesoController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "convocatoria\/categoria\/{categorium}", "name": "convocatoria.categoria.show", "action": "App\Http\Controllers\CategoriaProcesoController@show" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "convocatoria\/categoria\/{categorium}\/edit", "name": "convocatoria.categoria.edit", "action": "App\Http\Controllers\CategoriaProcesoController@edit" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "convocatoria\/categoria\/{categorium}", "name": "convocatoria.categoria.update", "action": "App\Http\Controllers\CategoriaProcesoController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "convocatoria", "name": "convocatoria.index", "action": "App\Http\Controllers\ConvocatoriaController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "convocatoria\/create", "name": "convocatoria.create", "action": "App\Http\Controllers\ConvocatoriaController@create" }, { "host": null, "methods": ["POST"], "uri": "convocatoria", "name": "convocatoria.store", "action": "App\Http\Controllers\ConvocatoriaController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "convocatoria\/{convocatorium}", "name": "convocatoria.show", "action": "App\Http\Controllers\ConvocatoriaController@show" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "convocatoria\/{convocatorium}\/edit", "name": "convocatoria.edit", "action": "App\Http\Controllers\ConvocatoriaController@edit" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "convocatoria\/{convocatorium}", "name": "convocatoria.update", "action": "App\Http\Controllers\ConvocatoriaController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "categoriaproducto", "name": "categoriaproducto.index", "action": "App\Http\Controllers\CategoriaProductoController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "resultadoevaluacion", "name": "resultadoevaluacion.index", "action": "App\Http\Controllers\ResultadoEvaluacionController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "entidad\/search", "name": "entidad.search", "action": "App\Http\Controllers\EntidadController@search" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "entidad\/etapa", "name": "entidad.etapa.index", "action": "App\Http\Controllers\EtapaProyectoController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "entidad\/etapa\/create", "name": "entidad.etapa.create", "action": "App\Http\Controllers\EtapaProyectoController@create" }, { "host": null, "methods": ["POST"], "uri": "entidad\/etapa", "name": "entidad.etapa.store", "action": "App\Http\Controllers\EtapaProyectoController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "entidad\/etapa\/{etapa}", "name": "entidad.etapa.show", "action": "App\Http\Controllers\EtapaProyectoController@show" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "entidad\/etapa\/{etapa}\/edit", "name": "entidad.etapa.edit", "action": "App\Http\Controllers\EtapaProyectoController@edit" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "entidad\/etapa\/{etapa}", "name": "entidad.etapa.update", "action": "App\Http\Controllers\EtapaProyectoController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "entidad\/industria", "name": "entidad.industria.index", "action": "App\Http\Controllers\CategoriaProyectoController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "entidad\/industria\/create", "name": "entidad.industria.create", "action": "App\Http\Controllers\CategoriaProyectoController@create" }, { "host": null, "methods": ["POST"], "uri": "entidad\/industria", "name": "entidad.industria.store", "action": "App\Http\Controllers\CategoriaProyectoController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "entidad\/industria\/{industrium}", "name": "entidad.industria.show", "action": "App\Http\Controllers\CategoriaProyectoController@show" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "entidad\/industria\/{industrium}\/edit", "name": "entidad.industria.edit", "action": "App\Http\Controllers\CategoriaProyectoController@edit" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "entidad\/industria\/{industrium}", "name": "entidad.industria.update", "action": "App\Http\Controllers\CategoriaProyectoController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "entidad", "name": "entidad.index", "action": "App\Http\Controllers\EntidadController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "entidad\/{entidad}", "name": "entidad.show", "action": "App\Http\Controllers\EntidadController@show" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "entidad\/{entidad}", "name": "entidad.update", "action": "App\Http\Controllers\EntidadController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "evaluacion\/emprendimiento", "name": "evaluacion.emprendimiento", "action": "App\Http\Controllers\EvaluacionEmprendimientoController@evaluations" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "evaluacion\/exportar", "name": "evaluacion.exportar", "action": "App\Http\Controllers\EvaluacionEmprendimientoController@exportar" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "evaluacion\/asignacion", "name": "evaluacion.asignacion.index", "action": "App\Http\Controllers\AsignacionJuradoController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "evaluacion\/asignacion\/{asignacion}", "name": "evaluacion.asignacion.show", "action": "App\Http\Controllers\AsignacionJuradoController@show" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "evaluacion", "name": "evaluacion.index", "action": "App\Http\Controllers\EvaluacionEmprendimientoController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "evaluacion\/{evaluacion}", "name": "evaluacion.show", "action": "App\Http\Controllers\EvaluacionEmprendimientoController@show" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "curso\/search", "name": "curso.search", "action": "App\Http\Controllers\CursoController@search" }, { "host": null, "methods": ["POST"], "uri": "curso\/tema\/contenido\/orden", "name": "curso.tema.contenido.orden", "action": "App\Http\Controllers\ContenidoCursoController@order" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "curso\/tema\/contenido", "name": "curso.tema.contenido.index", "action": "App\Http\Controllers\ContenidoCursoController@index" }, { "host": null, "methods": ["POST"], "uri": "curso\/tema\/contenido", "name": "curso.tema.contenido.store", "action": "App\Http\Controllers\ContenidoCursoController@store" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "curso\/tema\/contenido\/{contenido}", "name": "curso.tema.contenido.update", "action": "App\Http\Controllers\ContenidoCursoController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "curso\/tema", "name": "curso.tema.index", "action": "App\Http\Controllers\TemaCursoController@index" }, { "host": null, "methods": ["POST"], "uri": "curso\/tema", "name": "curso.tema.store", "action": "App\Http\Controllers\TemaCursoController@store" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "curso\/tema\/{tema}", "name": "curso.tema.update", "action": "App\Http\Controllers\TemaCursoController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "curso", "name": "curso.index", "action": "App\Http\Controllers\CursoController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "curso\/create", "name": "curso.create", "action": "App\Http\Controllers\CursoController@create" }, { "host": null, "methods": ["POST"], "uri": "curso", "name": "curso.store", "action": "App\Http\Controllers\CursoController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "curso\/{curso}", "name": "curso.show", "action": "App\Http\Controllers\CursoController@show" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "curso\/{curso}\/edit", "name": "curso.edit", "action": "App\Http\Controllers\CursoController@edit" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "curso\/{curso}", "name": "curso.update", "action": "App\Http\Controllers\CursoController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "contenido\/search", "name": "contenido.search", "action": "App\Http\Controllers\ContenidoController@search" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "contenido", "name": "contenido.index", "action": "App\Http\Controllers\ContenidoController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "contenido\/create", "name": "contenido.create", "action": "App\Http\Controllers\ContenidoController@create" }, { "host": null, "methods": ["POST"], "uri": "contenido", "name": "contenido.store", "action": "App\Http\Controllers\ContenidoController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "contenido\/{contenido}", "name": "contenido.show", "action": "App\Http\Controllers\ContenidoController@show" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "contenido\/{contenido}\/edit", "name": "contenido.edit", "action": "App\Http\Controllers\ContenidoController@edit" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "contenido\/{contenido}", "name": "contenido.update", "action": "App\Http\Controllers\ContenidoController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "contenidocanal", "name": "contenidocanal.index", "action": "App\Http\Controllers\ContenidoCanalController@index" }, { "host": null, "methods": ["POST"], "uri": "contenidocanal", "name": "contenidocanal.store", "action": "App\Http\Controllers\ContenidoCanalController@store" }, { "host": null, "methods": ["DELETE"], "uri": "contenidocanal\/{contenidocanal}", "name": "contenidocanal.destroy", "action": "App\Http\Controllers\ContenidoCanalController@destroy" }, { "host": null, "methods": ["POST"], "uri": "file\/temp", "name": "file.temp", "action": "App\Http\Controllers\FileController@temp" }, { "host": null, "methods": ["POST"], "uri": "file\/crop", "name": "file.crop", "action": "App\Http\Controllers\FileController@crop" }, { "host": null, "methods": ["POST"], "uri": "file\/upload", "name": "file.upload", "action": "App\Http\Controllers\FileController@upload" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "adjunto\/documentador", "name": "adjunto.documentador.index", "action": "App\Http\Controllers\AdjuntoDocumentadorController@index" }, { "host": null, "methods": ["POST"], "uri": "adjunto\/documentador", "name": "adjunto.documentador.store", "action": "App\Http\Controllers\AdjuntoDocumentadorController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "marketplace\/transacciones\/acuerdo\/exportar\/{acuerdo}", "name": "marketplace.transacciones.acuerdo.exportar", "action": "App\Http\Controllers\AcuerdoCompraController@exportar" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "marketplace\/transacciones\/acuerdo\/actividad", "name": "marketplace.transacciones.acuerdo.actividad.index", "action": "App\Http\Controllers\ActividadAcuerdoController@index" }, { "host": null, "methods": ["POST"], "uri": "marketplace\/transacciones\/acuerdo\/actividad", "name": "marketplace.transacciones.acuerdo.actividad.store", "action": "App\Http\Controllers\ActividadAcuerdoController@store" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "marketplace\/transacciones\/acuerdo\/actividad\/{actividad}", "name": "marketplace.transacciones.acuerdo.actividad.update", "action": "App\Http\Controllers\ActividadAcuerdoController@update" }, { "host": null, "methods": ["DELETE"], "uri": "marketplace\/transacciones\/acuerdo\/actividad\/{actividad}", "name": "marketplace.transacciones.acuerdo.actividad.destroy", "action": "App\Http\Controllers\ActividadAcuerdoController@destroy" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "marketplace\/transacciones\/acuerdo\/entregable", "name": "marketplace.transacciones.acuerdo.entregable.index", "action": "App\Http\Controllers\EntregableAcuerdoController@index" }, { "host": null, "methods": ["POST"], "uri": "marketplace\/transacciones\/acuerdo\/entregable", "name": "marketplace.transacciones.acuerdo.entregable.store", "action": "App\Http\Controllers\EntregableAcuerdoController@store" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "marketplace\/transacciones\/acuerdo\/entregable\/{entregable}", "name": "marketplace.transacciones.acuerdo.entregable.update", "action": "App\Http\Controllers\EntregableAcuerdoController@update" }, { "host": null, "methods": ["DELETE"], "uri": "marketplace\/transacciones\/acuerdo\/entregable\/{entregable}", "name": "marketplace.transacciones.acuerdo.entregable.destroy", "action": "App\Http\Controllers\EntregableAcuerdoController@destroy" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "marketplace\/transacciones\/acuerdo\/usuario", "name": "marketplace.transacciones.acuerdo.usuario.index", "action": "AppHttpControllersUsuarioAcuerdoController@index" }, { "host": null, "methods": ["POST"], "uri": "marketplace\/transacciones\/acuerdo\/usuario", "name": "marketplace.transacciones.acuerdo.usuario.store", "action": "AppHttpControllersUsuarioAcuerdoController@store" }, { "host": null, "methods": ["DELETE"], "uri": "marketplace\/transacciones\/acuerdo\/usuario\/{usuario}", "name": "marketplace.transacciones.acuerdo.usuario.destroy", "action": "AppHttpControllersUsuarioAcuerdoController@destroy" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "marketplace\/transacciones\/acuerdo\/empresario", "name": "marketplace.transacciones.acuerdo.empresario.index", "action": "AppHttpControllersUsuarioEmpresarioController@index" }, { "host": null, "methods": ["POST"], "uri": "marketplace\/transacciones\/acuerdo\/empresario", "name": "marketplace.transacciones.acuerdo.empresario.store", "action": "AppHttpControllersUsuarioEmpresarioController@store" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "marketplace\/transacciones\/acuerdo\/empresario\/{empresario}", "name": "marketplace.transacciones.acuerdo.empresario.update", "action": "AppHttpControllersUsuarioEmpresarioController@update" }, { "host": null, "methods": ["DELETE"], "uri": "marketplace\/transacciones\/acuerdo\/empresario\/{empresario}", "name": "marketplace.transacciones.acuerdo.empresario.destroy", "action": "AppHttpControllersUsuarioEmpresarioController@destroy" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "marketplace\/transacciones\/discusion", "name": "marketplace.transacciones.discusion.index", "action": "App\Http\Controllers\DiscusionAcuerdoController@index" }, { "host": null, "methods": ["POST"], "uri": "marketplace\/transacciones\/discusion", "name": "marketplace.transacciones.discusion.store", "action": "App\Http\Controllers\DiscusionAcuerdoController@store" }, { "host": null, "methods": ["DELETE"], "uri": "marketplace\/transacciones\/discusion\/{discusion}", "name": "marketplace.transacciones.discusion.destroy", "action": "App\Http\Controllers\DiscusionAcuerdoController@destroy" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "marketplace\/transacciones\/acuerdo", "name": "marketplace.transacciones.acuerdo.index", "action": "App\Http\Controllers\AcuerdoCompraController@index" }, { "host": null, "methods": ["POST"], "uri": "marketplace\/transacciones\/acuerdo", "name": "marketplace.transacciones.acuerdo.store", "action": "App\Http\Controllers\AcuerdoCompraController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "marketplace\/transacciones\/acuerdo\/{acuerdo}", "name": "marketplace.transacciones.acuerdo.show", "action": "App\Http\Controllers\AcuerdoCompraController@show" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "marketplace\/transacciones\/acuerdo\/{acuerdo}", "name": "marketplace.transacciones.acuerdo.update", "action": "App\Http\Controllers\AcuerdoCompraController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "marketplace\/transacciones\/evaluacion", "name": "marketplace.transacciones.evaluacion.index", "action": "App\Http\Controllers\EvaluacionCompraController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "marketplace\/transacciones\/evaluacion\/{evaluacion}", "name": "marketplace.transacciones.evaluacion.show", "action": "App\Http\Controllers\EvaluacionCompraController@show" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "marketplace\/transacciones\/evaluacion\/{evaluacion}", "name": "marketplace.transacciones.evaluacion.update", "action": "App\Http\Controllers\EvaluacionCompraController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "marketplace\/transacciones\/exportar", "name": "marketplace.transacciones.exportar", "action": "App\Http\Controllers\CompraController@exportar" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "marketplace\/transacciones", "name": "marketplace.transacciones.index", "action": "App\Http\Controllers\CompraController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "marketplace\/compra", "name": "marketplace.compra.index", "action": "App\Http\Controllers\CompraController@index" }, { "host": null, "methods": ["POST"], "uri": "marketplace\/compra", "name": "marketplace.compra.store", "action": "App\Http\Controllers\CompraController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "marketplace\/compra\/{compra}", "name": "marketplace.compra.show", "action": "App\Http\Controllers\CompraController@show" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "marketplace\/compra\/{compra}", "name": "marketplace.compra.update", "action": "App\Http\Controllers\CompraController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "marketplace\/exportar", "name": "marketplace.exportar", "action": "App\Http\Controllers\ProductoController@exportar" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "marketplace\/vouchers", "name": "marketplace.vouchers.index", "action": "App\Http\Controllers\DetalleVoucherController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "marketplace\/vouchers\/{voucher}", "name": "marketplace.vouchers.show", "action": "App\Http\Controllers\DetalleVoucherController@show" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "marketplace\/asignaciones", "name": "marketplace.asignaciones.index", "action": "App\Http\Controllers\AsignacionMarketplaceController@index" }, { "host": null, "methods": ["POST"], "uri": "marketplace\/asignaciones", "name": "marketplace.asignaciones.store", "action": "App\Http\Controllers\AsignacionMarketplaceController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "marketplace\/asignaciones\/{asignacione}", "name": "marketplace.asignaciones.show", "action": "App\Http\Controllers\AsignacionMarketplaceController@show" }, { "host": null, "methods": ["DELETE"], "uri": "marketplace\/asignaciones\/{asignacione}", "name": "marketplace.asignaciones.destroy", "action": "App\Http\Controllers\AsignacionMarketplaceController@destroy" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "marketplace\/promociones", "name": "marketplace.promociones.index", "action": "App\Http\Controllers\PromocionController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "marketplace\/promociones\/{promocione}", "name": "marketplace.promociones.show", "action": "App\Http\Controllers\PromocionController@show" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "marketplace\/promociones\/{promocione}", "name": "marketplace.promociones.update", "action": "App\Http\Controllers\PromocionController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "marketplace", "name": "marketplace.index", "action": "App\Http\Controllers\ProductoController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "marketplace\/{marketplace}", "name": "marketplace.show", "action": "App\Http\Controllers\ProductoController@show" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "marketplace\/{marketplace}", "name": "marketplace.update", "action": "App\Http\Controllers\ProductoController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "asignacion", "name": "asignacion.index", "action": "App\Http\Controllers\AsignacionController@index" }, { "host": null, "methods": ["POST"], "uri": "asignacion", "name": "asignacion.store", "action": "App\Http\Controllers\AsignacionController@store" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "asignacion\/{asignacion}", "name": "asignacion.update", "action": "App\Http\Controllers\AsignacionController@update" }, { "host": null, "methods": ["DELETE"], "uri": "asignacion\/{asignacion}", "name": "asignacion.destroy", "action": "App\Http\Controllers\AsignacionController@destroy" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "discusion\/comentario", "name": "discusion.comentario.index", "action": "App\Http\Controllers\ComentarioDiscusionController@index" }, { "host": null, "methods": ["POST"], "uri": "discusion\/comentario", "name": "discusion.comentario.store", "action": "App\Http\Controllers\ComentarioDiscusionController@store" }, { "host": null, "methods": ["DELETE"], "uri": "discusion\/comentario\/{comentario}", "name": "discusion.comentario.destroy", "action": "App\Http\Controllers\ComentarioDiscusionController@destroy" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "voucher", "name": "voucher.index", "action": "App\Http\Controllers\VoucherController@index" }, { "host": null, "methods": ["POST"], "uri": "voucher", "name": "voucher.store", "action": "App\Http\Controllers\VoucherController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "reportes\/monitoreo12", "name": "reportes.monitoreo12.index", "action": "App\Http\Controllers\Reportes\Monitoreo12Controller@index" }, { "host": null, "methods": ["POST"], "uri": "reportes\/monitoreo12", "name": "reportes.monitoreo12.store", "action": "App\Http\Controllers\Reportes\Monitoreo12Controller@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "reportes\/reto3", "name": "reportes.reto3.index", "action": "App\Http\Controllers\Reportes\Reto3Controller@index" }, { "host": null, "methods": ["POST"], "uri": "reportes\/reto3", "name": "reportes.reto3.store", "action": "App\Http\Controllers\Reportes\Reto3Controller@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "reportes\/monitoreo", "name": "reportes.monitoreo.index", "action": "App\Http\Controllers\Reportes\MonitoreoController@index" }, { "host": null, "methods": ["POST"], "uri": "reportes\/monitoreo", "name": "reportes.monitoreo.store", "action": "App\Http\Controllers\Reportes\MonitoreoController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "reportes\/seguimiento", "name": "reportes.seguimiento.index", "action": "App\Http\Controllers\Reportes\SeguimientoConvocatoriaController@index" }, { "host": null, "methods": ["POST"], "uri": "reportes\/seguimiento", "name": "reportes.seguimiento.store", "action": "App\Http\Controllers\Reportes\SeguimientoConvocatoriaController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "reportes\/votos", "name": "reportes.votos.index", "action": "App\Http\Controllers\Reportes\VotoController@index" }, { "host": null, "methods": ["POST"], "uri": "reportes\/votos", "name": "reportes.votos.store", "action": "App\Http\Controllers\Reportes\VotoController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "reportes\/usuarios", "name": "reportes.usuarios.index", "action": "App\Http\Controllers\Reportes\ReporteUsuarioController@index" }, { "host": null, "methods": ["POST"], "uri": "reportes\/usuarios", "name": "reportes.usuarios.store", "action": "App\Http\Controllers\Reportes\ReporteUsuarioController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "reportes\/gestion", "name": "reportes.gestion.index", "action": "App\Http\Controllers\Reportes\GestionController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "ciudades", "name": "ciudades.index", "action": "App\Http\Controllers\CiudadController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "privacidad", "name": "privacidad.index", "action": "App\Http\Controllers\PrivacidadContenidoController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "formulario\/respuestas\/exportar\/{usersurvey}", "name": "formulario.respuestas.exportar", "action": "App\Http\Controllers\RespuestaController@exportar" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "formulario\/pregunta\/opcion", "name": "formulario.pregunta.opcion.index", "action": "App\Http\Controllers\OpcionPreguntaEncuestaController@index" }, { "host": null, "methods": ["POST"], "uri": "formulario\/pregunta\/opcion", "name": "formulario.pregunta.opcion.store", "action": "App\Http\Controllers\OpcionPreguntaEncuestaController@store" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "formulario\/pregunta\/opcion\/{opcion}", "name": "formulario.pregunta.opcion.update", "action": "App\Http\Controllers\OpcionPreguntaEncuestaController@update" }, { "host": null, "methods": ["DELETE"], "uri": "formulario\/pregunta\/opcion\/{opcion}", "name": "formulario.pregunta.opcion.destroy", "action": "App\Http\Controllers\OpcionPreguntaEncuestaController@destroy" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "formulario\/version", "name": "formulario.version.index", "action": "App\Http\Controllers\VersionFormularioController@index" }, { "host": null, "methods": ["POST"], "uri": "formulario\/version", "name": "formulario.version.store", "action": "App\Http\Controllers\VersionFormularioController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "formulario\/pregunta", "name": "formulario.pregunta.index", "action": "App\Http\Controllers\PreguntaFormularioController@index" }, { "host": null, "methods": ["POST"], "uri": "formulario\/pregunta", "name": "formulario.pregunta.store", "action": "App\Http\Controllers\PreguntaFormularioController@store" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "formulario\/pregunta\/{preguntum}", "name": "formulario.pregunta.update", "action": "App\Http\Controllers\PreguntaFormularioController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "formulario\/grupo", "name": "formulario.grupo.index", "action": "App\Http\Controllers\GrupoPreguntaEncuestaController@index" }, { "host": null, "methods": ["POST"], "uri": "formulario\/grupo", "name": "formulario.grupo.store", "action": "App\Http\Controllers\GrupoPreguntaEncuestaController@store" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "formulario\/grupo\/{grupo}", "name": "formulario.grupo.update", "action": "App\Http\Controllers\GrupoPreguntaEncuestaController@update" }, { "host": null, "methods": ["DELETE"], "uri": "formulario\/grupo\/{grupo}", "name": "formulario.grupo.destroy", "action": "App\Http\Controllers\GrupoPreguntaEncuestaController@destroy" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "formulario\/respuesta", "name": "formulario.respuesta.index", "action": "AppHttpControllersUsuarioEncuestaController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "formulario", "name": "formulario.index", "action": "App\Http\Controllers\FormularioController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "formulario\/create", "name": "formulario.create", "action": "App\Http\Controllers\FormularioController@create" }, { "host": null, "methods": ["POST"], "uri": "formulario", "name": "formulario.store", "action": "App\Http\Controllers\FormularioController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "formulario\/{formulario}", "name": "formulario.show", "action": "App\Http\Controllers\FormularioController@show" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "formulario\/{formulario}\/edit", "name": "formulario.edit", "action": "App\Http\Controllers\FormularioController@edit" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "formulario\/{formulario}", "name": "formulario.update", "action": "App\Http\Controllers\FormularioController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "foro\/categoria", "name": "foro.categoria.index", "action": "App\Http\Controllers\CategoriaForoController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "foro\/categoria\/create", "name": "foro.categoria.create", "action": "App\Http\Controllers\CategoriaForoController@create" }, { "host": null, "methods": ["POST"], "uri": "foro\/categoria", "name": "foro.categoria.store", "action": "App\Http\Controllers\CategoriaForoController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "foro\/categoria\/{categorium}", "name": "foro.categoria.show", "action": "App\Http\Controllers\CategoriaForoController@show" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "foro\/categoria\/{categorium}", "name": "foro.categoria.update", "action": "App\Http\Controllers\CategoriaForoController@update" }, { "host": null, "methods": ["DELETE"], "uri": "foro\/categoria\/{categorium}", "name": "foro.categoria.destroy", "action": "App\Http\Controllers\CategoriaForoController@destroy" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "notificacion\/output", "name": "notificacion.output.index", "action": "App\Http\Controllers\NotificacionOutputController@index" }, { "host": null, "methods": ["POST"], "uri": "notificacion\/output", "name": "notificacion.output.store", "action": "App\Http\Controllers\NotificacionOutputController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "evento\/search", "name": "evento.search", "action": "App\Http\Controllers\EventoController@search" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "evento\/organizador", "name": "evento.organizador.index", "action": "App\Http\Controllers\OrganizadorEventoController@index" }, { "host": null, "methods": ["POST"], "uri": "evento\/organizador", "name": "evento.organizador.store", "action": "App\Http\Controllers\OrganizadorEventoController@store" }, { "host": null, "methods": ["DELETE"], "uri": "evento\/organizador\/{organizador}", "name": "evento.organizador.destroy", "action": "App\Http\Controllers\OrganizadorEventoController@destroy" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "evento\/participante", "name": "evento.participante.index", "action": "AppHttpControllersUsuarioEventoController@index" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "evento\/participante\/{participante}", "name": "evento.participante.update", "action": "AppHttpControllersUsuarioEventoController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "evento", "name": "evento.index", "action": "App\Http\Controllers\EventoController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "evento\/create", "name": "evento.create", "action": "App\Http\Controllers\EventoController@create" }, { "host": null, "methods": ["POST"], "uri": "evento", "name": "evento.store", "action": "App\Http\Controllers\EventoController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "evento\/{evento}\/edit", "name": "evento.edit", "action": "App\Http\Controllers\EventoController@edit" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "evento\/{evento}", "name": "evento.update", "action": "App\Http\Controllers\EventoController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "patrocinador", "name": "patrocinador.index", "action": "App\Http\Controllers\PatrocinadorController@index" }, { "host": null, "methods": ["POST"], "uri": "patrocinador", "name": "patrocinador.store", "action": "App\Http\Controllers\PatrocinadorController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "actividad", "name": "actividad.index", "action": "App\Http\Controllers\LogActividadController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "tag", "name": "tag.index", "action": "App\Http\Controllers\TagController@index" }],
+            routes: [{ "host": null, "methods": ["GET", "HEAD"], "uri": "login", "name": "login", "action": "App\Http\Controllers\Auth\LoginController@showLoginForm" }, { "host": null, "methods": ["POST"], "uri": "login", "name": null, "action": "App\Http\Controllers\Auth\LoginController@login" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "logout", "name": "auth.logout", "action": "App\Http\Controllers\Auth\LoginController@logout" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "\/", "name": "dashboard", "action": "App\Http\Controllers\HomeController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "valid", "name": "usuario.valid.email", "action": "AppHttpControllersUsuarioController@verifyEmail" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "usuario\/search", "name": "usuario.search", "action": "AppHttpControllersUsuarioController@search" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "usuario\/exportar", "name": "usuario.exportar", "action": "AppHttpControllersUsuarioController@exportar" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "usuario\/profesion", "name": "usuario.profesion.index", "action": "App\Http\Controllers\ProfesionPersonaController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "usuario\/profesion\/create", "name": "usuario.profesion.create", "action": "App\Http\Controllers\ProfesionPersonaController@create" }, { "host": null, "methods": ["POST"], "uri": "usuario\/profesion", "name": "usuario.profesion.store", "action": "App\Http\Controllers\ProfesionPersonaController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "usuario\/profesion\/{profesion}", "name": "usuario.profesion.show", "action": "App\Http\Controllers\ProfesionPersonaController@show" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "usuario\/profesion\/{profesion}\/edit", "name": "usuario.profesion.edit", "action": "App\Http\Controllers\ProfesionPersonaController@edit" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "usuario\/profesion\/{profesion}", "name": "usuario.profesion.update", "action": "App\Http\Controllers\ProfesionPersonaController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "usuario\/ocupacion", "name": "usuario.ocupacion.index", "action": "App\Http\Controllers\OcupacionPersonaController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "usuario\/ocupacion\/create", "name": "usuario.ocupacion.create", "action": "App\Http\Controllers\OcupacionPersonaController@create" }, { "host": null, "methods": ["POST"], "uri": "usuario\/ocupacion", "name": "usuario.ocupacion.store", "action": "App\Http\Controllers\OcupacionPersonaController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "usuario\/ocupacion\/{ocupacion}", "name": "usuario.ocupacion.show", "action": "App\Http\Controllers\OcupacionPersonaController@show" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "usuario\/ocupacion\/{ocupacion}\/edit", "name": "usuario.ocupacion.edit", "action": "App\Http\Controllers\OcupacionPersonaController@edit" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "usuario\/ocupacion\/{ocupacion}", "name": "usuario.ocupacion.update", "action": "App\Http\Controllers\OcupacionPersonaController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "usuario\/rol", "name": "usuario.rol.index", "action": "App\Http\Controllers\RolUsuarioController@index" }, { "host": null, "methods": ["POST"], "uri": "usuario\/rol", "name": "usuario.rol.store", "action": "App\Http\Controllers\RolUsuarioController@store" }, { "host": null, "methods": ["DELETE"], "uri": "usuario\/rol\/{rol}", "name": "usuario.rol.destroy", "action": "App\Http\Controllers\RolUsuarioController@destroy" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "usuario\/equipo", "name": "usuario.equipo.index", "action": "App\Http\Controllers\GrupoUsuarioController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "usuario\/equipo\/{equipo}", "name": "usuario.equipo.show", "action": "App\Http\Controllers\GrupoUsuarioController@show" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "usuario", "name": "usuario.index", "action": "AppHttpControllersUsuarioController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "usuario\/{usuario}", "name": "usuario.show", "action": "AppHttpControllersUsuarioController@show" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "rol\/usuario", "name": "rol.usuario.index", "action": "AppHttpControllersUsuarioRolController@index" }, { "host": null, "methods": ["POST"], "uri": "rol\/usuario", "name": "rol.usuario.store", "action": "AppHttpControllersUsuarioRolController@store" }, { "host": null, "methods": ["DELETE"], "uri": "rol\/usuario\/{usuario}", "name": "rol.usuario.destroy", "action": "AppHttpControllersUsuarioRolController@destroy" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "rol\/permiso", "name": "rol.permiso.index", "action": "App\Http\Controllers\PermisoModuloController@index" }, { "host": null, "methods": ["POST"], "uri": "rol\/permiso", "name": "rol.permiso.store", "action": "App\Http\Controllers\PermisoModuloController@store" }, { "host": null, "methods": ["DELETE"], "uri": "rol\/permiso\/{permiso}", "name": "rol.permiso.destroy", "action": "App\Http\Controllers\PermisoModuloController@destroy" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "rol", "name": "rol.index", "action": "App\Http\Controllers\RolController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "rol\/create", "name": "rol.create", "action": "App\Http\Controllers\RolController@create" }, { "host": null, "methods": ["POST"], "uri": "rol", "name": "rol.store", "action": "App\Http\Controllers\RolController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "rol\/{rol}", "name": "rol.show", "action": "App\Http\Controllers\RolController@show" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "rol\/{rol}\/edit", "name": "rol.edit", "action": "App\Http\Controllers\RolController@edit" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "rol\/{rol}", "name": "rol.update", "action": "App\Http\Controllers\RolController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "comunidad\/categoria\/categories", "name": "comunidad.categoria.categories", "action": "App\Http\Controllers\CategoriaCanalController@categories" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "comunidad\/canal\/usuario", "name": "comunidad.canal.usuario.index", "action": "App\Http\Controllers\CanalUsuarioController@index" }, { "host": null, "methods": ["POST"], "uri": "comunidad\/canal\/usuario", "name": "comunidad.canal.usuario.store", "action": "App\Http\Controllers\CanalUsuarioController@store" }, { "host": null, "methods": ["DELETE"], "uri": "comunidad\/canal\/usuario\/{usuario}", "name": "comunidad.canal.usuario.destroy", "action": "App\Http\Controllers\CanalUsuarioController@destroy" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "comunidad\/canal\/profesion", "name": "comunidad.canal.profesion.index", "action": "App\Http\Controllers\VinculoCanalController@index" }, { "host": null, "methods": ["POST"], "uri": "comunidad\/canal\/profesion", "name": "comunidad.canal.profesion.store", "action": "App\Http\Controllers\VinculoCanalController@store" }, { "host": null, "methods": ["DELETE"], "uri": "comunidad\/canal\/profesion\/{profesion}", "name": "comunidad.canal.profesion.destroy", "action": "App\Http\Controllers\VinculoCanalController@destroy" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "comunidad\/categoria", "name": "comunidad.categoria.index", "action": "App\Http\Controllers\CategoriaCanalController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "comunidad\/categoria\/create", "name": "comunidad.categoria.create", "action": "App\Http\Controllers\CategoriaCanalController@create" }, { "host": null, "methods": ["POST"], "uri": "comunidad\/categoria", "name": "comunidad.categoria.store", "action": "App\Http\Controllers\CategoriaCanalController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "comunidad\/categoria\/{categorium}", "name": "comunidad.categoria.show", "action": "App\Http\Controllers\CategoriaCanalController@show" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "comunidad\/categoria\/{categorium}\/edit", "name": "comunidad.categoria.edit", "action": "App\Http\Controllers\CategoriaCanalController@edit" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "comunidad\/categoria\/{categorium}", "name": "comunidad.categoria.update", "action": "App\Http\Controllers\CategoriaCanalController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "comunidad\/canal", "name": "comunidad.canal.index", "action": "App\Http\Controllers\CanalController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "comunidad\/canal\/create", "name": "comunidad.canal.create", "action": "App\Http\Controllers\CanalController@create" }, { "host": null, "methods": ["POST"], "uri": "comunidad\/canal", "name": "comunidad.canal.store", "action": "App\Http\Controllers\CanalController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "comunidad\/canal\/{canal}", "name": "comunidad.canal.show", "action": "App\Http\Controllers\CanalController@show" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "comunidad\/canal\/{canal}\/edit", "name": "comunidad.canal.edit", "action": "App\Http\Controllers\CanalController@edit" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "comunidad\/canal\/{canal}", "name": "comunidad.canal.update", "action": "App\Http\Controllers\CanalController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "mentoria\/mentores", "name": "mentoria.mentores.index", "action": "App\Http\Controllers\MentorController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "mentoria\/mentores\/{mentore}", "name": "mentoria.mentores.show", "action": "App\Http\Controllers\MentorController@show" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "mentoria\/mentores\/{mentore}", "name": "mentoria.mentores.update", "action": "App\Http\Controllers\MentorController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "mentoria\/discusion", "name": "mentoria.discusion.index", "action": "App\Http\Controllers\DiscusionMentoriaController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "mentoria", "name": "mentoria.index", "action": "App\Http\Controllers\AsesoriaController@index" }, { "host": null, "methods": ["POST"], "uri": "mentoria", "name": "mentoria.store", "action": "App\Http\Controllers\AsesoriaController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "mentoria\/{mentorium}", "name": "mentoria.show", "action": "App\Http\Controllers\AsesoriaController@show" }, { "host": null, "methods": ["DELETE"], "uri": "mentoria\/{mentorium}", "name": "mentoria.destroy", "action": "App\Http\Controllers\AsesoriaController@destroy" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "convocatoria\/search", "name": "convocatoria.search", "action": "App\Http\Controllers\ConvocatoriaController@search" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "convocatoria\/fase\/documentador\/exportar\/{register}", "name": "convocatoria.fase.documentador.exportar", "action": "App\Http\Controllers\DocumentadorController@exportar" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "convocatoria\/fase\/documentador", "name": "convocatoria.fase.documentador.index", "action": "App\Http\Controllers\DocumentadorController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "convocatoria\/fase\/documentador\/{documentador}", "name": "convocatoria.fase.documentador.show", "action": "App\Http\Controllers\DocumentadorController@show" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "convocatoria\/fase\/documentador\/{documentador}", "name": "convocatoria.fase.documentador.update", "action": "App\Http\Controllers\DocumentadorController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "convocatoria\/fase\/compromiso", "name": "convocatoria.fase.compromiso.index", "action": "App\Http\Controllers\CartaCompromisoController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "convocatoria\/fase\/compromiso\/{compromiso}", "name": "convocatoria.fase.compromiso.show", "action": "App\Http\Controllers\CartaCompromisoController@show" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "convocatoria\/fase\/compromiso\/{compromiso}", "name": "convocatoria.fase.compromiso.update", "action": "App\Http\Controllers\CartaCompromisoController@update" }, { "host": null, "methods": ["POST"], "uri": "convocatoria\/fase\/orden", "name": "convocatoria.fase.orden", "action": "App\Http\Controllers\FaseController@order" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "convocatoria\/fase\/notificacion\/{usuario}", "name": "convocatoria.fase.notificacion", "action": "App\Http\Controllers\FaseUsuarioController@notification" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "convocatoria\/fase", "name": "convocatoria.fase.index", "action": "App\Http\Controllers\FaseController@index" }, { "host": null, "methods": ["POST"], "uri": "convocatoria\/fase", "name": "convocatoria.fase.store", "action": "App\Http\Controllers\FaseController@store" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "convocatoria\/fase\/{fase}", "name": "convocatoria.fase.update", "action": "App\Http\Controllers\FaseController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "convocatoria\/usuario", "name": "convocatoria.usuario.index", "action": "App\Http\Controllers\FaseUsuarioController@index" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "convocatoria\/usuario\/{usuario}", "name": "convocatoria.usuario.update", "action": "App\Http\Controllers\FaseUsuarioController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "convocatoria\/reporte", "name": "convocatoria.reporte.index", "action": "App\Http\Controllers\Reportes\ConvocatoriaController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "convocatoria\/categoria", "name": "convocatoria.categoria.index", "action": "App\Http\Controllers\CategoriaProcesoController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "convocatoria\/categoria\/create", "name": "convocatoria.categoria.create", "action": "App\Http\Controllers\CategoriaProcesoController@create" }, { "host": null, "methods": ["POST"], "uri": "convocatoria\/categoria", "name": "convocatoria.categoria.store", "action": "App\Http\Controllers\CategoriaProcesoController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "convocatoria\/categoria\/{categorium}", "name": "convocatoria.categoria.show", "action": "App\Http\Controllers\CategoriaProcesoController@show" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "convocatoria\/categoria\/{categorium}\/edit", "name": "convocatoria.categoria.edit", "action": "App\Http\Controllers\CategoriaProcesoController@edit" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "convocatoria\/categoria\/{categorium}", "name": "convocatoria.categoria.update", "action": "App\Http\Controllers\CategoriaProcesoController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "convocatoria", "name": "convocatoria.index", "action": "App\Http\Controllers\ConvocatoriaController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "convocatoria\/create", "name": "convocatoria.create", "action": "App\Http\Controllers\ConvocatoriaController@create" }, { "host": null, "methods": ["POST"], "uri": "convocatoria", "name": "convocatoria.store", "action": "App\Http\Controllers\ConvocatoriaController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "convocatoria\/{convocatorium}", "name": "convocatoria.show", "action": "App\Http\Controllers\ConvocatoriaController@show" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "convocatoria\/{convocatorium}\/edit", "name": "convocatoria.edit", "action": "App\Http\Controllers\ConvocatoriaController@edit" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "convocatoria\/{convocatorium}", "name": "convocatoria.update", "action": "App\Http\Controllers\ConvocatoriaController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "categoriaproducto", "name": "categoriaproducto.index", "action": "App\Http\Controllers\CategoriaProductoController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "resultadoevaluacion", "name": "resultadoevaluacion.index", "action": "App\Http\Controllers\ResultadoEvaluacionController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "entidad\/search", "name": "entidad.search", "action": "App\Http\Controllers\EntidadController@search" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "entidad\/etapa", "name": "entidad.etapa.index", "action": "App\Http\Controllers\EtapaProyectoController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "entidad\/etapa\/create", "name": "entidad.etapa.create", "action": "App\Http\Controllers\EtapaProyectoController@create" }, { "host": null, "methods": ["POST"], "uri": "entidad\/etapa", "name": "entidad.etapa.store", "action": "App\Http\Controllers\EtapaProyectoController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "entidad\/etapa\/{etapa}", "name": "entidad.etapa.show", "action": "App\Http\Controllers\EtapaProyectoController@show" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "entidad\/etapa\/{etapa}\/edit", "name": "entidad.etapa.edit", "action": "App\Http\Controllers\EtapaProyectoController@edit" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "entidad\/etapa\/{etapa}", "name": "entidad.etapa.update", "action": "App\Http\Controllers\EtapaProyectoController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "entidad\/industria", "name": "entidad.industria.index", "action": "App\Http\Controllers\CategoriaProyectoController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "entidad\/industria\/create", "name": "entidad.industria.create", "action": "App\Http\Controllers\CategoriaProyectoController@create" }, { "host": null, "methods": ["POST"], "uri": "entidad\/industria", "name": "entidad.industria.store", "action": "App\Http\Controllers\CategoriaProyectoController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "entidad\/industria\/{industrium}", "name": "entidad.industria.show", "action": "App\Http\Controllers\CategoriaProyectoController@show" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "entidad\/industria\/{industrium}\/edit", "name": "entidad.industria.edit", "action": "App\Http\Controllers\CategoriaProyectoController@edit" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "entidad\/industria\/{industrium}", "name": "entidad.industria.update", "action": "App\Http\Controllers\CategoriaProyectoController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "entidad", "name": "entidad.index", "action": "App\Http\Controllers\EntidadController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "entidad\/{entidad}", "name": "entidad.show", "action": "App\Http\Controllers\EntidadController@show" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "entidad\/{entidad}", "name": "entidad.update", "action": "App\Http\Controllers\EntidadController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "evaluacion\/emprendimiento", "name": "evaluacion.emprendimiento", "action": "App\Http\Controllers\EvaluacionEmprendimientoController@evaluations" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "evaluacion\/exportar", "name": "evaluacion.exportar", "action": "App\Http\Controllers\EvaluacionEmprendimientoController@exportar" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "evaluacion\/asignacion", "name": "evaluacion.asignacion.index", "action": "App\Http\Controllers\AsignacionJuradoController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "evaluacion\/asignacion\/{asignacion}", "name": "evaluacion.asignacion.show", "action": "App\Http\Controllers\AsignacionJuradoController@show" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "evaluacion", "name": "evaluacion.index", "action": "App\Http\Controllers\EvaluacionEmprendimientoController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "evaluacion\/{evaluacion}", "name": "evaluacion.show", "action": "App\Http\Controllers\EvaluacionEmprendimientoController@show" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "curso\/search", "name": "curso.search", "action": "App\Http\Controllers\CursoController@search" }, { "host": null, "methods": ["POST"], "uri": "curso\/tema\/contenido\/orden", "name": "curso.tema.contenido.orden", "action": "App\Http\Controllers\ContenidoCursoController@order" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "curso\/tema\/contenido", "name": "curso.tema.contenido.index", "action": "App\Http\Controllers\ContenidoCursoController@index" }, { "host": null, "methods": ["POST"], "uri": "curso\/tema\/contenido", "name": "curso.tema.contenido.store", "action": "App\Http\Controllers\ContenidoCursoController@store" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "curso\/tema\/contenido\/{contenido}", "name": "curso.tema.contenido.update", "action": "App\Http\Controllers\ContenidoCursoController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "curso\/tema", "name": "curso.tema.index", "action": "App\Http\Controllers\TemaCursoController@index" }, { "host": null, "methods": ["POST"], "uri": "curso\/tema", "name": "curso.tema.store", "action": "App\Http\Controllers\TemaCursoController@store" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "curso\/tema\/{tema}", "name": "curso.tema.update", "action": "App\Http\Controllers\TemaCursoController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "curso", "name": "curso.index", "action": "App\Http\Controllers\CursoController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "curso\/create", "name": "curso.create", "action": "App\Http\Controllers\CursoController@create" }, { "host": null, "methods": ["POST"], "uri": "curso", "name": "curso.store", "action": "App\Http\Controllers\CursoController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "curso\/{curso}", "name": "curso.show", "action": "App\Http\Controllers\CursoController@show" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "curso\/{curso}\/edit", "name": "curso.edit", "action": "App\Http\Controllers\CursoController@edit" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "curso\/{curso}", "name": "curso.update", "action": "App\Http\Controllers\CursoController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "contenido\/search", "name": "contenido.search", "action": "App\Http\Controllers\ContenidoController@search" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "contenido", "name": "contenido.index", "action": "App\Http\Controllers\ContenidoController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "contenido\/create", "name": "contenido.create", "action": "App\Http\Controllers\ContenidoController@create" }, { "host": null, "methods": ["POST"], "uri": "contenido", "name": "contenido.store", "action": "App\Http\Controllers\ContenidoController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "contenido\/{contenido}", "name": "contenido.show", "action": "App\Http\Controllers\ContenidoController@show" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "contenido\/{contenido}\/edit", "name": "contenido.edit", "action": "App\Http\Controllers\ContenidoController@edit" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "contenido\/{contenido}", "name": "contenido.update", "action": "App\Http\Controllers\ContenidoController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "contenidocanal", "name": "contenidocanal.index", "action": "App\Http\Controllers\ContenidoCanalController@index" }, { "host": null, "methods": ["POST"], "uri": "contenidocanal", "name": "contenidocanal.store", "action": "App\Http\Controllers\ContenidoCanalController@store" }, { "host": null, "methods": ["DELETE"], "uri": "contenidocanal\/{contenidocanal}", "name": "contenidocanal.destroy", "action": "App\Http\Controllers\ContenidoCanalController@destroy" }, { "host": null, "methods": ["POST"], "uri": "file\/temp", "name": "file.temp", "action": "App\Http\Controllers\FileController@temp" }, { "host": null, "methods": ["POST"], "uri": "file\/crop", "name": "file.crop", "action": "App\Http\Controllers\FileController@crop" }, { "host": null, "methods": ["POST"], "uri": "file\/upload", "name": "file.upload", "action": "App\Http\Controllers\FileController@upload" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "adjunto\/documentador", "name": "adjunto.documentador.index", "action": "App\Http\Controllers\AdjuntoDocumentadorController@index" }, { "host": null, "methods": ["POST"], "uri": "adjunto\/documentador", "name": "adjunto.documentador.store", "action": "App\Http\Controllers\AdjuntoDocumentadorController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "marketplace\/transacciones\/acuerdo\/exportar\/{acuerdo}", "name": "marketplace.transacciones.acuerdo.exportar", "action": "App\Http\Controllers\AcuerdoCompraController@exportar" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "marketplace\/transacciones\/acuerdo\/actividad", "name": "marketplace.transacciones.acuerdo.actividad.index", "action": "App\Http\Controllers\ActividadAcuerdoController@index" }, { "host": null, "methods": ["POST"], "uri": "marketplace\/transacciones\/acuerdo\/actividad", "name": "marketplace.transacciones.acuerdo.actividad.store", "action": "App\Http\Controllers\ActividadAcuerdoController@store" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "marketplace\/transacciones\/acuerdo\/actividad\/{actividad}", "name": "marketplace.transacciones.acuerdo.actividad.update", "action": "App\Http\Controllers\ActividadAcuerdoController@update" }, { "host": null, "methods": ["DELETE"], "uri": "marketplace\/transacciones\/acuerdo\/actividad\/{actividad}", "name": "marketplace.transacciones.acuerdo.actividad.destroy", "action": "App\Http\Controllers\ActividadAcuerdoController@destroy" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "marketplace\/transacciones\/acuerdo\/entregable", "name": "marketplace.transacciones.acuerdo.entregable.index", "action": "App\Http\Controllers\EntregableAcuerdoController@index" }, { "host": null, "methods": ["POST"], "uri": "marketplace\/transacciones\/acuerdo\/entregable", "name": "marketplace.transacciones.acuerdo.entregable.store", "action": "App\Http\Controllers\EntregableAcuerdoController@store" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "marketplace\/transacciones\/acuerdo\/entregable\/{entregable}", "name": "marketplace.transacciones.acuerdo.entregable.update", "action": "App\Http\Controllers\EntregableAcuerdoController@update" }, { "host": null, "methods": ["DELETE"], "uri": "marketplace\/transacciones\/acuerdo\/entregable\/{entregable}", "name": "marketplace.transacciones.acuerdo.entregable.destroy", "action": "App\Http\Controllers\EntregableAcuerdoController@destroy" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "marketplace\/transacciones\/acuerdo\/usuario", "name": "marketplace.transacciones.acuerdo.usuario.index", "action": "AppHttpControllersUsuarioAcuerdoController@index" }, { "host": null, "methods": ["POST"], "uri": "marketplace\/transacciones\/acuerdo\/usuario", "name": "marketplace.transacciones.acuerdo.usuario.store", "action": "AppHttpControllersUsuarioAcuerdoController@store" }, { "host": null, "methods": ["DELETE"], "uri": "marketplace\/transacciones\/acuerdo\/usuario\/{usuario}", "name": "marketplace.transacciones.acuerdo.usuario.destroy", "action": "AppHttpControllersUsuarioAcuerdoController@destroy" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "marketplace\/transacciones\/acuerdo\/empresario", "name": "marketplace.transacciones.acuerdo.empresario.index", "action": "AppHttpControllersUsuarioEmpresarioController@index" }, { "host": null, "methods": ["POST"], "uri": "marketplace\/transacciones\/acuerdo\/empresario", "name": "marketplace.transacciones.acuerdo.empresario.store", "action": "AppHttpControllersUsuarioEmpresarioController@store" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "marketplace\/transacciones\/acuerdo\/empresario\/{empresario}", "name": "marketplace.transacciones.acuerdo.empresario.update", "action": "AppHttpControllersUsuarioEmpresarioController@update" }, { "host": null, "methods": ["DELETE"], "uri": "marketplace\/transacciones\/acuerdo\/empresario\/{empresario}", "name": "marketplace.transacciones.acuerdo.empresario.destroy", "action": "AppHttpControllersUsuarioEmpresarioController@destroy" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "marketplace\/transacciones\/discusion", "name": "marketplace.transacciones.discusion.index", "action": "App\Http\Controllers\DiscusionAcuerdoController@index" }, { "host": null, "methods": ["POST"], "uri": "marketplace\/transacciones\/discusion", "name": "marketplace.transacciones.discusion.store", "action": "App\Http\Controllers\DiscusionAcuerdoController@store" }, { "host": null, "methods": ["DELETE"], "uri": "marketplace\/transacciones\/discusion\/{discusion}", "name": "marketplace.transacciones.discusion.destroy", "action": "App\Http\Controllers\DiscusionAcuerdoController@destroy" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "marketplace\/transacciones\/acuerdo", "name": "marketplace.transacciones.acuerdo.index", "action": "App\Http\Controllers\AcuerdoCompraController@index" }, { "host": null, "methods": ["POST"], "uri": "marketplace\/transacciones\/acuerdo", "name": "marketplace.transacciones.acuerdo.store", "action": "App\Http\Controllers\AcuerdoCompraController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "marketplace\/transacciones\/acuerdo\/{acuerdo}", "name": "marketplace.transacciones.acuerdo.show", "action": "App\Http\Controllers\AcuerdoCompraController@show" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "marketplace\/transacciones\/acuerdo\/{acuerdo}", "name": "marketplace.transacciones.acuerdo.update", "action": "App\Http\Controllers\AcuerdoCompraController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "marketplace\/transacciones\/evaluacion", "name": "marketplace.transacciones.evaluacion.index", "action": "App\Http\Controllers\EvaluacionCompraController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "marketplace\/transacciones\/evaluacion\/{evaluacion}", "name": "marketplace.transacciones.evaluacion.show", "action": "App\Http\Controllers\EvaluacionCompraController@show" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "marketplace\/transacciones\/evaluacion\/{evaluacion}", "name": "marketplace.transacciones.evaluacion.update", "action": "App\Http\Controllers\EvaluacionCompraController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "marketplace\/transacciones\/exportar", "name": "marketplace.transacciones.exportar", "action": "App\Http\Controllers\CompraController@exportar" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "marketplace\/transacciones", "name": "marketplace.transacciones.index", "action": "App\Http\Controllers\CompraController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "marketplace\/compra", "name": "marketplace.compra.index", "action": "App\Http\Controllers\CompraController@index" }, { "host": null, "methods": ["POST"], "uri": "marketplace\/compra", "name": "marketplace.compra.store", "action": "App\Http\Controllers\CompraController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "marketplace\/compra\/{compra}", "name": "marketplace.compra.show", "action": "App\Http\Controllers\CompraController@show" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "marketplace\/compra\/{compra}", "name": "marketplace.compra.update", "action": "App\Http\Controllers\CompraController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "marketplace\/exportar", "name": "marketplace.exportar", "action": "App\Http\Controllers\ProductoController@exportar" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "marketplace\/vouchers", "name": "marketplace.vouchers.index", "action": "App\Http\Controllers\DetalleVoucherController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "marketplace\/vouchers\/{voucher}", "name": "marketplace.vouchers.show", "action": "App\Http\Controllers\DetalleVoucherController@show" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "marketplace\/asignaciones", "name": "marketplace.asignaciones.index", "action": "App\Http\Controllers\AsignacionMarketplaceController@index" }, { "host": null, "methods": ["POST"], "uri": "marketplace\/asignaciones", "name": "marketplace.asignaciones.store", "action": "App\Http\Controllers\AsignacionMarketplaceController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "marketplace\/asignaciones\/{asignacione}", "name": "marketplace.asignaciones.show", "action": "App\Http\Controllers\AsignacionMarketplaceController@show" }, { "host": null, "methods": ["DELETE"], "uri": "marketplace\/asignaciones\/{asignacione}", "name": "marketplace.asignaciones.destroy", "action": "App\Http\Controllers\AsignacionMarketplaceController@destroy" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "marketplace\/promociones", "name": "marketplace.promociones.index", "action": "App\Http\Controllers\PromocionController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "marketplace\/promociones\/{promocione}", "name": "marketplace.promociones.show", "action": "App\Http\Controllers\PromocionController@show" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "marketplace\/promociones\/{promocione}", "name": "marketplace.promociones.update", "action": "App\Http\Controllers\PromocionController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "marketplace", "name": "marketplace.index", "action": "App\Http\Controllers\ProductoController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "marketplace\/{marketplace}", "name": "marketplace.show", "action": "App\Http\Controllers\ProductoController@show" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "marketplace\/{marketplace}", "name": "marketplace.update", "action": "App\Http\Controllers\ProductoController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "asignacion", "name": "asignacion.index", "action": "App\Http\Controllers\AsignacionController@index" }, { "host": null, "methods": ["POST"], "uri": "asignacion", "name": "asignacion.store", "action": "App\Http\Controllers\AsignacionController@store" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "asignacion\/{asignacion}", "name": "asignacion.update", "action": "App\Http\Controllers\AsignacionController@update" }, { "host": null, "methods": ["DELETE"], "uri": "asignacion\/{asignacion}", "name": "asignacion.destroy", "action": "App\Http\Controllers\AsignacionController@destroy" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "discusion\/comentario", "name": "discusion.comentario.index", "action": "App\Http\Controllers\ComentarioDiscusionController@index" }, { "host": null, "methods": ["POST"], "uri": "discusion\/comentario", "name": "discusion.comentario.store", "action": "App\Http\Controllers\ComentarioDiscusionController@store" }, { "host": null, "methods": ["DELETE"], "uri": "discusion\/comentario\/{comentario}", "name": "discusion.comentario.destroy", "action": "App\Http\Controllers\ComentarioDiscusionController@destroy" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "voucher", "name": "voucher.index", "action": "App\Http\Controllers\VoucherController@index" }, { "host": null, "methods": ["POST"], "uri": "voucher", "name": "voucher.store", "action": "App\Http\Controllers\VoucherController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "reportes\/monitoreo12", "name": "reportes.monitoreo12.index", "action": "App\Http\Controllers\Reportes\Monitoreo12Controller@index" }, { "host": null, "methods": ["POST"], "uri": "reportes\/monitoreo12", "name": "reportes.monitoreo12.store", "action": "App\Http\Controllers\Reportes\Monitoreo12Controller@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "reportes\/reto3", "name": "reportes.reto3.index", "action": "App\Http\Controllers\Reportes\Reto3Controller@index" }, { "host": null, "methods": ["POST"], "uri": "reportes\/reto3", "name": "reportes.reto3.store", "action": "App\Http\Controllers\Reportes\Reto3Controller@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "reportes\/monitoreo", "name": "reportes.monitoreo.index", "action": "App\Http\Controllers\Reportes\MonitoreoController@index" }, { "host": null, "methods": ["POST"], "uri": "reportes\/monitoreo", "name": "reportes.monitoreo.store", "action": "App\Http\Controllers\Reportes\MonitoreoController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "reportes\/seguimiento", "name": "reportes.seguimiento.index", "action": "App\Http\Controllers\Reportes\SeguimientoConvocatoriaController@index" }, { "host": null, "methods": ["POST"], "uri": "reportes\/seguimiento", "name": "reportes.seguimiento.store", "action": "App\Http\Controllers\Reportes\SeguimientoConvocatoriaController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "reportes\/votos", "name": "reportes.votos.index", "action": "App\Http\Controllers\Reportes\VotoController@index" }, { "host": null, "methods": ["POST"], "uri": "reportes\/votos", "name": "reportes.votos.store", "action": "App\Http\Controllers\Reportes\VotoController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "reportes\/usuarios", "name": "reportes.usuarios.index", "action": "App\Http\Controllers\Reportes\ReporteUsuarioController@index" }, { "host": null, "methods": ["POST"], "uri": "reportes\/usuarios", "name": "reportes.usuarios.store", "action": "App\Http\Controllers\Reportes\ReporteUsuarioController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "reportes\/gestion", "name": "reportes.gestion.index", "action": "App\Http\Controllers\Reportes\GestionController@index" }, { "host": null, "methods": ["DELETE"], "uri": "reportes\/gestion\/{gestion}", "name": "reportes.gestion.destroy", "action": "App\Http\Controllers\Reportes\GestionController@destroy" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "ciudades", "name": "ciudades.index", "action": "App\Http\Controllers\CiudadController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "privacidad", "name": "privacidad.index", "action": "App\Http\Controllers\PrivacidadContenidoController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "formulario\/respuestas\/exportar\/{usersurvey}", "name": "formulario.respuestas.exportar", "action": "App\Http\Controllers\RespuestaController@exportar" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "formulario\/pregunta\/opcion", "name": "formulario.pregunta.opcion.index", "action": "App\Http\Controllers\OpcionPreguntaEncuestaController@index" }, { "host": null, "methods": ["POST"], "uri": "formulario\/pregunta\/opcion", "name": "formulario.pregunta.opcion.store", "action": "App\Http\Controllers\OpcionPreguntaEncuestaController@store" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "formulario\/pregunta\/opcion\/{opcion}", "name": "formulario.pregunta.opcion.update", "action": "App\Http\Controllers\OpcionPreguntaEncuestaController@update" }, { "host": null, "methods": ["DELETE"], "uri": "formulario\/pregunta\/opcion\/{opcion}", "name": "formulario.pregunta.opcion.destroy", "action": "App\Http\Controllers\OpcionPreguntaEncuestaController@destroy" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "formulario\/version", "name": "formulario.version.index", "action": "App\Http\Controllers\VersionFormularioController@index" }, { "host": null, "methods": ["POST"], "uri": "formulario\/version", "name": "formulario.version.store", "action": "App\Http\Controllers\VersionFormularioController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "formulario\/pregunta", "name": "formulario.pregunta.index", "action": "App\Http\Controllers\PreguntaFormularioController@index" }, { "host": null, "methods": ["POST"], "uri": "formulario\/pregunta", "name": "formulario.pregunta.store", "action": "App\Http\Controllers\PreguntaFormularioController@store" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "formulario\/pregunta\/{preguntum}", "name": "formulario.pregunta.update", "action": "App\Http\Controllers\PreguntaFormularioController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "formulario\/grupo", "name": "formulario.grupo.index", "action": "App\Http\Controllers\GrupoPreguntaEncuestaController@index" }, { "host": null, "methods": ["POST"], "uri": "formulario\/grupo", "name": "formulario.grupo.store", "action": "App\Http\Controllers\GrupoPreguntaEncuestaController@store" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "formulario\/grupo\/{grupo}", "name": "formulario.grupo.update", "action": "App\Http\Controllers\GrupoPreguntaEncuestaController@update" }, { "host": null, "methods": ["DELETE"], "uri": "formulario\/grupo\/{grupo}", "name": "formulario.grupo.destroy", "action": "App\Http\Controllers\GrupoPreguntaEncuestaController@destroy" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "formulario\/respuesta", "name": "formulario.respuesta.index", "action": "AppHttpControllersUsuarioEncuestaController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "formulario", "name": "formulario.index", "action": "App\Http\Controllers\FormularioController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "formulario\/create", "name": "formulario.create", "action": "App\Http\Controllers\FormularioController@create" }, { "host": null, "methods": ["POST"], "uri": "formulario", "name": "formulario.store", "action": "App\Http\Controllers\FormularioController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "formulario\/{formulario}", "name": "formulario.show", "action": "App\Http\Controllers\FormularioController@show" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "formulario\/{formulario}\/edit", "name": "formulario.edit", "action": "App\Http\Controllers\FormularioController@edit" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "formulario\/{formulario}", "name": "formulario.update", "action": "App\Http\Controllers\FormularioController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "foro\/categoria", "name": "foro.categoria.index", "action": "App\Http\Controllers\CategoriaForoController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "foro\/categoria\/create", "name": "foro.categoria.create", "action": "App\Http\Controllers\CategoriaForoController@create" }, { "host": null, "methods": ["POST"], "uri": "foro\/categoria", "name": "foro.categoria.store", "action": "App\Http\Controllers\CategoriaForoController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "foro\/categoria\/{categorium}", "name": "foro.categoria.show", "action": "App\Http\Controllers\CategoriaForoController@show" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "foro\/categoria\/{categorium}", "name": "foro.categoria.update", "action": "App\Http\Controllers\CategoriaForoController@update" }, { "host": null, "methods": ["DELETE"], "uri": "foro\/categoria\/{categorium}", "name": "foro.categoria.destroy", "action": "App\Http\Controllers\CategoriaForoController@destroy" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "notificacion\/output", "name": "notificacion.output.index", "action": "App\Http\Controllers\NotificacionOutputController@index" }, { "host": null, "methods": ["POST"], "uri": "notificacion\/output", "name": "notificacion.output.store", "action": "App\Http\Controllers\NotificacionOutputController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "evento\/search", "name": "evento.search", "action": "App\Http\Controllers\EventoController@search" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "evento\/organizador", "name": "evento.organizador.index", "action": "App\Http\Controllers\OrganizadorEventoController@index" }, { "host": null, "methods": ["POST"], "uri": "evento\/organizador", "name": "evento.organizador.store", "action": "App\Http\Controllers\OrganizadorEventoController@store" }, { "host": null, "methods": ["DELETE"], "uri": "evento\/organizador\/{organizador}", "name": "evento.organizador.destroy", "action": "App\Http\Controllers\OrganizadorEventoController@destroy" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "evento\/participante", "name": "evento.participante.index", "action": "AppHttpControllersUsuarioEventoController@index" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "evento\/participante\/{participante}", "name": "evento.participante.update", "action": "AppHttpControllersUsuarioEventoController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "evento", "name": "evento.index", "action": "App\Http\Controllers\EventoController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "evento\/create", "name": "evento.create", "action": "App\Http\Controllers\EventoController@create" }, { "host": null, "methods": ["POST"], "uri": "evento", "name": "evento.store", "action": "App\Http\Controllers\EventoController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "evento\/{evento}\/edit", "name": "evento.edit", "action": "App\Http\Controllers\EventoController@edit" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "evento\/{evento}", "name": "evento.update", "action": "App\Http\Controllers\EventoController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "patrocinador", "name": "patrocinador.index", "action": "App\Http\Controllers\PatrocinadorController@index" }, { "host": null, "methods": ["POST"], "uri": "patrocinador", "name": "patrocinador.store", "action": "App\Http\Controllers\PatrocinadorController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "actividad", "name": "actividad.index", "action": "App\Http\Controllers\LogActividadController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "tag", "name": "tag.index", "action": "App\Http\Controllers\TagController@index" }],
             prefix: '',
 
             route: function route(name, parameters, _route) {

@@ -75,9 +75,6 @@ elixir(function(mix) {
 			paths.modules + 'codemirror/theme/mdn-like.css',
 			paths.modules + 'codemirror/addon/hint/show-hint.css',
 			paths.modules + 'react-summernote/dist/react-summernote.css',
-			// paths.modules + 'fine-uploader/jquery.fine-uploader/fine-uploader-new.css',
-			// paths.modules + 'jquery-jcrop/css/jquery.Jcrop.css',
-			// paths.modules + 'image-uploader-crop/src/image-uploader-crop.css',
 		]);
 
 		// Minify javascript
@@ -167,10 +164,6 @@ elixir(function(mix) {
 			paths.modules + 'codemirror/addon/hint/html-hint.js',
 			paths.modules + 'codemirror/mode/xml/xml.js',
 			paths.modules + 'echarts/dist/echarts.js',
-			// paths.modules + 'fine-uploader/all.fine-uploader/all.fine-uploader.js',
-			// paths.modules + 'fine-uploader/jquery.fine-uploader/jquery.fine-uploader.js',
-			// paths.modules + 'jquery-jcrop/js/jquery.Jcrop.js',
-			// paths.modules + 'image-uploader-crop/src/image-uploader-crop.js'
 		], 'public/js/vendor.js')
 		.scripts([
 			'helpers/misc.js',
