@@ -16,3 +16,6 @@ package-lock.json
 
 # Public
 /public/temp
+
+# Cache
+/bootstrap/cache

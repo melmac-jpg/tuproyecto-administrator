@@ -231,7 +231,8 @@ Route::group(['middleware' => 'auth'], function()
    		Route::resource('monitoreo', 'Reportes\MonitoreoController', ['only' => ['index', 'store']]);
    		Route::resource('seguimiento', 'Reportes\SeguimientoConvocatoriaController', ['only' => ['index', 'store']]);
    		Route::resource('votos', 'Reportes\VotoController', ['only' => ['index', 'store']]);
-   		Route::resource('usuarios', 'Reportes\ReporteUsuarioController', ['only' => ['index', 'store']]);
+		Route::resource('usuarios', 'Reportes\ReporteUsuarioController', ['only' => ['index', 'store']]);
+		Route::resource('gestion', 'Reportes\GestionController', ['only' => ['index', 'destroy']]);
    	});
 
 	/*
