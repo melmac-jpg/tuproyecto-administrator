@@ -1,7 +1,6 @@
 @extends('layout.layout')
 
 @section('content')
-
 	<section id="report-votos-convocatoria-wrapper">
 		<div class="row">
             <div class="col-md-12 col-sm-12 col-xs-12">
@@ -11,6 +10,11 @@
 	                    <div class="clearfix"></div>
 	                </div>
 	                <div class="x_content">
+						@if (session('message'))
+						    <div class="alert alert-info">
+						        {{ session('message') }}
+						    </div>
+						@endif
 					  	<div class="well">
 			                {!! Form::open(['route' => 'reportes.votos.index','id' => 'form-tracing-filter', 'class' =>'']) !!}
 								<div class="row">
@@ -37,5 +41,4 @@
     		</div>
 		</div>
 	</section>
-
 @stop
