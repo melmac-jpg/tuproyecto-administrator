@@ -62,7 +62,7 @@
     "echarts": "^4.1.0",
     "fine-uploader": "^5.16.2",
     "g": "^2.0.1",
-    "image-uploader-crop": "^0.3.0",
+    "image-uploader-crop": "^0.3.1",
     "jquery-jcrop": "^0.9.13",
     "npm": "^5.10.0",
     "prop-types": "^15.6.2",

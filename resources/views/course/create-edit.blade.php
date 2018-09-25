@@ -274,7 +274,7 @@
 									</div>
 									<div role="facebook" class="tab-pane fade" id="tab_facebook" aria-labelledby="facebook-tab">
 										<div class="x_panel">
-											{!! Form::open(array('route' => null, 'id' => 'form-course-seo-facebook', 'class' =>'form-horizontal', 'data-parsley-validate'=>'')) !!}
+											{!! Form::open(['route' => null, 'id' => 'form-social-seo', 'class' =>'form-horizontal', 'data-parsley-validate'=>'']) !!}
 												<div class="row">
 													<div class="col-md-6 col-md-offset-3 col-sm-12 col-xs-12">
 														<label>Título </label>
@@ -292,32 +292,32 @@
 														<label>Imágen</label>
 														<div class="x_panel">
 															{{-- Content crop and uploader image --}}
-															<div id="wrap-facebook-uploader-tocrop" class="content-area-crop-image">
+															<div id="wrap-uploader-tocrop" class="content-area-crop-image">
 																<div class="row __fx-main-content">
 																	<div class="col-xs-12 col-md-6 __fx-column">
 																		<h5 class="green">Ajustar la imagen:</h5>
 																		<div class="clearfix">
 																			<p class="pull-left">Arrastra el cuadrado para cambiar la posición y el tamaño.</p>
-																			<div id="uploader-facebook-image" class="uploader-facebook-img iuc__image-uploader">
+																			<div id="uploader-social-seo-image" class="uploader-social-seo-img iuc__image-uploader">
 																				<!-- Render image uploader -->
 																			</div>
 																		</div>
-																		<div id="image-crop-facebook" class="iuc__content-image-to-crop image-area-drop" iuc__drop-area-text="Arrastra una imagen aquí" style="width:100%">
-																			<img id="img-facebook-tocrop" src="{{ isset($course) ? $course->imagen_facebook_curso : '' }}" class="iuc__image-to-crop" />
+																		<div id="image-crop-social-seo" class="iuc__content-image-to-crop image-area-drop" iuc__drop-area-text="Arrastra una imagen aquí" style="width:100%">
+																			<img id="img-social-seo-tocrop" src="{{ isset($course) ? $course->imagen_facebook_curso : '' }}" class="iuc__image-to-crop" />
 																		</div>
 																	</div>
 
 																	<div class="col-xs-12 col-md-6 __fx-column">
 																		<h5 class="green">Vista previa:</h5>
 																		<p class="">Tamaño real de la imagen (780px X 520px)</p>
-																		<div id="preview-facebook-img" class="iuc__content-image-preview" style="width:100%">
-																			<img id="facebook-preview-tocrop" src="" class="" />
+																		<div id="preview-social-seo-img" class="iuc__content-image-preview" style="width:100%">
+																			<img id="social-seo-preview-tocrop" src="" class="" />
 																		</div>
 																	</div>
 																</div>
 
 																<input type="hidden" name="imagen_facebook_curso" id="imagen_facebook_curso" value="{{ isset($course) ? $course->imagen_facebook_curso : '' }}" >
-																<button id="btn-to-crop-facebook" class="btn btn-primary pull-right"><i class="fa fa-scissors fa-lg fa-fw"></i> Recortar imagen</button>
+																<button id="btn-to-crop-social-seo" class="btn btn-primary pull-right"><i class="fa fa-scissors fa-lg fa-fw"></i> Recortar imagen</button>
 															</div>
 														</div>
 													</div>
@@ -332,7 +332,7 @@
 									</div>
 									<div role="twitter" class="tab-pane fade" id="tab_twitter" aria-labelledby="twitter-tab">
 										<div class="x_panel">
-											{!! Form::open(array('route' => null, 'id' => 'form-course-seo-twitter', 'class' =>'form-horizontal', 'data-parsley-validate'=>'')) !!}
+											{!! Form::open(['route' => null, 'id' => 'form-social-seo', 'class' =>'form-horizontal', 'data-parsley-validate'=>'']) !!}
 												<div class="row">
 													<div class="col-md-6 col-md-offset-3 col-sm-12 col-xs-12">
 														<label>Título </label>
@@ -350,32 +350,32 @@
 														<label>Imágen</label>
 														<div class="x_panel">
 															{{-- Content crop and uploader image --}}
-															<div id="wrap-twitter-uploader-tocrop" class="content-area-crop-image">
+															<div id="wrap-uploader-tocrop" class="content-area-crop-image">
 																<div class="row __fx-main-content">
 																	<div class="col-xs-12 col-md-6 __fx-column">
 																		<h5 class="green">Ajustar la imagen:</h5>
 																		<div class="clearfix">
 																			<p class="pull-left">Arrastra el cuadrado para cambiar la posición y el tamaño.</p>
-																			<div id="uploader-twitter-image" class="uploader-twitter-img iuc__image-uploader">
+																			<div id="uploader-social-seo-image" class="uploader-social-seo-img iuc__image-uploader">
 																				<!-- Render image uploader -->
 																			</div>
 																		</div>
-																		<div id="image-crop-twitter" class="iuc__content-image-to-crop image-area-drop" iuc__drop-area-text="Arrastra una imagen aquí" style="width:100%">
-																			<img id="img-twitter-tocrop" src="{{ isset($course) ? $course->imagen_twitter_curso : '' }}" class="iuc__image-to-crop" />
+																		<div id="image-crop-social-seo" class="iuc__content-image-to-crop image-area-drop" iuc__drop-area-text="Arrastra una imagen aquí" style="width:100%">
+																			<img id="img-social-seo-tocrop" src="{{ isset($course) ? $course->imagen_twitter_curso : '' }}" class="iuc__image-to-crop" />
 																		</div>
 																	</div>
 
 																	<div class="col-xs-12 col-md-6 __fx-column">
 																		<h5 class="green">Vista previa:</h5>
 																		<p class="">Tamaño real de la imagen (780px X 520px)</p>
-																		<div id="preview-twitter-img" class="iuc__content-image-preview" style="width:100%">
-																			<img id="twitter-preview-tocrop" src="" class="" />
+																		<div id="preview-social-seo-img" class="iuc__content-image-preview" style="width:100%">
+																			<img id="social-seo-preview-tocrop" src="" class="" />
 																		</div>
 																	</div>
 																</div>
 
 																<input type="hidden" name="imagen_twitter_curso" value="{{ isset($course) ? $course->imagen_twitter_curso : '' }}" required>
-																<button id="btn-to-crop-twitter" class="btn btn-primary pull-right"><i class="fa fa-scissors fa-lg fa-fw"></i> Recortar imagen</button>
+																<button id="btn-to-crop-social-seo" class="btn btn-primary pull-right"><i class="fa fa-scissors fa-lg fa-fw"></i> Recortar imagen</button>
 															</div>
 														</div>
 													</div>

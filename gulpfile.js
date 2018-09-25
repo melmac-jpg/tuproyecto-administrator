@@ -54,9 +54,9 @@ elixir(function(mix) {
 			paths.gentelella + 'vendors/iCheck/skins/flat/green.css',
 			paths.gentelella + 'vendors/mjolnic-bootstrap-colorpicker/dist/css/bootstrap-colorpicker.min.css',
 			paths.gentelella + 'build/css/custom.css',
-			'../libs/fine-uploader/dist/fine-uploader-new.css',
-			'../libs/jcrop/css/jquery.Jcrop.css',
-			'../libs/image-uploader-crop/src/image-uploader-crop.css',
+			// '../libs/fine-uploader/dist/fine-uploader-new.css',
+			// '../libs/jcrop/css/jquery.Jcrop.css',
+			// '../libs/image-uploader-crop/src/image-uploader-crop.css',
 			'../libs/flexboxgrid/dist/flexboxgrid.css',
 			'../libs/multiselect/css/multi-select.css',
 			'../libs/eonasdan-bootstrap-datetimepicker/build/css/bootstrap-datetimepicker.min.css',
@@ -75,6 +75,9 @@ elixir(function(mix) {
 			paths.modules + 'codemirror/theme/mdn-like.css',
 			paths.modules + 'codemirror/addon/hint/show-hint.css',
 			paths.modules + 'react-summernote/dist/react-summernote.css',
+			paths.modules + 'fine-uploader/jquery.fine-uploader/fine-uploader-new.css',
+			paths.modules + 'jquery-jcrop/css/jquery.Jcrop.css',
+			paths.modules + 'image-uploader-crop/src/image-uploader-crop.css',
 		]);
 
 		// Minify javascript
@@ -122,11 +125,11 @@ elixir(function(mix) {
 			paths.gentelella + 'vendors/jquery.inputmask/dist/min/jquery.inputmask.bundle.min.js',
 			paths.gentelella + 'vendors/dropzone/dist/dropzone.js',
 			paths.gentelella + 'vendors/mjolnic-bootstrap-colorpicker/dist/js/bootstrap-colorpicker.min.js',
-			'../libs/fine-uploader/dist/all.fine-uploader.js',
-			'../libs/fine-uploader/dist/jquery.fine-uploader.js',
+			// '../libs/fine-uploader/dist/all.fine-uploader.js',
+			// '../libs/fine-uploader/dist/jquery.fine-uploader.js',
 			'../libs/wnumb/wNumb.js',
-			'../libs/jcrop/js/jquery.Jcrop.js',
-			'../libs/image-uploader-crop/src/image-uploader-crop.js',
+			// '../libs/jcrop/js/jquery.Jcrop.js',
+			// '../libs/image-uploader-crop/src/image-uploader-crop.js',
 			'../libs/jQuery.dotdotdot/src/jquery.dotdotdot.js',
 			'../libs/nestable/jquery.nestable.js',
 			'../libs/multiselect/js/jquery.multi-select.js',
@@ -164,6 +167,10 @@ elixir(function(mix) {
 			paths.modules + 'codemirror/addon/hint/html-hint.js',
 			paths.modules + 'codemirror/mode/xml/xml.js',
 			paths.modules + 'echarts/dist/echarts.js',
+			paths.modules + 'fine-uploader/all.fine-uploader/all.fine-uploader.js',
+			paths.modules + 'fine-uploader/jquery.fine-uploader/jquery.fine-uploader.js',
+			paths.modules + 'jquery-jcrop/js/jquery.Jcrop.js',
+			paths.modules + 'image-uploader-crop/src/image-uploader-crop.js'
 		], 'public/js/vendor.js')
 		.scripts([
 			'helpers/misc.js',
@@ -205,13 +212,13 @@ elixir(function(mix) {
 		mix.copy(paths.modules + 'react-summernote/dist/**.{eot,ttf,woff}', 'public/build/css/fonts');
 
 		// copy fineuploader images
-		mix.copy('resources/assets/libs/fine-uploader/dist/placeholders/**.{png,gif}', 'public/img/');
-		mix.copy('resources/assets/libs/fine-uploader/dist/loading.gif', 'public/img/loading.gif');
-		mix.copy('resources/assets/libs/fine-uploader/dist/processing.gif', 'public/img/processing.gif');
-		mix.copy('resources/assets/libs/fine-uploader/dist/edit.gif', 'public/build/css/edit.gif');
+		mix.copy(paths.modules + 'fine-uploader/fine-uploader/placeholders/**.{png,gif}', 'public/img/');
+		mix.copy(paths.modules + 'fine-uploader/fine-uploader/loading.gif', 'public/img/loading.gif');
+		mix.copy(paths.modules + 'fine-uploader/fine-uploader/processing.gif', 'public/img/processing.gif');
+		mix.copy(paths.modules + 'fine-uploader/fine-uploader/edit.gif', 'public/build/css/edit.gif');
 
 		// copy jcrop image
-		mix.copy('resources/assets/libs/jcrop/css/Jcrop.gif', 'public/build/css/Jcrop.gif');
+		mix.copy(paths.modules + 'jquery-jcrop/css/Jcrop.gif', 'public/build/css/Jcrop.gif');
 
 		// copy multiselect image
 		mix.copy('resources/assets/libs/multiselect/img/switch.png', 'public/build/img/switch.png');

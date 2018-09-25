@@ -33,7 +33,7 @@ class UsuarioEncuesta extends Model
     public static function getUsersSurvey($survey)
     {
     	$query = UsuarioEncuesta::query();
-		$query->select('codigo_encuesta', 'nombre_estado', 'fecha_usuario_encuesta', 'hora_usuario_encuesta', 'puntaje_total_encuesta', 'codigo_usuario_encuesta', 'nombre_modulo', 'id_recurso', 'codigo_version_encuesta',
+		$query->select('codigo_encuesta', 'nombre_estado', DB::raw("(fecha_usuario_encuesta || ' ' || hora_usuario_encuesta) as fecha_usuario_encuesta"), 'fecha_fin_usuario_encuesta', 'hora_usuario_encuesta', 'puntaje_total_encuesta', 'codigo_usuario_encuesta', 'nombre_modulo', 'id_recurso', 'codigo_version_encuesta',
 			DB::raw("(CASE tipo_usuario WHEN ".Usuario::typeUser('person')." THEN nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '') ELSE nombre_usuario END) as nombre_usuario")
 		);
 
