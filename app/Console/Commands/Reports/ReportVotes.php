@@ -1,0 +1,136 @@
+<?php
+
+namespace App\Console\Commands\Reports;
+
+use Illuminate\Console\Command;
+
+use App\Models\Param\Institucion, App\Models\Seguridad\Usuario, App\Models\Core\Convocatoria, App\Models\Core\RegistroConvocatoria, App\Models\Core\Estado;
+
+use Log, Storage, Excel, DB, SendEmail;
+
+class ReportVotes extends Command
+{
+    /**
+     * The name and signature of the console command.
+     *
+     * @var string
+     */
+    protected $signature = 'reports:votes {user} {institution} {program}';
+
+    /**
+     * The console command description.
+     *
+     * @var string
+     */
+    protected $description = 'Reporte votaciones emprendimientos convocatoria';
+
+    /**
+     * Create a new command instance.
+     *
+     * @return void
+     */
+    public function __construct()
+    {
+        parent::__construct();
+    }
+
+    /**
+     * Execute the console command.
+     *
+     * @return mixed
+     */
+    public function handle()
+    {
+        try {
+            // Valid user
+            $user = Usuario::find($this->argument('user'));
+            if(!$user instanceof Usuario) {
+                throw new \Exception("Error recuperando usuario {$this->argument('user')}.");
+            }
+
+            $institution = Institucion::find($this->argument('institution'));
+            if(!$institution instanceof Institucion) {
+                throw new \Exception("Error recuperando institucion {$this->argument('institution')}.");
+            }
+
+            $program = Convocatoria::find($this->argument('program'));
+            if(!$program instanceof Convocatoria){
+                throw new \Exception("Error recuperando programa {$this->argument('program')}.");
+            }
+
+            $query = RegistroConvocatoria::query();
+			$query->select('nombre_usuario', 'cargo_entidad', 'contador_like', 'numero_registro_convocatoria', DB::raw('initcap(nombre_ciudad) as nombre_ciudad'), DB::raw('initcap(distrito_ciudad) nombre_departamento'));
+			$query->leftjoin('seguridad.usuario', 'registro_convocatoria.codigo_usuario', '=', 'usuario.codigo_usuario');
+			$query->leftjoin('core.persona', 'usuario.codigo_usuario', '=', 'persona.codigo_usuario');
+			$query->leftjoin('core.entidad', 'usuario.codigo_usuario', '=', 'entidad.codigo_usuario');
+			$query->leftjoin('core.ciudad', 'usuario.codigo_ciudad', '=', 'ciudad.codigo_ciudad');
+            $query->leftjoin('core.pais', 'ciudad.codigo_pais', '=', 'pais.codigo_pais');
+			$query->where('registro_convocatoria.codigo_convocatoria', $program->codigo_convocatoria);
+			$query->where('registro_convocatoria.codigo_estado', Estado::getState('active'));
+			$query->orderby('numero_registro_convocatoria', 'asc');
+        	$data = $query->get();
+            
+        	$header = [];
+			$header[] = 'Registro convocatoria';
+			$header[] = 'Proyecto';
+			$header[] = 'Departamento';
+			$header[] = 'Municipio';
+			$header[] = 'Institución educativa';
+			$header[] = 'Número de votos';
+
+			$datos = collect([]);
+			foreach($data as $value){
+
+				unset($record);
+				$record[] = $value->numero_registro_convocatoria;
+				$record[] = $value->nombre_usuario;
+				$record[] = $value->nombre_departamento;
+				$record[] = $value->nombre_ciudad;
+				$record[] = $value->cargo_entidad;
+				$record[] = $value->contador_like;
+
+				$datos[] = $record;
+			}
+
+            // Prepare file
+            $filename = sprintf('%s_%s_%s.xlsx', 'votos', $program->url_convocatoria, date('YmdHms'));
+            $filepath = sprintf('reports/%s/%s/%s', $institution->codigo_institucion, $user->codigo_usuario, $filename);
+
+            $file = Excel::create("votos", function($excel) use($header, $datos)
+			{
+				$excel->sheet('Votos', function($sheet) use($header, $datos)
+				{
+					// Titles
+					$sheet->appendRow($header);
+					// Data
+					$sheet->rows($datos);
+				});
+            })->string('xlsx');
+            
+            // Store file to s3
+            Storage::put($filepath, $file, 'public');
+
+            // File valid
+            if(!Storage::has($filepath)) {
+                throw new \Exception("Error recuperando xls reporte registros convocatoria File($filepath).");
+            }
+
+            // Get url
+            $fileurl = \AWS::createClient('s3')->getObjectUrl(config('filesystems.disks.s3.bucket'), $filepath);
+
+            // Send mail
+            $data = [];
+            $data['_template'] = 'emails.report';
+            $data['_subject'] = "Reporte votos $program->nombre_convocatoria";
+            $data['_to'] = $user->correo_electronico;
+            $data['_to_name'] = ucwords(strtolower($user->nombre_usuario));
+            $data['_inst'] = $institution->codigo_institucion;
+            $data['_url'] = $fileurl;
+            SendEmail::notification($data);
+
+        }catch(\Exception $e) {
+            Log::error(sprintf('%s:%s', 'ReportVotes:Command', $e->getMessage()));
+            abort(500);
+        }
+    }
+}
