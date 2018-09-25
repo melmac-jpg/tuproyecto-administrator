@@ -62,8 +62,8 @@ app || (app = {});
 		setImgUploaderCrop: function () {            
 			var _this = this;
 
-			// this.$('#btn-to-crop-social-seo').off();
-			// this.$('#btn-to-crop-social-seo').unbind();
+			this.$('#btn-to-crop-social-seo').off();
+			this.$('#btn-to-crop-social-seo').unbind();
 
 			this.$wrapperImgToCrop.imageUploaderCrop({
                 formCrop: this.$('#form-social-seo'),
