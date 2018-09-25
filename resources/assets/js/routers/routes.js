@@ -78,7 +78,8 @@ app || (app = {});
             'entidad/industria/create': 'getIndustryCreate',
             'entidad/industria/:industrium/edit': 'getIndustryEdit',
             'entidad/:entidad' : 'getProjectDetail',
-            'foro/categoria(/)' : 'getForoCategoryMain'
+            'foro/categoria(/)' : 'getForoCategoryMain',
+            'reportes/gestion': 'getGestionMain'
         },
 
         /**
@@ -1350,7 +1351,7 @@ app || (app = {});
         /**
         * get Forum Category
         */
-        getForoCategoryMain: function(){
+        getForoCategoryMain: function (){
             // Course Themes Resources
             this.forumCategoriesList = new app.ForumCategoriesList();
 
@@ -1366,6 +1367,16 @@ app || (app = {});
             // Render list category
             this.forumCategorylListView.render();
             this.forumCategorylListView.trigger('getdata');
+        },
+
+        /**
+         * Get Gestion reports
+         */
+        getGestionMain: function() {
+            this.managementListView = new app.ManagementListView();
+
+            // Render list reports
+            this.managementListView.render();
         }
     }) );
 

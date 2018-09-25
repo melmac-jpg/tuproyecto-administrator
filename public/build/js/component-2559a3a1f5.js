@@ -272,6 +272,27 @@ function factory(ReactComponent, isValidElement, ReactNoopUpdateQueue) {
      */
     componentWillUnmount: 'DEFINE_MANY',
 
+    /**
+     * Replacement for (deprecated) `componentWillMount`.
+     *
+     * @optional
+     */
+    UNSAFE_componentWillMount: 'DEFINE_MANY',
+
+    /**
+     * Replacement for (deprecated) `componentWillReceiveProps`.
+     *
+     * @optional
+     */
+    UNSAFE_componentWillReceiveProps: 'DEFINE_MANY',
+
+    /**
+     * Replacement for (deprecated) `componentWillUpdate`.
+     *
+     * @optional
+     */
+    UNSAFE_componentWillUpdate: 'DEFINE_MANY',
+
     // ==== Advanced methods ====
 
     /**
@@ -285,6 +306,23 @@ function factory(ReactComponent, isValidElement, ReactNoopUpdateQueue) {
      * @overridable
      */
     updateComponent: 'OVERRIDE_BASE'
+  };
+
+  /**
+   * Similar to ReactClassInterface but for static methods.
+   */
+  var ReactClassStaticInterface = {
+    /**
+     * This method is invoked after a component is instantiated and when it
+     * receives new props. Return an object to update state in response to
+     * prop changes. Return null to indicate no change to state.
+     *
+     * If an object is returned, its keys will be merged into the existing state.
+     *
+     * @return {object || null}
+     * @optional
+     */
+    getDerivedStateFromProps: 'DEFINE_MANY_MERGED'
   };
 
   /**
@@ -521,6 +559,7 @@ function factory(ReactComponent, isValidElement, ReactNoopUpdateQueue) {
     if (!statics) {
       return;
     }
+
     for (var name in statics) {
       var property = statics[name];
       if (!statics.hasOwnProperty(name)) {
@@ -537,14 +576,25 @@ function factory(ReactComponent, isValidElement, ReactNoopUpdateQueue) {
         name
       );
 
-      var isInherited = name in Constructor;
-      _invariant(
-        !isInherited,
-        'ReactClass: You are attempting to define ' +
-          '`%s` on your component more than once. This conflict may be ' +
-          'due to a mixin.',
-        name
-      );
+      var isAlreadyDefined = name in Constructor;
+      if (isAlreadyDefined) {
+        var specPolicy = ReactClassStaticInterface.hasOwnProperty(name)
+          ? ReactClassStaticInterface[name]
+          : null;
+
+        _invariant(
+          specPolicy === 'DEFINE_MANY_MERGED',
+          'ReactClass: You are attempting to define ' +
+            '`%s` on your component more than once. This conflict may be ' +
+            'due to a mixin.',
+          name
+        );
+
+        Constructor[name] = createMergedResultFunction(Constructor[name], property);
+
+        return;
+      }
+
       Constructor[name] = property;
     }
   }
@@ -852,6 +902,12 @@ function factory(ReactComponent, isValidElement, ReactNoopUpdateQueue) {
         !Constructor.prototype.componentWillRecieveProps,
         '%s has a method called ' +
           'componentWillRecieveProps(). Did you mean componentWillReceiveProps()?',
+        spec.displayName || 'A component'
+      );
+      warning(
+        !Constructor.prototype.UNSAFE_componentWillRecieveProps,
+        '%s has a method called UNSAFE_componentWillRecieveProps(). ' +
+          'Did you mean UNSAFE_componentWillReceiveProps()?',
         spec.displayName || 'A component'
       );
     }
@@ -2222,11 +2278,24 @@ process.umask = function() { return 0; };
 
 'use strict';
 
+var printWarning = function() {};
+
 if (process.env.NODE_ENV !== 'production') {
-  var invariant = require('fbjs/lib/invariant');
-  var warning = require('fbjs/lib/warning');
   var ReactPropTypesSecret = require('./lib/ReactPropTypesSecret');
   var loggedTypeFailures = {};
+
+  printWarning = function(text) {
+    var message = 'Warning: ' + text;
+    if (typeof console !== 'undefined') {
+      console.error(message);
+    }
+    try {
+      // --- Welcome to debugging React ---
+      // This error was thrown as a convenience so that you can use this stack
+      // to find the callsite that caused this warning to fire.
+      throw new Error(message);
+    } catch (x) {}
+  };
 }
 
 /**
@@ -2251,12 +2320,29 @@ function checkPropTypes(typeSpecs, values, location, componentName, getStack) {
         try {
           // This is intentionally an invariant that gets caught. It's the same
           // behavior as without this statement except with a better message.
-          invariant(typeof typeSpecs[typeSpecName] === 'function', '%s: %s type `%s` is invalid; it must be a function, usually from ' + 'the `prop-types` package, but received `%s`.', componentName || 'React class', location, typeSpecName, typeof typeSpecs[typeSpecName]);
+          if (typeof typeSpecs[typeSpecName] !== 'function') {
+            var err = Error(
+              (componentName || 'React class') + ': ' + location + ' type `' + typeSpecName + '` is invalid; ' +
+              'it must be a function, usually from the `prop-types` package, but received `' + typeof typeSpecs[typeSpecName] + '`.'
+            );
+            err.name = 'Invariant Violation';
+            throw err;
+          }
           error = typeSpecs[typeSpecName](values, typeSpecName, componentName, location, null, ReactPropTypesSecret);
         } catch (ex) {
           error = ex;
         }
-        warning(!error || error instanceof Error, '%s: type specification of %s `%s` is invalid; the type checker ' + 'function must return `null` or an `Error` but returned a %s. ' + 'You may have forgotten to pass an argument to the type checker ' + 'creator (arrayOf, instanceOf, objectOf, oneOf, oneOfType, and ' + 'shape all require an argument).', componentName || 'React class', location, typeSpecName, typeof error);
+        if (error && !(error instanceof Error)) {
+          printWarning(
+            (componentName || 'React class') + ': type specification of ' +
+            location + ' `' + typeSpecName + '` is invalid; the type checker ' +
+            'function must return `null` or an `Error` but returned a ' + typeof error + '. ' +
+            'You may have forgotten to pass an argument to the type checker ' +
+            'creator (arrayOf, instanceOf, objectOf, oneOf, oneOfType, and ' +
+            'shape all require an argument).'
+          )
+
+        }
         if (error instanceof Error && !(error.message in loggedTypeFailures)) {
           // Only monitor this failure once because there tends to be a lot of the
           // same error.
@@ -2264,7 +2350,9 @@ function checkPropTypes(typeSpecs, values, location, componentName, getStack) {
 
           var stack = getStack ? getStack() : '';
 
-          warning(false, 'Failed %s type: %s%s', location, error.message, stack != null ? stack : '');
+          printWarning(
+            'Failed ' + location + ' type: ' + error.message + (stack != null ? stack : '')
+          );
         }
       }
     }
@@ -2274,7 +2362,7 @@ function checkPropTypes(typeSpecs, values, location, componentName, getStack) {
 module.exports = checkPropTypes;
 
 }).call(this,require('_process'))
-},{"./lib/ReactPropTypesSecret":32,"_process":26,"fbjs/lib/invariant":17,"fbjs/lib/warning":24}],28:[function(require,module,exports){
+},{"./lib/ReactPropTypesSecret":32,"_process":26}],28:[function(require,module,exports){
 /**
  * Copyright (c) 2013-present, Facebook, Inc.
  *
@@ -2305,9 +2393,9 @@ module.exports = function(isValidElement) {
 
 'use strict';
 
-var emptyFunction = require('fbjs/lib/emptyFunction');
-var invariant = require('fbjs/lib/invariant');
 var ReactPropTypesSecret = require('./lib/ReactPropTypesSecret');
+
+function emptyFunction() {}
 
 module.exports = function() {
   function shim(props, propName, componentName, location, propFullName, secret) {
@@ -2315,12 +2403,13 @@ module.exports = function() {
       // It is still safe when called from React.
       return;
     }
-    invariant(
-      false,
+    var err = new Error(
       'Calling PropTypes validators directly is not supported by the `prop-types` package. ' +
       'Use PropTypes.checkPropTypes() to call them. ' +
       'Read more at http://fb.me/use-check-prop-types'
     );
+    err.name = 'Invariant Violation';
+    throw err;
   };
   shim.isRequired = shim;
   function getShim() {
@@ -2355,7 +2444,7 @@ module.exports = function() {
   return ReactPropTypes;
 };
 
-},{"./lib/ReactPropTypesSecret":32,"fbjs/lib/emptyFunction":9,"fbjs/lib/invariant":17}],30:[function(require,module,exports){
+},{"./lib/ReactPropTypesSecret":32}],30:[function(require,module,exports){
 (function (process){
 /**
  * Copyright (c) 2013-present, Facebook, Inc.
@@ -2366,13 +2455,31 @@ module.exports = function() {
 
 'use strict';
 
-var emptyFunction = require('fbjs/lib/emptyFunction');
-var invariant = require('fbjs/lib/invariant');
-var warning = require('fbjs/lib/warning');
 var assign = require('object-assign');
 
 var ReactPropTypesSecret = require('./lib/ReactPropTypesSecret');
 var checkPropTypes = require('./checkPropTypes');
+
+var printWarning = function() {};
+
+if (process.env.NODE_ENV !== 'production') {
+  printWarning = function(text) {
+    var message = 'Warning: ' + text;
+    if (typeof console !== 'undefined') {
+      console.error(message);
+    }
+    try {
+      // --- Welcome to debugging React ---
+      // This error was thrown as a convenience so that you can use this stack
+      // to find the callsite that caused this warning to fire.
+      throw new Error(message);
+    } catch (x) {}
+  };
+}
+
+function emptyFunctionThatReturnsNull() {
+  return null;
+}
 
 module.exports = function(isValidElement, throwOnDirectAccess) {
   /* global Symbol */
@@ -2516,12 +2623,13 @@ module.exports = function(isValidElement, throwOnDirectAccess) {
       if (secret !== ReactPropTypesSecret) {
         if (throwOnDirectAccess) {
           // New behavior only for users of `prop-types` package
-          invariant(
-            false,
+          var err = new Error(
             'Calling PropTypes validators directly is not supported by the `prop-types` package. ' +
             'Use `PropTypes.checkPropTypes()` to call them. ' +
             'Read more at http://fb.me/use-check-prop-types'
           );
+          err.name = 'Invariant Violation';
+          throw err;
         } else if (process.env.NODE_ENV !== 'production' && typeof console !== 'undefined') {
           // Old behavior for people using React.PropTypes
           var cacheKey = componentName + ':' + propName;
@@ -2530,15 +2638,12 @@ module.exports = function(isValidElement, throwOnDirectAccess) {
             // Avoid spamming the console because they are often not actionable except for lib authors
             manualPropTypeWarningCount < 3
           ) {
-            warning(
-              false,
+            printWarning(
               'You are manually calling a React.PropTypes validation ' +
-              'function for the `%s` prop on `%s`. This is deprecated ' +
+              'function for the `' + propFullName + '` prop on `' + componentName  + '`. This is deprecated ' +
               'and will throw in the standalone `prop-types` package. ' +
               'You may be seeing this warning due to a third-party PropTypes ' +
-              'library. See https://fb.me/react-warning-dont-call-proptypes ' + 'for details.',
-              propFullName,
-              componentName
+              'library. See https://fb.me/react-warning-dont-call-proptypes ' + 'for details.'
             );
             manualPropTypeCallCache[cacheKey] = true;
             manualPropTypeWarningCount++;
@@ -2582,7 +2687,7 @@ module.exports = function(isValidElement, throwOnDirectAccess) {
   }
 
   function createAnyTypeChecker() {
-    return createChainableTypeChecker(emptyFunction.thatReturnsNull);
+    return createChainableTypeChecker(emptyFunctionThatReturnsNull);
   }
 
   function createArrayOfTypeChecker(typeChecker) {
@@ -2632,8 +2737,8 @@ module.exports = function(isValidElement, throwOnDirectAccess) {
 
   function createEnumTypeChecker(expectedValues) {
     if (!Array.isArray(expectedValues)) {
-      process.env.NODE_ENV !== 'production' ? warning(false, 'Invalid argument supplied to oneOf, expected an instance of array.') : void 0;
-      return emptyFunction.thatReturnsNull;
+      process.env.NODE_ENV !== 'production' ? printWarning('Invalid argument supplied to oneOf, expected an instance of array.') : void 0;
+      return emptyFunctionThatReturnsNull;
     }
 
     function validate(props, propName, componentName, location, propFullName) {
@@ -2675,21 +2780,18 @@ module.exports = function(isValidElement, throwOnDirectAccess) {
 
   function createUnionTypeChecker(arrayOfTypeCheckers) {
     if (!Array.isArray(arrayOfTypeCheckers)) {
-      process.env.NODE_ENV !== 'production' ? warning(false, 'Invalid argument supplied to oneOfType, expected an instance of array.') : void 0;
-      return emptyFunction.thatReturnsNull;
+      process.env.NODE_ENV !== 'production' ? printWarning('Invalid argument supplied to oneOfType, expected an instance of array.') : void 0;
+      return emptyFunctionThatReturnsNull;
     }
 
     for (var i = 0; i < arrayOfTypeCheckers.length; i++) {
       var checker = arrayOfTypeCheckers[i];
       if (typeof checker !== 'function') {
-        warning(
-          false,
+        printWarning(
           'Invalid argument supplied to oneOfType. Expected an array of check functions, but ' +
-          'received %s at index %s.',
-          getPostfixForTypeWarning(checker),
-          i
+          'received ' + getPostfixForTypeWarning(checker) + ' at index ' + i + '.'
         );
-        return emptyFunction.thatReturnsNull;
+        return emptyFunctionThatReturnsNull;
       }
     }
 
@@ -2901,7 +3003,7 @@ module.exports = function(isValidElement, throwOnDirectAccess) {
 };
 
 }).call(this,require('_process'))
-},{"./checkPropTypes":27,"./lib/ReactPropTypesSecret":32,"_process":26,"fbjs/lib/emptyFunction":9,"fbjs/lib/invariant":17,"fbjs/lib/warning":24,"object-assign":25}],31:[function(require,module,exports){
+},{"./checkPropTypes":27,"./lib/ReactPropTypesSecret":32,"_process":26,"object-assign":25}],31:[function(require,module,exports){
 (function (process){
 /**
  * Copyright (c) 2013-present, Facebook, Inc.
@@ -19034,7 +19136,7 @@ process.umask = function() { return 0; };
  * LICENSE file in the root directory of this source tree. An additional grant
  * of patent rights can be found in the PATENTS file in the same directory.
  *
- * 
+ *
  */
 
 function makeEmptyFunction(arg) {
@@ -28934,7 +29036,7 @@ var __WEBPACK_AMD_DEFINE_FACTORY__, __WEBPACK_AMD_DEFINE_ARRAY__, __WEBPACK_AMD_
         return memo + fn(v);
       }, 0);
     };
-  
+
     /**
      * returns a copy of the collection with array type.
      * @param {Collection} collection - collection eg) node.childNodes, ...
@@ -28953,7 +29055,7 @@ var __WEBPACK_AMD_DEFINE_FACTORY__, __WEBPACK_AMD_DEFINE_ARRAY__, __WEBPACK_AMD_
     var isEmpty = function (array) {
       return !array || !array.length;
     };
-  
+
     /**
      * cluster elements by predicate function.
      *
@@ -28974,7 +29076,7 @@ var __WEBPACK_AMD_DEFINE_FACTORY__, __WEBPACK_AMD_DEFINE_ARRAY__, __WEBPACK_AMD_
         return memo;
       }, [[head(array)]]);
     };
-  
+
     /**
      * returns a copy of the array with all false values removed
      *
@@ -29314,13 +29416,13 @@ var __WEBPACK_AMD_DEFINE_FACTORY__, __WEBPACK_AMD_DEFINE_ARRAY__, __WEBPACK_AMD_
       if (isText(node)) {
         return node.nodeValue.length;
       }
-      
+
       if (node) {
         return node.childNodes.length;
       }
-      
+
       return 0;
-      
+
     };
 
     /**
@@ -30961,7 +31063,7 @@ var __WEBPACK_AMD_DEFINE_FACTORY__, __WEBPACK_AMD_DEFINE_ARRAY__, __WEBPACK_AMD_
      */
     var textRangeToPoint = function (textRange, isStart) {
       var container = textRange.parentElement(), offset;
-  
+
       var tester = document.body.createTextRange(), prevContainer;
       var childNodes = list.from(container.childNodes);
       for (offset = 0; offset < childNodes.length; offset++) {
@@ -30974,42 +31076,42 @@ var __WEBPACK_AMD_DEFINE_FACTORY__, __WEBPACK_AMD_DEFINE_ARRAY__, __WEBPACK_AMD_
         }
         prevContainer = childNodes[offset];
       }
-  
+
       if (offset !== 0 && dom.isText(childNodes[offset - 1])) {
         var textRangeStart = document.body.createTextRange(), curTextNode = null;
         textRangeStart.moveToElementText(prevContainer || container);
         textRangeStart.collapse(!prevContainer);
         curTextNode = prevContainer ? prevContainer.nextSibling : container.firstChild;
-  
+
         var pointTester = textRange.duplicate();
         pointTester.setEndPoint('StartToStart', textRangeStart);
         var textCount = pointTester.text.replace(/[\r\n]/g, '').length;
-  
+
         while (textCount > curTextNode.nodeValue.length && curTextNode.nextSibling) {
           textCount -= curTextNode.nodeValue.length;
           curTextNode = curTextNode.nextSibling;
         }
-  
+
         /* jshint ignore:start */
         var dummy = curTextNode.nodeValue; // enforce IE to re-reference curTextNode, hack
         /* jshint ignore:end */
-  
+
         if (isStart && curTextNode.nextSibling && dom.isText(curTextNode.nextSibling) &&
             textCount === curTextNode.nodeValue.length) {
           textCount -= curTextNode.nodeValue.length;
           curTextNode = curTextNode.nextSibling;
         }
-  
+
         container = curTextNode;
         offset = textCount;
       }
-  
+
       return {
         cont: container,
         offset: offset
       };
     };
-    
+
     /**
      * return TextRange from boundary point (inspired by google closure-library)
      * @param {BoundaryPoint} point
@@ -31018,7 +31120,7 @@ var __WEBPACK_AMD_DEFINE_FACTORY__, __WEBPACK_AMD_DEFINE_ARRAY__, __WEBPACK_AMD_
     var pointToTextRange = function (point) {
       var textRangeInfo = function (container, offset) {
         var node, isCollapseToStart;
-  
+
         if (dom.isText(container)) {
           var prevTextNodes = dom.listPrev(container, func.not(dom.isText));
           var prevContainer = list.last(prevTextNodes).previousSibling;
@@ -31030,27 +31132,27 @@ var __WEBPACK_AMD_DEFINE_FACTORY__, __WEBPACK_AMD_DEFINE_ARRAY__, __WEBPACK_AMD_
           if (dom.isText(node)) {
             return textRangeInfo(node, 0);
           }
-  
+
           offset = 0;
           isCollapseToStart = false;
         }
-  
+
         return {
           node: node,
           collapseToStart: isCollapseToStart,
           offset: offset
         };
       };
-  
+
       var textRange = document.body.createTextRange();
       var info = textRangeInfo(point.node, point.offset);
-  
+
       textRange.moveToElementText(info.node);
       textRange.collapse(info.collapseToStart);
       textRange.moveStart('character', info.offset);
       return textRange;
     };
-    
+
     /**
      * Wrapped Range
      *
@@ -31065,7 +31167,7 @@ var __WEBPACK_AMD_DEFINE_FACTORY__, __WEBPACK_AMD_DEFINE_ARRAY__, __WEBPACK_AMD_
       this.so = so;
       this.ec = ec;
       this.eo = eo;
-  
+
       // nativeRange: get nativeRange from sc, so, ec, eo
       var nativeRange = function () {
         if (agent.isW3CRangeSupport) {
@@ -31126,7 +31228,7 @@ var __WEBPACK_AMD_DEFINE_FACTORY__, __WEBPACK_AMD_DEFINE_ARRAY__, __WEBPACK_AMD_
         } else {
           nativeRng.select();
         }
-        
+
         return this;
       };
 
@@ -31171,7 +31273,7 @@ var __WEBPACK_AMD_DEFINE_FACTORY__, __WEBPACK_AMD_DEFINE_ARRAY__, __WEBPACK_AMD_
             if (dom.isVisiblePoint(point)) {
               return point;
             }
-            // reverse direction 
+            // reverse direction
             isLeftToRight = !isLeftToRight;
           }
 
@@ -31364,7 +31466,7 @@ var __WEBPACK_AMD_DEFINE_FACTORY__, __WEBPACK_AMD_DEFINE_ARRAY__, __WEBPACK_AMD_
           point.offset
         ).normalize();
       };
-      
+
       /**
        * makeIsOn: return isOn(pred) function
        */
@@ -31374,7 +31476,7 @@ var __WEBPACK_AMD_DEFINE_FACTORY__, __WEBPACK_AMD_DEFINE_ARRAY__, __WEBPACK_AMD_
           return !!ancestor && (ancestor === dom.ancestor(ec, pred));
         };
       };
-  
+
       // isOnEditable: judge whether range is on editable or not
       this.isOnEditable = makeIsOn(dom.isEditable);
       // isOnList: judge whether range is on list node or not
@@ -31484,7 +31586,7 @@ var __WEBPACK_AMD_DEFINE_FACTORY__, __WEBPACK_AMD_DEFINE_ARRAY__, __WEBPACK_AMD_
           return rng.insertNode(childNode);
         }).reverse();
       };
-  
+
       /**
        * returns text in range
        *
@@ -31525,7 +31627,7 @@ var __WEBPACK_AMD_DEFINE_FACTORY__, __WEBPACK_AMD_DEFINE_ARRAY__, __WEBPACK_AMD_
           endPoint.offset
         );
       };
-  
+
       /**
        * create offsetPath bookmark
        *
@@ -31655,8 +31757,8 @@ var __WEBPACK_AMD_DEFINE_FACTORY__, __WEBPACK_AMD_DEFINE_ARRAY__, __WEBPACK_AMD_
       },
 
       /**
-       * @method 
-       * 
+       * @method
+       *
        * create WrappedRange from node
        *
        * @param {Node} node
@@ -31705,8 +31807,8 @@ var __WEBPACK_AMD_DEFINE_FACTORY__, __WEBPACK_AMD_DEFINE_ARRAY__, __WEBPACK_AMD_
       },
 
       /**
-       * @method 
-       * 
+       * @method
+       *
        * create WrappedRange from bookmark
        *
        * @param {Node} editable
@@ -31722,7 +31824,7 @@ var __WEBPACK_AMD_DEFINE_FACTORY__, __WEBPACK_AMD_DEFINE_ARRAY__, __WEBPACK_AMD_
       },
 
       /**
-       * @method 
+       * @method
        *
        * create WrappedRange from paraBookmark
        *
@@ -31771,7 +31873,7 @@ var __WEBPACK_AMD_DEFINE_FACTORY__, __WEBPACK_AMD_DEFINE_ARRAY__, __WEBPACK_AMD_
         }).readAsDataURL(file);
       }).promise();
     };
-  
+
     /**
      * @method createImage
      *
@@ -33800,7 +33902,7 @@ var __WEBPACK_AMD_DEFINE_FACTORY__, __WEBPACK_AMD_DEFINE_ARRAY__, __WEBPACK_AMD_
       if (!options.shortcuts || !shortcut) {
         return '';
       }
-      
+
       if (agent.isMac) {
         shortcut = shortcut.replace('CMD', '⌘').replace('SHIFT', '⇧');
       }
@@ -35494,7 +35596,7 @@ var __WEBPACK_AMD_DEFINE_FACTORY__, __WEBPACK_AMD_DEFINE_ARRAY__, __WEBPACK_AMD_
       },
 
       buttons: {},
-      
+
       lang: 'en-US',
 
       // toolbar
@@ -36655,6 +36757,7 @@ module.exports = __webpack_amd_options__;
 /***/ })
 /******/ ]);
 });
+
 }).call(this,typeof global !== "undefined" ? global : typeof self !== "undefined" ? self : typeof window !== "undefined" ? window : {})
 },{"react":187}],161:[function(require,module,exports){
 (function ($) {
@@ -39093,13 +39196,14 @@ module.exports = require('./lib/React');
           var button = ui.button({
             contents: options.cleaner.icon,
             tooltip: lang.cleaner.tooltip,
+            container: 'body',
             click:function () {
               if ($note.summernote('createRange').toString())
                 $note.summernote('pasteHTML', $note.summernote('createRange').toString());
               else
                 $note.summernote('code', cleanText($note.summernote('code')));
-              if ($('.note-status-output').length > 0)
-                $('.note-status-output').html('<div class="alert alert-success">' + lang.cleaner.not + '</div>');
+              if ($editor.find('.note-status-output').length > 0)
+                $editor.find('.note-status-output').html('<div class="alert alert-success">' + lang.cleaner.not + '</div>');
               else
                 $editor.find('.note-editing-area').append('<div class="alert alert-success" style="' + options.cleaner.notStyle + '">' + lang.cleaner.not + '</div>');
             }
@@ -39109,13 +39213,13 @@ module.exports = require('./lib/React');
       }
       this.events = {
         'summernote.init':function () { 
-          if ($('.note-status-output').length < 1) {
-            $('.note-statusbar').prepend('<output class="note-status-output"></output>');
+          if ($editor.find('.note-status-output').length < 1) {
+            $editor.find('.note-statusbar').prepend('<output class="note-status-output"></output>');
             $("head").append('<style>.note-statusbar .note-status-output{display:block;padding-top:7px;width:100%;font-size:14px;line-height:1.42857143;height:25px;color:#000}.note-statusbar .pull-right{float:right!important}.note-statusbar .note-status-output .text-muted{color:#777}.note-statusbar .note-status-output .text-primary{color:#286090}.note-statusbar .note-status-output .text-success{color:#3c763d}.note-statusbar .note-status-output .text-info{color:#31708f}.note-statusbar .note-status-output .text-warning{color:#8a6d3b}.note-statusbar .note-status-output .text-danger{color:#a94442}.note-statusbar .alert{margin:-7px 0 0 0;padding:2px 10px;border:1px solid transparent;border-radius:0}.note-statusbar .alert .note-icon{margin-right:5px}.note-statusbar .alert-success{color:#3c763d!important;background-color: #dff0d8 !important;border-color:#d6e9c6}.note-statusbar .alert-info{color:#31708f;background-color:#d9edf7;border-color:#bce8f1}.note-statusbar .alert-warning{color:#8a6d3b;background-color:#fcf8e3;border-color:#faebcc}.note-statusbar .alert-danger{color:#a94442;background-color:#f2dede;border-color:#ebccd1}</style>');
           }
           if (options.cleaner.limitChars != 0 || options.cleaner.limitDisplay != 'none') {
-              var textLength = $(".note-editable").text().replace(/(<([^>]+)>)/ig, "").replace(/( )/, " ");
-              var codeLength = $('.note-editable').html();
+              var textLength = $editor.find(".note-editable").text().replace(/(<([^>]+)>)/ig, "").replace(/( )/, " ");
+              var codeLength = $editor.find('.note-editable').html();
             var lengthStatus = '';
             if (textLength.length > options.cleaner.limitChars && options.cleaner.limitChars > 0)
               lengthStatus += 'text-danger">';
@@ -39124,22 +39228,22 @@ module.exports = require('./lib/React');
             if (options.cleaner.limitDisplay == 'text' || options.cleaner.limitDisplay == 'both') lengthStatus += lang.cleaner.limitText + ': ' + textLength.length;
             if (options.cleaner.limitDisplay == 'both') lengthStatus += ' / ';
             if (options.cleaner.limitDisplay == 'html' || options.cleaner.limitDisplay == 'both') lengthStatus += lang.cleaner.limitHTML + ': ' + codeLength.length;
-            $('.note-status-output').html('<small class="pull-right ' + lengthStatus + '&nbsp;</small>');
+            $editor.find('.note-status-output').html('<small class="pull-right ' + lengthStatus + '&nbsp;</small>');
           }
         },
         'summernote.keydown':function (we, e) {
           if (options.cleaner.limitChars != 0 || options.cleaner.limitDisplay != 'none') {
-              var textLength = $(".note-editable").text().replace(/(<([^>]+)>)/ig, "").replace(/( )/, " ");
-              var codeLength = $('.note-editable').html();
+              var textLength =  $editor.find(".note-editable").text().replace(/(<([^>]+)>)/ig, "").replace(/( )/, " ");
+              var codeLength =  $editor.find('.note-editable').html();
             var lengthStatus = '';
             if (options.cleaner.limitStop == true && textLength.length >= options.cleaner.limitChars) {
                    var key = e.keyCode;
               allowed_keys = [8, 37, 38, 39, 40, 46]
               if ($.inArray(key, allowed_keys) != -1) {
-                $('.cleanerLimit').removeClass('text-danger');
+                $editor.find('.cleanerLimit').removeClass('text-danger');
                 return true;
               } else {
-                $('.cleanerLimit').addClass('text-danger');
+                $editor.find('.cleanerLimit').addClass('text-danger');
                 e.preventDefault();
                 e.stopPropagation();
               }
@@ -39154,7 +39258,7 @@ module.exports = require('./lib/React');
                 lengthStatus += ' / ';
               if (options.cleaner.limitDisplay == 'html' || options.cleaner.limitDisplay == 'both')
                 lengthStatus += lang.cleaner.limitHTML + ': ' + codeLength.length;
-              $('.note-status-output').html('<small class="cleanerLimit pull-right ' + lengthStatus + '&nbsp;</small>');
+              $editor.find('.note-status-output').html('<small class="cleanerLimit pull-right ' + lengthStatus + '&nbsp;</small>');
             }
           }
         },
@@ -39174,8 +39278,8 @@ module.exports = require('./lib/React');
                 setTimeout($note.summernote('pasteHTML', cleanText(text, options.cleaner.newline)), 1);
               else
                 $note.summernote('pasteHTML', cleanText(text, options.cleaner.newline));
-              if ($('.note-status-output').length > 0)
-                $('.note-status-output').html('<div class="summernote-cleanerAlert alert alert-success">' + lang.cleaner.not + '</div>');
+              if ($editor.find('.note-status-output').length > 0)
+                $editor.find('.note-status-output').html('<div class="summernote-cleanerAlert alert alert-success">' + lang.cleaner.not + '</div>');
               else
                 $editor.find('.note-resizebar').append('<div class="summernote-cleanerAlert alert alert-success" style="' + options.cleaner.notStyle + '">' + lang.cleaner.not + '</div>');
             }
@@ -39190,14 +39294,14 @@ module.exports = require('./lib/React');
 },{}],189:[function(require,module,exports){
 (function (global){
 /**
- * Super simple wysiwyg editor v0.8.8
+ * Super simple wysiwyg editor v0.8.4
  * http://summernote.org/
  *
  * summernote.js
- * Copyright 2013- Alan Hong. and other contributors
+ * Copyright 2013-2016 Alan Hong. and other contributors
  * summernote may be freely distributed under the MIT license./
  *
- * Date: 2017-09-09T11:03Z
+ * Date: 2017-05-31T03:24Z
  */
 (function (factory) {
   /* global define */
@@ -39256,32 +39360,18 @@ module.exports = require('./lib/React');
   var isEdge = /Edge\/\d+/.test(userAgent);
 
   var hasCodeMirror = !!window.CodeMirror;
-  if (!hasCodeMirror && isSupportAmd) {
-    // Webpack
-    if (typeof __webpack_require__ === 'function') { // jshint ignore:line
+  if (!hasCodeMirror && isSupportAmd && typeof require !== 'undefined') {
+    if (typeof require.resolve !== 'undefined') {
       try {
         // If CodeMirror can't be resolved, `require.resolve` will throw an
         // exception and `hasCodeMirror` won't be set to `true`.
         require.resolve('codemirror');
         hasCodeMirror = true;
       } catch (e) {
-        // do nothing
+        // Do nothing.
       }
-    } else if (typeof require !== 'undefined') {
-      // Browserify
-      if (typeof require.resolve !== 'undefined') {
-        try {
-          // If CodeMirror can't be resolved, `require.resolve` will throw an
-          // exception and `hasCodeMirror` won't be set to `true`.
-          require.resolve('codemirror');
-          hasCodeMirror = true;
-        } catch (e) {
-          // do nothing
-        }
-      // Almond/Require
-      } else if (typeof require.specified !== 'undefined') {
-        hasCodeMirror = require.specified('codemirror');
-      }
+    } else if (typeof eval('require').specified !== 'undefined') {
+      hasCodeMirror = eval('require').specified('codemirror');
     }
   }
 
@@ -39575,7 +39665,7 @@ module.exports = require('./lib/React');
         return memo + fn(v);
       }, 0);
     };
-  
+
     /**
      * returns a copy of the collection with array type.
      * @param {Collection} collection - collection eg) node.childNodes, ...
@@ -39594,7 +39684,7 @@ module.exports = require('./lib/React');
     var isEmpty = function (array) {
       return !array || !array.length;
     };
-  
+
     /**
      * cluster elements by predicate function.
      *
@@ -39615,7 +39705,7 @@ module.exports = require('./lib/React');
         return memo;
       }, [[head(array)]]);
     };
-  
+
     /**
      * returns a copy of the array with all false values removed
      *
@@ -39756,7 +39846,7 @@ module.exports = require('./lib/React');
      * @see http://www.w3.org/html/wg/drafts/html/master/syntax.html#void-elements
      */
     var isVoid = function (node) {
-      return node && /^BR|^IMG|^HR|^IFRAME|^BUTTON|^INPUT/.test(node.nodeName.toUpperCase());
+      return node && /^BR|^IMG|^HR|^IFRAME|^BUTTON/.test(node.nodeName.toUpperCase());
     };
 
     var isPara = function (node) {
@@ -39873,13 +39963,13 @@ module.exports = require('./lib/React');
       if (isText(node)) {
         return node.nodeValue.length;
       }
-      
+
       if (node) {
         return node.childNodes.length;
       }
-      
+
       return 0;
-      
+
     };
 
     /**
@@ -40873,7 +40963,6 @@ module.exports = require('./lib/React');
     this.enable = function () {
       this.layoutInfo.editable.attr('contenteditable', true);
       this.invoke('toolbar.activate', true);
-      this.triggerEvent('disable', false);
     };
 
     this.disable = function () {
@@ -40883,8 +40972,6 @@ module.exports = require('./lib/React');
       }
       this.layoutInfo.editable.attr('contenteditable', false);
       this.invoke('toolbar.deactivate', true);
-
-      this.triggerEvent('disable', true);
     };
 
     this.triggerEvent = function () {
@@ -41133,10 +41220,6 @@ module.exports = require('./lib/React');
     $node.html(markup);
   });
 
-  var dropdownButtonContents = function (contents, options) {
-    return contents + ' ' + icon(options.icons.caret, 'span');
-  };
-
   var dropdownCheck = renderer.create('<div class="dropdown-menu note-check">', function ($node, options) {
     var markup = $.isArray(options.items) ? options.items.map(function (item) {
       var value = (typeof item === 'string') ? item : (item.value || '');
@@ -41167,13 +41250,11 @@ module.exports = require('./lib/React');
     }
     $node.html(contents.join(''));
 
-    if (options.tooltip) {
-      $node.find('.note-color-btn').tooltip({
-        container: 'body',
-        trigger: 'hover',
-        placement: 'bottom'
-      });
-    }
+    $node.find('.note-color-btn').tooltip({
+      container: 'body',
+      trigger: 'hover',
+      placement: 'bottom'
+    });
   });
 
   var dialog = renderer.create('<div class="modal" aria-hidden="false" tabindex="-1"/>', function ($node, options) {
@@ -41213,16 +41294,6 @@ module.exports = require('./lib/React');
     }
   });
 
-  var checkbox = renderer.create('<div class="checkbox"></div>', function ($node, options) {
-      $node.html([
-          ' <label' + (options.id ? ' for="' + options.id + '"' : '') + '>',
-          ' <input type="checkbox"' + (options.id ? ' id="' + options.id + '"' : ''),
-          (options.checked ? ' checked' : '') + '/>',
-          (options.text ? options.text : ''),
-          '</label>'
-      ].join(''));
-  });
-
   var icon = function (iconClassName, tagName) {
     tagName = tagName || 'i';
     return '<' + tagName + ' class="' + iconClassName + '"/>';
@@ -41239,12 +41310,10 @@ module.exports = require('./lib/React');
     airEditable: airEditable,
     buttonGroup: buttonGroup,
     dropdown: dropdown,
-    dropdownButtonContents: dropdownButtonContents,
     dropdownCheck: dropdownCheck,
     palette: palette,
     dialog: dialog,
     popover: popover,
-    checkbox: checkbox,
     icon: icon,
     options: {},
 
@@ -41378,14 +41447,7 @@ module.exports = require('./lib/React');
         openInNewWindow: 'Open in new window'
       },
       table: {
-        table: 'Table',
-        addRowAbove: 'Add row above',
-        addRowBelow: 'Add row below',
-        addColLeft: 'Add column left',
-        addColRight: 'Add column right',
-        delRow: 'Delete row',
-        delCol: 'Delete column',
-        delTable: 'Delete table'
+        table: 'Table'
       },
       hr: {
         insert: 'Insert Horizontal Rule'
@@ -41494,7 +41556,6 @@ module.exports = require('./lib/React');
       'TAB': 9,
       'ENTER': 13,
       'SPACE': 32,
-      'DELETE': 46,
 
       // Arrow
       'LEFT': 37,
@@ -41545,8 +41606,7 @@ module.exports = require('./lib/React');
           keyMap.BACKSPACE,
           keyMap.TAB,
           keyMap.ENTER,
-          keyMap.SPACE,
-          keyMap.DELETE
+          keyMap.SPACE
         ], keyCode);
       },
       /**
@@ -41585,7 +41645,7 @@ module.exports = require('./lib/React');
      */
     var textRangeToPoint = function (textRange, isStart) {
       var container = textRange.parentElement(), offset;
-  
+
       var tester = document.body.createTextRange(), prevContainer;
       var childNodes = list.from(container.childNodes);
       for (offset = 0; offset < childNodes.length; offset++) {
@@ -41598,42 +41658,42 @@ module.exports = require('./lib/React');
         }
         prevContainer = childNodes[offset];
       }
-  
+
       if (offset !== 0 && dom.isText(childNodes[offset - 1])) {
         var textRangeStart = document.body.createTextRange(), curTextNode = null;
         textRangeStart.moveToElementText(prevContainer || container);
         textRangeStart.collapse(!prevContainer);
         curTextNode = prevContainer ? prevContainer.nextSibling : container.firstChild;
-  
+
         var pointTester = textRange.duplicate();
         pointTester.setEndPoint('StartToStart', textRangeStart);
         var textCount = pointTester.text.replace(/[\r\n]/g, '').length;
-  
+
         while (textCount > curTextNode.nodeValue.length && curTextNode.nextSibling) {
           textCount -= curTextNode.nodeValue.length;
           curTextNode = curTextNode.nextSibling;
         }
-  
+
         /* jshint ignore:start */
         var dummy = curTextNode.nodeValue; // enforce IE to re-reference curTextNode, hack
         /* jshint ignore:end */
-  
+
         if (isStart && curTextNode.nextSibling && dom.isText(curTextNode.nextSibling) &&
             textCount === curTextNode.nodeValue.length) {
           textCount -= curTextNode.nodeValue.length;
           curTextNode = curTextNode.nextSibling;
         }
-  
+
         container = curTextNode;
         offset = textCount;
       }
-  
+
       return {
         cont: container,
         offset: offset
       };
     };
-    
+
     /**
      * return TextRange from boundary point (inspired by google closure-library)
      * @param {BoundaryPoint} point
@@ -41642,7 +41702,7 @@ module.exports = require('./lib/React');
     var pointToTextRange = function (point) {
       var textRangeInfo = function (container, offset) {
         var node, isCollapseToStart;
-  
+
         if (dom.isText(container)) {
           var prevTextNodes = dom.listPrev(container, func.not(dom.isText));
           var prevContainer = list.last(prevTextNodes).previousSibling;
@@ -41654,27 +41714,27 @@ module.exports = require('./lib/React');
           if (dom.isText(node)) {
             return textRangeInfo(node, 0);
           }
-  
+
           offset = 0;
           isCollapseToStart = false;
         }
-  
+
         return {
           node: node,
           collapseToStart: isCollapseToStart,
           offset: offset
         };
       };
-  
+
       var textRange = document.body.createTextRange();
       var info = textRangeInfo(point.node, point.offset);
-  
+
       textRange.moveToElementText(info.node);
       textRange.collapse(info.collapseToStart);
       textRange.moveStart('character', info.offset);
       return textRange;
     };
-    
+
     /**
      * Wrapped Range
      *
@@ -41689,7 +41749,7 @@ module.exports = require('./lib/React');
       this.so = so;
       this.ec = ec;
       this.eo = eo;
-  
+
       // nativeRange: get nativeRange from sc, so, ec, eo
       var nativeRange = function () {
         if (agent.isW3CRangeSupport) {
@@ -41750,7 +41810,7 @@ module.exports = require('./lib/React');
         } else {
           nativeRng.select();
         }
-        
+
         return this;
       };
 
@@ -41795,7 +41855,7 @@ module.exports = require('./lib/React');
             if (dom.isVisiblePoint(point)) {
               return point;
             }
-            // reverse direction 
+            // reverse direction
             isLeftToRight = !isLeftToRight;
           }
 
@@ -41988,7 +42048,7 @@ module.exports = require('./lib/React');
           point.offset
         ).normalize();
       };
-      
+
       /**
        * makeIsOn: return isOn(pred) function
        */
@@ -41998,7 +42058,7 @@ module.exports = require('./lib/React');
           return !!ancestor && (ancestor === dom.ancestor(ec, pred));
         };
       };
-  
+
       // isOnEditable: judge whether range is on editable or not
       this.isOnEditable = makeIsOn(dom.isEditable);
       // isOnList: judge whether range is on list node or not
@@ -42108,7 +42168,7 @@ module.exports = require('./lib/React');
           return rng.insertNode(childNode);
         }).reverse();
       };
-  
+
       /**
        * returns text in range
        *
@@ -42149,7 +42209,7 @@ module.exports = require('./lib/React');
           endPoint.offset
         );
       };
-  
+
       /**
        * create offsetPath bookmark
        *
@@ -42279,8 +42339,8 @@ module.exports = require('./lib/React');
       },
 
       /**
-       * @method 
-       * 
+       * @method
+       *
        * create WrappedRange from node
        *
        * @param {Node} node
@@ -42329,8 +42389,8 @@ module.exports = require('./lib/React');
       },
 
       /**
-       * @method 
-       * 
+       * @method
+       *
        * create WrappedRange from bookmark
        *
        * @param {Node} editable
@@ -42346,7 +42406,7 @@ module.exports = require('./lib/React');
       },
 
       /**
-       * @method 
+       * @method
        *
        * create WrappedRange from paraBookmark
        *
@@ -42395,7 +42455,7 @@ module.exports = require('./lib/React');
         }).readAsDataURL(file);
       }).promise();
     };
-  
+
     /**
      * @method createImage
      *
@@ -42984,281 +43044,7 @@ module.exports = require('./lib/React');
     };
   };
 
-
   /**
-   * @class Create a virtual table to create what actions to do in change.
-   * @param {object} startPoint Cell selected to apply change.
-   * @param {enum} where  Where change will be applied Row or Col. Use enum: TableResultAction.where
-   * @param {enum} action Action to be applied. Use enum: TableResultAction.requestAction
-   * @param {object} domTable Dom element of table to make changes.
-   */
-  var TableResultAction = function (startPoint, where, action, domTable) {
-    var _startPoint = { 'colPos': 0, 'rowPos': 0 };
-    var _virtualTable = [];
-    var _actionCellList = [];
-
-    //////////////////////////////////////////////
-    // Private functions
-    //////////////////////////////////////////////
-
-    /**
-     * Set the startPoint of action.
-     */
-    function setStartPoint() {
-      if (!startPoint || !startPoint.tagName || (startPoint.tagName.toLowerCase() !== 'td' && startPoint.tagName.toLowerCase() !== 'th')) {
-        console.error('Impossible to identify start Cell point.', startPoint);
-        return;
-      }
-      _startPoint.colPos = startPoint.cellIndex;
-      if (!startPoint.parentElement || !startPoint.parentElement.tagName || startPoint.parentElement.tagName.toLowerCase() !== 'tr') {
-        console.error('Impossible to identify start Row point.', startPoint);
-        return;
-      }
-      _startPoint.rowPos = startPoint.parentElement.rowIndex;
-    }
-
-    /**
-     * Define virtual table position info object.
-     * 
-     * @param {int} rowIndex Index position in line of virtual table.
-     * @param {int} cellIndex Index position in column of virtual table.
-     * @param {object} baseRow Row affected by this position.
-     * @param {object} baseCell Cell affected by this position.
-     * @param {bool} isSpan Inform if it is an span cell/row.
-     */
-    function setVirtualTablePosition(rowIndex, cellIndex, baseRow, baseCell, isRowSpan, isColSpan, isVirtualCell) {
-      var objPosition = {
-        'baseRow': baseRow,
-        'baseCell': baseCell,
-        'isRowSpan': isRowSpan,
-        'isColSpan': isColSpan,
-        'isVirtual': isVirtualCell
-      };
-      if (!_virtualTable[rowIndex]) {
-        _virtualTable[rowIndex] = [];
-      }
-      _virtualTable[rowIndex][cellIndex] = objPosition;
-    }
-
-    /**
-     * Create action cell object.
-     * 
-     * @param {object} virtualTableCellObj Object of specific position on virtual table.
-     * @param {enum} resultAction Action to be applied in that item.
-     */
-    function getActionCell(virtualTableCellObj, resultAction, virtualRowPosition, virtualColPosition) {
-      return {
-        'baseCell': virtualTableCellObj.baseCell,
-        'action': resultAction,
-        'virtualTable': {
-          'rowIndex': virtualRowPosition,
-          'cellIndex': virtualColPosition
-        }
-      };
-    }
-
-    /**
-     * Recover free index of row to append Cell.
-     * 
-     * @param {int} rowIndex Index of row to find free space.
-     * @param {int} cellIndex Index of cell to find free space in table.
-     */
-    function recoverCellIndex(rowIndex, cellIndex) {
-      if (!_virtualTable[rowIndex]) {
-        return cellIndex;
-      }
-      if (!_virtualTable[rowIndex][cellIndex]) {
-        return cellIndex;
-      }
-
-      var newCellIndex = cellIndex;
-      while (_virtualTable[rowIndex][newCellIndex]) {
-        newCellIndex++;
-        if (!_virtualTable[rowIndex][newCellIndex]) {
-          return newCellIndex;
-        }
-      }
-    }
-
-    /**
-     * Recover info about row and cell and add information to virtual table.
-     * 
-     * @param {object} row Row to recover information.
-     * @param {object} cell Cell to recover information.
-     */
-    function addCellInfoToVirtual(row, cell) {
-      var cellIndex = recoverCellIndex(row.rowIndex, cell.cellIndex);
-      var cellHasColspan = (cell.colSpan > 1);
-      var cellHasRowspan = (cell.rowSpan > 1);
-      var isThisSelectedCell = (row.rowIndex === _startPoint.rowPos && cell.cellIndex === _startPoint.colPos);
-      setVirtualTablePosition(row.rowIndex, cellIndex, row, cell, cellHasRowspan, cellHasColspan, false);
-
-      // Add span rows to virtual Table.
-      var rowspanNumber = cell.attributes.rowSpan ? parseInt(cell.attributes.rowSpan.value, 10) : 0;
-      if (rowspanNumber > 1) {
-        for (var rp = 1; rp < rowspanNumber; rp++) {
-          var rowspanIndex = row.rowIndex + rp;
-          adjustStartPoint(rowspanIndex, cellIndex, cell, isThisSelectedCell);
-          setVirtualTablePosition(rowspanIndex, cellIndex, row, cell, true, cellHasColspan, true);
-        }
-      }
-
-      // Add span cols to virtual table.
-      var colspanNumber = cell.attributes.colSpan ? parseInt(cell.attributes.colSpan.value, 10) : 0;
-      if (colspanNumber > 1) {
-        for (var cp = 1; cp < colspanNumber; cp++) {
-          var cellspanIndex = recoverCellIndex(row.rowIndex, (cellIndex + cp));
-          adjustStartPoint(row.rowIndex, cellspanIndex, cell, isThisSelectedCell);
-          setVirtualTablePosition(row.rowIndex, cellspanIndex, row, cell, cellHasRowspan, true, true);
-        }
-      }
-    }
-
-    /**
-     * Process validation and adjust of start point if needed
-     * 
-     * @param {int} rowIndex 
-     * @param {int} cellIndex 
-     * @param {object} cell 
-     * @param {bool} isSelectedCell 
-     */
-    function adjustStartPoint(rowIndex, cellIndex, cell, isSelectedCell) {
-      if (rowIndex === _startPoint.rowPos && _startPoint.colPos >= cell.cellIndex && cell.cellIndex <= cellIndex && !isSelectedCell) {
-        _startPoint.colPos++;
-      }
-    }
-
-    /**
-     * Create virtual table of cells with all cells, including span cells.
-     */
-    function createVirtualTable() {
-      var rows = domTable.rows;
-      for (var rowIndex = 0; rowIndex < rows.length; rowIndex++) {
-        var cells = rows[rowIndex].cells;
-        for (var cellIndex = 0; cellIndex < cells.length; cellIndex++) {
-          addCellInfoToVirtual(rows[rowIndex], cells[cellIndex]);
-        }
-      }
-    }
-
-    /**
-     * Get action to be applied on the cell.
-     * 
-     * @param {object} cell virtual table cell to apply action
-     */
-    function getDeleteResultActionToCell(cell) {
-      switch (where) {
-        case TableResultAction.where.Column:
-          if (cell.isColSpan) {
-            return TableResultAction.resultAction.SubtractSpanCount;
-          }
-          break;
-        case TableResultAction.where.Row:
-          if (!cell.isVirtual && cell.isRowSpan) {
-            return TableResultAction.resultAction.AddCell;
-          }
-          else if (cell.isRowSpan) {
-            return TableResultAction.resultAction.SubtractSpanCount;
-          }
-          break;
-      }
-      return TableResultAction.resultAction.RemoveCell;
-    }
-
-    /**
-     * Get action to be applied on the cell.
-     * 
-     * @param {object} cell virtual table cell to apply action
-     */
-    function getAddResultActionToCell(cell) {
-      switch (where) {
-        case TableResultAction.where.Column:
-          if (cell.isColSpan) {
-            return TableResultAction.resultAction.SumSpanCount;
-          } else if (cell.isRowSpan && cell.isVirtual) {
-            return TableResultAction.resultAction.Ignore;
-          }
-          break;
-        case TableResultAction.where.Row:
-          if (cell.isRowSpan) {
-            return TableResultAction.resultAction.SumSpanCount;
-          } else if (cell.isColSpan && cell.isVirtual) {
-            return TableResultAction.resultAction.Ignore;
-          }
-          break;
-      }
-      return TableResultAction.resultAction.AddCell;
-    }
-
-    function init() {
-      setStartPoint();
-      createVirtualTable();
-    }
-
-    //////////////////////////////////////////////
-    // Public functions
-    //////////////////////////////////////////////
-
-    /**
-     * Recover array os what to do in table.
-     */
-    this.getActionList = function () {
-      var fixedRow = (where === TableResultAction.where.Row) ? _startPoint.rowPos : -1;
-      var fixedCol = (where === TableResultAction.where.Column) ? _startPoint.colPos : -1;
-
-      var actualPosition = 0;
-      var canContinue = true;
-      while (canContinue) {
-        var rowPosition = (fixedRow >= 0) ? fixedRow : actualPosition;
-        var colPosition = (fixedCol >= 0) ? fixedCol : actualPosition;
-        var row = _virtualTable[rowPosition];
-        if (!row) {
-          canContinue = false;
-          return _actionCellList;
-        }
-        var cell = row[colPosition];
-        if (!cell) {
-          canContinue = false;
-          return _actionCellList;
-        }
-
-        // Define action to be applied in this cell
-        var resultAction = TableResultAction.resultAction.Ignore;
-        switch (action) {
-          case TableResultAction.requestAction.Add:
-            resultAction = getAddResultActionToCell(cell);
-            break;
-          case TableResultAction.requestAction.Delete:
-            resultAction = getDeleteResultActionToCell(cell);
-            break;
-        }
-        _actionCellList.push(getActionCell(cell, resultAction, rowPosition, colPosition));
-        actualPosition++;
-      }
-
-      return _actionCellList;
-    };
-
-    init();
-  };
-  /**
-  * 
-  * Where action occours enum.
-  */
-  TableResultAction.where = { 'Row': 0, 'Column': 1 };
-  /**
-  * 
-  * Requested action to apply enum.
-  */
-  TableResultAction.requestAction = { 'Add': 0, 'Delete': 1 };
-  /**
-  * 
-  * Result action to be executed enum.
-  */
-  TableResultAction.resultAction = { 'Ignore': 0, 'SubtractSpanCount': 1, 'RemoveCell': 2, 'AddCell': 3, 'SumSpanCount': 4 };
-
-  /**
-   * 
    * @class editing.Table
    *
    * Table
@@ -43279,240 +43065,6 @@ module.exports = require('./lib/React');
       var nextCell = list[isShift ? 'prev' : 'next'](cells, cell);
       if (nextCell) {
         range.create(nextCell, 0).select();
-      }
-    };
-
-    /**
-     * Add a new row
-     *
-     * @param {WrappedRange} rng
-     * @param {String} position (top/bottom)
-     * @return {Node}
-     */
-    this.addRow = function (rng, position) {
-      var cell = dom.ancestor(rng.commonAncestor(), dom.isCell);
-
-      var currentTr = $(cell).closest('tr');
-      var trAttributes = this.recoverAttributes(currentTr);
-      var html = $('<tr' + trAttributes + '></tr>');
-
-      var vTable = new TableResultAction(cell, TableResultAction.where.Row,
-        TableResultAction.requestAction.Add, $(currentTr).closest('table')[0]);
-      var actions = vTable.getActionList();
-
-      for (var idCell = 0; idCell < actions.length; idCell++) {
-        var currentCell = actions[idCell];
-        var tdAttributes = this.recoverAttributes(currentCell.baseCell);
-        switch (currentCell.action) {
-          case TableResultAction.resultAction.AddCell:
-            html.append('<td' + tdAttributes + '>' + dom.blank + '</td>');
-            break;
-          case TableResultAction.resultAction.SumSpanCount:
-            if (position === 'top') {
-              var baseCellTr = currentCell.baseCell.parent;
-              var isTopFromRowSpan = (!baseCellTr ? 0 : currentCell.baseCell.closest('tr').rowIndex) <= currentTr[0].rowIndex;
-              if (isTopFromRowSpan) {
-                var newTd = $('<div></div>').append($('<td' + tdAttributes + '>' + dom.blank + '</td>').removeAttr('rowspan')).html();
-                html.append(newTd);
-                break;
-              }
-            }
-            var rowspanNumber = parseInt(currentCell.baseCell.rowSpan, 10);
-            rowspanNumber++;
-            currentCell.baseCell.setAttribute('rowSpan', rowspanNumber);
-            break;
-        }
-      }
-
-      if (position === 'top') {
-        currentTr.before(html);
-      }
-      else {
-        var cellHasRowspan = (cell.rowSpan > 1);
-        if (cellHasRowspan) {
-          var lastTrIndex = currentTr[0].rowIndex + (cell.rowSpan - 2);
-          $($(currentTr).parent().find('tr')[lastTrIndex]).after($(html));
-          return;
-        }
-        currentTr.after(html);
-      }
-    };
-
-    /**
-     * Add a new col
-     *
-     * @param {WrappedRange} rng
-     * @param {String} position (left/right)
-     * @return {Node}
-     */
-    this.addCol = function (rng, position) {
-      var cell = dom.ancestor(rng.commonAncestor(), dom.isCell);
-      var row = $(cell).closest('tr');
-      var rowsGroup = $(row).siblings();
-      rowsGroup.push(row);
-
-      var vTable = new TableResultAction(cell, TableResultAction.where.Column,
-        TableResultAction.requestAction.Add, $(row).closest('table')[0]);
-      var actions = vTable.getActionList();
-
-      for (var actionIndex = 0; actionIndex < actions.length; actionIndex++) {
-        var currentCell = actions[actionIndex];
-        var tdAttributes = this.recoverAttributes(currentCell.baseCell);
-        switch (currentCell.action) {
-          case TableResultAction.resultAction.AddCell:
-            if (position === 'right') {
-              $(currentCell.baseCell).after('<td' + tdAttributes + '>' + dom.blank + '</td>');
-            } else {
-              $(currentCell.baseCell).before('<td' + tdAttributes + '>' + dom.blank + '</td>');
-            }
-            break;
-          case TableResultAction.resultAction.SumSpanCount:
-            if (position === 'right') {
-              var colspanNumber = parseInt(currentCell.baseCell.colSpan, 10);
-              colspanNumber++;
-              currentCell.baseCell.setAttribute('colSpan', colspanNumber);
-            } else {
-              $(currentCell.baseCell).before('<td' + tdAttributes + '>' + dom.blank + '</td>');
-            }
-            break;
-        }
-      }
-    };
-
-    /*
-    * Copy attributes from element.
-    *
-    * @param {object} Element to recover attributes.
-    * @return {string} Copied string elements.
-    */
-    this.recoverAttributes = function (el) {
-      var resultStr = '';
-
-      if (!el) {
-        return resultStr;
-      }
-
-      var attrList = el.attributes || [];
-
-      for (var i = 0; i < attrList.length; i++) {
-        if (attrList[i].name.toLowerCase() === 'id') {
-          continue;
-        }
-
-        if (attrList[i].specified) {
-          resultStr += ' ' + attrList[i].name + '=\'' + attrList[i].value + '\'';
-        }
-      }
-
-      return resultStr;
-    };
-
-    /**
-     * Delete current row
-     *
-     * @param {WrappedRange} rng
-     * @return {Node}
-     */
-    this.deleteRow = function (rng) {
-      var cell = dom.ancestor(rng.commonAncestor(), dom.isCell);
-      var row = $(cell).closest('tr');
-      var cellPos = row.children('td, th').index($(cell));
-      var rowPos = row[0].rowIndex;
-
-      var vTable = new TableResultAction(cell, TableResultAction.where.Row,
-        TableResultAction.requestAction.Delete, $(row).closest('table')[0]);
-      var actions = vTable.getActionList();
-
-      for (var actionIndex = 0; actionIndex < actions.length; actionIndex++) {
-        if (!actions[actionIndex]) {
-          continue;
-        }
-
-        var baseCell = actions[actionIndex].baseCell;
-        var virtualPosition = actions[actionIndex].virtualTable;
-        var hasRowspan = (baseCell.rowSpan && baseCell.rowSpan > 1);
-        var rowspanNumber = (hasRowspan) ? parseInt(baseCell.rowSpan, 10) : 0;
-        switch (actions[actionIndex].action) {
-          case TableResultAction.resultAction.Ignore:
-            continue;
-          case TableResultAction.resultAction.AddCell:
-            var nextRow = row.next('tr')[0];
-            if (!nextRow) { continue; }
-            var cloneRow = row[0].cells[cellPos];
-            if (hasRowspan) {
-              if (rowspanNumber > 2) {
-                rowspanNumber--;
-                nextRow.insertBefore(cloneRow, nextRow.cells[cellPos]);
-                nextRow.cells[cellPos].setAttribute('rowSpan', rowspanNumber);
-                nextRow.cells[cellPos].innerHTML = '';
-              } else if (rowspanNumber === 2) {
-                nextRow.insertBefore(cloneRow, nextRow.cells[cellPos]);
-                nextRow.cells[cellPos].removeAttribute('rowSpan');
-                nextRow.cells[cellPos].innerHTML = '';
-              }
-            }
-            continue;
-          case TableResultAction.resultAction.SubtractSpanCount:
-            if (hasRowspan) {
-              if (rowspanNumber > 2) {
-                rowspanNumber--;
-                baseCell.setAttribute('rowSpan', rowspanNumber);
-                if (virtualPosition.rowIndex !== rowPos && baseCell.cellIndex === cellPos) { baseCell.innerHTML = ''; }
-              } else if (rowspanNumber === 2) {
-                baseCell.removeAttribute('rowSpan');
-                if (virtualPosition.rowIndex !== rowPos && baseCell.cellIndex === cellPos) { baseCell.innerHTML = ''; }
-              }
-            }
-            continue;
-          case TableResultAction.resultAction.RemoveCell:
-            // Do not need remove cell because row will be deleted.
-            continue;
-        }
-      }
-      row.remove();
-    };
-
-    /**
-     * Delete current col
-     *
-     * @param {WrappedRange} rng
-     * @return {Node}
-     */
-    this.deleteCol = function (rng) {
-      var cell = dom.ancestor(rng.commonAncestor(), dom.isCell);
-      var row = $(cell).closest('tr');
-      var cellPos = row.children('td, th').index($(cell));
-
-      var vTable = new TableResultAction(cell, TableResultAction.where.Column,
-        TableResultAction.requestAction.Delete, $(row).closest('table')[0]);
-      var actions = vTable.getActionList();
-
-      for (var actionIndex = 0; actionIndex < actions.length; actionIndex++) {
-        if (!actions[actionIndex]) {
-          continue;
-        }
-        switch (actions[actionIndex].action) {
-          case TableResultAction.resultAction.Ignore:
-            continue;
-          case TableResultAction.resultAction.SubtractSpanCount:
-            var baseCell = actions[actionIndex].baseCell;
-            var hasColspan = (baseCell.colSpan && baseCell.colSpan > 1);
-            if (hasColspan) {
-              var colspanNumber = (baseCell.colSpan) ? parseInt(baseCell.colSpan, 10) : 0;
-              if (colspanNumber > 2) {
-                colspanNumber--;
-                baseCell.setAttribute('colSpan', colspanNumber);
-                if (baseCell.cellIndex === cellPos) { baseCell.innerHTML = ''; }
-              } else if (colspanNumber === 2) {
-                baseCell.removeAttribute('colSpan');
-                if (baseCell.cellIndex === cellPos) { baseCell.innerHTML = ''; }
-              }
-            }
-            continue;
-          case TableResultAction.resultAction.RemoveCell:
-            dom.remove(actions[actionIndex].baseCell, true);
-            continue;
-        }
       }
     };
 
@@ -43541,17 +43093,6 @@ module.exports = require('./lib/React');
       }
 
       return $table[0];
-    };
-
-    /**
-     * Delete current table
-     *
-     * @param {WrappedRange} rng
-     * @return {Node}
-     */
-    this.deleteTable = function (rng) {
-      var cell = dom.ancestor(rng.commonAncestor(), dom.isCell);
-      $(cell).closest('table').remove();
     };
   };
 
@@ -43618,7 +43159,7 @@ module.exports = require('./lib/React');
       var changeEventName = agent.isMSIE ? 'DOMCharacterDataModified DOMSubtreeModified DOMNodeInserted' : 'input';
       $editable.on(changeEventName, func.debounce(function () {
         context.triggerEvent('change', $editable.html());
-      }, 100));
+      }, 250));
 
       $editor.on('focusin', function (event) {
         context.triggerEvent('focusin', event);
@@ -43794,7 +43335,7 @@ module.exports = require('./lib/React');
     var commands = ['bold', 'italic', 'underline', 'strikethrough', 'superscript', 'subscript',
                     'justifyLeft', 'justifyCenter', 'justifyRight', 'justifyFull',
                     'formatBlock', 'removeFormat',
-                    'backColor', 'fontName'];
+                    'backColor', 'foreColor', 'fontName'];
 
     for (var idx = 0, len = commands.length; idx < len; idx ++) {
       this[commands[idx]] = (function (sCmd) {
@@ -44216,16 +43757,6 @@ module.exports = require('./lib/React');
     });
 
     /**
-     * Set foreground color
-     *
-     * @param {String} colorCode foreground color code
-     */
-    this.foreColor = this.wrapCommand(function (colorInfo) {
-      document.execCommand('styleWithCSS', false, true);
-      document.execCommand('foreColor', false, colorInfo);
-    });
-
-    /**
      * insert Table
      *
      * @param {String} dimension of table (ex : "5x5")
@@ -44237,76 +43768,6 @@ module.exports = require('./lib/React');
       rng.insertNode(table.createTable(dimension[0], dimension[1], options));
     });
 
-     /**
-     * @method addRow
-     *
-     *
-     */
-    this.addRow = function (position) {
-      var rng = this.createRange($editable);
-      if (rng.isCollapsed() && rng.isOnCell()) {
-        beforeCommand();
-        table.addRow(rng, position);
-        afterCommand();
-      }
-    };
-
-     /**
-     * @method addCol
-     *
-     *
-     */
-    this.addCol = function (position) {
-      var rng = this.createRange($editable);
-      if (rng.isCollapsed() && rng.isOnCell()) {
-        beforeCommand();
-        table.addCol(rng, position);
-        afterCommand();
-      }
-    };
-
-    /**
-     * @method deleteRow
-     *
-     *
-     */
-    this.deleteRow = function () {
-      var rng = this.createRange($editable);
-      if (rng.isCollapsed() && rng.isOnCell()) {
-        beforeCommand();
-        table.deleteRow(rng);
-        afterCommand();
-      }
-    };
-
-    /**
-     * @method deleteCol
-     *
-     *
-     */
-    this.deleteCol = function () {
-      var rng = this.createRange($editable);
-      if (rng.isCollapsed() && rng.isOnCell()) {
-        beforeCommand();
-        table.deleteCol(rng);
-        afterCommand();
-      }
-    };
-
-    /**
-     * @method deleteTable
-     *
-     *
-     */
-    this.deleteTable = function () {
-      var rng = this.createRange($editable);
-      if (rng.isCollapsed() && rng.isOnCell()) {
-        beforeCommand();
-        table.deleteTable(rng);
-        afterCommand();
-      }
-    };
-
     /**
      * float me
      *
@@ -44314,8 +43775,6 @@ module.exports = require('./lib/React');
      */
     this.floatMe = this.wrapCommand(function (value) {
       var $target = $(this.restoreTarget());
-      $target.toggleClass('note-float-left', value === 'left');
-      $target.toggleClass('note-float-right', value === 'right');
       $target.css('float', value);
     });
 
@@ -44821,12 +44280,6 @@ module.exports = require('./lib/React');
       },
       'summernote.keyup summernote.scroll summernote.change summernote.dialog.shown': function () {
         self.update();
-      },
-      'summernote.disable': function () {
-        self.hide();
-      },
-      'summernote.codeview.toggled': function () {
-        self.update();
       }
     };
 
@@ -44877,12 +44330,6 @@ module.exports = require('./lib/React');
           }
         }
       });
-
-      // Listen for scrolling on the handle overlay.
-      this.$handle.on('wheel', function (e) {
-        e.preventDefault();
-        self.update();
-      });
     };
 
     this.destroy = function () {
@@ -44890,10 +44337,6 @@ module.exports = require('./lib/React');
     };
 
     this.update = function (target) {
-      if (context.isDisabled()) {
-        return false;
-      }
-
       var isImage = dom.isImg(target);
       var $selection = this.$handle.find('.note-control-selection');
 
@@ -44901,16 +44344,12 @@ module.exports = require('./lib/React');
 
       if (isImage) {
         var $image = $(target);
-        var position = $image.position();
-        var pos = {
-          left: position.left + parseInt($image.css('marginLeft'), 10),
-          top: position.top + parseInt($image.css('marginTop'), 10)
-        };
+        var pos = $image.position();
 
-        // exclude margin
+        // include margin
         var imageSize = {
-          w: $image.outerWidth(false),
-          h: $image.outerHeight(false)
+          w: $image.outerWidth(true),
+          h: $image.outerHeight(true)
         };
 
         $selection.css({
@@ -45039,8 +44478,6 @@ module.exports = require('./lib/React');
       this.$placeholder.on('click', function () {
         context.invoke('focus');
       }).text(options.placeholder).prependTo($editingArea);
-
-      this.update();
     };
 
     this.destroy = function () {
@@ -45085,7 +44522,6 @@ module.exports = require('./lib/React');
       this.addToolbarButtons();
       this.addImagePopoverButtons();
       this.addLinkPopoverButtons();
-      this.addTablePopoverButtons();
       this.fontInstalledMap = {};
     };
 
@@ -45107,7 +44543,7 @@ module.exports = require('./lib/React');
         return ui.buttonGroup([
           ui.button({
             className: 'dropdown-toggle',
-            contents: ui.dropdownButtonContents(ui.icon(options.icons.magic), options),
+            contents: ui.icon(options.icons.magic) + ' ' + ui.icon(options.icons.caret, 'span'),
             tooltip: lang.style.style,
             data: {
               toggle: 'dropdown'
@@ -45200,7 +44636,7 @@ module.exports = require('./lib/React');
         return ui.buttonGroup([
           ui.button({
             className: 'dropdown-toggle',
-            contents: ui.dropdownButtonContents('<span class="note-current-fontname"/>', options),
+            contents: '<span class="note-current-fontname"/> ' + ui.icon(options.icons.caret, 'span'),
             tooltip: lang.font.name,
             data: {
               toggle: 'dropdown'
@@ -45222,7 +44658,7 @@ module.exports = require('./lib/React');
         return ui.buttonGroup([
           ui.button({
             className: 'dropdown-toggle',
-            contents: ui.dropdownButtonContents('<span class="note-current-fontsize"/>', options),
+            contents: '<span class="note-current-fontsize"/>' + ui.icon(options.icons.caret, 'span'),
             tooltip: lang.font.size,
             data: {
               toggle: 'dropdown'
@@ -45232,7 +44668,7 @@ module.exports = require('./lib/React');
             className: 'dropdown-fontsize',
             checkClassName: options.icons.menuCheck,
             items: options.fontSizes,
-            click: context.createInvokeHandlerAndUpdateState('editor.fontSize')
+            click: context.createInvokeHandler('editor.fontSize')
           })
         ]).render();
       });
@@ -45260,7 +44696,7 @@ module.exports = require('./lib/React');
             }),
             ui.button({
               className: 'dropdown-toggle',
-              contents: ui.dropdownButtonContents('', options),
+              contents: ui.icon(options.icons.caret, 'span'),
               tooltip: lang.color.more,
               data: {
                 toggle: 'dropdown'
@@ -45268,32 +44704,33 @@ module.exports = require('./lib/React');
             }),
             ui.dropdown({
               items: [
-                '<div class="note-palette">',
+                '<li>',
+                '<div class="btn-group">',
                 '  <div class="note-palette-title">' + lang.color.background + '</div>',
                 '  <div>',
-                '    <button type="button" class="note-color-reset btn btn-light" data-event="backColor" data-value="inherit">',
+                '    <button type="button" class="note-color-reset btn btn-default" data-event="backColor" data-value="inherit">',
                 lang.color.transparent,
                 '    </button>',
                 '  </div>',
                 '  <div class="note-holder" data-event="backColor"/>',
                 '</div>',
-                '<div class="note-palette">',
+                '<div class="btn-group">',
                 '  <div class="note-palette-title">' + lang.color.foreground + '</div>',
                 '  <div>',
-                '    <button type="button" class="note-color-reset btn btn-light" data-event="removeFormat" data-value="foreColor">',
+                '    <button type="button" class="note-color-reset btn btn-default" data-event="removeFormat" data-value="foreColor">',
                 lang.color.resetToDefault,
                 '    </button>',
                 '  </div>',
                 '  <div class="note-holder" data-event="foreColor"/>',
-                '</div>'
+                '</div>',
+                '</li>'
               ].join(''),
               callback: function ($dropdown) {
                 $dropdown.find('.note-holder').each(function () {
                   var $holder = $(this);
                   $holder.append(ui.palette({
                     colors: options.colors,
-                    eventName: $holder.data('event'),
-                    tooltip: options.tooltip
+                    eventName: $holder.data('event')
                   }).render());
                 });
               },
@@ -45380,7 +44817,7 @@ module.exports = require('./lib/React');
         return ui.buttonGroup([
           ui.button({
             className: 'dropdown-toggle',
-            contents: ui.dropdownButtonContents(ui.icon(options.icons.alignLeft), options),
+            contents: ui.icon(options.icons.alignLeft) + ' ' + ui.icon(options.icons.caret, 'span'),
             tooltip: lang.paragraph.paragraph,
             data: {
               toggle: 'dropdown'
@@ -45403,7 +44840,7 @@ module.exports = require('./lib/React');
         return ui.buttonGroup([
           ui.button({
             className: 'dropdown-toggle',
-            contents: ui.dropdownButtonContents(ui.icon(options.icons.textHeight), options),
+            contents: ui.icon(options.icons.textHeight) + ' ' + ui.icon(options.icons.caret, 'span'),
             tooltip: lang.font.height,
             data: {
               toggle: 'dropdown'
@@ -45422,7 +44859,7 @@ module.exports = require('./lib/React');
         return ui.buttonGroup([
           ui.button({
             className: 'dropdown-toggle',
-            contents: ui.dropdownButtonContents(ui.icon(options.icons.table), options),
+            contents: ui.icon(options.icons.table) + ' ' + ui.icon(options.icons.caret, 'span'),
             tooltip: lang.table.table,
             data: {
               toggle: 'dropdown'
@@ -45610,71 +45047,6 @@ module.exports = require('./lib/React');
       });
     };
 
-    /**
-     * table : [
-     *  ['add', ['addRowDown', 'addRowUp', 'addColLeft', 'addColRight']],
-     *  ['delete', ['deleteRow', 'deleteCol', 'deleteTable']]
-     * ],
-     */
-    this.addTablePopoverButtons = function () {
-      context.memo('button.addRowUp', function () {
-        return ui.button({
-          className: 'btn-md',
-          contents: ui.icon(options.icons.rowAbove),
-          tooltip: lang.table.addRowAbove,
-          click: context.createInvokeHandler('editor.addRow', 'top')
-        }).render();
-      });
-      context.memo('button.addRowDown', function () {
-        return ui.button({
-          className: 'btn-md',
-          contents: ui.icon(options.icons.rowBelow),
-          tooltip: lang.table.addRowBelow,
-          click: context.createInvokeHandler('editor.addRow', 'bottom')
-        }).render();
-      });
-      context.memo('button.addColLeft', function () {
-        return ui.button({
-          className: 'btn-md',
-          contents: ui.icon(options.icons.colBefore),
-          tooltip: lang.table.addColLeft,
-          click: context.createInvokeHandler('editor.addCol', 'left')
-        }).render();
-      });
-      context.memo('button.addColRight', function () {
-        return ui.button({
-          className: 'btn-md',
-          contents: ui.icon(options.icons.colAfter),
-          tooltip: lang.table.addColRight,
-          click: context.createInvokeHandler('editor.addCol', 'right')
-        }).render();
-      });
-      context.memo('button.deleteRow', function () {
-        return ui.button({
-          className: 'btn-md',
-          contents: ui.icon(options.icons.rowRemove),
-          tooltip: lang.table.delRow,
-          click: context.createInvokeHandler('editor.deleteRow')
-        }).render();
-      });
-      context.memo('button.deleteCol', function () {
-        return ui.button({
-          className: 'btn-md',
-          contents: ui.icon(options.icons.colRemove),
-          tooltip: lang.table.delCol,
-          click: context.createInvokeHandler('editor.deleteCol')
-        }).render();
-      });
-      context.memo('button.deleteTable', function () {
-        return ui.button({
-          className: 'btn-md',
-          contents: ui.icon(options.icons.trash),
-          tooltip: lang.table.delTable,
-          click: context.createInvokeHandler('editor.deleteTable')
-        }).render();
-      });
-    };
-
     this.build = function ($container, groups) {
       for (var groupIdx = 0, groupLen = groups.length; groupIdx < groupLen; groupIdx++) {
         var group = groups[groupIdx];
@@ -45695,14 +45067,9 @@ module.exports = require('./lib/React');
       }
     };
 
-    /**
-     * @param {jQuery} [$container]
-     */
-    this.updateCurrentStyle = function ($container) {
-      var $cont = $container || $toolbar;
-      
+    this.updateCurrentStyle = function () {
       var styleInfo = context.invoke('editor.currentStyle');
-      this.updateBtnStates($cont, {
+      this.updateBtnStates({
         '.note-btn-bold': function () {
           return styleInfo['font-bold'] === 'bold';
         },
@@ -45731,29 +45098,27 @@ module.exports = require('./lib/React');
         });
         var fontName = list.find(fontNames, self.isFontInstalled);
 
-        $cont.find('.dropdown-fontname a').each(function () {
-          var $item = $(this);
+        $toolbar.find('.dropdown-fontname li a').each(function () {
           // always compare string to avoid creating another func.
-          var isChecked = ($item.data('value') + '') === (fontName + '');
-          $item.toggleClass('checked', isChecked);
+          var isChecked = ($(this).data('value') + '') === (fontName + '');
+          this.className = isChecked ? 'checked' : '';
         });
-        $cont.find('.note-current-fontname').text(fontName);
+        $toolbar.find('.note-current-fontname').text(fontName);
       }
 
       if (styleInfo['font-size']) {
         var fontSize = styleInfo['font-size'];
-        $cont.find('.dropdown-fontsize a').each(function () {
-          var $item = $(this);
+        $toolbar.find('.dropdown-fontsize li a').each(function () {
           // always compare with string to avoid creating another func.
-          var isChecked = ($item.data('value') + '') === (fontSize + '');
-          $item.toggleClass('checked', isChecked);
+          var isChecked = ($(this).data('value') + '') === (fontSize + '');
+          this.className = isChecked ? 'checked' : '';
         });
-        $cont.find('.note-current-fontsize').text(fontSize);
+        $toolbar.find('.note-current-fontsize').text(fontSize);
       }
 
       if (styleInfo['line-height']) {
         var lineHeight = styleInfo['line-height'];
-        $cont.find('.dropdown-line-height li a').each(function () {
+        $toolbar.find('.dropdown-line-height li a').each(function () {
           // always compare with string to avoid creating another func.
           var isChecked = ($(this).data('value') + '') === (lineHeight + '');
           this.className = isChecked ? 'checked' : '';
@@ -45761,9 +45126,9 @@ module.exports = require('./lib/React');
       }
     };
 
-    this.updateBtnStates = function ($container, infos) {
+    this.updateBtnStates = function (infos) {
       $.each(infos, function (selector, pred) {
-        ui.toggleBtnActive($container.find(selector), pred());
+        ui.toggleBtnActive($toolbar.find(selector), pred());
       });
     };
 
@@ -45814,7 +45179,6 @@ module.exports = require('./lib/React');
     var ui = $.summernote.ui;
 
     var $note = context.layoutInfo.note;
-    var $editor = context.layoutInfo.editor;
     var $toolbar = context.layoutInfo.toolbar;
     var options = context.options;
 
@@ -45835,8 +45199,6 @@ module.exports = require('./lib/React');
         $toolbar.appendTo(options.toolbarContainer);
       }
 
-      this.changeContainer(false);
-
       $note.on('summernote.keyup summernote.mouseup summernote.change', function () {
         context.invoke('buttons.updateCurrentStyle');
       });
@@ -45848,20 +45210,8 @@ module.exports = require('./lib/React');
       $toolbar.children().remove();
     };
 
-    this.changeContainer = function (isFullscreen) {
-      if (isFullscreen) {
-        $toolbar.prependTo($editor);
-      } else {
-        if (options.toolbarContainer) {
-          $toolbar.appendTo(options.toolbarContainer);
-        }
-      }
-    };
-
     this.updateFullscreen = function (isFullscreen) {
       ui.toggleBtnActive($toolbar.find('.btn-fullscreen'), isFullscreen);
-
-      this.changeContainer(isFullscreen);
     };
 
     this.updateCodeview = function (isCodeview) {
@@ -45901,22 +45251,22 @@ module.exports = require('./lib/React');
     this.initialize = function () {
       var $container = options.dialogsInBody ? $(document.body) : $editor;
 
-      var body = '<div class="form-group note-form-group">' +
-                   '<label class="note-form-label">' + lang.link.textToDisplay + '</label>' +
-                   '<input class="note-link-text form-control '+
-                   ' note-form-control  note-input" type="text" />' +
+      var body = '<div class="form-group">' +
+                   '<label>' + lang.link.textToDisplay + '</label>' +
+                   '<input class="note-link-text form-control" type="text" />' +
                  '</div>' +
-                 '<div class="form-group note-form-group">' +
-                   '<label class="note-form-label">' + lang.link.url + '</label>' +
-                   '<input class="note-link-url form-control note-form-control ' +
-                   'note-input" type="text" value="http://" />' +
+                 '<div class="form-group">' +
+                   '<label>' + lang.link.url + '</label>' +
+                   '<input class="note-link-url form-control" type="text" value="http://" />' +
                  '</div>' +
-      (!options.disableLinkTarget ?
-          $('<div/>').append(ui.checkbox({ id: 'sn-checkbox-open-in-new-window', text: lang.link.openInNewWindow, checked: true }).render())
-              .html()
-          : '');
-      var footer = '<button href="#" class="btn btn-primary note-btn note-btn-primary ' +
-      'note-link-btn disabled" disabled>' + lang.link.insert + '</button>';
+                 (!options.disableLinkTarget ?
+                   '<div class="checkbox">' +
+                     '<label for="sn-checkbox-open-in-new-window">' +
+                       '<input type="checkbox" id="sn-checkbox-open-in-new-window" checked />' + lang.link.openInNewWindow +
+                     '</label>' +
+                   '</div>' : ''
+                 );
+      var footer = '<button href="#" class="btn btn-primary note-link-btn disabled" disabled>' + lang.link.insert + '</button>';
 
       this.$dialog = ui.dialog({
         className: 'link-dialog',
@@ -46012,7 +45362,7 @@ module.exports = require('./lib/React');
               text: $linkText.val(),
               isNewWindow: $openInNewWindow.is(':checked')
             });
-            ui.hideDialog(self.$dialog);
+            self.$dialog.modal('hide');
           });
         });
 
@@ -46058,7 +45408,7 @@ module.exports = require('./lib/React');
       'summernote.keyup summernote.mouseup summernote.change summernote.scroll': function () {
         self.update();
       },
-      'summernote.disable summernote.dialog.shown': function () {
+      'summernote.dialog.shown': function () {
         self.hide();
       }
     };
@@ -46071,11 +45421,11 @@ module.exports = require('./lib/React');
       this.$popover = ui.popover({
         className: 'note-link-popover',
         callback: function ($node) {
-          var $content = $node.find('.popover-content,.note-popover-content');
+          var $content = $node.find('.popover-content');
           $content.prepend('<span><a target="_blank"></a>&nbsp;</span>');
         }
       }).render().appendTo('body');
-      var $content = this.$popover.find('.popover-content,.note-popover-content');
+      var $content = this.$popover.find('.popover-content');
 
       context.invoke('buttons.build', $content, options.popover.link);
     };
@@ -46132,19 +45482,16 @@ module.exports = require('./lib/React');
         imageLimitation = '<small>' + lang.image.maximumFileSize + ' : ' + readableSize + '</small>';
       }
 
-      var body = '<div class="form-group note-form-group note-group-select-from-files">' +
-                   '<label class="note-form-label">' + lang.image.selectFromFiles + '</label>' +
-                   '<input class="note-image-input form-control note-form-control note-input" '+
-                   ' type="file" name="files" accept="image/*" multiple="multiple" />' +
+      var body = '<div class="form-group note-group-select-from-files">' +
+                   '<label>' + lang.image.selectFromFiles + '</label>' +
+                   '<input class="note-image-input form-control" type="file" name="files" accept="image/*" multiple="multiple" />' +
                    imageLimitation +
-                 '</div>' + 
+                 '</div>' +
                  '<div class="form-group note-group-image-url" style="overflow:auto;">' +
-                   '<label class="note-form-label">' + lang.image.url + '</label>' +
-                   '<input class="note-image-url form-control note-form-control note-input ' +
-                   ' col-md-12" type="text" />' +
+                   '<label>' + lang.image.url + '</label>' +
+                   '<input class="note-image-url form-control col-md-12" type="text" />' +
                  '</div>';
-      var footer = '<button href="#" class="btn btn-primary note-btn note-btn-primary ' +
-      'note-image-btn disabled" disabled>' + lang.image.insert + '</button>';
+      var footer = '<button href="#" class="btn btn-primary note-image-btn disabled" disabled>' + lang.image.insert + '</button>';
 
       this.$dialog = ui.dialog({
         title: lang.image.insert,
@@ -46235,25 +45582,10 @@ module.exports = require('./lib/React');
     };
   };
 
-
-  /**
-   * Image popover module
-   *  mouse events that show/hide popover will be handled by Handle.js.
-   *  Handle.js will receive the events and invoke 'imagePopover.update'.
-   */
   var ImagePopover = function (context) {
-    var self = this;
     var ui = $.summernote.ui;
 
-    var $editable = context.layoutInfo.editable;
-    var editable = $editable[0];
     var options = context.options;
-
-    this.events = {
-      'summernote.disable': function () {
-        self.hide();
-      }
-    };
 
     this.shouldInitialize = function () {
       return !list.isEmpty(options.popover.image);
@@ -46263,7 +45595,7 @@ module.exports = require('./lib/React');
       this.$popover = ui.popover({
         className: 'note-image-popover'
       }).render().appendTo('body');
-      var $content = this.$popover.find('.popover-content,.note-popover-content');
+      var $content = this.$popover.find('.popover-content');
 
       context.invoke('buttons.build', $content, options.popover.image);
     };
@@ -46275,72 +45607,6 @@ module.exports = require('./lib/React');
     this.update = function (target) {
       if (dom.isImg(target)) {
         var pos = dom.posFromPlaceholder(target);
-        var posEditor = dom.posFromPlaceholder(editable);
-
-        this.$popover.css({
-          display: 'block',
-          left: pos.left,
-          top: Math.min(pos.top, posEditor.top)
-        });
-      } else {
-        this.hide();
-      }
-    };
-
-    this.hide = function () {
-      this.$popover.hide();
-    };
-  };
-
-  var TablePopover = function (context) {
-    var self = this;
-    var ui = $.summernote.ui;
-
-    var options = context.options;
-
-    this.events = {
-      'summernote.mousedown': function (we, e) {
-        self.update(e.target);
-      },
-      'summernote.keyup summernote.scroll summernote.change': function () {
-        self.update();
-      },
-      'summernote.disable': function () {
-        self.hide();
-      }
-    };
-
-    this.shouldInitialize = function () {
-      return !list.isEmpty(options.popover.table);
-    };
-
-    this.initialize = function () {
-      this.$popover = ui.popover({
-        className: 'note-table-popover'
-      }).render().appendTo('body');
-      var $content = this.$popover.find('.popover-content,.note-popover-content');
-
-      context.invoke('buttons.build', $content, options.popover.table);
-
-      // [workaround] Disable Firefox's default table editor
-      if (agent.isFF) {
-        document.execCommand('enableInlineTableEditing', false, false);
-      }
-    };
-
-    this.destroy = function () {
-      this.$popover.remove();
-    };
-
-    this.update = function (target) {
-      if (context.isDisabled()) {
-        return false;
-      }
-
-      var isCell = dom.isCell(target);
-
-      if (isCell) {
-        var pos = dom.posFromPlaceholder(target);
         this.$popover.css({
           display: 'block',
           left: pos.left,
@@ -46349,8 +45615,6 @@ module.exports = require('./lib/React');
       } else {
         this.hide();
       }
-
-      return isCell;
     };
 
     this.hide = function () {
@@ -46369,13 +45633,11 @@ module.exports = require('./lib/React');
     this.initialize = function () {
       var $container = options.dialogsInBody ? $(document.body) : $editor;
 
-      var body = '<div class="form-group note-form-group row-fluid">' +
-          '<label class="note-form-label">' + lang.video.url + ' <small class="text-muted">' + lang.video.providers + '</small></label>' +
-          '<input class="note-video-url form-control  note-form-control note-input span12" ' + 
-          ' type="text" />' +
+      var body = '<div class="form-group row-fluid">' +
+          '<label>' + lang.video.url + ' <small class="text-muted">' + lang.video.providers + '</small></label>' +
+          '<input class="note-video-url form-control span12" type="text" />' +
           '</div>';
-      var footer = '<button href="#" class="btn btn-primary note-btn note-btn-primary ' + 
-      ' note-video-btn disabled" disabled>' + lang.video.insert + '</button>';
+      var footer = '<button href="#" class="btn btn-primary note-video-btn disabled" disabled>' + lang.video.insert + '</button>';
 
       this.$dialog = ui.dialog({
         title: lang.video.insert,
@@ -46417,12 +45679,6 @@ module.exports = require('./lib/React');
 
       var youkuRegExp = /\/\/v\.youku\.com\/v_show\/id_(\w+)=*\.html/;
       var youkuMatch = url.match(youkuRegExp);
-
-      var qqRegExp = /\/\/v\.qq\.com.*?vid=(.+)/;
-      var qqMatch = url.match(qqRegExp);
-
-      var qqRegExp2 = /\/\/v\.qq\.com\/x?\/?(page|cover).*?\/([^\/]+)\.html\??.*/;
-      var qqMatch2 = url.match(qqRegExp2);
 
       var mp4RegExp = /^.+.(mp4|m4v)$/;
       var mp4Match = url.match(mp4RegExp);
@@ -46469,13 +45725,6 @@ module.exports = require('./lib/React');
             .attr('height', '498')
             .attr('width', '510')
             .attr('src', '//player.youku.com/embed/' + youkuMatch[1]);
-      } else if ((qqMatch && qqMatch[1].length) || (qqMatch2 && qqMatch2[2].length)) {
-        var vid = ((qqMatch && qqMatch[1].length) ? qqMatch[1]:qqMatch2[2]);
-        $video = $('<iframe webkitallowfullscreen mozallowfullscreen allowfullscreen>')
-            .attr('frameborder', 0)
-            .attr('height', '310')
-            .attr('width', '500')
-            .attr('src', 'http://v.qq.com/iframe/player.html?vid=' + vid + '&amp;auto=0');
       } else if (mp4Match || oggMatch || webmMatch) {
         $video = $('<video controls>')
             .attr('src', url)
@@ -46577,7 +45826,7 @@ module.exports = require('./lib/React');
 
       var body = [
         '<p class="text-center">',
-        '<a href="http://summernote.org/" target="_blank">Summernote 0.8.8</a> · ',
+        '<a href="http://summernote.org/" target="_blank">Summernote 0.8.4</a> · ',
         '<a href="https://github.com/summernote/summernote" target="_blank">Project</a> · ',
         '<a href="https://github.com/summernote/summernote/issues" target="_blank">Issues</a>',
         '</p>'
@@ -46589,7 +45838,7 @@ module.exports = require('./lib/React');
         body: this.createShortCutList(),
         footer: body,
         callback: function ($node) {
-          $node.find('.modal-body,.note-modal-body').css({
+          $node.find('.modal-body').css({
             'max-height': 300,
             'overflow': 'scroll'
           });
@@ -46637,7 +45886,7 @@ module.exports = require('./lib/React');
       'summernote.keyup summernote.mouseup summernote.scroll': function () {
         self.update();
       },
-      'summernote.disable summernote.change summernote.dialog.shown': function () {
+      'summernote.change summernote.dialog.shown': function () {
         self.hide();
       },
       'summernote.focusout': function (we, e) {
@@ -46681,7 +45930,6 @@ module.exports = require('./lib/React');
             left: Math.max(bnd.left + bnd.width / 2, 0) - AIR_MODE_POPOVER_X_OFFSET,
             top: bnd.top + bnd.height
           });
-          context.invoke('buttons.updateCurrentStyle', this.$popover);
         }
       } else {
         this.hide();
@@ -46711,7 +45959,7 @@ module.exports = require('./lib/React');
       'summernote.keydown': function (we, e) {
         self.handleKeydown(e);
       },
-      'summernote.disable summernote.dialog.shown': function () {
+      'summernote.dialog.shown': function () {
         self.hide();
       }
     };
@@ -46730,7 +45978,7 @@ module.exports = require('./lib/React');
 
       this.$popover.hide();
 
-      this.$content = this.$popover.find('.popover-content,.note-popover-content');
+      this.$content = this.$popover.find('.popover-content');
 
       this.$content.on('click', '.note-hint-item', function () {
         self.$content.find('.active').removeClass('active');
@@ -46925,7 +46173,7 @@ module.exports = require('./lib/React');
 
 
   $.summernote = $.extend($.summernote, {
-    version: '0.8.8',
+    version: '0.8.4',
     ui: ui,
     dom: dom,
 
@@ -46952,7 +46200,6 @@ module.exports = require('./lib/React');
         'linkPopover': LinkPopover,
         'imageDialog': ImageDialog,
         'imagePopover': ImagePopover,
-        'tablePopover': TablePopover,
         'videoDialog': VideoDialog,
         'helpDialog': HelpDialog,
         'airPopover': AirPopover
@@ -46983,10 +46230,6 @@ module.exports = require('./lib/React');
         ],
         link: [
           ['link', ['linkDialogShow', 'unlink']]
-        ],
-        table: [
-          ['add', ['addRowDown', 'addRowUp', 'addColLeft', 'addColRight']],
-          ['delete', ['deleteRow', 'deleteCol', 'deleteTable']]
         ],
         air: [
           ['color', ['color']],
@@ -47132,12 +46375,6 @@ module.exports = require('./lib/React');
         'alignJustify': 'note-icon-align-justify',
         'alignLeft': 'note-icon-align-left',
         'alignRight': 'note-icon-align-right',
-        'rowBelow': 'note-icon-row-below',
-        'colBefore': 'note-icon-col-before',
-        'colAfter': 'note-icon-col-after',
-        'rowAbove': 'note-icon-row-above',
-        'rowRemove': 'note-icon-row-remove',
-        'colRemove': 'note-icon-col-remove',
         'indent': 'note-icon-align-indent',
         'outdent': 'note-icon-align-outdent',
         'arrowsAlt': 'note-icon-arrows-alt',
@@ -47153,7 +46390,7 @@ module.exports = require('./lib/React');
         'link': 'note-icon-link',
         'unlink': 'note-icon-chain-broken',
         'magic': 'note-icon-magic',
-        'menuCheck': 'note-icon-menu-check',
+        'menuCheck': 'note-icon-check',
         'minus': 'note-icon-minus',
         'orderedlist': 'note-icon-orderedlist',
         'pencil': 'note-icon-pencil',
@@ -49173,7 +48410,7 @@ var _typeof = typeof Symbol === "function" && typeof Symbol.iterator === "symbol
 
             absolute: false,
             rootUrl: 'http://localhost',
-            routes: [{ "host": null, "methods": ["GET", "HEAD"], "uri": "login", "name": "login", "action": "App\Http\Controllers\Auth\LoginController@showLoginForm" }, { "host": null, "methods": ["POST"], "uri": "login", "name": null, "action": "App\Http\Controllers\Auth\LoginController@login" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "logout", "name": "auth.logout", "action": "App\Http\Controllers\Auth\LoginController@logout" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "\/", "name": "dashboard", "action": "App\Http\Controllers\HomeController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "valid", "name": "usuario.valid.email", "action": "AppHttpControllersUsuarioController@verifyEmail" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "usuario\/search", "name": "usuario.search", "action": "AppHttpControllersUsuarioController@search" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "usuario\/exportar", "name": "usuario.exportar", "action": "AppHttpControllersUsuarioController@exportar" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "usuario\/profesion", "name": "usuario.profesion.index", "action": "App\Http\Controllers\ProfesionPersonaController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "usuario\/profesion\/create", "name": "usuario.profesion.create", "action": "App\Http\Controllers\ProfesionPersonaController@create" }, { "host": null, "methods": ["POST"], "uri": "usuario\/profesion", "name": "usuario.profesion.store", "action": "App\Http\Controllers\ProfesionPersonaController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "usuario\/profesion\/{profesion}", "name": "usuario.profesion.show", "action": "App\Http\Controllers\ProfesionPersonaController@show" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "usuario\/profesion\/{profesion}\/edit", "name": "usuario.profesion.edit", "action": "App\Http\Controllers\ProfesionPersonaController@edit" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "usuario\/profesion\/{profesion}", "name": "usuario.profesion.update", "action": "App\Http\Controllers\ProfesionPersonaController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "usuario\/ocupacion", "name": "usuario.ocupacion.index", "action": "App\Http\Controllers\OcupacionPersonaController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "usuario\/ocupacion\/create", "name": "usuario.ocupacion.create", "action": "App\Http\Controllers\OcupacionPersonaController@create" }, { "host": null, "methods": ["POST"], "uri": "usuario\/ocupacion", "name": "usuario.ocupacion.store", "action": "App\Http\Controllers\OcupacionPersonaController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "usuario\/ocupacion\/{ocupacion}", "name": "usuario.ocupacion.show", "action": "App\Http\Controllers\OcupacionPersonaController@show" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "usuario\/ocupacion\/{ocupacion}\/edit", "name": "usuario.ocupacion.edit", "action": "App\Http\Controllers\OcupacionPersonaController@edit" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "usuario\/ocupacion\/{ocupacion}", "name": "usuario.ocupacion.update", "action": "App\Http\Controllers\OcupacionPersonaController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "usuario\/rol", "name": "usuario.rol.index", "action": "App\Http\Controllers\RolUsuarioController@index" }, { "host": null, "methods": ["POST"], "uri": "usuario\/rol", "name": "usuario.rol.store", "action": "App\Http\Controllers\RolUsuarioController@store" }, { "host": null, "methods": ["DELETE"], "uri": "usuario\/rol\/{rol}", "name": "usuario.rol.destroy", "action": "App\Http\Controllers\RolUsuarioController@destroy" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "usuario\/equipo", "name": "usuario.equipo.index", "action": "App\Http\Controllers\GrupoUsuarioController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "usuario\/equipo\/{equipo}", "name": "usuario.equipo.show", "action": "App\Http\Controllers\GrupoUsuarioController@show" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "usuario", "name": "usuario.index", "action": "AppHttpControllersUsuarioController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "usuario\/{usuario}", "name": "usuario.show", "action": "AppHttpControllersUsuarioController@show" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "rol\/usuario", "name": "rol.usuario.index", "action": "AppHttpControllersUsuarioRolController@index" }, { "host": null, "methods": ["POST"], "uri": "rol\/usuario", "name": "rol.usuario.store", "action": "AppHttpControllersUsuarioRolController@store" }, { "host": null, "methods": ["DELETE"], "uri": "rol\/usuario\/{usuario}", "name": "rol.usuario.destroy", "action": "AppHttpControllersUsuarioRolController@destroy" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "rol\/permiso", "name": "rol.permiso.index", "action": "App\Http\Controllers\PermisoModuloController@index" }, { "host": null, "methods": ["POST"], "uri": "rol\/permiso", "name": "rol.permiso.store", "action": "App\Http\Controllers\PermisoModuloController@store" }, { "host": null, "methods": ["DELETE"], "uri": "rol\/permiso\/{permiso}", "name": "rol.permiso.destroy", "action": "App\Http\Controllers\PermisoModuloController@destroy" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "rol", "name": "rol.index", "action": "App\Http\Controllers\RolController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "rol\/create", "name": "rol.create", "action": "App\Http\Controllers\RolController@create" }, { "host": null, "methods": ["POST"], "uri": "rol", "name": "rol.store", "action": "App\Http\Controllers\RolController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "rol\/{rol}", "name": "rol.show", "action": "App\Http\Controllers\RolController@show" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "rol\/{rol}\/edit", "name": "rol.edit", "action": "App\Http\Controllers\RolController@edit" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "rol\/{rol}", "name": "rol.update", "action": "App\Http\Controllers\RolController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "comunidad\/categoria\/categories", "name": "comunidad.categoria.categories", "action": "App\Http\Controllers\CategoriaCanalController@categories" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "comunidad\/canal\/usuario", "name": "comunidad.canal.usuario.index", "action": "App\Http\Controllers\CanalUsuarioController@index" }, { "host": null, "methods": ["POST"], "uri": "comunidad\/canal\/usuario", "name": "comunidad.canal.usuario.store", "action": "App\Http\Controllers\CanalUsuarioController@store" }, { "host": null, "methods": ["DELETE"], "uri": "comunidad\/canal\/usuario\/{usuario}", "name": "comunidad.canal.usuario.destroy", "action": "App\Http\Controllers\CanalUsuarioController@destroy" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "comunidad\/canal\/profesion", "name": "comunidad.canal.profesion.index", "action": "App\Http\Controllers\VinculoCanalController@index" }, { "host": null, "methods": ["POST"], "uri": "comunidad\/canal\/profesion", "name": "comunidad.canal.profesion.store", "action": "App\Http\Controllers\VinculoCanalController@store" }, { "host": null, "methods": ["DELETE"], "uri": "comunidad\/canal\/profesion\/{profesion}", "name": "comunidad.canal.profesion.destroy", "action": "App\Http\Controllers\VinculoCanalController@destroy" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "comunidad\/categoria", "name": "comunidad.categoria.index", "action": "App\Http\Controllers\CategoriaCanalController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "comunidad\/categoria\/create", "name": "comunidad.categoria.create", "action": "App\Http\Controllers\CategoriaCanalController@create" }, { "host": null, "methods": ["POST"], "uri": "comunidad\/categoria", "name": "comunidad.categoria.store", "action": "App\Http\Controllers\CategoriaCanalController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "comunidad\/categoria\/{categorium}", "name": "comunidad.categoria.show", "action": "App\Http\Controllers\CategoriaCanalController@show" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "comunidad\/categoria\/{categorium}\/edit", "name": "comunidad.categoria.edit", "action": "App\Http\Controllers\CategoriaCanalController@edit" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "comunidad\/categoria\/{categorium}", "name": "comunidad.categoria.update", "action": "App\Http\Controllers\CategoriaCanalController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "comunidad\/canal", "name": "comunidad.canal.index", "action": "App\Http\Controllers\CanalController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "comunidad\/canal\/create", "name": "comunidad.canal.create", "action": "App\Http\Controllers\CanalController@create" }, { "host": null, "methods": ["POST"], "uri": "comunidad\/canal", "name": "comunidad.canal.store", "action": "App\Http\Controllers\CanalController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "comunidad\/canal\/{canal}", "name": "comunidad.canal.show", "action": "App\Http\Controllers\CanalController@show" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "comunidad\/canal\/{canal}\/edit", "name": "comunidad.canal.edit", "action": "App\Http\Controllers\CanalController@edit" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "comunidad\/canal\/{canal}", "name": "comunidad.canal.update", "action": "App\Http\Controllers\CanalController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "mentoria\/mentores", "name": "mentoria.mentores.index", "action": "App\Http\Controllers\MentorController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "mentoria\/mentores\/{mentore}", "name": "mentoria.mentores.show", "action": "App\Http\Controllers\MentorController@show" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "mentoria\/mentores\/{mentore}", "name": "mentoria.mentores.update", "action": "App\Http\Controllers\MentorController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "mentoria\/discusion", "name": "mentoria.discusion.index", "action": "App\Http\Controllers\DiscusionMentoriaController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "mentoria", "name": "mentoria.index", "action": "App\Http\Controllers\AsesoriaController@index" }, { "host": null, "methods": ["POST"], "uri": "mentoria", "name": "mentoria.store", "action": "App\Http\Controllers\AsesoriaController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "mentoria\/{mentorium}", "name": "mentoria.show", "action": "App\Http\Controllers\AsesoriaController@show" }, { "host": null, "methods": ["DELETE"], "uri": "mentoria\/{mentorium}", "name": "mentoria.destroy", "action": "App\Http\Controllers\AsesoriaController@destroy" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "convocatoria\/search", "name": "convocatoria.search", "action": "App\Http\Controllers\ConvocatoriaController@search" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "convocatoria\/fase\/documentador\/exportar\/{register}", "name": "convocatoria.fase.documentador.exportar", "action": "App\Http\Controllers\DocumentadorController@exportar" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "convocatoria\/fase\/documentador", "name": "convocatoria.fase.documentador.index", "action": "App\Http\Controllers\DocumentadorController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "convocatoria\/fase\/documentador\/{documentador}", "name": "convocatoria.fase.documentador.show", "action": "App\Http\Controllers\DocumentadorController@show" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "convocatoria\/fase\/documentador\/{documentador}", "name": "convocatoria.fase.documentador.update", "action": "App\Http\Controllers\DocumentadorController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "convocatoria\/fase\/compromiso", "name": "convocatoria.fase.compromiso.index", "action": "App\Http\Controllers\CartaCompromisoController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "convocatoria\/fase\/compromiso\/{compromiso}", "name": "convocatoria.fase.compromiso.show", "action": "App\Http\Controllers\CartaCompromisoController@show" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "convocatoria\/fase\/compromiso\/{compromiso}", "name": "convocatoria.fase.compromiso.update", "action": "App\Http\Controllers\CartaCompromisoController@update" }, { "host": null, "methods": ["POST"], "uri": "convocatoria\/fase\/orden", "name": "convocatoria.fase.orden", "action": "App\Http\Controllers\FaseController@order" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "convocatoria\/fase\/notificacion\/{usuario}", "name": "convocatoria.fase.notificacion", "action": "App\Http\Controllers\FaseUsuarioController@notification" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "convocatoria\/fase", "name": "convocatoria.fase.index", "action": "App\Http\Controllers\FaseController@index" }, { "host": null, "methods": ["POST"], "uri": "convocatoria\/fase", "name": "convocatoria.fase.store", "action": "App\Http\Controllers\FaseController@store" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "convocatoria\/fase\/{fase}", "name": "convocatoria.fase.update", "action": "App\Http\Controllers\FaseController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "convocatoria\/usuario", "name": "convocatoria.usuario.index", "action": "App\Http\Controllers\FaseUsuarioController@index" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "convocatoria\/usuario\/{usuario}", "name": "convocatoria.usuario.update", "action": "App\Http\Controllers\FaseUsuarioController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "convocatoria\/reporte", "name": "convocatoria.reporte.index", "action": "App\Http\Controllers\Reportes\ConvocatoriaController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "convocatoria\/categoria", "name": "convocatoria.categoria.index", "action": "App\Http\Controllers\CategoriaProcesoController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "convocatoria\/categoria\/create", "name": "convocatoria.categoria.create", "action": "App\Http\Controllers\CategoriaProcesoController@create" }, { "host": null, "methods": ["POST"], "uri": "convocatoria\/categoria", "name": "convocatoria.categoria.store", "action": "App\Http\Controllers\CategoriaProcesoController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "convocatoria\/categoria\/{categorium}", "name": "convocatoria.categoria.show", "action": "App\Http\Controllers\CategoriaProcesoController@show" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "convocatoria\/categoria\/{categorium}\/edit", "name": "convocatoria.categoria.edit", "action": "App\Http\Controllers\CategoriaProcesoController@edit" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "convocatoria\/categoria\/{categorium}", "name": "convocatoria.categoria.update", "action": "App\Http\Controllers\CategoriaProcesoController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "convocatoria", "name": "convocatoria.index", "action": "App\Http\Controllers\ConvocatoriaController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "convocatoria\/create", "name": "convocatoria.create", "action": "App\Http\Controllers\ConvocatoriaController@create" }, { "host": null, "methods": ["POST"], "uri": "convocatoria", "name": "convocatoria.store", "action": "App\Http\Controllers\ConvocatoriaController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "convocatoria\/{convocatorium}", "name": "convocatoria.show", "action": "App\Http\Controllers\ConvocatoriaController@show" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "convocatoria\/{convocatorium}\/edit", "name": "convocatoria.edit", "action": "App\Http\Controllers\ConvocatoriaController@edit" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "convocatoria\/{convocatorium}", "name": "convocatoria.update", "action": "App\Http\Controllers\ConvocatoriaController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "categoriaproducto", "name": "categoriaproducto.index", "action": "App\Http\Controllers\CategoriaProductoController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "resultadoevaluacion", "name": "resultadoevaluacion.index", "action": "App\Http\Controllers\ResultadoEvaluacionController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "entidad\/search", "name": "entidad.search", "action": "App\Http\Controllers\EntidadController@search" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "entidad\/etapa", "name": "entidad.etapa.index", "action": "App\Http\Controllers\EtapaProyectoController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "entidad\/etapa\/create", "name": "entidad.etapa.create", "action": "App\Http\Controllers\EtapaProyectoController@create" }, { "host": null, "methods": ["POST"], "uri": "entidad\/etapa", "name": "entidad.etapa.store", "action": "App\Http\Controllers\EtapaProyectoController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "entidad\/etapa\/{etapa}", "name": "entidad.etapa.show", "action": "App\Http\Controllers\EtapaProyectoController@show" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "entidad\/etapa\/{etapa}\/edit", "name": "entidad.etapa.edit", "action": "App\Http\Controllers\EtapaProyectoController@edit" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "entidad\/etapa\/{etapa}", "name": "entidad.etapa.update", "action": "App\Http\Controllers\EtapaProyectoController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "entidad\/industria", "name": "entidad.industria.index", "action": "App\Http\Controllers\CategoriaProyectoController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "entidad\/industria\/create", "name": "entidad.industria.create", "action": "App\Http\Controllers\CategoriaProyectoController@create" }, { "host": null, "methods": ["POST"], "uri": "entidad\/industria", "name": "entidad.industria.store", "action": "App\Http\Controllers\CategoriaProyectoController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "entidad\/industria\/{industrium}", "name": "entidad.industria.show", "action": "App\Http\Controllers\CategoriaProyectoController@show" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "entidad\/industria\/{industrium}\/edit", "name": "entidad.industria.edit", "action": "App\Http\Controllers\CategoriaProyectoController@edit" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "entidad\/industria\/{industrium}", "name": "entidad.industria.update", "action": "App\Http\Controllers\CategoriaProyectoController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "entidad", "name": "entidad.index", "action": "App\Http\Controllers\EntidadController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "entidad\/{entidad}", "name": "entidad.show", "action": "App\Http\Controllers\EntidadController@show" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "entidad\/{entidad}", "name": "entidad.update", "action": "App\Http\Controllers\EntidadController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "evaluacion\/emprendimiento", "name": "evaluacion.emprendimiento", "action": "App\Http\Controllers\EvaluacionEmprendimientoController@evaluations" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "evaluacion\/exportar", "name": "evaluacion.exportar", "action": "App\Http\Controllers\EvaluacionEmprendimientoController@exportar" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "evaluacion\/asignacion", "name": "evaluacion.asignacion.index", "action": "App\Http\Controllers\AsignacionJuradoController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "evaluacion\/asignacion\/{asignacion}", "name": "evaluacion.asignacion.show", "action": "App\Http\Controllers\AsignacionJuradoController@show" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "evaluacion", "name": "evaluacion.index", "action": "App\Http\Controllers\EvaluacionEmprendimientoController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "evaluacion\/{evaluacion}", "name": "evaluacion.show", "action": "App\Http\Controllers\EvaluacionEmprendimientoController@show" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "curso\/search", "name": "curso.search", "action": "App\Http\Controllers\CursoController@search" }, { "host": null, "methods": ["POST"], "uri": "curso\/tema\/contenido\/orden", "name": "curso.tema.contenido.orden", "action": "App\Http\Controllers\ContenidoCursoController@order" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "curso\/tema\/contenido", "name": "curso.tema.contenido.index", "action": "App\Http\Controllers\ContenidoCursoController@index" }, { "host": null, "methods": ["POST"], "uri": "curso\/tema\/contenido", "name": "curso.tema.contenido.store", "action": "App\Http\Controllers\ContenidoCursoController@store" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "curso\/tema\/contenido\/{contenido}", "name": "curso.tema.contenido.update", "action": "App\Http\Controllers\ContenidoCursoController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "curso\/tema", "name": "curso.tema.index", "action": "App\Http\Controllers\TemaCursoController@index" }, { "host": null, "methods": ["POST"], "uri": "curso\/tema", "name": "curso.tema.store", "action": "App\Http\Controllers\TemaCursoController@store" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "curso\/tema\/{tema}", "name": "curso.tema.update", "action": "App\Http\Controllers\TemaCursoController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "curso", "name": "curso.index", "action": "App\Http\Controllers\CursoController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "curso\/create", "name": "curso.create", "action": "App\Http\Controllers\CursoController@create" }, { "host": null, "methods": ["POST"], "uri": "curso", "name": "curso.store", "action": "App\Http\Controllers\CursoController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "curso\/{curso}", "name": "curso.show", "action": "App\Http\Controllers\CursoController@show" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "curso\/{curso}\/edit", "name": "curso.edit", "action": "App\Http\Controllers\CursoController@edit" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "curso\/{curso}", "name": "curso.update", "action": "App\Http\Controllers\CursoController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "contenido\/search", "name": "contenido.search", "action": "App\Http\Controllers\ContenidoController@search" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "contenido", "name": "contenido.index", "action": "App\Http\Controllers\ContenidoController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "contenido\/create", "name": "contenido.create", "action": "App\Http\Controllers\ContenidoController@create" }, { "host": null, "methods": ["POST"], "uri": "contenido", "name": "contenido.store", "action": "App\Http\Controllers\ContenidoController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "contenido\/{contenido}", "name": "contenido.show", "action": "App\Http\Controllers\ContenidoController@show" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "contenido\/{contenido}\/edit", "name": "contenido.edit", "action": "App\Http\Controllers\ContenidoController@edit" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "contenido\/{contenido}", "name": "contenido.update", "action": "App\Http\Controllers\ContenidoController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "contenidocanal", "name": "contenidocanal.index", "action": "App\Http\Controllers\ContenidoCanalController@index" }, { "host": null, "methods": ["POST"], "uri": "contenidocanal", "name": "contenidocanal.store", "action": "App\Http\Controllers\ContenidoCanalController@store" }, { "host": null, "methods": ["DELETE"], "uri": "contenidocanal\/{contenidocanal}", "name": "contenidocanal.destroy", "action": "App\Http\Controllers\ContenidoCanalController@destroy" }, { "host": null, "methods": ["POST"], "uri": "file\/temp", "name": "file.temp", "action": "App\Http\Controllers\FileController@temp" }, { "host": null, "methods": ["POST"], "uri": "file\/crop", "name": "file.crop", "action": "App\Http\Controllers\FileController@crop" }, { "host": null, "methods": ["POST"], "uri": "file\/upload", "name": "file.upload", "action": "App\Http\Controllers\FileController@upload" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "adjunto\/documentador", "name": "adjunto.documentador.index", "action": "App\Http\Controllers\AdjuntoDocumentadorController@index" }, { "host": null, "methods": ["POST"], "uri": "adjunto\/documentador", "name": "adjunto.documentador.store", "action": "App\Http\Controllers\AdjuntoDocumentadorController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "marketplace\/transacciones\/acuerdo\/exportar\/{acuerdo}", "name": "marketplace.transacciones.acuerdo.exportar", "action": "App\Http\Controllers\AcuerdoCompraController@exportar" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "marketplace\/transacciones\/acuerdo\/actividad", "name": "marketplace.transacciones.acuerdo.actividad.index", "action": "App\Http\Controllers\ActividadAcuerdoController@index" }, { "host": null, "methods": ["POST"], "uri": "marketplace\/transacciones\/acuerdo\/actividad", "name": "marketplace.transacciones.acuerdo.actividad.store", "action": "App\Http\Controllers\ActividadAcuerdoController@store" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "marketplace\/transacciones\/acuerdo\/actividad\/{actividad}", "name": "marketplace.transacciones.acuerdo.actividad.update", "action": "App\Http\Controllers\ActividadAcuerdoController@update" }, { "host": null, "methods": ["DELETE"], "uri": "marketplace\/transacciones\/acuerdo\/actividad\/{actividad}", "name": "marketplace.transacciones.acuerdo.actividad.destroy", "action": "App\Http\Controllers\ActividadAcuerdoController@destroy" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "marketplace\/transacciones\/acuerdo\/entregable", "name": "marketplace.transacciones.acuerdo.entregable.index", "action": "App\Http\Controllers\EntregableAcuerdoController@index" }, { "host": null, "methods": ["POST"], "uri": "marketplace\/transacciones\/acuerdo\/entregable", "name": "marketplace.transacciones.acuerdo.entregable.store", "action": "App\Http\Controllers\EntregableAcuerdoController@store" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "marketplace\/transacciones\/acuerdo\/entregable\/{entregable}", "name": "marketplace.transacciones.acuerdo.entregable.update", "action": "App\Http\Controllers\EntregableAcuerdoController@update" }, { "host": null, "methods": ["DELETE"], "uri": "marketplace\/transacciones\/acuerdo\/entregable\/{entregable}", "name": "marketplace.transacciones.acuerdo.entregable.destroy", "action": "App\Http\Controllers\EntregableAcuerdoController@destroy" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "marketplace\/transacciones\/acuerdo\/usuario", "name": "marketplace.transacciones.acuerdo.usuario.index", "action": "AppHttpControllersUsuarioAcuerdoController@index" }, { "host": null, "methods": ["POST"], "uri": "marketplace\/transacciones\/acuerdo\/usuario", "name": "marketplace.transacciones.acuerdo.usuario.store", "action": "AppHttpControllersUsuarioAcuerdoController@store" }, { "host": null, "methods": ["DELETE"], "uri": "marketplace\/transacciones\/acuerdo\/usuario\/{usuario}", "name": "marketplace.transacciones.acuerdo.usuario.destroy", "action": "AppHttpControllersUsuarioAcuerdoController@destroy" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "marketplace\/transacciones\/acuerdo\/empresario", "name": "marketplace.transacciones.acuerdo.empresario.index", "action": "AppHttpControllersUsuarioEmpresarioController@index" }, { "host": null, "methods": ["POST"], "uri": "marketplace\/transacciones\/acuerdo\/empresario", "name": "marketplace.transacciones.acuerdo.empresario.store", "action": "AppHttpControllersUsuarioEmpresarioController@store" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "marketplace\/transacciones\/acuerdo\/empresario\/{empresario}", "name": "marketplace.transacciones.acuerdo.empresario.update", "action": "AppHttpControllersUsuarioEmpresarioController@update" }, { "host": null, "methods": ["DELETE"], "uri": "marketplace\/transacciones\/acuerdo\/empresario\/{empresario}", "name": "marketplace.transacciones.acuerdo.empresario.destroy", "action": "AppHttpControllersUsuarioEmpresarioController@destroy" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "marketplace\/transacciones\/discusion", "name": "marketplace.transacciones.discusion.index", "action": "App\Http\Controllers\DiscusionAcuerdoController@index" }, { "host": null, "methods": ["POST"], "uri": "marketplace\/transacciones\/discusion", "name": "marketplace.transacciones.discusion.store", "action": "App\Http\Controllers\DiscusionAcuerdoController@store" }, { "host": null, "methods": ["DELETE"], "uri": "marketplace\/transacciones\/discusion\/{discusion}", "name": "marketplace.transacciones.discusion.destroy", "action": "App\Http\Controllers\DiscusionAcuerdoController@destroy" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "marketplace\/transacciones\/acuerdo", "name": "marketplace.transacciones.acuerdo.index", "action": "App\Http\Controllers\AcuerdoCompraController@index" }, { "host": null, "methods": ["POST"], "uri": "marketplace\/transacciones\/acuerdo", "name": "marketplace.transacciones.acuerdo.store", "action": "App\Http\Controllers\AcuerdoCompraController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "marketplace\/transacciones\/acuerdo\/{acuerdo}", "name": "marketplace.transacciones.acuerdo.show", "action": "App\Http\Controllers\AcuerdoCompraController@show" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "marketplace\/transacciones\/acuerdo\/{acuerdo}", "name": "marketplace.transacciones.acuerdo.update", "action": "App\Http\Controllers\AcuerdoCompraController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "marketplace\/transacciones\/evaluacion", "name": "marketplace.transacciones.evaluacion.index", "action": "App\Http\Controllers\EvaluacionCompraController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "marketplace\/transacciones\/evaluacion\/{evaluacion}", "name": "marketplace.transacciones.evaluacion.show", "action": "App\Http\Controllers\EvaluacionCompraController@show" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "marketplace\/transacciones\/evaluacion\/{evaluacion}", "name": "marketplace.transacciones.evaluacion.update", "action": "App\Http\Controllers\EvaluacionCompraController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "marketplace\/transacciones\/exportar", "name": "marketplace.transacciones.exportar", "action": "App\Http\Controllers\CompraController@exportar" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "marketplace\/transacciones", "name": "marketplace.transacciones.index", "action": "App\Http\Controllers\CompraController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "marketplace\/compra", "name": "marketplace.compra.index", "action": "App\Http\Controllers\CompraController@index" }, { "host": null, "methods": ["POST"], "uri": "marketplace\/compra", "name": "marketplace.compra.store", "action": "App\Http\Controllers\CompraController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "marketplace\/compra\/{compra}", "name": "marketplace.compra.show", "action": "App\Http\Controllers\CompraController@show" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "marketplace\/compra\/{compra}", "name": "marketplace.compra.update", "action": "App\Http\Controllers\CompraController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "marketplace\/exportar", "name": "marketplace.exportar", "action": "App\Http\Controllers\ProductoController@exportar" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "marketplace\/vouchers", "name": "marketplace.vouchers.index", "action": "App\Http\Controllers\DetalleVoucherController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "marketplace\/vouchers\/{voucher}", "name": "marketplace.vouchers.show", "action": "App\Http\Controllers\DetalleVoucherController@show" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "marketplace\/asignaciones", "name": "marketplace.asignaciones.index", "action": "App\Http\Controllers\AsignacionMarketplaceController@index" }, { "host": null, "methods": ["POST"], "uri": "marketplace\/asignaciones", "name": "marketplace.asignaciones.store", "action": "App\Http\Controllers\AsignacionMarketplaceController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "marketplace\/asignaciones\/{asignacione}", "name": "marketplace.asignaciones.show", "action": "App\Http\Controllers\AsignacionMarketplaceController@show" }, { "host": null, "methods": ["DELETE"], "uri": "marketplace\/asignaciones\/{asignacione}", "name": "marketplace.asignaciones.destroy", "action": "App\Http\Controllers\AsignacionMarketplaceController@destroy" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "marketplace\/promociones", "name": "marketplace.promociones.index", "action": "App\Http\Controllers\PromocionController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "marketplace\/promociones\/{promocione}", "name": "marketplace.promociones.show", "action": "App\Http\Controllers\PromocionController@show" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "marketplace\/promociones\/{promocione}", "name": "marketplace.promociones.update", "action": "App\Http\Controllers\PromocionController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "marketplace", "name": "marketplace.index", "action": "App\Http\Controllers\ProductoController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "marketplace\/{marketplace}", "name": "marketplace.show", "action": "App\Http\Controllers\ProductoController@show" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "marketplace\/{marketplace}", "name": "marketplace.update", "action": "App\Http\Controllers\ProductoController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "asignacion", "name": "asignacion.index", "action": "App\Http\Controllers\AsignacionController@index" }, { "host": null, "methods": ["POST"], "uri": "asignacion", "name": "asignacion.store", "action": "App\Http\Controllers\AsignacionController@store" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "asignacion\/{asignacion}", "name": "asignacion.update", "action": "App\Http\Controllers\AsignacionController@update" }, { "host": null, "methods": ["DELETE"], "uri": "asignacion\/{asignacion}", "name": "asignacion.destroy", "action": "App\Http\Controllers\AsignacionController@destroy" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "discusion\/comentario", "name": "discusion.comentario.index", "action": "App\Http\Controllers\ComentarioDiscusionController@index" }, { "host": null, "methods": ["POST"], "uri": "discusion\/comentario", "name": "discusion.comentario.store", "action": "App\Http\Controllers\ComentarioDiscusionController@store" }, { "host": null, "methods": ["DELETE"], "uri": "discusion\/comentario\/{comentario}", "name": "discusion.comentario.destroy", "action": "App\Http\Controllers\ComentarioDiscusionController@destroy" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "voucher", "name": "voucher.index", "action": "App\Http\Controllers\VoucherController@index" }, { "host": null, "methods": ["POST"], "uri": "voucher", "name": "voucher.store", "action": "App\Http\Controllers\VoucherController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "reportes\/monitoreo12", "name": "reportes.monitoreo12.index", "action": "App\Http\Controllers\Reportes\Monitoreo12Controller@index" }, { "host": null, "methods": ["POST"], "uri": "reportes\/monitoreo12", "name": "reportes.monitoreo12.store", "action": "App\Http\Controllers\Reportes\Monitoreo12Controller@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "reportes\/reto3", "name": "reportes.reto3.index", "action": "App\Http\Controllers\Reportes\Reto3Controller@index" }, { "host": null, "methods": ["POST"], "uri": "reportes\/reto3", "name": "reportes.reto3.store", "action": "App\Http\Controllers\Reportes\Reto3Controller@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "reportes\/monitoreo", "name": "reportes.monitoreo.index", "action": "App\Http\Controllers\Reportes\MonitoreoController@index" }, { "host": null, "methods": ["POST"], "uri": "reportes\/monitoreo", "name": "reportes.monitoreo.store", "action": "App\Http\Controllers\Reportes\MonitoreoController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "reportes\/seguimiento", "name": "reportes.seguimiento.index", "action": "App\Http\Controllers\Reportes\SeguimientoConvocatoriaController@index" }, { "host": null, "methods": ["POST"], "uri": "reportes\/seguimiento", "name": "reportes.seguimiento.store", "action": "App\Http\Controllers\Reportes\SeguimientoConvocatoriaController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "reportes\/votos", "name": "reportes.votos.index", "action": "App\Http\Controllers\Reportes\VotoController@index" }, { "host": null, "methods": ["POST"], "uri": "reportes\/votos", "name": "reportes.votos.store", "action": "App\Http\Controllers\Reportes\VotoController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "ciudades", "name": "ciudades.index", "action": "App\Http\Controllers\CiudadController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "privacidad", "name": "privacidad.index", "action": "App\Http\Controllers\PrivacidadContenidoController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "formulario\/respuestas\/exportar\/{usersurvey}", "name": "formulario.respuestas.exportar", "action": "App\Http\Controllers\RespuestaController@exportar" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "formulario\/pregunta\/opcion", "name": "formulario.pregunta.opcion.index", "action": "App\Http\Controllers\OpcionPreguntaEncuestaController@index" }, { "host": null, "methods": ["POST"], "uri": "formulario\/pregunta\/opcion", "name": "formulario.pregunta.opcion.store", "action": "App\Http\Controllers\OpcionPreguntaEncuestaController@store" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "formulario\/pregunta\/opcion\/{opcion}", "name": "formulario.pregunta.opcion.update", "action": "App\Http\Controllers\OpcionPreguntaEncuestaController@update" }, { "host": null, "methods": ["DELETE"], "uri": "formulario\/pregunta\/opcion\/{opcion}", "name": "formulario.pregunta.opcion.destroy", "action": "App\Http\Controllers\OpcionPreguntaEncuestaController@destroy" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "formulario\/version", "name": "formulario.version.index", "action": "App\Http\Controllers\VersionFormularioController@index" }, { "host": null, "methods": ["POST"], "uri": "formulario\/version", "name": "formulario.version.store", "action": "App\Http\Controllers\VersionFormularioController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "formulario\/pregunta", "name": "formulario.pregunta.index", "action": "App\Http\Controllers\PreguntaFormularioController@index" }, { "host": null, "methods": ["POST"], "uri": "formulario\/pregunta", "name": "formulario.pregunta.store", "action": "App\Http\Controllers\PreguntaFormularioController@store" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "formulario\/pregunta\/{preguntum}", "name": "formulario.pregunta.update", "action": "App\Http\Controllers\PreguntaFormularioController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "formulario\/grupo", "name": "formulario.grupo.index", "action": "App\Http\Controllers\GrupoPreguntaEncuestaController@index" }, { "host": null, "methods": ["POST"], "uri": "formulario\/grupo", "name": "formulario.grupo.store", "action": "App\Http\Controllers\GrupoPreguntaEncuestaController@store" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "formulario\/grupo\/{grupo}", "name": "formulario.grupo.update", "action": "App\Http\Controllers\GrupoPreguntaEncuestaController@update" }, { "host": null, "methods": ["DELETE"], "uri": "formulario\/grupo\/{grupo}", "name": "formulario.grupo.destroy", "action": "App\Http\Controllers\GrupoPreguntaEncuestaController@destroy" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "formulario\/respuesta", "name": "formulario.respuesta.index", "action": "AppHttpControllersUsuarioEncuestaController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "formulario", "name": "formulario.index", "action": "App\Http\Controllers\FormularioController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "formulario\/create", "name": "formulario.create", "action": "App\Http\Controllers\FormularioController@create" }, { "host": null, "methods": ["POST"], "uri": "formulario", "name": "formulario.store", "action": "App\Http\Controllers\FormularioController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "formulario\/{formulario}", "name": "formulario.show", "action": "App\Http\Controllers\FormularioController@show" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "formulario\/{formulario}\/edit", "name": "formulario.edit", "action": "App\Http\Controllers\FormularioController@edit" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "formulario\/{formulario}", "name": "formulario.update", "action": "App\Http\Controllers\FormularioController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "foro\/categoria", "name": "foro.categoria.index", "action": "App\Http\Controllers\CategoriaForoController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "foro\/categoria\/create", "name": "foro.categoria.create", "action": "App\Http\Controllers\CategoriaForoController@create" }, { "host": null, "methods": ["POST"], "uri": "foro\/categoria", "name": "foro.categoria.store", "action": "App\Http\Controllers\CategoriaForoController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "foro\/categoria\/{categorium}", "name": "foro.categoria.show", "action": "App\Http\Controllers\CategoriaForoController@show" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "foro\/categoria\/{categorium}", "name": "foro.categoria.update", "action": "App\Http\Controllers\CategoriaForoController@update" }, { "host": null, "methods": ["DELETE"], "uri": "foro\/categoria\/{categorium}", "name": "foro.categoria.destroy", "action": "App\Http\Controllers\CategoriaForoController@destroy" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "notificacion\/output", "name": "notificacion.output.index", "action": "App\Http\Controllers\NotificacionOutputController@index" }, { "host": null, "methods": ["POST"], "uri": "notificacion\/output", "name": "notificacion.output.store", "action": "App\Http\Controllers\NotificacionOutputController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "evento\/search", "name": "evento.search", "action": "App\Http\Controllers\EventoController@search" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "evento\/organizador", "name": "evento.organizador.index", "action": "App\Http\Controllers\OrganizadorEventoController@index" }, { "host": null, "methods": ["POST"], "uri": "evento\/organizador", "name": "evento.organizador.store", "action": "App\Http\Controllers\OrganizadorEventoController@store" }, { "host": null, "methods": ["DELETE"], "uri": "evento\/organizador\/{organizador}", "name": "evento.organizador.destroy", "action": "App\Http\Controllers\OrganizadorEventoController@destroy" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "evento\/participante", "name": "evento.participante.index", "action": "AppHttpControllersUsuarioEventoController@index" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "evento\/participante\/{participante}", "name": "evento.participante.update", "action": "AppHttpControllersUsuarioEventoController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "evento", "name": "evento.index", "action": "App\Http\Controllers\EventoController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "evento\/create", "name": "evento.create", "action": "App\Http\Controllers\EventoController@create" }, { "host": null, "methods": ["POST"], "uri": "evento", "name": "evento.store", "action": "App\Http\Controllers\EventoController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "evento\/{evento}\/edit", "name": "evento.edit", "action": "App\Http\Controllers\EventoController@edit" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "evento\/{evento}", "name": "evento.update", "action": "App\Http\Controllers\EventoController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "patrocinador", "name": "patrocinador.index", "action": "App\Http\Controllers\PatrocinadorController@index" }, { "host": null, "methods": ["POST"], "uri": "patrocinador", "name": "patrocinador.store", "action": "App\Http\Controllers\PatrocinadorController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "actividad", "name": "actividad.index", "action": "App\Http\Controllers\LogActividadController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "tag", "name": "tag.index", "action": "App\Http\Controllers\TagController@index" }],
+            routes: [{ "host": null, "methods": ["GET", "HEAD"], "uri": "login", "name": "login", "action": "App\Http\Controllers\Auth\LoginController@showLoginForm" }, { "host": null, "methods": ["POST"], "uri": "login", "name": null, "action": "App\Http\Controllers\Auth\LoginController@login" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "logout", "name": "auth.logout", "action": "App\Http\Controllers\Auth\LoginController@logout" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "\/", "name": "dashboard", "action": "App\Http\Controllers\HomeController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "valid", "name": "usuario.valid.email", "action": "AppHttpControllersUsuarioController@verifyEmail" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "usuario\/search", "name": "usuario.search", "action": "AppHttpControllersUsuarioController@search" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "usuario\/exportar", "name": "usuario.exportar", "action": "AppHttpControllersUsuarioController@exportar" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "usuario\/profesion", "name": "usuario.profesion.index", "action": "App\Http\Controllers\ProfesionPersonaController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "usuario\/profesion\/create", "name": "usuario.profesion.create", "action": "App\Http\Controllers\ProfesionPersonaController@create" }, { "host": null, "methods": ["POST"], "uri": "usuario\/profesion", "name": "usuario.profesion.store", "action": "App\Http\Controllers\ProfesionPersonaController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "usuario\/profesion\/{profesion}", "name": "usuario.profesion.show", "action": "App\Http\Controllers\ProfesionPersonaController@show" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "usuario\/profesion\/{profesion}\/edit", "name": "usuario.profesion.edit", "action": "App\Http\Controllers\ProfesionPersonaController@edit" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "usuario\/profesion\/{profesion}", "name": "usuario.profesion.update", "action": "App\Http\Controllers\ProfesionPersonaController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "usuario\/ocupacion", "name": "usuario.ocupacion.index", "action": "App\Http\Controllers\OcupacionPersonaController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "usuario\/ocupacion\/create", "name": "usuario.ocupacion.create", "action": "App\Http\Controllers\OcupacionPersonaController@create" }, { "host": null, "methods": ["POST"], "uri": "usuario\/ocupacion", "name": "usuario.ocupacion.store", "action": "App\Http\Controllers\OcupacionPersonaController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "usuario\/ocupacion\/{ocupacion}", "name": "usuario.ocupacion.show", "action": "App\Http\Controllers\OcupacionPersonaController@show" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "usuario\/ocupacion\/{ocupacion}\/edit", "name": "usuario.ocupacion.edit", "action": "App\Http\Controllers\OcupacionPersonaController@edit" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "usuario\/ocupacion\/{ocupacion}", "name": "usuario.ocupacion.update", "action": "App\Http\Controllers\OcupacionPersonaController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "usuario\/rol", "name": "usuario.rol.index", "action": "App\Http\Controllers\RolUsuarioController@index" }, { "host": null, "methods": ["POST"], "uri": "usuario\/rol", "name": "usuario.rol.store", "action": "App\Http\Controllers\RolUsuarioController@store" }, { "host": null, "methods": ["DELETE"], "uri": "usuario\/rol\/{rol}", "name": "usuario.rol.destroy", "action": "App\Http\Controllers\RolUsuarioController@destroy" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "usuario\/equipo", "name": "usuario.equipo.index", "action": "App\Http\Controllers\GrupoUsuarioController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "usuario\/equipo\/{equipo}", "name": "usuario.equipo.show", "action": "App\Http\Controllers\GrupoUsuarioController@show" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "usuario", "name": "usuario.index", "action": "AppHttpControllersUsuarioController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "usuario\/{usuario}", "name": "usuario.show", "action": "AppHttpControllersUsuarioController@show" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "rol\/usuario", "name": "rol.usuario.index", "action": "AppHttpControllersUsuarioRolController@index" }, { "host": null, "methods": ["POST"], "uri": "rol\/usuario", "name": "rol.usuario.store", "action": "AppHttpControllersUsuarioRolController@store" }, { "host": null, "methods": ["DELETE"], "uri": "rol\/usuario\/{usuario}", "name": "rol.usuario.destroy", "action": "AppHttpControllersUsuarioRolController@destroy" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "rol\/permiso", "name": "rol.permiso.index", "action": "App\Http\Controllers\PermisoModuloController@index" }, { "host": null, "methods": ["POST"], "uri": "rol\/permiso", "name": "rol.permiso.store", "action": "App\Http\Controllers\PermisoModuloController@store" }, { "host": null, "methods": ["DELETE"], "uri": "rol\/permiso\/{permiso}", "name": "rol.permiso.destroy", "action": "App\Http\Controllers\PermisoModuloController@destroy" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "rol", "name": "rol.index", "action": "App\Http\Controllers\RolController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "rol\/create", "name": "rol.create", "action": "App\Http\Controllers\RolController@create" }, { "host": null, "methods": ["POST"], "uri": "rol", "name": "rol.store", "action": "App\Http\Controllers\RolController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "rol\/{rol}", "name": "rol.show", "action": "App\Http\Controllers\RolController@show" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "rol\/{rol}\/edit", "name": "rol.edit", "action": "App\Http\Controllers\RolController@edit" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "rol\/{rol}", "name": "rol.update", "action": "App\Http\Controllers\RolController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "comunidad\/categoria\/categories", "name": "comunidad.categoria.categories", "action": "App\Http\Controllers\CategoriaCanalController@categories" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "comunidad\/canal\/usuario", "name": "comunidad.canal.usuario.index", "action": "App\Http\Controllers\CanalUsuarioController@index" }, { "host": null, "methods": ["POST"], "uri": "comunidad\/canal\/usuario", "name": "comunidad.canal.usuario.store", "action": "App\Http\Controllers\CanalUsuarioController@store" }, { "host": null, "methods": ["DELETE"], "uri": "comunidad\/canal\/usuario\/{usuario}", "name": "comunidad.canal.usuario.destroy", "action": "App\Http\Controllers\CanalUsuarioController@destroy" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "comunidad\/canal\/profesion", "name": "comunidad.canal.profesion.index", "action": "App\Http\Controllers\VinculoCanalController@index" }, { "host": null, "methods": ["POST"], "uri": "comunidad\/canal\/profesion", "name": "comunidad.canal.profesion.store", "action": "App\Http\Controllers\VinculoCanalController@store" }, { "host": null, "methods": ["DELETE"], "uri": "comunidad\/canal\/profesion\/{profesion}", "name": "comunidad.canal.profesion.destroy", "action": "App\Http\Controllers\VinculoCanalController@destroy" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "comunidad\/categoria", "name": "comunidad.categoria.index", "action": "App\Http\Controllers\CategoriaCanalController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "comunidad\/categoria\/create", "name": "comunidad.categoria.create", "action": "App\Http\Controllers\CategoriaCanalController@create" }, { "host": null, "methods": ["POST"], "uri": "comunidad\/categoria", "name": "comunidad.categoria.store", "action": "App\Http\Controllers\CategoriaCanalController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "comunidad\/categoria\/{categorium}", "name": "comunidad.categoria.show", "action": "App\Http\Controllers\CategoriaCanalController@show" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "comunidad\/categoria\/{categorium}\/edit", "name": "comunidad.categoria.edit", "action": "App\Http\Controllers\CategoriaCanalController@edit" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "comunidad\/categoria\/{categorium}", "name": "comunidad.categoria.update", "action": "App\Http\Controllers\CategoriaCanalController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "comunidad\/canal", "name": "comunidad.canal.index", "action": "App\Http\Controllers\CanalController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "comunidad\/canal\/create", "name": "comunidad.canal.create", "action": "App\Http\Controllers\CanalController@create" }, { "host": null, "methods": ["POST"], "uri": "comunidad\/canal", "name": "comunidad.canal.store", "action": "App\Http\Controllers\CanalController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "comunidad\/canal\/{canal}", "name": "comunidad.canal.show", "action": "App\Http\Controllers\CanalController@show" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "comunidad\/canal\/{canal}\/edit", "name": "comunidad.canal.edit", "action": "App\Http\Controllers\CanalController@edit" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "comunidad\/canal\/{canal}", "name": "comunidad.canal.update", "action": "App\Http\Controllers\CanalController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "mentoria\/mentores", "name": "mentoria.mentores.index", "action": "App\Http\Controllers\MentorController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "mentoria\/mentores\/{mentore}", "name": "mentoria.mentores.show", "action": "App\Http\Controllers\MentorController@show" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "mentoria\/mentores\/{mentore}", "name": "mentoria.mentores.update", "action": "App\Http\Controllers\MentorController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "mentoria\/discusion", "name": "mentoria.discusion.index", "action": "App\Http\Controllers\DiscusionMentoriaController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "mentoria", "name": "mentoria.index", "action": "App\Http\Controllers\AsesoriaController@index" }, { "host": null, "methods": ["POST"], "uri": "mentoria", "name": "mentoria.store", "action": "App\Http\Controllers\AsesoriaController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "mentoria\/{mentorium}", "name": "mentoria.show", "action": "App\Http\Controllers\AsesoriaController@show" }, { "host": null, "methods": ["DELETE"], "uri": "mentoria\/{mentorium}", "name": "mentoria.destroy", "action": "App\Http\Controllers\AsesoriaController@destroy" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "convocatoria\/search", "name": "convocatoria.search", "action": "App\Http\Controllers\ConvocatoriaController@search" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "convocatoria\/fase\/documentador\/exportar\/{register}", "name": "convocatoria.fase.documentador.exportar", "action": "App\Http\Controllers\DocumentadorController@exportar" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "convocatoria\/fase\/documentador", "name": "convocatoria.fase.documentador.index", "action": "App\Http\Controllers\DocumentadorController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "convocatoria\/fase\/documentador\/{documentador}", "name": "convocatoria.fase.documentador.show", "action": "App\Http\Controllers\DocumentadorController@show" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "convocatoria\/fase\/documentador\/{documentador}", "name": "convocatoria.fase.documentador.update", "action": "App\Http\Controllers\DocumentadorController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "convocatoria\/fase\/compromiso", "name": "convocatoria.fase.compromiso.index", "action": "App\Http\Controllers\CartaCompromisoController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "convocatoria\/fase\/compromiso\/{compromiso}", "name": "convocatoria.fase.compromiso.show", "action": "App\Http\Controllers\CartaCompromisoController@show" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "convocatoria\/fase\/compromiso\/{compromiso}", "name": "convocatoria.fase.compromiso.update", "action": "App\Http\Controllers\CartaCompromisoController@update" }, { "host": null, "methods": ["POST"], "uri": "convocatoria\/fase\/orden", "name": "convocatoria.fase.orden", "action": "App\Http\Controllers\FaseController@order" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "convocatoria\/fase\/notificacion\/{usuario}", "name": "convocatoria.fase.notificacion", "action": "App\Http\Controllers\FaseUsuarioController@notification" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "convocatoria\/fase", "name": "convocatoria.fase.index", "action": "App\Http\Controllers\FaseController@index" }, { "host": null, "methods": ["POST"], "uri": "convocatoria\/fase", "name": "convocatoria.fase.store", "action": "App\Http\Controllers\FaseController@store" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "convocatoria\/fase\/{fase}", "name": "convocatoria.fase.update", "action": "App\Http\Controllers\FaseController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "convocatoria\/usuario", "name": "convocatoria.usuario.index", "action": "App\Http\Controllers\FaseUsuarioController@index" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "convocatoria\/usuario\/{usuario}", "name": "convocatoria.usuario.update", "action": "App\Http\Controllers\FaseUsuarioController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "convocatoria\/reporte", "name": "convocatoria.reporte.index", "action": "App\Http\Controllers\Reportes\ConvocatoriaController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "convocatoria\/categoria", "name": "convocatoria.categoria.index", "action": "App\Http\Controllers\CategoriaProcesoController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "convocatoria\/categoria\/create", "name": "convocatoria.categoria.create", "action": "App\Http\Controllers\CategoriaProcesoController@create" }, { "host": null, "methods": ["POST"], "uri": "convocatoria\/categoria", "name": "convocatoria.categoria.store", "action": "App\Http\Controllers\CategoriaProcesoController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "convocatoria\/categoria\/{categorium}", "name": "convocatoria.categoria.show", "action": "App\Http\Controllers\CategoriaProcesoController@show" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "convocatoria\/categoria\/{categorium}\/edit", "name": "convocatoria.categoria.edit", "action": "App\Http\Controllers\CategoriaProcesoController@edit" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "convocatoria\/categoria\/{categorium}", "name": "convocatoria.categoria.update", "action": "App\Http\Controllers\CategoriaProcesoController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "convocatoria", "name": "convocatoria.index", "action": "App\Http\Controllers\ConvocatoriaController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "convocatoria\/create", "name": "convocatoria.create", "action": "App\Http\Controllers\ConvocatoriaController@create" }, { "host": null, "methods": ["POST"], "uri": "convocatoria", "name": "convocatoria.store", "action": "App\Http\Controllers\ConvocatoriaController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "convocatoria\/{convocatorium}", "name": "convocatoria.show", "action": "App\Http\Controllers\ConvocatoriaController@show" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "convocatoria\/{convocatorium}\/edit", "name": "convocatoria.edit", "action": "App\Http\Controllers\ConvocatoriaController@edit" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "convocatoria\/{convocatorium}", "name": "convocatoria.update", "action": "App\Http\Controllers\ConvocatoriaController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "categoriaproducto", "name": "categoriaproducto.index", "action": "App\Http\Controllers\CategoriaProductoController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "resultadoevaluacion", "name": "resultadoevaluacion.index", "action": "App\Http\Controllers\ResultadoEvaluacionController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "entidad\/search", "name": "entidad.search", "action": "App\Http\Controllers\EntidadController@search" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "entidad\/etapa", "name": "entidad.etapa.index", "action": "App\Http\Controllers\EtapaProyectoController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "entidad\/etapa\/create", "name": "entidad.etapa.create", "action": "App\Http\Controllers\EtapaProyectoController@create" }, { "host": null, "methods": ["POST"], "uri": "entidad\/etapa", "name": "entidad.etapa.store", "action": "App\Http\Controllers\EtapaProyectoController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "entidad\/etapa\/{etapa}", "name": "entidad.etapa.show", "action": "App\Http\Controllers\EtapaProyectoController@show" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "entidad\/etapa\/{etapa}\/edit", "name": "entidad.etapa.edit", "action": "App\Http\Controllers\EtapaProyectoController@edit" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "entidad\/etapa\/{etapa}", "name": "entidad.etapa.update", "action": "App\Http\Controllers\EtapaProyectoController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "entidad\/industria", "name": "entidad.industria.index", "action": "App\Http\Controllers\CategoriaProyectoController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "entidad\/industria\/create", "name": "entidad.industria.create", "action": "App\Http\Controllers\CategoriaProyectoController@create" }, { "host": null, "methods": ["POST"], "uri": "entidad\/industria", "name": "entidad.industria.store", "action": "App\Http\Controllers\CategoriaProyectoController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "entidad\/industria\/{industrium}", "name": "entidad.industria.show", "action": "App\Http\Controllers\CategoriaProyectoController@show" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "entidad\/industria\/{industrium}\/edit", "name": "entidad.industria.edit", "action": "App\Http\Controllers\CategoriaProyectoController@edit" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "entidad\/industria\/{industrium}", "name": "entidad.industria.update", "action": "App\Http\Controllers\CategoriaProyectoController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "entidad", "name": "entidad.index", "action": "App\Http\Controllers\EntidadController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "entidad\/{entidad}", "name": "entidad.show", "action": "App\Http\Controllers\EntidadController@show" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "entidad\/{entidad}", "name": "entidad.update", "action": "App\Http\Controllers\EntidadController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "evaluacion\/emprendimiento", "name": "evaluacion.emprendimiento", "action": "App\Http\Controllers\EvaluacionEmprendimientoController@evaluations" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "evaluacion\/exportar", "name": "evaluacion.exportar", "action": "App\Http\Controllers\EvaluacionEmprendimientoController@exportar" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "evaluacion\/asignacion", "name": "evaluacion.asignacion.index", "action": "App\Http\Controllers\AsignacionJuradoController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "evaluacion\/asignacion\/{asignacion}", "name": "evaluacion.asignacion.show", "action": "App\Http\Controllers\AsignacionJuradoController@show" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "evaluacion", "name": "evaluacion.index", "action": "App\Http\Controllers\EvaluacionEmprendimientoController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "evaluacion\/{evaluacion}", "name": "evaluacion.show", "action": "App\Http\Controllers\EvaluacionEmprendimientoController@show" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "curso\/search", "name": "curso.search", "action": "App\Http\Controllers\CursoController@search" }, { "host": null, "methods": ["POST"], "uri": "curso\/tema\/contenido\/orden", "name": "curso.tema.contenido.orden", "action": "App\Http\Controllers\ContenidoCursoController@order" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "curso\/tema\/contenido", "name": "curso.tema.contenido.index", "action": "App\Http\Controllers\ContenidoCursoController@index" }, { "host": null, "methods": ["POST"], "uri": "curso\/tema\/contenido", "name": "curso.tema.contenido.store", "action": "App\Http\Controllers\ContenidoCursoController@store" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "curso\/tema\/contenido\/{contenido}", "name": "curso.tema.contenido.update", "action": "App\Http\Controllers\ContenidoCursoController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "curso\/tema", "name": "curso.tema.index", "action": "App\Http\Controllers\TemaCursoController@index" }, { "host": null, "methods": ["POST"], "uri": "curso\/tema", "name": "curso.tema.store", "action": "App\Http\Controllers\TemaCursoController@store" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "curso\/tema\/{tema}", "name": "curso.tema.update", "action": "App\Http\Controllers\TemaCursoController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "curso", "name": "curso.index", "action": "App\Http\Controllers\CursoController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "curso\/create", "name": "curso.create", "action": "App\Http\Controllers\CursoController@create" }, { "host": null, "methods": ["POST"], "uri": "curso", "name": "curso.store", "action": "App\Http\Controllers\CursoController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "curso\/{curso}", "name": "curso.show", "action": "App\Http\Controllers\CursoController@show" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "curso\/{curso}\/edit", "name": "curso.edit", "action": "App\Http\Controllers\CursoController@edit" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "curso\/{curso}", "name": "curso.update", "action": "App\Http\Controllers\CursoController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "contenido\/search", "name": "contenido.search", "action": "App\Http\Controllers\ContenidoController@search" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "contenido", "name": "contenido.index", "action": "App\Http\Controllers\ContenidoController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "contenido\/create", "name": "contenido.create", "action": "App\Http\Controllers\ContenidoController@create" }, { "host": null, "methods": ["POST"], "uri": "contenido", "name": "contenido.store", "action": "App\Http\Controllers\ContenidoController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "contenido\/{contenido}", "name": "contenido.show", "action": "App\Http\Controllers\ContenidoController@show" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "contenido\/{contenido}\/edit", "name": "contenido.edit", "action": "App\Http\Controllers\ContenidoController@edit" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "contenido\/{contenido}", "name": "contenido.update", "action": "App\Http\Controllers\ContenidoController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "contenidocanal", "name": "contenidocanal.index", "action": "App\Http\Controllers\ContenidoCanalController@index" }, { "host": null, "methods": ["POST"], "uri": "contenidocanal", "name": "contenidocanal.store", "action": "App\Http\Controllers\ContenidoCanalController@store" }, { "host": null, "methods": ["DELETE"], "uri": "contenidocanal\/{contenidocanal}", "name": "contenidocanal.destroy", "action": "App\Http\Controllers\ContenidoCanalController@destroy" }, { "host": null, "methods": ["POST"], "uri": "file\/temp", "name": "file.temp", "action": "App\Http\Controllers\FileController@temp" }, { "host": null, "methods": ["POST"], "uri": "file\/crop", "name": "file.crop", "action": "App\Http\Controllers\FileController@crop" }, { "host": null, "methods": ["POST"], "uri": "file\/upload", "name": "file.upload", "action": "App\Http\Controllers\FileController@upload" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "adjunto\/documentador", "name": "adjunto.documentador.index", "action": "App\Http\Controllers\AdjuntoDocumentadorController@index" }, { "host": null, "methods": ["POST"], "uri": "adjunto\/documentador", "name": "adjunto.documentador.store", "action": "App\Http\Controllers\AdjuntoDocumentadorController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "marketplace\/transacciones\/acuerdo\/exportar\/{acuerdo}", "name": "marketplace.transacciones.acuerdo.exportar", "action": "App\Http\Controllers\AcuerdoCompraController@exportar" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "marketplace\/transacciones\/acuerdo\/actividad", "name": "marketplace.transacciones.acuerdo.actividad.index", "action": "App\Http\Controllers\ActividadAcuerdoController@index" }, { "host": null, "methods": ["POST"], "uri": "marketplace\/transacciones\/acuerdo\/actividad", "name": "marketplace.transacciones.acuerdo.actividad.store", "action": "App\Http\Controllers\ActividadAcuerdoController@store" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "marketplace\/transacciones\/acuerdo\/actividad\/{actividad}", "name": "marketplace.transacciones.acuerdo.actividad.update", "action": "App\Http\Controllers\ActividadAcuerdoController@update" }, { "host": null, "methods": ["DELETE"], "uri": "marketplace\/transacciones\/acuerdo\/actividad\/{actividad}", "name": "marketplace.transacciones.acuerdo.actividad.destroy", "action": "App\Http\Controllers\ActividadAcuerdoController@destroy" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "marketplace\/transacciones\/acuerdo\/entregable", "name": "marketplace.transacciones.acuerdo.entregable.index", "action": "App\Http\Controllers\EntregableAcuerdoController@index" }, { "host": null, "methods": ["POST"], "uri": "marketplace\/transacciones\/acuerdo\/entregable", "name": "marketplace.transacciones.acuerdo.entregable.store", "action": "App\Http\Controllers\EntregableAcuerdoController@store" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "marketplace\/transacciones\/acuerdo\/entregable\/{entregable}", "name": "marketplace.transacciones.acuerdo.entregable.update", "action": "App\Http\Controllers\EntregableAcuerdoController@update" }, { "host": null, "methods": ["DELETE"], "uri": "marketplace\/transacciones\/acuerdo\/entregable\/{entregable}", "name": "marketplace.transacciones.acuerdo.entregable.destroy", "action": "App\Http\Controllers\EntregableAcuerdoController@destroy" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "marketplace\/transacciones\/acuerdo\/usuario", "name": "marketplace.transacciones.acuerdo.usuario.index", "action": "AppHttpControllersUsuarioAcuerdoController@index" }, { "host": null, "methods": ["POST"], "uri": "marketplace\/transacciones\/acuerdo\/usuario", "name": "marketplace.transacciones.acuerdo.usuario.store", "action": "AppHttpControllersUsuarioAcuerdoController@store" }, { "host": null, "methods": ["DELETE"], "uri": "marketplace\/transacciones\/acuerdo\/usuario\/{usuario}", "name": "marketplace.transacciones.acuerdo.usuario.destroy", "action": "AppHttpControllersUsuarioAcuerdoController@destroy" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "marketplace\/transacciones\/acuerdo\/empresario", "name": "marketplace.transacciones.acuerdo.empresario.index", "action": "AppHttpControllersUsuarioEmpresarioController@index" }, { "host": null, "methods": ["POST"], "uri": "marketplace\/transacciones\/acuerdo\/empresario", "name": "marketplace.transacciones.acuerdo.empresario.store", "action": "AppHttpControllersUsuarioEmpresarioController@store" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "marketplace\/transacciones\/acuerdo\/empresario\/{empresario}", "name": "marketplace.transacciones.acuerdo.empresario.update", "action": "AppHttpControllersUsuarioEmpresarioController@update" }, { "host": null, "methods": ["DELETE"], "uri": "marketplace\/transacciones\/acuerdo\/empresario\/{empresario}", "name": "marketplace.transacciones.acuerdo.empresario.destroy", "action": "AppHttpControllersUsuarioEmpresarioController@destroy" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "marketplace\/transacciones\/discusion", "name": "marketplace.transacciones.discusion.index", "action": "App\Http\Controllers\DiscusionAcuerdoController@index" }, { "host": null, "methods": ["POST"], "uri": "marketplace\/transacciones\/discusion", "name": "marketplace.transacciones.discusion.store", "action": "App\Http\Controllers\DiscusionAcuerdoController@store" }, { "host": null, "methods": ["DELETE"], "uri": "marketplace\/transacciones\/discusion\/{discusion}", "name": "marketplace.transacciones.discusion.destroy", "action": "App\Http\Controllers\DiscusionAcuerdoController@destroy" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "marketplace\/transacciones\/acuerdo", "name": "marketplace.transacciones.acuerdo.index", "action": "App\Http\Controllers\AcuerdoCompraController@index" }, { "host": null, "methods": ["POST"], "uri": "marketplace\/transacciones\/acuerdo", "name": "marketplace.transacciones.acuerdo.store", "action": "App\Http\Controllers\AcuerdoCompraController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "marketplace\/transacciones\/acuerdo\/{acuerdo}", "name": "marketplace.transacciones.acuerdo.show", "action": "App\Http\Controllers\AcuerdoCompraController@show" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "marketplace\/transacciones\/acuerdo\/{acuerdo}", "name": "marketplace.transacciones.acuerdo.update", "action": "App\Http\Controllers\AcuerdoCompraController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "marketplace\/transacciones\/evaluacion", "name": "marketplace.transacciones.evaluacion.index", "action": "App\Http\Controllers\EvaluacionCompraController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "marketplace\/transacciones\/evaluacion\/{evaluacion}", "name": "marketplace.transacciones.evaluacion.show", "action": "App\Http\Controllers\EvaluacionCompraController@show" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "marketplace\/transacciones\/evaluacion\/{evaluacion}", "name": "marketplace.transacciones.evaluacion.update", "action": "App\Http\Controllers\EvaluacionCompraController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "marketplace\/transacciones\/exportar", "name": "marketplace.transacciones.exportar", "action": "App\Http\Controllers\CompraController@exportar" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "marketplace\/transacciones", "name": "marketplace.transacciones.index", "action": "App\Http\Controllers\CompraController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "marketplace\/compra", "name": "marketplace.compra.index", "action": "App\Http\Controllers\CompraController@index" }, { "host": null, "methods": ["POST"], "uri": "marketplace\/compra", "name": "marketplace.compra.store", "action": "App\Http\Controllers\CompraController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "marketplace\/compra\/{compra}", "name": "marketplace.compra.show", "action": "App\Http\Controllers\CompraController@show" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "marketplace\/compra\/{compra}", "name": "marketplace.compra.update", "action": "App\Http\Controllers\CompraController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "marketplace\/exportar", "name": "marketplace.exportar", "action": "App\Http\Controllers\ProductoController@exportar" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "marketplace\/vouchers", "name": "marketplace.vouchers.index", "action": "App\Http\Controllers\DetalleVoucherController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "marketplace\/vouchers\/{voucher}", "name": "marketplace.vouchers.show", "action": "App\Http\Controllers\DetalleVoucherController@show" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "marketplace\/asignaciones", "name": "marketplace.asignaciones.index", "action": "App\Http\Controllers\AsignacionMarketplaceController@index" }, { "host": null, "methods": ["POST"], "uri": "marketplace\/asignaciones", "name": "marketplace.asignaciones.store", "action": "App\Http\Controllers\AsignacionMarketplaceController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "marketplace\/asignaciones\/{asignacione}", "name": "marketplace.asignaciones.show", "action": "App\Http\Controllers\AsignacionMarketplaceController@show" }, { "host": null, "methods": ["DELETE"], "uri": "marketplace\/asignaciones\/{asignacione}", "name": "marketplace.asignaciones.destroy", "action": "App\Http\Controllers\AsignacionMarketplaceController@destroy" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "marketplace\/promociones", "name": "marketplace.promociones.index", "action": "App\Http\Controllers\PromocionController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "marketplace\/promociones\/{promocione}", "name": "marketplace.promociones.show", "action": "App\Http\Controllers\PromocionController@show" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "marketplace\/promociones\/{promocione}", "name": "marketplace.promociones.update", "action": "App\Http\Controllers\PromocionController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "marketplace", "name": "marketplace.index", "action": "App\Http\Controllers\ProductoController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "marketplace\/{marketplace}", "name": "marketplace.show", "action": "App\Http\Controllers\ProductoController@show" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "marketplace\/{marketplace}", "name": "marketplace.update", "action": "App\Http\Controllers\ProductoController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "asignacion", "name": "asignacion.index", "action": "App\Http\Controllers\AsignacionController@index" }, { "host": null, "methods": ["POST"], "uri": "asignacion", "name": "asignacion.store", "action": "App\Http\Controllers\AsignacionController@store" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "asignacion\/{asignacion}", "name": "asignacion.update", "action": "App\Http\Controllers\AsignacionController@update" }, { "host": null, "methods": ["DELETE"], "uri": "asignacion\/{asignacion}", "name": "asignacion.destroy", "action": "App\Http\Controllers\AsignacionController@destroy" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "discusion\/comentario", "name": "discusion.comentario.index", "action": "App\Http\Controllers\ComentarioDiscusionController@index" }, { "host": null, "methods": ["POST"], "uri": "discusion\/comentario", "name": "discusion.comentario.store", "action": "App\Http\Controllers\ComentarioDiscusionController@store" }, { "host": null, "methods": ["DELETE"], "uri": "discusion\/comentario\/{comentario}", "name": "discusion.comentario.destroy", "action": "App\Http\Controllers\ComentarioDiscusionController@destroy" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "voucher", "name": "voucher.index", "action": "App\Http\Controllers\VoucherController@index" }, { "host": null, "methods": ["POST"], "uri": "voucher", "name": "voucher.store", "action": "App\Http\Controllers\VoucherController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "reportes\/monitoreo12", "name": "reportes.monitoreo12.index", "action": "App\Http\Controllers\Reportes\Monitoreo12Controller@index" }, { "host": null, "methods": ["POST"], "uri": "reportes\/monitoreo12", "name": "reportes.monitoreo12.store", "action": "App\Http\Controllers\Reportes\Monitoreo12Controller@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "reportes\/reto3", "name": "reportes.reto3.index", "action": "App\Http\Controllers\Reportes\Reto3Controller@index" }, { "host": null, "methods": ["POST"], "uri": "reportes\/reto3", "name": "reportes.reto3.store", "action": "App\Http\Controllers\Reportes\Reto3Controller@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "reportes\/monitoreo", "name": "reportes.monitoreo.index", "action": "App\Http\Controllers\Reportes\MonitoreoController@index" }, { "host": null, "methods": ["POST"], "uri": "reportes\/monitoreo", "name": "reportes.monitoreo.store", "action": "App\Http\Controllers\Reportes\MonitoreoController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "reportes\/seguimiento", "name": "reportes.seguimiento.index", "action": "App\Http\Controllers\Reportes\SeguimientoConvocatoriaController@index" }, { "host": null, "methods": ["POST"], "uri": "reportes\/seguimiento", "name": "reportes.seguimiento.store", "action": "App\Http\Controllers\Reportes\SeguimientoConvocatoriaController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "reportes\/votos", "name": "reportes.votos.index", "action": "App\Http\Controllers\Reportes\VotoController@index" }, { "host": null, "methods": ["POST"], "uri": "reportes\/votos", "name": "reportes.votos.store", "action": "App\Http\Controllers\Reportes\VotoController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "reportes\/usuarios", "name": "reportes.usuarios.index", "action": "App\Http\Controllers\Reportes\ReporteUsuarioController@index" }, { "host": null, "methods": ["POST"], "uri": "reportes\/usuarios", "name": "reportes.usuarios.store", "action": "App\Http\Controllers\Reportes\ReporteUsuarioController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "reportes\/gestion", "name": "reportes.gestion.index", "action": "App\Http\Controllers\Reportes\GestionController@index" }, { "host": null, "methods": ["DELETE"], "uri": "reportes\/gestion\/{gestion}", "name": "reportes.gestion.destroy", "action": "App\Http\Controllers\Reportes\GestionController@destroy" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "ciudades", "name": "ciudades.index", "action": "App\Http\Controllers\CiudadController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "privacidad", "name": "privacidad.index", "action": "App\Http\Controllers\PrivacidadContenidoController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "formulario\/respuestas\/exportar\/{usersurvey}", "name": "formulario.respuestas.exportar", "action": "App\Http\Controllers\RespuestaController@exportar" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "formulario\/pregunta\/opcion", "name": "formulario.pregunta.opcion.index", "action": "App\Http\Controllers\OpcionPreguntaEncuestaController@index" }, { "host": null, "methods": ["POST"], "uri": "formulario\/pregunta\/opcion", "name": "formulario.pregunta.opcion.store", "action": "App\Http\Controllers\OpcionPreguntaEncuestaController@store" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "formulario\/pregunta\/opcion\/{opcion}", "name": "formulario.pregunta.opcion.update", "action": "App\Http\Controllers\OpcionPreguntaEncuestaController@update" }, { "host": null, "methods": ["DELETE"], "uri": "formulario\/pregunta\/opcion\/{opcion}", "name": "formulario.pregunta.opcion.destroy", "action": "App\Http\Controllers\OpcionPreguntaEncuestaController@destroy" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "formulario\/version", "name": "formulario.version.index", "action": "App\Http\Controllers\VersionFormularioController@index" }, { "host": null, "methods": ["POST"], "uri": "formulario\/version", "name": "formulario.version.store", "action": "App\Http\Controllers\VersionFormularioController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "formulario\/pregunta", "name": "formulario.pregunta.index", "action": "App\Http\Controllers\PreguntaFormularioController@index" }, { "host": null, "methods": ["POST"], "uri": "formulario\/pregunta", "name": "formulario.pregunta.store", "action": "App\Http\Controllers\PreguntaFormularioController@store" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "formulario\/pregunta\/{preguntum}", "name": "formulario.pregunta.update", "action": "App\Http\Controllers\PreguntaFormularioController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "formulario\/grupo", "name": "formulario.grupo.index", "action": "App\Http\Controllers\GrupoPreguntaEncuestaController@index" }, { "host": null, "methods": ["POST"], "uri": "formulario\/grupo", "name": "formulario.grupo.store", "action": "App\Http\Controllers\GrupoPreguntaEncuestaController@store" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "formulario\/grupo\/{grupo}", "name": "formulario.grupo.update", "action": "App\Http\Controllers\GrupoPreguntaEncuestaController@update" }, { "host": null, "methods": ["DELETE"], "uri": "formulario\/grupo\/{grupo}", "name": "formulario.grupo.destroy", "action": "App\Http\Controllers\GrupoPreguntaEncuestaController@destroy" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "formulario\/respuesta", "name": "formulario.respuesta.index", "action": "AppHttpControllersUsuarioEncuestaController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "formulario", "name": "formulario.index", "action": "App\Http\Controllers\FormularioController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "formulario\/create", "name": "formulario.create", "action": "App\Http\Controllers\FormularioController@create" }, { "host": null, "methods": ["POST"], "uri": "formulario", "name": "formulario.store", "action": "App\Http\Controllers\FormularioController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "formulario\/{formulario}", "name": "formulario.show", "action": "App\Http\Controllers\FormularioController@show" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "formulario\/{formulario}\/edit", "name": "formulario.edit", "action": "App\Http\Controllers\FormularioController@edit" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "formulario\/{formulario}", "name": "formulario.update", "action": "App\Http\Controllers\FormularioController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "foro\/categoria", "name": "foro.categoria.index", "action": "App\Http\Controllers\CategoriaForoController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "foro\/categoria\/create", "name": "foro.categoria.create", "action": "App\Http\Controllers\CategoriaForoController@create" }, { "host": null, "methods": ["POST"], "uri": "foro\/categoria", "name": "foro.categoria.store", "action": "App\Http\Controllers\CategoriaForoController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "foro\/categoria\/{categorium}", "name": "foro.categoria.show", "action": "App\Http\Controllers\CategoriaForoController@show" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "foro\/categoria\/{categorium}", "name": "foro.categoria.update", "action": "App\Http\Controllers\CategoriaForoController@update" }, { "host": null, "methods": ["DELETE"], "uri": "foro\/categoria\/{categorium}", "name": "foro.categoria.destroy", "action": "App\Http\Controllers\CategoriaForoController@destroy" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "notificacion\/output", "name": "notificacion.output.index", "action": "App\Http\Controllers\NotificacionOutputController@index" }, { "host": null, "methods": ["POST"], "uri": "notificacion\/output", "name": "notificacion.output.store", "action": "App\Http\Controllers\NotificacionOutputController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "evento\/search", "name": "evento.search", "action": "App\Http\Controllers\EventoController@search" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "evento\/organizador", "name": "evento.organizador.index", "action": "App\Http\Controllers\OrganizadorEventoController@index" }, { "host": null, "methods": ["POST"], "uri": "evento\/organizador", "name": "evento.organizador.store", "action": "App\Http\Controllers\OrganizadorEventoController@store" }, { "host": null, "methods": ["DELETE"], "uri": "evento\/organizador\/{organizador}", "name": "evento.organizador.destroy", "action": "App\Http\Controllers\OrganizadorEventoController@destroy" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "evento\/participante", "name": "evento.participante.index", "action": "AppHttpControllersUsuarioEventoController@index" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "evento\/participante\/{participante}", "name": "evento.participante.update", "action": "AppHttpControllersUsuarioEventoController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "evento", "name": "evento.index", "action": "App\Http\Controllers\EventoController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "evento\/create", "name": "evento.create", "action": "App\Http\Controllers\EventoController@create" }, { "host": null, "methods": ["POST"], "uri": "evento", "name": "evento.store", "action": "App\Http\Controllers\EventoController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "evento\/{evento}\/edit", "name": "evento.edit", "action": "App\Http\Controllers\EventoController@edit" }, { "host": null, "methods": ["PUT", "PATCH"], "uri": "evento\/{evento}", "name": "evento.update", "action": "App\Http\Controllers\EventoController@update" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "patrocinador", "name": "patrocinador.index", "action": "App\Http\Controllers\PatrocinadorController@index" }, { "host": null, "methods": ["POST"], "uri": "patrocinador", "name": "patrocinador.store", "action": "App\Http\Controllers\PatrocinadorController@store" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "actividad", "name": "actividad.index", "action": "App\Http\Controllers\LogActividadController@index" }, { "host": null, "methods": ["GET", "HEAD"], "uri": "tag", "name": "tag.index", "action": "App\Http\Controllers\TagController@index" }],
             prefix: '',
 
             route: function route(name, parameters, _route) {

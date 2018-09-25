@@ -228,6 +228,15 @@ elixir(function(mix) {
 		// copy jcrop image
 		mix.copy('resources/assets/libs/jcrop/css/Jcrop.gif', 'public/build/css/Jcrop.gif');
 
+		// // copy fineuploader images
+		// mix.copy(paths.modules + 'fine-uploader/fine-uploader/placeholders/**.{png,gif}', 'public/img/');
+		// mix.copy(paths.modules + 'fine-uploader/fine-uploader/loading.gif', 'public/img/loading.gif');
+		// mix.copy(paths.modules + 'fine-uploader/fine-uploader/processing.gif', 'public/img/processing.gif');
+		// mix.copy(paths.modules + 'fine-uploader/fine-uploader/edit.gif', 'public/build/css/edit.gif');
+
+		// // copy jcrop image
+		// mix.copy(paths.modules + 'jquery-jcrop/css/Jcrop.gif', 'public/build/css/Jcrop.gif');
+
 		// copy multiselect image
 		mix.copy('resources/assets/libs/multiselect/img/switch.png', 'public/build/img/switch.png');
 });

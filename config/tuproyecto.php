@@ -63,6 +63,11 @@ return array(
 	*/
 	'grecatcha_api_key' => '6LdCY0sUAAAAAHPUA9Yz0uvDTa0Vg9mZKgzmN-uj',
 
-	'grecatcha_secret_key' => '6LdCY0sUAAAAAPC3DD4c5lo7izux5mtIXLgRDqHQ'
+	'grecatcha_secret_key' => '6LdCY0sUAAAAAPC3DD4c5lo7izux5mtIXLgRDqHQ',
+
+	/*
+	** AWS
+	*/
+	'url_download_aws' => 'https://s3-us-west-2.amazonaws.com/static.tuproyecto.com'
 
 );
