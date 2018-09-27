@@ -29,14 +29,14 @@ class GestionController extends Controller
 
             if(!is_null($results['Contents'])){
                 foreach ($results['Contents'] as $object) {
-                    $name = explode("/", $object['Key']);
-                    
+                    list($folder, $institution, $user, $name_report) = explode("/", $object['Key']);
+
                     $data['key'] = $object['Key'];
-                    $data['name'] =  $name[3];
+                    $data['name'] =  $name_report;
                     $data['date'] =  date('Y-m-d H:i:s', strtotime($object['LastModified']));
                     $data['size'] =  TuProyecto::formatBytes($object['Size']);
                     $data['download'] = config('tuproyecto.url_download_aws')."/{$object['Key']}";
-    
+
                     $reports[] = $data;
                 }
             }        

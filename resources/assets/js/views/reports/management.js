@@ -111,13 +111,13 @@ app || (app = {});
                     { data: 'size', name: 'size' }
                 ],
                 order: [
-                    [ 0, 'desc' ]
+                    [ 1, 'desc' ]
                 ],
                 columnDefs: [
                     {
                         targets: 0,
                         render: function ( data, type, full, row ) {
-                            return '<a href="' + full.download + '" title="Descargar" style="color:#3FC1A5">'+full.key+'</a>';
+                            return '<a href="' + full.download + '" title="Descargar" style="color:#3FC1A5">'+full.name+'</a>';
                         }
                     },
                     {
