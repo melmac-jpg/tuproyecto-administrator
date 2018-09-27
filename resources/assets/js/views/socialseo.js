@@ -10,17 +10,20 @@ app || (app = {});
 (function ($, window, document, undefined) {
 
     app.SocialSeoView = Backbone.View.extend({
+		template: _.template( ($('#seo-social-tpl').html() || '') ),
         events: {
             'submit #form-social-seo': 'addSocialSeo'
         },        
         parameters: {
+			data: {},
+			social: '',
             fieldimage: null
         },
 
         /**
         * Constructor Method
         */
-        initialize : function(opts) {
+        initialize : function(opts) {			
             // extends parameters
             if( opts.parameters !== undefined && _.isObject(opts.parameters) ){
                 this.parameters = $.extend({}, this.parameters, opts.parameters);
@@ -31,14 +34,24 @@ app || (app = {});
                 'closeTime': 6000,
                 'speedOpen': 500,
                 'speedClose': 500
-            };
+			};
+		},
+		
+		/*
+        * Render View Element
+        */
+	    render: function() {
+			var attributes = this.parameters.data;
+			attributes.social = this.parameters.social;
+
+			this.$el.html( this.template(attributes) );
 
 			this.$wrapperImgToCrop = this.$('#wrap-uploader-tocrop');
-			
-            setTimeout(function(){
+			   
+			setTimeout(function(){
                 this.setImgUploaderCrop();
             }.bind(this), 200);
-        },
+		},
 
         /*
          * Add course seo
@@ -61,9 +74,6 @@ app || (app = {});
 		*/
 		setImgUploaderCrop: function () {            
 			var _this = this;
-
-			this.$('#btn-to-crop-social-seo').off();
-			this.$('#btn-to-crop-social-seo').unbind();
 
 			this.$wrapperImgToCrop.imageUploaderCrop({
                 formCrop: this.$('#form-social-seo'),

@@ -21,25 +21,25 @@ class GestionController extends Controller
         if($request->ajax()){
             $reports = [];
             $s3 = AWS::createClient('s3');
-            $from = $request->length;
-            $to = $request->start; 
 
             $results = $s3->ListObjects([
                 'Bucket' => 'static.tuproyecto.com',
                 'Prefix' => 'reports/'.session('institution')->codigo_institucion.'/'.Auth::user()->codigo_usuario
             ]);
 
-            foreach ($results['Contents'] as $object) {
-                $name = explode("/", $object['Key']);
-                
-                $data['key'] = $object['Key'];
-                $data['name'] =  $name[3];
-                $data['date'] =  date('Y-m-d H:i:s', strtotime($object['LastModified']));
-                $data['size'] =  TuProyecto::formatBytes($object['Size']);
-                $data['download'] = config('tuproyecto.url_download_aws')."/{$object['Key']}";
-
-                $reports[] = $data;
-            }                  
+            if(!is_null($results['Contents'])){
+                foreach ($results['Contents'] as $object) {
+                    $name = explode("/", $object['Key']);
+                    
+                    $data['key'] = $object['Key'];
+                    $data['name'] =  $name[3];
+                    $data['date'] =  date('Y-m-d H:i:s', strtotime($object['LastModified']));
+                    $data['size'] =  TuProyecto::formatBytes($object['Size']);
+                    $data['download'] = config('tuproyecto.url_download_aws')."/{$object['Key']}";
+    
+                    $reports[] = $data;
+                }
+            }        
 
             return Datatables::of($reports)->make(true);
         }

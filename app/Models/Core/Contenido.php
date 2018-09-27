@@ -8,7 +8,7 @@ use Validator, Auth, DB, Lang, App;
 
 use TuProyecto, Datatables;
 
-use App\Models\Seguridad\Usuario, App\Models\Core\Estado;
+use App\Models\Seguridad\Usuario, App\Models\Core\Estado, App\Models\Seguridad\Modulo;
 
 class Contenido extends Model
 {
@@ -28,7 +28,7 @@ class Contenido extends Model
      *
      * @var array
      */
-	protected $fillable = ['codigo_institucion', 'codigo_usuario', 'nombre_contenido', 'resumen_contenido', 'texto_contenido', 'imagen_contenido', 'url_contenido', 'fuente_contenido', 'privacidad_contenido', 'landing_contenido', 'titulo_facebook_contenido', 'descripcion_facebook_contenido', 'imagen_facebook_contenido', 'titulo_twitter_contenido', 'descripcion_twitter_contenido', 'imagen_twitter_contenido'];
+	protected $fillable = ['codigo_institucion', 'codigo_usuario', 'nombre_contenido', 'resumen_contenido', 'texto_contenido', 'imagen_contenido', 'url_contenido', 'fuente_contenido', 'privacidad_contenido', 'landing_contenido'];
 
 	/**
 	* Valid create content.
@@ -122,7 +122,7 @@ class Contenido extends Model
 	public static function getArticle($codigo_contenido)
 	{
 		$query = Contenido::query();
-		$query->select('contenido.codigo_contenido', 'nombre_contenido', 'resumen_contenido', 'texto_contenido', 'url_contenido', 'fuente_contenido', 'contenido.landing_contenido', 'privacidad_contenido', 'contenido_institucion.codigo_tipo_cont_institucion', 'nombre_tipo_contenido', 'imagen_contenido', 'titulo_facebook_contenido', 'descripcion_facebook_contenido', 'imagen_facebook_contenido', 'titulo_twitter_contenido', 'descripcion_twitter_contenido', 'imagen_twitter_contenido');
+		$query->select('contenido.codigo_contenido', 'nombre_contenido', 'resumen_contenido', 'texto_contenido', 'url_contenido', 'fuente_contenido', 'contenido.landing_contenido', 'privacidad_contenido', 'contenido_institucion.codigo_tipo_cont_institucion', 'nombre_tipo_contenido', 'imagen_contenido', 'seo.*');
 
 		$query->join('core.contenido_institucion', function($join){
 			$join->on('contenido.codigo_contenido', '=', 'contenido_institucion.codigo_contenido')
@@ -134,7 +134,12 @@ class Contenido extends Model
                 ->where('tipo_contenido_insti.codigo_institucion', '=', session('institution')->codigo_institucion)
                 ->where('tipo_contenido_insti.codigo_estado', '=', Estado::getState('active'));
         });
-    	$query->join('core.tipo_contenido', 'tipo_contenido_insti.codigo_tipo_contenido', '=', 'tipo_contenido.codigo_tipo_contenido');
+		$query->join('core.tipo_contenido', 'tipo_contenido_insti.codigo_tipo_contenido', '=', 'tipo_contenido.codigo_tipo_contenido');
+		
+		$query->leftJoin('core.seo', function($join){
+			$join->on('contenido.codigo_contenido', '=', 'seo.id_recurso')
+				->where('seo.codigo_modulo', Modulo::getModule('blog'));
+		});
 
 		$query->where('contenido.codigo_contenido', '=', $codigo_contenido);
 		return $query->first();
@@ -175,12 +180,15 @@ class Contenido extends Model
 		$object->codigo_tipo_cont_institucion = $content->codigo_tipo_cont_institucion;
 		$object->nombre_tipo_contenido = $content->nombre_tipo_contenido;
 		$object->imagen_contenido = $content->imagen_contenido;
-		$object->titulo_facebook_contenido = $content->titulo_facebook_contenido;
-		$object->descripcion_facebook_contenido = $content->descripcion_facebook_contenido;
-		$object->imagen_facebook_contenido = $content->imagen_facebook_contenido;
-		$object->titulo_twitter_contenido = $content->titulo_twitter_contenido;
-		$object->descripcion_twitter_contenido = $content->descripcion_twitter_contenido;
-		$object->imagen_twitter_contenido = $content->imagen_twitter_contenido;
+		$object->nombre_facebook = $content->nombre_facebook;
+		$object->nombre_twitter = $content->nombre_twitter;
+		$object->descripcion_facebook = $content->descripcion_facebook;
+		$object->descripcion_twitter = $content->descripcion_twitter;
+		$object->imagen_facebook = $content->imagen_facebook;
+		$object->imagen_twitter = $content->imagen_twitter;
+		$object->url_canonica = $content->url_canonica;
+		$object->enlaces_motores_busqueda = $content->enlaces_motores_busqueda;
+		$object->indexar_motores = $content->indexar_motores;
 		$object->tags = $content->tags()->get()->implode('texto_tag', ',');
 		return $object;
 	}

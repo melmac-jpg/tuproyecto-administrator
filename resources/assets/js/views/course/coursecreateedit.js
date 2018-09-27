@@ -30,8 +30,9 @@ app || (app = {});
             _.bindAll(this, 'beforeRender', 'render', 'afterRender');
 
             // extends parameters
-            if( opts.parameters !== undefined && _.isObject(opts.parameters) )
+            if( opts.parameters !== undefined && _.isObject(opts.parameters) ){
                 this.parameters = $.extend({}, this.parameters, opts.parameters);
+            }
 
             //Init Attribute
             this.configAlert = {
@@ -56,7 +57,7 @@ app || (app = {});
             if(this.model.id){
                 this.fieldsShow(this.$el.find('#codigo_orientacion_curso').val());
             }
-
+            
             // Events Listener
             this.listenTo( this.model, 'request', this.loadSpinner );
             this.listenTo( this.model, 'sync', this.responseServer );
@@ -153,14 +154,20 @@ app || (app = {});
                 this.socialSeoView.undelegateEvents();
             }
 
-            // Tab facebook
             this.socialSeoView = new app.SocialSeoView({
                 el: '#tab_facebook',
                 model: this.model,
                 parameters: {
-                    fieldimage: 'imagen_facebook_curso'
+                    social: 'facebook',
+                    fieldimage: 'imagen_facebook',
+                    data: {
+                        nombre: this.model.get('nombre_facebook'),
+                        imagen: this.model.get('imagen_facebook'),
+                        descripcion: this.model.get('descripcion_facebook')
+                    }
                 }
             });
+            this.socialSeoView.render();
         },
 
         /**
@@ -177,9 +184,16 @@ app || (app = {});
                 el: '#tab_twitter',
                 model: this.model,
                 parameters: {
-                    fieldimage: 'imagen_twitter_curso'
+                    social: 'twitter',
+                    fieldimage: 'imagen_twitter',
+                    data: {
+                        nombre: this.model.get('nombre_twitter'),
+                        imagen: this.model.get('imagen_twitter'),
+                        descripcion: this.model.get('descripcion_twitter')
+                    }
                 }
             });
+            this.socialSeoView.render();
         },
 
         // Event change field

@@ -6,7 +6,7 @@ use App\Models\BaseModel;
 
 use DB, Validator;
 
-use App\Models\Core\ClaseTipoEvento;
+use App\Models\Core\ClaseTipoEvento, App\Models\Seguridad\Modulo;
 
 class Evento extends BaseModel
 {
@@ -26,7 +26,7 @@ class Evento extends BaseModel
      *
      * @var array
      */
-	protected $fillable = ['nombre_evento', 'descripcion_evento', 'fecha_evento', 'hora_inicio_evento', 'hora_fin_evento', 'codigo_calendario', 'fecha_fin_evento', 'codigo_ciudad', 'codigo_calendario_usuario', 'codigo_privacidad_contenido', 'url_evento_organizador', 'lugar_evento', 'resumen_evento', 'titulo_facebook_evento', 'descripcion_facebook_evento', 'imagen_facebook_evento', 'titulo_twitter_evento', 'descripcion_twitter_evento', 'imagen_twitter_evento'];
+	protected $fillable = ['nombre_evento', 'descripcion_evento', 'fecha_evento', 'hora_inicio_evento', 'hora_fin_evento', 'codigo_calendario', 'fecha_fin_evento', 'codigo_ciudad', 'codigo_calendario_usuario', 'codigo_privacidad_contenido', 'url_evento_organizador', 'lugar_evento', 'resumen_evento'];
 
 	protected $nullable = ['hora_inicio_evento', 'hora_fin_evento', 'fecha_fin_evento', 'codigo_ciudad'];
 
@@ -82,7 +82,7 @@ class Evento extends BaseModel
 	public static function getEvent($event_code)
 	{
 		$query = Evento::query();
-		$query->select('evento.codigo_evento', 'nombre_evento', 'descripcion_evento', 'fecha_evento', 'privacidad_evento', 'lugar_evento', 'asistencia_evento', 'hora_inicio_evento', 'hora_fin_evento', 'fecha_fin_evento', 'evento.codigo_calendario', 'url_evento', 'codigo_privacidad_contenido', 'resumen_evento', 'evento.imagen_evento', 'titulo_facebook_evento', 'descripcion_facebook_evento', 'imagen_facebook_evento', 'evento.codigo_ciudad', 'titulo_twitter_evento', 'descripcion_twitter_evento', 'imagen_twitter_evento', 'evento_institucion.codigo_estado', 'tipo_evento_calendario.codigo_tipo_evento_calendario', 'url_evento_organizador', 'codigo_tipo_evento');
+		$query->select('evento.codigo_evento', 'nombre_evento', 'descripcion_evento', 'fecha_evento', 'privacidad_evento', 'lugar_evento', 'asistencia_evento', 'hora_inicio_evento', 'hora_fin_evento', 'fecha_fin_evento', 'evento.codigo_calendario', 'url_evento', 'codigo_privacidad_contenido', 'resumen_evento', 'evento.imagen_evento', 'evento.codigo_ciudad', 'evento_institucion.codigo_estado', 'url_evento_organizador', 'codigo_tipo_evento', 'tipo_evento_calendario.codigo_tipo_evento_calendario', 'seo.*');
 		$query->join('core.evento_institucion', function ($join){
 			$join->on('evento.codigo_evento', '=', 'evento_institucion.codigo_evento')
 				->where('evento_institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
@@ -91,6 +91,11 @@ class Evento extends BaseModel
 		$query->join('core.tipo_evento_calendario', function($join){
 			$join->on('evento_institucion.codigo_tipo_evento_calendario', '=', 'tipo_evento_calendario.codigo_tipo_evento_calendario')
 				->where('tipo_evento_calendario.codigo_clase_tipo_evento', '=', ClaseTipoEvento::getClass('platform'));
+		});
+
+		$query->leftJoin('core.seo', function($join){
+			$join->on('evento.codigo_evento', '=', 'seo.id_recurso')
+				->where('seo.codigo_modulo', Modulo::getModule('calendar'));
 		});
 
 		$query->where('evento.codigo_evento', '=', $event_code);
@@ -141,12 +146,15 @@ class Evento extends BaseModel
 		$object->codigo_tipo_evento_calendario = $event->codigo_tipo_evento_calendario;
 
 		// SEO
-		$object->titulo_facebook_evento = $event->titulo_facebook_evento;
-		$object->descripcion_facebook_evento = $event->descripcion_facebook_evento;
-		$object->imagen_facebook_evento = $event->imagen_facebook_evento;
-		$object->titulo_twitter_evento = $event->titulo_twitter_evento;
-		$object->descripcion_twitter_evento = $event->descripcion_twitter_evento;
-		$object->imagen_twitter_evento = $event->imagen_twitter_evento;
+		$object->nombre_facebook = $event->nombre_facebook;
+		$object->nombre_twitter = $event->nombre_twitter;
+		$object->descripcion_facebook = $event->descripcion_facebook;
+		$object->descripcion_twitter = $event->descripcion_twitter;
+		$object->imagen_facebook = $event->imagen_facebook;
+		$object->imagen_twitter = $event->imagen_twitter;
+		$object->url_canonica = $event->url_canonica;
+		$object->enlaces_motores_busqueda = $event->enlaces_motores_busqueda;
+		$object->indexar_motores = $event->indexar_motores;
 		$object->tags = $event->tags()->get()->implode('texto_tag', ',');
 		return $object;
 	}

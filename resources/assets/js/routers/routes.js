@@ -425,6 +425,7 @@ app || (app = {});
         getArticleCreate : function(article) {
             this.articleModel = new app.ArticleModel();
             this.articleModel.set( {'codigo_contenido': article}, {'silent':true} );
+            this.articleModel.fetch();
 
             if( this.articleCreateEditView instanceof Backbone.View ) {
                 this.articleCreateEditView.stopListening;
@@ -437,6 +438,7 @@ app || (app = {});
                     codigo_contenido: article
                 }
             });
+
             this.articleCreateEditView.render();
 
             ReactDOM.render(React.createElement(ProjectEditor, {
@@ -489,6 +491,7 @@ app || (app = {});
         getCourseEdit : function(course) {
             this.courseModel = new app.CourseModel();
             this.courseModel.set( {'codigo_curso': course}, {'silent':true} );
+            this.courseModel.fetch();
 
             // Collection themes
             this.courseThemesList.fetch( {data: {course: course}} );
@@ -1034,6 +1037,7 @@ app || (app = {});
         getEventEdit : function(event) {
             this.eventModel = new app.EventModel();
             this.eventModel.set( {'codigo_evento': event}, {'silent':true} );
+            this.eventModel.fetch();
 
             this.eventOrganizersList = new app.EventOrganizersList();
 

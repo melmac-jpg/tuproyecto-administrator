@@ -55602,6 +55602,7 @@ var FormatOptions = [
 		previewImg: null,
 		uploaderImg: null,
 		templateImgUploader: '',
+		preventDuplicity: false,  
 		configImg: {
 			maxWidthImg : 0, // 646 * 2
 			maxHeightImg : 0, // 374 * 2
@@ -55741,7 +55742,7 @@ var FormatOptions = [
 
 			// if was defined a button to execute action to crop
 			if(this.settings.btnToCrop) {
-				this.settings.btnToCrop.off('click', methods.submitCropImage.bind(this));
+				this.settings.btnToCrop.unbind().off('click', methods.submitCropImage.bind(this));
 				this.settings.btnToCrop.on('click', methods.submitCropImage.bind(this));
 			} else {
 				this.settings.formCrop.off('submit', methods.submitCropImage.bind(this));
@@ -56212,10 +56213,12 @@ var FormatOptions = [
 				this.jcrop_img.destroy();
 			}
 
-			// Init image uploader and actions
-			methods.reassignActions.call(this);
-			methods.renderUploaderImg.call(this, this.settings.uploaderImg);
-			methods.renderImageCrop.call(this, this.settings.imgCrop);
+			if( !this.settings.preventDuplicity ) {
+				// Init image uploader and actions
+				methods.reassignActions.call(this);
+				methods.renderUploaderImg.call(this, this.settings.uploaderImg);
+				methods.renderImageCrop.call(this, this.settings.imgCrop);
+			}
 		},
 
 		/**
