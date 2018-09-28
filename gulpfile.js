@@ -195,7 +195,7 @@ elixir(function(mix) {
 			elixir.config.js.browserify.transformers.push({ name: 'uglifyify' });
 			elixir.config.js.browserify.plugins.push({ name: 'bundle-collapser/plugin' });
 		}
-		// mix.browserify('/js/realtime/main.js', elixir.config.publicPath +'/js/realtime.js', elixir.config.assetsPath);
+		mix.browserify('/realtime/main.js', elixir.config.publicPath +'/js/realtime.js', elixir.config.assetsPath);
 		mix.browserify('/js/components/main.js', elixir.config.publicPath +'/js/component.js', elixir.config.assetsPath);
 
 		// Cache busting
@@ -205,8 +205,8 @@ elixir(function(mix) {
 			'css/app.css', 
 			'js/app.js', 
 			'js/vendor.js', 
-			'js/component.js'
-			// 'js/realtime.js',
+			'js/component.js',
+			'js/realtime.js'
 		]);
 
 		// Copy files

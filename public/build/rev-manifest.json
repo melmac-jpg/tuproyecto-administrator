@@ -1,7 +1,8 @@
 {
   "css/all.css": "css/all-1e1a338b98.css",
   "css/app.css": "css/app-d0830f2ac4.css",
-  "js/app.js": "js/app-3f7b1f2f0f.js",
-  "js/component.js": "js/component-c8a1e51a19.js",
-  "js/vendor.js": "js/vendor-8ebd851da9.js"
+  "js/app.js": "js/app-d1b52946a6.js",
+  "js/component.js": "js/component-2b3901cbaa.js",
+  "js/realtime.js": "js/realtime-a0fa0954ae.js",
+  "js/vendor.js": "js/vendor-28b7986abe.js"
 }

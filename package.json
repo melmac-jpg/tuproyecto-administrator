@@ -69,6 +69,7 @@
     "react": "^15.6.2",
     "react-dom": "^15.6.2",
     "react-summernote": "^2.0.0",
+    "socket.io-client": "^2.1.1",
     "summernote-cleaner": "git+https://github.com/DiemenDesign/summernote-cleaner.git"
   }
 }

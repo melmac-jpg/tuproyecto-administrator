@@ -53,6 +53,6 @@
 		{{-- App --}}
 		<script src="{{ elixir('js/app.js') }}"></script>
 		{{-- Realtime --}}
-		{{-- <script src="{{ elixir('js/realtime.js') }}"></script> --}}
+		<script src="{{ elixir('js/realtime.js') }}"></script>
 	</body>
 </html>
