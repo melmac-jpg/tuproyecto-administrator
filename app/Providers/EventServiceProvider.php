@@ -12,12 +12,17 @@ class EventServiceProvider extends ServiceProvider
      *
      * @var array
      */
-    protected $listen = [
-        'App\Events\SomeEvent' => [
-            'App\Listeners\EventListener',
-        ],
-    ];
+    protected $listen = [ ];
 
+    /**
+	 * The subscriber classes to register.
+	 *
+	 * @var array
+	 */
+	protected $subscribe = [ 
+        'App\Listeners\UserEventListener',
+    ];
+    
     /**
      * Register any events for your application.
      *

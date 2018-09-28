@@ -48203,7 +48203,6 @@ var _typeof = typeof Symbol === "function" && typeof Symbol.iterator === "symbol
         */
         , getCookie: function getCookie(name) {
             var cookieValue = null;
-
             if (document.cookie && document.cookie != '') {
                 var cookies = document.cookie.split(';');
                 for (var i = 0; i < cookies.length; i++) {

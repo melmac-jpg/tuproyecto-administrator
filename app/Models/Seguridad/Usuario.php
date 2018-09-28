@@ -94,6 +94,21 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 			->first();
 	}
 
+	public function getName()
+   	{
+   		$name = $this->attributes['nombre_usuario'];
+   		if($this->attributes['tipo_usuario'] == self::typeUser('person')) {
+   			$person = $this->persona;
+   			if($person->primer_apellido_persona){
+				return sprintf('%s %s', $name, $person->primer_apellido_persona);
+   			}
+   			if($person->segundo_apellido_persona){
+				return sprintf('%s %s', $name, $person->segundo_apellido_persona);
+   			}
+   		}
+   		return $name;
+	}
+	   
 	public static function getUserMail(array $filters = [])
 	{
 		$query = Usuario::query();
