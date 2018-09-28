@@ -35,6 +35,6 @@ return [
 	],
 
 	'reports' => [
-		'success' => 'Hemos recibido tu solicitud, una vez este listo te informaremos a la dirección de correo :email'
+		'success' => 'Hemos recibido tu solicitud, una vez esté listo te informaremos a la dirección de correo :email'
 	]
 ];

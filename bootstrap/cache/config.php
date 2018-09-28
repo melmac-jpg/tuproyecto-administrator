@@ -18,7 +18,7 @@
     'timezone' => 'America/Bogota',
     'locale' => 'es',
     'fallback_locale' => 'es',
-    'key' => 'HW7SEN4qYOTS0V9lH9mNFUTmJ4UKgQaB',
+    'key' => 'tKki4v0PdDQolF0YFcotNPmtjPr3EZm8',
     'cipher' => 'AES-256-CBC',
     'log' => 'single',
     'log_level' => 'debug',
@@ -157,7 +157,7 @@
   ),
   'broadcasting' => 
   array (
-    'default' => 'pusher',
+    'default' => 'redis',
     'connections' => 
     array (
       'pusher' => 
@@ -717,17 +717,17 @@
   ),
   'mail' => 
   array (
-    'driver' => 'smtp',
-    'host' => 'smtp.mailgun.org',
-    'port' => 587,
+    'driver' => 'log',
+    'host' => 'smtp.gmail.com',
+    'port' => '587',
     'from' => 
     array (
       'address' => 'info@tuproyecto.com',
       'name' => 'TuProyecto',
     ),
     'encryption' => 'tls',
-    'username' => NULL,
-    'password' => NULL,
+    'username' => 'info@tuproyecto.com',
+    'password' => 'Tupr0y3ct0!.co13',
     'sendmail' => '/usr/sbin/sendmail -bs',
     'pretend' => false,
   ),
