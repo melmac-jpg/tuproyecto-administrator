@@ -169,7 +169,7 @@
 										{!! Form::open(array('route' => null, 'id' => 'form-article-seo-general', 'class' =>'form-horizontal', 'data-parsley-validate'=>'')) !!}
 											<div class="row">
 												<div class="col-md-4 col-md-offset-4 col-sm-12 col-xs-12">
-													<label>Slug <small class="red">(se recomienda una vez compartido el link no hacer cambios sobre este atributo.)</small></label>
+													<label>Slug</label>
 													<input type="text" name="url_contenido" id="url_contenido" class="form-control" value="{{ (isset($content)) ? $content->url_contenido : '' }}" required>
 												</div>
 												<div class="col-md-1 col-sm-12 col-xs-12 tp_align-btn">
@@ -178,8 +178,30 @@
 											</div>
 											<div class="row">
 												<div class="col-md-4 col-md-offset-4 col-sm-12 col-xs-12">
+													<label>Url canonical</label>
+													<input type="text" name="url_canonica" id="url_canonica" class="form-control" value="{{ (isset($content)) ? $content->url_canonica : '' }}">
+												</div>
+											</div>
+											<div class="row">
+												<div class="col-md-4 col-md-offset-4 col-sm-12 col-xs-12">
 													<label>Input Tags</label>
 													<input name="tags_contenido" id="tags_contenido" value="{{ (isset($content)) ? $content->tags : '' }}" class="form-control ui-autocomplete-input"/>
+												</div>
+											</div>
+											<div class="row">
+												<div class="col-md-4 col-md-offset-4 col-sm-12 col-xs-12">
+													<div class="checkbox-inline">
+														<label class="checkbox-inline">
+															<input type="checkbox" name="enlaces_motores_busqueda" {{ isset($content) ? $content->enlaces_motores_busqueda ? 'checked' : '' : '' }} class="flat"> <strong>Enlaces motores de busqueda</strong>
+														</label>
+													</div>
+												</div>
+												<div class="col-md-4 col-md-offset-4 col-sm-12 col-xs-12">
+													<div class="checkbox-inline">
+														<label class="checkbox-inline">
+															<input type="checkbox" name="indexar_motores" class="flat" {{ isset($content) ? $content->indexar_motores ? 'checked' : '' : '' }}> <strong>Indexar motores</strong>
+														</label>
+													</div>
 												</div>
 											</div>
 											<br>
@@ -191,122 +213,14 @@
 										{!! Form::close() !!}
 									</div>
 								</div>
-								<div role="facebook" class="tab-pane fade" id="tab_facebook" aria-labelledby="facebook-tab">
-									<div class="x_panel">
-										{!! Form::open(array('route' => null, 'id' => 'form-article-seo-facebook', 'class' =>'form-horizontal', 'data-parsley-validate'=>'')) !!}
-											<div class="row">
-												<div class="col-md-6 col-md-offset-3 col-sm-12 col-xs-12">
-													<label>Título </label>
-													<input type="text" name="titulo_facebook_contenido" id="titulo_facebook_contenido" class="form-control" value="{{ (isset($content)) ? $content->titulo_facebook_contenido : '' }}" >
-												</div>
-											</div>
-											<div class="row">
-												<div class="col-md-6 col-md-offset-3 col-sm-12 col-xs-12">
-													<label>Descripción </label>
-													<textarea name="descripcion_facebook_contenido" id="descripcion_facebook_contenido" class="form-control" data-parsley-maxlength="200" value="{{ (isset($content)) ? $content->descripcion_facebook_contenido : '' }}">{{ (isset($content)) ? $content->descripcion_facebook_contenido : '' }}</textarea>
-												</div>
-											</div>
-											<div class="row">
-												<div class="col-md-12">
-													<label>Imágen</label>
-													<div class="x_panel">
-														{{-- Content crop and uploader image --}}
-														<div id="wrap-facebook-uploader-tocrop" class="content-area-crop-image">
-															<div class="row __fx-main-content">
-																<div class="col-xs-12 col-md-6 __fx-column">
-																	<h5 class="green">Ajustar la imagen:</h5>
-																	<div class="clearfix">
-																		<p class="pull-left">Arrastra el cuadrado para cambiar la posición y el tamaño.</p>
-																		<div id="uploader-facebook-image" class="uploader-facebook-img iuc__image-uploader">
-																			<!-- Render image uploader -->
-																		</div>
-																	</div>
-																	<div id="image-crop-facebook" class="iuc__content-image-to-crop image-area-drop" iuc__drop-area-text="Arrastra una imagen aquí" style="width:100%">
-																		<img id="img-facebook-tocrop" src="{{ isset($content) ? $content->imagen_facebook_contenido : '' }}" class="iuc__image-to-crop" />
-																	</div>
-																</div>
-
-																<div class="col-xs-12 col-md-6 __fx-column">
-																	<h5 class="green">Vista previa:</h5>
-																	<p class="">Tamaño real de la imagen (780px X 520px)</p>
-																	<div id="preview-facebook-img" class="iuc__content-image-preview" style="width:100%">
-																		<img id="facebook-preview-tocrop" src="" class="" />
-																	</div>
-																</div>
-															</div>
-
-															<input type="hidden" name="imagen_facebook_contenido" id="imagen_facebook_contenido" value="{{ isset($content) ? $content->imagen_facebook_contenido : '' }}" >
-															<button id="btn-to-crop-facebook" class="btn btn-primary pull-right"><i class="fa fa-scissors fa-lg fa-fw"></i> Recortar imagen</button>
-														</div>
-													</div>
-												</div>
-											</div>
-											<div class="row">
-												<div class="col-md-2 col-md-offset-5 col-sm-4 col-sm-offset-4 col-xs-12">
-													<button type="submit" class="btn btn-success btn-block">{{ (isset($content)) ? 'Editar' : 'Guardar' }}</button>
-												</div>
-											</div>
-										{!! Form::close() !!}
+								@if(isset($content))
+									<div role="facebook" class="tab-pane fade" id="tab_facebook" aria-labelledby="facebook-tab">
+										{{-- Render template id="seo-social-tpl" facebook --}}
 									</div>
-								</div>
-								<div role="twitter" class="tab-pane fade" id="tab_twitter" aria-labelledby="twitter-tab">
-									<div class="x_panel">
-										{!! Form::open(array('route' => null, 'id' => 'form-article-seo-twitter', 'class' =>'form-horizontal', 'data-parsley-validate'=>'')) !!}
-											<div class="row">
-												<div class="col-md-6 col-md-offset-3 col-sm-12 col-xs-12">
-													<label>Título </label>
-													<input type="text" name="titulo_twitter_contenido" id="titulo_twitter_contenido" class="form-control" value="{{ (isset($content)) ? $content->titulo_twitter_contenido : '' }}" >
-												</div>
-											</div>
-											<div class="row">
-												<div class="col-md-6 col-md-offset-3 col-sm-12 col-xs-12">
-													<label>Descripción </label>
-													<textarea name="descripcion_twitter_contenido" id="descripcion_twitter_contenido" class="form-control" data-parsley-maxlength="200" value="{{ (isset($content)) ? $content->descripcion_twitter_contenido : '' }}">{{ (isset($content)) ? $content->descripcion_twitter_contenido : '' }}</textarea>
-												</div>
-											</div>
-											<div class="row">
-												<div class="col-md-12">
-													<label>Imágen</label>
-													<div class="x_panel">
-														{{-- Content crop and uploader image --}}
-														<div id="wrap-twitter-uploader-tocrop" class="content-area-crop-image">
-															<div class="row __fx-main-content">
-																<div class="col-xs-12 col-md-6 __fx-column">
-																	<h5 class="green">Ajustar la imagen:</h5>
-																	<div class="clearfix">
-																		<p class="pull-left">Arrastra el cuadrado para cambiar la posición y el tamaño.</p>
-																		<div id="uploader-twitter-image" class="uploader-twitter-img iuc__image-uploader">
-																			<!-- Render image uploader -->
-																		</div>
-																	</div>
-																	<div id="image-crop-twitter" class="iuc__content-image-to-crop image-area-drop" iuc__drop-area-text="Arrastra una imagen aquí" style="width:100%">
-																		<img id="img-twitter-tocrop" src="{{ isset($content) ? $content->imagen_twitter_contenido : '' }}" class="iuc__image-to-crop" />
-																	</div>
-																</div>
-
-																<div class="col-xs-12 col-md-6 __fx-column">
-																	<h5 class="green">Vista previa:</h5>
-																	<p class="">Tamaño real de la imagen (780px X 520px)</p>
-																	<div id="preview-twitter-img" class="iuc__content-image-preview" style="width:100%">
-																		<img id="twitter-preview-tocrop" src="" class="" />
-																	</div>
-																</div>
-															</div>
-
-															<input type="hidden" name="imagen_twitter_contenido" value="{{ isset($content) ? $content->imagen_twitter_contenido : '' }}" required>
-															<button id="btn-to-crop-twitter" class="btn btn-primary pull-right"><i class="fa fa-scissors fa-lg fa-fw"></i> Recortar imagen</button>
-														</div>
-													</div>
-												</div>
-											</div>
-											<div class="row">
-												<div class="col-md-2 col-md-offset-5 col-sm-4 col-sm-offset-4 col-xs-12">
-													<button type="submit" class="btn btn-success btn-block">{{ (isset($content)) ? 'Editar' : 'Guardar' }}</button>
-												</div>
-											</div>
-										{!! Form::close() !!}
+									<div role="twitter" class="tab-pane fade" id="tab_twitter" aria-labelledby="twitter-tab">
+										{{-- Render template id="seo-social-tpl" twitter --}}
 									</div>
-								</div>
+								@endif
 							</div>
 						</div>
 					</div>

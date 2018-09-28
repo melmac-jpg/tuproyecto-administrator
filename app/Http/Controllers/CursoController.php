@@ -9,7 +9,7 @@ use DB, Auth, Log;
 use App\Http\Requests;
 use App\Http\Controllers\Controller;
 
-use App\Models\Aprende\Curso, App\Models\Aprende\TipoCurso, App\Models\Aprende\CategoriaCurso, App\Models\Aprende\CursoInstitucion, App\Models\Aprende\OrientacionCurso, App\Models\Core\Estado, App\Models\Core\PrivacidadContenido, App\Models\Core\Tag;
+use App\Models\Aprende\Curso, App\Models\Aprende\TipoCurso, App\Models\Aprende\CategoriaCurso, App\Models\Aprende\CursoInstitucion, App\Models\Aprende\OrientacionCurso, App\Models\Core\Estado, App\Models\Core\PrivacidadContenido, App\Models\Core\Tag, App\Models\Core\Seo, App\Models\Seguridad\Modulo;
 
 class CursoController extends Controller
 {
@@ -95,7 +95,7 @@ class CursoController extends Controller
                     $institutionCourse->codigo_curso = $course->codigo_curso;
                     $institutionCourse->codigo_institucion = session('institution')->codigo_institucion;
                     $institutionCourse->codigo_estado = Estado::getState('active');
-                    $institutionCourse->save();
+					$institutionCourse->save();
 
                     // Commit Transaction
                     DB::commit();
@@ -208,6 +208,25 @@ class CursoController extends Controller
 				}
 
 				if($request->has('seo')){
+					// Info seo
+					$seo = Seo::where('id_recurso', $course->codigo_curso)->where('codigo_modulo', Modulo::getModule('learn'))->first();
+					if(!$seo instanceof Seo){
+						$seo = new Seo;
+					}
+					
+					$seo->fill($data);
+					$seo->id_recurso = $course->codigo_curso;
+					$seo->codigo_modulo = Modulo::getModule('learn');
+					$seo->codigo_estado = Estado::getState('active');
+
+					if($request->has('seo_general') && $request->seo_general){
+						$seo->indexar_motores = $request->indexar_motores ? TRUE : FALSE;
+						$seo->enlaces_motores_busqueda = $request->enlaces_motores_busqueda ? TRUE : FALSE;	
+					}
+					
+					$seo->codigo_institucion = session('institution')->codigo_institucion;
+					$seo->save();
+
 					// Tags user
 					$inputTags = [];
 					if($request->update_tags){

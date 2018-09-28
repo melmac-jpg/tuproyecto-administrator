@@ -9,7 +9,7 @@ use App\Http\Controllers\Controller;
 
 use TuProyecto;
 use DB, Lang, Log, Auth, App;
-use App\Models\Core\Contenido, App\Models\Core\TipoContenido, App\Models\Seguridad\Usuario, App\Models\Core\Estado, App\Models\Core\ContenidoInstitucion, App\Models\Core\PrivacidadContenido, App\Models\Core\Tag;
+use App\Models\Core\Contenido, App\Models\Core\TipoContenido, App\Models\Seguridad\Usuario, App\Models\Core\Estado, App\Models\Core\ContenidoInstitucion, App\Models\Core\PrivacidadContenido, App\Models\Core\Tag, App\Models\Seguridad\Modulo, App\Models\Core\Seo;
 
 class ContenidoController extends Controller
 {
@@ -222,6 +222,25 @@ class ContenidoController extends Controller
 				}
 
 				if($request->has('seo')){
+					// Info seo
+					$seo = Seo::where('id_recurso', $content->codigo_contenido)->where('codigo_modulo', Modulo::getModule('blog'))->first();
+					if(!$seo instanceof Seo){
+						$seo = new Seo;
+					}
+
+					$seo->fill($data);
+					$seo->id_recurso = $content->codigo_contenido;
+					$seo->codigo_modulo = Modulo::getModule('blog');
+					$seo->codigo_estado = Estado::getState('active');
+					
+					if($request->has('seo_general') && $request->seo_general){
+						$seo->indexar_motores = $request->indexar_motores ? TRUE : FALSE;
+						$seo->enlaces_motores_busqueda = $request->enlaces_motores_busqueda ? TRUE : FALSE;
+					}
+
+					$seo->codigo_institucion = session('institution')->codigo_institucion;
+					$seo->save();
+
 					// Tags user
 					$inputTags = [];
 					if($request->update_tags){

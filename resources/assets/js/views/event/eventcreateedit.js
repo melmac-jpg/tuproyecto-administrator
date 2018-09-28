@@ -113,40 +113,52 @@ app || (app = {});
         * Render view tap facebook
         */
         onRenderViewTabFacebook: function () {
-            if ( this.eventSeoFacebookView instanceof Backbone.View ){
-                this.eventSeoFacebookView.stopListening();
-                this.eventSeoFacebookView.undelegateEvents();
+            // Tab facebook
+            if ( this.socialSeoView instanceof Backbone.View ){
+                this.socialSeoView.stopListening();
+                this.socialSeoView.undelegateEvents();
             }
 
-            // Tab facebook
-            this.eventSeoFacebookView = new app.EventSeoFacebookView({
-                model: this.model
+            this.socialSeoView = new app.SocialSeoView({
+                el: '#tab_facebook',
+                model: this.model,
+                parameters: {
+                    social: 'facebook',
+                    fieldimage: 'imagen_facebook',
+                    data: {
+                        nombre: this.model.get('nombre_facebook'),
+                        imagen: this.model.get('imagen_facebook'),
+                        descripcion: this.model.get('descripcion_facebook')
+                    }
+                }
             });
-
-            this.eventSeoFacebookView.render();
-            setTimeout(function(){
-                this.eventSeoFacebookView.setImgUploaderCropFacebook();
-            }.bind(this), 200);
+            this.socialSeoView.render();
         },
 
         /**
         * Render view tap twitter
         */
         onRenderViewTabTwitter: function () {
-            if ( this.eventSeoTwitterView instanceof Backbone.View ){
-                this.eventSeoTwitterView.stopListening();
-                this.eventSeoTwitterView.undelegateEvents();
+            if ( this.socialSeoView instanceof Backbone.View ){
+                this.socialSeoView.stopListening();
+                this.socialSeoView.undelegateEvents();
             }
 
             // Tab twitter
-            this.eventSeoTwitterView = new app.EventSeoTwitterView({
-                model: this.model
+            this.socialSeoView = new app.SocialSeoView({
+                el: '#tab_twitter',
+                model: this.model,
+                parameters: {
+                    social: 'twitter',
+                    fieldimage: 'imagen_twitter',
+                    data: {
+                        nombre: this.model.get('nombre_twitter'),
+                        imagen: this.model.get('imagen_twitter'),
+                        descripcion: this.model.get('descripcion_twitter')
+                    }
+                }
             });
-
-            this.eventSeoTwitterView.render();
-            setTimeout(function(){
-                this.eventSeoTwitterView.setImgUploaderCropTwitter();
-            }.bind(this), 200);
+            this.socialSeoView.render();
         },
 
         /**

@@ -1,6 +1,6 @@
 /**
 * Class ChannelContentView  of Backbone
-* @author TuProyecto || @dropecamargo
+* @author TuProyecto || @dortegon
 * @link http://TuProyecto.com
 */
 

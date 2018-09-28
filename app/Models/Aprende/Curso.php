@@ -2,9 +2,11 @@
 
 namespace App\Models\Aprende;
 
+use Illuminate\Database\Eloquent\Model;
+
 use DB, Auth, Validator;
 
-use Illuminate\Database\Eloquent\Model, App\Models\Core\Estado, App\Models\Core\PrivacidadContenido;
+use App\Models\Core\Estado, App\Models\Core\PrivacidadContenido, App\Models\Seguridad\Modulo;
 
 class Curso extends Model
 {
@@ -24,7 +26,7 @@ class Curso extends Model
      *
      * @var array
      */
-	protected $fillable = ['nombre_curso', 'descripcion_curso', 'fecha_apertura_curso', 'fecha_cierre_curso', 'codigo_categoria_curso', 'imagen_curso', 'codigo_orientacion_curso',  'codigo_privacidad_contenido', 'tipo_curso', 'titulo_facebook_curso', 'descripcion_facebook_curso', 'imagen_facebook_curso', 'titulo_twitter_curso', 'descripcion_twitter_curso', 'imagen_twitter_curso'];
+	protected $fillable = ['nombre_curso', 'descripcion_curso', 'fecha_apertura_curso', 'fecha_cierre_curso', 'codigo_categoria_curso', 'imagen_curso', 'codigo_orientacion_curso',  'codigo_privacidad_contenido', 'tipo_curso'];
 
 	/**
 	* Valid create content.
@@ -112,13 +114,18 @@ class Curso extends Model
 	public static function getCourse($course_code)
    	{
 		$query = Curso::query();
-		$query->select('curso.codigo_curso', 'nombre_curso', 'imagen_curso', 'descripcion_curso', 'url_curso', 'url_categoria_curso', 'url_tipo_curso', 'url_externa_curso', 'fecha_apertura_curso', 'fecha_cierre_curso', 'codigo_orientacion_curso', 'curso.tipo_curso', 'tipo_curso.url_tipo_curso', 'codigo_privacidad_contenido', 'curso.codigo_categoria_curso', DB::raw('lower(categoria_curso.nombre_categoria_curso) as nombre_categoria_curso'), 'curso_institucion.codigo_estado', 'curso_institucion.codigo_institucion', 'contador_inscritos', 'curso_gratis', 'titulo_facebook_curso', 'descripcion_facebook_curso', 'imagen_facebook_curso', 'titulo_twitter_curso', 'descripcion_twitter_curso', 'imagen_twitter_curso');
+		$query->select('curso.codigo_curso', 'nombre_curso', 'imagen_curso', 'descripcion_curso', 'url_curso', 'url_categoria_curso', 'url_tipo_curso', 'url_externa_curso', 'fecha_apertura_curso', 'fecha_cierre_curso', 'codigo_orientacion_curso', 'curso.tipo_curso', 'tipo_curso.url_tipo_curso', 'codigo_privacidad_contenido', 'curso.codigo_categoria_curso', DB::raw('lower(categoria_curso.nombre_categoria_curso) as nombre_categoria_curso'), 'curso_institucion.codigo_estado', 'curso_institucion.codigo_institucion', 'contador_inscritos', 'curso_gratis', 'seo.*');
     	$query->join('aprende.categoria_curso', 'curso.codigo_categoria_curso', '=', 'categoria_curso.codigo_categoria_curso');
     	$query->join('aprende.tipo_curso', 'curso.tipo_curso', '=', 'tipo_curso.codigo_tipo_curso');
 		$query->join('aprende.curso_institucion', function($join) {
        		$join->on('curso.codigo_curso', '=', 'curso_institucion.codigo_curso')
 				->where('curso_institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
-      	});
+		  });
+		  
+		$query->leftJoin('core.seo', function($join){
+			$join->on('curso.codigo_curso', '=', 'seo.id_recurso')
+				->where('seo.codigo_modulo', Modulo::getModule('learn'));
+		});
 
 		$query->where('curso.codigo_curso', $course_code);
 
@@ -168,12 +175,17 @@ class Curso extends Model
 		$object->codigo_institucion = $course->codigo_institucion;
 		$object->contador_inscritos = $course->contador_inscritos;
 		$object->curso_gratis = $course->curso_gratis;
-		$object->titulo_facebook_curso = $course->titulo_facebook_curso;
-		$object->descripcion_facebook_curso = $course->descripcion_facebook_curso;
-		$object->imagen_facebook_curso = $course->imagen_facebook_curso;
-		$object->titulo_twitter_curso = $course->titulo_twitter_curso;
-		$object->descripcion_twitter_curso = $course->descripcion_twitter_curso;
-		$object->imagen_twitter_curso = $course->imagen_twitter_curso;
+
+		// SEO
+		$object->nombre_facebook = $course->nombre_facebook;
+		$object->nombre_twitter = $course->nombre_twitter;
+		$object->descripcion_facebook = $course->descripcion_facebook;
+		$object->descripcion_twitter = $course->descripcion_twitter;
+		$object->imagen_facebook = $course->imagen_facebook;
+		$object->imagen_twitter = $course->imagen_twitter;
+		$object->url_canonica = $course->url_canonica;
+		$object->enlaces_motores_busqueda = $course->enlaces_motores_busqueda;
+		$object->indexar_motores = $course->indexar_motores;
 		$object->tags = $course->tags()->get()->implode('texto_tag', ',');
 		return $object;
 	}

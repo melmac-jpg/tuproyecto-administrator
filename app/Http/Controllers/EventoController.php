@@ -9,7 +9,7 @@ use App\Http\Controllers\Controller;
 
 use Datatables, Log, DB, Auth;
 
-use App\Models\Core\Evento, App\Models\Core\EventoInstitucion, App\Models\Core\Estado, App\Models\Core\PrivacidadContenido, App\Models\Core\Calendario, App\Models\Core\TipoEvento, App\Models\Core\ClaseTipoEvento, App\Models\Core\Tag;
+use App\Models\Core\Evento, App\Models\Core\EventoInstitucion, App\Models\Core\Estado, App\Models\Core\PrivacidadContenido, App\Models\Core\Calendario, App\Models\Core\TipoEvento, App\Models\Core\ClaseTipoEvento, App\Models\Core\Tag, App\Models\Core\Seo, App\Models\Seguridad\Modulo;
 
 class EventoController extends Controller
 {
@@ -107,9 +107,22 @@ class EventoController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function show($id)
+    public function show(Request $request, $id)
     {
-        //
+        if(!is_numeric($id)){
+			abort(404);
+		}
+
+		$event = Evento::getEvent($id);
+		if(!$event instanceof Evento){
+			abort(404);
+		}
+
+		$event = Evento::buidEvent( $event );
+
+		if($request->ajax()){
+			return response()->json($event);
+		}
     }
 
     /**
@@ -189,6 +202,25 @@ class EventoController extends Controller
 				}
 
 				if($request->has('seo')){
+					// Info seo
+					$seo = Seo::where('id_recurso', $event->codigo_evento)->where('codigo_modulo', Modulo::getModule('calendar'))->first();
+					if(!$seo instanceof Seo){
+						$seo = new Seo;
+					}
+					
+					$seo->fill($data);
+					$seo->id_recurso = $event->codigo_evento;
+					$seo->codigo_modulo = Modulo::getModule('calendar');
+					$seo->codigo_estado = Estado::getState('active');
+
+					if($request->has('seo_general') && $request->seo_general){
+						$seo->indexar_motores = $request->indexar_motores ? TRUE : FALSE;
+						$seo->enlaces_motores_busqueda = $request->enlaces_motores_busqueda ? TRUE : FALSE;	
+					}
+					
+					$seo->codigo_institucion = session('institution')->codigo_institucion;
+					$seo->save();
+
 					// Tags user
 					$inputTags = [];
 					if($request->update_tags){
