@@ -91,7 +91,7 @@ class Dashboard extends Model
 
 			// array clases entidad
 			$newData['claseentidad'] = [
-				'name' => 'Entidad',
+				'name' => 'Entidades',
 				'type' => 'pie',
 				'data' => $arrayEntrePreneur,
 				'colors' => ['#ff7473', '#ffc952']
