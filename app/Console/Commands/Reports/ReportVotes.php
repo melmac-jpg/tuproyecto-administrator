@@ -59,20 +59,35 @@ class ReportVotes extends Command
             }
 
             $query = RegistroConvocatoria::query();
-			$query->select('nombre_usuario', 'cargo_entidad', 'contador_like', 'numero_registro_convocatoria', DB::raw('initcap(nombre_ciudad) as nombre_ciudad'), DB::raw('initcap(distrito_ciudad) nombre_departamento'));
-			$query->leftjoin('seguridad.usuario', 'registro_convocatoria.codigo_usuario', '=', 'usuario.codigo_usuario');
-			$query->leftjoin('core.persona', 'usuario.codigo_usuario', '=', 'persona.codigo_usuario');
-			$query->leftjoin('core.entidad', 'usuario.codigo_usuario', '=', 'entidad.codigo_usuario');
+            $query->select('usuario.cargo_entidad', 'contador_like', 'numero_registro_convocatoria', 
+                DB::raw('initcap(nombre_ciudad) as nombre_ciudad'), 
+                DB::raw('initcap(distrito_ciudad) nombre_departamento'),
+                DB::raw("initcap(usuario.nombre_usuario) as nombre_usuario"),
+                DB::raw("initcap( (COALESCE(leader.nombre_usuario, '') || ' ' || COALESCE(pleader.primer_apellido_persona, '') || ' ' || COALESCE(pleader.segundo_apellido_persona, '')) ) as nombre_lider")
+            );
+
+            // Project
+            $query->leftjoin('seguridad.usuario', 'registro_convocatoria.codigo_usuario', '=', 'usuario.codigo_usuario');
+            $query->leftjoin('core.entidad', 'usuario.codigo_usuario', '=', 'entidad.codigo_usuario');
+            
+            // Leader
+            $query->leftjoin('seguridad.usuario as leader', 'entidad.seg_codigo_usuario', '=', 'leader.codigo_usuario');
+            $query->leftjoin('core.persona as pleader', 'leader.codigo_usuario', '=', 'pleader.codigo_usuario');
+            
+            // Location
 			$query->leftjoin('core.ciudad', 'usuario.codigo_ciudad', '=', 'ciudad.codigo_ciudad');
             $query->leftjoin('core.pais', 'ciudad.codigo_pais', '=', 'pais.codigo_pais');
+
 			$query->where('registro_convocatoria.codigo_convocatoria', $program->codigo_convocatoria);
 			$query->where('registro_convocatoria.codigo_estado', Estado::getState('active'));
+			$query->orderby('contador_like', 'desc');
 			$query->orderby('numero_registro_convocatoria', 'asc');
         	$data = $query->get();
             
         	$header = [];
 			$header[] = 'Registro convocatoria';
 			$header[] = 'Proyecto';
+			$header[] = 'Líder';
 			$header[] = 'Departamento';
 			$header[] = 'Municipio';
 			$header[] = 'Institución educativa';
@@ -84,6 +99,7 @@ class ReportVotes extends Command
 				unset($record);
 				$record[] = $value->numero_registro_convocatoria;
 				$record[] = $value->nombre_usuario;
+				$record[] = $value->nombre_lider;
 				$record[] = $value->nombre_departamento;
 				$record[] = $value->nombre_ciudad;
 				$record[] = $value->cargo_entidad;

@@ -165,6 +165,9 @@ class AcuerdoCompraController extends Controller
 							$purchaseAgreement->fecha_acuerdo_aprobacion_compra = date('Y-m-d');
 							$purchaseAgreement->codigo_usuario = Auth::user()->codigo_usuario;
 
+							// Save agreement part I
+							$purchaseAgreement->save();
+
 							// Prepare file
 							$filename = "acuerdo_de_negociacion_$purchaseAgreement->codigo_acuerdo_compra.pdf";
 							$filepath = "documents/acuerdos/$filename";
@@ -177,7 +180,7 @@ class AcuerdoCompraController extends Controller
 							// File url
 							$purchaseAgreement->url_acuerdo_compra = $fileurl;
 
-							// Save agreement
+							// Save agreement part II
 							$purchaseAgreement->save();
 
 							// File valid
