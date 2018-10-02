@@ -75,9 +75,6 @@ elixir(function(mix) {
 			paths.modules + 'codemirror/theme/mdn-like.css',
 			paths.modules + 'codemirror/addon/hint/show-hint.css',
 			paths.modules + 'react-summernote/dist/react-summernote.css',
-			// paths.modules + 'fine-uploader/jquery.fine-uploader/fine-uploader-new.css',
-			// paths.modules + 'jquery-jcrop/css/jquery.Jcrop.css',
-			// paths.modules + 'image-uploader-crop/src/image-uploader-crop.css',
 		]);
 
 		// Minify javascript
@@ -167,10 +164,6 @@ elixir(function(mix) {
 			paths.modules + 'codemirror/addon/hint/html-hint.js',
 			paths.modules + 'codemirror/mode/xml/xml.js',
 			paths.modules + 'echarts/dist/echarts.js',
-			// paths.modules + 'fine-uploader/all.fine-uploader/all.fine-uploader.js',
-			// paths.modules + 'fine-uploader/jquery.fine-uploader/jquery.fine-uploader.js',
-			// paths.modules + 'jquery-jcrop/js/jquery.Jcrop.js',
-			// paths.modules + 'image-uploader-crop/src/image-uploader-crop.js'
 		], 'public/js/vendor.js')
 		.scripts([
 			'helpers/misc.js',
@@ -195,7 +188,7 @@ elixir(function(mix) {
 			elixir.config.js.browserify.transformers.push({ name: 'uglifyify' });
 			elixir.config.js.browserify.plugins.push({ name: 'bundle-collapser/plugin' });
 		}
-		// mix.browserify('/js/realtime/main.js', elixir.config.publicPath +'/js/realtime.js', elixir.config.assetsPath);
+		mix.browserify('/realtime/main.js', elixir.config.publicPath +'/js/realtime.js', elixir.config.assetsPath);
 		mix.browserify('/js/components/main.js', elixir.config.publicPath +'/js/component.js', elixir.config.assetsPath);
 
 		// Cache busting
@@ -205,8 +198,8 @@ elixir(function(mix) {
 			'css/app.css', 
 			'js/app.js', 
 			'js/vendor.js', 
-			'js/component.js'
-			// 'js/realtime.js',
+			'js/component.js',
+			'js/realtime.js'
 		]);
 
 		// Copy files
@@ -227,15 +220,6 @@ elixir(function(mix) {
 
 		// copy jcrop image
 		mix.copy('resources/assets/libs/jcrop/css/Jcrop.gif', 'public/build/css/Jcrop.gif');
-
-		// // copy fineuploader images
-		// mix.copy(paths.modules + 'fine-uploader/fine-uploader/placeholders/**.{png,gif}', 'public/img/');
-		// mix.copy(paths.modules + 'fine-uploader/fine-uploader/loading.gif', 'public/img/loading.gif');
-		// mix.copy(paths.modules + 'fine-uploader/fine-uploader/processing.gif', 'public/img/processing.gif');
-		// mix.copy(paths.modules + 'fine-uploader/fine-uploader/edit.gif', 'public/build/css/edit.gif');
-
-		// // copy jcrop image
-		// mix.copy(paths.modules + 'jquery-jcrop/css/Jcrop.gif', 'public/build/css/Jcrop.gif');
 
 		// copy multiselect image
 		mix.copy('resources/assets/libs/multiselect/img/switch.png', 'public/build/img/switch.png');

@@ -7,6 +7,8 @@ use Illuminate\Http\Request;
 use App\Http\Requests;
 use App\Http\Controllers\Controller;
 
+use App\Events\Notification;
+
 class Reto3Controller extends Controller
 {
     /**
@@ -37,6 +39,17 @@ class Reto3Controller extends Controller
      */
     public function store(Request $request)
     {
+        // Broadcasting event
+        // event(new Notification([
+        //     'title' => 'Enviada desde admin 4',
+        //     'content' => 'Contenidooooooo 4',
+        //     // 'url' => $url,
+        //     'receivedBy' => 82737,
+        //     // 'type' => MDBNotificacion::getType('like'),
+        //     // 'module' => $model->id_recurso,
+        //     // 'resource' => $model->codigo_recurso_modulo
+        // ]));
+
         \Artisan::queue('innpulsa:reto3', [
             'user' => \Auth::user()->codigo_usuario
         ]);

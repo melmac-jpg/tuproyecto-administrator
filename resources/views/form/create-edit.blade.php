@@ -377,7 +377,7 @@
 		<div class="form-group">
 			<div class="col-md-6 col-sm-6 col-xs-12">
 				<label>Número pregunta</label>
-				<input type="number" name="numero_pregunta_encuesta" id="numero_pregunta_encuesta" class="form-control" min="1" value="<%- typeof numero_pregunta_encuesta != 'undefined' ? numero_pregunta_encuesta : '' %>" required>
+				<input type="number" name="numero_pregunta_encuesta" id="numero_pregunta_encuesta" class="form-control" min="1" value="<%- typeof numero_pregunta_encuesta != 'undefined' ? numero_pregunta_encuesta : '' %>">
 			</div>
 			<div class="col-md-6 col-sm-6 col-xs-12">
 				<label>Pregunta padre</label>

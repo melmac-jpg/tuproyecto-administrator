@@ -12,6 +12,8 @@ class EncryptCookies extends BaseEncrypter
      * @var array
      */
     protected $except = [
-    	'menu_toggle'
+        'menu_toggle',
+        '_user_id',
+        '_inst_id'
     ];
 }

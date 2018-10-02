@@ -32,8 +32,8 @@ class Notification extends Event implements ShouldBroadcast
         // Default values
         $this->institution = session('institution')->codigo_institucion;
         $this->image = session('institution')->logo_institucion;
-        // $this->type = MDBNotificacion::getType('general');
-        // $this->deliveredBy = Auth::user()->codigo_usuario;
+        $this->type = 1;
+        $this->deliveredBy = \Auth::user()->codigo_usuario;
         $this->isGlobal = false;
 
         // Set parameters required

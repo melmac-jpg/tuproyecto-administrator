@@ -287,7 +287,7 @@ Route::group(['middleware' => 'auth'], function()
 		Route::resource('organizador', 'OrganizadorEventoController', ['only' => ['index', 'store', 'destroy']]);
 		Route::resource('participante', 'UsuarioEventoController', ['only' => ['index', 'update']]);
 	});
-	Route::resource('evento', 'EventoController', ['only' => ['index', 'create', 'store', 'edit', 'update']]);
+	Route::resource('evento', 'EventoController', ['except' => ['destroy']]);
 
 	/*
 	| Patrocinador

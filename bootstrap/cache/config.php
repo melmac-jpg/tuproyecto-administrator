@@ -157,7 +157,7 @@
   ),
   'broadcasting' => 
   array (
-    'default' => 'pusher',
+    'default' => 'redis',
     'connections' => 
     array (
       'pusher' => 

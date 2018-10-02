@@ -606,3 +606,25 @@ Rutina finalizada con exito! (0) Notificados.
 Buscando no absolutos.
 Notificando: 3271 (-45.67 <= 55) cervezasdeyuca
 Rutina finalizada con exito! (1) Notificados.
+Buscando no absolutos.
+Rutina finalizada con exito! (0) Notificados.
+Buscando no absolutos.
+Rutina finalizada con exito! (0) Notificados.
+Buscando no absolutos.
+Rutina finalizada con exito! (0) Notificados.
+Buscando no absolutos.
+Notificando: 3278 (-63.84 <= 55) embapack1
+Notificando: 3276 (-42.50 <= 55) proveeocom
+Rutina finalizada con exito! (2) Notificados.
+Buscando no absolutos.
+Notificando: 3280 (-80.17 <= 55) mauriciosolano
+Notificando: 3281 (-34.00 <= 55) centraldecomer
+Rutina finalizada con exito! (2) Notificados.
+Buscando no absolutos.
+Notificando: 3283 (-69.83 <= 55) pinzoncastaned
+Notificando: 3284 (-86.33 <= 55) exportaciondec1
+Rutina finalizada con exito! (2) Notificados.
+Buscando no absolutos.
+Notificando: 3287 (-27.99 <= 55) playtechnologie
+Notificando: 3293 (-53.50 <= 55) boxflex
+Rutina finalizada con exito! (2) Notificados.

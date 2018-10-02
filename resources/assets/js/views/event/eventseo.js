@@ -95,6 +95,7 @@ app || (app = {});
 
             var data = window.Misc.formToJson( e.target );
             data.seo = true;
+            data.seo_general = true;
             data.update_tags = true;
 
             this.model.save( data, {patch: true, wait: true} );
