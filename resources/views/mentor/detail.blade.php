@@ -2,6 +2,7 @@
 @extends('mentor.mentor')
 
 @section('mentor.content')
+	@php setlocale(LC_TIME,"es_ES"); @endphp
 	<div class="col-xs-12">
 		<div class="x_panel">
 			<div class="x_content tp_x_content">
@@ -72,10 +73,13 @@
 													</p>
 													<div class="clearfix"></div>
 													<h3 class="brief"><i><strong>Documentos adjuntos:</strong></i></h3>
-													<ul class="list-unstyled">
+													<ul class="list-unstyled msg_list">
 														@foreach($attached as $value)
 															<li>
-																<a href="{{ $value->direccion_adjunto }}"><i class="fa fa-download"></i> {{ $value->nombre_adjunto }}
+																<a href="{{ $value->direccion_adjunto }}"><i class="fa fa-download"></i> {{ mb_strimwidth($value->nombre_adjunto, 0, 25, "...") }}
+																	<span>
+																		<span class="time">{{ strftime("%B %d %Y, %l:%M %p", strtotime($value->fecha_adjunto)) }}</span>
+																	</span>
 																</a>
 															</li>
 														@endforeach
