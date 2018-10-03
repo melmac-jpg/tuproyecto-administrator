@@ -21,8 +21,6 @@ class UserEventListener
             // CheckUser on Broadcast
             event(new CheckUser($user));
 
-            \Log::error( "usuario autenticado redis broadcast -> $user->codigo_usuario" );
-
         }catch(\Predis\Connection\ConnectionException $e){
             \Log::error( sprintf('Broadcasting server: %s, %s.', $e->getMessage(), 'onUserLogin') );
         }
