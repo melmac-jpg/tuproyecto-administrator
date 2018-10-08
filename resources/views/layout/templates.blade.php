@@ -102,7 +102,7 @@
                 </span>
                 <span>
                     <span><strong><%- nombre_usuario %></strong></span>
-                    <span class="time tp_time-discussion"><%- window.moment([fecha_discusion].join(' '), "YYYY-MM-DD HH:mm:ss").format("MMMM DD YYYY, h:mm:ss a") %></span>
+                    <span class="time tp_time-discussion"><%- window.moment([fecha_discusion].join(' '), "YYYY-MM-DD HH:mm").format("MMMM DD YYYY, h:mm a") %></span>
                 </span>
                 <span class="message">
                     <%= texto_discucion %>

@@ -83,7 +83,7 @@
 								</div>
 								<div class="row">
 									<div class="col-md-12">
-										<label>Imágen <span class="required">*</span></label>
+										<label>Imagen <span class="required">*</span></label>
 										<div class="x_panel">
 											{{-- Content crop and uploader image --}}
 											<div id="wrap-article-uploader-tocrop" class="content-area-crop-image">

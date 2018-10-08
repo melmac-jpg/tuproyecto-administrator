@@ -130,6 +130,41 @@
 										</div>
 									</div>
 									<div class="row">
+										<div class="col-md-12">
+											<label>Imagen</label>
+											<div class="x_panel">
+												{{-- Content crop and uploader image --}}
+												<div id="wrap-event-uploader-tocrop" class="content-area-crop-image">
+													<div class="row __fx-main-content">
+														<div class="col-xs-12 col-md-6 __fx-column">
+															<h5 class="green">Ajustar la imagen:</h5>
+															<div class="clearfix">
+																<p class="pull-left">Arrastra el cuadrado para cambiar la posición y el tamaño.</p>
+																<div id="uploader-event-image" class="uploader-event-img iuc__image-uploader">
+																	<!-- Render image uploader -->
+																</div>
+															</div>
+															<div id="image-crop-event" class="iuc__content-image-to-crop image-area-drop" iuc__drop-area-text="Arrastra una imagen aquí" style="width:100%">
+																<img id="img-event-tocrop" src="{{ isset($event) ? $event->imagen_evento : '' }}" class="iuc__image-to-crop" />
+															</div>
+														</div>
+	
+														<div class="col-xs-12 col-md-6 __fx-column">
+															<h5 class="green">Vista previa:</h5>
+															<p class="">Tamaño real de la imagen (780px X 520px)</p>
+															<div id="preview-event-img" class="iuc__content-image-preview" style="width:100%">
+																<img id="event-preview-tocrop" src="" class="" />
+															</div>
+														</div>
+													</div>
+	
+													<input type="hidden" name="imagen_evento" value="{{ isset($event) ? $event->imagen_evento : '' }}" >
+													<button id="btn-to-crop" class="btn btn-primary pull-right"><i class="fa fa-scissors fa-lg fa-fw"></i> Recortar imagen</button>
+												</div>
+											</div>
+										</div>
+									</div>
+									<div class="row">
 										<div class="col-md-12 form-group">
 											<label>Contenido <span class="required">*</span></label>
 											<section id="event-project-editor">
