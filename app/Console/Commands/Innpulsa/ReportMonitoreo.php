@@ -53,6 +53,8 @@ class ReportMonitoreo extends Command
             DB::raw("(CASE WHEN rfu_reto12.codigo_registro_fase_usuario IS NOT NULL THEN rfu_reto12.notificacion_cambio_registro_fase ELSE rfu_reto1.notificacion_cambio_registro_fase END) as notificacion_cambio_registro_fase"), 'rfu_reto2.notificacion_cambio_registro_fase as notificacion_cambio_registro_fase2', 'rfu_reto2.observaciones_registro_fase_usuario', 'nombre_clase_emprendimiento', 'carta_compormiso_compra.nombre_representante_legal', 'carta_compormiso_compra.apellidos_representante_legal', 'carta_compormiso_compra.identificacion_rep_legal', 'ciudadrepresentante.nombre_ciudad as ciudad_expedicion_epresentante', 'carta_compormiso_compra.fecha_aceptacion_carta_compormiso_compra',
             DB::raw("trim(initcap(ciudad.distrito_ciudad)) as departamento_usuario"),
             DB::raw("trim(initcap(ciudad.nombre_ciudad)) as ciudad_usuario"),
+            DB::raw("trim(initcap(cue.nombre_ciudad)) as ciudad_usuario_entidad"),
+            DB::raw("trim(initcap(cue.distrito_ciudad)) as departamento_usuario_entidad"),
             DB::raw("(uev.nombre_usuario || ' ' || COALESCE(puev.primer_apellido_persona, '') || ' ' || COALESCE(puev.segundo_apellido_persona, '')) as nombre_evaluador"),
 
             DB::raw("(SELECT opencu.texto_opcion_encuesta FROM core.respuesta_encuesta as pgencu JOIN core.opcion_encuesta as opencu ON opencu.codigo_opcion_encuesta = pgencu.codigo_opcion_encuesta WHERE pgencu.codigo_pregunta_encuesta = 1913 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as empresa_constituida"),
@@ -367,8 +369,13 @@ class ReportMonitoreo extends Command
                         )
                     ELSE null END ) AS fecha_final_actividades_acuerdo")
             );
+
+            // User entity
             $query->join('seguridad.usuario as ue', 'registro_convocatoria.codigo_usuario', '=', 'ue.codigo_usuario');
             $query->join('core.entidad', 'ue.codigo_usuario', '=', 'entidad.codigo_usuario');
+            $query->join('core.ciudad as cue', 'ue.codigo_ciudad', '=', 'cue.codigo_ciudad');
+
+            // User
             $query->join('seguridad.usuario as uo', 'entidad.seg_codigo_usuario', '=', 'uo.codigo_usuario');
             $query->join('core.persona', 'uo.codigo_usuario', '=', 'persona.codigo_usuario');
             $query->join('core.ciudad', 'uo.codigo_ciudad', '=', 'ciudad.codigo_ciudad');
@@ -433,47 +440,47 @@ class ReportMonitoreo extends Command
 
                     // One level titles
                     $sheet->appendRow([
-                        'TRANSVERSAL','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','RETO 1 - RETO 4','','','','','','','','','','','','','','','RETO 2 - RETO 4','','','','','','','','','','','','','','','','','','','RETO 2 - RETO 3 - RETO 4','','','','','TRANSVERSAL','RETO 3','','','','','','','RETO 4','','','','','','','','','','',''
+                        'TRANSVERSAL','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','RETO 1 - RETO 4','','','','','','','','','','','','','','','RETO 2 - RETO 4','','','','','','','','','','','','','','','','','','','RETO 2 - RETO 3 - RETO 4','','','','','TRANSVERSAL','RETO 3','','','','','','','RETO 4','','','','','','','','','','',''
                     ]);
 
-                    $sheet->mergeCells('A1:AR1');
-                    $sheet->mergeCells('AS1:BG1');
-                    $sheet->mergeCells('BH1:BZ1');
-                    $sheet->mergeCells('CA1:CE1');
-                    $sheet->mergeCells('CG1:CM1');
-                    $sheet->mergeCells('CN1:CY1');
+                    $sheet->mergeCells('A1:AT1');
+                    $sheet->mergeCells('AU1:BI1');
+                    $sheet->mergeCells('BJ1:CB1');
+                    $sheet->mergeCells('CC1:CG1');
+                    $sheet->mergeCells('CI1:CO1');
+                    $sheet->mergeCells('CP1:DA1');
 
-                    $sheet->cells('A1:AR1', function($cells) {
+                    $sheet->cells('A1:AT1', function($cells) {
                         $cells->setBackground('#A9F5F2');
                         $cells->setAlignment('center');
                     });
 
-                    $sheet->cells('AS1:BG1', function($cells) {
+                    $sheet->cells('AU1:BI1', function($cells) {
                         $cells->setBackground('#F5D0A9');
                         $cells->setAlignment('center');
                     });
 
-                    $sheet->cells('BH1:BZ1', function($cells) {
+                    $sheet->cells('BJ1:CB1', function($cells) {
                         $cells->setBackground('#F5BCA9');
                         $cells->setAlignment('center');
                     });
 
-                    $sheet->cells('CA1:CE1', function($cells) {
+                    $sheet->cells('CC1:CG1', function($cells) {
                         $cells->setBackground('#A9A9F5');
                         $cells->setAlignment('center');
                     });
 
-                    $sheet->cells('CF1:CF1', function($cells) {
+                    $sheet->cells('CH1:CH1', function($cells) {
                         $cells->setBackground('#A9F5F2');
                         $cells->setAlignment('center');
                     });
 
-                    $sheet->cells('CG1:CM1', function($cells) {
+                    $sheet->cells('CI1:CO1', function($cells) {
                         $cells->setBackground('#9FF781');
                         $cells->setAlignment('center');
                     });
 
-                    $sheet->cells('CN1:CY1', function($cells) {
+                    $sheet->cells('CP1:DA1', function($cells) {
                         $cells->setBackground('#81BEF7');
                         $cells->setAlignment('center');
                     });
@@ -485,6 +492,8 @@ class ReportMonitoreo extends Command
                         'Tienes empresa legalmente constituida (SI/NO)',
                         'Tipo de Postulación (Persona Natural / Persona Jurídica) Proyecto-Empresa',
                         'Nombre proyecto/Empresa',
+                        'Ciudad',
+                        'Departamento',
                         'Emprendedor (No tiene empresa legalmente constituida)',
                         '','','','','','','','','','','','','',
                         'Persona Jurídica',
@@ -557,47 +566,47 @@ class ReportMonitoreo extends Command
                         'Indica las ventas específicas de TU PRODUCTO (bien o servicio innovador) en pesos colombianos del año en curso',
                         'Indica las ventas específicas de TU PRODUCTO (bien o servicio innovador)  en pesos colombianos en el año 2015'
                     ]);
-                    $sheet->mergeCells('F2:S2');
-                    $sheet->mergeCells('T2:AO2');
+                    $sheet->mergeCells('H2:U2');
+                    $sheet->mergeCells('V2:AQ2');
 
-                    $sheet->cells('A2:AR2', function($cells) {
+                    $sheet->cells('A2:AT2', function($cells) {
                         $cells->setBackground('#A9F5F2');
                         $cells->setAlignment('center');
                     });
 
-                    $sheet->cells('AS2:BG2', function($cells) {
+                    $sheet->cells('AU2:BI2', function($cells) {
                         $cells->setBackground('#F5D0A9');
                         $cells->setAlignment('center');
                     });
 
-                    $sheet->cells('BH2:CA2', function($cells) {
+                    $sheet->cells('BJ2:CB2', function($cells) {
                         $cells->setBackground('#F5BCA9');
                         $cells->setAlignment('center');
                     });
 
-                    $sheet->cells('CA1:CE2', function($cells) {
+                    $sheet->cells('CC1:CG2', function($cells) {
                         $cells->setBackground('#A9A9F5');
                         $cells->setAlignment('center');
                     });
 
-                    $sheet->cells('CF2:CF2', function($cells) {
+                    $sheet->cells('CH2:CH2', function($cells) {
                         $cells->setBackground('#A9F5F2');
                         $cells->setAlignment('center');
                     });
 
-                    $sheet->cells('CG2:CM2', function($cells) {
+                    $sheet->cells('CI2:CO2', function($cells) {
                         $cells->setBackground('#9FF781');
                         $cells->setAlignment('center');
                     });
 
-                    $sheet->cells('CN2:CY2', function($cells) {
+                    $sheet->cells('CP2:DA2', function($cells) {
                         $cells->setBackground('#81BEF7');
                         $cells->setAlignment('center');
                     });
 
                     // Three level titles
                     $sheet->appendRow([
-                        '','','','','',
+                        '','','','','','','',
                         'Género',
                         'Nombres',
                         'Primer Apellido',
@@ -619,17 +628,17 @@ class ReportMonitoreo extends Command
                         'NIT',
                         'Razón Social','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','',
                     ]);
-                    $sheet->mergeCells('T3:AE3');
-                    $sheet->mergeCells('AF3:AM3');
+                    $sheet->mergeCells('V3:AG3');
+                    $sheet->mergeCells('AH3:AO3');
 
-                    $sheet->cells('F3:AR3', function($cells) {
+                    $sheet->cells('H3:AT3', function($cells) {
                         $cells->setBackground('#A9F5F2');
                         $cells->setAlignment('center');
                     });
 
                     // Headers
                     $sheet->appendRow([
-                        '','','','','','','','','','','','','','','','','','','',
+                        '','','','','','','','','','','','','','','','','','','','','',
                         'Género',
                         'Nombres Completos',
                         'Apellidos Completos',
@@ -665,13 +674,13 @@ class ReportMonitoreo extends Command
                         '','','','','','','','','','','',''
                     ]);
 
-                    $sheet->cells('T4:AM4', function($cells) {
+                    $sheet->cells('V4:AO4', function($cells) {
                         $cells->setBackground('#A9F5F2');
                         $cells->setAlignment('center');
                     });
 
-                    $sheet->setMergeColumn([ 'columns' => ['A','B','C','D','E','AP','AQ','AR','AS','AT','AU','AV','AW','AX','AY','AZ','BA','BB','BC','BD','BE','BF','BG','BH','BI','BJ','BK','BL','BM','BN','BO','BP','BQ','BR','BS','BT','BU','BV','BW','BX','BY','BZ','CA','CB','CC','CD','CE','CF','CG','CH','CI','CJ','CK','CL','CM','CN','CO','CP','CQ','CR','CS','CT','CU','CV','CW','CX','CY'], 'rows' => [ [2,4] ] ]);
-                    $sheet->setMergeColumn([ 'columns' => ['F','G','H','I','J','K','L','M','N','O','P','Q','R','S','AN','AO'], 'rows' => [ [3,4] ] ]);
+                    $sheet->setMergeColumn([ 'columns' => ['A','B','C','D','E','F','G','AR','AS','AT','AU','AV','AW','AX','AY','AZ','BA','BB','BC','BD','BE','BF','BG','BH','BI','BJ','BK','BL','BM','BN','BO','BP','BQ','BR','BS','BT','BU','BV','BW','BX','BY','BZ','CA','CB','CC','CD','CE','CF','CG','CH','CI','CJ','CK','CL','CM','CN','CO','CP','CQ','CR','CS','CT','CU','CV','CW','CX','CY','CZ','DA'], 'rows' => [ [2,4] ] ]);
+                    $sheet->setMergeColumn([ 'columns' => ['H','I','J','K','L','M','N','O','P','Q','R','S','T','U','AP','AQ'], 'rows' => [ [3,4] ] ]);
 
                     foreach ($data as $value) {
                         $categorias_marketplace = explode(',', $value->categorias_marketplace);
@@ -682,6 +691,8 @@ class ReportMonitoreo extends Command
                             $value->empresa_constituida,
                             $value->nombre_clase_emprendimiento,
                             $value->nombre_proyecto,
+                            $value->ciudad_usuario_entidad,
+                            $value->departamento_usuario_entidad,
                             isset(Usuario::$gender[$value->genero_persona]) ? Usuario::$gender[$value->genero_persona]: '',
                             $value->nombre_usuario,
                             $value->primer_apellido_persona,
