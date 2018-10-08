@@ -30,7 +30,8 @@ class Institucion extends Model
 		    case 'ecopetrol': return 53;
 		    case 'creame': return 64;
 		    case 'medellinstartupcity': return 66;
-		    case 'copo': return 68;
+			case 'copo': return 68;
+			case 'dinamiza': return 69;
 			default: return 'Not institution identified';
 		endswitch;
     }
@@ -51,13 +52,16 @@ class Institucion extends Model
 			$institution = self::institution('unisabana');
 		}elseif (strpos(Request::getHost(), 'demo') !== false) {
 			$institution = self::institution('demo');
-		}elseif (strpos(Request::getHost(), 'copo') !== false) {
-			$institution = self::institution('copo');
 		}elseif (strpos(Request::getHost(), 'andi') !== false) {
 			$institution = self::institution('andi');
 		}elseif (strpos(Request::getHost(), 'emprendimientometropol') !== false) {
 			$institution = self::institution('creame');
+		}elseif (strpos(Request::getHost(), 'dinamiza') !== false) {
+			$institution = self::institution('dinamiza');
+		}elseif (strpos(Request::getHost(), 'copo') !== false) {
+			$institution = self::institution('copo');
 		}
+		
 		$institution = self::findOrFail($institution);
 		return $institution;
     }
