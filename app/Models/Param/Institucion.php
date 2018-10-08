@@ -52,14 +52,14 @@ class Institucion extends Model
 			$institution = self::institution('unisabana');
 		}elseif (strpos(Request::getHost(), 'demo') !== false) {
 			$institution = self::institution('demo');
-		}elseif (strpos(Request::getHost(), 'copo') !== false) {
-			$institution = self::institution('copo');
 		}elseif (strpos(Request::getHost(), 'andi') !== false) {
 			$institution = self::institution('andi');
 		}elseif (strpos(Request::getHost(), 'emprendimientometropol') !== false) {
 			$institution = self::institution('creame');
 		}elseif (strpos(Request::getHost(), 'dinamiza') !== false) {
 			$institution = self::institution('dinamiza');
+		}elseif (strpos(Request::getHost(), 'copo') !== false) {
+			$institution = self::institution('copo');
 		}
 		
 		$institution = self::findOrFail($institution);
