@@ -1,5 +1,5 @@
 /**
-* Class OutputCreateEditView extends of Backbone View
+* Class PublishCreateEditView extends of Backbone View
 * @author TuProyecto || Desarrollador : @dortegon
 * @link http://TuProyecto.com
 */
@@ -9,18 +9,18 @@ app || (app = {});
 
 (function ($, window, document, undefined) {
 
-    app.OutputCreateEditView = Backbone.View.extend({
-        el: '#output-content',
+    app.PublishCreateEditView = Backbone.View.extend({
+        el: '#publish-content',
         templateCalendar: _.template( ($('#module-resource-calendar-tpl').html() || '') ),
         templateBlog: _.template( ($('#module-resource-blog-tpl').html() || '') ),
         templateCourse: _.template( ($('#module-resource-course-tpl').html() || '') ),
         templateProgram: _.template( ($('#module-resource-program-tpl').html() || '') ),
-        events: {
-            'submit #form-output-notifications': 'addNotification',
+        events: { 
+            'submit #form-publish-channels': 'addPublish',
             'change #codigo_modulo': 'onDataModule',
             'change #codigo_recurso_modulo': 'onResourceModule',
-            'ifChanged #notification_general': 'onNotificationGeneral',
-            'ifChanged .notification_channels': 'onNotificationchannels'
+            'ifChanged #publish_general': 'onPublishGeneral',
+            'ifChanged .publish_channels': 'onPublishchannels'
         },
         parameters: {
             //
@@ -32,7 +32,7 @@ app || (app = {});
         initialize : function(opts) {
             // initialize reference to elements
             this.$sectionContent = this.$('#content-list-channels');
-            this.$postsWrap = this.$('#list-channels-notifications');
+            this.$postsWrap = this.$('#list-channels-publish');
             this.$noResults = this.$('#content-list-channels > .no-results-filter');
 
             this.configAlert = {
@@ -43,7 +43,7 @@ app || (app = {});
             };
 
             // initialize model
-            this.model = new app.NotificationOutputModel();
+            this.model = new app.PublishModel();
 
             // initialize collection
             this.channelsContentList = new app.ChannelsContentList();
@@ -71,7 +71,7 @@ app || (app = {});
 		*/
 		addOne: function (channelContent) {
             if(channelContent.get('codigo_canal')){
-                var view = new app.OutputChannelsItemView({
+                var view = new app.PublishChannelsItemView({
                     model: channelContent
                 });
 
@@ -163,9 +163,9 @@ app || (app = {});
         },
 
         // Remove checkboxes cheched
-        onNotificationGeneral: function (e) {
+        onPublishGeneral: function (e) {
             e.preventDefault();
-            var checkedChannels = this.$('.notification_channels').parent('[class*="icheckbox"]');
+            var checkedChannels = this.$('.publish_channels').parent('[class*="icheckbox"]');
 
             for (var i = 0; i < checkedChannels.length; i++) {
                 if (this.$(checkedChannels[i]).hasClass("checked")) {
@@ -175,16 +175,16 @@ app || (app = {});
         },
 
         // Remove chechbox general
-        onNotificationchannels: function () {
+        onPublishchannels: function () {
             // e.preventDefault();
-            var checkedChannels = this.$('#notification_general').parent('[class*="icheckbox"]');
+            var checkedChannels = this.$('#publish_general').parent('[class*="icheckbox"]');
 
             if (this.$(checkedChannels).hasClass("checked")) {
                 this.$(checkedChannels).iCheck('uncheck');
             }
         },
 
-        addNotification: function (e) {
+        addPublish: function (e) {
             e.preventDefault();
 
             var data = window.Misc.formToJson( e.target );
@@ -283,7 +283,7 @@ app || (app = {});
         clearFields: function () {
             this.$('#codigo_modulo').val('');
             this.$('#section-content-resource').remove();
-            this.onNotificationchannels();
+            this.onPublishchannels();
         }
 
     });

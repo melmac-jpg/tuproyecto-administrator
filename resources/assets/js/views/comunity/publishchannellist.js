@@ -1,5 +1,5 @@
 /**
-* Class OutputChannelsItemView extends of Backbone View
+* Class PublishChannelsItemView extends of Backbone View
 * @author TuProyecto || Desarrollador : @dortegon
 * @link http://TuProyecto.com
 */
@@ -9,9 +9,9 @@ app || (app = {});
 
 (function ($, window, document, undefined) {
 
-    app.OutputChannelsItemView = Backbone.View.extend({
+    app.PublishChannelsItemView = Backbone.View.extend({
         tagName: 'li',
-        template: _.template( ($('#list-channels-notifications-tpl').html() || '') ),
+        template: _.template( ($('#list-channels-publish-tpl').html() || '') ),
         events: {
             //
         },

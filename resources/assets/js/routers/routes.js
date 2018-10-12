@@ -59,6 +59,7 @@ app || (app = {});
             'comunidad/categoria(/)' : 'getCategoryMain',
             'comunidad/categoria/create': 'getCategoryCreate',
             'comunidad/categoria/:categoria/edit': 'getCategoryEdit',
+            'comunidad/publicacion(/)': 'getPublicacion',
             'mentoria/mentores(/)' : 'getMentorsMain',
             'mentoria(/)' : 'getMentorMain',
             'mentoria/:mentoria': 'getMentor',
@@ -66,7 +67,7 @@ app || (app = {});
             'formulario/create': 'getFormCreate',
             'formulario/:formulario/edit': 'getFormEdit',
             'formulario/:formulario': 'getForm',
-            'notificacion/output(/)' : 'getNotificationOutput',
+            // 'notificacion/output(/)' : 'getNotificationOutput',
             'evento(/)' : 'getEventMain',
             'evento/create': 'getEventCreate',
             'evento/:evento/edit': 'getEventEdit',
@@ -852,6 +853,16 @@ app || (app = {});
 
             // Render category
             this.categoryCreateEditView.render();
+        },
+
+        /**
+        * Publish
+        */
+        getPublicacion : function() {
+
+            // create view form
+            this.publishCreateEditView = new app.PublishCreateEditView();
+            this.publishCreateEditView.render();
         },
 
         /**
