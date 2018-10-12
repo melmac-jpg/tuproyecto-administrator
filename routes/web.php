@@ -277,7 +277,7 @@ Route::group(['middleware' => 'auth'], function()
 	*/
 	Route::group(['prefix' => 'notificacion', 'as' => 'notificacion.'], function()
 	{
-		// Route::resource('output', 'NotificacionOutputController', ['only' => ['index', 'store']]);
+		Route::resource('output', 'NotificacionOutputController', ['only' => ['index', 'store']]);
 	});
 
 	/*
