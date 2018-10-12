@@ -58,6 +58,7 @@ Route::group(['middleware' => 'auth'], function()
 		});
 		Route::resource('categoria', 'CategoriaCanalController', ['except' => ['destroy']]);
 		Route::resource('canal', 'CanalController', ['except' => ['destroy']]);
+		Route::resource('publicacion', 'PublicacionCotroller', ['only' => ['index', 'store']]);
 	});
 
 	/*
@@ -276,7 +277,7 @@ Route::group(['middleware' => 'auth'], function()
 	*/
 	Route::group(['prefix' => 'notificacion', 'as' => 'notificacion.'], function()
 	{
-		Route::resource('output', 'NotificacionOutputController', ['only' => ['index', 'store']]);
+		// Route::resource('output', 'NotificacionOutputController', ['only' => ['index', 'store']]);
 	});
 
 	/*

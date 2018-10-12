@@ -41,10 +41,10 @@ class Reto3Controller extends Controller
     {
         // Broadcasting event
         // event(new Notification([
-        //     'title' => 'Enviada desde admin 4',
-        //     'content' => 'Contenidooooooo 4',
+        //     'title' => 'Hola admin 2015',
+        //     'content' => 'Contenidooooooo',
         //     // 'url' => $url,
-        //     'receivedBy' => 82737,
+        //     'receivedBy' => [179361, 82737, 169970],
         //     // 'type' => MDBNotificacion::getType('like'),
         //     // 'module' => $model->id_recurso,
         //     // 'resource' => $model->codigo_recurso_modulo

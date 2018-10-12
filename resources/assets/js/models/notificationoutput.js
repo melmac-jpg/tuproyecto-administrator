@@ -1,6 +1,6 @@
 /**
-* Class NotificationOutputModel extend of Backbone Model
-* @author TuProyecto || Desarrollador : @krobing
+* Class PublishModel extend of Backbone Model
+* @author TuProyecto || Desarrollador : @dortegon
 * @link http://TuProyecto.com
 */
 
@@ -9,10 +9,10 @@ app || (app = {});
 
 (function (window, document, undefined) {
 
-    app.NotificationOutputModel = Backbone.Model.extend({
+    app.PublishModel = Backbone.Model.extend({
 
         urlRoot: function () {
-            return window.Misc.urlFull( Route.route('notificacion.output.index') );
+            return window.Misc.urlFull( Route.route('comunidad.publicacion.index') );
         },
         idAttribute: 'codigo_muro',
         defaults: {
