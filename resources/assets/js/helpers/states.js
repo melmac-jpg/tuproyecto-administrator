@@ -302,7 +302,12 @@
             getTypePromo: {
                 promotion: 1,
                 advertisement: 2
-            }
+			},
+			
+			getTypeNotification: {
+				module: 1,
+				text: 2
+			} 
 		};
 
 	}).call(this);

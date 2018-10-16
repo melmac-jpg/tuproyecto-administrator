@@ -67,7 +67,8 @@ app || (app = {});
             'formulario/create': 'getFormCreate',
             'formulario/:formulario/edit': 'getFormEdit',
             'formulario/:formulario': 'getForm',
-            // 'notificacion/output(/)' : 'getNotificationOutput',
+            'notificacion/output' : 'getNotificationOutputMain',
+            'notificacion/output/create' : 'getNotificationOutputCreate',
             'evento(/)' : 'getEventMain',
             'evento/create': 'getEventCreate',
             'evento/:evento/edit': 'getEventEdit',
@@ -997,13 +998,28 @@ app || (app = {});
         },
 
         /**
-        * notification output
+        * get Notifications list
         */
-        getNotificationOutput : function() {
+        getNotificationOutputMain: function(){
+            if ( this.notificationListView instanceof Backbone.View ){
+                this.notificationListView.stopListening();
+                this.notificationListView.undelegateEvents();
+            }
+
+            this.notificationListView = new app.NotificationListView();
+
+            // Render list notifications output
+            // this.notificationListView.render();
+        },
+
+        /**
+        * create notification output
+        */
+        getNotificationOutputCreate: function() {
 
             // create view form
-            this.outputCreateEditView = new app.OutputCreateEditView();
-            this.outputCreateEditView.render();
+            this.notificationCreateEditView = new app.NotificationsCreateEditView();
+            // this.notificationCreateEditView.render();
         },
 
         /**

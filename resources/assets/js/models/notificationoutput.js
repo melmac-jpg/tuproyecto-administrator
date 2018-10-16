@@ -12,7 +12,7 @@ app || (app = {});
     app.NotificationOutputModel = Backbone.Model.extend({
 
         urlRoot: function () {
-            return window.Misc.urlFull( Route.route('comunidad.publicacion.index') );
+            return window.Misc.urlFull( Route.route('notificacion.output.index') );
         },
         idAttribute: 'codigo_muro',
         defaults: {
