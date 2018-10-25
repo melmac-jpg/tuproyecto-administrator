@@ -16,15 +16,14 @@
 								<label>Tipo</label>
 								<select type="text" name="tipo_notificacion" id="tipo_notificacion" class="form-control">
 									<option value="">Seleccione...</option>
+									@foreach ($types as $key => $type)
+										<option value="{{ $key }}">{{ $type }}</option>
+									@endforeach
 								</select>
 							</div>
 							<div class="col-md-4 col-sm-4 col-xs-12">
 								<label>Fecha</label>
-								{{--  <div id="reportrange" class="pull-right" style="background: #fff; cursor: pointer; padding: 5px 10px; border: 1px solid #ccc">
-									<i class="glyphicon glyphicon-calendar fa fa-calendar"></i>
-									<span>September 17, 2018 - October 16, 2018</span> <b class="caret"></b>
-								</div>  --}}
-								{{-- <input type="text" name="fecha_notificacion" id="reservation-time" class="form-control datepicker" value="01/01/2016 - 01/25/2016"> --}}
+								<input type="text" name="fecha_notificacion" id="fecha_notificacion" class="daterange form-control"/>
 							</div>
 						</div>
 						<br>
@@ -61,11 +60,15 @@
 				<i class="fa fa-ellipsis-v"></i>
 			</button>
 			<ul class="dropdown-menu dropdown-menu-right" role="menu">
-					<li><a href="#" class="btn-active success" data-action="activar" data-id="" data-inscribed="" data-name="" data-state=""><i class="fa fa-power-off"></i> Activar</a>
-					</li>
-					<li><a href="#" class="btn-inactive danger" data-action="inactivar" data-id="" data-inscribed="" data-name="" data-state=""><i class="fa fa-power-off"></i> Inactivar</a>
-					</li>
+				<li><a href="#" class="btn-active success" data-action="enviar" data-id="<%- full.codigo_notificacion %>" data-name="<%- full.titulo_notificacion %>" data-state=""><i class="fa fa-bell"></i> Notificar</a>
+				</li>
+				<li><a href="#" class="btn-inactive danger" data-action="eliminar" data-id="<%- full.codigo_notificacion %>" data-name="<%- full.titulo_notificacion %>" data-state="<%- full.codigo_estado %>"><i class="fa fa-trash"></i> Eliminar</a>
+				</li>
 			</ul>
 		</div>
+	</script>
+
+	<script type="text/template" id="confirm-notification-tpl">
+		<p>¿Estás seguro de <strong><%- action %></strong> la notificación <strong><%- noti_name %></strong>?</p>
 	</script>
 @stop

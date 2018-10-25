@@ -14,7 +14,7 @@ app || (app = {});
         urlRoot: function () {
             return window.Misc.urlFull( Route.route('notificacion.output.index') );
         },
-        idAttribute: 'codigo_muro',
+        idAttribute: 'codigo_notificacion',
         defaults: {
             //
         }

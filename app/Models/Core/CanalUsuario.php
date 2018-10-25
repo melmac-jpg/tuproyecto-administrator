@@ -70,4 +70,26 @@ class CanalUsuario extends Model
 		$query->where('canal_usuario.codigo_canal', '=', $cahnnel);
 		return $query->first();
 	}
+
+	public static function usersChannelNotification(array $filters = []) 
+	{
+		$query = Canalusuario::query();
+		$query->select(DB::raw('distinct usuario.codigo_usuario'));
+
+		$query->join('core.usuario_institucion', function($join) use($filters) {
+			$join->on('canal_usuario.codigo_usuario_institucion', '=', 'canal_usuario.codigo_usuario_institucion')
+				->whereIn('canal_usuario.codigo_canal', $filters['channels']);
+		});
+
+		$query->join('seguridad.usuario', function($join) {
+			$join->on('usuario_institucion.codigo_usuario', '=', 'usuario.codigo_usuario')
+				->where('usuario_institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
+		});
+
+		if(isset($filters['users']) && !empty($filters['users'])){
+			$query->whereNotIn('usuario.codigo_usuario', $filters['users']);
+		}
+		// $query->limit(1);
+		return $query->pluck('usuario.codigo_usuario')->toArray();
+	}
 }

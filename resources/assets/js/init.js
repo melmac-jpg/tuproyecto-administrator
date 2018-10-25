@@ -28,6 +28,7 @@ var app = app || {};
             this.initApp();
             this.select2Trigger();
             this.datepickerTrigger();
+            this.daterangepickerTrigger();
             this.datetimepickerTrigger();
             this.autosizeTrigger();
             this.icheckTrigger();
@@ -172,7 +173,6 @@ var app = app || {};
 			}
 		},
 
-
         /**
         * Trigger datepicker plugin
         */
@@ -199,6 +199,51 @@ var app = app || {};
                 $(this).val('');
             });
 
+            // set Date Range Picker
+            for (var selector in config){
+                $(selector).each(function(index, el) {
+                    var $el = $(el);
+
+                    if( $el.data('daterangepicker') === undefined ){
+                        $el.daterangepicker(config[selector]);
+
+                        $el.on('apply.daterangepicker', function (ev, picker) {
+                            $el.parsley().validate();
+                        });
+                    }
+                });
+            }
+        },
+
+        /**
+        * Trigger daterangepicker plugin
+        */
+        daterangepickerTrigger: function () {
+
+            var config = {
+                '.daterange': {
+                    timePicker: true,
+                    timePicker24Hour: true,
+                    autoUpdateInput: false,
+                    opens: 'left',
+                    locale: {
+                        format: 'YYYY-MM-DD HH:mm',
+                        cancelLabel: 'Clear',
+                        applyLabel: 'Aplicar',
+                        cancelLabel: 'Cancelar', 
+                    }
+                }
+            };
+
+
+            $('.daterange').on('apply.daterangepicker', function(ev, picker) {
+                $(this).val(picker.startDate.format('YYYY-MM-DD HH:mm') + ' - ' + picker.endDate.format('YYYY-MM-DD HH:mm'));
+            });
+
+            $('.daterange').on('cancel.daterangepicker', function(ev, picker) {
+                $(this).val('');
+            });
+            
             // set Date Range Picker
             for (var selector in config){
                 $(selector).each(function(index, el) {
@@ -566,6 +611,9 @@ var app = app || {};
             sendData = {};
 
             var config = {
+                '.defaultMulti': {
+                    keepOrder: true,
+                },
                 '.keepOrder' : {
                     keepOrder: true,
                 },

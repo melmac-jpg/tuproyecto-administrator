@@ -307,7 +307,12 @@
 			getTypeNotification: {
 				module: 1,
 				text: 2
-			} 
+			}, 
+
+			getAddressee: {
+				addressee_to: 1,
+				global: 2
+			}
 		};
 
 	}).call(this);

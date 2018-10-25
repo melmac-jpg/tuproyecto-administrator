@@ -91,8 +91,6 @@ app || (app = {});
                         className: 'text-center',
                         render: function ( data, type, full, row ) {
                             return _this.templateButtonsAction( {full: full} );
-                            // return '<a href="'+ window.Misc.urlFull(Route.route('evento.edit', {evento: full.codigo_evento}) ) +'" title="Editar evento" class="btn btn-default btn-xs primary"><i class="glyphicon glyphicon-pencil blue"></i></a>'+
-                            //     '<a title="Inactivar evento" data-id="'+ full.codigo_evento +'" class="btn btn-default btn-xs success"><i class="glyphicon glyphicon-ok green"></i></a>';
                         }
                     }
                 ],

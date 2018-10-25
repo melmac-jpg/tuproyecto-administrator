@@ -67,8 +67,6 @@ app || (app = {});
             'formulario/create': 'getFormCreate',
             'formulario/:formulario/edit': 'getFormEdit',
             'formulario/:formulario': 'getForm',
-            'notificacion/output' : 'getNotificationOutputMain',
-            'notificacion/output/create' : 'getNotificationOutputCreate',
             'evento(/)' : 'getEventMain',
             'evento/create': 'getEventCreate',
             'evento/:evento/edit': 'getEventEdit',
@@ -81,7 +79,9 @@ app || (app = {});
             'entidad/industria/:industrium/edit': 'getIndustryEdit',
             'entidad/:entidad' : 'getProjectDetail',
             'foro/categoria(/)' : 'getForoCategoryMain',
-            'reportes/gestion': 'getGestionMain'
+            'reportes/gestion': 'getGestionMain',
+            'notificacion/output' : 'getNotificationOutputMain',
+            'notificacion/output/create' : 'getNotificationOutputCreate'
         },
 
         /**
@@ -243,7 +243,7 @@ app || (app = {});
             }
 
             // Render create view program
-            this.programCreateEditView = new app.ProgramCreateEditView({
+            this.programCreateEditView = new app.ProgramCreateEditView({ 
                 model: this.programModel,
                 parameters: {
                     codigo_convocatoria: ''
@@ -1006,20 +1006,19 @@ app || (app = {});
                 this.notificationListView.undelegateEvents();
             }
 
-            this.notificationListView = new app.NotificationListView();
+            this.notificationListView = new app.NotificationListView();  
 
             // Render list notifications output
-            // this.notificationListView.render();
+            this.notificationListView.render();
         },
 
         /**
         * create notification output
         */
         getNotificationOutputCreate: function() {
-
             // create view form
             this.notificationCreateEditView = new app.NotificationsCreateEditView();
-            // this.notificationCreateEditView.render();
+            this.notificationCreateEditView.render();
         },
 
         /**

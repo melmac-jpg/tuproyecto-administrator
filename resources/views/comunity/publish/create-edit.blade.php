@@ -60,7 +60,7 @@
 		</div>
 	</div>
 
-	{{-- List courses ---}}
+	{{-- List calendar ---}}
 	<script type="text/template" id="module-resource-calendar-tpl">
 		<div id="section-content-resource">
 			<label for="codigo_recurso_modulo">Eventos <span class="required">*</span></label>
