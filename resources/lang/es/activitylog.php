@@ -14,6 +14,7 @@ return [
 	],
 
 	'user' => [
+		'created' => 'Se ha creado el usuario <a class="blue" href="/usuario/:user_id">:user</a>',
 		'role' => [
 			'created' => 'Se ha asignado el rol <strong>:title</strong> a <a class="blue" href="/usuario/:user_id">:user</a>',
 			'deleted' => 'Se ha removido el rol <strong>:title</strong> a <a class="blue" href="/usuario/:user_id">:user</a>'

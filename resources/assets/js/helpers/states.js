@@ -312,7 +312,17 @@
 			getAddressee: {
 				addressee_to: 1,
 				global: 2
-			}
+			},
+
+			getTypeID: {
+                'cc': 1,
+                'ce': 2,
+                'nit': 3,
+                'ti': 4,
+                'p': 5,
+                'rc': 6,
+                'nui': 7
+            },
 		};
 
 	}).call(this);

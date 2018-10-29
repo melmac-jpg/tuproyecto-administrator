@@ -101,7 +101,9 @@ var app = app || {};
 								page: params.page,
                                 denied:  $(this).data('denied'),
                                 lang:  $(this).data('lang'),
-                                data: $(this).data('param')
+                                data: $(this).data('param'),
+                                city: $($(this).data('val')).find(":selected").val(),
+                                location: $('#codigo_localidad_ciudad').find(":selected").val()
 							};
 						},
 						processResults: function (data, params) {
@@ -179,6 +181,16 @@ var app = app || {};
         datepickerTrigger: function () {
 
             var config = {
+                '.dateDefault': {
+                    startDate: new Date(),
+                    singleDatePicker: true,
+                    autoUpdateInput: false,
+                    showDropdowns: true,
+                    locale: {
+                        format: 'YYYY-MM-DD',
+                        cancelLabel: 'Clear'
+                    }
+                },
                 '.datepicker' : {
                     startDate: new Date(),
                     minDate: new Date(),
@@ -190,19 +202,20 @@ var app = app || {};
                     }
                 }
             };
-
-            $('.datepicker').on('apply.daterangepicker', function(ev, picker) {
-                $(this).val(picker.startDate.format('YYYY-MM-DD'));
-            });
-
-            $('.datepicker').on('cancel.daterangepicker', function(ev, picker) {
-                $(this).val('');
-            });
-
+            
             // set Date Range Picker
             for (var selector in config){
                 $(selector).each(function(index, el) {
                     var $el = $(el);
+
+                    $($el).on('apply.daterangepicker', function(ev, picker) {
+                    
+                        $(this).val(picker.startDate.format('YYYY-MM-DD'));
+                    });
+        
+                    $($el).on('cancel.daterangepicker', function(ev, picker) {
+                        $(this).val('');
+                    });
 
                     if( $el.data('daterangepicker') === undefined ){
                         $el.daterangepicker(config[selector]);
@@ -234,7 +247,6 @@ var app = app || {};
                     }
                 }
             };
-
 
             $('.daterange').on('apply.daterangepicker', function(ev, picker) {
                 $(this).val(picker.startDate.format('YYYY-MM-DD HH:mm') + ' - ' + picker.endDate.format('YYYY-MM-DD HH:mm'));

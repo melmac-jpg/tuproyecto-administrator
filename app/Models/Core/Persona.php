@@ -17,6 +17,8 @@ class Persona extends Model
 
 	public $timestamps = false;
 
+	protected $fillable = ['primer_apellido_persona', 'segundo_apellido_persona', 'genero_persona', 'estado_civil_persona', 'codigo_nivel_educacion', 'codigo_profesion_persona', 'codigo_ocupacion_persona'];
+
 	public function economicsectors()
     {
         return $this->belongsToMany('App\Models\Core\SectorEconomico', 'core.sector_economico_persona', 'codigo_persona', 'codigo_sector_economico');

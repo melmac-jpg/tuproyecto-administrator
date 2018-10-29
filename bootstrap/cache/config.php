@@ -717,7 +717,7 @@
   ),
   'mail' => 
   array (
-    'driver' => 'log',
+    'driver' => 'smtp',
     'host' => 'smtp.gmail.com',
     'port' => '587',
     'from' => 

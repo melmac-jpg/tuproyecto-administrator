@@ -7,15 +7,18 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Auth\Passwords\CanResetPassword;
 use Illuminate\Contracts\Auth\Authenticatable as AuthenticatableContract;
 use Illuminate\Contracts\Auth\CanResetPassword as CanResetPasswordContract;
+use Illuminate\Notifications\Notifiable;
+
+use Laravel\Passport\HasApiTokens;
 
 use Zizaco\Entrust\Traits\EntrustUserTrait;
 
-use DB, Cache, Config;
+use DB, Cache, Config, Validator;
 use App\Models\Param\TerminosCondiciones, App\Models\Param\Documento, App\Models\Core\Estado, App\Models\Core\Especialidad;
 
 class Usuario extends Model implements AuthenticatableContract, CanResetPasswordContract
 {
-	use Authenticatable, CanResetPassword, EntrustUserTrait;
+	use Authenticatable, CanResetPassword, EntrustUserTrait, Notifiable, HasApiTokens;
 
 	/**
 	 * The database table used by the model.
@@ -34,6 +37,36 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 	 * @var array
 	 */
 	protected $hidden = ['password', 'remember_token'];
+
+	/**
+     * The attributes that are mass assignable.
+     *
+     * @var array
+     */
+	protected $fillable = ['codigo_ciudad', 'nombre_usuario', 'fecha_nacimiento_usuario', 'movil_usuario', 'correo_electronico', 'identificacion_usuario', 'tipo_identificacion_usuario', 'codigo_localidad_ciudad', 'codigo_barrio_localidad'];
+
+	/**
+	* Valid create content.
+	*/
+	public function isValid($data)
+	{
+		$rules = [
+			'codigo_ciudad'	=> 'required|max:100',
+			'nombre_usuario'	=> 'required',
+			'fecha_nacimiento_usuario'	=> 'required',
+			'movil_usuario'		=> 'required',
+			'correo_electronico'	=> 'required',
+			'identificacion_usuario'	=> 'required',
+			'tipo_identificacion_usuario'	=> 'required'
+		];
+
+		$validator = Validator::make($data, $rules);
+		if ($validator->passes()) {
+			return true;
+		}
+		$this->errors = $validator->errors();
+		return false;
+	}
 
 	/**
 	 * Gender
@@ -133,6 +166,19 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 
 		$query->whereRaw("trim(lower(correo_electronico)) = trim(lower('$filters[email]'))");
 		$query->whereRaw("trim(lower(correo_electronico)) != ''");
+		$query->whereNotNull('correo_electronico');
+
+		return $query->first();
+	}
+
+	/**
+	 * Validate mail
+	 */
+	public static function validateMail(array $filters = [])
+	{
+		$query = Usuario::query();
+		
+		$query->whereRaw("trim(lower(correo_electronico)) = trim(lower('$filters[correo_electronico]'))");
 		$query->whereNotNull('correo_electronico');
 
 		return $query->first();
@@ -405,7 +451,30 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 		$query->where('usuario.codigo_usuario', '=', $codigo_usuario);
 
 		return $query->first();
-   	}
+	   }
+	   
+	   	/**
+		* User data validate from nickname.
+		*/
+		public static function validateNinckname($nickname, $contador = 0)
+		{
+			if(isset($nickname) && !empty($nickname)){
+
+				$newnickname = $contador > 0 ? (strlen($nickname) >= 16) ? sprintf("%s%d",substr($nickname,0,-strlen($contador)),$contador) : sprintf("%s%d",$nickname, $contador) : $nickname;
+
+				$query = Usuario::query();
+				$query->select('usuario.*');
+				$query->whereRaw("trim(lower(nickname_usuario)) ilike trim(lower('$newnickname'))");
+				$user = $query->first();
+
+				$contador ++;
+				if($user instanceof Usuario){
+					$newnickname = Usuario::validateNinckname($nickname, $contador);
+				}
+				return $newnickname;
+			}
+			return str_random(16);
+		}
 
 	/**
 	 * Build User.

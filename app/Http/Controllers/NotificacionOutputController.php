@@ -243,7 +243,6 @@ class NotificacionOutputController extends Controller
             $title_resource = $notificationOld->titulo_notificacion;
             $url_resource = $notificationOld->url_notificacion;
             
-
             if($notificationOld->codigo_modulo){
                 $module = $notificationOld->codigo_mudulo;
                 switch ($notificationOld->codigo_modulo) {
