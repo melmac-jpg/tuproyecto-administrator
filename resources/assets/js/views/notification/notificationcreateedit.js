@@ -53,8 +53,8 @@ app || (app = {});
             };
 
             // initialize reference to elements
-            this.$contentNotification       = this.$('.content-notification');
-            this.$formOutputNotification    = this.$('#form-output-notifications');
+            this.$contentNotification = this.$('.content-notification');
+            this.$formOutputNotification = this.$('#form-output-notifications');
 
             // Initialize models
             this.event = new app.EventModel();
@@ -197,10 +197,9 @@ app || (app = {});
         // Get data module
         onDataModule: function (e) {
             e.preventDefault();
-            var module_code = $(e.target).val(),
-                module = { module_code };
+            var module_code = $(e.target).val();
 
-            this.$('#notification-text').html( this.templateNotificationText( module ) );
+            this.$('#notification-text').html( this.templateNotificationText({ module_code: module_code }) );
             this.moduleResourceNotification = this.$('#module-resource-notification');
 
             if(module_code == window._tp.getModule['calendar']){
