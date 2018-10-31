@@ -98,7 +98,7 @@ app || (app = {});
                         if(re.success != undefined) {
                             if( re.success ){
                                 window.Misc.showAlertBox( conf );
-                                setTimeout(() => {
+                                setTimeout(function() {
                                     window.Misc.redirect( window.Misc.urlFull( Route.route('usuario.show', {usuario: re.codigo_usuario}) ) );
                                 }, 1000);
                             }else{
