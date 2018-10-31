@@ -52,7 +52,7 @@
 						</div>
 						<br>
 						<div class="col-md-2 col-md-offset-5 col-sm-4 col-sm-offset-4 col-xs-12">
-							<button type="submit" class="btn btn-success btn-block">Notificar</button>
+							<button type="submit" class="btn btn-success btn-block">Publicar</button>
 						</div>
 					{!! Form::close() !!}
 				</div>
@@ -60,7 +60,7 @@
 		</div>
 	</div>
 
-	{{-- List courses ---}}
+	{{-- List calendar ---}}
 	<script type="text/template" id="module-resource-calendar-tpl">
 		<div id="section-content-resource">
 			<label for="codigo_recurso_modulo">Eventos <span class="required">*</span></label>

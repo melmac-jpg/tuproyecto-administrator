@@ -52,5 +52,12 @@ return [
 			'evaluation' => 'Evaluación',
 			'entreprenaur' => 'Comprador'
 		]
-	]
+	],
+
+	'text' => [
+		'calendar' => 'Hemos creado un nuevo evento para ti, esperamos puedas asistir.',
+		'blog' => 'Queremos que estés informado, no te pierdas nuestra última actualización del blog.',
+		'course' => 'Desarrolla nuevas habilidades, participa en nuestro módulo aprende e interactúa con nuestro nuevo contenido.',
+		'program' => 'Tenemos disponible una nueva convocatoria para ti ¡No te quedes sin participar, conócela!'
+	],
 ];

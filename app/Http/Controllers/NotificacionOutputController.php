@@ -7,9 +7,13 @@ use Illuminate\Http\Request;
 use App\Http\Requests;
 use App\Http\Controllers\Controller;
 
-use DB, Log, Auth;
+use DB, Log, Auth, Datatables;
 
-use App\Models\Seguridad\Modulo, App\Models\Core\Muro, App\Models\Core\MuroInstitucion, App\Models\Core\Estado, App\Models\Aprende\Curso, App\Models\Aprende\TipoCurso, App\Models\Aprende\OrientacionCurso, App\Models\Core\Contenido, App\Models\Core\Convocatoria, App\Models\Core\Evento, App\Models\Core\TipoContenido;
+use App\Models\Seguridad\Modulo, App\Models\Core\Muro, App\Models\Core\MuroInstitucion, App\Models\Core\Estado, App\Models\Aprende\Curso, App\Models\Aprende\TipoCurso, App\Models\Aprende\OrientacionCurso, App\Models\Core\Contenido, App\Models\Core\Convocatoria, App\Models\Core\Evento, App\Models\Core\TipoContenido, App\Models\Core\Notificacion, App\Models\Core\DetalleNotificacionUsuario, App\Models\Core\DetalleNotificacionCanal, App\Models\Core\CanalUsuario;
+
+use App\Events\Notification;
+
+use App\Models\Mongodb\Notificacion as MDBNotificacion;
 
 class NotificacionOutputController extends Controller
 {
@@ -27,10 +31,14 @@ class NotificacionOutputController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function index()
+    public function index(Request $request)
     {
-		$modules = Modulo::getModules([], [Modulo::getModule('calendar'), Modulo::getModule('blog'), Modulo::getModule('learn'), Modulo::getModule('program')], $filter = null);
-        return view('notification.output.create-edit', compact('modules'));
+        if($request->ajax()) {
+			return Datatables::of( Notificacion::notifications( $request->all() ))->make(true);
+        }
+
+        $types = Notificacion::$type;
+		return view('notification.output.index', compact('types'));
     }
 
     /**
@@ -40,7 +48,10 @@ class NotificacionOutputController extends Controller
      */
     public function create()
     {
-        //
+        $types = Notificacion::$type;
+        $addressees = Notificacion::$addressee;
+        $modules = Modulo::getModules([], [Modulo::getModule('calendar'), Modulo::getModule('blog'), Modulo::getModule('learn'), Modulo::getModule('program')], $filter = null);
+        return view('notification.output.create-edit', compact('modules', 'types', 'addressees'));
     }
 
     /**
@@ -52,88 +63,141 @@ class NotificacionOutputController extends Controller
     public function store(Request $request)
     {
         if($request->ajax()){
-			DB::beginTransaction();
-			try {
-				$data = $request->all();
+            $data = $request->all();
+            $module = '';
+            $resource = '';
+            $is_global = false;
+            $title_resource = $request->titulo_notificacion;
+            $url_resource = $request->has('url_notificacion') ? $request->url_notificacion : '';
 
-				switch ($request->codigo_modulo) {
-					case Modulo::getModule('calendar'):
+            if($request->has('codigo_modulo')){
+                $module = $request->codigo_mudulo;
+                switch ($request->codigo_modulo) {
+                    case Modulo::getModule('calendar'):
+                        $event = Evento::getEvent($request->codigo_recurso_modulo);
 
-						$event = Evento::getEvent($request->codigo_recurso_modulo);
-						$link = session('institution')->url_institucion.'/calendario/evento/'.$event->url_evento;
+                        $resource = $request->codigo_recurso_modulo;
+                        $title_resource = $event->nombre_evento;
+                        $url_resource = session('institution')->url_institucion.'/calendario/evento/'.$event->url_evento;
+                    break;
+    
+                    case Modulo::getModule('learn'):
+                        $course = Curso::getCourse($request->codigo_recurso_modulo);
+                        $type_course = TipoCurso::getCourseTypeById($course->tipo_curso);
+                        $type = $type_course->url_tipo_curso;
+    
+                        if($course->codigo_orientacion_curso == OrientacionCurso::courseOrientation('internal')){
+                            $link = session('institution')->url_institucion.'/aprende/'.$type.'/'.$course->url_categoria_curso.'/'.$course->url_curso;
+                        }
+    
+                        if($course->codigo_orientacion_curso == OrientacionCurso::courseOrientation('external')){
+                            $link = $course->url_externa_curso;
+                        }
+                        
+                        $resource = $request->codigo_recurso_modulo;
+                        $title_resource = $course->nombre_curso;
+                        $url_resource = $link;
+                    break;
+    
+                    case Modulo::getModule('blog'):
+                        $content = Contenido::getArticle($request->codigo_recurso_modulo);
+                        $contenType = TipoContenido::getType($content->codigo_tipo_cont_institucion);
 
-						$data['texto_muro'] = trans('app.text.calendar', ['name' => $event->nombre_evento, 'link' => $link]);
-					break;
-					case Modulo::getModule('learn'):
+                        $resource = $request->codigo_recurso_modulo;
+                        $title_resource = $content->nombre_contenido;
+                        $url_resource = session('institution')->url_institucion.'/blog/'.$contenType->url_tipo_contenido.'/'.$content->url_contenido;
+                    break;
+    
+                    case Modulo::getModule('program'):
+                        $program = Convocatoria::getProgramById($request->codigo_recurso_modulo);
+                        if($program->tipo_convocatoria == Convocatoria::getCallType('internal')){
+                            $link = session('institution')->url_institucion.'/convocatoria/'.$program->url_convocatoria;
+                        }
+    
+                        if($program->tipo_convocatoria == Convocatoria::getCallType('external')){
+                            $link = $program->url_externa_convocatoria;
+                        }
+                        
+                        $resource = $request->codigo_recurso_modulo;
+                        $title_resource = $program->nombre_convocatoria;
+                        $url_resource = $link;
+                    break;
+                }
+            }
 
-						$course = Curso::getCourse($request->codigo_recurso_modulo);
-						$type_course = TipoCurso::getCourseTypeById($course->tipo_curso);
-						$type = $type_course->url_tipo_curso;
+            $notification = new Notificacion;
+            if ($notification->isValid($data)) {
+                DB::beginTransaction();
+                try {
+                    $notification->fill($data);
+                    $notification->codigo_estado = Estado::getState('active');
+                    $notification->codigo_institucion = session('institution')->codigo_institucion;
+                    $notification->fecha_notificacion = date('Y-m-d H:i:s');
+                    $notification->url_notificacion = $url_resource;
+                    $notification->titulo_notificacion = $title_resource;
+                    $notification->save();
 
-						if($course->codigo_orientacion_curso == OrientacionCurso::courseOrientation('internal')){
-							$link = session('institution')->url_institucion.'/aprende/'.$type.'/'.$course->url_categoria_curso.'/'.$course->url_curso;
-							$target = '';
-						}
+                    $users = [];
+                    if($request->destinatarios_notificacion == Notificacion::getAddresseeNotification('addressee_to')){
+                        if($request->has('channels[]')) {                            
+                            $data['channels'] = $request->get('channels[]');
+                            if(!empty($request->users)){
+                                $data['users'] = $request->users;
+                            }
 
-						if($course->codigo_orientacion_curso == OrientacionCurso::courseOrientation('external')){
-							$link = $course->url_externa_curso;
-							$target = '_blank';
-						}
+                            foreach($request->get('channels[]') as $channel){
+                                $notificationChannel = new DetalleNotificacionCanal;
+                                $notificationChannel->codigo_canal = $channel;
+                                $notificationChannel->codigo_estado = Estado::getState('active');
+                                $notificationChannel->codigo_notificacion = $notification->codigo_notificacion;
+                                $notificationChannel->save();
+                            }
 
-						$data['texto_muro'] = trans('app.text.course', ['type' => $type, 'name' => $course->nombre_curso, 'link' => $link, 'target' => $target]);
-					break;
-					case Modulo::getModule('blog'):
+                            $users = CanalUsuario::usersChannelNotification( $data );
+                        }
+                        
+                        if(!empty($request->users)){
+                            foreach($request->users as $user){
+                                $notificationDetail = new DetalleNotificacionUsuario;
+                                $notificationDetail->codigo_usuario = $user;
+                                $notificationDetail->codigo_estado = Estado::getState('active');
+                                $notificationDetail->codigo_notificacion = $notification->codigo_notificacion;
+                                $notificationDetail->save();
+                            }
+                        }
 
-						$content = Contenido::getArticle($request->codigo_recurso_modulo);
-						$contenType = TipoContenido::getType($content->codigo_tipo_cont_institucion);
-						$link = session('institution')->url_institucion.'/blog/'.$contenType->url_tipo_contenido.'/'.$content->url_contenido;
+                        $users = collect([$users, $request->users])->collapse();
+                    }
 
-						$data['texto_muro'] = trans('app.text.blog', ['name' => $content->nombre_contenido, 'link' => $link]);
-						break;
+                    if($request->destinatarios_notificacion == Notificacion::getAddresseeNotification('global')){
+                        $is_global = true;
+                    }
 
-					case Modulo::getModule('program'):
+                    // Broadcasting event
+                    event(new Notification([
+                        'title' => $title_resource,
+                        'content' => $request->texto_notificacion,
+                        'url' => $url_resource,
+                        'type' => MDBNotificacion::getType('general'),
+                        'module' => $module,
+                        'resource' => $resource,
+                        'receivedBy' => $users,
+                        'isGlobal' => $is_global
+                    ]));
 
-						$program = Convocatoria::getProgramById($request->codigo_recurso_modulo);
-						if($program->tipo_convocatoria == Convocatoria::getCallType('internal')){
-							$link = session('institution')->url_institucion.'/convocatoria/'.$program->url_convocatoria;
-							$target = '';
-						}
+                    // Commit Transaction
+                    DB::commit();
+                    return response()->json(['success' => true, 'message' => 'Se ha notificado correctamente.']);
 
-						if($program->tipo_convocatoria == Convocatoria::getCallType('external')){
-							$link = $program->url_externa_convocatoria;
-							$target = '_blank';
-						}
-
-						$data['texto_muro'] = trans('app.text.program', ['name' => $program->nombre_convocatoria, 'link' => $link, 'target' => $target]);
-					break;
-				}
-
-				if($request->channel == 'on' || !is_array($request->channel)){
-					$wall = Muro::store($data);
-					if( !$wall instanceof Muro ) {
-						throw new \Exception("Error creando post muro");
-					}
-				}else {
-					foreach ($request->channel as $value) {
-						$data['channel'] = $value;
-						$wall = Muro::store($data);
-						if( !$wall instanceof Muro ) {
-							throw new \Exception("Error creando post muro");
-						}
-					}
-				}
-
-				// Commit Transaction
-				DB::commit();
-				return response()->json(['success' => true, 'message' => 'Se ha notificado correctamente!!']);
-
-			}catch(\Exception $e){
-				DB::rollback();
-				Log::error(sprintf('%s:%s', 'NotificacionOutputController:store', $e->getMessage()));
-				return response()->json(['success' => false, 'errors' => trans('app.exception')]);
-			}
-		}
-		abort(404);
+                }catch(\Exception $e){
+                    DB::rollback();
+                    Log::error(sprintf('%s:%s', 'NotificacionOutputController:store', $e->getMessage()));
+                    return response()->json(['success' => false, 'errors' => trans('app.exception')]);
+                }
+            }
+			return response()->json(['success' => false, 'errors' => $notification->errors]);
+        }
+        abort(404);
     }
 
     /**
@@ -167,7 +231,147 @@ class NotificacionOutputController extends Controller
      */
     public function update(Request $request, $id)
     {
-        //
+        if($request->ajax()){
+            $notificationOld = Notificacion::find($id);
+            if(!$notificationOld instanceof Notificacion){
+                abort(404);
+            }
+
+            $module = '';
+            $resource = '';
+            $is_global = false;
+            $title_resource = $notificationOld->titulo_notificacion;
+            $url_resource = $notificationOld->url_notificacion;
+            
+
+            if($notificationOld->codigo_modulo){
+                $module = $notificationOld->codigo_mudulo;
+                switch ($notificationOld->codigo_modulo) {
+                    case Modulo::getModule('calendar'):
+                        $event = Evento::getEvent($notificationOld->codigo_recurso_modulo);
+
+                        $resource = $notificationOld->codigo_recurso_modulo;
+                        $title_resource = $event->nombre_evento;
+                        $url_resource = session('institution')->url_institucion.'/calendario/evento/'.$event->url_evento;
+                    break;
+    
+                    case Modulo::getModule('learn'):
+                        $course = Curso::getCourse($notificationOld->codigo_recurso_modulo);
+                        $type_course = TipoCurso::getCourseTypeById($course->tipo_curso);
+                        $type = $type_course->url_tipo_curso;
+    
+                        if($course->codigo_orientacion_curso == OrientacionCurso::courseOrientation('internal')){
+                            $link = session('institution')->url_institucion.'/aprende/'.$type.'/'.$course->url_categoria_curso.'/'.$course->url_curso;
+                        }
+    
+                        if($course->codigo_orientacion_curso == OrientacionCurso::courseOrientation('external')){
+                            $link = $course->url_externa_curso;
+                        }
+                        
+                        $resource = $notificationOld->codigo_recurso_modulo;
+                        $title_resource = $course->nombre_curso;
+                        $url_resource = $link;
+                    break;
+    
+                    case Modulo::getModule('blog'):
+                        $content = Contenido::getArticle($notificationOld->codigo_recurso_modulo);
+                        $contenType = TipoContenido::getType($content->codigo_tipo_cont_institucion);
+
+                        $resource = $notificationOld->codigo_recurso_modulo;
+                        $title_resource = $content->nombre_contenido;
+                        $url_resource = session('institution')->url_institucion.'/blog/'.$contenType->url_tipo_contenido.'/'.$content->url_contenido;
+                    break;
+    
+                    case Modulo::getModule('program'):
+                        $program = Convocatoria::getProgramById($notificationOld->codigo_recurso_modulo);
+                        if($program->tipo_convocatoria == Convocatoria::getCallType('internal')){
+                            $link = session('institution')->url_institucion.'/convocatoria/'.$program->url_convocatoria;
+                        }
+    
+                        if($program->tipo_convocatoria == Convocatoria::getCallType('external')){
+                            $link = $program->url_externa_convocatoria;
+                        }
+                        
+                        $resource = $notificationOld->codigo_recurso_modulo;
+                        $title_resource = $program->nombre_convocatoria;
+                        $url_resource = $link;
+                    break;
+                }
+            }
+
+            DB::beginTransaction();
+            try {
+                $notification = new Notificacion;
+                $notification->fill($notificationOld->toArray());
+                $notification->codigo_estado = Estado::getState('active');
+                $notification->codigo_institucion = session('institution')->codigo_institucion;
+                $notification->fecha_notificacion = date('Y-m-d H:i:s');
+                $notification->url_notificacion = $url_resource;
+                $notification->titulo_notificacion = $title_resource;
+                $notification->save();
+
+                $users = [];
+                if($notificationOld->destinatarios_notificacion == Notificacion::getAddresseeNotification('addressee_to')){
+                    $usersNoti = $notificationOld->usersNotification()->pluck('codigo_usuario')->toArray();
+                    $channelsNoti = $notificationOld->channelsNotification()->pluck('codigo_canal')->toArray();
+
+                    if(!empty($channels)){
+                        $data['channels'] = $channels;
+                        if(!empty($usersNoti)){
+                            $data['users'] = $usersNoti;
+                        }
+
+                        foreach($channels as $channel){
+                            $notificationChannel = new DetalleNotificacionCanal;
+                            $notificationChannel->codigo_canal = $channel;
+                            $notificationChannel->codigo_estado = Estado::getState('active');
+                            $notificationChannel->codigo_notificacion = $notification->codigo_notificacion;
+                            $notificationChannel->save();
+                        }
+
+                        $users = CanalUsuario::usersChannelNotification( $data );
+                    }
+
+                    if(!empty($usersNoti)){
+                        foreach($usersNoti as $user){
+                            $notificationDetail = new DetalleNotificacionUsuario;
+                            $notificationDetail->codigo_notificacion = $notification->codigo_notificacion;
+                            $notificationDetail->codigo_usuario = $user;
+                            $notificationDetail->codigo_estado = Estado::getState('active');
+                            $notificationDetail->save();
+                        }
+                    }
+
+                    $users = collect([$users, $usersNoti])->collapse();
+                }
+
+                if($notificationOld->destinatarios_notificacion == Notificacion::getAddresseeNotification('global')){
+                    $is_global = true;
+                }
+
+                // Broadcasting event
+                event(new Notification([
+                    'title' => $title_resource,
+                    'content' => $notificationOld->texto_notificacion,
+                    'url' => $url_resource,
+                    'type' => MDBNotificacion::getType('general'),
+                    'module' => $module,
+                    'resource' => $resource,
+                    'receivedBy' => $users,
+                    'isGlobal' => $is_global
+                ]));
+
+                // Commit Transaction
+                DB::commit();
+                return response()->json(['success' => true, 'message' => 'Se ha notificado correctamente.']);
+
+            }catch(\Exception $e){
+                DB::rollback();
+                Log::error(sprintf('%s:%s', 'NotificacionOutputController:update', $e->getMessage()));
+                return response()->json(['success' => false, 'errors' => trans('app.exception')]);
+            }
+        }
+        abort(404);
     }
 
     /**
@@ -178,6 +382,28 @@ class NotificacionOutputController extends Controller
      */
     public function destroy($id)
     {
-        //
+        if(!is_numeric($id)){
+			abort(404);
+        }
+
+        $notification = Notificacion::find($id);
+        if(!$notification instanceof Notificacion){
+            abort(404);
+        }
+        
+        DB::beginTransaction();
+		try {
+			$notification->codigo_estado = Estado::getState('inactive');
+			$notification->save();
+
+			// Commit Transaction
+			DB::commit();
+			return response()->json(['success' => true, 'message' => 'La notificación se ha eliminado correctamente.']);
+
+		}catch(\Exception $e){
+			DB::rollback();
+			Log::error(sprintf('%s:%s', 'NotificacionController:destroy', $e->getMessage()));
+			return response()->json(['success' => false, 'errors' => trans('app.exception')]);
+		}
     }
 }

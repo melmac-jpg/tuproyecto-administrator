@@ -5,11 +5,11 @@ namespace App\Models\Core;
 use Cache, Validator, DB;
 
 use App\Models\BaseModel;
-use Spatie\Activitylog\Traits\LogsActivity;
+// use Spatie\Activitylog\Traits\LogsActivity;
 
 class Canal extends BaseModel
 {
-	use LogsActivity;
+	// use LogsActivity;
 
 	/**
 	 * The database table used by the model.

@@ -162,6 +162,5 @@ class VinculoCanalController extends Controller
 			Log::error(sprintf('%s:%s', 'VinculoCanalController:destroy', $e->getMessage()));
 			return response()->json(['success' => false, 'errors' => trans('app.exception')]);
 		}
-
     }
 }

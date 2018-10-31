@@ -61,6 +61,7 @@ class PublicacionCotroller extends Controller
 
 						$data['texto_muro'] = trans('app.text.calendar', ['name' => $event->nombre_evento, 'link' => $link]);
 					break;
+					
 					case Modulo::getModule('learn'):
 
 						$course = Curso::getCourse($request->codigo_recurso_modulo);
@@ -79,6 +80,7 @@ class PublicacionCotroller extends Controller
 
 						$data['texto_muro'] = trans('app.text.course', ['type' => $type, 'name' => $course->nombre_curso, 'link' => $link, 'target' => $target]);
 					break;
+
 					case Modulo::getModule('blog'):
 
 						$content = Contenido::getArticle($request->codigo_recurso_modulo);
@@ -86,7 +88,7 @@ class PublicacionCotroller extends Controller
 						$link = session('institution')->url_institucion.'/blog/'.$contenType->url_tipo_contenido.'/'.$content->url_contenido;
 
 						$data['texto_muro'] = trans('app.text.blog', ['name' => $content->nombre_contenido, 'link' => $link]);
-						break;
+					break;
 
 					case Modulo::getModule('program'):
 
