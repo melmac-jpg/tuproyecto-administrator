@@ -64,8 +64,8 @@ app || (app = {});
             this.usersList = new app.UsersNotificationList();
 
             // Events Listener
-            this.listenTo( this.usersList, 'add', this.addOneUser );
-            this.listenTo( this.usersList, 'remove', this.addAllUsers );
+            this.listenTo( this.usersList, 'add', this.addOneNotification );
+            this.listenTo( this.usersList, 'remove', this.addAllNotifications );
             this.listenTo( this.notification, 'request', this.loadSpinner );
             this.listenTo( this.notification, 'sync', this.responseServer );
         },
@@ -155,7 +155,7 @@ app || (app = {});
         },
 
         // Model one to one 
-        addOneUser: function (user) {
+        addOneNotification: function (user) {
             var view = new app.NotificacionUserItemView({
                 model: user,
                 collection: this.usersList,
@@ -170,10 +170,10 @@ app || (app = {});
         /**
 		* Render all view notification of the collection
 		*/
-		addAllUsers: function () {
+		addAllNotifications: function () {
 
 			this.$postsWrap.html('');
-			this.usersList.forEach( this.addOneUser, this );
+			this.usersList.forEach( this.addOneNotification, this );
 		},
 
         // Cahange type notification
@@ -187,7 +187,6 @@ app || (app = {});
         onRenderChangeTNotification: function (type) {
             if(type == window._tp.getTypeNotification['module']){
                 this.$typeNotification.html( this.templateModuleNotificaction() );
-
             }
             
             if(type == window._tp.getTypeNotification['text']){
@@ -229,7 +228,7 @@ app || (app = {});
                 channelContent = this.$('#section-channel-content'); 
             
             if(addressee == window._tp.getAddressee['addressee_to']){
-                this.$addresseeNotification.html( this.templateAddressee );
+                this.$addresseeNotification.html( this.templateAddressee() );
 
                 this.$usersSearch   = this.$('#search-users-toggle');
                 this.$postsWrap     = this.$('#list-content-article');
@@ -253,7 +252,6 @@ app || (app = {});
         * Load spinner on the request
         */
         loadSpinner: function () {
-        
             window.Misc.setSpinner( this.$contentNotification );
         },
 
@@ -339,7 +337,7 @@ app || (app = {});
                         resource = 'una convocatoria';
                     }
     
-                    window.Misc.showAlertBox( {text: 'Debes seleccionar ' + resource, type: 'alert'} );
+                    window.Misc.showAlertBox( {text: 'Debes seleccionar ' +resource, type: 'alert'} );
                     return;
                 }                
             }

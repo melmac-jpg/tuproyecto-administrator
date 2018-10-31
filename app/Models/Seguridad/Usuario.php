@@ -10,7 +10,7 @@ use Illuminate\Contracts\Auth\CanResetPassword as CanResetPasswordContract;
 
 use Zizaco\Entrust\Traits\EntrustUserTrait;
 
-use DB, Cache, Config;
+use DB, Cache, Config, Validator;
 use App\Models\Param\TerminosCondiciones, App\Models\Param\Documento, App\Models\Core\Estado, App\Models\Core\Especialidad;
 
 class Usuario extends Model implements AuthenticatableContract, CanResetPasswordContract
@@ -34,6 +34,36 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 	 * @var array
 	 */
 	protected $hidden = ['password', 'remember_token'];
+
+	/**
+     * The attributes that are mass assignable.
+     *
+     * @var array
+     */
+	protected $fillable = ['codigo_ciudad', 'nombre_usuario', 'fecha_nacimiento_usuario', 'movil_usuario', 'correo_electronico', 'identificacion_usuario', 'tipo_identificacion_usuario', 'codigo_localidad_ciudad', 'codigo_barrio_localidad'];
+
+	/**
+	* Valid create content.
+	*/
+	public function isValid($data)
+	{
+		$rules = [
+			'codigo_ciudad'	=> 'required',
+			'nombre_usuario'	=> 'required',
+			'fecha_nacimiento_usuario'	=> 'required',
+			'movil_usuario'		=> 'required',
+			'correo_electronico'	=> 'required',
+			'identificacion_usuario'	=> 'required',
+			'tipo_identificacion_usuario'	=> 'required'
+		];
+
+		$validator = Validator::make($data, $rules);
+		if ($validator->passes()) {
+			return true;
+		}
+		$this->errors = $validator->errors();
+		return false;
+	}
 
 	/**
 	 * Gender
@@ -138,12 +168,25 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 		return $query->first();
 	}
 
+	/**
+	 * Validate mail
+	 */
+	public static function validateMail(array $filters = [])
+	{
+		$query = Usuario::query();
+		
+		$query->whereRaw("trim(lower(correo_electronico)) = trim(lower('$filters[correo_electronico]'))");
+		$query->whereNotNull('correo_electronico');
+
+		return $query->first();
+	}
+
 	public static function getUsers(array $filters = [])
 	{
 		$query = Usuario::query();
 		$query->select(
 			'usuario.codigo_usuario', DB::raw('lower(usuario.correo_electronico) as correo_electronico'), 'telefono_usuario', 'direccion_usuario', 'movil_usuario', 'usuario.nickname_usuario', 'persona.genero_persona', 'usuario.identificacion_usuario',
-			'usuario.fecha_nacimiento_usuario', DB::raw('initcap(nombre_ciudad) as nombre_ciudad'), 'usuario_institucion.promedio_evaluacion_mentor', DB::raw('initcap(distrito_ciudad) nombre_departamento') ,
+			'usuario.fecha_nacimiento_usuario', DB::raw('initcap(nombre_ciudad) as nombre_ciudad'), 'usuario_institucion.promedio_evaluacion_mentor', DB::raw('initcap(distrito_ciudad) nombre_departamento'),
 			DB::raw("initcap( (COALESCE(usuario.nombre_usuario, '') || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '')) ) as nombre_usuario"),
 			DB::raw("trim(initcap(nombre_ciudad) || ' - ' || COALESCE(initcap(distrito_ciudad), '') || ' - ' || COALESCE(pais.codigo_pais, '')) as ciudad"),
 			DB::raw("(SELECT fecha_aceptacion_terminos FROM seguridad.aceptacion_terminos
@@ -405,7 +448,30 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 		$query->where('usuario.codigo_usuario', '=', $codigo_usuario);
 
 		return $query->first();
-   	}
+	   }
+	   
+	   	/**
+		* User data validate from nickname.
+		*/
+		public static function validateNinckname($nickname, $contador = 0)
+		{
+			if(isset($nickname) && !empty($nickname)){
+
+				$newnickname = $contador > 0 ? (strlen($nickname) >= 16) ? sprintf("%s%d",substr($nickname,0,-strlen($contador)),$contador) : sprintf("%s%d",$nickname, $contador) : $nickname;
+
+				$query = Usuario::query();
+				$query->select('usuario.*');
+				$query->whereRaw("trim(lower(nickname_usuario)) ilike trim(lower('$newnickname'))");
+				$user = $query->first();
+
+				$contador ++;
+				if($user instanceof Usuario){
+					$newnickname = Usuario::validateNinckname($nickname, $contador);
+				}
+				return $newnickname;
+			}
+			return str_random(16);
+		}
 
 	/**
 	 * Build User.

@@ -33,7 +33,7 @@ Route::group(['middleware' => 'auth'], function()
 		Route::resource('rol', 'RolUsuarioController', ['only' => ['index', 'store', 'destroy']]);
 		Route::resource('equipo', 'GrupoUsuarioController', ['only' => ['index', 'show']]);
 	});
-	Route::resource('usuario', 'UsuarioController', ['only' => ['index', 'show']]);
+	Route::resource('usuario', 'UsuarioController', ['only' => ['index', 'create', 'store', 'show']]);
 
 	/*
 	| Prefix Roles
@@ -93,6 +93,10 @@ Route::group(['middleware' => 'auth'], function()
 		Route::resource('reporte', 'Reportes\ConvocatoriaController', ['only' => ['index']]);
 		Route::resource('categoria', 'CategoriaProcesoController', ['except' => ['destroy']]);
 
+		Route::group(['prefix' => 'registro', 'as' => 'registro.'], function()
+		{
+			Route::resource('usuario', 'ConvocatoriaUsuarioController', ['only' => ['index', 'store', 'update']]);
+		});
 	});
 	Route::resource('convocatoria', 'ConvocatoriaController', ['except' => ['destroy']]);
 	Route::resource('categoriaproducto', 'CategoriaProductoController', ['only' => ['index']]);
@@ -237,8 +241,16 @@ Route::group(['middleware' => 'auth'], function()
    	});
 
 	/*
-	* Ciudades
+	* Prefix Ciudades
 	*/
+	Route::group(['prefix' => 'ciudades', 'as' => 'ciudades.'], function()
+	{
+		Route::group(['prefix' => 'localidades', 'as' => 'localidades.'], function()
+		{
+			Route::resource('barrios', 'BarrioLocalidadController', ['only' => ['index']]);
+		});
+		Route::resource('localidades', 'LocalidadCiudadController', ['only' => ['index']]);
+	});
 	Route::resource('ciudades', 'CiudadController', ['only' => ['index']]);
 
 	/*

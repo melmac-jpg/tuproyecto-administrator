@@ -53,4 +53,19 @@ class OcupacionPersona extends Model
 
 		return $query->get();
 	}
+
+	public static function occupations(array $filters = [])
+	{
+		$query = OcupacionPersona::query();
+		$query->select('codigo_ocupacion_persona as id', 'nombre_ocupacion_persona as text');
+
+		if(isset($filters['q']) && !empty($filters['q'])) {
+			$query->whereRaw("nombre_ocupacion_persona ilike '%".$filters['q']."%'");
+		}
+
+		$query->where('codigo_estado', Estado::getState('active'));
+		$query->orderby('nombre_ocupacion_persona','asc');
+
+		return $query->limit(50)->get();
+	}
 }

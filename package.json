@@ -54,7 +54,8 @@
     "gulp": "^3.9.1",
     "laravel-elixir": "^4.2.1",
     "node-bourbon": "^4.2.8",
-    "uglifyify": "^4.0.5"
+    "uglifyify": "^4.0.5",
+    "ws": "3.3.2"
   },
   "dependencies": {
     "bourbon": "^4.3.4",

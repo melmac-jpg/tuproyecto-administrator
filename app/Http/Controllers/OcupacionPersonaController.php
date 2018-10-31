@@ -31,6 +31,9 @@ class OcupacionPersonaController extends Controller
     public function index(Request $request)
     {
 		if($request->ajax()){
+            if($request->has('data') && $request->data){
+            return response()->json( OcupacionPersona::occupations( $request->all() ) );
+            }
 			return Datatables::of( OcupacionPersona::getOccupations( $request->all() ) )->make(true);
 		}
 

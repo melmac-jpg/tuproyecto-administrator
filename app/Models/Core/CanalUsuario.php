@@ -89,7 +89,7 @@ class CanalUsuario extends Model
 		if(isset($filters['users']) && !empty($filters['users'])){
 			$query->whereNotIn('usuario.codigo_usuario', $filters['users']);
 		}
-		// $query->limit(1);
+		
 		return $query->pluck('usuario.codigo_usuario')->toArray();
 	}
 }

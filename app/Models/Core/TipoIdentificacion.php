@@ -16,4 +16,16 @@ class TipoIdentificacion extends Model
 	protected $primaryKey = 'codigo_tipo_identificacion';
 
 	public $timestamps = false;
+
+	public static function identificationType()
+	{
+		$query = TipoIdentificacion::query();
+		$query->select('tipo_id_institucion.codigo_tipo_identificacion', 'nombre_tipo_identificacion');
+		$query->join('core.tipo_id_institucion', function($join){
+			$join->on('tipo_identificacion.codigo_tipo_identificacion', '=', 'tipo_id_institucion.codigo_tipo_identificacion')
+			->where('tipo_id_institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
+		});
+		$query->orderby('nombre_tipo_identificacion', 'asc');
+		return $query->get();
+	}
 }

@@ -118,7 +118,7 @@
 			                          	<button type="button" class="btn btn-primary btn-search"> Buscar</button>
 					                	<button type="button" class="btn btn-default btn-clear"> Limpiar</button>
 										@if( Auth::user()->ability('admin,super-admin', 'export', ['module'  => '/evaluacion']) )
-						                	<button type="button" class="btn btn-success data-export"> Exportar</button>
+						                	<button type="button" class="btn btn-info data-export"> Exportar</button>
 							           	@endif
 			                        </div>
 		                        </div>

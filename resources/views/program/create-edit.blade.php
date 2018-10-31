@@ -16,14 +16,16 @@
 						</ul>
 					</div>
 					<ul id="myTab" class="nav nav-tabs bar_tabs" role="tablist">
-						<li role="presentation" class="active"><a href="#tab_program" id="home-tab" role="tab" data-toggle="tab" aria-expanded="true">Convocatoria</a>
+						<li role="program" class="active"><a href="#tab_program" id="program-tab" role="tab" data-toggle="tab" aria-expanded="true">Convocatoria</a>
 						</li>
-						<li role="presentation"><a href="#tab_phases" role="tab" id="profile-tab" data-toggle="tab" aria-expanded="false">Fases</a>
+						<li role="phase"><a href="#tab_phases" role="tab" id="phase-tab" data-toggle="tab" aria-expanded="false">Fases</a>
 						</li>
 						@if( Auth::user()->ability('super-admin,admin', 'view,create,remove', ['module'  => '/contenidocanal']) )
-	                        <li role="channel"><a href="#tab_channels" role="tab" id="profile-tab" data-toggle="tab" aria-expanded="false">Canales</a>
-	                        </li>
+	                        <li role="channel"><a href="#tab_channels" role="tab" id="channel-tab" data-toggle="tab" aria-expanded="false">Canales</a>
+							</li>
 						@endif
+						<li role="users"><a href="#tab_users" role="tab" id="users-tab" data-toggle="tab" aria-expanded="false">Usuarios</a>
+						</li>
 					</ul>
 					@else
 					<div class="x_title">
@@ -37,7 +39,7 @@
 					</div>
 					@endif
 					<div id="myTabContent" class="tab-content">
-						<div role="tabpanel" class="tab-pane fade active in" id="tab_program" aria-labelledby="home-tab">
+						<div role="program" class="tab-pane fade active in" id="tab_program" aria-labelledby="program-tab">
 							<div class="well">
 								{!! Form::open(array('route' => null,'id' => 'form-program', 'class' =>'form-horizontal', 'data-parsley-validate'=>'')) !!}
 									<div class="row">
@@ -237,7 +239,7 @@
 								{!! Form::close() !!}
 							</div>
 						</div>
-						<div role="tabpanel" class="tab-pane fade" id="tab_phases" aria-labelledby="profile-tab">
+						<div role="phase" class="tab-pane fade" id="tab_phases" aria-labelledby="phase-tab">
 							<div id="wrapper-render-phases">
 								<div class="row">
 									<div class="col-xs-12">
@@ -269,12 +271,81 @@
 							</div>
 						</div>
 						@if( Auth::user()->ability('super-admin,admin', 'view,create,remove', ['module'  => '/contenidocanal']) )
-							<div role="tabpanel" class="tab-pane fade" id="tab_channels" aria-labelledby="profile-tab">
+							<div role="channel" class="tab-pane fade" id="tab_channels" aria-labelledby="channel-tab">
 								<div id="section-channel-content">
 									{{-- Tempalete id=multiselect-channel-content-tpl --}}
 								</div>
 							</div>
 						@endif
+						<div role="users" class="tab-pane fade" id="tab_users" aria-labelledby="users-tab">
+							<div class="x_content">
+								<div id="program-user-filter-content" class="well">
+									{!! Form::open(array('route' => null,'id' => 'program-user-filter', 'class' =>'form-horizontal')) !!}
+										<div class="row">
+											<div class="col-md-4 col-md-offset-2 col-xs-12">
+												<label>Correo electrónico</label>
+												<input type="text" name="correo_electronico" id="channel_user_correo_electronico" class="form-control">
+											</div>
+											<div class="col-md-4 col-xs-12">
+												<label>Nombre</label>
+												<input type="text" name="nombre_usuario" id="channel_user_nombre_usuario" class="form-control">
+											</div>
+										</div>
+										<br>
+										<div class="text-center">
+											<button type="button" class="btn btn-primary btn-search"> Buscar</button>
+											<button type="button" class="btn btn-default clean-filters"> Limpiar</button>
+											<button type="button" class="btn btn-success btn-add"> Agregar</button>
+										</div>
+									{!! Form::close() !!}
+								</div>
+							</div>
+							<div class="row">
+								<div class="col-lg-8 col-lg-offset-2 col-md-12 col-sm-12 col-xs-12">
+									<div id="search-users-toggle">
+										{{-- Render id=search-users-toggle-tpl --}}
+									</div>
+								</div>
+							</div>
+							<div id="wrapper-render-users">
+								<div class="row">
+									<div class="col-lg-8 col-lg-offset-2 col-md-12 col-sm-12 col-xs-12">
+										<!-- start userchannel -->
+										<ul class="inline-list-grid">
+											<li>
+												<div class="wrap-result-count">
+													{{-- Render browse result count template --}}
+												</div>
+											</li>
+											<li>
+												<div class="wrap-pagination">
+													{{-- Render Pagination--}}
+												</div>
+											</li>
+										</ul>
+										<div id="article-list">
+											@include('public.noresults', ['message' => 'No hay resultados.'])
+											<ul id="list-content-article" class="list-unstyled msg_list browse-list-userchannel">
+												{{-- Render userchannel list --}}
+											</ul>
+										</div>
+										<ul class="inline-list-grid">
+											<li>
+												<div class="wrap-result-count">
+													{{-- Render browse result count template --}}
+												</div>
+											</li>
+											<li>
+												<div class="wrap-pagination">
+													{{-- Render Pagination--}}
+												</div>
+											</li>
+										</ul>
+										<!-- end userchannel -->
+									</div>
+								</div>
+							</div>
+						</div>
 					</div>
 				</div>
 			</div>
@@ -448,4 +519,123 @@
 		<p>Realmente desea realizar esta acción para esta fase?</p>
 	</script>
 
+	<script type="text/template" id="user-program-list-tpl">
+		<% if(typeof(codigo_usuario) !== "undefined"){ %>
+			<div class="row">
+				<div class="col-md-10 col-sm-10 col-xs-9">
+					<div class="tp_content-list">
+						<a href="<%= window.Misc.urlFull( Route.route('usuario.show', {usuario: codigo_usuario }) ) %>" class="hover-list">
+						  	<span class="image">
+								<img src="<%= imagen_usuario %>" onerror="imageDefault(this, '{{ config('tuproyecto.avatar_image') }}')" alt="img" />
+						  	</span>
+						  	<span>
+								<span>
+									<strong class="text-capitalize"><%- user_name.toLowerCase() %></strong>
+								</span>
+								<span class="message">
+									<i class="fa fa-at"></i> <%- correo_electronico %><br>
+									<div class="tp_hide-information">
+										<i class="fa fa-user"></i> <%- nickname_usuario %>
+									</div>
+								</span>
+							</span>
+						</a>
+					</div>
+				</div>
+				<div class="col-md-2 col-sm-2 col-xs-3">
+					<div class="tp_button-group pull-right text-right">
+						<div class="btn-group tp_btn-group">
+							<button type="button" class="btn btn-default dropdown-toggle" title="Opciones" data-toggle="dropdown" aria-expanded="false">
+								<i class="fa fa-ellipsis-v"></i>
+							</button>
+							<ul class="dropdown-menu dropdown-menu-right" role="menu">
+								<li>
+									<a href="#" title="Eliminar usuario" class="danger"><i class="fa fa-trash"></i> Eliminar</a>
+								</li>
+							</ul>
+						</div>
+						<% if(!_.isNull(nombre_ciudad)){ %>
+							<div class="time tp_hide-information">
+								<i class="fa fa-map-marker"></i> <%- nombre_ciudad %>
+							</div>
+						<% } %>
+					</div>
+				</div>
+			</div>
+		<% } %>
+	</script>
+
+	{{-- Template search users toggle --}}
+	<script type="text/template" id="search-users-toggle-tpl">
+		<div class="x_content">
+			<div id="users-search-toggle" class="well">
+				{!! Form::open(array('route' => null, 'id' => 'form-user-channel', 'class' => 'form-horizontal', 'data-parsley-validate' =>'')) !!}
+				<div class="row">
+					<div class="col-md-4 col-sm-4 col-xs-12 form-group has-feedback">
+						<div class="control-group">
+					  		<div class="controls">
+								<label>Correo electrónico <span class="required">*</span></label>
+								<div class="input-prepend input-group">
+						  			<span class="add-on input-group-addon tp_input-group-addon" data-title="Buscador de usuarios" data-field="correo_electronico_filter_data"><i class="fa fa-search"></i></span>
+						  			<input type="email" name="correo_electronico" id="correo_electronico_filter_data" class="form-control correo_electronico_user" data-name="nombre_usuario_filter_data"/>
+								</div>
+					  		</div>
+						</div>
+					</div>
+					<div class="col-md-7 col-sm-7 col-xs-10">
+						<label>Nombre</label>
+						<input type="text" name="nombre_usuario" id="nombre_usuario_filter_data" class="form-control" readonly>
+					</div>
+					<div class="col-md-1 col-sm-1 col-xs-2 tp_align-btn">
+						<button type="submit" class="btn btn-default btn-sm" data-field="correo_electronico_filter_data" title="Agregar usuario"><i class="fa fa-plus blue"></i></button>
+					</div>
+				</div>
+				{!! Form::close() !!}
+			</div>
+		</div>
+	</script>
+
+	{{-- Template section option channel users --}}
+	<script type="text/template" id="form-users-modal-tpl">
+		<div class="row">
+			<div class="col-md-3 col-sm-6 col-xs-12">
+				<label>Correo electrónico</label>
+				<input type="text" name="correo_electronico_datatable" id="correo_electronico_datatable" class="form-control">
+			</div>
+			<div class="col-md-3 col-sm-6 col-xs-12">
+				<label>Nombre</label>
+				<input type="text" name="nombre_usuario_datatable" id="nombre_usuario_datatable" class="form-control">
+			</div>
+			<div class="col-md-3 col-sm-6 col-xs-12">
+				<label>Nickname</label>
+				<input type="text" name="nickname_usuario_datatable" id="nickname_usuario_datatable" class="form-control">
+			</div>
+			<div class="col-md-3 col-sm-6 col-xs-12">
+				<label>Ciudad</label>
+				<select name="codigo_ciudad_datatable" id="codigo_ciudad_datatable" class="form-control choice-select-autocomplete" data-ajax--url="<%- window.Misc.urlFull(Route.route('ciudades.index'))%>" data-placeholder="Selecciona una ciudad" placeholder="Selecciona una ciudad"  style="width: 100%">
+				</select>
+			</div>
+		</div>
+		<br>
+		<div class="text-center">
+			<button type="button" class="btn btn-primary btn-search-user"> Buscar</button>
+			<button type="button" class="btn btn-default btn-clear-user"> Limpiar</button>
+		</div>
+		<br>
+		<div class="table-responsive">
+			<table id="user-list-search-table" class="table table-striped table-bordered" data-page-length="15">
+				<thead>
+				<tr class="headings">
+					<th class="column-title">Nombre</th>
+					<th class="column-title">Nick Name</th>
+					<th class="column-title">Correo</th>
+					<th class="column-title">Ciudad</th>
+				</tr>
+				</thead>
+				<tbody >
+				<!-- Render view  -->
+				</tbody>
+			</table>
+		</div>
+	</script>
 @stop
