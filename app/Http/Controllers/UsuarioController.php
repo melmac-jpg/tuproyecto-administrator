@@ -22,6 +22,7 @@ class UsuarioController extends Controller
     {
         $this->middleware('ability:admin|super-admin,view', ['except' => ['verifyEmail', 'search']]);
         $this->middleware('ability:admin|super-admin,export,usuario', ['only' => ['exportar']]);
+        $this->middleware('ability:admin|super-admin,create,usuario', ['only' => ['create', 'store']]);
     }
 
     /**
