@@ -93,6 +93,10 @@ Route::group(['middleware' => 'auth'], function()
 		Route::resource('reporte', 'Reportes\ConvocatoriaController', ['only' => ['index']]);
 		Route::resource('categoria', 'CategoriaProcesoController', ['except' => ['destroy']]);
 
+		Route::group(['prefix' => 'registro', 'as' => 'registro.'], function()
+		{
+			Route::resource('usuario', 'ConvocatoriaUsuarioController', ['only' => ['index', 'store', 'update']]);
+		});
 	});
 	Route::resource('convocatoria', 'ConvocatoriaController', ['except' => ['destroy']]);
 	Route::resource('categoriaproducto', 'CategoriaProductoController', ['only' => ['index']]);

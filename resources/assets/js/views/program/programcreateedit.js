@@ -51,6 +51,9 @@ app || (app = {});
                 return _this;
             });
 
+            // init collection
+            this.usersProgramList = new app.UsersProgramList;
+
             if(this.model.id){
                 this.fieldsShow(this.$el.find('#tipo_convocatoria').val());
             }
@@ -70,6 +73,7 @@ app || (app = {});
         */
         render: function() {
             // references
+            this.$wrapperProgramUsers = this.$('#wrapper-render-users');
             this.$wrapperProgramPhases = this.$('#wrapper-render-phases');
 
             // Initialize attributes
@@ -119,7 +123,8 @@ app || (app = {});
         * reference to views
         */
         referenceViews: function () {
-
+            
+            // Render view phases
             this.programPhasesListView = new app.ProgramPhasesListView({
                 el: this.$wrapperProgramPhases,
                 model: this.model,
@@ -128,8 +133,8 @@ app || (app = {});
 
             this.programPhasesListView.render();
 
+            // Render multiselect channel content
             if( this.$('#section-channel-content').length > 0 ){
-                // Render multiselect channel content
                 this.channelContentView = new app.ChannelContentView({
                     el: this.$('#section-channel-content'),
                     parameters:{
@@ -138,6 +143,15 @@ app || (app = {});
                     }
                 });
             }
+
+            // Render view users
+            this.programUsersListView = new app.ProgramUsersListView({
+                el: this.$el,
+                model: this.model,
+                collection: this.usersProgramList
+            });
+
+            this.programUsersListView.trigger('getdata', {program: this.model.get('codigo_convocatoria')});
         },
 
         /**

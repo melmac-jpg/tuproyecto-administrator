@@ -14,7 +14,8 @@ app || (app = {});
         el: '#user-content',
         templateIdentifications: _.template( ($('#identification-user-tpl').html() || '') ),
         events: {
-        	'submit #form-user': 'onStore',
+            'submit #form-user': 'onStore',
+            'keypress #identificacion_usuario': 'onMaxlengthField',
             'change #tipo_identificacion_usuario': 'onChangeTypeID'
         },
         parameters: {
@@ -98,8 +99,8 @@ app || (app = {});
                             if( re.success ){
                                 window.Misc.showAlertBox( conf );
                                 setTimeout(() => {
-                                    window.Misc.redirect( window.Misc.urlFull( Route.route('usuario.index') ) );
-                                }, 500);
+                                    window.Misc.redirect( window.Misc.urlFull( Route.route('usuario.show', {usuario: re.codigo_usuario}) ) );
+                                }, 1000);
                             }else{
                                 window.Misc.showAlertBox( conf );
                             }
@@ -115,6 +116,7 @@ app || (app = {});
         onChangeTypeID: function (e) {
             e.preventDefault();
             var typeIdentity = $(e.currentTarget).val();
+
             this.validateInputIdentity( typeIdentity );
         },
 
@@ -124,8 +126,9 @@ app || (app = {});
                 classInput = '',
                 limit = '';
 
+            this.typeIdentityData = data;
+
             if( data == window._tp.getTypeID['cc'] || data == window._tp.getTypeID['nit'] || data == window._tp.getTypeID['ti'] ){
-                attributes.classInput = 'indetification-mask';
                 if( data == window._tp.getTypeID['nit'] ){
                     attributes.limit = '9';
                 }else{
@@ -136,6 +139,13 @@ app || (app = {});
             this.$('#identification-user').html( this.templateIdentifications( attributes ) );
         },
 
+        onMaxlengthField: function (e) {
+            var maxlength = $(e.target).val();
+            
+            if( this.typeIdentityData == window._tp.getTypeID['ce'] || this.typeIdentityData == window._tp.getTypeID['p'] || this.typeIdentityData == window._tp.getTypeID['rc'] || this.typeIdentityData == window._tp.getTypeID['nui'] ){
+                this.$('#identificacion_usuario').attr('maxlength', maxlength);
+            }
+        },
 
         onStore: function (e) {
             e.preventDefault();

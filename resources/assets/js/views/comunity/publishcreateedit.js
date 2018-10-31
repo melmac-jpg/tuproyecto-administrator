@@ -176,7 +176,6 @@ app || (app = {});
 
         // Remove chechbox general
         onPublishchannels: function () {
-            // e.preventDefault();
             var checkedChannels = this.$('#publish_general').parent('[class*="icheckbox"]');
 
             if (this.$(checkedChannels).hasClass("checked")) {

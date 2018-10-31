@@ -33,6 +33,6 @@ class BarrioLocalidad extends Model
 
         $query->orderBy('nombre_barrio_localidad', 'asc');
 
-        return $query->get();
+        return $query->limit(50)->get();
     }
 }

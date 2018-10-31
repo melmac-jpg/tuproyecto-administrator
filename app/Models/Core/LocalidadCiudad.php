@@ -33,6 +33,6 @@ class LocalidadCiudad extends Model
 
         $query->orderBy('nombrelocalidad_ciudad', 'asc');
 
-        return $query->get();
+        return $query->limit(50)->get();
     }
 }

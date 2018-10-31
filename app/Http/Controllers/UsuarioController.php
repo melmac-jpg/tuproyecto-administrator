@@ -107,8 +107,6 @@ class UsuarioController extends Controller
                             ] ])
                         ->log('activitylog.user.created');
                         
-                    $token = $user->createToken('register')->accessToken;
-dd($token);
                     $email = TuProyecto::encryptSrcParams([$user->correo_electronico]);
                     // Send notification
                     $data = [];
@@ -118,7 +116,7 @@ dd($token);
                     $data['_to_name'] = ucwords(strtolower($user->nombre_usuario));
                     $data['_subject'] = "Confirmación de registro plataforma";
                     $data['_template'] = 'emails.user.createaccount';
-                    $data['_url_action_change_password']  = "/password/reset/$user->tokens?email=$user->correo_electronico";
+                    $data['_url_action_change_password']  = "/password/email";
                     $data['_url_action_activate_account']  = "/usuario/confirmacion/{$email}";
 
                     SendEmail::notification($data);

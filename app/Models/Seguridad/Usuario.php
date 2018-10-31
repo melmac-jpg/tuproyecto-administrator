@@ -7,9 +7,6 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Auth\Passwords\CanResetPassword;
 use Illuminate\Contracts\Auth\Authenticatable as AuthenticatableContract;
 use Illuminate\Contracts\Auth\CanResetPassword as CanResetPasswordContract;
-use Illuminate\Notifications\Notifiable;
-
-use Laravel\Passport\HasApiTokens;
 
 use Zizaco\Entrust\Traits\EntrustUserTrait;
 
@@ -18,7 +15,7 @@ use App\Models\Param\TerminosCondiciones, App\Models\Param\Documento, App\Models
 
 class Usuario extends Model implements AuthenticatableContract, CanResetPasswordContract
 {
-	use Authenticatable, CanResetPassword, EntrustUserTrait, Notifiable, HasApiTokens;
+	use Authenticatable, CanResetPassword, EntrustUserTrait;
 
 	/**
 	 * The database table used by the model.
@@ -51,7 +48,7 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 	public function isValid($data)
 	{
 		$rules = [
-			'codigo_ciudad'	=> 'required|max:100',
+			'codigo_ciudad'	=> 'required',
 			'nombre_usuario'	=> 'required',
 			'fecha_nacimiento_usuario'	=> 'required',
 			'movil_usuario'		=> 'required',
@@ -189,7 +186,7 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 		$query = Usuario::query();
 		$query->select(
 			'usuario.codigo_usuario', DB::raw('lower(usuario.correo_electronico) as correo_electronico'), 'telefono_usuario', 'direccion_usuario', 'movil_usuario', 'usuario.nickname_usuario', 'persona.genero_persona', 'usuario.identificacion_usuario',
-			'usuario.fecha_nacimiento_usuario', DB::raw('initcap(nombre_ciudad) as nombre_ciudad'), 'usuario_institucion.promedio_evaluacion_mentor', DB::raw('initcap(distrito_ciudad) nombre_departamento') ,
+			'usuario.fecha_nacimiento_usuario', DB::raw('initcap(nombre_ciudad) as nombre_ciudad'), 'usuario_institucion.promedio_evaluacion_mentor', DB::raw('initcap(distrito_ciudad) nombre_departamento'),
 			DB::raw("initcap( (COALESCE(usuario.nombre_usuario, '') || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '')) ) as nombre_usuario"),
 			DB::raw("trim(initcap(nombre_ciudad) || ' - ' || COALESCE(initcap(distrito_ciudad), '') || ' - ' || COALESCE(pais.codigo_pais, '')) as ciudad"),
 			DB::raw("(SELECT fecha_aceptacion_terminos FROM seguridad.aceptacion_terminos
