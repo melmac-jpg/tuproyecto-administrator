@@ -14,9 +14,10 @@ app || (app = {});
         templateUsersSearch: _.template( ($('#search-users-toggle-tpl').html() || '') ),
         events: {
             'click .btn-add': 'onUserSearchToggle',
-            'submit #form-user-channel': 'onAddUser'
+            'submit #form-user-program': 'onAddUser'
         },
         parameters: {
+            data: {},
 			dataFilter: {}
         },
 
@@ -71,10 +72,10 @@ app || (app = {});
                     parameters: {
                         'nameForm': _this.$formFilter,
                         'callBackFilter': function (newDataFilter) {
-                            _this.getData(_.extend(newDataFilter, _this.parameters.data ? { channel: _this.parameters.channel } : _this.parameters.data ), true);
+                            _this.getData(_.extend(newDataFilter, _this.parameters.data ), true);
                         },
                         'dataFilter': _.extend({
-                            channel: _this.parameters.channel
+                            program: _this.parameters.program
                         }, _this.parameters.dataFilter)
                     }
                 });
@@ -140,19 +141,18 @@ app || (app = {});
 		*/
 		addOne: function (userProgram) {
             // if (userProgram.changed && userProgram.changed.success != false) {
-                console.log('userProgram: ', userProgram);
-                var view = new app.ProgramUserItemView({
-                    model: userProgram,
-                    parameters: {
-                        dataFilter: this.parameters.dataFilter
-                    }
-                });
-
-                this.$postsWrap.append( view.render().el );
-
-                if( (this.collection.indexOf(userProgram) + 1) >= this.collection.length ) {
-                    this.ready();
+            var view = new app.ProgramUserItemView({
+                model: userProgram,
+                parameters: {
+                    dataFilter: this.parameters.dataFilter
                 }
+            });
+
+            this.$postsWrap.append( view.render().el );
+
+            if( (this.collection.indexOf(userProgram) + 1) >= this.collection.length ) {
+                this.ready();
+            }
             // }
 		},
 
@@ -160,7 +160,6 @@ app || (app = {});
 		* Render all view Course of the collection
 		*/
 		addAll: function () {
-console.log('collection: ', this.collection);
             if(!this.collection.length) {
                 this.$noResults.show();
             }else {
@@ -175,7 +174,7 @@ console.log('collection: ', this.collection);
 		* Load spinner on the request
 		*/
 		loadSpinner: function ( target, xhr, opts ) {
-			window.Misc.setSpinner( this.$el );
+			window.Misc.setSpinner( this.$postsWrap );
 		},
 
         /**
@@ -183,7 +182,7 @@ console.log('collection: ', this.collection);
 		*/
 		responseServer: function ( target, resp, opts ) {
 			window.Misc.removeSpinner({
-                'wrap': this.$el,
+                'wrap': this.$postsWrap,
 				'direct': false
             });
 
@@ -210,13 +209,13 @@ console.log('collection: ', this.collection);
 
             data.program = this.model.get('codigo_convocatoria');
 
-            window.Misc.setSpinner( this.$el );
+            window.Misc.setSpinner( this.$postsWrap );
 
             this.collection.create(data, {wait: true, reset: true,
                 success: function(model, resp, opts){
 
                 window.Misc.removeSpinner({
-                    'wrap': this.$el,
+                    'wrap': this.$postsWrap,
                     'direct': false
                 });
 

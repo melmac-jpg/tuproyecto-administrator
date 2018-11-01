@@ -7575,6 +7575,155 @@ app || (app = {});
 })(jQuery, this, this.document);
 
 /**
+* Class ComponentCreateUserView  of Backbone
+* @author TuProyecto || @dortegon
+* @link http://TuProyecto.com
+*/
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+
+    app.ComponentCreateUserView = Backbone.View.extend({
+
+      	el: 'body',
+        templateCreateUser: _.template( ($('#create-user-tpl').html() || '') ),
+		events: {
+            'click .btn-create': 'onModalUserCreate'
+		},
+
+        /**
+        * Constructor Method
+        */
+		initialize: function() {
+			// Initialize
+            this.$modalComponent = this.$('#modal-form-search');
+
+            //Init Attribute
+            this.configAlert = {
+                'wrapper': '#main-wrap',
+                'closeTime': 6000,
+                'speedOpen': 500,
+                'speedClose': 500
+            };
+		},
+
+		onModalUserCreate: function(e) {
+            e.preventDefault();
+            var _this = this;
+console.log('por acá');
+
+            // Render template
+            this.$modalComponent.find('.modal-title').html( $(e.target).attr('data-title') );
+            this.$modalComponent.find('.content-modal').html( this.templateCreateUser );
+
+            this.ready();
+			this.$modalComponent.modal('show');
+		},
+
+		setUser: function(e) {
+			e.preventDefault();
+
+	        var data = this.userListSearchTable.row( $(e.currentTarget).parents('tr') ).data();
+
+			this.$inputContent.val( data.correo_electronico );
+			this.$inputName.val( data.nombre_usuario );
+
+			this.$modalComponent.modal('hide');
+		},
+
+		clear: function(e) {
+			e.preventDefault();
+
+            this.$searchNombre.val('');
+            this.$searchEmail.val('');
+            this.$searchNickname.val('');
+            this.$searchCity.select2('val', '');
+
+		},
+
+		emailChanged: function(e) {
+			var _this = this;
+
+			this.$inputContent = $(e.currentTarget);
+			this.$inputName = this.$("#"+$(e.currentTarget).attr("data-name"));
+			this.$wraperConten = this.$("#users-search-toggle");
+
+			var userSearch = this.$inputContent.val(),
+                role = $(e.currentTarget).attr("data-role");
+
+            // Before eval clear data
+            this.$inputName.val('');
+
+			if(!_.isUndefined(userSearch) && !_.isNull(userSearch) && userSearch != '') {
+				// Get user
+	            $.ajax({
+	                url: window.Misc.urlFull(Route.route('usuario.valid.email')),
+	                type: 'GET',
+	                data: { email: userSearch, role: role },
+	                beforeSend: function() {
+						_this.$inputName.val('');
+	                    window.Misc.setSpinner( _this.$wraperConten );
+	                }
+	            })
+	            .done(function(resp) {
+
+	                window.Misc.removeSpinner({
+                        'wrap': this.$wraperConten,
+        				'direct': false
+                    });
+
+                    // response success or error
+                    var type = resp.success ? 'success' : 'alert',
+                        text = resp.success ?
+                            (resp.message !== undefined ? resp.message : '...')
+                            : resp.errors;
+
+                    if( _.isObject( resp.errors ) ){
+
+                        var listError = '<ul>';
+
+                        $.each(resp.errors, function(field, item) {
+                            listError += '<li>'+ item[0] +'</li>';
+                        });
+                        listError += '</ul>';
+
+                        text = listError;
+                    }
+
+                    var config = {
+                        'text': text,
+                        'type': type
+                    }
+                    _.extend(_this.configAlert, config);
+
+	                if(resp.success) {
+	                    if(!_.isUndefined(resp.labelname+' '+resp.labellastname) && !_.isNull(resp.labelname+' '+resp.labellastname)){
+							_this.$inputName.val(resp.labelname+' '+resp.labellastname);
+	                    }
+                    }else {
+                        window.Misc.showAlertBox( _this.configAlert );
+                        _this.$inputContent.val('');
+                    }
+	            });
+	     	}
+		},
+
+        /**
+        * fires libraries js
+        */
+        ready: function () {
+            // to fire plugins
+            if(typeof window.initComponent.select2Trigger == 'function' )
+                window.initComponent.select2Trigger();
+        }
+    });
+
+
+})(jQuery, this, this.document);
+
+/**
 * Class DeliverablesWindow extends of Backbone View
 * @author TuProyecto || Desarrollador : @dortegon
 * @link http://TuProyecto.com
@@ -8504,9 +8653,11 @@ app || (app = {});
 
     app.GlobalView = Backbone.View.extend({
 
-      	el: 'body',
+		el: 'body',
+		templateCreateUser: _.template( ($('#create-user-tpl').html() || '') ),
 		events: {
-            'click #menu_toggle': 'clickSidebar'
+			'click #menu_toggle': 'clickSidebar',
+			'click .btn-create': 'onModalUserCreate'
 		},
 
         /**
@@ -8514,7 +8665,26 @@ app || (app = {});
         */
 		initialize: function() {
 			// Initialize
+            this.$modalComponent = this.$('#modal-form-search');
+
+            //Init Attribute
+            this.configAlert = {
+                'wrapper': '#main-wrap',
+                'closeTime': 6000,
+                'speedOpen': 500,
+                'speedClose': 500
+            };
 		},
+
+		/**
+        * fires libraries js
+        */
+	   ready: function () {
+			// to fire plugins
+			if(typeof window.initComponent.select2Trigger == 'function' ){
+				window.initComponent.select2Trigger();
+			}
+		},	
 
 		clickSidebar: function(e) {
 			e.preventDefault();
@@ -8524,7 +8694,22 @@ app || (app = {});
 
 			// Create or update the cookie:
 			document.cookie = "menu_toggle=" + (this.$el.hasClass('nav-md') ? 'nav-md' : 'nav-sm') + "; path=/; expires=" + expiration.toUTCString();
-		}
+		},
+
+		onModalUserCreate: function(e) {
+            e.preventDefault();
+
+            // Render template
+			this.$modalComponent.find('.modal-title').html( $(e.target).attr('data-title') );
+			
+			this.userCreateEditView = new app.UserCreateEditView();
+			console.log('entra: ', this.userCreateEditView );
+
+            this.$modalComponent.find('.content-modal').html( this.userCreateEditView.render() );
+
+            this.ready();
+			this.$modalComponent.modal('show');
+		},
     });
 
 
@@ -27034,7 +27219,7 @@ app || (app = {});
             }
 
             // Events Listener
-            this.listenTo( this.model, 'change:codigo_convocatoria', this.render );
+            this.listenTo( this.model, 'change', this.render );
             this.listenTo( this.model, 'request', this.loadSpinner );
             this.listenTo( this.model, 'sync', this.responseServer );
 
@@ -27119,14 +27304,22 @@ app || (app = {});
                 });
             }
 
-            // Render view users
-            this.programUsersListView = new app.ProgramUsersListView({
-                el: this.$el,
-                model: this.model,
-                collection: this.usersProgramList
-            });
+            if(this.model.get('codigo_orientacion_convocatoria') == window._tp.orientationProgram['user']){
+                
+                // Render view users
+                this.programUsersListView = new app.ProgramUsersListView({
+                    el: this.$el,
+                    model: this.model,
+                    collection: this.usersProgramList,
+                    parameters: {
+                        data: {
+                            program: this.model.get('codigo_convocatoria')
+                        }
+                    }
+                }); 
 
-            this.programUsersListView.trigger('getdata', {program: this.model.get('codigo_convocatoria')});
+                this.programUsersListView.trigger('getdata', {program: this.model.get('codigo_convocatoria')});
+            }
         },
 
         /**
@@ -29144,9 +29337,10 @@ app || (app = {});
         templateUsersSearch: _.template( ($('#search-users-toggle-tpl').html() || '') ),
         events: {
             'click .btn-add': 'onUserSearchToggle',
-            'submit #form-user-channel': 'onAddUser'
+            'submit #form-user-program': 'onAddUser'
         },
         parameters: {
+            data: {},
 			dataFilter: {}
         },
 
@@ -29201,10 +29395,10 @@ app || (app = {});
                     parameters: {
                         'nameForm': _this.$formFilter,
                         'callBackFilter': function (newDataFilter) {
-                            _this.getData(_.extend(newDataFilter, _this.parameters.data ? { channel: _this.parameters.channel } : _this.parameters.data ), true);
+                            _this.getData(_.extend(newDataFilter, _this.parameters.data ), true);
                         },
                         'dataFilter': _.extend({
-                            channel: _this.parameters.channel
+                            program: _this.parameters.program
                         }, _this.parameters.dataFilter)
                     }
                 });
@@ -29270,19 +29464,18 @@ app || (app = {});
 		*/
 		addOne: function (userProgram) {
             // if (userProgram.changed && userProgram.changed.success != false) {
-                console.log('userProgram: ', userProgram);
-                var view = new app.ProgramUserItemView({
-                    model: userProgram,
-                    parameters: {
-                        dataFilter: this.parameters.dataFilter
-                    }
-                });
-
-                this.$postsWrap.append( view.render().el );
-
-                if( (this.collection.indexOf(userProgram) + 1) >= this.collection.length ) {
-                    this.ready();
+            var view = new app.ProgramUserItemView({
+                model: userProgram,
+                parameters: {
+                    dataFilter: this.parameters.dataFilter
                 }
+            });
+
+            this.$postsWrap.append( view.render().el );
+
+            if( (this.collection.indexOf(userProgram) + 1) >= this.collection.length ) {
+                this.ready();
+            }
             // }
 		},
 
@@ -29290,7 +29483,6 @@ app || (app = {});
 		* Render all view Course of the collection
 		*/
 		addAll: function () {
-console.log('collection: ', this.collection);
             if(!this.collection.length) {
                 this.$noResults.show();
             }else {
@@ -29305,7 +29497,7 @@ console.log('collection: ', this.collection);
 		* Load spinner on the request
 		*/
 		loadSpinner: function ( target, xhr, opts ) {
-			window.Misc.setSpinner( this.$el );
+			window.Misc.setSpinner( this.$postsWrap );
 		},
 
         /**
@@ -29313,7 +29505,7 @@ console.log('collection: ', this.collection);
 		*/
 		responseServer: function ( target, resp, opts ) {
 			window.Misc.removeSpinner({
-                'wrap': this.$el,
+                'wrap': this.$postsWrap,
 				'direct': false
             });
 
@@ -29340,13 +29532,13 @@ console.log('collection: ', this.collection);
 
             data.program = this.model.get('codigo_convocatoria');
 
-            window.Misc.setSpinner( this.$el );
+            window.Misc.setSpinner( this.$postsWrap );
 
             this.collection.create(data, {wait: true, reset: true,
                 success: function(model, resp, opts){
 
                 window.Misc.removeSpinner({
-                    'wrap': this.$el,
+                    'wrap': this.$postsWrap,
                     'direct': false
                 });
 
@@ -32501,6 +32693,7 @@ app || (app = {});
     app.UserCreateEditView = Backbone.View.extend({
 
         el: '#user-content',
+        templateCreateUser: _.template( ($('#create-user-tpl').html() || '') ),
         templateIdentifications: _.template( ($('#identification-user-tpl').html() || '') ),
         events: {
             'submit #form-user': 'onStore',
@@ -32517,9 +32710,11 @@ app || (app = {});
         initialize : function(opts) {
 
             // extends parameters
-            if( opts.parameters !== undefined && _.isObject(opts.parameters) ){
+            if( opts !== undefined && _.isObject(opts.parameters) ){
                 _.extend(this.parameters, opts.parameters);
             }
+
+            this.$createUser = this.$('#create-user');
 
             this.configAlert = {
                 'wrapper': this.$el,
@@ -32539,6 +32734,9 @@ app || (app = {});
         * Render View Element
         */
         render: function() {
+console.log('entraaaaaaa: ', this.$createUser);
+
+            this.$createUser.html( this.templateCreateUser );
             
             // init filed document
             this.validateInputIdentity();
@@ -32587,7 +32785,7 @@ app || (app = {});
                         if(re.success != undefined) {
                             if( re.success ){
                                 window.Misc.showAlertBox( conf );
-                                setTimeout(() => {
+                                setTimeout(function() {
                                     window.Misc.redirect( window.Misc.urlFull( Route.route('usuario.show', {usuario: re.codigo_usuario}) ) );
                                 }, 1000);
                             }else{
@@ -32612,7 +32810,6 @@ app || (app = {});
         validateInputIdentity: function (data) {
 
             var attributes = {},
-                classInput = '',
                 limit = '';
 
             this.typeIdentityData = data;
@@ -33706,6 +33903,9 @@ app || (app = {});
 
             // Initialize resource view
             this.searchUserView = new app.ComponentSearchUserView();
+            
+            // Initialize resource view
+            // this.createUserView = new app.ComponentCreateUserView();
 
             // Roles user Resources
             this.rolesUserList = new app.RolesUserList();
@@ -33910,10 +34110,12 @@ app || (app = {});
                 }
             });
 
+            this.programModel.fetch();
+
             // Collection fases
             this.programPhasesList.fetch( {data: {program: program}} );
 
-            this.programCreateEditView.render();
+            // this.programCreateEditView.render();
 
             ReactDOM.render(React.createElement(ProjectEditor, {
                 content: this.programModel,

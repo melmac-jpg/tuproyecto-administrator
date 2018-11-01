@@ -24,8 +24,10 @@
 	                        <li role="channel"><a href="#tab_channels" role="tab" id="channel-tab" data-toggle="tab" aria-expanded="false">Canales</a>
 							</li>
 						@endif
-						<li role="users"><a href="#tab_users" role="tab" id="users-tab" data-toggle="tab" aria-expanded="false">Usuarios</a>
-						</li>
+						@if($program->codigo_orientacion_convocatoria == App\Models\Core\OrientacionConvocatoria::getOrientation('user'))
+							<li role="users"><a href="#tab_users" role="tab" id="users-tab" data-toggle="tab" aria-expanded="false">Usuarios</a>
+							</li>
+						@endif
 					</ul>
 					@else
 					<div class="x_title">
@@ -296,6 +298,7 @@
 											<button type="button" class="btn btn-primary btn-search"> Buscar</button>
 											<button type="button" class="btn btn-default clean-filters"> Limpiar</button>
 											<button type="button" class="btn btn-success btn-add"> Agregar</button>
+											<button type="button" class="btn btn-info btn-create" data-title="Crear usuario"> Crear</button>
 										</div>
 									{!! Form::close() !!}
 								</div>
@@ -549,8 +552,11 @@
 								<i class="fa fa-ellipsis-v"></i>
 							</button>
 							<ul class="dropdown-menu dropdown-menu-right" role="menu">
-								<li>
+								{{-- <li>
 									<a href="#" title="Eliminar usuario" class="danger"><i class="fa fa-trash"></i> Eliminar</a>
+								</li> --}}
+								<li>
+									<a href="#"> No hay acciones</a>
 								</li>
 							</ul>
 						</div>
@@ -569,7 +575,7 @@
 	<script type="text/template" id="search-users-toggle-tpl">
 		<div class="x_content">
 			<div id="users-search-toggle" class="well">
-				{!! Form::open(array('route' => null, 'id' => 'form-user-channel', 'class' => 'form-horizontal', 'data-parsley-validate' =>'')) !!}
+				{!! Form::open(array('route' => null, 'id' => 'form-user-program', 'class' => 'form-horizontal', 'data-parsley-validate' =>'')) !!}
 				<div class="row">
 					<div class="col-md-4 col-sm-4 col-xs-12 form-group has-feedback">
 						<div class="control-group">

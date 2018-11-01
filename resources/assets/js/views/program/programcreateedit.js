@@ -59,7 +59,7 @@ app || (app = {});
             }
 
             // Events Listener
-            this.listenTo( this.model, 'change:codigo_convocatoria', this.render );
+            this.listenTo( this.model, 'change', this.render );
             this.listenTo( this.model, 'request', this.loadSpinner );
             this.listenTo( this.model, 'sync', this.responseServer );
 
@@ -144,14 +144,22 @@ app || (app = {});
                 });
             }
 
-            // Render view users
-            this.programUsersListView = new app.ProgramUsersListView({
-                el: this.$el,
-                model: this.model,
-                collection: this.usersProgramList
-            });
+            if(this.model.get('codigo_orientacion_convocatoria') == window._tp.orientationProgram['user']){
+                
+                // Render view users
+                this.programUsersListView = new app.ProgramUsersListView({
+                    el: this.$el,
+                    model: this.model,
+                    collection: this.usersProgramList,
+                    parameters: {
+                        data: {
+                            program: this.model.get('codigo_convocatoria')
+                        }
+                    }
+                }); 
 
-            this.programUsersListView.trigger('getdata', {program: this.model.get('codigo_convocatoria')});
+                this.programUsersListView.trigger('getdata', {program: this.model.get('codigo_convocatoria')});
+            }
         },
 
         /**

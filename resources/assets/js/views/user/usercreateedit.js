@@ -12,6 +12,7 @@ app || (app = {});
     app.UserCreateEditView = Backbone.View.extend({
 
         el: '#user-content',
+        templateCreateUser: _.template( ($('#create-user-tpl').html() || '') ),
         templateIdentifications: _.template( ($('#identification-user-tpl').html() || '') ),
         events: {
             'submit #form-user': 'onStore',
@@ -28,9 +29,11 @@ app || (app = {});
         initialize : function(opts) {
 
             // extends parameters
-            if( opts.parameters !== undefined && _.isObject(opts.parameters) ){
+            if( opts !== undefined && _.isObject(opts.parameters) ){
                 _.extend(this.parameters, opts.parameters);
             }
+
+            this.$createUser = this.$('#create-user');
 
             this.configAlert = {
                 'wrapper': this.$el,
@@ -50,6 +53,9 @@ app || (app = {});
         * Render View Element
         */
         render: function() {
+console.log('entraaaaaaa: ', this.$createUser);
+
+            this.$createUser.html( this.templateCreateUser );
             
             // init filed document
             this.validateInputIdentity();
@@ -98,7 +104,7 @@ app || (app = {});
                         if(re.success != undefined) {
                             if( re.success ){
                                 window.Misc.showAlertBox( conf );
-                                setTimeout(() => {
+                                setTimeout(function() {
                                     window.Misc.redirect( window.Misc.urlFull( Route.route('usuario.show', {usuario: re.codigo_usuario}) ) );
                                 }, 1000);
                             }else{
@@ -123,7 +129,6 @@ app || (app = {});
         validateInputIdentity: function (data) {
 
             var attributes = {},
-                classInput = '',
                 limit = '';
 
             this.typeIdentityData = data;
