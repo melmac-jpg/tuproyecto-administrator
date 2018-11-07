@@ -717,8 +717,8 @@
   ),
   'mail' => 
   array (
-    'driver' => 'smtp',
-    'host' => 'smtp.gmail.com',
+    'driver' => 'mandrill',
+    'host' => 'smtp.mandrillapp.com',
     'port' => '587',
     'from' => 
     array (

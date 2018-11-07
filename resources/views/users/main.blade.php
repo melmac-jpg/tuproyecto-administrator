@@ -40,8 +40,8 @@
 									<button type="button" class="btn btn-primary btn-search"> Buscar</button>
 									<button type="button" class="btn btn-default btn-clear"> Limpiar</button>
 									@if( Auth::user()->ability('admin,super-admin', 'create', ['module'  => '/usuario']) )
-										<a href="{{ route('usuario.create') }}" class="btn btn-success"> Crear</a>
-									@endif
+                                        <a href="{{ route('usuario.create') }}" class="btn btn-success"> Crear</a>
+                                    @endif
 									@if( Auth::user()->ability('admin,super-admin', 'export', ['module'  => '/usuario']) )
 										<button type="button" class="btn btn-info data-export"> Exportar</button>
 									@endif

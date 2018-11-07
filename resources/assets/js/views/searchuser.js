@@ -161,9 +161,7 @@ app || (app = {});
 
                     // response success or error
                     var type = resp.success ? 'success' : 'alert',
-                        text = resp.success ?
-                            (resp.message !== undefined ? resp.message : '...')
-                            : resp.errors;
+                        text = resp.success ? (resp.message !== undefined ? resp.message : '...') : resp.errors;
 
                     if( _.isObject( resp.errors ) ){
 

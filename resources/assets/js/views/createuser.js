@@ -11,18 +11,25 @@ app || (app = {});
 
     app.ComponentCreateUserView = Backbone.View.extend({
 
-      	el: 'body',
         templateCreateUser: _.template( ($('#create-user-tpl').html() || '') ),
+        templateIdentifications: _.template( ($('#identification-user-tpl').html() || '') ),
 		events: {
-            'click .btn-create': 'onModalUserCreate'
+            'submit #form-user': 'onStore',
+            'keypress #identificacion_usuario': 'onMaxlengthField',
+            'change #tipo_identificacion_usuario': 'onChangeTypeID'
 		},
+        parameters: {
+            view: false
+        },
 
         /**
         * Constructor Method
         */
-		initialize: function() {
-			// Initialize
-            this.$modalComponent = this.$('#modal-form-search');
+		initialize: function(opts) {
+            // extends parameters
+            if( opts !== undefined && _.isObject(opts.parameters) ){
+                _.extend(this.parameters, opts.parameters);
+            }
 
             //Init Attribute
             this.configAlert = {
@@ -31,116 +38,121 @@ app || (app = {});
                 'speedOpen': 500,
                 'speedClose': 500
             };
-		},
 
-		onModalUserCreate: function(e) {
-            e.preventDefault();
-            var _this = this;
-console.log('por acá');
-
-            // Render template
-            this.$modalComponent.find('.modal-title').html( $(e.target).attr('data-title') );
-            this.$modalComponent.find('.content-modal').html( this.templateCreateUser );
-
+            this.listenTo( this.model, 'request', this.loadSpinner);
+            this.listenTo( this.model, 'sync', this.responseServer);
+        },
+        
+        /*
+        * Render View Element
+        */
+        render: function() {
+            this.$el.html( this.templateCreateUser );
+        
+            // init filed document
+            this.validateInputIdentity();
             this.ready();
-			this.$modalComponent.modal('show');
-		},
-
-		setUser: function(e) {
-			e.preventDefault();
-
-	        var data = this.userListSearchTable.row( $(e.currentTarget).parents('tr') ).data();
-
-			this.$inputContent.val( data.correo_electronico );
-			this.$inputName.val( data.nombre_usuario );
-
-			this.$modalComponent.modal('hide');
-		},
-
-		clear: function(e) {
-			e.preventDefault();
-
-            this.$searchNombre.val('');
-            this.$searchEmail.val('');
-            this.$searchNickname.val('');
-            this.$searchCity.select2('val', '');
-
-		},
-
-		emailChanged: function(e) {
-			var _this = this;
-
-			this.$inputContent = $(e.currentTarget);
-			this.$inputName = this.$("#"+$(e.currentTarget).attr("data-name"));
-			this.$wraperConten = this.$("#users-search-toggle");
-
-			var userSearch = this.$inputContent.val(),
-                role = $(e.currentTarget).attr("data-role");
-
-            // Before eval clear data
-            this.$inputName.val('');
-
-			if(!_.isUndefined(userSearch) && !_.isNull(userSearch) && userSearch != '') {
-				// Get user
-	            $.ajax({
-	                url: window.Misc.urlFull(Route.route('usuario.valid.email')),
-	                type: 'GET',
-	                data: { email: userSearch, role: role },
-	                beforeSend: function() {
-						_this.$inputName.val('');
-	                    window.Misc.setSpinner( _this.$wraperConten );
-	                }
-	            })
-	            .done(function(resp) {
-
-	                window.Misc.removeSpinner({
-                        'wrap': this.$wraperConten,
-        				'direct': false
-                    });
-
-                    // response success or error
-                    var type = resp.success ? 'success' : 'alert',
-                        text = resp.success ?
-                            (resp.message !== undefined ? resp.message : '...')
-                            : resp.errors;
-
-                    if( _.isObject( resp.errors ) ){
-
-                        var listError = '<ul>';
-
-                        $.each(resp.errors, function(field, item) {
-                            listError += '<li>'+ item[0] +'</li>';
-                        });
-                        listError += '</ul>';
-
-                        text = listError;
-                    }
-
-                    var config = {
-                        'text': text,
-                        'type': type
-                    }
-                    _.extend(_this.configAlert, config);
-
-	                if(resp.success) {
-	                    if(!_.isUndefined(resp.labelname+' '+resp.labellastname) && !_.isNull(resp.labelname+' '+resp.labellastname)){
-							_this.$inputName.val(resp.labelname+' '+resp.labellastname);
-	                    }
-                    }else {
-                        window.Misc.showAlertBox( _this.configAlert );
-                        _this.$inputContent.val('');
-                    }
-	            });
-	     	}
-		},
+        },
 
         /**
         * fires libraries js
         */
         ready: function () {
-            // to fire plugins
-            if(typeof window.initComponent.select2Trigger == 'function' )
+            // reload plugins
+            if( typeof window.initComponent.select2Trigger == 'function' ){
                 window.initComponent.select2Trigger();
+            }
+
+            if( typeof window.initComponent.datepickerTrigger == 'function' ){
+                window.initComponent.datepickerTrigger();
+            }
+        },
+
+        /**
+		* Load spinner on the request
+		*/
+		loadSpinner: function ( target, xhr, opts ) {
+            if(this.parameters.view){
+                window.Misc.setSpinner( this.$el );
+            }
+		},
+
+        /**
+		* response of the server
+		*/
+		responseServer: function ( target, resp, opts ) {
+            if(this.parameters.view){
+                window.Misc.removeSpinner({
+                    'wrap': this.$el,
+                    'direct': false
+                });
+                
+                // response success or error
+                var text = resp.success ? resp.message : resp.errors,
+                    type = resp.success ? 'success' : 'alert';
+
+                if( _.isObject( resp.errors ) ){
+
+                    var listError = '<ul>';
+
+                    $.each(resp.errors, function(field, item) {
+                        listError += '<li>'+ item[0] +'</li>';
+                    });
+                    listError += '</ul>';
+
+                    text = listError;
+                }
+
+                var config = {
+                    'text': text,
+                    'type': type
+                };
+                _.extend( this.configAlert, config );
+                window.Misc.showAlertBox( this.configAlert );         
+            }   
+		},
+
+        /**
+        * Change type ID
+        */
+       onChangeTypeID: function (e) {
+            e.preventDefault();
+            var typeIdentity = $(e.currentTarget).val();
+
+            this.validateInputIdentity( typeIdentity );
+        },
+
+        validateInputIdentity: function (data) {
+
+            var attributes = {},
+                limit = '';
+
+            this.typeIdentityData = data;
+
+            if( data == window._tp.getTypeID['cc'] || data == window._tp.getTypeID['nit'] || data == window._tp.getTypeID['ti'] ){
+                if( data == window._tp.getTypeID['nit'] ){
+                    attributes.limit = '9';
+                }else{
+                    attributes.limit = '10';
+                }
+            }
+
+            this.$('#identification-user').html( this.templateIdentifications( attributes ) );
+        },
+
+        onMaxlengthField: function (e) {
+            var maxlength = $(e.target).val();
+            
+            if( this.typeIdentityData == window._tp.getTypeID['ce'] || this.typeIdentityData == window._tp.getTypeID['p'] || this.typeIdentityData == window._tp.getTypeID['rc'] || this.typeIdentityData == window._tp.getTypeID['nui'] || this.typeIdentityData == window._tp.getTypeID['rut'] ){
+                this.$('#identificacion_usuario').attr('maxlength', maxlength);
+            }
+        },
+
+        onStore: function (e) {
+            e.preventDefault();
+
+            var data = window.Misc.formToJson( e.target );
+            this.model.save( data, {wait: true} );
         }
     });
 

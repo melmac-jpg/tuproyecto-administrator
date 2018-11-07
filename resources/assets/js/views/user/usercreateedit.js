@@ -12,15 +12,15 @@ app || (app = {});
     app.UserCreateEditView = Backbone.View.extend({
 
         el: '#user-content',
-        templateCreateUser: _.template( ($('#create-user-tpl').html() || '') ),
-        templateIdentifications: _.template( ($('#identification-user-tpl').html() || '') ),
+        // templateCreateUser: _.template( ($('#create-user-tpl').html() || '') ),
+        // templateIdentifications: _.template( ($('#identification-user-tpl').html() || '') ),
         events: {
-            'submit #form-user': 'onStore',
-            'keypress #identificacion_usuario': 'onMaxlengthField',
-            'change #tipo_identificacion_usuario': 'onChangeTypeID'
+            // 'submit #form-user': 'onStore',
+            // 'keypress #identificacion_usuario': 'onMaxlengthField',
+            // 'change #tipo_identificacion_usuario': 'onChangeTypeID'
         },
         parameters: {
-           //
+           view: ''
         },
 
         /**
@@ -34,6 +34,7 @@ app || (app = {});
             }
 
             this.$createUser = this.$('#create-user');
+            this.$contentUsers = this.$('.content-users');
 
             this.configAlert = {
                 'wrapper': this.$el,
@@ -41,8 +42,6 @@ app || (app = {});
                 'speedOpen': 500,
                 'speedClose': 500
             };
-
-            this.$contentUsers = this.$('.content-users');
 
             // Events Listener
             this.listenTo( this.model, 'request', this.loadSpinner );
@@ -53,12 +52,13 @@ app || (app = {});
         * Render View Element
         */
         render: function() {
-console.log('entraaaaaaa: ', this.$createUser);
+            this.userCreateEditView = new app.ComponentCreateUserView({
+                el: this.$createUser,
+                model: this.model
+            });
 
-            this.$createUser.html( this.templateCreateUser );
-            
-            // init filed document
-            this.validateInputIdentity();
+            // this.userCreateEditView.render();
+            this.$createUser.html( this.userCreateEditView.render() );
         },
 
         /**
@@ -106,7 +106,7 @@ console.log('entraaaaaaa: ', this.$createUser);
                                 window.Misc.showAlertBox( conf );
                                 setTimeout(function() {
                                     window.Misc.redirect( window.Misc.urlFull( Route.route('usuario.show', {usuario: re.codigo_usuario}) ) );
-                                }, 1000);
+                                }, 1500);
                             }else{
                                 window.Misc.showAlertBox( conf );
                             }
@@ -141,7 +141,7 @@ console.log('entraaaaaaa: ', this.$createUser);
                 }
             }
 
-            this.$('#identification-user').html( this.templateIdentifications( attributes ) );
+            $('#identification-user').html( this.templateIdentifications( attributes ) );
         },
 
         onMaxlengthField: function (e) {

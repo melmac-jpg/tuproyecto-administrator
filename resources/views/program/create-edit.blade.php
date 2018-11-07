@@ -284,11 +284,11 @@
 								<div id="program-user-filter-content" class="well">
 									{!! Form::open(array('route' => null,'id' => 'program-user-filter', 'class' =>'form-horizontal')) !!}
 										<div class="row">
-											<div class="col-md-4 col-md-offset-2 col-xs-12">
+											<div class="col-md-4 col-md-offset-2 col-sm-6 col-xs-12">
 												<label>Correo electrónico</label>
 												<input type="text" name="correo_electronico" id="channel_user_correo_electronico" class="form-control">
 											</div>
-											<div class="col-md-4 col-xs-12">
+											<div class="col-md-4 col-sm-6 col-xs-12">
 												<label>Nombre</label>
 												<input type="text" name="nombre_usuario" id="channel_user_nombre_usuario" class="form-control">
 											</div>
@@ -297,14 +297,13 @@
 										<div class="text-center">
 											<button type="button" class="btn btn-primary btn-search"> Buscar</button>
 											<button type="button" class="btn btn-default clean-filters"> Limpiar</button>
-											<button type="button" class="btn btn-success btn-add"> Agregar</button>
-											<button type="button" class="btn btn-info btn-create" data-title="Crear usuario"> Crear</button>
 										</div>
 									{!! Form::close() !!}
 								</div>
 							</div>
 							<div class="row">
 								<div class="col-lg-8 col-lg-offset-2 col-md-12 col-sm-12 col-xs-12">
+									<button type="button" class="btn btn-success btn-add"> Agregar</button>
 									<div id="search-users-toggle">
 										{{-- Render id=search-users-toggle-tpl --}}
 									</div>
@@ -529,7 +528,7 @@
 					<div class="tp_content-list">
 						<a href="<%= window.Misc.urlFull( Route.route('usuario.show', {usuario: codigo_usuario }) ) %>" class="hover-list">
 						  	<span class="image">
-								<img src="<%= imagen_usuario %>" onerror="imageDefault(this, '{{ config('tuproyecto.avatar_image') }}')" alt="img" />
+								<img src="<%- typeof imagen_usuario != 'undefined' ? imagen_usuario : '' %>" onerror="imageDefault(this, '{{ config('tuproyecto.avatar_image') }}')" alt="img" />
 						  	</span>
 						  	<span>
 								<span>
@@ -574,10 +573,10 @@
 	{{-- Template search users toggle --}}
 	<script type="text/template" id="search-users-toggle-tpl">
 		<div class="x_content">
-			<div id="users-search-toggle" class="well">
+			<div id="users-search-toggle" class="well">				
 				{!! Form::open(array('route' => null, 'id' => 'form-user-program', 'class' => 'form-horizontal', 'data-parsley-validate' =>'')) !!}
 				<div class="row">
-					<div class="col-md-4 col-sm-4 col-xs-12 form-group has-feedback">
+					<div class="col-lg-4 col-md-4 col-sm-4 col-xs-12 form-group has-feedback">
 						<div class="control-group">
 					  		<div class="controls">
 								<label>Correo electrónico <span class="required">*</span></label>
@@ -588,12 +587,13 @@
 					  		</div>
 						</div>
 					</div>
-					<div class="col-md-7 col-sm-7 col-xs-10">
+					<div class="col-lg-5 col-md-6 col-sm-5 col-xs-12">
 						<label>Nombre</label>
 						<input type="text" name="nombre_usuario" id="nombre_usuario_filter_data" class="form-control" readonly>
 					</div>
-					<div class="col-md-1 col-sm-1 col-xs-2 tp_align-btn">
-						<button type="submit" class="btn btn-default btn-sm" data-field="correo_electronico_filter_data" title="Agregar usuario"><i class="fa fa-plus blue"></i></button>
+					<div class="col-lg-3 col-md-2 col-sm-3 col-xs-12 tp_align-btn">
+						<button type="submit" class="btn btn-success btn-sm" data-field="correo_electronico_filter_data" title="Agregar usuario"><i class="fa fa-plus"></i></button>
+						<button type="button" class="btn btn-default btn-sm btn-create" data-title="Crear usuario" title="Crear usuario" data-program="{{ isset($program) ? $program->codigo_convocatoria : '' }}"> Crear</button>
 					</div>
 				</div>
 				{!! Form::close() !!}

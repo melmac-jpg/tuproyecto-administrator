@@ -205,7 +205,7 @@
 						<input type="text" name="nombre_usuario" id="nombre_usuario_filter_data" class="form-control" readonly>
 					</div>
 					<div class="col-md-1 col-sm-1 col-xs-2 tp_align-btn">
-						<button type="submit" id="add-user-notification" class="btn btn-default btn-sm" data-field="correo_electronico_filter_data" title="Agregar usuario"><i class="fa fa-plus blue"></i></button>
+						<button type="submit" id="add-user-notification" class="btn btn-success btn-sm" data-field="correo_electronico_filter_data" title="Agregar usuario"><i class="fa fa-plus"></i></button>
 					</div>
 				</div>
 				{{--  {!! Form::close() !!}  --}}
@@ -246,7 +246,7 @@
 					<input type="text" name="nombre_usuario" id="nombre_usuario_filter_data" class="form-control" readonly>
 				</div>
 				<div class="col-md-1 col-sm-1 col-xs-2 tp_align-btn">
-					<button type="submit" id="add-user-notification" class="btn btn-default btn-sm" data-field="correo_electronico_filter_data" title="Agregar usuario"><i class="fa fa-plus blue"></i></button>
+					<button type="submit" id="add-user-notification" class="btn btn-success btn-sm" data-field="correo_electronico_filter_data" title="Agregar usuario"><i class="fa fa-plus"></i></button>
 				</div>
 			</div>
 			{{--  {!! Form::close() !!}  --}}

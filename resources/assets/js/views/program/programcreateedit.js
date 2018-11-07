@@ -28,8 +28,9 @@ app || (app = {});
             _.bindAll(this, 'beforeRender', 'render', 'afterRender');
 
             // extends parameters
-            if( opts.parameters !== undefined && _.isObject(opts.parameters) )
+            if( opts.parameters !== undefined && _.isObject(opts.parameters) ){
                 this.parameters = $.extend({}, this.parameters, opts.parameters);
+            }
 
             //Init Attribute
             this.configAlert = {
@@ -95,7 +96,7 @@ app || (app = {});
         * Fires before of run render function
         */
         afterRender: function () {
-
+            
             this.ready();
 
             // render uploader and cropper of image
@@ -411,6 +412,6 @@ app || (app = {});
 					return promise;
 				}
 			});
-		}
+        }
     });
 })(jQuery, this, this.document);

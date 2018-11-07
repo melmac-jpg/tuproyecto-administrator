@@ -104,7 +104,7 @@ class RegistroConvocatoriaController extends Controller
 
             }catch(\Exception $e){
                 DB::rollback();
-                Log::error(sprintf('%s:%s', 'ConvocatoriaUsuarioController:store', $e->getMessage()));
+                Log::error(sprintf('%s:%s', 'RegistroConvocatoriaController:store', $e->getMessage()));
                 return response()->json(['success' => false, 'errors' => trans('app.exception')]);
             }
 		}

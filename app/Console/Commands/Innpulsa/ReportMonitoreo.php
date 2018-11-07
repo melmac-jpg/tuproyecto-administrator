@@ -373,7 +373,7 @@ class ReportMonitoreo extends Command
             // User entity
             $query->join('seguridad.usuario as ue', 'registro_convocatoria.codigo_usuario', '=', 'ue.codigo_usuario');
             $query->join('core.entidad', 'ue.codigo_usuario', '=', 'entidad.codigo_usuario');
-            $query->join('core.ciudad as cue', 'ue.codigo_ciudad', '=', 'cue.codigo_ciudad');
+            $query->leftJoin('core.ciudad as cue', 'ue.codigo_ciudad', '=', 'cue.codigo_ciudad');
 
             // User
             $query->join('seguridad.usuario as uo', 'entidad.seg_codigo_usuario', '=', 'uo.codigo_usuario');

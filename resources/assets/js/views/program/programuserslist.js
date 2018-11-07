@@ -14,7 +14,8 @@ app || (app = {});
         templateUsersSearch: _.template( ($('#search-users-toggle-tpl').html() || '') ),
         events: {
             'click .btn-add': 'onUserSearchToggle',
-            'submit #form-user-program': 'onAddUser'
+            'submit #form-user-program': 'onAddUser',
+			'click .btn-create': 'onModalUserCreate'
         },
         parameters: {
             data: {},
@@ -40,14 +41,17 @@ app || (app = {});
                 'speedClose': 500
             };
 
-            // initialize reference to elements
-            this.$formFilter    = this.$('#program-user-filter');
-            this.$postsWrap     = this.$('#list-content-article');
-            this.$usersSearch   = this.$('#search-users-toggle');
-            this.$noResults     = this.$('#article-list > .no-results-filter');
-            this.$wrapPagination    = this.$('.wrap-pagination');
-            this.$blockFiltersMenu  = this.$('#program-user-filter-content');
+			this.usuarioModel = new app.UserModel();
 
+            // initialize reference to elements
+            this.$modalComponent = $('#modal-base-create');
+            this.$formFilter    = this.$('#program-user-filter');
+            this.$usersSearch   = this.$('#search-users-toggle');
+            this.$wrapPagination    = this.$('.wrap-pagination');
+            this.$postsWrap     = this.$('#list-content-article');
+            this.$blockFiltersMenu  = this.$('#program-user-filter-content');
+            this.$noResults     = this.$('#article-list > .no-results-filter');
+            
 			// set paginations
 			this.$wrapPagination.each(function(index, el) {
 
@@ -86,6 +90,8 @@ app || (app = {});
             this.listenTo( this.collection, 'reset', this.addAll );
 			this.listenTo( this.collection, 'request', this.loadSpinner);
 			this.listenTo( this.collection, 'sync', this.responseServer);
+			this.listenTo( this.usuarioModel, 'request', this.loadSpinner);
+			this.listenTo( this.usuarioModel, 'sync', this.responseServer);
             this.on('getdata', this.getData);
         },
 
@@ -140,6 +146,7 @@ app || (app = {});
 		* @param Object userProgram Model instance
 		*/
 		addOne: function (userProgram) {
+            
             // if (userProgram.changed && userProgram.changed.success != false) {
             var view = new app.ProgramUserItemView({
                 model: userProgram,
@@ -185,6 +192,13 @@ app || (app = {});
                 'wrap': this.$postsWrap,
 				'direct': false
             });
+                
+            if(resp.add_register){        
+                this.$modalComponent.modal('hide');
+
+                resp.program = this.model.get('codigo_convocatoria');        
+                this.addUser(resp)
+            }
 
 			// set result count
 			this.resultCount(this.collection.state);
@@ -204,10 +218,26 @@ app || (app = {});
             e.preventDefault();
             e.stopPropagation();
 
-            var _this = this,
-                data = window.Misc.formToJson( e.target );
+            var data = window.Misc.formToJson( e.target );
+            
+            if(_.isEmpty(data.correo_electronico)){
+                var config = {
+                    'text': 'Debe seleccionar un usuario, verifique.',
+                    'type': 'alert'
+                }
+                _.extend(this.configAlert, config);
+                window.Misc.showAlertBox( this.configAlert );
+                return;
+            }
 
             data.program = this.model.get('codigo_convocatoria');
+
+            this.addUser(data);
+        },
+
+        // Add user to collection
+        addUser: function (data) {
+            var _this = this;
 
             window.Misc.setSpinner( this.$postsWrap );
 
@@ -290,6 +320,33 @@ app || (app = {});
 			this.trigger('getdata', {
 				orderBy: orderBy
 			});
+		},
+        
+        /**
+         * 
+         * Create modal 
+         */
+        onModalUserCreate: function(e) {
+            e.preventDefault();
+            			
+			if ( this.userCreateEditView instanceof Backbone.View ){
+                this.userCreateEditView.stopListening();
+                this.userCreateEditView.undelegateEvents();
+            }
+
+            // Render template
+			this.$modalComponent.find('.modal-title').html( $(e.target).attr('data-title') );
+			
+			this.userCreateEditView = new app.ComponentCreateUserView({
+				el: this.$modalComponent.find('.content-modal'),
+                model: this.usuarioModel,
+                parameters: {
+                    view: true
+                }
+			});
+
+            this.$modalComponent.find('.content-modal').html( this.userCreateEditView.render() );
+			this.$modalComponent.modal('show');
 		}
     });
 

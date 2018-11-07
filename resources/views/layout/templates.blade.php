@@ -365,7 +365,7 @@
 
 {{-- Template create user --}}
 <script type="text/template" id="create-user-tpl">
-	{!! Form::open(array('route' => null,'id' => 'form-user', 'class' =>'form-horizontal', 'data-parsley-validate'=>'')) !!}
+	{!! Form::open(array('route' => null, 'id' => 'form-user', 'class' =>'form-horizontal', 'data-parsley-validate'=>'')) !!}
 		<div class="row">
 			<div class="col-md-4 col-sm-4 col-xs-12">
 				<label>Nombre <span class="required">*</span></label>
@@ -393,7 +393,7 @@
 				<label>Sexo <span class="required">*</span></label>
 				<select type="text" name="genero_persona" id="genero_persona" class="form-control" required>
 					<option value="">Seleccione...</option>
-					@foreach ($genders as $key => $value)
+					@foreach ( App\Models\Seguridad\Usuario::$gender as $key => $value )
 						<option value="{{ $key }}">{{ $value }}</option>
 					@endforeach
 				</select>
@@ -404,7 +404,7 @@
 				<label>Tipo de identificación <span class="required">*</span></label>
 				<select type="text" name="tipo_identificacion_usuario" id="tipo_identificacion_usuario" class="form-control" required>
 					<option value="">Seleccione...</option>
-					@foreach ($identificationType as $value)
+					@foreach ( App\Models\Core\TipoIdentificacion::identificationType() as $value )
 						<option value="{{ $value->codigo_tipo_identificacion }}">{{ $value->nombre_tipo_identificacion }}</option>
 					@endforeach
 				</select>
@@ -441,7 +441,7 @@
 				<label>Nivel de educación</label>
 				<select type="text" name="codigo_nivel_educacion" id="codigo_nivel_educacion" class="form-control">
 					<option value="">Seleccione...</option>
-					@foreach ($levelsEducation as $value)
+					@foreach ( App\Models\Core\NivelEducacion::levelsEducation() as $value)
 						<option value="{{ $value->codigo_nivel_educacion }}">{{ $value->nombre_nivel_educacion }}</option>
 					@endforeach
 				</select>
