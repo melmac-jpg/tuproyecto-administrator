@@ -94,6 +94,9 @@ app || (app = {});
 
             // Initialize resource view
             this.searchUserView = new app.ComponentSearchUserView();
+            
+            // Initialize resource view
+            // this.createUserView = new app.ComponentCreateUserView();
 
             // Roles user Resources
             this.rolesUserList = new app.RolesUserList();
@@ -298,10 +301,12 @@ app || (app = {});
                 }
             });
 
+            this.programModel.fetch();
+
             // Collection fases
             this.programPhasesList.fetch( {data: {program: program}} );
 
-            this.programCreateEditView.render();
+            // this.programCreateEditView.render();
 
             ReactDOM.render(React.createElement(ProjectEditor, {
                 content: this.programModel,

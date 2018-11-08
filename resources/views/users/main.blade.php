@@ -12,6 +12,11 @@
                     <div class="clearfix"></div>
                 </div>
                 <div class="x_content">
+					@if (session('message'))
+						<div class="alert alert-info">
+							{{ session('message') }}
+						</div>
+					@endif
 					<div class="well">
 						{!! Form::open(array('route' => null, 'id' => 'form-user-filter', 'class' =>'')) !!}
 						<div class="row">

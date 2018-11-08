@@ -11,7 +11,7 @@ use Illuminate\Auth\Passwords\PasswordBroker;
 
 use DB, Lang, App, Log, Hash, Input, Excel, SendEmail, Datatables, TuProyecto;
 
-use App\Models\Core\Persona, App\Models\Seguridad\Usuario, App\Models\Core\NivelEducacion, App\Models\Core\TipoIdentificacion, App\Models\Core\UsuarioInstitucion, App\Models\Seguridad\Rol, App\Models\Core\Estado;
+use App\Models\Core\Persona, App\Models\Seguridad\Usuario, App\Models\Core\UsuarioInstitucion, App\Models\Seguridad\Rol, App\Models\Core\Estado;
 
 class UsuarioController extends Controller
 {
@@ -47,10 +47,7 @@ class UsuarioController extends Controller
      */
     public function create()
     {
-        $genders = Usuario::$gender;
-        $levelsEducation = NivelEducacion::levelsEducation();
-        $identificationType = TipoIdentificacion::identificationType();
-        return view('users.create-edit', compact('genders', 'levelsEducation', 'identificationType'));
+        return view('users.create-edit');
     }
 
     /**
@@ -63,16 +60,16 @@ class UsuarioController extends Controller
     {
         if($request->ajax()){
             $data = $request->all();
-
-            $user = Usuario::validateMail( $request->all() );
-            if($user instanceof Usuario){
+            
+            $userValid = Usuario::validateMail( $request->all() );
+            if($userValid instanceof Usuario){
                 return response()->json(['success' => false, 'errors' => "Ya existe el usuario con correo $request->correo_electronico, verifique."]);
-            }else{
-                $user = new Usuario;
             }
-
+            
+            $user_name = Usuario::validateNinckname(str_slug(str_limit($request->nombre_usuario, 16), ""));
+            $user = new Usuario;
             if ($user->isValid($data)) {
-				DB::beginTransaction();
+                DB::beginTransaction();
 				try {
                     $password = str_random(8);
 
@@ -81,7 +78,7 @@ class UsuarioController extends Controller
 					$user->codigo_estado = Estado::getState('active');
 					$user->tipo_usuario = Usuario::typeUser('person');
 					$user->codigo_institucion = session('institution')->codigo_institucion;
-					$user->nickname_usuario = Usuario::validateNinckname(str_slug(str_limit($request->nombre_usuario, 16), ""));
+					$user->nickname_usuario = $user_name;
                     $user->save();
                  
                     $person = new Persona;
@@ -109,6 +106,7 @@ class UsuarioController extends Controller
                         ->log('activitylog.user.created');
                         
                     $email = TuProyecto::encryptSrcParams([$user->correo_electronico]);
+
                     // Send notification
                     $data = [];
                     $data['_inst'] = session('institution')->codigo_institucion;
@@ -117,14 +115,19 @@ class UsuarioController extends Controller
                     $data['_to_name'] = ucwords(strtolower($user->nombre_usuario));
                     $data['_subject'] = "Confirmación de registro plataforma";
                     $data['_template'] = 'emails.user.createaccount';
-                    $data['_url_action_change_password']  = "/password/email";
-                    $data['_url_action_activate_account']  = "/usuario/confirmacion/{$email}";
+                    $data['_change_password']  = "/password/email";
+                    $data['_activate_account']  = "/usuario/confirmacion/{$email}";
 
                     SendEmail::notification($data);
+
+                    $response = Usuario::getUserMail( ['email' => $user->correo_electronico] );
+                    $response->success = true;
+                    $response->add_register = true;
+                    $response->message = 'El usuario ha sido creado correctamente.';
                     
 					// Commit Transaction
 					DB::commit();
-					return response()->json(['success' => true, 'message' => 'El usuario ha sido creado correctamente.', 'codigo_usuario' => $user->codigo_usuario]);
+					return response()->json($response);
 
 				}catch(\Exception $e){
 					DB::rollback();
@@ -226,53 +229,14 @@ class UsuarioController extends Controller
      */
 
     public function exportar(Request $request)
-	{
-		$usuarios = Usuario::getUsers( $request->all() )->get();
+    {
+        \Artisan::queue('reports:usersmodule', [
+            'user' => \Auth::user()->codigo_usuario,
+            'institution' => session('institution')->codigo_institucion,
+            'filters' => $request->all()
+        ]);
 
-		// Prepare header
-		$header = [];
-        $header[] = 'Nombre';
-		$header[] = 'Número de identificación';
-		$header[] = 'Género';
-		$header[] = 'Correo Electrónico';
-		$header[] = 'Nick Name';
-		$header[] = 'Fecha de Nacimiento';
-		$header[] = 'Departamento';
-		$header[] = 'Municipio';
-		$header[] = 'Fecha Aceptación de Términos';
-		$header[] = 'Teléfono';
-		$header[] = 'Celular';
-		$header[] = 'Dirección';
-
-		$data = collect([]);
-		foreach ($usuarios as $usuario)
-		{
-			unset($record);
-            $record[] = $usuario->nombre_usuario;
-			$record[] = $usuario->identificacion_usuario;
-			$record[] = isset(Usuario::$gender[$usuario->genero_persona]) ? Usuario::$gender[$usuario->genero_persona]: '';
-			$record[] = $usuario->correo_electronico;
-            $record[] = $usuario->nickname_usuario;
-			$record[] = $usuario->fecha_nacimiento_usuario;
-			$record[] = $usuario->nombre_departamento;
-			$record[] = $usuario->nombre_ciudad;
-			$record[] = $usuario->fecha_aceptacion_terminos;
-			$record[] = $usuario->telefono_usuario;
-			$record[] = $usuario->movil_usuario;
-			$record[] = $usuario->direccion_usuario;
-			$data[] = $record;
-		}
-
-		Excel::create("Exportar Usuarios", function($excel) use($header, $data)
-		{
-			$excel->sheet('Exportar Usuarios', function($sheet) use($header, $data)
-			{
-				// Titles
-				$sheet->appendRow($header);
-				// Data
-				$sheet->rows($data);
-			});
-		})->export('xlsx');
+        return redirect()->route('usuario.index')->with('message', trans('app.reports.success', ['email' => \Auth::user()->correo_electronico]));
 	}
 
 	public function search(Request $request)

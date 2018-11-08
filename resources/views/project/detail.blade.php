@@ -167,7 +167,7 @@
 						</select>
 					</div>
 					<div class="col-md-1 col-sm-1 col-xs-2 tp_align-btn">
-						<button type="submit" class="btn btn-default btn-sm" data-field="correo_electronico_filter_data" title="Agregar usuario"><i class="fa fa-plus blue"></i></button>
+						<button type="submit" class="btn btn-success btn-sm" data-field="correo_electronico_filter_data" title="Agregar usuario"><i class="fa fa-plus"></i></button>
 					</div>
 				</div>
 				{!! Form::close() !!}

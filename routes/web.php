@@ -95,7 +95,7 @@ Route::group(['middleware' => 'auth'], function()
 
 		Route::group(['prefix' => 'registro', 'as' => 'registro.'], function()
 		{
-			Route::resource('usuario', 'ConvocatoriaUsuarioController', ['only' => ['index', 'store', 'update']]);
+			Route::resource('usuario', 'RegistroConvocatoriaController', ['only' => ['index', 'store', 'update']]);
 		});
 	});
 	Route::resource('convocatoria', 'ConvocatoriaController', ['except' => ['destroy']]);

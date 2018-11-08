@@ -11,9 +11,9 @@ app || (app = {});
 
     app.GlobalView = Backbone.View.extend({
 
-      	el: 'body',
+		el: 'body',
 		events: {
-            'click #menu_toggle': 'clickSidebar'
+			'click #menu_toggle': 'clickSidebar'
 		},
 
         /**
@@ -21,7 +21,7 @@ app || (app = {});
         */
 		initialize: function() {
 			// Initialize
-		},
+		},	
 
 		clickSidebar: function(e) {
 			e.preventDefault();

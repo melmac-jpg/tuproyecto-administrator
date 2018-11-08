@@ -12,14 +12,15 @@ app || (app = {});
     app.UserCreateEditView = Backbone.View.extend({
 
         el: '#user-content',
-        templateIdentifications: _.template( ($('#identification-user-tpl').html() || '') ),
+        // templateCreateUser: _.template( ($('#create-user-tpl').html() || '') ),
+        // templateIdentifications: _.template( ($('#identification-user-tpl').html() || '') ),
         events: {
-            'submit #form-user': 'onStore',
-            'keypress #identificacion_usuario': 'onMaxlengthField',
-            'change #tipo_identificacion_usuario': 'onChangeTypeID'
+            // 'submit #form-user': 'onStore',
+            // 'keypress #identificacion_usuario': 'onMaxlengthField',
+            // 'change #tipo_identificacion_usuario': 'onChangeTypeID'
         },
         parameters: {
-           //
+           view: ''
         },
 
         /**
@@ -28,9 +29,12 @@ app || (app = {});
         initialize : function(opts) {
 
             // extends parameters
-            if( opts.parameters !== undefined && _.isObject(opts.parameters) ){
+            if( opts !== undefined && _.isObject(opts.parameters) ){
                 _.extend(this.parameters, opts.parameters);
             }
+
+            this.$createUser = this.$('#create-user');
+            this.$contentUsers = this.$('.content-users');
 
             this.configAlert = {
                 'wrapper': this.$el,
@@ -38,8 +42,6 @@ app || (app = {});
                 'speedOpen': 500,
                 'speedClose': 500
             };
-
-            this.$contentUsers = this.$('.content-users');
 
             // Events Listener
             this.listenTo( this.model, 'request', this.loadSpinner );
@@ -50,9 +52,13 @@ app || (app = {});
         * Render View Element
         */
         render: function() {
-            
-            // init filed document
-            this.validateInputIdentity();
+            this.userCreateEditView = new app.ComponentCreateUserView({
+                el: this.$createUser,
+                model: this.model
+            });
+
+            // this.userCreateEditView.render();
+            this.$createUser.html( this.userCreateEditView.render() );
         },
 
         /**
@@ -100,7 +106,7 @@ app || (app = {});
                                 window.Misc.showAlertBox( conf );
                                 setTimeout(function() {
                                     window.Misc.redirect( window.Misc.urlFull( Route.route('usuario.show', {usuario: re.codigo_usuario}) ) );
-                                }, 1000);
+                                }, 1500);
                             }else{
                                 window.Misc.showAlertBox( conf );
                             }
@@ -123,7 +129,6 @@ app || (app = {});
         validateInputIdentity: function (data) {
 
             var attributes = {},
-                classInput = '',
                 limit = '';
 
             this.typeIdentityData = data;
@@ -136,7 +141,7 @@ app || (app = {});
                 }
             }
 
-            this.$('#identification-user').html( this.templateIdentifications( attributes ) );
+            $('#identification-user').html( this.templateIdentifications( attributes ) );
         },
 
         onMaxlengthField: function (e) {

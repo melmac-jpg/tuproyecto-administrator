@@ -143,17 +143,18 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 	{
 		$query = Usuario::query();
 		$query->select('usuario.*',  DB::raw('initcap(nombre_ciudad) as nombre_ciudad'), DB::raw("(COALESCE(usuario.nombre_usuario, '') || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '')) as user_name"));
+		
+		// User institution
+		$query->join('core.usuario_institucion', function($join) {
+			$join->on('usuario_institucion.codigo_usuario', '=', 'usuario.codigo_usuario')
+				->where('usuario_institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
+		});
+
 		$query->join('core.persona','usuario.codigo_usuario','=','persona.codigo_usuario');
 		$query->leftjoin('core.ciudad', 'usuario.codigo_ciudad', '=', 'ciudad.codigo_ciudad');
 		$query->leftjoin('core.pais', 'ciudad.codigo_pais', '=', 'pais.codigo_pais');
 
 		if(isset($filters['role']) && !empty($filters['role'])){
-			// User institution
-			$query->join('core.usuario_institucion', function($join) {
-				$join->on('usuario_institucion.codigo_usuario', '=', 'usuario.codigo_usuario')
-					->where('usuario_institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
-			});
-
 			$query->join('seguridad.rol_usuario as mentor', function($join) use($filters){
 				$join->on('mentor.codigo_institucion', '=', 'usuario_institucion.codigo_institucion')
 					->on('mentor.user_id', '=', 'usuario_institucion.codigo_usuario')

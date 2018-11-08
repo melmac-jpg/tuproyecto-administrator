@@ -10,7 +10,7 @@ use Custom\Innpulsa;
 
 use App\Models\Core\Convocatoria, App\Models\Core\OrientacionConvocatoria, App\Models\Core\RegistroConvocatoria, App\Models\Core\RegistroFaseUsuario, App\Models\Core\Fase, App\Models\Core\Estado, App\Models\Seguridad\Usuario;
 
-class ConvocatoriaUsuarioController extends Controller
+class RegistroConvocatoriaController extends Controller
 {
     /**
 	 * Display a listing of the resource.
@@ -26,29 +26,7 @@ class ConvocatoriaUsuarioController extends Controller
 					abort(404);
 				}
 
-				$respuesta = null;
-				switch ($program->codigo_orientacion_convocatoria) {
-					case OrientacionConvocatoria::getOrientation('user'):
-						switch ($program->codigo_convocatoria){
-							default :
-								$respuesta = RegistroFaseUsuario::programUser($program, $request->all());
-							break;
-						}
-						break;
-
-					case OrientacionConvocatoria::getOrientation('entity'):
-						switch ($program->codigo_convocatoria){
-							case Convocatoria::getProgram('invitation_entrepreneurs'):
-								$respuesta =  Innpulsa::getParticipants($program, $request->all());
-							break;
-							default :
-								$respuesta = RegistroFaseUsuario::getProgramEntity($program, $request->all());
-							break;
-						}
-						break;
-				}
-
-				return response()->json($respuesta);
+				return response()->json( RegistroFaseUsuario::programUser($program, $request->all()) );
 			}
         }   
         abort(404);
@@ -70,10 +48,18 @@ class ConvocatoriaUsuarioController extends Controller
             if(!$user instanceof Usuario){
                 throw new \Exception("No existe el usuario $request->correo_electronico"); 
             }
-
+            
             $program = Convocatoria::find( $request->program );
             if(!$program instanceof Convocatoria){
                 throw new \Exception("No existe la convocatoria $request->program");                
+            }
+
+            $userValidateRegister = RegistroConvocatoria::where('codigo_convocatoria', $program->codigo_convocatoria)
+                ->where('codigo_usuario', $user->codigo_usuario)
+                ->where('codigo_estado', Estado::getState('active'))
+                ->first();
+            if($userValidateRegister instanceof RegistroConvocatoria){
+                return response()->json(['success' => false, 'errors' => 'El usuario ya está registrado en esta convocatoria.']);
             }
 
             $fase = Fase::where('codigo_convocatoria', $program->codigo_convocatoria)->where('fase_registro', true)->first();
@@ -118,7 +104,7 @@ class ConvocatoriaUsuarioController extends Controller
 
             }catch(\Exception $e){
                 DB::rollback();
-                Log::error(sprintf('%s:%s', 'ConvocatoriaUsuarioController:store', $e->getMessage()));
+                Log::error(sprintf('%s:%s', 'RegistroConvocatoriaController:store', $e->getMessage()));
                 return response()->json(['success' => false, 'errors' => trans('app.exception')]);
             }
 		}

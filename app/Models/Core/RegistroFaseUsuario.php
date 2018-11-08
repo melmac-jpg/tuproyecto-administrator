@@ -246,9 +246,8 @@ class RegistroFaseUsuario extends Model
 	public static function programUser(Convocatoria $program, array $filters = [])
 	{
 		$query = RegistroFaseUsuario::query();
-		$query->select(
-			"registro_fase_usuario.codigo_fase", "convocatoria.codigo_convocatoria", "usuario.correo_electronico as correo_electronico", "nombre_fase",	"numero_registro_convocatoria", "imagen_usuario", 
-			DB::raw("trim(initcap(nombre_ciudad) || ' - ' || COALESCE(initcap(distrito_ciudad), '') || ' - ' || COALESCE(pais.codigo_pais, '')) as nombre_ciudad"),
+		$query->select("usuario.codigo_usuario", "registro_fase_usuario.codigo_fase", "convocatoria.codigo_convocatoria", "usuario.correo_electronico as correo_electronico", "nombre_fase",	"numero_registro_convocatoria", 	"imagen_usuario", "nickname_usuario",
+			DB::raw("trim(initcap(nombre_ciudad)) as nombre_ciudad"),
 			DB::raw('(CASE  WHEN observaciones_registro_fase_usuario IS NULL THEN false ELSE true END) as documentado'),
 			DB::raw("(CASE usuario.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN usuario.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '') ELSE usuario.nombre_usuario END) as user_name")
 		);
@@ -276,25 +275,18 @@ class RegistroFaseUsuario extends Model
 				->where('pais_institucion.codigo_institucion', '=', session('institution')->codigo_institucion)
 				->where('pais_institucion.codigo_estado', '=', Estado::getState('active'));
 		});
+		
 		$query->where('ciudad.codigo_estado', '=', Estado::getState('active'));
 		$query->whereNotNull('distrito_ciudad');
 		$query->whereRaw("distrito_ciudad != ''");
 
-		if(isset($filters['email']) && !empty($filters['email'])){
-			$email = trim($filters['email']);
+		if(isset($filters['correo_electronico']) && !empty($filters['correo_electronico'])){
+			$email = trim($filters['correo_electronico']);
 			$query->whereRaw("trim(lower(usuario.correo_electronico)) = trim(lower('$email'))");
 		}
 
-		if(isset($filters['number_register']) && !empty($filters['number_register'])){
-			$query->where('registro_convocatoria.numero_registro_convocatoria', '=', $filters['number_register']);
-		}
-
-		if(isset($filters['phase']) && !empty($filters['phase']) && $filters['phase'] != Fase::getIdPhase('general')) {
-			$query->where('registro_fase_usuario.codigo_fase', '=', $filters['phase']);
-		}
-
-		if(isset($filters['city']) && !empty($filters['city'])){
-			$query->where('usuario.codigo_ciudad', $filters['city']);
+		if( isset($filters['nombre_usuario']) && !empty($filters['nombre_usuario']) ) {
+			$query->whereRaw("(COALESCE(trim(usuario.nombre_usuario), '') || ' ' || COALESCE(trim(persona.primer_apellido_persona), '') || ' ' || COALESCE(trim(persona.segundo_apellido_persona), '')) ilike '%".trim($filters['nombre_usuario'])."%'");
 		}
 
 		$query->where('convocatoria.codigo_convocatoria', $program->codigo_convocatoria);

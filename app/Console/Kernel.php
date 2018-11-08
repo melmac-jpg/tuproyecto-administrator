@@ -21,6 +21,7 @@ class Kernel extends ConsoleKernel
 
         // Reports
         Commands\Reports\Users::class,
+        Commands\Reports\UsersModule::class,
         Commands\Reports\RegisteredProgram::class,
         Commands\Reports\MonitoringProgram::class,
         Commands\Reports\ReportVotes::class,

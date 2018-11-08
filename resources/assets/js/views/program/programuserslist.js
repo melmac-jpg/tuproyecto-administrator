@@ -14,9 +14,11 @@ app || (app = {});
         templateUsersSearch: _.template( ($('#search-users-toggle-tpl').html() || '') ),
         events: {
             'click .btn-add': 'onUserSearchToggle',
-            'submit #form-user-channel': 'onAddUser'
+            'submit #form-user-program': 'onAddUser',
+			'click .btn-create': 'onModalUserCreate'
         },
         parameters: {
+            data: {},
 			dataFilter: {}
         },
 
@@ -39,14 +41,17 @@ app || (app = {});
                 'speedClose': 500
             };
 
-            // initialize reference to elements
-            this.$formFilter    = this.$('#program-user-filter');
-            this.$postsWrap     = this.$('#list-content-article');
-            this.$usersSearch   = this.$('#search-users-toggle');
-            this.$noResults     = this.$('#article-list > .no-results-filter');
-            this.$wrapPagination    = this.$('.wrap-pagination');
-            this.$blockFiltersMenu  = this.$('#program-user-filter-content');
+			this.usuarioModel = new app.UserModel();
 
+            // initialize reference to elements
+            this.$modalComponent = $('#modal-base-create');
+            this.$formFilter    = this.$('#program-user-filter');
+            this.$usersSearch   = this.$('#search-users-toggle');
+            this.$wrapPagination    = this.$('.wrap-pagination');
+            this.$postsWrap     = this.$('#list-content-article');
+            this.$blockFiltersMenu  = this.$('#program-user-filter-content');
+            this.$noResults     = this.$('#article-list > .no-results-filter');
+            
 			// set paginations
 			this.$wrapPagination.each(function(index, el) {
 
@@ -71,10 +76,10 @@ app || (app = {});
                     parameters: {
                         'nameForm': _this.$formFilter,
                         'callBackFilter': function (newDataFilter) {
-                            _this.getData(_.extend(newDataFilter, _this.parameters.data ? { channel: _this.parameters.channel } : _this.parameters.data ), true);
+                            _this.getData(_.extend(newDataFilter, _this.parameters.data ), true);
                         },
                         'dataFilter': _.extend({
-                            channel: _this.parameters.channel
+                            program: _this.parameters.program
                         }, _this.parameters.dataFilter)
                     }
                 });
@@ -85,6 +90,8 @@ app || (app = {});
             this.listenTo( this.collection, 'reset', this.addAll );
 			this.listenTo( this.collection, 'request', this.loadSpinner);
 			this.listenTo( this.collection, 'sync', this.responseServer);
+			this.listenTo( this.usuarioModel, 'request', this.loadSpinner);
+			this.listenTo( this.usuarioModel, 'sync', this.responseServer);
             this.on('getdata', this.getData);
         },
 
@@ -139,20 +146,20 @@ app || (app = {});
 		* @param Object userProgram Model instance
 		*/
 		addOne: function (userProgram) {
+            
             // if (userProgram.changed && userProgram.changed.success != false) {
-                console.log('userProgram: ', userProgram);
-                var view = new app.ProgramUserItemView({
-                    model: userProgram,
-                    parameters: {
-                        dataFilter: this.parameters.dataFilter
-                    }
-                });
-
-                this.$postsWrap.append( view.render().el );
-
-                if( (this.collection.indexOf(userProgram) + 1) >= this.collection.length ) {
-                    this.ready();
+            var view = new app.ProgramUserItemView({
+                model: userProgram,
+                parameters: {
+                    dataFilter: this.parameters.dataFilter
                 }
+            });
+
+            this.$postsWrap.append( view.render().el );
+
+            if( (this.collection.indexOf(userProgram) + 1) >= this.collection.length ) {
+                this.ready();
+            }
             // }
 		},
 
@@ -160,7 +167,6 @@ app || (app = {});
 		* Render all view Course of the collection
 		*/
 		addAll: function () {
-console.log('collection: ', this.collection);
             if(!this.collection.length) {
                 this.$noResults.show();
             }else {
@@ -175,7 +181,7 @@ console.log('collection: ', this.collection);
 		* Load spinner on the request
 		*/
 		loadSpinner: function ( target, xhr, opts ) {
-			window.Misc.setSpinner( this.$el );
+			window.Misc.setSpinner( this.$postsWrap );
 		},
 
         /**
@@ -183,9 +189,16 @@ console.log('collection: ', this.collection);
 		*/
 		responseServer: function ( target, resp, opts ) {
 			window.Misc.removeSpinner({
-                'wrap': this.$el,
+                'wrap': this.$postsWrap,
 				'direct': false
             });
+                
+            if(resp.add_register){        
+                this.$modalComponent.modal('hide');
+
+                resp.program = this.model.get('codigo_convocatoria');        
+                this.addUser(resp)
+            }
 
 			// set result count
 			this.resultCount(this.collection.state);
@@ -205,18 +218,34 @@ console.log('collection: ', this.collection);
             e.preventDefault();
             e.stopPropagation();
 
-            var _this = this,
-                data = window.Misc.formToJson( e.target );
+            var data = window.Misc.formToJson( e.target );
+            
+            if(_.isEmpty(data.correo_electronico)){
+                var config = {
+                    'text': 'Debe seleccionar un usuario, verifique.',
+                    'type': 'alert'
+                }
+                _.extend(this.configAlert, config);
+                window.Misc.showAlertBox( this.configAlert );
+                return;
+            }
 
             data.program = this.model.get('codigo_convocatoria');
 
-            window.Misc.setSpinner( this.$el );
+            this.addUser(data);
+        },
+
+        // Add user to collection
+        addUser: function (data) {
+            var _this = this;
+
+            window.Misc.setSpinner( this.$postsWrap );
 
             this.collection.create(data, {wait: true, reset: true,
                 success: function(model, resp, opts){
 
                 window.Misc.removeSpinner({
-                    'wrap': this.$el,
+                    'wrap': this.$postsWrap,
                     'direct': false
                 });
 
@@ -291,6 +320,33 @@ console.log('collection: ', this.collection);
 			this.trigger('getdata', {
 				orderBy: orderBy
 			});
+		},
+        
+        /**
+         * 
+         * Create modal 
+         */
+        onModalUserCreate: function(e) {
+            e.preventDefault();
+            			
+			if ( this.userCreateEditView instanceof Backbone.View ){
+                this.userCreateEditView.stopListening();
+                this.userCreateEditView.undelegateEvents();
+            }
+
+            // Render template
+			this.$modalComponent.find('.modal-title').html( $(e.target).attr('data-title') );
+			
+			this.userCreateEditView = new app.ComponentCreateUserView({
+				el: this.$modalComponent.find('.content-modal'),
+                model: this.usuarioModel,
+                parameters: {
+                    view: true
+                }
+			});
+
+            this.$modalComponent.find('.content-modal').html( this.userCreateEditView.render() );
+			this.$modalComponent.modal('show');
 		}
     });
 

@@ -9,9 +9,7 @@ use App\Http\Controllers\Controller;
 
 use DB, Lang, App, Log, Auth;
 
-use App\Models\Core\Convocatoria, App\Models\Core\Estado, App\Models\Core\OrientacionConvocatoria, App\Models\Core\RespuestaEncuesta, App\Models\Core\SectorInteres, App\Models\Core\CategoriaProceso, App\Models\Core\PrivacidadContenido, App\Models\Core\ConvocatoriaInstitucion, App\Models\Core\Encuesta, App\Models\Core\EvaluacionEmprendimiento, App\Models\Core\LugarAplicacion, App\Models\Core\EncuestaInstitucion;
-use App\Models\Seguridad\Usuario;
-use App\Models\Param\Institucion;
+use App\Models\Core\Convocatoria, App\Models\Core\Estado, App\Models\Core\OrientacionConvocatoria, App\Models\Core\RespuestaEncuesta, App\Models\Core\SectorInteres, App\Models\Core\CategoriaProceso, App\Models\Core\PrivacidadContenido, App\Models\Core\ConvocatoriaInstitucion, App\Models\Core\Encuesta, App\Models\Core\EvaluacionEmprendimiento, App\Models\Core\LugarAplicacion, App\Models\Core\EncuestaInstitucion, App\Models\Seguridad\Usuario, App\Models\Param\Institucion;
 
 
 class ConvocatoriaController extends Controller
