@@ -229,53 +229,14 @@ class UsuarioController extends Controller
      */
 
     public function exportar(Request $request)
-	{
-		$usuarios = Usuario::getUsers( $request->all() )->get();
+    {
+        \Artisan::queue('reports:usersmodule', [
+            'user' => \Auth::user()->codigo_usuario,
+            'institution' => session('institution')->codigo_institucion,
+            'filters' => $request->all()
+        ]);
 
-		// Prepare header
-		$header = [];
-        $header[] = 'Nombre';
-		$header[] = 'Número de identificación';
-		$header[] = 'Género';
-		$header[] = 'Correo Electrónico';
-		$header[] = 'Nick Name';
-		$header[] = 'Fecha de Nacimiento';
-		$header[] = 'Departamento';
-		$header[] = 'Municipio';
-		$header[] = 'Fecha Aceptación de Términos';
-		$header[] = 'Teléfono';
-		$header[] = 'Celular';
-		$header[] = 'Dirección';
-
-		$data = collect([]);
-		foreach ($usuarios as $usuario)
-		{
-			unset($record);
-            $record[] = $usuario->nombre_usuario;
-			$record[] = $usuario->identificacion_usuario;
-			$record[] = isset(Usuario::$gender[$usuario->genero_persona]) ? Usuario::$gender[$usuario->genero_persona]: '';
-			$record[] = $usuario->correo_electronico;
-            $record[] = $usuario->nickname_usuario;
-			$record[] = $usuario->fecha_nacimiento_usuario;
-			$record[] = $usuario->nombre_departamento;
-			$record[] = $usuario->nombre_ciudad;
-			$record[] = $usuario->fecha_aceptacion_terminos;
-			$record[] = $usuario->telefono_usuario;
-			$record[] = $usuario->movil_usuario;
-			$record[] = $usuario->direccion_usuario;
-			$data[] = $record;
-		}
-
-		Excel::create("Exportar Usuarios", function($excel) use($header, $data)
-		{
-			$excel->sheet('Exportar Usuarios', function($sheet) use($header, $data)
-			{
-				// Titles
-				$sheet->appendRow($header);
-				// Data
-				$sheet->rows($data);
-			});
-		})->export('xlsx');
+        return redirect()->route('usuario.index')->with('message', trans('app.reports.success', ['email' => \Auth::user()->correo_electronico]));
 	}
 
 	public function search(Request $request)
