@@ -6,7 +6,7 @@ use Illuminate\Console\Command;
 
 use Log, Storage, Excel, DB, SendEmail;
 
-use App\Models\Seguridad\Usuario, App\Models\Param\Institucion, App\Models\Core\Estado, App\Models\Seguridad\Rol;
+use App\Models\Seguridad\Usuario, App\Models\Param\Institucion, App\Models\Core\Estado, App\Models\Param\TerminosCondiciones, App\Models\Seguridad\Rol;
 
 class UsersModule extends Command
 {
@@ -55,7 +55,68 @@ class UsersModule extends Command
                 throw new \Exception("Error recuperando institucion {$this->argument('institution')}.");
             }
 
-            $usuarios = Usuario::getUsers( $this->argument('filters') )->get();
+            $query = Usuario::query();
+            $query->select(
+                'usuario.codigo_usuario', DB::raw('lower(usuario.correo_electronico) as correo_electronico'), 'telefono_usuario', 'direccion_usuario', 'movil_usuario', 'usuario.nickname_usuario', 'persona.genero_persona', 'usuario.identificacion_usuario',
+                'usuario.fecha_nacimiento_usuario', DB::raw('initcap(nombre_ciudad) as nombre_ciudad'), 'usuario_institucion.promedio_evaluacion_mentor', DB::raw('initcap(distrito_ciudad) nombre_departamento'),
+                DB::raw("initcap( (COALESCE(usuario.nombre_usuario, '') || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '')) ) as nombre_usuario"),
+                DB::raw("trim(initcap(nombre_ciudad) || ' - ' || COALESCE(initcap(distrito_ciudad), '') || ' - ' || COALESCE(pais.codigo_pais, '')) as ciudad"),
+                DB::raw("(SELECT fecha_aceptacion_terminos FROM seguridad.aceptacion_terminos
+                    JOIN param.version_terminos ON aceptacion_terminos.codigo_version_terminos = version_terminos.codigo_version_terminos
+                    JOIN param.terminos_condiciones ON version_terminos.codigo_terminos_condiciones = terminos_condiciones.codigo_terminos_condiciones
+                    WHERE tipo_terminos = '".TerminosCondiciones::getTypeTerms('terms')."'
+                    AND usuario_institucion.codigo_usuario_institucion = aceptacion_terminos.codigo_usuario_institucion
+                    LIMIT 1
+                    ) AS fecha_aceptacion_terminos"),
+                (( isset($this->argument('filters')['role']) && $this->argument('filters')['role']) ? DB::raw('COALESCE(mentor.codigo_estado, 0) AS codigo_estado') : DB::raw('0 AS codigo_estado'))
+            );
+
+            $query->join('core.persona','usuario.codigo_usuario','=','persona.codigo_usuario');
+            $query->leftjoin('core.ciudad', 'usuario.codigo_ciudad', '=', 'ciudad.codigo_ciudad');
+            $query->leftjoin('core.pais', 'ciudad.codigo_pais', '=', 'pais.codigo_pais');
+
+            //  User institution
+            $query->join('core.usuario_institucion', function($join) use($institution){
+                $join->on('usuario_institucion.codigo_usuario', '=', 'usuario.codigo_usuario')
+                    ->where('usuario_institucion.codigo_institucion', '=', $institution->codigo_institucion)
+                    ->whereNotIn('usuario_institucion.codigo_estado', [Estado::getState('inactive'), Estado::getState('removed')]);
+            });
+
+            if( isset($this->argument('filters')['nombre_usuario']) && !empty($this->argument('filters')['nombre_usuario']) ) {
+                $query->whereRaw("(COALESCE(trim(usuario.nombre_usuario), '') || ' ' || COALESCE(trim(persona.primer_apellido_persona), '') || ' ' || COALESCE(trim(persona.segundo_apellido_persona), '')) ilike '%".trim($this->argument('filters')['nombre_usuario'])."%'");
+            }
+
+            if( isset($this->argument('filters')['correo_electronico']) && !empty($this->argument('filters')['correo_electronico']) ) {
+                $query->whereRaw("usuario.correo_electronico ilike '%".trim($this->argument('filters')['correo_electronico'])."%'");
+            }
+
+            if( isset($this->argument('filters')['nombre_ciudad']) && !empty($this->argument('filters')['nombre_ciudad']) ) {
+                $query->where("usuario.codigo_ciudad", '=', $this->argument('filters')['nombre_ciudad']);
+            }
+
+            if( isset($this->argument('filters')['nickname_usuario']) && !empty($this->argument('filters')['nickname_usuario']) ) {
+                $query->whereRaw("usuario.nickname_usuario ilike '%".trim($this->argument('filters')['nickname_usuario'])."%'");
+            }
+
+            // Filter Role
+            if( isset($this->argument('filters')['role']) && !empty($this->argument('filters')['role']) ) {
+                $query->join('seguridad.rol_usuario as mentor', function($join) {
+                    $join->on('mentor.codigo_institucion', '=', 'usuario_institucion.codigo_institucion')
+                        ->on('mentor.user_id', '=', 'usuario_institucion.codigo_usuario')
+                        ->where('mentor.role_id', '=', is_numeric($this->argument('filters')['role']) ? $this->argument('filters')['role'] : Rol::getRol($this->argument('filters')['role']) );
+                });
+
+                if( isset($this->argument('filters')['codigo_estado']) && !empty($this->argument('filters')['codigo_estado']) ) {
+                    $query->where('mentor.codigo_estado', '=', $this->argument('filters')['codigo_estado']);
+                }
+
+                $query->orderBy(DB::raw("(CASE mentor.codigo_estado WHEN ".Estado::getState('review')." THEN mentor.codigo_estado END)"));
+            }
+
+            $query->where('usuario.tipo_usuario', '=',  Usuario::typeUser('person'));
+            $query->orderBy('usuario.nombre_usuario', 'asc');
+
+            $usuarios = $query->get();
 
             // Prepare header
             $header = [];
@@ -92,7 +153,7 @@ class UsersModule extends Command
             }
             
             // Prepare file
-            $filename = sprintf('%s_%s.xls', 'usuarios', date('YmdHms'));
+            $filename = sprintf('%s_%s.xlsx', 'usuarios', date('YmdHms'));
             $filepath = sprintf('reports/%s/%s/%s', $institution->codigo_institucion, $user->codigo_usuario, $filename);
 
             $file = Excel::create($filename, function($excel) use($header, $data) {
@@ -102,13 +163,14 @@ class UsersModule extends Command
                     // Data
                     $sheet->rows($data);
                 });
-            })->string('xls');
+            })->string('xlsx');
             
             // Store file to s3
             Storage::put($filepath, $file, 'public');
+
             // File valid
             if(!Storage::has($filepath)) {
-                throw new \Exception("Error recuperando xls exportar usuarios File($filepath).");
+                throw new \Exception("Error recuperando xlsx exportar usuarios File($filepath).");
             }
 
             // Get url
