@@ -12,12 +12,8 @@ app || (app = {});
     app.UserCreateEditView = Backbone.View.extend({
 
         el: '#user-content',
-        // templateCreateUser: _.template( ($('#create-user-tpl').html() || '') ),
-        // templateIdentifications: _.template( ($('#identification-user-tpl').html() || '') ),
         events: {
-            // 'submit #form-user': 'onStore',
-            // 'keypress #identificacion_usuario': 'onMaxlengthField',
-            // 'change #tipo_identificacion_usuario': 'onChangeTypeID'
+            // 
         },
         parameters: {
            view: ''

@@ -60,4 +60,8 @@ return [
 		'course' => 'Desarrolla nuevas habilidades, participa en nuestro módulo aprende e interactúa con nuestro nuevo contenido.',
 		'program' => 'Tenemos disponible una nueva convocatoria para ti ¡No te quedes sin participar, conócela!'
 	],
+
+	'text_security' => [
+		'email' => ''
+	]
 ];
