@@ -723,3 +723,68 @@ Notificando: 3400 (-49.50 <= 55) rechgpen
 Rutina finalizada con exito! (2) Notificados.
 Buscando no absolutos.
 Rutina finalizada con exito! (0) Notificados.
+Buscando no absolutos.
+Rutina finalizada con exito! (0) Notificados.
+Buscando no absolutos.
+Notificando: 3406 (39.84 <= 55) rextravelcolom2
+Notificando: 3407 (-63.67 <= 55) desarrolloblock
+Rutina finalizada con exito! (2) Notificados.
+Buscando no absolutos.
+Notificando: 3414 (-39.67 <= 55) lafabricadema1
+Notificando: 3416 (-37.99 <= 55) vascollection1
+Notificando: 3417 (-51.00 <= 55) produccionycom21
+Notificando: 3418 (-53.17 <= 55) wastebag
+Rutina finalizada con exito! (4) Notificados.
+Buscando no absolutos.
+Notificando: 3423 (-56.33 <= 55) dharmaeventos
+Rutina finalizada con exito! (1) Notificados.
+Buscando no absolutos.
+Notificando: 3427 (-39.33 <= 55) cooperativasach
+Notificando: 3428 (53.34 <= 55) themocularbox
+Rutina finalizada con exito! (2) Notificados.
+Buscando no absolutos.
+Rutina finalizada con exito! (0) Notificados.
+Buscando no absolutos.
+Notificando: 3432 (17.17 <= 55) serviambientales
+Rutina finalizada con exito! (1) Notificados.
+Buscando no absolutos.
+Rutina finalizada con exito! (0) Notificados.
+Buscando no absolutos.
+Notificando: 3435 (-40.50 <= 55) microencapsulado
+Notificando: 3437 (-80.00 <= 55) canalenyoutube
+Notificando: 3439 (-60.33 <= 55) silues1
+Rutina finalizada con exito! (3) Notificados.
+Buscando no absolutos.
+Notificando: 3445 (-55.00 <= 55) soleauworksc1
+Notificando: 3446 (-88.01 <= 55) jcmgrouptravel
+Rutina finalizada con exito! (2) Notificados.
+Buscando no absolutos.
+Notificando: 3447 (53.34 <= 55) ksasdyj
+Notificando: 3449 (-53.84 <= 55) karnarcreative
+Notificando: 3452 (-69.33 <= 55) adoradoresdesi
+Notificando: 3453 (-31.67 <= 55) vallenatocultur
+Notificando: 3455 (50.84 <= 55) juansebastiane
+Notificando: 3459 (-40.67 <= 55) cityzeen
+Notificando: 3460 (-48.33 <= 55) invunid1
+Notificando: 3462 (-71.34 <= 55) bicylife
+Rutina finalizada con exito! (8) Notificados.
+Buscando no absolutos.
+Notificando: 3468 (-44.17 <= 55) happylives1
+Notificando: 3471 (-71.50 <= 55) evolutionadvise
+Rutina finalizada con exito! (2) Notificados.
+Buscando no absolutos.
+Notificando: 3477 (-48.83 <= 55) fundaciontradis
+Notificando: 3478 (-54.34 <= 55) ctinnovasas
+Notificando: 3479 (-66.34 <= 55) latecnesas
+Notificando: 3483 (-87.83 <= 55) jpradoremodelaci
+Rutina finalizada con exito! (4) Notificados.
+Buscando no absolutos.
+Notificando: 3484 (-114.67 <= 55) olcsolucionint
+Notificando: 3490 (-36.66 <= 55) funerariaparam
+Rutina finalizada con exito! (2) Notificados.
+Buscando no absolutos.
+Notificando: 3491 (53.34 <= 55) artesanatocentr1
+ReportNotAbsolute:Command:Trying to get property 'slug_institucion' of non-object (View: /usr/local/apache/htdocs/administrator/resources/views/emails/layout.blade.php) (View: /usr/local/apache/htdocs/administrator/resources/views/emails/layout.blade.php)
+Buscando no absolutos.
+Notificando: 3491 (53.34 <= 55) artesanatocentr1
+ReportNotAbsolute:Command:Trying to get property 'slug_institucion' of non-object (View: /usr/local/apache/htdocs/administrator/resources/views/emails/layout.blade.php) (View: /usr/local/apache/htdocs/administrator/resources/views/emails/layout.blade.php)

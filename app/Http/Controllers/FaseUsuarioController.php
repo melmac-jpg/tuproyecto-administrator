@@ -203,7 +203,7 @@ class FaseUsuarioController extends Controller
 									$register->visualizacion_usuario = false;
 									$register->save();
 
-									$juries = collect([72034, 78036, 81952, 157400, 164873, 166240, 171766, 179263, 179348, 190705, 194378]);
+									$juries = collect([72034, 164873, 166240, 179263, 179348, 190705, 194378]);
 
 									// Insert Assignment
 									$assignment = new AsignacionJurado;

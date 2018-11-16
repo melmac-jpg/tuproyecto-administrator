@@ -13,6 +13,7 @@
 			$font_family = "font-family:$font;";
 			$font_size_text = "font-size:13.5px;";
 			$font_size_text_2 = "font-size:18px;";
+			$font_size_text_3 = "font-size:12px;";
 			$font_weight_light = "font-weight:lighter;";
 			$font_color_white = "color:$color_white;";
 			$color_inst_alt = $bgcolor_inst; // #ff5656
@@ -106,6 +107,18 @@
 	                                <tr>
 	                                	<td>
 	                                		@yield('content')
+	                                	</td>
+	                                </tr>
+	                            </table>
+	                        </td>
+	                    </tr>
+						
+						<tr>
+	                    	<td align="{{ $table_inner_align }}" valign="top" style="{{ $bg_gray_1 }} {{ $borders }}">
+	                        	<table border="0" cellspacing="0" cellpadding="0" width="90%" style="{{ $font_family }} {{ $font_size_text }} {{ $text_color_2 }}">
+	                                <tr>
+	                                	<td>
+											{!! transtp('text_security.email') !!}
 	                                	</td>
 	                                </tr>
 	                            </table>

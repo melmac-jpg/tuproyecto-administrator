@@ -147,7 +147,6 @@ app || (app = {});
 		*/
 		addOne: function (userProgram) {
             
-            // if (userProgram.changed && userProgram.changed.success != false) {
             var view = new app.ProgramUserItemView({
                 model: userProgram,
                 parameters: {
@@ -160,7 +159,6 @@ app || (app = {});
             if( (this.collection.indexOf(userProgram) + 1) >= this.collection.length ) {
                 this.ready();
             }
-            // }
 		},
 
 		/**
