@@ -6,7 +6,7 @@ use Illuminate\Console\Command;
 
 use Custom\Innpulsa;
 
-use App\Models\Core\Convocatoria, App\Models\Core\OrientacionConvocatoria, App\Models\Core\RespuestaEncuesta, App\Models\Core\SectorInteres, App\Models\Core\RegistroFaseUsuario, App\Models\Core\Estado, App\Models\Core\Fase, App\Models\Core\Encuesta, App\Models\Core\Ciudad, App\Models\Core\NivelEducacion;
+use App\Models\Core\Convocatoria, App\Models\Core\OrientacionConvocatoria, App\Models\Core\RespuestaEncuesta, App\Models\Core\SectorInteres, App\Models\Core\RegistroFaseUsuario, App\Models\Core\Estado, App\Models\Core\Fase, App\Models\Core\Encuesta, App\Models\Core\Ciudad, App\Models\Core\NivelEducacion, App\Models\Core\PreguntaEncuesta;
 
 use App\Models\Seguridad\Usuario;
 
@@ -94,6 +94,7 @@ class RegisteredProgram extends Command
 
             $query->where('pregunta_encuesta.codigo_estado', Estado::getState('active'));
             $query->where('pregunta_encuesta.visibilidad_pregunta_encuesta', true);
+            $query->whereNotIn('pregunta_encuesta.tipo_pregunta_encuesta', [PreguntaEncuesta::getType('matriz')]);
             $query->orderBy('grupo_pregunta_encuesta.pagina_grupo_pregunta', 'asc');
             $query->orderBy('pregunta_encuesta.numero_pregunta_encuesta', 'asc');
             $query->orderBy('pregunta_encuesta.codigo_pregunta_encuesta', 'asc');
