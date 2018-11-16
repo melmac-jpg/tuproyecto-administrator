@@ -118,7 +118,7 @@
 	                        	<table border="0" cellspacing="0" cellpadding="0" width="90%" style="{{ $font_family }} {{ $font_size_text }} {{ $text_color_2 }}">
 	                                <tr>
 	                                	<td>
-											{!! transtp('text_security.email', $_inst) !!}
+											{!! transtp('text_security.email', [], $_inst) !!}
 	                                	</td>
 	                                </tr>
 	                            </table>
