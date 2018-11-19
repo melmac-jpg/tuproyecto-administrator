@@ -38,6 +38,7 @@ class SendEmail {
 
 		$data['_inst_color'] = $institution->color();
 		$data['_inst_name'] = $institution->nombre_institucion;
+		$data['_inst_slug'] = $institution->slug_institucion;
 		$data['_inst_img'] =  $institution->imagen_notificacion_mail ?: $institution->logo_institucion;
 		
 		// Meta tags
