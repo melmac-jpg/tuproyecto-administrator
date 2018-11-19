@@ -224,7 +224,6 @@ class RegisteredProgram extends Command
                              DB::raw("trim(initcap(nombre_ciudad) || ' - ' || COALESCE(initcap(distrito_ciudad), '') || ' - ' || COALESCE(pais.codigo_pais, '')) as nombre_ciudad")
                             );
 
-
                             $query->join('core.estado', 'registro_fase_usuario.codigo_estado', '=', 'estado.codigo_estado');
                             $query->join('core.registro_convocatoria', 'registro_fase_usuario.codigo_registro_convocatoria', '=', 'registro_convocatoria.codigo_registro_convocatoria');
                             $query->join('core.fase', 'registro_fase_usuario.codigo_fase', '=', 'fase.codigo_fase');
@@ -257,10 +256,11 @@ class RegisteredProgram extends Command
                             $query->leftjoin('core.ciudad', 'person.codigo_ciudad', '=', 'ciudad.codigo_ciudad');
                             $query->leftjoin('core.pais', 'ciudad.codigo_pais', '=', 'pais.codigo_pais');
 
-                            $query-> where('convocatoria.codigo_convocatoria', $program->codigo_convocatoria);
-                            $query-> where('convocatoria.codigo_estado', Estado::getState('active'));
+                            $query->where('convocatoria.codigo_convocatoria', $program->codigo_convocatoria);
+                            $query->where('convocatoria.codigo_estado', Estado::getState('active'));
+
                             // States filter
-                            $query-> whereIn('registro_fase_usuario.codigo_estado', [
+                            $query->whereIn('registro_fase_usuario.codigo_estado', [
                                 Estado::getState('active'), Estado::getState('no_linked'), Estado::getState('returned'), Estado::getState('rejected')
                             ]);
 
@@ -346,7 +346,7 @@ class RegisteredProgram extends Command
             if(!Storage::has($filepath)) {
                 throw new \Exception("Error recuperando xls reporte registros convocatoria File($filepath).");
             }
-
+dd($data);
             // Get url
             $fileurl = \AWS::createClient('s3')->getObjectUrl(config('filesystems.disks.s3.bucket'), $filepath);
 
