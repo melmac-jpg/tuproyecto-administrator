@@ -346,7 +346,7 @@ class RegisteredProgram extends Command
             if(!Storage::has($filepath)) {
                 throw new \Exception("Error recuperando xls reporte registros convocatoria File($filepath).");
             }
-dd($data);
+
             // Get url
             $fileurl = \AWS::createClient('s3')->getObjectUrl(config('filesystems.disks.s3.bucket'), $filepath);
 
