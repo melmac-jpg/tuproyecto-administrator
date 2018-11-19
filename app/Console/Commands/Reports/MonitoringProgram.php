@@ -178,7 +178,7 @@ class MonitoringProgram extends Command
 
                 $data[] = $record;
             }
-            dd($data);
+            
             // Prepare file
             $filename = sprintf('%s_%s_%s.xlsx', 'seguimiento_aplicaciones', $program->url_convocatoria, date('YmdHms'));
             $filepath = sprintf('reports/%s/%s/%s', $institution->codigo_institucion, $user->codigo_usuario, $filename);
