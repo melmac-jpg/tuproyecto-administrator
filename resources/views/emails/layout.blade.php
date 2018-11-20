@@ -118,7 +118,8 @@
 	                        	<table border="0" cellspacing="0" cellpadding="0" width="90%" style="{{ $font_family }} {{ $font_size_text_3 }} {{ $text_color_2 }}">
 	                                <tr>
 	                                	<td>
-											{!! transtp('text_security.email', [], $_inst_slug) !!}
+											<p>{{ $_inst_name }} no solicita ni solicitará información de sus datos de acceso a este portal por ningún tipo de medio así como datos económicos.</p> 
+											<p>Lo anterior significa que en nuestras comunicaciones, no se le solicitará la clave de acceso a {{ $_inst_name }}.</p>
 	                                	</td>
 	                                </tr>
 	                            </table>

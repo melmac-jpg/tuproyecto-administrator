@@ -215,10 +215,10 @@
 				        <div class="col-md-4 col-sm-12 col-xs-12 form-group">
 				            <label>Ciudad</label>
 				            <select name="city" id="city" class="form-control"  data-placeholder="Selecciona una ciudad" placeholder="Selecciona una ciudad" tabindex="-1" required>
-									 <option value="">Selecciona una opción</option>
-						            @foreach( App\Models\Core\Ciudad::getCities() as $value)
-										<option value="{{ $value->key }}">{{ $value->value}}</option>
-									@endforeach
+								<option value="">Selecciona una opción</option>
+								@foreach( App\Models\Core\Ciudad::getCities() as $value)
+									<option value="{{ $value->key }}">{{ $value->value}}</option>
+								@endforeach
 							</select>
 				        </div>
 				        <div class="col-md-4 col-sm-12 col-xs-12 form-group">
