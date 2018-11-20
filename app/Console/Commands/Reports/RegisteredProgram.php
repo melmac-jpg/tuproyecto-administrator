@@ -355,8 +355,7 @@ class RegisteredProgram extends Command
             $data = [];
             $data['_template'] = 'emails.report';
             $data['_subject'] = "Reporte aplicaciones $program->nombre_convocatoria";
-            // $data['_to'] = $user->correo_electronico;
-            $data['_to'] = 'back1tuproyecto@gmail.com';
+            $data['_to'] = $user->correo_electronico;
             $data['_to_name'] = ucwords(strtolower($user->nombre_usuario));
             $data['_inst'] = $institution->codigo_institucion;
             $data['_url'] = $fileurl;
