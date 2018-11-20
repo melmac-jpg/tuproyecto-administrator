@@ -345,7 +345,7 @@ class RegisteredProgram extends Command
 
             // File valid
             if(!Storage::has($filepath)) {
-                throw new \Exception("Error recuperando xls reporte registros convocatoria File($filepath).");
+                throw new \Exception("Error recuperando xlsx reporte registros convocatoria File($filepath).");
             }
 
             // Get url

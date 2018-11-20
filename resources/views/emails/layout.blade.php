@@ -75,7 +75,7 @@
 	                {{-- header end --}}
 
 	                {{-- content --}}
-	            	<table border="0" cellspacing="0" cellpadding="0" width="{{ $table_inner_width }}";>
+	            	<table border="0" cellspacing="0" cellpadding="0" width="{{ $table_inner_width }}";>Hola mundo esta es una prueba
 						@if( isset($_to_name) )
 	            		<tr>
 	                    	<td align="{{ $table_inner_align }}" valign="top" style="{{ $bg_gray_1 }} {{ $borders }}">
