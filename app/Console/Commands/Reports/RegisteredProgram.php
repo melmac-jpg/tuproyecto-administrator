@@ -328,7 +328,7 @@ class RegisteredProgram extends Command
             }
 
             // Prepare file
-            $filename = sprintf('%s_%s_%s.xls', 'aplicaciones', $program->url_convocatoria, date('YmdHms'));
+            $filename = sprintf('%s_%s_%s.xlsx', 'aplicaciones', $program->url_convocatoria, date('YmdHms'));
             $filepath = sprintf('reports/%s/%s/%s', $institution->codigo_institucion, $user->codigo_usuario, $filename);
 
             $file = Excel::create($filename, function($excel) use($header, $data) {
@@ -338,7 +338,7 @@ class RegisteredProgram extends Command
                     // Data
                     $sheet->rows($data);
                  });
-            })->string('xls');
+            })->string('xlsx');
 
             // Store file to s3
             Storage::put($filepath, $file, 'public');
@@ -355,7 +355,8 @@ class RegisteredProgram extends Command
             $data = [];
             $data['_template'] = 'emails.report';
             $data['_subject'] = "Reporte aplicaciones $program->nombre_convocatoria";
-            $data['_to'] = $user->correo_electronico;
+            // $data['_to'] = $user->correo_electronico;
+            $data['_to'] = 'back1tuproyecto@gmail.com';
             $data['_to_name'] = ucwords(strtolower($user->nombre_usuario));
             $data['_inst'] = $institution->codigo_institucion;
             $data['_url'] = $fileurl;
