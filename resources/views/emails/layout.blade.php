@@ -75,7 +75,7 @@
 	                {{-- header end --}}
 
 	                {{-- content --}}
-	            	<table border="0" cellspacing="0" cellpadding="0" width="{{ $table_inner_width }}";>Hola mundo esta es una prueba
+	            	<table border="0" cellspacing="0" cellpadding="0" width="{{ $table_inner_width }}";>
 						@if( isset($_to_name) )
 	            		<tr>
 	                    	<td align="{{ $table_inner_align }}" valign="top" style="{{ $bg_gray_1 }} {{ $borders }}">
@@ -118,8 +118,7 @@
 	                        	<table border="0" cellspacing="0" cellpadding="0" width="90%" style="{{ $font_family }} {{ $font_size_text_3 }} {{ $text_color_2 }}">
 	                                <tr>
 	                                	<td>
-											<p>{{ $_inst_name }} no solicita ni solicitará información de sus datos de acceso a este portal por ningún tipo de medio así como datos económicos.</p> 
-											<p>Lo anterior significa que en nuestras comunicaciones, no se le solicitará la clave de acceso a {{ $_inst_name }}.</p>
+											{!! transtp('text_security.email', [], $_inst_slug) !!}
 	                                	</td>
 	                                </tr>
 	                            </table>
