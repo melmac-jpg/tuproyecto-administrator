@@ -49,6 +49,7 @@ class RegisteredProgram extends Command
     {
         try {
             $header = $data = $matriz = [];
+            $filters = $this->argument('filters');
 
             // Valid arguments
             $user = Usuario::find($this->argument('user'));
@@ -285,7 +286,7 @@ class RegisteredProgram extends Command
                             $query->where('convocatoria.codigo_estado', Estado::getState('active'));
                             $query->orderBy('numero_registro_convocatoria','asc');
                             $usuarios = $query->get();
-
+                            
                             // Prepare headers
                             $header = [];
                             $header[] = 'Aplicación';
