@@ -298,12 +298,12 @@ class RegisteredProgram extends Command
                             $header[] = 'Proyecto';
                             $header[] = transtp('entities.project.industry', [], $institution->slug_institucion);
 
-                            // $result = RespuestaEncuesta::buildReportHeaders($arQuestions, $header, $matriz);
-                            // $header = $result->header;
-                            // $matriz = $result->matriz;
+                            $result = RespuestaEncuesta::buildReportHeaders($arQuestions, $header, $matriz);
+                            $header = $result->header;
+                            $matriz = $result->matriz;
 
                             // Preparar answers
-                            // $answers = RespuestaEncuesta::buildReportAnswers($usuarios->pluck('codigo_usuario_encuesta')->all());
+                            $answers = RespuestaEncuesta::buildReportAnswers($usuarios->pluck('codigo_usuario_encuesta')->all());
 
                             //Prepare data
                             $data = collect([]);
@@ -319,7 +319,7 @@ class RegisteredProgram extends Command
                                 $record[] = $register->nombre_categoria_proyecto;
 
                                 // Prepare survey answers
-                                // $record = RespuestaEncuesta::buildAnswers($arQuestions, $answers, $matriz, $cities, $sectors, $levels, $register->codigo_usuario_encuesta, $record);
+                                $record = RespuestaEncuesta::buildAnswers($arQuestions, $answers, $matriz, $cities, $sectors, $levels, $register->codigo_usuario_encuesta, $record);
 
                                 $data[] = $record;
                             }
@@ -357,7 +357,6 @@ class RegisteredProgram extends Command
             $data['_template'] = 'emails.report';
             $data['_subject'] = "Reporte aplicaciones $program->nombre_convocatoria";
             $data['_to'] = $user->correo_electronico;
-            // $data['_to'] = 'back1tuproyecto@gmail.com';
             $data['_to_name'] = ucwords(strtolower($user->nombre_usuario));
             $data['_inst'] = $institution->codigo_institucion;
             $data['_url'] = $fileurl;
