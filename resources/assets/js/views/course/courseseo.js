@@ -26,14 +26,6 @@ app || (app = {});
                 this.parameters = $.extend({}, this.parameters, opts.parameters);
             }
 
-            //Init Attribute
-            this.configAlert = {
-                'wrapper': '#main-wrap',
-                'closeTime': 6000,
-                'speedOpen': 500,
-                'speedClose': 500
-            };
-
             var _this = this;
             this.render = _.wrap(this.render, function(render) {
 

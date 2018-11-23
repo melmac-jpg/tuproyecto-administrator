@@ -266,8 +266,6 @@ class RegisteredProgram extends Command
                             ]);
 
                             if( isset($filters['email']) && !empty($filters['email']) ) {
-                                // $email = $filters['email'];
-                                // dd($filters['email']);
                                 $query->whereRaw("trim(lower(person.correo_electronico)) ilike trim(lower('%".$filters['email']."%'))");
                             }
 

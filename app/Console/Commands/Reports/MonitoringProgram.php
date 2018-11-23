@@ -137,7 +137,6 @@ class MonitoringProgram extends Command
             $query->orderBy('numero_registro_convocatoria', 'asc');
             $usuarios = $query->get();
 
-
             // Prepare header
             $header = [];
             $header[] = 'Aplicación';
