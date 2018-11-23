@@ -23,25 +23,26 @@
     19 => 'Illuminate\\Validation\\ValidationServiceProvider',
     20 => 'Illuminate\\View\\ViewServiceProvider',
     21 => 'Artisaninweb\\SoapWrapper\\ServiceProvider',
-    22 => 'Barryvdh\\DomPDF\\ServiceProvider',
-    23 => 'Intervention\\Image\\ImageServiceProvider',
-    24 => 'Collective\\Html\\HtmlServiceProvider',
-    25 => 'Maatwebsite\\Excel\\ExcelServiceProvider',
-    26 => 'Carbon\\Laravel\\ServiceProvider',
-    27 => 'Spatie\\Activitylog\\ActivitylogServiceProvider',
-    28 => 'Yajra\\DataTables\\DataTablesServiceProvider',
-    29 => 'App\\Providers\\AppServiceProvider',
-    30 => 'App\\Providers\\AuthServiceProvider',
-    31 => 'App\\Providers\\EventServiceProvider',
-    32 => 'App\\Providers\\RouteServiceProvider',
-    33 => 'App\\Providers\\PdfServiceProvider',
-    34 => 'Collective\\Html\\HtmlServiceProvider',
-    35 => 'Aws\\Laravel\\AwsServiceProvider',
-    36 => 'Lord\\Laroute\\LarouteServiceProvider',
-    37 => 'Maatwebsite\\Excel\\ExcelServiceProvider',
-    38 => 'Zizaco\\Entrust\\EntrustServiceProvider',
-    39 => 'Yajra\\Datatables\\DatatablesServiceProvider',
-    40 => 'Intervention\\Image\\ImageServiceProvider',
+    22 => 'Aws\\Laravel\\AwsServiceProvider',
+    23 => 'Barryvdh\\DomPDF\\ServiceProvider',
+    24 => 'Intervention\\Image\\ImageServiceProvider',
+    25 => 'Collective\\Html\\HtmlServiceProvider',
+    26 => 'Maatwebsite\\Excel\\ExcelServiceProvider',
+    27 => 'Carbon\\Laravel\\ServiceProvider',
+    28 => 'Spatie\\Activitylog\\ActivitylogServiceProvider',
+    29 => 'Yajra\\DataTables\\DataTablesServiceProvider',
+    30 => 'App\\Providers\\AppServiceProvider',
+    31 => 'App\\Providers\\AuthServiceProvider',
+    32 => 'App\\Providers\\EventServiceProvider',
+    33 => 'App\\Providers\\RouteServiceProvider',
+    34 => 'App\\Providers\\PdfServiceProvider',
+    35 => 'Collective\\Html\\HtmlServiceProvider',
+    36 => 'Aws\\Laravel\\AwsServiceProvider',
+    37 => 'Lord\\Laroute\\LarouteServiceProvider',
+    38 => 'Maatwebsite\\Excel\\ExcelServiceProvider',
+    39 => 'Zizaco\\Entrust\\EntrustServiceProvider',
+    40 => 'Yajra\\Datatables\\DatatablesServiceProvider',
+    41 => 'Intervention\\Image\\ImageServiceProvider',
   ),
   'eager' => 
   array (
@@ -170,12 +171,12 @@
     'translation.loader' => 'Illuminate\\Translation\\TranslationServiceProvider',
     'validator' => 'Illuminate\\Validation\\ValidationServiceProvider',
     'validation.presence' => 'Illuminate\\Validation\\ValidationServiceProvider',
+    'aws' => 'Aws\\Laravel\\AwsServiceProvider',
+    'Aws\\Sdk' => 'Aws\\Laravel\\AwsServiceProvider',
     'html' => 'Collective\\Html\\HtmlServiceProvider',
     'form' => 'Collective\\Html\\HtmlServiceProvider',
     'Collective\\Html\\HtmlBuilder' => 'Collective\\Html\\HtmlServiceProvider',
     'Collective\\Html\\FormBuilder' => 'Collective\\Html\\HtmlServiceProvider',
-    'aws' => 'Aws\\Laravel\\AwsServiceProvider',
-    'Aws\\Sdk' => 'Aws\\Laravel\\AwsServiceProvider',
   ),
   'when' => 
   array (
@@ -215,10 +216,10 @@
     'Illuminate\\Validation\\ValidationServiceProvider' => 
     array (
     ),
-    'Collective\\Html\\HtmlServiceProvider' => 
+    'Aws\\Laravel\\AwsServiceProvider' => 
     array (
     ),
-    'Aws\\Laravel\\AwsServiceProvider' => 
+    'Collective\\Html\\HtmlServiceProvider' => 
     array (
     ),
   ),

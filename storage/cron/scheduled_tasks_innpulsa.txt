@@ -788,3 +788,41 @@ ReportNotAbsolute:Command:Trying to get property 'slug_institucion' of non-objec
 Buscando no absolutos.
 Notificando: 3491 (53.34 <= 55) artesanatocentr1
 ReportNotAbsolute:Command:Trying to get property 'slug_institucion' of non-object (View: /usr/local/apache/htdocs/administrator/resources/views/emails/layout.blade.php) (View: /usr/local/apache/htdocs/administrator/resources/views/emails/layout.blade.php)
+Buscando no absolutos.
+Notificando: 3491 (53.34 <= 55) artesanatocentr1
+Notificando: 3492 (-36.67 <= 55) musicrecords4
+Notificando: 3493 (-54.84 <= 55) bogotanaranja
+Notificando: 3496 (-66.50 <= 55) comedero
+Notificando: 3498 (-36.00 <= 55) romainternation
+Notificando: 3499 (46.67 <= 55) anakaacolombia
+Notificando: 3500 (34.51 <= 55) colectivomingue
+Notificando: 3501 (-55.17 <= 55) datametricssas
+Rutina finalizada con exito! (8) Notificados.
+Buscando no absolutos.
+Notificando: 3506 (-58.67 <= 55) happylunchnutr
+Notificando: 3508 (-61.51 <= 55) almendraorquest
+Notificando: 3509 (-36.50 <= 55) macconsultores
+Rutina finalizada con exito! (3) Notificados.
+Buscando no absolutos.
+Notificando: 3515 (-21.49 <= 55) comercializaci13
+Notificando: 3517 (-44.34 <= 55) melaniachocolat
+Notificando: 3519 (51.84 <= 55) andresfernando21
+Rutina finalizada con exito! (3) Notificados.
+Buscando no absolutos.
+Notificando: 3522 (-36.67 <= 55) estebanortiz
+Notificando: 3523 (-71.00 <= 55) taspushi1
+Notificando: 3527 (-61.84 <= 55) proyectosbasado
+Notificando: 3528 (-67.84 <= 55) psicopandora
+Notificando: 3530 (-96.84 <= 55) agriculturabogo
+Rutina finalizada con exito! (5) Notificados.
+Buscando no absolutos.
+Notificando: 3533 (-68.50 <= 55) biciestacionamie
+Notificando: 3534 (-78.34 <= 55) cooperfruitscoo
+Notificando: 3536 (-70.84 <= 55) ums
+Notificando: 3537 (47.84 <= 55) experienciader
+Notificando: 3538 (-72.50 <= 55) emmeventosmark
+Rutina finalizada con exito! (5) Notificados.
+Buscando no absolutos.
+Rutina finalizada con exito! (0) Notificados.
+Buscando no absolutos.
+Rutina finalizada con exito! (0) Notificados.
