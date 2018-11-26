@@ -135,6 +135,7 @@ app || (app = {});
         storeOne: function ( data ) {
 
             this.collection.create( data, {patch:true, wait:false} );
+            this.$formDiscussion.find(':submit').addClass('disabled');
             // window.Misc.setSpinner( this.$formDiscussion );
         },
 
@@ -192,6 +193,7 @@ app || (app = {});
                 'callback': (function ($formDiscussion, $elSpinner) {
                     return function () {
                         $formDiscussion.find( '[name="texto_discucion"]' ).val('');
+                        $formDiscussion.find(':submit').removeClass('disabled');
                         $elSpinner.remove();
                     };
                 })(this.$formDiscussion, this.$spinnerPosts)
