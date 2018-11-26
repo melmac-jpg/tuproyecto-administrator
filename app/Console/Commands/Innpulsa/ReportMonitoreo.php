@@ -65,6 +65,7 @@ class ReportMonitoreo extends Command
             DB::raw("(SELECT pgencu.texto_respuesta_encuesta FROM core.respuesta_encuesta as pgencu WHERE pgencu.codigo_pregunta_encuesta = 1928 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as direccion_usuario"),
             DB::raw("(SELECT pgencu.texto_respuesta_encuesta FROM core.respuesta_encuesta as pgencu WHERE pgencu.codigo_pregunta_encuesta = 1929 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as codigo_postal_usuario"),
             DB::raw("(SELECT nombre_ciudad FROM core.respuesta_encuesta as pgencu JOIN core.ciudad ON codigo_ciudad = pgencu.texto_respuesta_encuesta::integer WHERE pgencu.codigo_pregunta_encuesta = 1954 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as lugar_expedicion_documento"),
+            DB::raw("(SELECT codigo_sector_interes FROM core.respuesta_encuesta as pgencu JOIN core.sector_interes ON codigo_sector_interes = pgencu.texto_respuesta_encuesta::integer WHERE pgencu.codigo_pregunta_encuesta = 1234 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as codigo_ciiu"),
             DB::raw("(SELECT nombre_sector_interes FROM core.respuesta_encuesta as pgencu JOIN core.sector_interes ON codigo_sector_interes = pgencu.texto_respuesta_encuesta::integer WHERE pgencu.codigo_pregunta_encuesta = 1234 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as ciiu"),
             DB::raw("(SELECT nombre_sector_economico FROM core.respuesta_encuesta as pgencu JOIN core.sector_interes ON codigo_sector_interes = pgencu.texto_respuesta_encuesta::integer JOIN core.sector_economico ON sector_interes.codigo_sector_economico = sector_economico.codigo_sector_economico WHERE pgencu.codigo_pregunta_encuesta = 1234 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as actividad_economica"),
             DB::raw("
@@ -428,10 +429,10 @@ class ReportMonitoreo extends Command
             $query->where('registro_convocatoria.codigo_convocatoria', '=', 113);
             $query->orderBy('fecha_registro_convocatoria','asc');
             $query->orderBy('hora_registro_convocatoria','asc');
-            $data = $query->get();
+            $data = $query->limit(5)->get();
 
             // Prepare file
-            $filename = sprintf('%s_%s.xlsx', 'reporte_unico', date('YmdHms'));
+            $filename = sprintf('%s_%s.xls', 'reporte_unico', date('YmdHms'));
             $filepath = sprintf('reports/%s/%s/%s', Institucion::institution('innpulsa'), $user->codigo_usuario, $filename);
 
             $file = Excel::create($filename, function($excel) use($data) {
@@ -684,6 +685,7 @@ class ReportMonitoreo extends Command
 
                     foreach ($data as $value) {
                         $categorias_marketplace = explode(',', $value->categorias_marketplace);
+                        $ciiu = str_pad($value->codigo_ciiu,4,'0',STR_PAD_LEFT).'-'.$value->ciiu;
 
                         $sheet->appendRow([
                             $value->numero_registro_convocatoria,
@@ -730,7 +732,7 @@ class ReportMonitoreo extends Command
                             $value->codigo_postal_usuario,
                             $value->identificacion_usuario,
                             $value->nombre_proyecto,
-                            $value->ciiu,
+                            $ciiu,
                             $value->actividad_economica,
                             $value->nombre_categoria_proyecto,
                             // RETO 1 - RETO 4
@@ -801,7 +803,7 @@ class ReportMonitoreo extends Command
                         ]);
                     }
                 });
-            })->string('xlsx');
+            })->string('xls');
 
             // Store file to s3
             Storage::put($filepath, $file, 'public');

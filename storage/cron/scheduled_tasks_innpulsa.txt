@@ -826,3 +826,22 @@ Buscando no absolutos.
 Rutina finalizada con exito! (0) Notificados.
 Buscando no absolutos.
 Rutina finalizada con exito! (0) Notificados.
+Buscando no absolutos.
+Notificando: 3546 (-54.50 <= 55) klaxensas1
+Notificando: 3548 (-67.34 <= 55) laindustriaplu
+Notificando: 3550 (-52.67 <= 55) concretarservic
+Notificando: 3555 (49.84 <= 55) invernalialaja
+Notificando: 3556 (-63.50 <= 55) odometrosmart
+Rutina finalizada con exito! (5) Notificados.
+Buscando no absolutos.
+Notificando: 3557 (-45.67 <= 55) congrofoensas
+Notificando: 3559 (53.51 <= 55) tamarillogames1
+Notificando: 3562 (-61.34 <= 55) jpsasociadossas
+Rutina finalizada con exito! (3) Notificados.
+Buscando no absolutos.
+Notificando: 3563 (-57.34 <= 55) becary
+Notificando: 3565 (-47.67 <= 55) tensegrittisas
+Notificando: 3567 (-35.17 <= 55) portermetrics
+Notificando: 3569 (-126.67 <= 55) soluciontecnolo
+Notificando: 3573 (54.68 <= 55) arepaslonuestr
+Rutina finalizada con exito! (5) Notificados.

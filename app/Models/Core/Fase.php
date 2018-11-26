@@ -59,6 +59,7 @@ class Fase extends BaseModel
 		    case 'three_challenge': return 138;
 		    case 'four_challenge': return 139;
 		    case 'challenge_1.2': return 150;
+		    case 'register': return 202;
 			default: return 'Not phase identified';
 		endswitch;
     }
