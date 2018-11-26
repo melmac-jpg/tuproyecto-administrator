@@ -122,7 +122,6 @@ class FaseUsuarioController extends Controller
 	public function update(Request $request, $id)
 	{
 		if ($request->ajax()) {
-
 			DB::beginTransaction();
 			try {
 				// Decrypt src-params
@@ -322,6 +321,7 @@ class FaseUsuarioController extends Controller
 									$register->codigo_registro_convocatoria = $registerPhase->codigo_registro_convocatoria;
 									$register->visualizacion_usuario = false;
 									$register->valor_asignacion_rfu = $registerPhase->valor_asignacion_rfu;
+									$register->bloqueo_nueva_aplicacion = true;
 									$register->save();
 		
 									$usuario_entidad = Usuario::getUserByEntity($registerPhase->codigo_usuario);
