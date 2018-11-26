@@ -67,6 +67,11 @@ app || (app = {});
             this.$wrapperDiscussion = this.$('#wrapper-sale-agreement-discussion');
             this.$wrapperAgreement = this.$('#wrapper-render-agreement');
 
+            if ( this.discussionListView instanceof Backbone.View ){
+                this.discussionListView.stopListening();
+                this.discussionListView.undelegateEvents();
+            }
+
             // instance to discussion
             this.discussionListView = new app.DiscussionListView({
                 el: this.$wrapperDiscussion,

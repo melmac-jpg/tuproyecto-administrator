@@ -95,7 +95,7 @@ class DiscusionAcuerdoController extends Controller
                     $acuerdoDiscussion->codigo_discucion = $discussion->codigo_discucion;
                     $acuerdoDiscussion->codigo_acuerdo_compra = $acuerdo->codigo_acuerdo_compra;
                     $acuerdoDiscussion->codigo_estado = Estado::getState('active');
-                    $acuerdoDiscussion->fecha_discusion = date('Y-m-d H:m:s');
+                    $acuerdoDiscussion->fecha_discusion = date('Y-m-d H:i:s');
                     $acuerdoDiscussion->save();
 
                     $discussionInstitution = new DiscusionInstitucion;
