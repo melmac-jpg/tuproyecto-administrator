@@ -429,7 +429,7 @@ class ReportMonitoreo extends Command
             $query->where('registro_convocatoria.codigo_convocatoria', '=', 113);
             $query->orderBy('fecha_registro_convocatoria','asc');
             $query->orderBy('hora_registro_convocatoria','asc');
-            $data = $query->limit(5)->get();
+            $data = $query->get();
 
             // Prepare file
             $filename = sprintf('%s_%s.xls', 'reporte_unico', date('YmdHms'));
