@@ -183,7 +183,7 @@ class PreguntaFormularioController extends Controller
 					}else{
 						foreach ($request->opciones_padre as $option) {
 							$subquestion = SubpreguntaEncuesta::getSubquestion($request->all(), $question, $option);
-// dd($subquestion);
+
 							if(!$subquestion instanceof SubpreguntaEncuesta){
 								$subquestionNew = new SubpreguntaEncuesta;
 								$subquestionNew->codigo_pregunta_encuesta = $question->codigo_pregunta_encuesta;
@@ -199,7 +199,7 @@ class PreguntaFormularioController extends Controller
 						}
 					}
 					$rSubquestions = $arSubquestions->filter(function ($item) { return $item != NULL; });
-// dd($rSubquestions);
+
 					// $rSubquestions = $arSubquestions);
 					SubpreguntaEncuesta::whereNotIn('codigo_opcion_encuesta', $rSubquestions)
 						->where('codigo_pregunta_encuesta', '=', $question->codigo_pregunta_encuesta)

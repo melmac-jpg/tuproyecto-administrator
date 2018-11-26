@@ -151,7 +151,7 @@ class DocumentadorController extends Controller
 				// Prepare response
 				$response = ResultadoEvaluation::buildResultEvaluation(RegistroFaseUsuario::getRegisterPhase($registerPhase->codigo_registro_fase_usuario));
 				$response->success = true;
-                $response->message = 'Documentador actualizado con exito.';
+                $response->message = 'Documentador actualizado con éxito.';
 
 				// Commit Transaction
 				DB::commit();
@@ -160,7 +160,7 @@ class DocumentadorController extends Controller
 			}catch(\Exception $e){
 				DB::rollback();
 				Log::error(sprintf('%s:%s', 'Actualizacion Documentador', $e->getMessage()));
-				return response()->json(['success' => false, 'errors' => 'Ocurrio un error al momento de al actualizar la observación']);
+				return response()->json(['success' => false, 'errors' => 'Ocurrió un error al momento de al actualizar la observación']);
 			}
 		}
 		abort(404);

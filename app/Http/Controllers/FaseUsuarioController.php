@@ -13,7 +13,7 @@ use DB, Lang, App, Log, SendEmail, Response, Auth, TuProyecto;
 
 use Custom\Innpulsa, Custom\Dinamiza;
 
-use App\Models\Core\Convocatoria, App\Models\Core\RegistroFaseUsuario, App\Models\Core\Estado, App\Models\Seguridad\Usuario, App\Models\Core\Fase, App\Models\Core\AsignacionJurado, App\Models\Core\ResultadoEvaluation, App\Models\Core\UsuarioEncuesta, App\Models\Core\OrientacionConvocatoria, App\Models\Core\GrupoItemEval, App\Models\Core\DetalleVoucher, App\Models\Core\Voucher, App\Models\Core\AdjuntoRegistroFaseUsuario, App\Models\Param\Institucion;
+use App\Models\Core\Convocatoria, App\Models\Core\RegistroFaseUsuario, App\Models\Core\Estado, App\Models\Seguridad\Usuario, App\Models\Core\Fase, App\Models\Core\AsignacionJurado, App\Models\Core\ResultadoEvaluation, App\Models\Core\UsuarioEncuesta, App\Models\Core\OrientacionConvocatoria, App\Models\Core\GrupoItemEval, App\Models\Core\DetalleVoucher, App\Models\Core\Voucher, App\Models\Core\AdjuntoRegistroFaseUsuario, App\Models\Param\Institucion, App\Models\Core\RegistroConvocatoria;
 
 class FaseUsuarioController extends Controller
 {
@@ -164,6 +164,18 @@ class FaseUsuarioController extends Controller
 						}
 					break;
 				}
+				
+				// Validate apply
+				$query = RegistroConvocatoria::query();
+				if(!is_null($dataUser->identificacion_usuario)){
+					$query->join('seguridad.usuario', 'registro_convocatoria.codigo_usuario', '=', 'usuario.codigo_usuario');
+					$query->where('identificacion_usuario', $dataUser->identificacion_usuario);
+				}else{
+					$query->where('codigo_usuario', $dataUser->codigo_usuario);
+				}
+				$query->where('codigo_convocatoria', $program->codigo_convocatoria);
+				$query->orderBy('codigo_registro_convocatoria', 'desc');
+				$registerProgram = $query->first();
 
 				// Set turn on-off
 				$registerPhase->visualizacion_usuario = $request->turn;
@@ -321,7 +333,6 @@ class FaseUsuarioController extends Controller
 									$register->codigo_registro_convocatoria = $registerPhase->codigo_registro_convocatoria;
 									$register->visualizacion_usuario = false;
 									$register->valor_asignacion_rfu = $registerPhase->valor_asignacion_rfu;
-									$register->bloqueo_nueva_aplicacion = true;
 									$register->save();
 		
 									$usuario_entidad = Usuario::getUserByEntity($registerPhase->codigo_usuario);
@@ -344,6 +355,10 @@ class FaseUsuarioController extends Controller
 								$registerPhase->notificacion_cambio_registro_fase = date('Y-m-d H:m:s');
 								$registerPhase->notificacion_registro_fase_usuario = true;
 								$registerPhase->seg_codigo_usuario = Auth::user()->codigo_usuario;
+
+								// register program validate phase 3
+								$registerProgram->bloqueo_nueva_aplicacion = true;
+								$registerProgram->save();
 		
 								// Send email notification
 								$data['_template'] = 'emails.program.innpulsa.reto3';
