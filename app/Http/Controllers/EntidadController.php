@@ -117,7 +117,6 @@ class EntidadController extends Controller
 				throw new \Exception("Entidad no encontrada {$codigo_entidad}");
 			}
 
-			// dd($entity);
 			DB::beginTransaction();
             try {
 				$entity->codigo_clase_empre_insti = $request->codigo_clase_empre_insti;
