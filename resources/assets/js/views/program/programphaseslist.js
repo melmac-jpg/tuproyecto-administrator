@@ -124,9 +124,9 @@ app || (app = {});
         * Change position
         */
         onGetNestable: function (e) {
-            var _this = this;
-            var sortedItems = $(e.target).nestable('serialize');
-
+            var _this = this,
+                sortedItems = $(e.target).nestable('serialize');
+            
             _.each(sortedItems, function (sortItem, indx) {
                 sortItem.orden_fase = indx + 1;
             });

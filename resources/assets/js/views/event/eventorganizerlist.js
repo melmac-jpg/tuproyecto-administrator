@@ -12,7 +12,7 @@ app || (app = {});
 	app.EventOrganizerListView = Backbone.View.extend({
         tagName: 'li',
         templateThemeCourse: _.template( ($('#item-organizers-tpl').html() || '') ),
-        templateConfirm: _.template( ($('#confirm-event-tpl').html() || '') ),
+        templateConfirm: _.template( ($('#confirm-remove-organizer-tpl').html() || '') ),
 		events: {
             'click .remove-theme': 'onModalConfirm'
 		},

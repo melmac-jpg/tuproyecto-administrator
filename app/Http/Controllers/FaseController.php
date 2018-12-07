@@ -206,7 +206,7 @@ class FaseController extends Controller
 					$phase = Fase::find($value['codigo_fase']);
 
 					if(!$phase instanceof Fase){
-						return response()->json(['success' => false, 'errors' => 'La fase no se encuentra en el sistema, vrifique!!']);
+						return response()->json(['success' => false, 'errors' => 'La fase no se encuentra en el sistema, verifique.']);
 					}
 
 					$phase->orden_fase = $value['orden_fase'];
@@ -215,7 +215,7 @@ class FaseController extends Controller
 
 				// Commit Transaction
 				DB::commit();
-				return response()->json(['success' => true, 'message' => 'Se ha cambiado la posición de la fase correctamente!!']);
+				return response()->json(['success' => true, 'message' => 'Se ha cambiado la posición de la fase correctamente.']);
 
 			}catch(\Exception $e){
 				DB::rollback();

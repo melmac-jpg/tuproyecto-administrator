@@ -1,6 +1,6 @@
 /**
 * Class PhaseModel of Backbone Model
-* @author TuProyecto || Desarrollador : @xindykatalina
+* @author TuProyecto || Desarrollador : @dortegon
 * @link http://TuProyecto.com
 */
 
