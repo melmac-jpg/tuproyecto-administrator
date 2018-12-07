@@ -16,7 +16,7 @@
 				<li>Registro Único Tributario - RUT.</li>
 				<li>Certificado de existencia y representación legal.</li>
 				<li>Fotocopia de cédula del representante legal por ambas caras.</li>
-				<li>Certificación de aportes de seguridad social y parafiscales (carta emitida por contador y representante legal manifestando estar al día en aportes a seguridad social y parafiscales).</li>
+				{{-- <li>Certificación de aportes de seguridad social y parafiscales (carta emitida por contador y representante legal manifestando estar al día en aportes a seguridad social y parafiscales).</li> --}}
 			</ul>
 		</p>
 

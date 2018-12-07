@@ -98,7 +98,7 @@ class RegisteredProgram extends Command
             $query->orderBy('grupo_pregunta_encuesta.pagina_grupo_pregunta', 'asc');
             $query->orderBy('pregunta_encuesta.numero_pregunta_encuesta', 'asc');
             $query->orderBy('pregunta_encuesta.codigo_pregunta_encuesta', 'asc');
-            $arQuestions = $query->limit(5)->get();
+            $arQuestions = $query->get();
 
             switch ($program->codigo_orientacion_convocatoria) {
                 case OrientacionConvocatoria::getOrientation('user'):
