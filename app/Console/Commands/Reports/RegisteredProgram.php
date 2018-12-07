@@ -106,7 +106,7 @@ class RegisteredProgram extends Command
                         default :
                             // Recuperar Usuarios
                             $query = RegistroFaseUsuario::query();
-                            $query->select('registro_fase_usuario.codigo_usuario', 'fecha_registro_fase_usuario', 'codigo_usuario_encuesta', 'hora_registro_fase_usuario', 'registro_fase_usuario.codigo_fase', 'convocatoria.codigo_convocatoria','codigo_orientacion_convocatoria','numero_registro_convocatoria',  DB::raw("trim(initcap(nombre_ciudad)) as nombre_ciudad"), DB::raw("trim(initcap(distrito_ciudad)) as distrito_ciudad"),
+                            $query->select('registro_fase_usuario.codigo_usuario', 'fecha_registro_fase_usuario', 'codigo_usuario_encuesta', 'hora_registro_fase_usuario', 'registro_fase_usuario.codigo_fase', 'fecha_registro_convocatoria', 'hora_registro_convocatoria', 'convocatoria.codigo_convocatoria', 'codigo_orientacion_convocatoria', 'numero_registro_convocatoria',  DB::raw("trim(initcap(nombre_ciudad)) as nombre_ciudad"), DB::raw("trim(initcap(distrito_ciudad)) as distrito_ciudad"),
                             // Person data
                             DB::raw("(CASE usuario.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN usuario.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '') ELSE usuario.nombre_usuario END) as nombre_usuario"),
                             DB::raw("usuario.correo_electronico")
@@ -180,6 +180,7 @@ class RegisteredProgram extends Command
                             $header[] = 'Usuario';
                             $header[] = 'Ciudad';
                             $header[] = 'Departamento';
+                            $header[] = 'Fecha postulación';
                             $header[] = 'Fecha registro';
 
                             $result = RespuestaEncuesta::buildReportHeaders($arQuestions, $header, $matriz);
@@ -199,6 +200,7 @@ class RegisteredProgram extends Command
                                 $record[] = $register->nombre_usuario;
                                 $record[] = $register->nombre_ciudad;
                                 $record[] = $register->distrito_ciudad;
+                                $record[] = $register->fecha_registro_convocatoria.' '.$register->hora_registro_convocatoria;
                                 $record[] = $register->fecha_registro_fase_usuario.' '.$register->hora_registro_fase_usuario;
 
                                 // Prepare survey answers
@@ -220,7 +222,7 @@ class RegisteredProgram extends Command
                         default :
                             // Recuperar Usuarios
                             $query = RegistroFaseUsuario::query();
-                            $query->select('registro_fase_usuario.codigo_registro_fase_usuario as codigo_registro_fase', 'codigo_usuario_encuesta', "fase.codigo_evaluacion_emprendimiento", "registro_fase_usuario.codigo_registro_fase_usuario", "registro_fase_usuario.codigo_usuario",  DB::raw("CONCAT(fecha_registro_fase_usuario, ' ', hora_registro_fase_usuario) as fecha_registro_fase_usuario"), "entity.nombre_usuario as nombre_entidad", "registro_fase_usuario.visualizacion_usuario", "convocatoria.codigo_convocatoria", "entity.nickname_usuario", "person.correo_electronico as correo_electronico", 'genero_persona', 'nombre_categoria_proyecto',
+                            $query->select('registro_fase_usuario.codigo_registro_fase_usuario as codigo_registro_fase', 'codigo_usuario_encuesta', "fase.codigo_evaluacion_emprendimiento", "registro_fase_usuario.codigo_registro_fase_usuario", "registro_fase_usuario.codigo_usuario",  DB::raw("CONCAT(fecha_registro_fase_usuario, ' ', hora_registro_fase_usuario) as fecha_registro_fase_usuario"), "entity.nombre_usuario as nombre_entidad", "registro_fase_usuario.visualizacion_usuario", "convocatoria.codigo_convocatoria", "entity.nickname_usuario", "person.correo_electronico as correo_electronico", 'genero_persona', 'nombre_categoria_proyecto', 'fecha_registro_convocatoria', 'hora_registro_convocatoria',
                              DB::raw("(CASE person.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN person.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '') ELSE person.nombre_usuario END) as nombre_usuario"), 'numero_registro_convocatoria',
                              DB::raw("trim(initcap(nombre_ciudad) || ' - ' || COALESCE(initcap(distrito_ciudad), '') || ' - ' || COALESCE(pais.codigo_pais, '')) as nombre_ciudad")
                             );
@@ -292,6 +294,7 @@ class RegisteredProgram extends Command
                             $header[] = 'Email';
                             $header[] = 'Usuario';
                             $header[] = 'Genero';
+                            $header[] = 'Fecha postulación';
                             $header[] = 'Fecha registro';
                             $header[] = 'Proyecto';
                             $header[] = transtp('entities.project.industry', [], $institution->slug_institucion);
@@ -312,6 +315,7 @@ class RegisteredProgram extends Command
                                 $record[] = $register->correo_electronico;
                                 $record[] = $register->nombre_usuario;
                                 $record[] =  isset(Usuario::$gender[$register->genero_persona]) ? Usuario::$gender[$register->genero_persona]: '';
+                                $record[] = $register->fecha_registro_convocatoria.' '.$register->hora_registro_convocatoria;
                                 $record[] = "$register->fecha_registro_fase_usuario $register->hora_registro_fase_usuario";
                                 $record[] = $register->nombre_entidad;
                                 $record[] = $register->nombre_categoria_proyecto;
@@ -327,7 +331,7 @@ class RegisteredProgram extends Command
             }
 
             // Prepare file
-            $filename = sprintf('%s_%s_%s.xlsx', 'aplicaciones', $program->url_convocatoria, date('YmdHms'));
+            $filename = sprintf('%s_%s_%s.xls', 'aplicaciones', $program->url_convocatoria, date('YmdHms'));
             $filepath = sprintf('reports/%s/%s/%s', $institution->codigo_institucion, $user->codigo_usuario, $filename);
 
             $file = Excel::create($filename, function($excel) use($header, $data) {
@@ -337,7 +341,7 @@ class RegisteredProgram extends Command
                     // Data
                     $sheet->rows($data);
                  });
-            })->string('xlsx');
+            })->string('xls');
 
             // Store file to s3
             Storage::put($filepath, $file, 'public');

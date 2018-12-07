@@ -57,12 +57,12 @@ class OrganizadorEventoController extends Controller
         if($request->ajax()){
 			$organizer = Patrocinador::find($request->codigo_patrocinador);
 			if(!$organizer instanceof Patrocinador){
-				return response()->json(['success' => false, 'errors' => 'El organizador no existe, verifique!!']);
+				return response()->json(['success' => false, 'errors' => 'El organizador no existe, verifique.']);
 			}
 
 			$eventOrganizer = OrganizadorEvento::getEventOrganizer( $request->all() );
 			if( !empty($eventOrganizer) ){
-				return response()->json(['success' => false, 'errors' => 'El organizador ya está asignado, verifique!!']);
+				return response()->json(['success' => false, 'errors' => 'El organizador ya está asignado, verifique.']);
 			}
 
 			DB::beginTransaction();
@@ -75,7 +75,7 @@ class OrganizadorEventoController extends Controller
 
 				// Commit Transaction
 				DB::commit();
-				return response()->json(['success' => true, 'message' => 'El organizador ha sido asignado correctamente!!', 'nombre_patrocinador' => $organizer->nombre_patrocinador, 'codigo_organizador_evento' => $eventOrganizer->codigo_organizador_evento]);
+				return response()->json(['success' => true, 'message' => 'El organizador ha sido asignado correctamente.', 'nombre_patrocinador' => $organizer->nombre_patrocinador, 'codigo_organizador_evento' => $eventOrganizer->codigo_organizador_evento]);
 
 			}catch(\Exception $e){
 				DB::rollback();
@@ -130,12 +130,12 @@ class OrganizadorEventoController extends Controller
     {
         if($request->ajax()){
 			if(!is_numeric($id)){
-				return response()->json(['success' => false, 'errors' => 'El dato seleccionado no corresponde con la base de datos, verifique!!']);
+				return response()->json(['success' => false, 'errors' => 'El dato seleccionado no corresponde con la base de datos, verifique.']);
 			}
 
 			$eventOrganizer = OrganizadorEvento::getEventOrganizerById($id);
 			if(!$eventOrganizer instanceof OrganizadorEvento){
-				return response()->json(['success' => false, 'errors' => 'El patrocinador no se encuentra asignado, verifique!!']);
+				return response()->json(['success' => false, 'errors' => 'El patrocinador no se encuentra asignado, verifique.']);
 			}
 
 			DB::beginTransaction();
@@ -144,7 +144,7 @@ class OrganizadorEventoController extends Controller
 
 				// Commit Transaction
 				DB::commit();
-				return response()->json(['success' => true, 'message' => 'El organizador ha sido eliminado correctamente!!']);
+				return response()->json(['success' => true, 'message' => 'El organizador ha sido eliminado correctamente.']);
 
 			}catch(\Exception $e){
 				DB::rollback();

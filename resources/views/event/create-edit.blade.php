@@ -21,6 +21,14 @@
                         </li>
                         <li role="presentation"><a href="#tab_paticipants" role="tab" id="paticipants-tab" data-toggle="tab" aria-expanded="false">Participantes</a>
                         </li>
+                        <li role="presentation"><a href="#tab_assist-control" role="tab" id="assist-control-tab" data-toggle="tab" aria-expanded="false">Control asistencia</a>
+                        </li>
+                        <li role="presentation"><a href="#tab_sessions" role="tab" id="sessions-tab" data-toggle="tab" aria-expanded="false">Sesiones</a>
+                        </li>
+                        <li role="presentation"><a href="#tab_benefits" role="tab" id="benefits-tab" data-toggle="tab" aria-expanded="false">Beneficios</a>
+                        </li>
+                        {{-- <li role="presentation"><a href="#tab_guests" role="tab" id="guests-tab" data-toggle="tab" aria-expanded="false">Invitados</a>
+                        </li> --}}
 						@if( Auth::user()->ability('super-admin,admin', 'view,create,remove', ['module'  => '/contenidocanal']) )
 	                        <li role="channel"><a href="#tab_channels" role="tab" id="channels-tab" data-toggle="tab" aria-expanded="false">Canales</a>
 	                        </li>
@@ -228,7 +236,7 @@
 																						</h4>
 																					</div>
 																					<div class="col-md-2 col-sm-2 col-xs-3">
-																						<h4 class="panel-title">
+																						<h4 class="panel-title text-center">
 																							<strong>Acción</strong>
 																						</h4>
 																					</div>
@@ -258,11 +266,116 @@
 								{{-- Render template id="participants-event-grid-tpl" --}}
 							</div>
 						</div>
-						@if( Auth::user()->ability('super-admin,admin', 'view,create,remove', ['module'  => '/contenidocanal']) )
-							<div role="tabpanel" class="tab-pane fade" id="tab_channels" aria-labelledby="channels-tab">
-								<div id="section-channel-content">
-									{{-- Tempalete id=multiselect-channel-content-tpl --}}
+						<div role="tabpanel" class="tab-pane fade" id="tab_assist-control" aria-labelledby="assist-control-tab">
+							<div id="assist-control-event-grid">
+								{{-- Render template id="assist-control-event-grid-tpl" --}}
+							</div>
+						</div>
+						<div role="tabpanel" class="tab-pane fade" id="tab_sessions" aria-labelledby="sessions-tab">
+							<div id="wrapper-render-sessions">
+								<div class="row">
+									<div class="col-xs-12">
+										<div class="form-group">
+											<!-- Table event sessions -->
+											<fieldset class="well panel-section-form" name="fields_themes_course" id="fields_themes_course">
+												<div class="form-group">
+													<div class="row">
+														<div class="col-md-12 col-xs-12" >
+															<div class="x_panel">
+																<div class="text-left">
+																	<button id="add-event-session" class="btn btn-primary btn-sm"><i class="fa fa-plus"></i> Agregar</button>
+																</div>
+																<br>
+																<div class="dd" id="nestable">
+																	<ol class="dd-list">
+																		{{-- Render list sessions id::item-sessions-tpl --}}
+																	</ol>
+																</div>
+															</div>
+														</div>
+													</div>
+												</div>
+											</fieldset>
+											<!-- end Table event sessions -->
+										</div>
+									</div>
 								</div>
+							</div>
+						</div>
+						<div role="tabpanel" class="tab-pane fade" id="tab_benefits" aria-labelledby="benefits-tab">
+							<div id="wrapper-render-benefits">
+								{!! Form::open( array('action' => null, 'data-abide' => '', 'id' => 'form-add-benefits-event', 'data-parsley-validate' => '') ) !!}
+								<div class="row">
+									<div class="col-xs-12">
+										<div class="form-group">
+											<!-- Table themes course -->
+											<fieldset class="well panel-section-form" name="fields_benefits-event" id="fields_benefits-event">
+												<div class="form-group">
+													<div class="row">
+														<div class="col-md-12 col-xs-12" >
+															<div class="x_panel">
+																<div class="row">
+																	<div class="col-md-4 col-md-offset-3 col-sm-11 col-xs-9">
+																		<label>Beneficios <span class="required">*</span></label>
+																		<select name="codigo_beneficio_evento" id="codigo_beneficio_evento" class="form-control choice-select-autocomplete" data-ajax--url="{{ route('beneficio.index') }}" data-placeholder="Seleccione un beneficio" placeholder="Seleccione un beneficio" style="width: 100%">
+																		</select>
+																	</div>
+																	<div class="col-md-2 col-sm-3 col-xs-12 tp_align-btn">
+																		<button type="submit" class="btn btn-success btn-sm" title="Agregar beneficio"><i class="fa fa-plus"></i></button>
+																		<button type="button" class="btn btn-default btn-sm btn-create-benefit" data-title="Crear beneficio" title="Crear beneficio"> Crear</button>
+																	</div>
+																</div>
+															</div>
+														</div>
+													</div>
+													<div class="row">
+														<div class="col-md-12 col-xs-12" >
+															<div class="x_panel">
+																<div class="row">
+																	<div class="col-md-6 col-md-offset-3 col-xs-12" >
+																		<div class="x_panel">
+																			<div class="row">
+																				<div class="col-md-10 col-sm-10 col-xs-9">
+																					<h4 class="panel-title">
+																						<strong>Nombre</strong>
+																					</h4>
+																				</div>
+																				<div class="col-md-2 col-sm-2 col-xs-3">
+																					<h4 class="panel-title text-center">
+																						<strong>Acción</strong>
+																					</h4>
+																				</div>
+																			</div>
+																		</div>
+																		<div class="">
+																			<ul class="to_do">
+																				{{-- Render item them course id:item-benefits-tpl --}}
+																			</ul>
+																		</div>
+																	</div>
+																</div>
+															</div>
+														</div>
+													</div>
+												</div>
+											</fieldset>
+											<!-- end Table themes coruse-->
+										</div>
+									</div>
+								</div>
+								{!! Form::close() !!}
+							</div>
+						</div>
+						<div role="tabpanel" class="tab-pane fade" id="tab_guests" aria-labelledby="guests-tab">
+							<div id="guest-event-grid">
+								{{-- Render template id="guest-event-grid-tpl" --}}
+							</div>
+						</div>
+						@if( Auth::user()->ability('super-admin,admin', 'view,create,remove', ['module'  => '/contenidocanal']) )
+						<div role="tabpanel" class="tab-pane fade" id="tab_channels" aria-labelledby="channels-tab">
+							<div id="section-channel-content">
+								{{-- Tempalete id=multiselect-channel-content-tpl --}}
+							</div>
 							</div>
 						@endif
 						<div role="seo" class="tab-pane fade" id="tab_seo" aria-labelledby="seo-tab">
@@ -386,7 +499,76 @@
 							<th>Correo electrónico</th>
 							<th>Número de documento</th>
 							<th>Número de celular</th>
+						</tr>
+					</thead>
+					<tbody>
+						<!-- Render view  -->
+					</tbody>
+				</table>
+			</div>
+      	</div>
+	</script>
+
+	{{-- Render template assist control grid --}}
+	<script type="text/template" id="assist-control-event-grid-tpl">
+		<div id="participant-list-event">
+		  	<div class="well">
+	            {!! Form::open(array('route' => null,'id' => 'form-filter-event', 'class' =>'')) !!}
+					<div class="row">
+		                <div class="col-md-4 col-md-offset-4 col-sm-12 col-xs-12 form-group">
+				        	<label>Sesiones</label>
+				            <select name="numero_sesion" id="numero_sesion" class="form-control choice-select-autocomplete" data-ajax--url="<%- window.Misc.urlFull( Route.route('evento.sesion.index') ) %>" data-placeholder="Selecciona una sesión" placeholder="Selecciona una sesión" data-param="<%- codigo_evento %>" style="width: 100%">
+							</select>
+				        </div>
+                    </div>
+			    {!! Form::close() !!}
+		   	</div>
+			<br/>
+            <!-- start user assist control -->
+            <div class="table-responsive">
+				<table id="assist-control-event-search-table" class="table table-striped table-bordered" data-page-length="15">
+					<thead>
+						<tr>
+							<th>Nombre</th>
+							<th>Correo electrónico</th>
+							<th>Número de documento</th>
+							<th>Número de celular</th>
 							<th>Asistió</th>
+						</tr>
+					</thead>
+					<tbody>
+						<!-- Render view  -->
+					</tbody>
+				</table>
+			</div>
+      	</div>
+	</script>
+
+	{{-- Render template guest grid --}}
+	<script type="text/template" id="guest-event-grid-tpl">
+		<div id="participant-list-event">
+		  	<div class="well">
+	            {!! Form::open(array('route' => null,'id' => 'form-guest-event', 'class' =>'')) !!}
+					<div class="row">
+		                <div class="col-md-4 col-md-offset-4 col-sm-12 col-xs-12 form-group">
+				        	<label>Sesiones</label>
+				            <select name="numero_sesion" id="numero_sesion" class="form-control choice-select-autocomplete" data-ajax--url="<%- window.Misc.urlFull( Route.route('evento.sesion.index') ) %>" data-placeholder="Selecciona una sesión" placeholder="Selecciona una sesión" data-param="<%- codigo_evento %>" style="width: 100%">
+							</select>
+				        </div>
+                    </div>
+			    {!! Form::close() !!}
+		   	</div>
+			<br/>
+            <!-- start user assist control -->
+            <div class="table-responsive">
+				<table id="guest-event-search-table" class="table table-striped table-bordered" data-page-length="15">
+					<thead>
+						<tr>
+							<th>Nombre</th>
+							<th>Correo electrónico</th>
+							<th>Número de documento</th>
+							<th>Número de celular</th>
+							<th>Invitar</th>
 						</tr>
 					</thead>
 					<tbody>
@@ -405,9 +587,47 @@
 				<h4><%- nombre_patrocinador %></h4>
 			</div>
 			<div class="col-md-2 col-sm-2 col-xs-3">
-				<button title="Eliminar organizador" class="btn btn-primary btn-xs danger remove-theme">
-					<i class="glyphicon glyphicon-trash"></i>
-				</button>
+				<div class="text-center">
+					<div class="btn-group tp_btn-group">
+						<button type="button" class="btn btn-default btn-xs dropdown-toggle" title="Opciones" data-toggle="dropdown" aria-expanded="false">
+							<i class="fa fa-ellipsis-h"></i>
+						</button>
+						<ul class="dropdown-menu dropdown-menu-right" role="menu">
+							<li>
+								<a href="" title="Eliminar organizador" class="remove-theme"><i class="fa fa-trash"></i> Eliminar
+								</a>
+							</li>	
+						</ul>
+					</div>
+				</div>
+			</div>
+		</div>
+	</script>
+	
+	{{-- template item benefits --}}
+	<script type="text/template" id="item-benefits-tpl">
+		<% typeof(codigo_beneficio_evento) !== "undefined" || (codigo_beneficio_evento = this.model.cid);  %>
+		<div class="row">
+			<div class="col-md-10 col-sm-10 col-xs-9">
+				<h4><%- nombre_beneficio_evento %></h4>
+			</div>
+			<div class="col-md-2 col-sm-2 col-xs-3">
+				<div class="text-center">
+					<div class="btn-group tp_btn-group">
+						<button type="button" class="btn btn-default btn-xs dropdown-toggle" title="Opciones" data-toggle="dropdown" aria-expanded="false">
+							<i class="fa fa-ellipsis-h"></i>
+						</button>
+						<ul class="dropdown-menu dropdown-menu-right" role="menu">
+							{{-- <li>
+								<a href="" title="Eliminar beneficio" class="remove-theme"><i class="fa fa-trash"></i> Eliminar
+								</a>
+							</li>	 --}}
+							<li>
+								No hay acciones
+							</li>	
+						</ul>
+					</div>
+				</div>
 			</div>
 		</div>
 	</script>
@@ -424,5 +644,149 @@
 				<input type="text" name="imagen_patrocinador" id="imagen_patrocinador" class="form-control" required>
 			</div>
 		</div>
+	</script>
+
+	{{-- template sessions --}}
+	<script type="text/template" id="item-sessions-tpl">
+		<div class="dd-handle dd3-handle">
+			<i class="fa fa-reorder"></i>
+		</div>
+		<div class="dd3-content">
+			<div class="col-md-4 col-sm-4 col-xs-4">
+				<div class="collapsed-item-content ellipsis">
+					<%- numero_sesion %> Sesión
+				</div>
+			</div>
+			<div class="col-md-8 col-sm-8 col-xs-4">
+				<div class="text-right">
+					<div class="btn-group tp_btn-group">
+						<button type="button" class="btn btn-default btn-xs dropdown-toggle" title="Opciones" data-toggle="dropdown" aria-expanded="false">
+							<i class="fa fa-ellipsis-h"></i>
+						</button>
+						<ul class="dropdown-menu dropdown-menu-right" role="menu">
+							<%  if(codigo_estado == window._tp.getState['inactive']) { %>
+								<li><a href="#" class="btn-active success" data-action="activar" data-id="<%- codigo_sesion_evento %>" data-name="<%- numero_sesion %> Sesión" data-state="<%- codigo_estado %>"><i class="fa fa-power-off"></i> Activar</a>
+								</li>
+							<% }
+			
+							if(codigo_estado == window._tp.getState['active']) { %>
+								<li><a href="#" class="btn-inactive danger" data-action="inactivar" data-id="<%- codigo_sesion_evento %>" data-name="<%- numero_sesion %> Sesión" data-state="<%- codigo_estado %>"><i class="fa fa-power-off"></i> Inactivar</a>
+								</li>
+							<% } %>
+							<li>
+								<a href="" title="Editar sesión" class="edit-session"><i class="fa fa-pencil"></i> Editar
+								</a>
+							</li>	
+						</ul>
+					</div>
+				</div>
+			</div>
+		</div>
+	</script>
+
+	{{-- section form event session --}}
+	<script type="text/template" id="form-modal-session-event-tpl">
+		<div class="row">
+			<div class="col-xs-12">
+				<div class="form-group">
+					<div class="row">
+						<div class="col-md-12 col-xs-12" >
+							<div class="x_panel">
+								<form id="form-modal-all">
+									<div class="row">
+										<div class="col-md-6 col-sm-6 col-xs-12">
+											<label for="fecha_inicio_sesion">Fecha inicio <span class="required">*</span></label>
+											<input type="text" name="fecha_inicio_sesion" id="fecha_inicio_sesion" class="form-control datepicker" data-inputmask="'mask':'9999-99-99'" value="<%- fecha_inicio_sesion %>" required>
+										</div>
+										<div class="col-md-6 col-sm-6 col-xs-12">
+											<label>Hora inicio <span class="required">*</span></label>
+											<div class="form-group">
+												<div class='input-group date datetimepicker'>
+													<input type='text' class="form-control" name="hora_inicio_sesion" id="hora_inicio_sesion" value="<%- hora_inicio_sesion %>" required/>
+													<span class="input-group-addon">
+														<i class="glyphicon glyphicon-time"></i>
+													</span>
+												</div>
+											</div>
+										</div>
+									</div>
+									<div class="row">
+										<div class="col-md-6 col-sm-6 col-xs-12">
+											<label for="fecha_fin_sesion">Fecha fin <span class="required">*</span></label>
+											<input type="text" name="fecha_fin_sesion" id="fecha_fin_sesion" class="form-control datepicker" data-inputmask="'mask':'9999-99-99'" value="<%- fecha_fin_sesion %>" required>
+										</div>
+										<div class="col-md-6 col-sm-6 col-xs-12">
+											<label>Hora fin <span class="required">*</span></label>
+											<div class="form-group">
+												<div class='input-group date datetimepicker'>
+													<input type='text' class="form-control" name="hora_fin_sesion" id="hora_fin_sesion" value="<%- hora_fin_sesion %>" required/>
+													<span class="input-group-addon">
+														<i class="glyphicon glyphicon-time"></i>
+													</span>
+												</div>
+											</div>
+										</div>
+									</div>
+								</form>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</script>
+
+	{{--  Template confirm --}}
+	<script type="text/template" id="confirm-session-event-tpl">
+		<p>¿Estás seguro de <strong><%- action %></strong> la <strong><%- event_name %></strong>?</p>
+	</script>
+	
+	{{--  Template create benefit --}}
+	<script type="text/template" id="create-benefit-event-tpl">
+		<div class="row">
+			<div class="col-md-6 col-md-offset-3 col-sm-12 col-xs-12">
+				<label>Nombre <span class="required">*</span></label>
+				<input type="text" name="nombre_beneficio_evento" id="nombre_beneficio_evento" class="form-control" required>
+			</div>
+		</div>
+	</script>
+
+	{{-- Send assist --}}
+	<script type="text/template" id="confirm-assist-control-tpl">
+		<div class="well">
+			<span><strong>Beneficios:</strong></span>
+			<div class="x_panel">
+				<div>
+					<ul id="benefits-assist-control-event">
+						{{-- Render template id="benefits-assist-control-event-tpl" --}}
+					</ul>
+				</div>	
+			</div>				
+		</div>
+	</script>
+	
+	{{-- Template benefits assist control event --}}
+	<script type="text/template" id="benefits-assist-control-event-tpl">
+		<div class="row">
+			<div class="col-md-12 col-sm-12 col-xs-12 form-group">
+				<input type="checkbox" id="assist_control_benefit" name="assist_control_benefit" class="filters-categories" value="<%- codigo_lista_ben_even %>" <%- benefit ? 'checked' : ''%>>
+				<label class="check-right"><%- nombre_beneficio_evento %></label>
+			</div>
+		</div>
+	</script>
+
+	{{-- Template modal remove --}}
+	<script type="text/template" id="confirm-remove-organizer-tpl">
+		<p>¿Estás seguro de eliminar el organizador?</p>
+	</script>
+	
+	{{-- Template modal remove --}}
+	<script type="text/template" id="confirm-remove-benefit-tpl">
+		<p>¿Estás seguro de eliminar el beneficio?</p>
+	</script>
+	
+	{{-- Template modal remove --}}
+	<script type="text/template" id="confirm-remove-assist-tpl">
+		<p>¿Estás seguro de quitar la asistencia al usuario <strong><%- nombre_usuario %></strong>?, ¡recuerda que al confirmar se eliminará los beneficios que tenga asignados!</p>
 	</script>
 @stop

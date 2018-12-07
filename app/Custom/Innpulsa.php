@@ -901,7 +901,7 @@ class Innpulsa
 		$object = new \stdClass();
 
 		$query = RegistroFaseUsuario::query();
-		$query->select('registro_fase_usuario.codigo_usuario', 'registro_convocatoria.codigo_usuario_encuesta', 'fecha_registro_fase_usuario', 'hora_registro_fase_usuario', 'registro_fase_usuario.codigo_fase', 'convocatoria.codigo_convocatoria','codigo_orientacion_convocatoria', 'entity.nombre_usuario as nombre_proyecto', 'entity.identificacion_usuario as nit', 'nombre_clase_emprendimiento', 'numero_registro_convocatoria', 'genero_persona', 'person.fecha_nacimiento_usuario',
+		$query->select('registro_fase_usuario.codigo_usuario', 'registro_convocatoria.codigo_usuario_encuesta', 'fecha_registro_fase_usuario', 'hora_registro_fase_usuario', 'registro_fase_usuario.codigo_fase', 'convocatoria.codigo_convocatoria','codigo_orientacion_convocatoria', 'entity.nombre_usuario as nombre_proyecto', 'entity.identificacion_usuario as nit', 'nombre_clase_emprendimiento', 'numero_registro_convocatoria', 'genero_persona', 'person.fecha_nacimiento_usuario', 'fecha_registro_convocatoria', 'hora_registro_convocatoria',
 
 		// Person data
 		DB::raw("(CASE person.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN person.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '') ELSE person.nombre_usuario END) as nombre_usuario"),
@@ -1043,6 +1043,7 @@ class Innpulsa
 		$header[] = 'Proyecto / Empresa';
 		$header[] = 'Tipo';
 		$header[] = 'Nit';
+		$header[] = 'Fecha postulación';
 		$header[] = 'Fecha registro';
 
 		// Build headers
@@ -1170,6 +1171,7 @@ class Innpulsa
 			$record[] = $usuario->nombre_proyecto;
 			$record[] = $usuario->nombre_clase_emprendimiento;
 			$record[] = $usuario->nit;
+			$record[] = $usuario->fecha_registro_convocatoria.' '.$usuario->hora_registro_convocatoria;
 			$record[] = $usuario->fecha_registro_fase_usuario.' '.$usuario->hora_registro_fase_usuario;
 
 			// Questions Survey

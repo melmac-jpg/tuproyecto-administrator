@@ -299,9 +299,21 @@ Route::group(['middleware' => 'auth'], function()
 	Route::group(['prefix' => 'evento', 'as' => 'evento.'], function(){
 		Route::get('search', ['as' => 'search', 'uses' => 'EventoController@search']);
 		Route::resource('organizador', 'OrganizadorEventoController', ['only' => ['index', 'store', 'destroy']]);
-		Route::resource('participante', 'UsuarioEventoController', ['only' => ['index', 'update']]);
+		Route::resource('participante', 'UsuarioEventoController', ['only' => ['index']]);
+		Route::resource('asistencia', 'ControlAsistenciaController', ['only' => ['index', 'store', 'destroy']]);
+		Route::resource('beneficio', 'ListaBeneficioEventoController', ['only' => ['index', 'store', 'destroy']]);
+		Route::group(['prefix' => 'sesion', 'as' => 'sesion.'], function()
+		{
+			Route::post('orden', ['as' => 'orden', 'uses' => 'SesionEventoController@order']);
+		});
+		Route::resource('sesion', 'SesionEventoController', ['only' => ['index', 'store', 'update']]);
 	});
 	Route::resource('evento', 'EventoController', ['except' => ['destroy']]);
+
+	/**
+	 * Beneficio
+	 */
+	Route::resource('beneficio', 'BeneficioEventoController', ['only' => ['index', 'store']]);
 
 	/*
 	| Patrocinador
