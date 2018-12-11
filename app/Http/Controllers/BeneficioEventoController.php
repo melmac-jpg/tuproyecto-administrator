@@ -39,6 +39,7 @@ class BeneficioEventoController extends Controller
 
 				$benefit->nombre_beneficio_evento = $request->nombre_beneficio_evento;
 				$benefit->codigo_estado = Estado::getState('active');
+				$benefit->codigo_institucion = session('institution')->codigo_institucion;
                 $benefit->save();
 
 				// Commit Transaction

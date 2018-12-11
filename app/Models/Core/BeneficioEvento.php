@@ -22,6 +22,7 @@ class BeneficioEvento extends Model
 	{
 		$query = BeneficioEvento::query();
 		$query->select('codigo_beneficio_evento as id', 'nombre_beneficio_evento as text');
+		$query->where('codigo_institucion', session('institution')->codigo_institucion);
 		return $query->get();
 	}
 }

@@ -16,10 +16,12 @@ app || (app = {});
         templateConfirm: _.template( ($('#confirm-remove-assist-tpl').html() || '') ),
         templateCreateBenefit: _.template( ($('#create-benefit-event-tpl').html() || '') ),
         templateAssistControl: _.template( ($('#assist-control-event-grid-tpl').html() || '') ),
+        templateConfirmInvitation: _.template( ($('#confirm-invitation-event-tpl').html() || '') ),
         events: {
             'click .btn-clear': 'clear',
             'click .btn-search': 'search',
             'submit #form-event': 'addEvent',
+            'click .invitation': 'onInvitation',
             'click .round-button': 'onAddOrganizer',
             'click .confirm-turn': 'onConfirmAssist',
             'change #numero_sesion': 'searchAssistControl',
@@ -27,7 +29,9 @@ app || (app = {});
             'apply.daterangepicker #fecha_evento': 'onDate',
             'click #facebook-tab': 'onRenderViewTabFacebook',
 			'click .btn-create-benefit': 'onModalBenefitCreate',
-            'click .btn-clear-assist-control': 'clearAssistControl'
+            'click .btn-clear-assist-control': 'clearAssistControl',
+            'click .btn-clear-user-invitation': 'clearUserInvitation',
+            'click .btn-search-user-invitation': 'searchUserInvitation',
         },
         parameters: {
             //
@@ -63,14 +67,16 @@ app || (app = {});
                 return _this;
             });
 
-            // Init Models
-            this.benfit = new app.BenefitEventModel();
-            this.organizer = new app.OrganizerModel();
-            
-            // Init Collections
-            this.eventBenfitsList = new app.EventBenefitsList();
-            this.eventSessionsList = new app.EventSessionsList();
-            this.eventSessionsList.fetch( {data: {event: this.model.get('codigo_evento')}} );
+            if(this.model.id){
+                // Init Models
+                this.benfit = new app.BenefitEventModel();
+                this.organizer = new app.OrganizerModel();
+                
+                // Init Collections
+                this.eventBenfitsList = new app.EventBenefitsList();
+                this.eventSessionsList = new app.EventSessionsList();
+                this.eventSessionsList.fetch( {data: {event: this.model.get('codigo_evento')}} );
+            }
 
             // Events Listener
             this.listenTo( this.model, 'request', this.loadSpinner );
@@ -126,28 +132,28 @@ app || (app = {});
         */
         referenceViews: function () {
 
-            // Render view Organizers event
-            this.eventOrganizerView = new app.EventOrganizerView({
-                el: this.$wrapperOrganizers,
-                model: this.model,
-                collection: this.collection
-            });
-
-            this.eventOrganizerView.render();
-
-            // Render view Channels
-            if( this.$('#section-channel-content').length > 0 ){
-                // Render multiselect channel content
-                this.channelContentView = new app.ChannelContentView({
-                    el: this.$('#section-channel-content'),
-                    parameters:{
-                        id_contenido: this.model.get('codigo_evento'),
-                        tipo_contenido: window._tp.getModule['calendar']
-                    }
-                });
-            }
-
             if(this.model.id){
+                // Render view Organizers event
+                this.eventOrganizerView = new app.EventOrganizerView({
+                    el: this.$wrapperOrganizers,
+                    model: this.model,
+                    collection: this.collection
+                });
+    
+                this.eventOrganizerView.render();
+    
+                // Render view Channels
+                if( this.$('#section-channel-content').length > 0 ){
+                    // Render multiselect channel content
+                    this.channelContentView = new app.ChannelContentView({
+                        el: this.$('#section-channel-content'),
+                        parameters:{
+                            id_contenido: this.model.get('codigo_evento'),
+                            tipo_contenido: window._tp.getModule['calendar']
+                        }
+                    });
+                }
+
                 // Render view Participants event
                 this.$('#participants-event-grid').html( this.template() );
                 this.$searchEmail = this.$('#correo_electronico');
@@ -159,38 +165,54 @@ app || (app = {});
                     model: this.model
                 });
                 this.eventSeoView.render();
+
+                // Render view Assist control
+                this.$('#assist-control-event-grid').html( this.templateAssistControl( {codigo_evento: this.model.get('codigo_evento')} ) );
+                this.$searchSessionNumber = this.$('#numero_sesion');
+                this.$gridSearchTableAssistControl = this.$('#assist-control-event-search-table');
+                this.renderAssistControl();
+    
+                // Render view Sessions
+                this.eventSessionsListView = new app.EventSessionsListView({
+                    el: this.$wrapperEventSessions,
+                    model: this.model,
+                    collection: this.eventSessionsList
+                });
+    
+                this.eventSessionsListView.render();
+    
+                // Render view Benefits event
+                this.eventBenefitsListView = new app.EventBenefitsListView({
+                    el: this.$wrapperEventBenefits,
+                    model: this.model,
+                    collection: this.eventBenfitsList
+                });
+    
+                this.eventBenefitsListView.render();
+                this.eventBenfitsList.fetch( {data: {event: this.model.get('codigo_evento')}} );
+    
+                // Render view Guest
+                this.$('#guest-event-grid').html( this.templateGuest( {codigo_evento: this.model.get('codigo_evento')} ) );
+                this.$searchProgram = this.$('#codigo_convocatoria');
+                this.$searchBirthdate = this.$('#fecha_nacimiento_usuario');
+                this.$searchLevelEducation = this.$('#codigo_nivel_educacion');
+                this.$searchEmployment = this.$('#codigo_lista_ocupacion');
+                this.$searchCity = this.$('#codigo_ciudad_usuario');
+                this.$searchLocations = this.$('#codigo_localidad_ciudad');
+                this.$searchZone = this.$('#codigo_barrio_localidad');
+                this.$searchStratum = this.$('#codigo_estrato');
+                this.$searchHousingType = this.$('#codigo_tipo_vivienda');
+                this.$searchHeadOfFamily = this.$('#jefe_hogar'); 
+                this.$searchWorkSector = this.$('#codigo_sector_trabajo');
+                this.$searchEnterprise = this.$('#enterprise');
+                this.$searchSelfDenomination = this.$('#codigo_autodenominacion');
+                this.$searchPopulationGroup = this.$('#codigo_grupo_poblacional');
+                this.$searchCommunityGroup = this.$('#codigo_grupo_comunitario');
+                this.$searchSocialGroup = this.$('#codigo_grupo_social');
+                this.$searchDisability = this.$('#disability');
+                this.$gridSearchTableGuest = this.$('#guest-event-search-table');
+                this.renderGuests();
             }
-            
-            // Render view Assist control
-            this.$('#assist-control-event-grid').html( this.templateAssistControl( {codigo_evento: this.model.get('codigo_evento')} ) );
-            this.$searchSessionNumber = this.$('#numero_sesion');
-            this.$gridSearchTableAssistControl = this.$('#assist-control-event-search-table');
-            this.renderAssistControl();
-
-            // Render view Sessions
-            this.eventSessionsListView = new app.EventSessionsListView({
-                el: this.$wrapperEventSessions,
-                model: this.model,
-                collection: this.eventSessionsList
-            });
-
-            this.eventSessionsListView.render();
-
-            // Render view Benefits event
-            this.eventBenefitsListView = new app.EventBenefitsListView({
-                el: this.$wrapperEventBenefits,
-                model: this.model,
-                collection: this.eventBenfitsList
-            });
-
-            this.eventBenefitsListView.render();
-            this.eventBenfitsList.fetch( {data: {event: this.model.get('codigo_evento')}} );
-
-            // Render view Guest
-            // this.$('#guest-event-grid').html( this.templateGuest( {codigo_evento: this.model.get('codigo_evento')} ) );
-            // this.$searchSessionNumber = this.$('#numero_sesion');
-            // this.$gridSearchTableGuest = this.$('#guest-event-search-table');
-            // this.renderGuests();
         },
 
         /**
@@ -600,7 +622,7 @@ app || (app = {});
 
         // Render guest
         renderGuests: function () {
-            var _this = this;
+            var _this = this; 
 
             this.gridSearchTableGuest = this.$gridSearchTableGuest.DataTable({
                 dom:"<'row'<'col-sm-5'i><'col-sm-7'p>>" +
@@ -610,10 +632,26 @@ app || (app = {});
                 serverSide: true,
                 language: window.Misc.dataTableES(),
                 ajax: {
-                    url: window.Misc.urlFull( Route.route('evento.participante.index') ),
+                    url: window.Misc.urlFull( Route.route('evento.usuario.invitacion.index') ),
                     data: function( data ) {
                         data.codigo_evento = _this.model.get('codigo_evento');
-                        data.numero_sesion = _this.$searchSessionNumber.val();
+                        data.codigo_convocatoria = _this.$searchProgram.val();
+                        data.fecha_nacimiento_usuario = _this.$searchBirthdate.val();
+                        data.codigo_nivel_educacion = _this.$searchLevelEducation.val();
+                        data.codigo_lista_ocupacion = _this.$searchEmployment.val();
+                        data.codigo_ciudad = _this.$searchCity.val();
+                        data.codigo_localidad_ciudad = _this.$searchLocations.val();
+                        data.codigo_barrio_localidad = _this.$searchZone.val();
+                        data.codigo_estrato = _this.$searchStratum.val();
+                        data.codigo_tipo_vivienda = _this.$searchHousingType.val();
+                        data.jefe_hogar = _this.$searchHeadOfFamily.val();
+                        data.codigo_sector_trabajo = _this.$searchWorkSector.val();
+                        data.enterprise = _this.$searchEnterprise.val();
+                        data.codigo_autodenominacion = _this.$searchSelfDenomination.val();
+                        data.codigo_grupo_poblacional = _this.$searchPopulationGroup.val();
+                        data.codigo_grupo_comunitario = _this.$searchCommunityGroup.val();
+                        data.codigo_grupo_social = _this.$searchSocialGroup.val();
+                        data.disability = _this.$searchDisability.val();
                     }
                 },
                 columns: [
@@ -641,9 +679,9 @@ app || (app = {});
                         render: function ( data, type, full, row ) {
 
                             if( full.assist_to_event ) {
-                                return '<a href="#" title="Marcar asisencia" class="btn btn-default btn-xs confirm-turn" data-turn="false" data-register="'+full.codigo_usuario_evento+'"> <i class="fa fa-toggle-on"></i></a>';
+                                return '<a href="#" title="Desmarcar invitación" class="btn btn-default btn-xs invitation" data-turn="false" data-register="'+full.codigo_usuario+'" data-name="'+full.nombre_usuario+'" data-action="quitar la invitación"> <i class="fa fa-toggle-on"></i></a>';
                             }else {
-                                return '<a href="#" title="Desmarcar asistencia" class="btn btn-default btn-xs confirm-turn" data-turn="true" data-register="'+full.codigo_usuario_evento+'"> <i class="fa fa-toggle-off"></i></a>';
+                                return '<a href="#" title="Marcar invitación" class="btn btn-default btn-xs invitation" data-turn="true" data-register="'+full.codigo_usuario+'" data-name="'+full.nombre_usuario+'" data-action="invitar"> <i class="fa fa-toggle-off"></i></a>';
                             }
                         }
                     }
@@ -757,6 +795,81 @@ app || (app = {});
         },
 
         /**
+        * confirm invitation
+        */
+        onInvitation: function (e) {
+            e.preventDefault();
+            
+            this.eventParticipantModel = new app.EventParticipantModel();
+
+            var _this = this,
+                data = {
+                    turn: $(e.currentTarget).attr('data-turn'),
+                    action: $(e.currentTarget).attr('data-action'),
+                    codigo_evento: this.model.get('codigo_evento'),
+                    user_name: $(e.currentTarget).attr('data-name'),
+                    codigo_usuario: $(e.currentTarget).attr('data-register')
+                };
+            
+            
+            if( this.acceptConfirmInvitation instanceof Backbone.View ) {
+                this.acceptConfirmInvitation.stopListening();
+                this.acceptConfirmInvitation.undelegateEvents();
+            }
+
+            this.acceptConfirmInvitation = new app.ConfirmWindow({
+                model: this.eventParticipantModel,
+                parameters: {
+                    template: this.templateConfirmInvitation( data ),
+                    titleConfirm: "Confirmación",
+                    onConfirm: function () {
+                        _this.eventParticipantModel.save(data, {
+                            success: function (model, resp) {
+
+                                // response success or error
+                                var type = resp.success ? 'success' : 'alert',
+                                    text = resp.success ?
+                                        (resp.message !== undefined ? resp.message : '...')
+                                        : resp.errors;
+
+                                if( _.isObject( resp.errors ) ){
+
+                                    var listError = '<ul>';
+
+                                    $.each(resp.errors, function(field, item) {
+                                            listError += '<li>'+ item[0] +'</li>';
+                                    });
+                                    listError += '</ul>';
+
+                                    text = listError;
+                                }
+
+                                //complete proccess
+                                if( resp.success !== undefined ){
+                                    if( resp.success ){
+                                        _this.gridSearchTableGuest.ajax.reload();
+                                        window.Misc.showAlertBox({
+                                            text: resp.message,
+                                            type: 'success',
+                                            closeTime: 5000
+                                        });
+                                    }else{
+                                        window.Misc.showAlertBox({
+                                            text: resp.error,
+                                            type: 'alert',
+                                            closeTime: 5000
+                                        });
+                                    }
+                                }
+                            }
+                        });
+                    }
+                }
+            });
+            this.acceptConfirmInvitation.render();
+        },
+
+        /**
          * 
          * Modal cre benefit 
          */
@@ -798,6 +911,15 @@ app || (app = {});
         },
 
         /**
+         * Search assist control
+         * @param {*} e 
+         */
+        searchAssistControl: function (e) {
+            e.preventDefault();
+            this.gridSearchTableAssistControl.ajax.reload();
+        },
+
+        /**
          * Clear param of search from assist control
          * @param {*} e 
          */
@@ -809,12 +931,39 @@ app || (app = {});
         },
 
         /**
-         * Search assist control
+         * Clear param of search from user
          * @param {*} e 
          */
-        searchAssistControl: function (e) {
+        clearUserInvitation: function (e) {
             e.preventDefault();
-            this.gridSearchTableAssistControl.ajax.reload();
+
+            this.$searchProgram.select2('val', '');
+            this.$searchBirthdate.val('');
+            this.$searchLevelEducation.val('');
+            this.$searchEmployment.val('');
+            this.$searchCity.select2('val', '');
+            this.$searchLocations.val('');
+            this.$searchZone.val('');
+            this.$searchStratum.val('');
+            this.$searchHousingType.val('');
+            this.$searchHeadOfFamily.val('');
+            this.$searchWorkSector.val('');
+            this.$searchEnterprise.val('');
+            this.$searchSelfDenomination.val('');
+            this.$searchPopulationGroup.val('');
+            this.$searchCommunityGroup.val('');
+            this.$searchSocialGroup.val('');
+            this.$searchDisability.val('');
+            this.gridSearchTableGuest.ajax.reload();
+        },
+
+        /**
+         * Search user
+         * @param {*} e 
+         */
+        searchUserInvitation: function (e) {
+            e.preventDefault();
+            this.gridSearchTableGuest.ajax.reload();
         }        
     });
 })(jQuery, this, this.document);

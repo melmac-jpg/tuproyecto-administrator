@@ -27,8 +27,8 @@
                         </li>
                         <li role="presentation"><a href="#tab_benefits" role="tab" id="benefits-tab" data-toggle="tab" aria-expanded="false">Beneficios</a>
                         </li>
-                        {{-- <li role="presentation"><a href="#tab_guests" role="tab" id="guests-tab" data-toggle="tab" aria-expanded="false">Invitados</a>
-                        </li> --}}
+                        <li role="presentation"><a href="#tab_guests" role="tab" id="guests-tab" data-toggle="tab" aria-expanded="false">Invitados</a>
+                        </li>
 						@if( Auth::user()->ability('super-admin,admin', 'view,create,remove', ['module'  => '/contenidocanal']) )
 	                        <li role="channel"><a href="#tab_channels" role="tab" id="channels-tab" data-toggle="tab" aria-expanded="false">Canales</a>
 	                        </li>
@@ -550,12 +550,163 @@
 		  	<div class="well">
 	            {!! Form::open(array('route' => null,'id' => 'form-guest-event', 'class' =>'')) !!}
 					<div class="row">
-		                <div class="col-md-4 col-md-offset-4 col-sm-12 col-xs-12 form-group">
-				        	<label>Sesiones</label>
-				            <select name="numero_sesion" id="numero_sesion" class="form-control choice-select-autocomplete" data-ajax--url="<%- window.Misc.urlFull( Route.route('evento.sesion.index') ) %>" data-placeholder="Selecciona una sesión" placeholder="Selecciona una sesión" data-param="<%- codigo_evento %>" style="width: 100%">
+		                <div class="col-md-4 col-sm-4 col-xs-12">
+				        	<label>Programas</label>
+				            <select name="codigo_convocatoria" id="codigo_convocatoria" class="form-control choice-select-autocomplete" data-ajax--url="<%- window.Misc.urlFull( Route.route('convocatoria.index') ) %>" data-placeholder="Selecciona un programa" placeholder="Selecciona un programa" data-param="list" style="width: 100%">
 							</select>
-				        </div>
+						</div>
+						<div class="col-md-4 col-sm-4 col-xs-12">
+							<label>Fecha de nacimiento</label>
+							<input type="text" name="fecha_nacimiento_usuario" id="fecha_nacimiento_usuario" class="form-control dateDefault"  data-inputmask="'mask':'9999-99-99'">
+						</div>
+						<div class="col-md-4 col-sm-4 col-xs-12">
+							<label>Nivel de educación</label>
+							<select type="text" name="codigo_nivel_educacion" id="codigo_nivel_educacion" class="form-control">
+								<option value="">Seleccione...</option>
+								@foreach ($levels as $level)
+									<option value="{{ $level->codigo_nivel_educacion }}" >{{ $level->nombre_nivel_educacion }}</option>
+								@endforeach
+							</select>
+						</div>
+					</div>
+					<div class="row">
+						<div class="col-md-4 col-sm-4 col-xs-12">
+							<label>Ocupación actual</label>
+							<select type="text" name="codigo_lista_ocupacion" id="codigo_lista_ocupacion" class="form-control">
+								<option value="">Seleccione...</option>
+								@foreach ($employment as $value)
+									<option value="{{ $value->codigo_lista_ocupacion }}">{{ $value->nombre_lista_ocupacion }}</option>
+								@endforeach
+							</select>
+						</div>
+						<div class="col-md-4 col-sm-4 col-xs-12">
+							<label>Ciudad</label>
+							<select name="codigo_ciudad_usuario" id="codigo_ciudad_usuario" class="form-control choice-select-autocomplete" data-ajax--url="{{ route('ciudades.index') }}" data-placeholder="Seleccione..."  placeholder="Seleccione..." style="width: 100%">
+							</select>
+						</div>
+						<div class="col-md-4 col-sm-4 col-xs-12">
+							<label>Comuna/Corregimiento</label>
+							<select type="text" name="codigo_localidad_ciudad" id="codigo_localidad_ciudad" class="form-control">
+								<option value="">Seleccione...</option>
+								@foreach ($locations as $location)
+									<option value="{{ $location->id }}">{{ $location->text }}</option>
+								@endforeach
+							</select>
+						</div>
                     </div>
+					<div class="row">
+						<div class="col-md-4 col-sm-4 col-xs-12">
+							<label>Barrio</label>
+							<select type="text" name="codigo_barrio_localidad" id="codigo_barrio_localidad" class="form-control">
+								<option value="">Seleccione...</option>
+								@foreach ($zone as $value)
+									<option value="{{ $value->id }}">{{ $value->text }}</option>
+								@endforeach
+							</select>
+						</div>
+						<div class="col-md-4 col-sm-4 col-xs-12">
+							<label>Estrato</label>
+							<select type="text" name="codigo_estrato" id="codigo_estrato" class="form-control">
+								<option value="">Seleccione...</option>
+								@foreach ($stratum as $value)
+									<option value="{{ $value->codigo_estrato }}">{{ $value->nombre_estrato }}</option>
+								@endforeach
+							</select>
+						</div>
+						<div class="col-md-4 col-sm-4 col-xs-12">
+							<label>Tipo de vivienda</label>
+							<select type="text" name="codigo_tipo_vivienda" id="codigo_tipo_vivienda" class="form-control">
+								<option value="">Seleccione...</option>
+								@foreach ($housingType as $value)
+									<option value="{{ $value->codigo_tipo_vivienda }}">{{ $value->nombre_tipo_vivienda }}</option>
+								@endforeach
+							</select>
+						</div>
+                    </div>
+					<div class="row">
+						<div class="col-md-4 col-sm-4 col-xs-12">
+							<label>Cabeza de familia</label>
+							<select type="text" name="jefe_hogar" id="jefe_hogar" class="form-control">
+								<option value="">Seleccione...</option>
+								<option value="true">Sí</option>
+								<option value="false">No</option>
+							</select>
+						</div>
+						<div class="col-md-4 col-sm-4 col-xs-12">
+							<label>Sector donde trabaja</label>
+							<select type="text" name="codigo_sector_trabajo" id="codigo_sector_trabajo" class="form-control">
+								<option value="">Seleccione...</option>
+								@foreach ($workSector as $value)
+									<option value="{{ $value->codigo_sector_trabajo }}">{{ $value->nombre_sector_trabajo }}</option>
+								@endforeach
+							</select>
+						</div>
+						<div class="col-md-4 col-sm-4 col-xs-12">
+							<label>Tiene empresa o unidad productiva</label>
+							<select type="text" name="enterprise" id="enterprise" class="form-control">
+								<option value="">Seleccione...</option>
+								<option value="true">Sí</option>
+								<option value="false">No</option>
+							</select>
+						</div>
+                    </div>
+					<div class="row">
+						<div class="col-md-4 col-sm-4 col-xs-12">
+							<label>Autodenominación</label>
+							<select type="text" name="codigo_autodenominacion" id="codigo_autodenominacion" class="form-control">
+								<option value="">Seleccione...</option>
+								@foreach ($selfDomination as $value)
+									<option value="{{ $value->codigo_autodenominacion }}">{{ $value->nombre_autodenominacion }}</option>
+								@endforeach
+							</select>
+						</div>
+						<div class="col-md-4 col-sm-4 col-xs-12">
+							<label>Grupo poblacional</label>
+							<select type="text" name="codigo_grupo_poblacional" id="codigo_grupo_poblacional" class="form-control">
+								<option value="">Seleccione...</option>
+								@foreach ($populationGroup as $value)
+									<option value="{{ $value->codigo_grupo_poblacional }}">{{ $value->nombre_grupo_poblacional }}</option>
+								@endforeach
+							</select>
+						</div>
+						<div class="col-md-4 col-sm-4 col-xs-12">
+							<label>Grupo comunitario</label>
+							<select type="text" name="codigo_grupo_comunitario" id="codigo_grupo_comunitario" class="form-control">
+								<option value="">Seleccione...</option>
+								@foreach ($communityGroup as $value)
+									<option value="{{ $value->codigo_grupo_comunitario }}">{{ $value->nombre_grupo_comunitario }}</option>
+								@endforeach
+							</select>
+						</div>
+                    </div>
+					<div class="row">
+						<div class="col-md-4 col-sm-4 col-xs-12">
+							<label>Grupo social</label>
+							<select type="text" name="codigo_grupo_social" id="codigo_grupo_social" class="form-control">
+								<option value="">Seleccione...</option>
+								@foreach ($socialGroup as $value)
+									<option value="{{ $value->codigo_grupo_social }}">{{ $value->nombre_grupo_social }}</option>
+								@endforeach
+							</select>
+						</div>
+						<div class="col-md-4 col-sm-4 col-xs-12">
+							<label>Discapacidad</label>
+							<select type="text" name="disability" id="disability" class="form-control">
+								<option value="">Seleccione...</option>
+								<option value="true">Sí</option>
+								<option value="false">No</option>
+							</select>
+						</div>
+					</div>
+					<br>
+					<div class="row">
+						<div class="col-xs-12">
+							<div class="text-center">
+								<button type="button" class="btn btn-primary btn-search-user-invitation">Buscar</button>
+								<button type="button" class="btn btn-default btn-clear-user-invitation">Limpiar</button>
+							</div>
+						</div>
+					</div>
 			    {!! Form::close() !!}
 		   	</div>
 			<br/>
@@ -736,9 +887,14 @@
 		</div>
 	</script>
 
-	{{--  Template confirm --}}
+	{{--  Template confirm session --}}
 	<script type="text/template" id="confirm-session-event-tpl">
 		<p>¿Estás seguro de <strong><%- action %></strong> la <strong><%- event_name %></strong>?</p>
+	</script>
+	
+	{{--  Template confirm invitation --}}
+	<script type="text/template" id="confirm-invitation-event-tpl">
+		<p>¿Estás seguro de <strong><%- action %></strong> a <strong><%- user_name %></strong>?</p>
 	</script>
 	
 	{{--  Template create benefit --}}
