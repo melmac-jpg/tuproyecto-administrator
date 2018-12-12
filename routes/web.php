@@ -299,9 +299,15 @@ Route::group(['middleware' => 'auth'], function()
 	Route::group(['prefix' => 'evento', 'as' => 'evento.'], function(){
 		Route::get('search', ['as' => 'search', 'uses' => 'EventoController@search']);
 		Route::resource('organizador', 'OrganizadorEventoController', ['only' => ['index', 'store', 'destroy']]);
-		Route::resource('participante', 'UsuarioEventoController', ['only' => ['index']]);
+		Route::resource('participante', 'UsuarioEventoController', ['only' => ['index', 'store']]);
 		Route::resource('asistencia', 'ControlAsistenciaController', ['only' => ['index', 'store', 'destroy']]);
 		Route::resource('beneficio', 'ListaBeneficioEventoController', ['only' => ['index', 'store', 'destroy']]);
+
+		Route::group(['prefix' => 'usuario', 'as' => 'usuario.'], function()
+		{
+			Route::resource('invitacion', 'InvitacionEventoController', ['only' => ['index', 'store']]);
+		});
+
 		Route::group(['prefix' => 'sesion', 'as' => 'sesion.'], function()
 		{
 			Route::post('orden', ['as' => 'orden', 'uses' => 'SesionEventoController@order']);

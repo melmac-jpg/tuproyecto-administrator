@@ -9,7 +9,7 @@ use App\Http\Controllers\Controller;
 
 use Datatables, Log, DB, Auth;
 
-use App\Models\Core\Evento, App\Models\Core\EventoInstitucion, App\Models\Core\Estado, App\Models\Core\PrivacidadContenido, App\Models\Core\Calendario, App\Models\Core\TipoEvento, App\Models\Core\ClaseTipoEvento, App\Models\Core\Tag, App\Models\Core\Seo, App\Models\Seguridad\Modulo;
+use App\Models\Core\Evento, App\Models\Core\EventoInstitucion, App\Models\Core\Estado, App\Models\Core\PrivacidadContenido, App\Models\Core\Calendario, App\Models\Core\TipoEvento, App\Models\Core\ClaseTipoEvento, App\Models\Core\Tag, App\Models\Core\Seo, App\Models\Seguridad\Modulo, App\Models\Core\NivelEducacion, App\Models\Core\ListaOcupacion, App\Models\Core\LocalidadCiudad, App\Models\Core\BarrioLocalidad, App\Models\Core\Estrato, App\Models\Core\TipoVivienda, App\Models\Core\SectorTrabajo, App\Models\Core\Autodenominacion, App\Models\Core\GrupoPoblacional, App\Models\Core\GrupoComunitario, App\Models\Core\GrupoSocial;
 
 class EventoController extends Controller
 {
@@ -42,7 +42,6 @@ class EventoController extends Controller
 		}
 
 		$states = Estado::getStates([], [Estado::getState('active'), Estado::getState('inactive')], $filter = null);
-
 		return view('event.index', compact('states'));
     }
 
@@ -53,10 +52,21 @@ class EventoController extends Controller
      */
     public function create()
     {
+		$stratum = Estrato::stratum();
+		$zone = BarrioLocalidad::zone([]);
         $calendars = Calendario::getCalendars();
-		$eventType = TipoEvento::getEventType(ClaseTipoEvento::getClass('platform'));
+		$workSector = SectorTrabajo::workSector();
+		$socialGroup = GrupoSocial::socialGroup();
+		$housingType = TipoVivienda::housingType();
+		$locations = LocalidadCiudad::locations([]);
+		$levels = NivelEducacion::levelsEducation();
+		$employment = ListaOcupacion::employmentList();
+		$communityGroup = GrupoComunitario::communityGroup();
+		$selfDomination = Autodenominacion::selfDomination();
+		$populationGroup = GrupoPoblacional::populationGroup();
 		$privacyContent = PrivacidadContenido::getContentPrivacy();
-        return view('event.create-edit', compact('privacyContent', 'calendars', 'eventType'));
+		$eventType = TipoEvento::getEventType(ClaseTipoEvento::getClass('platform'));
+        return view('event.create-edit', compact('privacyContent', 'calendars', 'eventType', 'levels', 'employment', 'zone', 'stratum', 'locations', 'housingType', 'workSector', 'selfDomination', 'populationGroup', 'communityGroup', 'socialGroup'));
     }
 
     /**
@@ -144,10 +154,21 @@ class EventoController extends Controller
 
 		$event = Evento::buidEvent( $event );
 
+		$stratum = Estrato::stratum([]);
+		$zone = BarrioLocalidad::zone([]);
 		$calendars = Calendario::getCalendars();
-		$eventType = TipoEvento::getEventType(ClaseTipoEvento::getClass('platform'));
+		$workSector = SectorTrabajo::workSector();
+		$socialGroup = GrupoSocial::socialGroup();
+		$housingType = TipoVivienda::housingType();
+		$locations = LocalidadCiudad::locations([]);
+		$levels = NivelEducacion::levelsEducation();
+		$employment = ListaOcupacion::employmentList();
+		$communityGroup = GrupoComunitario::communityGroup();
+		$selfDomination = Autodenominacion::selfDomination();
+		$populationGroup = GrupoPoblacional::populationGroup();
 		$privacyContent = PrivacidadContenido::getContentPrivacy();
-		return view('event.create-edit', compact('event', 'privacyContent', 'calendars', 'eventType'));
+		$eventType = TipoEvento::getEventType(ClaseTipoEvento::getClass('platform'));
+		return view('event.create-edit', compact('event', 'privacyContent', 'calendars', 'eventType', 'levels', 'employment', 'zone', 'stratum', 'locations', 'housingType', 'workSector', 'selfDomination', 'populationGroup', 'communityGroup', 'socialGroup'));
     }
 
     /**

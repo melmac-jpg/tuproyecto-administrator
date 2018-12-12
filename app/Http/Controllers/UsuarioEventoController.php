@@ -4,9 +4,9 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 
-use Datatables;
+use Datatables, Log, DB;
 
-use App\Models\Core\UsuarioEvento;
+use App\Models\Core\UsuarioEvento, App\Models\Core\Evento, App\Models\Core\UsuarioInstitucion, App\Models\Core\Estado;
 
 class UsuarioEventoController extends Controller
 {
@@ -29,5 +29,51 @@ class UsuarioEventoController extends Controller
         if($request->ajax()){
 			return Datatables::of( UsuarioEvento::usuariosEvento( $request->all() ) )->make(true);
 		}
+    }
+    
+    /**
+	 * Store a newly created resource in storage.
+	 *
+	 * @param  Request  $request
+	 * @return Response
+	 */
+	public function store(Request $request)
+	{
+		if($request->ajax()){
+
+			$userInstitution = UsuarioInstitucion::where('codigo_institucion', session('institution')->codigo_institucion)
+				->where('codigo_usuario', $request->codigo_usuario)->first();
+			if(!$userInstitution instanceof UsuarioInstitucion){
+				abort(404);
+			}
+
+            $event = Evento::find($request->codigo_evento);
+			if(!$event instanceof Evento){
+				abort(404);
+			}
+
+			DB::beginTransaction();
+			try {
+                $userEvent = new UsuarioEvento;
+				$userEvent->codigo_evento = $event->codigo_evento;
+				$userEvent->codigo_estado = Estado::getState('active');
+				$userEvent->codigo_usuario_institucion = $userInstitution->codigo_usuario_institucion;
+				$userEvent->fecha_usuario_evento =  date('Y-m-d H:m:s');
+				$userEvent->save();
+
+				$response = $userEvent;
+				$response->codigo_evento = $request->codigo_evento;
+				$response->success = true;
+				$response->message = "Se ha invitado a $request->user_name correctamente.";
+
+				DB::commit();
+				return response()->json($response);
+			}catch(\Exception $e){
+				DB::rollback();
+				Log::error(sprintf('%s:%s', 'UsuarioEventoController:store', $e->getMessage()));
+                return response()->json(['success' => false, 'errors' => trans('app.exception')]);
+			}
+		}
+		abort(404);
 	}
 }

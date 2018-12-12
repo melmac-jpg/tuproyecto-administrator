@@ -15,8 +15,8 @@ class BarrioLocalidadController extends Controller
      */
     public function index(Request $request)
     {
-		if($request->ajax()) {
-            return response()->json( BarrioLocalidad::zone( $request->all() ) );
-		}
+      if($request->ajax()) {
+        return response()->json( BarrioLocalidad::zone( $request->all() ) );
+      }
     }
 }
