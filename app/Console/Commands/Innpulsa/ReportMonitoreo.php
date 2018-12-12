@@ -432,7 +432,7 @@ class ReportMonitoreo extends Command
             $data = $query->get();
 
             // Prepare file
-            $filename = sprintf('%s_%s.xls', 'reporte_unico', date('YmdHms'));
+            $filename = sprintf('%s_%s.xlsx', 'reporte_unico', date('YmdHms'));
             $filepath = sprintf('reports/%s/%s/%s', Institucion::institution('innpulsa'), $user->codigo_usuario, $filename);
 
             $file = Excel::create($filename, function($excel) use($data) {
@@ -803,7 +803,7 @@ class ReportMonitoreo extends Command
                         ]);
                     }
                 });
-            })->string('xls');
+            })->string('xlsx');
 
             // Store file to s3
             Storage::put($filepath, $file, 'public');
