@@ -24,7 +24,8 @@ class Institucion extends Model
 		    case 'andi': return 17;
 		    case 'unisabana': return 20;
 		    case 'redcoo': return 29;
-		    case 'terpel': return 37;
+			case 'terpel': return 37;
+			case 'bolivar': return 38;
 		    case 'demo': return 48;
 		    case 'innpulsa': return 51;
 		    case 'ecopetrol': return 53;
@@ -61,6 +62,8 @@ class Institucion extends Model
 			$institution = self::institution('dinamiza');
 		}elseif (strpos(Request::getHost(), 'sacudete') !== false) {
 			$institution = self::institution('sacudete');
+		}elseif (strpos(Request::getHost(), 'convocatoriaemprendepais') !== false) {
+			return 'bolivar';
 		}elseif (strpos(Request::getHost(), 'copo') !== false) {
 			$institution = self::institution('copo');
 		}
