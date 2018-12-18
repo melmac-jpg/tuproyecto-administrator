@@ -204,6 +204,8 @@ class Convocatoria extends Model
 		$object->codigo_orientacion_convocatoria = $call->codigo_orientacion_convocatoria;
 		$object->codigo_cat_proceso_insti = $call->codigo_cat_proceso_insti;
 		$object->codigo_estado = $call->codigo_estado;
+		$object->contenido_aceptacion_terminos = $call->contenido_aceptacion_terminos;
+		$object->politicas_convocatoria = $call->politicas_convocatoria;
 		$object->phases = Fase::getPhaseProgram($call->codigo_convocatoria);
 
 		return $object;

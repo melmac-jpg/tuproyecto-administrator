@@ -73,6 +73,8 @@
 					</li>
 					<li><a href="#" class="btn-back" data-action="rechazar" data-id="<%- full.codigo_promocion %>" data-name="<%- full.tipo %>" data-state="<%- full.codigo_estado %>"><i class="fa fa-close"></i> Rechazar</a>
 					</li>
+				<% }else{ %>
+					<li><span>No hay acciones.</span></li>
 				<% } %>
 			</ul>
 		</div>

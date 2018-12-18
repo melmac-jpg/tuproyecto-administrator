@@ -6,7 +6,7 @@ use Illuminate\Http\Request;
 
 use Log, DB;
 
-use App\Models\Core\Promocion, App\Models\Core\Estado;
+use App\Models\Core\Promocion, App\Models\Core\DetallePromocion, App\Models\Core\Estado;
 
 use App\Models\Bita\LogActivity;
 
@@ -43,6 +43,11 @@ class PromocionController extends Controller
 				throw new \Exception("Promoción no encontrada {$id}");
 			}
 
+			$detailPromotion = DetallePromocion::where('codigo_promocion', $promotion->codigo_promocion)->first();
+			if(!$detailPromotion instanceof DetallePromocion) {
+				throw new \Exception("Detalle Promoción no encontrado {$id}");
+			}
+
             DB::beginTransaction();
             try {
 				if($promotion->tipo_promocion == Promocion::getTypePromo('promotion')){
@@ -71,6 +76,9 @@ class PromocionController extends Controller
 				$promotion->codigo_estado = $codigo_estado;
 				$promotion->save();
 
+				$detailPromotion->codigo_estado = $codigo_estado;
+				$detailPromotion->save();
+
 				activity()
 					->performedOn($promotion)
 					->withProperties([
@@ -82,7 +90,7 @@ class PromocionController extends Controller
 
                 // Commit Transaction
                 DB::commit();
-                return response()->json(['success' => true, 'message' => "{$tipo} se ha {$message} correctamente.", 'codigo_estado' => $promotion->codigo_estado]);
+                return response()->json(['success' => true, 'message' => "{$tipo} se ha {$message} correctamente.", 'codigo_estado' => $detailPromotion->codigo_estado]);
             }catch(\Exception $e){
                 DB::rollback();
                 Log::error(sprintf('%s:%s', 'PromocionController:update', $e->getMessage()));

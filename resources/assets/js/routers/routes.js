@@ -306,8 +306,6 @@ app || (app = {});
             // Collection fases
             this.programPhasesList.fetch( {data: {program: program}} );
 
-            // this.programCreateEditView.render();
-
             ReactDOM.render(React.createElement(ProjectEditor, {
                 content: this.programModel,
                 formCreate: this.programCreateEditView.$formCreate,

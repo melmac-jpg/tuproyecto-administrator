@@ -33,7 +33,7 @@ class Promocion extends Model
 	public static function promotions(array $filters = [])
 	{
 		$query = Promocion::query();
-		$query->select('promocion.codigo_promocion', 'usuario.correo_electronico', 'promocion.codigo_estado', 'tipo_promocion',
+		$query->select('promocion.codigo_promocion', 'usuario.correo_electronico', 'detalle_promocion.codigo_estado', 'tipo_promocion',
 			DB::raw("initcap(nombre_estado) as nombre_estado"),
 			DB::raw("initcap( (CASE usuario.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN usuario.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '') ELSE usuario.nombre_usuario END) ) as nombre_usuario")
 		);
@@ -42,19 +42,18 @@ class Promocion extends Model
 				->where('usuario_institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
 		});
 
-		$query->join('core.estado', 'promocion.codigo_estado', '=', 'estado.codigo_estado');
 		$query->join('seguridad.usuario', 'usuario_institucion.codigo_usuario', '=', 'usuario.codigo_usuario');
 		$query->leftJoin('core.persona', 'usuario.codigo_usuario', '=', 'persona.codigo_usuario');
-
-
+		
 		$query->leftJoin('core.detalle_promocion', 'promocion.codigo_promocion', '=', 'detalle_promocion.codigo_promocion');
 		$query->leftJoin('core.producto', function($join){
 			$join->on('core.detalle_promocion.codigo_producto', '=', 'producto.codigo_producto')
-				->where('producto.codigo_institucion', '=', session('institution')->codigo_institucion);
+			->where('producto.codigo_institucion', '=', session('institution')->codigo_institucion);
 		});
+		$query->leftJoin('core.estado', 'detalle_promocion.codigo_estado', '=', 'estado.codigo_estado');
 
 		if(isset($filters['codigo_estado']) && !empty($filters['codigo_estado'])){
-			$query->where('promocion.codigo_estado', '=', $filters['codigo_estado']);
+			$query->where('detalle_promocion.codigo_estado', '=', $filters['codigo_estado']);
 		}
 
 		if(isset($filters['correo_electronico']) && !empty($filters['correo_electronico'])){
