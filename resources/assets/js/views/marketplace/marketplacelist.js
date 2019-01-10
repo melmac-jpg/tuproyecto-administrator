@@ -14,10 +14,11 @@ app || (app = {});
         template: _.template( ($('#marketplace-list-tpl').html() || '') ),
         templateConfirm: _.template( ($('#active-confirm-tpl').html() || '') ),
         templateButtonsAction: _.template( ($('#buttons-action-tpl').html() || '') ),
+        templateRefuse: _.template( ($('#comment-refused-product-tpl').html() || '') ),
         events: {
             'click .btn-clear': 'clear',
             'click .btn-search': 'search',
-            'click .btn-back': 'onModalConfirm',
+            'click .btn-back': 'onModalRefuse',
             'click .btn-active': 'onModalConfirm',
             'click .btn-approve': 'onModalConfirm',
             'click .btn-inactive': 'onModalConfirm',
@@ -317,6 +318,34 @@ app || (app = {});
             });
 
             this.acceptConfirm.render();
+        },
+
+        /**
+         *  Modal refused product
+         */
+        onModalRefuse: function (e) {
+            e.preventDefault();
+
+            var target = $(e.currentTarget),
+                action = target.data('action');
+
+            this.actionModal = new app.ActionWindow({
+                model: this.productModel,
+                parameters: {
+                    template: this.templateRefuse,
+                    data: {
+                        title: 'Rechazar producto',
+                        table: this.productsSearchTable
+                    },
+                    dataFilter: {
+                        action: action,
+                        change_state: true,
+                        codigo_producto: $(e.currentTarget).data('id')
+                    }
+                }
+            });
+
+            this.actionModal.render();
         },
 
         /**

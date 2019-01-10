@@ -13,10 +13,11 @@ app || (app = {});
         el: '#marketplace-promotion-content',
         templateConfirm: _.template( ($('#active-confirm-tpl').html() || '') ),
         templateButtonsAction: _.template( ($('#buttons-action-tpl').html() || '') ),
+        templateRefuse: _.template( ($('#comment-refused-promotion-tpl').html() || '') ),
         events: {
             'click .btn-clear': 'clear',
             'click .btn-search': 'search',
-            'click .btn-back': 'onModalConfirm',
+            'click .btn-back': 'onModalRefused',
             'click .btn-approve': 'onModalConfirm'
         },
         parameters: {
@@ -286,6 +287,34 @@ app || (app = {});
             });
 
             this.acceptConfirm.render();
+        },
+
+        /**
+         * Modal refused promotion
+         */
+        onModalRefused: function (e) {
+            e.preventDefault();
+
+            var target = $(e.currentTarget),
+                action = target.data('action');
+
+            this.actionModal = new app.ActionWindow({
+                model: this.promotionModel,
+                parameters: {
+                    template: this.templateRefuse,
+                    data: {
+                        title: 'Rechazar promoción',
+                        table: this.promotionsSearchTable
+                    },
+                    dataFilter: {
+                        action: action,
+                        change_state: true,
+                        codigo_promocion: $(e.currentTarget).data('id')
+                    }
+                }
+            });
+
+            this.actionModal.render();
         }
    });
 
