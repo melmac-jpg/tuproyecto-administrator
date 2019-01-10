@@ -43,7 +43,6 @@ app || (app = {});
                 'speedClose': 500
             };
 
-
             this.listenTo( this.model, 'request', this.loadSpinner );
         },
 
@@ -51,19 +50,6 @@ app || (app = {});
         * Render View Element
         */
         render: function() {
-            // var attributes = {},
-            //     title = 'Aceptación de entregables',
-            //     paramsTemplate = this.parameters.templateApprove(this.model.toJSON());
-
-            // // extend attributes confirm window
-            // if( this.model instanceof Backbone.Model ) _.extend(attributes, this.model);
-
-            // // Change modal text and content
-            // if(this.parameters.data['refused_deliverables']){
-            //     title = 'Devolución de entregables';
-            //     paramsTemplate = this.parameters.template(this.model.toJSON());
-            // }
-
             this.$el.find('.modal-title').text( this.parameters.data['title'] );
             this.$el.find('.content-modal').html( this.parameters.template );
 
