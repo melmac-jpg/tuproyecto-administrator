@@ -73,6 +73,8 @@
 					</li>
 					<li><a href="#" class="btn-back" data-action="rechazar" data-id="<%- full.codigo_promocion %>" data-name="<%- full.tipo %>" data-state="<%- full.codigo_estado %>"><i class="fa fa-close"></i> Rechazar</a>
 					</li>
+				<% }else{ %>
+					<li><a>No hay acciones.</a></li>
 				<% } %>
 			</ul>
 		</div>
@@ -81,5 +83,11 @@
 	{{-- template text confirm --}}
 	<script type="text/template" id="active-confirm-tpl">
 		<p>¿Estás seguro de <strong><%- action %></strong> <%- tipo %> <strong><%- codigo_promocion %></strong>?</p>
+	</script>
+
+	{{-- Template modal refused promotion --}}
+	<script type="text/template" id="comment-refused-promotion-tpl">
+		<label>Describa el por qué se rechaza la promoción <span class="required">*</span></label>
+		<textarea id="comment_refused_promotion" required="required" class="form-control" name="comment_refused_promotion" data-parsley-trigger="keyup"></textarea>
 	</script>
 @stop

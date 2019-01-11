@@ -9,10 +9,9 @@ use App\Http\Controllers\Controller;
 
 use Illuminate\Support\Collection as Collection;
 
-use Excel, TuProyecto;
-use DB, Lang, App, Log, SendEmail, Response;
+use DB, Lang, App, Log, SendEmail, Response, Excel, TuProyecto;
 
-use App\Models\Core\Producto, App\Models\Core\CategoriaProducto, App\Models\Core\CategoriaPadreProducto, App\Models\Core\Estado;
+use App\Models\Core\Producto, App\Models\Core\CategoriaProducto, App\Models\Core\CategoriaPadreProducto, App\Models\Core\Estado, App\Models\Seguridad\Usuario;
 
 class ProductoController extends Controller
 {
@@ -100,18 +99,21 @@ class ProductoController extends Controller
 			// Decrypt src-params
 			list($codigo_producto) = TuProyecto::decryptSrcParams($id);
 			if(!$codigo_producto || !is_numeric($codigo_producto)) {
-				throw new \Exception("Él código no es correcto {$codigo_producto}");
+				throw new \Exception("El código no es correcto {$codigo_producto}");
 			}
 
 			$product = Producto::find($codigo_producto);
 			if(!$product instanceof Producto) {
 				throw new \Exception("Producto no encontrado {$codigo_producto}");
-			}
+            }
+            
+            $user = Usuario::find($product->codigo_usuario);
+            if(!$user instanceof Usuario){
+                throw new \Exception("Usuario no encontrado {$product->codigo_usuario}");
+            }
 
             DB::beginTransaction();
             try {
-
-
 				if($request->has('change_state')){
 					switch($request->get('action')){
 						case 'aprobar':
@@ -120,7 +122,18 @@ class ProductoController extends Controller
 							break;
 						case 'rechazar':
 							$message = 'rechazado';
-							$codigo_estado = Estado::getState('pending');
+                            $codigo_estado = Estado::getState('pending');
+                            
+                            // Send mail refused product
+                            $data = [];
+                            $data['_template'] = 'emails.marketplace.productrefused';
+                            $data['_inst'] = session('institution')->codigo_institucion;
+                            $data['_subject'] = 'Devolución producto';
+                            $data['_to'] = $user->correo_electronico;
+                            $data['_to_name'] = $user->nombre_usuario;
+                            $data['_product'] = $product->nombre_producto;
+                            $data['_comment'] = $request->comment_refused_product;
+                            SendEmail::notification($data);
 							break;
 						case 'inactivar':
 							$message = 'inactivado';

@@ -4,11 +4,9 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 
-use Log, DB;
+use Log, DB, SendEmail;
 
-use App\Models\Core\Promocion, App\Models\Core\Estado;
-
-use App\Models\Bita\LogActivity;
+use App\Models\Core\Promocion, App\Models\Core\DetallePromocion, App\Models\Core\Estado, App\Models\Seguridad\Usuario;
 
 class PromocionController extends Controller
 {
@@ -43,6 +41,16 @@ class PromocionController extends Controller
 				throw new \Exception("Promoción no encontrada {$id}");
 			}
 
+			$detailPromotion = DetallePromocion::where('codigo_promocion', $promotion->codigo_promocion)->first();
+			if(!$detailPromotion instanceof DetallePromocion) {
+				throw new \Exception("Detalle Promoción no encontrado {$id}");
+			}
+
+			$user = Usuario::join('core.usuario_institucion', 'usuario_institucion.codigo_usuario', '=', 'usuario.codigo_usuario')->where('codigo_usuario_institucion', $promotion->codigo_usuario_institucion)->first();
+			if(!$user instanceof Usuario){
+				throw new Exception("El usuario institución no existe {$promotion->codigo_usuario_institucion}");				
+			}
+
             DB::beginTransaction();
             try {
 				if($promotion->tipo_promocion == Promocion::getTypePromo('promotion')){
@@ -64,12 +72,26 @@ class PromocionController extends Controller
 							$message = 'rechazado';
 							$codigo_estado = Estado::getState('pending');
 							$activityLog = 'activitylog.promotion.back';
+
+							// Send mail refused product
+                            $data = [];
+                            $data['_template'] = 'emails.marketplace.promotionrefused';
+                            $data['_inst'] = session('institution')->codigo_institucion;
+                            $data['_subject'] = 'Devolución producto';
+                            $data['_to'] = $user->correo_electronico;
+                            $data['_to_name'] = $user->nombre_usuario;
+                            $data['_promotion'] = $promotion->codigo_promocion;
+                            $data['_comment'] = $request->comment_refused_promotion;
+                            SendEmail::notification($data);
 							break;
 					}
 				}
 
 				$promotion->codigo_estado = $codigo_estado;
 				$promotion->save();
+
+				$detailPromotion->codigo_estado = $codigo_estado;
+				$detailPromotion->save();
 
 				activity()
 					->performedOn($promotion)
@@ -82,7 +104,7 @@ class PromocionController extends Controller
 
                 // Commit Transaction
                 DB::commit();
-                return response()->json(['success' => true, 'message' => "{$tipo} se ha {$message} correctamente.", 'codigo_estado' => $promotion->codigo_estado]);
+                return response()->json(['success' => true, 'message' => "{$tipo} se ha {$message} correctamente.", 'codigo_estado' => $detailPromotion->codigo_estado]);
             }catch(\Exception $e){
                 DB::rollback();
                 Log::error(sprintf('%s:%s', 'PromocionController:update', $e->getMessage()));

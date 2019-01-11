@@ -45,10 +45,10 @@
 										<a href="#tab_agreement_evaluacion" role="tab" id="evaluation-tab" data-toggle="tab" aria-expanded="true">{{ transtp('evaluation.tabs.evaluation') }}</a>
 									</li>
 									<li role="presentation">
-										<a href="#tab_agreement_proveedor" role="tab" id="evaluation-tab" data-toggle="tab" aria-expanded="false">{{ transtp('evaluation.tabs.provider') }}</a>
+										<a href="#tab_agreement_proveedor" role="tab" id="provider-tab" data-toggle="tab" aria-expanded="false">{{ transtp('evaluation.tabs.provider') }}</a>
 									</li>
 									<li role="presentation">
-										<a href="#tab_agreement_comprador" role="tab" id="evaluation-tab" data-toggle="tab" aria-expanded="false">{{ transtp('evaluation.tabs.entreprenaur') }}</a>
+										<a href="#tab_agreement_comprador" role="tab" id="purchaser-tab" data-toggle="tab" aria-expanded="false">{{ transtp('evaluation.tabs.entreprenaur') }}</a>
 									</li>
 								</ul>
 								<div id="myTabContent" class="tab-content">
