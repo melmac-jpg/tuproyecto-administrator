@@ -677,9 +677,8 @@ app || (app = {});
                         orderable: false,
                         className: 'text-center',
                         render: function ( data, type, full, row ) {
-
                             if( full.assist_to_event ) {
-                                return '<a href="#" title="Desmarcar invitación" class="btn btn-default btn-xs invitation" data-turn="false" data-register="'+full.codigo_usuario+'" data-name="'+full.nombre_usuario+'" data-action="quitar la invitación"> <i class="fa fa-toggle-on"></i></a>';
+                                return '<a href="#" title="Desmarcar invitación" class="btn btn-default btn-xs invitation" data-turn="false" data-register="'+full.codigo_usuario+'" data-name="'+full.nombre_usuario+'" data-remove="'+full.codigo_usuario_evento+'" data-action="quitar la invitación"> <i class="fa fa-toggle-on"></i></a>';
                             }else {
                                 return '<a href="#" title="Marcar invitación" class="btn btn-default btn-xs invitation" data-turn="true" data-register="'+full.codigo_usuario+'" data-name="'+full.nombre_usuario+'" data-action="invitar"> <i class="fa fa-toggle-off"></i></a>';
                             }
@@ -811,62 +810,126 @@ app || (app = {});
                     codigo_usuario: $(e.currentTarget).attr('data-register')
                 };
             
-            
-            if( this.acceptConfirmInvitation instanceof Backbone.View ) {
-                this.acceptConfirmInvitation.stopListening();
-                this.acceptConfirmInvitation.undelegateEvents();
-            }
+            if(data.turn == 'true'){
 
-            this.acceptConfirmInvitation = new app.ConfirmWindow({
-                model: this.eventParticipantModel,
-                parameters: {
-                    template: this.templateConfirmInvitation( data ),
-                    titleConfirm: "Confirmación",
-                    onConfirm: function () {
-                        _this.eventParticipantModel.save(data, {
-                            success: function (model, resp) {
+                if( this.acceptConfirmInvitation instanceof Backbone.View ) {
+                    this.acceptConfirmInvitation.stopListening();
+                    this.acceptConfirmInvitation.undelegateEvents();
+                }
 
-                                // response success or error
-                                var type = resp.success ? 'success' : 'alert',
-                                    text = resp.success ?
-                                        (resp.message !== undefined ? resp.message : '...')
-                                        : resp.errors;
+                this.acceptConfirmInvitation = new app.ConfirmWindow({
+                    model: this.eventParticipantModel,
+                    parameters: {
+                        template: this.templateConfirmInvitation( data ),
+                        titleConfirm: "Confirmación",
+                        onConfirm: function () {
+                            
+                            _this.eventParticipantModel.save(data, {
+                                success: function (model, resp) {
 
-                                if( _.isObject( resp.errors ) ){
+                                    // response success or error
+                                    var type = resp.success ? 'success' : 'alert',
+                                        text = resp.success ?
+                                            (resp.message !== undefined ? resp.message : '...')
+                                            : resp.errors;
 
-                                    var listError = '<ul>';
+                                    if( _.isObject( resp.errors ) ){
 
-                                    $.each(resp.errors, function(field, item) {
-                                            listError += '<li>'+ item[0] +'</li>';
-                                    });
-                                    listError += '</ul>';
+                                        var listError = '<ul>';
 
-                                    text = listError;
-                                }
-
-                                //complete proccess
-                                if( resp.success !== undefined ){
-                                    if( resp.success ){
-                                        _this.gridSearchTableGuest.ajax.reload();
-                                        window.Misc.showAlertBox({
-                                            text: resp.message,
-                                            type: 'success',
-                                            closeTime: 5000
+                                        $.each(resp.errors, function(field, item) {
+                                                listError += '<li>'+ item[0] +'</li>';
                                         });
-                                    }else{
-                                        window.Misc.showAlertBox({
-                                            text: resp.error,
-                                            type: 'alert',
-                                            closeTime: 5000
-                                        });
+                                        listError += '</ul>';
+
+                                        text = listError;
+                                    }
+
+                                    //complete proccess
+                                    if( resp.success !== undefined ){
+                                        if( resp.success ){
+                                            _this.gridSearchTableGuest.ajax.reload();
+                                            window.Misc.showAlertBox({
+                                                text: resp.message,
+                                                type: 'success',
+                                                closeTime: 5000
+                                            });
+                                        }else{
+                                            window.Misc.showAlertBox({
+                                                text: resp.error,
+                                                type: 'alert',
+                                                closeTime: 5000
+                                            });
+                                        }
                                     }
                                 }
-                            }
-                        });
+                            });
+                        }
                     }
+                });
+                this.acceptConfirmInvitation.render();
+            }
+
+            if(data.turn == 'false'){
+                data.codigo_usuario_evento = $(e.currentTarget).attr('data-remove');
+
+                if( this.removeConfirmInvitation instanceof Backbone.View ) {
+                    this.removeConfirmInvitation.stopListening();
+                    this.removeConfirmInvitation.undelegateEvents();
                 }
-            });
-            this.acceptConfirmInvitation.render();
+
+                this.removeConfirmInvitation = new app.ConfirmWindow({
+                    model: _this.eventParticipantModel.set( data ),
+                    parameters: {
+                        template: this.templateConfirmInvitation( data ),
+                        titleConfirm: "Confirmación",
+                        onConfirm: function () {
+                
+                            _this.eventParticipantModel.destroy({
+                                success: function (model, resp) {
+
+                                    // response success or error
+                                    var type = resp.success ? 'success' : 'alert',
+                                        text = resp.success ?
+                                            (resp.message !== undefined ? resp.message : '...')
+                                            : resp.errors;
+
+                                    if( _.isObject( resp.errors ) ){
+
+                                        var listError = '<ul>';
+
+                                        $.each(resp.errors, function(field, item) {
+                                                listError += '<li>'+ item[0] +'</li>';
+                                        });
+                                        listError += '</ul>';
+
+                                        text = listError;
+                                    }
+
+                                    //complete proccess
+                                    if( resp.success !== undefined ){
+                                        if( resp.success ){
+                                            _this.gridSearchTableGuest.ajax.reload();
+                                            window.Misc.showAlertBox({
+                                                text: resp.message,
+                                                type: 'success',
+                                                closeTime: 5000
+                                            });
+                                        }else{
+                                            window.Misc.showAlertBox({
+                                                text: resp.error,
+                                                type: 'alert',
+                                                closeTime: 5000
+                                            });
+                                        }
+                                    }
+                                }
+                            });
+                        }
+                    }
+                });
+                this.removeConfirmInvitation.render();
+            }
         },
 
         /**

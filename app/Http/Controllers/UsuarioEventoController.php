@@ -40,6 +40,7 @@ class UsuarioEventoController extends Controller
 	public function store(Request $request)
 	{
 		if($request->ajax()){
+			$data = $request->all();
 
 			$userInstitution = UsuarioInstitucion::where('codigo_institucion', session('institution')->codigo_institucion)
 				->where('codigo_usuario', $request->codigo_usuario)->first();
@@ -51,10 +52,11 @@ class UsuarioEventoController extends Controller
 			if(!$event instanceof Evento){
 				abort(404);
 			}
-
+			
 			DB::beginTransaction();
 			try {
-                $userEvent = new UsuarioEvento;
+				
+				$userEvent = new UsuarioEvento;
 				$userEvent->codigo_evento = $event->codigo_evento;
 				$userEvent->codigo_estado = Estado::getState('active');
 				$userEvent->codigo_usuario_institucion = $userInstitution->codigo_usuario_institucion;
@@ -76,4 +78,40 @@ class UsuarioEventoController extends Controller
 		}
 		abort(404);
 	}
+
+	/**
+     * Remove the specified resource from storage.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function destroy(Request $request, $id)
+    {
+        if($request->ajax()){
+			if(!is_numeric($id)){
+				return response()->json(['success' => false, 'errors' => 'El dato seleccionado no corresponde con la base de datos, verifique.']);
+			}
+
+			$userEvent = UsuarioEvento::find($id);
+			if(!$userEvent instanceof UsuarioEvento){
+				abort(404);
+			}
+
+			DB::beginTransaction();
+			try {
+				
+				$userEvent->delete();
+
+				// Commit Transaction
+				DB::commit();
+				return response()->json(['success' => true, 'message' => 'Se ha removido la invitación correctamente.']);
+
+			}catch(\Exception $e){
+				DB::rollback();
+				Log::error(sprintf('%s:%s', 'UsuarioEventoController:destroy', $e->getMessage()));
+				return response()->json(['success' => false, 'errors' => trans('app.exception')]);
+			}
+		}
+		abort(404);
+    }
 }

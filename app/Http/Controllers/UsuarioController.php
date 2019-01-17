@@ -216,7 +216,7 @@ class UsuarioController extends Controller
                 return response()->json(['success' => false, 'errors' => 'email no válido']);
             }catch(\Exception $e){
                 Log::error($e->getMessage());
-                return response()->json(['success' => false, 'errors' => 'Ocurrio un error ']);
+                return response()->json(['success' => false, 'errors' => 'Ocurrió un error']);
             }
         }
         abort(404);

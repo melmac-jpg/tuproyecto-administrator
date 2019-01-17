@@ -7,9 +7,9 @@ use Illuminate\Http\Request;
 use App\Http\Requests;
 use App\Http\Controllers\Controller;
 
-use App\Models\Core\Estado, App\Models\Core\Ciudad, App\Models\Core\RegistroFaseUsuario;
+use App\Models\Core\Estado, App\Models\Core\Ciudad, App\Models\Core\RegistroFaseUsuario, App\Models\Seguridad\Usuario;
 
-use DB, Excel, View;
+use DB, Excel, View, Auth;
 
 class Monitoreo12Controller extends Controller
 {
@@ -41,6 +41,11 @@ class Monitoreo12Controller extends Controller
 	 */
 	public function store(Request $request)
 	{
+		$user = Usuario::find(Auth::user()->codigo_usuario);
+		if(!$user instanceof Usuario) {
+			throw new \Exception("Error recuperando usuario en sesión.");
+		}
+			
 		// Data
 		$query = RegistroFaseUsuario::query();
 		$query->select('numero_registro_convocatoria', 'usuario.nombre_usuario', 'usuario.identificacion_usuario', DB::raw("(fecha_registro_convocatoria || ' ' || hora_registro_convocatoria) as fecha_registro_convocatoria"), 'puntaje_total_eval_emprendi', 'evaluador.nombre_usuario as nombre_evaluador', 'notificacion_cambio_registro_fase', 'nombre_categoria_proyecto', 'puntaje_total_encuesta as puntaje_reto1',
@@ -175,7 +180,20 @@ class Monitoreo12Controller extends Controller
 		// Cities
 		$cities = Ciudad::whereIn('codigo_ciudad', $query->pluck('ciudad_usuario')->all())->pluck('nombre_ciudad', 'codigo_ciudad')->toArray();
 
-		Excel::create(sprintf('%s_%s_%s', 'reporte_monitoreo_1_2', date('Y_m_d'), date('H_m_s')), function($excel) use($data, $cities) {
+		$filename = sprintf('%s_%s_%s', 'reporte_monitoreo_1_2', date('Y_m_d'), date('H_m_s'));
+
+		activity()
+			->performedOn($user)
+			->withProperties([
+				'attributes' => [
+					'user' => $user->nombre_usuario,
+					'user_id' => $user->codigo_usuario,
+					'report' => $filename
+				] 
+			])
+		->log('activitylog.reports');
+
+		Excel::create($filename, function($excel) use($data, $cities) {
 			$excel->sheet('Monitoreo reto 1.2', function($sheet) use($data, $cities) {
 				$sheet->loadView('reports.program.innpulsa.monitoreo12.report', compact('data', 'cities'));
 			});
