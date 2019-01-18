@@ -66,6 +66,13 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 	}
 
 	/**
+	 * Marital status
+	 *
+	 * @var array
+	 */
+	public static $maritalStatus = [1 => 'Soltero', 2 => 'Casado', 3 => 'Divorciado', 4 => 'Viudo', 5 => 'Union Libre'];
+
+	/**
 	 * Gender
 	 *
 	 * @var array
@@ -79,6 +86,14 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 		}
 		return '';
 	}
+
+	public static function getMaritalStatus($status)
+    {
+        if(in_array($status, array_keys(Usuario::$maritalStatus))) {
+            return Usuario::$maritalStatus[$status];
+        }
+        return '';
+    }
 
 	public static function typeUser($type)
 	{
@@ -320,12 +335,23 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 		}
 
 		if( isset($filters['enterprise']) && !empty($filters['enterprise']) ) {
-			$query->whereIn('usuario.codigo_usuario', function($query)
-			{
-				$query->select(DB::raw('distinct "usuario"."codigo_usuario"
-				from "core"."entidad"
-				inner join "seguridad"."usuario" on "entidad"."seg_codigo_usuario" = "usuario"."codigo_usuario"'));
-			});
+			if($filters['enterprise'] == 'true'){
+                $query->whereIn('usuario.codigo_usuario', function($query)
+                {
+                    $query->select(DB::raw('distinct "usuario"."codigo_usuario"
+                    from "core"."entidad"
+                    inner join "seguridad"."usuario" on "entidad"."seg_codigo_usuario" = "usuario"."codigo_usuario"'));
+                });
+            }
+
+            if($filters['enterprise'] == 'false'){
+                $query->whereNotIn('usuario.codigo_usuario', function($query)
+                {
+                    $query->select(DB::raw('distinct "usuario"."codigo_usuario"
+                    from "core"."entidad"
+                    inner join "seguridad"."usuario" on "entidad"."seg_codigo_usuario" = "usuario"."codigo_usuario"'));
+                });
+            }
 		}
 		
 		if( isset($filters['codigo_autodenominacion']) && !empty($filters['codigo_autodenominacion']) ) {
