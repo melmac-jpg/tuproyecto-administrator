@@ -182,16 +182,16 @@ class Monitoreo12Controller extends Controller
 
 		$filename = sprintf('%s_%s_%s', 'reporte_monitoreo_1_2', date('Y_m_d'), date('H_m_s'));
 
-		activity()
-			->performedOn($user)
-			->withProperties([
-				'attributes' => [
-					'user' => $user->nombre_usuario,
-					'user_id' => $user->codigo_usuario,
-					'report' => $filename
-				] 
-			])
-		->log('activitylog.reports');
+		// activity()
+		// 	->performedOn($user)
+		// 	->withProperties([
+		// 		'attributes' => [
+		// 			'user' => $user->nombre_usuario,
+		// 			'user_id' => $user->codigo_usuario,
+		// 			'report' => $filename
+		// 		] 
+		// 	])
+		// ->log('activitylog.reports');
 
 		Excel::create($filename, function($excel) use($data, $cities) {
 			$excel->sheet('Monitoreo reto 1.2', function($sheet) use($data, $cities) {

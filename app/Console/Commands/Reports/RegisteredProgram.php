@@ -355,16 +355,16 @@ class RegisteredProgram extends Command
             $fileurl = \AWS::createClient('s3')->getObjectUrl(config('filesystems.disks.s3.bucket'), $filepath);
 
             // register activity
-            activity()
-                ->performedOn($user)
-                ->withProperties([
-                    'attributes' => [
-                        'user' => $user->nombre_usuario,
-                        'user_id' => $user->codigo_usuario,
-                        'report' => $filename
-                    ] 
-                ])
-            ->log('activitylog.reports');
+            // activity()
+            //     ->performedOn($user)
+            //     ->withProperties([
+            //         'attributes' => [
+            //             'user' => $user->nombre_usuario,
+            //             'user_id' => $user->codigo_usuario,
+            //             'report' => $filename
+            //         ] 
+            //     ])
+            // ->log('activitylog.reports');
 
             // Send mail
             $data = [];
