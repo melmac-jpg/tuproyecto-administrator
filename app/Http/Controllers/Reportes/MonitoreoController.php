@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use App\Http\Requests;
 use App\Http\Controllers\Controller;
 
+use App\Models\Seguridad\Usuario;
 
 class MonitoreoController extends Controller
 {
@@ -40,7 +41,23 @@ class MonitoreoController extends Controller
 	{
         \Artisan::queue('innpulsa:monitoreo', [
             'user' => \Auth::user()->codigo_usuario
-        ]);
+		]);
+		
+		$user = Usuario::find(\Auth::user()->codigo_usuario);
+		if(!$user instanceof Usuario) {
+			throw new \Exception("Error recuperando reto monitoreo ".\Auth::user()->codigo_usuario);
+		}
+
+		activity()
+			->performedOn($user)
+			->withProperties([
+				'attributes' => [
+					'user' => $user->nombre_usuario,
+					'user_id' => $user->codigo_usuario,
+					'report' => 'Reporte monitoreo'
+				] 
+			])
+		->log('activitylog.reports');
 
         return redirect()->route('reportes.monitoreo.index')->with('message', trans('app.reports.success', ['email' => \Auth::user()->correo_electronico]));	
     }
