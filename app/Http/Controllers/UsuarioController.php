@@ -236,6 +236,22 @@ class UsuarioController extends Controller
             'filters' => $request->all()
         ]);
 
+        $user = Usuario::find(\Auth::user()->codigo_usuario);
+		if(!$user instanceof Usuario) {
+			throw new \Exception("Error recuperando reporte módulo usuarios ".\Auth::user()->codigo_usuario);
+		}
+
+		activity()
+			->performedOn($user)
+			->withProperties([
+				'attributes' => [
+					'user' => $user->nombre_usuario,
+					'user_id' => $user->codigo_usuario,
+					'report' => 'Reporte módulo usuarios'
+				] 
+			])
+		->log('activitylog.reports');
+
         return redirect()->route('usuario.index')->with('message', trans('app.reports.success', ['email' => \Auth::user()->correo_electronico]));
 	}
 
