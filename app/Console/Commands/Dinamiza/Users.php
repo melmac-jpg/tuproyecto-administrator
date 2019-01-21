@@ -8,14 +8,14 @@ use Log, Storage, Excel, DB, SendEmail;
 
 use App\Models\Seguridad\Usuario, App\Models\Param\Institucion, App\Models\Core\Estado, App\Models\Seguridad\Rol;
 
-class UsersDin extends Command
+class Users extends Command
 {
     /**
      * The name and signature of the console command.
      *
      * @var string
      */
-    protected $signature = 'dinamiza:usersdin {user} {institution} {filters}';
+    protected $signature = 'dinamiza:users {user} {institution} {filters}';
 
     /**
      * The console command description.
@@ -277,17 +277,6 @@ class UsersDin extends Command
             // Get url
             $fileurl = \AWS::createClient('s3')->getObjectUrl(config('filesystems.disks.s3.bucket'), $filepath);
 
-            activity()
-                ->performedOn($user)
-                ->withProperties([
-                    'attributes' => [
-                        'user' => $user->nombre_usuario,
-                        'user_id' => $user->codigo_usuario,
-                        'report' => $filename
-                    ] 
-                ])
-            ->log('activitylog.reports');
-
             // Send mail
             $data = [];
             $data['_template'] = 'emails.report';
@@ -299,7 +288,7 @@ class UsersDin extends Command
             SendEmail::notification($data);
 
         }catch(\Exception $e) {
-            Log::error(sprintf('%s:%s', 'Users:command', $e->getMessage()));
+            Log::error(sprintf('%s:%s', 'UsersDinamiza:command', $e->getMessage()));
             abort(500);
         }
     }

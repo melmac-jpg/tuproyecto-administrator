@@ -40,11 +40,27 @@ class ReporteUsuarioController extends Controller
      */
     public function store(Request $request)
     {
-        \Artisan::queue('dinamiza:usersdin', [
+        \Artisan::queue('dinamiza:users', [
             'user' => \Auth::user()->codigo_usuario,
             'institution' => session('institution')->codigo_institucion,
             'filters' => $request->all()
         ]);
+
+        $user = Usuario::find(\Auth::user()->codigo_usuario);
+        if(!$user instanceof Usuario) {
+            throw new \Exception("Error recuperando usuario de dinamiza ".\Auth::user()->codigo_usuario);
+        }
+
+        activity()
+            ->performedOn($user)
+            ->withProperties([
+                'attributes' => [
+                    'user' => $user->nombre_usuario,
+                    'user_id' => $user->codigo_usuario,
+                    'report' => 'Reporte usuarios dinamiza'
+                ] 
+            ])
+        ->log('activitylog.reports');
 
         return redirect()->route('reportes.dinamiza.usuarios.index')->with('message', trans('app.reports.success', ['email' => \Auth::user()->correo_electronico]));
     }
