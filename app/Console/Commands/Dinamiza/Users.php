@@ -74,9 +74,9 @@ class Users extends Command
             $query->leftJoin('core.pais', 'ciudad.codigo_pais', '=', 'pais.codigo_pais');
 
             //  User institution
-            $query->join('core.usuario_institucion', function($join) {
+            $query->join('core.usuario_institucion', function($join) use($institution){
                 $join->on('usuario.codigo_usuario', '=', 'usuario_institucion.codigo_usuario')
-                    ->where('usuario_institucion.codigo_institucion', '=', session('institution')->codigo_institucion)
+                    ->where('usuario_institucion.codigo_institucion', '=', $institution->codigo_institucion)
                     ->whereNotIn('usuario_institucion.codigo_estado', [Estado::getState('inactive'), Estado::getState('removed')]);
             });
 

@@ -46,21 +46,21 @@ class ReporteUsuarioController extends Controller
             'filters' => $request->all()
         ]);
 
-        // $user = Usuario::find(\Auth::user()->codigo_usuario);
-        // if(!$user instanceof Usuario) {
-        //     throw new \Exception("Error recuperando usuario de dinamiza ".\Auth::user()->codigo_usuario);
-        // }
+        $user = Usuario::find(\Auth::user()->codigo_usuario);
+        if(!$user instanceof Usuario) {
+            throw new \Exception("Error recuperando usuario de dinamiza ".\Auth::user()->codigo_usuario);
+        }
 
-        // activity()
-        //     ->performedOn($user)
-        //     ->withProperties([
-        //         'attributes' => [
-        //             'user' => $user->nombre_usuario,
-        //             'user_id' => $user->codigo_usuario,
-        //             'report' => 'Reporte usuarios dinamiza'
-        //         ] 
-        //     ])
-        // ->log('activitylog.reports');
+        activity()
+            ->performedOn($user)
+            ->withProperties([
+                'attributes' => [
+                    'user' => $user->nombre_usuario,
+                    'user_id' => $user->codigo_usuario,
+                    'report' => 'Reporte usuarios dinamiza'
+                ] 
+            ])
+        ->log('activitylog.reports');
 
         return redirect()->route('reportes.dinamiza.usuarios.index')->with('message', trans('app.reports.success', ['email' => \Auth::user()->correo_electronico]));
     }
