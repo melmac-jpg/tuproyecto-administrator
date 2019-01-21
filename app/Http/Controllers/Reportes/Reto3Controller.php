@@ -9,6 +9,8 @@ use App\Http\Controllers\Controller;
 
 use App\Events\Notification;
 
+use App\Models\Seguridad\Usuario;
+
 class Reto3Controller extends Controller
 {
     /**
@@ -54,22 +56,21 @@ class Reto3Controller extends Controller
             'user' => \Auth::user()->codigo_usuario
         ]);
 
-        // $user = Usuario::find(\Auth::user()->codigo_usuario);
-        // if(!$user instanceof Usuario) {
-        //     throw new \Exception("Error recuperando usuario ".\Auth::user()->codigo_usuario);
-        // }
+        $user = Usuario::find(\Auth::user()->codigo_usuario);
+		if(!$user instanceof Usuario) {
+			throw new \Exception("Error recuperando reporte reto 3 ".\Auth::user()->codigo_usuario);
+		}
 
-        // // register activity
-        // activity()
-        //     ->performedOn($user)
-        //     ->withProperties([
-        //         'attributes' => [
-        //             'user' => $user->nombre_usuario,
-        //             'user_id' => $user->codigo_usuario,
-        //             'report' => 'Reporte reto 3'
-        //         ] 
-        //     ])
-        // ->log('activitylog.reports');
+		activity()
+			->performedOn($user)
+			->withProperties([
+				'attributes' => [
+					'user' => $user->nombre_usuario,
+					'user_id' => $user->codigo_usuario,
+					'report' => 'Reporte reto 3'
+				] 
+			])
+		->log('activitylog.reports');
 
         return redirect()->route('reportes.reto3.index')->with('message', trans('app.reports.success', ['email' => \Auth::user()->correo_electronico]));
     }
