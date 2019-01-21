@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Console\Commands\Reports;
+namespace App\Console\Commands\Dinamiza;
 
 use Illuminate\Console\Command;
 
@@ -8,21 +8,21 @@ use Log, Storage, Excel, DB, SendEmail;
 
 use App\Models\Seguridad\Usuario, App\Models\Param\Institucion, App\Models\Core\Estado, App\Models\Seguridad\Rol;
 
-class Users extends Command
+class UsersDin extends Command
 {
     /**
      * The name and signature of the console command.
      *
      * @var string
      */
-    protected $signature = 'dinamiza:users {user} {institution} {filters}';
+    protected $signature = 'dinamiza:usersdin {user} {institution} {filters}';
 
     /**
      * The console command description.
      *
      * @var string
      */
-    protected $description = 'Reporte usuarios de dinamiza en xls';
+    protected $description = 'Reporte usuarios de dinamiza en xlsx';
 
     /**
      * Create a new command instance.
@@ -254,7 +254,7 @@ class Users extends Command
             }
             
             // Prepare file
-            $filename = sprintf('%s_%s.xls', 'usuarios', date('YmdHms'));
+            $filename = sprintf('%s_%s.xlsx', 'usuarios', date('YmdHms'));
             $filepath = sprintf('reports/%s/%s/%s', $institution->codigo_institucion, $user->codigo_usuario, $filename);
 
             $file = Excel::create($filename, function($excel) use($header, $data) {
@@ -264,14 +264,14 @@ class Users extends Command
                     // Data
                     $sheet->rows($data);
                  });
-            })->string('xls');
+            })->string('xlsx');
 
             // Store file to s3
             Storage::put($filepath, $file, 'public');
 
             // File valid
             if(!Storage::has($filepath)) {
-                throw new \Exception("Error recuperando xls reporte usuarios de dinamiza File($filepath).");
+                throw new \Exception("Error recuperando xlsx reporte usuarios de dinamiza File($filepath).");
             }
 
             // Get url

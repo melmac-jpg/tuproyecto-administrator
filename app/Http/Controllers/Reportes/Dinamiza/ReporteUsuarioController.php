@@ -40,7 +40,7 @@ class ReporteUsuarioController extends Controller
      */
     public function store(Request $request)
     {
-        \Artisan::queue('dinamiza:users', [
+        \Artisan::queue('dinamiza:usersdin', [
             'user' => \Auth::user()->codigo_usuario,
             'institution' => session('institution')->codigo_institucion,
             'filters' => $request->all()
