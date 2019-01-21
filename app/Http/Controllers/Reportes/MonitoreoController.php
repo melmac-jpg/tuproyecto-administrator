@@ -45,7 +45,7 @@ class MonitoreoController extends Controller
 		
 		$user = Usuario::find(\Auth::user()->codigo_usuario);
 		if(!$user instanceof Usuario) {
-			throw new \Exception("Error recuperando reto monitoreo ".\Auth::user()->codigo_usuario);
+			throw new \Exception("Error recuperando reporte reto monitoreo ".\Auth::user()->codigo_usuario);
 		}
 
 		activity()
@@ -54,7 +54,7 @@ class MonitoreoController extends Controller
 				'attributes' => [
 					'user' => $user->nombre_usuario,
 					'user_id' => $user->codigo_usuario,
-					'report' => 'Reporte monitoreo'
+					'report' => 'Reporte único'
 				] 
 			])
 		->log('activitylog.reports');
