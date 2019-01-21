@@ -18,6 +18,14 @@
                         </li>
                         <li role="presentation"><a href="#tab_paticipants" role="tab" id="paticipants-tab" data-toggle="tab" aria-expanded="false">Participantes</a>
                         </li>
+                        <li role="presentation"><a href="#tab_assist-control" role="tab" id="assist-control-tab" data-toggle="tab" aria-expanded="false">Control asistencia</a>
+                        </li>
+                        <li role="presentation"><a href="#tab_sessions" role="tab" id="sessions-tab" data-toggle="tab" aria-expanded="false">Sesiones</a>
+                        </li>
+                        <li role="presentation"><a href="#tab_benefits" role="tab" id="benefits-tab" data-toggle="tab" aria-expanded="false">Beneficios</a>
+                        </li>
+                        <li role="presentation"><a href="#tab_guests" role="tab" id="guests-tab" data-toggle="tab" aria-expanded="false">Invitados</a>
+                        </li>
 						<?php if( Auth::user()->ability('super-admin,admin', 'view,create,remove', ['module'  => '/contenidocanal']) ): ?>
 	                        <li role="channel"><a href="#tab_channels" role="tab" id="channels-tab" data-toggle="tab" aria-expanded="false">Canales</a>
 	                        </li>
@@ -228,7 +236,7 @@
 																						</h4>
 																					</div>
 																					<div class="col-md-2 col-sm-2 col-xs-3">
-																						<h4 class="panel-title">
+																						<h4 class="panel-title text-center">
 																							<strong>Acción</strong>
 																						</h4>
 																					</div>
@@ -259,11 +267,118 @@
 								
 							</div>
 						</div>
-						<?php if( Auth::user()->ability('super-admin,admin', 'view,create,remove', ['module'  => '/contenidocanal']) ): ?>
-							<div role="tabpanel" class="tab-pane fade" id="tab_channels" aria-labelledby="channels-tab">
-								<div id="section-channel-content">
-									
+						<div role="tabpanel" class="tab-pane fade" id="tab_assist-control" aria-labelledby="assist-control-tab">
+							<div id="assist-control-event-grid">
+								
+							</div>
+						</div>
+						<div role="tabpanel" class="tab-pane fade" id="tab_sessions" aria-labelledby="sessions-tab">
+							<div id="wrapper-render-sessions">
+								<div class="row">
+									<div class="col-xs-12">
+										<div class="form-group">
+											<!-- Table event sessions -->
+											<fieldset class="well panel-section-form" name="fields_themes_course" id="fields_themes_course">
+												<div class="form-group">
+													<div class="row">
+														<div class="col-md-12 col-xs-12" >
+															<div class="x_panel">
+																<div class="text-left">
+																	<button id="add-event-session" class="btn btn-primary btn-sm"><i class="fa fa-plus"></i> Agregar</button>
+																</div>
+																<br>
+																<div class="dd" id="nestable">
+																	<ol class="dd-list">
+																		
+																	</ol>
+																</div>
+															</div>
+														</div>
+													</div>
+												</div>
+											</fieldset>
+											<!-- end Table event sessions -->
+										</div>
+									</div>
 								</div>
+							</div>
+						</div>
+						<div role="tabpanel" class="tab-pane fade" id="tab_benefits" aria-labelledby="benefits-tab">
+							<div id="wrapper-render-benefits">
+								<?php echo Form::open( array('action' => null, 'data-abide' => '', 'id' => 'form-add-benefits-event', 'data-parsley-validate' => '') ); ?>
+
+								<div class="row">
+									<div class="col-xs-12">
+										<div class="form-group">
+											<!-- Table themes course -->
+											<fieldset class="well panel-section-form" name="fields_benefits-event" id="fields_benefits-event">
+												<div class="form-group">
+													<div class="row">
+														<div class="col-md-12 col-xs-12" >
+															<div class="x_panel">
+																<div class="row">
+																	<div class="col-md-4 col-md-offset-3 col-sm-11 col-xs-9">
+																		<label>Beneficios <span class="required">*</span></label>
+																		<select name="codigo_beneficio_evento" id="codigo_beneficio_evento" class="form-control choice-select-autocomplete" data-ajax--url="<?php echo e(route('beneficio.index')); ?>" data-placeholder="Seleccione un beneficio" placeholder="Seleccione un beneficio" style="width: 100%">
+																		</select>
+																	</div>
+																	<div class="col-md-2 col-sm-3 col-xs-12 tp_align-btn">
+																		<button type="submit" class="btn btn-success btn-sm" title="Agregar beneficio"><i class="fa fa-plus"></i></button>
+																		<button type="button" class="btn btn-default btn-sm btn-create-benefit" data-title="Crear beneficio" title="Crear beneficio"> Crear</button>
+																	</div>
+																</div>
+															</div>
+														</div>
+													</div>
+													<div class="row">
+														<div class="col-md-12 col-xs-12" >
+															<div class="x_panel">
+																<div class="row">
+																	<div class="col-md-6 col-md-offset-3 col-xs-12" >
+																		<div class="x_panel">
+																			<div class="row">
+																				<div class="col-md-10 col-sm-10 col-xs-9">
+																					<h4 class="panel-title">
+																						<strong>Nombre</strong>
+																					</h4>
+																				</div>
+																				<div class="col-md-2 col-sm-2 col-xs-3">
+																					<h4 class="panel-title text-center">
+																						<strong>Acción</strong>
+																					</h4>
+																				</div>
+																			</div>
+																		</div>
+																		<div class="">
+																			<ul class="to_do">
+																				
+																			</ul>
+																		</div>
+																	</div>
+																</div>
+															</div>
+														</div>
+													</div>
+												</div>
+											</fieldset>
+											<!-- end Table themes coruse-->
+										</div>
+									</div>
+								</div>
+								<?php echo Form::close(); ?>
+
+							</div>
+						</div>
+						<div role="tabpanel" class="tab-pane fade" id="tab_guests" aria-labelledby="guests-tab">
+							<div id="guest-event-grid">
+								
+							</div>
+						</div>
+						<?php if( Auth::user()->ability('super-admin,admin', 'view,create,remove', ['module'  => '/contenidocanal']) ): ?>
+						<div role="tabpanel" class="tab-pane fade" id="tab_channels" aria-labelledby="channels-tab">
+							<div id="section-channel-content">
+								
+							</div>
 							</div>
 						<?php endif; ?>
 						<div role="seo" class="tab-pane fade" id="tab_seo" aria-labelledby="seo-tab">
@@ -391,7 +506,231 @@
 							<th>Correo electrónico</th>
 							<th>Número de documento</th>
 							<th>Número de celular</th>
+						</tr>
+					</thead>
+					<tbody>
+						<!-- Render view  -->
+					</tbody>
+				</table>
+			</div>
+      	</div>
+	</script>
+
+	
+	<script type="text/template" id="assist-control-event-grid-tpl">
+		<div id="participant-list-event">
+		  	<div class="well">
+	            <?php echo Form::open(array('route' => null,'id' => 'form-filter-event', 'class' =>'')); ?>
+
+					<div class="row">
+		                <div class="col-md-4 col-md-offset-4 col-sm-12 col-xs-12 form-group">
+				        	<label>Sesiones</label>
+				            <select name="numero_sesion" id="numero_sesion" class="form-control choice-select-autocomplete" data-ajax--url="<%- window.Misc.urlFull( Route.route('evento.sesion.index') ) %>" data-placeholder="Selecciona una sesión" placeholder="Selecciona una sesión" data-param="<%- codigo_evento %>" style="width: 100%">
+							</select>
+				        </div>
+                    </div>
+			    <?php echo Form::close(); ?>
+
+		   	</div>
+			<br/>
+            <!-- start user assist control -->
+            <div class="table-responsive">
+				<table id="assist-control-event-search-table" class="table table-striped table-bordered" data-page-length="15">
+					<thead>
+						<tr>
+							<th>Nombre</th>
+							<th>Correo electrónico</th>
+							<th>Número de documento</th>
+							<th>Número de celular</th>
 							<th>Asistió</th>
+						</tr>
+					</thead>
+					<tbody>
+						<!-- Render view  -->
+					</tbody>
+				</table>
+			</div>
+      	</div>
+	</script>
+
+	
+	<script type="text/template" id="guest-event-grid-tpl">
+		<div id="participant-list-event">
+		  	<div class="well">
+	            <?php echo Form::open(array('route' => null,'id' => 'form-guest-event', 'class' =>'')); ?>
+
+					<div class="row">
+		                <div class="col-md-4 col-sm-4 col-xs-12">
+				        	<label>Programas</label>
+				            <select name="codigo_convocatoria" id="codigo_convocatoria" class="form-control choice-select-autocomplete" data-ajax--url="<%- window.Misc.urlFull( Route.route('convocatoria.index') ) %>" data-placeholder="Selecciona un programa" placeholder="Selecciona un programa" data-param="list" style="width: 100%">
+							</select>
+						</div>
+						<div class="col-md-4 col-sm-4 col-xs-12">
+							<label>Fecha de nacimiento</label>
+							<input type="text" name="fecha_nacimiento_usuario" id="fecha_nacimiento_usuario" class="form-control dateDefault"  data-inputmask="'mask':'9999-99-99'">
+						</div>
+						<div class="col-md-4 col-sm-4 col-xs-12">
+							<label>Nivel de educación</label>
+							<select type="text" name="codigo_nivel_educacion" id="codigo_nivel_educacion" class="form-control">
+								<option value="">Seleccione...</option>
+								<?php $__currentLoopData = $levels; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $level): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+									<option value="<?php echo e($level->codigo_nivel_educacion); ?>" ><?php echo e($level->nombre_nivel_educacion); ?></option>
+								<?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+							</select>
+						</div>
+					</div>
+					<div class="row">
+						<div class="col-md-4 col-sm-4 col-xs-12">
+							<label>Ocupación actual</label>
+							<select type="text" name="codigo_lista_ocupacion" id="codigo_lista_ocupacion" class="form-control">
+								<option value="">Seleccione...</option>
+								<?php $__currentLoopData = $employment; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $value): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+									<option value="<?php echo e($value->codigo_lista_ocupacion); ?>"><?php echo e($value->nombre_lista_ocupacion); ?></option>
+								<?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+							</select>
+						</div>
+						<div class="col-md-4 col-sm-4 col-xs-12">
+							<label>Ciudad</label>
+							<select name="codigo_ciudad_usuario" id="codigo_ciudad_usuario" class="form-control choice-select-autocomplete" data-ajax--url="<?php echo e(route('ciudades.index')); ?>" data-placeholder="Seleccione..."  placeholder="Seleccione..." style="width: 100%">
+							</select>
+						</div>
+						<div class="col-md-4 col-sm-4 col-xs-12">
+							<label>Comuna/Corregimiento</label>
+							<select type="text" name="codigo_localidad_ciudad" id="codigo_localidad_ciudad" class="form-control">
+								<option value="">Seleccione...</option>
+								<?php $__currentLoopData = $locations; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $location): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+									<option value="<?php echo e($location->id); ?>"><?php echo e($location->text); ?></option>
+								<?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+							</select>
+						</div>
+                    </div>
+					<div class="row">
+						<div class="col-md-4 col-sm-4 col-xs-12">
+							<label>Barrio</label>
+							<select type="text" name="codigo_barrio_localidad" id="codigo_barrio_localidad" class="form-control">
+								<option value="">Seleccione...</option>
+								<?php $__currentLoopData = $zone; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $value): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+									<option value="<?php echo e($value->id); ?>"><?php echo e($value->text); ?></option>
+								<?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+							</select>
+						</div>
+						<div class="col-md-4 col-sm-4 col-xs-12">
+							<label>Estrato</label>
+							<select type="text" name="codigo_estrato" id="codigo_estrato" class="form-control">
+								<option value="">Seleccione...</option>
+								<?php $__currentLoopData = $stratum; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $value): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+									<option value="<?php echo e($value->codigo_estrato); ?>"><?php echo e($value->nombre_estrato); ?></option>
+								<?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+							</select>
+						</div>
+						<div class="col-md-4 col-sm-4 col-xs-12">
+							<label>Tipo de vivienda</label>
+							<select type="text" name="codigo_tipo_vivienda" id="codigo_tipo_vivienda" class="form-control">
+								<option value="">Seleccione...</option>
+								<?php $__currentLoopData = $housingType; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $value): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+									<option value="<?php echo e($value->codigo_tipo_vivienda); ?>"><?php echo e($value->nombre_tipo_vivienda); ?></option>
+								<?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+							</select>
+						</div>
+                    </div>
+					<div class="row">
+						<div class="col-md-4 col-sm-4 col-xs-12">
+							<label>Cabeza de familia</label>
+							<select type="text" name="jefe_hogar" id="jefe_hogar" class="form-control">
+								<option value="">Seleccione...</option>
+								<option value="true">Sí</option>
+								<option value="false">No</option>
+							</select>
+						</div>
+						<div class="col-md-4 col-sm-4 col-xs-12">
+							<label>Sector donde trabaja</label>
+							<select type="text" name="codigo_sector_trabajo" id="codigo_sector_trabajo" class="form-control">
+								<option value="">Seleccione...</option>
+								<?php $__currentLoopData = $workSector; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $value): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+									<option value="<?php echo e($value->codigo_sector_trabajo); ?>"><?php echo e($value->nombre_sector_trabajo); ?></option>
+								<?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+							</select>
+						</div>
+						<div class="col-md-4 col-sm-4 col-xs-12">
+							<label>Tiene empresa o unidad productiva</label>
+							<select type="text" name="enterprise" id="enterprise" class="form-control">
+								<option value="">Seleccione...</option>
+								<option value="true">Sí</option>
+								<option value="false">No</option>
+							</select>
+						</div>
+                    </div>
+					<div class="row">
+						<div class="col-md-4 col-sm-4 col-xs-12">
+							<label>Autodenominación</label>
+							<select type="text" name="codigo_autodenominacion" id="codigo_autodenominacion" class="form-control">
+								<option value="">Seleccione...</option>
+								<?php $__currentLoopData = $selfDomination; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $value): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+									<option value="<?php echo e($value->codigo_autodenominacion); ?>"><?php echo e($value->nombre_autodenominacion); ?></option>
+								<?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+							</select>
+						</div>
+						<div class="col-md-4 col-sm-4 col-xs-12">
+							<label>Grupo poblacional</label>
+							<select type="text" name="codigo_grupo_poblacional" id="codigo_grupo_poblacional" class="form-control">
+								<option value="">Seleccione...</option>
+								<?php $__currentLoopData = $populationGroup; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $value): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+									<option value="<?php echo e($value->codigo_grupo_poblacional); ?>"><?php echo e($value->nombre_grupo_poblacional); ?></option>
+								<?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+							</select>
+						</div>
+						<div class="col-md-4 col-sm-4 col-xs-12">
+							<label>Grupo comunitario</label>
+							<select type="text" name="codigo_grupo_comunitario" id="codigo_grupo_comunitario" class="form-control">
+								<option value="">Seleccione...</option>
+								<?php $__currentLoopData = $communityGroup; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $value): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+									<option value="<?php echo e($value->codigo_grupo_comunitario); ?>"><?php echo e($value->nombre_grupo_comunitario); ?></option>
+								<?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+							</select>
+						</div>
+                    </div>
+					<div class="row">
+						<div class="col-md-4 col-sm-4 col-xs-12">
+							<label>Grupo social</label>
+							<select type="text" name="codigo_grupo_social" id="codigo_grupo_social" class="form-control">
+								<option value="">Seleccione...</option>
+								<?php $__currentLoopData = $socialGroup; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $value): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+									<option value="<?php echo e($value->codigo_grupo_social); ?>"><?php echo e($value->nombre_grupo_social); ?></option>
+								<?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+							</select>
+						</div>
+						<div class="col-md-4 col-sm-4 col-xs-12">
+							<label>Discapacidad</label>
+							<select type="text" name="disability" id="disability" class="form-control">
+								<option value="">Seleccione...</option>
+								<option value="true">Sí</option>
+								<option value="false">No</option>
+							</select>
+						</div>
+					</div>
+					<br>
+					<div class="row">
+						<div class="col-xs-12">
+							<div class="text-center">
+								<button type="button" class="btn btn-primary btn-search-user-invitation">Buscar</button>
+								<button type="button" class="btn btn-default btn-clear-user-invitation">Limpiar</button>
+							</div>
+						</div>
+					</div>
+			    <?php echo Form::close(); ?>
+
+		   	</div>
+			<br/>
+            <!-- start user assist control -->
+            <div class="table-responsive">
+				<table id="guest-event-search-table" class="table table-striped table-bordered" data-page-length="15">
+					<thead>
+						<tr>
+							<th>Nombre</th>
+							<th>Correo electrónico</th>
+							<th>Número de documento</th>
+							<th>Número de celular</th>
+							<th>Invitar</th>
 						</tr>
 					</thead>
 					<tbody>
@@ -410,9 +749,44 @@
 				<h4><%- nombre_patrocinador %></h4>
 			</div>
 			<div class="col-md-2 col-sm-2 col-xs-3">
-				<button title="Eliminar organizador" class="btn btn-primary btn-xs danger remove-theme">
-					<i class="glyphicon glyphicon-trash"></i>
-				</button>
+				<div class="text-center">
+					<div class="btn-group tp_btn-group">
+						<button type="button" class="btn btn-default btn-xs dropdown-toggle" title="Opciones" data-toggle="dropdown" aria-expanded="false">
+							<i class="fa fa-ellipsis-h"></i>
+						</button>
+						<ul class="dropdown-menu dropdown-menu-right" role="menu">
+							<li>
+								<a href="" title="Eliminar organizador" class="remove-theme"><i class="fa fa-trash"></i> Eliminar
+								</a>
+							</li>	
+						</ul>
+					</div>
+				</div>
+			</div>
+		</div>
+	</script>
+	
+	
+	<script type="text/template" id="item-benefits-tpl">
+		<% typeof(codigo_beneficio_evento) !== "undefined" || (codigo_beneficio_evento = this.model.cid);  %>
+		<div class="row">
+			<div class="col-md-10 col-sm-10 col-xs-9">
+				<h4><%- nombre_beneficio_evento %></h4>
+			</div>
+			<div class="col-md-2 col-sm-2 col-xs-3">
+				<div class="text-center">
+					<div class="btn-group tp_btn-group">
+						<button type="button" class="btn btn-default btn-xs dropdown-toggle" title="Opciones" data-toggle="dropdown" aria-expanded="false">
+							<i class="fa fa-ellipsis-h"></i>
+						</button>
+						<ul class="dropdown-menu dropdown-menu-right" role="menu">
+							
+							<li>
+								No hay acciones
+							</li>	
+						</ul>
+					</div>
+				</div>
 			</div>
 		</div>
 	</script>
@@ -430,6 +804,154 @@
 			</div>
 		</div>
 	</script>
-<?php $__env->stopSection(); ?>
 
+	
+	<script type="text/template" id="item-sessions-tpl">
+		<div class="dd-handle dd3-handle">
+			<i class="fa fa-reorder"></i>
+		</div>
+		<div class="dd3-content">
+			<div class="col-md-4 col-sm-4 col-xs-4">
+				<div class="collapsed-item-content ellipsis">
+					<%- numero_sesion %> Sesión
+				</div>
+			</div>
+			<div class="col-md-8 col-sm-8 col-xs-4">
+				<div class="text-right">
+					<div class="btn-group tp_btn-group">
+						<button type="button" class="btn btn-default btn-xs dropdown-toggle" title="Opciones" data-toggle="dropdown" aria-expanded="false">
+							<i class="fa fa-ellipsis-h"></i>
+						</button>
+						<ul class="dropdown-menu dropdown-menu-right" role="menu">
+							<%  if(codigo_estado == window._tp.getState['inactive']) { %>
+								<li><a href="#" class="btn-active success" data-action="activar" data-id="<%- codigo_sesion_evento %>" data-name="<%- numero_sesion %> Sesión" data-state="<%- codigo_estado %>"><i class="fa fa-power-off"></i> Activar</a>
+								</li>
+							<% }
+			
+							if(codigo_estado == window._tp.getState['active']) { %>
+								<li><a href="#" class="btn-inactive danger" data-action="inactivar" data-id="<%- codigo_sesion_evento %>" data-name="<%- numero_sesion %> Sesión" data-state="<%- codigo_estado %>"><i class="fa fa-power-off"></i> Inactivar</a>
+								</li>
+							<% } %>
+							<li>
+								<a href="" title="Editar sesión" class="edit-session"><i class="fa fa-pencil"></i> Editar
+								</a>
+							</li>	
+						</ul>
+					</div>
+				</div>
+			</div>
+		</div>
+	</script>
+
+	
+	<script type="text/template" id="form-modal-session-event-tpl">
+		<div class="row">
+			<div class="col-xs-12">
+				<div class="form-group">
+					<div class="row">
+						<div class="col-md-12 col-xs-12" >
+							<div class="x_panel">
+								<form id="form-modal-all">
+									<div class="row">
+										<div class="col-md-6 col-sm-6 col-xs-12">
+											<label for="fecha_inicio_sesion">Fecha inicio <span class="required">*</span></label>
+											<input type="text" name="fecha_inicio_sesion" id="fecha_inicio_sesion" class="form-control datepicker" data-inputmask="'mask':'9999-99-99'" value="<%- fecha_inicio_sesion %>" required>
+										</div>
+										<div class="col-md-6 col-sm-6 col-xs-12">
+											<label>Hora inicio <span class="required">*</span></label>
+											<div class="form-group">
+												<div class='input-group date datetimepicker'>
+													<input type='text' class="form-control" name="hora_inicio_sesion" id="hora_inicio_sesion" value="<%- hora_inicio_sesion %>" required/>
+													<span class="input-group-addon">
+														<i class="glyphicon glyphicon-time"></i>
+													</span>
+												</div>
+											</div>
+										</div>
+									</div>
+									<div class="row">
+										<div class="col-md-6 col-sm-6 col-xs-12">
+											<label for="fecha_fin_sesion">Fecha fin <span class="required">*</span></label>
+											<input type="text" name="fecha_fin_sesion" id="fecha_fin_sesion" class="form-control datepicker" data-inputmask="'mask':'9999-99-99'" value="<%- fecha_fin_sesion %>" required>
+										</div>
+										<div class="col-md-6 col-sm-6 col-xs-12">
+											<label>Hora fin <span class="required">*</span></label>
+											<div class="form-group">
+												<div class='input-group date datetimepicker'>
+													<input type='text' class="form-control" name="hora_fin_sesion" id="hora_fin_sesion" value="<%- hora_fin_sesion %>" required/>
+													<span class="input-group-addon">
+														<i class="glyphicon glyphicon-time"></i>
+													</span>
+												</div>
+											</div>
+										</div>
+									</div>
+								</form>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</script>
+
+	
+	<script type="text/template" id="confirm-session-event-tpl">
+		<p>¿Estás seguro de <strong><%- action %></strong> la <strong><%- event_name %></strong>?</p>
+	</script>
+	
+	
+	<script type="text/template" id="confirm-invitation-event-tpl">
+		<p>¿Estás seguro de <strong><%- action %></strong> a <strong><%- user_name %></strong>?</p>
+	</script>
+	
+	
+	<script type="text/template" id="create-benefit-event-tpl">
+		<div class="row">
+			<div class="col-md-6 col-md-offset-3 col-sm-12 col-xs-12">
+				<label>Nombre <span class="required">*</span></label>
+				<input type="text" name="nombre_beneficio_evento" id="nombre_beneficio_evento" class="form-control" required>
+			</div>
+		</div>
+	</script>
+
+	
+	<script type="text/template" id="confirm-assist-control-tpl">
+		<div class="well">
+			<span><strong>Beneficios:</strong></span>
+			<div class="x_panel">
+				<div>
+					<ul id="benefits-assist-control-event">
+						
+					</ul>
+				</div>	
+			</div>				
+		</div>
+	</script>
+	
+	
+	<script type="text/template" id="benefits-assist-control-event-tpl">
+		<div class="row">
+			<div class="col-md-12 col-sm-12 col-xs-12 form-group">
+				<input type="checkbox" id="assist_control_benefit" name="assist_control_benefit" class="filters-categories" value="<%- codigo_lista_ben_even %>" <%- benefit ? 'checked' : ''%>>
+				<label class="check-right"><%- nombre_beneficio_evento %></label>
+			</div>
+		</div>
+	</script>
+
+	
+	<script type="text/template" id="confirm-remove-organizer-tpl">
+		<p>¿Estás seguro de eliminar el organizador?</p>
+	</script>
+	
+	
+	<script type="text/template" id="confirm-remove-benefit-tpl">
+		<p>¿Estás seguro de eliminar el beneficio?</p>
+	</script>
+	
+	
+	<script type="text/template" id="confirm-remove-assist-tpl">
+		<p>¿Estás seguro de quitar la asistencia al usuario <strong><%- nombre_usuario %></strong>?, ¡recuerda que al confirmar se eliminará los beneficios que tenga asignados!</p>
+	</script>
+<?php $__env->stopSection(); ?>
 <?php echo $__env->make('event.event', array_except(get_defined_vars(), array('__data', '__path')))->render(); ?>

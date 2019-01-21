@@ -251,8 +251,8 @@
 													<div class="row">
 														<div class="col-md-12 col-xs-12" >
 															<div class="x_panel">
-																<div class="text-center">
-																	<button id="add-program-phase" class="btn btn-primary"><i class="fa fa-plus"></i> Agregar</button>
+																<div class="text-left">
+																	<button id="add-program-phase" class="btn btn-primary btn-sm"><i class="fa fa-plus"></i> Agregar</button>
 																</div>
 																<br>
 																<div class="dd" id="nestable">
@@ -575,27 +575,27 @@
 			<div id="users-search-toggle" class="well">				
 				<?php echo Form::open(array('route' => null, 'id' => 'form-user-program', 'class' => 'form-horizontal', 'data-parsley-validate' =>'')); ?>
 
-				<div class="row">
-					<div class="col-lg-4 col-md-4 col-sm-4 col-xs-12 form-group has-feedback">
-						<div class="control-group">
-					  		<div class="controls">
-								<label>Correo electrónico <span class="required">*</span></label>
-								<div class="input-prepend input-group">
-						  			<span class="add-on input-group-addon tp_input-group-addon" data-title="Buscador de usuarios" data-field="correo_electronico_filter_data"><i class="fa fa-search"></i></span>
-						  			<input type="email" name="correo_electronico" id="correo_electronico_filter_data" class="form-control correo_electronico_user" data-name="nombre_usuario_filter_data"/>
+					<div class="row">
+						<div class="col-lg-4 col-md-4 col-sm-4 col-xs-12 form-group has-feedback">
+							<div class="control-group">
+								<div class="controls">
+									<label>Correo electrónico <span class="required">*</span></label>
+									<div class="input-prepend input-group">
+										<span class="add-on input-group-addon tp_input-group-addon" data-title="Buscador de usuarios" data-field="correo_electronico_filter_data"><i class="fa fa-search"></i></span>
+										<input type="email" name="correo_electronico" id="correo_electronico_filter_data" class="form-control correo_electronico_user" data-name="nombre_usuario_filter_data"/>
+									</div>
 								</div>
-					  		</div>
+							</div>
+						</div>
+						<div class="col-lg-5 col-md-6 col-sm-5 col-xs-12">
+							<label>Nombre</label>
+							<input type="text" name="nombre_usuario" id="nombre_usuario_filter_data" class="form-control" readonly>
+						</div>
+						<div class="col-lg-3 col-md-2 col-sm-3 col-xs-12 tp_align-btn">
+							<button type="submit" class="btn btn-success btn-sm" data-field="correo_electronico_filter_data" title="Agregar usuario"><i class="fa fa-plus"></i></button>
+							<button type="button" class="btn btn-default btn-sm btn-create" data-title="Crear usuario" title="Crear usuario" data-program="<?php echo e(isset($program) ? $program->codigo_convocatoria : ''); ?>"> Crear</button>
 						</div>
 					</div>
-					<div class="col-lg-5 col-md-6 col-sm-5 col-xs-12">
-						<label>Nombre</label>
-						<input type="text" name="nombre_usuario" id="nombre_usuario_filter_data" class="form-control" readonly>
-					</div>
-					<div class="col-lg-3 col-md-2 col-sm-3 col-xs-12 tp_align-btn">
-						<button type="submit" class="btn btn-success btn-sm" data-field="correo_electronico_filter_data" title="Agregar usuario"><i class="fa fa-plus"></i></button>
-						<button type="button" class="btn btn-default btn-sm btn-create" data-title="Crear usuario" title="Crear usuario" data-program="<?php echo e(isset($program) ? $program->codigo_convocatoria : ''); ?>"> Crear</button>
-					</div>
-				</div>
 				<?php echo Form::close(); ?>
 
 			</div>

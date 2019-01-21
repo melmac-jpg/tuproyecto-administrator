@@ -1074,9 +1074,9 @@
 					</li>
 					<li><a href="#" class="btn-back" data-action="rechazar" data-id="<%- full.codigo_producto %>" data-name="<%- full.nombre_producto %>" data-state="<%- full.codigo_estado %>"><i class="fa fa-close"></i> Rechazar</a>
 					</li>
-				<% } %>
+				<% } 
 
-				<%  if(full.codigo_estado == window._tp.getState['inactive']) { %>
+				if(full.codigo_estado == window._tp.getState['inactive']) { %>
 					<li><a href="#" class="btn-active success" data-action="activar" data-id="<%- full.codigo_producto %>" data-name="<%- full.nombre_producto %>" data-state="<%- full.codigo_estado %>"><i class="fa fa-power-off"></i> Activar</a>
 					</li>
 				<% }
@@ -1084,6 +1084,10 @@
 				if(full.codigo_estado == window._tp.getState['active']) { %>
 					<li><a href="#" class="btn-inactive danger" data-action="inactivar" data-id="<%- full.codigo_producto %>" data-name="<%- full.nombre_producto %>" data-state="<%- full.codigo_estado %>"><i class="fa fa-power-off"></i> Inactivar</a>
 					</li>
+				<% } 
+
+				if(full.codigo_estado == window._tp.getState['pending']) { %>
+					<li><a>No hay acciones.</a></li>
 				<% } %>
 			</ul>
 		</div>
@@ -1148,6 +1152,12 @@
 				</tbody>
 			</table>
 		</div>
+	</script>
+
+	
+	<script type="text/template" id="comment-refused-product-tpl">
+		<label>Describa el por qué se rechaza el producto <span class="required">*</span></label>
+		<textarea id="comment_refused_product" required="required" class="form-control" name="comment_refused_product" data-parsley-trigger="keyup"></textarea>
 	</script>
 <?php $__env->stopSection(); ?>
 
