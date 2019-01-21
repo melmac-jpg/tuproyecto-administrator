@@ -37,7 +37,7 @@ class ConvocatoriaController extends Controller
             
             $user = Usuario::find(\Auth::user()->codigo_usuario);
             if(!$user instanceof Usuario) {
-                throw new \Exception("Error recuperando usuario de dinamiza ".\Auth::user()->codigo_usuario);
+                throw new \Exception("Error recuperando registros convocatoria ".\Auth::user()->codigo_usuario);
             }
 
             activity()
