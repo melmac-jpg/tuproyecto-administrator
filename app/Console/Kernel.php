@@ -35,7 +35,10 @@ class Kernel extends ConsoleKernel
         Commands\Innpulsa\ReportMonitoreo::class,
 
         // RedCoomeva
-        Commands\Redcoomeva\SyncMembership::class
+        Commands\Redcoomeva\SyncMembership::class,
+
+        // Dinamiza
+        Commands\Dinamiza\Users::class
     ];
 
     /**
