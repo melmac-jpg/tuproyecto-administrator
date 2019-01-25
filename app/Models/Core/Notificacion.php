@@ -286,6 +286,7 @@ class Notificacion extends Model
 					'receivedBy' => $users,
 					'isGlobal' => $is_global,
 					'codigo_usuario' => $data['codigo_usuario'],
+					'logo_institucion' => $data['logo_institucion'],
 					'codigo_institucion' => $data['codigo_institucion'],
 
 				]));

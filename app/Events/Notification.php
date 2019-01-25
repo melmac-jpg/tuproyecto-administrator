@@ -31,7 +31,7 @@ class Notification extends Event implements ShouldBroadcast
     {
         // Default values
         $this->institution = ( isset($data['codigo_institucion']) && !empty($data['codigo_institucion']) ) ? $data['codigo_institucion'] : session('institution')->codigo_institucion;
-        $this->image = session('institution')->logo_institucion;
+        $this->image = ( isset($data['logo_institucion']) && !empty($data['logo_institucion']) ) ? $data['logo_institucion'] : session('institution')->logo_institucion;
         $this->type = 1;
         $this->deliveredBy = ( isset($data['codigo_usuario']) && !empty($data['codigo_usuario']) ) ? $data['codigo_usuario'] : \Auth::user()->codigo_usuario;
         $this->isGlobal = false;
