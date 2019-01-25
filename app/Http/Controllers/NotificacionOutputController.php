@@ -158,7 +158,9 @@ class NotificacionOutputController extends Controller
                         'type' => MDBNotificacion::getType('general'),
                         'module' => $notification->codigo_modulo,
                         'resource' => $resource,
+                        'codigo_usuario' => Auth::user()->codigo_usuario,
                         'codigo_notificacion' => $notification->codigo_notificacion,
+                        'logo_institucion' => session('institution')->logo_institucion,
                         'nombre_institucion' => session('institution')->nombre_institucion,
                         'codigo_institucion' => session('institution')->codigo_institucion
                     ];
@@ -314,8 +316,9 @@ class NotificacionOutputController extends Controller
                     'type' => MDBNotificacion::getType('general'),
                     'module' => $notification->codigo_mudulo,
                     'resource' => $resource,
+                    'codigo_usuario' => Auth::user()->codigo_usuario,
                     'codigo_notificacion' => $notification->codigo_notificacion,
-                    'nombre_institucion' => session('institution')->nombre_institucion,
+                    'logo_institucion' => session('institution')->logo_institucion,
                     'codigo_institucion' => session('institution')->codigo_institucion
                 ];
 

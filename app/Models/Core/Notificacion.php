@@ -284,7 +284,10 @@ class Notificacion extends Model
 					'module' => $data['module'],
 					'resource' => $data['resource'],
 					'receivedBy' => $users,
-					'isGlobal' => $is_global
+					'isGlobal' => $is_global,
+					'codigo_usuario' => $data['codigo_usuario'],
+					'logo_institucion' => $data['logo_institucion'],
+					'codigo_institucion' => $data['codigo_institucion'],
 				]));
 			}
 
