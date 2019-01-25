@@ -54,7 +54,7 @@ class MonitoreoController extends Controller
 				'attributes' => [
 					'user' => $user->nombre_usuario,
 					'user_id' => $user->codigo_usuario,
-					'report' => 'Reporte único'
+					'report' => 'único'
 				] 
 			])
 		->log('activitylog.reports');

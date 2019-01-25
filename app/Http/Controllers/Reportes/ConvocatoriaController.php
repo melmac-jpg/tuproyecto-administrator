@@ -37,7 +37,7 @@ class ConvocatoriaController extends Controller
             
             $user = Usuario::find(\Auth::user()->codigo_usuario);
             if(!$user instanceof Usuario) {
-                throw new \Exception("Error recuperando registros convocatoria ".\Auth::user()->codigo_usuario);
+                throw new \Exception("Error recuperando reporte registros convocatoria ".\Auth::user()->codigo_usuario);
             }
 
             activity()
@@ -46,7 +46,7 @@ class ConvocatoriaController extends Controller
                     'attributes' => [
                         'user' => $user->nombre_usuario,
                         'user_id' => $user->codigo_usuario,
-                        'report' => 'Reporte registro convocatoria'
+                        'report' => 'registro convocatoria'
                     ] 
                 ])
             ->log('activitylog.reports');

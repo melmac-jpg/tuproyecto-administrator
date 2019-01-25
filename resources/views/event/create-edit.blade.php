@@ -597,11 +597,7 @@
 					<div class="row">
 						<div class="col-md-4 col-sm-4 col-xs-12">
 							<label>Barrio</label>
-							<select type="text" name="codigo_barrio_localidad" id="codigo_barrio_localidad" class="form-control">
-								<option value="">Seleccione...</option>
-								@foreach ($zone as $value)
-									<option value="{{ $value->id }}">{{ $value->text }}</option>
-								@endforeach
+							<select name="codigo_barrio_localidad" id="codigo_barrio_localidad" class="form-control choice-select-autocomplete" data-ajax--url="{{ route('ciudades.localidades.barrios.index') }}" data-placeholder="Selecciona un barrio" placeholder="Selecciona un barrio" data-param="list" style="width: 100%">
 							</select>
 						</div>
 						<div class="col-md-4 col-sm-4 col-xs-12">
@@ -704,6 +700,7 @@
 							<div class="text-center">
 								<button type="button" class="btn btn-primary btn-search-user-invitation">Buscar</button>
 								<button type="button" class="btn btn-default btn-clear-user-invitation">Limpiar</button>
+								<button type="submit" class="btn btn-success btn-send-user-invitation-all" data-event="{{ $event->codigo_evento }}">Invitar</button>
 							</div>
 						</div>
 					</div>
@@ -719,7 +716,7 @@
 							<th>Correo electrónico</th>
 							<th>Número de documento</th>
 							<th>Número de celular</th>
-							<th>Invitar</th>
+							<th>Acción</th>
 						</tr>
 					</thead>
 					<tbody>
@@ -944,5 +941,33 @@
 	{{-- Template modal remove --}}
 	<script type="text/template" id="confirm-remove-assist-tpl">
 		<p>¿Estás seguro de quitar la asistencia al usuario <strong><%- nombre_usuario %></strong>?, ¡recuerda que al confirmar se eliminará los beneficios que tenga asignados!</p>
+	</script>
+
+	{{-- Template modal remove --}}
+	<script type="text/template" id="confirm-send-users-invitation-all-tpl">
+		<p>¿Estás seguro de enviar la invitación?</p>
+	</script>
+
+	{{-- buttons acction --}}
+	<script type="text/template" id="buttons-action-tpl">
+		<div class="btn-group tp_btn-group">
+			<button type="button" class="btn btn-default dropdown-toggle" title="Opciones" data-toggle="dropdown" aria-expanded="false">
+				<i class="fa fa-ellipsis-v"></i>
+			</button>
+			<ul class="dropdown-menu dropdown-menu-right" role="menu">
+				<%  if(full.assist_to_event) { %>
+					<li>
+						<a href="#" title="Desmarcar invitación" class="btn btn-default btn-xs invitation" data-turn="false" data-register="<%- full.codigo_usuario %>" data-name="<%- full.nombre_usuario %>" data-remove="<%- full.codigo_usuario_evento %>" data-action="quitar la invitación"> 
+							<i class="fa fa-close"></i> Desmarcar invitación
+						</a>
+					</li>
+				<% }else{ %>
+					<li>
+						<a> No hay acciones
+						</a>
+					</li>
+				<% } %>
+			</ul>
+		</div>
 	</script>
 @stop

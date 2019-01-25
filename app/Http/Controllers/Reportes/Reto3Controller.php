@@ -67,7 +67,7 @@ class Reto3Controller extends Controller
 				'attributes' => [
 					'user' => $user->nombre_usuario,
 					'user_id' => $user->codigo_usuario,
-					'report' => 'Reporte reto 3'
+					'report' => 'reto 3'
 				] 
 			])
 		->log('activitylog.reports');

@@ -45,11 +45,10 @@ class ControlAsistenciaController extends Controller
 			if(!$user instanceof Usuario){
 				abort(404);
 			}
-
-			$sessionAssits = new AsistenciaSesion;
-
+			
 			DB::beginTransaction();
 			try {
+				$sessionAssits = new AsistenciaSesion;
 				$sessionAssits->codigo_sesion_evento = $request->codigo_sesion_evento; 
 				$sessionAssits->codigo_usuario_evento = $userEvent->codigo_usuario_evento; 
 				$sessionAssits->codigo_estado = Estado::getState('active'); 
