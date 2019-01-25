@@ -1072,3 +1072,28 @@ Buscando no absolutos.
 Notificando: 3831 (-33.16 <= 55) ip3d
 Notificando: 3832 (-47.17 <= 55) globalpodcastg
 Rutina finalizada con exito! (2) Notificados.
+Buscando no absolutos.
+Notificando: 3840 (28.18 <= 55) bemom1
+Notificando: 3844 (-50.34 <= 55) corporacionjuve
+Notificando: 3846 (-98.17 <= 55) posco
+Notificando: 3852 (46.00 <= 55) willingtonjoyer1
+Notificando: 3853 (-68.00 <= 55) palzapato
+Rutina finalizada con exito! (5) Notificados.
+Buscando no absolutos.
+Notificando: 3854 (-45.84 <= 55) factorequisent
+Notificando: 3855 (29.84 <= 55) pressstartgame
+Notificando: 3856 (-61.00 <= 55) marcadigitalpe
+Notificando: 3861 (-57.67 <= 55) drogueriamegap
+Notificando: 3862 (-52.67 <= 55) smartrade
+Rutina finalizada con exito! (5) Notificados.
+Buscando no absolutos.
+Notificando: 3864 (-62.67 <= 55) tyronylapiedr
+Rutina finalizada con exito! (1) Notificados.
+Buscando no absolutos.
+Notificando: 3872 (-72.84 <= 55) mejoramientode5
+Notificando: 3873 (-22.49 <= 55) deepsharks
+Notificando: 3874 (28.18 <= 55) royaltravelcom
+Notificando: 3875 (-50.33 <= 55) qwiizips
+Notificando: 3877 (-72.67 <= 55) parce
+Notificando: 3879 (-81.67 <= 55) rapidosysabros
+Rutina finalizada con exito! (6) Notificados.

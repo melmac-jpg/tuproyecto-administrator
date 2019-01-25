@@ -66,7 +66,7 @@
 													<option value="{{ $value->codigo_cat_proceso_insti }}" {{ isset($program) ? $value->codigo_cat_proceso_insti == $program->codigo_cat_proceso_insti ? 'selected' : ''
 														: '' }} >{{ $value->nombre_categoria_proceso }}</option>
 												@endforeach
-												</select>
+											</select>
 										</div>
 									</div>
 									<div class="row">

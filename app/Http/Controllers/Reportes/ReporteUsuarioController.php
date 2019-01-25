@@ -45,7 +45,7 @@ class ReporteUsuarioController extends Controller
 				'attributes' => [
 					'user' => $user->nombre_usuario,
 					'user_id' => $user->codigo_usuario,
-					'report' => 'Reporte usuarios'
+					'report' => 'usuarios'
 				] 
 			])
 		->log('activitylog.reports');

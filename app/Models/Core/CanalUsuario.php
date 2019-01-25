@@ -78,12 +78,12 @@ class CanalUsuario extends Model
 
 		$query->join('core.usuario_institucion', function($join) use($filters) {
 			$join->on('canal_usuario.codigo_usuario_institucion', '=', 'canal_usuario.codigo_usuario_institucion')
-				->whereIn('canal_usuario.codigo_canal', $filters['channels']);
+				->whereIn('canal_usuario.codigo_canal', is_array($filters['channels']) ? $filters['channels']: [$filters['channels']]);
 		});
 
-		$query->join('seguridad.usuario', function($join) {
+		$query->join('seguridad.usuario', function($join) use($filters){
 			$join->on('usuario_institucion.codigo_usuario', '=', 'usuario.codigo_usuario')
-				->where('usuario_institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
+				->where('usuario_institucion.codigo_institucion', '=', $filters['codigo_institucion']);
 		});
 
 		if(isset($filters['users']) && !empty($filters['users'])){

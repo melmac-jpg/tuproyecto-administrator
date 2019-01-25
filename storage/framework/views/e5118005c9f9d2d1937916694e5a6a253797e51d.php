@@ -26,9 +26,22 @@
 						</div>
 						<div class="row">
 							<div class="col-lg-6 col-lg-offset-3 col-md-6 col-md-offset-3 col-sm-6 col-sm-offset-3 col-xs-12">
-								
+								<label>Método de notificación <span class="required">*</span></label>
+								<p>
+									<div class="checkbox-inline">
+										<label class="checkbox-inline">
+											<input type="checkbox" name="envio_email" class="flat" checked> <strong>Correo electrónico</strong>
+										</label>
+									</div>
+									<div class="checkbox-inline">
+										<label class="checkbox-inline">
+											<input type="checkbox" name="envio_plataforma" class="flat"> <strong>Plataforma</strong>
+										</label>
+									</div>
+								</p>	
 							</div>
 						</div>
+						<br>
 						<div class="row">						
 							<div class="col-lg-6 col-lg-offset-3 col-md-6 col-md-offset-3 col-sm-6 col-sm-offset-3 col-xs-12">
 								<div id="type-notification">
@@ -343,7 +356,7 @@
 	</script>
 
 	<script type="text/template" id="multiselect-channel-notification-tpl">
-		<select multiple="multiple" class="defaultMulti my-select" id="channels" name="channels[]">
+		<select multiple="multiple" class="defaultMulti my-select" id="channels" name="channels">
 			<% _.each(channels, function (option) { %>
 				<option value="<%- option.codigo_canal %>" ><%- option.nombre_canal %></option>
 			<% }); %>
@@ -352,6 +365,157 @@
 
 	<script type="text/template" id="confirm-notification-tpl">
 		<p>¿Estás seguro de enviar esta notificación?</p>
+	</script>
+
+	
+	<script type="text/template" id="filters-addressee-tpl">
+		<div class="well">
+			<div class="row">
+				<div class="col-md-4 col-sm-4 col-xs-12">
+					<label>Programas</label>
+					<select name="codigo_convocatoria" id="codigo_convocatoria" class="form-control choice-select-autocomplete" data-ajax--url="<?php echo e(route('convocatoria.index')); ?>" data-placeholder="Selecciona un programa" placeholder="Selecciona un programa" data-param="list" style="width: 100%">
+					</select>
+				</div>
+				<div class="col-md-4 col-sm-4 col-xs-12">
+					<label>Fecha de nacimiento</label>
+					<input type="text" name="fecha_nacimiento_usuario" id="fecha_nacimiento_usuario" class="form-control dateDefault"  data-inputmask="'mask':'9999-99-99'">
+				</div>
+				<div class="col-md-4 col-sm-4 col-xs-12">
+					<label>Nivel de educación</label>
+					<select type="text" name="codigo_nivel_educacion" id="codigo_nivel_educacion" class="form-control">
+						<option value="">Seleccione...</option>
+						<?php $__currentLoopData = $levels; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $level): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+							<option value="<?php echo e($level->codigo_nivel_educacion); ?>" ><?php echo e($level->nombre_nivel_educacion); ?></option>
+						<?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+					</select>
+				</div>
+			</div>
+			<div class="row">
+				<div class="col-md-4 col-sm-4 col-xs-12">
+					<label>Ocupación actual</label>
+					<select type="text" name="codigo_lista_ocupacion" id="codigo_lista_ocupacion" class="form-control">
+						<option value="">Seleccione...</option>
+						<?php $__currentLoopData = $employment; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $value): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+							<option value="<?php echo e($value->codigo_lista_ocupacion); ?>"><?php echo e($value->nombre_lista_ocupacion); ?></option>
+						<?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+					</select>
+				</div>
+				<div class="col-md-4 col-sm-4 col-xs-12">
+					<label>Ciudad</label>
+					<select name="codigo_ciudad_usuario" id="codigo_ciudad_usuario" class="form-control choice-select-autocomplete" data-ajax--url="<?php echo e(route('ciudades.index')); ?>" data-placeholder="Seleccione..."  placeholder="Seleccione..." style="width: 100%">
+					</select>
+				</div>
+				<div class="col-md-4 col-sm-4 col-xs-12">
+					<label>Comuna/Corregimiento</label>
+					<select type="text" name="codigo_localidad_ciudad" id="codigo_localidad_ciudad" class="form-control">
+						<option value="">Seleccione...</option>
+						<?php $__currentLoopData = $locations; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $location): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+							<option value="<?php echo e($location->id); ?>"><?php echo e($location->text); ?></option>
+						<?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+					</select>
+				</div>
+			</div>
+			<div class="row">
+				<div class="col-md-4 col-sm-4 col-xs-12">
+					<label>Barrio</label>
+					<select name="codigo_barrio_localidad" id="codigo_barrio_localidad" class="form-control choice-select-autocomplete" data-ajax--url="<?php echo e(route('ciudades.localidades.barrios.index')); ?>" data-placeholder="Selecciona un barrio" placeholder="Selecciona un barrio" data-param="list" style="width: 100%">
+					</select>
+				</div>
+				<div class="col-md-4 col-sm-4 col-xs-12">
+					<label>Estrato</label>
+					<select type="text" name="codigo_estrato" id="codigo_estrato" class="form-control">
+						<option value="">Seleccione...</option>
+						<?php $__currentLoopData = $stratum; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $value): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+							<option value="<?php echo e($value->codigo_estrato); ?>"><?php echo e($value->nombre_estrato); ?></option>
+						<?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+					</select>
+				</div>
+				<div class="col-md-4 col-sm-4 col-xs-12">
+					<label>Tipo de vivienda</label>
+					<select type="text" name="codigo_tipo_vivienda" id="codigo_tipo_vivienda" class="form-control">
+						<option value="">Seleccione...</option>
+						<?php $__currentLoopData = $housingType; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $value): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+							<option value="<?php echo e($value->codigo_tipo_vivienda); ?>"><?php echo e($value->nombre_tipo_vivienda); ?></option>
+						<?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+					</select>
+				</div>
+			</div>
+			<div class="row">
+				<div class="col-md-4 col-sm-4 col-xs-12">
+					<label>Cabeza de familia</label>
+					<select type="text" name="jefe_hogar" id="jefe_hogar" class="form-control">
+						<option value="">Seleccione...</option>
+						<option value="true">Sí</option>
+						<option value="false">No</option>
+					</select>
+				</div>
+				<div class="col-md-4 col-sm-4 col-xs-12">
+					<label>Sector donde trabaja</label>
+					<select type="text" name="codigo_sector_trabajo" id="codigo_sector_trabajo" class="form-control">
+						<option value="">Seleccione...</option>
+						<?php $__currentLoopData = $workSector; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $value): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+							<option value="<?php echo e($value->codigo_sector_trabajo); ?>"><?php echo e($value->nombre_sector_trabajo); ?></option>
+						<?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+					</select>
+				</div>
+				<div class="col-md-4 col-sm-4 col-xs-12">
+					<label>Tiene empresa o unidad productiva</label>
+					<select type="text" name="enterprise" id="enterprise" class="form-control">
+						<option value="">Seleccione...</option>
+						<option value="true">Sí</option>
+						<option value="false">No</option>
+					</select>
+				</div>
+			</div>
+			<div class="row">
+				<div class="col-md-4 col-sm-4 col-xs-12">
+					<label>Autodenominación</label>
+					<select type="text" name="codigo_autodenominacion" id="codigo_autodenominacion" class="form-control">
+						<option value="">Seleccione...</option>
+						<?php $__currentLoopData = $selfDomination; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $value): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+							<option value="<?php echo e($value->codigo_autodenominacion); ?>"><?php echo e($value->nombre_autodenominacion); ?></option>
+						<?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+					</select>
+				</div>
+				<div class="col-md-4 col-sm-4 col-xs-12">
+					<label>Grupo poblacional</label>
+					<select type="text" name="codigo_grupo_poblacional" id="codigo_grupo_poblacional" class="form-control">
+						<option value="">Seleccione...</option>
+						<?php $__currentLoopData = $populationGroup; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $value): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+							<option value="<?php echo e($value->codigo_grupo_poblacional); ?>"><?php echo e($value->nombre_grupo_poblacional); ?></option>
+						<?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+					</select>
+				</div>
+				<div class="col-md-4 col-sm-4 col-xs-12">
+					<label>Grupo comunitario</label>
+					<select type="text" name="codigo_grupo_comunitario" id="codigo_grupo_comunitario" class="form-control">
+						<option value="">Seleccione...</option>
+						<?php $__currentLoopData = $communityGroup; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $value): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+							<option value="<?php echo e($value->codigo_grupo_comunitario); ?>"><?php echo e($value->nombre_grupo_comunitario); ?></option>
+						<?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+					</select>
+				</div>
+			</div>
+			<div class="row">
+				<div class="col-md-4 col-sm-4 col-xs-12">
+					<label>Grupo social</label>
+					<select type="text" name="codigo_grupo_social" id="codigo_grupo_social" class="form-control">
+						<option value="">Seleccione...</option>
+						<?php $__currentLoopData = $socialGroup; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $value): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+							<option value="<?php echo e($value->codigo_grupo_social); ?>"><?php echo e($value->nombre_grupo_social); ?></option>
+						<?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+					</select>
+				</div>
+				<div class="col-md-4 col-sm-4 col-xs-12">
+					<label>Discapacidad</label>
+					<select type="text" name="disability" id="disability" class="form-control">
+						<option value="">Seleccione...</option>
+						<option value="true">Sí</option>
+						<option value="false">No</option>
+					</select>
+				</div>
+			</div>
+		</div>
 	</script>
 <?php $__env->stopSection(); ?>
 
