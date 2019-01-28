@@ -1,4 +1,4 @@
 {
-	"port": 3001,
+	"port": 8443,
 	"host": "http://localhost"
 }
