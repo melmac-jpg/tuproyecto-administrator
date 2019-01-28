@@ -54,7 +54,7 @@
 		<script src="{{ elixir('js/app.js') }}"></script>
 		{{-- Realtime --}}
 		 @if (Auth::check() && $app->environment('production')) 
-			 <script src="{{ elixir('js/realtime.js') }}"></script> 
+			 {{-- <script src="{{ elixir('js/realtime.js') }}"></script>  --}}
 		@endif 
 	</body>
 </html>
