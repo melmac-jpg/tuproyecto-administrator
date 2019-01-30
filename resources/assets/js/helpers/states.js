@@ -226,7 +226,8 @@
 		    },
 
 		    getProgram: {
-		        'invitation_entrepreneurs': 113,
+				'invitation_entrepreneurs': 113,
+				'empodera': 198,
 		        'club_best': 115,
 		        'award_innova': 121,
 				'participants_only': 122,
