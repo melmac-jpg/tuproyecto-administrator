@@ -216,7 +216,7 @@ class UsuarioController extends Controller
                 return response()->json(['success' => false, 'errors' => 'email no válido']);
             }catch(\Exception $e){
                 Log::error($e->getMessage());
-                return response()->json(['success' => false, 'errors' => 'Ocurrio un error ']);
+                return response()->json(['success' => false, 'errors' => 'Ocurrió un error']);
             }
         }
         abort(404);
@@ -235,6 +235,22 @@ class UsuarioController extends Controller
             'institution' => session('institution')->codigo_institucion,
             'filters' => $request->all()
         ]);
+
+        $user = Usuario::find(\Auth::user()->codigo_usuario);
+		if(!$user instanceof Usuario) {
+			throw new \Exception("Error recuperando reporte módulo usuarios ".\Auth::user()->codigo_usuario);
+		}
+
+		activity()
+			->performedOn($user)
+			->withProperties([
+				'attributes' => [
+					'user' => $user->nombre_usuario,
+					'user_id' => $user->codigo_usuario,
+					'report' => 'módulo usuarios'
+				] 
+			])
+		->log('activitylog.reports');
 
         return redirect()->route('usuario.index')->with('message', trans('app.reports.success', ['email' => \Auth::user()->correo_electronico]));
 	}

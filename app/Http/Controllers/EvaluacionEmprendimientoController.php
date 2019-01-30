@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 use App\Http\Requests;
 use App\Http\Controllers\Controller;
 
-use DB, Lang, App, Log, Excel;
+use DB, Lang, App, Log, Excel, Auth;
 
 use App\Models\Core\Estado, App\Models\Core\EvaluacionEmprendimiento, App\Models\Core\AsignacionJurado, App\Models\Seguridad\Usuario;
 
@@ -136,6 +136,11 @@ class EvaluacionEmprendimientoController extends Controller
 	{
 		if($request->has('evaluation') && !empty($request->evaluation))
 		{
+			$user = Usuario::find(Auth::user()->codigo_usuario);
+			if(!$user instanceof Usuario) {
+				throw new \Exception("Error recuperando usuario en sesión.");
+			}
+
 			$query = AsignacionJurado::query();
 			$query->select('asignacion_jurado.codigo_asignacion_jurado','asignacion_jurado.codigo_usuario as owner', 'fecha_asignacion_jurado', 'registro_fase_usuario.codigo_fase','fase.codigo_evaluacion_emprendimiento', 'asignacion_jurado.codigo_registro_fase_usuario', 'fase.url_fase', 'fase.nombre_fase', DB::raw("(CASE person.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN person.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '') ELSE person.nombre_usuario END) as nombre_usuario"), 'numero_registro_convocatoria',
 				// Project data
@@ -226,7 +231,20 @@ class EvaluacionEmprendimientoController extends Controller
 				$item++;
 			}
 
-			Excel::create("Asignaciones", function($excel) use($header, $data)
+			$filename = "Asignaciones";
+
+			activity()
+				->performedOn($user)
+				->withProperties([
+					'attributes' => [
+						'user' => $user->nombre_usuario,
+						'user_id' => $user->codigo_usuario,
+						'report' => $filename
+					] 
+				])
+			->log('activitylog.reports');
+
+			Excel::create($filename, function($excel) use($header, $data)
 			{
 				$excel->sheet('Asignaciones', function($sheet) use($header, $data)
 				{
@@ -235,7 +253,7 @@ class EvaluacionEmprendimientoController extends Controller
 					// Data
 					$sheet->rows($data);
 				});
-			})->export('xlsx');
+			})->export('xlsx');			
 		}
 		abort(500);
 	}

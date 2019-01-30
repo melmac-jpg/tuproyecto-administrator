@@ -7,11 +7,9 @@ use Illuminate\Http\Request;
 use App\Http\Requests;
 use App\Http\Controllers\Controller;
 
-use DB, Log, Auth, Datatables;
+use DB, Log, Auth, Queue, Datatables;
 
-use App\Models\Seguridad\Modulo, App\Models\Core\Muro, App\Models\Core\MuroInstitucion, App\Models\Core\Estado, App\Models\Aprende\Curso, App\Models\Aprende\TipoCurso, App\Models\Aprende\OrientacionCurso, App\Models\Core\Contenido, App\Models\Core\Convocatoria, App\Models\Core\Evento, App\Models\Core\TipoContenido, App\Models\Core\Notificacion, App\Models\Core\DetalleNotificacionUsuario, App\Models\Core\DetalleNotificacionCanal, App\Models\Core\CanalUsuario;
-
-use App\Events\Notification;
+use App\Models\Seguridad\Modulo, App\Models\Core\Muro, App\Models\Core\MuroInstitucion, App\Models\Core\Estado, App\Models\Aprende\Curso, App\Models\Aprende\TipoCurso, App\Models\Aprende\OrientacionCurso, App\Models\Core\Contenido, App\Models\Core\Convocatoria, App\Models\Core\Evento, App\Models\Core\TipoContenido, App\Models\Core\Notificacion, App\Models\Core\NivelEducacion, App\Models\Core\ListaOcupacion, App\Models\Core\LocalidadCiudad, App\Models\Core\BarrioLocalidad, App\Models\Core\Estrato, App\Models\Core\TipoVivienda, App\Models\Core\SectorTrabajo, App\Models\Core\Autodenominacion, App\Models\Core\GrupoPoblacional, App\Models\Core\GrupoComunitario, App\Models\Core\GrupoSocial, App\Models\Seguridad\Usuario;
 
 use App\Models\Mongodb\Notificacion as MDBNotificacion;
 
@@ -49,9 +47,20 @@ class NotificacionOutputController extends Controller
     public function create()
     {
         $types = Notificacion::$type;
-        $addressees = Notificacion::$addressee;
+        $stratum = Estrato::stratum([]);
+        $addressees = Notificacion::addressee();
+		$workSector = SectorTrabajo::workSector();
+		$socialGroup = GrupoSocial::socialGroup();
+		$housingType = TipoVivienda::housingType();
+		$locations = LocalidadCiudad::locations([]);
+		$levels = NivelEducacion::levelsEducation();
+		$employment = ListaOcupacion::employmentList();
+		$communityGroup = GrupoComunitario::communityGroup();
+		$selfDomination = Autodenominacion::selfDomination();
+		$populationGroup = GrupoPoblacional::populationGroup();
+
         $modules = Modulo::getModules([], [Modulo::getModule('calendar'), Modulo::getModule('blog'), Modulo::getModule('learn'), Modulo::getModule('program')], $filter = null);
-        return view('notification.output.create-edit', compact('modules', 'types', 'addressees'));
+        return view('notification.output.create-edit', compact('modules', 'types', 'addressees',  'levels', 'employment', 'stratum', 'locations', 'housingType', 'workSector', 'selfDomination', 'populationGroup', 'communityGroup', 'socialGroup'));
     }
 
     /**
@@ -63,10 +72,13 @@ class NotificacionOutputController extends Controller
     public function store(Request $request)
     {
         if($request->ajax()){
+            if(!isset($request->envio_plataforma) && !isset($request->envio_email)){
+                return response()->json(['success' => false, 'errors' => 'Debe seleccionar almenos un método de notificación, verifique.']);
+            }
+            
             $data = $request->all();
             $module = '';
             $resource = '';
-            $is_global = false;
             $title_resource = $request->titulo_notificacion;
             $url_resource = $request->has('url_notificacion') ? $request->url_notificacion : '';
 
@@ -135,56 +147,27 @@ class NotificacionOutputController extends Controller
                     $notification->fecha_notificacion = date('Y-m-d H:i:s');
                     $notification->url_notificacion = $url_resource;
                     $notification->titulo_notificacion = $title_resource;
+                    $notification->envio_plataforma = $request->envio_plataforma ? TRUE : FALSE; 
+                    $notification->envio_email = $request->envio_email ? TRUE : FALSE;
                     $notification->save();
 
-                    $users = [];
-                    if($request->destinatarios_notificacion == Notificacion::getAddresseeNotification('addressee_to')){
-                        if($request->has('channels[]')) {                            
-                            $data['channels'] = $request->get('channels[]');
-                            if(!empty($request->users)){
-                                $data['users'] = $request->users;
-                            }
-
-                            foreach($request->get('channels[]') as $channel){
-                                $notificationChannel = new DetalleNotificacionCanal;
-                                $notificationChannel->codigo_canal = $channel;
-                                $notificationChannel->codigo_estado = Estado::getState('active');
-                                $notificationChannel->codigo_notificacion = $notification->codigo_notificacion;
-                                $notificationChannel->save();
-                            }
-
-                            $users = CanalUsuario::usersChannelNotification( $data );
-                        }
-                        
-                        if(!empty($request->users)){
-                            foreach($request->users as $user){
-                                $notificationDetail = new DetalleNotificacionUsuario;
-                                $notificationDetail->codigo_usuario = $user;
-                                $notificationDetail->codigo_estado = Estado::getState('active');
-                                $notificationDetail->codigo_notificacion = $notification->codigo_notificacion;
-                                $notificationDetail->save();
-                            }
-                        }
-
-                        $users = collect([$users, $request->users])->collapse();
-                    }
-
-                    if($request->destinatarios_notificacion == Notificacion::getAddresseeNotification('global')){
-                        $is_global = true;
-                    }
-
-                    // Broadcasting event
-                    event(new Notification([
+                    $dataNotification = [
                         'title' => $title_resource,
                         'content' => $request->texto_notificacion,
                         'url' => $url_resource,
                         'type' => MDBNotificacion::getType('general'),
-                        'module' => $module,
+                        'module' => $notification->codigo_modulo,
                         'resource' => $resource,
-                        'receivedBy' => $users,
-                        'isGlobal' => $is_global
-                    ]));
+                        'codigo_usuario' => Auth::user()->codigo_usuario,
+                        'codigo_notificacion' => $notification->codigo_notificacion,
+                        'logo_institucion' => session('institution')->logo_institucion,
+                        'nombre_institucion' => session('institution')->nombre_institucion,
+                        'codigo_institucion' => session('institution')->codigo_institucion
+                    ];
 
+                    // Mail notification
+                    Queue::push('App\Models\Core\Notificacion@notifyUsers', array_merge($dataNotification, $data));
+            
                     // Commit Transaction
                     DB::commit();
                     return response()->json(['success' => true, 'message' => 'Se ha notificado correctamente.']);
@@ -239,7 +222,6 @@ class NotificacionOutputController extends Controller
 
             $module = '';
             $resource = '';
-            $is_global = false;
             $title_resource = $notificationOld->titulo_notificacion;
             $url_resource = $notificationOld->url_notificacion;
             
@@ -307,58 +289,42 @@ class NotificacionOutputController extends Controller
                 $notification->fecha_notificacion = date('Y-m-d H:i:s');
                 $notification->url_notificacion = $url_resource;
                 $notification->titulo_notificacion = $title_resource;
+                $notification->envio_plataforma = $notificationOld->envio_plataforma; 
+                $notification->envio_email = $notificationOld->envio_email;
                 $notification->save();
 
-                $users = [];
-                if($notificationOld->destinatarios_notificacion == Notificacion::getAddresseeNotification('addressee_to')){
+                $data['destinatarios_notificacion'] = $notificationOld->destinatarios_notificacion;
+
+                if( ($notificationOld->destinatarios_notificacion == Notificacion::getAddresseeNotification('addressee_to')) || ($notificationOld->destinatarios_notificacion == Notificacion::getAddresseeNotification('filters')) ){
                     $usersNoti = $notificationOld->usersNotification()->pluck('codigo_usuario')->toArray();
                     $channelsNoti = $notificationOld->channelsNotification()->pluck('codigo_canal')->toArray();
 
-                    if(!empty($channels)){
-                        $data['channels'] = $channels;
-                        if(!empty($usersNoti)){
-                            $data['users'] = $usersNoti;
-                        }
-
-                        foreach($channels as $channel){
-                            $notificationChannel = new DetalleNotificacionCanal;
-                            $notificationChannel->codigo_canal = $channel;
-                            $notificationChannel->codigo_estado = Estado::getState('active');
-                            $notificationChannel->codigo_notificacion = $notification->codigo_notificacion;
-                            $notificationChannel->save();
-                        }
-
-                        $users = CanalUsuario::usersChannelNotification( $data );
+                    if(!empty($channelsNoti)){
+                        $data['channels'] = $channelsNoti;
                     }
 
                     if(!empty($usersNoti)){
-                        foreach($usersNoti as $user){
-                            $notificationDetail = new DetalleNotificacionUsuario;
-                            $notificationDetail->codigo_notificacion = $notification->codigo_notificacion;
-                            $notificationDetail->codigo_usuario = $user;
-                            $notificationDetail->codigo_estado = Estado::getState('active');
-                            $notificationDetail->save();
-                        }
+                        $data['users'] = $usersNoti;
                     }
-
-                    $users = collect([$users, $usersNoti])->collapse();
                 }
 
-                if($notificationOld->destinatarios_notificacion == Notificacion::getAddresseeNotification('global')){
-                    $is_global = true;
-                }
-
-                // Broadcasting event
-                event(new Notification([
+                $dataNotification = [
+                    'update' => true,
                     'title' => $title_resource,
                     'content' => $notificationOld->texto_notificacion,
                     'url' => $url_resource,
                     'type' => MDBNotificacion::getType('general'),
-                    'module' => $module,
+                    'module' => $notification->codigo_mudulo,
                     'resource' => $resource,
-                    'receivedBy' => $users,
-                    'isGlobal' => $is_global
-                ]));
+                    'codigo_usuario' => Auth::user()->codigo_usuario,
+                    'codigo_notificacion' => $notification->codigo_notificacion,
+                    'logo_institucion' => session('institution')->logo_institucion,
+                    'nombre_institucion' => session('institution')->nombre_institucion,
+                    'codigo_institucion' => session('institution')->codigo_institucion
+                ];
+
+                // Mail notification
+                Queue::push('App\Models\Core\Notificacion@notifyUsers', array_merge($dataNotification, $data));
 
                 // Commit Transaction
                 DB::commit();

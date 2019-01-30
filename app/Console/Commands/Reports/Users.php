@@ -22,7 +22,7 @@ class Users extends Command
      *
      * @var string
      */
-    protected $description = 'Reporte usuarios inscritos a la institución en xls';
+    protected $description = 'Reporte usuarios inscritos a la institución en xlsx';
 
     /**
      * Create a new command instance.
@@ -160,7 +160,7 @@ class Users extends Command
 
             // File valid
             if(!Storage::has($filepath)) {
-                throw new \Exception("Error recuperando xls reporte usuarios File($filepath).");
+                throw new \Exception("Error recuperando xlsx reporte usuarios File($filepath).");
             }
 
             // Get url

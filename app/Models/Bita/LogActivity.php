@@ -55,9 +55,9 @@ class LogActivity extends Activity
 					}
 				}
 			}
-
+			
 			$activity = sprintf('%s %s', ( (isset($filters['type']) && $filters['type'] == 'full') || count($old) <= 0) ? trans($item->description, $attributes) : '', implode(',', $fields));
-
+			
 			$item->description = trim($activity);
 		}
 

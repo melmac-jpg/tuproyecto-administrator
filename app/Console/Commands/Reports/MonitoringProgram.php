@@ -198,7 +198,7 @@ class MonitoringProgram extends Command
 
             // File valid
             if(!Storage::has($filepath)) {
-                throw new \Exception("Error recuperando xls reporte seguimiento convocatoria File($filepath).");
+                throw new \Exception("Error recuperando xlsx reporte seguimiento convocatoria File($filepath).");
             }
 
             // Get url

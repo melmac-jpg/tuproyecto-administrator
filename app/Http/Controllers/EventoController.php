@@ -194,7 +194,7 @@ class EventoController extends Controller
 			}
 
 			if($request->fecha_fin_evento < $request->fecha_evento){
-				return response()->json(['success' => false, 'errors' => 'La fecha fin no puede ser menor a la fecha de inicio, verifique']);
+				return response()->json(['success' => false, 'errors' => 'La fecha fin no puede ser menor a la fecha de inicio, verifique.']);
 			}
 
 			DB::beginTransaction();
@@ -269,7 +269,7 @@ class EventoController extends Controller
 
 				// Commit Transaction
 				DB::commit();
-				return response()->json(['success' => true, 'message' => 'El evento ha sido editado correctamente!!', 'codigo_evento' => $event->codigo_evento, 'codigo_estado' => $codigo_estado]);
+				return response()->json(['success' => true, 'message' => 'El evento ha sido editado correctamente.', 'codigo_evento' => $event->codigo_evento, 'codigo_estado' => $codigo_estado]);
 
 			}catch(\Exception $e){
 				DB::rollback();

@@ -235,9 +235,13 @@ Route::group(['middleware' => 'auth'], function()
    		Route::resource('reto3', 'Reportes\Reto3Controller', ['only' => ['index', 'store']]);
    		Route::resource('monitoreo', 'Reportes\MonitoreoController', ['only' => ['index', 'store']]);
    		Route::resource('seguimiento', 'Reportes\SeguimientoConvocatoriaController', ['only' => ['index', 'store']]);
-   		Route::resource('votos', 'Reportes\VotoController', ['only' => ['index', 'store']]);
+		Route::resource('votos', 'Reportes\VotoController', ['only' => ['index', 'store']]);
 		Route::resource('usuarios', 'Reportes\ReporteUsuarioController', ['only' => ['index', 'store']]);
 		Route::resource('gestion', 'Reportes\GestionController', ['only' => ['index', 'destroy']]);
+		Route::group(['prefix' => 'dinamiza', 'as' => 'dinamiza.'], function()
+		{
+			Route::resource('usuarios', 'Reportes\Dinamiza\ReporteUsuarioController', ['only' => ['index', 'store']]);
+		});
    	});
 
 	/*
@@ -299,7 +303,7 @@ Route::group(['middleware' => 'auth'], function()
 	Route::group(['prefix' => 'evento', 'as' => 'evento.'], function(){
 		Route::get('search', ['as' => 'search', 'uses' => 'EventoController@search']);
 		Route::resource('organizador', 'OrganizadorEventoController', ['only' => ['index', 'store', 'destroy']]);
-		Route::resource('participante', 'UsuarioEventoController', ['only' => ['index', 'store']]);
+		Route::resource('participante', 'UsuarioEventoController', ['only' => ['index', 'store', 'destroy']]);
 		Route::resource('asistencia', 'ControlAsistenciaController', ['only' => ['index', 'store', 'destroy']]);
 		Route::resource('beneficio', 'ListaBeneficioEventoController', ['only' => ['index', 'store', 'destroy']]);
 

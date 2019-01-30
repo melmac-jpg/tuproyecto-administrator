@@ -72,6 +72,10 @@ class AsignacionController extends Controller
                 return response()->json(['success' => false, 'errors' => 'No existe evaluador asociado a esta dirección de correo electrónico.']);
             }
 
+            if(!$user->hasRole(['jurado'])) {
+                return response()->json(['success' => false, 'errors' => 'El usuario no tiene asignado el rol de evaluador.']);
+            }
+
             // Decrypt src-params
             list($codigo_registro_fase_usuario) = TuProyecto::decryptSrcParams($request->codigo_registro_fase_usuario);
             if(!$codigo_registro_fase_usuario || !is_numeric($codigo_registro_fase_usuario)) {

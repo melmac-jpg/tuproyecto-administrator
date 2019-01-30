@@ -13,15 +13,17 @@ app || (app = {});
         el: '#events-content',
         templateGuest: _.template( ($('#guest-event-grid-tpl').html() || '') ),
         template: _.template( ($('#participants-event-grid-tpl').html() || '') ),
+        templateButtonsAction: _.template( ($('#buttons-action-tpl').html() || '') ),
         templateConfirm: _.template( ($('#confirm-remove-assist-tpl').html() || '') ),
         templateCreateBenefit: _.template( ($('#create-benefit-event-tpl').html() || '') ),
         templateAssistControl: _.template( ($('#assist-control-event-grid-tpl').html() || '') ),
         templateConfirmInvitation: _.template( ($('#confirm-invitation-event-tpl').html() || '') ),
+        templateConfirmSendUsersInvitationAll: _.template( ($('#confirm-send-users-invitation-all-tpl').html() || '') ),
         events: {
             'click .btn-clear': 'clear',
             'click .btn-search': 'search',
             'submit #form-event': 'addEvent',
-            'click .invitation': 'onInvitation',
+            'click .invitation': 'onInvitationRemove',
             'click .round-button': 'onAddOrganizer',
             'click .confirm-turn': 'onConfirmAssist',
             'change #numero_sesion': 'searchAssistControl',
@@ -32,6 +34,7 @@ app || (app = {});
             'click .btn-clear-assist-control': 'clearAssistControl',
             'click .btn-clear-user-invitation': 'clearUserInvitation',
             'click .btn-search-user-invitation': 'searchUserInvitation',
+            'submit #form-guest-event': 'sendUserInvitationAll',
         },
         parameters: {
             //
@@ -211,6 +214,7 @@ app || (app = {});
                 this.$searchSocialGroup = this.$('#codigo_grupo_social');
                 this.$searchDisability = this.$('#disability');
                 this.$gridSearchTableGuest = this.$('#guest-event-search-table');
+                // this.$formGuestEvent = this.$('#form-guest-event');
                 this.renderGuests();
             }
         },
@@ -677,12 +681,7 @@ app || (app = {});
                         orderable: false,
                         className: 'text-center',
                         render: function ( data, type, full, row ) {
-
-                            if( full.assist_to_event ) {
-                                return '<a href="#" title="Desmarcar invitación" class="btn btn-default btn-xs invitation" data-turn="false" data-register="'+full.codigo_usuario+'" data-name="'+full.nombre_usuario+'" data-action="quitar la invitación"> <i class="fa fa-toggle-on"></i></a>';
-                            }else {
-                                return '<a href="#" title="Marcar invitación" class="btn btn-default btn-xs invitation" data-turn="true" data-register="'+full.codigo_usuario+'" data-name="'+full.nombre_usuario+'" data-action="invitar"> <i class="fa fa-toggle-off"></i></a>';
-                            }
+                            return _this.templateButtonsAction( {full: full} );
                         }
                     }
                 ]
@@ -795,9 +794,9 @@ app || (app = {});
         },
 
         /**
-        * confirm invitation
+        * confirm invitation remove
         */
-        onInvitation: function (e) {
+        onInvitationRemove: function (e) {
             e.preventDefault();
             
             this.eventParticipantModel = new app.EventParticipantModel();
@@ -810,63 +809,67 @@ app || (app = {});
                     user_name: $(e.currentTarget).attr('data-name'),
                     codigo_usuario: $(e.currentTarget).attr('data-register')
                 };
-            
-            
-            if( this.acceptConfirmInvitation instanceof Backbone.View ) {
-                this.acceptConfirmInvitation.stopListening();
-                this.acceptConfirmInvitation.undelegateEvents();
-            }
 
-            this.acceptConfirmInvitation = new app.ConfirmWindow({
-                model: this.eventParticipantModel,
-                parameters: {
-                    template: this.templateConfirmInvitation( data ),
-                    titleConfirm: "Confirmación",
-                    onConfirm: function () {
-                        _this.eventParticipantModel.save(data, {
-                            success: function (model, resp) {
+            if(data.turn == 'false'){
+                data.codigo_usuario_evento = $(e.currentTarget).attr('data-remove');
 
-                                // response success or error
-                                var type = resp.success ? 'success' : 'alert',
-                                    text = resp.success ?
-                                        (resp.message !== undefined ? resp.message : '...')
-                                        : resp.errors;
+                if( this.removeConfirmInvitation instanceof Backbone.View ) {
+                    this.removeConfirmInvitation.stopListening();
+                    this.removeConfirmInvitation.undelegateEvents();
+                }
 
-                                if( _.isObject( resp.errors ) ){
+                this.removeConfirmInvitation = new app.ConfirmWindow({
+                    model: _this.eventParticipantModel.set( data ),
+                    parameters: {
+                        template: this.templateConfirmInvitation( data ),
+                        titleConfirm: "Confirmación",
+                        onConfirm: function () {
+                
+                            _this.eventParticipantModel.destroy({
+                                success: function (model, resp) {
 
-                                    var listError = '<ul>';
+                                    // response success or error
+                                    var type = resp.success ? 'success' : 'alert',
+                                        text = resp.success ?
+                                            (resp.message !== undefined ? resp.message : '...')
+                                            : resp.errors;
 
-                                    $.each(resp.errors, function(field, item) {
-                                            listError += '<li>'+ item[0] +'</li>';
-                                    });
-                                    listError += '</ul>';
+                                    if( _.isObject( resp.errors ) ){
 
-                                    text = listError;
-                                }
+                                        var listError = '<ul>';
 
-                                //complete proccess
-                                if( resp.success !== undefined ){
-                                    if( resp.success ){
-                                        _this.gridSearchTableGuest.ajax.reload();
-                                        window.Misc.showAlertBox({
-                                            text: resp.message,
-                                            type: 'success',
-                                            closeTime: 5000
+                                        $.each(resp.errors, function(field, item) {
+                                                listError += '<li>'+ item[0] +'</li>';
                                         });
-                                    }else{
-                                        window.Misc.showAlertBox({
-                                            text: resp.error,
-                                            type: 'alert',
-                                            closeTime: 5000
-                                        });
+                                        listError += '</ul>';
+
+                                        text = listError;
+                                    }
+
+                                    //complete proccess
+                                    if( resp.success !== undefined ){
+                                        if( resp.success ){
+                                            _this.gridSearchTableGuest.ajax.reload();
+                                            window.Misc.showAlertBox({
+                                                text: resp.message,
+                                                type: 'success',
+                                                closeTime: 5000
+                                            });
+                                        }else{
+                                            window.Misc.showAlertBox({
+                                                text: resp.error,
+                                                type: 'alert',
+                                                closeTime: 5000
+                                            });
+                                        }
                                     }
                                 }
-                            }
-                        });
+                            });
+                        }
                     }
-                }
-            });
-            this.acceptConfirmInvitation.render();
+                });
+                this.removeConfirmInvitation.render();
+            }
         },
 
         /**
@@ -964,6 +967,78 @@ app || (app = {});
         searchUserInvitation: function (e) {
             e.preventDefault();
             this.gridSearchTableGuest.ajax.reload();
-        }        
+        }, 
+        
+        /**
+         * Send user invitation all
+         */
+        sendUserInvitationAll: function (e) {
+            e.preventDefault();
+
+            this.eventParticipantModel = new app.EventParticipantModel();
+
+            var _this = this,
+                data = window.Misc.formToJson( e.target ),
+                codigo_evento = this.$('.btn-send-user-invitation-all').attr('data-event');
+            
+            data['codigo_evento'] = codigo_evento;
+                
+            if( this.sendUsersInvitationAll instanceof Backbone.View ) {
+                this.sendUsersInvitationAll.stopListening();
+                this.sendUsersInvitationAll.undelegateEvents();
+            }
+
+            this.sendUsersInvitationAll = new app.ConfirmWindow({
+                model: this.eventParticipantModel.set( data ),
+                parameters: {
+                    template: this.templateConfirmSendUsersInvitationAll( data ),
+                    titleConfirm: "Confirmación",
+                    onConfirm: function () {
+                        
+                        _this.eventParticipantModel.save(data, {
+                            success: function (model, resp) {
+
+                                // response success or error
+                                var type = resp.success ? 'success' : 'alert',
+                                    text = resp.success ?
+                                        (resp.message !== undefined ? resp.message : '...')
+                                        : resp.errors;
+
+                                if( _.isObject( resp.errors ) ){
+
+                                    var listError = '<ul>';
+
+                                    $.each(resp.errors, function(field, item) {
+                                            listError += '<li>'+ item[0] +'</li>';
+                                    });
+                                    listError += '</ul>';
+
+                                    text = listError;
+                                }
+
+                                //complete proccess
+                                if( resp.success !== undefined ){
+                                    if( resp.success ){
+                                        _this.gridSearchTableGuest.ajax.reload();
+                                        window.Misc.showAlertBox({
+                                            text: resp.message,
+                                            type: 'success',
+                                            closeTime: 5000
+                                        });
+                                    }else{
+                                        window.Misc.showAlertBox({
+                                            text: resp.error,
+                                            type: 'alert',
+                                            closeTime: 5000
+                                        });
+                                    }
+                                }
+                            }
+                        });
+                    }
+                }
+            });
+            this.sendUsersInvitationAll.render();
+        }
     });
 })(jQuery, this, this.document);

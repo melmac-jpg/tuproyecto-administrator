@@ -8193,7 +8193,7 @@ module.exports = yeast;
 
 },{}],53:[function(require,module,exports){
 module.exports={
-	"port": 3001,
+	"port": 8443,
 	"host": "http://localhost"
 }
 },{}],54:[function(require,module,exports){
@@ -9794,7 +9794,8 @@ var _config2 = _interopRequireDefault(_config);
 function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; }
 
 // socket.io client
-var ioNotify = _socket2.default.connect(window.location.host + ':' + _config2.default.port + '/nsp-notify', { 'forceNew': true });
+// const ioNotify = io.connect(`${window.location.host}:${config.port}/nsp-notify`, { 'forceNew': true });
+var ioNotify = _socket2.default.connect(window.document.platform + ':' + _config2.default.port + '/nsp-notify', { 'forceNew': true });
 
 // Initialize attributes
 // file: realtime/main.js

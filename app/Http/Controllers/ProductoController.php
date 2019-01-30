@@ -9,7 +9,7 @@ use App\Http\Controllers\Controller;
 
 use Illuminate\Support\Collection as Collection;
 
-use DB, Lang, App, Log, SendEmail, Response, Excel, TuProyecto;
+use DB, Lang, App, Log, SendEmail, Response, Excel, TuProyecto, Auth;
 
 use App\Models\Core\Producto, App\Models\Core\CategoriaProducto, App\Models\Core\CategoriaPadreProducto, App\Models\Core\Estado, App\Models\Seguridad\Usuario;
 
@@ -180,6 +180,11 @@ class ProductoController extends Controller
      */
     public function exportar(Request $request)
     {
+        $user = Usuario::find(Auth::user()->codigo_usuario);
+		if(!$user instanceof Usuario) {
+			throw new \Exception("Error recuperando usuario en sesión.");
+        }
+        
         $query = Producto::query();
         $query->select('producto.*', 'nombre_estado', 'nombre_categoria_producto', 'nombre_cat_padre_producto', 'nombre_clase_producto', 'usuario.correo_electronico', DB::raw("(usuario.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '')) as nombre_usuario"), 'entity.nombre_usuario as nombre_entidad');
 
@@ -258,7 +263,20 @@ class ProductoController extends Controller
             $item++;
         }
 
-        Excel::create("Productos", function($excel) use($header, $data)
+        $filename = "Productos";
+
+        activity()
+			->performedOn($user)
+			->withProperties([
+				'attributes' => [
+					'user' => $user->nombre_usuario,
+					'user_id' => $user->codigo_usuario,
+					'report' => $filename
+				] 
+			])
+		->log('activitylog.reports');
+
+        Excel::create($filename, function($excel) use($header, $data)
         {
             $excel->sheet('Productos', function($sheet) use($header, $data)
             {

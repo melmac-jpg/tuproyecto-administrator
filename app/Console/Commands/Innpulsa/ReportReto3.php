@@ -495,7 +495,7 @@ class ReportReto3 extends Command
 
             // File valid
             if(!Storage::has($filepath)) {
-                throw new \Exception("Error recuperando xls reporte reto 3 File($filepath).");
+                throw new \Exception("Error recuperando xlsx reporte reto 3 File($filepath).");
             }
 
             // Get url

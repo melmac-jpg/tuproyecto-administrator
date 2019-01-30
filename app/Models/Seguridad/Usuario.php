@@ -66,6 +66,13 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 	}
 
 	/**
+	 * Marital status
+	 *
+	 * @var array
+	 */
+	public static $maritalStatus = [1 => 'Soltero', 2 => 'Casado', 3 => 'Divorciado', 4 => 'Viudo', 5 => 'Union Libre'];
+
+	/**
 	 * Gender
 	 *
 	 * @var array
@@ -79,6 +86,14 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 		}
 		return '';
 	}
+
+	public static function getMaritalStatus($status)
+    {
+        if(in_array($status, array_keys(Usuario::$maritalStatus))) {
+            return Usuario::$maritalStatus[$status];
+        }
+        return '';
+    }
 
 	public static function typeUser($type)
 	{
@@ -252,7 +267,8 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 		$query = Usuario::query();
 		$query->select('identificacion_usuario', 'movil_usuario', 'usuario.codigo_usuario', DB::raw('lower(usuario.correo_electronico) as correo_electronico'),
 			DB::raw("initcap( (COALESCE(usuario.nombre_usuario, '') || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '')) ) as nombre_usuario"),
-			DB::raw('(CASE WHEN usuario_evento.codigo_usuario_evento IS NOT NULL THEN TRUE ELSE FALSE END) AS assist_to_event')
+			DB::raw('(CASE WHEN usuario_evento.codigo_usuario_evento IS NOT NULL THEN TRUE ELSE FALSE END) AS assist_to_event'),
+			'usuario_evento.codigo_usuario_evento'
 		);
 
 		$query->join('core.persona','usuario.codigo_usuario','=','persona.codigo_usuario');
@@ -319,12 +335,23 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 		}
 
 		if( isset($filters['enterprise']) && !empty($filters['enterprise']) ) {
-			$query->whereIn('usuario.codigo_usuario', function($query)
-			{
-				$query->select(DB::raw('distinct "usuario"."codigo_usuario"
-				from "core"."entidad"
-				inner join "seguridad"."usuario" on "entidad"."seg_codigo_usuario" = "usuario"."codigo_usuario"'));
-			});
+			if($filters['enterprise'] == 'true'){
+                $query->whereIn('usuario.codigo_usuario', function($query)
+                {
+                    $query->select(DB::raw('distinct "usuario"."codigo_usuario"
+                    from "core"."entidad"
+                    inner join "seguridad"."usuario" on "entidad"."seg_codigo_usuario" = "usuario"."codigo_usuario"'));
+                });
+            }
+
+            if($filters['enterprise'] == 'false'){
+                $query->whereNotIn('usuario.codigo_usuario', function($query)
+                {
+                    $query->select(DB::raw('distinct "usuario"."codigo_usuario"
+                    from "core"."entidad"
+                    inner join "seguridad"."usuario" on "entidad"."seg_codigo_usuario" = "usuario"."codigo_usuario"'));
+                });
+            }
 		}
 		
 		if( isset($filters['codigo_autodenominacion']) && !empty($filters['codigo_autodenominacion']) ) {

@@ -313,7 +313,8 @@
 
 			getAddressee: {
 				addressee_to: 1,
-				global: 2
+				global: 2,
+				filters: 3
 			},
 
 			getTypeID: {
