@@ -81,6 +81,7 @@ class Convocatoria extends Model
 			case 'invitation_entrepreneurs': return 113;
 			case 'award_innova': return 121;
 			case 'participants_only': return 122;
+			case 'empodera': return 198;
 			default: return 'Not program identified';
 		endswitch;
 	}
@@ -121,7 +122,7 @@ class Convocatoria extends Model
 	}
 
 	public static function getDataCalls()
-	{
+	{		
 		$calls = [];
         $query = Convocatoria::query();
         $query->select('convocatoria.codigo_convocatoria', 'codigo_usuario', 'nombre_convocatoria', 'fecha_creacion_convocatoria', 'descripcion_convocatoria', 'hora_creacion_convocatoria', 'terminos_convocatoria', 'imagen_convocatoria', 'url_convocatoria', 'banner_convocatoria', 'codigo_orientacion_convocatoria', 'url_externa_convocatoria', 'tipo_convocatoria', 'politicas_convocatoria', 'codigo_privacidad_contenido', 'convocatoria_institucion.contador_like', 'contador_inscritos', 'resumen_convocatoria', 'fecha_cierre_convocatoria', 'convocatoria.codigo_institucion', 'texto_boton', 'codigo_encuesta', 'codigo_agrupacion_convocatoria', 'permanente_convocatoria', 'codigo_evaluacion_emprendimiento', 'contenido_aceptacion_terminos', 'visualizacion_usuario', 'evaluacion_convocatoria', 'fase_actual', 'siguiente_fase', 'tiempo_espera_nueva_aplicacion', 'convocatoria_institucion.codigo_estado');

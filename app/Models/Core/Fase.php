@@ -54,11 +54,15 @@ class Fase extends BaseModel
    	public static function getIdPhase($phase) {
     	switch ($phase) :
 		    case 'general': return 1;
-		    case 'one_challenge': return 134;
-		    case 'two_challenge': return 137;
-		    case 'three_challenge': return 138;
+			case 'one_challenge': return 134;
+			case 'one_challenge_empodera': return 204;
+			case 'two_challenge': return 137;
+			case 'two_challenge_empodera': return 213;
+			case 'three_challenge': return 138;
+			case 'three_challenge_empodera': return 214;			
 		    case 'four_challenge': return 139;
-		    case 'challenge_1.2': return 150;
+			case 'challenge_1.2': return 150;
+			case 'challenge_empodera_1.2': return 212;
 		    case 'register': return 202;
 			default: return 'Not phase identified';
 		endswitch;

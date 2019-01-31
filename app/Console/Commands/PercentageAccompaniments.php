@@ -40,8 +40,7 @@ class PercentageAccompaniments extends Command
      * @return mixed
      */
     public function handle()
-    {
-        //        
+    {             
         $query = Asesoria::query();
         $query->select(
             'asesoria_institucion.codigo_institucion', 
