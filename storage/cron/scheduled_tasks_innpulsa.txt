@@ -1097,3 +1097,43 @@ Notificando: 3875 (-50.33 <= 55) qwiizips
 Notificando: 3877 (-72.67 <= 55) parce
 Notificando: 3879 (-81.67 <= 55) rapidosysabros
 Rutina finalizada con exito! (6) Notificados.
+Buscando no absolutos.
+Notificando: 3882 (-45.67 <= 55) dezainasas
+Notificando: 3884 (-90.67 <= 55) inversionesagro1
+Notificando: 3886 (-54.83 <= 55) conetiqueta1
+Notificando: 3888 (-45.32 <= 55) micowork1
+Rutina finalizada con exito! (4) Notificados.
+Buscando no absolutos.
+Notificando: 3891 (-42.83 <= 55) indrafoodssas
+Notificando: 3892 (-66.84 <= 55) diostudiosas
+Notificando: 3895 (54.67 <= 55) servintasas
+Notificando: 3896 (-45.67 <= 55) fundacinsealtl
+Notificando: 3898 (48.01 <= 55) encantarte
+Notificando: 3899 (28.34 <= 55) bacatamedia
+Rutina finalizada con exito! (6) Notificados.
+Buscando no absolutos.
+Notificando: 3901 (50.34 <= 55) tierradecolore
+Notificando: 3906 (-70.17 <= 55) bebrand
+Rutina finalizada con exito! (2) Notificados.
+Buscando no absolutos.
+Notificando: 3910 (-99.17 <= 55) viviendascohous
+Notificando: 3911 (-32.50 <= 55) questipssas
+Notificando: 3913 (49.17 <= 55) estrellaslatino
+Notificando: 3914 (-45.17 <= 55) laguapamedia
+Notificando: 3916 (51.68 <= 55) brugessimplemen
+Notificando: 3918 (-74.17 <= 55) atbassistantin
+Rutina finalizada con exito! (6) Notificados.
+Buscando no absolutos.
+Notificando: 3921 (-37.16 <= 55) codigoverdesoft
+Notificando: 3922 (26.84 <= 55) sdigitalsoftwar
+Notificando: 3923 (-33.16 <= 55) ninomagicosas1
+Notificando: 3924 (-37.50 <= 55) mro2
+Rutina finalizada con exito! (4) Notificados.
+Buscando no absolutos.
+Notificando: 3926 (-75.67 <= 55) ottocivil1
+Notificando: 3927 (-37.00 <= 55) agenciadepubli
+Rutina finalizada con exito! (2) Notificados.
+Buscando no absolutos.
+Notificando: 3931 (-57.17 <= 55) cosmopolitanac
+Notificando: 3932 (-47.33 <= 55) lamarmolera
+Rutina finalizada con exito! (2) Notificados.

@@ -18,6 +18,9 @@ class Kernel extends ConsoleKernel
         // Admin
         Commands\SendEmails::class,
         Commands\PercentageAccompaniments::class,
+        Commands\DuplicateSurvey::class,
+        Commands\LoadExcel::class,
+        Commands\UpdateScoringEmpodera::class,
 
         // Reports
         Commands\Reports\Users::class,
@@ -31,6 +34,7 @@ class Kernel extends ConsoleKernel
 
         // Innpulsa
         Commands\Innpulsa\ReportNotAbsolute::class,
+        Commands\Innpulsa\ReportNotAbsoluteEmpodera::class,
         Commands\Innpulsa\ReportReto3::class,
         Commands\Innpulsa\ReportMonitoreo::class,
 
@@ -50,12 +54,17 @@ class Kernel extends ConsoleKernel
     protected function schedule(Schedule $schedule)
     {
         // Admin
-        $schedule->command('admin:percentageaccompaniments')->daily();
+        $schedule->command('admin:percentageaccompaniments')->daily();        
 
         // Innpulsa
         $filePath = storage_path('cron/scheduled_tasks_innpulsa.txt');
         $schedule->command('innpulsa:notabsolute')->dailyAt('08:00')
             ->appendOutputTo($filePath)
+            ->emailOutputTo(['desarrollo@tuproyecto.com', 'diego.gomez@tuproyecto.com']);
+
+        $filePathEmpodera = storage_path('cron/scheduled_tasks_innpulsa_empodera.txt');
+        $schedule->command('innpulsa:notabsoluteempodera')->dailyAt('08:00')
+            ->appendOutputTo($filePathEmpodera)
             ->emailOutputTo(['desarrollo@tuproyecto.com', 'diego.gomez@tuproyecto.com']);
 
         // Redcoomeva

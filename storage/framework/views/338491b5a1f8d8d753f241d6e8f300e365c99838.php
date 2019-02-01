@@ -710,8 +710,7 @@
 							<div class="text-center">
 								<button type="button" class="btn btn-primary btn-search-user-invitation">Buscar</button>
 								<button type="button" class="btn btn-default btn-clear-user-invitation">Limpiar</button>
-								<button type="submit" class="btn btn-success btn-send-user-invitation-all" data-event="<?php echo e($event->codigo_evento); ?>">Invitar</button>
-							</div>
+								<button type="submit" class="btn btn-success btn-send-user-invitation-all" data-event="<?php echo e(isset($event) && !empty($event) ? $event->codigo_evento : ''); ?>">Invitar</button>							</div>
 						</div>
 					</div>
 			    <?php echo Form::close(); ?>

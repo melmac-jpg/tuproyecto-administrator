@@ -64,7 +64,7 @@
 													<option value="<?php echo e($value->codigo_cat_proceso_insti); ?>" <?php echo e(isset($program) ? $value->codigo_cat_proceso_insti == $program->codigo_cat_proceso_insti ? 'selected' : ''
 														: ''); ?> ><?php echo e($value->nombre_categoria_proceso); ?></option>
 												<?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
-												</select>
+											</select>
 										</div>
 									</div>
 									<div class="row">

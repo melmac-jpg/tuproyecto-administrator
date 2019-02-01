@@ -14,6 +14,7 @@ app || (app = {});
         el: '#programs-content',
         template: _.template( ($('#program-detail-tpl').html() || '') ),
         templateAldea: _.template( ($('#program-participants-tpl').html() || '') ),
+        templateAldeaEmpodera: _.template( ($('#program-participants-empodera-tpl').html() || '') ),
         templateProgramUser: _.template( ($('#program-user-tpl').html() || '') ),
         templateProgramEntity: _.template( ($('#program-entity-tpl').html() || '') ),
         templateProgramRegister: _.template( ($('#program-register-tpl').html() || '') ),
@@ -27,6 +28,8 @@ app || (app = {});
             'click .data-export': 'onFilterExport',
             'click .confirm-turn': 'onConfirm',
             'click #history-back': 'onBack',
+            'click .btn-search-empodera': 'searchEmpodera',
+            'click .btn-clear-empodera': 'clearEmpodera',
             'click .forward_email_four_challenge': 'onForwardFourChallenge'
         },
         parameters: {
@@ -128,6 +131,19 @@ app || (app = {});
                         this.$searchordenSortby_2 = this.$('#sortby_2');
                         this.$searchordenScoring_2 = this.$('#scoring_2');
                         this.renderAldea();
+                    break
+                    case window._tp.getProgram['empodera']:
+                        this.$('#grid-container').html( this.templateAldeaEmpodera( this.model.toJSON()) );
+                        this.$searchordenEmail = this.$('#email');
+                        this.$searchordenPhase = this.$('#phase');
+                        this.$searchordenNumber = this.$('#number_register');
+                        this.$searchordenEntrepreneurship = this.$('#emprendimiento');
+                        this.$searchordenNotified = this.$('#visualizacion');
+                        this.$searchordenSortby = this.$('#sortby');
+                        this.$searchordenScoring = this.$('#scoring');
+                        this.$searchordenSortby_2 = this.$('#sortby_2');
+                        this.$searchordenScoring_2 = this.$('#scoring_2');
+                        this.renderAldeaEmpodera();
                     break;
                     
                     default:
@@ -180,6 +196,82 @@ app || (app = {});
 
             this.$gridSearchTable = this.$('#participants-search-table');
             this.gridSearchTable = this.$gridSearchTable.DataTable({
+                dom:"<'row'<'col-sm-5'i><'col-sm-7'p>>" +
+                    "<'row'<'col-sm-12'tr>>" +
+                    "<'row'<'col-sm-5'i><'col-sm-7'p>>",
+                processing: true,
+                serverSide: true,
+                language: window.Misc.dataTableES(),
+                searching: false,
+                ajax: {
+                    url: window.Misc.urlFull( Route.route('convocatoria.usuario.index') ),
+                    data: function( data ) {
+                        data.program = _this.model.get('codigo_convocatoria');
+                        data.emprendimiento = _this.$searchordenEntrepreneurship.val();
+                        data.email = _this.$searchordenEmail.val();
+                        data.phase = _this.$searchordenPhase.val();
+                        data.visualizacion = _this.$searchordenNotified.val();
+                        data.sortby = _this.$searchordenSortby.val();
+                        data.scoring = _this.$searchordenScoring.val();
+                        data.number_register = _this.$searchordenNumber.val();
+                        data.sortby_2 = _this.$searchordenSortby_2.val();
+                        data.scoring_2 = _this.$searchordenScoring_2.val();
+                    }
+                },
+                columns: [
+                    { data: 'numero_registro_convocatoria', name: 'numero_registro_convocatoria' },
+                    { data: 'nombre_entidad', name: 'nombre_entidad' },
+                    { data: 'nombre_usuario', name: 'nombre_usuario' },
+                    { data: 'fecha_registro_fase_usuario', name: 'fecha_registro_fase_usuario' },
+                    { data: 'nombre_fase', name: 'nombre_fase' },
+                    { data: 'nombre_estado', name: 'nombre_estado' },
+                    { data: 'total_evaluation', name: 'total_evaluation' },
+                    { data: 'codigo_registro_fase_usuario', name: 'codigo_registro_fase_usuario' }
+                ],
+                order: [
+                    [ 0, 'asc' ]
+                ],
+                columnDefs: [
+                    {
+                        targets: 0,
+                        width: '10%'
+                    },
+                    {
+                        targets: 2,
+                        render: function ( data, type, full, row ) {
+                            return data + ' <br>' + full.correo_electronico;
+                        }
+                    },
+                    {
+                        targets: 7,
+                        orderable: false,
+                        className: 'text-center',
+                        render: function ( data, type, full, row ) {
+
+                            if( full.visualizacion_usuario ) {
+                                return '<a href="#" title="Desactivar notificación" class="btn btn-default btn-xs confirm-turn" data-turn="false" data-register="'+full.codigo_registro_fase_usuario+'" data-scoring="'+full.total_evaluation+'" > <i class="fa fa-toggle-on"></i></a>';
+                            }else {
+                                return '<a href="#" title="Activar notificación" class="btn btn-default btn-xs confirm-turn" data-turn="true" data-register="'+full.codigo_registro_fase_usuario+'" data-scoring="'+full.total_evaluation+'"> <i class="fa fa-toggle-off"></i></a>';
+                            }
+                        }
+                    },
+                    {
+                        targets: 8,
+                        orderable: false,
+                        className: 'text-center',
+                        render: function ( data, type, full, row ) {
+                            return _this.templateButtonsAction( {full: full} );
+                        }
+                    }
+                ]
+            });
+        },
+
+        renderAldeaEmpodera: function () {
+            var _this = this;
+
+            this.$gridSearchTableEmpodera = this.$('#participants-empodera-search-table');
+            this.gridSearchTableEmpodera = this.$gridSearchTableEmpodera.DataTable({
                 dom:"<'row'<'col-sm-5'i><'col-sm-7'p>>" +
                     "<'row'<'col-sm-12'tr>>" +
                     "<'row'<'col-sm-5'i><'col-sm-7'p>>",
@@ -443,6 +535,11 @@ app || (app = {});
             this.gridSearchTable.ajax.reload();
         },
 
+        searchEmpodera: function(e) {
+            e.preventDefault();
+            this.gridSearchTableEmpodera.ajax.reload();
+        },
+
         clear: function(e) {
             e.preventDefault();
 
@@ -477,6 +574,32 @@ app || (app = {});
             }
 
             this.gridSearchTable.ajax.reload();
+        },
+
+        clearEmpodera: function(e) {
+            e.preventDefault();
+
+            this.$searchordenEmail.val('');
+            this.$searchordenNumber.val('');
+
+            switch(this.model.get('codigo_convocatoria')) {
+                case window._tp.getProgram['empodera']:
+                    this.$searchordenEntrepreneurship.val('');
+                    this.$searchordenPhase.val('1');
+                    this.$searchordenNotified.val('');
+                    this.$searchordenSortby.val('');
+                    this.$searchordenScoring.val('');
+                    this.$searchordenSortby_2.val('');
+                    this.$searchordenScoring_2.val('');
+                break;
+
+                default:
+                    this.$searchordenEntrepreneurship.val('');
+                    this.$searchordenCity.val('');
+                break;
+            }
+
+            this.gridSearchTableEmpodera.ajax.reload();
         },
 
         /**
@@ -541,7 +664,17 @@ app || (app = {});
                                 if( resp.success !== undefined ){
                                     if( resp.success ){
                                         window.Misc.showAlertBox(_this.configAlert);
-                                        _this.gridSearchTable.ajax.reload( null, false );
+
+                                        switch(_this.model.get('codigo_convocatoria')) {
+                                            case window._tp.getProgram['empodera']:
+                                                _this.gridSearchTableEmpodera.ajax.reload( null, false );
+                                            break;
+                            
+                                            default:
+                                                _this.gridSearchTable.ajax.reload( null, false );
+                                            break;
+                                        }
+
                                     }else{
                                         window.Misc.showAlertBox(_this.configAlert);
                                     }

@@ -11,7 +11,9 @@ class RespuestaEncuesta extends Model
 {
     protected $table = 'core.respuesta_encuesta';
 
-    protected $primaryKey = 'codigo_respuesta_encuesta';
+	protected $primaryKey = 'codigo_respuesta_encuesta';
+	
+	public $timestamps = false;
 
     public static function buildAnswer(Collection $arAnswers, $tipo_pregunta, $codigo_pregunta)
     {
