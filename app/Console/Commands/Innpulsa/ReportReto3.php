@@ -52,7 +52,7 @@ class ReportReto3 extends Command
 
             // Prepare data
             $query = RegistroFaseUsuario::query();
-            $query->select('numero_registro_convocatoria', 'fecha_registro_convocatoria', 'ue.nombre_usuario as nombre_proyecto', 'nombre_clase_emprendimiento', 'uo.nombre_usuario', 'persona.genero_persona', 'ue.identificacion_usuario', 'uo.correo_electronico', 'persona.primer_apellido_persona', 'persona.segundo_apellido_persona', 'categoria_proyecto.nombre_categoria_proyecto', 'carta_compormiso_compra.nombre_representante_legal', 'carta_compormiso_compra.apellidos_representante_legal', 'carta_compormiso_compra.identificacion_rep_legal', 'ciudadrepresentante.nombre_ciudad as ciudad_expedicion_epresentante', 'rfu_reto2.valor_asignacion_rfu as llaves_de_acceso', 'fecha_aceptacion_carta_compormiso_compra', 'fecha_acuerdo_aceptacion_compra', 'fecha_acuerdo_aprobacion_compra', 'fecha_aprobacion_asesor_acuerdo_compra',
+            $query->select('numero_registro_convocatoria', 'fecha_registro_convocatoria', 'ue.nombre_usuario as nombre_proyecto', 'nombre_clase_emprendimiento', 'uo.nombre_usuario', 'persona.genero_persona', 'ue.identificacion_usuario', 'uo.correo_electronico', 'persona.primer_apellido_persona', 'persona.segundo_apellido_persona', 'categoria_proyecto.nombre_categoria_proyecto', 'carta_compormiso_compra.nombre_representante_legal', 'carta_compormiso_compra.apellidos_representante_legal', 'carta_compormiso_compra.identificacion_rep_legal', 'ciudadrepresentante.nombre_ciudad as ciudad_expedicion_epresentante', 'rfu_reto2.valor_asignacion_rfu as llaves_de_acceso', 'fecha_aceptacion_carta_compormiso_compra', 'fecha_acuerdo_aceptacion_compra', 'fecha_acuerdo_aprobacion_compra', 'fecha_aprobacion_asesor_acuerdo_compra', 
                 DB::raw("COALESCE(usentity.nombre_usuario, '') as entity_name"), 'usentity.numero_contrato', 'usentity.fecha_inicio_contrato', 'usentity.fecha_fin_contrato', 'producto.nombre_producto', 'nombre_categoria_producto', 'nombre_cat_padre_producto', 'valor_total_compra', 'saldo_detalle_voucher',
                 DB::raw("(detalle_voucher.valor_detalle_voucher - detalle_voucher.saldo_detalle_voucher) as valor_total_acuerdos"),
                 DB::raw("trim(initcap(ciudad.distrito_ciudad)) as departamento_usuario"),
@@ -84,6 +84,15 @@ class ReportReto3 extends Command
                             WHERE rfu_reto2.codigo_registro_fase_usuario = recom_producto_eval.codigo_registro_fase_usuario
                         )
                     ELSE null END ) AS categorias_marketplace"),
+                DB::raw("
+                    (CASE WHEN rfu_reto2.codigo_registro_fase_usuario IS NOT NULL
+                        THEN
+                        (
+                            SELECT MAX(fecha_adjunto_usuario) FROM core.adjunto
+                            INNER JOIN core.adjunto_usuario ON adjunto.codigo_adjunto = adjunto_usuario.codigo_adjunto 
+                            WHERE ue.codigo_usuario = adjunto_usuario.codigo_usuario
+                        )
+                    ELSE null END ) AS fecha_documentos"),
                 DB::raw("
                     (CASE WHEN acuerdo_compra.codigo_acuerdo_compra IS NOT NULL
                         THEN
@@ -207,7 +216,7 @@ class ReportReto3 extends Command
 
                     $sheet->mergeCells('A1:AR1');
                     $sheet->mergeCells('AS1:AW1');
-                    $sheet->mergeCells('AX1:CH1');
+                    $sheet->mergeCells('AX1:CI1');
 
                     $sheet->cells('A1:AR1', function($cells) {
                         $cells->setBackground('#A9F5F2');
@@ -219,7 +228,7 @@ class ReportReto3 extends Command
                         $cells->setAlignment('center');
                     });
 
-                    $sheet->cells('AX1:CH1', function($cells) {
+                    $sheet->cells('AX1:CI1', function($cells) {
                         $cells->setBackground('#9FF781');
                         $cells->setAlignment('center');
                     });
@@ -245,15 +254,15 @@ class ReportReto3 extends Command
                         'Categoría de Servicio  2',
                         'Categoría de Servicio  3',
                         // RETO 4
-                        'EMPRESARIO','','','','','','',
+                        'EMPRESARIO','','','','','','','',
                         'EMPRESARIO Y ASESOR','','','','','','','','','','','','','','','','','','','','','',
                         'ASESOR DE SERVICIO','','','','','','',''
                     ]);
                     $sheet->mergeCells('F2:S2');
                     $sheet->mergeCells('T2:AO2');
-                    $sheet->mergeCells('AX2:BD2');
-                    $sheet->mergeCells('BE2:BZ2');
-                    $sheet->mergeCells('CA2:CH2');
+                    $sheet->mergeCells('AX2:BE2');
+                    $sheet->mergeCells('BF2:CA2');
+                    $sheet->mergeCells('CB2:CI2');
 
                     $sheet->cells('A2:AR2', function($cells) {
                         $cells->setBackground('#A9F5F2');
@@ -265,7 +274,7 @@ class ReportReto3 extends Command
                         $cells->setAlignment('center');
                     });
 
-                    $sheet->cells('AX2:CH2', function($cells) {
+                    $sheet->cells('AX2:CI2', function($cells) {
                         $cells->setBackground('#9FF781');
                         $cells->setAlignment('center');
                     });
@@ -293,22 +302,22 @@ class ReportReto3 extends Command
                         'Datos de Contacto','','','','','','','',
                         'NIT',
                         'Razón Social','','','','','','','','',
-                        'Vinculación de Clientes','','','','','','',
+                        'Vinculación de Clientes','','','','','','','',
                         'Acuerdos de Negociación','','','','','','','','','','','','','','','','','','','','','',
                         'PAGO DEL SERVICIO','','','','','','',''
                     ]);
                     $sheet->mergeCells('T3:AE3');
                     $sheet->mergeCells('AF3:AM3');
-                    $sheet->mergeCells('AX3:BD3');
-                    $sheet->mergeCells('BE3:BZ3');
-                    $sheet->mergeCells('CA3:CH3');
+                    $sheet->mergeCells('AX3:BE3');
+                    $sheet->mergeCells('BF3:CA3');
+                    $sheet->mergeCells('CB3:CI3');
 
                     $sheet->cells('F3:AR3', function($cells) {
                         $cells->setBackground('#A9F5F2');
                         $cells->setAlignment('center');
                     });
 
-                    $sheet->cells('AX3:CH3', function($cells) {
+                    $sheet->cells('AX3:CI3', function($cells) {
                         $cells->setBackground('#9FF781');
                         $cells->setAlignment('center');
                     });
@@ -346,6 +355,7 @@ class ReportReto3 extends Command
                         'Certificación de Aportes de Seguridad Social',
                         'Fecha Consulta Centinela',
                         'Resultados Centinela',
+                        'Fecha Documentos',
                         'Fecha de Aceptación Carta de Compromiso',
                         'Número del contrato proveedor',
                         'Nombre del proveedor',
@@ -384,7 +394,7 @@ class ReportReto3 extends Command
                         $cells->setAlignment('center');
                     });
 
-                    $sheet->cells('AX4:CH4', function($cells) {
+                    $sheet->cells('AX4:CI4', function($cells) {
                         $cells->setBackground('#9FF781');
                         $cells->setAlignment('center');
                     });
@@ -454,6 +464,7 @@ class ReportReto3 extends Command
                             !is_null($value->documentos_carta_compromiso) ? (in_array('12', explode(',', $value->documentos_carta_compromiso)) ? 'OK' : 'PENDIENTE') : 'PENDIENTE',
                             '',
                             '',
+                            $value->fecha_documentos,
                             $value->fecha_aceptacion_carta_compormiso_compra,
                             $value->numero_contrato,
                             $value->entity_name,

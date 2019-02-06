@@ -10,6 +10,8 @@ use App\Models\Core\Estado, App\Models\Seguridad\Usuario, App\Models\Core\Notifi
 
 use App\Events\Notification;
 
+use App\Models\Mongodb\Notificacion as MDBNotificacion;
+
 class Notificacion extends Model
 {
     /**
@@ -274,33 +276,33 @@ class Notificacion extends Model
 				}
 			}
 
-			if( (isset($data['envio_plataforma']) && !empty($data['envio_plataforma'])) || $is_global ){
-				// Broadcasting event
-				event(new Notification([
-					'title' => $data['title'],
-					'content' => $data['content'],
-					'url' => $data['url'],
-					'type' => $data['type'],
-					'module' => $data['module'],
-					'resource' => $data['resource'],
-					// 'receivedBy' => $users,
-					'receivedBy' => 179361,
-					'isGlobal' => $is_global,
-					'codigo_usuario' => $data['codigo_usuario'],
-					'logo_institucion' => $data['logo_institucion'],
-					'codigo_institucion' => $data['codigo_institucion'],
+			if($is_global){
+				$userNotify = Usuario::join('core.usuario_institucion', 'usuario.codigo_usuario', '=', 'usuario_institucion.codigo_usuario')
+					->where('usuario_institucion.codigo_institucion', $data['codigo_institucion'])->get();
+			}else{
+				$userNotify = Usuario::select('correo_electronico', 'nombre_usuario')->whereIn('codigo_usuario', $users)->get();
+			}
 
-				]));
+			if( (isset($data['envio_plataforma']) && !empty($data['envio_plataforma'])) || $is_global ){
+				foreach ($userNotify as $user) {
+					$notification = new MDBNotificacion();
+					$notification->title = $data['title'];
+					$notification->content = $data['content'];
+					$notification->url = $data['url'];
+					$notification->type = $data['type'];
+					$notification->module = $data['module'];
+					$notification->resource = $data['resource'];
+					$notification->receivedBy = $user->codigo_usuario;
+					// $notification->receivedBy = 179361;
+					$notification->isGlobal = $is_global;
+					$notification->codigo_usuario = $data['codigo_usuario'];
+					$notification->logo_institucion = $data['logo_institucion'];
+					$notification->codigo_institucion = $data['codigo_institucion'];
+					$notification->save();
+				}
 			}
 
 			if( (isset($data['envio_email']) && !empty($data['envio_email'])) || $is_global ){
-				if($is_global){
-					$userNotify = Usuario::join('core.usuario_institucion', 'usuario.codigo_usuario', '=', 'usuario_institucion.codigo_usuario')
-						->where('usuario_institucion.codigo_institucion', $data['codigo_institucion'])->get();
-				}else{
-					$userNotify = Usuario::select('correo_electronico', 'nombre_usuario')->whereIn('codigo_usuario', $users)->get();
-				}
-
 				foreach ($userNotify as $user) {
 					if(!empty($user->correo_electronico)){
 						$dataMail = [];
