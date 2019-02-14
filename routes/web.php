@@ -232,7 +232,8 @@ Route::group(['middleware' => 'auth'], function()
 	Route::group(['prefix' => 'reportes', 'as' => 'reportes.'], function()
 	{
    		Route::resource('monitoreo12', 'Reportes\Monitoreo12Controller', ['only' => ['index', 'store']]);
-   		Route::resource('reto3', 'Reportes\Reto3Controller', ['only' => ['index', 'store']]);
+		Route::resource('reto3', 'Reportes\Reto3Controller', ['only' => ['index', 'store']]);
+		Route::resource('reto4', 'Reportes\Reto4Controller', ['only' => ['index', 'store']]);
    		Route::resource('monitoreo', 'Reportes\MonitoreoController', ['only' => ['index', 'store']]);
    		Route::resource('seguimiento', 'Reportes\SeguimientoConvocatoriaController', ['only' => ['index', 'store']]);
 		Route::resource('votos', 'Reportes\VotoController', ['only' => ['index', 'store']]);
