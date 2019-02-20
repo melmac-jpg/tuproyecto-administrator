@@ -288,9 +288,6 @@ class Notificacion extends Model
 
 			if( (isset($data['envio_plataforma']) && !empty($data['envio_plataforma'])) || $is_global ){
 				foreach ($userNotify as $user) {
-					Log::info("1. $user->codigo_usuario 2. ".$data['codigo_usuario']);
-					Log::info("1. $user");
-
 					$receivedBy = MDBUsuario::where('cod', $user->codigo_usuario)->first();
 					$deliveredBy = MDBUsuario::where('cod', $data['codigo_usuario'])->first();
 

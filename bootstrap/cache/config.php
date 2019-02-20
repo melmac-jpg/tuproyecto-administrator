@@ -12,13 +12,13 @@
   'app' => 
   array (
     'name' => 'Administrator COPO',
-    'env' => 'local',
-    'debug' => true,
+    'env' => 'production',
+    'debug' => false,
     'url' => 'http://localhost',
     'timezone' => 'America/Bogota',
     'locale' => 'es',
     'fallback_locale' => 'es',
-    'key' => 'tKki4v0PdDQolF0YFcotNPmtjPr3EZm8',
+    'key' => 'aggcKFkOxfv41eP1yIGaomBI96mxxIsj',
     'cipher' => 'AES-256-CBC',
     'log' => 'single',
     'log_level' => 'debug',
@@ -144,16 +144,16 @@
   ),
   'aws' => 
   array (
-    'credentials' => 
-    array (
-      'key' => 'AKIAIHA6MKLO5U7CECGA',
-      'secret' => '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',
-    ),
     'region' => 'us-west-2',
     'version' => 'latest',
     'ua_append' => 
     array (
-      0 => 'L5MOD/3.3.0',
+      0 => 'L5MOD/3.3.1',
+    ),
+    'credentials' => 
+    array (
+      'key' => 'AKIAIHA6MKLO5U7CECGA',
+      'secret' => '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',
     ),
   ),
   'broadcasting' => 
@@ -184,7 +184,7 @@
   ),
   'cache' => 
   array (
-    'default' => 'array',
+    'default' => 'redis',
     'stores' => 
     array (
       'apc' => 
@@ -204,7 +204,7 @@
       'file' => 
       array (
         'driver' => 'file',
-        'path' => '/Applications/XAMPP/xamppfiles/htdocs/administrator/storage/framework/cache',
+        'path' => '/usr/local/apache/htdocs/administrator/storage/framework/cache',
       ),
       'memcached' => 
       array (
@@ -245,13 +245,13 @@
       'sqlite' => 
       array (
         'driver' => 'sqlite',
-        'database' => '/Applications/XAMPP/xamppfiles/htdocs/administrator/database/database.sqlite',
+        'database' => '/usr/local/apache/htdocs/administrator/database/database.sqlite',
         'prefix' => '',
       ),
       'mysql' => 
       array (
         'driver' => 'mysql',
-        'host' => 'localhost',
+        'host' => '172.31.44.90',
         'database' => 'tuproyecto',
         'username' => 'tuproyecto',
         'password' => 'postupTupr0y3ct0!.co13',
@@ -263,7 +263,7 @@
       'pgsql' => 
       array (
         'driver' => 'pgsql',
-        'host' => 'localhost',
+        'host' => '172.31.44.90',
         'database' => 'tuproyecto',
         'username' => 'tuproyecto',
         'password' => 'postupTupr0y3ct0!.co13',
@@ -274,7 +274,7 @@
       'sqlsrv' => 
       array (
         'driver' => 'sqlsrv',
-        'host' => 'localhost',
+        'host' => '172.31.44.90',
         'database' => 'tuproyecto',
         'username' => 'tuproyecto',
         'password' => 'postupTupr0y3ct0!.co13',
@@ -284,11 +284,11 @@
       'mongodb' => 
       array (
         'driver' => 'mongodb',
-        'host' => 'localhost',
+        'host' => '172.31.44.90',
         'port' => '27017',
         'database' => 'tuproyecto',
-        'username' => NULL,
-        'password' => NULL,
+        'username' => 'tuproyecto',
+        'password' => 'mongoTupr0y3ct0',
         'options' => 
         array (
           'database' => 'tuproyecto',
@@ -301,7 +301,7 @@
       'cluster' => false,
       'default' => 
       array (
-        'host' => 'localhost',
+        'host' => '172.31.44.90',
         'port' => 6379,
         'database' => 0,
       ),
@@ -385,10 +385,10 @@
     'orientation' => 'portrait',
     'defines' => 
     array (
-      'font_dir' => '/Applications/XAMPP/xamppfiles/htdocs/administrator/storage/fonts/',
-      'font_cache' => '/Applications/XAMPP/xamppfiles/htdocs/administrator/storage/fonts/',
-      'temp_dir' => '/Applications/XAMPP/xamppfiles/htdocs/administrator/storage/temp/',
-      'chroot' => '/Applications/XAMPP/xamppfiles/htdocs/administrator',
+      'font_dir' => '/usr/local/apache/htdocs/administrator/storage/fonts/',
+      'font_cache' => '/usr/local/apache/htdocs/administrator/storage/fonts/',
+      'temp_dir' => '/usr/local/apache/htdocs/administrator/storage/temp/',
+      'chroot' => '/usr/local/apache/htdocs/administrator',
       'enable_font_subsetting' => false,
       'pdf_backend' => 'CPDF',
       'default_media_type' => 'screen',
@@ -398,7 +398,7 @@
       'enable_php' => false,
       'enable_javascript' => true,
       'enable_remote' => true,
-      'font_height_ratio' => 1.100000000000000088817841970012523233890533447265625,
+      'font_height_ratio' => 1.1,
       'enable_html5_parser' => true,
       'context' => 
       array (
@@ -438,7 +438,7 @@
         'host' => 'localhost',
         'port' => 11211,
       ),
-      'dir' => '/Applications/XAMPP/xamppfiles/htdocs/administrator/storage/cache',
+      'dir' => '/usr/local/apache/htdocs/administrator/storage/cache',
     ),
     'properties' => 
     array (
@@ -504,7 +504,7 @@
       ),
       'store' => 
       array (
-        'path' => '/Applications/XAMPP/xamppfiles/htdocs/administrator/storage/exports',
+        'path' => '/usr/local/apache/htdocs/administrator/storage/exports',
         'returnInfo' => false,
       ),
       'pdf' => 
@@ -514,15 +514,15 @@
         array (
           'DomPDF' => 
           array (
-            'path' => '/Applications/XAMPP/xamppfiles/htdocs/administrator/vendor/dompdf/dompdf/',
+            'path' => '/usr/local/apache/htdocs/administrator/vendor/dompdf/dompdf/',
           ),
           'tcPDF' => 
           array (
-            'path' => '/Applications/XAMPP/xamppfiles/htdocs/administrator/vendor/tecnick.com/tcpdf/',
+            'path' => '/usr/local/apache/htdocs/administrator/vendor/tecnick.com/tcpdf/',
           ),
           'mPDF' => 
           array (
-            'path' => '/Applications/XAMPP/xamppfiles/htdocs/administrator/vendor/mpdf/mpdf/',
+            'path' => '/usr/local/apache/htdocs/administrator/vendor/mpdf/mpdf/',
           ),
         ),
       ),
@@ -689,7 +689,7 @@
       'local' => 
       array (
         'driver' => 'local',
-        'root' => '/Applications/XAMPP/xamppfiles/htdocs/administrator/storage/app',
+        'root' => '/usr/local/apache/htdocs/administrator/storage/app',
       ),
       'ftp' => 
       array (
@@ -731,8 +731,8 @@
   ),
   'mail' => 
   array (
-    'driver' => 'log',
-    'host' => 'smtp.gmail.com',
+    'driver' => 'mandrill',
+    'host' => 'smtp.mandrillapp.com',
     'port' => '587',
     'from' => 
     array (
@@ -747,7 +747,7 @@
   ),
   'queue' => 
   array (
-    'default' => 'sync',
+    'default' => 'sqs',
     'connections' => 
     array (
       'sync' => 
@@ -808,7 +808,7 @@
     ),
     'mandrill' => 
     array (
-      'secret' => NULL,
+      'secret' => '7B1KJi4pNOHLWkRLdmMohg',
     ),
     'ses' => 
     array (
@@ -829,7 +829,7 @@
     'lifetime' => 1440,
     'expire_on_close' => false,
     'encrypt' => false,
-    'files' => '/Applications/XAMPP/xamppfiles/htdocs/administrator/storage/framework/sessions',
+    'files' => '/usr/local/apache/htdocs/administrator/storage/framework/sessions',
     'connection' => NULL,
     'table' => 'sessions',
     'lottery' => 
@@ -876,9 +876,9 @@
   array (
     'paths' => 
     array (
-      0 => '/Applications/XAMPP/xamppfiles/htdocs/administrator/resources/views',
+      0 => '/usr/local/apache/htdocs/administrator/resources/views',
     ),
-    'compiled' => '/Applications/XAMPP/xamppfiles/htdocs/administrator/storage/framework/views',
+    'compiled' => '/usr/local/apache/htdocs/administrator/storage/framework/views',
   ),
   'image' => 
   array (
