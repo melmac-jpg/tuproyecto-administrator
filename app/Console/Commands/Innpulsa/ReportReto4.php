@@ -4,9 +4,9 @@ namespace App\Console\Commands\Innpulsa;
 
 use Illuminate\Console\Command;
 
-use App\Models\Param\Institucion, App\Models\Seguridad\Usuario, App\Models\Core\RegistroFaseUsuario, App\Models\Core\Estado;
+use  App\Models\Seguridad\Usuario, App\Models\Core\Convocatoria, App\Models\Core\Encuesta, App\Models\Core\Estado, App\Models\Core\Ciudad, App\Models\Core\SectorInteres, App\Models\Core\NivelEducacion, App\Models\Core\RegistroFaseUsuario, App\Models\Core\RespuestaEncuesta;
 
-use Custom\Innpulsa;
+use Custom\Innpulsa, App\Models\Param\Institucion;
 
 use Log, Storage, Excel, DB, SendEmail;
 
@@ -43,10 +43,10 @@ class ReportReto4 extends Command
      */
     public function handle()
     {
-        
-        
-        
+            
         try {
+
+            $header = $data = $matriz = [];
 
             // Valid user
             $user = Usuario::find($this->argument('user'));
@@ -54,17 +54,35 @@ class ReportReto4 extends Command
                 throw new \Exception("Error recuperando usuario {$this->argument('user')}.");
             }
 
+            $program = Convocatoria::find(Innpulsa::$challenge_reto1);
+            if(!$program instanceof Convocatoria){
+                throw new \Exception("Error recuperando programa {$this->argument('program')}.");
+            }
+
+            $survey = Encuesta::find($program->codigo_encuesta);
+            if(!$survey instanceof Encuesta){
+                throw new \Exception("Error recuperando encuesta {$program->codigo_encuesta}.");
+            }
+
+            // Preparar preguntas
+            $cities = [];
+            $citys = Ciudad::select('ciudad.*')->where('ciudad.codigo_estado', Estado::getState('active'))->get();
+            foreach ($citys as $city) {
+              $cities["{$city->codigo_ciudad}"] = $city;
+            }
+            // Preparar sectores
+            $sectors = SectorInteres::pluck('nombre_sector_interes', 'codigo_sector_interes')->toArray();
+
+            // Preparar Nivel de educación
+            $levels = NivelEducacion::pluck('nombre_nivel_educacion', 'codigo_nivel_educacion')->toArray();
+
+            // Recuperar preguntas
+            $arQuestions = $survey->getSurveyQuestions();
+
             // Prepare data
             $query = RegistroFaseUsuario::query();
 
-            $query->select('ue.nombre_usuario as nombre_proyecto,
-                            ue.identificacion_usuario as nit,
-                            uo.movil_usuario as celular,
-                            uo.nombre_usuario,
-                            uo.tipo_identificacion_usuario,
-                            uo.identificacion_usuario,
-                            persona.primer_apellido_persona,
-                            persona.segundo_apellido_persona');
+            $query->select('ue.nombre_usuario as nombre_proyecto', 'ue.identificacion_usuario as nit', 'uo.nombre_usuario as nombre_usuario', 'persona.primer_apellido_persona','persona.segundo_apellido_persona','registro_convocatoria.codigo_usuario_encuesta as codigo_usuario_encuesta');
             $query->join('core.registro_convocatoria', 'registro_fase_usuario.codigo_registro_convocatoria', '=', 'registro_convocatoria.codigo_registro_convocatoria');
             $query->join('seguridad.usuario as ue', 'registro_convocatoria.codigo_usuario', '=', 'ue.codigo_usuario');
             $query->join('core.entidad', 'ue.codigo_usuario', '=', 'entidad.codigo_usuario');
@@ -72,40 +90,107 @@ class ReportReto4 extends Command
             $query->join('core.persona', 'uo.codigo_usuario', '=', 'persona.codigo_usuario');
             $query->where('registro_convocatoria.codigo_convocatoria', '=', Innpulsa::$challenge_reto1);
             $query->where('registro_fase_usuario.codigo_fase', '=', Innpulsa::$stage_challenge_4);
-            $query->where('registro_fase_usuario.codigo_fase', '=', Innpulsa::$stage_challenge_4);
-            $query->where('core.registro_fase_usuario.codigo_estado','=',Estado::getState('active'));
-            $data = $query->get();
- 
+            $query->where('core.registro_fase_usuario.codigo_estado','=', Estado::getState('active'));
+            $query->orderBy('fecha_registro_convocatoria','desc');
+            $query->orderBy('hora_registro_convocatoria','desc');
+            $usuarios = $query->get();
+
+            // Prepare header
+            $header = [];
+            $header[] = 'Nombre Proyecto / Empresa'; 
+            $header[] = 'NIT';
+            $header[] = 'Nombre Usuario';             
+            $header[] = 'Primer Apellido'; 
+            $header[] = 'Segundo Apellido'; 
+            
+            $result = RespuestaEncuesta::buildReportHeaders($arQuestions, $header, $matriz);
+            $header = $result->header;
+            $matriz = $result->matriz;
+
+            // Prepare answers
+            $answers = RespuestaEncuesta::buildReportAnswers($usuarios->pluck('codigo_usuario_encuesta')->all());
+            
+                //Prepare data
+                $data = collect([]);
+                    
+                foreach ($usuarios as $register)
+                {
+                    unset($record);
+                    $record[] = $register->nombre_proyecto;
+                    $record[] = $register->nit;
+                    $record[] = $register->nombre_usuario;
+                    $record[] = $register->primer_apellido_persona;
+                    $record[] = $register->segundo_apellido_persona;
+                    
+                    // Prepare survey answers
+                    $record = RespuestaEncuesta::buildAnswers($arQuestions, $answers, $matriz, $cities, $sectors, $levels, $register->codigo_usuario_encuesta, $record, false);
+                    
+                    $data[] = $record;
+                }
+            
             // Prepare file
             $filename = sprintf('%s_%s.xlsx', 'reporte_reto4', date('YmdHms'));
             $filepath = sprintf('reports/%s/%s/%s', Institucion::institution('innpulsa'), $user->codigo_usuario, $filename);
 
-            $file = Excel::create($filename, function($excel) use($data) {
+            $file = Excel::create($filename, function($excel) use($header, $data) {
                 // Set the title
                 $excel->setTitle('Reporte reto 4');
 
-                $excel->sheet('Reporte reto 4', function($sheet) use($data) {
-                    $sheet->setAllBorders('thin');
-                /*
-                    foreach ($data as $value) {
+                // Set sheet alignement
+                $excel->getDefaultStyle()
+                        ->getAlignment()
+                        ->setHorizontal(\PHPExcel_Style_Alignment::HORIZONTAL_CENTER)
+                        ->setVertical(\PHPExcel_Style_Alignment::VERTICAL_CENTER);
 
-                        $sheet->appendRow([
-                            $value->nombre_proyecto,
-                            $value->nit,
-                            $value->nombre_usuario,
-                            $value->primer_apellido_persona,
-                            $value->segundo_apellido_persona,
-                            $value->tipo_identificacion_usuario,
-                            $value->identificacion_usuario,
-                            $value->movil_usuario,
-                        ]);
-                    }
-*/
+                $excel->sheet('Reporte reto 4', function($sheet) use($header, $data) {
+                    
+                    // borders
+                    $sheet->setAllBorders('thin');
+                    
+                    // Font family
+                    $sheet->setFontFamily('Calibri');
+                   
+                    // Set auto size for sheet
+                    $sheet->setAutoSize(true);
+
+                     // Titles
+                    $sheet->appendRow($header);
+                    $lastHeaderColumm = $sheet->getHighestColumn();
+                    
+                    // Data
+                    $sheet->rows($data);
+                    
+                    // Add First Row with title
+                    $sheet->prependRow(1,['RETO 4']);
+   
+                    // Set Row Styles:
+                    $sheet->row(1, function($row) {
+                        $row->setBackground('#A9F5F2');
+                        $row->setAlignment('center');
+                        
+                        // Set font
+                        $row->setFont(array(
+                            'size'       => '14'
+                        ));
+                    });
+
+                    $sheet->cells('A2:'.$lastHeaderColumm.'2', function($cells) {
+                        $cells->setBackground('#A9F5F2');
+                        $cells->setAlignment('center');
+                        
+                        // Set font
+                        $cells->setFont(array(
+                            'size'       => '12'
+                        ));
+                    });
+
+                    $lastColumm = $sheet->getHighestColumn();    
+                    $colummnRange = 'A1:'.$lastColumm.'1';
+                    $sheet->mergeCells($colummnRange);
                 });
             })->string('xlsx');
 
-            // Store file to s3
-            Storage::put($filepath, $file, 'public');
+              Storage::put($filepath, $file, 'public');
 
             // File valid
             if(!Storage::has($filepath)) {
@@ -124,15 +209,7 @@ class ReportReto4 extends Command
             $data['_inst'] = Institucion::institution('innpulsa');
             $data['_url'] = $fileurl;
             SendEmail::notification($data);
-
             
-            Log::debug('***************************************');
-            
-            Log::debug(['file'=>$file]);
-            
-            // Log::debug($fileurl);
-            
-        
         }catch(\Exception $e) {
             Log::error(sprintf('%s:%s', 'ReportReto4:Command', $e->getMessage()));
             abort(500);

@@ -5,7 +5,7 @@ namespace App\Models\Core;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Collection;
 
-use TuProyecto, URL, Input;
+use TuProyecto, URL, Input, DB;
 use App\Models\Core\Estado, App\Models\Core\PreguntaEncuesta, App\Models\Seguridad\Modulo;
 
 class Encuesta extends Model
