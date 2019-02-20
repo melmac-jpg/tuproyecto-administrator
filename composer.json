@@ -14,7 +14,7 @@
         "intervention/image": "^2.3",
         "jpgraph/jpgraph": "^4.0",
         "laravel/framework": "5.5.*",
-        "laravelcollective/html": "5.5.*",
+        "laravelcollective/html": "5.5.*",        
         "league/flysystem-aws-s3-v3": "~1.0",
         "lord/laroute": "2.*",
         "maatwebsite/excel": "~2.1.0",
