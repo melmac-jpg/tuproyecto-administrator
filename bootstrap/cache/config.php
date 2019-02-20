@@ -12,13 +12,13 @@
   'app' => 
   array (
     'name' => 'Administrator COPO',
-    'env' => 'local',
-    'debug' => true,
+    'env' => 'production',
+    'debug' => false,
     'url' => 'http://localhost',
     'timezone' => 'America/Bogota',
     'locale' => 'es',
     'fallback_locale' => 'es',
-    'key' => 'tKki4v0PdDQolF0YFcotNPmtjPr3EZm8',
+    'key' => 'aggcKFkOxfv41eP1yIGaomBI96mxxIsj',
     'cipher' => 'AES-256-CBC',
     'log' => 'single',
     'log_level' => 'debug',
@@ -144,16 +144,16 @@
   ),
   'aws' => 
   array (
-    'credentials' => 
-    array (
-      'key' => 'AKIAIHA6MKLO5U7CECGA',
-      'secret' => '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',
-    ),
     'region' => 'us-west-2',
     'version' => 'latest',
     'ua_append' => 
     array (
-      0 => 'L5MOD/3.3.0',
+      0 => 'L5MOD/3.3.1',
+    ),
+    'credentials' => 
+    array (
+      'key' => 'AKIAIHA6MKLO5U7CECGA',
+      'secret' => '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',
     ),
   ),
   'broadcasting' => 
@@ -184,7 +184,7 @@
   ),
   'cache' => 
   array (
-    'default' => 'array',
+    'default' => 'redis',
     'stores' => 
     array (
       'apc' => 
@@ -204,7 +204,11 @@
       'file' => 
       array (
         'driver' => 'file',
+<<<<<<< HEAD
         'path' => '/opt/lampp/htdocs/administrator/storage/framework/cache',
+=======
+        'path' => '/usr/local/apache/htdocs/administrator/storage/framework/cache',
+>>>>>>> bfa5bd807bb6d18630cf7eb93a38d706625cc53d
       ),
       'memcached' => 
       array (
@@ -245,13 +249,17 @@
       'sqlite' => 
       array (
         'driver' => 'sqlite',
+<<<<<<< HEAD
         'database' => '/opt/lampp/htdocs/administrator/database/database.sqlite',
+=======
+        'database' => '/usr/local/apache/htdocs/administrator/database/database.sqlite',
+>>>>>>> bfa5bd807bb6d18630cf7eb93a38d706625cc53d
         'prefix' => '',
       ),
       'mysql' => 
       array (
         'driver' => 'mysql',
-        'host' => 'localhost',
+        'host' => '172.31.44.90',
         'database' => 'tuproyecto',
         'username' => 'tuproyecto',
         'password' => 'postupTupr0y3ct0!.co13',
@@ -263,7 +271,7 @@
       'pgsql' => 
       array (
         'driver' => 'pgsql',
-        'host' => 'localhost',
+        'host' => '172.31.44.90',
         'database' => 'tuproyecto',
         'username' => 'tuproyecto',
         'password' => 'postupTupr0y3ct0!.co13',
@@ -274,7 +282,7 @@
       'sqlsrv' => 
       array (
         'driver' => 'sqlsrv',
-        'host' => 'localhost',
+        'host' => '172.31.44.90',
         'database' => 'tuproyecto',
         'username' => 'tuproyecto',
         'password' => 'postupTupr0y3ct0!.co13',
@@ -284,11 +292,19 @@
       'mongodb' => 
       array (
         'driver' => 'mongodb',
+<<<<<<< HEAD
         'host' => 'localhost',
         'port' => 27017,
         'database' => NULL,
         'username' => NULL,
         'password' => NULL,
+=======
+        'host' => '172.31.44.90',
+        'port' => '27017',
+        'database' => 'tuproyecto',
+        'username' => 'tuproyecto',
+        'password' => 'mongoTupr0y3ct0',
+>>>>>>> bfa5bd807bb6d18630cf7eb93a38d706625cc53d
         'options' => 
         array (
           'database' => 'tuproyecto',
@@ -301,7 +317,7 @@
       'cluster' => false,
       'default' => 
       array (
-        'host' => 'localhost',
+        'host' => '172.31.44.90',
         'port' => 6379,
         'database' => 0,
       ),
@@ -385,10 +401,17 @@
     'orientation' => 'portrait',
     'defines' => 
     array (
+<<<<<<< HEAD
       'font_dir' => '/opt/lampp/htdocs/administrator/storage/fonts/',
       'font_cache' => '/opt/lampp/htdocs/administrator/storage/fonts/',
       'temp_dir' => '/opt/lampp/htdocs/administrator/storage/temp/',
       'chroot' => '/opt/lampp/htdocs/administrator',
+=======
+      'font_dir' => '/usr/local/apache/htdocs/administrator/storage/fonts/',
+      'font_cache' => '/usr/local/apache/htdocs/administrator/storage/fonts/',
+      'temp_dir' => '/usr/local/apache/htdocs/administrator/storage/temp/',
+      'chroot' => '/usr/local/apache/htdocs/administrator',
+>>>>>>> bfa5bd807bb6d18630cf7eb93a38d706625cc53d
       'enable_font_subsetting' => false,
       'pdf_backend' => 'CPDF',
       'default_media_type' => 'screen',
@@ -398,7 +421,7 @@
       'enable_php' => false,
       'enable_javascript' => true,
       'enable_remote' => true,
-      'font_height_ratio' => 1.100000000000000088817841970012523233890533447265625,
+      'font_height_ratio' => 1.1,
       'enable_html5_parser' => true,
       'context' => 
       array (
@@ -438,7 +461,11 @@
         'host' => 'localhost',
         'port' => 11211,
       ),
+<<<<<<< HEAD
       'dir' => '/opt/lampp/htdocs/administrator/storage/cache',
+=======
+      'dir' => '/usr/local/apache/htdocs/administrator/storage/cache',
+>>>>>>> bfa5bd807bb6d18630cf7eb93a38d706625cc53d
     ),
     'properties' => 
     array (
@@ -504,7 +531,11 @@
       ),
       'store' => 
       array (
+<<<<<<< HEAD
         'path' => '/opt/lampp/htdocs/administrator/storage/exports',
+=======
+        'path' => '/usr/local/apache/htdocs/administrator/storage/exports',
+>>>>>>> bfa5bd807bb6d18630cf7eb93a38d706625cc53d
         'returnInfo' => false,
       ),
       'pdf' => 
@@ -514,6 +545,7 @@
         array (
           'DomPDF' => 
           array (
+<<<<<<< HEAD
             'path' => '/opt/lampp/htdocs/administrator/vendor/dompdf/dompdf/',
           ),
           'tcPDF' => 
@@ -523,6 +555,17 @@
           'mPDF' => 
           array (
             'path' => '/opt/lampp/htdocs/administrator/vendor/mpdf/mpdf/',
+=======
+            'path' => '/usr/local/apache/htdocs/administrator/vendor/dompdf/dompdf/',
+          ),
+          'tcPDF' => 
+          array (
+            'path' => '/usr/local/apache/htdocs/administrator/vendor/tecnick.com/tcpdf/',
+          ),
+          'mPDF' => 
+          array (
+            'path' => '/usr/local/apache/htdocs/administrator/vendor/mpdf/mpdf/',
+>>>>>>> bfa5bd807bb6d18630cf7eb93a38d706625cc53d
           ),
         ),
       ),
@@ -689,7 +732,11 @@
       'local' => 
       array (
         'driver' => 'local',
+<<<<<<< HEAD
         'root' => '/opt/lampp/htdocs/administrator/storage/app',
+=======
+        'root' => '/usr/local/apache/htdocs/administrator/storage/app',
+>>>>>>> bfa5bd807bb6d18630cf7eb93a38d706625cc53d
       ),
       'ftp' => 
       array (
@@ -731,8 +778,13 @@
   ),
   'mail' => 
   array (
+<<<<<<< HEAD
     'driver' => 'log',
     'host' => 'smtp.gmail.com',
+=======
+    'driver' => 'mandrill',
+    'host' => 'smtp.mandrillapp.com',
+>>>>>>> bfa5bd807bb6d18630cf7eb93a38d706625cc53d
     'port' => '587',
     'from' => 
     array (
@@ -747,7 +799,7 @@
   ),
   'queue' => 
   array (
-    'default' => 'sync',
+    'default' => 'sqs',
     'connections' => 
     array (
       'sync' => 
@@ -808,7 +860,7 @@
     ),
     'mandrill' => 
     array (
-      'secret' => NULL,
+      'secret' => '7B1KJi4pNOHLWkRLdmMohg',
     ),
     'ses' => 
     array (
@@ -829,7 +881,11 @@
     'lifetime' => 1440,
     'expire_on_close' => false,
     'encrypt' => false,
+<<<<<<< HEAD
     'files' => '/opt/lampp/htdocs/administrator/storage/framework/sessions',
+=======
+    'files' => '/usr/local/apache/htdocs/administrator/storage/framework/sessions',
+>>>>>>> bfa5bd807bb6d18630cf7eb93a38d706625cc53d
     'connection' => NULL,
     'table' => 'sessions',
     'lottery' => 
@@ -876,9 +932,15 @@
   array (
     'paths' => 
     array (
+<<<<<<< HEAD
       0 => '/opt/lampp/htdocs/administrator/resources/views',
     ),
     'compiled' => '/opt/lampp/htdocs/administrator/storage/framework/views',
+=======
+      0 => '/usr/local/apache/htdocs/administrator/resources/views',
+    ),
+    'compiled' => '/usr/local/apache/htdocs/administrator/storage/framework/views',
+>>>>>>> bfa5bd807bb6d18630cf7eb93a38d706625cc53d
   ),
   'image' => 
   array (

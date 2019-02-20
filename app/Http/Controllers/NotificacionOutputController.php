@@ -319,7 +319,6 @@ class NotificacionOutputController extends Controller
                     'codigo_usuario' => Auth::user()->codigo_usuario,
                     'codigo_notificacion' => $notification->codigo_notificacion,
                     'logo_institucion' => session('institution')->logo_institucion,
-                    'nombre_institucion' => session('institution')->nombre_institucion,
                     'codigo_institucion' => session('institution')->codigo_institucion
                 ];
 
