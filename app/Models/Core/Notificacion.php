@@ -11,6 +11,7 @@ use App\Models\Core\Estado, App\Models\Seguridad\Usuario, App\Models\Core\Notifi
 use App\Events\Notification;
 
 use App\Models\Mongodb\Notificacion as MDBNotificacion;
+use MongoDB\BSON\ObjectID;
 
 class Notificacion extends Model
 {
@@ -292,8 +293,7 @@ class Notificacion extends Model
 					$notification->type = $data['type'];
 					$notification->module = $data['module'];
 					$notification->resource = $data['resource'];
-					$notification->receivedBy = $user->codigo_usuario;
-					// $notification->receivedBy = 179361;
+					$notification->receivedBy = new ObjectID($user->codigo_usuario);
 					$notification->isGlobal = $is_global;
 					$notification->codigo_usuario = $data['codigo_usuario'];
 					$notification->logo_institucion = $data['logo_institucion'];
