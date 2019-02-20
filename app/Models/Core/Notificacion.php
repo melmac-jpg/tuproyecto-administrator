@@ -11,7 +11,7 @@ use App\Models\Core\Estado, App\Models\Seguridad\Usuario, App\Models\Core\Notifi
 use App\Events\Notification;
 
 use App\Models\Mongodb\Notificacion as MDBNotificacion;
-use App\Models\mongodb\Usuario as MDBUsuario;
+use App\Models\Mongodb\Usuario as MDBUsuario;
 
 use MongoDB\BSON\ObjectID;
 
