@@ -216,9 +216,6 @@ Backoff.prototype.setJitter = function(jitter){
 })();
 
 },{}],5:[function(require,module,exports){
-<<<<<<< HEAD
-(function (global){
-=======
 var lookup = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
 
 ;(function (exports) {
@@ -345,23 +342,15 @@ var lookup = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
 }(typeof exports === 'undefined' ? (this.base64js = {}) : exports))
 
 },{}],6:[function(require,module,exports){
->>>>>>> f267fab9396bf56bc2d1080864573436065ca2a7
 /**
  * Create a blob builder even when vendor prefixes exist
  */
 
-<<<<<<< HEAD
-var BlobBuilder = global.BlobBuilder
-  || global.WebKitBlobBuilder
-  || global.MSBlobBuilder
-  || global.MozBlobBuilder;
-=======
 var BlobBuilder = typeof BlobBuilder !== 'undefined' ? BlobBuilder :
   typeof WebKitBlobBuilder !== 'undefined' ? WebKitBlobBuilder :
   typeof MSBlobBuilder !== 'undefined' ? MSBlobBuilder :
   typeof MozBlobBuilder !== 'undefined' ? MozBlobBuilder : 
   false;
->>>>>>> f267fab9396bf56bc2d1080864573436065ca2a7
 
 /**
  * Check if Blob constructor is supported
@@ -405,12 +394,7 @@ var blobBuilderSupported = BlobBuilder
  */
 
 function mapArrayBufferViews(ary) {
-<<<<<<< HEAD
-  for (var i = 0; i < ary.length; i++) {
-    var chunk = ary[i];
-=======
   return ary.map(function(chunk) {
->>>>>>> f267fab9396bf56bc2d1080864573436065ca2a7
     if (chunk.buffer instanceof ArrayBuffer) {
       var buf = chunk.buffer;
 
@@ -422,48 +406,25 @@ function mapArrayBufferViews(ary) {
         buf = copy.buffer;
       }
 
-<<<<<<< HEAD
-      ary[i] = buf;
-    }
-  }
-=======
       return buf;
     }
 
     return chunk;
   });
->>>>>>> f267fab9396bf56bc2d1080864573436065ca2a7
 }
 
 function BlobBuilderConstructor(ary, options) {
   options = options || {};
 
   var bb = new BlobBuilder();
-<<<<<<< HEAD
-  mapArrayBufferViews(ary);
-
-  for (var i = 0; i < ary.length; i++) {
-    bb.append(ary[i]);
-  }
-=======
   mapArrayBufferViews(ary).forEach(function(part) {
     bb.append(part);
   });
->>>>>>> f267fab9396bf56bc2d1080864573436065ca2a7
 
   return (options.type) ? bb.getBlob(options.type) : bb.getBlob();
 };
 
 function BlobConstructor(ary, options) {
-<<<<<<< HEAD
-  mapArrayBufferViews(ary);
-  return new Blob(ary, options || {});
-};
-
-module.exports = (function() {
-  if (blobSupported) {
-    return blobSupportsArrayBufferView ? global.Blob : BlobConstructor;
-=======
   return new Blob(mapArrayBufferViews(ary), options || {});
 };
 
@@ -475,7 +436,6 @@ if (typeof Blob !== 'undefined') {
 module.exports = (function() {
   if (blobSupported) {
     return blobSupportsArrayBufferView ? Blob : BlobConstructor;
->>>>>>> f267fab9396bf56bc2d1080864573436065ca2a7
   } else if (blobBuilderSupported) {
     return BlobBuilderConstructor;
   } else {
@@ -483,570 +443,6 @@ module.exports = (function() {
   }
 })();
 
-<<<<<<< HEAD
-}).call(this,typeof global !== "undefined" ? global : typeof self !== "undefined" ? self : typeof window !== "undefined" ? window : {})
-},{}],6:[function(require,module,exports){
-
-},{}],7:[function(require,module,exports){
-/**
- * Slice reference.
- */
-
-var slice = [].slice;
-
-/**
- * Bind `obj` to `fn`.
- *
- * @param {Object} obj
- * @param {Function|String} fn or string
- * @return {Function}
- * @api public
- */
-
-module.exports = function(obj, fn){
-  if ('string' == typeof fn) fn = obj[fn];
-  if ('function' != typeof fn) throw new Error('bind() requires a function');
-  var args = slice.call(arguments, 2);
-  return function(){
-    return fn.apply(obj, args.concat(slice.call(arguments)));
-  }
-};
-
-},{}],8:[function(require,module,exports){
-
-/**
- * Expose `Emitter`.
- */
-
-if (typeof module !== 'undefined') {
-  module.exports = Emitter;
-}
-
-/**
- * Initialize a new `Emitter`.
- *
- * @api public
- */
-
-function Emitter(obj) {
-  if (obj) return mixin(obj);
-};
-
-/**
- * Mixin the emitter properties.
- *
- * @param {Object} obj
- * @return {Object}
- * @api private
- */
-
-function mixin(obj) {
-  for (var key in Emitter.prototype) {
-    obj[key] = Emitter.prototype[key];
-  }
-  return obj;
-}
-
-/**
- * Listen on the given `event` with `fn`.
- *
- * @param {String} event
- * @param {Function} fn
- * @return {Emitter}
- * @api public
- */
-
-Emitter.prototype.on =
-Emitter.prototype.addEventListener = function(event, fn){
-  this._callbacks = this._callbacks || {};
-  (this._callbacks['$' + event] = this._callbacks['$' + event] || [])
-    .push(fn);
-  return this;
-};
-
-/**
- * Adds an `event` listener that will be invoked a single
- * time then automatically removed.
- *
- * @param {String} event
- * @param {Function} fn
- * @return {Emitter}
- * @api public
- */
-
-Emitter.prototype.once = function(event, fn){
-  function on() {
-    this.off(event, on);
-    fn.apply(this, arguments);
-  }
-
-  on.fn = fn;
-  this.on(event, on);
-  return this;
-};
-
-/**
- * Remove the given callback for `event` or all
- * registered callbacks.
- *
- * @param {String} event
- * @param {Function} fn
- * @return {Emitter}
- * @api public
- */
-
-Emitter.prototype.off =
-Emitter.prototype.removeListener =
-Emitter.prototype.removeAllListeners =
-Emitter.prototype.removeEventListener = function(event, fn){
-  this._callbacks = this._callbacks || {};
-
-  // all
-  if (0 == arguments.length) {
-    this._callbacks = {};
-    return this;
-  }
-
-  // specific event
-  var callbacks = this._callbacks['$' + event];
-  if (!callbacks) return this;
-
-  // remove all handlers
-  if (1 == arguments.length) {
-    delete this._callbacks['$' + event];
-    return this;
-  }
-
-  // remove specific handler
-  var cb;
-  for (var i = 0; i < callbacks.length; i++) {
-    cb = callbacks[i];
-    if (cb === fn || cb.fn === fn) {
-      callbacks.splice(i, 1);
-      break;
-    }
-  }
-  return this;
-};
-
-/**
- * Emit `event` with the given args.
- *
- * @param {String} event
- * @param {Mixed} ...
- * @return {Emitter}
- */
-
-Emitter.prototype.emit = function(event){
-  this._callbacks = this._callbacks || {};
-  var args = [].slice.call(arguments, 1)
-    , callbacks = this._callbacks['$' + event];
-
-  if (callbacks) {
-    callbacks = callbacks.slice(0);
-    for (var i = 0, len = callbacks.length; i < len; ++i) {
-      callbacks[i].apply(this, args);
-    }
-  }
-
-  return this;
-};
-
-/**
- * Return array of callbacks for `event`.
- *
- * @param {String} event
- * @return {Array}
- * @api public
- */
-
-Emitter.prototype.listeners = function(event){
-  this._callbacks = this._callbacks || {};
-  return this._callbacks['$' + event] || [];
-};
-
-/**
- * Check if this emitter has `event` handlers.
- *
- * @param {String} event
- * @return {Boolean}
- * @api public
- */
-
-Emitter.prototype.hasListeners = function(event){
-  return !! this.listeners(event).length;
-};
-
-},{}],9:[function(require,module,exports){
-
-module.exports = function(a, b){
-  var fn = function(){};
-  fn.prototype = b.prototype;
-  a.prototype = new fn;
-  a.prototype.constructor = a;
-};
-},{}],10:[function(require,module,exports){
-(function (process){
-/**
- * This is the web browser implementation of `debug()`.
- *
- * Expose `debug()` as the module.
- */
-
-exports = module.exports = require('./debug');
-exports.log = log;
-exports.formatArgs = formatArgs;
-exports.save = save;
-exports.load = load;
-exports.useColors = useColors;
-exports.storage = 'undefined' != typeof chrome
-               && 'undefined' != typeof chrome.storage
-                  ? chrome.storage.local
-                  : localstorage();
-
-/**
- * Colors.
- */
-
-exports.colors = [
-  'lightseagreen',
-  'forestgreen',
-  'goldenrod',
-  'dodgerblue',
-  'darkorchid',
-  'crimson'
-];
-
-/**
- * Currently only WebKit-based Web Inspectors, Firefox >= v31,
- * and the Firebug extension (any Firefox version) are known
- * to support "%c" CSS customizations.
- *
- * TODO: add a `localStorage` variable to explicitly enable/disable colors
- */
-
-function useColors() {
-  // NB: In an Electron preload script, document will be defined but not fully
-  // initialized. Since we know we're in Chrome, we'll just detect this case
-  // explicitly
-  if (typeof window !== 'undefined' && window.process && window.process.type === 'renderer') {
-    return true;
-  }
-
-  // is webkit? http://stackoverflow.com/a/16459606/376773
-  // document is undefined in react-native: https://github.com/facebook/react-native/pull/1632
-  return (typeof document !== 'undefined' && document.documentElement && document.documentElement.style && document.documentElement.style.WebkitAppearance) ||
-    // is firebug? http://stackoverflow.com/a/398120/376773
-    (typeof window !== 'undefined' && window.console && (window.console.firebug || (window.console.exception && window.console.table))) ||
-    // is firefox >= v31?
-    // https://developer.mozilla.org/en-US/docs/Tools/Web_Console#Styling_messages
-    (typeof navigator !== 'undefined' && navigator.userAgent && navigator.userAgent.toLowerCase().match(/firefox\/(\d+)/) && parseInt(RegExp.$1, 10) >= 31) ||
-    // double check webkit in userAgent just in case we are in a worker
-    (typeof navigator !== 'undefined' && navigator.userAgent && navigator.userAgent.toLowerCase().match(/applewebkit\/(\d+)/));
-}
-
-/**
- * Map %j to `JSON.stringify()`, since no Web Inspectors do that by default.
- */
-
-exports.formatters.j = function(v) {
-  try {
-    return JSON.stringify(v);
-  } catch (err) {
-    return '[UnexpectedJSONParseError]: ' + err.message;
-  }
-};
-
-
-/**
- * Colorize log arguments if enabled.
- *
- * @api public
- */
-
-function formatArgs(args) {
-  var useColors = this.useColors;
-
-  args[0] = (useColors ? '%c' : '')
-    + this.namespace
-    + (useColors ? ' %c' : ' ')
-    + args[0]
-    + (useColors ? '%c ' : ' ')
-    + '+' + exports.humanize(this.diff);
-
-  if (!useColors) return;
-
-  var c = 'color: ' + this.color;
-  args.splice(1, 0, c, 'color: inherit')
-
-  // the final "%c" is somewhat tricky, because there could be other
-  // arguments passed either before or after the %c, so we need to
-  // figure out the correct index to insert the CSS into
-  var index = 0;
-  var lastC = 0;
-  args[0].replace(/%[a-zA-Z%]/g, function(match) {
-    if ('%%' === match) return;
-    index++;
-    if ('%c' === match) {
-      // we only are interested in the *last* %c
-      // (the user may have provided their own)
-      lastC = index;
-    }
-  });
-
-  args.splice(lastC, 0, c);
-}
-
-/**
- * Invokes `console.log()` when available.
- * No-op when `console.log` is not a "function".
- *
- * @api public
- */
-
-function log() {
-  // this hackery is required for IE8/9, where
-  // the `console.log` function doesn't have 'apply'
-  return 'object' === typeof console
-    && console.log
-    && Function.prototype.apply.call(console.log, console, arguments);
-}
-
-/**
- * Save `namespaces`.
- *
- * @param {String} namespaces
- * @api private
- */
-
-function save(namespaces) {
-  try {
-    if (null == namespaces) {
-      exports.storage.removeItem('debug');
-    } else {
-      exports.storage.debug = namespaces;
-    }
-  } catch(e) {}
-}
-
-/**
- * Load `namespaces`.
- *
- * @return {String} returns the previously persisted debug modes
- * @api private
- */
-
-function load() {
-  var r;
-  try {
-    r = exports.storage.debug;
-  } catch(e) {}
-
-  // If debug isn't set in LS, and we're in Electron, try to load $DEBUG
-  if (!r && typeof process !== 'undefined' && 'env' in process) {
-    r = process.env.DEBUG;
-  }
-
-  return r;
-}
-
-/**
- * Enable namespaces listed in `localStorage.debug` initially.
- */
-
-exports.enable(load());
-
-/**
- * Localstorage attempts to return the localstorage.
- *
- * This is necessary because safari throws
- * when a user disables cookies/localstorage
- * and you attempt to access it.
- *
- * @return {LocalStorage}
- * @api private
- */
-
-function localstorage() {
-  try {
-    return window.localStorage;
-  } catch (e) {}
-}
-
-}).call(this,require('_process'))
-},{"./debug":11,"_process":33}],11:[function(require,module,exports){
-
-/**
- * This is the common logic for both the Node.js and web browser
- * implementations of `debug()`.
- *
- * Expose `debug()` as the module.
- */
-
-exports = module.exports = createDebug.debug = createDebug['default'] = createDebug;
-exports.coerce = coerce;
-exports.disable = disable;
-exports.enable = enable;
-exports.enabled = enabled;
-exports.humanize = require('ms');
-
-/**
- * The currently active debug mode names, and names to skip.
- */
-
-exports.names = [];
-exports.skips = [];
-
-/**
- * Map of special "%n" handling functions, for the debug "format" argument.
- *
- * Valid key names are a single, lower or upper-case letter, i.e. "n" and "N".
- */
-
-exports.formatters = {};
-
-/**
- * Previous log timestamp.
- */
-
-var prevTime;
-
-/**
- * Select a color.
- * @param {String} namespace
- * @return {Number}
- * @api private
- */
-
-function selectColor(namespace) {
-  var hash = 0, i;
-
-  for (i in namespace) {
-    hash  = ((hash << 5) - hash) + namespace.charCodeAt(i);
-    hash |= 0; // Convert to 32bit integer
-  }
-
-  return exports.colors[Math.abs(hash) % exports.colors.length];
-}
-
-/**
- * Create a debugger with the given `namespace`.
- *
- * @param {String} namespace
- * @return {Function}
- * @api public
- */
-
-function createDebug(namespace) {
-
-  function debug() {
-    // disabled?
-    if (!debug.enabled) return;
-
-    var self = debug;
-
-    // set `diff` timestamp
-    var curr = +new Date();
-    var ms = curr - (prevTime || curr);
-    self.diff = ms;
-    self.prev = prevTime;
-    self.curr = curr;
-    prevTime = curr;
-
-    // turn the `arguments` into a proper Array
-    var args = new Array(arguments.length);
-    for (var i = 0; i < args.length; i++) {
-      args[i] = arguments[i];
-    }
-
-    args[0] = exports.coerce(args[0]);
-
-    if ('string' !== typeof args[0]) {
-      // anything else let's inspect with %O
-      args.unshift('%O');
-    }
-
-    // apply any `formatters` transformations
-    var index = 0;
-    args[0] = args[0].replace(/%([a-zA-Z%])/g, function(match, format) {
-      // if we encounter an escaped % then don't increase the array index
-      if (match === '%%') return match;
-      index++;
-      var formatter = exports.formatters[format];
-      if ('function' === typeof formatter) {
-        var val = args[index];
-        match = formatter.call(self, val);
-
-        // now we need to remove `args[index]` since it's inlined in the `format`
-        args.splice(index, 1);
-        index--;
-      }
-      return match;
-    });
-
-    // apply env-specific formatting (colors, etc.)
-    exports.formatArgs.call(self, args);
-
-    var logFn = debug.log || exports.log || console.log.bind(console);
-    logFn.apply(self, args);
-  }
-
-  debug.namespace = namespace;
-  debug.enabled = exports.enabled(namespace);
-  debug.useColors = exports.useColors();
-  debug.color = selectColor(namespace);
-
-  // env-specific initialization logic for debug instances
-  if ('function' === typeof exports.init) {
-    exports.init(debug);
-  }
-
-  return debug;
-}
-
-/**
- * Enables a debug mode by namespaces. This can include modes
- * separated by a colon and wildcards.
- *
- * @param {String} namespaces
- * @api public
- */
-
-function enable(namespaces) {
-  exports.save(namespaces);
-
-  exports.names = [];
-  exports.skips = [];
-
-  var split = (typeof namespaces === 'string' ? namespaces : '').split(/[\s,]+/);
-  var len = split.length;
-
-  for (var i = 0; i < len; i++) {
-    if (!split[i]) continue; // ignore empty strings
-    namespaces = split[i].replace(/\*/g, '.*?');
-    if (namespaces[0] === '-') {
-      exports.skips.push(new RegExp('^' + namespaces.substr(1) + '$'));
-    } else {
-      exports.names.push(new RegExp('^' + namespaces + '$'));
-    }
-  }
-}
-
-/**
- * Disable debug output.
- *
- * @api public
- */
-
-function disable() {
-  exports.enable('');
-}
-
-/**
- * Returns true if the given mode name is enabled, false otherwise.
- *
- * @param {String} name
-=======
 },{}],7:[function(require,module,exports){
 
 },{}],8:[function(require,module,exports){
@@ -2783,42 +2179,10 @@ Emitter.prototype.listeners = function(event){
  * Check if this emitter has `event` handlers.
  *
  * @param {String} event
->>>>>>> f267fab9396bf56bc2d1080864573436065ca2a7
  * @return {Boolean}
  * @api public
  */
 
-<<<<<<< HEAD
-function enabled(name) {
-  var i, len;
-  for (i = 0, len = exports.skips.length; i < len; i++) {
-    if (exports.skips[i].test(name)) {
-      return false;
-    }
-  }
-  for (i = 0, len = exports.names.length; i < len; i++) {
-    if (exports.names[i].test(name)) {
-      return true;
-    }
-  }
-  return false;
-}
-
-/**
- * Coerce `val`.
- *
- * @param {Mixed} val
- * @return {Mixed}
- * @api private
- */
-
-function coerce(val) {
-  if (val instanceof Error) return val.stack || val.message;
-  return val;
-}
-
-},{"ms":30}],12:[function(require,module,exports){
-=======
 Emitter.prototype.hasListeners = function(event){
   return !! this.listeners(event).length;
 };
@@ -2832,7 +2196,6 @@ module.exports = function(a, b){
   a.prototype.constructor = a;
 };
 },{}],12:[function(require,module,exports){
->>>>>>> f267fab9396bf56bc2d1080864573436065ca2a7
 
 module.exports = require('./socket');
 
@@ -2844,12 +2207,7 @@ module.exports = require('./socket');
  */
 module.exports.parser = require('engine.io-parser');
 
-<<<<<<< HEAD
-},{"./socket":13,"engine.io-parser":23}],13:[function(require,module,exports){
-(function (global){
-=======
 },{"./socket":13,"engine.io-parser":24}],13:[function(require,module,exports){
->>>>>>> f267fab9396bf56bc2d1080864573436065ca2a7
 /**
  * Module dependencies.
  */
@@ -2897,11 +2255,7 @@ function Socket (uri, opts) {
   }
 
   this.secure = null != opts.secure ? opts.secure
-<<<<<<< HEAD
-    : (global.location && 'https:' === location.protocol);
-=======
     : (typeof location !== 'undefined' && 'https:' === location.protocol);
->>>>>>> f267fab9396bf56bc2d1080864573436065ca2a7
 
   if (opts.hostname && !opts.port) {
     // if no port is specified manually, use the protocol default
@@ -2910,13 +2264,8 @@ function Socket (uri, opts) {
 
   this.agent = opts.agent || false;
   this.hostname = opts.hostname ||
-<<<<<<< HEAD
-    (global.location ? location.hostname : 'localhost');
-  this.port = opts.port || (global.location && location.port
-=======
     (typeof location !== 'undefined' ? location.hostname : 'localhost');
   this.port = opts.port || (typeof location !== 'undefined' && location.port
->>>>>>> f267fab9396bf56bc2d1080864573436065ca2a7
       ? location.port
       : (this.secure ? 443 : 80));
   this.query = opts.query || {};
@@ -2955,17 +2304,11 @@ function Socket (uri, opts) {
   this.rejectUnauthorized = opts.rejectUnauthorized === undefined ? true : opts.rejectUnauthorized;
   this.forceNode = !!opts.forceNode;
 
-<<<<<<< HEAD
-  // other options for Node.js client
-  var freeGlobal = typeof global === 'object' && global;
-  if (freeGlobal.global === freeGlobal) {
-=======
   // detect ReactNative environment
   this.isReactNative = (typeof navigator !== 'undefined' && typeof navigator.product === 'string' && navigator.product.toLowerCase() === 'reactnative');
 
   // other options for Node.js or ReactNative client
   if (typeof self === 'undefined' || this.isReactNative) {
->>>>>>> f267fab9396bf56bc2d1080864573436065ca2a7
     if (opts.extraHeaders && Object.keys(opts.extraHeaders).length > 0) {
       this.extraHeaders = opts.extraHeaders;
     }
@@ -3065,12 +2408,8 @@ Socket.prototype.createTransport = function (name) {
     forceNode: options.forceNode || this.forceNode,
     localAddress: options.localAddress || this.localAddress,
     requestTimeout: options.requestTimeout || this.requestTimeout,
-<<<<<<< HEAD
-    protocols: options.protocols || void (0)
-=======
     protocols: options.protocols || void (0),
     isReactNative: this.isReactNative
->>>>>>> f267fab9396bf56bc2d1080864573436065ca2a7
   });
 
   return transport;
@@ -3616,12 +2955,7 @@ Socket.prototype.filterUpgrades = function (upgrades) {
   return filteredUpgrades;
 };
 
-<<<<<<< HEAD
-}).call(this,typeof global !== "undefined" ? global : typeof self !== "undefined" ? self : typeof window !== "undefined" ? window : {})
-},{"./transport":14,"./transports/index":15,"component-emitter":8,"debug":21,"engine.io-parser":23,"indexof":29,"parseqs":31,"parseuri":32}],14:[function(require,module,exports){
-=======
 },{"./transport":14,"./transports/index":15,"component-emitter":10,"debug":21,"engine.io-parser":24,"indexof":31,"parseqs":33,"parseuri":34}],14:[function(require,module,exports){
->>>>>>> f267fab9396bf56bc2d1080864573436065ca2a7
 /**
  * Module dependencies.
  */
@@ -3665,12 +2999,9 @@ function Transport (opts) {
   this.rejectUnauthorized = opts.rejectUnauthorized;
   this.forceNode = opts.forceNode;
 
-<<<<<<< HEAD
-=======
   // results of ReactNative environment detection
   this.isReactNative = opts.isReactNative;
 
->>>>>>> f267fab9396bf56bc2d1080864573436065ca2a7
   // other options for Node.js client
   this.extraHeaders = opts.extraHeaders;
   this.localAddress = opts.localAddress;
@@ -3786,12 +3117,7 @@ Transport.prototype.onClose = function () {
   this.emit('close');
 };
 
-<<<<<<< HEAD
-},{"component-emitter":8,"engine.io-parser":23}],15:[function(require,module,exports){
-(function (global){
-=======
 },{"component-emitter":10,"engine.io-parser":24}],15:[function(require,module,exports){
->>>>>>> f267fab9396bf56bc2d1080864573436065ca2a7
 /**
  * Module dependencies
  */
@@ -3821,11 +3147,7 @@ function polling (opts) {
   var xs = false;
   var jsonp = false !== opts.jsonp;
 
-<<<<<<< HEAD
-  if (global.location) {
-=======
   if (typeof location !== 'undefined') {
->>>>>>> f267fab9396bf56bc2d1080864573436065ca2a7
     var isSSL = 'https:' === location.protocol;
     var port = location.port;
 
@@ -3850,15 +3172,8 @@ function polling (opts) {
   }
 }
 
-<<<<<<< HEAD
-}).call(this,typeof global !== "undefined" ? global : typeof self !== "undefined" ? self : typeof window !== "undefined" ? window : {})
 },{"./polling-jsonp":16,"./polling-xhr":17,"./websocket":19,"xmlhttprequest-ssl":20}],16:[function(require,module,exports){
 (function (global){
-
-=======
-},{"./polling-jsonp":16,"./polling-xhr":17,"./websocket":19,"xmlhttprequest-ssl":20}],16:[function(require,module,exports){
-(function (global){
->>>>>>> f267fab9396bf56bc2d1080864573436065ca2a7
 /**
  * Module requirements.
  */
@@ -3892,8 +3207,6 @@ var callbacks;
 function empty () { }
 
 /**
-<<<<<<< HEAD
-=======
  * Until https://github.com/tc39/proposal-global is shipped.
  */
 function glob () {
@@ -3903,7 +3216,6 @@ function glob () {
 }
 
 /**
->>>>>>> f267fab9396bf56bc2d1080864573436065ca2a7
  * JSONP Polling constructor.
  *
  * @param {Object} opts.
@@ -3919,13 +3231,8 @@ function JSONPPolling (opts) {
   // we do this here (lazily) to avoid unneeded global pollution
   if (!callbacks) {
     // we need to consider multiple engines in the same page
-<<<<<<< HEAD
-    if (!global.___eio) global.___eio = [];
-    callbacks = global.___eio;
-=======
     var global = glob();
     callbacks = global.___eio = (global.___eio || []);
->>>>>>> f267fab9396bf56bc2d1080864573436065ca2a7
   }
 
   // callback identifier
@@ -3941,13 +3248,8 @@ function JSONPPolling (opts) {
   this.query.j = this.index;
 
   // prevent spurious errors from being emitted when the window is unloaded
-<<<<<<< HEAD
-  if (global.document && global.addEventListener) {
-    global.addEventListener('beforeunload', function () {
-=======
   if (typeof addEventListener === 'function') {
     addEventListener('beforeunload', function () {
->>>>>>> f267fab9396bf56bc2d1080864573436065ca2a7
       if (self.script) self.script.onerror = empty;
     }, false);
   }
@@ -4113,14 +3415,9 @@ JSONPPolling.prototype.doWrite = function (data, fn) {
 };
 
 }).call(this,typeof global !== "undefined" ? global : typeof self !== "undefined" ? self : typeof window !== "undefined" ? window : {})
-<<<<<<< HEAD
-},{"./polling":18,"component-inherit":9}],17:[function(require,module,exports){
-(function (global){
-=======
 },{"./polling":18,"component-inherit":11}],17:[function(require,module,exports){
 /* global attachEvent */
 
->>>>>>> f267fab9396bf56bc2d1080864573436065ca2a7
 /**
  * Module requirements.
  */
@@ -4156,11 +3453,7 @@ function XHR (opts) {
   this.requestTimeout = opts.requestTimeout;
   this.extraHeaders = opts.extraHeaders;
 
-<<<<<<< HEAD
-  if (global.location) {
-=======
   if (typeof location !== 'undefined') {
->>>>>>> f267fab9396bf56bc2d1080864573436065ca2a7
     var isSSL = 'https:' === location.protocol;
     var port = location.port;
 
@@ -4169,11 +3462,7 @@ function XHR (opts) {
       port = isSSL ? 443 : 80;
     }
 
-<<<<<<< HEAD
-    this.xd = opts.hostname !== global.location.hostname ||
-=======
     this.xd = (typeof location !== 'undefined' && opts.hostname !== location.hostname) ||
->>>>>>> f267fab9396bf56bc2d1080864573436065ca2a7
       port !== opts.port;
     this.xs = opts.secure !== isSSL;
   }
@@ -4402,11 +3691,7 @@ Request.prototype.create = function () {
     return;
   }
 
-<<<<<<< HEAD
-  if (global.document) {
-=======
   if (typeof document !== 'undefined') {
->>>>>>> f267fab9396bf56bc2d1080864573436065ca2a7
     this.index = Request.requestsCount++;
     Request.requests[this.index] = this;
   }
@@ -4468,11 +3753,7 @@ Request.prototype.cleanup = function (fromError) {
     } catch (e) {}
   }
 
-<<<<<<< HEAD
-  if (global.document) {
-=======
   if (typeof document !== 'undefined') {
->>>>>>> f267fab9396bf56bc2d1080864573436065ca2a7
     delete Request.requests[this.index];
   }
 
@@ -4512,11 +3793,7 @@ Request.prototype.onLoad = function () {
  */
 
 Request.prototype.hasXDR = function () {
-<<<<<<< HEAD
-  return 'undefined' !== typeof global.XDomainRequest && !this.xs && this.enablesXDR;
-=======
   return typeof XDomainRequest !== 'undefined' && !this.xs && this.enablesXDR;
->>>>>>> f267fab9396bf56bc2d1080864573436065ca2a7
 };
 
 /**
@@ -4538,20 +3815,12 @@ Request.prototype.abort = function () {
 Request.requestsCount = 0;
 Request.requests = {};
 
-<<<<<<< HEAD
-if (global.document) {
-  if (global.attachEvent) {
-    global.attachEvent('onunload', unloadHandler);
-  } else if (global.addEventListener) {
-    global.addEventListener('beforeunload', unloadHandler, false);
-=======
 if (typeof document !== 'undefined') {
   if (typeof attachEvent === 'function') {
     attachEvent('onunload', unloadHandler);
   } else if (typeof addEventListener === 'function') {
     var terminationEvent = 'onpagehide' in self ? 'pagehide' : 'unload';
     addEventListener(terminationEvent, unloadHandler, false);
->>>>>>> f267fab9396bf56bc2d1080864573436065ca2a7
   }
 }
 
@@ -4563,12 +3832,7 @@ function unloadHandler () {
   }
 }
 
-<<<<<<< HEAD
-}).call(this,typeof global !== "undefined" ? global : typeof self !== "undefined" ? self : typeof window !== "undefined" ? window : {})
-},{"./polling":18,"component-emitter":8,"component-inherit":9,"debug":21,"xmlhttprequest-ssl":20}],18:[function(require,module,exports){
-=======
 },{"./polling":18,"component-emitter":10,"component-inherit":11,"debug":21,"xmlhttprequest-ssl":20}],18:[function(require,module,exports){
->>>>>>> f267fab9396bf56bc2d1080864573436065ca2a7
 /**
  * Module dependencies.
  */
@@ -4815,13 +4079,8 @@ Polling.prototype.uri = function () {
   return schema + '://' + (ipv6 ? '[' + this.hostname + ']' : this.hostname) + port + this.path + query;
 };
 
-<<<<<<< HEAD
-},{"../transport":14,"component-inherit":9,"debug":21,"engine.io-parser":23,"parseqs":31,"xmlhttprequest-ssl":20,"yeast":46}],19:[function(require,module,exports){
-(function (global){
-=======
 },{"../transport":14,"component-inherit":11,"debug":21,"engine.io-parser":24,"parseqs":33,"xmlhttprequest-ssl":20,"yeast":52}],19:[function(require,module,exports){
 (function (Buffer){
->>>>>>> f267fab9396bf56bc2d1080864573436065ca2a7
 /**
  * Module dependencies.
  */
@@ -4832,11 +4091,6 @@ var parseqs = require('parseqs');
 var inherit = require('component-inherit');
 var yeast = require('yeast');
 var debug = require('debug')('engine.io-client:websocket');
-<<<<<<< HEAD
-var BrowserWebSocket = global.WebSocket || global.MozWebSocket;
-var NodeWebSocket;
-if (typeof window === 'undefined') {
-=======
 
 var BrowserWebSocket, NodeWebSocket;
 
@@ -4845,7 +4099,6 @@ if (typeof WebSocket !== 'undefined') {
 } else if (typeof self !== 'undefined') {
   BrowserWebSocket = self.WebSocket || self.MozWebSocket;
 } else {
->>>>>>> f267fab9396bf56bc2d1080864573436065ca2a7
   try {
     NodeWebSocket = require('ws');
   } catch (e) { }
@@ -4857,14 +4110,7 @@ if (typeof WebSocket !== 'undefined') {
  * interface exposed by `ws` for Node-like environment.
  */
 
-<<<<<<< HEAD
-var WebSocket = BrowserWebSocket;
-if (!WebSocket && typeof window === 'undefined') {
-  WebSocket = NodeWebSocket;
-}
-=======
 var WebSocketImpl = BrowserWebSocket || NodeWebSocket;
->>>>>>> f267fab9396bf56bc2d1080864573436065ca2a7
 
 /**
  * Module exports.
@@ -4888,11 +4134,7 @@ function WS (opts) {
   this.usingBrowserWebSocket = BrowserWebSocket && !opts.forceNode;
   this.protocols = opts.protocols;
   if (!this.usingBrowserWebSocket) {
-<<<<<<< HEAD
-    WebSocket = NodeWebSocket;
-=======
     WebSocketImpl = NodeWebSocket;
->>>>>>> f267fab9396bf56bc2d1080864573436065ca2a7
   }
   Transport.call(this, opts);
 }
@@ -4952,16 +4194,12 @@ WS.prototype.doOpen = function () {
   }
 
   try {
-<<<<<<< HEAD
-    this.ws = this.usingBrowserWebSocket ? (protocols ? new WebSocket(uri, protocols) : new WebSocket(uri)) : new WebSocket(uri, protocols, opts);
-=======
     this.ws =
       this.usingBrowserWebSocket && !this.isReactNative
         ? protocols
           ? new WebSocketImpl(uri, protocols)
           : new WebSocketImpl(uri)
         : new WebSocketImpl(uri, protocols, opts);
->>>>>>> f267fab9396bf56bc2d1080864573436065ca2a7
   } catch (err) {
     return this.emit('error', err);
   }
@@ -5028,11 +4266,7 @@ WS.prototype.write = function (packets) {
           }
 
           if (self.perMessageDeflate) {
-<<<<<<< HEAD
-            var len = 'string' === typeof data ? global.Buffer.byteLength(data) : data.length;
-=======
             var len = 'string' === typeof data ? Buffer.byteLength(data) : data.length;
->>>>>>> f267fab9396bf56bc2d1080864573436065ca2a7
             if (len < self.perMessageDeflate.threshold) {
               opts.compress = false;
             }
@@ -5138,20 +4372,11 @@ WS.prototype.uri = function () {
  */
 
 WS.prototype.check = function () {
-<<<<<<< HEAD
-  return !!WebSocket && !('__initialize' in WebSocket && this.name === WS.prototype.name);
-};
-
-}).call(this,typeof global !== "undefined" ? global : typeof self !== "undefined" ? self : typeof window !== "undefined" ? window : {})
-},{"../transport":14,"component-inherit":9,"debug":21,"engine.io-parser":23,"parseqs":31,"ws":6,"yeast":46}],20:[function(require,module,exports){
-(function (global){
-=======
   return !!WebSocketImpl && !('__initialize' in WebSocketImpl && this.name === WS.prototype.name);
 };
 
 }).call(this,require("buffer").Buffer)
 },{"../transport":14,"buffer":8,"component-inherit":11,"debug":21,"engine.io-parser":24,"parseqs":33,"ws":7,"yeast":52}],20:[function(require,module,exports){
->>>>>>> f267fab9396bf56bc2d1080864573436065ca2a7
 // browser shim for xmlhttprequest module
 
 var hasCORS = require('has-cors');
@@ -5185,21 +4410,12 @@ module.exports = function (opts) {
 
   if (!xdomain) {
     try {
-<<<<<<< HEAD
-      return new global[['Active'].concat('Object').join('X')]('Microsoft.XMLHTTP');
-=======
       return new self[['Active'].concat('Object').join('X')]('Microsoft.XMLHTTP');
->>>>>>> f267fab9396bf56bc2d1080864573436065ca2a7
     } catch (e) { }
   }
 };
 
-<<<<<<< HEAD
-}).call(this,typeof global !== "undefined" ? global : typeof self !== "undefined" ? self : typeof window !== "undefined" ? window : {})
-},{"has-cors":28}],21:[function(require,module,exports){
-=======
 },{"has-cors":29}],21:[function(require,module,exports){
->>>>>>> f267fab9396bf56bc2d1080864573436065ca2a7
 (function (process){
 /**
  * This is the web browser implementation of `debug()`.
@@ -5398,11 +4614,7 @@ function localstorage() {
 }
 
 }).call(this,require('_process'))
-<<<<<<< HEAD
-},{"./debug":22,"_process":33}],22:[function(require,module,exports){
-=======
 },{"./debug":22,"_process":35}],22:[function(require,module,exports){
->>>>>>> f267fab9396bf56bc2d1080864573436065ca2a7
 
 /**
  * This is the common logic for both the Node.js and web browser
@@ -5629,10 +4841,6 @@ function coerce(val) {
   return val;
 }
 
-<<<<<<< HEAD
-},{"ms":30}],23:[function(require,module,exports){
-(function (global){
-=======
 },{"ms":23}],23:[function(require,module,exports){
 /**
  * Helpers.
@@ -5788,7 +4996,6 @@ function plural(ms, n, name) {
 }
 
 },{}],24:[function(require,module,exports){
->>>>>>> f267fab9396bf56bc2d1080864573436065ca2a7
 /**
  * Module dependencies.
  */
@@ -5800,11 +5007,7 @@ var after = require('after');
 var utf8 = require('./utf8');
 
 var base64encoder;
-<<<<<<< HEAD
-if (global && global.ArrayBuffer) {
-=======
 if (typeof ArrayBuffer !== 'undefined') {
->>>>>>> f267fab9396bf56bc2d1080864573436065ca2a7
   base64encoder = require('base64-arraybuffer');
 }
 
@@ -5896,15 +5099,9 @@ exports.encodePacket = function (packet, supportsBinary, utf8encode, callback) {
     ? undefined
     : packet.data.buffer || packet.data;
 
-<<<<<<< HEAD
-  if (global.ArrayBuffer && data instanceof ArrayBuffer) {
-    return encodeArrayBuffer(packet, supportsBinary, callback);
-  } else if (Blob && data instanceof global.Blob) {
-=======
   if (typeof ArrayBuffer !== 'undefined' && data instanceof ArrayBuffer) {
     return encodeArrayBuffer(packet, supportsBinary, callback);
   } else if (typeof Blob !== 'undefined' && data instanceof Blob) {
->>>>>>> f267fab9396bf56bc2d1080864573436065ca2a7
     return encodeBlob(packet, supportsBinary, callback);
   }
 
@@ -5959,12 +5156,7 @@ function encodeBlobAsArrayBuffer(packet, supportsBinary, callback) {
 
   var fr = new FileReader();
   fr.onload = function() {
-<<<<<<< HEAD
-    packet.data = fr.result;
-    exports.encodePacket(packet, supportsBinary, true, callback);
-=======
     exports.encodePacket({ type: packet.type, data: fr.result }, supportsBinary, true, callback);
->>>>>>> f267fab9396bf56bc2d1080864573436065ca2a7
   };
   return fr.readAsArrayBuffer(packet.data);
 }
@@ -5994,11 +5186,7 @@ function encodeBlob(packet, supportsBinary, callback) {
 
 exports.encodeBase64Packet = function(packet, callback) {
   var message = 'b' + exports.packets[packet.type];
-<<<<<<< HEAD
-  if (Blob && packet.data instanceof global.Blob) {
-=======
   if (typeof Blob !== 'undefined' && packet.data instanceof Blob) {
->>>>>>> f267fab9396bf56bc2d1080864573436065ca2a7
     var fr = new FileReader();
     fr.onload = function() {
       var b64 = fr.result.split(',')[1];
@@ -6019,11 +5207,7 @@ exports.encodeBase64Packet = function(packet, callback) {
     }
     b64data = String.fromCharCode.apply(null, basic);
   }
-<<<<<<< HEAD
-  message += global.btoa(b64data);
-=======
   message += btoa(b64data);
->>>>>>> f267fab9396bf56bc2d1080864573436065ca2a7
   return callback(message);
 };
 
@@ -6418,12 +5602,7 @@ exports.decodePayloadAsBinary = function (data, binaryType, callback) {
   });
 };
 
-<<<<<<< HEAD
-}).call(this,typeof global !== "undefined" ? global : typeof self !== "undefined" ? self : typeof window !== "undefined" ? window : {})
-},{"./keys":24,"./utf8":25,"after":1,"arraybuffer.slice":2,"base64-arraybuffer":4,"blob":5,"has-binary2":26}],24:[function(require,module,exports){
-=======
 },{"./keys":25,"./utf8":26,"after":1,"arraybuffer.slice":2,"base64-arraybuffer":4,"blob":6,"has-binary2":27}],25:[function(require,module,exports){
->>>>>>> f267fab9396bf56bc2d1080864573436065ca2a7
 
 /**
  * Gets the keys for an object.
@@ -6444,269 +5623,6 @@ module.exports = Object.keys || function keys (obj){
   return arr;
 };
 
-<<<<<<< HEAD
-},{}],25:[function(require,module,exports){
-(function (global){
-/*! https://mths.be/utf8js v2.1.2 by @mathias */
-;(function(root) {
-
-	// Detect free variables `exports`
-	var freeExports = typeof exports == 'object' && exports;
-
-	// Detect free variable `module`
-	var freeModule = typeof module == 'object' && module &&
-		module.exports == freeExports && module;
-
-	// Detect free variable `global`, from Node.js or Browserified code,
-	// and use it as `root`
-	var freeGlobal = typeof global == 'object' && global;
-	if (freeGlobal.global === freeGlobal || freeGlobal.window === freeGlobal) {
-		root = freeGlobal;
-	}
-
-	/*--------------------------------------------------------------------------*/
-
-	var stringFromCharCode = String.fromCharCode;
-
-	// Taken from https://mths.be/punycode
-	function ucs2decode(string) {
-		var output = [];
-		var counter = 0;
-		var length = string.length;
-		var value;
-		var extra;
-		while (counter < length) {
-			value = string.charCodeAt(counter++);
-			if (value >= 0xD800 && value <= 0xDBFF && counter < length) {
-				// high surrogate, and there is a next character
-				extra = string.charCodeAt(counter++);
-				if ((extra & 0xFC00) == 0xDC00) { // low surrogate
-					output.push(((value & 0x3FF) << 10) + (extra & 0x3FF) + 0x10000);
-				} else {
-					// unmatched surrogate; only append this code unit, in case the next
-					// code unit is the high surrogate of a surrogate pair
-					output.push(value);
-					counter--;
-				}
-			} else {
-				output.push(value);
-			}
-		}
-		return output;
-	}
-
-	// Taken from https://mths.be/punycode
-	function ucs2encode(array) {
-		var length = array.length;
-		var index = -1;
-		var value;
-		var output = '';
-		while (++index < length) {
-			value = array[index];
-			if (value > 0xFFFF) {
-				value -= 0x10000;
-				output += stringFromCharCode(value >>> 10 & 0x3FF | 0xD800);
-				value = 0xDC00 | value & 0x3FF;
-			}
-			output += stringFromCharCode(value);
-		}
-		return output;
-	}
-
-	function checkScalarValue(codePoint, strict) {
-		if (codePoint >= 0xD800 && codePoint <= 0xDFFF) {
-			if (strict) {
-				throw Error(
-					'Lone surrogate U+' + codePoint.toString(16).toUpperCase() +
-					' is not a scalar value'
-				);
-			}
-			return false;
-		}
-		return true;
-	}
-	/*--------------------------------------------------------------------------*/
-
-	function createByte(codePoint, shift) {
-		return stringFromCharCode(((codePoint >> shift) & 0x3F) | 0x80);
-	}
-
-	function encodeCodePoint(codePoint, strict) {
-		if ((codePoint & 0xFFFFFF80) == 0) { // 1-byte sequence
-			return stringFromCharCode(codePoint);
-		}
-		var symbol = '';
-		if ((codePoint & 0xFFFFF800) == 0) { // 2-byte sequence
-			symbol = stringFromCharCode(((codePoint >> 6) & 0x1F) | 0xC0);
-		}
-		else if ((codePoint & 0xFFFF0000) == 0) { // 3-byte sequence
-			if (!checkScalarValue(codePoint, strict)) {
-				codePoint = 0xFFFD;
-			}
-			symbol = stringFromCharCode(((codePoint >> 12) & 0x0F) | 0xE0);
-			symbol += createByte(codePoint, 6);
-		}
-		else if ((codePoint & 0xFFE00000) == 0) { // 4-byte sequence
-			symbol = stringFromCharCode(((codePoint >> 18) & 0x07) | 0xF0);
-			symbol += createByte(codePoint, 12);
-			symbol += createByte(codePoint, 6);
-		}
-		symbol += stringFromCharCode((codePoint & 0x3F) | 0x80);
-		return symbol;
-	}
-
-	function utf8encode(string, opts) {
-		opts = opts || {};
-		var strict = false !== opts.strict;
-
-		var codePoints = ucs2decode(string);
-		var length = codePoints.length;
-		var index = -1;
-		var codePoint;
-		var byteString = '';
-		while (++index < length) {
-			codePoint = codePoints[index];
-			byteString += encodeCodePoint(codePoint, strict);
-		}
-		return byteString;
-	}
-
-	/*--------------------------------------------------------------------------*/
-
-	function readContinuationByte() {
-		if (byteIndex >= byteCount) {
-			throw Error('Invalid byte index');
-		}
-
-		var continuationByte = byteArray[byteIndex] & 0xFF;
-		byteIndex++;
-
-		if ((continuationByte & 0xC0) == 0x80) {
-			return continuationByte & 0x3F;
-		}
-
-		// If we end up here, it’s not a continuation byte
-		throw Error('Invalid continuation byte');
-	}
-
-	function decodeSymbol(strict) {
-		var byte1;
-		var byte2;
-		var byte3;
-		var byte4;
-		var codePoint;
-
-		if (byteIndex > byteCount) {
-			throw Error('Invalid byte index');
-		}
-
-		if (byteIndex == byteCount) {
-			return false;
-		}
-
-		// Read first byte
-		byte1 = byteArray[byteIndex] & 0xFF;
-		byteIndex++;
-
-		// 1-byte sequence (no continuation bytes)
-		if ((byte1 & 0x80) == 0) {
-			return byte1;
-		}
-
-		// 2-byte sequence
-		if ((byte1 & 0xE0) == 0xC0) {
-			byte2 = readContinuationByte();
-			codePoint = ((byte1 & 0x1F) << 6) | byte2;
-			if (codePoint >= 0x80) {
-				return codePoint;
-			} else {
-				throw Error('Invalid continuation byte');
-			}
-		}
-
-		// 3-byte sequence (may include unpaired surrogates)
-		if ((byte1 & 0xF0) == 0xE0) {
-			byte2 = readContinuationByte();
-			byte3 = readContinuationByte();
-			codePoint = ((byte1 & 0x0F) << 12) | (byte2 << 6) | byte3;
-			if (codePoint >= 0x0800) {
-				return checkScalarValue(codePoint, strict) ? codePoint : 0xFFFD;
-			} else {
-				throw Error('Invalid continuation byte');
-			}
-		}
-
-		// 4-byte sequence
-		if ((byte1 & 0xF8) == 0xF0) {
-			byte2 = readContinuationByte();
-			byte3 = readContinuationByte();
-			byte4 = readContinuationByte();
-			codePoint = ((byte1 & 0x07) << 0x12) | (byte2 << 0x0C) |
-				(byte3 << 0x06) | byte4;
-			if (codePoint >= 0x010000 && codePoint <= 0x10FFFF) {
-				return codePoint;
-			}
-		}
-
-		throw Error('Invalid UTF-8 detected');
-	}
-
-	var byteArray;
-	var byteCount;
-	var byteIndex;
-	function utf8decode(byteString, opts) {
-		opts = opts || {};
-		var strict = false !== opts.strict;
-
-		byteArray = ucs2decode(byteString);
-		byteCount = byteArray.length;
-		byteIndex = 0;
-		var codePoints = [];
-		var tmp;
-		while ((tmp = decodeSymbol(strict)) !== false) {
-			codePoints.push(tmp);
-		}
-		return ucs2encode(codePoints);
-	}
-
-	/*--------------------------------------------------------------------------*/
-
-	var utf8 = {
-		'version': '2.1.2',
-		'encode': utf8encode,
-		'decode': utf8decode
-	};
-
-	// Some AMD build optimizers, like r.js, check for specific condition patterns
-	// like the following:
-	if (
-		typeof define == 'function' &&
-		typeof define.amd == 'object' &&
-		define.amd
-	) {
-		define(function() {
-			return utf8;
-		});
-	}	else if (freeExports && !freeExports.nodeType) {
-		if (freeModule) { // in Node.js or RingoJS v0.8.0+
-			freeModule.exports = utf8;
-		} else { // in Narwhal or RingoJS v0.7.0-
-			var object = {};
-			var hasOwnProperty = object.hasOwnProperty;
-			for (var key in utf8) {
-				hasOwnProperty.call(utf8, key) && (freeExports[key] = utf8[key]);
-			}
-		}
-	} else { // in Rhino or a web browser
-		root.utf8 = utf8;
-	}
-
-}(this));
-
-}).call(this,typeof global !== "undefined" ? global : typeof self !== "undefined" ? self : typeof window !== "undefined" ? window : {})
-},{}],26:[function(require,module,exports){
-(function (global){
-=======
 },{}],26:[function(require,module,exports){
 /*! https://mths.be/utf8js v2.1.2 by @mathias */
 
@@ -6921,7 +5837,6 @@ module.exports = {
 
 },{}],27:[function(require,module,exports){
 (function (Buffer){
->>>>>>> f267fab9396bf56bc2d1080864573436065ca2a7
 /* global Blob File */
 
 /*
@@ -6931,15 +5846,10 @@ module.exports = {
 var isArray = require('isarray');
 
 var toString = Object.prototype.toString;
-<<<<<<< HEAD
-var withNativeBlob = typeof global.Blob === 'function' || toString.call(global.Blob) === '[object BlobConstructor]';
-var withNativeFile = typeof global.File === 'function' || toString.call(global.File) === '[object FileConstructor]';
-=======
 var withNativeBlob = typeof Blob === 'function' ||
                         typeof Blob !== 'undefined' && toString.call(Blob) === '[object BlobConstructor]';
 var withNativeFile = typeof File === 'function' ||
                         typeof File !== 'undefined' && toString.call(File) === '[object FileConstructor]';
->>>>>>> f267fab9396bf56bc2d1080864573436065ca2a7
 
 /**
  * Module exports.
@@ -6970,19 +5880,11 @@ function hasBinary (obj) {
     return false;
   }
 
-<<<<<<< HEAD
-  if ((typeof global.Buffer === 'function' && global.Buffer.isBuffer && global.Buffer.isBuffer(obj)) ||
-     (typeof global.ArrayBuffer === 'function' && obj instanceof ArrayBuffer) ||
-     (withNativeBlob && obj instanceof Blob) ||
-     (withNativeFile && obj instanceof File)
-    ) {
-=======
   if ((typeof Buffer === 'function' && Buffer.isBuffer && Buffer.isBuffer(obj)) ||
     (typeof ArrayBuffer === 'function' && obj instanceof ArrayBuffer) ||
     (withNativeBlob && obj instanceof Blob) ||
     (withNativeFile && obj instanceof File)
   ) {
->>>>>>> f267fab9396bf56bc2d1080864573436065ca2a7
     return true;
   }
 
@@ -7000,24 +5902,15 @@ function hasBinary (obj) {
   return false;
 }
 
-<<<<<<< HEAD
-}).call(this,typeof global !== "undefined" ? global : typeof self !== "undefined" ? self : typeof window !== "undefined" ? window : {})
-},{"isarray":27}],27:[function(require,module,exports){
-=======
 }).call(this,require("buffer").Buffer)
 },{"buffer":8,"isarray":28}],28:[function(require,module,exports){
->>>>>>> f267fab9396bf56bc2d1080864573436065ca2a7
 var toString = {}.toString;
 
 module.exports = Array.isArray || function (arr) {
   return toString.call(arr) == '[object Array]';
 };
 
-<<<<<<< HEAD
-},{}],28:[function(require,module,exports){
-=======
 },{}],29:[function(require,module,exports){
->>>>>>> f267fab9396bf56bc2d1080864573436065ca2a7
 
 /**
  * Module exports.
@@ -7036,174 +5929,6 @@ try {
   module.exports = false;
 }
 
-<<<<<<< HEAD
-},{}],29:[function(require,module,exports){
-
-var indexOf = [].indexOf;
-
-module.exports = function(arr, obj){
-  if (indexOf) return arr.indexOf(obj);
-  for (var i = 0; i < arr.length; ++i) {
-    if (arr[i] === obj) return i;
-  }
-  return -1;
-};
-},{}],30:[function(require,module,exports){
-/**
- * Helpers.
- */
-
-var s = 1000;
-var m = s * 60;
-var h = m * 60;
-var d = h * 24;
-var y = d * 365.25;
-
-/**
- * Parse or format the given `val`.
- *
- * Options:
- *
- *  - `long` verbose formatting [false]
- *
- * @param {String|Number} val
- * @param {Object} [options]
- * @throws {Error} throw an error if val is not a non-empty string or a number
- * @return {String|Number}
- * @api public
- */
-
-module.exports = function(val, options) {
-  options = options || {};
-  var type = typeof val;
-  if (type === 'string' && val.length > 0) {
-    return parse(val);
-  } else if (type === 'number' && isNaN(val) === false) {
-    return options.long ? fmtLong(val) : fmtShort(val);
-  }
-  throw new Error(
-    'val is not a non-empty string or a valid number. val=' +
-      JSON.stringify(val)
-  );
-};
-
-/**
- * Parse the given `str` and return milliseconds.
- *
- * @param {String} str
- * @return {Number}
- * @api private
- */
-
-function parse(str) {
-  str = String(str);
-  if (str.length > 100) {
-    return;
-  }
-  var match = /^((?:\d+)?\.?\d+) *(milliseconds?|msecs?|ms|seconds?|secs?|s|minutes?|mins?|m|hours?|hrs?|h|days?|d|years?|yrs?|y)?$/i.exec(
-    str
-  );
-  if (!match) {
-    return;
-  }
-  var n = parseFloat(match[1]);
-  var type = (match[2] || 'ms').toLowerCase();
-  switch (type) {
-    case 'years':
-    case 'year':
-    case 'yrs':
-    case 'yr':
-    case 'y':
-      return n * y;
-    case 'days':
-    case 'day':
-    case 'd':
-      return n * d;
-    case 'hours':
-    case 'hour':
-    case 'hrs':
-    case 'hr':
-    case 'h':
-      return n * h;
-    case 'minutes':
-    case 'minute':
-    case 'mins':
-    case 'min':
-    case 'm':
-      return n * m;
-    case 'seconds':
-    case 'second':
-    case 'secs':
-    case 'sec':
-    case 's':
-      return n * s;
-    case 'milliseconds':
-    case 'millisecond':
-    case 'msecs':
-    case 'msec':
-    case 'ms':
-      return n;
-    default:
-      return undefined;
-  }
-}
-
-/**
- * Short format for `ms`.
- *
- * @param {Number} ms
- * @return {String}
- * @api private
- */
-
-function fmtShort(ms) {
-  if (ms >= d) {
-    return Math.round(ms / d) + 'd';
-  }
-  if (ms >= h) {
-    return Math.round(ms / h) + 'h';
-  }
-  if (ms >= m) {
-    return Math.round(ms / m) + 'm';
-  }
-  if (ms >= s) {
-    return Math.round(ms / s) + 's';
-  }
-  return ms + 'ms';
-}
-
-/**
- * Long format for `ms`.
- *
- * @param {Number} ms
- * @return {String}
- * @api private
- */
-
-function fmtLong(ms) {
-  return plural(ms, d, 'day') ||
-    plural(ms, h, 'hour') ||
-    plural(ms, m, 'minute') ||
-    plural(ms, s, 'second') ||
-    ms + ' ms';
-}
-
-/**
- * Pluralization helper.
- */
-
-function plural(ms, n, name) {
-  if (ms < n) {
-    return;
-  }
-  if (ms < n * 1.5) {
-    return Math.floor(ms / n) + ' ' + name;
-  }
-  return Math.ceil(ms / n) + ' ' + name + 's';
-}
-
-},{}],31:[function(require,module,exports){
-=======
 },{}],30:[function(require,module,exports){
 exports.read = function (buffer, offset, isLE, mLen, nBytes) {
   var e, m
@@ -7304,7 +6029,6 @@ module.exports = function(arr, obj){
 },{}],32:[function(require,module,exports){
 arguments[4][28][0].apply(exports,arguments)
 },{"dup":28}],33:[function(require,module,exports){
->>>>>>> f267fab9396bf56bc2d1080864573436065ca2a7
 /**
  * Compiles a querystring
  * Returns string representation of the object
@@ -7343,11 +6067,7 @@ exports.decode = function(qs){
   return qry;
 };
 
-<<<<<<< HEAD
-},{}],32:[function(require,module,exports){
-=======
 },{}],34:[function(require,module,exports){
->>>>>>> f267fab9396bf56bc2d1080864573436065ca2a7
 /**
  * Parses an URI
  *
@@ -7388,11 +6108,7 @@ module.exports = function parseuri(str) {
     return uri;
 };
 
-<<<<<<< HEAD
-},{}],33:[function(require,module,exports){
-=======
 },{}],35:[function(require,module,exports){
->>>>>>> f267fab9396bf56bc2d1080864573436065ca2a7
 // shim for using process in browser
 var process = module.exports = {};
 
@@ -7578,11 +6294,7 @@ process.chdir = function (dir) {
 };
 process.umask = function() { return 0; };
 
-<<<<<<< HEAD
-},{}],34:[function(require,module,exports){
-=======
 },{}],36:[function(require,module,exports){
->>>>>>> f267fab9396bf56bc2d1080864573436065ca2a7
 
 /**
  * Module dependencies.
@@ -7678,11 +6390,7 @@ exports.connect = lookup;
 exports.Manager = require('./manager');
 exports.Socket = require('./socket');
 
-<<<<<<< HEAD
-},{"./manager":35,"./socket":37,"./url":38,"debug":10,"socket.io-parser":40}],35:[function(require,module,exports){
-=======
 },{"./manager":37,"./socket":39,"./url":40,"debug":41,"socket.io-parser":45}],37:[function(require,module,exports){
->>>>>>> f267fab9396bf56bc2d1080864573436065ca2a7
 
 /**
  * Module dependencies.
@@ -8257,11 +6965,7 @@ Manager.prototype.onreconnect = function () {
   this.emitAll('reconnect', attempt);
 };
 
-<<<<<<< HEAD
-},{"./on":36,"./socket":37,"backo2":3,"component-bind":7,"component-emitter":8,"debug":10,"engine.io-client":12,"indexof":29,"socket.io-parser":40}],36:[function(require,module,exports){
-=======
 },{"./on":38,"./socket":39,"backo2":3,"component-bind":9,"component-emitter":10,"debug":41,"engine.io-client":12,"indexof":31,"socket.io-parser":45}],38:[function(require,module,exports){
->>>>>>> f267fab9396bf56bc2d1080864573436065ca2a7
 
 /**
  * Module exports.
@@ -8287,11 +6991,7 @@ function on (obj, ev, fn) {
   };
 }
 
-<<<<<<< HEAD
-},{}],37:[function(require,module,exports){
-=======
 },{}],39:[function(require,module,exports){
->>>>>>> f267fab9396bf56bc2d1080864573436065ca2a7
 
 /**
  * Module dependencies.
@@ -8304,10 +7004,7 @@ var on = require('./on');
 var bind = require('component-bind');
 var debug = require('debug')('socket.io-client:socket');
 var parseqs = require('parseqs');
-<<<<<<< HEAD
-=======
 var hasBin = require('has-binary2');
->>>>>>> f267fab9396bf56bc2d1080864573436065ca2a7
 
 /**
  * Module exports.
@@ -8360,10 +7057,7 @@ function Socket (io, nsp, opts) {
   this.sendBuffer = [];
   this.connected = false;
   this.disconnected = true;
-<<<<<<< HEAD
-=======
   this.flags = {};
->>>>>>> f267fab9396bf56bc2d1080864573436065ca2a7
   if (opts && opts.query) {
     this.query = opts.query;
   }
@@ -8440,14 +7134,10 @@ Socket.prototype.emit = function (ev) {
   }
 
   var args = toArray(arguments);
-<<<<<<< HEAD
-  var packet = { type: parser.EVENT, data: args };
-=======
   var packet = {
     type: (this.flags.binary !== undefined ? this.flags.binary : hasBin(args)) ? parser.BINARY_EVENT : parser.EVENT,
     data: args
   };
->>>>>>> f267fab9396bf56bc2d1080864573436065ca2a7
 
   packet.options = {};
   packet.options.compress = !this.flags || false !== this.flags.compress;
@@ -8465,11 +7155,7 @@ Socket.prototype.emit = function (ev) {
     this.sendBuffer.push(packet);
   }
 
-<<<<<<< HEAD
-  delete this.flags;
-=======
   this.flags = {};
->>>>>>> f267fab9396bf56bc2d1080864573436065ca2a7
 
   return this;
 };
@@ -8530,14 +7216,10 @@ Socket.prototype.onclose = function (reason) {
  */
 
 Socket.prototype.onpacket = function (packet) {
-<<<<<<< HEAD
-  if (packet.nsp !== this.nsp) return;
-=======
   var sameNamespace = packet.nsp === this.nsp;
   var rootNamespaceError = packet.type === parser.ERROR && packet.nsp === '/';
 
   if (!sameNamespace && !rootNamespaceError) return;
->>>>>>> f267fab9396bf56bc2d1080864573436065ca2a7
 
   switch (packet.type) {
     case parser.CONNECT:
@@ -8610,11 +7292,7 @@ Socket.prototype.ack = function (id) {
     debug('sending ack %j', args);
 
     self.packet({
-<<<<<<< HEAD
-      type: parser.ACK,
-=======
       type: hasBin(args) ? parser.BINARY_ACK : parser.ACK,
->>>>>>> f267fab9396bf56bc2d1080864573436065ca2a7
       id: id,
       data: args
     });
@@ -8736,18 +7414,10 @@ Socket.prototype.disconnect = function () {
  */
 
 Socket.prototype.compress = function (compress) {
-<<<<<<< HEAD
-  this.flags = this.flags || {};
-=======
->>>>>>> f267fab9396bf56bc2d1080864573436065ca2a7
   this.flags.compress = compress;
   return this;
 };
 
-<<<<<<< HEAD
-},{"./on":36,"component-bind":7,"component-emitter":8,"debug":10,"parseqs":31,"socket.io-parser":40,"to-array":45}],38:[function(require,module,exports){
-(function (global){
-=======
 /**
  * Sets the binary flag
  *
@@ -8762,7 +7432,6 @@ Socket.prototype.binary = function (binary) {
 };
 
 },{"./on":38,"component-bind":9,"component-emitter":10,"debug":41,"has-binary2":27,"parseqs":33,"socket.io-parser":45,"to-array":51}],40:[function(require,module,exports){
->>>>>>> f267fab9396bf56bc2d1080864573436065ca2a7
 
 /**
  * Module dependencies.
@@ -8790,11 +7459,7 @@ function url (uri, loc) {
   var obj = uri;
 
   // default to window.location
-<<<<<<< HEAD
-  loc = loc || global.location;
-=======
   loc = loc || (typeof location !== 'undefined' && location);
->>>>>>> f267fab9396bf56bc2d1080864573436065ca2a7
   if (null == uri) uri = loc.protocol + '//' + loc.host;
 
   // relative path support
@@ -8843,11 +7508,6 @@ function url (uri, loc) {
   return obj;
 }
 
-<<<<<<< HEAD
-}).call(this,typeof global !== "undefined" ? global : typeof self !== "undefined" ? self : typeof window !== "undefined" ? window : {})
-},{"debug":10,"parseuri":32}],39:[function(require,module,exports){
-(function (global){
-=======
 },{"debug":41,"parseuri":34}],41:[function(require,module,exports){
 arguments[4][21][0].apply(exports,arguments)
 },{"./debug":42,"_process":35,"dup":21}],42:[function(require,module,exports){
@@ -8855,7 +7515,6 @@ arguments[4][22][0].apply(exports,arguments)
 },{"dup":22,"ms":43}],43:[function(require,module,exports){
 arguments[4][23][0].apply(exports,arguments)
 },{"dup":23}],44:[function(require,module,exports){
->>>>>>> f267fab9396bf56bc2d1080864573436065ca2a7
 /*global Blob,File*/
 
 /**
@@ -8865,13 +7524,8 @@ arguments[4][23][0].apply(exports,arguments)
 var isArray = require('isarray');
 var isBuf = require('./is-buffer');
 var toString = Object.prototype.toString;
-<<<<<<< HEAD
-var withNativeBlob = typeof global.Blob === 'function' || toString.call(global.Blob) === '[object BlobConstructor]';
-var withNativeFile = typeof global.File === 'function' || toString.call(global.File) === '[object FileConstructor]';
-=======
 var withNativeBlob = typeof Blob === 'function' || (typeof Blob !== 'undefined' && toString.call(Blob) === '[object BlobConstructor]');
 var withNativeFile = typeof File === 'function' || (typeof File !== 'undefined' && toString.call(File) === '[object FileConstructor]');
->>>>>>> f267fab9396bf56bc2d1080864573436065ca2a7
 
 /**
  * Replaces every Buffer | ArrayBuffer in packet with a numbered placeholder.
@@ -9003,12 +7657,7 @@ exports.removeBlobs = function(data, callback) {
   }
 };
 
-<<<<<<< HEAD
-}).call(this,typeof global !== "undefined" ? global : typeof self !== "undefined" ? self : typeof window !== "undefined" ? window : {})
-},{"./is-buffer":41,"isarray":44}],40:[function(require,module,exports){
-=======
 },{"./is-buffer":46,"isarray":49}],45:[function(require,module,exports){
->>>>>>> f267fab9396bf56bc2d1080864573436065ca2a7
 
 /**
  * Module dependencies.
@@ -9016,10 +7665,6 @@ exports.removeBlobs = function(data, callback) {
 
 var debug = require('debug')('socket.io-parser');
 var Emitter = require('component-emitter');
-<<<<<<< HEAD
-var hasBin = require('has-binary2');
-=======
->>>>>>> f267fab9396bf56bc2d1080864573436065ca2a7
 var binary = require('./binary');
 var isArray = require('isarray');
 var isBuf = require('./is-buffer');
@@ -9128,11 +7773,8 @@ exports.Decoder = Decoder;
 
 function Encoder() {}
 
-<<<<<<< HEAD
-=======
 var ERROR_PACKET = exports.ERROR + '"encode error"';
 
->>>>>>> f267fab9396bf56bc2d1080864573436065ca2a7
 /**
  * Encode a packet as a single string if non-binary, or as a
  * buffer sequence, depending on packet type.
@@ -9144,23 +7786,11 @@ var ERROR_PACKET = exports.ERROR + '"encode error"';
  */
 
 Encoder.prototype.encode = function(obj, callback){
-<<<<<<< HEAD
-  if ((obj.type === exports.EVENT || obj.type === exports.ACK) && hasBin(obj.data)) {
-    obj.type = obj.type === exports.EVENT ? exports.BINARY_EVENT : exports.BINARY_ACK;
-  }
-
-=======
->>>>>>> f267fab9396bf56bc2d1080864573436065ca2a7
   debug('encoding packet %j', obj);
 
   if (exports.BINARY_EVENT === obj.type || exports.BINARY_ACK === obj.type) {
     encodeAsBinary(obj, callback);
-<<<<<<< HEAD
-  }
-  else {
-=======
   } else {
->>>>>>> f267fab9396bf56bc2d1080864573436065ca2a7
     var encoding = encodeAsString(obj);
     callback([encoding]);
   }
@@ -9197,24 +7827,18 @@ function encodeAsString(obj) {
 
   // json data
   if (null != obj.data) {
-<<<<<<< HEAD
-    str += JSON.stringify(obj.data);
-=======
     var payload = tryStringify(obj.data);
     if (payload !== false) {
       str += payload;
     } else {
       return ERROR_PACKET;
     }
->>>>>>> f267fab9396bf56bc2d1080864573436065ca2a7
   }
 
   debug('encoded %j as %s', obj, str);
   return str;
 }
 
-<<<<<<< HEAD
-=======
 function tryStringify(str) {
   try {
     return JSON.stringify(str);
@@ -9223,7 +7847,6 @@ function tryStringify(str) {
   }
 }
 
->>>>>>> f267fab9396bf56bc2d1080864573436065ca2a7
 /**
  * Encode packet as 'buffer sequence' by removing blobs, and
  * deconstructing packet into object with placeholders and
@@ -9266,11 +7889,7 @@ function Decoder() {
 Emitter(Decoder.prototype);
 
 /**
-<<<<<<< HEAD
- * Decodes an ecoded packet string into packet JSON.
-=======
  * Decodes an encoded packet string into packet JSON.
->>>>>>> f267fab9396bf56bc2d1080864573436065ca2a7
  *
  * @param {String} obj - encoded packet
  * @return {Object} packet
@@ -9291,12 +7910,7 @@ Decoder.prototype.add = function(obj) {
     } else { // non-binary full packet
       this.emit('decoded', packet);
     }
-<<<<<<< HEAD
-  }
-  else if (isBuf(obj) || obj.base64) { // raw binary data
-=======
   } else if (isBuf(obj) || obj.base64) { // raw binary data
->>>>>>> f267fab9396bf56bc2d1080864573436065ca2a7
     if (!this.reconstructor) {
       throw new Error('got binary data when not reconstructing a packet');
     } else {
@@ -9306,12 +7920,7 @@ Decoder.prototype.add = function(obj) {
         this.emit('decoded', packet);
       }
     }
-<<<<<<< HEAD
-  }
-  else {
-=======
   } else {
->>>>>>> f267fab9396bf56bc2d1080864573436065ca2a7
     throw new Error('Unknown type: ' + obj);
   }
 };
@@ -9465,13 +8074,6 @@ function error(msg) {
   };
 }
 
-<<<<<<< HEAD
-},{"./binary":39,"./is-buffer":41,"component-emitter":8,"debug":42,"has-binary2":26,"isarray":44}],41:[function(require,module,exports){
-(function (global){
-
-module.exports = isBuf;
-
-=======
 },{"./binary":44,"./is-buffer":46,"component-emitter":10,"debug":47,"isarray":49}],46:[function(require,module,exports){
 (function (Buffer){
 
@@ -9484,7 +8086,6 @@ var isView = function (obj) {
   return typeof ArrayBuffer.isView === 'function' ? ArrayBuffer.isView(obj) : (obj.buffer instanceof ArrayBuffer);
 };
 
->>>>>>> f267fab9396bf56bc2d1080864573436065ca2a7
 /**
  * Returns true if obj is a buffer or an arraybuffer.
  *
@@ -9492,20 +8093,6 @@ var isView = function (obj) {
  */
 
 function isBuf(obj) {
-<<<<<<< HEAD
-  return (global.Buffer && global.Buffer.isBuffer(obj)) ||
-         (global.ArrayBuffer && (obj instanceof ArrayBuffer || ArrayBuffer.isView(obj)));
-}
-
-}).call(this,typeof global !== "undefined" ? global : typeof self !== "undefined" ? self : typeof window !== "undefined" ? window : {})
-},{}],42:[function(require,module,exports){
-arguments[4][21][0].apply(exports,arguments)
-},{"./debug":43,"_process":33,"dup":21}],43:[function(require,module,exports){
-arguments[4][22][0].apply(exports,arguments)
-},{"dup":22,"ms":30}],44:[function(require,module,exports){
-arguments[4][27][0].apply(exports,arguments)
-},{"dup":27}],45:[function(require,module,exports){
-=======
   return (withNativeBuffer && Buffer.isBuffer(obj)) ||
           (withNativeArrayBuffer && (obj instanceof ArrayBuffer || isView(obj)));
 }
@@ -9520,7 +8107,6 @@ arguments[4][28][0].apply(exports,arguments)
 },{"dup":28}],50:[function(require,module,exports){
 arguments[4][23][0].apply(exports,arguments)
 },{"dup":23}],51:[function(require,module,exports){
->>>>>>> f267fab9396bf56bc2d1080864573436065ca2a7
 module.exports = toArray
 
 function toArray(list, index) {
@@ -9535,11 +8121,7 @@ function toArray(list, index) {
     return array
 }
 
-<<<<<<< HEAD
-},{}],46:[function(require,module,exports){
-=======
 },{}],52:[function(require,module,exports){
->>>>>>> f267fab9396bf56bc2d1080864573436065ca2a7
 'use strict';
 
 var alphabet = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_'.split('')
@@ -9609,21 +8191,12 @@ yeast.encode = encode;
 yeast.decode = decode;
 module.exports = yeast;
 
-<<<<<<< HEAD
-},{}],47:[function(require,module,exports){
-module.exports={
-	"port": 3001,
-	"host": "http://localhost"
-}
-},{}],48:[function(require,module,exports){
-=======
 },{}],53:[function(require,module,exports){
 module.exports={
 	"port": 8443,
 	"host": "http://localhost"
 }
 },{}],54:[function(require,module,exports){
->>>>>>> f267fab9396bf56bc2d1080864573436065ca2a7
 (function (global){
 'use strict';
 
@@ -11203,11 +9776,7 @@ var _typeof = typeof Symbol === "function" && typeof Symbol.iterator === "symbol
 });
 
 }).call(this,typeof global !== "undefined" ? global : typeof self !== "undefined" ? self : typeof window !== "undefined" ? window : {})
-<<<<<<< HEAD
-},{}],49:[function(require,module,exports){
-=======
 },{}],55:[function(require,module,exports){
->>>>>>> f267fab9396bf56bc2d1080864573436065ca2a7
 'use strict';
 
 var _socket = require('socket.io-client');
@@ -11225,12 +9794,8 @@ var _config2 = _interopRequireDefault(_config);
 function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; }
 
 // socket.io client
-<<<<<<< HEAD
-var ioNotify = _socket2.default.connect(window.location.host + ':' + _config2.default.port + '/nsp-notify', { 'forceNew': true });
-=======
 // const ioNotify = io.connect(`${window.location.host}:${config.port}/nsp-notify`, { 'forceNew': true });
 var ioNotify = _socket2.default.connect(window.document.platform + ':' + _config2.default.port + '/nsp-notify', { 'forceNew': true });
->>>>>>> f267fab9396bf56bc2d1080864573436065ca2a7
 
 // Initialize attributes
 // file: realtime/main.js
@@ -11241,10 +9806,6 @@ ioNotify.on('connect', function () {
 	ioNotify.emit('checkuser', { id: userid });
 });
 
-<<<<<<< HEAD
-},{"../config/config.json":47,"../js/helpers/misc":48,"socket.io-client":34}]},{},[49]);
-=======
 },{"../config/config.json":53,"../js/helpers/misc":54,"socket.io-client":36}]},{},[55]);
->>>>>>> f267fab9396bf56bc2d1080864573436065ca2a7
 
 //# sourceMappingURL=realtime.js.map

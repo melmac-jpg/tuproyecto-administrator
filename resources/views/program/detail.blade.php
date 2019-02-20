@@ -160,7 +160,7 @@
 
                     <input type="hidden" name="program" id="program" value="<%-codigo_convocatoria %>">
                     <div class="col-md-7 col-md-offset-5">
-                  		<button type="button" class="btn btn-primary btn-search">Buscar</button>
+                  		<button type="button" class="btn btn-primary btn-search btn-search-aldea">Buscar</button>
 						<button type="button" class="btn btn-default btn-clear">Limpiar</button>
 						@if( Auth::user()->ability('admin,super-admin', 'export', ['module'  => '/convocatoria']) )
                 			<button type="button" class="btn btn-success data-export">Exportar</button>
@@ -183,6 +183,7 @@
 							<th>Puntaje</th>
 							<th>Notificación</th>
 							<th class="text-center">Acciones</th>
+							<th><input type="checkbox" class="slc"></th>
 						</tr>
 					</thead>
 					<tbody>
@@ -190,6 +191,7 @@
 					</tbody>
 				</table>
 			</div>
+			<a type="button" class="btn btn-success btn-notify">Notificar</a>
       	</div>
 	</script>
 

@@ -50,6 +50,13 @@ class ConvocatoriaController extends Controller
 		return view('program.index', compact('types', 'privacyContent', 'states'));
 	}
 
+	public function notify(Request $request){
+		if($request->ajax()){
+			echo $request;
+		}
+		abort(403);
+	}
+
 	/**
 	 * Show the form for creating a new resource.
 	 *
@@ -180,7 +187,6 @@ class ConvocatoriaController extends Controller
 	{
 		if($request->ajax()){
 			$data = $request->all();
-
 			$program = Convocatoria::find($id);
 			if(!$program instanceof Convocatoria){
 				throw new \Exception("Convocatoria no encontrada {$id}");
@@ -267,4 +273,6 @@ class ConvocatoriaController extends Controller
 		}
 		abort(403);
 	}
+
+
 }

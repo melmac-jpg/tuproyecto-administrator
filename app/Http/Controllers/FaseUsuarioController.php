@@ -71,7 +71,6 @@ class FaseUsuarioController extends Controller
 		}
 		abort(404);
 	}
-
 	/**
 	 * Show the form for creating a new resource.
 	 *
@@ -87,11 +86,140 @@ class FaseUsuarioController extends Controller
 	 *
 	 * @param  \Illuminate\Http\Request  $request
 	 * @return \Illuminate\Http\Response
+	 * @BrahianSánchez
+	 * Funcion encargada de la notificacion multiple de usuarios que pasen a la Fase 2
 	 */
 	public function store(Request $request)
 	{
-		//
+		if($request->ajax()) {
+			$request->all();
+			$array = $request->data;
+			$array = $array['codigo_registro_fase_usuario'];
+			$count = 0;
+			try {
+				DB::beginTransaction();
+				foreach ($array as $resultArray) {
+					// Decrypt src-params
+					list($codigo_registro_fase_usuario) = TuProyecto::decryptSrcParams($resultArray[0]);
+					if (!$codigo_registro_fase_usuario || !is_numeric($codigo_registro_fase_usuario)) {
+						DB::rollback();
+						return response()->json(['success' => false, 'errors' => 'El código de registro fase no es un número ']);
+					}
+
+					$registerPhase = RegistroFaseUsuario::join('core.registro_convocatoria', 'registro_convocatoria.codigo_registro_convocatoria', '=', 'registro_fase_usuario.codigo_registro_convocatoria')->find($codigo_registro_fase_usuario);
+					if(!$registerPhase instanceof RegistroFaseUsuario) {
+						DB::rollback();
+						return response()->json(['success' => false, 'errors' => "El código de registro fase ($codigo_registro_fase_usuario) no se encuentra en el sistema."]);
+					}
+					$phase = Fase::find($registerPhase->codigo_fase);
+					if (!$phase instanceof Fase) {
+						DB::rollback();
+						return response()->json(['success' => false, 'errors' => 'No se encontró la fase']);
+					}
+					$program = Convocatoria::find($phase->codigo_convocatoria);
+					if (!$program instanceof Convocatoria) {
+						DB::rollback();
+						return response()->json(['success' => false, 'errors' => 'No se encontró la convocatoria']);
+					}
+
+					switch ($program->codigo_orientacion_convocatoria) {
+						case OrientacionConvocatoria::getOrientation('user'):
+							$dataUser = Usuario::find($registerPhase->codigo_usuario);
+							if (!$dataUser instanceof Usuario) {
+								return response()->json(['success' => false, 'errors' => 'El usuario no se encuentra registrado.']);
+							}
+							break;
+
+						case OrientacionConvocatoria::getOrientation('entity'):
+							$dataUser = Usuario::getUserByEntity($registerPhase->codigo_usuario);
+							if (!$dataUser instanceof Usuario) {
+								return response()->json(['success' => false, 'errors' => 'La entidad no pertenece a un usuario registrado.']);
+							}
+							break;
+					}
+
+					// Validate apply
+					$query = RegistroConvocatoria::query();
+					if (!is_null($dataUser->identificacion_usuario)) {
+						$query->join('seguridad.usuario', 'registro_convocatoria.codigo_usuario', '=', 'usuario.codigo_usuario');
+						$query->where('identificacion_usuario', $dataUser->identificacion_usuario);
+					} else {
+						$query->where('codigo_usuario', $dataUser->codigo_usuario);
+					}
+					$query->where('codigo_convocatoria', $program->codigo_convocatoria);
+					$query->orderBy('codigo_registro_convocatoria', 'desc');
+
+					// Set turn on-off
+					$registerPhase->visualizacion_usuario = $request->turn;
+
+					 // Scoring of the evaluation
+					$scoringEvaluation = ResultadoEvaluation::join('core.asignacion_jurado', 'asignacion_jurado.codigo_asignacion_jurado', '=', 'resultado_evaluacion_emprendimiento.codigo_asignacion_jurado')
+						->where('asignacion_jurado.codigo_registro_fase_usuario', $registerPhase->codigo_registro_fase_usuario)
+						->where('resultado_evaluacion_emprendimiento.codigo_estado', Estado::getState('active'))->first();
+					if (!$scoringEvaluation instanceof ResultadoEvaluation) {
+						DB::rollback();
+						 return response()->json(['success' => true, 'message' => 'El emprendimiento no ha sido evaluado en reto 1.2' , 'count' => $count]);
+					}
+					// Previous Insert Register
+
+					$register = RegistroFaseUsuario::where('codigo_usuario', $registerPhase->codigo_usuario)->where('codigo_fase', Fase::getIdPhase('two_challenge'))->where('codigo_registro_convocatoria', $registerPhase->codigo_registro_convocatoria)->first();
+					if (!$register instanceof RegistroFaseUsuario) {
+						if ($scoringEvaluation->puntaje_total_eval_emprendi >= $phase->rango_inferior_evaluacion && $scoringEvaluation->puntaje_total_eval_emprendi <= $phase->rango_superior_evaluacion) {
+							// phase 1.2 complete
+							$registerPhase->codigo_estado = Estado::getState('forward');
+
+							//Insert Register Phase User
+							$register = new RegistroFaseUsuario;
+							$register->codigo_fase = Fase::getIdPhase('two_challenge');
+							$register->codigo_usuario = $registerPhase->codigo_usuario;
+							$register->fecha_registro_fase_usuario = date('Y-m-d');
+							$register->hora_registro_fase_usuario = date('H:i:s');
+							$register->codigo_estado = Estado::getState('active');
+							$register->codigo_registro_convocatoria = $registerPhase->codigo_registro_convocatoria;
+							$register->visualizacion_usuario = false;
+							$register->save();
+						}
+
+						$onePhase = RegistroFaseUsuario::where('codigo_fase', Fase::getIdPhase('one_challenge'))->where('codigo_usuario', $registerPhase->codigo_usuario)->first();
+						$onePhase->visualizacion_usuario = true;
+						$onePhase->save();
+
+						$this->EnvioDeCorreos($dataUser);
+
+						$registerPhase->visualizacion_usuario = true;
+						$registerPhase->notificacion_cambio_registro_fase = date('Y-m-d H:m:s');
+						$registerPhase->notificacion_registro_fase_usuario = true;
+						$registerPhase->seg_codigo_usuario = Auth::user()->codigo_usuario;
+						$registerPhase->rango_inferior_eval_fase = $phase->rango_inferior_evaluacion;
+						$registerPhase->rango_superior_eval_fase = $phase->rango_superior_evaluacion;
+						$registerPhase->save();
+
+					}
+				}
+//					 Commit Transaction
+					DB::commit();
+					return response()->json(['success' => true, 'message' => 'Cambiando visualización', 'visualizacion_usuario' => $request->turn, 'codigo_estado' => $registerPhase->codigo_estado, 'count' => $count]);
+			} catch (\Exception $e) {
+				DB::rollback();
+				Log::error(sprintf('%s:%s', 'Email reporte notification', $e->getMessage()));
+				return response()->json(['success' => false, 'errors' => 'Ocurrio un error al momento de enviar el mail', 'count' => $count]);
+			}
+		}
 	}
+
+	public function EnvioDeCorreos($dataUser) {
+		$data = [];
+		$data['_template'] = 'emails.program.notification';
+		$data['_subject'] = 'Conoce los resultados de tu aplicación Reto1 - ALDEA';
+		// Data Template
+		$data['comment'] = Lang::get('program.mail.body');
+		$data['_to'] = $dataUser->correo_electronico;
+		$data['_to_name'] = ucwords(strtolower($dataUser->user_name));
+		$data['_inst'] = session('institution')->codigo_institucion;
+		$data['_url_action'] = sprintf("/%s/%s/%s", 'proyecto',$dataUser->nickname_usuario,'convocatorias');
+		SendEmail::notification($data);
+	}
+
 
 	/**
 	 * Display the specified resource.
@@ -139,7 +267,6 @@ class FaseUsuarioController extends Controller
 					DB::rollback();
 					return response()->json(['success' => false, 'errors' => "El código de registro fase ($codigo_registro_fase_usuario) no se encuentra en el sistema."]);
 				}
-
 				$phase = Fase::find($registerPhase->codigo_fase);
 				if(!$phase instanceof Fase) {
 					DB::rollback();

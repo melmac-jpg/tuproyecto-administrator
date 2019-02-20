@@ -204,7 +204,7 @@
       'file' => 
       array (
         'driver' => 'file',
-        'path' => '/Applications/XAMPP/xamppfiles/htdocs/administrator/storage/framework/cache',
+        'path' => '/opt/lampp/htdocs/administrator/storage/framework/cache',
       ),
       'memcached' => 
       array (
@@ -245,7 +245,7 @@
       'sqlite' => 
       array (
         'driver' => 'sqlite',
-        'database' => '/Applications/XAMPP/xamppfiles/htdocs/administrator/database/database.sqlite',
+        'database' => '/opt/lampp/htdocs/administrator/database/database.sqlite',
         'prefix' => '',
       ),
       'mysql' => 
@@ -285,8 +285,8 @@
       array (
         'driver' => 'mongodb',
         'host' => 'localhost',
-        'port' => '27017',
-        'database' => 'tuproyecto',
+        'port' => 27017,
+        'database' => NULL,
         'username' => NULL,
         'password' => NULL,
         'options' => 
@@ -385,10 +385,10 @@
     'orientation' => 'portrait',
     'defines' => 
     array (
-      'font_dir' => '/Applications/XAMPP/xamppfiles/htdocs/administrator/storage/fonts/',
-      'font_cache' => '/Applications/XAMPP/xamppfiles/htdocs/administrator/storage/fonts/',
-      'temp_dir' => '/Applications/XAMPP/xamppfiles/htdocs/administrator/storage/temp/',
-      'chroot' => '/Applications/XAMPP/xamppfiles/htdocs/administrator',
+      'font_dir' => '/opt/lampp/htdocs/administrator/storage/fonts/',
+      'font_cache' => '/opt/lampp/htdocs/administrator/storage/fonts/',
+      'temp_dir' => '/opt/lampp/htdocs/administrator/storage/temp/',
+      'chroot' => '/opt/lampp/htdocs/administrator',
       'enable_font_subsetting' => false,
       'pdf_backend' => 'CPDF',
       'default_media_type' => 'screen',
@@ -438,7 +438,7 @@
         'host' => 'localhost',
         'port' => 11211,
       ),
-      'dir' => '/Applications/XAMPP/xamppfiles/htdocs/administrator/storage/cache',
+      'dir' => '/opt/lampp/htdocs/administrator/storage/cache',
     ),
     'properties' => 
     array (
@@ -504,7 +504,7 @@
       ),
       'store' => 
       array (
-        'path' => '/Applications/XAMPP/xamppfiles/htdocs/administrator/storage/exports',
+        'path' => '/opt/lampp/htdocs/administrator/storage/exports',
         'returnInfo' => false,
       ),
       'pdf' => 
@@ -514,15 +514,15 @@
         array (
           'DomPDF' => 
           array (
-            'path' => '/Applications/XAMPP/xamppfiles/htdocs/administrator/vendor/dompdf/dompdf/',
+            'path' => '/opt/lampp/htdocs/administrator/vendor/dompdf/dompdf/',
           ),
           'tcPDF' => 
           array (
-            'path' => '/Applications/XAMPP/xamppfiles/htdocs/administrator/vendor/tecnick.com/tcpdf/',
+            'path' => '/opt/lampp/htdocs/administrator/vendor/tecnick.com/tcpdf/',
           ),
           'mPDF' => 
           array (
-            'path' => '/Applications/XAMPP/xamppfiles/htdocs/administrator/vendor/mpdf/mpdf/',
+            'path' => '/opt/lampp/htdocs/administrator/vendor/mpdf/mpdf/',
           ),
         ),
       ),
@@ -689,7 +689,7 @@
       'local' => 
       array (
         'driver' => 'local',
-        'root' => '/Applications/XAMPP/xamppfiles/htdocs/administrator/storage/app',
+        'root' => '/opt/lampp/htdocs/administrator/storage/app',
       ),
       'ftp' => 
       array (
@@ -731,7 +731,7 @@
   ),
   'mail' => 
   array (
-    'driver' => 'smtp',
+    'driver' => 'log',
     'host' => 'smtp.gmail.com',
     'port' => '587',
     'from' => 
@@ -829,7 +829,7 @@
     'lifetime' => 1440,
     'expire_on_close' => false,
     'encrypt' => false,
-    'files' => '/Applications/XAMPP/xamppfiles/htdocs/administrator/storage/framework/sessions',
+    'files' => '/opt/lampp/htdocs/administrator/storage/framework/sessions',
     'connection' => NULL,
     'table' => 'sessions',
     'lottery' => 
@@ -876,9 +876,9 @@
   array (
     'paths' => 
     array (
-      0 => '/Applications/XAMPP/xamppfiles/htdocs/administrator/resources/views',
+      0 => '/opt/lampp/htdocs/administrator/resources/views',
     ),
-    'compiled' => '/Applications/XAMPP/xamppfiles/htdocs/administrator/storage/framework/views',
+    'compiled' => '/opt/lampp/htdocs/administrator/storage/framework/views',
   ),
   'image' => 
   array (
