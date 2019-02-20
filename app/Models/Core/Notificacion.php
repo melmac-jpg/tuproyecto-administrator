@@ -286,7 +286,7 @@ class Notificacion extends Model
 
 			if( (isset($data['envio_plataforma']) && !empty($data['envio_plataforma'])) || $is_global ){
 				foreach ($userNotify as $user) {
-					$notification = new MDBNotificacion();
+					$notification = new MDBNotificacion;
 					$notification->title = $data['title'];
 					$notification->content = $data['content'];
 					$notification->url = $data['url'];
