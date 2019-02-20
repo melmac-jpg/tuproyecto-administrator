@@ -11,6 +11,8 @@ use App\Models\Core\Estado, App\Models\Seguridad\Usuario, App\Models\Core\Notifi
 use App\Events\Notification;
 
 use App\Models\Mongodb\Notificacion as MDBNotificacion;
+use App\Models\mongodb\Usuario as MDBUsuario;
+
 use MongoDB\BSON\ObjectID;
 
 class Notificacion extends Model
@@ -286,20 +288,24 @@ class Notificacion extends Model
 
 			if( (isset($data['envio_plataforma']) && !empty($data['envio_plataforma'])) || $is_global ){
 				foreach ($userNotify as $user) {
-					$notification = new MDBNotificacion;
-					$notification->receivedBy = new ObjectID($user->codigo_usuario);
-					$notification->deliveredBy = new ObjectID($data['codigo_usuario']);
-					$notification->title = $data['title'];
-					$notification->content = $data['content'];
-					$notification->url = $data['url'];
-					$notification->type = $data['type'];
-					$notification->module = $data['module'];
-					$notification->resource = $data['resource'];
-					$notification->isGlobal = $is_global;
-					$notification->image = $data['logo_institucion'];
-					$notification->institution = $data['codigo_institucion'];
-					$notification->created = date('Y-m-d H:i:s');
-					$notification->save();
+					$receivedBy = MDBUsuario::where('cod', $user->codigo_usuario)->first();
+					$deliveredBy = MDBUsuario::where('cod', $data['codigo_usuario'])->first();
+	                if($receivedBy instanceof MDBUsuario && $receivedBy instanceof MDBUsuario) {
+						$notification = new MDBNotificacion;
+						$notification->receivedBy = new ObjectID($receivedBy->_id);
+						$notification->deliveredBy = new ObjectID($deliveredBy->_id);
+						$notification->title = $data['title'];
+						$notification->content = $data['content'];
+						$notification->url = $data['url'];
+						$notification->type = $data['type'];
+						$notification->module = $data['module'];
+						$notification->resource = $data['resource'];
+						$notification->isGlobal = $is_global;
+						$notification->image = $data['logo_institucion'];
+						$notification->institution = $data['codigo_institucion'];
+						$notification->created = date('Y-m-d H:i:s');
+						$notification->save();
+					}
 				}
 			}
 

@@ -2,7 +2,7 @@
 
 namespace App\Models\Mongodb;
 
-use Illuminate\Database\Eloquent\Model;
+use Jenssegers\Mongodb\Eloquent\Model;
 
 class Notificacion extends Model
 {
