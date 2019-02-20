@@ -287,17 +287,18 @@ class Notificacion extends Model
 			if( (isset($data['envio_plataforma']) && !empty($data['envio_plataforma'])) || $is_global ){
 				foreach ($userNotify as $user) {
 					$notification = new MDBNotificacion;
+					$notification->receivedBy = new ObjectID($user->codigo_usuario);
+					$notification->deliveredBy = new ObjectID($data['codigo_usuario']);
 					$notification->title = $data['title'];
 					$notification->content = $data['content'];
 					$notification->url = $data['url'];
 					$notification->type = $data['type'];
 					$notification->module = $data['module'];
 					$notification->resource = $data['resource'];
-					$notification->receivedBy = new ObjectID($user->codigo_usuario);
 					$notification->isGlobal = $is_global;
-					$notification->codigo_usuario = $data['codigo_usuario'];
-					$notification->logo_institucion = $data['logo_institucion'];
-					$notification->codigo_institucion = $data['codigo_institucion'];
+					$notification->image = $data['logo_institucion'];
+					$notification->institution = $data['codigo_institucion'];
+					$notification->created = date('Y-m-d H:i:s');
 					$notification->save();
 				}
 			}
