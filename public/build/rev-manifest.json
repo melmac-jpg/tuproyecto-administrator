@@ -1,8 +1,8 @@
 {
-  "css/all.css": "css/all-7f71688237.css",
+  "css/all.css": "css/all-5c31fdfb8d.css",
   "css/app.css": "css/app-9ef59d9f82.css",
-  "js/app.js": "js/app-9d2045fa5a.js",
-  "js/component.js": "js/component-5e7fe667f6.js",
-  "js/realtime.js": "js/realtime-130e64e379.js",
-  "js/vendor.js": "js/vendor-53cfe21da7.js"
+  "js/app.js": "js/app-cafe56bf62.js",
+  "js/component.js": "js/component-0a40c2b85e.js",
+  "js/realtime.js": "js/realtime-905756be89.js",
+  "js/vendor.js": "js/vendor-656de3320a.js"
 }
