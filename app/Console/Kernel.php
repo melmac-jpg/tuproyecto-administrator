@@ -19,8 +19,7 @@ class Kernel extends ConsoleKernel
         Commands\SendEmails::class,
         Commands\PercentageAccompaniments::class,
         Commands\DuplicateSurvey::class,
-        Commands\LoadExcel::class,
-        Commands\UpdateScoringEmpodera::class,
+        Commands\LoadExcel::class,        
 
         // Reports
         Commands\Reports\Users::class,
@@ -38,6 +37,7 @@ class Kernel extends ConsoleKernel
         Commands\Innpulsa\ReportReto3::class,
         Commands\Innpulsa\ReportReto4::class,
         Commands\Innpulsa\ReportMonitoreo::class,
+        Commands\Innpulsa\UpdateScoringEmpodera::class,
 
         // RedCoomeva
         Commands\Redcoomeva\SyncMembership::class,
@@ -63,10 +63,10 @@ class Kernel extends ConsoleKernel
             ->appendOutputTo($filePath)
             ->emailOutputTo(['desarrollo@tuproyecto.com', 'diego.gomez@tuproyecto.com']);
 
-        $filePathEmpodera = storage_path('cron/scheduled_tasks_innpulsa_empodera.txt');
-        $schedule->command('innpulsa:notabsoluteempodera')->dailyAt('08:00')
-            ->appendOutputTo($filePathEmpodera)
-            ->emailOutputTo(['desarrollo@tuproyecto.com', 'diego.gomez@tuproyecto.com']);
+        // $filePathEmpodera = storage_path('cron/scheduled_tasks_innpulsa_empodera.txt');
+        // $schedule->command('innpulsa:notabsoluteempodera')->dailyAt('08:00')
+        //     ->appendOutputTo($filePathEmpodera)
+        //     ->emailOutputTo(['desarrollo@tuproyecto.com', 'diego.gomez@tuproyecto.com']);
 
         // Redcoomeva
         $filePath = storage_path('cron/scheduled_tasks_redcoomeva.txt');

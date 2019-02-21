@@ -88,7 +88,7 @@ class ReportReto3 extends Command
                     (CASE WHEN rfu_reto2.codigo_registro_fase_usuario IS NOT NULL
                         THEN
                         (
-                            SELECT MAX(fecha_adjunto) FROM core.adjunto
+                            SELECT MAX(fecha_adjunto_usuario) FROM core.adjunto
                             INNER JOIN core.adjunto_usuario ON adjunto.codigo_adjunto = adjunto_usuario.codigo_adjunto 
                             WHERE ue.codigo_usuario = adjunto_usuario.codigo_usuario
                         )

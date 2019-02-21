@@ -5884,11 +5884,7 @@ INPUT.qq-edit-filename.qq-editing {
 .qq-uploader DIALOG::backdrop {
     background-color: rgba(0, 0, 0, 0.7);
 }
-<<<<<<< HEAD
 /* jquery.Jcrop.css v0.9.12 - MIT License */
-=======
-/* jquery.Jcrop.css v0.9.15 - MIT License */
->>>>>>> f267fab9396bf56bc2d1080864573436065ca2a7
 /*
   The outer-most container in a typical Jcrop instance
   If you are having difficulty with formatting related to styles

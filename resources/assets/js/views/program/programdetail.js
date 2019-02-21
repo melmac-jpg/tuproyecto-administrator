@@ -30,7 +30,10 @@ app || (app = {});
             'click #history-back': 'onBack',
             'click .btn-search-empodera': 'searchEmpodera',
             'click .btn-clear-empodera': 'clearEmpodera',
-            'click .forward_email_four_challenge': 'onForwardFourChallenge'
+            'click .forward_email_four_challenge': 'onForwardFourChallenge',
+            'click .slc': 'onSelectAllItems',
+            'click .btn-search-aldea' : 'searchAldea',
+            'click .btn-notify' : 'onNotifyMultiple'
         },
         parameters: {
             dataFilter: {},
@@ -40,7 +43,7 @@ app || (app = {});
         /**
         * Constructor Method
         */
-        initialize : function(opts) {
+        initialize : function(opts) {            
             _.bindAll(this, 'beforeRender', 'render', 'afterRender');
 
             // extends parameters
@@ -193,16 +196,17 @@ app || (app = {});
         */
         renderAldea: function () {
             var _this = this;
-
+            var selector = 'td:last-child';
             this.$gridSearchTable = this.$('#participants-search-table');
             this.gridSearchTable = this.$gridSearchTable.DataTable({
-                dom:"<'row'<'col-sm-5'i><'col-sm-7'p>>" +
+                dom:"<'row'<'col-sm-5'l><'col-sm-7'p>>" +
                     "<'row'<'col-sm-12'tr>>" +
-                    "<'row'<'col-sm-5'i><'col-sm-7'p>>",
+                    "<'row'<'col-sm-5'i><'col-sm-7'p>>", 
+                    "lengthMenu": [[15, 25, 50, 100], [15, 25, 50, 100]],
                 processing: true,
                 serverSide: true,
                 language: window.Misc.dataTableES(),
-                searching: false,
+                searching: true,
                 ajax: {
                     url: window.Misc.urlFull( Route.route('convocatoria.usuario.index') ),
                     data: function( data ) {
@@ -226,7 +230,8 @@ app || (app = {});
                     { data: 'nombre_fase', name: 'nombre_fase' },
                     { data: 'nombre_estado', name: 'nombre_estado' },
                     { data: 'total_evaluation', name: 'total_evaluation' },
-                    { data: 'codigo_registro_fase_usuario', name: 'codigo_registro_fase_usuario' }
+                    { data: 'codigo_registro_fase_usuario', name: 'codigo_registro_fase_usuario' },
+                    { data: 'seleccion', name: 'seleccion' }
                 ],
                 order: [
                     [ 0, 'asc' ]
@@ -262,14 +267,34 @@ app || (app = {});
                         render: function ( data, type, full, row ) {
                             return _this.templateButtonsAction( {full: full} );
                         }
+                    },
+                    {
+                        targets: 9,
+                        orderable: false,
+                        "visible": false,
+                        className: 'select-checkbox',
+                        render: function ( data, type, full, row ) {
+                           return '';
+                        }
                     }
                 ]
             });
         },
 
+        onSelectAllItems: function (e) {
+            if($(e.target).is(':checked')){
+                this.gridSearchTable.rows().select();
+                this.dataSelection = this.gridSearchTable.rows().data();
+                //console.log(this.dataSelection);
+            } else {
+                this.gridSearchTable.rows().deselect();
+                this.dataSelection = this.gridSearchTable.rows().data();
+                //console.log(this.dataSelection);
+            }    
+        },
+
         renderAldeaEmpodera: function () {
             var _this = this;
-
             this.$gridSearchTableEmpodera = this.$('#participants-empodera-search-table');
             this.gridSearchTableEmpodera = this.$gridSearchTableEmpodera.DataTable({
                 dom:"<'row'<'col-sm-5'i><'col-sm-7'p>>" +
@@ -459,7 +484,6 @@ app || (app = {});
         */
         renderProgramEntity: function (data) {
             var _this = this;
-
             this.$gridSearchTable = this.$('#participants-search-table');
             this.gridSearchTable = this.$gridSearchTable.DataTable({
                 dom:"<'row'<'col-sm-5'i><'col-sm-7'p>>" +
@@ -479,7 +503,7 @@ app || (app = {});
                         data.city = _this.$searchordenCity.val();
                     }
                 },
-                columns: [
+                columns: [   
                     { data: 'numero_registro_convocatoria', name: 'numero_registro_convocatoria' },
                     { data: 'nombre_entidad', name: 'nombre_entidad' },
                     { data: 'nombre_usuario', name: 'nombre_usuario' },
@@ -533,6 +557,18 @@ app || (app = {});
         search: function(e) {
             e.preventDefault();
             this.gridSearchTable.ajax.reload();
+        },
+
+        searchAldea: function(e) {
+            e.preventDefault();
+            if(this.$searchordenPhase.val() == _tp.getPhases['challenge_1.2'] && this.$searchordenNotified.val() === 'false') {
+                this.gridSearchTable.column(9).visible(true);
+                this.gridSearchTable.select.style('multi');
+                this.gridSearchTable.select.selector('td:last-child');
+            } else {
+               this.gridSearchTable.column(9).visible(false);
+               this.gridSearchTable.select.style('api');
+            }
         },
 
         searchEmpodera: function(e) {
@@ -607,7 +643,7 @@ app || (app = {});
         */
         onConfirm: function (e) {
             e.preventDefault();
-
+            console.log('Brahian');
             this.participantProgramModel = new app.ParticipantProgramModel();
             this.listenToOnce( this.participantProgramModel, 'request', this.loadSpinner );
 
@@ -684,7 +720,83 @@ app || (app = {});
                     }
                 }
             });
+            this.acceptConfirm.render();
+        },
 
+        /* @BrahianSánchez
+            Funcion encargada de la notificacion multiple de usuarios que pasen a la Fase 2
+         */
+        onNotifyMultiple(e) {
+            e.preventDefault();
+            var dataUser = [];
+            var dataUsersSelected = $.map(this.gridSearchTable.rows('.selected').data(), function (item) {
+              return item;
+            });
+            var _this = this;
+            dataUsersSelected.forEach(function (data, index) {
+               dataUser.push([data.codigo_registro_fase_usuario, data.visualizacion_usuario]);
+            });
+            console.log(dataUsersSelected);
+            if( this.acceptConfirm instanceof Backbone.View ) {
+                this.acceptConfirm.stopListening();
+                this.acceptConfirm.undelegateEvents();
+            }
+
+            this.acceptConfirm = new app.ConfirmWindow({
+                parameters: {
+                    template: this.templateConfirm(this.model.toJSON()),
+                    titleConfirm: "Confirmación",
+
+                    onConfirm: function() {
+                        $.post( window.Misc.urlFull( Route.route('convocatoria.usuario.store') ), {
+                            '_token': $('meta[name=csrf-token]').attr('content'),
+                            data: {
+                                codigo_registro_fase_usuario: dataUser
+                            }
+                        }).success(function (resp) {
+                            // complete proccess
+                            window.Misc.removeSpinner({
+                                'wrap': _this.$el,
+                                'direct': false
+                            });
+
+                            // response success or error
+                            var type = resp.success ? 'success' : 'alert',
+                                text = resp.success ?
+                                    (resp.message !== undefined ? resp.message : '...')
+                                    : resp.errors;
+
+                            if( _.isObject( resp.errors ) ) {
+
+                                var listError = '<ul>';
+
+                                $.each(resp.errors, function(field, item) {
+                                    listError += '<li>'+ item[0] +'</li>';
+                                });
+                                listError += '</ul>';
+
+                                text = listError;
+                            }
+
+                            var conf = {
+                                'text': text,
+                                'type': type
+                            };
+                            _.extend(_this.configAlert, conf);
+
+                            //complete proccess
+                            if( resp.success !== undefined ){
+                                if( resp.success ){
+                                    window.Misc.showAlertBox(_this.configAlert);
+                                    _this.gridSearchTable.ajax.reload( null, false );
+                                }else{
+                                    window.Misc.showAlertBox(_this.configAlert);
+                                }
+                            }
+                        });
+                    }
+                }
+            });
             this.acceptConfirm.render();
         },
 
