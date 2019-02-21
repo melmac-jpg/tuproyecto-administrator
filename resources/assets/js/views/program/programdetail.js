@@ -726,6 +726,7 @@ app || (app = {});
         /* @BrahianSánchez
             Funcion encargada de la notificacion multiple de usuarios que pasen a la Fase 2
          */
+        
         onNotifyMultiple(e) {
             e.preventDefault();
             var dataUser = [];
