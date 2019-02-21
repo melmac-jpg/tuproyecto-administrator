@@ -285,11 +285,9 @@ app || (app = {});
             if($(e.target).is(':checked')){
                 this.gridSearchTable.rows().select();
                 this.dataSelection = this.gridSearchTable.rows().data();
-                //console.log(this.dataSelection);
             } else {
                 this.gridSearchTable.rows().deselect();
                 this.dataSelection = this.gridSearchTable.rows().data();
-                //console.log(this.dataSelection);
             }    
         },
 
@@ -643,7 +641,6 @@ app || (app = {});
         */
         onConfirm: function (e) {
             e.preventDefault();
-            console.log('Brahian');
             this.participantProgramModel = new app.ParticipantProgramModel();
             this.listenToOnce( this.participantProgramModel, 'request', this.loadSpinner );
 
@@ -736,7 +733,6 @@ app || (app = {});
             dataUsersSelected.forEach(function (data, index) {
                dataUser.push([data.codigo_registro_fase_usuario, data.visualizacion_usuario]);
             });
-            console.log(dataUsersSelected);
             if( this.acceptConfirm instanceof Backbone.View ) {
                 this.acceptConfirm.stopListening();
                 this.acceptConfirm.undelegateEvents();
