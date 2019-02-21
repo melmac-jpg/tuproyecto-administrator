@@ -54,7 +54,7 @@
 		<script src="<?php echo e(elixir('js/app.js')); ?>"></script>
 		
 		 <?php if(Auth::check() && $app->environment('production')): ?> 
-			<script src="<?php echo e(elixir('js/realtime.js')); ?>"></script> 
+			
 		<?php endif; ?> 
 	</body>
 </html>
