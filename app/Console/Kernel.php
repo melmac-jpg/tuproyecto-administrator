@@ -35,6 +35,7 @@ class Kernel extends ConsoleKernel
         Commands\Innpulsa\ReportNotAbsolute::class,
         Commands\Innpulsa\ReportNotAbsoluteEmpodera::class,
         Commands\Innpulsa\ReportReto3::class,
+        Commands\Innpulsa\ReportReto4::class,
         Commands\Innpulsa\ReportMonitoreo::class,
         Commands\Innpulsa\UpdateScoringEmpodera::class,
 

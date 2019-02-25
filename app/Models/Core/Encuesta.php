@@ -5,7 +5,7 @@ namespace App\Models\Core;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Collection;
 
-use TuProyecto, URL, Input;
+use TuProyecto, URL, Input, DB;
 use App\Models\Core\Estado, App\Models\Core\PreguntaEncuesta, App\Models\Seguridad\Modulo;
 
 class Encuesta extends Model
@@ -15,6 +15,30 @@ class Encuesta extends Model
     protected $primaryKey = 'codigo_encuesta';
 
     public $timestamps = false;
+
+
+	/**
+	 * Returns a formatted and ordered array with the questions of the survey
+	 *
+	 * @return array an ordered list of questions of the survey 
+	 */
+	public function getSurveyQuestions()
+	{
+		$query = $this->questions();
+		$query->select('pregunta_encuesta.*', 'pregunta.cor_codigo_pregunta_encuesta as pregunta_padre', 'pregunta.codigo_opcion_encuesta');
+		$query->leftJoin('core.grupo_pregunta_encuesta', 'pregunta_encuesta.codigo_grupo_pregunta_encuesta', '=', 'grupo_pregunta_encuesta.codigo_grupo_pregunta_encuesta');
+		$query->leftJoin(DB::raw('(SELECT * FROM core.subpregunta_encuesta ORDER BY codigo_version_encuesta DESC LIMIT 1) AS pregunta'), function($join)
+		{
+			$join->on('pregunta_encuesta.codigo_pregunta_encuesta', '=', 'pregunta.codigo_pregunta_encuesta');
+		});
+		$query->where('pregunta_encuesta.codigo_estado', Estado::getState('active'));
+		$query->where('pregunta_encuesta.visibilidad_pregunta_encuesta', true);
+		$query->orderBy('grupo_pregunta_encuesta.pagina_grupo_pregunta', 'asc');
+        $query->orderBy('pregunta_encuesta.numero_pregunta_encuesta', 'asc');
+        $query->orderBy('pregunta_encuesta.codigo_pregunta_encuesta', 'asc');
+			
+		return $query->get();
+	}
 
 	public static function getSurvey($survey) {
     	switch ($survey) :
@@ -230,7 +254,9 @@ class Encuesta extends Model
 
 		$query->orderBy('text', 'asc');
 		return $query->get();
-    }
+	}
+	
+
 
    	/**
 	 * Defining Relations
