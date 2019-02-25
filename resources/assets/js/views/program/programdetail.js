@@ -418,7 +418,6 @@ app || (app = {});
         */
         renderProgramRegister: function (data) {
             var _this = this;
-
             this.$gridSearchTable = this.$('#program-register-search-table');
             this.gridSearchTable = this.$gridSearchTable.DataTable({
                 dom:"<'row'<'col-sm-5'i><'col-sm-7'p>>" +
@@ -527,6 +526,19 @@ app || (app = {});
                     },
                     {
                         targets: 5,
+                        orderable: false,
+                        className: 'text-center',
+                        render: function ( data, type, full, row ) {
+
+                            if( full.visualizacion_usuario ) {
+                                return '<a href="#" title="Desactivar notificación" class="btn btn-default btn-xs confirm-turn" data-turn="false" data-register="'+full.codigo_registro_fase_usuario+'" data-scoring="'+full.total_evaluation+'" > <i class="fa fa-toggle-on"></i></a>';
+                            }else {
+                                return '<a href="#" title="Activar notificación" class="btn btn-default btn-xs confirm-turn" data-turn="true" data-register="'+full.codigo_registro_fase_usuario+'" data-scoring="'+full.total_evaluation+'"> <i class="fa fa-toggle-off"></i></a>';
+                            }
+                        }
+                    },
+                    {
+                        targets: 6,
                         orderable: false,
                         render: function ( data, type, full, row ) {
                             return '<a href="' + window.Misc.urlPlatform('proyecto/' + data) + '" title="Ver emprendimiento" class="btn btn-default btn-xs" ><i class="fa fa-file-text"></i></a>';
@@ -643,7 +655,6 @@ app || (app = {});
         */
         onConfirm: function (e) {
             e.preventDefault();
-            console.log('Brahian');
             this.participantProgramModel = new app.ParticipantProgramModel();
             this.listenToOnce( this.participantProgramModel, 'request', this.loadSpinner );
 
@@ -705,7 +716,7 @@ app || (app = {});
                                             case window._tp.getProgram['empodera']:
                                                 _this.gridSearchTableEmpodera.ajax.reload( null, false );
                                             break;
-                            
+
                                             default:
                                                 _this.gridSearchTable.ajax.reload( null, false );
                                             break;
@@ -726,7 +737,7 @@ app || (app = {});
         /* @BrahianSánchez
             Funcion encargada de la notificacion multiple de usuarios que pasen a la Fase 2
          */
-        
+
         onNotifyMultiple(e) {
             e.preventDefault();
             var dataUser = [];

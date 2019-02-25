@@ -64,6 +64,8 @@ class Fase extends BaseModel
 			case 'challenge_1.2': return 150;
 			case 'challenge_empodera_1.2': return 212;
 		    case 'register': return 202;
+			case 'reg_emprende_bog_2019' : return 210;
+			case 'diag_emprende_bog_2019' : return 219;
 			default: return 'Not phase identified';
 		endswitch;
     }
