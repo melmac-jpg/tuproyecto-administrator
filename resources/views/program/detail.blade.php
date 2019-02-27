@@ -191,7 +191,7 @@
 					</tbody>
 				</table>
 			</div>
-			{{-- <a type="button" class="btn btn-success btn-notify">Notificar</a> --}}
+			<a type="button" class="btn btn-success btn-notify">Notificar</a>
       	</div>
 	</script>
 
