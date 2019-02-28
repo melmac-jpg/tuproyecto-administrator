@@ -59,7 +59,7 @@ class ReportReto4 extends Command
                 throw new \Exception("Error recuperando programa {$this->argument('program')}.");
             }
 
-            $survey = Encuesta::find($program->codigo_encuesta);
+            $survey = Encuesta::find(Innpulsa::$survey_reto4);
             if(!$survey instanceof Encuesta){
                 throw new \Exception("Error recuperando encuesta {$program->codigo_encuesta}.");
             }
@@ -188,7 +188,7 @@ class ReportReto4 extends Command
                     $colummnRange = 'A1:'.$lastColumm.'1';
                     $sheet->mergeCells($colummnRange);
                 });
-            })->string('xlsx');
+            })->string('xls');
 
               Storage::put($filepath, $file, 'public');
 
