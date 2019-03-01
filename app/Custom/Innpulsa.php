@@ -30,6 +30,8 @@ class Innpulsa
 
 	public static $stage_challenge_4 = 139;
 
+	public static $survey_reto4 = 66;
+
 	public static $email_user_institution = 'moises.carrillo@innpulsacolombia.com';
 
 	public static function getResultScoreAdminManagement(Collection $answers)
