@@ -4,7 +4,7 @@ namespace App\Console\Commands\Innpulsa;
 
 use Illuminate\Console\Command;
 
-use  App\Models\Seguridad\Usuario, App\Models\Core\Convocatoria, App\Models\Core\Encuesta, App\Models\Core\Estado, App\Models\Core\Ciudad, App\Models\Core\SectorInteres, App\Models\Core\NivelEducacion, App\Models\Core\RegistroFaseUsuario, App\Models\Core\RespuestaEncuesta;
+use  App\Models\Seguridad\Usuario, App\Models\Seguridad\Modulo, App\Models\Core\Convocatoria, App\Models\Core\Encuesta, App\Models\Core\Estado, App\Models\Core\Ciudad, App\Models\Core\SectorInteres, App\Models\Core\NivelEducacion, App\Models\Core\RegistroFaseUsuario, App\Models\Core\RespuestaEncuesta;
 
 use Custom\Innpulsa, App\Models\Param\Institucion;
 
@@ -82,17 +82,25 @@ class ReportReto4 extends Command
             // Prepare data
             $query = RegistroFaseUsuario::query();
 
-            $query->select('ue.nombre_usuario as nombre_proyecto', 'ue.identificacion_usuario as nit', 'uo.nombre_usuario as nombre_usuario', 'persona.primer_apellido_persona','persona.segundo_apellido_persona','registro_convocatoria.codigo_usuario_encuesta as codigo_usuario_encuesta');
+            $query->select('fecha_usuario_encuesta','hora_usuario_encuesta','ue.nombre_usuario as nombre_proyecto', 'ue.identificacion_usuario as nit', 'uo.nombre_usuario as nombre_usuario', 'persona.primer_apellido_persona','persona.segundo_apellido_persona','tipo_identificacion.nombre_tipo_identificacion as tipo_identificacion_usuario','uo.identificacion_usuario as identificacion_usuario','uo.movil_usuario as movil_usuario','uo.telefono_usuario as telefono_usuario','usrenc.codigo_usuario_encuesta as codigo_usuario_encuesta');
             $query->join('core.registro_convocatoria', 'registro_fase_usuario.codigo_registro_convocatoria', '=', 'registro_convocatoria.codigo_registro_convocatoria');
             $query->join('seguridad.usuario as ue', 'registro_convocatoria.codigo_usuario', '=', 'ue.codigo_usuario');
             $query->join('core.entidad', 'ue.codigo_usuario', '=', 'entidad.codigo_usuario');
             $query->join('seguridad.usuario as uo', 'entidad.seg_codigo_usuario', '=', 'uo.codigo_usuario');
             $query->join('core.persona', 'uo.codigo_usuario', '=', 'persona.codigo_usuario');
+            $query->leftJoin('core.tipo_identificacion as tipo_identificacion','uo.tipo_identificacion_usuario','=','tipo_identificacion.codigo_tipo_identificacion');
+            $query->join('core.usuario_encuesta as usrenc', function ($join) {
+                $join->on('usrenc.codigo_usuario', '=', 'ue.codigo_usuario')
+                ->where('usrenc.codigo_estado',11)
+                ->where('usrenc.codigo_encuesta', Innpulsa::$survey_reto4)
+                ->where('usrenc.codigo_modulo', Modulo::getModule('phases'))
+                ->where('usrenc.id_recurso',Innpulsa::$stage_challenge_4);
+            });
             $query->where('registro_convocatoria.codigo_convocatoria', '=', Innpulsa::$challenge_reto1);
             $query->where('registro_fase_usuario.codigo_fase', '=', Innpulsa::$stage_challenge_4);
             $query->where('core.registro_fase_usuario.codigo_estado','=', Estado::getState('active'));
-            $query->orderBy('fecha_registro_convocatoria','desc');
-            $query->orderBy('hora_registro_convocatoria','desc');
+            $query->orderBy('fecha_usuario_encuesta','desc');
+            $query->orderBy('hora_usuario_encuesta','desc');
             $usuarios = $query->get();
 
             // Prepare header
@@ -102,6 +110,12 @@ class ReportReto4 extends Command
             $header[] = 'Nombre Usuario';             
             $header[] = 'Primer Apellido'; 
             $header[] = 'Segundo Apellido'; 
+            $header[] = 'Tipo Identificacion Usuario'; 
+            $header[] = 'Identificacion Usuario'; 
+            $header[] = 'Telefono Usuario'; 
+            $header[] = 'Movil Usuario';
+            $header[] = 'Fecha de la Encuesta';
+            $header[] = 'Hora de la Encuesta'; 
             
             $result = RespuestaEncuesta::buildReportHeaders($arQuestions, $header, $matriz);
             $header = $result->header;
@@ -121,6 +135,12 @@ class ReportReto4 extends Command
                     $record[] = $register->nombre_usuario;
                     $record[] = $register->primer_apellido_persona;
                     $record[] = $register->segundo_apellido_persona;
+                    $record[] = $register->tipo_identificacion_usuario;
+                    $record[] = preg_replace('/\./', '', $register->identificacion_usuario);
+                    $record[] = $register->telefono_usuario;
+                    $record[] = $register->movil_usuario;
+                    $record[] = $register->fecha_usuario_encuesta;
+                    $record[] = $register->hora_usuario_encuesta;
                     
                     // Prepare survey answers
                     $record = RespuestaEncuesta::buildAnswers($arQuestions, $answers, $matriz, $cities, $sectors, $levels, $register->codigo_usuario_encuesta, $record, false);
@@ -139,8 +159,7 @@ class ReportReto4 extends Command
                 // Set sheet alignement
                 $excel->getDefaultStyle()
                         ->getAlignment()
-                        ->setHorizontal(\PHPExcel_Style_Alignment::HORIZONTAL_CENTER)
-                        ->setVertical(\PHPExcel_Style_Alignment::VERTICAL_CENTER);
+                        ->setVertical(\PHPExcel_Style_Alignment::HORIZONTAL_CENTER);
 
                 $excel->sheet('Reporte reto 4', function($sheet) use($header, $data) {
                     
@@ -188,7 +207,7 @@ class ReportReto4 extends Command
                     $colummnRange = 'A1:'.$lastColumm.'1';
                     $sheet->mergeCells($colummnRange);
                 });
-            })->string('xls');
+            })->string('xlsx');
 
               Storage::put($filepath, $file, 'public');
 
