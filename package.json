@@ -80,6 +80,7 @@
     "datatables.net-responsive": "^2.2.3",
     "datatables.net-responsive-bs": "^2.2.3",
     "datatables.net-scroller": "^1.5.1",
+    "datatables.net-zf": "^1.10.19",
     "dropzone": "^5.5.1",
     "echarts": "^4.1.0",
     "fastclick": "^1.0.6",

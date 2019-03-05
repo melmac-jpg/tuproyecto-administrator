@@ -18,6 +18,7 @@ app || (app = {});
         templateProgramEntity: _.template( ($('#program-entity-tpl').html() || '') ),
         templateProgramRegister: _.template( ($('#program-register-tpl').html() || '') ),
         templateConfirm: _.template( ($('#turn-confirm-tpl').html() || '') ),
+        templateError: _.template( ($('#turn-error-tpl').html() || '') ),
         templateButtonsAction: _.template( ($('#buttons-action-tpl').html() || '') ),
         templateButtonsActionDinamiza: _.template( ($('#buttons-action-dinamiza-tpl').html() || '') ),
         templateConfirmForwardFourChallenge: _.template( ($('#forward_email_four_challenge-confirm-tpl').html() || '') ),
@@ -196,11 +197,15 @@ app || (app = {});
         renderAldea: function () {
             var _this = this;
             var selector = 'td:last-child';
+            _this.buttonDOM = '';
+           console.log(_this.buttonDOM);
             this.$gridSearchTable = this.$('#participants-search-table');
             this.gridSearchTable = this.$gridSearchTable.DataTable({
-                dom:"<'row'<'col-sm-5'l><'col-sm-7'p>>" +
-                    "<'row'<'col-sm-12'tr>>" +
-                    "<'row'<'col-sm-5'i><'col-sm-7'p>>",
+                // "initComplete": function(e, dt, button, config) {
+                //     dt.ajax.reload()
+                // },
+                dom: "<'row'<'col-sm-5'l><'col-sm-7'p>>" +
+                "<'row'<'col-sm-12'tr>>" + "<'row'<'col-sm-11'i><'col-sm-1'>>",
                 "lengthMenu": [[15, 25, 50, 100], [15, 25, 50, 100]],
                 processing: true,
                 serverSide: true,
@@ -251,7 +256,6 @@ app || (app = {});
                         orderable: false,
                         className: 'text-center',
                         render: function ( data, type, full, row ) {
-
                             if( full.visualizacion_usuario ) {
                                 return '<a href="#" title="Desactivar notificación" class="btn btn-default btn-xs confirm-turn" data-turn="false" data-register="'+full.codigo_registro_fase_usuario+'" data-scoring="'+full.total_evaluation+'" > <i class="fa fa-toggle-on"></i></a>';
                             }else {
@@ -289,6 +293,7 @@ app || (app = {});
                 this.dataSelection = this.gridSearchTable.rows().data();
             }
         },
+
 
         renderAldeaEmpodera: function () {
             var _this = this;
@@ -482,7 +487,7 @@ app || (app = {});
             var _this = this;
             this.$gridSearchTable = this.$('#participants-search-table');
             this.gridSearchTable = this.$gridSearchTable.DataTable({
-                dom:"<'row'<'col-sm-5'i><'col-sm-7'p>>" +
+                dom: "<'row'<'col-sm-5'i><'col-sm-7'p>>" +
                     "<'row'<'col-sm-12'tr>>" +
                     "<'row'<'col-sm-5'i><'col-sm-7'p>>",
                 processing: true,
@@ -571,12 +576,16 @@ app || (app = {});
         searchAldea: function(e) {
             e.preventDefault();
             if(this.$searchordenPhase.val() == _tp.getPhases['challenge_1.2'] && this.$searchordenNotified.val() === 'false') {
+                $('div.col-sm-1').html('<button class="btn btn-success btn-notify">Notificar</button>');
                 this.gridSearchTable.column(9).visible(true);
                 this.gridSearchTable.select.style('multi');
                 this.gridSearchTable.select.selector('td:last-child');
+                this.gridSearchTable.ajax.reload();
             } else {
+                $('div.col-sm-1').html('');
                 this.gridSearchTable.column(9).visible(false);
                 this.gridSearchTable.select.style('api');
+                this.gridSearchTable.ajax.reload();
             }
         },
 
@@ -738,6 +747,7 @@ app || (app = {});
         onNotifyMultiple: function(e) {
             e.preventDefault();
             var dataUser = [];
+            var seleccionados = this.gridSearchTable.rows({ selected: true }).data();
             var dataUsersSelected = $.map(this.gridSearchTable.rows('.selected').data(), function (item) {
                 return item;
             });
@@ -749,61 +759,82 @@ app || (app = {});
                 this.acceptConfirm.stopListening();
                 this.acceptConfirm.undelegateEvents();
             }
-
-            this.acceptConfirm = new app.ConfirmWindow({
-                parameters: {
-                    template: this.templateConfirm(this.model.toJSON()),
-                    titleConfirm: "Confirmación",
-                    onConfirm: function() {
-                        $.post( window.Misc.urlFull( Route.route('convocatoria.usuario.store') ), {
-                            '_token': $('meta[name=csrf-token]').attr('content'),
-                            data: {
-                                codigo_registro_fase_usuario: dataUser
-                            }
-                        }).success(function (resp) {
-                            // complete proccess
+            if(!seleccionados.length) {
+                console.log('No selecciono');
+                this.acceptConfirm = new app.ConfirmWindow({
+                    parameters: {
+                        template: this.templateError(this.model.toJSON()),
+                        titleConfirm: "Error",
+                        onConfirm: function () {
                             window.Misc.removeSpinner({
                                 'wrap': _this.$el,
                                 'direct': false
                             });
-
-                            // response success or error
-                            var type = resp.success ? 'success' : 'alert',
-                                text = resp.success ?
-                                    (resp.message !== undefined ? resp.message : '...')
-                                    : resp.errors;
-
-                            if( _.isObject( resp.errors ) ) {
-
-                                var listError = '<ul>';
-
-                                $.each(resp.errors, function(field, item) {
-                                    listError += '<li>'+ item[0] +'</li>';
-                                });
-                                listError += '</ul>';
-
-                                text = listError;
-                            }
-
                             var conf = {
                                 'text': text,
                                 'type': type
                             };
                             _.extend(_this.configAlert, conf);
-
-                            //complete proccess
-                            if( resp.success !== undefined ){
-                                if( resp.success ){
-                                    window.Misc.showAlertBox(_this.configAlert);
-                                    _this.gridSearchTable.ajax.reload( null, false );
-                                }else{
-                                    window.Misc.showAlertBox(_this.configAlert);
-                                }
-                            }
-                        });
+                            window.Misc.showAlertBox(_this.configAlert);
+                        }
                     }
-                }
-            });
+                });
+            } else {
+                this.acceptConfirm = new app.ConfirmWindow({
+                    parameters: {
+                        template: this.templateConfirm(this.model.toJSON()),
+                        titleConfirm: "Confirmación",
+                        onConfirm: function() {
+                            $.post( window.Misc.urlFull( Route.route('convocatoria.usuario.store') ), {
+                                '_token': $('meta[name=csrf-token]').attr('content'),
+                                data: {
+                                    codigo_registro_fase_usuario: dataUser
+                                }
+                            }).success(function (resp) {
+                                // complete proccess
+                                window.Misc.removeSpinner({
+                                    'wrap': _this.$el,
+                                    'direct': false
+                                });
+
+                                // response success or error
+                                var type = resp.success ? 'success' : 'alert',
+                                    text = resp.success ?
+                                        (resp.message !== undefined ? resp.message : '...')
+                                        : resp.errors;
+
+                                if( _.isObject( resp.errors ) ) {
+
+                                    var listError = '<ul>';
+
+                                    $.each(resp.errors, function(field, item) {
+                                        listError += '<li>'+ item[0] +'</li>';
+                                    });
+                                    listError += '</ul>';
+
+                                    text = listError;
+                                }
+
+                                var conf = {
+                                    'text': text,
+                                    'type': type
+                                };
+                                _.extend(_this.configAlert, conf);
+
+                                //complete proccess
+                                if( resp.success !== undefined ){
+                                    if( resp.success ){
+                                        window.Misc.showAlertBox(_this.configAlert);
+                                        _this.gridSearchTable.ajax.reload( null, false );
+                                    }else{
+                                        window.Misc.showAlertBox(_this.configAlert);
+                                    }
+                                }
+                            });
+                        }
+                    }
+                });
+            }
             this.acceptConfirm.render();
         },
 

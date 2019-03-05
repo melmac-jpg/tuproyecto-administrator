@@ -191,7 +191,7 @@
 					</tbody>
 				</table>
 			</div>
-			<a type="button" class="btn btn-success btn-notify">Notificar</a>
+<!--			<a type="button" class="btn btn-success btn-notify">Notificar</a>-->
       	</div>
 	</script>
 
@@ -712,6 +712,9 @@
 
 	<script type="text/template" id="turn-confirm-tpl">
 		<p>¿Estas seguro de activar la visualización?</p>
+	</script>
+	<script type="text/template" id="turn-error-tpl">
+		<p>Debes seleccionar minimo un usuario</p>
 	</script>
 
 	<script type="text/template" id="commitment-confirm-tpl">
