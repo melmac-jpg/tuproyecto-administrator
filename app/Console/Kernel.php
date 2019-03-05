@@ -19,8 +19,8 @@ class Kernel extends ConsoleKernel
         Commands\SendEmails::class,
         Commands\PercentageAccompaniments::class,
         Commands\DuplicateSurvey::class,
-        Commands\LoadExcel::class,        
-
+        Commands\LoadExcel::class,    
+             
         // Reports
         Commands\Reports\Users::class,
         Commands\Reports\UsersModule::class,
@@ -35,6 +35,7 @@ class Kernel extends ConsoleKernel
         Commands\Innpulsa\ReportNotAbsolute::class,
         Commands\Innpulsa\ReportNotAbsoluteEmpodera::class,
         Commands\Innpulsa\ReportReto3::class,
+        Commands\Innpulsa\ReportReto4::class,
         Commands\Innpulsa\ReportMonitoreo::class,
         Commands\Innpulsa\UpdateScoringEmpodera::class,
 
@@ -42,7 +43,10 @@ class Kernel extends ConsoleKernel
         Commands\Redcoomeva\SyncMembership::class,
 
         // Dinamiza
-        Commands\Dinamiza\Users::class
+        Commands\Dinamiza\Users::class,
+
+        // Session
+        Commands\ClearSessions::class,  
     ];
 
     /**

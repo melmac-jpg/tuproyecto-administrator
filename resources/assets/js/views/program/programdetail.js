@@ -1,8 +1,8 @@
 /**
-* Class ProgramDetailView extends of Backbone View
-* @author TuProyecto || Desarrolladora : @xindykatalina
-* @link http://TuProyecto.com
-*/
+ * Class ProgramDetailView extends of Backbone View
+ * @author TuProyecto || Desarrolladora : @xindykatalina
+ * @link http://TuProyecto.com
+ */
 
 //Global App Backbone
 app || (app = {});
@@ -10,7 +10,6 @@ app || (app = {});
 (function ($, window, document, undefined) {
 
     app.ProgramDetailView = Backbone.View.extend({
-
         el: '#programs-content',
         template: _.template( ($('#program-detail-tpl').html() || '') ),
         templateAldea: _.template( ($('#program-participants-tpl').html() || '') ),
@@ -30,16 +29,19 @@ app || (app = {});
             'click #history-back': 'onBack',
             'click .btn-search-empodera': 'searchEmpodera',
             'click .btn-clear-empodera': 'clearEmpodera',
-            'click .forward_email_four_challenge': 'onForwardFourChallenge'
+            'click .forward_email_four_challenge': 'onForwardFourChallenge',
+            'click .slc': 'onSelectAllItems',
+            'click .btn-search-aldea' : 'searchAldea',
+            'click .btn-notify' : 'onNotifyMultiple'
         },
         parameters: {
             dataFilter: {},
             tab: 'inscritos'
-        }, 
+        },
 
         /**
-        * Constructor Method
-        */
+         * Constructor Method
+         */
         initialize : function(opts) {
             _.bindAll(this, 'beforeRender', 'render', 'afterRender');
 
@@ -105,7 +107,7 @@ app || (app = {});
                         this.$searchordenNumber = this.$('#number_register');
                         this.$searchordenEntrepreneurship = this.$('#emprendimiento');
                         this.renderProgramRegister();
-                    break;
+                        break;
 
                     default:
                         this.$('#grid-container').html( this.templateProgramUser( this.model.toJSON()) );
@@ -114,7 +116,7 @@ app || (app = {});
                         this.$searchordenNumber = this.$('#number_register');
                         this.$searchordenCity = this.$('#city');
                         this.renderProgramUser();
-                    break;
+                        break;
                 }
             }else {
                 switch(this.model.get('codigo_convocatoria')) {
@@ -131,7 +133,7 @@ app || (app = {});
                         this.$searchordenSortby_2 = this.$('#sortby_2');
                         this.$searchordenScoring_2 = this.$('#scoring_2');
                         this.renderAldea();
-                    break
+                        break;
                     case window._tp.getProgram['empodera']:
                         this.$('#grid-container').html( this.templateAldeaEmpodera( this.model.toJSON()) );
                         this.$searchordenEmail = this.$('#email');
@@ -144,8 +146,8 @@ app || (app = {});
                         this.$searchordenSortby_2 = this.$('#sortby_2');
                         this.$searchordenScoring_2 = this.$('#scoring_2');
                         this.renderAldeaEmpodera();
-                    break;
-                    
+                        break;
+
                     default:
                         this.$('#grid-container').html( this.templateProgramEntity( this.model.toJSON()) );
                         this.$searchordenNumber = this.$('#number_register');
@@ -153,29 +155,29 @@ app || (app = {});
                         this.$searchordenEntrepreneurship = this.$('#emprendimiento');
                         this.$searchordenCity = this.$('#city');
                         this.renderProgramEntity();
-                    break;
+                        break;
                 }
             }
         },
 
         /**
-        * Fires before of run render function
-        */
+         * Fires before of run render function
+         */
         beforeRender: function () {
             //
         },
 
         /**
-        * Fires before of run render function
-        */
+         * Fires before of run render function
+         */
         afterRender: function () {
 
             this.ready();
         },
 
         /**
-        * fires libraries js
-        */
+         * fires libraries js
+         */
         ready: function () {
 
             var _this = this;
@@ -189,20 +191,21 @@ app || (app = {});
         },
 
         /**
-        * reference to views
-        */
+         * reference to views
+         */
         renderAldea: function () {
             var _this = this;
-
+            var selector = 'td:last-child';
             this.$gridSearchTable = this.$('#participants-search-table');
             this.gridSearchTable = this.$gridSearchTable.DataTable({
-                dom:"<'row'<'col-sm-5'i><'col-sm-7'p>>" +
+                dom:"<'row'<'col-sm-5'l><'col-sm-7'p>>" +
                     "<'row'<'col-sm-12'tr>>" +
                     "<'row'<'col-sm-5'i><'col-sm-7'p>>",
+                "lengthMenu": [[15, 25, 50, 100], [15, 25, 50, 100]],
                 processing: true,
                 serverSide: true,
                 language: window.Misc.dataTableES(),
-                searching: false,
+                searching: true,
                 ajax: {
                     url: window.Misc.urlFull( Route.route('convocatoria.usuario.index') ),
                     data: function( data ) {
@@ -226,7 +229,8 @@ app || (app = {});
                     { data: 'nombre_fase', name: 'nombre_fase' },
                     { data: 'nombre_estado', name: 'nombre_estado' },
                     { data: 'total_evaluation', name: 'total_evaluation' },
-                    { data: 'codigo_registro_fase_usuario', name: 'codigo_registro_fase_usuario' }
+                    { data: 'codigo_registro_fase_usuario', name: 'codigo_registro_fase_usuario' },
+                    { data: 'seleccion', name: 'seleccion' }
                 ],
                 order: [
                     [ 0, 'asc' ]
@@ -262,14 +266,32 @@ app || (app = {});
                         render: function ( data, type, full, row ) {
                             return _this.templateButtonsAction( {full: full} );
                         }
+                    },
+                    {
+                        targets: 9,
+                        orderable: false,
+                        "visible": false,
+                        className: 'select-checkbox',
+                        render: function ( data, type, full, row ) {
+                            return '';
+                        }
                     }
                 ]
             });
         },
 
+        onSelectAllItems: function (e) {
+            if($(e.target).is(':checked')){
+                this.gridSearchTable.rows().select();
+                this.dataSelection = this.gridSearchTable.rows().data();
+            } else {
+                this.gridSearchTable.rows().deselect();
+                this.dataSelection = this.gridSearchTable.rows().data();
+            }
+        },
+
         renderAldeaEmpodera: function () {
             var _this = this;
-
             this.$gridSearchTableEmpodera = this.$('#participants-empodera-search-table');
             this.gridSearchTableEmpodera = this.$gridSearchTableEmpodera.DataTable({
                 dom:"<'row'<'col-sm-5'i><'col-sm-7'p>>" +
@@ -344,8 +366,8 @@ app || (app = {});
         },
 
         /**
-        * render program user
-        */
+         * render program user
+         */
         renderProgramUser: function (data) {
             var _this = this;
 
@@ -389,11 +411,10 @@ app || (app = {});
         },
 
         /**
-        * render program register
-        */
+         * render program register
+         */
         renderProgramRegister: function (data) {
             var _this = this;
-
             this.$gridSearchTable = this.$('#program-register-search-table');
             this.gridSearchTable = this.$gridSearchTable.DataTable({
                 dom:"<'row'<'col-sm-5'i><'col-sm-7'p>>" +
@@ -455,11 +476,10 @@ app || (app = {});
         },
 
         /**
-        * render program entity
-        */
+         * render program entity
+         */
         renderProgramEntity: function (data) {
             var _this = this;
-
             this.$gridSearchTable = this.$('#participants-search-table');
             this.gridSearchTable = this.$gridSearchTable.DataTable({
                 dom:"<'row'<'col-sm-5'i><'col-sm-7'p>>" +
@@ -504,6 +524,19 @@ app || (app = {});
                     {
                         targets: 5,
                         orderable: false,
+                        className: 'text-center',
+                        render: function ( data, type, full, row ) {
+
+                            if( full.visualizacion_usuario ) {
+                                return '<a href="#" title="Desactivar notificación" class="btn btn-default btn-xs confirm-turn" data-turn="false" data-register="'+full.codigo_registro_fase_usuario+'" data-scoring="'+full.total_evaluation+'" > <i class="fa fa-toggle-on"></i></a>';
+                            }else {
+                                return '<a href="#" title="Activar notificación" class="btn btn-default btn-xs confirm-turn" data-turn="true" data-register="'+full.codigo_registro_fase_usuario+'" data-scoring="'+full.total_evaluation+'"> <i class="fa fa-toggle-off"></i></a>';
+                            }
+                        }
+                    },
+                    {
+                        targets: 6,
+                        orderable: false,
                         render: function ( data, type, full, row ) {
                             return '<a href="' + window.Misc.urlPlatform('proyecto/' + data) + '" title="Ver emprendimiento" class="btn btn-default btn-xs" ><i class="fa fa-file-text"></i></a>';
                         }
@@ -513,15 +546,15 @@ app || (app = {});
         },
 
         /**
-        * Load spinner on the request
-        */
+         * Load spinner on the request
+         */
         loadSpinner: function () {
-             window.Misc.setSpinner( this.$gridSearchTable );
+            window.Misc.setSpinner( this.$gridSearchTable );
         },
 
         /**
-        * response of the server
-        */
+         * response of the server
+         */
         responseServer: function ( model, resp, opts ) {
 
             window.Misc.removeSpinner({
@@ -533,6 +566,18 @@ app || (app = {});
         search: function(e) {
             e.preventDefault();
             this.gridSearchTable.ajax.reload();
+        },
+
+        searchAldea: function(e) {
+            e.preventDefault();
+            if(this.$searchordenPhase.val() == _tp.getPhases['challenge_1.2'] && this.$searchordenNotified.val() === 'false') {
+                this.gridSearchTable.column(9).visible(true);
+                this.gridSearchTable.select.style('multi');
+                this.gridSearchTable.select.selector('td:last-child');
+            } else {
+                this.gridSearchTable.column(9).visible(false);
+                this.gridSearchTable.select.style('api');
+            }
         },
 
         searchEmpodera: function(e) {
@@ -552,7 +597,7 @@ app || (app = {});
                     default:
                         this.$searchordenPhase.val('1');
                         this.$searchordenCity.val('');
-                    break;
+                        break;
                 }
             }else {
                 switch(this.model.get('codigo_convocatoria')) {
@@ -564,12 +609,12 @@ app || (app = {});
                         this.$searchordenScoring.val('');
                         this.$searchordenSortby_2.val('');
                         this.$searchordenScoring_2.val('');
-                    break;
+                        break;
 
                     default:
                         this.$searchordenEntrepreneurship.val('');
                         this.$searchordenCity.val('');
-                    break;
+                        break;
                 }
             }
 
@@ -591,23 +636,22 @@ app || (app = {});
                     this.$searchordenScoring.val('');
                     this.$searchordenSortby_2.val('');
                     this.$searchordenScoring_2.val('');
-                break;
+                    break;
 
                 default:
                     this.$searchordenEntrepreneurship.val('');
                     this.$searchordenCity.val('');
-                break;
+                    break;
             }
 
             this.gridSearchTableEmpodera.ajax.reload();
         },
 
         /**
-        * confirm turn
-        */
+         * confirm turn
+         */
         onConfirm: function (e) {
             e.preventDefault();
-
             this.participantProgramModel = new app.ParticipantProgramModel();
             this.listenToOnce( this.participantProgramModel, 'request', this.loadSpinner );
 
@@ -640,7 +684,7 @@ app || (app = {});
                                 var type = resp.success ? 'success' : 'alert',
                                     text = resp.success ?
                                         (resp.message !== undefined ? resp.message : '...')
-                                            : resp.errors;
+                                        : resp.errors;
 
                                 if( _.isObject( resp.errors ) ) {
 
@@ -668,11 +712,11 @@ app || (app = {});
                                         switch(_this.model.get('codigo_convocatoria')) {
                                             case window._tp.getProgram['empodera']:
                                                 _this.gridSearchTableEmpodera.ajax.reload( null, false );
-                                            break;
-                            
+                                                break;
+
                                             default:
                                                 _this.gridSearchTable.ajax.reload( null, false );
-                                            break;
+                                                break;
                                         }
 
                                     }else{
@@ -684,13 +728,88 @@ app || (app = {});
                     }
                 }
             });
+            this.acceptConfirm.render();
+        },
 
+        /* @BrahianSánchez
+            Funcion encargada de la notificacion multiple de usuarios que pasen a la Fase 2
+         */
+
+        onNotifyMultiple: function(e) {
+            e.preventDefault();
+            var dataUser = [];
+            var dataUsersSelected = $.map(this.gridSearchTable.rows('.selected').data(), function (item) {
+                return item;
+            });
+            var _this = this;
+            dataUsersSelected.forEach(function (data, index) {
+                dataUser.push([data.codigo_registro_fase_usuario, data.visualizacion_usuario]);
+            });
+            if( this.acceptConfirm instanceof Backbone.View ) {
+                this.acceptConfirm.stopListening();
+                this.acceptConfirm.undelegateEvents();
+            }
+
+            this.acceptConfirm = new app.ConfirmWindow({
+                parameters: {
+                    template: this.templateConfirm(this.model.toJSON()),
+                    titleConfirm: "Confirmación",
+                    onConfirm: function() {
+                        $.post( window.Misc.urlFull( Route.route('convocatoria.usuario.store') ), {
+                            '_token': $('meta[name=csrf-token]').attr('content'),
+                            data: {
+                                codigo_registro_fase_usuario: dataUser
+                            }
+                        }).success(function (resp) {
+                            // complete proccess
+                            window.Misc.removeSpinner({
+                                'wrap': _this.$el,
+                                'direct': false
+                            });
+
+                            // response success or error
+                            var type = resp.success ? 'success' : 'alert',
+                                text = resp.success ?
+                                    (resp.message !== undefined ? resp.message : '...')
+                                    : resp.errors;
+
+                            if( _.isObject( resp.errors ) ) {
+
+                                var listError = '<ul>';
+
+                                $.each(resp.errors, function(field, item) {
+                                    listError += '<li>'+ item[0] +'</li>';
+                                });
+                                listError += '</ul>';
+
+                                text = listError;
+                            }
+
+                            var conf = {
+                                'text': text,
+                                'type': type
+                            };
+                            _.extend(_this.configAlert, conf);
+
+                            //complete proccess
+                            if( resp.success !== undefined ){
+                                if( resp.success ){
+                                    window.Misc.showAlertBox(_this.configAlert);
+                                    _this.gridSearchTable.ajax.reload( null, false );
+                                }else{
+                                    window.Misc.showAlertBox(_this.configAlert);
+                                }
+                            }
+                        });
+                    }
+                }
+            });
             this.acceptConfirm.render();
         },
 
         /**
-        * Filter export
-        */
+         * Filter export
+         */
         onFilterExport: function (e) {
             e.preventDefault();
             data = window.Misc.formToJson(this.$('#form-filter-program'));
@@ -699,8 +818,8 @@ app || (app = {});
         },
 
         /**
-        * Return to history DOM
-        */
+         * Return to history DOM
+         */
         onBack: function (e) {
             e.preventDefault();
 
@@ -708,8 +827,8 @@ app || (app = {});
         },
 
         /**
-        * Forward email four challenge
-        */
+         * Forward email four challenge
+         */
         onForwardFourChallenge: function (e) {
             e.preventDefault();
 
@@ -728,7 +847,7 @@ app || (app = {});
                     onConfirm: function () {
                         // Load spinner
                         _this.loadSpinner();
-                        
+
                         // Send email
                         $.get(document.url + Route.route('convocatoria.fase.notificacion', {'usuario': codigo_registro_fase_usuario}), function (resp) {
                             if( resp.success !== undefined ) {
@@ -740,14 +859,14 @@ app || (app = {});
 
                                 var type = resp.success ? 'success' : 'alert',
                                     text = resp.success ?
-                                           (resp.message !== undefined ? resp.message : '')
-                                           : resp.errors;
+                                        (resp.message !== undefined ? resp.message : '')
+                                        : resp.errors;
 
                                 if( _.isObject(resp.errors) ){
                                     var listError = '<ul>';
 
                                     $.each(resp.errors, function(field, item) {
-                                         listError += '<li>'+ item[0] +'</li>';
+                                        listError += '<li>'+ item[0] +'</li>';
                                     });
                                     listError += '</ul>';
 
@@ -770,6 +889,6 @@ app || (app = {});
 
             this.acceptConfirm.render();
         }
-   });
+    });
 
 })(jQuery, this, this.document);

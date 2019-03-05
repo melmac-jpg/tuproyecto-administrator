@@ -184,7 +184,7 @@ class RespuestaEncuesta extends Model
 		return $answers;
     }
 
-    public static function buildAnswers(Collection $arQuestions, $answers, $matriz, $cities, $sectors, $levels, $codigo_usuario_encuesta, $record)
+    public static function buildAnswers(Collection $arQuestions, $answers, $matriz, $cities, $sectors, $levels, $codigo_usuario_encuesta, $record, $show_puntaje_pregunta = true)
     {
 		// Questions Survey
 		foreach ($arQuestions as $question)
@@ -234,12 +234,16 @@ class RespuestaEncuesta extends Model
 							$respuesta = $answer->texto_opcion_encuesta;
 						}
 						$record[] = $respuesta;
-						if($question->puntaje_pregunta_encuesta) {
-							$puntajeOpcion = "";
-							if($answer instanceof RespuestaEncuesta) {
-								$puntajeOpcion = $answer->puntaje_opcion_encuesta;
+
+						if($show_puntaje_pregunta) {
+							
+							if($question->puntaje_pregunta_encuesta) {
+								$puntajeOpcion = "";
+								if($answer instanceof RespuestaEncuesta) {
+									$puntajeOpcion = $answer->puntaje_opcion_encuesta;
+								}
+								$record[] = $puntajeOpcion;
 							}
-							$record[] = $puntajeOpcion;
 						}
 
 					break;

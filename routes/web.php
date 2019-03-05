@@ -89,7 +89,7 @@ Route::group(['middleware' => 'auth'], function()
 			Route::get('notificacion/{usuario}', ['as' => 'notificacion', 'uses' => 'FaseUsuarioController@notification']);
 		});
 		Route::resource('fase', 'FaseController', ['only' => ['index', 'store', 'update']]);
-		Route::resource('usuario', 'FaseUsuarioController', ['only' => ['index', 'update']]);
+		Route::resource('usuario', 'FaseUsuarioController', ['only' => ['index','store', 'update']]);
 		Route::resource('reporte', 'Reportes\ConvocatoriaController', ['only' => ['index']]);
 		Route::resource('categoria', 'CategoriaProcesoController', ['except' => ['destroy']]);
 
@@ -98,6 +98,7 @@ Route::group(['middleware' => 'auth'], function()
 			Route::resource('usuario', 'RegistroConvocatoriaController', ['only' => ['index', 'store', 'update']]);
 		});
 	});
+
 	Route::resource('convocatoria', 'ConvocatoriaController', ['except' => ['destroy']]);
 	Route::resource('categoriaproducto', 'CategoriaProductoController', ['only' => ['index']]);
 	Route::resource('resultadoevaluacion', 'ResultadoEvaluacionController', ['only' => ['index']]);
@@ -232,7 +233,8 @@ Route::group(['middleware' => 'auth'], function()
 	Route::group(['prefix' => 'reportes', 'as' => 'reportes.'], function()
 	{
    		Route::resource('monitoreo12', 'Reportes\Monitoreo12Controller', ['only' => ['index', 'store']]);
-   		Route::resource('reto3', 'Reportes\Reto3Controller', ['only' => ['index', 'store']]);
+		Route::resource('reto3', 'Reportes\Reto3Controller', ['only' => ['index', 'store']]);
+		Route::resource('reto4', 'Reportes\Reto4Controller', ['only' => ['index', 'store']]);
    		Route::resource('monitoreo', 'Reportes\MonitoreoController', ['only' => ['index', 'store']]);
    		Route::resource('seguimiento', 'Reportes\SeguimientoConvocatoriaController', ['only' => ['index', 'store']]);
 		Route::resource('votos', 'Reportes\VotoController', ['only' => ['index', 'store']]);

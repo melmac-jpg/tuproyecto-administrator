@@ -28,6 +28,10 @@ class Innpulsa
 
 	public static $stage_challenge_3 = 138;
 
+	public static $stage_challenge_4 = 139;
+
+	public static $survey_reto4 = 66;
+
 	public static $email_user_institution = 'moises.carrillo@innpulsacolombia.com';
 
 	public static function getResultScoreAdminManagement(Collection $answers)
@@ -762,8 +766,7 @@ class Innpulsa
 		$query->join('core.convocatoria', 'fase.codigo_convocatoria', '=', 'convocatoria.codigo_convocatoria');
 		$query->join('core.convocatoria_institucion', function($join) {
 			$join->on('convocatoria.codigo_convocatoria', '=', 'convocatoria_institucion.codigo_convocatoria')
-				->where('convocatoria_institucion.codigo_institucion', '=', session('institution')->codigo_institucion)
-				->where('convocatoria_institucion.codigo_estado', '=', Estado::getState('active'));
+			->where('convocatoria_institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
 		});
 		$query->leftJoin('core.encuesta', 'convocatoria.codigo_encuesta', '=', 'encuesta.codigo_encuesta');
 
@@ -1535,13 +1538,11 @@ class Innpulsa
 		$query->join('core.convocatoria', 'fase.codigo_convocatoria', '=', 'convocatoria.codigo_convocatoria');
 		$query->join('core.convocatoria_institucion', function($join) {
 			$join->on('convocatoria.codigo_convocatoria', '=', 'convocatoria_institucion.codigo_convocatoria')
-				->where('convocatoria_institucion.codigo_institucion', '=', session('institution')->codigo_institucion)
-				->where('convocatoria_institucion.codigo_estado', '=', Estado::getState('active'));
+				->where('convocatoria_institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
 		});
 		$query->leftJoin('core.encuesta', 'convocatoria.codigo_encuesta', '=', 'encuesta.codigo_encuesta');
 
 		if( isset($filters['asignacion']) && !empty($filters['asignacion']) ){
-
 			if($filters['asignacion'] == 'si'){
 				$query->join('core.asignacion_marketplace', function($join){
 					$join->on('registro_fase_usuario.codigo_registro_fase_usuario', '=', 'asignacion_marketplace.codigo_registro_fase_usuario')
