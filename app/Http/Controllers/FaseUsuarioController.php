@@ -353,13 +353,17 @@ class FaseUsuarioController extends Controller
 											$register->codigo_registro_convocatoria = $registerPhase->codigo_registro_convocatoria;
 											$register->codigo_estado = Estado::getState('active');
 											$register->visualizacion_usuario = false;
-											$register->save();
+											$register->save();											
 
 											$juries = collect([70994,164873,166240,194378,235272,236782]);
-
+											
 											// Insert Assignment
 											$assignment = new AsignacionJurado;
-											$assignment->codigo_usuario =  $juries->random();
+											if($dataUser->distrito_ciudad == "CUNDINAMARCA"){
+												$assignment->codigo_usuario =  286451;
+											}else{
+												$assignment->codigo_usuario =  $juries->random();
+											}											
 											$assignment->codigo_estado = Estado::getState('active');
 											$assignment->fecha_asignacion_jurado = date('Y-m-d');
 											$assignment->hora_asignacion_jurado = date('H:i:s');

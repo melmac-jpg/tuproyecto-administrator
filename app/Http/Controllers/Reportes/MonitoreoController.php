@@ -42,7 +42,7 @@ class MonitoreoController extends Controller
         \Artisan::queue('innpulsa:monitoreo', [
             'user' => \Auth::user()->codigo_usuario
 		]);
-		
+
 		$user = Usuario::find(\Auth::user()->codigo_usuario);
 		if(!$user instanceof Usuario) {
 			throw new \Exception("Error recuperando reporte reto monitoreo ".\Auth::user()->codigo_usuario);
@@ -55,11 +55,11 @@ class MonitoreoController extends Controller
 					'user' => $user->nombre_usuario,
 					'user_id' => $user->codigo_usuario,
 					'report' => 'único'
-				] 
+				]
 			])
 		->log('activitylog.reports');
 
-        return redirect()->route('reportes.monitoreo.index')->with('message', trans('app.reports.success', ['email' => \Auth::user()->correo_electronico]));	
+        return redirect()->route('reportes.monitoreo.index')->with('message', trans('app.reports.success', ['email' => \Auth::user()->correo_electronico]));
     }
 
 	/**
