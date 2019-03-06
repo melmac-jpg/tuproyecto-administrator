@@ -287,14 +287,14 @@ class FaseUsuarioController extends Controller
 						}
 					break;
 
-					case OrientacionConvocatoria::getOrientation('entity'):
-						$dataUser = Usuario::getUserByEntity($registerPhase->codigo_usuario);
+					case OrientacionConvocatoria::getOrientation('entity'):						
+						$dataUser = Usuario::getUserByEntity($registerPhase->codigo_usuario);						
 						if(!$dataUser instanceof Usuario) {
 							return response()->json(['success' => false, 'errors' => 'La entidad no pertenece a un usuario registrado.']);
 						}
 					break;
 				}
-
+				
 //				// Validate apply
 				$query = RegistroConvocatoria::query();
 				if(!is_null($dataUser->identificacion_usuario)){

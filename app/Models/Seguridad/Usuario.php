@@ -113,6 +113,7 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 				'usuario.codigo_usuario',
 				'usuario.nickname_usuario',
 				'ciudad.nombre_ciudad',
+				'e_ciudad.distrito_ciudad',
 				'owner.correo_electronico',
 				'persona.genero_persona',
 				'owner.fecha_nacimiento_usuario',
@@ -122,6 +123,7 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 			->join('seguridad.usuario as owner','entidad.seg_codigo_usuario','=','owner.codigo_usuario')
 			->join('core.persona','owner.codigo_usuario','=','persona.codigo_usuario')
 			->join('core.ciudad','owner.codigo_ciudad','=','ciudad.codigo_ciudad')
+			->join('core.ciudad as e_ciudad','usuario.codigo_ciudad','=','e_ciudad.codigo_ciudad')
 			->where('usuario.codigo_usuario', '=', $user_code)
 			->first();
 	}
