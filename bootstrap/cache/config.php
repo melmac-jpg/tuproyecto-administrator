@@ -143,16 +143,16 @@
   ),
   'aws' => 
   array (
-    'region' => 'us-west-2',
-    'version' => 'latest',
-    'ua_append' => 
-    array (
-      0 => 'L5MOD/3.3.1',
-    ),
     'credentials' => 
     array (
       'key' => 'AKIAIHA6MKLO5U7CECGA',
       'secret' => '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',
+    ),
+    'region' => 'us-west-2',
+    'version' => 'latest',
+    'ua_append' => 
+    array (
+      0 => 'L5MOD/3.3.0',
     ),
   ),
   'broadcasting' => 
@@ -284,8 +284,8 @@
       array (
         'driver' => 'mongodb',
         'host' => 'localhost',
-        'port' => 27017,
-        'database' => NULL,
+        'port' => '27017',
+        'database' => 'tuproyecto',
         'username' => NULL,
         'password' => NULL,
         'options' => 
