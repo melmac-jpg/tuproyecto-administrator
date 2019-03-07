@@ -10,28 +10,6 @@
       'SoapWrapper' => 'Artisaninweb\\SoapWrapper\\Facade',
     ),
   ),
-  'aws/aws-sdk-php-laravel' => 
-  array (
-    'providers' => 
-    array (
-      0 => 'Aws\\Laravel\\AwsServiceProvider',
-    ),
-    'aliases' => 
-    array (
-      'AWS' => 'Aws\\Laravel\\AwsFacade',
-    ),
-  ),
-  'barryvdh/laravel-dompdf' => 
-  array (
-    'providers' => 
-    array (
-      0 => 'Barryvdh\\DomPDF\\ServiceProvider',
-    ),
-    'aliases' => 
-    array (
-      'PDF' => 'Barryvdh\\DomPDF\\Facade',
-    ),
-  ),
   'intervention/image' => 
   array (
     'providers' => 
@@ -41,14 +19,6 @@
     'aliases' => 
     array (
       'Image' => 'Intervention\\Image\\Facades\\Image',
-    ),
-  ),
-  'jenssegers/mongodb' => 
-  array (
-    'providers' => 
-    array (
-      0 => 'Jenssegers\\Mongodb\\MongodbServiceProvider',
-      1 => 'Jenssegers\\Mongodb\\MongodbQueueServiceProvider',
     ),
   ),
   'laravelcollective/html' => 
@@ -74,6 +44,13 @@
       'Excel' => 'Maatwebsite\\Excel\\Facades\\Excel',
     ),
   ),
+  'spatie/laravel-activitylog' => 
+  array (
+    'providers' => 
+    array (
+      0 => 'Spatie\\Activitylog\\ActivitylogServiceProvider',
+    ),
+  ),
   'nesbot/carbon' => 
   array (
     'providers' => 
@@ -81,11 +58,26 @@
       0 => 'Carbon\\Laravel\\ServiceProvider',
     ),
   ),
-  'spatie/laravel-activitylog' => 
+  'aws/aws-sdk-php-laravel' => 
   array (
     'providers' => 
     array (
-      0 => 'Spatie\\Activitylog\\ActivitylogServiceProvider',
+      0 => 'Aws\\Laravel\\AwsServiceProvider',
+    ),
+    'aliases' => 
+    array (
+      'AWS' => 'Aws\\Laravel\\AwsFacade',
+    ),
+  ),
+  'barryvdh/laravel-dompdf' => 
+  array (
+    'providers' => 
+    array (
+      0 => 'Barryvdh\\DomPDF\\ServiceProvider',
+    ),
+    'aliases' => 
+    array (
+      'PDF' => 'Barryvdh\\DomPDF\\Facade',
     ),
   ),
   'yajra/laravel-datatables-oracle' => 

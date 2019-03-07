@@ -5,16 +5,16 @@
 
 	{{-- Detail program view --}}
 	<script type="text/template" id="program-detail-tpl">
-	  	<div class="row">
-		    <div class="col-md-12 col-sm-12 col-xs-12">
-		        <div class="x_panel">
-		            <div class="x_title">
-		            	<h2>Vista <small>convocatoria</small></h2>
-	            		<ul class="nav navbar-right panel_toolbox">
-	                      	<li>
-	                      		<a href="" id="history-back"><i class="fa fa-chevron-left"></i> Atrás</a>
-	                      	</li>
-	                      	<li>
+		<div class="row">
+			<div class="col-md-12 col-sm-12 col-xs-12">
+				<div class="x_panel">
+					<div class="x_title">
+						<h2>Vista <small>convocatoria</small></h2>
+						<ul class="nav navbar-right panel_toolbox">
+							<li>
+								<a href="" id="history-back"><i class="fa fa-chevron-left"></i> Atrás</a>
+							</li>
+							<li>
 								<a href="<%= window.Misc.urlFull(Route.route('convocatoria.edit', {convocatorium: codigo_convocatoria}) ) %>" title="Editar convocatoria">
 									<i class="glyphicon glyphicon-pencil"></i> Editar
 								</a>
@@ -191,7 +191,7 @@
 					</tbody>
 				</table>
 			</div>
-			<a type="button" class="btn btn-success btn-notify">Notificar</a>
+			{{-- <a type="button" class="btn btn-success btn-notify">Notificar</a> --}}
       	</div>
 	</script>
 
@@ -714,6 +714,10 @@
 		<p>¿Estas seguro de activar la visualización?</p>
 	</script>
 
+	<script type="text/template" id="turn-error-tpl">
+		<p>Debes seleccionar minimo un usuario</p>
+	</script>
+	
 	<script type="text/template" id="commitment-confirm-tpl">
 		<p>¿Estas seguro de cerrar esta carta de compromiso?</p>
 	</script>
