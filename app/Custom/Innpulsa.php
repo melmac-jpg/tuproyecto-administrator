@@ -1673,4 +1673,391 @@ class Innpulsa
 			})
 		->make(true);
 	}
+
+	public static function getResultExportAldeaEmpodera(Collection $arQuestions, $program, $filters = [])
+	{
+		$object = new \stdClass();
+
+		$query = RegistroFaseUsuario::query();
+		$query->select('registro_fase_usuario.codigo_usuario', 'registro_convocatoria.codigo_usuario_encuesta', 'fecha_registro_fase_usuario', 'hora_registro_fase_usuario', 'registro_fase_usuario.codigo_fase', 'convocatoria.codigo_convocatoria','codigo_orientacion_convocatoria', 'entity.nombre_usuario as nombre_proyecto', 'entity.identificacion_usuario as nit', 'nombre_clase_emprendimiento', 'numero_registro_convocatoria', 'genero_persona', 'person.fecha_nacimiento_usuario', 'fecha_registro_convocatoria', 'hora_registro_convocatoria',
+
+		// Person data
+		DB::raw("(CASE person.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN person.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '') ELSE person.nombre_usuario END) as nombre_usuario"),
+		DB::raw("person.correo_electronico as correo_electronico"),
+
+		DB::raw('
+				COALESCE((SELECT puntaje_total_encuesta FROM core.usuario_encuesta WHERE usuario_encuesta.codigo_encuesta = 92
+						AND usuario_encuesta.codigo_usuario_encuesta = registro_convocatoria.codigo_usuario_encuesta), 0) AS total_reto1
+			'),
+		DB::raw('
+				COALESCE(
+			 		(
+			 			SELECT puntaje_total_eval_emprendi FROM core.resultado_evaluacion_emprendimiento
+			 			JOIN core.asignacion_jurado ON asignacion_jurado.codigo_asignacion_jurado = resultado_evaluacion_emprendimiento.codigo_asignacion_jurado
+			 			JOIN core.registro_fase_usuario as rfe ON rfe.codigo_registro_fase_usuario = asignacion_jurado.codigo_registro_fase_usuario
+						WHERE resultado_evaluacion_emprendimiento.codigo_evaluacion_emprendimiento = 18
+						AND resultado_evaluacion_emprendimiento.codigo_estado = 8
+						AND rfe.codigo_registro_convocatoria = registro_convocatoria.codigo_registro_convocatoria
+						AND rfe.codigo_fase = 212
+					), 0) AS total_reto1_2
+			')
+		);
+
+		$query->join('core.fase', 'registro_fase_usuario.codigo_fase', '=', 'fase.codigo_fase');
+
+		// User Program
+		$query->join('seguridad.usuario as entity', 'registro_fase_usuario.codigo_usuario', '=', 'entity.codigo_usuario');
+		$query->join('core.entidad', 'entity.codigo_usuario', '=', 'entidad.codigo_usuario');
+
+		$query->join('seguridad.usuario as person', 'entidad.seg_codigo_usuario', '=', 'person.codigo_usuario');
+		$query->leftJoin('core.persona', 'person.codigo_usuario', '=', 'persona.codigo_usuario');
+
+		$query->join('core.convocatoria', 'fase.codigo_convocatoria', '=', 'convocatoria.codigo_convocatoria');
+
+		$query->join('core.convocatoria_institucion', function($join) {
+			$join->on('convocatoria.codigo_convocatoria', '=', 'convocatoria_institucion.codigo_convocatoria')
+				->where('convocatoria_institucion.codigo_institucion', '=', Institucion::institution('innpulsa'))
+				->where('convocatoria_institucion.codigo_estado', '=', Estado::getState('active'));
+		});
+
+		$query->join('core.clase_emprendimiento_insti', 'entidad.codigo_clase_empre_insti', '=', 'clase_emprendimiento_insti.codigo_clase_empre_insti');
+		$query->join('core.clase_emprendimiento', 'clase_emprendimiento_insti.codigo_clase_emprendimiento', '=', 'clase_emprendimiento.codigo_clase_emprendimiento');
+		$query->join('core.registro_convocatoria', 'registro_fase_usuario.codigo_registro_convocatoria', '=', 'registro_convocatoria.codigo_registro_convocatoria');
+
+		$query->where('convocatoria.codigo_convocatoria', $program->codigo_convocatoria);
+
+		if( isset($filters['email']) && !empty($filters['email']) ) {
+			$email = trim($filters['email']);
+			$query->whereRaw("trim(lower(person.correo_electronico)) ilike trim(lower('%$email%'))");
+		}
+
+		if( isset($filters['fecha_inicio']) && !empty($filters['fecha_inicio']) ) {
+			$query->whereBetween('fecha_registro_fase_usuario',[$filters['fecha_inicio'], $filters['fecha_fin']]);
+		}
+
+		if( isset($filters['visualizacion']) && !empty($filters['visualizacion']) ) {
+			$query->where('registro_fase_usuario.visualizacion_usuario', '=', $filters['visualizacion']);
+		}
+
+		if( isset($filters['phase']) && !empty($filters['phase']) && $filters['phase'] != Fase::getIdPhase('general')) {
+			$query->where('registro_fase_usuario.codigo_fase', '=', $filters['phase']);
+		}
+
+		if( isset($filters['emprendimiento']) && !empty($filters['emprendimiento']) ) {
+			$query->whereRaw("entity.nombre_usuario ilike '%".$filters['emprendimiento']."%'");
+		}
+
+		if( isset($filters['number_register']) && !empty($filters['number_register']) ) {
+			$query->where('registro_convocatoria.numero_registro_convocatoria', '=', $filters['number_register']);
+		}
+
+		if( isset($filters['sortby']) && !empty($filters['sortby']) && isset($filters['scoring']) && !empty($filters['scoring']) )
+		{
+			$sortby = $filters['sortby'];
+			$scoring = $filters['scoring'];
+			$query->whereRaw("
+				(CASE fase.codigo_fase
+					WHEN 204
+						THEN (
+							COALESCE((SELECT puntaje_total_encuesta FROM core.usuario_encuesta
+							WHERE usuario_encuesta.codigo_usuario_encuesta = registro_convocatoria.codigo_usuario_encuesta), 0)
+						)
+					ELSE (
+						COALESCE(
+					 		(
+					 			SELECT puntaje_total_eval_emprendi FROM core.resultado_evaluacion_emprendimiento
+					 			JOIN core.asignacion_jurado ON asignacion_jurado.codigo_asignacion_jurado = resultado_evaluacion_emprendimiento.codigo_asignacion_jurado
+					 			JOIN core.registro_fase_usuario as rfe ON rfe.codigo_registro_fase_usuario = asignacion_jurado.codigo_registro_fase_usuario
+								WHERE resultado_evaluacion_emprendimiento.codigo_evaluacion_emprendimiento = 18
+								AND resultado_evaluacion_emprendimiento.codigo_estado = 8
+								AND rfe.codigo_registro_convocatoria = registro_convocatoria.codigo_registro_convocatoria
+								AND rfe.codigo_fase = 212
+							), 0)
+						)
+				END)$sortby $scoring");
+		}
+
+		if( isset($filters['sortby_2']) && !empty($filters['sortby_2']) && isset($filters['scoring_2']) && !empty($filters['scoring_2']) )
+		{
+			$sortby_2 = $filters['sortby_2'];
+			$scoring_2 = $filters['scoring_2'];
+			$query->whereRaw("
+				(CASE fase.codigo_fase
+					WHEN 204
+						THEN (
+							COALESCE((SELECT puntaje_total_encuesta FROM core.usuario_encuesta
+							WHERE usuario_encuesta.codigo_usuario_encuesta = registro_convocatoria.codigo_usuario_encuesta), 0)
+						)
+					ELSE (
+						COALESCE(
+					 		(
+					 			SELECT puntaje_total_eval_emprendi FROM core.resultado_evaluacion_emprendimiento
+					 			JOIN core.asignacion_jurado ON asignacion_jurado.codigo_asignacion_jurado = resultado_evaluacion_emprendimiento.codigo_asignacion_jurado
+					 			JOIN core.registro_fase_usuario as rfe ON rfe.codigo_registro_fase_usuario = asignacion_jurado.codigo_registro_fase_usuario
+								WHERE resultado_evaluacion_emprendimiento.codigo_evaluacion_emprendimiento = 18
+								AND resultado_evaluacion_emprendimiento.codigo_estado = 8
+								AND rfe.codigo_registro_convocatoria = registro_convocatoria.codigo_registro_convocatoria
+								AND rfe.codigo_fase = 212
+							), 0)
+						)
+				END)$sortby_2 $scoring_2");
+		}
+
+		$query->whereIn('registro_fase_usuario.codigo_estado', [
+			Estado::getState('active'), Estado::getState('no_linked'), Estado::getState('returned'), Estado::getState('rejected'), Estado::getState('linked')
+		]);
+		$query->where('convocatoria.codigo_estado', Estado::getState('active'));
+		$query->orderBy('numero_registro_convocatoria', 'asc');
+		$usuarios = $query->get();
+
+		// Prepare header
+		$matriz = [];
+		$header = [];
+		$header[] = 'Aplicación';
+		$header[] = 'Email';
+		$header[] = 'Usuario';
+		$header[] = 'Genero';
+		$header[] = 'Fecha de nacimiento';
+		$header[] = 'Proyecto / Empresa';
+		$header[] = 'Tipo';
+		$header[] = 'Nit';
+		$header[] = 'Fecha postulación';
+		$header[] = 'Fecha registro';
+
+		// Build headers
+		foreach ($arQuestions as $question) {
+			if(!in_array($question->tipo_campo_pregunta, [6, 7])) {
+
+				switch ($question->tipo_pregunta_encuesta) {
+
+					case PreguntaEncuesta::getType('open'):
+						$header[] = strip_tags($question->texto_pregunta_encuesta);
+						// Tipo ciudad
+						if($question->tipo_campo_pregunta == 5){
+							$header[] = 'Departamento';
+						}
+					break;
+
+					case PreguntaEncuesta::getType('single'):
+						$header[] = strip_tags($question->texto_pregunta_encuesta);
+						if($question->puntaje_pregunta_encuesta) {
+							$header[] = 'Puntaje';
+						}
+
+					break;
+
+					case PreguntaEncuesta::getType('matriz'):
+
+						// Choices closed questions
+						$matriz["{$question->codigo_pregunta_encuesta}_x"] = OpcionPreguntaEncuesta::select('opcion_encuesta.*')
+							->join('core.pregunta_encuesta', 'opcion_encuesta.codigo_pregunta_encuesta', '=', 'pregunta_encuesta.codigo_pregunta_encuesta')
+							->join('core.encuesta', 'pregunta_encuesta.codigo_encuesta', '=', 'encuesta.codigo_encuesta')
+							->where('encuesta.codigo_encuesta', $question->codigo_encuesta)
+							->where('pregunta_encuesta.codigo_pregunta_encuesta', $question->codigo_pregunta_encuesta)
+							->where('eje_opcion', OpcionPreguntaEncuesta::getAxis('x'))
+							->where('opcion_encuesta.codigo_estado', Estado::getState('active'))
+							->orderBy('orden_opcion_encuesta', 'asc')
+							->orderBy('codigo_opcion_encuesta', 'asc')
+							->get();
+
+						$matriz["{$question->codigo_pregunta_encuesta}_y"] = OpcionPreguntaEncuesta::select('opcion_encuesta.*')
+							->join('core.pregunta_encuesta', 'opcion_encuesta.codigo_pregunta_encuesta', '=', 'pregunta_encuesta.codigo_pregunta_encuesta')
+							->join('core.encuesta', 'pregunta_encuesta.codigo_encuesta', '=', 'encuesta.codigo_encuesta')
+							->where('encuesta.codigo_encuesta', $question->codigo_encuesta)
+							->where('pregunta_encuesta.codigo_pregunta_encuesta', $question->codigo_pregunta_encuesta)
+							->where('eje_opcion', OpcionPreguntaEncuesta::getAxis('y'))
+							->where('opcion_encuesta.codigo_estado', Estado::getState('active'))
+							->orderBy('orden_opcion_encuesta', 'asc')
+							->orderBy('codigo_opcion_encuesta', 'asc')
+							->get();
+
+						if($matriz["{$question->codigo_pregunta_encuesta}_x"]->count() > 0) {
+							foreach ($matriz["{$question->codigo_pregunta_encuesta}_x"] as $choice) {
+							   foreach ($matriz["{$question->codigo_pregunta_encuesta}_y"] as $choicey) {
+									$header[] = strip_tags("{$question->texto_pregunta_encuesta} {$choice->texto_opcion_encuesta} {$choicey->texto_opcion_encuesta}");
+								}
+							}
+						}
+					break;
+
+					default:
+						$header[] = strip_tags($question->texto_pregunta_encuesta);
+					break;
+				}
+			}
+		}
+
+		$header[] ="Puntaje primer reto empodera";
+		$header[] ="Puntaje reto 1.2 empodera";
+
+		// Preparar Respuestas
+    	$query = RespuestaEncuesta::query();
+		$query->select('texto_opcion_encuesta','puntaje_opcion_encuesta','pregunta_encuesta.codigo_pregunta_encuesta', 'respuesta_encuesta.texto_respuesta_encuesta', 'respuesta_encuesta.codigo_opcion_encuesta', 'respuesta_encuesta.cor_codigo_opcion_encuesta', 'respuesta_encuesta.codigo_usuario', 'tipo_pregunta_encuesta', 'codigo_usuario_encuesta');
+		$query->join('core.pregunta_encuesta', 'respuesta_encuesta.codigo_pregunta_encuesta', '=', 'pregunta_encuesta.codigo_pregunta_encuesta');
+		$query->leftjoin('core.opcion_encuesta','respuesta_encuesta.codigo_opcion_encuesta','=','opcion_encuesta.codigo_opcion_encuesta');
+		$query->whereIn('respuesta_encuesta.codigo_usuario_encuesta', $usuarios->pluck('codigo_usuario_encuesta')->all() );
+		$query->where('respuesta_encuesta.codigo_estado', Estado::getState('active'));
+        $query->where('pregunta_encuesta.visibilidad_pregunta_encuesta', true);
+		$allAnswers = $query->get();
+
+		$answers = [];
+		foreach ($allAnswers as $answer) {
+			switch ($answer->tipo_pregunta_encuesta) {
+				case PreguntaEncuesta::getType('open'):
+					$answers["{$answer->codigo_usuario_encuesta}_{$answer->codigo_pregunta_encuesta}"] = $answer;
+				break;
+
+				case PreguntaEncuesta::getType('single'):
+					$answers["{$answer->codigo_usuario_encuesta}_{$answer->codigo_pregunta_encuesta}"] = $answer;
+				break;
+
+				case PreguntaEncuesta::getType('multiple'):
+					$answers["{$answer->codigo_usuario_encuesta}_{$answer->codigo_pregunta_encuesta}"][$answer->codigo_opcion_encuesta] = $answer;
+				break;
+
+				case PreguntaEncuesta::getType('upload'):
+					$answers["{$answer->codigo_usuario_encuesta}_{$answer->codigo_pregunta_encuesta}"] = $answer;
+				break;
+
+				case PreguntaEncuesta::getType('matriz'):
+					$answers["{$answer->codigo_usuario_encuesta}_{$answer->codigo_pregunta_encuesta}_x{$answer->cor_codigo_opcion_encuesta}_y{$answer->codigo_opcion_encuesta}"] = $answer;
+				break;
+			}
+		}
+
+		$cities = [];
+		$citys = Ciudad::select('ciudad.*')->where('ciudad.codigo_estado', Estado::getState('active'))->get();
+		foreach ($citys as $city) {
+			 $cities["{$city->codigo_ciudad}"] = $city;
+		}
+		// Preparar sectores
+		$sectors = SectorInteres::pluck('nombre_sector_interes', 'codigo_sector_interes')->toArray();
+
+		// Preparar Nivel de educación
+		$levels = NivelEducacion::pluck('nombre_nivel_educacion', 'codigo_nivel_educacion')->toArray();
+
+		$item = 1;
+		$data = collect([]);
+		foreach ($usuarios as $usuario)
+		{
+			unset($record);
+			$record[] = $usuario->numero_registro_convocatoria;
+			$record[] = $usuario->correo_electronico;
+			$record[] = $usuario->nombre_usuario;
+			$record[] =  isset(Usuario::$gender[$usuario->genero_persona]) ? Usuario::$gender[$usuario->genero_persona]: '';
+			$record[] = $usuario->fecha_nacimiento_usuario;
+			$record[] = $usuario->nombre_proyecto;
+			$record[] = $usuario->nombre_clase_emprendimiento;
+			$record[] = $usuario->nit;
+			$record[] = $usuario->fecha_registro_convocatoria.' '.$usuario->hora_registro_convocatoria;
+			$record[] = $usuario->fecha_registro_fase_usuario.' '.$usuario->hora_registro_fase_usuario;
+
+			// Questions Survey
+			foreach ($arQuestions as $question)
+			{
+				if(!in_array($question->tipo_campo_pregunta, [TipoCampoPregunta::getTypeQuestion('password'),TipoCampoPregunta::getTypeQuestion('terms_conditions')]))
+				{
+					switch ($question->tipo_pregunta_encuesta)
+					{
+						case PreguntaEncuesta::getType('open'):
+
+							$respuesta = '';
+							$key = "{$usuario->codigo_usuario_encuesta}_{$question->codigo_pregunta_encuesta}";
+							$answer = isset($answers[$key]) ? $answers[$key] : '';
+							if($answer instanceof RespuestaEncuesta){
+								$respuesta = $answer->texto_respuesta_encuesta;
+							}
+							// Tipo ciudad
+							if($question->tipo_campo_pregunta == TipoCampoPregunta::getTypeQuestion('municipality')) {
+								if($answer instanceof RespuestaEncuesta) {
+									$key = "{$answer->texto_respuesta_encuesta}";
+									$city = isset($cities[$key]) ? $cities[$key] : '';
+									if($city instanceof Ciudad){
+										$respuesta = $city->distrito_ciudad;
+										$record[] = $city->nombre_ciudad;
+									}
+								}else{
+									$record[] = '';
+								}
+							}
+							// Tipo Sector interes
+							if($question->tipo_campo_pregunta == TipoCampoPregunta::getTypeQuestion('ciiu')) {
+								$respuesta = ($answer instanceof RespuestaEncuesta && isset($sectors[$answer->texto_respuesta_encuesta])) ? $sectors[$answer->texto_respuesta_encuesta] : '';
+							}
+							// Tipo nivel educación
+							if($question->tipo_campo_pregunta == TipoCampoPregunta::getTypeQuestion('level_study')) {
+								$respuesta = ($answer instanceof RespuestaEncuesta && isset($levels[$answer->texto_respuesta_encuesta])) ? $levels[$answer->texto_respuesta_encuesta] : '';
+							}
+							$record[] = $respuesta;
+						break;
+
+						case PreguntaEncuesta::getType('single'):
+
+							$respuesta = '';
+							$key = "{$usuario->codigo_usuario_encuesta}_{$question->codigo_pregunta_encuesta}";
+							$answer = isset($answers[$key]) ? $answers[$key] : '';
+							if($answer instanceof RespuestaEncuesta){
+								$respuesta = $answer->texto_opcion_encuesta;
+							}
+							$record[] = $respuesta;
+							if($question->puntaje_pregunta_encuesta) {
+								$puntajeOpcion = "";
+								if($answer instanceof RespuestaEncuesta) {
+									$puntajeOpcion = $answer->puntaje_opcion_encuesta;
+								}
+								$record[] = $puntajeOpcion;
+							}
+
+						break;
+
+						case PreguntaEncuesta::getType('multiple'):
+							$respuesta = '';
+							$key = "{$usuario->codigo_usuario_encuesta}_{$question->codigo_pregunta_encuesta}";
+							$answerop = isset($answers[$key]) ? $answers[$key] : [];
+							foreach ($answerop as $option) {
+								if($option instanceof RespuestaEncuesta){
+									$respuesta.= "{$option->texto_opcion_encuesta} ";
+								}
+							}
+							$record[] = $respuesta;
+						break;
+
+						case PreguntaEncuesta::getType('upload'):
+							$respuesta = '';
+							$key = "{$usuario->codigo_usuario_encuesta}_{$question->codigo_pregunta_encuesta}";
+							$answer = isset($answers[$key]) ? $answers[$key] : '';
+							if($answer instanceof RespuestaEncuesta){
+								$respuesta = $answer->texto_respuesta_encuesta;
+							}
+							$record[] = $respuesta;
+						break;
+
+						case PreguntaEncuesta::getType('matriz'):
+
+							if($matriz["{$question->codigo_pregunta_encuesta}_x"]->count() > 0) {
+								foreach ($matriz["{$question->codigo_pregunta_encuesta}_x"] as $choice) {
+								   foreach ($matriz["{$question->codigo_pregunta_encuesta}_y"] as $choicey) {
+										$respuesta = '';
+										$key = "{$usuario->codigo_usuario_encuesta}_{$question->codigo_pregunta_encuesta}_x{$choice->codigo_opcion_encuesta}_y{$choicey->codigo_opcion_encuesta}";
+										$answer = isset($answers[$key]) ? $answers[$key] : '';
+										if($answer instanceof RespuestaEncuesta){
+											$respuesta = $answer->texto_respuesta_encuesta;
+										}
+										$record[] = $respuesta;
+									}
+								}
+							}
+						break;
+					}
+				}
+			}
+			$record[] = $usuario->total_reto1;
+			$record[] = $usuario->total_reto1_2;
+			$data[] = $record;
+		}
+		$object->headers = $header;
+		$object->data = $data;
+
+		return $object;
+	}
 }

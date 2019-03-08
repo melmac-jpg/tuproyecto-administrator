@@ -79,6 +79,7 @@ class Convocatoria extends Model
 	public static function getProgram($program) {
 		switch ($program):
 			case 'invitation_entrepreneurs': return 113;
+			case 'innpulsa_empodera': return 198;
 			case 'award_innova': return 121;
 			case 'participants_only': return 122;
 			case 'empodera': return 198;
