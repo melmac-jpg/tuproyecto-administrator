@@ -732,7 +732,7 @@
 	<script type="text/template" id="turn-error-tpl">
 		<p>Debes seleccionar minimo un usuario</p>
 	</script>
-	
+
 	<script type="text/template" id="commitment-confirm-tpl">
 		<p>¿Estas seguro de cerrar esta carta de compromiso?</p>
 	</script>

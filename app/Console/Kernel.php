@@ -38,6 +38,7 @@ class Kernel extends ConsoleKernel
         Commands\Innpulsa\ReportReto4::class,
         Commands\Innpulsa\ReportMonitoreo::class,
         Commands\Innpulsa\UpdateScoringEmpodera::class,
+		Commands\Innpulsa\ReportEvents::class,
 
         // RedCoomeva
         Commands\Redcoomeva\SyncMembership::class,
