@@ -394,8 +394,9 @@ class ReportMonitoreo extends Command
 			$query->leftJoin('core.ciudad as ciudadrepresentante', 'carta_compormiso_compra.codigo_ciudad', '=', 'ciudadrepresentante.codigo_ciudad');
 			$query->leftJoin('core.detalle_voucher', 'detalle_voucher.codigo_registro_fase_usuario', '=', 'rfu_reto3.codigo_registro_fase_usuario');
 			$query->where('registro_convocatoria.codigo_convocatoria', '=', 113);
+			$query->where('registro_convocatoria.codigo_estado', '!=', Estado::getState('removed'));
 			$query->orderBy('fecha_registro_convocatoria','asc');
-			$query->orderBy('hora_registro_convocatoria','asc');
+			$query->orderBy('hora_registro_convocatoria','asc');			
 			$data = $query->get();
 			// Prepare file
 			$filename = sprintf('%s_%s.xlsx', 'reporte_unico', date('YmdHms'));

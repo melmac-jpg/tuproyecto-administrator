@@ -287,14 +287,14 @@ class FaseUsuarioController extends Controller
 						}
 					break;
 
-					case OrientacionConvocatoria::getOrientation('entity'):
-						$dataUser = Usuario::getUserByEntity($registerPhase->codigo_usuario);
+					case OrientacionConvocatoria::getOrientation('entity'):						
+						$dataUser = Usuario::getUserByEntity($registerPhase->codigo_usuario);						
 						if(!$dataUser instanceof Usuario) {
 							return response()->json(['success' => false, 'errors' => 'La entidad no pertenece a un usuario registrado.']);
 						}
 					break;
 				}
-
+				
 //				// Validate apply
 				$query = RegistroConvocatoria::query();
 				if(!is_null($dataUser->identificacion_usuario)){
@@ -353,13 +353,17 @@ class FaseUsuarioController extends Controller
 											$register->codigo_registro_convocatoria = $registerPhase->codigo_registro_convocatoria;
 											$register->codigo_estado = Estado::getState('active');
 											$register->visualizacion_usuario = false;
-											$register->save();
+											$register->save();											
 
 											$juries = collect([70994,164873,166240,194378,235272,236782]);
-
+											
 											// Insert Assignment
 											$assignment = new AsignacionJurado;
-											$assignment->codigo_usuario =  $juries->random();
+											if($dataUser->distrito_ciudad == "CUNDINAMARCA"){
+												$assignment->codigo_usuario =  286451;
+											}else{
+												$assignment->codigo_usuario =  $juries->random();
+											}											
 											$assignment->codigo_estado = Estado::getState('active');
 											$assignment->fecha_asignacion_jurado = date('Y-m-d');
 											$assignment->hora_asignacion_jurado = date('H:i:s');
@@ -386,14 +390,14 @@ class FaseUsuarioController extends Controller
 										if($request->turn){
 											$data = [];
 											$data['_template'] = 'emails.program.notification';
-											$data['_subject'] = 'Conoce los resultados de tu aplicación Reto1 - iNNpulsa Empodera';
+											$data['_subject'] = 'Conoce los resultados de tu aplicación - iNNpulsa Empodera';
 											// Data Template
 											$data['comment'] = Lang::get('program.mail.body');
 											$data['_to'] = $dataUser->correo_electronico;
 											$data['_to_name'] = ucwords(strtolower($dataUser->user_name));
 											$data['_inst'] = session('institution')->codigo_institucion;
 											$data['_url_action'] = sprintf("/%s/%s/%s", 'proyecto',$dataUser->nickname_usuario,'convocatorias');
-											SendEmail::notification($data);
+											// SendEmail::notification($data);
 
 											$registerPhase->visualizacion_usuario = true;
 											$registerPhase->notificacion_cambio_registro_fase = date('Y-m-d H:m:s');
@@ -531,14 +535,14 @@ class FaseUsuarioController extends Controller
 
 									$data = [];
 									$data['_template'] = 'emails.program.notification';
-									$data['_subject'] = 'Conoce los resultados de tu aplicación Reto1 - iNNpulsa Empodera';
+									$data['_subject'] = 'Conoce los resultados de tu aplicación - iNNpulsa Empodera';
 									// Data Template
 									$data['comment'] = Lang::get('program.mail.body');
 									$data['_to'] = $dataUser->correo_electronico;
 									$data['_to_name'] = ucwords(strtolower($dataUser->user_name));
 									$data['_inst'] = session('institution')->codigo_institucion;
 									$data['_url_action'] = sprintf("/%s/%s/%s", 'proyecto',$dataUser->nickname_usuario,'convocatorias');
-									SendEmail::notification($data);
+									// SendEmail::notification($data);
 
 									$onePhase = RegistroFaseUsuario::where('codigo_fase', Fase::getIdPhase('one_challenge_empodera'))->where('codigo_usuario',$registerPhase->codigo_usuario)->first();
 									$onePhase->visualizacion_usuario = true;
