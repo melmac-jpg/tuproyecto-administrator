@@ -197,8 +197,6 @@ app || (app = {});
         renderAldea: function () {
             var _this = this;
             var selector = 'td:last-child';
-            _this.buttonDOM = '';
-           console.log(_this.buttonDOM);
             this.$gridSearchTable = this.$('#participants-search-table');
             this.gridSearchTable = this.$gridSearchTable.DataTable({
                 // "initComplete": function(e, dt, button, config) {
@@ -760,7 +758,6 @@ app || (app = {});
                 this.acceptConfirm.undelegateEvents();
             }
             if(!seleccionados.length) {
-                console.log('No selecciono');
                 this.acceptConfirm = new app.ConfirmWindow({
                     parameters: {
                         template: this.templateError(this.model.toJSON()),

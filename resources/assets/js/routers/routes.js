@@ -1104,6 +1104,33 @@ app || (app = {});
             }, null), document.getElementById('event-project-editor'));
         },
 
+        getExport : function(event) {
+            alert('Ingreso');
+            // this.eventModel = new app.EventModel();
+            // this.eventModel.set( {'codigo_evento': event}, {'silent':true} );
+            // this.eventModel.fetch();
+            //
+            // this.eventOrganizersList = new app.EventOrganizersList();
+            //
+            // // create view event
+            // this.eventCreateEditView = new app.EventCreateEditView({
+            //     model: this.eventModel,
+            //     collection: this.eventOrganizersList
+            // });
+            //
+            // // Collection event organizers
+            // this.eventOrganizersList.fetch( {data: {evento: event}, reset: true} );
+            //
+            // this.eventCreateEditView.render();
+            //
+            // ReactDOM.render(React.createElement(ProjectEditor, {
+            //     content: this.eventModel,
+            //     formCreate: this.eventCreateEditView.$formCreate,
+            //     nameField: "descripcion_evento",
+            //     required: true
+            // }, null), document.getElementById('event-project-editor'));
+        },
+
         /**
         * List professions
         */
