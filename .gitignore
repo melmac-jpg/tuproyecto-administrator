@@ -3,6 +3,7 @@
 /resources/assets/libs
 /storage/exports/
 /storage/framework/cache/
+/storage/framework/views/
 /storage/temp
 npm-debug.log
 Homestead.yaml

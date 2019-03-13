@@ -206,6 +206,11 @@ class RegisteredProgram extends Command
                             $header = $result->headers;
                             $data = $result->data;
                         break;
+                        case Convocatoria::getProgram('innpulsa_empodera'):
+                            $result = Innpulsa::getResultExportAldeaEmpodera($arQuestions, $program, $this->argument('filters'));
+                            $header = $result->headers;
+                            $data = $result->data;
+                        break;
                         default :
                             // Recuperar Usuarios
                             $query = RegistroFaseUsuario::query();
@@ -303,7 +308,7 @@ class RegisteredProgram extends Command
                                 $record[] = $register->nombre_usuario;
                                 $record[] =  isset(Usuario::$gender[$register->genero_persona]) ? Usuario::$gender[$register->genero_persona]: '';
                                 $record[] = $register->fecha_registro_convocatoria.' '.$register->hora_registro_convocatoria;
-                                $record[] = "$register->fecha_registro_fase_usuario $register->hora_registro_fase_usuario";
+                                $record[] = $register->fecha_registro_fase_usuario.' '.$register->hora_registro_fase_usuario;
                                 $record[] = $register->nombre_entidad;
                                 $record[] = $register->nombre_categoria_proyecto;
 

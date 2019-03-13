@@ -9,7 +9,7 @@ use App\Http\Controllers\Controller;
 
 use Datatables, Log, DB, Auth;
 
-use App\Models\Core\Evento, App\Models\Core\EventoInstitucion, App\Models\Core\Estado, App\Models\Core\PrivacidadContenido, App\Models\Core\Calendario, App\Models\Core\TipoEvento, App\Models\Core\ClaseTipoEvento, App\Models\Core\Tag, App\Models\Core\Seo, App\Models\Seguridad\Modulo, App\Models\Core\NivelEducacion, App\Models\Core\ListaOcupacion, App\Models\Core\LocalidadCiudad, App\Models\Core\BarrioLocalidad, App\Models\Core\Estrato, App\Models\Core\TipoVivienda, App\Models\Core\SectorTrabajo, App\Models\Core\Autodenominacion, App\Models\Core\GrupoPoblacional, App\Models\Core\GrupoComunitario, App\Models\Core\GrupoSocial;
+use App\Models\Seguridad\Usuario, App\Models\Core\Evento, App\Models\Core\EventoInstitucion, App\Models\Core\Estado, App\Models\Core\PrivacidadContenido, App\Models\Core\Calendario, App\Models\Core\TipoEvento, App\Models\Core\ClaseTipoEvento, App\Models\Core\Tag, App\Models\Core\Seo, App\Models\Seguridad\Modulo, App\Models\Core\NivelEducacion, App\Models\Core\ListaOcupacion, App\Models\Core\LocalidadCiudad, App\Models\Core\BarrioLocalidad, App\Models\Core\Estrato, App\Models\Core\TipoVivienda, App\Models\Core\SectorTrabajo, App\Models\Core\Autodenominacion, App\Models\Core\GrupoPoblacional, App\Models\Core\GrupoComunitario, App\Models\Core\GrupoSocial;
 
 class EventoController extends Controller
 {
@@ -143,17 +143,14 @@ class EventoController extends Controller
      */
     public function edit($id)
     {
-        if(!is_numeric($id)){
+		if(!is_numeric($id)){
 			abort(404);
 		}
-
 		$event = Evento::getEvent($id);
 		if(!$event instanceof Evento){
 			abort(404);
 		}
-
 		$event = Evento::buidEvent( $event );
-
 		$stratum = Estrato::stratum([]);
 		$zone = BarrioLocalidad::zone([]);
 		$calendars = Calendario::getCalendars();
@@ -170,6 +167,39 @@ class EventoController extends Controller
 		$eventType = TipoEvento::getEventType(ClaseTipoEvento::getClass('platform'));
 		return view('event.create-edit', compact('event', 'privacyContent', 'calendars', 'eventType', 'levels', 'employment', 'zone', 'stratum', 'locations', 'housingType', 'workSector', 'selfDomination', 'populationGroup', 'communityGroup', 'socialGroup'));
     }
+
+    /*
+     * Funcion que se encarga de reporte de eventos
+     * @Brahian Sánchez
+     */
+    public function exportar($event) {
+		\Artisan::queue('innpulsa:events', [
+			'event' => $event,
+			'user' => \Auth::user()->codigo_usuario,
+		]);
+
+		if(!is_numeric($event)){
+			abort(404);
+		}
+
+		$user = Usuario::find(\Auth::user()->codigo_usuario);
+		if(!$user instanceof Usuario) {
+			throw new \Exception("Error recuperando reporte eventos ".\Auth::user()->codigo_usuario);
+		}
+
+		activity()
+			->performedOn($user)
+			->withProperties([
+				'attributes' => [
+					'user' => $user->nombre_usuario,
+					'user_id' => $user->codigo_usuario,
+					'report' => 'evento'
+				]
+			])
+			->log('activitylog.reports');
+
+		return redirect()->route('evento.index')->with('message', trans('app.reports.success', ['email' => \Auth::user()->correo_electronico]));
+	}
 
     /**
      * Update the specified resource in storage.
@@ -279,7 +309,6 @@ class EventoController extends Controller
 		}
 		abort(404);
     }
-
     /**
      * Remove the specified resource from storage.
      *

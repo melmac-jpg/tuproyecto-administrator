@@ -35,6 +35,11 @@
 						</div>
 						{!! Form::close() !!}
 					</div>
+					@if (session('message'))
+						<div class="alert alert-info">
+							{{ session('message') }}
+						</div>
+					@endif
 					<br/>
                     <div class="table-responsive">
                         <table id="event-list-search-table" class="table table-striped table-bordered" data-page-length="15">
@@ -70,13 +75,16 @@
 					<li><a href="#" class="btn-active success" data-action="activar" data-id="<%- full.codigo_evento %>" data-name="<%- full.nombre_evento %>" data-state="<%- full.codigo_estado %>"><i class="fa fa-power-off"></i> Activar</a>
 					</li>
 				<% }
-
 				if(full.codigo_estado == window._tp.getState['active']) { %>
 					<li><a href="#" class="btn-inactive danger" data-action="inactivar" data-id="<%- full.codigo_evento %>" data-name="<%- full.nombre_evento %>" data-state="<%- full.codigo_estado %>"><i class="fa fa-power-off"></i> Inactivar</a>
 					</li>
 				<% } %>
 				<li>
-					<a href="<%= window.Misc.urlFull(Route.route('evento.edit', {evento: full.codigo_evento}) ) %>" title="Editar rol"><i class="fa fa-pencil"></i> Editar
+					<a href="<%= window.Misc.urlFull(Route.route('evento.respuestas.exportar', {evento: full.codigo_evento})) %>" title="Exportar"><i class="fa fa-file-text"></i> Exportar
+					</a>
+				</li>
+				<li>
+					<a href="<%- window.Misc.urlFull(Route.route('evento.edit', {evento: full.codigo_evento}) ) %>" title="Editar rol"><i class="fa fa-pencil"></i> Editar
 					</a>
 				</li>
 			</ul>

@@ -304,12 +304,14 @@ Route::group(['middleware' => 'auth'], function()
 	| Prefix Evento
 	*/
 	Route::group(['prefix' => 'evento', 'as' => 'evento.'], function(){
+		Route::group(['prefix' => 'respuestas', 'as' => 'respuestas.'], function(){
+			Route::get('exportar/{evento}', ['as' => 'exportar', 'uses' => 'EventoController@exportar']);
+		});
 		Route::get('search', ['as' => 'search', 'uses' => 'EventoController@search']);
 		Route::resource('organizador', 'OrganizadorEventoController', ['only' => ['index', 'store', 'destroy']]);
 		Route::resource('participante', 'UsuarioEventoController', ['only' => ['index', 'store', 'destroy']]);
 		Route::resource('asistencia', 'ControlAsistenciaController', ['only' => ['index', 'store', 'destroy']]);
 		Route::resource('beneficio', 'ListaBeneficioEventoController', ['only' => ['index', 'store', 'destroy']]);
-
 		Route::group(['prefix' => 'usuario', 'as' => 'usuario.'], function()
 		{
 			Route::resource('invitacion', 'InvitacionEventoController', ['only' => ['index', 'store']]);
