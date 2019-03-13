@@ -177,7 +177,7 @@ class Cursos extends Command
                     $colummnRange = 'A1:'.$lastColumm.'1';
                     $sheet->mergeCells($colummnRange);
                 });
-            })->string('xls');
+            })->string('xlsx');
 
               Storage::put($filepath, $file, 'public');
 
