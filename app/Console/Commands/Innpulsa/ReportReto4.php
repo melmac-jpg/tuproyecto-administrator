@@ -91,7 +91,7 @@ class ReportReto4 extends Command
             $query->leftJoin('core.tipo_identificacion as tipo_identificacion','uo.tipo_identificacion_usuario','=','tipo_identificacion.codigo_tipo_identificacion');
             $query->join('core.usuario_encuesta as usrenc', function ($join) {
                 $join->on('usrenc.codigo_usuario', '=', 'ue.codigo_usuario')
-                ->where('usrenc.codigo_estado',11)
+                ->where('usrenc.codigo_estado',Estado::getState('complete'))
                 ->where('usrenc.codigo_encuesta', Innpulsa::$survey_reto4)
                 ->where('usrenc.codigo_modulo', Modulo::getModule('phases'))
                 ->where('usrenc.id_recurso',Innpulsa::$stage_challenge_4);

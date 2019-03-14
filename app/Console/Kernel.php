@@ -27,6 +27,7 @@ class Kernel extends ConsoleKernel
         Commands\Reports\RegisteredProgram::class,
         Commands\Reports\MonitoringProgram::class,
         Commands\Reports\ReportVotes::class,
+        Commands\Reports\Cursos::class,
 
         // Notifications
         Commands\Notifications\MentorAlerts::class,
