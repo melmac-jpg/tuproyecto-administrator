@@ -47,17 +47,16 @@ class ReportEmpodera extends Command {
 				DB::raw("trim(initcap(cue.nombre_ciudad)) as ciudad_usuario_entidad"),
 				DB::raw("trim(initcap(cue.distrito_ciudad)) as departamento_usuario_entidad"),
 				DB::raw("(uev.nombre_usuario || ' ' || COALESCE(puev.primer_apellido_persona, '') || ' ' || COALESCE(puev.segundo_apellido_persona, '')) as nombre_evaluador"),
-				DB::raw("(SELECT opencu.texto_opcion_encuesta FROM core.respuesta_encuesta as pgencu JOIN core.opcion_encuesta as opencu ON opencu.codigo_opcion_encuesta = pgencu.codigo_opcion_encuesta WHERE pgencu.codigo_pregunta_encuesta = 1913 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as empresa_constituida"),
-				DB::raw("(SELECT opencu.texto_opcion_encuesta FROM core.respuesta_encuesta as pgencu JOIN core.opcion_encuesta as opencu ON opencu.codigo_opcion_encuesta = pgencu.codigo_opcion_encuesta WHERE pgencu.codigo_pregunta_encuesta = 1222 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as tipo_documento"),
-				DB::raw("(SELECT pgencu.texto_respuesta_encuesta FROM core.respuesta_encuesta as pgencu WHERE pgencu.codigo_pregunta_encuesta = 1223 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as numero_documento"),
-				DB::raw("(SELECT pgencu.texto_respuesta_encuesta FROM core.respuesta_encuesta as pgencu WHERE pgencu.codigo_pregunta_encuesta = 1225 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as telefono_usuario"),
-				DB::raw("(SELECT pgencu.texto_respuesta_encuesta FROM core.respuesta_encuesta as pgencu WHERE pgencu.codigo_pregunta_encuesta = 1226 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as movil_usuario"),
-				DB::raw("(SELECT pgencu.texto_respuesta_encuesta FROM core.respuesta_encuesta as pgencu WHERE pgencu.codigo_pregunta_encuesta = 1928 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as direccion_usuario"),
-				DB::raw("(SELECT pgencu.texto_respuesta_encuesta FROM core.respuesta_encuesta as pgencu WHERE pgencu.codigo_pregunta_encuesta = 1929 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as codigo_postal_usuario"),
-				DB::raw("(SELECT nombre_ciudad FROM core.respuesta_encuesta as pgencu JOIN core.ciudad ON codigo_ciudad = pgencu.texto_respuesta_encuesta::integer WHERE pgencu.codigo_pregunta_encuesta = 1954 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as lugar_expedicion_documento"),
-				DB::raw("(SELECT codigo_sector_interes FROM core.respuesta_encuesta as pgencu JOIN core.sector_interes ON codigo_sector_interes = pgencu.texto_respuesta_encuesta::integer WHERE pgencu.codigo_pregunta_encuesta = 1234 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as codigo_ciiu"),
-				DB::raw("(SELECT nombre_sector_interes FROM core.respuesta_encuesta as pgencu JOIN core.sector_interes ON codigo_sector_interes = pgencu.texto_respuesta_encuesta::integer WHERE pgencu.codigo_pregunta_encuesta = 1234 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as ciiu"),
-				DB::raw("(SELECT nombre_sector_economico FROM core.respuesta_encuesta as pgencu JOIN core.sector_interes ON codigo_sector_interes = pgencu.texto_respuesta_encuesta::integer JOIN core.sector_economico ON sector_interes.codigo_sector_economico = sector_economico.codigo_sector_economico WHERE pgencu.codigo_pregunta_encuesta = 1234 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as actividad_economica"),
+				DB::raw("(SELECT opencu.texto_opcion_encuesta FROM core.respuesta_encuesta as pgencu JOIN core.opcion_encuesta as opencu ON opencu.codigo_opcion_encuesta = pgencu.codigo_opcion_encuesta WHERE pgencu.codigo_pregunta_encuesta = 2794 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as tipo_documento"),
+				DB::raw("(SELECT pgencu.texto_respuesta_encuesta FROM core.respuesta_encuesta as pgencu WHERE pgencu.codigo_pregunta_encuesta = 2795 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as numero_documento"),
+				DB::raw("(SELECT pgencu.texto_respuesta_encuesta FROM core.respuesta_encuesta as pgencu WHERE pgencu.codigo_pregunta_encuesta = 2797 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as telefono_usuario"),
+				DB::raw("(SELECT pgencu.texto_respuesta_encuesta FROM core.respuesta_encuesta as pgencu WHERE pgencu.codigo_pregunta_encuesta = 2798 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as movil_usuario"),
+				DB::raw("(SELECT pgencu.texto_respuesta_encuesta FROM core.respuesta_encuesta as pgencu WHERE pgencu.codigo_pregunta_encuesta = 2800 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as direccion_usuario"),
+				DB::raw("(SELECT pgencu.texto_respuesta_encuesta FROM core.respuesta_encuesta as pgencu WHERE pgencu.codigo_pregunta_encuesta = 2801 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as codigo_postal_usuario"),
+				DB::raw("(SELECT nombre_ciudad FROM core.respuesta_encuesta as pgencu JOIN core.ciudad ON codigo_ciudad = pgencu.texto_respuesta_encuesta::integer WHERE pgencu.codigo_pregunta_encuesta = 2892 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as lugar_expedicion_documento"),
+				DB::raw("(SELECT codigo_sector_interes FROM core.respuesta_encuesta as pgencu JOIN core.sector_interes ON codigo_sector_interes = pgencu.texto_respuesta_encuesta::integer WHERE pgencu.codigo_pregunta_encuesta = 2805 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as codigo_ciiu"),
+				DB::raw("(SELECT nombre_sector_interes FROM core.respuesta_encuesta as pgencu JOIN core.sector_interes ON codigo_sector_interes = pgencu.texto_respuesta_encuesta::integer WHERE pgencu.codigo_pregunta_encuesta = 2805 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as ciiu"),
+				DB::raw("(SELECT nombre_sector_economico FROM core.respuesta_encuesta as pgencu JOIN core.sector_interes ON codigo_sector_interes = pgencu.texto_respuesta_encuesta::integer JOIN core.sector_economico ON sector_interes.codigo_sector_economico = sector_economico.codigo_sector_economico WHERE pgencu.codigo_pregunta_encuesta = 2805 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as actividad_economica"),
 				DB::raw("
                 (CASE WHEN rfu_reto12.codigo_registro_fase_usuario IS NOT NULL THEN
                     (
@@ -69,9 +68,9 @@ class ReportEmpodera extends Command {
                                     SELECT SUM(puntaje_respuesta_encuesta)
                                     FROM core.respuesta_encuesta
                                     INNER JOIN core.pregunta_encuesta ON respuesta_encuesta.codigo_pregunta_encuesta = pregunta_encuesta.codigo_pregunta_encuesta
-                                    WHERE pregunta_encuesta.codigo_encuesta = 49
+                                    WHERE pregunta_encuesta.codigo_encuesta = 92
                                     AND respuesta_encuesta.codigo_usuario_encuesta = registro_convocatoria.codigo_usuario_encuesta
-                                    AND pregunta_encuesta.codigo_pregunta_encuesta in (1245, 1249, 1246, 1247)
+                                    AND pregunta_encuesta.codigo_pregunta_encuesta in (2809, 2821, 2814, 2831)
                                     AND respuesta_encuesta.codigo_estado = 8
                                 ) AS scoring
                                 FROM core.item_evaluacion_emprendimiento
@@ -79,7 +78,7 @@ class ReportEmpodera extends Command {
                                 LEFT JOIN core.resultado_evaluacion_emprendimiento ON resultado_evaluacion_emprendimiento.codigo_resultado_evaluacion = evaluacion_item_emprendimiento.codigo_resultado_evaluacion
                                 LEFT JOIN core.asignacion_jurado ON resultado_evaluacion_emprendimiento.codigo_asignacion_jurado = asignacion_jurado.codigo_asignacion_jurado
                                 WHERE
-                                item_evaluacion_emprendimiento.codigo_evaluacion_emprendimiento = 9 AND codigo_grupo_item_eval = 1
+                                item_evaluacion_emprendimiento.codigo_evaluacion_emprendimiento = 18 AND codigo_grupo_item_eval = 21
                                 AND (asignacion_jurado.codigo_registro_fase_usuario = rfu_reto12.codigo_registro_fase_usuario OR asignacion_jurado.codigo_registro_fase_usuario IS NULL)
                                 GROUP BY codigo_grupo_item_eval
                                 ORDER BY codigo_grupo_item_eval
@@ -98,15 +97,15 @@ class ReportEmpodera extends Command {
                                 (
                                     ( SELECT
                                         SUM((CASE pregunta_encuesta.codigo_pregunta_encuesta
-                                            WHEN 1395
+                                            WHEN 2878
                                             THEN (
-                                                (CASE WHEN (pregunta_encuesta.codigo_pregunta_encuesta = 1395 and respuesta_encuesta.codigo_opcion_encuesta = 1851)
+                                                (CASE WHEN (pregunta_encuesta.codigo_pregunta_encuesta = 2878 and respuesta_encuesta.codigo_opcion_encuesta = 4086)
                                                     THEN ( CASE
                                                         WHEN (
                                                             (SELECT COALESCE(r1260.texto_respuesta_encuesta::double precision, 0)
                                                                 FROM core.respuesta_encuesta as r1260
                                                                 WHERE r1260.codigo_usuario_encuesta = respuesta_encuesta.codigo_usuario_encuesta
-                                                                AND r1260.codigo_pregunta_encuesta = 1260
+                                                                AND r1260.codigo_pregunta_encuesta = 2877
                                                             ) >= 300000
                                                         )
                                                     THEN 7.5 ELSE -7.5 END)
@@ -116,16 +115,16 @@ class ReportEmpodera extends Command {
                                         END))
                                     FROM core.respuesta_encuesta
                                     INNER JOIN core.pregunta_encuesta ON respuesta_encuesta.codigo_pregunta_encuesta = pregunta_encuesta.codigo_pregunta_encuesta
-                                    WHERE pregunta_encuesta.codigo_encuesta = 49 AND respuesta_encuesta.codigo_estado = 8
+                                    WHERE pregunta_encuesta.codigo_encuesta = 92 AND respuesta_encuesta.codigo_estado = 8
                                     AND respuesta_encuesta.codigo_usuario_encuesta = registro_convocatoria.codigo_usuario_encuesta
-                                    AND pregunta_encuesta.codigo_pregunta_encuesta IN (1395, 1252, 1253, 1248) )
+                                    AND pregunta_encuesta.codigo_pregunta_encuesta IN (2878, 2829, 2825, 2823) )
                                 ) AS scoring
                                 FROM core.item_evaluacion_emprendimiento
                                 LEFT JOIN core.evaluacion_item_emprendimiento ON evaluacion_item_emprendimiento.codigo_item_evaluacion = item_evaluacion_emprendimiento.codigo_item_evaluacion
                                 LEFT JOIN core.resultado_evaluacion_emprendimiento ON resultado_evaluacion_emprendimiento.codigo_resultado_evaluacion = evaluacion_item_emprendimiento.codigo_resultado_evaluacion
                                 LEFT JOIN core.asignacion_jurado ON resultado_evaluacion_emprendimiento.codigo_asignacion_jurado = asignacion_jurado.codigo_asignacion_jurado
                                 WHERE
-                                item_evaluacion_emprendimiento.codigo_evaluacion_emprendimiento = 9 AND codigo_grupo_item_eval = 2
+                                item_evaluacion_emprendimiento.codigo_evaluacion_emprendimiento = 18 AND codigo_grupo_item_eval = 20
                                 AND (asignacion_jurado.codigo_registro_fase_usuario = rfu_reto12.codigo_registro_fase_usuario OR asignacion_jurado.codigo_registro_fase_usuario IS NULL)
                                 GROUP BY codigo_grupo_item_eval
                                 ORDER BY codigo_grupo_item_eval
@@ -139,9 +138,9 @@ class ReportEmpodera extends Command {
                     (SELECT SUM(puntaje_respuesta_encuesta)::text
                         FROM core.respuesta_encuesta
                         INNER JOIN core.pregunta_encuesta ON respuesta_encuesta.codigo_pregunta_encuesta = pregunta_encuesta.codigo_pregunta_encuesta
-                        WHERE pregunta_encuesta.codigo_encuesta = 49 AND respuesta_encuesta.codigo_estado = 8
+                        WHERE pregunta_encuesta.codigo_encuesta = 92 AND respuesta_encuesta.codigo_estado = 8
                         AND respuesta_encuesta.codigo_usuario_encuesta = registro_convocatoria.codigo_usuario_encuesta
-                        AND pregunta_encuesta.codigo_pregunta_encuesta IN (1254, 1395, 1256) )
+                        AND pregunta_encuesta.codigo_pregunta_encuesta IN (2815, 2817, 2878) )
                     ELSE ''
                 END ) as validation_commercial"),
 				DB::raw("
@@ -149,11 +148,101 @@ class ReportEmpodera extends Command {
                     (SELECT SUM(puntaje_respuesta_encuesta)::text
                         FROM core.respuesta_encuesta
                         INNER JOIN core.pregunta_encuesta ON respuesta_encuesta.codigo_pregunta_encuesta = pregunta_encuesta.codigo_pregunta_encuesta
-                        WHERE pregunta_encuesta.codigo_encuesta = 49 AND respuesta_encuesta.codigo_estado = 8
+                        WHERE pregunta_encuesta.codigo_encuesta = 92 AND respuesta_encuesta.codigo_estado = 8
                         AND respuesta_encuesta.codigo_usuario_encuesta = registro_convocatoria.codigo_usuario_encuesta
-                        AND pregunta_encuesta.codigo_pregunta_encuesta IN (1250, 1251) )
+                        AND pregunta_encuesta.codigo_pregunta_encuesta IN (2832, 2834) )
                     ELSE ''
                 END ) as average_work_team"),
+				DB::raw("
+					(CASE WHEN rfu_reto12.codigo_registro_fase_usuario IS NOT NULL THEN
+						(SELECT  ev.puntaje_resul_eval_empren::text
+						FROM core.item_evaluacion_emprendimiento as item
+						INNER JOIN core.evaluacion_item_emprendimiento as ev
+						ON item.codigo_item_evaluacion = ev.codigo_item_evaluacion
+						INNER JOIN core.resultado_evaluacion_emprendimiento as re
+						ON ev.codigo_resultado_evaluacion = re.codigo_resultado_evaluacion
+						INNER JOIN core.asignacion_jurado as asig_ju
+						ON re.codigo_asignacion_jurado = asig_ju.codigo_asignacion_jurado 
+						WHERE item.codigo_evaluacion_emprendimiento = 18
+						AND item.codigo_grupo_item_eval = 20
+						AND asig_ju.codigo_registro_fase_usuario = rfu_reto12.codigo_registro_fase_usuario)
+					ELSE ''
+					END ) as result_product_diff"),
+				DB::raw("
+					(CASE WHEN rfu_reto12.codigo_registro_fase_usuario IS NOT NULL THEN
+						(SELECT ev.puntaje_resul_eval_empren::text
+						FROM core.item_evaluacion_emprendimiento as item
+						INNER JOIN core.evaluacion_item_emprendimiento as ev
+						ON item.codigo_item_evaluacion = ev.codigo_item_evaluacion
+						INNER JOIN core.resultado_evaluacion_emprendimiento as re
+						ON ev.codigo_resultado_evaluacion = re.codigo_resultado_evaluacion
+						INNER JOIN core.asignacion_jurado as asig_ju
+						ON re.codigo_asignacion_jurado = asig_ju.codigo_asignacion_jurado 
+						WHERE item.codigo_evaluacion_emprendimiento = 18
+						AND item.codigo_grup_opc_eval_pregunta = 60
+						AND asig_ju.codigo_registro_fase_usuario = rfu_reto12.codigo_registro_fase_usuario)
+					ELSE ''
+					END ) as result_profile_client"),
+				DB::raw("
+					(CASE WHEN rfu_reto12.codigo_registro_fase_usuario IS NOT NULL THEN
+						(SELECT ev.puntaje_resul_eval_empren::text
+						FROM core.item_evaluacion_emprendimiento as item
+						INNER JOIN core.evaluacion_item_emprendimiento as ev
+						ON item.codigo_item_evaluacion = ev.codigo_item_evaluacion
+						INNER JOIN core.resultado_evaluacion_emprendimiento as re
+						ON ev.codigo_resultado_evaluacion = re.codigo_resultado_evaluacion
+						INNER JOIN core.asignacion_jurado as asig_ju
+						ON re.codigo_asignacion_jurado = asig_ju.codigo_asignacion_jurado 
+						WHERE item.codigo_evaluacion_emprendimiento = 18
+						AND item.codigo_grup_opc_eval_pregunta = 61
+						AND asig_ju.codigo_registro_fase_usuario = rfu_reto12.codigo_registro_fase_usuario)
+					ELSE ''
+					END ) as result_best_of_competency"),
+				DB::raw("
+					(CASE WHEN rfu_reto12.codigo_registro_fase_usuario IS NOT NULL THEN
+						(SELECT ev.puntaje_resul_eval_empren::text
+						FROM core.item_evaluacion_emprendimiento as item
+						INNER JOIN core.evaluacion_item_emprendimiento as ev
+						ON item.codigo_item_evaluacion = ev.codigo_item_evaluacion
+						INNER JOIN core.resultado_evaluacion_emprendimiento as re
+						ON ev.codigo_resultado_evaluacion = re.codigo_resultado_evaluacion
+						INNER JOIN core.asignacion_jurado as asig_ju
+						ON re.codigo_asignacion_jurado = asig_ju.codigo_asignacion_jurado 
+						WHERE item.codigo_evaluacion_emprendimiento = 18
+						AND item.codigo_grup_opc_eval_pregunta = 62
+						AND asig_ju.codigo_registro_fase_usuario = rfu_reto12.codigo_registro_fase_usuario)
+					ELSE ''
+					END ) as result_market"),
+				DB::raw("
+					(CASE WHEN rfu_reto12.codigo_registro_fase_usuario IS NOT NULL THEN
+						(SELECT ev.puntaje_resul_eval_empren::text
+						FROM core.item_evaluacion_emprendimiento as item
+						INNER JOIN core.evaluacion_item_emprendimiento as ev
+						ON item.codigo_item_evaluacion = ev.codigo_item_evaluacion
+						INNER JOIN core.resultado_evaluacion_emprendimiento as re
+						ON ev.codigo_resultado_evaluacion = re.codigo_resultado_evaluacion
+						INNER JOIN core.asignacion_jurado as asig_ju
+						ON re.codigo_asignacion_jurado = asig_ju.codigo_asignacion_jurado 
+						WHERE item.codigo_evaluacion_emprendimiento = 18
+						AND item.codigo_grup_opc_eval_pregunta = 63
+						AND asig_ju.codigo_registro_fase_usuario = rfu_reto12.codigo_registro_fase_usuario)
+					ELSE ''
+					END ) as sales_projected"),
+				DB::raw("
+					(CASE WHEN rfu_reto12.codigo_registro_fase_usuario IS NOT NULL THEN
+						(SELECT re.puntaje_total_eval_emprendi::text
+						FROM core.item_evaluacion_emprendimiento as item
+						INNER JOIN core.evaluacion_item_emprendimiento as ev
+						ON item.codigo_item_evaluacion = ev.codigo_item_evaluacion
+						INNER JOIN core.resultado_evaluacion_emprendimiento as re
+						ON ev.codigo_resultado_evaluacion = re.codigo_resultado_evaluacion
+						INNER JOIN core.asignacion_jurado as asig_ju
+						ON re.codigo_asignacion_jurado = asig_ju.codigo_asignacion_jurado 
+						WHERE item.codigo_evaluacion_emprendimiento = 18
+						AND item.codigo_grup_opc_eval_pregunta = 63
+						AND asig_ju.codigo_registro_fase_usuario = rfu_reto12.codigo_registro_fase_usuario)
+					ELSE ''
+					END ) as total_evaluation"),
 				// Reto 2
 				DB::raw("
                 (CASE WHEN rfu_reto2.codigo_registro_fase_usuario IS NOT NULL
@@ -234,7 +323,7 @@ class ReportEmpodera extends Command {
                             JOIN core.asignacion_jurado ON asignacion_jurado.codigo_asignacion_jurado = revem_reto2.codigo_asignacion_jurado
                             WHERE asignacion_jurado.codigo_registro_fase_usuario = rfu_reto2.codigo_registro_fase_usuario
                             AND revem_reto2.codigo_evaluacion_emprendimiento = 10
-                            AND item_evaluacion_emprendimiento.codigo_grupo_item_eval = 5
+                            AND item_evaluacion_emprendimiento.codigo_grupo_item_eval = 8
                         )
                     ELSE null
                 END )
@@ -249,8 +338,8 @@ class ReportEmpodera extends Command {
                             JOIN core.opc_eval_pregunta ON opc_eval_pregunta.codigo_opc_eval_pregunta = evaluacion_item_emprendimiento.valor_evaluacion_item
                             JOIN core.asignacion_jurado ON asignacion_jurado.codigo_asignacion_jurado = revem_reto2.codigo_asignacion_jurado
                             WHERE asignacion_jurado.codigo_registro_fase_usuario = rfu_reto2.codigo_registro_fase_usuario
-                            AND revem_reto2.codigo_evaluacion_emprendimiento = 10
-                            AND item_evaluacion_emprendimiento.codigo_grupo_item_eval = 6
+                            AND revem_reto2.codigo_evaluacion_emprendimiento = 19
+                            AND item_evaluacion_emprendimiento.codigo_grupo_item_eval = 25
                         )
                     ELSE null
                 END )
@@ -265,8 +354,8 @@ class ReportEmpodera extends Command {
                             JOIN core.opc_eval_pregunta ON opc_eval_pregunta.codigo_opc_eval_pregunta = evaluacion_item_emprendimiento.valor_evaluacion_item
                             JOIN core.asignacion_jurado ON asignacion_jurado.codigo_asignacion_jurado = revem_reto2.codigo_asignacion_jurado
                             WHERE asignacion_jurado.codigo_registro_fase_usuario = rfu_reto2.codigo_registro_fase_usuario
-                            AND revem_reto2.codigo_evaluacion_emprendimiento = 10
-                            AND item_evaluacion_emprendimiento.codigo_grupo_item_eval = 7
+                            AND revem_reto2.codigo_evaluacion_emprendimiento = 19
+                            AND item_evaluacion_emprendimiento.codigo_grupo_item_eval = 26
                         )
                     ELSE null
                 END )
@@ -281,8 +370,8 @@ class ReportEmpodera extends Command {
                             JOIN core.opc_eval_pregunta ON opc_eval_pregunta.codigo_opc_eval_pregunta = evaluacion_item_emprendimiento.valor_evaluacion_item
                             JOIN core.asignacion_jurado ON asignacion_jurado.codigo_asignacion_jurado = revem_reto2.codigo_asignacion_jurado
                             WHERE asignacion_jurado.codigo_registro_fase_usuario = rfu_reto2.codigo_registro_fase_usuario
-                            AND revem_reto2.codigo_evaluacion_emprendimiento = 10
-                            AND item_evaluacion_emprendimiento.codigo_grupo_item_eval = 8
+                            AND revem_reto2.codigo_evaluacion_emprendimiento = 19
+                            AND item_evaluacion_emprendimiento.codigo_grupo_item_eval = 27
                         )
                     ELSE null
                 END )
@@ -320,12 +409,13 @@ class ReportEmpodera extends Command {
 			// Reto1
 			$query->join('core.registro_fase_usuario as rfu_reto1', function($join){
 				$join->on('registro_convocatoria.codigo_registro_convocatoria', '=', 'rfu_reto1.codigo_registro_convocatoria')
-					->where('rfu_reto1.codigo_fase', '=', 134);
+					->where('rfu_reto1.codigo_fase', '=', 204);
 			});
 			// Reto1.2
+
 			$query->leftJoin('core.registro_fase_usuario as rfu_reto12', function($join){
 				$join->on('registro_convocatoria.codigo_registro_convocatoria', '=', 'rfu_reto12.codigo_registro_convocatoria')
-					->where('rfu_reto12.codigo_fase', '=', 150);
+					->where('rfu_reto12.codigo_fase', '=', 212);
 			});
 			$query->leftJoin('core.asignacion_jurado', function($join) {
 				$join->on('rfu_reto12.codigo_registro_fase_usuario', '=', 'asignacion_jurado.codigo_registro_fase_usuario')
@@ -337,27 +427,31 @@ class ReportEmpodera extends Command {
 			// Reto 2
 			$query->leftJoin('core.registro_fase_usuario as rfu_reto2', function($join){
 				$join->on('registro_convocatoria.codigo_registro_convocatoria', '=', 'rfu_reto2.codigo_registro_convocatoria')
-					->where('rfu_reto2.codigo_fase', '=', 137);
+					->where('rfu_reto2.codigo_fase', '=', 213);
 			});
-			$query->limit(10);
+			$query->where('registro_convocatoria.codigo_estado', '!=', Estado::getState('removed'));
+			$query->where('registro_convocatoria.codigo_convocatoria', '=', 198);
+			$query->orderBy('fecha_registro_convocatoria','asc');
+			$query->orderBy('hora_registro_convocatoria','asc');
+			$query->limit(100);
 			$data = $query->get();
 			$filename = sprintf('%s_%s.xlsx', 'reporte_unico_empodera', date('YmdHms'));
 			$filepath = sprintf('reports/%s/%s/%s', Institucion::institution('innpulsa'), $user->codigo_usuario, $filename);
 			$file = Excel::create($filename, function($excel) use($data) {
 				$excel->sheet('Reporte único', function($sheet)  use($data) {
 					$sheet->setAllBorders('thin');
-					$sheet->getStyle('AX:BB', $sheet->getHighestRow())->getAlignment()->setWrapText(true);
+					$sheet->getStyle('AK:AP', $sheet->getHighestRow())->getAlignment()->setWrapText(true);
 					// One level titles
 					$sheet->appendRow([
 						'TRANSVERSAL','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','RETO 1 - RETO 4','','','','','','','','','','','','','','','','','','',''
 					]);
-					$sheet->mergeCells('A1:AT1');
-					$sheet->mergeCells('AU1:BN1');
+					$sheet->mergeCells('A1:AG1');
+					$sheet->mergeCells('AH1:BA1');
 					$sheet->cells('A1:AT1', function($cells) {
 						$cells->setBackground('#A9F5F2');
 						$cells->setAlignment('center');
 					});
-					$sheet->cells('AU1:BN1', function($cells) {
+					$sheet->cells('AH1:AT1', function($cells) {
 						$cells->setBackground('#F5D0A9');
 						$cells->setAlignment('center');
 					});
@@ -374,7 +468,7 @@ class ReportEmpodera extends Command {
 						'Emprendedor (No tiene empresa legalmente constituida)',
 						'','','','','','','','','','','','','',
 						'Persona Jurídica',
-						'','','','','','','','','','','','','','','','','','','','','',
+						'','','','','','','','',
 						'CIIU',
 						'Actividad Económica',
 						'Sector Económico o Industria',
@@ -387,31 +481,25 @@ class ReportEmpodera extends Command {
 						'Ventas proyectadas (opción que selecciona el evaluador)',
 						'Total Puntaje Final Reto 1
 						(opción que selecciona el evaluador)',
-						'Puntaje Criterio 2 Reto 1',
-						'Puntaje Criterio 3 Reto 1',
-						'Puntaje Criterio 4 Reto 1',
-						'Total Puntaje Final Reto 1',
-						'Rango Inferior Reto 1.2',
-						'Rango Superior Reto 1.2',
-						'Sector Económico o Industria Ajustado por Evaluador',
 						'Observaciones Evaluación Reto 1',
 						'Nombre del Evaluador Reto 1.2',
 						'Fecha de asignación de la postulación al evaluador',
 						'Fecha Evaluación Reto 1.2',
 					]);
 					$sheet->mergeCells('I2:V2');
-					$sheet->mergeCells('W2:AD2');
-					$sheet->setWidth('AX', 50);
+					$sheet->mergeCells('W2:AE2');
+					$sheet->setWidth('AK', 50);
 					$sheet->setWidth('AE', 20);
-					$sheet->setWidth('AY', 50);
-					$sheet->setWidth('AZ', 60);
-					$sheet->setWidth('BA', 80);
-					$sheet->setWidth('BB', 50);
+					$sheet->setWidth('AL', 50);
+					$sheet->setWidth('AM', 60);
+					$sheet->setWidth('AN', 80);
+					$sheet->setWidth('AO', 50);
+					$sheet->setWidth('AP', 80);
 					$sheet->cells('A2:AT2', function($cells) {
 						$cells->setBackground('#A9F5F2');
 						$cells->setAlignment('center');
 					});
-					$sheet->cells('AU2:BN2', function($cells) {
+					$sheet->cells('AH2:AT2', function($cells) {
 						$cells->setBackground('#F5D0A9');
 						$cells->setAlignment('center');
 					});
@@ -432,11 +520,10 @@ class ReportEmpodera extends Command {
 						'Departamento',
 						'Dirección de Correspondencia',
 						'Código Postal',
-						'Datos de Contacto',
+						'Datos de Contacto', '','','','','','',
 						'NIT',
 						'Razón Social',
 					]);
-					$sheet->mergeCells('AI3:AO3');
 					$sheet->mergeCells('W3:AC3');
 					$sheet->cells('H3:AT3', function($cells) {
 						$cells->setBackground('#A9F5F2');
@@ -444,6 +531,7 @@ class ReportEmpodera extends Command {
 					});
 					// Headers
 					$sheet->appendRow([
+						'','','','','','','','','','','','','','','','','','','','','', '',
 						'Nombres',
 						'Primer Apellido',
 						'Segundo Apellido',
@@ -455,14 +543,26 @@ class ReportEmpodera extends Command {
 						'','','','','','',
 						// RETO 1 - RETO 4
 						'','','','','','','','','','','','','','','',
+						// RETO 2 - RETO 4
+						'','','','','','','','','','','','','','','','','','','',
+						// RETO 2 - RETO 3 - RETO 4
+						'','','','','',
+						// TRANSVERSAL
+						'',
+						// RETO 3
+						'','','','','','','',
+						// RETO 4
+						'','','','','','','','','','','',''
 					]);
 					$sheet->cells('W4:AO4', function($cells) {
 						$cells->setBackground('#A9F5F2');
 						$cells->setAlignment('center');
 					});
 					$sheet->setMergeColumn([ 'columns' => ['A','B','C','D','E','F','G', 'H', 'AR','AS','AT','AU','AV','AW','AX','AY','AZ','BA','BB','BC','BD','BE','BF','BG','BH','BI','BJ','BK','BL','BM','BN','BO','BP','BQ','BR','BS','BT','BU','BV','BW','BX','BY','BZ','CA','CB','CC','CD','CE','CF','CG','CH','CI','CJ','CK','CL','CM','CN','CO','CP','CQ','CR','CS','CT','CU','CV','CW','CX','CY','CZ','DA'], 'rows' => [ [2,4] ] ]);
-					$sheet->setMergeColumn([ 'columns' => ['I','J','K','L','M','N','O','P','Q','R','S', 'V', 'T','U','AP','AQ'], 'rows' => [ [3,4] ] ]);
+					$sheet->setMergeColumn([ 'columns' => ['I','J','K','L','M','N','O','P','Q','R','S', 'V', 'T','U','AP','AQ', 'AD', 'AE'], 'rows' => [ [3,4] ] ]);
+					$sheet->setMergeColumn([ 'columns' => ['AF', 'AG', 'AH', 'AI', 'AJ', 'AK', 'AL', 'AM', 'AN', 'AO', 'AP', 'AQ'], 'rows' => [ [2,4] ] ]);
 					foreach ($data as $value) {
+						$ciiu = str_pad($value->codigo_ciiu,4,'0',STR_PAD_LEFT).'-'.$value->ciiu;
 						$sheet->appendRow([
 							$value->numero_registro_convocatoria,
 							"$value->fecha_registro_convocatoria $value->hora_registro_convocatoria",
@@ -486,7 +586,30 @@ class ReportEmpodera extends Command {
 							$value->departamento_usuario,
 							$value->direccion_usuario,
 							$value->codigo_postal_usuario,
-							'SSSS'
+							$value->nombre_usuario,
+							$value->primer_apellido_persona,
+							$value->segundo_apellido_persona,
+							$value->telefono_usuario,
+							$value->movil_usuario,
+							$value->correo_electronico,
+							$value->direccion_usuario,
+							$value->identificacion_usuario,
+							$value->nombre_proyecto,
+							$ciiu,
+							$value->actividad_economica,
+							$value->nombre_categoria_proyecto,
+							$value->rango_reto1,
+							$value->puntaje_total_encuesta,
+							$value->result_product_diff,
+							$value->result_profile_client,
+							$value->result_best_of_competency,
+							$value->result_market,
+							$value->sales_projected,
+							$value->total_evaluation,
+							$value->comentario_resultado_evaluacion,
+							$value->nombre_evaluador,
+							$value->fecha_asignacion_jurado,
+							$value->fecha_resultado_evaluacion,
 						]);
 					}
 				});
