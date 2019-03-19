@@ -433,7 +433,6 @@ class ReportEmpodera extends Command {
 			$query->where('registro_convocatoria.codigo_convocatoria', '=', 198);
 			$query->orderBy('fecha_registro_convocatoria','asc');
 			$query->orderBy('hora_registro_convocatoria','asc');
-			$query->limit(100);
 			$data = $query->get();
 			$filename = sprintf('%s_%s.xlsx', 'reporte_unico_empodera', date('YmdHms'));
 			$filepath = sprintf('reports/%s/%s/%s', Institucion::institution('innpulsa'), $user->codigo_usuario, $filename);
