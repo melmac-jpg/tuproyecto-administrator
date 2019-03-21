@@ -2,7 +2,7 @@
 namespace App\Console\Commands\Innpulsa;
 use Illuminate\Console\Command;
 use App\Models\Seguridad\Usuario, App\Models\Param\Institucion, App\Models\Core\RegistroConvocatoria, App\Models\Core\Estado;
-use DB, Excel, Storage, SendEmail;
+use DB, Log, Excel, Storage, SendEmail;
 class ReportMonitoreo extends Command
 {
 	/**
@@ -39,6 +39,9 @@ class ReportMonitoreo extends Command
 			if(!$user instanceof Usuario) {
 				throw new \Exception("Error recuperando usuario {$this->argument('user')}.");
 			}
+			// Enable query log
+			//DB::enableQueryLog();
+			Log::debug('Query begin!!');
 			$query = RegistroConvocatoria::query();
 			$query->select('registro_convocatoria.numero_registro_convocatoria', 'rfu_reto2.codigo_registro_fase_usuario as crfu_reto2', 'rfu_reto2.valor_asignacion_rfu as llaves_de_acceso', 'fecha_registro_convocatoria', 'hora_registro_convocatoria', 'ue.nombre_usuario as nombre_proyecto', 'uo.nombre_usuario', 'persona.genero_persona', 'ue.identificacion_usuario', 'uo.correo_electronico', 'persona.primer_apellido_persona', 'persona.segundo_apellido_persona', 'categoria_proyecto.nombre_categoria_proyecto', 'ce.nombre_categoria_proyecto as nombre_categoria_proyecto_evaluador', 'usuario_encuesta.puntaje_total_encuesta', 'resultado_evaluacion_emprendimiento.puntaje_total_eval_emprendi', 'resultado_evaluacion_emprendimiento.comentario_resultado_evaluacion', 'resultado_evaluacion_emprendimiento.fecha_resultado_evaluacion', 'asignacion_jurado.fecha_asignacion_jurado', 'rfu_reto1.rango_inferior_eval_fase as rango_reto1', 'rfu_reto12.rango_inferior_eval_fase as rango_inferior_reto12', 'rfu_reto12.rango_superior_eval_fase as rango_superior_reto12',
 				DB::raw("(CASE WHEN rfu_reto12.codigo_registro_fase_usuario IS NOT NULL THEN rfu_reto12.notificacion_cambio_registro_fase ELSE rfu_reto1.notificacion_cambio_registro_fase END) as notificacion_cambio_registro_fase"), 'rfu_reto2.notificacion_cambio_registro_fase as notificacion_cambio_registro_fase2', 'rfu_reto2.observaciones_registro_fase_usuario', 'nombre_clase_emprendimiento', 'carta_compormiso_compra.nombre_representante_legal', 'carta_compormiso_compra.apellidos_representante_legal', 'carta_compormiso_compra.identificacion_rep_legal', 'ciudadrepresentante.nombre_ciudad as ciudad_expedicion_epresentante', 'ciudad.region_ciudad', 'carta_compormiso_compra.fecha_aceptacion_carta_compormiso_compra',
@@ -49,11 +52,21 @@ class ReportMonitoreo extends Command
 				DB::raw("(uev.nombre_usuario || ' ' || COALESCE(puev.primer_apellido_persona, '') || ' ' || COALESCE(puev.segundo_apellido_persona, '')) as nombre_evaluador"),
 				DB::raw("(SELECT opencu.texto_opcion_encuesta FROM core.respuesta_encuesta as pgencu JOIN core.opcion_encuesta as opencu ON opencu.codigo_opcion_encuesta = pgencu.codigo_opcion_encuesta WHERE pgencu.codigo_pregunta_encuesta = 1913 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as empresa_constituida"),
 				DB::raw("(SELECT opencu.texto_opcion_encuesta FROM core.respuesta_encuesta as pgencu JOIN core.opcion_encuesta as opencu ON opencu.codigo_opcion_encuesta = pgencu.codigo_opcion_encuesta WHERE pgencu.codigo_pregunta_encuesta = 1222 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as tipo_documento"),
+				DB::raw("(SELECT opencu.texto_opcion_encuesta FROM core.respuesta_encuesta as pgencu JOIN core.opcion_encuesta as opencu ON opencu.codigo_opcion_encuesta = pgencu.codigo_opcion_encuesta WHERE pgencu.codigo_pregunta_encuesta = 1245 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as empresa_cuenta_con"),
+				DB::raw("(SELECT opencu.texto_opcion_encuesta FROM core.respuesta_encuesta as pgencu JOIN core.opcion_encuesta as opencu ON opencu.codigo_opcion_encuesta = pgencu.codigo_opcion_encuesta WHERE pgencu.codigo_pregunta_encuesta = 1246 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as producto_compite_gana"),
+				DB::raw("(SELECT opencu.texto_opcion_encuesta FROM core.respuesta_encuesta as pgencu JOIN core.opcion_encuesta as opencu ON opencu.codigo_opcion_encuesta = pgencu.codigo_opcion_encuesta WHERE pgencu.codigo_pregunta_encuesta = 1250 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as perfil_equipo_emprendedor"),
+				DB::raw("(SELECT opencu.texto_opcion_encuesta FROM core.respuesta_encuesta as pgencu JOIN core.opcion_encuesta as opencu ON opencu.codigo_opcion_encuesta = pgencu.codigo_opcion_encuesta WHERE pgencu.codigo_pregunta_encuesta = 1254 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as estado_desarrollo_producto"),
 				DB::raw("(SELECT pgencu.texto_respuesta_encuesta FROM core.respuesta_encuesta as pgencu WHERE pgencu.codigo_pregunta_encuesta = 1223 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as numero_documento"),
+				DB::raw("(SELECT pgencu.texto_respuesta_encuesta FROM core.respuesta_encuesta as pgencu WHERE pgencu.codigo_pregunta_encuesta = 1224 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as nivel_estudio_usuario"),
 				DB::raw("(SELECT pgencu.texto_respuesta_encuesta FROM core.respuesta_encuesta as pgencu WHERE pgencu.codigo_pregunta_encuesta = 1225 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as telefono_usuario"),
 				DB::raw("(SELECT pgencu.texto_respuesta_encuesta FROM core.respuesta_encuesta as pgencu WHERE pgencu.codigo_pregunta_encuesta = 1226 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as movil_usuario"),
+				DB::raw("(SELECT pgencu.texto_respuesta_encuesta FROM core.respuesta_encuesta as pgencu WHERE pgencu.codigo_pregunta_encuesta = 1244 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as cantidad_empleados"),
+				DB::raw("(SELECT pgencu.texto_respuesta_encuesta FROM core.respuesta_encuesta as pgencu WHERE pgencu.codigo_pregunta_encuesta = 1255 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as describe_producto"),
+				DB::raw("(SELECT pgencu.texto_respuesta_encuesta FROM core.respuesta_encuesta as pgencu WHERE pgencu.codigo_pregunta_encuesta = 1260 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as ventas_actuales_producto"),
+				DB::raw("(SELECT pgencu.texto_respuesta_encuesta FROM core.respuesta_encuesta as pgencu WHERE pgencu.codigo_pregunta_encuesta = 1286 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as como_genera_ingreso_empresa"),
 				DB::raw("(SELECT pgencu.texto_respuesta_encuesta FROM core.respuesta_encuesta as pgencu WHERE pgencu.codigo_pregunta_encuesta = 1928 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as direccion_usuario"),
 				DB::raw("(SELECT pgencu.texto_respuesta_encuesta FROM core.respuesta_encuesta as pgencu WHERE pgencu.codigo_pregunta_encuesta = 1929 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as codigo_postal_usuario"),
+				DB::raw("(SELECT pgencu.texto_respuesta_encuesta FROM core.respuesta_encuesta as pgencu WHERE pgencu.codigo_pregunta_encuesta = 1965 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as ventas_actuales_negocio"),
 				DB::raw("(SELECT nombre_ciudad FROM core.respuesta_encuesta as pgencu JOIN core.ciudad ON codigo_ciudad = pgencu.texto_respuesta_encuesta::integer WHERE pgencu.codigo_pregunta_encuesta = 1954 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as lugar_expedicion_documento"),
 				DB::raw("(SELECT codigo_sector_interes FROM core.respuesta_encuesta as pgencu JOIN core.sector_interes ON codigo_sector_interes = pgencu.texto_respuesta_encuesta::integer WHERE pgencu.codigo_pregunta_encuesta = 1234 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as codigo_ciiu"),
 				DB::raw("(SELECT nombre_sector_interes FROM core.respuesta_encuesta as pgencu JOIN core.sector_interes ON codigo_sector_interes = pgencu.texto_respuesta_encuesta::integer WHERE pgencu.codigo_pregunta_encuesta = 1234 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as ciiu"),
@@ -396,17 +409,28 @@ class ReportMonitoreo extends Command
 			$query->where('registro_convocatoria.codigo_convocatoria', '=', 113);
 			$query->where('registro_convocatoria.codigo_estado', '!=', Estado::getState('removed'));
 			$query->orderBy('fecha_registro_convocatoria','asc');
-			$query->orderBy('hora_registro_convocatoria','asc');			
+			$query->orderBy('hora_registro_convocatoria','asc');
+			$query->limit(1);
 			$data = $query->get();
+			Log::debug('End query!!!');
+			/*$query_log  = DB::getQueryLog();
+			Log::debug(end($query_log));*/
+
 			// Prepare file
-			$filename = sprintf('%s_%s.xlsx', 'reporte_unico', date('YmdHms'));
+			$filename = sprintf('%s_%s.xls', 'reporte_unico', date('YmdHms'));
 			$filepath = sprintf('reports/%s/%s/%s', Institucion::institution('innpulsa'), $user->codigo_usuario, $filename);
 			$file = Excel::create($filename, function($excel) use($data) {
+
+				// Set sheet alignement
+				$excel->getDefaultStyle()
+					->getAlignment()
+					->setVertical(\PHPExcel_Style_Alignment::HORIZONTAL_CENTER);
+
 				$excel->sheet('Reporte único', function($sheet)  use($data) {
 					$sheet->setAllBorders('thin');
 					// One level titles
 					$sheet->appendRow([
-						'TRANSVERSAL','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','RETO 1 - RETO 4','','','','','','','','','','','','','','','RETO 2 - RETO 4','','','','','','','','','','','','','','','','','','','RETO 2 - RETO 3 - RETO 4','','','','','TRANSVERSAL','RETO 3','','','','','','','RETO 4','','','','','','','','','','',''
+						'TRANSVERSAL','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','RETO 1 - RETO 4','','','','','','','','','','','','','','','RETO 2 - RETO 4','','','','','','','','','','','','','','','','','','','RETO 2 - RETO 3 - RETO 4','','','','','TRANSVERSAL','RETO 3','','','','','','','RETO 4','','','','','','','','','','','',''
 					]);
 					$sheet->mergeCells('A1:AT1');
 					$sheet->mergeCells('AU1:BI1');
@@ -513,17 +537,14 @@ class ReportMonitoreo extends Command
 						'Valor total de los servicios pagados',
 						// RETO 4
 						'¿Cómo genera ingresos tu empresa o negocio?',
+						'Tu empresa o emprendimiento cuenta con',
 						'Describe tu producto (bien o servicio) innovador',
-						'¿Qué problema o necesidad del mercado resuelve tu producto (bien o servicio) innovador?',
-						'¿Cómo resuelve ese problema tu producto (bien o servicio) innovador? ¿Qué es lo innovador de tu producto (bien o servicio) ¿qué tiene de diferente con respecto a otros productos que resuelven el mismo problema o necesidad)?',
-						'¿Cuál es el perfil de tu cliente?',
-						'¿Cuál es el tamaño de mercado al que puede llegar tu producto (bien o servicio)? ¿Cuántos clientes, cuánto dinero, eso representa qué porcentaje del total?',
-						'¿La empresa tiene intenciones de expandirse a otros mercados fuera de su mercado actual ? Describe.',
-						'¿Qué haces mejor que tu competencia? ¿Qué distingue a tu empresa frente a la competencia? ¿Quiénes son tus competidores?',
-						'¿Cuáles son los principales retos que tu empresa enfrentará en los próximos 5 años? ¿Cómo te estás preparando?',
-						'Indica las ventas registradas de tu empresa o negocio en pesos colombianos del año en curso',
-						'Indica las ventas específicas de TU PRODUCTO (bien o servicio innovador) en pesos colombianos del año en curso',
-						'Indica las ventas específicas de TU PRODUCTO (bien o servicio innovador)  en pesos colombianos en el año 2015'
+						'Tu producto o servicio compite y gana en el mercado debido a',
+						'¿Cuál es el estado de desarrollo del producto(bien o servicio), proceso o modelo?',
+						'Tu negocio cuenta con un equipo emprendedor o directivo conformado por los siguientes perfiles:',
+						'Indica el número de empleados formales de tu empresa o emprendimiento',
+						'¿De las ventas de este año, cúanto ha ganado la empresa?',
+						'Indica las ventas específicas de TU PRODUCTO (bien o servicio innovador)  en pesos colombianos del año en curso'
 					]);
 					$sheet->mergeCells('I2:U2');
 					$sheet->mergeCells('W2:AQ2');
@@ -734,22 +755,21 @@ class ReportMonitoreo extends Command
 							$value->fecha_final_actividades_acuerdo,
 							'',
 							// RETO 4
-							'',
-							'',
-							'',
-							'',
-							'',
-							'',
-							'',
-							'',
-							'',
-							'',
+							$value->como_genera_ingreso_empresa,
+							$value->empresa_cuenta_con,
+							$value->describe_producto,
+							$value->producto_compite_gana,
+							$value->estado_desarrollo_producto,
+							$value->perfil_equipo_emprendedor,
+							$value->cantidad_empleados,
+							$value->ventas_actuales_negocio,
+							$value->ventas_actuales_producto,
 							'',
 							''
 						]);
 					}
 				});
-			})->string('xlsx');
+			})->string('xls');
 			// Store file to s3
 			Storage::put($filepath, $file, 'public');
 			// File valid
@@ -767,6 +787,7 @@ class ReportMonitoreo extends Command
 			$data['_inst'] = Institucion::institution('innpulsa');
 			$data['_url'] = $fileurl;
 			SendEmail::notification($data);
+			Log::debug('Listo!!!');
 		}catch(\Exception $e) {
 			\Log::error(sprintf('%s:%s', 'ReportReto3:Command', $e->getMessage()));
 			abort(500);

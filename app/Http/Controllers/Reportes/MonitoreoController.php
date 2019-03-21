@@ -6,7 +6,7 @@ use Illuminate\Http\Request;
 
 use App\Http\Requests;
 use App\Http\Controllers\Controller;
-
+use Log;
 use App\Models\Seguridad\Usuario;
 
 class MonitoreoController extends Controller
@@ -39,10 +39,10 @@ class MonitoreoController extends Controller
 	 */
 	public function store(Request $request)
 	{
-        \Artisan::queue('innpulsa:monitoreo', [
+		\Artisan::queue('innpulsa:monitoreo', [
             'user' => \Auth::user()->codigo_usuario
 		]);
-
+		Log::debug('Queue ends!!!');
 		$user = Usuario::find(\Auth::user()->codigo_usuario);
 		if(!$user instanceof Usuario) {
 			throw new \Exception("Error recuperando reporte reto monitoreo ".\Auth::user()->codigo_usuario);
