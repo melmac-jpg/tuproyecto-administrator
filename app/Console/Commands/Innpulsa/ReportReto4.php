@@ -149,7 +149,7 @@ class ReportReto4 extends Command
                 }
             
             // Prepare file
-            $filename = sprintf('%s_%s.xlsx', 'reporte_reto4', date('YmdHms'));
+            $filename = sprintf('%s_%s.xls', 'reporte_reto4', date('YmdHms'));
             $filepath = sprintf('reports/%s/%s/%s', Institucion::institution('innpulsa'), $user->codigo_usuario, $filename);
 
             $file = Excel::create($filename, function($excel) use($header, $data) {
@@ -207,9 +207,9 @@ class ReportReto4 extends Command
                     $colummnRange = 'A1:'.$lastColumm.'1';
                     $sheet->mergeCells($colummnRange);
                 });
-            })->string('xlsx');
+            })->string('xls');
 
-              Storage::put($filepath, $file, 'public');
+            Storage::put($filepath, $file, 'public');
 
             // File valid
             if(!Storage::has($filepath)) {
