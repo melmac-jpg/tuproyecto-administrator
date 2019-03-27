@@ -62,7 +62,7 @@ class Institucion extends Model
 			$institution = self::institution('dinamiza');
 		}elseif (strpos(Request::getHost(), 'sacudete') !== false) {
 			$institution = self::institution('sacudete');
-		}elseif (strpos(Request::getHost(), 'convocatoriaemprendepais') !== false) {
+		}elseif (strpos(Request::getHost(), 'comunidademprendepais') !== false) {
 			$institution = self::institution('bolivar');
 		}elseif (strpos(Request::getHost(), 'copo') !== false) {
 			$institution = self::institution('copo');

@@ -396,7 +396,7 @@ class ReportMonitoreo extends Command
 			$query->where('registro_convocatoria.codigo_convocatoria', '=', 113);
 			$query->where('registro_convocatoria.codigo_estado', '!=', Estado::getState('removed'));			
 			$query->orderBy('fecha_registro_convocatoria','asc');
-			$query->orderBy('hora_registro_convocatoria','asc');			
+			$query->orderBy('hora_registro_convocatoria','asc');
 			$data = $query->get();
 			// Prepare file
 			$filename = sprintf('%s_%s.xlsx', 'reporte_unico', date('YmdHms'));
@@ -451,11 +451,11 @@ class ReportMonitoreo extends Command
 						'Nombre proyecto/Empresa',
 						'Ciudad del emprendimiento',
 						'Departamento del emprendimiento',
-						'Region',
+						'Región',
 						'Emprendedor (No tiene empresa legalmente constituida)',
 						'','','','','','','','','','','','','',
 						'Persona Jurídica',
-						'','','','','','','','','','','','','','','','','','','','','',
+						'','','','','','','','','','','','','','','','','','','','',
 						'CIIU',
 						'Actividad Económica',
 						'Sector Económico o Industria',
@@ -579,7 +579,7 @@ class ReportMonitoreo extends Command
 						'NIT',
 						'Razón Social','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','',
 					]);
-					$sheet->mergeCells('W3:AG3');
+					$sheet->mergeCells('W3:AH3');
 					$sheet->mergeCells('AI3:AO3');
 					$sheet->cells('H3:AT3', function($cells) {
 						$cells->setBackground('#A9F5F2');
@@ -587,7 +587,7 @@ class ReportMonitoreo extends Command
 					});
 					// Headers
 					$sheet->appendRow([
-						'','','','','','','','','','','','','','','','','','','','','','',
+						'','','','','','','','','','','','','','','','','','','','','',
 						'Género',
 						'Nombres Completos',
 						'Apellidos Completos',
@@ -655,12 +655,12 @@ class ReportMonitoreo extends Command
 							$value->direccion_usuario,
 							$value->codigo_postal_usuario,
 							// TRANSVERSAL
-							'',
 							$value->nombre_representante_legal,
 							$value->apellidos_representante_legal,
 							'',
 							$value->identificacion_rep_legal,
 							$value->ciudad_expedicion_epresentante,
+							'',
 							'',
 							'',
 							'',
@@ -679,7 +679,7 @@ class ReportMonitoreo extends Command
 							$ciiu,
 							$value->actividad_economica,
 							$value->nombre_categoria_proyecto,
-							'',
+
 							// RETO 1 - RETO 4
 							$value->rango_reto1,
 							$value->puntaje_total_encuesta,

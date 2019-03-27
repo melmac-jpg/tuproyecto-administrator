@@ -53,18 +53,16 @@ app || (app = {});
 
 			// set paginations
 			this.$wrapPagination.each(function(index, el) {
-
+                console.log(el);
 				var pagination = new app.Paginator({
 					className: 'right pagination tablet-text-right',
 					collection: _this.collection,
 					parameters: {
-						'nameForm': '#form-program-filter',
+						// 'nameForm': '#form-program-filter',
 						'data': _this.parameters.dataFilter
 					}
 				});
-
 				$(el).html( pagination.render().el );
-
 			}.bind(this));
 
             // Events Listener custome

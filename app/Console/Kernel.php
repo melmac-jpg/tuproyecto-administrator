@@ -27,6 +27,7 @@ class Kernel extends ConsoleKernel
         Commands\Reports\RegisteredProgram::class,
         Commands\Reports\MonitoringProgram::class,
         Commands\Reports\ReportVotes::class,
+        Commands\Reports\Cursos::class,
 
         // Notifications
         Commands\Notifications\MentorAlerts::class,
@@ -38,6 +39,8 @@ class Kernel extends ConsoleKernel
         Commands\Innpulsa\ReportReto4::class,
         Commands\Innpulsa\ReportMonitoreo::class,
         Commands\Innpulsa\UpdateScoringEmpodera::class,
+		Commands\Innpulsa\ReportEvents::class,
+		Commands\Innpulsa\ReportEmpodera::class,
 
         // RedCoomeva
         Commands\Redcoomeva\SyncMembership::class,

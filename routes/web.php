@@ -232,9 +232,11 @@ Route::group(['middleware' => 'auth'], function()
 	*/
 	Route::group(['prefix' => 'reportes', 'as' => 'reportes.'], function()
 	{
+		Route::resource('empodera', 'Reportes\Innpulsa\ReportEmpoderaController', ['only' => ['index', 'store']]);
    		Route::resource('monitoreo12', 'Reportes\Monitoreo12Controller', ['only' => ['index', 'store']]);
 		Route::resource('reto3', 'Reportes\Reto3Controller', ['only' => ['index', 'store']]);
 		Route::resource('reto4', 'Reportes\Reto4Controller', ['only' => ['index', 'store']]);
+		Route::resource('cursos', 'Reportes\CursoController', ['only' => ['index', 'store']]);
    		Route::resource('monitoreo', 'Reportes\MonitoreoController', ['only' => ['index', 'store']]);
    		Route::resource('seguimiento', 'Reportes\SeguimientoConvocatoriaController', ['only' => ['index', 'store']]);
 		Route::resource('votos', 'Reportes\VotoController', ['only' => ['index', 'store']]);
@@ -245,6 +247,7 @@ Route::group(['middleware' => 'auth'], function()
 			Route::resource('usuarios', 'Reportes\Dinamiza\ReporteUsuarioController', ['only' => ['index', 'store']]);
 		});
    	});
+
 
 	/*
 	* Prefix Ciudades
@@ -303,12 +306,14 @@ Route::group(['middleware' => 'auth'], function()
 	| Prefix Evento
 	*/
 	Route::group(['prefix' => 'evento', 'as' => 'evento.'], function(){
+		Route::group(['prefix' => 'respuestas', 'as' => 'respuestas.'], function(){
+			Route::get('exportar/{evento}', ['as' => 'exportar', 'uses' => 'EventoController@exportar']);
+		});
 		Route::get('search', ['as' => 'search', 'uses' => 'EventoController@search']);
 		Route::resource('organizador', 'OrganizadorEventoController', ['only' => ['index', 'store', 'destroy']]);
 		Route::resource('participante', 'UsuarioEventoController', ['only' => ['index', 'store', 'destroy']]);
 		Route::resource('asistencia', 'ControlAsistenciaController', ['only' => ['index', 'store', 'destroy']]);
 		Route::resource('beneficio', 'ListaBeneficioEventoController', ['only' => ['index', 'store', 'destroy']]);
-
 		Route::group(['prefix' => 'usuario', 'as' => 'usuario.'], function()
 		{
 			Route::resource('invitacion', 'InvitacionEventoController', ['only' => ['index', 'store']]);

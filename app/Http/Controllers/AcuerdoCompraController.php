@@ -71,6 +71,7 @@ class AcuerdoCompraController extends Controller
 	 */
 	public function show(Request $request, $id)
 	{
+			
 		// Decrypt src-params
 		list($codigo_acuerdo_compra) = TuProyecto::decryptSrcParams($id);
 		if(!$codigo_acuerdo_compra || !is_numeric($codigo_acuerdo_compra)) {
@@ -78,11 +79,14 @@ class AcuerdoCompraController extends Controller
 		}
 
 		$purchaseAgreement = AcuerdoCompra::find($codigo_acuerdo_compra);
+
+
 		if(!$purchaseAgreement instanceof AcuerdoCompra) {
 			abort(404);
 		}
 
 		if ($request->ajax()) {
+						
 			return response()->json(AcuerdoCompra::buildPurchaseAgreement(AcuerdoCompra::getPurchaseAgreement($purchaseAgreement->codigo_acuerdo_compra)));
 		}
 		return view('marketplace.main');
@@ -116,15 +120,23 @@ class AcuerdoCompraController extends Controller
 				list($codigo_acuerdo_compra) = TuProyecto::decryptSrcParams($id);
 				if(!$codigo_acuerdo_compra || !is_numeric($codigo_acuerdo_compra)) {
 					DB::rollback();
-					return response()->json(['success' => false, 'errors' => 'El código de acuerdo compra no es un número ']);
+					$message = 'El código de acuerdo compra no es un número'; 
+					Log::error(sprintf('%s:%s', 'AcuerdoCompraController:update', $message));
+					return response()->json(['success' => false, 'errors' => $message]);
 				}
 
 				// get purchase agreement for validation
 				$purchaseAgreement = AcuerdoCompra::getPurchaseAgreement($codigo_acuerdo_compra);
 				if(!$purchaseAgreement instanceof AcuerdoCompra) {
 					DB::rollback();
-					return response()->json(['success' => false, 'errors' => 'El código del acuerdo compra no se encuentra en el sistema ']);
+					$message = 'El código del acuerdo compra no se encuentra en el sistema '; 
+					Log::error(sprintf('%s:%s', 'AcuerdoCompraController:update', $message));
+					return response()->json(['success' => false, 'errors' => $message]);
 				}
+
+				
+				
+				
 
 				// Fill agreement
 				$purchaseAgreement->fill($request->all());
@@ -185,7 +197,9 @@ class AcuerdoCompraController extends Controller
 
 							// File valid
 							if(!Storage::has($filepath)) {
-								throw new \Exception("Error recuperando PDF acuedo de acuerdo de negociacion Acuerdo($purchaseAgreement->codigo_acuerdo_compra) File($filepath).");
+								$message = 'Error recuperando PDF acuerdo de acuerdo de negociacion'; 
+								Log::error(sprintf('%s:%s', 'AcuerdoCompraController:update', $message));
+								throw new \Exception("Error recuperando PDF acuerdo de acuerdo de negociacion Acuerdo($purchaseAgreement->codigo_acuerdo_compra) File($filepath).");
 							}
 
 							// Send mail
