@@ -49,10 +49,12 @@ class ReportEvents extends Command
 			$query = UsuarioEvento::query();
 			$querySesionOfEvent = SesionEvento::query();
 			$query->select('usuario.nombre_usuario', 'persona.primer_apellido_persona', 'persona.segundo_apellido_persona', 'usuario.identificacion_usuario', 'usuario.correo_electronico', 'usuario.movil_usuario','tipo_identificacion.nombre_tipo_identificacion', 'ciudad.nombre_ciudad', 'usuario_evento.asistencia_evento', 'usuario_evento.codigo_evento', 'usuario_institucion.codigo_institucion', 'usuario_institucion.codigo_usuario_institucion',
-				DB::raw("string_agg(asistencia_sesion.codigo_sesion_evento::text, ',') as sesiones_usuario")
+				DB::raw("string_agg(asistencia_sesion.codigo_sesion_evento::text, ',') as sesiones_usuario"),
+				DB::raw("string_agg(sesion_evento.numero_sesion::text, ',' ORDER BY sesion_evento.numero_sesion ASC) as num_sesiones")
 			);
 			$query->leftJoin('core.asistencia_sesion', 'usuario_evento.codigo_usuario_evento', 'asistencia_sesion.codigo_usuario_evento');
 			$query->join('core.usuario_institucion', 'usuario_evento.codigo_usuario_institucion', '=', 'usuario_institucion.codigo_usuario_institucion');
+			$query->join('core.sesion_evento', 'sesion_evento.codigo_sesion_evento', '=', 'asistencia_sesion.codigo_sesion_evento');
 			$query->join('seguridad.usuario', 'usuario_institucion.codigo_usuario', '=', 'usuario.codigo_usuario');
 			$query->join('core.persona', 'persona.codigo_usuario', '=', 'usuario.codigo_usuario');
 			$query->join('core.tipo_identificacion', 'usuario.tipo_identificacion_usuario', '=', 'tipo_identificacion.codigo_tipo_identificacion');
@@ -60,11 +62,11 @@ class ReportEvents extends Command
 			$query->where('usuario_evento.codigo_evento', '=', $this->argument('event'));
 			$query->groupBy('usuario.nombre_usuario', 'persona.primer_apellido_persona', 'persona.segundo_apellido_persona', 'usuario.identificacion_usuario', 'usuario.correo_electronico', 'usuario.movil_usuario','tipo_identificacion.nombre_tipo_identificacion', 'ciudad.nombre_ciudad', 'usuario_evento.asistencia_evento', 'usuario_evento.codigo_evento', 'usuario_institucion.codigo_institucion', 'usuario_institucion.codigo_usuario_institucion');
 			$data = $query->get();
-			$querySesionOfEvent->select('evento.codigo_evento', DB::RAW('COUNT(evento.codigo_evento)'));
-			$querySesionOfEvent->join('core.evento', 'evento.codigo_evento', '=', 'sesion_evento.codigo_evento');
-			$querySesionOfEvent->groupBy('evento.codigo_evento');
-			$querySesionOfEvent->having(DB::RAW('COUNT(evento.codigo_evento)'), '>', 1);
-			$querySesionOfEvent->having('evento.codigo_evento', '=',  $this->argument('event'));
+			$querySesionOfEvent->select('sesion_evento.codigo_evento',
+				DB::raw("sesion_evento.numero_sesion::text"),
+				DB::raw("sesion_evento.codigo_sesion_evento::text")
+			);
+			$querySesionOfEvent->where('sesion_evento.codigo_evento', '=',  $this->argument('event'));
 			$dataSessionOfEvent = $querySesionOfEvent->get();
 			$filename = sprintf('%s_%s.xlsx', 'reporte_evento', date('YmdHms'));
 			$filepath = sprintf('reports/%s/%s/%s', Institucion::institution('innpulsa'), $user->codigo_usuario, $filename);
@@ -80,9 +82,10 @@ class ReportEvents extends Command
 						'Ciudad',
 					);
 					if(count($dataSessionOfEvent) >= 1) {
-						foreach ($dataSessionOfEvent as $valueSesionEvent) {}
-						for ($i = 0; $i < $valueSesionEvent->count; $i++) {
-							array_push($array, 'Sesion '.($i + 1));
+						$num_sesion_ev = array();
+						foreach ($dataSessionOfEvent as $valueSesionEvent) {
+							array_push($array, $valueSesionEvent->numero_sesion);
+							array_push($num_sesion_ev, $valueSesionEvent->numero_sesion);
 						}
 						$sheet->rows(array(
 							$array,
@@ -98,34 +101,45 @@ class ReportEvents extends Command
 								$value->nombre_tipo_identificacion,
 								$value->nombre_ciudad
 							);
+							$sesion_user = explode(',', $value->sesiones_usuario);
 							if(isset($value->sesiones_usuario)) {
-								$sesion_user = explode(',', $value->sesiones_usuario);
-								if(count($sesion_user) < $valueSesionEvent->count) {
-									$sesion_rest = $valueSesionEvent->count - count($sesion_user);
+								$num_sesions = explode(',', $value->num_sesiones);
+								$sesion_rest = count($dataSessionOfEvent) - count($sesion_user);
+								$arrayHeadersNum = 6;
+								if(count($sesion_user) <= count($dataSessionOfEvent)) {
 									for($i = 0; $i < count($sesion_user); $i++) {
-										array_push($arrayData,'Asistió');
+										$arrayHeadersNum++;
+										$arrayHeadersValue = $array[$arrayHeadersNum];
+										if ($arrayHeadersValue === $num_sesions[$i]) {
+											array_push($arrayData, 'Asistió');
+										} else {
+											array_push($arrayData, 'Sin asistencia');
+										}
 									}
 									for ($i = 0; $i < $sesion_rest; $i++) {
-										array_push($arrayData,'Sin asistencia');
+										$arrayHeadersNum++;
+										$arrayHeadersValue = $array[$arrayHeadersNum];
+										$response = '';
+										for($n = 0; $n < count($sesion_user); $n++) {
+											if ($arrayHeadersValue === $num_sesions[$n]) {
+												$response = 'Asistió';
+											} else {
+												$response = 'Sin asistencia';
+											}
+										}
+										array_push($arrayData, $response);
 									}
-								}
-							} else {
-								for($i = 0; $i < $valueSesionEvent->count; $i++) {
-									array_push($arrayData,'Sin asistencia');
 								}
 							}
 							$sheet->rows(array(
 								$arrayData
 							));
 						}
-
-
 					} else {
 						array_push($array, 'Sesion');
 						$sheet->rows(array(
 							$array,
 						));
-						$sheet->setMergeColumn([ 'columns' => ['A','B','C','D','E','F','G','H'], 'rows' => [ [1,2] ] ]);
 						foreach ($data as $value) {
 							$sheet->appendRow([
 								$value->nombre_usuario,
