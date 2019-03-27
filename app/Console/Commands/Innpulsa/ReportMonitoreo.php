@@ -41,7 +41,7 @@ class ReportMonitoreo extends Command
 			}
 			$query = RegistroConvocatoria::query();
 			$query->select('registro_convocatoria.numero_registro_convocatoria', 'rfu_reto2.codigo_registro_fase_usuario as crfu_reto2', 'rfu_reto2.valor_asignacion_rfu as llaves_de_acceso', 'fecha_registro_convocatoria', 'hora_registro_convocatoria', 'ue.nombre_usuario as nombre_proyecto', 'uo.nombre_usuario', 'persona.genero_persona', 'ue.identificacion_usuario', 'uo.correo_electronico', 'persona.primer_apellido_persona', 'persona.segundo_apellido_persona', 'categoria_proyecto.nombre_categoria_proyecto', 'ce.nombre_categoria_proyecto as nombre_categoria_proyecto_evaluador', 'usuario_encuesta.puntaje_total_encuesta', 'resultado_evaluacion_emprendimiento.puntaje_total_eval_emprendi', 'resultado_evaluacion_emprendimiento.comentario_resultado_evaluacion', 'resultado_evaluacion_emprendimiento.fecha_resultado_evaluacion', 'asignacion_jurado.fecha_asignacion_jurado', 'rfu_reto1.rango_inferior_eval_fase as rango_reto1', 'rfu_reto12.rango_inferior_eval_fase as rango_inferior_reto12', 'rfu_reto12.rango_superior_eval_fase as rango_superior_reto12',
-				DB::raw("(CASE WHEN rfu_reto12.codigo_registro_fase_usuario IS NOT NULL THEN rfu_reto12.notificacion_cambio_registro_fase ELSE rfu_reto1.notificacion_cambio_registro_fase END) as notificacion_cambio_registro_fase"), 'rfu_reto2.notificacion_cambio_registro_fase as notificacion_cambio_registro_fase2', 'rfu_reto2.observaciones_registro_fase_usuario', 'nombre_clase_emprendimiento', 'carta_compormiso_compra.nombre_representante_legal', 'carta_compormiso_compra.apellidos_representante_legal', 'carta_compormiso_compra.identificacion_rep_legal', 'ciudadrepresentante.nombre_ciudad as ciudad_expedicion_epresentante', 'ciudad.region_ciudad', 'carta_compormiso_compra.fecha_aceptacion_carta_compormiso_compra',
+				DB::raw("(CASE WHEN rfu_reto12.codigo_registro_fase_usuario IS NOT NULL THEN rfu_reto12.notificacion_cambio_registro_fase ELSE rfu_reto1.notificacion_cambio_registro_fase END) as notificacion_cambio_registro_fase"), 'rfu_reto2.notificacion_cambio_registro_fase as notificacion_cambio_registro_fase2', 'rfu_reto2.observaciones_registro_fase_usuario', 'nombre_clase_emprendimiento', 'carta_compormiso_compra.nombre_representante_legal', 'carta_compormiso_compra.apellidos_representante_legal', 'carta_compormiso_compra.identificacion_rep_legal', 'ciudadrepresentante.nombre_ciudad as ciudad_expedicion_epresentante', 'cue.region_ciudad', 'carta_compormiso_compra.fecha_aceptacion_carta_compormiso_compra',
 				DB::raw("trim(initcap(ciudad.distrito_ciudad)) as departamento_usuario"),
 				DB::raw("trim(initcap(ciudad.nombre_ciudad)) as ciudad_usuario"),
 				DB::raw("trim(initcap(cue.nombre_ciudad)) as ciudad_usuario_entidad"),
@@ -394,7 +394,7 @@ class ReportMonitoreo extends Command
 			$query->leftJoin('core.ciudad as ciudadrepresentante', 'carta_compormiso_compra.codigo_ciudad', '=', 'ciudadrepresentante.codigo_ciudad');
 			$query->leftJoin('core.detalle_voucher', 'detalle_voucher.codigo_registro_fase_usuario', '=', 'rfu_reto3.codigo_registro_fase_usuario');
 			$query->where('registro_convocatoria.codigo_convocatoria', '=', 113);
-			$query->where('registro_convocatoria.codigo_estado', '!=', Estado::getState('removed'));
+			$query->where('registro_convocatoria.codigo_estado', '!=', Estado::getState('removed'));			
 			$query->orderBy('fecha_registro_convocatoria','asc');
 			$query->orderBy('hora_registro_convocatoria','asc');
 			$data = $query->get();
@@ -451,7 +451,7 @@ class ReportMonitoreo extends Command
 						'Nombre proyecto/Empresa',
 						'Ciudad del emprendimiento',
 						'Departamento del emprendimiento',
-						'Region',
+						'Región',
 						'Emprendedor (No tiene empresa legalmente constituida)',
 						'','','','','','','','','','','','','',
 						'Persona Jurídica',
