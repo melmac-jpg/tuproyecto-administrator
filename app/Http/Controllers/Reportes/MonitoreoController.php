@@ -42,7 +42,7 @@ class MonitoreoController extends Controller
 		\Artisan::queue('innpulsa:monitoreo', [
             'user' => \Auth::user()->codigo_usuario
 		]);
-		Log::debug('Queue ends!!!');
+
 		$user = Usuario::find(\Auth::user()->codigo_usuario);
 		if(!$user instanceof Usuario) {
 			throw new \Exception("Error recuperando reporte reto monitoreo ".\Auth::user()->codigo_usuario);

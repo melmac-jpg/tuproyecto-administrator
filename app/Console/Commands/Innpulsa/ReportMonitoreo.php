@@ -39,9 +39,7 @@ class ReportMonitoreo extends Command
 			if(!$user instanceof Usuario) {
 				throw new \Exception("Error recuperando usuario {$this->argument('user')}.");
 			}
-			// Enable query log
-			//DB::enableQueryLog();
-			Log::debug('Query begin!!');
+
 			$query = RegistroConvocatoria::query();
 			$query->select('registro_convocatoria.numero_registro_convocatoria', 'rfu_reto2.codigo_registro_fase_usuario as crfu_reto2', 'rfu_reto2.valor_asignacion_rfu as llaves_de_acceso', 'fecha_registro_convocatoria', 'hora_registro_convocatoria', 'ue.nombre_usuario as nombre_proyecto', 'uo.nombre_usuario', 'persona.genero_persona', 'ue.identificacion_usuario', 'uo.correo_electronico', 'persona.primer_apellido_persona', 'persona.segundo_apellido_persona', 'categoria_proyecto.nombre_categoria_proyecto', 'ce.nombre_categoria_proyecto as nombre_categoria_proyecto_evaluador', 'usuario_encuesta.puntaje_total_encuesta', 'resultado_evaluacion_emprendimiento.puntaje_total_eval_emprendi', 'resultado_evaluacion_emprendimiento.comentario_resultado_evaluacion', 'resultado_evaluacion_emprendimiento.fecha_resultado_evaluacion', 'asignacion_jurado.fecha_asignacion_jurado', 'rfu_reto1.rango_inferior_eval_fase as rango_reto1', 'rfu_reto12.rango_inferior_eval_fase as rango_inferior_reto12', 'rfu_reto12.rango_superior_eval_fase as rango_superior_reto12',
 				DB::raw("(CASE WHEN rfu_reto12.codigo_registro_fase_usuario IS NOT NULL THEN rfu_reto12.notificacion_cambio_registro_fase ELSE rfu_reto1.notificacion_cambio_registro_fase END) as notificacion_cambio_registro_fase"), 'rfu_reto2.notificacion_cambio_registro_fase as notificacion_cambio_registro_fase2', 'rfu_reto2.observaciones_registro_fase_usuario', 'nombre_clase_emprendimiento', 'carta_compormiso_compra.nombre_representante_legal', 'carta_compormiso_compra.apellidos_representante_legal', 'carta_compormiso_compra.identificacion_rep_legal', 'ciudadrepresentante.nombre_ciudad as ciudad_expedicion_epresentante', 'ciudad.region_ciudad', 'carta_compormiso_compra.fecha_aceptacion_carta_compormiso_compra',
@@ -408,64 +406,66 @@ class ReportMonitoreo extends Command
 			$query->leftJoin('core.detalle_voucher', 'detalle_voucher.codigo_registro_fase_usuario', '=', 'rfu_reto3.codigo_registro_fase_usuario');
 			$query->where('registro_convocatoria.codigo_convocatoria', '=', 113);
 			$query->where('registro_convocatoria.codigo_estado', '!=', Estado::getState('removed'));
-			$query->orderBy('fecha_registro_convocatoria','asc');
+			$query->orderBy('fecha_registro_convocatoria', 'asc');
 			$query->orderBy('hora_registro_convocatoria','asc');
-			$query->limit(1);
 			$data = $query->get();
-			Log::debug('End query!!!');
-			/*$query_log  = DB::getQueryLog();
-			Log::debug(end($query_log));*/
 
 			// Prepare file
 			$filename = sprintf('%s_%s.xls', 'reporte_unico', date('YmdHms'));
 			$filepath = sprintf('reports/%s/%s/%s', Institucion::institution('innpulsa'), $user->codigo_usuario, $filename);
 			$file = Excel::create($filename, function($excel) use($data) {
 
-				// Set sheet alignement
+			// Set sheet alignement
 				$excel->getDefaultStyle()
 					->getAlignment()
 					->setVertical(\PHPExcel_Style_Alignment::HORIZONTAL_CENTER);
 
 				$excel->sheet('Reporte único', function($sheet)  use($data) {
 					$sheet->setAllBorders('thin');
+
 					// One level titles
 					$sheet->appendRow([
-						'TRANSVERSAL','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','RETO 1 - RETO 4','','','','','','','','','','','','','','','RETO 2 - RETO 4','','','','','','','','','','','','','','','','','','','RETO 2 - RETO 3 - RETO 4','','','','','TRANSVERSAL','RETO 3','','','','','','','RETO 4','','','','','','','','','','','',''
+						'TRANSVERSAL','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','RETO 1 - RETO 4','','','','','','','','','','','','','','','RETO 2 - RETO 4','','','','','','','','','','','','','','','','','','','','RETO 2 - RETO 3 - RETO 4','','','','','TRANSVERSAL','RETO 3','','','','','','','RETO 4','','','','',
 					]);
-					$sheet->mergeCells('A1:AT1');
-					$sheet->mergeCells('AU1:BI1');
-					$sheet->mergeCells('BJ1:CB1');
-					$sheet->mergeCells('CC1:CG1');
-					$sheet->mergeCells('CI1:CO1');
-					$sheet->mergeCells('CP1:DA1');
-					$sheet->cells('A1:AT1', function($cells) {
+
+					$sheet->mergeCells('A1:AU1');
+					$sheet->mergeCells('AV1:BJ1');
+					$sheet->mergeCells('BK1:CD1');
+					$sheet->mergeCells('CE1:CI1');
+					$sheet->mergeCells('CK1:CQ1');
+					$sheet->mergeCells('CR1:CZ1');
+
+					$sheet->cells('A1:AU1', function($cells) {
 						$cells->setBackground('#A9F5F2');
 						$cells->setAlignment('center');
 					});
-					$sheet->cells('AU1:BI1', function($cells) {
+					$sheet->cells('AV1:BJ1', function($cells) {
 						$cells->setBackground('#F5D0A9');
 						$cells->setAlignment('center');
 					});
-					$sheet->cells('BJ1:CB1', function($cells) {
+					$sheet->cells('BK1:CD1', function($cells) {
 						$cells->setBackground('#F5BCA9');
 						$cells->setAlignment('center');
 					});
-					$sheet->cells('CC1:CG1', function($cells) {
+					$sheet->cells('CE1:CI1', function($cells) {
 						$cells->setBackground('#A9A9F5');
 						$cells->setAlignment('center');
 					});
-					$sheet->cells('CH1:CH1', function($cells) {
+
+					$sheet->cells('CJ1', function($cells) {
 						$cells->setBackground('#A9F5F2');
 						$cells->setAlignment('center');
 					});
-					$sheet->cells('CI1:CO1', function($cells) {
+
+					$sheet->cells('CK1:CQ1', function($cells) {
 						$cells->setBackground('#9FF781');
 						$cells->setAlignment('center');
 					});
-					$sheet->cells('CP1:DA1', function($cells) {
+					$sheet->cells('CR1:CZ1', function($cells) {
 						$cells->setBackground('#81BEF7');
 						$cells->setAlignment('center');
 					});
+
 					// Two level titles
 					$sheet->appendRow([
 						'Código Secuencial',
@@ -546,36 +546,39 @@ class ReportMonitoreo extends Command
 						'¿De las ventas de este año, cúanto ha ganado la empresa?',
 						'Indica las ventas específicas de TU PRODUCTO (bien o servicio innovador)  en pesos colombianos del año en curso'
 					]);
-					$sheet->mergeCells('I2:U2');
-					$sheet->mergeCells('W2:AQ2');
-					$sheet->cells('A2:AT2', function($cells) {
+
+					$sheet->mergeCells('I2:V2');
+					$sheet->mergeCells('W2:AR2');
+					$sheet->cells('A2:AU2', function($cells) {
 						$cells->setBackground('#A9F5F2');
 						$cells->setAlignment('center');
 					});
-					$sheet->cells('AU2:BI2', function($cells) {
+					$sheet->cells('AV2:BJ2', function($cells) {
 						$cells->setBackground('#F5D0A9');
 						$cells->setAlignment('center');
 					});
-					$sheet->cells('BJ2:CB2', function($cells) {
+					$sheet->cells('BK2:CD2', function($cells) {
 						$cells->setBackground('#F5BCA9');
 						$cells->setAlignment('center');
 					});
-					$sheet->cells('CC1:CG2', function($cells) {
+					$sheet->cells('CE2:CI2', function($cells) {
 						$cells->setBackground('#A9A9F5');
 						$cells->setAlignment('center');
 					});
-					$sheet->cells('CH2:CH2', function($cells) {
+
+					$sheet->cells('CJ2', function($cells) {
 						$cells->setBackground('#A9F5F2');
 						$cells->setAlignment('center');
 					});
-					$sheet->cells('CI2:CO2', function($cells) {
+					$sheet->cells('CK2:CQ2', function($cells) {
 						$cells->setBackground('#9FF781');
 						$cells->setAlignment('center');
 					});
-					$sheet->cells('CP2:DA2', function($cells) {
+					$sheet->cells('CR2:CZ2', function($cells) {
 						$cells->setBackground('#81BEF7');
 						$cells->setAlignment('center');
 					});
+
 					// Three level titles
 					$sheet->appendRow([
 						'','','','','','','','',
@@ -596,17 +599,18 @@ class ReportMonitoreo extends Command
 						// Datos de Representante Legal
 						'Datos de Representante Legal',
 						'','','','','','','','','','','',
-						'Datos de Contacto','','','','','','',
+						'Datos de Contacto','','','','','','', '',
 						'NIT',
 						'Razón Social','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','',
 					]);
-					$sheet->mergeCells('W3:AG3');
-					$sheet->mergeCells('AI3:AO3');
-					$sheet->cells('H3:AT3', function($cells) {
+
+					$sheet->mergeCells('W3:AH3');
+					$sheet->mergeCells('AI3:AP3');
+					$sheet->cells('I3:AR3', function($cells) {
 						$cells->setBackground('#A9F5F2');
 						$cells->setAlignment('center');
 					});
-					// Headers
+					// Three level titles
 					$sheet->appendRow([
 						'','','','','','','','','','','','','','','','','','','','','','',
 						'Género',
@@ -641,20 +645,24 @@ class ReportMonitoreo extends Command
 						// RETO 3
 						'','','','','','','',
 						// RETO 4
-						'','','','','','','','','','','',''
+						'','','','','','','','',''
 					]);
-					$sheet->cells('V4:AO4', function($cells) {
+					$sheet->cells('W4:AP4', function($cells) {
 						$cells->setBackground('#A9F5F2');
 						$cells->setAlignment('center');
 					});
-					$sheet->setMergeColumn([ 'columns' => ['A','B','C','D','E','F','G', 'H', 'AR','AS','AT','AU','AV','AW','AX','AY','AZ','BA','BB','BC','BD','BE','BF','BG','BH','BI','BJ','BK','BL','BM','BN','BO','BP','BQ','BR','BS','BT','BU','BV','BW','BX','BY','BZ','CA','CB','CC','CD','CE','CF','CG','CH','CI','CJ','CK','CL','CM','CN','CO','CP','CQ','CR','CS','CT','CU','CV','CW','CX','CY','CZ','DA'], 'rows' => [ [2,4] ] ]);
-					$sheet->setMergeColumn([ 'columns' => ['I','J','K','L','M','N','O','P','Q','R','S', 'V', 'T','U','AP','AQ'], 'rows' => [ [3,4] ] ]);
+
+					$sheet->setMergeColumn([ 'columns' => ['A','B','C','D','E','F','G', 'H', 'AS','AT','AU','AV','AW','AX','AY','AZ','BA','BB','BC','BD','BE','BF','BG','BH','BI','BJ','BK','BL','BM','BN','BO','BP','BQ','BR','BS','BT','BU','BV','BW','BX','BY','BZ','CA','CB','CC','CD','CE','CF','CG','CH','CI','CJ','CK','CL','CM','CN','CO','CP','CQ','CR','CS','CT','CU','CV','CW','CX','CY','CZ'], 'rows' => [ [2,4] ] ]);
+					$sheet->setMergeColumn([ 'columns' => ['I','J','K','L','M','N','O','P','Q','R','S', 'T','U','V', 'AQ','AR'], 'rows' => [ [3,4] ] ]);
+
+
+
 					foreach ($data as $value) {
 						$categorias_marketplace = explode(',', $value->categorias_marketplace);
 						$ciiu = str_pad($value->codigo_ciiu,4,'0',STR_PAD_LEFT).'-'.$value->ciiu;
 						$sheet->appendRow([
 							$value->numero_registro_convocatoria,
-							"$value->fecha_registro_convocatoria $value->hora_registro_convocatoria",
+							$value->fecha_registro_convocatoria . " " .$value->hora_registro_convocatoria,
 							$value->empresa_constituida,
 							$value->nombre_clase_emprendimiento,
 							$value->nombre_proyecto,
@@ -687,20 +695,20 @@ class ReportMonitoreo extends Command
 							'',
 							'',
 							'',
+							'',
 							$value->nombre_usuario,
 							$value->primer_apellido_persona,
 							$value->segundo_apellido_persona,
 							$value->telefono_usuario,
 							$value->movil_usuario,
 							$value->correo_electronico,
-							$value->direccion_usuario,
+							$value->direccion_usuario ,
 							$value->codigo_postal_usuario,
 							$value->identificacion_usuario,
 							$value->nombre_proyecto,
 							$ciiu,
 							$value->actividad_economica,
 							$value->nombre_categoria_proyecto,
-							'',
 							// RETO 1 - RETO 4
 							$value->rango_reto1,
 							$value->puntaje_total_encuesta,
@@ -739,8 +747,8 @@ class ReportMonitoreo extends Command
 							'',
 							'',
 							// RETO 2 - RETO 3 - RETO 4
-							(!empty($value->llaves_de_acceso) && $value->llaves_de_acceso > 0) ? $value->llaves_de_acceso : '',
-							(!empty($value->llaves_de_acceso) && $value->llaves_de_acceso > 0) ? \NumeroALetras::convertir($value->llaves_de_acceso) : '',
+							(isset($value->llaves_de_acceso) && !empty($value->llaves_de_acceso) && $value->llaves_de_acceso > 0) ? $value->llaves_de_acceso : '',
+							(isset($value->llaves_de_acceso) && !empty($value->llaves_de_acceso) && $value->llaves_de_acceso > 0) ? \NumeroALetras::convertir($value->llaves_de_acceso) : '',
 							isset($categorias_marketplace[0]) ? $categorias_marketplace[0] : '',
 							isset($categorias_marketplace[1]) ? $categorias_marketplace[1] : '',
 							isset($categorias_marketplace[2]) ? $categorias_marketplace[2] : '',
@@ -754,6 +762,7 @@ class ReportMonitoreo extends Command
 							'',
 							$value->fecha_final_actividades_acuerdo,
 							'',
+
 							// RETO 4
 							$value->como_genera_ingreso_empresa,
 							$value->empresa_cuenta_con,
@@ -763,13 +772,12 @@ class ReportMonitoreo extends Command
 							$value->perfil_equipo_emprendedor,
 							$value->cantidad_empleados,
 							$value->ventas_actuales_negocio,
-							$value->ventas_actuales_producto,
-							'',
-							''
+							$value->ventas_actuales_producto
 						]);
 					}
+					
 				});
-			})->string('xls');
+			})->string('xlsx');
 			// Store file to s3
 			Storage::put($filepath, $file, 'public');
 			// File valid
@@ -787,9 +795,9 @@ class ReportMonitoreo extends Command
 			$data['_inst'] = Institucion::institution('innpulsa');
 			$data['_url'] = $fileurl;
 			SendEmail::notification($data);
-			Log::debug('Listo!!!');
+
 		}catch(\Exception $e) {
-			\Log::error(sprintf('%s:%s', 'ReportReto3:Command', $e->getMessage()));
+			\Log::error(sprintf('%s:%s', 'ReportMonitoreo:Command', $e->getMessage()));
 			abort(500);
 		}
 	}

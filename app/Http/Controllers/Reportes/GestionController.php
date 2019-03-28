@@ -7,7 +7,7 @@ use App\Http\Controllers\Controller;
 
 use Illuminate\Support\Facades\Storage;
 
-use Auth, AWS, Datatables, TuProyecto;
+use Auth, AWS, Datatables, TuProyecto, Log;
 
 class GestionController extends Controller
 {
