@@ -58,6 +58,7 @@ app || (app = {});
 					className: 'right pagination tablet-text-right',
 					collection: _this.collection,
 					parameters: {
+						// 'nameForm': '#form-program-filter',
 						'data': _this.parameters.dataFilter
 					}
 				});

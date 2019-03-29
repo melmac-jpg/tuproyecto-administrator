@@ -147,6 +147,7 @@ class CursoController extends Controller
     public function edit($id)
     {
 		if(!is_numeric($id)) {
+			Log::error(sprintf('%s: id = %s is not numeric', 'CursoController:edit', $id));
             abort(404);
         }
 

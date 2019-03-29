@@ -42,7 +42,7 @@ class ReportMonitoreo extends Command
 
 			$query = RegistroConvocatoria::query();
 			$query->select('registro_convocatoria.numero_registro_convocatoria', 'rfu_reto2.codigo_registro_fase_usuario as crfu_reto2', 'rfu_reto2.valor_asignacion_rfu as llaves_de_acceso', 'fecha_registro_convocatoria', 'hora_registro_convocatoria', 'ue.nombre_usuario as nombre_proyecto', 'uo.nombre_usuario', 'persona.genero_persona', 'ue.identificacion_usuario', 'uo.correo_electronico', 'persona.primer_apellido_persona', 'persona.segundo_apellido_persona', 'categoria_proyecto.nombre_categoria_proyecto', 'ce.nombre_categoria_proyecto as nombre_categoria_proyecto_evaluador', 'usuario_encuesta.puntaje_total_encuesta', 'resultado_evaluacion_emprendimiento.puntaje_total_eval_emprendi', 'resultado_evaluacion_emprendimiento.comentario_resultado_evaluacion', 'resultado_evaluacion_emprendimiento.fecha_resultado_evaluacion', 'asignacion_jurado.fecha_asignacion_jurado', 'rfu_reto1.rango_inferior_eval_fase as rango_reto1', 'rfu_reto12.rango_inferior_eval_fase as rango_inferior_reto12', 'rfu_reto12.rango_superior_eval_fase as rango_superior_reto12',
-				DB::raw("(CASE WHEN rfu_reto12.codigo_registro_fase_usuario IS NOT NULL THEN rfu_reto12.notificacion_cambio_registro_fase ELSE rfu_reto1.notificacion_cambio_registro_fase END) as notificacion_cambio_registro_fase"), 'rfu_reto2.notificacion_cambio_registro_fase as notificacion_cambio_registro_fase2', 'rfu_reto2.observaciones_registro_fase_usuario', 'nombre_clase_emprendimiento', 'carta_compormiso_compra.nombre_representante_legal', 'carta_compormiso_compra.apellidos_representante_legal', 'carta_compormiso_compra.identificacion_rep_legal', 'ciudadrepresentante.nombre_ciudad as ciudad_expedicion_epresentante', 'ciudad.region_ciudad', 'carta_compormiso_compra.fecha_aceptacion_carta_compormiso_compra',
+				DB::raw("(CASE WHEN rfu_reto12.codigo_registro_fase_usuario IS NOT NULL THEN rfu_reto12.notificacion_cambio_registro_fase ELSE rfu_reto1.notificacion_cambio_registro_fase END) as notificacion_cambio_registro_fase"), 'rfu_reto2.notificacion_cambio_registro_fase as notificacion_cambio_registro_fase2', 'rfu_reto2.observaciones_registro_fase_usuario', 'nombre_clase_emprendimiento', 'carta_compormiso_compra.nombre_representante_legal', 'carta_compormiso_compra.apellidos_representante_legal', 'carta_compormiso_compra.identificacion_rep_legal', 'ciudadrepresentante.nombre_ciudad as ciudad_expedicion_epresentante', 'cue.region_ciudad', 'carta_compormiso_compra.fecha_aceptacion_carta_compormiso_compra',
 				DB::raw("trim(initcap(ciudad.distrito_ciudad)) as departamento_usuario"),
 				DB::raw("trim(initcap(ciudad.nombre_ciudad)) as ciudad_usuario"),
 				DB::raw("trim(initcap(cue.nombre_ciudad)) as ciudad_usuario_entidad"),
@@ -55,7 +55,7 @@ class ReportMonitoreo extends Command
 				DB::raw("(SELECT opencu.texto_opcion_encuesta FROM core.respuesta_encuesta as pgencu JOIN core.opcion_encuesta as opencu ON opencu.codigo_opcion_encuesta = pgencu.codigo_opcion_encuesta WHERE pgencu.codigo_pregunta_encuesta = 1250 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as perfil_equipo_emprendedor"),
 				DB::raw("(SELECT opencu.texto_opcion_encuesta FROM core.respuesta_encuesta as pgencu JOIN core.opcion_encuesta as opencu ON opencu.codigo_opcion_encuesta = pgencu.codigo_opcion_encuesta WHERE pgencu.codigo_pregunta_encuesta = 1254 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as estado_desarrollo_producto"),
 				DB::raw("(SELECT pgencu.texto_respuesta_encuesta FROM core.respuesta_encuesta as pgencu WHERE pgencu.codigo_pregunta_encuesta = 1223 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as numero_documento"),
-				DB::raw("(SELECT pgencu.texto_respuesta_encuesta FROM core.respuesta_encuesta as pgencu WHERE pgencu.codigo_pregunta_encuesta = 1224 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as nivel_estudio_usuario"),
+				DB::raw("(SELECT nivel_educacion.nombre_nivel_educacion FROM core.respuesta_encuesta as pgencu LEFT JOIN core.nivel_educacion ON nivel_educacion.codigo_nivel_educacion = pgencu.texto_respuesta_encuesta::integer WHERE pgencu.codigo_pregunta_encuesta = 1224 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta ) as nivel_estudio_usuario"),
 				DB::raw("(SELECT pgencu.texto_respuesta_encuesta FROM core.respuesta_encuesta as pgencu WHERE pgencu.codigo_pregunta_encuesta = 1225 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as telefono_usuario"),
 				DB::raw("(SELECT pgencu.texto_respuesta_encuesta FROM core.respuesta_encuesta as pgencu WHERE pgencu.codigo_pregunta_encuesta = 1226 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as movil_usuario"),
 				DB::raw("(SELECT pgencu.texto_respuesta_encuesta FROM core.respuesta_encuesta as pgencu WHERE pgencu.codigo_pregunta_encuesta = 1244 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as cantidad_empleados"),
@@ -407,11 +407,12 @@ class ReportMonitoreo extends Command
 			$query->where('registro_convocatoria.codigo_convocatoria', '=', 113);
 			$query->where('registro_convocatoria.codigo_estado', '!=', Estado::getState('removed'));
 			$query->orderBy('fecha_registro_convocatoria', 'asc');
+
 			$query->orderBy('hora_registro_convocatoria','asc');
 			$data = $query->get();
 
 			// Prepare file
-			$filename = sprintf('%s_%s.xls', 'reporte_unico', date('YmdHms'));
+			$filename = sprintf('%s_%s.xlsx', 'reporte_unico', date('YmdHms'));
 			$filepath = sprintf('reports/%s/%s/%s', Institucion::institution('innpulsa'), $user->codigo_usuario, $filename);
 			$file = Excel::create($filename, function($excel) use($data) {
 
@@ -425,7 +426,7 @@ class ReportMonitoreo extends Command
 
 					// One level titles
 					$sheet->appendRow([
-						'TRANSVERSAL','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','RETO 1 - RETO 4','','','','','','','','','','','','','','','RETO 2 - RETO 4','','','','','','','','','','','','','','','','','','','','RETO 2 - RETO 3 - RETO 4','','','','','TRANSVERSAL','RETO 3','','','','','','','RETO 4','','','','',
+						'TRANSVERSAL','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','RETO 1 - RETO 4','','','','','','','','','','','','','','','RETO 2 - RETO 4','','','','','','','','','','','','','','','','','','','','RETO 2 - RETO 3 - RETO 4','','','','','TRANSVERSAL','RETO 3','','','','','','','RETO 4','','','','',
 					]);
 
 					$sheet->mergeCells('A1:AU1');
@@ -475,14 +476,15 @@ class ReportMonitoreo extends Command
 						'Nombre proyecto/Empresa',
 						'Ciudad del emprendimiento',
 						'Departamento del emprendimiento',
-						'Region',
+						'Región',
 						'Emprendedor (No tiene empresa legalmente constituida)',
 						'','','','','','','','','','','','','',
 						'Persona Jurídica',
-						'','','','','','','','','','','','','','','','','','','','','',
+						'','','','','','','','','','','','','','','','','','','','',
 						'CIIU',
 						'Actividad Económica',
 						'Sector Económico o Industria',
+						'Nivel de estudio del Emprendedor o Empresario',
 						'Rango Evaluacion Reto 1',
 						'Puntaje Inicial Reto 1',
 						'Puntaje Criterio 1 Reto 1',
@@ -612,8 +614,8 @@ class ReportMonitoreo extends Command
 					});
 					// Three level titles
 					$sheet->appendRow([
-						'','','','','','','','','','','','','','','','','','','','','','',
-						'Género',
+						'','','','','','','','','','','','','','','','','','','','','',
+						'',
 						'Nombres Completos',
 						'Apellidos Completos',
 						'Tipo de Documento',
@@ -684,7 +686,6 @@ class ReportMonitoreo extends Command
 							$value->direccion_usuario,
 							$value->codigo_postal_usuario,
 							// TRANSVERSAL
-							'',
 							$value->nombre_representante_legal,
 							$value->apellidos_representante_legal,
 							'',
@@ -709,6 +710,8 @@ class ReportMonitoreo extends Command
 							$ciiu,
 							$value->actividad_economica,
 							$value->nombre_categoria_proyecto,
+							$value->nivel_estudio_usuario,
+
 							// RETO 1 - RETO 4
 							$value->rango_reto1,
 							$value->puntaje_total_encuesta,
@@ -782,7 +785,7 @@ class ReportMonitoreo extends Command
 			Storage::put($filepath, $file, 'public');
 			// File valid
 			if(!Storage::has($filepath)) {
-				throw new \Exception("Error recuperando xls reporte reto monitoreo File($filepath).");
+				throw new \Exception("Error recuperando xlsx reporte reto monitoreo File($filepath).");
 			}
 			// Get url
 			$fileurl = \AWS::createClient('s3')->getObjectUrl(config('filesystems.disks.s3.bucket'), $filepath);
