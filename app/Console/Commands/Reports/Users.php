@@ -56,7 +56,7 @@ class Users extends Command
             }
 
             $query = Usuario::query();
-            $query->select('usuario.codigo_usuario', 'genero_persona', 'nombnre_profesion_persona', 'nombre_ocupacion_persona', 'fecha_registro_info_basica',
+            $query->select('usuario.codigo_usuario',  'usuario.identificacion_usuario', 'tipo_identificacion.nombre_tipo_identificacion', 'genero_persona', 'nombnre_profesion_persona', 'nombre_ocupacion_persona', 'fecha_registro_info_basica',
                 DB::raw('initcap(nombre_pais) AS nombre_pais'),
                 DB::raw('initcap(nombre_ciudad) AS nombre_ciudad'), 
                 DB::raw('initcap(distrito_ciudad) AS nombre_departamento'),
@@ -88,6 +88,8 @@ class Users extends Command
 					->on('rol_usuario.user_id', '=', 'usuario_institucion.codigo_usuario')
 					->where('rol_usuario.role_id', '=', Rol::getRol('associated') );
             });
+
+            $query->leftJoin('core.tipo_identificacion', 'tipo_identificacion.codigo_tipo_identificacion', '=', 'usuario.tipo_identificacion_usuario');
             
             $query->leftJoin('core.ocupacion_persona', function($join){
                 $join->on('persona.codigo_ocupacion_persona', '=', 'ocupacion_persona.codigo_ocupacion_persona')
@@ -109,6 +111,8 @@ class Users extends Command
             $header[] = 'Correo electrónico';
             $header[] = 'Nombres';
             $header[] = 'Apellido';
+			$header[] = 'Tipo identificación';
+			$header[] = 'Número identificación';
             $header[] = 'Edad';
             $header[] = 'Género';
             $header[] = 'País';
@@ -128,6 +132,8 @@ class Users extends Command
                 $record[] = $register->correo_electronico;
                 $record[] = $register->nombre_usuario;
                 $record[] = $register->apellido_usuario;
+				$record[] = $register->nombre_tipo_identificacion;
+				$record[] = $register->identificacion_usuario;
                 $record[] = $register->fecha_nacimiento_usuario;
                 $record[] = Usuario::getGender($register->genero_persona);
                 $record[] = $register->nombre_pais;

@@ -50,12 +50,17 @@ class ReportEvents extends Command
 			$querySesionOfEvent = SesionEvento::query();
 			$query->select('usuario.nombre_usuario', 'persona.primer_apellido_persona', 'persona.segundo_apellido_persona', 'usuario.identificacion_usuario', 'usuario.correo_electronico', 'usuario.movil_usuario','tipo_identificacion.nombre_tipo_identificacion', 'ciudad.nombre_ciudad', 'usuario_evento.asistencia_evento', 'usuario_evento.codigo_evento', 'usuario_institucion.codigo_institucion', 'usuario_institucion.codigo_usuario_institucion',
 				DB::raw("string_agg(asistencia_sesion.codigo_sesion_evento::text, ',') as sesiones_usuario"),
-				DB::raw("string_agg(sesion_evento.numero_sesion::text, ',' ORDER BY sesion_evento.numero_sesion ASC) as num_sesiones")
+				DB::raw("string_agg(sesion_evento.numero_sesion::text, ',' ORDER BY sesion_evento.numero_sesion ASC) as num_sesiones"),
+				DB::raw("string_agg(beneficio_evento.codigo_beneficio_evento::text, ',') as codigo_beneificio"),
+				DB::raw("string_agg(beneficio_evento.nombre_beneficio_evento::text, ',') as nombre_beneficio")
 			);
 			$query->leftJoin('core.asistencia_sesion', 'usuario_evento.codigo_usuario_evento', 'asistencia_sesion.codigo_usuario_evento');
 			$query->join('core.usuario_institucion', 'usuario_evento.codigo_usuario_institucion', '=', 'usuario_institucion.codigo_usuario_institucion');
 			$query->join('core.sesion_evento', 'sesion_evento.codigo_sesion_evento', '=', 'asistencia_sesion.codigo_sesion_evento');
 			$query->join('seguridad.usuario', 'usuario_institucion.codigo_usuario', '=', 'usuario.codigo_usuario');
+			$query->leftJoin('core.entrega_beneficio', 'entrega_beneficio.codigo_asistencia_sesion', '=', 'asistencia_sesion.codigo_asistencia_sesion');
+			$query->leftJoin('core.lista_beneficio_evento', 'lista_beneficio_evento.codigo_lista_ben_even', '=', 'entrega_beneficio.codigo_lista_ben_even');
+			$query->leftJoin('core.beneficio_evento', 'beneficio_evento.codigo_beneficio_evento', '=', 'lista_beneficio_evento.codigo_beneficio_evento');
 			$query->join('core.persona', 'persona.codigo_usuario', '=', 'usuario.codigo_usuario');
 			$query->join('core.tipo_identificacion', 'usuario.tipo_identificacion_usuario', '=', 'tipo_identificacion.codigo_tipo_identificacion');
 			$query->join('core.ciudad', 'usuario.codigo_ciudad', '=', 'ciudad.codigo_ciudad');
@@ -64,9 +69,15 @@ class ReportEvents extends Command
 			$data = $query->get();
 			$querySesionOfEvent->select('sesion_evento.codigo_evento',
 				DB::raw("sesion_evento.numero_sesion::text"),
-				DB::raw("sesion_evento.codigo_sesion_evento::text")
+				DB::raw("sesion_evento.codigo_sesion_evento::text"),
+				DB::raw("string_agg(beneficio_evento.codigo_beneficio_evento::text, ',') as codigo_beneficio")
 			);
+			$querySesionOfEvent->leftJoin('core.asistencia_sesion', 'asistencia_sesion.codigo_sesion_evento', '=', 'sesion_evento.codigo_sesion_evento');
+			$querySesionOfEvent->leftJoin('core.entrega_beneficio', 'entrega_beneficio.codigo_asistencia_sesion', '=', 'asistencia_sesion.codigo_asistencia_sesion');
+			$querySesionOfEvent->leftJoin('core.lista_beneficio_evento', 'lista_beneficio_evento.codigo_lista_ben_even', '=', 'entrega_beneficio.codigo_lista_ben_even');
+			$querySesionOfEvent->leftJoin('core.beneficio_evento', 'beneficio_evento.codigo_beneficio_evento', '=', 'lista_beneficio_evento.codigo_beneficio_evento');
 			$querySesionOfEvent->where('sesion_evento.codigo_evento', '=',  $this->argument('event'));
+			$querySesionOfEvent->groupBy('sesion_evento.numero_sesion', 'sesion_evento.codigo_sesion_evento');
 			$dataSessionOfEvent = $querySesionOfEvent->get();
 			$filename = sprintf('%s_%s.xlsx', 'reporte_evento', date('YmdHms'));
 			$filepath = sprintf('reports/%s/%s/%s', Institucion::institution('innpulsa'), $user->codigo_usuario, $filename);
@@ -83,9 +94,14 @@ class ReportEvents extends Command
 					);
 					if(count($dataSessionOfEvent) >= 1) {
 						$num_sesion_ev = array();
+						$benefits = array();
 						foreach ($dataSessionOfEvent as $valueSesionEvent) {
 							array_push($array, $valueSesionEvent->numero_sesion);
 							array_push($num_sesion_ev, $valueSesionEvent->numero_sesion);
+							if (isset($valueSesionEvent->codigo_beneficio)) {
+								array_push($array, 'Beneficios');
+								array_push($benefits, $valueSesionEvent->codigo_beneficio);
+							}
 						}
 						$sheet->rows(array(
 							$array,
@@ -104,16 +120,27 @@ class ReportEvents extends Command
 							$sesion_user = explode(',', $value->sesiones_usuario);
 							if(isset($value->sesiones_usuario)) {
 								$num_sesions = explode(',', $value->num_sesiones);
-								$sesion_rest = count($dataSessionOfEvent) - count($sesion_user);
+								$totalHeaders = count($num_sesion_ev) + count($benefits);
+								$sesion_rest = $totalHeaders - count($sesion_user);
 								$arrayHeadersNum = 6;
-								if(count($sesion_user) <= count($dataSessionOfEvent)) {
+								if(count($sesion_user) <= $totalHeaders) {
+									$it_sec = -1;
 									for($i = 0; $i < count($sesion_user); $i++) {
 										$arrayHeadersNum++;
 										$arrayHeadersValue = $array[$arrayHeadersNum];
-										if ($arrayHeadersValue === $num_sesions[$i]) {
-											array_push($arrayData, 'Asistió');
+										if ($arrayHeadersValue === 'Beneficios') {
+											if(isset($value->nombre_beneficio)) {
+												array_push($arrayData, $value->nombre_beneficio);
+											} else {
+												array_push($arrayData, 'Sin beneficio asignado');
+											}
 										} else {
-											array_push($arrayData, 'Sin asistencia');
+											$it_sec++;
+											if ($arrayHeadersValue === $num_sesions[$it_sec]) {
+												array_push($arrayData, 'Asistió');
+											} else {
+												array_push($arrayData, 'Sin asistencia');
+											}
 										}
 									}
 									for ($i = 0; $i < $sesion_rest; $i++) {
@@ -121,10 +148,18 @@ class ReportEvents extends Command
 										$arrayHeadersValue = $array[$arrayHeadersNum];
 										$response = '';
 										for($n = 0; $n < count($sesion_user); $n++) {
-											if ($arrayHeadersValue === $num_sesions[$n]) {
-												$response = 'Asistió';
+											if ($arrayHeadersValue === 'Beneficios') {
+												if(isset($value->nombre_beneficio)) {
+													$response = $value->nombre_beneficio;
+												} else {
+													$response = 'Sin beneficio asignado';
+												}
 											} else {
-												$response = 'Sin asistencia';
+												if ($arrayHeadersValue === $num_sesions[$n]) {
+													$response = 'Asistió';
+												} else {
+													$response = 'Sin asistencia';
+												}
 											}
 										}
 										array_push($arrayData, $response);
