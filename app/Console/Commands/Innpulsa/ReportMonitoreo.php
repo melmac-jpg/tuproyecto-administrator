@@ -407,7 +407,6 @@ class ReportMonitoreo extends Command
 			$query->where('registro_convocatoria.codigo_convocatoria', '=', 113);
 			$query->where('registro_convocatoria.codigo_estado', '!=', Estado::getState('removed'));
 			$query->orderBy('fecha_registro_convocatoria', 'asc');
-
 			$query->orderBy('hora_registro_convocatoria','asc');
 			$data = $query->get();
 
@@ -550,7 +549,7 @@ class ReportMonitoreo extends Command
 					]);
 
 					$sheet->mergeCells('I2:V2');
-					$sheet->mergeCells('W2:AR2');
+					$sheet->mergeCells('W2:AQ2');
 					$sheet->cells('A2:AU2', function($cells) {
 						$cells->setBackground('#A9F5F2');
 						$cells->setAlignment('center');
@@ -601,14 +600,14 @@ class ReportMonitoreo extends Command
 						// Datos de Representante Legal
 						'Datos de Representante Legal',
 						'','','','','','','','','','','',
-						'Datos de Contacto','','','','','','', '',
+						'Datos de Contacto','','','','','','',
 						'NIT',
 						'Razón Social','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','',
 					]);
 
 					$sheet->mergeCells('W3:AH3');
-					$sheet->mergeCells('AI3:AP3');
-					$sheet->cells('I3:AR3', function($cells) {
+					$sheet->mergeCells('AI3:AO3');
+					$sheet->cells('I3:AQ3', function($cells) {
 						$cells->setBackground('#A9F5F2');
 						$cells->setAlignment('center');
 					});
@@ -649,13 +648,13 @@ class ReportMonitoreo extends Command
 						// RETO 4
 						'','','','','','','','',''
 					]);
-					$sheet->cells('W4:AP4', function($cells) {
+					$sheet->cells('W4:AO4', function($cells) {
 						$cells->setBackground('#A9F5F2');
 						$cells->setAlignment('center');
 					});
 
-					$sheet->setMergeColumn([ 'columns' => ['A','B','C','D','E','F','G', 'H', 'AS','AT','AU','AV','AW','AX','AY','AZ','BA','BB','BC','BD','BE','BF','BG','BH','BI','BJ','BK','BL','BM','BN','BO','BP','BQ','BR','BS','BT','BU','BV','BW','BX','BY','BZ','CA','CB','CC','CD','CE','CF','CG','CH','CI','CJ','CK','CL','CM','CN','CO','CP','CQ','CR','CS','CT','CU','CV','CW','CX','CY','CZ'], 'rows' => [ [2,4] ] ]);
-					$sheet->setMergeColumn([ 'columns' => ['I','J','K','L','M','N','O','P','Q','R','S', 'T','U','V', 'AQ','AR'], 'rows' => [ [3,4] ] ]);
+					$sheet->setMergeColumn([ 'columns' => ['A','B','C','D','E','F','G', 'H', 'AR', 'AS','AT','AU','AV','AW','AX','AY','AZ','BA','BB','BC','BD','BE','BF','BG','BH','BI','BJ','BK','BL','BM','BN','BO','BP','BQ','BR','BS','BT','BU','BV','BW','BX','BY','BZ','CA','CB','CC','CD','CE','CF','CG','CH','CI','CJ','CK','CL','CM','CN','CO','CP','CQ','CR','CS','CT','CU','CV','CW','CX','CY','CZ'], 'rows' => [ [2,4] ] ]);
+					$sheet->setMergeColumn([ 'columns' => ['I','J','K','L','M','N','O','P','Q','R','S', 'T','U','V', 'AP','AQ'], 'rows' => [ [3,4] ] ]);
 
 
 
