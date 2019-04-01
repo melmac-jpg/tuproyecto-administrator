@@ -107,17 +107,9 @@ app || (app = {});
 
             if(param == window._tp.getTypeCourseContent['article']){
                 var templateArticle = _.template( ($('#article-tpl').html() || '') );
+
                 dataOption.html( templateArticle(this.model.toJSON()) );
-                ReactDOM.render(React.createElement(ProjectEditor, {
-                    content: this.model,
-                    formCreate: this.$formModal,
-                    value: this.model.get('descripcion_contenido_curso'),
-                    nameField: "descripcion_contenido_curso",
-                    column: "col-md-12",
-                    previewHide: true,
-                    textHeight: 350,
-                    required: true
-                }, null), document.getElementById('course-content-project-editor'));
+
             }
 
             if(param == window._tp.getTypeCourseContent['evaluation']){

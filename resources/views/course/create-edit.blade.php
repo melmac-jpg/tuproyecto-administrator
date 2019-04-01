@@ -424,17 +424,14 @@
 
 	{{-- section option article --}}
 	<script type="text/template" id="article-tpl">
-		<div class="row">
-			<div class="col-md-12 form-group">
-				<label>Título contenido <span class="required">*</span></label>
-				<input type="text" name="nombre_adjunto" id="nombre_adjunto" value="<%- !_.isUndefined(titulo_contenido_curso) ? titulo_contenido_curso : '' %>" class="form-control" required>
-				<label>Contenido <span class="required">*</span></label>
-				<section id="course-content-project-editor">
-					{{-- Render component pulse-editor --}}
-					<input type="hidden" name="descripcion_contenido_curso" required>
-				</section>
-			</div>
-		</div>
+	<label>Tipo adjunto <span class="required">*</span></label>
+		<select type="text" name="codigo_tipo_adjunto" id="codigo_tipo_adjunto" class="form-control type-attachment" required>
+			<option value="">Seleccione...</option>
+			<option value="<%= window._tp.getTypeAttachment['pdf']%>" <%- !_.isUndefined(codigo_tipo_adjunto) && (codigo_tipo_adjunto == window._tp.getTypeAttachment['pdf']) ? 'selected' : '' %> >Documento</option>
+			<option value="<%= window._tp.getTypeAttachment['youtube']%>" <%- !_.isUndefined(codigo_tipo_adjunto) && (codigo_tipo_adjunto == window._tp.getTypeAttachment['youtube']) ? 'selected' : '' %> >Youtube</option>
+			<option value="<%= window._tp.getTypeAttachment['vimeo']%>" <%- !_.isUndefined(codigo_tipo_adjunto) && (codigo_tipo_adjunto == window._tp.getTypeAttachment['vimeo']) ? 'selected' : '' %> >Vimeo</option>
+		</select>
+		<div id="article-option">
 	</script>
 
 	{{-- section option evaluation --}}
