@@ -43,7 +43,7 @@ class ReportReto4 extends Command
      */
     public function handle()
     {
-            
+
         try {
 
             $header = $data = $matriz = [];
@@ -123,9 +123,8 @@ class ReportReto4 extends Command
 
             // Prepare answers
             $answers = RespuestaEncuesta::buildReportAnswers($usuarios->pluck('codigo_usuario_encuesta')->all());
-            
                 //Prepare data
-                $data = collect([]);
+               $data = collect([]);
                     
                 foreach ($usuarios as $register)
                 {
@@ -147,7 +146,7 @@ class ReportReto4 extends Command
                     
                     $data[] = $record;
                 }
-            
+
             // Prepare file
             $filename = sprintf('%s_%s.xls', 'reporte_reto4', date('YmdHms'));
             $filepath = sprintf('reports/%s/%s/%s', Institucion::institution('innpulsa'), $user->codigo_usuario, $filename);

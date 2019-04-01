@@ -52,25 +52,25 @@ class Reto4Controller extends Controller
         //     // 'resource' => $model->codigo_recurso_modulo
         // ]));
 
-        \Artisan::queue('innpulsa:reto4', [
+		\Artisan::queue('innpulsa:reto4', [
             'user' => \Auth::user()->codigo_usuario
         ]);
 
-        $user = Usuario::find(\Auth::user()->codigo_usuario);
-		if(!$user instanceof Usuario) {
-			throw new \Exception("Error recuperando reporte reto 4 ".\Auth::user()->codigo_usuario);
-		}
+		$user = Usuario::find(\Auth::user()->codigo_usuario);
+        if(!$user instanceof Usuario) {
+            throw new \Exception("Error recuperando reporte reto 4 ".\Auth::user()->codigo_usuario);
+        }
 
-		activity()
-			->performedOn($user)
-			->withProperties([
-				'attributes' => [
-					'user' => $user->nombre_usuario,
-					'user_id' => $user->codigo_usuario,
-					'report' => 'reto 4'
-				] 
-			])
-		->log('activitylog.reports');
+        activity()
+            ->performedOn($user)
+            ->withProperties([
+                'attributes' => [
+                    'user' => $user->nombre_usuario,
+                    'user_id' => $user->codigo_usuario,
+                    'report' => 'reto 4'
+                ]
+            ])
+        ->log('activitylog.reports');
 
         return redirect()->route('reportes.reto4.index')->with('message', trans('app.reports.success', ['email' => \Auth::user()->correo_electronico]));
     }
