@@ -46,7 +46,8 @@ class CursoController extends Controller
 		$privacyContent = PrivacidadContenido::getContentPrivacy();
 		$states = Estado::getStates([], [Estado::getState('active'), Estado::getState('inactive')], $filter = null);
 
-        return view('course.index', compact('courseTypes', 'courseCategories', 'states', 'attachmentsType', 'privacyContent'));
+		// ' attachmentsType ' se genera error al incluir la variable dentro del Compact
+		return view('course.index', compact('courseTypes', 'courseCategories', 'states', 'privacyContent'));
     }
 
     /**
