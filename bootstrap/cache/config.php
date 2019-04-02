@@ -157,7 +157,7 @@
   ),
   'broadcasting' => 
   array (
-    'default' => 'log',
+    'default' => 'redis',
     'connections' => 
     array (
       'pusher' => 
@@ -284,8 +284,8 @@
       array (
         'driver' => 'mongodb',
         'host' => 'localhost',
-        'port' => '27017',
-        'database' => 'tuproyecto',
+        'port' => 27017,
+        'database' => NULL,
         'username' => NULL,
         'password' => NULL,
         'options' => 
