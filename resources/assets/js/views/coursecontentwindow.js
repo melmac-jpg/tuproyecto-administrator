@@ -307,6 +307,7 @@ app || (app = {});
                 data = window.Misc.formToJson( this.$formModal );
                  _.extend(data, this.parameters.data);
 
+                 console.log(data);
             this.model.save(data, {wait: true,
                 success: function (model, resp) {
                     // complete proccess
