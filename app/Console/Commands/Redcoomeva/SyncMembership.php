@@ -66,7 +66,7 @@ class SyncMembership extends Command
             });
             $query->whereNotIn('usuario.codigo_usuario', [82730, 82737, 233896, 238918]);
             $query->whereNotNull('usuario.identificacion_usuario');
-            $query->where('usuario_institucion.usuario_verificado', true);
+            // $query->where('usuario_institucion.usuario_verificado', true);
             $query->orderBy('usuario.codigo_usuario', 'asc');
             $users = $query->get();
 
