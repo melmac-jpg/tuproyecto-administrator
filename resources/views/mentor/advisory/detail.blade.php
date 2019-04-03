@@ -32,7 +32,7 @@
 													</li>
 													<li><i class="fa fa-star-half-empty"></i> {{ $advisory->promedio_evaluacion_mentor }}</li>
 													@if (isset($advisory->attached_curriculum))
-														<li><a href="{{ $advisory->attached_curriculum }}">
+														<li><a href="{{ $advisory->attached_curriculum[0] }}">
 																<i class="fa fa-download"></i> Hoja de vida
 															</a>
 														</li>
