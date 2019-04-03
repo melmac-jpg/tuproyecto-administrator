@@ -9,7 +9,7 @@ use DB, Auth, Log;
 use App\Http\Requests;
 use App\Http\Controllers\Controller;
 
-use App\Models\Aprende\Curso, App\Models\Aprende\TipoCurso, App\Models\Aprende\CategoriaCurso, App\Models\Aprende\CursoInstitucion, App\Models\Aprende\OrientacionCurso, App\Models\Core\Estado, App\Models\Core\PrivacidadContenido, App\Models\Core\Tag, App\Models\Core\Seo, App\Models\Seguridad\Modulo;
+use App\Models\Aprende\Curso, App\Models\Aprende\TipoCurso, App\Models\Core\Contenido, App\Models\Aprende\CategoriaCurso, App\Models\Aprende\CursoInstitucion, App\Models\Aprende\OrientacionCurso, App\Models\Core\Estado, App\Models\Core\PrivacidadContenido, App\Models\Core\Tag, App\Models\Core\Seo, App\Models\Seguridad\Modulo;
 
 class CursoController extends Controller
 {
@@ -46,7 +46,8 @@ class CursoController extends Controller
 		$privacyContent = PrivacidadContenido::getContentPrivacy();
 		$states = Estado::getStates([], [Estado::getState('active'), Estado::getState('inactive')], $filter = null);
 
-        return view('course.index', compact('courseTypes', 'courseCategories', 'states', 'attachmentsType', 'privacyContent'));
+		// ' attachmentsType ' se genera error al incluir la variable dentro del Compact
+		return view('course.index', compact('courseTypes', 'courseCategories', 'states', 'privacyContent'));
     }
 
     /**
@@ -162,8 +163,9 @@ class CursoController extends Controller
 		$courseCategories = CategoriaCurso::getCourseCategory();
 		$privacyContent = PrivacidadContenido::getContentPrivacy();
 		$courseOrientation = OrientacionCurso::getCoursOrientation();
+		$contentArticles = Contenido::getArticlesList();
 
-        return view('course.create-edit', compact('course', 'coursesType', 'courseCategories', 'privacyContent', 'courseOrientation'));
+        return view('course.create-edit', compact('course', 'coursesType', 'courseCategories', 'privacyContent', 'courseOrientation', 'contentArticles'));
     }
 
     /**
