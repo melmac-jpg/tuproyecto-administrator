@@ -408,7 +408,6 @@ class ReportMonitoreo extends Command
 			$query->where('registro_convocatoria.codigo_estado', '!=', Estado::getState('removed'));
 			$query->orderBy('fecha_registro_convocatoria', 'asc');
 			$query->orderBy('hora_registro_convocatoria','asc');
-			$query->limit(100);
 			$data = $query->get();
 
 			// Prepare file
@@ -422,7 +421,6 @@ class ReportMonitoreo extends Command
 					->setVertical(\PHPExcel_Style_Alignment::HORIZONTAL_CENTER);
 
 				$excel->sheet('Reporte único', function($sheet)  use($data) {
-//					$sheet->setAllBorders('thin');
 					// One level titles
 					$sheet->appendRow([
 						'TRANSVERSAL','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','RETO 1 - RETO 4','','','','','','','','','','','','','','','RETO 2 - RETO 4','','','','','','','','','','','','','','','','','','','','RETO 2 - RETO 3 - RETO 4','','','','','TRANSVERSAL','RETO 3','','','','','','','RETO 4','','','','',
