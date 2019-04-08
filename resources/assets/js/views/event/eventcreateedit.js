@@ -332,7 +332,6 @@ app || (app = {});
         */
         addEvent: function (e) {
             e.preventDefault();
-
             var data = window.Misc.formToJson( e.target );
             this.model.save( data, { wait: true });
         },

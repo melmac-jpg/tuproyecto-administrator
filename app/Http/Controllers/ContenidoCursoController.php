@@ -79,7 +79,9 @@ class ContenidoCursoController extends Controller
 				$coursecontent->url_contenido_curso = slugtp($request->nombre_adjunto, $coursecontent->getTable(), 'url_contenido_curso');
 
 				if( $request->tipo_contenido_curso == ContenidoCurso::getTypeCourseContent('article') ){
-					$coursecontent->descripcion_contenido_curso = $request->descripcion_contenido_curso;
+					$coursecontent->url_contenido_curso = $request->direccion_adjunto;
+					Log::debug(['store'=>$data]);
+					//$coursecontent->descripcion_contenido_curso = $request->descripcion_contenido_curso;
 				}
 
 				$coursecontent->tipo_contenido_curso = $request->tipo_contenido_curso;
@@ -175,7 +177,9 @@ class ContenidoCursoController extends Controller
 				}else{
 					$coursecontent->titulo_contenido_curso = $request->nombre_adjunto;
 					if( $request->tipo_contenido_curso == ContenidoCurso::getTypeCourseContent('article') ){
-						$coursecontent->descripcion_contenido_curso = $request->descripcion_contenido_curso;
+//						$coursecontent->descripcion_contenido_curso = $request->descripcion_contenido_curso;
+						Log::debug(['store'=>$data]);
+						$coursecontent->url_contenido_curso = $request->direccion_adjunto;
 					}
 					$event = 'editado';
 				}

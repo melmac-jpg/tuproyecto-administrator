@@ -71,7 +71,8 @@
 		        'youtube': 2,
 		        'flash': 3,
 		        'vimeo': 4,
-		        'html': 5
+		        'html': 5,
+                'link':8
 		    },
 
 		    getTypeRole: {
@@ -249,6 +250,8 @@
 				1: 'fa fa-file-archive-o',
                 2: 'fa fa-youtube-play',
                 4: 'fa fa-vimeo-square',
+                5: 'fa fa-html5',
+                8: 'fa fa-link'
 			},
 
 			getIconTypeCourseContent: {

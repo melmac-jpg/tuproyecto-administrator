@@ -47,9 +47,6 @@ class Kernel extends ConsoleKernel
 
         // Dinamiza
         Commands\Dinamiza\Users::class,
-
-        // Session
-        Commands\ClearSessions::class,  
     ];
 
     /**
