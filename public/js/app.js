@@ -1861,7 +1861,8 @@
 		        'youtube': 2,
 		        'flash': 3,
 		        'vimeo': 4,
-		        'html': 5
+		        'html': 5,
+                'link':8
 		    },
 
 		    getTypeRole: {
@@ -2039,6 +2040,8 @@
 				1: 'fa fa-file-archive-o',
                 2: 'fa fa-youtube-play',
                 4: 'fa fa-vimeo-square',
+                5: 'fa fa-html5',
+                8: 'fa fa-link'
 			},
 
 			getIconTypeCourseContent: {
@@ -7740,13 +7743,6 @@ app || (app = {});
                 dataOption.html( templateAttachment(this.model.toJSON()) );
             }
 
-            if(param == window._tp.getTypeCourseContent['article']){
-                var templateArticle = _.template( ($('#article-tpl').html() || '') );
-
-                dataOption.html( templateArticle(this.model.toJSON()) );
-
-            }
-
             if(param == window._tp.getTypeCourseContent['evaluation']){
                 var templateEvaluation = _.template( ($('#evaluation-tpl').html() || '') );
                 dataOption.html( templateEvaluation(this.model.toJSON()) );
@@ -7784,6 +7780,11 @@ app || (app = {});
                 attachmentType.html( templateAttachmentVideo(this.model.toJSON()) );
             }
 
+            if(param == window._tp.getTypeAttachment['link'] || param == window._tp.getTypeAttachment['html']){
+                var templateAttachmentVideo = _.template( ($('#attachment-type-article-tpl').html() || '') );
+                attachmentType.html( templateAttachmentVideo(this.model.toJSON()) );
+            }
+
             if(param == window._tp.getTypeAttachment['pdf']){
                 var templateAttachmentFile = _.template( ($('#attachment-type-file-tpl').html() || '') );
                 attachmentType.html( templateAttachmentFile(this.model.toJSON()) );
@@ -7803,6 +7804,7 @@ app || (app = {});
             var optionChange = $(e.target).find('option:selected').val();
             this.optionTypeAttachment(optionChange);
         },
+
 
         // ==============================================
 		//           start attachment uploader
@@ -7942,6 +7944,7 @@ app || (app = {});
                 data = window.Misc.formToJson( this.$formModal );
                  _.extend(data, this.parameters.data);
 
+                 console.log(data);
             this.model.save(data, {wait: true,
                 success: function (model, resp) {
                     // complete proccess
@@ -12145,6 +12148,7 @@ app || (app = {});
         * Constructor Method
         */
         initialize : function(opts) {
+
             // extends parameters
             if( opts.parameters !== undefined && _.isObject(opts.parameters) )
                 this.parameters = $.extend({}, this.parameters, opts.parameters);
@@ -20946,7 +20950,9 @@ app || (app = {});
                 model: this.sessionModel,
                 parameters: {
                     data:{
-                        codigo_evento: this.model.get('codigo_evento')
+                        codigo_evento: this.model.get('codigo_evento'),
+                        fecha_evento: this.model.get('fecha_evento'),
+                        fecha_fin_evento: this.model.get('fecha_fin_evento')
                     }
                 }
             });
