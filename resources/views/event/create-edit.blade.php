@@ -848,7 +848,7 @@
 										<div class="col-md-6 col-sm-6 col-xs-12">
 											<label>Hora inicio <span class="required">*</span></label>
 											<div class="form-group">
-												<div class='input-group date datetimepicker'>
+												<div class='input-group date datetimepicker dateTimeInitHour'>
 													<input type='text' class="form-control" name="hora_inicio_sesion" id="hora_inicio_sesion" value="<%- hora_inicio_sesion %>" required/>
 													<span class="input-group-addon">
 														<i class="glyphicon glyphicon-time"></i>
@@ -865,7 +865,7 @@
 										<div class="col-md-6 col-sm-6 col-xs-12">
 											<label>Hora fin <span class="required">*</span></label>
 											<div class="form-group">
-												<div class='input-group date datetimepicker'>
+												<div class='input-group date datetimepicker dateTimeEndHour'>
 													<input type='text' class="form-control" name="hora_fin_sesion" id="hora_fin_sesion" value="<%- hora_fin_sesion %>" required/>
 													<span class="input-group-addon">
 														<i class="glyphicon glyphicon-time"></i>

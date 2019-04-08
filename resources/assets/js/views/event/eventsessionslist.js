@@ -171,12 +171,13 @@ app || (app = {});
             this.listenToOnce( this.sessionModel, 'change:codigo_evento', function (model) {
                 this.collection.add(model);
             });
-
             this.eventSessionsWindow = new app.EventSessionsWindow({
                 model: this.sessionModel,
                 parameters: {
                     data:{
-                        codigo_evento: this.model.get('codigo_evento')
+                        codigo_evento: this.model.get('codigo_evento'),
+                        fecha_evento: this.model.get('fecha_evento'),
+                        fecha_fin_evento: this.model.get('fecha_fin_evento')
                     }
                 }
             });
