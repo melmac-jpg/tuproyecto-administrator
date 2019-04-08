@@ -62,8 +62,8 @@ class Cursos extends Command
             $query = Curso::query();
             $query->select('curso.nombre_curso as nombre_curso', 'usuario.correo_electronico as correo_electronico', 'usuario.movil_usuario as movil_usuario', 'usuario.telefono_usuario as telefono_usuario','inscripcion_curso.fecha_inscripcion_curso as fecha_inscripcion', 'inscripcion_curso.hora_inscripcion_curso as hora_inscripcion',
                 DB::raw('initcap(usuario.nombre_usuario) as nombre_persona'), 
-                DB::raw('initcap(usuario.primer_apellido_usuario_v1) as primer_apellido'), 
-                DB::raw('initcap(usuario.segundo_apellido_usuario_v1) as segundo_apellido'),    
+                DB::raw('initcap(persona.primer_apellido_persona) as primer_apellido'),
+                DB::raw('initcap(persona.segundo_apellido_persona) as segundo_apellido'),
                 DB::raw('initcap(ciudad.nombre_ciudad) as nombre_ciudad') 
                 );
             $query->join('seguridad.usuario as creador','creador.codigo_usuario','=','curso.codigo_usuario');
@@ -78,6 +78,7 @@ class Cursos extends Command
                     ->where('inscripcion_curso.codigo_estado','=',  Estado::getState('active') );
             });  
             $query->join('seguridad.usuario','usuario.codigo_usuario','=','inscripcion_curso.codigo_usuario');
+			$query->join('core.persona', 'usuario.codigo_usuario', '=', 'persona.codigo_usuario');
             $query->leftJoin('core.ciudad','ciudad.codigo_ciudad','=','usuario.codigo_ciudad');
             $query->where('curso.codigo_estado','=', Estado::getState('active'));
             $query->orderBy('fecha_inscripcion','desc');
