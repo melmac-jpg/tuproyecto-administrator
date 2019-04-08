@@ -105,13 +105,6 @@ app || (app = {});
                 dataOption.html( templateAttachment(this.model.toJSON()) );
             }
 
-            if(param == window._tp.getTypeCourseContent['article']){
-                var templateArticle = _.template( ($('#article-tpl').html() || '') );
-
-                dataOption.html( templateArticle(this.model.toJSON()) );
-
-            }
-
             if(param == window._tp.getTypeCourseContent['evaluation']){
                 var templateEvaluation = _.template( ($('#evaluation-tpl').html() || '') );
                 dataOption.html( templateEvaluation(this.model.toJSON()) );
@@ -149,6 +142,11 @@ app || (app = {});
                 attachmentType.html( templateAttachmentVideo(this.model.toJSON()) );
             }
 
+            if(param == window._tp.getTypeAttachment['link'] || param == window._tp.getTypeAttachment['html']){
+                var templateAttachmentVideo = _.template( ($('#attachment-type-article-tpl').html() || '') );
+                attachmentType.html( templateAttachmentVideo(this.model.toJSON()) );
+            }
+
             if(param == window._tp.getTypeAttachment['pdf']){
                 var templateAttachmentFile = _.template( ($('#attachment-type-file-tpl').html() || '') );
                 attachmentType.html( templateAttachmentFile(this.model.toJSON()) );
@@ -168,6 +166,7 @@ app || (app = {});
             var optionChange = $(e.target).find('option:selected').val();
             this.optionTypeAttachment(optionChange);
         },
+
 
         // ==============================================
 		//           start attachment uploader

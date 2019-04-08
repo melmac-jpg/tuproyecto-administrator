@@ -9,7 +9,7 @@ use App\Http\Controllers\Controller;
 
 use TuProyecto;
 use DB, Lang, Log, Auth, App;
-use App\Models\Core\Contenido, App\Models\Core\TipoContenido, App\Models\Seguridad\Usuario, App\Models\Core\Estado, App\Models\Core\ContenidoInstitucion, App\Models\Core\PrivacidadContenido, App\Models\Core\Tag, App\Models\Seguridad\Modulo, App\Models\Core\Seo;
+use App\Models\Core\Contenido, App\Models\Core\TipoContenido, App\Models\Seguridad\Usuario, App\Models\Core\Estado, App\Models\Core\ContenidoInstitucion, App\Models\Core\TipoAdjunto, App\Models\Core\PrivacidadContenido, App\Models\Core\Tag, App\Models\Seguridad\Modulo, App\Models\Core\Seo;
 
 class ContenidoController extends Controller
 {
