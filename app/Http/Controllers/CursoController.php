@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Core\TipoAdjunto;
 use Illuminate\Http\Request;
 
 use DB, Auth, Log;
@@ -163,9 +164,10 @@ class CursoController extends Controller
 		$courseCategories = CategoriaCurso::getCourseCategory();
 		$privacyContent = PrivacidadContenido::getContentPrivacy();
 		$courseOrientation = OrientacionCurso::getCoursOrientation();
-		$contentArticles = Contenido::getArticlesList();
+		$attachmentTypes = TipoAdjunto::getAttachmentTypeList();
 
-        return view('course.create-edit', compact('course', 'coursesType', 'courseCategories', 'privacyContent', 'courseOrientation', 'contentArticles'));
+
+        return view('course.create-edit', compact('course', 'coursesType', 'courseCategories', 'privacyContent', 'courseOrientation', 'attachmentTypes'));
     }
 
     /**

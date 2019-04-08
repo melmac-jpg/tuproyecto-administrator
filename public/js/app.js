@@ -12145,7 +12145,6 @@ app || (app = {});
         * Constructor Method
         */
         initialize : function(opts) {
-
             // extends parameters
             if( opts.parameters !== undefined && _.isObject(opts.parameters) )
                 this.parameters = $.extend({}, this.parameters, opts.parameters);
@@ -20947,9 +20946,7 @@ app || (app = {});
                 model: this.sessionModel,
                 parameters: {
                     data:{
-                        codigo_evento: this.model.get('codigo_evento'),
-                        fecha_evento: this.model.get('fecha_evento'),
-                        fecha_fin_evento: this.model.get('fecha_fin_evento')
+                        codigo_evento: this.model.get('codigo_evento')
                     }
                 }
             });

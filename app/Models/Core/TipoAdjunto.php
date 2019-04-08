@@ -19,6 +19,7 @@ class TipoAdjunto extends Model
 		    case 'html': return 5;
 		    case 'image': return 6;
 		    case 'gallery': return 7;
+			case 'link': return 8;
 			default: return 'Not attached identified';
 		endswitch;
     }
@@ -26,7 +27,17 @@ class TipoAdjunto extends Model
 	public static function getByThemesType()
 	{
 		$query = TipoAdjunto::query();
-		$query->whereIn('codigo_tipo_adjunto', [TipoAdjunto::getTypeAttached('document'),  TipoAdjunto::getTypeAttached('youtube'), TipoAdjunto::getTypeAttached('vimeo')] );
+		$query->whereIn('codigo_tipo_adjunto', [TipoAdjunto::getTypeAttached('document'),
+			TipoAdjunto::getTypeAttached('youtube'), TipoAdjunto::getTypeAttached('vimeo'),
+			TipoAdjunto::getTypeAttached('html'), TipoAdjunto::getTypeAttached('link')] );
 		return $query->get();
 	}
+
+	public static function getAttachmentTypeList()
+	{
+		$query = TipoAdjunto::query();
+		$query->where('codigo_estado',8);
+		return $query->get();
+	}
+
 }
