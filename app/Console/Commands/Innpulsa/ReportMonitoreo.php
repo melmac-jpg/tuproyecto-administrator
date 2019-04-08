@@ -421,52 +421,196 @@ class ReportMonitoreo extends Command
 					->setVertical(\PHPExcel_Style_Alignment::HORIZONTAL_CENTER);
 
 				$excel->sheet('Reporte único', function($sheet)  use($data) {
-					$sheet->setAllBorders('thin');
-
 					// One level titles
 					$sheet->appendRow([
-						'TRANSVERSAL','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','RETO 1 - RETO 4','','','','','','','','','','','','','','','RETO 2 - RETO 4','','','','','','','','','','','','','','','','','','','','RETO 2 - RETO 3 - RETO 4','','','','','TRANSVERSAL','RETO 3','','','','','','','RETO 4','','','','',
+						'TRANSVERSAL','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','RETO 1 - RETO 4','','','','','','','','','','','','','','','RETO 2 - RETO 4','','','','','','','','','','','','','','','','','','','','RETO 2 - RETO 3 - RETO 4','','','','','TRANSVERSAL','RETO 3','','','','','','','RETO 4','','','','',
 					]);
-
 					$sheet->mergeCells('A1:AU1');
 					$sheet->mergeCells('AV1:BJ1');
 					$sheet->mergeCells('BK1:CD1');
 					$sheet->mergeCells('CE1:CI1');
 					$sheet->mergeCells('CK1:CQ1');
 					$sheet->mergeCells('CR1:CZ1');
-
 					$sheet->cells('A1:AU1', function($cells) {
 						$cells->setBackground('#A9F5F2');
 						$cells->setAlignment('center');
 					});
+					$sheet->cell('DA1', function($cell) {
+						$cell->setBorder('none', 'none', 'none', 'thin');
+					});
 					$sheet->cells('AV1:BJ1', function($cells) {
 						$cells->setBackground('#F5D0A9');
+						$cells->setBorder('none', 'thin', 'none', 'thin');
 						$cells->setAlignment('center');
 					});
 					$sheet->cells('BK1:CD1', function($cells) {
 						$cells->setBackground('#F5BCA9');
+						$cells->setBorder('none', 'thin', 'none', 'thin');
 						$cells->setAlignment('center');
 					});
 					$sheet->cells('CE1:CI1', function($cells) {
 						$cells->setBackground('#A9A9F5');
+						$cells->setBorder('none', 'thin', 'none', 'thin');
 						$cells->setAlignment('center');
 					});
 
 					$sheet->cells('CJ1', function($cells) {
 						$cells->setBackground('#A9F5F2');
+						$cells->setBorder('none', 'thin', 'none', 'thin');
 						$cells->setAlignment('center');
 					});
 
 					$sheet->cells('CK1:CQ1', function($cells) {
 						$cells->setBackground('#9FF781');
+						$cells->setBorder('none', 'thin', 'none', 'thin');
 						$cells->setAlignment('center');
 					});
 					$sheet->cells('CR1:CZ1', function($cells) {
 						$cells->setBackground('#81BEF7');
+						$cells->setBorder('none', 'thin', 'none', 'thin');
 						$cells->setAlignment('center');
 					});
 
 					// Two level titles
+					$sheet->appendRow([
+						'','','','','','','','',
+						'Emprendedor (No tiene empresa legalmente constituida)',
+						'','','','','','','','','','','','','',
+						'Persona Jurídica',
+						'','','','','','','','','','','','','','','','','','','','','','','','',
+						'','','','','','','','','','','','','','','',
+						// RETO 2 - RETO 4
+						'','','','','','','','','','','','','','','','','','','','',
+						// RETO 2 - RETO 3 - RETO 4
+						'','','','','',
+						// TRANSVERSAL
+						'',
+						// RETO 3
+						'','','','','','','',
+						// RETO 4
+						'','','','','','','','','',
+					]);
+					$sheet->mergeCells('I2:V2');
+					$sheet->mergeCells('W2:AQ2');
+					$sheet->setBorder('W2:AQ2', 'thin');
+					$sheet->cells('A2:AU2', function($cells) {
+						$cells->setBackground('#A9F5F2');
+						$cells->setAlignment('center');
+					});
+					$sheet->cells('I2:V2', function($cells) {
+						$cells->setBorder('thin', 'thin', 'none', 'thin');
+					});
+					$sheet->cells('AV2:BJ2', function($cells) {
+						$cells->setBackground('#F5D0A9');
+						$cells->setBorder('none', 'thin', 'none', 'thin');
+						$cells->setAlignment('center');
+					});
+					$sheet->cells('AV2:BJ2', function($cells) {
+						$cells->setBackground('#F5D0A9');
+						$cells->setAlignment('center');
+					});
+					$sheet->cells('CR2:CZ2', function($cells) {
+						$cells->setBackground('#81BEF7');
+						$cells->setBorder('none', 'thin', 'none', 'thin');
+						$cells->setAlignment('center');
+					});
+					$sheet->cells('BK2:CD2', function($cells) {
+						$cells->setBackground('#F5BCA9');
+						$cells->setAlignment('center');
+					});
+					$sheet->cells('CK2:CQ2', function($cells) {
+						$cells->setBackground('#9FF781');
+						$cells->setBorder('none', 'thin', 'none', 'thin');
+						$cells->setAlignment('center');
+					});
+					$sheet->cells('CE2:CI2', function($cells) {
+						$cells->setBackground('#A9A9F5');
+						$cells->setBorder('none', 'thin', 'none', 'thin');
+						$cells->setAlignment('center');
+					});
+
+					$sheet->cells('CJ2', function($cells) {
+						$cells->setBackground('#A9F5F2');
+						$cells->setBorder('none', 'thin', 'none', 'thin');
+						$cells->setAlignment('center');
+					});
+					$sheet->cells('CK2:CQ2', function($cells) {
+						$cells->setBackground('#9FF781');
+						$cells->setAlignment('center');
+					});
+					$sheet->cells('CR2:CZ2', function($cells) {
+						$cells->setBackground('#81BEF7');
+						$cells->setAlignment('center');
+					});
+
+					// Three level titles
+					$sheet->appendRow([
+						'','','','','','','','',
+						'','','','','','','','','','','','','','',
+						// Datos de Representante Legal
+						'Datos de Representante Legal',
+						'','','','','','','','','','','',
+						'Datos de Contacto','','','','','','',
+						//'Razón Social','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','',
+					]);
+					$sheet->setBorder('AI3:AO3', 'thin');
+					$sheet->mergeCells('W3:AH3');
+					$sheet->mergeCells('AI3:AO3');
+					$sheet->cells('W3:AH3', function($cells) {
+						$cells->setBackground('#A9F5F2');
+						$cells->setBorder('none', 'thin', 'thin', 'thin');
+						$cells->setAlignment('center');
+					});
+					$sheet->cells('BK3:CD3', function($cells) {
+						$cells->setBackground('#F5BCA9');
+						$cells->setBorder('none', 'thin', 'thin', 'thin');
+						$cells->setAlignment('center');
+					});
+					$sheet->cells('CR3:CZ3', function($cells) {
+						$cells->setBackground('#81BEF7');
+						$cells->setBorder('none', 'thin', 'thin', 'thin');
+						$cells->setAlignment('center');
+					});
+					$sheet->cells('AR3:AU3', function($cells) {
+						$cells->setBackground('#A9F5F2');
+						$cells->setBorder('none', 'thin', 'thin', 'thin');
+						$cells->setAlignment('center');
+					});
+					$sheet->cells('CJ3', function($cells) {
+						$cells->setBackground('#A9F5F2');
+						$cells->setBorder('none', 'thin', 'thin', 'thin');
+						$cells->setAlignment('center');
+					});
+					$sheet->cells('CE3:CI3', function($cells) {
+						$cells->setBackground('#A9A9F5');
+						$cells->setBorder('none', 'thin', 'thin', 'thin');
+						$cells->setAlignment('center');
+					});
+					$sheet->cells('CK3:CQ3', function($cells) {
+						$cells->setBackground('#9FF781');
+						$cells->setBorder('none', 'thin', 'thin', 'thin');
+						$cells->setAlignment('center');
+					});
+					$sheet->cells('AV3:BJ3', function($cells) {
+						$cells->setBackground('#F5D0A9');
+						$cells->setBorder('none', 'thin', 'thin', 'thin');
+						$cells->setAlignment('center');
+					});
+					$sheet->cells('AP3:AQ3', function($cells) {
+						$cells->setBackground('#A9F5F2');
+						$cells->setBorder('none', 'none', 'thin', 'thin');
+						$cells->setAlignment('center');
+					});
+					$sheet->cells('AI3:AO3', function($cells) {
+						$cells->setBackground('#A9F5F2');
+						$cells->setAlignment('center');
+					});
+					$sheet->cells('I3:V3', function($cells) {
+						$cells->setBackground('#A9F5F2');
+						$cells->setBorder('none', 'thin', 'thin', 'thin');
+						$cells->setAlignment('center');
+					});
+					// Three level titles
 					$sheet->appendRow([
 						'Código Secuencial',
 						'Fecha de Postulación/Registro',
@@ -476,14 +620,46 @@ class ReportMonitoreo extends Command
 						'Ciudad del emprendimiento',
 						'Departamento del emprendimiento',
 						'Región',
-						'Emprendedor (No tiene empresa legalmente constituida)',
-						'','','','','','','','','','','','','',
-						'Persona Jurídica',
-						'','','','','','','','','','','','','','','','','','','','',
+						'Género',
+						'Nombres',
+						'Primer Apellido',
+						'Segundo Apellido',
+						'Tipo de Documento',
+						'No. Identificación',
+						'Lugar de Expedición',
+						'Número de Teléfono',
+						'Número de Celular',
+						'Correo Electrónico',
+						'Ciudad de Residencia',
+						'Departamento',
+						'Dirección de Correspondencia',
+						'Código Postal',
+						'Nombres Completos',
+						'Apellidos Completos',
+						'Tipo de Documento',
+						'No. Identificación',
+						'Lugar de Expedición',
+						'Número de Teléfono',
+						'Número de Celular',
+						'Correo Electrónico',
+						'Ciudad de Residencia',
+						'Departamento',
+						'Dirección de Domicilio',
+						'Nombres',
+						'Primer Apellido',
+						'Segundo Apellido',
+						'Número de Teléfono',
+						'Número Celular',
+						'Correo Electrónico',
+						'Dirección de Correspondencia',
+						'Codigo Postal',
+						'NIT',
+						'Razón Social',
 						'CIIU',
 						'Actividad Económica',
 						'Sector Económico o Industria',
 						'Nivel de estudio del Emprendedor o Empresario',
+						// RETO 1 - RETO 4
 						'Rango Evaluacion Reto 1',
 						'Puntaje Inicial Reto 1',
 						'Puntaje Criterio 1 Reto 1',
@@ -547,116 +723,64 @@ class ReportMonitoreo extends Command
 						'¿De las ventas de este año, cúanto ha ganado la empresa?',
 						'Indica las ventas específicas de TU PRODUCTO (bien o servicio innovador)  en pesos colombianos del año en curso'
 					]);
-
-					$sheet->mergeCells('I2:V2');
-					$sheet->mergeCells('W2:AQ2');
-					$sheet->cells('A2:AU2', function($cells) {
+					$sheet->setBorder('AR4:AU4', 'thin');
+					$sheet->setBorder('A4:H4', 'thin');
+					$sheet->setBorder('I4:V4', 'thin');
+					$sheet->setBorder('W4:AO4', 'thin');
+					$sheet->setBorder('AP4:AQ4', 'thin');
+					$sheet->setBorder('AV4:BJ4', 'thin');
+					$sheet->setBorder('BK4:CD4', 'thin');
+					$sheet->setBorder('CE4:CI4', 'thin');
+					$sheet->setBorder('CJ4', 'thin');
+					$sheet->setBorder('CK4:CQ4', 'thin');
+					$sheet->setBorder('CR4:CZ4', 'thin');
+					$sheet->cells('A3:H3', function ($cells) {
+						$cells->setBorder('none', 'none', 'thin', 'none');
 						$cells->setBackground('#A9F5F2');
-						$cells->setAlignment('center');
 					});
-					$sheet->cells('AV2:BJ2', function($cells) {
-						$cells->setBackground('#F5D0A9');
-						$cells->setAlignment('center');
+					$sheet->cells('AP4:AQ4', function ($cells) {
+						$cells->setBackground('#A9F5F2');
 					});
-					$sheet->cells('BK2:CD2', function($cells) {
+					$sheet->cells('BK4:CD4', function($cells) {
 						$cells->setBackground('#F5BCA9');
+						$cells->setBorder('none', 'thin', 'thin', 'thin');
 						$cells->setAlignment('center');
 					});
-					$sheet->cells('CE2:CI2', function($cells) {
-						$cells->setBackground('#A9A9F5');
-						$cells->setAlignment('center');
-					});
-
-					$sheet->cells('CJ2', function($cells) {
+					$sheet->cells('AR4:AU4', function($cells) {
 						$cells->setBackground('#A9F5F2');
 						$cells->setAlignment('center');
 					});
-					$sheet->cells('CK2:CQ2', function($cells) {
-						$cells->setBackground('#9FF781');
-						$cells->setAlignment('center');
-					});
-					$sheet->cells('CR2:CZ2', function($cells) {
+					$sheet->cells('CR4:CZ4', function($cells) {
 						$cells->setBackground('#81BEF7');
 						$cells->setAlignment('center');
 					});
-
-					// Three level titles
-					$sheet->appendRow([
-						'','','','','','','','',
-						'Género',
-						'Nombres',
-						'Primer Apellido',
-						'Segundo Apellido',
-						'Tipo de Documento',
-						'No. Identificación',
-						'Lugar de Expedición',
-						'Número de Teléfono',
-						'Número de Celular',
-						'Correo Electrónico',
-						'Ciudad de Residencia',
-						'Departamento',
-						'Dirección de Correspondencia',
-						'Código Postal',
-						// Datos de Representante Legal
-						'Datos de Representante Legal',
-						'','','','','','','','','','','',
-						'Datos de Contacto','','','','','','',
-						'NIT',
-						'Razón Social','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','',
-					]);
-
-					$sheet->mergeCells('W3:AH3');
-					$sheet->mergeCells('AI3:AO3');
-					$sheet->cells('I3:AQ3', function($cells) {
+					$sheet->cells('CK4:CQ4', function($cells) {
+						$cells->setBackground('#9FF781');
+						$cells->setAlignment('center');
+					});
+					$sheet->cells('CE4:CI4', function($cells) {
+						$cells->setBackground('#A9A9F5');
+						$cells->setBorder('none', 'thin', 'thin', 'thin');
+						$cells->setAlignment('center');
+					});
+					$sheet->cells('I4:V4', function ($cells) {
+						$cells->setBackground('#A9F5F2');
+					});
+					$sheet->cells('AV4:BJ4', function($cells) {
+						$cells->setBackground('#F5D0A9');
+						$cells->setAlignment('center');
+					});
+					$sheet->cells('A4:H4', function ($cells) {
+						$cells->setBackground('#A9F5F2');
+					});
+					$sheet->cells('CJ4', function($cells) {
 						$cells->setBackground('#A9F5F2');
 						$cells->setAlignment('center');
 					});
-					// Three level titles
-					$sheet->appendRow([
-						'','','','','','','','','','','','','','','','','','','','','',
-						'',
-						'Nombres Completos',
-						'Apellidos Completos',
-						'Tipo de Documento',
-						'No. Identificación',
-						'Lugar de Expedición',
-						'Número de Teléfono',
-						'Número de Celular',
-						'Correo Electrónico',
-						'Ciudad de Residencia',
-						'Departamento',
-						'Dirección de Domicilio',
-						'Nombres',
-						'Primer Apellido',
-						'Segundo Apellido',
-						'Número de Teléfono',
-						'Número Celular',
-						'Correo Electrónico',
-						'Dirección de Correspondencia',
-						'Codigo Postal',
-						'','','','','','',
-						// RETO 1 - RETO 4
-						'','','','','','','','','','','','','','','',
-						// RETO 2 - RETO 4
-						'','','','','','','','','','','','','','','','','','','',
-						// RETO 2 - RETO 3 - RETO 4
-						'','','','','',
-						// TRANSVERSAL
-						'',
-						// RETO 3
-						'','','','','','','',
-						// RETO 4
-						'','','','','','','','',''
-					]);
 					$sheet->cells('W4:AO4', function($cells) {
 						$cells->setBackground('#A9F5F2');
 						$cells->setAlignment('center');
 					});
-
-					$sheet->setMergeColumn([ 'columns' => ['A','B','C','D','E','F','G', 'H', 'AR', 'AS','AT','AU','AV','AW','AX','AY','AZ','BA','BB','BC','BD','BE','BF','BG','BH','BI','BJ','BK','BL','BM','BN','BO','BP','BQ','BR','BS','BT','BU','BV','BW','BX','BY','BZ','CA','CB','CC','CD','CE','CF','CG','CH','CI','CJ','CK','CL','CM','CN','CO','CP','CQ','CR','CS','CT','CU','CV','CW','CX','CY','CZ'], 'rows' => [ [2,4] ] ]);
-					$sheet->setMergeColumn([ 'columns' => ['I','J','K','L','M','N','O','P','Q','R','S', 'T','U','V', 'AP','AQ'], 'rows' => [ [3,4] ] ]);
-
-
 
 					foreach ($data as $value) {
 						$categorias_marketplace = explode(',', $value->categorias_marketplace);
