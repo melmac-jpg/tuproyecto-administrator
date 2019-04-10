@@ -442,11 +442,11 @@
 		<input type="text" name="direccion_adjunto" id="direccion_adjunto" class="form-control" value="<%- !_.isUndefined(direccion_adjunto) ? direccion_adjunto : '' %>" required>
 	</script>
 
-	{{-- section attachment type article --}}
+	{{-- section attachment type link --}}
 	<script type="text/template" id="attachment-type-article-tpl">
-		<label>Título artículo <span class="required">*</span></label>
+		<label>Título<span class="required">*</span></label>
 		<input type="text" name="nombre_adjunto" id="nombre_adjunto" class="form-control" value="<%- !_.isUndefined(titulo_contenido_curso) ? titulo_contenido_curso : '' %>" required>
-		<label>Url artículo <span class="required">*</span></label>
+		<label>Url  <span class="required">*</span></label>
 		<input type="text" name="direccion_adjunto" id="direccion_adjunto" class="form-control" value="<%- !_.isUndefined(direccion_adjunto) ? direccion_adjunto : '' %>" required>
 	</script>
 
