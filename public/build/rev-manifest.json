@@ -1,17 +1,8 @@
 {
-<<<<<<< HEAD
-  "css/all.css": "css/all-0859bb8d5a.css",
-  "css/app.css": "css/app-9ef59d9f82.css",
-  "js/app.js": "js/app-3f11e96788.js",
-  "js/component.js": "js/component-a40c035ca6.js",
-  "js/realtime.js": "js/realtime-897ebe57eb.js",
-  "js/vendor.js": "js/vendor-aa0b53006b.js"
-=======
   "css/all.css": "css/all-5c31fdfb8d.css",
   "css/app.css": "css/app-9ef59d9f82.css",
   "js/app.js": "js/app-3c1d3b992d.js",
   "js/component.js": "js/component-a40c035ca6.js",
   "js/realtime.js": "js/realtime-897ebe57eb.js",
   "js/vendor.js": "js/vendor-8eccf0858f.js"
->>>>>>> 026ff696dd70c5260200c66bd8e885d757c06ba8
 }
