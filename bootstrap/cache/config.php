@@ -144,21 +144,21 @@
   ),
   'aws' => 
   array (
-    'region' => 'us-west-2',
-    'version' => 'latest',
-    'ua_append' => 
-    array (
-      0 => 'L5MOD/3.3.2',
-    ),
     'credentials' => 
     array (
       'key' => 'AKIAIHA6MKLO5U7CECGA',
       'secret' => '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',
     ),
+    'region' => 'us-west-2',
+    'version' => 'latest',
+    'ua_append' => 
+    array (
+      0 => 'L5MOD/3.3.0',
+    ),
   ),
   'broadcasting' => 
   array (
-    'default' => 'log',
+    'default' => 'redis',
     'connections' => 
     array (
       'pusher' => 
@@ -398,7 +398,7 @@
       'enable_php' => false,
       'enable_javascript' => true,
       'enable_remote' => true,
-      'font_height_ratio' => 1.1,
+      'font_height_ratio' => 1.100000000000000088817841970012523233890533447265625,
       'enable_html5_parser' => true,
       'context' => 
       array (
