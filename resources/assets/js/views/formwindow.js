@@ -106,7 +106,7 @@ app || (app = {});
             // });
 // console.log('collection: ', this.collection);
             if(this.model.id){
-                console.log('entra model', this.model);
+
                 // return;
                 this.model.save(data, {wait: true,
                     success: function (model, resp) {
@@ -154,6 +154,7 @@ app || (app = {});
                     }
                 });
             }else{
+
                 this.collection.create(data, {wait: true, reset: true,
                     success: function (model, resp) {
                         // complete proccess

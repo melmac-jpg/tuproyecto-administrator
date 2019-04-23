@@ -90,6 +90,8 @@ app || (app = {});
 
             page = parseInt(listPage) + 1;
             this.collection.add({ pagina_grupo_pregunta: page });
+
+            console.log('formpage.js onAddPages collectionPage: ',this.collection.toJSON() );
         },
 
         // Init data
