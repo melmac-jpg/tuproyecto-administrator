@@ -1,5 +1,6 @@
 /**
 * Class FormQuestionGroupModel of Backbone Model
+* Class FormQuestionGroupModel of Backbone Model
 * @author TuProyecto || Desarrollador : @dortegon
 * @link http://TuProyecto.com
 */
