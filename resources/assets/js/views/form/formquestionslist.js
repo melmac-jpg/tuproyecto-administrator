@@ -33,19 +33,19 @@ app || (app = {});
 
             // Instance new collection
             this.formQuestionsList = new app.FormQuestionsList();
-
             // reference to elements
             this.$wrapperQuestion = this.$('.container-questions');
 
+
             // Events Listeners
-			this.listenTo( this.collection, 'add', this.addQuestion );
-			this.listenTo( this.collection, 'reset', this.addQuestions );
-			this.listenTo( this.collection, 'request', this.loadSpinner);
-			this.listenTo( this.collection, 'sync', this.responseServer);
+                this.listenTo( this.collection, 'add', this.addQuestion );
+                this.listenTo( this.collection, 'reset', this.addQuestions );
+                this.listenTo( this.collection, 'request', this.loadSpinner);
+                this.listenTo( this.collection, 'sync', this.responseServer);
         },
 
         render: function () {
-            //
+         //
         },
 
         /**
@@ -61,7 +61,11 @@ app || (app = {});
             }
         },
 
-        addQuestion: function (question) {
+        modifyDom: function(data) {
+            this.$el.append(data);
+        },
+
+        addQuestionFirstRender: function (question) {
             if(question instanceof Backbone.Model){
                 tipo_pregunta_encuesta = question.get('tipo_pregunta_encuesta');
                 id = 'question-'+question.get('numero_pregunta_encuesta');
@@ -75,40 +79,41 @@ app || (app = {});
                 opciones = question['opciones'];
             }
 
-            var view = new app.FormQuestionsItemView({
+            var  view = new app.FormQuestionsItemView({
                 model: question,
                 tagName: 'section',
-                id: id,
+                id: question['codigo_pregunta_encuesta'],
                 className: 'tile-stats',
                 collection: this.collection,
-                parameters: _.extend({}, this.parameters, {opciones: opciones, tipo_pregunta_encuesta: tipo_pregunta_encuesta})
+                parameters: _.extend({}, this.parameters, {opciones: question['opciones'], tipo_pregunta_encuesta: question['tipo_pregunta_encuesta']})
             });
-            this.$el.append( view.render().el );
-
+            this.modifyDom(view.render().el);
+            this.collection.fetch();
             if( this.$el.parents('#group-'+this.parameters.codigo_grupo_pregunta_encuesta).length == 0 ){
                 this.$('#question-'+numero_pregunta).after('<div class="add-page-question-container text-center">'+ this.templateActions() +'</div>');
             }
 
-            var subquestions = this.parameters.questions.filter(function(model){
-                return model.get('pregunta_padre') == codigo_pregunta;
-            }.bind(this));
+            // var subquestions = this.parameters.questions.filter(function(model){
+            //     return model.get('pregunta_padre') == question.get('codigo_pregunta_encuesta');
+            // }.bind(this));
 
-            subquestions.forEach( this.addQuestion, this );
+            // subquestions.forEach( this.addQuestion, this );
 
             view.ready();
         },
 
         addQuestions: function () {
+            console.log("Reset");
             var collection = this.collection.filter(function(model){ return model.get('pregunta_padre') == null });
-
             this.$el.html('');
-            collection.forEach( this.addQuestion, this );
+            collection.forEach( this.addQuestionFirstRender, this );
         },
 
         /**
 		* Load spinner on the request
 		*/
 		loadSpinner: function ( target, xhr, opts ) {
+		    console.log('Request');
 			window.Misc.setSpinner( this.$el );
 		},
 
@@ -116,8 +121,9 @@ app || (app = {});
 		* response of the server
 		*/
 		responseServer: function ( target, resp, opts ) {
+		    console.log('Response');
 			window.Misc.removeSpinner({
-				'wrap': this.$el,
+                 'wrap': this.$el,
 				'direct': false
 			});
 		}

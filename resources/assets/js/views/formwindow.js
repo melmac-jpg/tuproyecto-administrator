@@ -92,7 +92,6 @@ app || (app = {});
         */
         onSubmit: function (e) {
             e.preventDefault();
-
             window.Misc.setSpinner( this.$el );
 
             var _this = this,
