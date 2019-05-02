@@ -42,9 +42,9 @@ class SendEmails extends Command
     {        
         try{
 
-            $codigo_institucion = 51;
+            $codigo_institucion = 29;
             $codigo_convocatoria = 113;
-            /*
+            
             $query = Usuario::query();
             $query -> select("usuario.*");                
             $query->join('core.usuario_institucion', 'usuario_institucion.codigo_usuario', '=', 'usuario.codigo_usuario'); 
@@ -55,30 +55,30 @@ class SendEmails extends Command
             $query -> where('aceptacion_terminos.codigo_estado', '=', 8);        
             // $query -> where('aceptacion_terminos.codigo_version_terminos', '=', 1);
             // $query->whereNotIn('ciudad.distrito_ciudad',["Bogotá D.C.","CUNDINAMARCA","Cundinamarca","Norte de Santander","SANTANDER","Santander","Antioquia","Valle del Cauca", "Valle del cauca","Tolima"]);
-            $query -> where('aceptacion_terminos.codigo_version_terminos', '=', 39); // ALDEA
-            // $query -> where('usuario.correo_electronico', '=', 'diego.gomez@tuproyecto.com');
-            $query -> where('usuario.correo_electronico', '!=', '');
+            // $query -> where('aceptacion_terminos.codigo_version_terminos', '=', 39); // ALDEA
+            $query -> where('aceptacion_terminos.codigo_version_terminos', '=', 25); // Coomeva            
             $query -> whereNotNull('usuario.correo_electronico');
+            // $query -> where('usuario.correo_electronico', '=', 'catalinam@tuproyecto.com');
             $query -> orderby('usuario.codigo_usuario', 'asc');
-            */
+            
 
-            $query = RegistroConvocatoria::query();
-            $query->select('propietario.correo_electronico', 'propietario.nombre_usuario');                
-            $query->join('seguridad.usuario as u', 'registro_convocatoria.codigo_usuario', '=', 'u.codigo_usuario'); 
-            $query->join('core.entidad', 'u.codigo_usuario', '=', 'entidad.codigo_usuario');
-            $query->join('seguridad.usuario as propietario', 'entidad.seg_codigo_usuario', '=', 'propietario.codigo_usuario');            
-            $query->where('registro_convocatoria.codigo_convocatoria', '=', $codigo_convocatoria);
-            $query->where('registro_convocatoria.codigo_estado', '=', 8);            
-            $query->whereNotNull('propietario.correo_electronico');
-            $query->groupBy('u.codigo_usuario', 'propietario.correo_electronico', 'propietario.nombre_usuario');
+            // $query = RegistroConvocatoria::query();
+            // $query->select('propietario.correo_electronico', 'propietario.nombre_usuario');                
+            // $query->join('seguridad.usuario as u', 'registro_convocatoria.codigo_usuario', '=', 'u.codigo_usuario'); 
+            // $query->join('core.entidad', 'u.codigo_usuario', '=', 'entidad.codigo_usuario');
+            // $query->join('seguridad.usuario as propietario', 'entidad.seg_codigo_usuario', '=', 'propietario.codigo_usuario');            
+            // $query->where('registro_convocatoria.codigo_convocatoria', '=', $codigo_convocatoria);
+            // $query->where('registro_convocatoria.codigo_estado', '=', 8);
+            // $query->whereNotNull('propietario.correo_electronico');            
+            // $query->groupBy('u.codigo_usuario', 'propietario.correo_electronico', 'propietario.nombre_usuario');
             
             $users = $query -> get();
 
             // \Log::info("Usuarios encontrados ".$users->count());
 
             $data['_template'] = 'emails.mailing.mail';
-            $data['_inst_name'] = 'ALDEA - INNPULSA';
-            $data['_subject'] = 'Premio Zayed a la Sostenibilidad.';
+            $data['_inst_name'] = 'Red Coomeva';
+            $data['_subject'] = '¡Conoce lo que tiene Red Coomeva para ti en abril!';
                     
             $contador_enviados = 0;
             $enviar = 0;
@@ -102,7 +102,7 @@ class SendEmails extends Command
                     $message->to($data['_to'], isset($data['_to_name']) ? $data['_to_name'] : null);
                 }); 
                 $contador_enviados++;
-                \Log::info("Se envio: Zayed ".$contador_enviados." -> ".$data['_to']);  
+                \Log::info("Se envio: abril ".$contador_enviados." -> ".$data['_to']);  
             }
             \Log::info("Se termino el proceso de envio");             
         }catch(\Exception $e) {

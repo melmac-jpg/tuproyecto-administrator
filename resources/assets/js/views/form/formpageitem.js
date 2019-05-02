@@ -126,7 +126,8 @@ app || (app = {});
         onAddGroup: function (e) {
             e.preventDefault();
             e.stopPropagation();
-
+            console.log('formpageitem onAddGroup model', this.model.toJSON());
+            console.log('formpageitem onAddGroup collection', this.collection.toJSON());
             this.parameters.view.trigger('create', this.formQuestionGroupModel, this.formQuestionGroupList, {pagina_grupo_pregunta: this.model.get('pagina_grupo_pregunta')});
         },
 
