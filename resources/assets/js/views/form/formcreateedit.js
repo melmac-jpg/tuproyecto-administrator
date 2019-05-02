@@ -378,7 +378,7 @@ app || (app = {});
                 // this.onQuestionsGroups();
 
             }else{
-                this.$paginationForm.html( this.formPaginationTpl() );
+               // this.$paginationForm.html( this.formPaginationTpl() );
                 this.referenceElements();
                 //this.$paginationForm.html('');
                 //this.$('#paginacion_encuesta').val('');
