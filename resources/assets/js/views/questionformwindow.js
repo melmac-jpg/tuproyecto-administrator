@@ -15,6 +15,7 @@ app || (app = {});
         templateField: _.template( ($('#type-question-field-tpl').html() || '') ),
         templateOptionsQuestion: _.template( ($('#type-options-question-tpl').html() || '') ),
         templateOptionsQuestionFather: _.template( ($('#options-question-father-tpl').html() || '') ),
+        templateActions: _.template( ( $('#actions-question-tpl').html()  || '' ) ),
         events: {
             'submit #form-modal-all': 'onSubmit',
             'click .cancel-action': 'onModalDestroy',
@@ -26,7 +27,7 @@ app || (app = {});
             view: {},
             data: {},
             template: '',
-            dataFilter: {}
+            dataFilter: {},
         },
 
         /**
@@ -34,7 +35,6 @@ app || (app = {});
         */
         initialize : function(opts) {
             _.bindAll(this, 'render');
-
             // extends attributtes
             if( opts !== undefined && _.isObject(opts.parameters) ){
                 this.parameters = _.extend({}, this.parameters, opts.parameters );
@@ -43,7 +43,6 @@ app || (app = {});
             //Instance new collection
             this.optionList = new app.OptionsQuestionList();
             this.formQuestionsList = new app.FormQuestionsList();
-
             // Init attributes
             this.$formModal = this.$('#form-modal-all');
 
@@ -65,7 +64,6 @@ app || (app = {});
         * Render View Element
         */
         render: function() {
-
             var attributes = this.model.toJSON();
             _.extend(attributes, this.parameters.data);
 
@@ -299,7 +297,6 @@ app || (app = {});
         * response of the server
         */
         responseServer: function ( model, resp, opts ) {
-
             //complete proccess
             window.Misc.removeSpinner({
                 'wrap': this.wrapperOption,
@@ -332,13 +329,13 @@ app || (app = {});
             }
 
             _.extend(data, this.parameters.data);
-console.log('model: ', this.model);
+            this.$wrapperQuestions = this.$('.container-questions');
             if(this.model.id){
-                console.log('model', data);
                 // return;
                 data.codigo_pregunta_encuesta = this.model.get('codigo_pregunta_encuesta');
                 this.model.save(data, {wait: true, patch: true,
                     success: function (model, resp) {
+
                         // complete proccess
                         window.Misc.removeSpinner({
                             'wrap': _this.$el,
@@ -385,10 +382,18 @@ console.log('model: ', this.model);
                     }
                 });
             }else{
-                console.log('collection', data);
-                // return;
                 this.collection.create(data, {wait: true,
                     success: function (model, resp) {
+                        var dataReplace = _this.collection.models;
+                        var view = new app.FormQuestionsListView({
+                            el: $('.container-questions'),
+                            collection: _this.formQuestionsList,
+                        });
+                        view.ready();
+                        view.render();
+                        console.log('date replace', dataReplace);
+                        console.log('Element', $('.container-questions'));
+                        _this.formQuestionsList.reset(dataReplace);
                         // complete proccess
                         window.Misc.removeSpinner({
                             'wrap': _this.$el,
@@ -430,6 +435,8 @@ console.log('model: ', this.model);
                                 window.Misc.showAlertBox( confCrop );
                             }
                         }
+                    }, error: function() {
+                        console.log('Error');
                     }
                 });
             }
@@ -438,7 +445,7 @@ console.log('model: ', this.model);
         // Destroy modal
         onModalDestroy: function (e){
             this.$el.modal().off();
-        }
+        },
    });
 
 })(jQuery, this, this.document);
