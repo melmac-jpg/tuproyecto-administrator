@@ -24,7 +24,7 @@ app || (app = {});
         parameters: {
             data: {},
             render: false,
-			dataFilter: {}
+			dataFilter: {},
         },
 
         /**

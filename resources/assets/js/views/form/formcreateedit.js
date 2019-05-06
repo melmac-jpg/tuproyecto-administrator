@@ -322,7 +322,8 @@ app || (app = {});
                                     questionsFilter: this.formQuestionsList.filter({codigo_grupo_pregunta_encuesta: this.modelQuestionGroup.get('codigo_grupo_pregunta_encuesta')}),
                                     data: {
                                         codigo_encuesta: this.model.get('codigo_encuesta'),
-                                        codigo_version_encuesta: $('#codigo_version_encuesta').find('option:selected').val()
+                                        codigo_version_encuesta: $('#codigo_version_encuesta').find('option:selected').val(),
+                                        testDates: this.model.get('version_encuesta_editable'),
                                     }
                                 }
                             });
@@ -761,7 +762,6 @@ app || (app = {});
 
         // View modal by questions
         onViewModal: function (model, data) {
-
             var codigo_pregunta_encuesta = '',
                 codigo_grupo_pregunta_encuesta = model.get('codigo_grupo_pregunta_encuesta');
 
@@ -778,8 +778,8 @@ app || (app = {});
                         codigo_encuesta: this.model.get('codigo_encuesta'),
                         codigo_pregunta_encuesta: codigo_pregunta_encuesta,
                         codigo_grupo_pregunta_encuesta: codigo_grupo_pregunta_encuesta,
-                        codigo_version_encuesta: $('#codigo_version_encuesta').find('option:selected').val()
-                    }
+                        codigo_version_encuesta: $('#codigo_version_encuesta').find('option:selected').val(),
+                    },
                 }
             });
             this.modalQuestionForm.render();

@@ -307,6 +307,7 @@
 			<div class="container-questions">
 				{{-- Render id="add-item-question-tpl" --}}
 			</div>
+
 			<div class="actions-question-container text-center">
 				{{-- Render id="actions-question-tpl" --}}
 			</div>
@@ -317,6 +318,7 @@
 	{{-- <script type="text/template" id="add-item-question-tpl">
 		<section id="question-" class="">
 			<div class="tile-stats">
+				Brahian
 				<header><h2><strong></strong></h2></header>
 				<div class="container-question-type">
 					{{-- Render id="item-question-tpl" --}}

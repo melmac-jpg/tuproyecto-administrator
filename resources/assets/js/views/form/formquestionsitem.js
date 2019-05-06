@@ -53,6 +53,7 @@ app || (app = {});
         * Render View Element
         */
         render: function () {
+            console.log('Element Questions Item', this.el);
             var attributes = this.model.toJSON(),
                 renderQuestion = '',
                 tipo_pregunta_encuesta = '';
@@ -82,7 +83,6 @@ app || (app = {});
             // reference to elements
             this.$wrapperQuestion = this.$('.container-questions');
             this.ready();
-
             return this;
         },
 
