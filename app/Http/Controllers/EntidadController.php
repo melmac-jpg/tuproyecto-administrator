@@ -9,7 +9,7 @@ use App\Http\Controllers\Controller;
 
 use DB, Log, TuProyecto;
 
-use App\Models\Core\Entidad, App\Models\Core\Estado, App\Models\Core\TemaMentoria;
+use App\Models\Core\Entidad, App\Models\Seguridad\Usuario, App\Models\Core\Ciudad, App\Models\Core\Estado, App\Models\Core\TemaMentoria, App\Models\Core\TipoIdentificacion;
 
 class EntidadController extends Controller
 {
@@ -51,7 +51,10 @@ class EntidadController extends Controller
      */
     public function create()
     {
-        //
+		$identificationType = TipoIdentificacion::identificationType();
+		$cities = Ciudad::getCities();
+		$entityTypes = Entidad::$typeEntityList;
+		return view('project.create-edit', compact('identificationType','entityTypes','cities'));
     }
 
     /**
@@ -60,12 +63,118 @@ class EntidadController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    public function store(Request $request)
-    {
-        //
-    }
+	public function store()
+	{
+		if (Request::ajax()) {
+			$data = Input::all();
+			$entity = new Entidad;
+			if ($entity->isValid($data)) {
 
-    /**
+				DB::beginTransaction();
+				try {
+					//User
+					$user = new Usuario;
+					$user->codigo_estado = Estado::getState('active');
+					$user->nombre_usuario = Input::get('nombre_usuario');
+					$user->codigo_ciudad = Input::get('codigo_ciudad');
+					$user->tipo_usuario = Usuario::typeUser('entity');
+					$user->imagen_usuario = Config::get('tuproyecto.no_project_image');
+					$username = TuProyecto::unwantedCharacters(Input::get('nombre_usuario'));
+					// Validate unique nickname
+					$usernickname= Usuario::validateNinckname(str_slug(str_limit($username, 16), ""));
+					$user->nickname_usuario = $usernickname;
+					if( Input::has('identificacion_usuario') && Input::get('identificacion_usuario') != '' ){
+						$user->identificacion_usuario = Input::get('identificacion_usuario');
+					}
+
+					if( Input::has('pagina_web_usuario') && Input::get('pagina_web_usuario') != '' ){
+						$user->pagina_web_usuario = Input::get('pagina_web_usuario');
+					}
+
+					if( Input::has('telefono_usuario') && Input::get('telefono_usuario') != '' ){
+						$user->telefono_usuario = Input::get('telefono_usuario');
+					}
+
+					if( Input::has('fecha_nacimiento_usuario') && Input::get('fecha_nacimiento_usuario') != '' ){
+						$user->fecha_nacimiento_usuario = Input::get('fecha_nacimiento_usuario');
+					}
+
+					$user->save();
+
+					//user Institution
+					$userInstitution = new UsuarioInstitucion;
+					$userInstitution->codigo_usuario = $user->codigo_usuario;
+					$userInstitution->codigo_institucion = RegistroSesion::getInstitution();
+					$userInstitution->codigo_estado = Estado::getState('active');
+					$userInstitution->fecha_registro_usuario = date('Y-m-d');
+					$userInstitution->hora_registro_usuario = date('H:i:s');
+					$userInstitution->codigo_rol = Rol::getRole('user');
+					$userInstitution->save();
+
+					// Entity
+					$entity->fill($data);
+					$entity->codigo_usuario = $user->codigo_usuario;
+					$entity->seg_codigo_usuario = Auth::user()->codigo_usuario;
+					$entity->codigo_clase_empre_insti = Input::get('codigo_clase_empre_insti');
+					if(Input::has('codigo_categoria_clase_espacio') && Input::get('codigo_categoria_clase_espacio')!=0){
+						$entity->codigo_categoria_clase_espacio = Input::get('codigo_categoria_clase_espacio');
+					}
+					$entity->save();
+
+					//Data Entity
+					$dataEntity = new DatoEntidad;
+					$dataEntity->codigo_usuario_institucion = $userInstitution->codigo_usuario_institucion;
+					$dataEntity->codigo_privacidad_contenido = PrivacidadContenido::getPrivacy('public');
+					$dataEntity->codigo_estado = Estado::getState('active');
+					if(Input::has('codigo_categoria_proyecto') && Input::get('codigo_categoria_proyecto')!=0){
+						$dataEntity->codigo_categoria_proyecto = Input::get('codigo_categoria_proyecto');
+					}
+
+					$classEntrepreneurship = ClaseEmprendimientoInstitucion::find($entity->codigo_clase_empre_insti);
+					if(!$classEntrepreneurship instanceof ClaseEmprendimientoInstitucion) {
+						abort(404);
+					}
+
+					switch ($classEntrepreneurship->codigo_clase_emprendimiento) {
+						case ClaseEmprendimiento::getClass('entrepreneurship'):
+							if(Input::has('codigo_etapa_proyecto')){
+								$dataEntity->codigo_etapa_proyecto = Input::get('codigo_etapa_proyecto');
+							}
+							break;
+
+						case ClaseEmprendimiento::getClass('company'):
+							if(Input::has('codigo_etapa_proyecto')){
+								$dataEntity->codigo_etapa_proyecto = Input::get('codigo_etapa_proyecto');
+							}
+							break;
+					}
+
+					$dataEntity->save();
+
+					// Queue email
+					// Queue::push('App\Entidad@notification',['codigo_entidad' => $entity->codigo_entidad,'codigo_institucion' => $userInstitution->codigo_institucion]);
+
+					// Prepare response
+					$response = Entidad::buildEntity(Entidad::getEntityUrl($user->nickname_usuario));
+					$response->success = true;
+
+					// Commit Transaction
+					DB::commit();
+					return Response::json($response);
+
+				}catch(\Exception $e){
+					DB::rollback();
+					Log::error(sprintf('%s:%s', 'ProyectoController:store', $e->getMessage()));
+					return Response::json(array('success' => false, 'errors' => Lang::get('app.exception')));
+				}
+			}
+			return Response::json(array('success' => false, 'errors' => $entity->errors));
+		}
+		abort(404);
+	}
+
+
+	/**
      * Display the specified resource.
      *
      * @param  int  $id

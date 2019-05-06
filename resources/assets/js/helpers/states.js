@@ -96,10 +96,15 @@
 		        'entity': 2
 		    },
 
+            typeEntity: {
+                'company': 1,
+                'project': 2
+            },
+
 		    typeProgram: {
-		        'internal': 1,
-		        'external': 2
-		    },
+                'internal': 1,
+                'external': 2
+            },
 
             courseOrientation: {
 		        'internal': 1,

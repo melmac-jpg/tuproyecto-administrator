@@ -29,6 +29,14 @@ class Entidad extends Model
 		return $query->first();
 	}
 
+	/**
+	 * Type user list
+	 *
+	 * @var array
+	 */
+	public static $typeEntityList = [1 => 'Empresa', 2  => 'Proyecto'];
+
+
 	public static function entities(array $filters = [])
 	{
 		$query = Usuario::query();
