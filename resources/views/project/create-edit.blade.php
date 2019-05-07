@@ -29,7 +29,7 @@
                       <br>
                       <div class="checkbox">
                         <label class="checkbox">
-                          <input type="checkbox" name="entidad_aliada" {{ isset($project) ? $project->entidad_aliada ? 'checked' : '' : '' }} class="flat"> <strong>Entidad Aliada</strong>
+                          <input type="checkbox" name="entidad_apoyo_emprendimiento" {{ isset($project) ? $project->entidad_apoyo_emprendimiento ? 'checked' : '' : '' }} class="flat"> <strong>Entidad Aliada</strong>
                         </label>
                       </div>
                     </div>
@@ -79,15 +79,15 @@
                 <div class="row">
                   <div class="col-md-4 col-sm-4 col-xs-12">
                     <label>Facebook</label>
-                    <input type="text" class="form-control text-center spinner-quantity" name="facebook_usuario" id="facebook_usuario" value="{{ isset($project) ? $project->facebook_usuario ? $project->facebook_usuario : '' : '' }}">
+                    <input type="text" class="form-control text-center spinner-quantity" name="facebook_entidad" id="facebook_entidad" value="{{ isset($project) ? $project->facebook_entidad ? $project->facebook_entidad : '' : '' }}">
                   </div>
                   <div class="col-md-4 col-sm-4 col-xs-12">
                     <label>Twitter</label>
-                    <input type="text" class="form-control text-center spinner-quantity" name="twitter_usuario" id="twitter_usuario" value="{{ isset($project) ? $project->twitter_usuario ? $project->twitter_usuario : '' : '' }}">
+                    <input type="text" class="form-control text-center spinner-quantity" name="twitter_entidad" id="twitter_entidad" value="{{ isset($project) ? $project->twitter_entidad ? $project->twitter_entidad : '' : '' }}">
                   </div>
                   <div class="col-md-4 col-sm-4 col-xs-12">
                     <label>Instagram</label>
-                    <input type="text" class="form-control text-center spinner-quantity" name="instagram_usuario" id="instagram_usuario" value="{{ isset($project) ? $project->instagram_usuario ? $project->instagram_usuario : '' : '' }}">
+                    <input type="text" class="form-control text-center spinner-quantity" name="instagram_entidad" id="instagram_entidad" value="{{ isset($project) ? $project->instagram_entidad ? $project->instagram_entidad : '' : '' }}">
                   </div>
                 </div>
                 <br>
