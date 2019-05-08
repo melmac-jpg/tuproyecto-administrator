@@ -72,7 +72,7 @@ Route::group(['middleware' => 'auth'], function()
 	Route::resource('mentoria', 'AsesoriaController', ['only' => ['index', 'store', 'show', 'destroy']]);
 
 	/*
-	| Prefix convocatoria
+		| Prefix convocatoria
 	*/
 	Route::group(['prefix' => 'convocatoria', 'as' => 'convocatoria.'], function()
 	{
@@ -174,6 +174,7 @@ Route::group(['middleware' => 'auth'], function()
 	{
 		Route::resource('documentador', 'AdjuntoDocumentadorController', ['only' => ['index', 'store']]);
 	});
+	Route::resource('adjuntos', 'AdjuntoConvocatoriaController', ['except' => ['destroy']]);
 
 	/*
 	| Prefix marketplace

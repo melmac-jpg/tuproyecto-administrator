@@ -82,7 +82,6 @@ class ConvocatoriaController extends Controller
 	{
 		if($request->ajax()){
 			$data = $request->all();
-
 			$program = new Convocatoria();
 			if($program->isValid($data)){
 				DB::beginTransaction();

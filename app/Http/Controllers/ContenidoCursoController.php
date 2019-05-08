@@ -121,7 +121,7 @@ class ContenidoCursoController extends Controller
 
 			}catch(\Exception $e){
 				DB::rollback();
-				Log::error(sprintf('%s:%s', 'AdjuntoController:store', $e->getMessage()));
+				Log::error(sprintf('%s:%s', 'AdjuntoConvocatoriaController:store', $e->getMessage()));
 				return response()->json(['success' => false, 'errors' => trans('app.exception')]);
 			}
 		}

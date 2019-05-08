@@ -63,7 +63,6 @@ app || (app = {});
         * Render View Element
         */
         render: function() {
-
             this.setElement(this.el);
 
             var attributes = {};
@@ -282,7 +281,7 @@ app || (app = {});
 		* @param Object resp
 		*/
 		onCompleteLoadFile: function (id, name, resp) {
-
+            $('#direccion_adjunto').val(resp.file_path);
             this.$('[name="direccion_adjunto"]').val(resp.file_path);
 		},
 
@@ -305,8 +304,6 @@ app || (app = {});
             var _this = this,
                 data = window.Misc.formToJson( this.$formModal );
                  _.extend(data, this.parameters.data);
-
-                 console.log(data);
             this.model.save(data, {wait: true,
                 success: function (model, resp) {
                     // complete proccess
