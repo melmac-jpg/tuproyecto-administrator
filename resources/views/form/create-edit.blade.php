@@ -191,8 +191,8 @@
 
 	{{-- template form pagination --}}
 	<script type="text/template" id="form-pagination-tpl">
-		<label>Núm. preguntas por página <span class="required">*</span></label>
-		<input type="number" name="paginacion_encuesta" id="paginacion_encuesta" min="1" value="{{ isset($form) ? $form->tipo_paginacion_encuesta == App\Models\Core\Formulario::getPagination('questions') ? $form->paginacion_encuesta : '' : '' }}" class="form-control text-center" required/>
+		<label>Núm. preguntas por página / Núm. de páginas <span class="required">*</span></label>
+		<input type="number" name="paginacion_encuesta" id="paginacion_encuesta" min="1" value="{{ isset($form) ? $form->paginacion_encuesta : ''  }}" class="form-control text-center" required/>
 	</script>
 
 	{{-- template form versions --}}
@@ -262,7 +262,7 @@
 	<script type="text/template" id="container-pages-tpl">
 		<div class="x_panel tile-stats ">
 			<div class="x_title">
-                <h2><strong>Página <%- pagina_grupo_pregunta %></strong></h2>
+                <h2><strong>Página <%- pagina_grupo_pregunta %> </strong></h2>
 				<% if(editable){ %>
 	                <ul class="nav navbar-right panel_toolbox tp_panel-btnbox">
 	                  	<!-- <li><a class="move-page" title="Mover"><i class="fa fa-arrows"></i> </a> -->
@@ -569,10 +569,6 @@
 					<a href="#" class="edit-question" title="Editar opción" data-option=""><i class="fa fa-pencil"></i> Editar
 					</a>
 				</li>
-				<!-- <li>
-					<a href="#" class="move" title="Mover opción" data-option=""><i class="fa fa-arrows"></i> Mover
-					</a>
-				</li> -->
 				<li>
 					<a href="#" class="inactive" title="Editar opción" data-option=""><i class="fa fa-times"></i> Eliminar
 					</a>

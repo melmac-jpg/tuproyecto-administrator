@@ -188,6 +188,8 @@
 										</li>
 										<li role="presentation"><a href="#tab_policies" role="tab" id="profile-tab" data-toggle="tab" aria-expanded="false">Políticas</a>
 										</li>
+										<li role="presentation"><a href="#tab_upload_files" role="tab" id="profile-tab" data-toggle="tab" aria-expanded="false">Cargar Archivo</a>
+										</li>
 									</ul>
 									<div id="section-descriptions-program-content" class="tab-content">
 										<div role="tabpanel" class="tab-pane fade active in" id="tab_description" aria-labelledby="home-tab">
@@ -231,6 +233,17 @@
 														{{-- Render component pulse-editor --}}
 														<input type="hidden" name="politicas_convocatoria" value="{{ isset($program) ? $program->politicas_convocatoria : '' }}">
 													</section>
+												</div>
+											</div>
+										</div>
+										<div role="tabpanel" class="tab-pane fade" id="tab_upload_files" aria-labelledby="home-tab">
+											<div class="row">
+												<div class="col-md-12 form-group">
+													<label>Adjuntar archivos</label>
+													<section id="upload-program-editor">
+														Lugar en donde se adjuntan los archivos correspondientes
+													</section>
+													<input type="text" id="direccion_adjunto" name="direccion_adjunto" >
 												</div>
 											</div>
 										</div>

@@ -69,8 +69,18 @@ app || (app = {});
 			return this;
         },
 
+        // Function obtain data Parameters useful for send to others views
+        //     getDataParameters: function() {
+        //         data = {
+        //             model: this.model,
+        //             parameters: _.extend({}, this.parameters)
+        //         };
+        //         return data;
+        //     },
+
         // reference to views
         referenceViews: function () {
+            // console.log('Parameters', this.parameters);
             var view = new app.FormQuestionsListView({
                 el: this.$wrapperQuestions,
                 model: this.model,
@@ -85,6 +95,7 @@ app || (app = {});
 
             this.formQuestionsList.reset(this.parameters.questionsFilter);
         },
+
 
         /**
         * fires libraries js
@@ -136,7 +147,6 @@ app || (app = {});
 
         // View modal
         onViewModalGroup: function (model) {
-
             if (!this.parameters.data['codigo_version_encuesta']) {
                 this.parameters.data['codigo_version_encuesta'] = $('#codigo_version_encuesta').find('option:selected').val();
             }

@@ -18,7 +18,7 @@ app || (app = {});
             'change #tipo_convocatoria': 'onFields'
         },
         parameters: {
-            'codigo_convocatoria': null
+            'codigo_convocatoria': null,
         },
 
         /**
@@ -52,6 +52,9 @@ app || (app = {});
                 return _this;
             });
 
+            // Model AttachmentModel
+            this.AttachmentModel = new app.AttachmentModel;
+
             // init collection
             this.usersProgramList = new app.UsersProgramList;
 
@@ -63,6 +66,7 @@ app || (app = {});
             this.listenTo( this.model, 'change', this.render );
             this.listenTo( this.model, 'request', this.loadSpinner );
             this.listenTo( this.model, 'sync', this.responseServer );
+            this.listenTo( this.AttachmentModel, 'sync', this.responseServer );
 
             // Events listener custom
             this.on( 'beforeRender', this.beforeRender );
@@ -171,13 +175,44 @@ app || (app = {});
         },
 
         /**
+         * Get name of File, attachment
+         */
+        getNameFile: function(data) {
+            if (data === '') {
+                data = null;
+                return data;
+            } else {
+                var splitData = data.split("/");
+                return splitData[7];
+            }
+        },
+
+        /**
         * Add new program
         */
         addProgram: function (e) {
             e.preventDefault();
-
+            this.uploaderFile = $('#upload-program-editor');
+            var _this = this;
             var data = window.Misc.formToJson( e.target );
-            this.model.save( data, {wait: true, patch:true} );
+            var getUploads = this.uploaderFile.fineUploader('getUploads', ({
+                status: [qq.status.SUBMITTED]
+            }));
+            var getNameFile = this.getNameFile(data.direccion_adjunto);
+            console.log(data.direccion_adjunto);
+            var dataAttachment = {
+                'direccion_adjunto': data.direccion_adjunto,
+                'nombre_adjunto': getNameFile,
+                'codigo_convocatoria': this.model.get('codigo_convocatoria')
+            };
+            if (getUploads.length > 0) {
+                this.uploaderFile.fineUploader('uploadStoredFiles');
+                this.AttachmentModel.save(dataAttachment, { wait: true, patch: true, success: function(){
+                    _this.uploaderFile.fineUploader('reset');
+                }});
+            } else {
+                this.model.save(data, {wait: true, patch: true});
+            }
         },
 
         // Event change field
@@ -207,7 +242,7 @@ app || (app = {});
         * response of the server
         */
         responseServer: function ( model, resp, opts ) {
-
+            console.log('Response');
             window.Misc.removeSpinner({
                 wrap: this.$('#section-content'),
                 direct: false

@@ -185,7 +185,7 @@ app || (app = {});
         },
 
         onRenderListGroup: function (model) {
-            console.log('this.formQuestionGroup: ', this.formQuestionGroup);
+
             // var view = '';
             if(this.model.get('tipo_paginacion_encuesta') == window._tp.getFormPaginationType['pages']){
                 // this.onPages();
@@ -251,10 +251,17 @@ app || (app = {});
                 this.$paginationForm.html( this.formPaginationTpl() );
                 this.referenceElements();
 
+                var attributes = {};
+                //attributes.pagina_grupo_pregunta = this.model.get('pagina_grupo_pregunta');
+               // attributes.editable = this.parameters.editable;
+
                 if(this.model.get('version_encuesta_editable') && this.$('.add-page-question-container').length == 0){
-                    this.$paginationType.before('<div class="add-page-question-container text-center">'+ this.templateActions() +'</div>');
+                    this.$paginationType.before('<div class="add-page-question-container text-center">'+ this.templateActions(attributes) +'</div>');
                 }else{
-                    this.$('.add-page-question-container').remove();
+                    this.$('.add-page-question-container').remove();    var attributes = {};
+                    //attributes.pagina_grupo_pregunta = this.model.get('pagina_grupo_pregunta');
+                    // attributes.editable = this.parameters.editable;
+
                 }
 
                 // this.formQuestionsList.reset(this.model.get('preguntas'));
@@ -367,9 +374,10 @@ app || (app = {});
                 // this.onQuestionsGroups();
 
             }else{
+                this.$paginationForm.html( this.formPaginationTpl() );
                 this.referenceElements();
-                this.$paginationForm.html('');
-                this.$('#paginacion_encuesta').val('');
+                //this.$paginationForm.html('');
+                //this.$('#paginacion_encuesta').val('');
                 this.onPages();
             }
         },
@@ -413,9 +421,8 @@ app || (app = {});
 
         // Get questions group
         onQuestionsGroups: function () {
-            console.log('questions: ', this.formQuestionsList.pluck('codigo_grupo_pregunta_encuesta'));
             var groupsNew = this.formQuestionGroup.reject(  );
-console.log('groupsNew: ', groupsNew);
+
             // this.formQuestionGroup.remove(groupsNew);
             this.onViewQuestionGroup(groupsNew);
         },
@@ -745,7 +752,7 @@ console.log('groupsNew: ', groupsNew);
 
             // Intance new model
             this.formQuestionModel = new app.FormQuestionModel();
-            this.onViewModal(this.formQuestionModel, {codigo_pregunta_encuesta: $(e.currentTarget).attr('data-question'), codigo_grupo_pregunta_encuesta: $(e.currentTarget).attr('data-group')});
+            this.onViewModal(this.formQuestionModel, {codigo_pregunta_encuesta: $(e.currentTarget).attr('data-question'), codigo_grupo_pregunta_encuesta: $(e.currentTarget).attr('data-group')}, this.parameters.view);
         },
 
         // View modal by questions
@@ -768,6 +775,7 @@ console.log('groupsNew: ', groupsNew);
                         codigo_grupo_pregunta_encuesta: codigo_grupo_pregunta_encuesta,
                         codigo_version_encuesta: $('#codigo_version_encuesta').find('option:selected').val(),
                     },
+                    view: this,
                 }
             });
             this.modalQuestionForm.render();

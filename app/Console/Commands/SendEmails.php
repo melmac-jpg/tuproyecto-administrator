@@ -42,9 +42,9 @@ class SendEmails extends Command
     {        
         try{
 
-            $codigo_institucion = 51;
+            $codigo_institucion = 69;
             $codigo_convocatoria = 113;
-            /*
+            
             $query = Usuario::query();
             $query -> select("usuario.*");                
             $query->join('core.usuario_institucion', 'usuario_institucion.codigo_usuario', '=', 'usuario.codigo_usuario'); 
@@ -55,34 +55,36 @@ class SendEmails extends Command
             $query -> where('aceptacion_terminos.codigo_estado', '=', 8);        
             // $query -> where('aceptacion_terminos.codigo_version_terminos', '=', 1);
             // $query->whereNotIn('ciudad.distrito_ciudad',["Bogotá D.C.","CUNDINAMARCA","Cundinamarca","Norte de Santander","SANTANDER","Santander","Antioquia","Valle del Cauca", "Valle del cauca","Tolima"]);
-            $query -> where('aceptacion_terminos.codigo_version_terminos', '=', 39); // ALDEA
-            // $query -> where('usuario.correo_electronico', '=', 'diego.gomez@tuproyecto.com');
-            $query -> where('usuario.correo_electronico', '!=', '');
+            // $query -> where('aceptacion_terminos.codigo_version_terminos', '=', 39); // ALDEA
+            // $query -> where('aceptacion_terminos.codigo_version_terminos', '=', 25); // Coomeva
+            $query -> where('aceptacion_terminos.codigo_version_terminos', '=', 76); // Dinamiza
+            
             $query -> whereNotNull('usuario.correo_electronico');
+            // $query -> where('usuario.correo_electronico', '=', 'diego.gomez@tuproyecto.com');
             $query -> orderby('usuario.codigo_usuario', 'asc');
-            */
+            
 
-            $query = RegistroConvocatoria::query();
-            $query->select('propietario.correo_electronico', 'propietario.nombre_usuario');                
-            $query->join('seguridad.usuario as u', 'registro_convocatoria.codigo_usuario', '=', 'u.codigo_usuario'); 
-            $query->join('core.entidad', 'u.codigo_usuario', '=', 'entidad.codigo_usuario');
-            $query->join('seguridad.usuario as propietario', 'entidad.seg_codigo_usuario', '=', 'propietario.codigo_usuario');            
-            $query->where('registro_convocatoria.codigo_convocatoria', '=', $codigo_convocatoria);
-            $query->where('registro_convocatoria.codigo_estado', '=', 8);            
-            $query->whereNotNull('propietario.correo_electronico');
-            $query->groupBy('u.codigo_usuario', 'propietario.correo_electronico', 'propietario.nombre_usuario');
+            // $query = RegistroConvocatoria::query();
+            // $query->select('propietario.correo_electronico', 'propietario.nombre_usuario');                
+            // $query->join('seguridad.usuario as u', 'registro_convocatoria.codigo_usuario', '=', 'u.codigo_usuario'); 
+            // $query->join('core.entidad', 'u.codigo_usuario', '=', 'entidad.codigo_usuario');
+            // $query->join('seguridad.usuario as propietario', 'entidad.seg_codigo_usuario', '=', 'propietario.codigo_usuario');            
+            // $query->where('registro_convocatoria.codigo_convocatoria', '=', $codigo_convocatoria);
+            // $query->where('registro_convocatoria.codigo_estado', '=', 8);
+            // $query->whereNotNull('propietario.correo_electronico');            
+            // $query->groupBy('u.codigo_usuario', 'propietario.correo_electronico', 'propietario.nombre_usuario');
             
             $users = $query -> get();
 
             // \Log::info("Usuarios encontrados ".$users->count());
 
             $data['_template'] = 'emails.mailing.mail';
-            $data['_inst_name'] = 'ALDEA - INNPULSA';
-            $data['_subject'] = 'Premio Zayed a la Sostenibilidad.';
+            $data['_inst_name'] = 'DINAMIZA';
+            $data['_subject'] = 'Inscripciones hasta el 2 de mayo, programa formación en el modelo de franquicias';
                     
             $contador_enviados = 0;
             $enviar = 0;
-            $contador = 0;
+            $contador = 0;            
             foreach($users as $registrado){                       
                 $email = $registrado->correo_electronico;
                 
@@ -96,13 +98,19 @@ class SendEmails extends Command
                 $data['_to'] =  $email;
                 $data['_to_name'] = $nombre;                
                 
-                Mail::send('emails.mailing.mail', $data, function($message) use($data) {
-                    $message->from(config('tuproyecto.noreply'), $data['_inst_name']);
-                    $message->subject($data['_subject']);
-                    $message->to($data['_to'], isset($data['_to_name']) ? $data['_to_name'] : null);
-                }); 
-                $contador_enviados++;
-                \Log::info("Se envio: Zayed ".$contador_enviados." -> ".$data['_to']);  
+                if($data['_to'] == 'iproyect.gerencia@gmail.com'){
+                    $enviar = 1;
+                }
+
+                // if($enviar == 1){                
+                    Mail::send('emails.mailing.mail', $data, function($message) use($data) {
+                        $message->from(config('tuproyecto.noreply'), $data['_inst_name']);
+                        $message->subject($data['_subject']);
+                        $message->to($data['_to'], isset($data['_to_name']) ? $data['_to_name'] : null);
+                    }); 
+                    $contador_enviados++;
+                    \Log::info("Se envio: franquicias ".$contador_enviados." -> ".$data['_to']);  
+                // }                
             }
             \Log::info("Se termino el proceso de envio");             
         }catch(\Exception $e) {

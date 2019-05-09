@@ -11,12 +11,18 @@ app || (app = {});
 
      app.AttachmentModel = Backbone.Model.extend({
 
-        urlRoot: function () {
-            return window.Misc.urlFull( Route.route('adjunto.index') );
-        },
-        idAttribute: 'codigo_adjunto',
-        defaults: {
-        	//
+         urlRoot: function () {
+             return window.Misc.urlFull( Route.route('adjuntos.index') );
+         },
+         idAttribute: 'codigo_adjunto',
+         defaults: {
+        	'codigo_tipo_adjunto': 1,
+            'direccion_adjunto': '',
+            'privacidad_adjunto': '',
+            'nombre_adjunto': '',
+            'codigo_privacidad_contenido': '',
+            'fecha_adjunto': '',
+             'codigo_convocatoria': ''
         },
 
         /**

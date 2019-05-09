@@ -53,7 +53,6 @@ app || (app = {});
         * Render View Element
         */
         render: function () {
-            console.log('Element Questions Item', this.el);
             var attributes = this.model.toJSON(),
                 renderQuestion = '',
                 tipo_pregunta_encuesta = '';
@@ -75,7 +74,6 @@ app || (app = {});
 
             attributes.review = this.parameters.review;
             this.$el.html( this[renderQuestion](attributes) );
-
             if(this.parameters.editable){
                 this.$('#question-block-options').html( this.templateQuestionBlockOptions() );
             }
