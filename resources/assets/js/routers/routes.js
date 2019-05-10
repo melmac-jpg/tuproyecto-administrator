@@ -89,7 +89,6 @@ app || (app = {});
         * Constructor Method
         */
         initialize : function ( opts ){
-            _.bindAll(this, 'onReadyFile', 'onCompleteLoadFile');
 
             // Initialize resources
             this.globalView = new app.GlobalView();
@@ -135,13 +134,6 @@ app || (app = {});
 
             // AttachmentModel resources
             this.AttachmentModel = new app.AttachmentModel;
-        },
-
-
-        ready: function () {
-            // reload plugins
-            if( typeof(window.initComponent.autosizeTrigger) == 'function')
-                window.initComponent.autosizeTrigger();
         },
 
         /**
@@ -250,117 +242,6 @@ app || (app = {});
             this.programListView.trigger('getdata');
         },
 
-        onReadyFile: function (id, name) {
-            this.ready();
-        },
-
-        onCompleteLoadFile: function (id, name, resp) {
-            $('#direccion_adjunto').val(resp.file_path);
-        },
-
-        renderUploaderFile: function () {
-            var _this = this;
-            this.uploaderFile = $('#upload-program-editor');
-
-            this.uploaderFile.fineUploader({
-                debug: false,
-                template: 'qq-attachments-template',
-                request: {
-                    inputName: 'file',
-                    endpoint: window.Misc.urlFull(Route.route('file.upload')),
-                    customHeaders: {
-                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
-                        'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
-                    },
-                    params: {
-                        '_token': $('meta[name="csrf-token"]').attr('content'),
-                    }
-                },
-                thumbnails: {
-                    placeholders: {
-                        waitingPath: window.Misc.urlFull('img/waiting-generic.png'),
-                        notAvailablePath: window.Misc.urlFull('img/not_available-generic.png')
-                    }
-                },
-                autoUpload: false,
-                multiple: true,
-                validation: {
-                    allowedExtensions: ['doc', 'pdf', 'xlsx', 'pptx'],
-                    itemLimit: 0,
-                    stopOnFirstInvalidFile: false,
-                    sizeLimit: (8 * 1024) * 1024 // 8 MB = (8 * 1024) * 1024 bytes
-                },
-                // Events handlers
-                callbacks: {
-                    onSubmitted: _this.onReadyFile,
-                    onComplete: this.onCompleteLoadFile,
-                    onStatusChange: function (id, oldStatus, newStatus) {
-                            console.log(`State Chage: Old ${oldStatus} New ${newStatus}`);
-                        if(newStatus == qq.status['UPLOAD_SUCCESSFUL']) {
-                            window.setTimeout(function () {
-                                var $itemFile = _this.uploaderFile.fineUploader('getItemByFileId', id);
-                            }, 500);
-                        }
-                    }
-                },
-                dragAndDrop: {
-                    extraDropzones: []
-                },
-                text: {
-                    fileInputTitle: 'Carga un archivo',
-                    failUpload: 'La carga falló',
-                    paused: 'Pausado',
-                    waitingForResponse: 'Procesando...',
-                },
-                messages: window._tp.messages,
-                showMessage: function (message) {
-                    return window.Misc.alertDialog({
-                        text: message
-                    });
-                },
-                showConfirm: function (message) {
-                    var promise = new qq.Promise();
-
-                    window.Misc.confirmDialog({
-                        text: message,
-                        onConfirm: function (notice, result) {
-                            return promise.success(result);
-                        },
-                        onCancel: function () {
-                            return promise.failure();
-                        }
-                    });
-                    return promise;
-                },
-                showPrompt: function (message, defaultValue) {
-                    var promise = new qq.Promise();
-
-                    window.Misc.promptDialog({
-                        text: message,
-                        prompt_default: defaultValue,
-                        onConfirm: function (notice, val) {
-                            return promise.success(val);
-                        },
-                        onCancel: function () {
-                            return promise.failure('');
-                        }
-                    });
-                    return promise;
-                }
-            });
-
-            // this.uploaderFile.fineUploader('addInitialFiles', [
-            //     {
-            //         "name": "prueba.jpg",
-            //         // "uuid": "a3ef2360-881d-452c-a5f6-a173d5291066",
-            //         // "size": "66000",
-            //         // "thumbnailUrl": "https://s3.us-west-2.amazonaws.com/static.tuproyecto.com/documents/2019/5/reporte_unico_empodera_20190408160454.xlsx",
-            //         // "s3Key": "1032/a3ef2360-881d-452c-a5f6-a173d5291066.jpg",
-            //         // "s3Bucket": "myfineuploaderbucket.com"
-            //     }
-            // ]);
-        },
-
         getProgramCreate: function() {
             this.programModel = new app.ProgramModel();
 
@@ -454,7 +335,7 @@ app || (app = {});
                 nameField: "politicas_convocatoria"
             }, null), document.getElementById('policies-program-editor'));
 
-            $('#upload-program-editor').html(this.renderUploaderFile());
+            $('#upload-program-editor').html(this.programCreateEditView.renderUploaderFile());
         },
 
         /**

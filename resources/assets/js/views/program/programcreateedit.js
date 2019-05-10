@@ -19,13 +19,14 @@ app || (app = {});
         },
         parameters: {
             'codigo_convocatoria': null,
+            'codigo_adjunto': null
         },
 
         /**
         * Constructor Method
         */
         initialize: function(opts){
-            _.bindAll(this, 'beforeRender', 'render', 'afterRender');
+            _.bindAll(this, 'beforeRender', 'render', 'afterRender', 'onReadyFile', 'onCompleteLoadFile');
 
             // extends parameters
             if( opts.parameters !== undefined && _.isObject(opts.parameters) ){
@@ -66,7 +67,8 @@ app || (app = {});
             this.listenTo( this.model, 'change', this.render );
             this.listenTo( this.model, 'request', this.loadSpinner );
             this.listenTo( this.model, 'sync', this.responseServer );
-            this.listenTo( this.AttachmentModel, 'sync', this.responseServer );
+            this.listenTo( this.AttachmentModel, 'sync', this.responseServerAttachmentModel );
+            // this.listenTo( this.AttachmentModel, 'sync', this.responseServer );
 
             // Events listener custom
             this.on( 'beforeRender', this.beforeRender );
@@ -85,6 +87,7 @@ app || (app = {});
             this.$wrapperImgToCrop = this.$('#wrap-program-uploader-tocrop');
             this.$formCreate = this.$('#form-program');
 
+
             this.ready();
             this.referenceViews();
         },
@@ -100,7 +103,6 @@ app || (app = {});
         * Fires before of run render function
         */
         afterRender: function () {
-            
             this.ready();
 
             // render uploader and cropper of image
@@ -116,12 +118,168 @@ app || (app = {});
                 window.initComponent.select2Trigger();
             }
 
+            if( typeof(window.initComponent.autosizeTrigger) == 'function')
+                window.initComponent.autosizeTrigger();
+
             if( typeof window.initComponent.icheckTrigger == 'function' ){
                 window.initComponent.icheckTrigger();
             }
 
             // input mask
             this.$(":input").inputmask();
+        },
+
+        // Uploader
+
+        renderUploaderFile: function () {
+            var _this = this;
+
+            this.uploaderFile = $('#upload-program-editor');
+
+            this.uploaderFile.fineUploader({
+                debug: false,
+                template: 'qq-attachments-template',
+                session: {
+                    endpoint: window.Misc.urlFull(Route.route('adjuntos.index')),
+                    params: {
+                        'codigo_convocatoria': _this.model.get('codigo_convocatoria'),
+                    },
+                    refreshOnRequest: false
+                },
+                request: {
+                    inputName: 'file',
+                    endpoint: window.Misc.urlFull(Route.route('file.upload')),
+                    customHeaders: {
+                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+                        'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
+                    },
+                    params: {
+                        '_token': $('meta[name="csrf-token"]').attr('content'),
+                    }
+                },
+                deleteFile: {
+                    enabled: true,
+                    endpoint: window.Misc.urlFull(Route.route('adjuntos.index')),
+                    customHeaders: {
+                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+                        'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
+                    },
+                    params: {
+                        '_token': $('meta[name="csrf-token"]').attr('content'),
+                        'codigo_convocatoria': this.model.get('codigo_convocatoria'),
+                        'codigo_adjunto': this.parameters.codigo_adjunto
+                    },
+                    // forceConfirm: true,
+                    // confirmMessage: window._tp.confirmMessage
+                },
+                thumbnails: {
+                    placeholders: {
+                        waitingPath: window.Misc.urlFull('img/waiting-generic.png'),
+                        notAvailablePath: window.Misc.urlFull('img/not_available-generic.png')
+                    }
+                },
+                autoUpload: false,
+                multiple: true,
+                validation: {
+                    allowedExtensions: ['doc', 'pdf', 'xlsx', 'pptx'],
+                    itemLimit: 0,
+                    stopOnFirstInvalidFile: false,
+                    sizeLimit: (8 * 1024) * 1024 // 8 MB = (8 * 1024) * 1024 bytes
+                },
+                // Events handlers
+                callbacks: {
+                    onSubmitted: _this.onReadyFile,
+                    onComplete: this.onCompleteLoadFile,
+                    onStatusChange: function (id, oldStatus, newStatus) {
+                        console.log(`State Chage: Old ${oldStatus} New ${newStatus}`);
+                        if(newStatus == qq.status['UPLOAD_SUCCESSFUL']) {
+                            window.setTimeout(function () {
+                                var $itemFile = _this.uploaderFile.fineUploader('getItemByFileId', id);
+                            }, 500);
+                        }
+                    }
+                },
+                dragAndDrop: {
+                    extraDropzones: []
+                },
+                text: {
+                    fileInputTitle: 'Carga un archivo',
+                    failUpload: 'La carga falló',
+                    paused: 'Pausado',
+                    waitingForResponse: 'Procesando...',
+                },
+                messages: window._tp.messages,
+                showMessage: function (message) {
+                    return window.Misc.alertDialog({
+                        text: message
+                    });
+                },
+                showConfirm: function (message) {
+                    var promise = new qq.Promise();
+
+                    window.Misc.confirmDialog({
+                        text: message,
+                        onConfirm: function (notice, result) {
+                            return promise.success(result);
+                        },
+                        onCancel: function () {
+                            return promise.failure();
+                        }
+                    });
+                    return promise;
+                },
+                showPrompt: function (message, defaultValue) {
+                    var promise = new qq.Promise();
+
+                    window.Misc.promptDialog({
+                        text: message,
+                        prompt_default: defaultValue,
+                        onConfirm: function (notice, val) {
+                            return promise.success(val);
+                        },
+                        onCancel: function () {
+                            return promise.failure('');
+                        }
+                    });
+                    return promise;
+                }
+            });
+
+            // this.uploaderFile.fineUploader('addInitialFiles', [
+            //     {
+            //         "name": "prueba.jpg",
+            //         // "uuid": "a3ef2360-881d-452c-a5f6-a173d5291066",
+            //         // "size": "66000",
+            //         // "thumbnailUrl": "https://s3.us-west-2.amazonaws.com/static.tuproyecto.com/documents/2019/5/reporte_unico_empodera_20190408160454.xlsx",
+            //         // "s3Key": "1032/a3ef2360-881d-452c-a5f6-a173d5291066.jpg",
+            //         // "s3Bucket": "myfineuploaderbucket.com"
+            //     }
+            // ]);
+        },
+
+        onReadyFile: function (id, name) {
+            var URLactual = window.location;
+            console.log(URLactual.href);
+            this.ready();
+        },
+
+        onCompleteLoadFile: function (id, name, resp) {
+            var _this = this;
+            var getNameFile = this.getNameFile(resp.file_path);
+            var dataAttachment = {
+                'direccion_adjunto': resp.file_path,
+                'nombre_adjunto': getNameFile,
+                'codigo_convocatoria': this.model.get('codigo_convocatoria')
+            };
+            this.AttachmentModel.save(dataAttachment, { wait: true, patch: true, success: function(){
+                // _this.uploaderFile.fineUploader('reset');
+                _this.parameters = {"codigo_convocatoria": _this.model.get('codigo_convocatoria'), "codigo_adjunto": _this.AttachmentModel.get('codigo_adjunto') };
+                console.log(_this.AttachmentModel.get('codigo_adjunto'));
+            }});
+        },
+
+        responseServerAttachmentModel: function() {
+           console.log(this.parameters);
         },
 
         /**
@@ -198,18 +356,9 @@ app || (app = {});
             var getUploads = this.uploaderFile.fineUploader('getUploads', ({
                 status: [qq.status.SUBMITTED]
             }));
-            var getNameFile = this.getNameFile(data.direccion_adjunto);
-            console.log(data.direccion_adjunto);
-            var dataAttachment = {
-                'direccion_adjunto': data.direccion_adjunto,
-                'nombre_adjunto': getNameFile,
-                'codigo_convocatoria': this.model.get('codigo_convocatoria')
-            };
+
             if (getUploads.length > 0) {
                 this.uploaderFile.fineUploader('uploadStoredFiles');
-                this.AttachmentModel.save(dataAttachment, { wait: true, patch: true, success: function(){
-                    _this.uploaderFile.fineUploader('reset');
-                }});
             } else {
                 this.model.save(data, {wait: true, patch: true});
             }
@@ -242,7 +391,6 @@ app || (app = {});
         * response of the server
         */
         responseServer: function ( model, resp, opts ) {
-            console.log('Response');
             window.Misc.removeSpinner({
                 wrap: this.$('#section-content'),
                 direct: false

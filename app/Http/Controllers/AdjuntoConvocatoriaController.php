@@ -4,9 +4,11 @@ namespace App\Http\Controllers;
 
 
 
+use App\Models\Core\Convocatoria;
 use DB, Lang, App, Log, Auth;
 use App\Models\Core\Adjunto, App\Models\Core\AdjuntoConvocatoria, App\Models\Core\Estado;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Input;
 
 
 class AdjuntoConvocatoriaController extends Controller
@@ -19,7 +21,8 @@ class AdjuntoConvocatoriaController extends Controller
      */
     public function index()
     {
-		return response()->json(['name' => 'index']);
+		$adjuntoConvocatoria = AdjuntoConvocatoria::getAttachementForAnnouncement(Input::get('codigo_convocatoria'));
+		return response()->json($adjuntoConvocatoria);
     }
 
     /**
@@ -110,6 +113,17 @@ class AdjuntoConvocatoriaController extends Controller
      */
     public function destroy($id)
     {
+    	try {
+    		$codigo_convocatoria = Input::get('codigo_convocatoria');
+    		$codigo_adjunto = Input::get('codigo_adjunto');
+    		dd('Convocatoria: '.$codigo_convocatoria.' Adjunto: '.$codigo_adjunto);
+			$convocatoria =  Convocatoria::find($codigo_convocatoria);
+			if (!$convocatoria instanceof Convocatoria) {
+				abort(404);
+			}
+		} catch (\Exception $e) {
+			dd('Algo salio mal');
+		}
 		return response()->json(['name' => 'destroy']);
     }
 }
