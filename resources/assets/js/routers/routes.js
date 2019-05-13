@@ -131,9 +131,6 @@ app || (app = {});
 
             // Marketplace resources
             this.marketplaceAssignmentsView = new app.MarketplaceAssignmentsView();
-
-            // AttachmentModel resources
-            this.AttachmentModel = new app.AttachmentModel;
         },
 
         /**

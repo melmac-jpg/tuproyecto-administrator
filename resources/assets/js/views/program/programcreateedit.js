@@ -154,6 +154,7 @@ app || (app = {});
                     },
                     params: {
                         '_token': $('meta[name="csrf-token"]').attr('content'),
+                        'codigo_convocatoria': _this.model.get('codigo_convocatoria')
                     }
                 },
                 deleteFile: {
@@ -162,14 +163,7 @@ app || (app = {});
                     customHeaders: {
                         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
                         'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
-                    },
-                    // // params: {
-                    //     '_token': $('meta[name="csrf-token"]').attr('content'),
-                    //     'codigo_convocatoria': this.model.get('codigo_convocatoria'),
-                    //     'codigo_adjunto': this.responseServerAttachmentModel()
-                    // },
-                    // forceConfirm: true,
-                    // confirmMessage: window._tp.confirmMessage
+                    }
                 },
                 thumbnails: {
                     placeholders: {
@@ -248,25 +242,22 @@ app || (app = {});
         },
 
         onReadyFile: function (id, name) {
-            console.log(this.parameters);
             this.ready();
         },
 
         onCompleteLoadFile: function (id, name, resp) {
             var _this = this;
             this.uploaderFile = $('#upload-program-editor');
-            var getNameFile = this.getNameFile(resp.file_path);
             var dataAttachment = {
                 'direccion_adjunto': resp.file_path,
-                'nombre_adjunto': getNameFile,
+                'nombre_adjunto': name,
                 'codigo_convocatoria': this.model.get('codigo_convocatoria')
             };
             var $itemFile = this.uploaderFile.fineUploader('getItemByFileId', id);
             this.itemWasLoaded($itemFile, dataAttachment);
             this.AttachmentModel.idAttribute = null;
             this.AttachmentModel.save(dataAttachment, { type: 'POST', wait: true, success: function(){
-                // _this.parameters = {"codigo_convocatoria": _this.model.get('codigo_convocatoria'), "codigo_adjunto": _this.AttachmentModel.get('codigo_adjunto') };
-                console.log(_this.AttachmentModel.get('codigo_adjunto'));
+                _this.parameters.data.push({"codigo_adjunto" : _this.AttachmentModel.get('codigo_adjunto')});
             }});
         },
 
@@ -275,7 +266,6 @@ app || (app = {});
             this.parameters.data = resp;
             var _this = this,
                 count = 0;
-
             if( success ) {
                 _.each(resp, function(file) {
 
@@ -288,27 +278,12 @@ app || (app = {});
         },
 
         itemWasLoaded: function ($itemFile, fileObj) {
-
             $itemFile.find('.preview-link').attr('href', fileObj.direccion_adjunto);
             // reload plugins function
             this.ready();
 
             $itemFile.find('select').addClass('qq-hide')
                 .next('.select2-container').addClass('qq-hide');
-
-            if( fileObj['codigo_documento'] !== undefined ){
-                $itemFile.find('#codigo_documento option[value='+ fileObj.codigo_documento +']')
-                    .attr('selected', true);
-
-                $itemFile.find('.label-codigo-documento').text(fileObj.label_documento).removeClass('qq-hide');
-            }
-
-            if ( fileObj['codigo_privacidad_contenido'] !== undefined ){
-                $itemFile.find('#codigo_privacidad_contenido option[value='+ fileObj['codigo_privacidad_contenido'] +']')
-                    .attr('selected', true);
-
-                $itemFile.find('.label-codigo_privacidad').text(fileObj.label_privacidad_contenido).removeClass('qq-hide');
-            }
         },
 
         onDeleteFile: function(id) {
@@ -371,19 +346,6 @@ app || (app = {});
         },
 
         /**
-         * Get name of File, attachment
-         */
-        getNameFile: function(data) {
-            if (data === '') {
-                data = null;
-                return data;
-            } else {
-                var splitData = data.split("/");
-                return splitData[7];
-            }
-        },
-
-        /**
         * Add new program
         */
         addProgram: function (e) {
@@ -394,7 +356,6 @@ app || (app = {});
             var getUploads = this.uploaderFile.fineUploader('getUploads', ({
                 status: [qq.status.SUBMITTED]
             }));
-            console.log(getUploads);
             if (getUploads.length > 0) {
                 this.uploaderFile.fineUploader('uploadStoredFiles');
             } else {
