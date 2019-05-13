@@ -97,9 +97,9 @@
 		    },
 
 		    typeProgram: {
-		        'internal': 1,
-		        'external': 2
-		    },
+                'internal': 1,
+                'external': 2
+            },
 
             courseOrientation: {
 		        'internal': 1,

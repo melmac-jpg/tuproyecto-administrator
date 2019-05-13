@@ -57,6 +57,7 @@
 						<div class="text-center">
 							<button type="button" class="btn btn-primary btn-search"> Buscar</button>
 							<button type="button" class="btn btn-default btn-clear"> Limpiar</button>
+							<a href="{{ route('entidad.create') }}" class="btn btn-success btn-create">Crear</a>
 						</div>
 						{!! Form::close() !!}
 					</div>

@@ -79,6 +79,7 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 	 */
 	public static $gender = [1 => 'Hombre', 2  => 'Mujer', 3 => 'Prefiero no decirlo'];
 
+
 	public static function getGender($gender)
 	{
 		if(in_array($gender, array_keys(Usuario::$gender))) {
@@ -94,6 +95,7 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
         }
         return '';
     }
+
 
 	public static function typeUser($type)
 	{

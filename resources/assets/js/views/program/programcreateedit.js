@@ -82,7 +82,7 @@ app || (app = {});
 
             // Initialize attributes
             this.$wrapperImgToCrop = this.$('#wrap-program-uploader-tocrop');
-            this.$formCreate = this.$('#form-program');
+            this.$ºate = this.$('#form-program');
 
             this.ready();
             this.referenceViews();

@@ -4,7 +4,7 @@ namespace App\Models\Core;
 
 use Illuminate\Database\Eloquent\Model;
 
-use Datatables, DB, Input;
+use Datatables, DB, Input, Validator, Lang;
 
 use App\Models\Seguridad\Usuario, App\Models\Seguridad\Rol;
 
@@ -21,6 +21,19 @@ class Entidad extends Model
 
    	public $timestamps = false;
 
+  /**
+   * The attributes that are mass assignable.
+   *
+   * @var array
+   */
+  protected $fillable = ['codigo_usuario', 'codigo_categoria_clase_espacio','video_entidad','seg_codigo_usuario',
+                        'descripcion_entidad', 'url_entidad', 'contador_comentario', 'contador_like',
+                        'facebook_entidad', 'twitter_entidad', 'linkedin_entidad', 'instagram_entidad',
+                        'entidad_apoyo_emprendimiento','codigo_clase_empre_insti', 'entidad_internacional',
+                        'nombre_representante_legal', 'identificacion_representate_legal', 'codigo_tipo_sociedad',
+                        'cubrimiento', 'fecha_inicio_operacion', 'codigo_sector_interes', 'cubrimiento_entidad',
+                        'codigo_tipo_identificacion'];
+
 	public static function getEntity($entity)
 	{
 		$query = Entidad::query();
@@ -28,6 +41,14 @@ class Entidad extends Model
 		$query->where('entidad.codigo_usuario', '=', $entity);
 		return $query->first();
 	}
+
+	/**
+	 * Type user list
+	 *
+	 * @var array
+	 */
+	public static $typeEntityList = [1 => 'Empresa', 2  => 'Proyecto'];
+
 
 	public static function entities(array $filters = [])
 	{
@@ -162,6 +183,28 @@ class Entidad extends Model
 		$query->whereRaw("trim(lower(usuario.nickname_usuario)) = trim(lower('$nickname'))");
 		return $query->first();
 	}
+
+  /**
+   * Valid create Entity.
+   */
+  public function isValid($data)
+  {
+    $rules = [
+      'nombre_entidad' => 'required',
+      'telefono_usuario' => 'required',
+      'descripcion_proyecto'=>'required',
+      'codigo_clase_empre_insti' =>'required',
+      'codigo_ciudad' => 'required',
+      'imagen_entidad' => 'required'
+    ];
+
+    $validator = Validator::make($data, $rules);
+    if ($validator->passes()) {
+      return true;
+    }
+    $this->errors = $validator->errors();
+    return false;
+  }
 
 	/**
 	* Build Entity.
