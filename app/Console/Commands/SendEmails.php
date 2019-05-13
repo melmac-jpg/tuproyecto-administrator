@@ -42,8 +42,9 @@ class SendEmails extends Command
     {        
         try{
 
-            $codigo_institucion = 69;
+            $codigo_institucion = 51;
             $codigo_convocatoria = 113;
+            $codigo_fase = 138;
             
             $query = Usuario::query();
             $query -> select("usuario.*");                
@@ -53,14 +54,13 @@ class SendEmails extends Command
             $query -> where('usuario_institucion.codigo_institucion', '=', $codigo_institucion);
             $query -> where('usuario_institucion.codigo_estado', '=', 8);
             $query -> where('aceptacion_terminos.codigo_estado', '=', 8);        
-            // $query -> where('aceptacion_terminos.codigo_version_terminos', '=', 1);
             // $query->whereNotIn('ciudad.distrito_ciudad',["Bogotá D.C.","CUNDINAMARCA","Cundinamarca","Norte de Santander","SANTANDER","Santander","Antioquia","Valle del Cauca", "Valle del cauca","Tolima"]);
-            // $query -> where('aceptacion_terminos.codigo_version_terminos', '=', 39); // ALDEA
+            $query -> where('aceptacion_terminos.codigo_version_terminos', '=', 39); // ALDEA
             // $query -> where('aceptacion_terminos.codigo_version_terminos', '=', 25); // Coomeva
-            $query -> where('aceptacion_terminos.codigo_version_terminos', '=', 76); // Dinamiza
+            // $query -> where('aceptacion_terminos.codigo_version_terminos', '=', 76); // Dinamiza
             
             $query -> whereNotNull('usuario.correo_electronico');
-            // $query -> where('usuario.correo_electronico', '=', 'diego.gomez@tuproyecto.com');
+            $query -> where('usuario.correo_electronico', '=', 'diego.gomez@tuproyecto.com');
             $query -> orderby('usuario.codigo_usuario', 'asc');
             
 
@@ -68,10 +68,14 @@ class SendEmails extends Command
             // $query->select('propietario.correo_electronico', 'propietario.nombre_usuario');                
             // $query->join('seguridad.usuario as u', 'registro_convocatoria.codigo_usuario', '=', 'u.codigo_usuario'); 
             // $query->join('core.entidad', 'u.codigo_usuario', '=', 'entidad.codigo_usuario');
-            // $query->join('seguridad.usuario as propietario', 'entidad.seg_codigo_usuario', '=', 'propietario.codigo_usuario');            
+            // $query->join('seguridad.usuario as propietario', 'entidad.seg_codigo_usuario', '=', 'propietario.codigo_usuario');
+            // $query->join('core.registro_fase_usuario as rfu', 'registro_convocatoria.codigo_registro_convocatoria', '=', 'rfu.codigo_registro_convocatoria');
             // $query->where('registro_convocatoria.codigo_convocatoria', '=', $codigo_convocatoria);
             // $query->where('registro_convocatoria.codigo_estado', '=', 8);
-            // $query->whereNotNull('propietario.correo_electronico');            
+            // $query->where('rfu.codigo_fase', '=', $codigo_fase);
+            // $query->where('rfu.codigo_estado', '=', 24);
+            // $query->whereNotNull('rfu.valor_asignacion_rfu');            
+            // $query->whereNotNull('propietario.correo_electronico');
             // $query->groupBy('u.codigo_usuario', 'propietario.correo_electronico', 'propietario.nombre_usuario');
             
             $users = $query -> get();
@@ -79,8 +83,8 @@ class SendEmails extends Command
             // \Log::info("Usuarios encontrados ".$users->count());
 
             $data['_template'] = 'emails.mailing.mail';
-            $data['_inst_name'] = 'DINAMIZA';
-            $data['_subject'] = 'Inscripciones hasta el 2 de mayo, programa formación en el modelo de franquicias';
+            $data['_inst_name'] = 'ALDEA - iNNpulsa Colombia';
+            $data['_subject'] = 'Conoce los beneficios de la Aceleradora Sodimac Corona';
                     
             $contador_enviados = 0;
             $enviar = 0;
@@ -109,7 +113,7 @@ class SendEmails extends Command
                         $message->to($data['_to'], isset($data['_to_name']) ? $data['_to_name'] : null);
                     }); 
                     $contador_enviados++;
-                    \Log::info("Se envio: franquicias ".$contador_enviados." -> ".$data['_to']);  
+                    \Log::info("Se envio: Sodimac Corona ".$contador_enviados." -> ".$data['_to']);  
                 // }                
             }
             \Log::info("Se termino el proceso de envio");             
