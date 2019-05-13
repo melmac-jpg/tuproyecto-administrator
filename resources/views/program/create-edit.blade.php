@@ -243,7 +243,7 @@
 													<section id="upload-program-editor">
 														Lugar en donde se adjuntan los archivos correspondientes
 													</section>
-													<input type="text" id="direccion_adjunto" name="direccion_adjunto" >
+{{--													<input type="text" id="direccion_adjunto" name="direccion_adjunto" >--}}
 												</div>
 											</div>
 										</div>

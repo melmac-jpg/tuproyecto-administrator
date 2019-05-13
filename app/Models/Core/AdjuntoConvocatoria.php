@@ -40,7 +40,6 @@ class AdjuntoConvocatoria extends Model
 					$Adjunto[] = AdjuntoConvocatoria::buildAttached($item);
 				}
 			}
-
 			return $Adjunto;
 		} catch (\Exception $e) {
 			abort(404);
@@ -55,7 +54,7 @@ class AdjuntoConvocatoria extends Model
 		$object->codigo_tipo_adjunto = $item->codigo_tipo_adjunto;
 		$object->direccion_adjunto = $item->direccion_adjunto;
 		$object->privacidad_adjunto = $item->privaciodad_adjunto;
-		$object->name = $item->direccion_adjunto;
+		$object->name = $item->nombre_adjunto;
 
 		return $object;
 	}

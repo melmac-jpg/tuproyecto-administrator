@@ -5,11 +5,12 @@ namespace App\Http\Controllers;
 
 
 use App\Models\Core\Convocatoria;
-use DB, Lang, App, Log, Auth;
 use App\Models\Core\Adjunto, App\Models\Core\AdjuntoConvocatoria, App\Models\Core\Estado;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Input;
-
+//use Illuminate\Support\Facades\DB;
+//use Illuminate\Support\Facades\Input;
+//use Illuminate\Support\Facades\Log;
+use Request, Response, Auth, Input, App, DB, Log, Lang;
+use TuProyecto;
 
 class AdjuntoConvocatoriaController extends Controller
 {
@@ -41,20 +42,20 @@ class AdjuntoConvocatoriaController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    public function store(Request $request)
+    public function store()
     {
-    	if ($request->ajax()) {
+    	if (Request::ajax()) {
 			DB::beginTransaction();
 			try {
 
 				$adjunto = new Adjunto();
 				$adjunto->codigo_tipo_adjunto = 1;
-				$adjunto->direccion_adjunto = $request['direccion_adjunto'];
-				$adjunto->nombre_adjunto = $request['nombre_adjunto'];
+				$adjunto->direccion_adjunto = Input::get('direccion_adjunto');
+				$adjunto->nombre_adjunto = Input::get('nombre_adjunto');
 				$adjunto->save();
 
 				$adjuntoConvocatoria = new AdjuntoConvocatoria();
-				$adjuntoConvocatoria->codigo_convocatoria = $request['codigo_convocatoria'];
+				$adjuntoConvocatoria->codigo_convocatoria = Input::get('codigo_convocatoria');
 				$adjuntoConvocatoria->codigo_adjunto = $adjunto->codigo_adjunto;
 				$adjuntoConvocatoria->codigo_estado = Estado::getState('active');
 				$adjuntoConvocatoria->save();
@@ -99,9 +100,8 @@ class AdjuntoConvocatoriaController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function update(Request $request, $id)
+    public function update($request, $id)
     {
-    	dd('Update');
 		return response()->json(['name' => 'update']);
     }
 
@@ -113,17 +113,34 @@ class AdjuntoConvocatoriaController extends Controller
      */
     public function destroy($id)
     {
-    	try {
-    		$codigo_convocatoria = Input::get('codigo_convocatoria');
-    		$codigo_adjunto = Input::get('codigo_adjunto');
-    		dd('Convocatoria: '.$codigo_convocatoria.' Adjunto: '.$codigo_adjunto);
-			$convocatoria =  Convocatoria::find($codigo_convocatoria);
-			if (!$convocatoria instanceof Convocatoria) {
-				abort(404);
+    	if(Request::ajax()) {
+			DB::beginTransaction();
+			try {
+				$codigo_convocatoria = (int)Input::get('codigo_convocatoria');
+				$codigo_adjunto = (int)Input::get('codigo_adjunto');
+				$convocatoria =  Convocatoria::find($codigo_convocatoria);
+				if (!$convocatoria instanceof Convocatoria) {
+					abort(404);
+				}
+
+				if(!$codigo_convocatoria || !is_numeric($codigo_convocatoria)) {
+					abort(404);
+				}
+
+				if(!$codigo_adjunto || !is_numeric($codigo_adjunto)) {
+					abort(404);
+				}
+
+				AdjuntoConvocatoria::where('codigo_adjunto', '=', $codigo_adjunto)->where('codigo_convocatoria', '=', $codigo_convocatoria)->update(['codigo_estado' => Estado::getState('removed')]);
+				DB::commit();
+				return response()->json(['success' => true]);
+			} catch (\Exception $e) {
+				DB::rollback();
+				Log::error($e->getMessage());
+				return response()->json(['success' => false, 'Description' => 'Error inesperado' ]);
 			}
-		} catch (\Exception $e) {
-			dd('Algo salio mal');
+		} else {
+    		abort(404);
 		}
-		return response()->json(['name' => 'destroy']);
     }
 }

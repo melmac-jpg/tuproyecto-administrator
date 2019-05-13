@@ -19,14 +19,14 @@ app || (app = {});
         },
         parameters: {
             'codigo_convocatoria': null,
-            'codigo_adjunto': null
+            'data': []
         },
 
         /**
         * Constructor Method
         */
         initialize: function(opts){
-            _.bindAll(this, 'beforeRender', 'render', 'afterRender', 'onReadyFile', 'onCompleteLoadFile');
+            _.bindAll(this, 'beforeRender', 'render', 'afterRender', 'onReadyFile', 'onCompleteLoadFile', 'onCompleteFetchFiles', 'onDeleteFile');
 
             // extends parameters
             if( opts.parameters !== undefined && _.isObject(opts.parameters) ){
@@ -67,7 +67,6 @@ app || (app = {});
             this.listenTo( this.model, 'change', this.render );
             this.listenTo( this.model, 'request', this.loadSpinner );
             this.listenTo( this.model, 'sync', this.responseServer );
-            this.listenTo( this.AttachmentModel, 'sync', this.responseServerAttachmentModel );
             // this.listenTo( this.AttachmentModel, 'sync', this.responseServer );
 
             // Events listener custom
@@ -164,11 +163,11 @@ app || (app = {});
                         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
                         'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
                     },
-                    params: {
-                        '_token': $('meta[name="csrf-token"]').attr('content'),
-                        'codigo_convocatoria': this.model.get('codigo_convocatoria'),
-                        'codigo_adjunto': this.parameters.codigo_adjunto
-                    },
+                    // // params: {
+                    //     '_token': $('meta[name="csrf-token"]').attr('content'),
+                    //     'codigo_convocatoria': this.model.get('codigo_convocatoria'),
+                    //     'codigo_adjunto': this.responseServerAttachmentModel()
+                    // },
                     // forceConfirm: true,
                     // confirmMessage: window._tp.confirmMessage
                 },
@@ -189,9 +188,11 @@ app || (app = {});
                 // Events handlers
                 callbacks: {
                     onSubmitted: _this.onReadyFile,
-                    onComplete: this.onCompleteLoadFile,
+                    onComplete: _this.onCompleteLoadFile,
+                    onSessionRequestComplete: _this.onCompleteFetchFiles,
+                    onSubmitDelete: this.onDeleteFile,
                     onStatusChange: function (id, oldStatus, newStatus) {
-                        console.log(`State Chage: Old ${oldStatus} New ${newStatus}`);
+                        // console.log(`State Chage: Old ${oldStatus} New ${newStatus}`);
                         if(newStatus == qq.status['UPLOAD_SUCCESSFUL']) {
                             window.setTimeout(function () {
                                 var $itemFile = _this.uploaderFile.fineUploader('getItemByFileId', id);
@@ -244,42 +245,79 @@ app || (app = {});
                     return promise;
                 }
             });
-
-            // this.uploaderFile.fineUploader('addInitialFiles', [
-            //     {
-            //         "name": "prueba.jpg",
-            //         // "uuid": "a3ef2360-881d-452c-a5f6-a173d5291066",
-            //         // "size": "66000",
-            //         // "thumbnailUrl": "https://s3.us-west-2.amazonaws.com/static.tuproyecto.com/documents/2019/5/reporte_unico_empodera_20190408160454.xlsx",
-            //         // "s3Key": "1032/a3ef2360-881d-452c-a5f6-a173d5291066.jpg",
-            //         // "s3Bucket": "myfineuploaderbucket.com"
-            //     }
-            // ]);
         },
 
         onReadyFile: function (id, name) {
-            var URLactual = window.location;
-            console.log(URLactual.href);
+            console.log(this.parameters);
             this.ready();
         },
 
         onCompleteLoadFile: function (id, name, resp) {
             var _this = this;
+            this.uploaderFile = $('#upload-program-editor');
             var getNameFile = this.getNameFile(resp.file_path);
             var dataAttachment = {
                 'direccion_adjunto': resp.file_path,
                 'nombre_adjunto': getNameFile,
                 'codigo_convocatoria': this.model.get('codigo_convocatoria')
             };
-            this.AttachmentModel.save(dataAttachment, { wait: true, patch: true, success: function(){
-                // _this.uploaderFile.fineUploader('reset');
-                _this.parameters = {"codigo_convocatoria": _this.model.get('codigo_convocatoria'), "codigo_adjunto": _this.AttachmentModel.get('codigo_adjunto') };
+            var $itemFile = this.uploaderFile.fineUploader('getItemByFileId', id);
+            this.itemWasLoaded($itemFile, dataAttachment);
+            this.AttachmentModel.idAttribute = null;
+            this.AttachmentModel.save(dataAttachment, { type: 'POST', wait: true, success: function(){
+                // _this.parameters = {"codigo_convocatoria": _this.model.get('codigo_convocatoria'), "codigo_adjunto": _this.AttachmentModel.get('codigo_adjunto') };
                 console.log(_this.AttachmentModel.get('codigo_adjunto'));
             }});
         },
 
-        responseServerAttachmentModel: function() {
-           console.log(this.parameters);
+        onCompleteFetchFiles: function (resp, success) {
+            this.uploaderFile = $('#upload-program-editor');
+            this.parameters.data = resp;
+            var _this = this,
+                count = 0;
+
+            if( success ) {
+                _.each(resp, function(file) {
+
+                    var $itemFile = this.uploaderFile.fineUploader('getItemByFileId', count);
+                    this.itemWasLoaded($itemFile, file);
+
+                    count++;
+                }, this);
+            }
+        },
+
+        itemWasLoaded: function ($itemFile, fileObj) {
+
+            $itemFile.find('.preview-link').attr('href', fileObj.direccion_adjunto);
+            // reload plugins function
+            this.ready();
+
+            $itemFile.find('select').addClass('qq-hide')
+                .next('.select2-container').addClass('qq-hide');
+
+            if( fileObj['codigo_documento'] !== undefined ){
+                $itemFile.find('#codigo_documento option[value='+ fileObj.codigo_documento +']')
+                    .attr('selected', true);
+
+                $itemFile.find('.label-codigo-documento').text(fileObj.label_documento).removeClass('qq-hide');
+            }
+
+            if ( fileObj['codigo_privacidad_contenido'] !== undefined ){
+                $itemFile.find('#codigo_privacidad_contenido option[value='+ fileObj['codigo_privacidad_contenido'] +']')
+                    .attr('selected', true);
+
+                $itemFile.find('.label-codigo_privacidad').text(fileObj.label_privacidad_contenido).removeClass('qq-hide');
+            }
+        },
+
+        onDeleteFile: function(id) {
+            var data = this.parameters.data[id];
+            var parameters = {
+                "codigo_convocatoria": this.model.get('codigo_convocatoria'),
+                "codigo_adjunto": data.codigo_adjunto
+            };
+            this.uploaderFile.fineUploader('setDeleteFileParams', parameters, id);
         },
 
         /**
@@ -356,7 +394,7 @@ app || (app = {});
             var getUploads = this.uploaderFile.fineUploader('getUploads', ({
                 status: [qq.status.SUBMITTED]
             }));
-
+            console.log(getUploads);
             if (getUploads.length > 0) {
                 this.uploaderFile.fineUploader('uploadStoredFiles');
             } else {
