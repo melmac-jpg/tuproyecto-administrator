@@ -191,7 +191,7 @@
 
 	{{-- template form pagination --}}
 	<script type="text/template" id="form-pagination-tpl">
-		<label>Núm. preguntas por página / Núm. de páginas <span class="required">*</span></label>
+		<label>Núm. preguntas por página <span class="required">*</span></label>
 		<input type="number" name="paginacion_encuesta" id="paginacion_encuesta" min="1" value="{{ isset($form) ? $form->paginacion_encuesta : ''  }}" class="form-control text-center" required/>
 	</script>
 

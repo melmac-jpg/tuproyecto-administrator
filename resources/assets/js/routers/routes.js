@@ -71,6 +71,7 @@ app || (app = {});
             'evento(/)' : 'getEventMain',
             'evento/create': 'getEventCreate',
             'evento/:evento/edit': 'getEventEdit',
+            'entidad/create(/)' : 'getProjectCreate',
             'entidad(/)' : 'getProjectMain',
             'entidad/etapa(/)' : 'getProjectStagesMain',
             'entidad/etapa/create': 'getProjectStageCreate',
@@ -527,6 +528,8 @@ app || (app = {});
             this.programDetailView = new app.ProgramDetailView({ model: this.programModel, parameters: parameters });
             this.programModel.fetch();
         },
+
+
 
         /**
         * get all articles
@@ -1413,6 +1416,36 @@ app || (app = {});
             
             // Render list ProjectStages
             this.projectsView.render();
+        },
+
+        /**
+         * Create new project
+         */
+        getProjectCreate: function() {
+            this.projectModel = new app.ProjectModel();
+
+            if( this.projectCreateEditView instanceof Backbone.View ) {
+                this.projectCreateEditView.stopListening;
+                this.projectCreateEditView.undelegateEvents;
+            }
+
+            // Render create view project
+            this.projectCreateEditView = new app.ProjectCreateEditView({
+                model: this.projectModel,
+                parameters: {
+                    codigo_convocatoria: ''
+                }
+            });
+
+            this.projectCreateEditView.render();
+
+            ReactDOM.render(React.createElement(ProjectEditor, {
+                content: this.projectModel,
+                formCreate: this.projectCreateEditView.$formCreate,
+                nameField: "descripcion_proyecto",
+                required: true
+            }, null), document.getElementById('description-project-editor'));
+
         },
         
         /**
