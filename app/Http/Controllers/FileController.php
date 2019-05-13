@@ -208,7 +208,8 @@ class FileController extends Controller
 			if ($request->hasFile('file')) {
 				try {
 					$file = $request->file('file');
-					$result = Adjunto::upload($file->getRealPath(), $file->getClientOriginalName(), 'document');
+					$convocatoria = $request->codigo_convocatoria;
+					$result = Adjunto::upload($file->getRealPath(), $request->qqfilename, 'document', $convocatoria);
 					return response()->json(['success' => true, 'file_path' => $result->file_path]);
 				} catch (\Exception $e) {
 					Log::error($e->getMessage());

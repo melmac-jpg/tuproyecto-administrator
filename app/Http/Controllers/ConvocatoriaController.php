@@ -37,7 +37,6 @@ class ConvocatoriaController extends Controller
 				case 'list':
 					return response()->json(Convocatoria::getDataCallsList($request->type));
 					break;
-
 				default:
 					return response()->json(Convocatoria::getDataCalls($request->type));
 			}

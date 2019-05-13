@@ -141,7 +141,7 @@
 									<div class="row">
 										<div class="col-md-12 col-xs-12">
 											<label>Resumen <span class="required">*</span></label>
-											<textarea name="resumen_convocatoria" id="resumen_convocatoria" class="form-control" data-parsley-maxlength="300" value="{{ isset($program) ? $program->resumen_convocatoria : '' }}" required>{{ isset($program) ? $program->resumen_convocatoria : '' }}</textarea>
+											<textarea name="resumen_convocatoria" id="resumen_convocatoria" class="form-control" data-parsley-maxlength="512" value="{{ isset($program) ? $program->resumen_convocatoria : '' }}" required>{{ isset($program) ? $program->resumen_convocatoria : '' }}</textarea>
 										</div>
 									</div>
 									<div class="row">
@@ -243,7 +243,7 @@
 													<section id="upload-program-editor">
 														Lugar en donde se adjuntan los archivos correspondientes
 													</section>
-													<input type="text" id="direccion_adjunto" name="direccion_adjunto" >
+{{--													<input type="text" id="direccion_adjunto" name="direccion_adjunto" >--}}
 												</div>
 											</div>
 										</div>
