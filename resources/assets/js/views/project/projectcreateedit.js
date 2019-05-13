@@ -14,7 +14,7 @@ app || (app = {});
         templateTypeIdentification: _.template( ($('#tipo-identificacion-tpl').html() || '') ),
         templateNumberIdentification: _.template( ($('#numero-identificacion-tpl').html() || '') ),
         events: {
-            'change #tipo_entidad': 'onFields',
+            'change #codigo_clase_empre_insti': 'onFields',
             'submit #form-project': 'addProject'
         },
         parameters: {
@@ -124,13 +124,22 @@ app || (app = {});
             e.preventDefault();
 
             var data = window.Misc.formToJson( e.target );
-            this.model.save( data, {wait: true, patch:true} );
+            console.log('data: ', data)
+           this.model.save( data, {wait: true, patch:true} );
+        },
+
+        /**
+         * Add user
+         */
+        addUser: function (e) {
+            e.preventDefault();
+
         },
 
         // Event change field
         onFields: function (e) {
             e.preventDefault();
-            this.fieldsShow($(e.target).val());
+            this.fieldsShow($('option:selected', e.target).attr('data-clase_emprendimiento'));
         },
 
         // Render section url external and survey
@@ -138,7 +147,7 @@ app || (app = {});
             var typeIdentification= this.$el.find('#tipo-identificacion');
             var numberIdentification= this.$el.find('#numero-identificacion');
 
-            if( param == window._tp.typeEntity['company'] ){
+            if( param == window._tp.getClassEntrepreneurship['company'] ){
                 typeIdentification.html( this.templateTypeIdentification );
                 numberIdentification.html( this.templateNumberIdentification );
 
@@ -189,7 +198,7 @@ app || (app = {});
                     window.Misc.showAlertBox(this.configAlert);
 
                     if(resp.redirect){
-                        window.Misc.redirect( app.AppRouter.navigate( Route.route('convocatoria.edit',{convocatorium: this.model.get('codigo_convocatoria')}) ) );
+                       window.Misc.redirect( app.AppRouter.navigate( Route.route('entidad.index') ) );
                     }
                 }else {
                     window.Misc.showAlertBox(this.configAlert);
@@ -292,7 +301,7 @@ app || (app = {});
 						if( resp.success !== undefined ) {
 
                             if( resp.success ){
-                                _this.$('[name="imagen_convocatoria"]').val(resp.file_path);
+                                _this.$('[name="imagen_entidad"]').val(resp.file_path);
                                 window.Misc.showAlertBox( confCrop );
 							}else{
 								window.Misc.showAlertBox( confCrop );
@@ -312,7 +321,7 @@ app || (app = {});
 								type: 'alert',
 								close: true
 							};
-
+                        console.log(error);
 						confCrop = $.extend({}, _this.configAlert, conf);
 
 						window.Misc.removeSpinner({

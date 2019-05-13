@@ -37,10 +37,10 @@
 									<div class="row">
                     <div class="col-md-4 col-sm-4 col-xs-12">
                       <label>Tipo de Entidad <span class="required">*</span></label>
-                      <select name="tipo_entidad" id="tipo_entidad" class="form-control" required>
+                      <select name="codigo_clase_empre_insti" id="codigo_clase_empre_insti" class="form-control" required>
                         <option value="">Seleccione...</option>
-                        @foreach ($entityTypes as $key => $type)
-                          <option value="{{ $key }}" {{ isset($project) ? $project->tipo_entidad == $key ? 'selected' : '' : '' }}>{{ $type }}</option>
+                        @foreach ($entityTypes as $value)
+                          <option value="{{ $value->codigo_clase_empre_insti }}" {{ isset($project) ? $project->codigo_clase_empre_insti == $value->codigo_clase_empre_insti ? 'selected' : '' : '' }} data-clase_emprendimiento="{{  $value->codigo_clase_emprendimiento}}">{{ $value->nombre_clase_emprendimiento }}</option>
                         @endforeach
                       </select>
                     </div>
@@ -48,7 +48,8 @@
 											<div id="tipo-identificacion">
 												{{-- Render input template id="tipo-identificacion-tpl" --}}
 											</div>
-										</div>
+                    </div>
+
                     <div class="col-md-4 col-sm-4 col-xs-12">
                       <div id="numero-identificacion">
                         {{-- Render input template id="numero-identificacion-tpl" --}}
@@ -72,7 +73,7 @@
 										<div class="col-md-4 col-sm-4 col-xs-12">
 											<div id="url-external-section">
 												<label>Página Web</label>
-												<input type="text" name="url_externa_entidad" id="url_externa_entidad" class="form-control"  value="{{ isset($project) ? $project->url_externa_entidad : '' }}">
+												<input type="text" name="pagina_web_entidad" id="pagina_web_entidad" class="form-control"  value="{{ isset($project) ? $project->pagina_web_entidad : '' }}">
 											</div>
 										</div>
 									</div>
@@ -91,33 +92,7 @@
                   </div>
                 </div>
                 <br>
-                <div id="users-search-toggle" class="well">
-                  <h6><b>Persona encargada </b></h6>
-                  <hr>
-                  {!! Form::open(array('route' => null, 'id' => 'form-user-project', 'class' => 'form-horizontal', 'data-parsley-validate' =>'')) !!}
-                  <div class="row">
-                    <div class="col-lg-4 col-md-4 col-sm-4 col-xs-12 form-group has-feedback">
-                      <div class="control-group">
-                        <div class="controls">
-                          <label>Correo electrónico<span class="required">*</span></label>
-                          <div class="input-prepend input-group">
-                            <span class="add-on input-group-addon tp_input-group-addon" data-title="Buscador de usuarios" data-field="correo_electronico_filter_data"><i class="fa fa-search"></i></span>
-                            <input type="email" name="correo_electronico" id="correo_electronico_filter_data" class="form-control correo_electronico_user" data-name="nombre_usuario_filter_data"/>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <div class="col-lg-5 col-md-6 col-sm-5 col-xs-12">
-                      <label>Nombre</label>
-                      <input type="text" name="nombre_usuario" id="nombre_usuario_filter_data" class="form-control" readonly>
-                    </div>
-                    <div class="col-lg-3 col-md-2 col-sm-3 col-xs-12 tp_align-btn">
-                      <button type="submit" class="btn btn-success btn-sm" data-field="correo_electronico_filter_data" title="Agregar usuario"><i class="fa fa-plus"></i></button>
-                      <button type="button" class="btn btn-default btn-sm btn-create" data-title="Crear usuario" title="Crear usuario" data-project="{{ isset($project) ? $project->codigo_entidad : '' }}"> Crear</button>
-                    </div>
-                  </div>
-                  {!! Form::close() !!}
-                </div>
+
                 <br>
 									<div class="row">
 										<div class="col-md-12">
@@ -162,83 +137,17 @@
 													<label>Descripción <span class="required">*</span></label>
 													<section id="description-project-editor">
 														{{-- Render component pulse-editor --}}
-														<input type="hidden" name="descripcion_entidad" value="{{ isset($project) ? $project->descripcion_entidad : '' }}" required>
+														<input type="hidden" name="biografia_entidad" value="{{ isset($project) ? $project->biografia_entidad : '' }}" required>
 													</section>
 												</div>
 											</div>
 										</div>
 
+
 									<div class="col-md-2 col-md-offset-5 col-sm-4 col-sm-offset-4 col-xs-12">
 										<button type="submit" class="btn btn-success btn-block">{{ (isset($project)) ? 'Editar' : 'Guardar' }}</button>
 									</div>
 								{!! Form::close() !!}
-							</div>
-						</div>
-
-
-
-						<div role="users" class="tab-pane fade" id="tab_users" aria-labelledby="users-tab">
-							<div class="x_content">
-								<div id="project-user-filter-content" class="well">
-									{!! Form::open(array('route' => null,'id' => 'project-user-filter', 'class' =>'form-horizontal')) !!}
-										<div class="row">
-											<div class="col-md-4 col-md-offset-2 col-sm-6 col-xs-12">
-												<label>Correo electrónico</label>
-												<input type="text" name="correo_electronico" id="channel_user_correo_electronico" class="form-control">
-											</div>
-											<div class="col-md-4 col-sm-6 col-xs-12">
-												<label>Nombre</label>
-												<input type="text" name="nombre_usuario" id="channel_user_nombre_usuario" class="form-control">
-											</div>
-										</div>
-										<br>
-										<div class="text-center">
-											<button type="button" class="btn btn-primary btn-search"> Buscar</button>
-											<button type="button" class="btn btn-default clean-filters"> Limpiar</button>
-										</div>
-									{!! Form::close() !!}
-								</div>
-							</div>
-							<div class="row">
-								<div class="col-lg-8 col-lg-offset-2 col-md-12 col-sm-12 col-xs-12">
-									<button type="button" class="btn btn-success btn-add"> Agregar</button>
-									<div id="search-users-toggle">
-										{{-- Render id=search-users-toggle-tpl --}}
-									</div>
-								</div>
-							</div>
-							<div id="wrapper-render-users">
-								<div class="row">
-									<div class="col-lg-8 col-lg-offset-2 col-md-12 col-sm-12 col-xs-12">
-										<!-- start userchannel -->
-										<ul class="inline-list-grid">
-											<li>
-												<div class="wrap-result-count">
-													{{-- Render browse result count template --}}
-												</div>
-											</li>
-											<li>
-												<div class="wrap-pagination">
-													{{-- Render Pagination--}}
-												</div>
-											</li>
-										</ul>
-
-										<ul class="inline-list-grid">
-											<li>
-												<div class="wrap-result-count">
-													{{-- Render browse result count template --}}
-												</div>
-											</li>
-											<li>
-												<div class="wrap-pagination">
-													{{-- Render Pagination--}}
-												</div>
-											</li>
-										</ul>
-										<!-- end userchannel -->
-									</div>
-								</div>
 							</div>
 						</div>
 					</div>
@@ -251,7 +160,7 @@
 	<script type="text/template" id="tipo-identificacion-tpl">
 		<div id="tipo-identificacion-section">
 			<label>Tipo de identificación<span class="required">*</span></label>
-			<select name="codigo_tipo_identificacion" id="codigo_tipo_identificacion" class="form-control" required>
+			<select name="codigo_tipo_identificacion_entidad" id="codigo_tipo_identificacion_entidad" class="form-control" required>
 				<option value="">Seleccione...</option>
 				@foreach ($identificationType as $value)
 					<option value="{{ $value->codigo_tipo_identificacion }}" {{ isset($project) ? $value->codigo_tipo_identificacion == $project->codigo_tipo_identificacion ? 'selected' : '' : '' }}>{{ $value->nombre_tipo_identificacion }}</option>
@@ -264,7 +173,33 @@
     <script type="text/template" id="numero-identificacion-tpl">
       <div id="numero-identificacion-section">
         <label>Numero identificacion<span class="required">*</span></label>
-        <input type="text" class="form-control text-center spinner-quantity" name="identificacion_usuario" id="identificacion_usuario" value="{{ isset($project) ? $project->identificiacion_usuario ? $project->identificacion_usuario : '' : '' }}"  required>
+        <input type="text" class="form-control text-center spinner-quantity" name="identificacion_entidad" id="identificacion_entidad" value="{{ isset($project) ? $project->identificiacion_entidad ? $project->identificacion_entidad : '' : '' }}"  required>
       </div>
     </script>
+
+    {{-- template persona encargada --}}
+    <script type="text/template" id="persona-encargada-tpl">
+      <  <div id="users-search-toggle" class="well">
+        <h6><b>Persona encargada </b></h6>
+        <hr>
+        <div class="row">
+          <div class="col-lg-4 col-md-4 col-sm-4 col-xs-12 form-group has-feedback">
+            <div class="control-group">
+              <div class="controls">
+                <label>Correo electrónico<span class="required">*</span></label>
+                <div class="input-prepend input-group">
+                  <span class="add-on input-group-addon" data-title="Buscador de usuarios" data-field="correo_electronico_filter_data"><i class="fa fa-search tp_input-email-search"></i></span>
+                  <input type="email" name="correo_electronico" id="correo_electronico_filter_data" class="form-control correo_electronico_user" data-name="nombre_usuario_filter_data"/>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-5 col-md-6 col-sm-5 col-xs-12">
+            <label>Nombre</label>
+            <input type="text" name="nombre_usuario" id="nombre_usuario_filter_data" class="form-control" readonly>
+          </div>
+        </div>
+      </div>
+    </script>
+
 @stop
