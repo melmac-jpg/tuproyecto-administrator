@@ -335,9 +335,11 @@ app || (app = {});
                         }
 
                     }else{
+                        console.log(question.toJSON());
                         var view = new app.FormQuestionsItemView({
                             // el: this.$wrapperPages,
                             // codigo_pregunta = question.get('codigo_pregunta_encuesta');
+                            //DEBUG
                             model: question,
                             tagName: 'section',
                             id: 'question-'+question.get('numero_pregunta_encuesta'),
@@ -360,9 +362,12 @@ app || (app = {});
 
                         // if( this.$el.parents('#group-'+this.parameters.codigo_grupo_pregunta_encuesta).length == 0 ){
                         if(this.model.get('version_encuesta_editable')){
-                            // if( this.$el.parents('#question-'+question.get('numero_pregunta_encuesta')).length == 0 ){
-                            this.$('#question-'+question.get('numero_pregunta_encuesta')).after('<div class="add-page-question-container text-center">'+ this.templateActions() +'</div>');
-                            // }
+                            // DEBUG
+                            console.log('numero pregunta encuesta:', question.get('numero_pregunta_encuesta') );
+                             if( !this.$el.parents('#question-'+question.get('numero_pregunta_encuesta')).length == 0 ){
+                            // HERE!!!!
+                             this.$('#question-'+question.get('numero_pregunta_encuesta')).after('<div class="add-page-question-container text-center">'+ this.templateActions() +'</div>');
+                            }
                         }
                         // }
                         // view.render();
@@ -374,7 +379,7 @@ app || (app = {});
                 // this.onQuestionsGroups();
 
             }else{
-                this.$paginationForm.html( this.formPaginationTpl() );
+               // this.$paginationForm.html( this.formPaginationTpl() );
                 this.referenceElements();
                 //this.$paginationForm.html('');
                 //this.$('#paginacion_encuesta').val('');

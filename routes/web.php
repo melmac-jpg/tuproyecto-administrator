@@ -112,7 +112,7 @@ Route::group(['middleware' => 'auth'], function()
 		Route::resource('etapa', 'EtapaProyectoController', ['except' => ['destroy']]);
 		Route::resource('industria', 'CategoriaProyectoController', ['except' => ['destroy']]);
 	});
-	Route::resource('entidad', 'EntidadController', ['only' => ['index', 'update', 'show']]);
+	Route::resource('entidad', 'EntidadController', ['except' => ['destroy','edit','update']]);
 
 	/*
 	| Prefix evaluacion
@@ -174,7 +174,7 @@ Route::group(['middleware' => 'auth'], function()
 	{
 		Route::resource('documentador', 'AdjuntoDocumentadorController', ['only' => ['index', 'store']]);
 	});
-	Route::resource('adjuntos', 'AdjuntoConvocatoriaController', ['except' => ['destroy']]);
+	Route::resource('adjuntos', 'AdjuntoConvocatoriaController', ['only' => ['index', 'store', 'update', 'destroy']]);
 
 	/*
 	| Prefix marketplace

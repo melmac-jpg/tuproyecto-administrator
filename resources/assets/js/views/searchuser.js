@@ -19,6 +19,7 @@ app || (app = {});
             'click .tp_input-group-addon': 'onModalUserSearch',
             'click .a-search-tercero-component-table': 'setUser',
             'change input.correo_electronico_user': 'emailChanged',
+            'click .tp_input-email-search': 'byemailUserSearch',
 		},
 
         /**
@@ -129,69 +130,138 @@ app || (app = {});
 		},
 
 		emailChanged: function(e) {
-			var _this = this;
+            var _this = this;
 
-			this.$inputContent = $(e.currentTarget);
-			this.$inputName = this.$("#"+$(e.currentTarget).attr("data-name"));
-			this.$wraperConten = this.$("#users-search-toggle");
+            this.$inputContent = $(e.currentTarget);
+            this.$inputName = this.$("#"+$(e.currentTarget).attr("data-name"));
+            this.$wraperConten = this.$("#users-search-toggle");
 
-			var userSearch = this.$inputContent.val(),
+            var userSearch = this.$inputContent.val(),
                 role = $(e.currentTarget).attr("data-role");
 
             // Before eval clear data
             this.$inputName.val('');
 
-			if(!_.isUndefined(userSearch) && !_.isNull(userSearch) && userSearch != '') {
-				// Get user
-	            $.ajax({
-	                url: window.Misc.urlFull(Route.route('usuario.valid.email')),
-	                type: 'GET',
-	                data: { email: userSearch, role: role },
-	                beforeSend: function() {
-						_this.$inputName.val('');
-	                    window.Misc.setSpinner( _this.$wraperConten );
-	                }
-	            })
-	            .done(function(resp) {
+            if(!_.isUndefined(userSearch) && !_.isNull(userSearch) && userSearch != '') {
+                // Get user
+                $.ajax({
+                    url: window.Misc.urlFull(Route.route('usuario.valid.email')),
+                    type: 'GET',
+                    data: { email: userSearch, role: role },
+                    beforeSend: function() {
+                        _this.$inputName.val('');
+                        window.Misc.setSpinner( _this.$wraperConten );
+                    }
+                })
+                    .done(function(resp) {
 
-	                window.Misc.removeSpinner({
-                        'wrap': this.$wraperConten,
-        				'direct': false
-                    });
-
-                    // response success or error
-                    var type = resp.success ? 'success' : 'alert',
-                        text = resp.success ? (resp.message !== undefined ? resp.message : '...') : resp.errors;
-
-                    if( _.isObject( resp.errors ) ){
-
-                        var listError = '<ul>';
-
-                        $.each(resp.errors, function(field, item) {
-                            listError += '<li>'+ item[0] +'</li>';
+                        window.Misc.removeSpinner({
+                            'wrap': this.$wraperConten,
+                            'direct': false
                         });
-                        listError += '</ul>';
 
-                        text = listError;
-                    }
+                        // response success or error
+                        var type = resp.success ? 'success' : 'alert',
+                            text = resp.success ? (resp.message !== undefined ? resp.message : '...') : resp.errors;
 
-                    var config = {
-                        'text': text,
-                        'type': type
-                    }
-                    _.extend(_this.configAlert, config);
+                        if( _.isObject( resp.errors ) ){
 
-	                if(resp.success) {
-	                    if(!_.isUndefined(resp.labelname+' '+resp.labellastname) && !_.isNull(resp.labelname+' '+resp.labellastname)){
-							_this.$inputName.val(resp.labelname+' '+resp.labellastname);
-	                    }
-                    }else {
-                        window.Misc.showAlertBox( _this.configAlert );
-                        _this.$inputContent.val('');
+                            var listError = '<ul>';
+
+                            $.each(resp.errors, function(field, item) {
+                                listError += '<li>'+ item[0] +'</li>';
+                            });
+                            listError += '</ul>';
+
+                            text = listError;
+                        }
+
+                        var config = {
+                            'text': text,
+                            'type': type
+                        }
+                        _.extend(_this.configAlert, config);
+
+                        if(resp.success) {
+
+                            console.log(resp);
+                            if(!_.isUndefined(resp.labelname+' '+resp.labellastname) && !_.isNull(resp.labelname+' '+resp.labellastname)){
+                                _this.$inputName.val(resp.labelname+' '+resp.labellastname);
+                            }
+                        }else {
+                            window.Misc.showAlertBox( _this.configAlert );
+                            _this.$inputContent.val('');
+                        }
+                    });
+            }
+        },
+
+        byemailUserSearch: function(e) {
+            var _this = this;
+
+            this.$inputContent =this.$("#correo_electronico_filter_data");
+            this.$inputName = this.$('#nombre_usuario_filter_data');
+            this.$wraperConten = this.$("#users-search-toggle");
+
+            var userSearch = this.$inputContent.val(),
+                role = $(e.currentTarget).attr("data-role");
+
+            // Before eval clear data
+            this.$inputName.val('');
+
+            if(!_.isUndefined(userSearch) && !_.isNull(userSearch) && userSearch != '') {
+                // Get user
+                $.ajax({
+                    url: window.Misc.urlFull(Route.route('usuario.valid.email')),
+                    type: 'GET',
+                    data: { email: userSearch, role: '' },
+                    beforeSend: function() {
+                        _this.$inputName.val('');
+                        window.Misc.setSpinner( _this.$wraperConten );
                     }
-	            });
-	     	}
-		},
+                })
+                    .done(function(resp) {
+
+                        window.Misc.removeSpinner({
+                            'wrap': this.$wraperConten,
+                            'direct': false
+                        });
+
+                        // response success or error
+                        var type = resp.success ? 'success' : 'alert',
+                            text = resp.success ? (resp.message !== undefined ? resp.message : '...') : resp.errors;
+
+                        if( _.isObject( resp.errors ) ){
+
+                            var listError = '<ul>';
+
+                            $.each(resp.errors, function(field, item) {
+                                listError += '<li>'+ item[0] +'</li>';
+                            });
+                            listError += '</ul>';
+
+                            text = listError;
+                        }
+
+                        var config = {
+                            'text': text,
+                            'type': type
+                        }
+                        _.extend(_this.configAlert, config);
+
+                        if(resp.success) {
+
+                            console.log(resp);
+                            if(!_.isUndefined(resp.labelname+' '+resp.labellastname) && !_.isNull(resp.labelname+' '+resp.labellastname)){
+                                _this.$inputName.val(resp.labelname+' '+resp.labellastname);
+                            }
+                        }else {
+                            window.Misc.showAlertBox( _this.configAlert );
+                            _this.$inputContent.val('');
+                        }
+                    });
+            }
+        },
 
         /**
         * fires libraries js
