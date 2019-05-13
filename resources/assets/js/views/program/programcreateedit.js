@@ -52,6 +52,9 @@ app || (app = {});
                 return _this;
             });
 
+            // Model AttachmentModel
+            this.AttachmentModel = new app.AttachmentModel;
+
             // init collection
             this.usersProgramList = new app.UsersProgramList;
 
@@ -171,13 +174,42 @@ app || (app = {});
         },
 
         /**
+         * Get name of File, attachment
+         */
+        getNameFile: function(data) {
+            if (data === '') {
+                data = null;
+                return data;
+            } else {
+                var splitData = data.split("/");
+                return splitData[7];
+            }
+        },
+
+        /**
         * Add new program
         */
         addProgram: function (e) {
             e.preventDefault();
-
+            this.uploaderFile = $('#upload-program-editor');
+            this.uploaderFile.fineUploader('getUploads', 'SUBMITTED');
+            // this.uploaderFile.fineUploader('uploadStoredFiles');
             var data = window.Misc.formToJson( e.target );
-            this.model.save( data, {wait: true, patch:true} );
+            var getNameFile = this.getNameFile(data.direccion_adjunto);
+            var dataAttachment = {
+                'direccion_adjunto': data.direccion_adjunto,
+                'nombre_adjunto': getNameFile,
+                'codigo_convocatoria': this.model.attributes.codigo_convocatoria
+            };
+            if (getNameFile) {
+                this.model.save(data, {wait: true, patch: true });
+                this.AttachmentModel.save(dataAttachment, { wait: true, patch: true, success: function(){
+                    // $('#direccion_adjunto').val('');
+                    // $('#upload-program-editor').fineUploader('reset');
+                }});
+            } else {
+                this.model.save(data, {wait: true, patch: true});
+            }
         },
 
         // Event change field
@@ -207,7 +239,6 @@ app || (app = {});
         * response of the server
         */
         responseServer: function ( model, resp, opts ) {
-
             window.Misc.removeSpinner({
                 wrap: this.$('#section-content'),
                 direct: false

@@ -331,12 +331,9 @@ app || (app = {});
             _.extend(data, this.parameters.data);
             this.$wrapperQuestions = this.$('.container-questions');
             if(this.model.id){
-                // return;
                 data.codigo_pregunta_encuesta = this.model.get('codigo_pregunta_encuesta');
                 this.model.save(data, {wait: true, patch: true,
                     success: function (model, resp) {
-
-                        // complete proccess
                         window.Misc.removeSpinner({
                             'wrap': _this.$el,
                             'direct': false
@@ -373,7 +370,6 @@ app || (app = {});
                         if( resp.success !== undefined ){
                             if( resp.success ){
                                 _this.model.changed;
-                                _this.collection.reset();
                                 window.Misc.showAlertBox( confCrop );
                             }else{
                                 window.Misc.showAlertBox( confCrop );
@@ -388,11 +384,13 @@ app || (app = {});
                         var view = new app.FormQuestionsListView({
                             el: $('.container-questions'),
                             collection: _this.formQuestionsList,
+                            parameters: {
+                                editable: true,
+                                view: _this.parameters.view
+                            }
                         });
                         view.ready();
                         view.render();
-                        console.log('date replace', dataReplace);
-                        console.log('Element', $('.container-questions'));
                         _this.formQuestionsList.reset(dataReplace);
                         // complete proccess
                         window.Misc.removeSpinner({

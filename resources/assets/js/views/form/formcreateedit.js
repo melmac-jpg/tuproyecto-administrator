@@ -752,7 +752,7 @@ app || (app = {});
 
             // Intance new model
             this.formQuestionModel = new app.FormQuestionModel();
-            this.onViewModal(this.formQuestionModel, {codigo_pregunta_encuesta: $(e.currentTarget).attr('data-question'), codigo_grupo_pregunta_encuesta: $(e.currentTarget).attr('data-group')});
+            this.onViewModal(this.formQuestionModel, {codigo_pregunta_encuesta: $(e.currentTarget).attr('data-question'), codigo_grupo_pregunta_encuesta: $(e.currentTarget).attr('data-group')}, this.parameters.view);
         },
 
         // View modal by questions
@@ -775,6 +775,7 @@ app || (app = {});
                         codigo_grupo_pregunta_encuesta: codigo_grupo_pregunta_encuesta,
                         codigo_version_encuesta: $('#codigo_version_encuesta').find('option:selected').val(),
                     },
+                    view: this,
                 }
             });
             this.modalQuestionForm.render();

@@ -45,7 +45,7 @@ app || (app = {});
         },
 
         render: function () {
-         //
+            this.$el.html('');
         },
 
         /**
@@ -65,7 +65,7 @@ app || (app = {});
             this.$el.append(data);
         },
 
-        addQuestionFirstRender: function (question) {
+        addQuestion: function (question) {
             if(question instanceof Backbone.Model){
                 tipo_pregunta_encuesta = question.get('tipo_pregunta_encuesta');
                 id = 'question-'+question.get('numero_pregunta_encuesta');
@@ -78,7 +78,6 @@ app || (app = {});
                 codigo_pregunta = question['codigo_pregunta_encuesta'];
                 opciones = question['opciones'];
             }
-
             var  view = new app.FormQuestionsItemView({
                 model: question,
                 tagName: 'section',
@@ -88,7 +87,6 @@ app || (app = {});
                 parameters: _.extend({}, this.parameters, {opciones: question['opciones'], tipo_pregunta_encuesta: question['tipo_pregunta_encuesta']})
             });
             this.modifyDom(view.render().el);
-            this.collection.fetch();
             if( this.$el.parents('#group-'+this.parameters.codigo_grupo_pregunta_encuesta).length == 0 ){
                 this.$('#question-'+numero_pregunta).after('<div class="add-page-question-container text-center">'+ this.templateActions() +'</div>');
             }
@@ -103,17 +101,14 @@ app || (app = {});
         },
 
         addQuestions: function () {
-            console.log("Reset");
             var collection = this.collection.filter(function(model){ return model.get('pregunta_padre') == null });
-            this.$el.html('');
-            collection.forEach( this.addQuestionFirstRender, this );
+            collection.forEach( this.addQuestion, this );
         },
 
         /**
 		* Load spinner on the request
 		*/
 		loadSpinner: function ( target, xhr, opts ) {
-		    console.log('Request');
 			window.Misc.setSpinner( this.$el );
 		},
 
@@ -121,7 +116,6 @@ app || (app = {});
 		* response of the server
 		*/
 		responseServer: function ( target, resp, opts ) {
-		    console.log('Response');
 			window.Misc.removeSpinner({
                  'wrap': this.$el,
 				'direct': false
