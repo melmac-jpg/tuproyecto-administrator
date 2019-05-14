@@ -29345,6 +29345,10 @@ app || (app = {});
                 return _this;
             });
 
+            this.changes_in_form = [];
+
+            this.stateUpload = "";
+
             // Model AttachmentModel
             this.AttachmentModel = new app.AttachmentModel;
 
@@ -29478,7 +29482,6 @@ app || (app = {});
                     onSessionRequestComplete: _this.onCompleteFetchFiles,
                     onSubmitDelete: this.onDeleteFile,
                     onStatusChange: function (id, oldStatus, newStatus) {
-                        // console.log(`State Chage: Old ${oldStatus} New ${newStatus}`);
                         if(newStatus == qq.status['UPLOAD_SUCCESSFUL']) {
                             window.setTimeout(function () {
                                 var $itemFile = _this.uploaderFile.fineUploader('getItemByFileId', id);
@@ -29642,18 +29645,39 @@ app || (app = {});
         */
         addProgram: function (e) {
             e.preventDefault();
+            var _this = this;
             this.uploaderFile = $('#upload-program-editor');
             var data = window.Misc.formToJson( e.target );
-            var getUploads = this.uploaderFile.fineUploader('getUploads', ({
+            var changes = this.changesInForm(data);
+            var getUploadsSubmitted = this.uploaderFile.fineUploader('getUploads', ({
                 status: [qq.status.SUBMITTED]
             }));
-            if (getUploads.length > 0) {
+            if (getUploadsSubmitted.length > 0 && changes === false) {
                 this.uploaderFile.fineUploader('uploadStoredFiles');
-                this.model.save(data, {wait: true, patch: true});
-            } else {
+            } else  if (getUploadsSubmitted.length > 0 && changes === true) {
+                _this.uploaderFile.fineUploader('uploadStoredFiles');
+                if (this.parameters.data) {
+                   this.model.save(data, { wait: true, patch: true });
+                }
+            } else if (getUploadsSubmitted.length === 0) {
                 this.model.save(data, {wait: true, patch: true});
             }
         },
+
+        changesInForm: function(obj) {
+            var change = this.changes_in_form.push(obj);
+            if (change === 1) {
+                return true;
+            } else {
+                if (change > 1) {
+                    if (this.changes_in_form[change -  1] === this.changes_in_form[change - 2]) {
+                        return false;
+                    } else {
+                        return true
+                    }
+                }
+            }
+         },
 
         // Event change field
         onFields: function (e) {
@@ -29716,8 +29740,8 @@ app || (app = {});
                 if( resp.success ){
                     window.Misc.showAlertBox(this.configAlert);
 
-                    if(resp.redirect){
-                        window.Misc.redirect( app.AppRouter.navigate( Route.route('convocatoria.edit',{convocatorium: this.model.get('codigo_convocatoria')}) ) );
+                    if(resp.redirect) {
+                       window.Misc.redirect( app.AppRouter.navigate( Route.route('convocatoria.edit',{convocatorium: this.model.get('codigo_convocatoria')}) ) );
                     }
                 }else {
                     window.Misc.showAlertBox(this.configAlert);

@@ -149,7 +149,7 @@ class FileController extends Controller
 				$img->save($output_file_path, 100);
 
 				// Upload File
-				$result = Adjunto::upload($output_file_path, $file_name, 'image');
+				$result = Adjunto::upload($output_file_path, $file_name, 'image', '');
 				if(is_object($result) && $result->success === true) {
 					return response()->json(['success' => true, 'message' => 'La imagen ha sido recortada correctamente!!', 'file_path' => $result->file_path]);
 				}
