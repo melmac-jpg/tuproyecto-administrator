@@ -48,7 +48,7 @@ class Convocatoria extends Model
 			'nombre_convocatoria'				=> 'required',
 			'fecha_cierre_convocatoria'			=> 'required',
 			'tipo_convocatoria' 				=> 'required',
-			'resumen_convocatoria' 				=> 'required|max:300',
+			'resumen_convocatoria' 				=> 'required|max:512',
 			'imagen_convocatoria' 				=> 'required',
 			'descripcion_convocatoria'			=> 'required',
 			'codigo_orientacion_convocatoria'	=> 'required',
