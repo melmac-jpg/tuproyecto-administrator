@@ -54,10 +54,10 @@ class EntidadController extends Controller
      */
     public function create()
     {
-		$identificationType = TipoIdentificacion::identificationType();
-		$cities = Ciudad::getCities();
-		$entityTypes = ClaseEmprendimiento::getClasses();
-		return view('project.create-edit', compact('identificationType','entityTypes','cities'));
+		  $identificationType = TipoIdentificacion::identificationType();
+		  $cities = Ciudad::getCities();
+		  $entityTypes = ClaseEmprendimiento::getClasses();
+		  return view('project.create-edit', compact('identificationType','entityTypes','cities'));
     }
 
     /**
@@ -78,12 +78,13 @@ class EntidadController extends Controller
 
 					//User
 					$user = new Usuario;
+          $user->fill($data);
 					$user->codigo_estado = Estado::getState('active');
-					$user->nombre_usuario = $data['nombre_entidad'];
-					$user->codigo_ciudad = $data['codigo_ciudad'];
+					//$user->nombre_usuario = $data['nombre_usuario'];
+					//$user->codigo_ciudad = $data['codigo_ciudad'];
 					$user->tipo_usuario = Usuario::typeUser('entity');
 					$user->imagen_usuario = $data['imagen_entidad'];
-					$username = TuProyecto::unwantedCharacters($data['nombre_entidad']);
+					$username = TuProyecto::unwantedCharacters($data['nombre_usuario']);
 					// Validate unique nickname
 					$usernickname= Usuario::validateNinckname(str_slug(str_limit($username, 16), ""));
 					$user->nickname_usuario = $usernickname;
@@ -116,7 +117,7 @@ class EntidadController extends Controller
 					$userInstitution->codigo_estado = Estado::getState('active');
 					$userInstitution->fecha_registro_usuario = date('Y-m-d');
 					$userInstitution->hora_registro_usuario = date('H:i:s');
-					$userInstitution->codigo_rol = 3;
+					$userInstitution->codigo_rol = Rol:: getRol('user');
 					$userInstitution->save();
 
 					// Entity
@@ -141,7 +142,7 @@ class EntidadController extends Controller
 
 					$classEntrepreneurship = ClaseEmprendimientoInstitucion::find($entity->codigo_clase_empre_insti);
 					if(!$classEntrepreneurship instanceof ClaseEmprendimientoInstitucion) {
-            Log::error(sprintf('%s:%s', 'ProyectoController:store' ,'ClaseEmprendimientoInstitucion not found'));
+            Log::error(sprintf('%s:%s', 'Entidad:store' ,'ClaseEmprendimientoInstitucion not found'));
 						abort(404, 'ClaseEmprendimientoInstitucion not found');
 					}
 
@@ -158,29 +159,23 @@ class EntidadController extends Controller
 							}
 							break;
 					}
-
 					$dataEntity->save();
-
-					// Prepare response
-					$responseData = Entidad::buildEntity(Entidad::getEntityUrl($user->nickname_usuario));
-
 
 					// Commit Transaction
 					DB::commit();
           return response()->json(['success' => true, 'message' => 'La entidad ha sido creada correctamente!!', 'codigo_entidad' => $entity->codigo_entidad, 'redirect' => true]);
 
-
 				}catch(\Exception $e){
 					DB::rollback();
-					Log::error(sprintf('%s:%s', 'ProyectoController:store rollback', $e->getMessage()));
+					Log::error(sprintf('%s:%s', 'Entidad:store rollback', $e->getMessage()));
 					return Response::json(array('success' => false, 'errors' => Lang::get('app.exception')));
 				}
 			}
 
-      Log::error(sprintf('%s:%s', 'ProyectoController:store rollback', $entity->errors));
+      Log::error(sprintf('%s:%s', 'Entidad:store rollback', $entity->errors));
 			return Response::json(array('success' => false, 'errors' => $entity->errors));
 		}
-    Log::error(sprintf('%s:%s', 'ProyectoController:store Error 400 BadRequest: must be ajax'));
+    Log::error(sprintf('%s:%s', 'Entidad:store Error 400 BadRequest: must be ajax'));
 		abort(400, 'Request is not ajax');
 	}
 
@@ -191,28 +186,45 @@ class EntidadController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function show($url)
+    public function show(Request $request, $url)
     {
-		$entity =  Entidad::getEntityUrl($url);
+		  $entity =  Entidad::getEntityUrl($url);
 
-		if(!$entity instanceof Entidad) {
+		  if(!$entity instanceof Entidad) {
             abort(404, 'entity not founded');
-		}
-		$entityBuild = Entidad::buildEntity($entity);
-		$mentorThemes = TemaMentoria::getThemesList();
+		  }
+		  $entityBuild = Entidad::buildEntity($entity);
+		  $mentorThemes = TemaMentoria::getThemesList();
 
+      if ($request->ajax()) {
+        return response()->json($entityBuild);
+      }
         return view('project.detail', compact('entityBuild', 'mentorThemes'));
     }
 
     /**
      * Show the form for editing the specified resource.
      *
-     * @param  int  $id
+     * @param  int  $url
      * @return \Illuminate\Http\Response
      */
-    public function edit($id)
+    public function edit($url)
     {
-        //
+
+      $entity =  Entidad::getEntityUrl($url);
+      if(!$entity instanceof Entidad){
+        Log::error(sprintf('%s:%s %s', 'Entidad:store' ,'No se encuentra la entidad con id:', $id));
+        abort(404, 'Entidad not found');
+      }
+
+      $project = Entidad::buildEntity($entity);
+
+      $identificationType = TipoIdentificacion::identificationType();
+      $cities = Ciudad::getCities();
+      $entityTypes = ClaseEmprendimiento::getClasses();
+      Log::debug(['project'=>$project]);
+      return view('project.create-edit', compact('project','identificationType','entityTypes','cities'));
+
     }
 
     /**
@@ -232,13 +244,12 @@ class EntidadController extends Controller
                 abort(403);
             }
 
-			$entity = Entidad::find($codigo_entidad);
-			if(!$entity instanceof Entidad) {
-				throw new \Exception("Entidad no encontrada {$codigo_entidad}");
-			}
-
 			DB::beginTransaction();
-            try {
+      try {
+        $entity = Entidad::find($codigo_entidad);
+        if(!$entity instanceof Entidad) {
+            throw new \Exception("Entidad no encontrada {$codigo_entidad}");
+        }
 				$entity->codigo_clase_empre_insti = $request->codigo_clase_empre_insti;
 				$entity->save();
 
@@ -253,6 +264,7 @@ class EntidadController extends Controller
             }
         }
         abort(404);
+        return response()->json(['success' => false, 'message' => 'recurso no encontrado'] ) ;
     }
 
     /**

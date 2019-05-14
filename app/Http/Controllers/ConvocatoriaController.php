@@ -158,8 +158,9 @@ class ConvocatoriaController extends Controller
 	public function edit($id)
 	{
 		if(!is_numeric($id)) {
-			abort(404);
-		}
+      Log::error(sprintf('%s:%s', 'ConvocatoriaController:edit', 'Error: not numeric ID'));
+      abort(404,'Error: not numeric ID') ;
+    }
 
 		$program = Convocatoria::getDataProgram($id);
 		if(!$program instanceof Convocatoria){

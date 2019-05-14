@@ -18,7 +18,8 @@ app || (app = {});
             'submit #form-project': 'addProject'
         },
         parameters: {
-            'codigo_entidad': null
+            'codigo_entidad': null,
+            'entidad':null
         },
 
         /**
@@ -39,6 +40,10 @@ app || (app = {});
                 'speedOpen': 500,
                 'speedClose': 500
             };
+
+            if(this.parameters.entidad){
+                this.fieldsShow( $('option:selected', this.$el.find('#codigo_clase_empre_insti')).attr('data-clase_emprendimiento')   );
+            }
 
             var _this = this;
             this.render = _.wrap(this.render, function(render) {
@@ -143,6 +148,7 @@ app || (app = {});
 
         // Render section url external and survey
         fieldsShow: function (param) {
+
             var typeIdentification= this.$el.find('#tipo-identificacion');
             var numberIdentification= this.$el.find('#numero-identificacion');
 

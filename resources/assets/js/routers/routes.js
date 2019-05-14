@@ -72,6 +72,7 @@ app || (app = {});
             'evento/create': 'getEventCreate',
             'evento/:evento/edit': 'getEventEdit',
             'entidad/create(/)' : 'getProjectCreate',
+            'entidad/:entidad/edit' : 'getProjectEdit',
             'entidad(/)' : 'getProjectMain',
             'entidad/etapa(/)' : 'getProjectStagesMain',
             'entidad/etapa/create': 'getProjectStageCreate',
@@ -1424,6 +1425,7 @@ app || (app = {});
         getProjectCreate: function() {
             this.projectModel = new app.ProjectModel();
 
+
             if( this.projectCreateEditView instanceof Backbone.View ) {
                 this.projectCreateEditView.stopListening;
                 this.projectCreateEditView.undelegateEvents;
@@ -1433,7 +1435,7 @@ app || (app = {});
             this.projectCreateEditView = new app.ProjectCreateEditView({
                 model: this.projectModel,
                 parameters: {
-                    codigo_convocatoria: ''
+                codigo_convocatoria: ''
                 }
             });
 
@@ -1443,6 +1445,45 @@ app || (app = {});
                 content: this.projectModel,
                 formCreate: this.projectCreateEditView.$formCreate,
                 nameField: "descripcion_proyecto",
+                required: true
+            }, null), document.getElementById('description-project-editor'));
+
+        },
+
+        /**
+         * Create new project
+         */
+        getProjectEdit: function(entidad) {
+            this.projectModel = new app.ProjectModel();
+            this.projectModel.idAttribute = 'nickname_usuario';
+            this.projectModel.set( {'nickname_usuario': entidad}, {'silent':true} );
+            _this = this;
+            this.projectModel.fetch({wait:true}).done(function(){
+                _this.projectCreateEditView.render();
+            });;
+
+
+            if( this.projectCreateEditView instanceof Backbone.View ) {
+                this.projectCreateEditView.stopListening;
+                this.projectCreateEditView.undelegateEvents;
+            }
+
+            // Render create view project
+            this.projectCreateEditView = new app.ProjectCreateEditView({
+                model: this.projectModel,
+                parameters: {
+                    entidad: entidad
+                }
+            });
+
+            this.projectCreateEditView.render();
+
+
+
+            ReactDOM.render(React.createElement(ProjectEditor, {
+                content: this.projectModel,
+                formCreate: this.projectCreateEditView.$formCreate,
+                nameField: "biografia_usuario",
                 required: true
             }, null), document.getElementById('description-project-editor'));
 
