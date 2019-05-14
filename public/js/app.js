@@ -29558,7 +29558,11 @@ app || (app = {});
 
         onCompleteFetchFiles: function (resp, success) {
             this.uploaderFile = $('#upload-program-editor');
-            this.parameters.data = resp;
+            if (Array.isArray(resp)) {
+                this.parameters.data = resp;
+            } else {
+                return false
+            }
             var _this = this,
                 count = 0;
             if( success ) {
@@ -29647,20 +29651,24 @@ app || (app = {});
             e.preventDefault();
             var _this = this;
             this.uploaderFile = $('#upload-program-editor');
-            var data = window.Misc.formToJson( e.target );
+            var data = window.Misc.formToJson(e.target);
             var changes = this.changesInForm(data);
             var getUploadsSubmitted = this.uploaderFile.fineUploader('getUploads', ({
                 status: [qq.status.SUBMITTED]
             }));
+            if (getUploadsSubmitted.length === 0) {
+                this.model.save(data, {wait: true, patch: true});
+            }
+
             if (getUploadsSubmitted.length > 0 && changes === false) {
                 this.uploaderFile.fineUploader('uploadStoredFiles');
-            } else  if (getUploadsSubmitted.length > 0 && changes === true) {
-                _this.uploaderFile.fineUploader('uploadStoredFiles');
-                if (this.parameters.data) {
-                   this.model.save(data, { wait: true, patch: true });
-                }
-            } else if (getUploadsSubmitted.length === 0) {
-                this.model.save(data, {wait: true, patch: true});
+            }
+
+            if (getUploadsSubmitted.length > 0 && changes === true) {
+                this.model.save(data, { wait: true, patch: true, success: function () {
+                        _this.uploaderFile.fineUploader('uploadStoredFiles');
+                    }
+                });
             }
         },
 
@@ -29706,6 +29714,7 @@ app || (app = {});
         * response of the server
         */
         responseServer: function ( model, resp, opts ) {
+            var _this = this;
             window.Misc.removeSpinner({
                 wrap: this.$('#section-content'),
                 direct: false
@@ -29738,10 +29747,13 @@ app || (app = {});
             //complete proccess
             if( resp.success !== undefined ) {
                 if( resp.success ){
-                    window.Misc.showAlertBox(this.configAlert);
-
+                    window.setTimeout(function() {
+                        window.Misc.showAlertBox(_this.configAlert);
+                    }, 2000);
                     if(resp.redirect) {
-                       window.Misc.redirect( app.AppRouter.navigate( Route.route('convocatoria.edit',{convocatorium: this.model.get('codigo_convocatoria')}) ) );
+                        window.setTimeout(function() {
+                            window.Misc.redirect( app.AppRouter.navigate( Route.route('convocatoria.edit',{convocatorium: _this.model.get('codigo_convocatoria')}) ) )
+                        }, 3000);
                     }
                 }else {
                     window.Misc.showAlertBox(this.configAlert);
