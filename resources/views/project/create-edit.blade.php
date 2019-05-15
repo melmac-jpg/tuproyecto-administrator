@@ -23,7 +23,7 @@
 									<div class="row">
 										<div class="col-md-4 col-sm-4 col-xs-12">
 											<label>Nombre de la entidad<span class="required">*</span></label>
-											<input type="text" name="nombre_entidad" id="nombre_entidad" class="form-control" value="{{ isset($project) ? $project->nombre_entidad : '' }}" required>
+											<input type="text" name="nombre_usuario" id="nombre_usuario" class="form-control" value="{{ isset($project) ? $project->nombre_usuario : '' }}" required>
 										</div>
                     <div class="col-lg-2 col-md-4 col-sm-4 col-sm-offset-2  col-xs-12">
                       <br>
@@ -73,7 +73,7 @@
 										<div class="col-md-4 col-sm-4 col-xs-12">
 											<div id="url-external-section">
 												<label>Página Web</label>
-												<input type="text" name="pagina_web_entidad" id="pagina_web_entidad" class="form-control"  value="{{ isset($project) ? $project->pagina_web_entidad : '' }}">
+												<input type="text" name="pagina_web_usuario" id="pagina_web_usuario" class="form-control text-center spinner-quantity"  value="{{ isset($project) ? $project->pagina_web_usuario : '' }}">
 											</div>
 										</div>
 									</div>
@@ -92,7 +92,10 @@
                   </div>
                 </div>
                 <br>
-
+                  <div id="persona-encargada">
+                    {{-- Render input template id="persona-encargada-tpl" --}}
+                  </div>
+                </div>
                 <br>
 									<div class="row">
 										<div class="col-md-12">
@@ -110,7 +113,7 @@
 																</div>
 															</div>
 															<div id="image-crop-project" class="iuc__content-image-to-crop image-area-drop" iuc__drop-area-text="Arrastra una imagen aquí" style="width:100%">
-																<img id="img-project-tocrop" src="{{ isset($project) ? $project->imagen_entidad : '' }}" class="iuc__image-to-crop" />
+																<img id="img-project-tocrop" src="{{ isset($project) ? $project->imagen_usuario : '' }}" class="iuc__image-to-crop" />
 															</div>
 														</div>
 
@@ -123,7 +126,7 @@
 														</div>
 													</div>
 
-													<input type="hidden" name="imagen_entidad" value="{{ isset($project) ? $project->imagen_entidad : '' }}" required>
+													<input type="hidden" name="imagen_usuario" value="{{ isset($project) ? $project->imagen_usuario : '' }}" required>
 													<button id="btn-to-crop" class="btn btn-primary pull-right"><i class="fa fa-scissors fa-lg fa-fw"></i> Recortar imagen</button>
 												</div>
 											</div>
@@ -137,7 +140,7 @@
 													<label>Descripción <span class="required">*</span></label>
 													<section id="description-project-editor">
 														{{-- Render component pulse-editor --}}
-														<input type="hidden" name="biografia_entidad" value="{{ isset($project) ? $project->biografia_entidad : '' }}" required>
+														<input type="hidden" name="biografia_usuario" value="{{ isset($project) ? $project->biografia_usuario : '' }}" required>
 													</section>
 												</div>
 											</div>
@@ -159,11 +162,11 @@
 	{{-- template tipo identificacion --}}
 	<script type="text/template" id="tipo-identificacion-tpl">
 		<div id="tipo-identificacion-section">
-			<label>Tipo de identificación<span class="required">*</span></label>
-			<select name="codigo_tipo_identificacion_entidad" id="codigo_tipo_identificacion_entidad" class="form-control" required>
+			<label>Tipo de identificación <span class="required">*</span></label>
+			<select name="tipo_identificacion_usuario" id="tipo_identificacion_usuario" class="form-control" required>
 				<option value="">Seleccione...</option>
 				@foreach ($identificationType as $value)
-					<option value="{{ $value->codigo_tipo_identificacion }}" {{ isset($project) ? $value->codigo_tipo_identificacion == $project->codigo_tipo_identificacion ? 'selected' : '' : '' }}>{{ $value->nombre_tipo_identificacion }}</option>
+					<option value="{{ $value->codigo_tipo_identificacion }}" {{ isset($project) ? $value->codigo_tipo_identificacion == $project->tipo_identificacion_usuario ? 'selected' : '' : '' }}>{{ $value->nombre_tipo_identificacion }}</option>
 				@endforeach
 			</select>
 		</div>
@@ -173,13 +176,13 @@
     <script type="text/template" id="numero-identificacion-tpl">
       <div id="numero-identificacion-section">
         <label>Numero identificacion<span class="required">*</span></label>
-        <input type="text" class="form-control text-center spinner-quantity" name="identificacion_entidad" id="identificacion_entidad" value="{{ isset($project) ? $project->identificiacion_entidad ? $project->identificacion_entidad : '' : '' }}"  required>
+        <input type="text" class="form-control text-center spinner-quantity" name="identificacion_usuario" id="identificacion_usuario" value="{{ isset($project) ? $project->identificacion_usuario ? $project->identificacion_usuario : '' : '' }}"  required>
       </div>
     </script>
 
     {{-- template persona encargada --}}
     <script type="text/template" id="persona-encargada-tpl">
-      <  <div id="users-search-toggle" class="well">
+      <div id="users-search-toggle" class="well">
         <h6><b>Persona encargada </b></h6>
         <hr>
         <div class="row">
@@ -189,14 +192,14 @@
                 <label>Correo electrónico<span class="required">*</span></label>
                 <div class="input-prepend input-group">
                   <span class="add-on input-group-addon" data-title="Buscador de usuarios" data-field="correo_electronico_filter_data"><i class="fa fa-search tp_input-email-search"></i></span>
-                  <input type="email" name="correo_electronico" id="correo_electronico_filter_data" class="form-control correo_electronico_user" data-name="nombre_usuario_filter_data"/>
+                  <input type="email" name="correo_electronico_encargado" value="{{ isset($person) ? $person->correo_electronico: '' }}" id="correo_electronico_filter_data" class="form-control correo_electronico_user" data-name="nombre_usuario_filter_data"/>
                 </div>
               </div>
             </div>
           </div>
           <div class="col-lg-5 col-md-6 col-sm-5 col-xs-12">
             <label>Nombre</label>
-            <input type="text" name="nombre_usuario" id="nombre_usuario_filter_data" class="form-control" readonly>
+            <input type="text" name="nombre_encargado" value="{{ isset($person) ? $person->fullname : '' }}" id="nombre_usuario_filter_data" class="form-control" readonly>
           </div>
         </div>
       </div>

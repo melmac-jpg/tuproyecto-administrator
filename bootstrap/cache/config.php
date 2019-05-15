@@ -50,13 +50,14 @@
       23 => 'App\\Providers\\EventServiceProvider',
       24 => 'App\\Providers\\RouteServiceProvider',
       25 => 'App\\Providers\\PdfServiceProvider',
-      26 => 'Collective\\Html\\HtmlServiceProvider',
-      27 => 'Aws\\Laravel\\AwsServiceProvider',
-      28 => 'Lord\\Laroute\\LarouteServiceProvider',
-      29 => 'Maatwebsite\\Excel\\ExcelServiceProvider',
-      30 => 'Zizaco\\Entrust\\EntrustServiceProvider',
-      31 => 'Yajra\\Datatables\\DatatablesServiceProvider',
-      32 => 'Intervention\\Image\\ImageServiceProvider',
+      26 => 'Jenssegers\\Mongodb\\MongodbServiceProvider',
+      27 => 'Collective\\Html\\HtmlServiceProvider',
+      28 => 'Aws\\Laravel\\AwsServiceProvider',
+      29 => 'Lord\\Laroute\\LarouteServiceProvider',
+      30 => 'Maatwebsite\\Excel\\ExcelServiceProvider',
+      31 => 'Zizaco\\Entrust\\EntrustServiceProvider',
+      32 => 'Yajra\\Datatables\\DatatablesServiceProvider',
+      33 => 'Intervention\\Image\\ImageServiceProvider',
     ),
     'aliases' => 
     array (
@@ -143,21 +144,21 @@
   ),
   'aws' => 
   array (
+    'region' => 'us-west-2',
+    'version' => 'latest',
+    'ua_append' => 
+    array (
+      0 => 'L5MOD/3.3.2',
+    ),
     'credentials' => 
     array (
       'key' => 'AKIAIHA6MKLO5U7CECGA',
       'secret' => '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',
     ),
-    'region' => 'us-west-2',
-    'version' => 'latest',
-    'ua_append' => 
-    array (
-      0 => 'L5MOD/3.3.0',
-    ),
   ),
   'broadcasting' => 
   array (
-    'default' => 'redis',
+    'default' => 'log',
     'connections' => 
     array (
       'pusher' => 

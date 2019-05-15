@@ -19,7 +19,7 @@ app || (app = {});
             'click .tp_input-group-addon': 'onModalUserSearch',
             'click .a-search-tercero-component-table': 'setUser',
             'change input.correo_electronico_user': 'emailChanged',
-            'click .tp_input-email-search': 'byemailUserSearch',
+            'click .tp_input-email-search': 'byemailUserSearch'
 		},
 
         /**
