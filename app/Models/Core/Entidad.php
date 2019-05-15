@@ -207,12 +207,12 @@ class Entidad extends Model
   public function isValid($data)
   {
     $rules = [
-      'nombre_entidad' => 'required',
+      'nombre_usuario' => 'required',
       'telefono_usuario' => 'required',
-      'descripcion_proyecto'=>'required',
+      'biografia_usuario'=>'required',
       'codigo_clase_empre_insti' =>'required',
       'codigo_ciudad' => 'required',
-      'imagen_entidad' => 'required'
+      'imagen_usuario' => 'required'
     ];
 
     $validator = Validator::make($data, $rules);
@@ -239,7 +239,6 @@ class Entidad extends Model
 		$object->nickname_usuario = $entity->nickname_usuario;
 		$object->tipo_identificacion_usuario = $entity->tipo_identificacion_usuario;
 		$object->identificacion_usuario = $entity->identificacion_usuario;
-
 		$object->codigo_etapa_proyecto = $entity->codigo_etapa_proyecto;
 		$object->cor_codigo_categoria_proyecto = $entity->cor_codigo_categoria_proyecto;
 		$object->codigo_categoria_proyecto = $entity->codigo_categoria_proyecto;

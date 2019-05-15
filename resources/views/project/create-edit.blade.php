@@ -73,7 +73,7 @@
 										<div class="col-md-4 col-sm-4 col-xs-12">
 											<div id="url-external-section">
 												<label>Página Web</label>
-												<input type="text" name="pagina_web_entidad" id="pagina_web_usuario" class="form-control text-center spinner-quantity"  value="{{ isset($project) ? $project->pagina_web_usuario : '' }}">
+												<input type="text" name="pagina_web_usuario" id="pagina_web_usuario" class="form-control text-center spinner-quantity"  value="{{ isset($project) ? $project->pagina_web_usuario : '' }}">
 											</div>
 										</div>
 									</div>
@@ -92,7 +92,10 @@
                   </div>
                 </div>
                 <br>
-
+                  <div id="persona-encargada">
+                    {{-- Render input template id="persona-encargada-tpl" --}}
+                  </div>
+                </div>
                 <br>
 									<div class="row">
 										<div class="col-md-12">
@@ -173,13 +176,13 @@
     <script type="text/template" id="numero-identificacion-tpl">
       <div id="numero-identificacion-section">
         <label>Numero identificacion<span class="required">*</span></label>
-        <input type="text" class="form-control text-center spinner-quantity" name="identificacion_entidad" id="identificacion_entidad" value="{{ isset($project) ? $project->identificacion_usuario ? $project->identificacion_usuario : '' : '' }}"  required>
+        <input type="text" class="form-control text-center spinner-quantity" name="identificacion_usuario" id="identificacion_usuario" value="{{ isset($project) ? $project->identificacion_usuario ? $project->identificacion_usuario : '' : '' }}"  required>
       </div>
     </script>
 
     {{-- template persona encargada --}}
     <script type="text/template" id="persona-encargada-tpl">
-      <  <div id="users-search-toggle" class="well">
+      <div id="users-search-toggle" class="well">
         <h6><b>Persona encargada </b></h6>
         <hr>
         <div class="row">
@@ -189,14 +192,14 @@
                 <label>Correo electrónico<span class="required">*</span></label>
                 <div class="input-prepend input-group">
                   <span class="add-on input-group-addon" data-title="Buscador de usuarios" data-field="correo_electronico_filter_data"><i class="fa fa-search tp_input-email-search"></i></span>
-                  <input type="email" name="correo_electronico" id="correo_electronico_filter_data" class="form-control correo_electronico_user" data-name="nombre_usuario_filter_data"/>
+                  <input type="email" name="correo_electronico_encargado" value="{{ isset($person) ? $person->correo_electronico: '' }}" id="correo_electronico_filter_data" class="form-control correo_electronico_user" data-name="nombre_usuario_filter_data"/>
                 </div>
               </div>
             </div>
           </div>
           <div class="col-lg-5 col-md-6 col-sm-5 col-xs-12">
             <label>Nombre</label>
-            <input type="text" name="nombre_usuario" id="nombre_usuario_filter_data" class="form-control" readonly>
+            <input type="text" name="nombre_encargado" value="{{ isset($person) ? $person->fullname : '' }}" id="nombre_usuario_filter_data" class="form-control" readonly>
           </div>
         </div>
       </div>

@@ -68,9 +68,11 @@ class EntidadController extends Controller
      */
 	public function store(Request $request)
 	{
+
 		if ($request->ajax()) {
 			$data = $request->all();
 			$entity = new Entidad;
+
 			if ($entity->isValid($data)) {
 
         DB::beginTransaction();
@@ -80,34 +82,12 @@ class EntidadController extends Controller
 					$user = new Usuario;
           $user->fill($data);
 					$user->codigo_estado = Estado::getState('active');
-					//$user->nombre_usuario = $data['nombre_usuario'];
-					//$user->codigo_ciudad = $data['codigo_ciudad'];
 					$user->tipo_usuario = Usuario::typeUser('entity');
-					$user->imagen_usuario = $data['imagen_entidad'];
 					$username = TuProyecto::unwantedCharacters($data['nombre_usuario']);
 					// Validate unique nickname
 					$usernickname= Usuario::validateNinckname(str_slug(str_limit($username, 16), ""));
 					$user->nickname_usuario = $usernickname;
 
-					if( $request->has('identificacion_entidad') && $data['identificacion_entidad'] != '' ){
-						$user->identificacion_usuario = $data['identificacion_entidad'];
-					}
-
-          if( $request->has('descripcion_proyecto') && $data['descripcion_proyecto'] != '' ){
-            $user->biografia_usuario = $data['descripcion_proyecto'];
-          }
-
-          if( $request->has('codigo_tipo_identificacion_entidad') && $data['codigo_tipo_identificacion_entidad'] != '' ){
-            $user->tipo_identificacion_usuario = $data['codigo_tipo_identificacion_entidad'];
-          }
-
-					if( $request->has('pagina_web_entidad') && $data['pagina_web_entidad'] != '' ){
-						$user->pagina_web_usuario = $data['pagina_web_entidad'];
-					}
-
-					if( $request->has('telefono_usuario') && $data['telefono_usuario']!= '' ){
-						$user->telefono_usuario = $data['telefono_usuario'];
-					}
 
 					$user->save();
 					//user Institution
@@ -125,10 +105,6 @@ class EntidadController extends Controller
           $entity->fill($data);
 					$entity->codigo_usuario = $user->codigo_usuario;
 					$entity->seg_codigo_usuario = Auth::user()->codigo_usuario;
-          $entity->codigo_clase_empre_insti = $data['codigo_clase_empre_insti'];
-					if($request->has('codigo_categoria_clase_espacio') && $data['codigo_categoria_clase_espacio']!=0){
-						$entity->codigo_categoria_clase_espacio = $data['codigo_categoria_clase_espacio'];
-					}
 					$entity->save();
 
 					//Data Entity
@@ -163,7 +139,7 @@ class EntidadController extends Controller
 
 					// Commit Transaction
 					DB::commit();
-          return response()->json(['success' => true, 'message' => 'La entidad ha sido creada correctamente!!', 'codigo_entidad' => $entity->codigo_entidad, 'redirect' => true]);
+          return response()->json(['success' => true, 'message' => 'La entidad ha sido creada correctamente!!', 'url_entidad'=> $user->nickname_usuario  , 'redirect' => true]);
 
 				}catch(\Exception $e){
 					DB::rollback();
@@ -213,17 +189,21 @@ class EntidadController extends Controller
 
       $entity =  Entidad::getEntityUrl($url);
       if(!$entity instanceof Entidad){
-        Log::error(sprintf('%s:%s %s', 'Entidad:store' ,'No se encuentra la entidad con id:', $id));
-        abort(404, 'Entidad not found');
+        Log::error(sprintf('%s:%s %s', 'Entidad:store' ,'No se encuentra la entidad con id:', $url));
+        abort(404, 'Entidad not founded');
+      }
+      $person = Usuario::find($entity->seg_codigo_usuario);
+      if(!$person instanceof Usuario){
+        Log::error(sprintf('%s:%s %s', 'Entidad:store' ,'No se encuentra el encargado con id:', $entity->seg_codigo_usuario));
+        abort(404, 'User not founded');
       }
 
+      $person->fullname = $person->getName();
       $project = Entidad::buildEntity($entity);
-
       $identificationType = TipoIdentificacion::identificationType();
       $cities = Ciudad::getCities();
       $entityTypes = ClaseEmprendimiento::getClasses();
-      Log::debug(['project'=>$project]);
-      return view('project.create-edit', compact('project','identificationType','entityTypes','cities'));
+      return view('project.create-edit', compact('project','identificationType','entityTypes','cities','person'));
 
     }
 
@@ -236,26 +216,55 @@ class EntidadController extends Controller
      */
     public function update(Request $request, $id)
     {
-        if($request->ajax()){
+      $data = $request->all();
 
-			// Decrypt src-params
-            list($codigo_entidad) = TuProyecto::decryptSrcParams($id);
-            if(!$codigo_entidad || !is_numeric($codigo_entidad)) {
-                abort(403);
-            }
+      if($request->ajax()){
+			// Decrypt src-param
 
 			DB::beginTransaction();
       try {
-        $entity = Entidad::find($codigo_entidad);
+
+        $entity =  Entidad::getEntityUrl($id);
         if(!$entity instanceof Entidad) {
-            throw new \Exception("Entidad no encontrada {$codigo_entidad}");
+          list($codigo_entidad) = TuProyecto::decryptSrcParams($id);
+          if(!$codigo_entidad || !is_numeric($codigo_entidad)) {
+            Log::error(sprintf('%s:%s %s', 'Entidad:store' ,'No se encuentra la entidad con id:', $codigo_entidad));
+            abort('404','No se encuentra la entidad con id:', $codigo_entidad);
+            }
+
+            $entity = Entidad::find($codigo_entidad);
+
         }
-				$entity->codigo_clase_empre_insti = $request->codigo_clase_empre_insti;
-				$entity->save();
+
+        if(!$entity instanceof Entidad) {
+          Log::error(sprintf('%s:%s %s', 'Entidad:update' ,'No se encuentra la entidad con id:', $id));
+            throw new \Exception("Entidad no encontrada {$id}");
+        }
+
+        $user = Usuario::find($entity->codigo_usuario);
+        if(!$user instanceof Usuario) {
+          Log::error(sprintf('%s:%s %s', 'Entidad:update' ,'No se encuentra el usuario con id:', $entity->codigo_usuario));
+          throw new \Exception("Entidad no encontrada {$id}");
+        }
+
+
+        $entity->fill($data);
+        if(  isset($data['nombre_encargado'] ) && isset($data['correo_electronico_encargado']) && $data['nombre_encargado'] && $data['correo_electronico_encargado'])
+        {
+          $userValid = Usuario::validateMail( ['correo_electronico'=>$data['correo_electronico_encargado']] );
+          if($userValid instanceof Usuario){
+            $entity->seg_codigo_usuario =$userValid->codigo_usuario;
+          }
+
+        }
+        $entity->save();
+
+        $user->fill($data);
+        $user->save();
 
                 // Commit Transaction
                 DB::commit();
-                return response()->json(['success' => true, 'message' => 'Se ha editado la clasificación correctamente!!']);
+                return response()->json(['success' => true, 'message' => 'Se ha editado la entidad correctamente!!', 'url_entidad'=> $user->nickname_usuario  , 'redirect' => true]);
 
             }catch(\Exception $e){
                 DB::rollback();
@@ -263,8 +272,10 @@ class EntidadController extends Controller
 				return response()->json(['success' => false, 'errors' => trans('app.exception')]);
             }
         }
+        Log::error(sprintf('%s:%s', 'EntidadController:update','recurso no encontrado'));
         abort(404);
         return response()->json(['success' => false, 'message' => 'recurso no encontrado'] ) ;
+
     }
 
     /**

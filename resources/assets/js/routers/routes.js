@@ -1444,7 +1444,7 @@ app || (app = {});
             ReactDOM.render(React.createElement(ProjectEditor, {
                 content: this.projectModel,
                 formCreate: this.projectCreateEditView.$formCreate,
-                nameField: "descripcion_proyecto",
+                nameField: "biografia_usuario",
                 required: true
             }, null), document.getElementById('description-project-editor'));
 
