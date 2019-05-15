@@ -29752,11 +29752,13 @@ app || (app = {});
                     }, 2000);
                     if(resp.redirect) {
                         window.setTimeout(function() {
+                            console.log(_this.model.get('codigo_convocatoria'));
                             window.Misc.redirect( app.AppRouter.navigate( Route.route('convocatoria.edit',{convocatorium: _this.model.get('codigo_convocatoria')}) ) )
                         }, 3000);
                     }
                 }else {
                     window.Misc.showAlertBox(this.configAlert);
+                    console.log('Algo salio mal');
                     return false;
                 }
             }
@@ -37231,7 +37233,7 @@ app || (app = {});
         },
 
         getProgramEdit: function(program) {
-
+            console.log('Entra en route');
             this.programModel = new app.ProgramModel();
             this.programModel.set( {'codigo_convocatoria': program}, {'silent':true} );
 

@@ -46,7 +46,6 @@ class Convocatoria extends Model
 	{
 		$rules = [
 			'nombre_convocatoria'				=> 'required',
-			'fecha_cierre_convocatoria'			=> 'required',
 			'tipo_convocatoria' 				=> 'required',
 			'resumen_convocatoria' 				=> 'required|max:512',
 			'imagen_convocatoria' 				=> 'required',

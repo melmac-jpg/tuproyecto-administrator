@@ -90,6 +90,7 @@ class ConvocatoriaController extends Controller
 					$program->codigo_estado = Estado::getState('active');
 					$program->fecha_creacion_convocatoria = date('Y-m-d');
 					$program->hora_creacion_convocatoria = date('H:m:s');
+					$program->fecha_cierre_convocatoria = $request->fecha_cierre_convocatoria === "" ? date('Y-m-d') : $request->fecha_cierre_convocatoria;
 					$program->url_convocatoria = slugtp($request->nombre_convocatoria, $program->getTable(), 'url_convocatoria');
 					$program->banner_convocatoria = $request->imagen_convocatoria;
 					$program->codigo_institucion = session('institution')->codigo_institucion;
@@ -104,8 +105,6 @@ class ConvocatoriaController extends Controller
 					$institutionProgram->codigo_institucion = session('institution')->codigo_institucion;
 					$institutionProgram->codigo_estado = Estado::getState('active');
 					$institutionProgram->codigo_cat_proceso_insti = $request->has('codigo_cat_proceso_insti') && !empty($request->codigo_cat_proceso_insti) ? $request->codigo_cat_proceso_insti : null;
-					$institutionProgram->save();
-
 					EncuestaInstitucion::where('codigo_institucion', session('institution')->codigo_institucion)
 						->where('codigo_encuesta', $program->codigo_encuesta)
 						->update([

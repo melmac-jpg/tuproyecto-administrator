@@ -89,7 +89,7 @@
 										</div>
 										<div class="col-md-2 col-sm-4 col-xs-12">
 											<label>Fecha cierre <span class="required">*</span></label>
-											<input type="text" name="fecha_cierre_convocatoria" id="fecha_cierre_convocatoria" class="form-control datepicker"  data-inputmask="'mask':'9999-99-99'" value="{{ isset($program) ? $program->fecha_cierre_convocatoria : '' }}" required>
+											<input type="text" name="fecha_cierre_convocatoria" id="fecha_cierre_convocatoria" class="form-control datepicker"  data-inputmask="'mask':'9999-99-99'" value="{{ isset($program) ? $program->fecha_cierre_convocatoria : '' }}">
 										</div>
 										<div class="col-md-4 col-sm-4 col-xs-12">
 											<label>Tipo <span class="required">*</span></label>
@@ -241,9 +241,8 @@
 												<div class="col-md-12 form-group">
 													<label>Adjuntar archivos</label>
 													<section id="upload-program-editor">
-														Lugar en donde se adjuntan los archivos correspondientes
+                                {{-- Render Upload @backend01--}}
 													</section>
-{{--													<input type="text" id="direccion_adjunto" name="direccion_adjunto" >--}}
 												</div>
 											</div>
 										</div>
