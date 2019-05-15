@@ -73,6 +73,7 @@ app || (app = {});
                 ajax: {
                     url: window.Misc.urlFull( Route.route('entidad.index') ),
                     data: function( data ) {
+                        console.log(data);
                         data.nombre_usuario   = _this.$searchNombre.val();
                         data.codigo_etapa_proyecto  = _this.$searchStageProyect.val();
                         data.codigo_categoria_proyecto  = _this.$searchCategoryProyect.val();
@@ -93,6 +94,15 @@ app || (app = {});
                         targets: 0,
                         render: function ( data, type, full, row ) {
                             return '<a href="' + window.Misc.urlFull( Route.route('entidad.show', {entidad: full.nickname_usuario})) + '" title="Ver proyecto">'+full.nombre_usuario+'</a>';
+                        }
+                    },
+                    {
+                        targets: 4,
+                        width: '10%',
+                        orderable: false,
+                        className: 'text-center',
+                        render: function ( data, type, full, row ) {
+                            return _this.templateButtonsAction( {full: full} )
                         }
                     }
                 ]

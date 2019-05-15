@@ -41,7 +41,7 @@ class EntidadController extends Controller
 			if($request->has('entity') && !empty($request->entity)){
 				return Entidad::getEntityUrl($request->entity);
 			}
-            return Entidad::entities( $request->all() );
+			return Entidad::entities( $request->all() );
         }
 		$states = Estado::getStates([], [Estado::getState('active'), Estado::getState('inactive')], $filter = null);
 		return view('project.index', compact('states'));
