@@ -46,41 +46,79 @@ class Adjunto extends Model
 	}
 
 	/**
-	* Upload resource to S3.
-	*
-	* @param  file  $file
-	* @return Response
-	*/
-	public static function upload($file_path, $file_name, $type, $convocatoria)
-	{
-		if($file_path && $type) {
-			try {
-				$type = ($type == 'image') ? 'images' : 'documents';
-				$s3 = AWS::createClient('s3');
+ * Upload resource to S3.
+ *
+ * @param  file  $file
+ * @return Response
+ */
+  public static function upload($file_path, $file_name, $type, $convocatoria)
+  {
+    if($file_path && $type) {
+      try {
+        $type = ($type == 'image') ? 'images' : 'documents';
+        $s3 = AWS::createClient('s3');
 
-				// Dynamic bucket
-				$bucket = 'static.tuproyecto.com';
-				if(!$s3->doesBucketExist($bucket)) {
-				    $s3->createBucket(['Bucket' => $bucket]);
-				}
-				$key = sprintf('%s/%s/%d/%d/%s', $type, 'convocatorias', session('institution')->codigo_institucion, $convocatoria, $file_name);
+        // Dynamic bucket
+        $bucket = 'static.tuproyecto.com';
+        if(!$s3->doesBucketExist($bucket)) {
+          $s3->createBucket(['Bucket' => $bucket]);
+        }
+        $key = sprintf('%s/%s/%d/%d/%s', $type, 'convocatorias', session('institution')->codigo_institucion, $convocatoria, $file_name);
 
-				// Upload file to S3
-				$result = $s3->putObject([
-			        'Bucket' =>  $bucket,
-			        'Key'    =>  $key,
-			        'Body'   =>  fopen($file_path, 'rb'),
-			        'ACL'    => 'public-read'
-			    ]);
+        // Upload file to S3
+        $result = $s3->putObject([
+          'Bucket' =>  $bucket,
+          'Key'    =>  $key,
+          'Body'   =>  fopen($file_path, 'rb'),
+          'ACL'    => 'public-read'
+        ]);
 
-   				$response = new \stdClass();
-				$response->success = true;
-				$response->file_path = $result['ObjectURL'];
-				return $response;
-			} catch (\Exception $e) {
-				throw new \Exception($e->getMessage());
-			}
-		}
-		throw new \Exception('file is undefined');
-	}
+        $response = new \stdClass();
+        $response->success = true;
+        $response->file_path = $result['ObjectURL'];
+        return $response;
+      } catch (\Exception $e) {
+        throw new \Exception($e->getMessage());
+      }
+    }
+    throw new \Exception('file is undefined');
+  }
+
+  /**
+ * Upload course attachment resource to S3.
+ *
+ * @param  file  $file
+ * @return Response
+ */
+  public static function uploadCourseAttachment($file_path, $file_name, $codigo_curso, $codigo_tema)
+  {
+    if($file_path) {
+      try {
+        $s3 = AWS::createClient('s3');
+
+        // Dynamic bucket
+        $bucket = 'static.tuproyecto.com';
+        if(!$s3->doesBucketExist($bucket)) {
+          $s3->createBucket(['Bucket' => $bucket]);
+        }
+        $key = sprintf('%s/%d/%d/%d/%s', 'cursos', session('institution')->codigo_institucion, $codigo_curso, $codigo_tema ,$file_name);
+
+        // Upload file to S3
+        $result = $s3->putObject([
+          'Bucket' =>  $bucket,
+          'Key'    =>  $key,
+          'Body'   =>  fopen($file_path, 'rb'),
+          'ACL'    => 'public-read'
+        ]);
+
+        $response = new \stdClass();
+        $response->success = true;
+        $response->file_path = $result['ObjectURL'];
+        return $response;
+      } catch (\Exception $e) {
+        throw new \Exception($e->getMessage());
+      }
+    }
+    throw new \Exception('file is undefined');
+  }
 }

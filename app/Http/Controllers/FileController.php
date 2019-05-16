@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 use App\Http\Requests;
 use App\Http\Controllers\Controller;
 
-use TuProyecto, Response, App, Lang, Log, Input, URL, File, Image, AWS;
+use TuProyecto, Response, App, Lang, Log, Input, URL, File, Image, Storage;
 
 use App\Models\Core\Adjunto;
 
@@ -218,4 +218,30 @@ class FileController extends Controller
 		    }
 	    }
 	}
+
+  /**
+   * upload course attachment file resource.
+   *
+   * @return Response
+   */
+  public function uploadCourseAttachment(Request $request)
+  {
+
+    if ($request->ajax()) {
+    $data = $request->all();
+    Log::debug(['data'=>$data]);
+      if ($request->hasFile('file')) {
+        try {
+          $file = $request->file('file');
+
+          $result = Adjunto::uploadCourseAttachment($file->getRealPath(), $request->qqfilename, 104,441);
+
+          return response()->json(['success' => true, 'file_path' => $result->file_path]);
+        } catch (\Exception $e) {
+          Log::error($e->getMessage());
+          return response()->json(['success' => false, 'errors' => Lang::get('app.exception')]);
+        }
+      }
+    }
+  }
 }
