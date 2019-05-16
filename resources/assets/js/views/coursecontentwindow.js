@@ -188,7 +188,10 @@ app || (app = {});
 					},
 					params: {
 						'_token': $('meta[name="csrf-token"]').attr('content'),
-					}
+                        'codigo_curso':this.parameters.data.codigo_curso,
+                        'codigo_tema': this.parameters.data.codigo_tema_curso,
+                        'parameters':  this.parameters
+                    }
 				},
 				thumbnails: {
 					placeholders: {

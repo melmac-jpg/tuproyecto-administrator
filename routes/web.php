@@ -167,7 +167,7 @@ Route::group(['middleware' => 'auth'], function()
 		Route::post('temp', ['as' => 'file.temp', 'uses' => 'FileController@temp']);
 		Route::post('crop', ['as' => 'file.crop', 'uses' => 'FileController@crop']);
 		Route::post('upload', ['as' => 'file.upload', 'uses' => 'FileController@upload']);
-    Route::post('upload', ['as' => 'file.course', 'uses' => 'FileController@uploadCourseAttachment']);
+    Route::post('course/upload', ['as' => 'file.course', 'uses' => 'FileController@uploadCourseAttachment']);
 	});
 
 	/*

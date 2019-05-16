@@ -77,7 +77,7 @@ class Adjunto extends Model
 			        'ACL'    => 'public-read'
 			    ]);
 
-   				$response = new \stdClass();
+				$response = new \stdClass();
 				$response->success = true;
 				$response->file_path = $result['ObjectURL'];
 				return $response;
@@ -87,6 +87,7 @@ class Adjunto extends Model
 		}
 		throw new \Exception('file is undefined');
 	}
+
   /**
    * Upload course attachment resource to S3.
    *

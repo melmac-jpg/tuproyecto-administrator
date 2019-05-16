@@ -231,10 +231,12 @@ class FileController extends Controller
     $data = $request->all();
     Log::debug(['data'=>$data]);
       if ($request->hasFile('file')) {
+
+
         try {
           $file = $request->file('file');
 
-          $result = Adjunto::uploadCourseAttachment($file->getRealPath(), $request->qqfilename, 104,441);
+          $result = Adjunto::uploadCourseAttachment($file->getRealPath(), $request->qqfilename, $request->codigo_curso, $request->codigo_tema);
 
           return response()->json(['success' => true, 'file_path' => $result->file_path]);
         } catch (\Exception $e) {
