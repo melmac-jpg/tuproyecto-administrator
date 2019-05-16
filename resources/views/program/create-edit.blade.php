@@ -28,8 +28,8 @@
 							<li role="users"><a href="#tab_users" role="tab" id="users-tab" data-toggle="tab" aria-expanded="false">Usuarios</a>
 							</li>
 						@endif
-            <li role="entity"><a href="#tab_entity" id="entity-tab" role="tab" data-toggle="tab" aria-expanded="true">Entidades</a>
-            </li>
+{{--            <li role="entity"><a href="#tab_entity" id="entity-tab" role="tab" data-toggle="tab" aria-expanded="true">Entidades</a>--}}
+{{--            </li>--}}
 					</ul>
 					@else
 					<div class="x_title">
@@ -111,9 +111,16 @@
 											</div>
 										</div>
                     <div class="col-md-4 col-sm-4 col-xs-12">
-                      <div id="stage-program">
-                        {{-- Render input template id="stage-program-tpl" --}}
-                      </div>
+                      <label> Etapas </label>
+                      <select name="etapa_convocatoria" id="etapa_convocatoria" class="form-control">
+                        <option value="">Seleccione...</option>
+                        @foreach ($stages as $key => $stage)
+                          <option value="{{ $stage->codigo_etapa_proyecto }}" {{ isset($program) ? $program->codigo_etapa_proyecto == $stage->codigo_etapa_proyecto ? 'selected' : '' : '' }}>{{ $stage->nombre_etapa_proyecto }}</option>
+                        @endforeach
+                      </select>
+{{--                      <div id="stage-program">--}}
+{{--                        --}}{{-- Render input template id="stage-program-tpl" --}}
+{{--                      </div>--}}
                     </div>
 									</div>
 									<div class="row">
@@ -260,21 +267,21 @@
 								{!! Form::close() !!}
 							</div>
 						</div>
-            <div role="entity" class="tab-pane fade" id="tab_entity" aria-labelledby="tab_entity">
-              <div id="wrapper-render-phases">
-                <div class="row">
-                  <div class="col-xs-12">
-                    <div class="form-group">
-                      <fieldset class="well panel-section-form" name="fields_themes_course" id="fields_themes_course">
-                        <div class="form-group">
+{{--            <div role="entity" class="tab-pane fade" id="tab_entity" aria-labelledby="tab_entity">--}}
+{{--              <div id="wrapper-render-phases">--}}
+{{--                <div class="row">--}}
+{{--                  <div class="col-xs-12">--}}
+{{--                    <div class="form-group">--}}
+{{--                      <fieldset class="well panel-section-form" name="fields_themes_course" id="fields_themes_course">--}}
+{{--                        <div class="form-group">--}}
 
-                        </div>
-                      </fieldset>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
+{{--                        </div>--}}
+{{--                      </fieldset>--}}
+{{--                    </div>--}}
+{{--                  </div>--}}
+{{--                </div>--}}
+{{--              </div>--}}
+{{--            </div>--}}
 						<div role="phase" class="tab-pane fade" id="tab_phases" aria-labelledby="phase-tab">
 							<div id="wrapper-render-phases">
 								<div class="row">
