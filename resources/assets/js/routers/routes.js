@@ -288,7 +288,6 @@ app || (app = {});
         },
 
         getProgramEdit: function(program) {
-
             this.programModel = new app.ProgramModel();
             this.programModel.set( {'codigo_convocatoria': program}, {'silent':true} );
 

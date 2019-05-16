@@ -13,6 +13,7 @@ app || (app = {});
         el: '#programs-content',
         templateSurvey: _.template( ($('#survey-program-tpl').html() || '') ),
         templateUrlExternal: _.template( ($('#url-external-program-tpl').html() || '') ),
+        templateStage: _.template( ($('#stage-program-tpl').html() || '' ) ),
         events: {
             'submit #form-program': 'addProgram',
             'change #tipo_convocatoria': 'onFields'
@@ -52,6 +53,10 @@ app || (app = {});
 
                 return _this;
             });
+
+            this.changes_in_form = [];
+
+            this.stateUpload = "";
 
             // Model AttachmentModel
             this.AttachmentModel = new app.AttachmentModel;
@@ -186,7 +191,6 @@ app || (app = {});
                     onSessionRequestComplete: _this.onCompleteFetchFiles,
                     onSubmitDelete: this.onDeleteFile,
                     onStatusChange: function (id, oldStatus, newStatus) {
-                        // console.log(`State Chage: Old ${oldStatus} New ${newStatus}`);
                         if(newStatus == qq.status['UPLOAD_SUCCESSFUL']) {
                             window.setTimeout(function () {
                                 var $itemFile = _this.uploaderFile.fineUploader('getItemByFileId', id);
@@ -263,7 +267,11 @@ app || (app = {});
 
         onCompleteFetchFiles: function (resp, success) {
             this.uploaderFile = $('#upload-program-editor');
-            this.parameters.data = resp;
+            if (Array.isArray(resp)) {
+                this.parameters.data = resp;
+            } else {
+                return false
+            }
             var _this = this,
                 count = 0;
             if( success ) {
@@ -299,7 +307,6 @@ app || (app = {});
         * reference to views
         */
         referenceViews: function () {
-            
             // Render view phases
             this.programPhasesListView = new app.ProgramPhasesListView({
                 el: this.$wrapperProgramPhases,
@@ -308,6 +315,8 @@ app || (app = {});
             });
 
             this.programPhasesListView.render();
+
+            this.$el.find('#stage-program').html( this.templateStage );
 
             // Render multiselect channel content
             if( this.$('#section-channel-content').length > 0 ){
@@ -350,18 +359,43 @@ app || (app = {});
         */
         addProgram: function (e) {
             e.preventDefault();
+            var _this = this;
             this.uploaderFile = $('#upload-program-editor');
-            var data = window.Misc.formToJson( e.target );
-            var getUploads = this.uploaderFile.fineUploader('getUploads', ({
+            var data = window.Misc.formToJson(e.target);
+            var changes = this.changesInForm(data);
+            var getUploadsSubmitted = this.uploaderFile.fineUploader('getUploads', ({
                 status: [qq.status.SUBMITTED]
             }));
-            if (getUploads.length > 0) {
-                this.uploaderFile.fineUploader('uploadStoredFiles');
-                this.model.save(data, {wait: true, patch: true});
-            } else {
+            if (getUploadsSubmitted.length === 0) {
                 this.model.save(data, {wait: true, patch: true});
             }
+
+            if (getUploadsSubmitted.length > 0 && changes === false) {
+                this.uploaderFile.fineUploader('uploadStoredFiles');
+            }
+
+            if (getUploadsSubmitted.length > 0 && changes === true) {
+                this.model.save(data, { wait: true, patch: true, success: function () {
+                        _this.uploaderFile.fineUploader('uploadStoredFiles');
+                    }
+                });
+            }
         },
+
+        changesInForm: function(obj) {
+            var change = this.changes_in_form.push(obj);
+            if (change === 1) {
+                return true;
+            } else {
+                if (change > 1) {
+                    if (this.changes_in_form[change -  1] === this.changes_in_form[change - 2]) {
+                        return false;
+                    } else {
+                        return true
+                    }
+                }
+            }
+         },
 
         // Event change field
         onFields: function (e) {
@@ -390,6 +424,7 @@ app || (app = {});
         * response of the server
         */
         responseServer: function ( model, resp, opts ) {
+            var _this = this;
             window.Misc.removeSpinner({
                 wrap: this.$('#section-content'),
                 direct: false
@@ -422,10 +457,13 @@ app || (app = {});
             //complete proccess
             if( resp.success !== undefined ) {
                 if( resp.success ){
-                    window.Misc.showAlertBox(this.configAlert);
-
-                    if(resp.redirect){
-                        window.Misc.redirect( app.AppRouter.navigate( Route.route('convocatoria.edit',{convocatorium: this.model.get('codigo_convocatoria')}) ) );
+                    window.setTimeout(function() {
+                        window.Misc.showAlertBox(_this.configAlert);
+                    }, 2000);
+                    if(resp.redirect) {
+                        window.setTimeout(function() {
+                            window.Misc.redirect( app.AppRouter.navigate( Route.route('convocatoria.edit',{convocatorium: _this.model.get('codigo_convocatoria')}) ) )
+                        }, 3000);
                     }
                 }else {
                     window.Misc.showAlertBox(this.configAlert);
