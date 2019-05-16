@@ -124,7 +124,8 @@ app || (app = {});
             var view = new app.CourseContentItemView({
 				model: coursecontent,
 				parameters: {
-					template: 'templateCourseContent'
+					template: 'templateCourseContent',
+                    codigo_curso:this.model.get('codigo_curso')
 				}
 			});
 
@@ -174,6 +175,7 @@ app || (app = {});
                 model: this.courseContentModel,
                 parameters: {
                     data:{
+                        codigo_curso: this.model.get('codigo_curso'),
                         codigo_tema_curso: this.model.get('codigo_tema_curso')
                     }
                 }
