@@ -63,8 +63,9 @@ class CursoController extends Controller
 		$privacyContent = PrivacidadContenido::getContentPrivacy();
 		$courseOrientation = OrientacionCurso::getCoursOrientation();
 		$public = PrivacidadContenido::getPrivacy('public');
+		$attachmentTypes = TipoAdjunto::getAttachmentTypeList();
 
-        return view('course.create-edit', compact('coursesType', 'courseCategories', 'privacyContent', 'courseOrientation', 'public'));
+        return view('course.create-edit', compact('coursesType', 'courseCategories', 'privacyContent', 'courseOrientation', 'public', 'attachmentTypes'));
     }
 
 
