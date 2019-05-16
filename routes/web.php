@@ -77,6 +77,7 @@ Route::group(['middleware' => 'auth'], function()
 	Route::group(['prefix' => 'convocatoria', 'as' => 'convocatoria.'], function()
 	{
 		Route::get('search', ['as' => 'search', 'uses' => 'ConvocatoriaController@search']);
+    Route::get('stage', ['as' => 'stage', 'uses' => 'ConvocatoriaController@showStage']);
 		Route::group(['prefix' => 'fase', 'as' => 'fase.'], function()
 		{
 			Route::group(['prefix' => 'documentador', 'as' => 'documentador.'], function()
