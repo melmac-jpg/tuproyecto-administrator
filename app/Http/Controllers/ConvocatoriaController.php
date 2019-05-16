@@ -68,8 +68,9 @@ class ConvocatoriaController extends Controller
 		$processCategory = CategoriaProceso::getProcessCategory();
 		$privacyContent = PrivacidadContenido::getContentPrivacy();
 		$programOrentation = OrientacionConvocatoria::getOrientationAll();
+		$stages = EtapaProyecto::getAllStages(session('institution')->codigo_institucion);
 
-		return view('program.create-edit', compact('privacyContent', 'types', 'processCategory', 'programOrentation'));
+		return view('program.create-edit', compact('privacyContent', 'types', 'processCategory', 'programOrentation', 'stages'));
 	}
 
 	/**
@@ -86,6 +87,7 @@ class ConvocatoriaController extends Controller
 			if($program->isValid($data)){
 				DB::beginTransaction();
 				try {
+
 					$program->fill($data);
 					$program->codigo_usuario = Auth::user()->codigo_usuario;
 					$program->codigo_estado = Estado::getState('active');
@@ -98,7 +100,7 @@ class ConvocatoriaController extends Controller
 					$program->permanente_convocatoria = $request->permanente_convocatoria ? TRUE : FALSE ;
 					$program->visualizacion_usuario = $request->visualizacion_usuario ? TRUE : FALSE;
 					$program->evaluacion_convocatoria = $request->evaluacion_convocatoria ? TRUE : FALSE;
-          $program->codigo_etapa_proyecto = !is_null($program->codigo_etapa_proyecto) ? $request->has('codigo_etapa') ? $request->codigo_etapa : $request->codigo_etapa : $request->codigo_etapa;
+          $program->codigo_etapa_proyecto =  $request->has('etapa_convocatoria') ? $request->etapa_convocatoria === "" ? null : $request->etapa_convocatoria : 'Brahian';
 					$program->codigo_encuesta = !is_null($program->codigo_encuesta) ? $request->has('codigo_encuesta') ? $request->codigo_encuesta : $request->codigo_encuesta : $request->codigo_encuesta;
 					$program->save();
 
@@ -150,17 +152,6 @@ class ConvocatoriaController extends Controller
 		return view('program.detail');
 	}
 
-	public function showStage(Request $request){
-	  if ($request->ajax()) {
-	      if ($request->has('id') &&  !empty($request->id)) {
-	        return response()->json(EtapaProyecto::select('codigo_etapa_proyecto as id', 'nombre_etapa_proyecto as text')->where('codigo_etapa_proyecto', $request->id)->get() );
-        }
-
-	      if ($request->has('data') && !empty($request->data)){
-	        return response()->json(EtapaProyecto::getAllStages($request->data));
-        }
-    }
-  }
 
 	/**
 	 * Show the form for editing the specified resource.
@@ -185,8 +176,9 @@ class ConvocatoriaController extends Controller
 		$processCategory = CategoriaProceso::getProcessCategory();
 		$privacyContent = PrivacidadContenido::getContentPrivacy();
 		$programOrentation = OrientacionConvocatoria::getOrientationAll();
+    $stages = EtapaProyecto::getAllStages(session('institution')->codigo_institucion);
 
-		return view('program.create-edit', compact('program', 'privacyContent', 'types', 'processCategory', 'programOrentation', 'public'));
+		return view('program.create-edit', compact('program', 'privacyContent', 'types', 'processCategory', 'programOrentation', 'public', 'stages'));
 	}
 
 	/**
@@ -229,7 +221,7 @@ class ConvocatoriaController extends Controller
 						$program->permanente_convocatoria = $request->permanente_convocatoria ? TRUE : FALSE ;
 						$program->visualizacion_usuario = $request->visualizacion_usuario ? TRUE : FALSE;
 						$program->evaluacion_convocatoria = $request->evaluacion_convocatoria ? TRUE : FALSE;
-            $program->codigo_etapa_proyecto = !is_null($program->codigo_etapa_proyecto) ? $request->has('codigo_etapa') ? $request->codigo_etapa : $request->codigo_etapa : $request->codigo_etapa;
+            $program->codigo_etapa_proyecto = !is_null($program->codigo_etapa_proyecto) ? $request->has('etapa_convocatoria') ? $request->etapa_convocatoria : $request->etapa_convocatoria : $request->etapa_convocatoria;
 						$program->codigo_encuesta = !is_null($program->codigo_encuesta) ? $request->has('codigo_encuesta') ? $request->codigo_encuesta : $request->codigo_encuesta : $request->codigo_encuesta;
 						$program->save();
 

@@ -47,7 +47,7 @@ class EtapaProyecto extends Model
 
 	public static function getAllStages($inst){
     $query = EtapaProyecto::query();
-    $query->select('codigo_etapa_proyecto as id', 'nombre_etapa_proyecto as text');
+    $query->select('codigo_etapa_proyecto', 'nombre_etapa_proyecto');
     $query->where('codigo_institucion', '=', $inst);
     $query->where('codigo_estado', '=', Estado::getState('active'));
     return $query->get();

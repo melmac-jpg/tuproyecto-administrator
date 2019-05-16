@@ -29308,7 +29308,7 @@ app || (app = {});
         templateStage: _.template( ($('#stage-program-tpl').html() || '' ) ),
         events: {
             'submit #form-program': 'addProgram',
-            'change #tipo_convocatoria': 'onFields'
+            'change #tipo_convocatoria': 'onFields',
         },
         parameters: {
             'codigo_convocatoria': null,
@@ -29424,7 +29424,6 @@ app || (app = {});
             // input mask
             this.$(":input").inputmask();
         },
-
         // Uploader
 
         renderUploaderFile: function () {
@@ -29608,7 +29607,7 @@ app || (app = {});
 
             this.programPhasesListView.render();
 
-            this.$el.find('#stage-program').html( this.templateStage );
+            // this.$el.find('#stage-program').html( this.templateStage );
 
             // Render multiselect channel content
             if( this.$('#section-channel-content').length > 0 ){

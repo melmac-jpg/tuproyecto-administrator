@@ -10335,7 +10335,7 @@ app || (app = {});
             'click .tp_input-group-addon': 'onModalUserSearch',
             'click .a-search-tercero-component-table': 'setUser',
             'change input.correo_electronico_user': 'emailChanged',
-            'click .tp_input-email-search': 'byemailUserSearch'
+            'click .tp_input-email-search': 'byemailUserSearch',
 		},
 
         /**
@@ -29305,7 +29305,6 @@ app || (app = {});
         el: '#programs-content',
         templateSurvey: _.template( ($('#survey-program-tpl').html() || '') ),
         templateUrlExternal: _.template( ($('#url-external-program-tpl').html() || '') ),
-        templateStage: _.template( ($('#stage-program-tpl').html() || '' ) ),
         events: {
             'submit #form-program': 'addProgram',
             'change #tipo_convocatoria': 'onFields'
@@ -29607,8 +29606,6 @@ app || (app = {});
             });
 
             this.programPhasesListView.render();
-
-            this.$el.find('#stage-program').html( this.templateStage );
 
             // Render multiselect channel content
             if( this.$('#section-channel-content').length > 0 ){
@@ -32914,14 +32911,12 @@ app || (app = {});
         el: '#entity-content',
         templateTypeIdentification: _.template( ($('#tipo-identificacion-tpl').html() || '') ),
         templateNumberIdentification: _.template( ($('#numero-identificacion-tpl').html() || '') ),
-        templateUserSearch: _.template( ($('#persona-encargada-tpl').html() || '') ),
         events: {
             'change #codigo_clase_empre_insti': 'onFields',
             'submit #form-project': 'addProject'
         },
         parameters: {
-            'codigo_entidad': null,
-            'entidad':null
+            'codigo_entidad': null
         },
 
         /**
@@ -32942,13 +32937,6 @@ app || (app = {});
                 'speedOpen': 500,
                 'speedClose': 500
             };
-
-            if(this.parameters.entidad){
-                this.fieldsShow( $('option:selected', this.$el.find('#codigo_clase_empre_insti')).attr('data-clase_emprendimiento')   );
-                this.userSearchShow(true);
-            }
-
-
 
             var _this = this;
             this.render = _.wrap(this.render, function(render) {
@@ -33051,9 +33039,8 @@ app || (app = {});
             this.fieldsShow($('option:selected', e.target).attr('data-clase_emprendimiento'));
         },
 
-        // Render section identification type and number
+        // Render section url external and survey
         fieldsShow: function (param) {
-
             var typeIdentification= this.$el.find('#tipo-identificacion');
             var numberIdentification= this.$el.find('#numero-identificacion');
 
@@ -33064,18 +33051,6 @@ app || (app = {});
             }else{
                 $('#tipo-identificacion-section').remove();
                 $('#numero-identificacion-section').remove();
-            }
-
-        },
-
-        // Render section person
-        userSearchShow: function (param) {
-            var userSearch= this.$el.find('#persona-encargada');
-            if( param){
-                userSearch.html( this.templateUserSearch);
-
-            }else{
-                $('#users-search-toggle').remove();
             }
 
         },
@@ -33118,13 +33093,12 @@ app || (app = {});
             if( resp.success !== undefined ) {
                 if( resp.success ){
                     window.Misc.showAlertBox(this.configAlert);
-                    _
+
                     if(resp.redirect){
-                        window.Misc.redirect( app.AppRouter.navigate( Route.route('entidad.edit',{entidad: resp.url_entidad}) ) );
+                       window.Misc.redirect( app.AppRouter.navigate( Route.route('entidad.index') ) );
                     }
                 }else {
                     window.Misc.showAlertBox(this.configAlert);
-                    this.render();
                     return false;
                 }
             }
@@ -33224,7 +33198,7 @@ app || (app = {});
 						if( resp.success !== undefined ) {
 
                             if( resp.success ){
-                                _this.$('[name="imagen_usuario"]').val(resp.file_path);
+                                _this.$('[name="imagen_entidad"]').val(resp.file_path);
                                 window.Misc.showAlertBox( confCrop );
 							}else{
 								window.Misc.showAlertBox( confCrop );
@@ -33839,7 +33813,6 @@ app || (app = {});
                 ajax: {
                     url: window.Misc.urlFull( Route.route('entidad.index') ),
                     data: function( data ) {
-                        console.log(data);
                         data.nombre_usuario   = _this.$searchNombre.val();
                         data.codigo_etapa_proyecto  = _this.$searchStageProyect.val();
                         data.codigo_categoria_proyecto  = _this.$searchCategoryProyect.val();
@@ -33860,15 +33833,6 @@ app || (app = {});
                         targets: 0,
                         render: function ( data, type, full, row ) {
                             return '<a href="' + window.Misc.urlFull( Route.route('entidad.show', {entidad: full.nickname_usuario})) + '" title="Ver proyecto">'+full.nombre_usuario+'</a>';
-                        }
-                    },
-                    {
-                        targets: 4,
-                        width: '10%',
-                        orderable: false,
-                        className: 'text-center',
-                        render: function ( data, type, full, row ) {
-                            return _this.templateButtonsAction( {full: full} )
                         }
                     }
                 ]
@@ -37051,7 +37015,6 @@ app || (app = {});
             'evento/create': 'getEventCreate',
             'evento/:evento/edit': 'getEventEdit',
             'entidad/create(/)' : 'getProjectCreate',
-            'entidad/:entidad/edit' : 'getProjectEdit',
             'entidad(/)' : 'getProjectMain',
             'entidad/etapa(/)' : 'getProjectStagesMain',
             'entidad/etapa/create': 'getProjectStageCreate',
@@ -38283,7 +38246,6 @@ app || (app = {});
         getProjectCreate: function() {
             this.projectModel = new app.ProjectModel();
 
-
             if( this.projectCreateEditView instanceof Backbone.View ) {
                 this.projectCreateEditView.stopListening;
                 this.projectCreateEditView.undelegateEvents;
@@ -38293,7 +38255,7 @@ app || (app = {});
             this.projectCreateEditView = new app.ProjectCreateEditView({
                 model: this.projectModel,
                 parameters: {
-                codigo_convocatoria: ''
+                    codigo_convocatoria: ''
                 }
             });
 
@@ -38302,46 +38264,7 @@ app || (app = {});
             ReactDOM.render(React.createElement(ProjectEditor, {
                 content: this.projectModel,
                 formCreate: this.projectCreateEditView.$formCreate,
-                nameField: "biografia_usuario",
-                required: true
-            }, null), document.getElementById('description-project-editor'));
-
-        },
-
-        /**
-         * Create new project
-         */
-        getProjectEdit: function(entidad) {
-            this.projectModel = new app.ProjectModel();
-            this.projectModel.idAttribute = 'nickname_usuario';
-            this.projectModel.set( {'nickname_usuario': entidad}, {'silent':true} );
-            _this = this;
-            this.projectModel.fetch({wait:true}).done(function(){
-                _this.projectCreateEditView.render();
-            });;
-
-
-            if( this.projectCreateEditView instanceof Backbone.View ) {
-                this.projectCreateEditView.stopListening;
-                this.projectCreateEditView.undelegateEvents;
-            }
-
-            // Render create view project
-            this.projectCreateEditView = new app.ProjectCreateEditView({
-                model: this.projectModel,
-                parameters: {
-                    entidad: entidad
-                }
-            });
-
-            this.projectCreateEditView.render();
-
-
-
-            ReactDOM.render(React.createElement(ProjectEditor, {
-                content: this.projectModel,
-                formCreate: this.projectCreateEditView.$formCreate,
-                nameField: "biografia_usuario",
+                nameField: "descripcion_proyecto",
                 required: true
             }, null), document.getElementById('description-project-editor'));
 
