@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Core\EtapaProyecto;
 use Illuminate\Http\Request;
 
 use App\Http\Requests;
@@ -97,6 +98,7 @@ class ConvocatoriaController extends Controller
 					$program->permanente_convocatoria = $request->permanente_convocatoria ? TRUE : FALSE ;
 					$program->visualizacion_usuario = $request->visualizacion_usuario ? TRUE : FALSE;
 					$program->evaluacion_convocatoria = $request->evaluacion_convocatoria ? TRUE : FALSE;
+          $program->codigo_etapa_proyecto = !is_null($program->codigo_etapa_proyecto) ? $request->has('codigo_etapa') ? $request->codigo_etapa : $request->codigo_etapa : $request->codigo_etapa;
 					$program->codigo_encuesta = !is_null($program->codigo_encuesta) ? $request->has('codigo_encuesta') ? $request->codigo_encuesta : $request->codigo_encuesta : $request->codigo_encuesta;
 					$program->save();
 
@@ -105,6 +107,7 @@ class ConvocatoriaController extends Controller
 					$institutionProgram->codigo_institucion = session('institution')->codigo_institucion;
 					$institutionProgram->codigo_estado = Estado::getState('active');
 					$institutionProgram->codigo_cat_proceso_insti = $request->has('codigo_cat_proceso_insti') && !empty($request->codigo_cat_proceso_insti) ? $request->codigo_cat_proceso_insti : null;
+					$institutionProgram->save();
 					EncuestaInstitucion::where('codigo_institucion', session('institution')->codigo_institucion)
 						->where('codigo_encuesta', $program->codigo_encuesta)
 						->update([
@@ -146,6 +149,18 @@ class ConvocatoriaController extends Controller
 		}
 		return view('program.detail');
 	}
+
+	public function showStage(Request $request){
+	  if ($request->ajax()) {
+	      if ($request->has('id') &&  !empty($request->id)) {
+	        return response()->json(EtapaProyecto::select('codigo_etapa_proyecto as id', 'nombre_etapa_proyecto as text')->where('codigo_etapa_proyecto', $request->id)->get() );
+        }
+
+	      if ($request->has('data') && !empty($request->data)){
+	        return response()->json(EtapaProyecto::getAllStages($request->data));
+        }
+    }
+  }
 
 	/**
 	 * Show the form for editing the specified resource.
@@ -213,6 +228,7 @@ class ConvocatoriaController extends Controller
 						$program->permanente_convocatoria = $request->permanente_convocatoria ? TRUE : FALSE ;
 						$program->visualizacion_usuario = $request->visualizacion_usuario ? TRUE : FALSE;
 						$program->evaluacion_convocatoria = $request->evaluacion_convocatoria ? TRUE : FALSE;
+            $program->codigo_etapa_proyecto = !is_null($program->codigo_etapa_proyecto) ? $request->has('codigo_etapa') ? $request->codigo_etapa : $request->codigo_etapa : $request->codigo_etapa;
 						$program->codigo_encuesta = !is_null($program->codigo_encuesta) ? $request->has('codigo_encuesta') ? $request->codigo_encuesta : $request->codigo_encuesta : $request->codigo_encuesta;
 						$program->save();
 

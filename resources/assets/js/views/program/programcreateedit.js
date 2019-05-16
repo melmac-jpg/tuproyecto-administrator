@@ -13,6 +13,7 @@ app || (app = {});
         el: '#programs-content',
         templateSurvey: _.template( ($('#survey-program-tpl').html() || '') ),
         templateUrlExternal: _.template( ($('#url-external-program-tpl').html() || '') ),
+        templateStage: _.template( ($('#stage-program-tpl').html() || '' ) ),
         events: {
             'submit #form-program': 'addProgram',
             'change #tipo_convocatoria': 'onFields'
@@ -306,7 +307,6 @@ app || (app = {});
         * reference to views
         */
         referenceViews: function () {
-            
             // Render view phases
             this.programPhasesListView = new app.ProgramPhasesListView({
                 el: this.$wrapperProgramPhases,
@@ -315,6 +315,8 @@ app || (app = {});
             });
 
             this.programPhasesListView.render();
+
+            this.$el.find('#stage-program').html( this.templateStage );
 
             // Render multiselect channel content
             if( this.$('#section-channel-content').length > 0 ){
@@ -460,13 +462,11 @@ app || (app = {});
                     }, 2000);
                     if(resp.redirect) {
                         window.setTimeout(function() {
-                            console.log(_this.model.get('codigo_convocatoria'));
                             window.Misc.redirect( app.AppRouter.navigate( Route.route('convocatoria.edit',{convocatorium: _this.model.get('codigo_convocatoria')}) ) )
                         }, 3000);
                     }
                 }else {
                     window.Misc.showAlertBox(this.configAlert);
-                    console.log('Algo salio mal');
                     return false;
                 }
             }

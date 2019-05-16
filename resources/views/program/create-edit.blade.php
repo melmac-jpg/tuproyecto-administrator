@@ -28,6 +28,8 @@
 							<li role="users"><a href="#tab_users" role="tab" id="users-tab" data-toggle="tab" aria-expanded="false">Usuarios</a>
 							</li>
 						@endif
+            <li role="entity"><a href="#tab_entity" id="entity-tab" role="tab" data-toggle="tab" aria-expanded="true">Entidades</a>
+            </li>
 					</ul>
 					@else
 					<div class="x_title">
@@ -88,7 +90,7 @@
 											<input type="number" class="form-control text-center spinner-quantity" name="tiempo_espera_nueva_aplicacion" id="tiempo_espera_nueva_aplicacion" value="{{ isset($program) ? $program->tiempo_espera_nueva_aplicacion ? $program->tiempo_espera_nueva_aplicacion : 0 : 0 }}" min="0">
 										</div>
 										<div class="col-md-2 col-sm-4 col-xs-12">
-											<label>Fecha cierre <span class="required">*</span></label>
+											<label>Fecha cierre</label>
 											<input type="text" name="fecha_cierre_convocatoria" id="fecha_cierre_convocatoria" class="form-control datepicker"  data-inputmask="'mask':'9999-99-99'" value="{{ isset($program) ? $program->fecha_cierre_convocatoria : '' }}">
 										</div>
 										<div class="col-md-4 col-sm-4 col-xs-12">
@@ -108,6 +110,11 @@
 												{{-- Render input template id="url-external-program-tpl" --}}
 											</div>
 										</div>
+                    <div class="col-md-4 col-sm-4 col-xs-12">
+                      <div id="stage-program">
+                        {{-- Render input template id="stage-program-tpl" --}}
+                      </div>
+                    </div>
 									</div>
 									<div class="row">
 										<div class="col-lg-2 col-md-4 col-sm-4 col-xs-12">
@@ -253,6 +260,21 @@
 								{!! Form::close() !!}
 							</div>
 						</div>
+            <div role="entity" class="tab-pane fade" id="tab_entity" aria-labelledby="tab_entity">
+              <div id="wrapper-render-phases">
+                <div class="row">
+                  <div class="col-xs-12">
+                    <div class="form-group">
+                      <fieldset class="well panel-section-form" name="fields_themes_course" id="fields_themes_course">
+                        <div class="form-group">
+
+                        </div>
+                      </fieldset>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
 						<div role="phase" class="tab-pane fade" id="tab_phases" aria-labelledby="phase-tab">
 							<div id="wrapper-render-phases">
 								<div class="row">
@@ -378,10 +400,19 @@
 	<script  type="text/template" id="survey-program-tpl">
 		<div id="survey-section">
 			<label>Encuesta <span class="required">*</span></label>
-			<select name="codigo_encuesta" id="codigo_encuesta" class="form-control choice-select-autocomplete" data-ajax--url="<%- window.Misc.urlFull(Route.route('formulario.index'))%>" data-placeholder="Seleccione..." placeholder="Seleccione..." data-initial-value="{{ isset($program) ? $program->codigo_encuesta : '' }}" style="width: 100%" value="{{ isset($program) ? $program->codigo_encuesta : '' }}" data-param="{{ isset($program) ? $program->codigo_encuesta : '' }}" required>
-			</select>
+      <select name="codigo_encuesta" id="codigo_encuesta" class="form-control choice-select-autocomplete" data-ajax--url="<%- window.Misc.urlFull(Route.route('formulario.index'))%>" data-placeholder="Seleccione..." placeholder="Seleccione..." data-initial-value="{{ isset($program) ? $program->codigo_encuesta : '' }}" style="width: 100%" value="{{ isset($program) ? $program->codigo_encuesta : '' }}" data-param="{{ isset($program) ? $program->codigo_encuesta : '' }}" required>
+      </select>
 		</div>
 	</script>
+
+  {{-- template stage program --}}
+  <script  type="text/template" id="stage-program-tpl">
+    <div id="stage-section">
+      <label>Etapa</label>
+      <select name="codigo_etapa" id="codigo_etapa" class="form-control choice-select-autocomplete" data-ajax--url="<%- window.Misc.urlFull(Route.route('convocatoria.stage'))%>" data-placeholder="Seleccione..." placeholder="Seleccione..." data-initial-value="{{ isset($program) ? $program->codigo_etapa_proyecto : '' }}" style="width: 100%" value="{{ isset($program) ? $program->codigo_etapa_proyecto : '' }}" data-param="{{ session('institution')->codigo_institucion }}">
+      </select>
+    </div>
+  </script>
 
 	{{-- section form program phases --}}
 	<script type="text/template" id="form-modal-tpl">
