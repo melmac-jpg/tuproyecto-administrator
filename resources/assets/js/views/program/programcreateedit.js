@@ -13,7 +13,6 @@ app || (app = {});
         el: '#programs-content',
         templateSurvey: _.template( ($('#survey-program-tpl').html() || '') ),
         templateUrlExternal: _.template( ($('#url-external-program-tpl').html() || '') ),
-        templateStage: _.template( ($('#stage-program-tpl').html() || '' ) ),
         events: {
             'submit #form-program': 'addProgram',
             'change #tipo_convocatoria': 'onFields',
@@ -314,8 +313,6 @@ app || (app = {});
             });
 
             this.programPhasesListView.render();
-
-            // this.$el.find('#stage-program').html( this.templateStage );
 
             // Render multiselect channel content
             if( this.$('#section-channel-content').length > 0 ){
