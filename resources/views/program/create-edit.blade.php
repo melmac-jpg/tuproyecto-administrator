@@ -289,10 +289,10 @@
                           <div class="col-md-12 col-sm-12 col-xs-12 text-center">
                             <button type="button" class="btn btn-primary btn-search-user-entity"> Buscar </button>
                             <button type="button" class="btn btn-default btn-clear-user-entity"> Limpiar </button>
+                            <button type="button" class="btn btn-success btn-add-user-entity"> Añadir </button>
                           </div>
                         </div>
                       </fieldset>
-
                     </div>
                   </div>
                 </div>
@@ -305,6 +305,7 @@
                       <th class="column-title">Nick Name</th>
                       <th class="column-title">Ciudad</th>
                       <th class="column-title">Codigo</th>
+                      <th class="column-title">Acciones</th>
                     </tr>
                     </thead>
                     <tbody >
@@ -650,6 +651,18 @@
 				</div>
 			</div>
 		<% } %>
+	</script>
+
+	{{-- buttons acction --}}
+	<script type="text/template" id="buttons-action-entity-tpl">
+		<div class="btn-group tp_btn-group">
+			<button type="button" class="btn btn-default dropdown-toggle" title="Opciones" data-toggle="dropdown" aria-expanded="false">
+				<i class="fa fa-ellipsis-v"></i>
+			</button>
+			<ul class="dropdown-menu dropdown-menu-right" role="menu">
+					<li><a href="#" class="btn-unlink-entities" role="button" data-entidad="<%- codigo_entidad %>" data-convocatoria="<%- codigo_convocatoria %>"><i class="fa fa-window-close"></i> Desvincular </a></li>
+			</ul>
+		</div>
 	</script>
 
 	{{-- Template search users toggle --}}
