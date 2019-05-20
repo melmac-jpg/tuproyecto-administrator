@@ -27,6 +27,7 @@ Route::group(['middleware' => 'auth'], function()
 	*/
 	Route::group(['prefix' => 'usuario' , 'as' => 'usuario.'], function() {
 		Route::get('search', ['as' => 'search', 'uses' => 'UsuarioController@search']);
+    Route::get('searchEntities', ['as' => 'searchEntities', 'uses' => 'UsuarioController@searchEntities']);
 		Route::get('exportar', ['as' => 'exportar', 'uses' => 'UsuarioController@exportar']);
 		Route::resource('profesion', 'ProfesionPersonaController', ['except' => ['destroy']]);
 		Route::resource('ocupacion', 'OcupacionPersonaController', ['except' => ['destroy']]);

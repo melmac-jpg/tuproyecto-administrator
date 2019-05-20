@@ -262,4 +262,11 @@ class UsuarioController extends Controller
 		}
 		abort(403);
 	}
+
+	public function searchEntities(Request $request) {
+    if ($request->ajax()) {
+      return Datatables::of(Usuario::userEntityAll($request->all() ))->make(true);
+    }
+    abort(403);
+  }
 }

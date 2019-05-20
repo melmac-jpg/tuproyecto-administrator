@@ -16,9 +16,12 @@ app || (app = {});
         templateSearchEntity: _.template( ($('#form-users-entity-modal-tpl').html()  || '') ),
 		events: {
             'click .btn-search-user': 'search',
+            'click .btn-search-entity-user': 'searchEntity',
+            'click .btn-clear-entity-user' : 'clearEntity',
             'click .btn-clear-user': 'clear',
             'click .tp_input-group-addon': 'onModalUserSearch',
             'click .a-search-tercero-component-table': 'setUser',
+            'click .a-search-entity-tercero-component-table': 'setUserEntity',
             'change input.correo_electronico_user': 'emailChanged',
             'click .tp_input-email-search': 'byemailUserSearch',
             'click .tp_input-search_entity' : 'onModalSearchEntity'
@@ -53,13 +56,11 @@ app || (app = {});
             // References
             this.$searchNombreEntity      = this.$('#nombre_usuario_entity_datatable');
             this.$searchNicknameEntity   = this.$('#nickname_usuario_entity_datatable');
-            this.$searchEmailEntity       = this.$('#correo_electronico_entity_datatable');
             this.$searchCityEntity        = this.$('#codigo_ciudad_entity_datatable');
 
             this.$userEntityListSearchTable = this.$('#user-entity-list-search-table');
             this.$inputContent = this.$("#"+$(e.currentTarget).attr("data-field"));
             this.$inputName = this.$("#"+this.$inputContent.attr("data-name"));
-            this.roleEntity = this.$inputContent.attr("data-role");
 
             this.userEntityListSearchTable = this.$userEntityListSearchTable.DataTable({
                 dom:"<'row'<'col-sm-5'i><'col-sm-7'p>>" +
@@ -69,20 +70,18 @@ app || (app = {});
                 serverSide: true,
                 language: window.Misc.dataTableES(),
                 ajax: {
-                    url: window.Misc.urlFull( Route.route('entidad.searchDataTable') ),
+                    url: window.Misc.urlFull( Route.route('usuario.searchEntities') ),
                     data: function( data ) {
                         data.nombre_usuario     = _this.$searchNombreEntity.val();
                         data.nickname_usuario   = _this.$searchNicknameEntity.val();
-                        data.correo_electronico = _this.$searchEmailEntity.val();
                         data.nombre_ciudad      = _this.$searchCityEntity.val();
-                        data.role = _this.roleEntity;
                     }
                 },
                 columns: [
                     { data: 'nombre_usuario',       name: 'nombre_usuario'      },
                     { data: 'nickname_usuario',     name: 'nickname_usuario'    },
-                    { data: 'correo_electronico',   name: 'correo_electronico'  },
                     { data: 'ciudad',               name: 'ciudad'              },
+                    { data: 'codigo_usuario',       name: 'codigo_usuario'      },
                 ],
                 order: [
                     [ 0, 'desc' ]
@@ -92,8 +91,12 @@ app || (app = {});
                         targets: 0,
                         className: 'text-capitalize',
                         render: function ( data, type, full, row ) {
-                            return '<a href="" title="Ver usuario" style="color:#3FC1A5" class="a-search-tercero-component-table">'+full.nombre_usuario+'</a>';
+                            return '<a href="" title="Ver usuario" style="color:#3FC1A5" class="a-search-entity-tercero-component-table">'+full.nombre_usuario+'</a>';
                         }
+                    },
+                    {
+                        targets : 3 ,
+                        visible : false
                     }
                 ],
                 fnRowCallback: function( row, data ) {
@@ -168,6 +171,16 @@ app || (app = {});
 			this.$modalComponent.modal('show');
 		},
 
+        setUserEntity: function(e) {
+            e.preventDefault();
+            var data = this.userEntityListSearchTable.row( $(e.currentTarget).parents('tr') ).data();
+
+            this.$inputContent.val( data.nombre_usuario );
+            this.$inputName.val( data.codigo_usuario );
+
+            this.$modalSearchEntity.modal('hide');
+        },
+
 		setUser: function(e) {
 			e.preventDefault();
 
@@ -184,6 +197,22 @@ app || (app = {});
 
 		    this.userListSearchTable.ajax.reload();
 		},
+
+        searchEntity: function(e) {
+		    e.preventDefault(e);
+
+		    this.userEntityListSearchTable.ajax.reload();
+        },
+
+        clearEntity: function(e) {
+            e.preventDefault();
+
+            this.$searchNombreEntity.val('');
+            this.$searchNicknameEntity.val('');
+            this.$searchCityEntity.select2('val', '');
+
+            this.userEntityListSearchTable.ajax.reload();
+        },
 
 		clear: function(e) {
 			e.preventDefault();

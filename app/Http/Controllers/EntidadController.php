@@ -273,12 +273,4 @@ class EntidadController extends Controller
         }
         abort(403);
     }
-
-  public function searchDataTable(Request $request)
-  {
-    if($request->ajax()) {
-      return Datatables::of(Entidad::getEntities($request->all() ))->make(true);
-    }
-    abort(403);
-  }
 }

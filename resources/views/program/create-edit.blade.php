@@ -276,7 +276,7 @@
                               <label>Entidad</label>
                               <div class="input-prepend input-group">
                                 <span class="add-on input-group-addon tp_input-search_entity" data-title="Buscador de entidades" data-field="entidad_filter_data"><i class="fa fa-search"></i></span>
-                                <input type="email" name="nombre_entidad" id="entidad_filter_data" class="form-control correo_electronico_user" data-name="id_entidad_filter_data"/>
+                                <input type="email" name="nombre_entidad" id="entidad_filter_data" class="form-control" data-name="id_entidad_filter_data"/>
                               </div>
                             </div>
                           </div>
@@ -287,8 +287,8 @@
                         </div>
                         <div class="row">
                           <div class="col-md-12 col-sm-12 col-xs-12 text-center">
-                            <button type="button" class="btn btn-primary btn-search"> Buscar </button>
-                            <button type="button" class="btn btn-default btn-clear"> Limpiar </button>
+                            <button type="button" class="btn btn-primary btn-search-user-entity"> Buscar </button>
+                            <button type="button" class="btn btn-default btn-clear-user-entity"> Limpiar </button>
                           </div>
                         </div>
                       </fieldset>
@@ -298,16 +298,13 @@
                 </div>
                 <!-- start transactions -->
                 <div class="table-responsive">
-                  <table id="transactions-search-table" class="table table-striped table-bordered" data-page-length="15">
+                  <table id="entity-search-table" class="table table-striped table-bordered" data-page-length="15">
                     <thead>
-                    <tr>
-                      <th>Transacción</th>
-                      <th>Comprador</th>
-                      <th>Vendedor</th>
-                      <th>Producto</th>
-                      <th>Estado compra</th>
-                      <th>Estado acuerdo</th>
-                      <th>Acción</th>
+                    <tr class="headings">
+                      <th class="column-title">Nombre</th>
+                      <th class="column-title">Nick Name</th>
+                      <th class="column-title">Ciudad</th>
+                      <th class="column-title">Codigo</th>
                     </tr>
                     </thead>
                     <tbody >
@@ -734,17 +731,13 @@
 	{{-- Template modal search entity --}}
 	<script type="text/template" id="form-users-entity-modal-tpl">
 		<div class="row">
-			<div class="col-md-3 col-sm-6 col-xs-12">
-				<label>Correo electrónico</label>
-				<input type="text" name="correo_electronico_entity_datatable" id="correo_electronico_entity_datatable" class="form-control">
+		  <div class="col-md-3 col-sm-6 col-xs-12">
+				<label>Nickname</label>
+				<input type="text" name="nickname_usuario_entity_datatable" id="nickname_usuario_entity_datatable" class="form-control">
 			</div>
 			<div class="col-md-3 col-sm-6 col-xs-12">
 				<label>Nombre entidad</label>
 				<input type="text" name="nombre_usuario_entity_datatable" id="nombre_usuario_entity_datatable" class="form-control">
-			</div>
-			<div class="col-md-3 col-sm-6 col-xs-12">
-				<label>Identificacion</label>
-				<input type="text" name="nickname_usuario_entity_datatable" id="nickname_usuario_entity_datatable" class="form-control">
 			</div>
 			<div class="col-md-3 col-sm-6 col-xs-12">
 				<label>Ciudad</label>
@@ -764,8 +757,8 @@
 				<tr class="headings">
 					<th class="column-title">Nombre</th>
 					<th class="column-title">Nick Name</th>
-					<th class="column-title">Correo</th>
 					<th class="column-title">Ciudad</th>
+					<th class="column-title">Codigo</th>
 				</tr>
 				</thead>
 				<tbody >
