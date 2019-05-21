@@ -47076,7 +47076,6 @@ var ProjectEditor = function (_Component) {
                 return response.json();
             }).then(function (data) {
                 _this2.editor.insertImage(data.file_path);
-
                 // remove spinner
                 (0, _misc.removeSpinner)({
                     wrap: noteEditor,
