@@ -181,14 +181,17 @@ app || (app = {});
 				template: 'qq-attachments-template',
 				request: {
 					inputName: 'file',
-					endpoint: window.Misc.urlFull(Route.route('file.upload')),
+					endpoint: window.Misc.urlFull(Route.route('file.course')),
 					customHeaders: {
 						'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
 						'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
 					},
 					params: {
 						'_token': $('meta[name="csrf-token"]').attr('content'),
-					}
+                        'codigo_curso':this.parameters.data.codigo_curso,
+                        'codigo_tema': this.parameters.data.codigo_tema_curso,
+                        'parameters':  this.parameters
+                    }
 				},
 				thumbnails: {
 					placeholders: {

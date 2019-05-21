@@ -40,7 +40,9 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
      *
      * @var array
      */
-	protected $fillable = ['codigo_ciudad', 'nombre_usuario', 'fecha_nacimiento_usuario', 'movil_usuario', 'correo_electronico', 'identificacion_usuario', 'tipo_identificacion_usuario', 'codigo_localidad_ciudad', 'codigo_barrio_localidad'];
+	protected $fillable = ['codigo_ciudad', 'nombre_usuario', 'fecha_nacimiento_usuario', 'movil_usuario',
+    'correo_electronico', 'identificacion_usuario', 'tipo_identificacion_usuario', 'codigo_localidad_ciudad',
+    'codigo_barrio_localidad', 'telefono_usuario','imagen_usuario','imagen_usuario','biografia_usuario', 'pagina_web_usuario'];
 
 	/**
 	* Valid create content.

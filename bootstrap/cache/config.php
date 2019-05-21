@@ -147,7 +147,7 @@
     'version' => 'latest',
     'ua_append' => 
     array (
-      0 => 'L5MOD/3.3.1',
+      0 => 'L5MOD/3.3.2',
     ),
     'credentials' => 
     array (

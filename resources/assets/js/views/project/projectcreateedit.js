@@ -13,12 +13,14 @@ app || (app = {});
         el: '#entity-content',
         templateTypeIdentification: _.template( ($('#tipo-identificacion-tpl').html() || '') ),
         templateNumberIdentification: _.template( ($('#numero-identificacion-tpl').html() || '') ),
+        templateUserSearch: _.template( ($('#persona-encargada-tpl').html() || '') ),
         events: {
             'change #codigo_clase_empre_insti': 'onFields',
             'submit #form-project': 'addProject'
         },
         parameters: {
-            'codigo_entidad': null
+            'codigo_entidad': null,
+            'entidad':null
         },
 
         /**
@@ -39,6 +41,13 @@ app || (app = {});
                 'speedOpen': 500,
                 'speedClose': 500
             };
+
+            if(this.parameters.entidad){
+                this.fieldsShow( $('option:selected', this.$el.find('#codigo_clase_empre_insti')).attr('data-clase_emprendimiento')   );
+                this.userSearchShow(true);
+            }
+
+
 
             var _this = this;
             this.render = _.wrap(this.render, function(render) {
@@ -141,8 +150,9 @@ app || (app = {});
             this.fieldsShow($('option:selected', e.target).attr('data-clase_emprendimiento'));
         },
 
-        // Render section url external and survey
+        // Render section identification type and number
         fieldsShow: function (param) {
+
             var typeIdentification= this.$el.find('#tipo-identificacion');
             var numberIdentification= this.$el.find('#numero-identificacion');
 
@@ -153,6 +163,18 @@ app || (app = {});
             }else{
                 $('#tipo-identificacion-section').remove();
                 $('#numero-identificacion-section').remove();
+            }
+
+        },
+
+        // Render section person
+        userSearchShow: function (param) {
+            var userSearch= this.$el.find('#persona-encargada');
+            if( param){
+                userSearch.html( this.templateUserSearch);
+
+            }else{
+                $('#users-search-toggle').remove();
             }
 
         },
@@ -195,12 +217,13 @@ app || (app = {});
             if( resp.success !== undefined ) {
                 if( resp.success ){
                     window.Misc.showAlertBox(this.configAlert);
-
+                    _
                     if(resp.redirect){
-                       window.Misc.redirect( app.AppRouter.navigate( Route.route('entidad.index') ) );
+                        window.Misc.redirect( app.AppRouter.navigate( Route.route('entidad.edit',{entidad: resp.url_entidad}) ) );
                     }
                 }else {
                     window.Misc.showAlertBox(this.configAlert);
+                    this.render();
                     return false;
                 }
             }
@@ -300,7 +323,7 @@ app || (app = {});
 						if( resp.success !== undefined ) {
 
                             if( resp.success ){
-                                _this.$('[name="imagen_entidad"]').val(resp.file_path);
+                                _this.$('[name="imagen_usuario"]').val(resp.file_path);
                                 window.Misc.showAlertBox( confCrop );
 							}else{
 								window.Misc.showAlertBox( confCrop );
