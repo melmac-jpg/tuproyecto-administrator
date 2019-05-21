@@ -223,13 +223,13 @@
 				                            <th>Vendedor</th>
 				                            <th>Producto</th>
 				                            <th>Estado compra</th>
-											<th>Estado acuerdo</th>
+                                    <th>Estado acuerdo</th>
 				                            <th>Acción</th>
 		                                </tr>
 	                                </thead>
-									<tbody >
-										<!-- Render view  -->
-									</tbody>
+                                  <tbody >
+										                <!-- Render view  -->
+									                </tbody>
 	                            </table>
 	                        </div>
                             <!-- end user transactions -->

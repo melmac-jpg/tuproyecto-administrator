@@ -13,10 +13,15 @@ app || (app = {});
         el: '#programs-content',
         templateSurvey: _.template( ($('#survey-program-tpl').html() || '') ),
         templateUrlExternal: _.template( ($('#url-external-program-tpl').html() || '') ),
-        templateStage: _.template( ($('#stage-program-tpl').html() || '' ) ),
+        templateButtonsAction: _.template( ($('#buttons-action-entity-tpl').html() || '') ),
         events: {
             'submit #form-program': 'addProgram',
             'change #tipo_convocatoria': 'onFields',
+            /* Boton encargado de realizar busquedas en la tabla entidad */
+            // 'click .btn-search-user-entity': 'searchEntity',
+            'click .btn-clear-user-entity': 'clearEntity',
+            'click .btn-add-user-entity': 'addEntity',
+            'click .btn-unlink-entities': 'unlinkEntity'
         },
         parameters: {
             'codigo_convocatoria': null,
@@ -72,7 +77,6 @@ app || (app = {});
             this.listenTo( this.model, 'change', this.render );
             this.listenTo( this.model, 'request', this.loadSpinner );
             this.listenTo( this.model, 'sync', this.responseServer );
-            // this.listenTo( this.AttachmentModel, 'sync', this.responseServer );
 
             // Events listener custom
             this.on( 'beforeRender', this.beforeRender );
@@ -86,6 +90,10 @@ app || (app = {});
             // references
             this.$wrapperProgramUsers = this.$('#wrapper-render-users');
             this.$wrapperProgramPhases = this.$('#wrapper-render-phases');
+            this.$searchEntityId      = this.$('#id_entidad_filter_data');
+            this.$searchEntityName = this.$('#entidad_filter_data');
+            this.$userListSearchTable = this.$('#entity-search-table');
+            this.$userAddEntity = this.$('.btn-add-user-entity');
 
             // Initialize attributes
             this.$wrapperImgToCrop = this.$('#wrap-program-uploader-tocrop');
@@ -94,6 +102,7 @@ app || (app = {});
 
             this.ready();
             this.referenceViews();
+            this.renderDatatableEntity();
         },
 
         /**
@@ -132,6 +141,101 @@ app || (app = {});
             // input mask
             this.$(":input").inputmask();
         },
+
+        renderDatatableEntity: function() {
+            var _this = this;
+
+            this.userListSearchTable = this.$userListSearchTable.DataTable({
+                retrieve: true,
+                paging: false,
+                dom:"<'row'<'col-sm-5'i><'col-sm-7'p>>" +
+                    "<'row'<'col-sm-12'tr>>" +
+                    "<'row'<'col-sm-5'i><'col-sm-7'p>>",
+                processing: true,
+                serverSide: true,
+                language: window.Misc.dataTableES(),
+                ajax: {
+                    url: window.Misc.urlFull( Route.route('usuario.searchEntities') ),
+                    data: function( data ) {
+                        data.identificacion_entidad = _this.$searchEntityId.val();
+                        data.codigo_convocatoria = _this.model.get('codigo_convocatoria');
+                    }
+                },
+                columns: [
+                    { data: 'nombre_usuario',       name: 'nombre_usuario'      },
+                    { data: 'nickname_usuario',     name: 'nickname_usuario'    },
+                    { data: 'ciudad',               name: 'ciudad'              },
+                    { data: 'codigo_usuario',       name: 'codigo_usuario'      },
+                ],
+                order: [
+                    [ 0, 'desc' ]
+                ],
+                columnDefs: [
+                    {
+                        targets : 3 ,
+                        visible : false
+                    },
+                    {
+                        targets : 4,
+                        orderable: false,
+                        className: 'text-center',
+                        render: function ( data, type, full, row ) {
+                            return _this.templateButtonsAction({codigo_entidad: full.codigo_usuario, codigo_convocatoria: _this.model.get('codigo_convocatoria')});
+                        }
+                    }
+                ],
+                fnRowCallback: function( row, data ) {
+                }
+            });
+        },
+
+        // searchEntity: function(e) {
+        //     e.preventDefault();
+        //     this.userListSearchTable.ajax.reload();
+        // },
+
+        clearEntity: function(e) {
+          e.preventDefault();
+
+            this.$searchEntityId.val('');
+            this.$searchEntityName.val('');
+
+            this.userListSearchTable.ajax.reload();
+        },
+
+        addEntity: function(e) {
+            e.preventDefault();
+            var data = {};
+            var _this = this;
+            if (this.$searchEntityId.val() &&  this.$searchEntityName.val()) {
+                this.stopListening(this.model, 'change');
+                  data.codigo_convocatoria = this.model.get('codigo_convocatoria');
+                  data.codigo_entidad = this.$searchEntityId.val();
+                  this.model.save(data, { patch: true, success: function() {
+                          _this.userListSearchTable.ajax.reload();
+                          _this.listenTo( _this.model, 'change', _this.render );
+                    }
+                  });
+            }
+        },
+
+        unlinkEntity: function(e) {
+          e.preventDefault();
+          var _this = this;
+          var codigo_entidad = $('.' + e.target.className).data('entidad');
+          var codigo_convocatoria = $('.' + e.target.className).data('convocatoria');
+          var data = {};
+          data.codigo_convocatoria = codigo_convocatoria;
+          data.codigo_entidad = codigo_entidad;
+          data.unlink_entity = true;
+            this.stopListening(this.model, 'change');
+          this.model.save(data, { wait: true, patch: true, success: function(){
+                  _this.userListSearchTable.ajax.reload();
+                  _this.listenTo( _this.model, 'change', _this.render );
+              }
+          })
+        },
+
         // Uploader
 
         renderUploaderFile: function () {
@@ -315,8 +419,6 @@ app || (app = {});
 
             this.programPhasesListView.render();
 
-            // this.$el.find('#stage-program').html( this.templateStage );
-
             // Render multiselect channel content
             if( this.$('#section-channel-content').length > 0 ){
                 this.channelContentView = new app.ChannelContentView({
@@ -350,7 +452,7 @@ app || (app = {});
         * Load spinner on the request
         */
         loadSpinner: function () {
-            window.Misc.setSpinner( this.$('#section-content') );
+            window.Misc.setSpinner( this.$('#section-content') )
         },
 
         /**
@@ -432,15 +534,15 @@ app || (app = {});
             // response success or error
             var type = resp.success ? 'success' : 'alert',
                 text = resp.success ?
-                        (resp.message !== undefined ? resp.message : '...')
-                            : resp.errors;
+                    (resp.message !== undefined ? resp.message : '...')
+                    : resp.errors;
 
             if( _.isObject( resp.errors ) ) {
 
                 var listError = '<ul>';
 
                 $.each(resp.errors, function(field, item) {
-                     listError += '<li>'+ item[0] +'</li>';
+                    listError += '<li>'+ item[0] +'</li>';
                 });
                 listError += '</ul>';
 

@@ -262,4 +262,19 @@ class UsuarioController extends Controller
 		}
 		abort(403);
 	}
+
+	public function searchEntities(Request $request) {
+    if ($request->ajax()) {
+      if ($request->has('codigo_convocatoria')) {
+       return  Datatables::of(Usuario::userEntityForAnnouncement($request->all()))->make(true);
+      } else {
+        return Datatables::of(Usuario::userEntityAll($request->all()))->make(true);
+      }
+    }
+    abort(403);
+  }
+
+  public function unlinkEntities(Request $request) {
+     dd($request->all());
+  }
 }
