@@ -226,13 +226,30 @@ class ConvocatoriaController extends Controller
                   'codigo_lugar_aplicacion' => null,
                   'codigo_recurso' => null
                 ]);
-//              dd($data);
               $program->fill($data);
               $program->banner_convocatoria = $request->imagen_convocatoria;
               $program->permanente_convocatoria = $request->permanente_convocatoria ? TRUE : FALSE;
               $program->visualizacion_usuario = $request->visualizacion_usuario ? TRUE : FALSE;
               $program->evaluacion_convocatoria = $request->evaluacion_convocatoria ? TRUE : FALSE;
-              $program->codigo_etapa_proyecto = !is_null($program->codigo_etapa_proyecto) ? $request->has('etapa_convocatoria') ? $request->etapa_convocatoria : $request->etapa_convocatoria : $request->etapa_convocatoria;
+                if (!is_null($program->codigo_etapa_proyecto)) {
+                  if ($request->has('etapa_convocatoria')) {
+                      if ($request->etapa_convocatoria === "") {
+                        $program->codigo_etapa_proyecto = null;
+                      } else {
+                        $program->codigo_etapa_proyecto = $request->etapa_convocatoria;
+                      }
+                  } else {
+                    $program->codigo_etapa_proyecto = null;
+                  }
+                } else {
+                  if ($request->has('etapa_convocatoria')) {
+                    if ($request->etapa_convocatoria === "") {
+                      $program->codigo_etapa_proyecto = null;
+                    } else {
+                      $program->codigo_etapa_proyecto = $request->etapa_convocatoria;
+                    }
+                  }
+                }
               $program->codigo_encuesta = !is_null($program->codigo_encuesta) ? $request->has('codigo_encuesta') ? $request->codigo_encuesta : $request->codigo_encuesta : $request->codigo_encuesta;
               $program->save();
 

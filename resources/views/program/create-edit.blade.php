@@ -287,7 +287,7 @@
                         </div>
                         <div class="row">
                           <div class="col-md-12 col-sm-12 col-xs-12 text-center">
-                            <button type="button" class="btn btn-primary btn-search-user-entity"> Buscar </button>
+{{--                            <button type="button" class="btn btn-primary btn-search-user-entity"> Buscar </button>--}}
                             <button type="button" class="btn btn-default btn-clear-user-entity"> Limpiar </button>
                             <button type="button" class="btn btn-success btn-add-user-entity"> Añadir </button>
                           </div>

@@ -17,7 +17,8 @@ app || (app = {});
         events: {
             'submit #form-program': 'addProgram',
             'change #tipo_convocatoria': 'onFields',
-            'click .btn-search-user-entity': 'searchEntity',
+            /* Boton encargado de realizar busquedas en la tabla entidad */
+            // 'click .btn-search-user-entity': 'searchEntity',
             'click .btn-clear-user-entity': 'clearEntity',
             'click .btn-add-user-entity': 'addEntity',
             'click .btn-unlink-entities': 'unlinkEntity'
@@ -179,7 +180,6 @@ app || (app = {});
                         orderable: false,
                         className: 'text-center',
                         render: function ( data, type, full, row ) {
-                            console.log(full);
                             return _this.templateButtonsAction({codigo_entidad: full.codigo_usuario, codigo_convocatoria: _this.model.get('codigo_convocatoria')});
                         }
                     }
@@ -189,10 +189,10 @@ app || (app = {});
             });
         },
 
-        searchEntity: function(e) {
-            e.preventDefault();
-            this.userListSearchTable.ajax.reload();
-        },
+        // searchEntity: function(e) {
+        //     e.preventDefault();
+        //     this.userListSearchTable.ajax.reload();
+        // },
 
         clearEntity: function(e) {
           e.preventDefault();
@@ -208,10 +208,12 @@ app || (app = {});
             var data = {};
             var _this = this;
             if (this.$searchEntityId.val() &&  this.$searchEntityName.val()) {
+                this.stopListening(this.model, 'change');
                   data.codigo_convocatoria = this.model.get('codigo_convocatoria');
                   data.codigo_entidad = this.$searchEntityId.val();
-                  this.model.save(data, {wait: true, patch: true, success: function() {
+                  this.model.save(data, { patch: true, success: function() {
                           _this.userListSearchTable.ajax.reload();
+                          _this.listenTo( _this.model, 'change', _this.render );
                     }
                   });
             }
@@ -222,12 +224,14 @@ app || (app = {});
           var _this = this;
           var codigo_entidad = $('.' + e.target.className).data('entidad');
           var codigo_convocatoria = $('.' + e.target.className).data('convocatoria');
-          var data = {}
+          var data = {};
           data.codigo_convocatoria = codigo_convocatoria;
           data.codigo_entidad = codigo_entidad;
           data.unlink_entity = true;
+            this.stopListening(this.model, 'change');
           this.model.save(data, { wait: true, patch: true, success: function(){
                   _this.userListSearchTable.ajax.reload();
+                  _this.listenTo( _this.model, 'change', _this.render );
               }
           })
         },
@@ -448,7 +452,7 @@ app || (app = {});
         * Load spinner on the request
         */
         loadSpinner: function () {
-            window.Misc.setSpinner( this.$('#section-content') );
+            window.Misc.setSpinner( this.$('#section-content') )
         },
 
         /**
@@ -530,15 +534,15 @@ app || (app = {});
             // response success or error
             var type = resp.success ? 'success' : 'alert',
                 text = resp.success ?
-                        (resp.message !== undefined ? resp.message : '...')
-                            : resp.errors;
+                    (resp.message !== undefined ? resp.message : '...')
+                    : resp.errors;
 
             if( _.isObject( resp.errors ) ) {
 
                 var listError = '<ul>';
 
                 $.each(resp.errors, function(field, item) {
-                     listError += '<li>'+ item[0] +'</li>';
+                    listError += '<li>'+ item[0] +'</li>';
                 });
                 listError += '</ul>';
 
