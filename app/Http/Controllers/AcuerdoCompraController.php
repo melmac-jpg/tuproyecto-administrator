@@ -71,6 +71,7 @@ class AcuerdoCompraController extends Controller
 	 */
 	public function show(Request $request, $id)
 	{
+
 			
 		// Decrypt src-params
 		list($codigo_acuerdo_compra) = TuProyecto::decryptSrcParams($id);
