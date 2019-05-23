@@ -408,6 +408,7 @@ class ReportMonitoreo extends Command
 			$query->where('registro_convocatoria.codigo_estado', '!=', Estado::getState('removed'));
 			$query->orderBy('fecha_registro_convocatoria', 'asc');
 			$query->orderBy('hora_registro_convocatoria','asc');
+			$query->limit(100);
 			$data = $query->get();
 
 			// Prepare file
@@ -426,9 +427,9 @@ class ReportMonitoreo extends Command
 						'TRANSVERSAL','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','RETO 1 - RETO 4','','','','','','','','','','','','','','','RETO 2 - RETO 4','','','','','','','','','','','','','','','','','','','','RETO 2 - RETO 3 - RETO 4','','','','','TRANSVERSAL','RETO 3','','','','','','','RETO 4','','','','',
 					]);
 					$sheet->mergeCells('A1:AU1');
-					$sheet->mergeCells('AV1:BJ1');
-					$sheet->mergeCells('BK1:CD1');
-					$sheet->mergeCells('CE1:CI1');
+					$sheet->mergeCells('AV1:BK1');
+					$sheet->mergeCells('BL1:CE1');
+					$sheet->mergeCells('CF1:CJ1');
 					$sheet->mergeCells('CK1:CQ1');
 					$sheet->mergeCells('CR1:CZ1');
 					$sheet->cells('A1:AU1', function($cells) {
@@ -500,12 +501,12 @@ class ReportMonitoreo extends Command
 					$sheet->cells('I2:V2', function($cells) {
 						$cells->setBorder('thin', 'thin', 'none', 'thin');
 					});
-					$sheet->cells('AV2:BJ2', function($cells) {
+					$sheet->cells('AV2:BK2', function($cells) {
 						$cells->setBackground('#F5D0A9');
 						$cells->setBorder('none', 'thin', 'none', 'thin');
 						$cells->setAlignment('center');
 					});
-					$sheet->cells('AV2:BJ2', function($cells) {
+					$sheet->cells('AV2:BK2', function($cells) {
 						$cells->setBackground('#F5D0A9');
 						$cells->setAlignment('center');
 					});
@@ -514,7 +515,7 @@ class ReportMonitoreo extends Command
 						$cells->setBorder('none', 'thin', 'none', 'thin');
 						$cells->setAlignment('center');
 					});
-					$sheet->cells('BK2:CD2', function($cells) {
+					$sheet->cells('BL2:CD2', function($cells) {
 						$cells->setBackground('#F5BCA9');
 						$cells->setAlignment('center');
 					});
@@ -591,7 +592,7 @@ class ReportMonitoreo extends Command
 						$cells->setBorder('none', 'thin', 'thin', 'thin');
 						$cells->setAlignment('center');
 					});
-					$sheet->cells('AV3:BJ3', function($cells) {
+					$sheet->cells('AV3:BK3', function($cells) {
 						$cells->setBackground('#F5D0A9');
 						$cells->setBorder('none', 'thin', 'thin', 'thin');
 						$cells->setAlignment('center');
@@ -675,6 +676,7 @@ class ReportMonitoreo extends Command
 						'Fecha de asignación de la postulación al evaluador',
 						'Fecha Evaluación Reto 1.2',
 						'Fecha de Notificación',
+						'Estado final Reto 1.2',
 						// RETO 2 - RETO 4
 						'Fecha del Conversatorio',
 						'Lugar del conversatorio',
@@ -851,6 +853,7 @@ class ReportMonitoreo extends Command
 							$value->fecha_asignacion_jurado,
 							$value->fecha_resultado_evaluacion,
 							$value->notificacion_cambio_registro_fase,
+							'',
 							// RETO 2 - RETO 4
 							$value->fecha_conversatorio,
 							$value->lugar_conversatorio,
