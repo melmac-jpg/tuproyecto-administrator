@@ -45,6 +45,8 @@ app || (app = {});
             'userentitys': [],
             'type_user': 0,
             'url_encuesta': '',
+            'codigo_etapa_proyecto': '',
+            'seg_codigo_usuario': '',
         },
 
         /**
