@@ -2,6 +2,8 @@
 
 namespace App\Models\Seguridad;
 
+use App\Models\Core\UsuarioInstitucion;
+use App\Models\Param\Institucion;
 use Illuminate\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Auth\Passwords\CanResetPassword;
@@ -265,6 +267,56 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 		$query->orderBy('usuario.nombre_usuario', 'asc');
 		return $query;
 	}
+
+	public static function userEntityAll(array $filters = []) {
+	  $query = UsuarioInstitucion::query();
+	  $query->select('usuario.nombre_usuario', 'usuario.nickname_usuario', 'ciudad.distrito_ciudad as ciudad', 'entidad.codigo_usuario');
+	  $query->join('param.institucion', 'institucion.codigo_institucion', '=', 'usuario_institucion.codigo_institucion');
+	  $query->join('seguridad.usuario', 'usuario.codigo_usuario', '=', 'usuario_institucion.codigo_usuario');
+	  $query->join('core.entidad', 'entidad.codigo_usuario', '=', 'usuario.codigo_usuario');
+	  $query->leftJoin('core.ciudad', 'ciudad.codigo_ciudad', '=', 'usuario.codigo_ciudad');
+
+    if( isset($filters['nombre_usuario']) && !empty($filters['nombre_usuario']) ) {
+      $query->whereRaw("usuario.nombre_usuario ilike '%".trim($filters['nombre_usuario'])."%'" );
+    }
+
+    if( isset($filters['nickname_usuario']) && !empty($filters['nickname_usuario']) ) {
+      $query->whereRaw("usuario.nickname_usuario ilike '%".trim($filters['nickname_usuario'])."%'" );
+    }
+
+    if( isset($filters['nombre_ciudad']) && !empty($filters['nombre_ciudad']) ) {
+      $query->where("usuario.codigo_ciudad", '=', $filters['nombre_ciudad']);
+    }
+
+    if( isset($filters['identificacion_entidad']) && !empty($filters['identificacion_entidad']) ) {
+      $query->where("usuario.codigo_usuario", '=', $filters['identificacion_entidad']);
+    }
+
+	  $query->where('institucion.codigo_institucion', '=', Institucion::institution('innpulsa'));
+	  $query->where('usuario.tipo_usuario', '=', self::typeUser('entity'));
+    $query->orderBy('usuario.nombre_usuario', 'asc');
+
+    return $query;
+  }
+
+  public static function userEntityForAnnouncement(array $filters = []) {
+    $query = UsuarioInstitucion::query();
+    $query->select('usuario.nombre_usuario', 'usuario.nickname_usuario', 'ciudad.distrito_ciudad as ciudad', 'entidad.codigo_usuario');
+    $query->join('param.institucion', 'institucion.codigo_institucion', '=', 'usuario_institucion.codigo_institucion');
+    $query->join('seguridad.usuario', 'usuario.codigo_usuario', '=', 'usuario_institucion.codigo_usuario');
+    $query->join('core.entidad', 'entidad.codigo_usuario', '=', 'usuario.codigo_usuario');
+    $query->join('core.convocatoria', 'convocatoria.seg_codigo_usuario', '=', 'entidad.codigo_usuario');
+    $query->leftJoin('core.ciudad', 'ciudad.codigo_ciudad', '=', 'usuario.codigo_ciudad');
+
+    if( isset($filters['codigo_convocatoria']) && !empty($filters['codivo_convocatoria']) ) {
+      $query->where('convocatoria.codigo_convocatoria', '=', $filters['codigo_convocatoria']);
+    }
+    $query->where('institucion.codigo_institucion', '=', Institucion::institution('innpulsa'));
+    $query->where('usuario.tipo_usuario', '=', self::typeUser('entity'));
+    $query->orderBy('usuario.nombre_usuario', 'asc');
+
+    return $query;
+  }
 
 	public static function usersList(array $filters = [])
 	{

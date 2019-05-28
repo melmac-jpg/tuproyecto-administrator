@@ -63,7 +63,7 @@ class Adjunto extends Model
 				if(!$s3->doesBucketExist($bucket)) {
 				    $s3->createBucket(['Bucket' => $bucket]);
 				}
-				if ($convocatoria != '') {
+				if ($convocatoria) {
           $key = sprintf('%s/%s/%d/%d/%s', $type, 'convocatorias', session('institution')->codigo_institucion, $convocatoria, $file_name);
         } else {
           $key = sprintf('%s/%d/%d/%s', $type, date('Y'), date('m'), $file_name);

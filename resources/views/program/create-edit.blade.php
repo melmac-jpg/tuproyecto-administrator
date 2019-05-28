@@ -28,6 +28,8 @@
 							<li role="users"><a href="#tab_users" role="tab" id="users-tab" data-toggle="tab" aria-expanded="false">Usuarios</a>
 							</li>
 						@endif
+            <li role="entity"><a href="#tab_entity" id="entity-tab" role="tab" data-toggle="tab" aria-expanded="true">Entidades</a>
+            </li>
 					</ul>
 					@else
 					<div class="x_title">
@@ -88,7 +90,7 @@
 											<input type="number" class="form-control text-center spinner-quantity" name="tiempo_espera_nueva_aplicacion" id="tiempo_espera_nueva_aplicacion" value="{{ isset($program) ? $program->tiempo_espera_nueva_aplicacion ? $program->tiempo_espera_nueva_aplicacion : 0 : 0 }}" min="0">
 										</div>
 										<div class="col-md-2 col-sm-4 col-xs-12">
-											<label>Fecha cierre <span class="required">*</span></label>
+											<label>Fecha cierre</label>
 											<input type="text" name="fecha_cierre_convocatoria" id="fecha_cierre_convocatoria" class="form-control datepicker"  data-inputmask="'mask':'9999-99-99'" value="{{ isset($program) ? $program->fecha_cierre_convocatoria : '' }}">
 										</div>
 										<div class="col-md-4 col-sm-4 col-xs-12">
@@ -108,6 +110,15 @@
 												{{-- Render input template id="url-external-program-tpl" --}}
 											</div>
 										</div>
+                    <div class="col-md-4 col-sm-4 col-xs-12">
+                      <label> Etapas </label>
+                      <select name="etapa_convocatoria" id="etapa_convocatoria" class="form-control">
+                        <option value="">Seleccione...</option>
+                        @foreach ($stages as $key => $stage)
+                          <option value="{{ $stage->codigo_etapa_proyecto }}" {{ isset($program) ? $program->codigo_etapa_proyecto == $stage->codigo_etapa_proyecto ? 'selected' : '' : '' }}>{{ $stage->nombre_etapa_proyecto }}</option>
+                        @endforeach
+                      </select>
+                    </div>
 									</div>
 									<div class="row">
 										<div class="col-lg-2 col-md-4 col-sm-4 col-xs-12">
@@ -253,6 +264,57 @@
 								{!! Form::close() !!}
 							</div>
 						</div>
+            <div role="entity" class="tab-pane fade" id="tab_entity" aria-labelledby="tab_entity">
+              <div id="wrapper-render-entities">
+                <div class="row">
+                  <div class="col-xs-12">
+                    <div class="form-group">
+                      <fieldset class="well panel-section-form" name="fields_entity" id="fields_entity">
+                        <div class="col-md-6 col-sm-4 col-xs-12 form-group has-feedback">
+                          <div class="control-group">
+                            <div class="controls">
+                              <label>Entidad</label>
+                              <div class="input-prepend input-group">
+                                <span class="add-on input-group-addon tp_input-search_entity" data-title="Buscador de entidades" data-field="entidad_filter_data"><i class="fa fa-search"></i></span>
+                                <input type="email" name="nombre_entidad" id="entidad_filter_data" class="form-control" data-name="id_entidad_filter_data"/>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="col-md-6 col-sm-7 col-xs-10">
+                          <label>Identificacion entidad</label>
+                          <input type="text" name="id_entidad" id="id_entidad_filter_data" class="form-control" readonly>
+                        </div>
+                        <div class="row">
+                          <div class="col-md-12 col-sm-12 col-xs-12 text-center">
+{{--                            <button type="button" class="btn btn-primary btn-search-user-entity"> Buscar </button>--}}
+                            <button type="button" class="btn btn-default btn-clear-user-entity"> Limpiar </button>
+                            <button type="button" class="btn btn-success btn-add-user-entity"> Añadir </button>
+                          </div>
+                        </div>
+                      </fieldset>
+                    </div>
+                  </div>
+                </div>
+                <!-- start transactions -->
+                <div class="table-responsive">
+                  <table id="entity-search-table" class="table table-striped table-bordered" data-page-length="15">
+                    <thead>
+                    <tr class="headings">
+                      <th class="column-title">Nombre</th>
+                      <th class="column-title">Nick Name</th>
+                      <th class="column-title">Ciudad</th>
+                      <th class="column-title">Codigo</th>
+                      <th class="column-title">Acciones</th>
+                    </tr>
+                    </thead>
+                    <tbody >
+                    <!-- Render view  -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
 						<div role="phase" class="tab-pane fade" id="tab_phases" aria-labelledby="phase-tab">
 							<div id="wrapper-render-phases">
 								<div class="row">
@@ -378,10 +440,19 @@
 	<script  type="text/template" id="survey-program-tpl">
 		<div id="survey-section">
 			<label>Encuesta <span class="required">*</span></label>
-			<select name="codigo_encuesta" id="codigo_encuesta" class="form-control choice-select-autocomplete" data-ajax--url="<%- window.Misc.urlFull(Route.route('formulario.index'))%>" data-placeholder="Seleccione..." placeholder="Seleccione..." data-initial-value="{{ isset($program) ? $program->codigo_encuesta : '' }}" style="width: 100%" value="{{ isset($program) ? $program->codigo_encuesta : '' }}" data-param="{{ isset($program) ? $program->codigo_encuesta : '' }}" required>
-			</select>
+      <select name="codigo_encuesta" id="codigo_encuesta" class="form-control choice-select-autocomplete" data-ajax--url="<%- window.Misc.urlFull(Route.route('formulario.index'))%>" data-placeholder="Seleccione..." placeholder="Seleccione..." data-initial-value="{{ isset($program) ? $program->codigo_encuesta : '' }}" style="width: 100%" value="{{ isset($program) ? $program->codigo_encuesta : '' }}" data-param="{{ isset($program) ? $program->codigo_encuesta : '' }}" required>
+      </select>
 		</div>
 	</script>
+
+  {{-- template stage program --}}
+  <script  type="text/template" id="stage-program-tpl">
+    <div id="stage-section">
+      <label>Etapa</label>
+      <select name="codigo_etapa" id="codigo_etapa" class="form-control choice-select-autocomplete" data-ajax--url="<%- window.Misc.urlFull(Route.route('convocatoria.stage'))%>" data-placeholder="Seleccione..." placeholder="Seleccione..." data-initial-value="{{ isset($program) ? $program->codigo_etapa_proyecto : '' }}" style="width: 100%" value="{{ isset($program) ? $program->codigo_etapa_proyecto : '' }}" data-param="{{ session('institution')->codigo_institucion }}">
+      </select>
+    </div>
+  </script>
 
 	{{-- section form program phases --}}
 	<script type="text/template" id="form-modal-tpl">
@@ -582,10 +653,22 @@
 		<% } %>
 	</script>
 
+	{{-- buttons acction --}}
+	<script type="text/template" id="buttons-action-entity-tpl">
+		<div class="btn-group tp_btn-group">
+			<button type="button" class="btn btn-default dropdown-toggle" title="Opciones" data-toggle="dropdown" aria-expanded="false">
+				<i class="fa fa-ellipsis-v"></i>
+			</button>
+			<ul class="dropdown-menu dropdown-menu-right" role="menu">
+					<li><a href="#" class="btn-unlink-entities" role="button" data-entidad="<%- codigo_entidad %>" data-convocatoria="<%- codigo_convocatoria %>"><i class="fa fa-window-close"></i> Desvincular </a></li>
+			</ul>
+		</div>
+	</script>
+
 	{{-- Template search users toggle --}}
 	<script type="text/template" id="search-users-toggle-tpl">
 		<div class="x_content">
-			<div id="users-search-toggle" class="well">				
+			<div id="users-search-toggle" class="well">
 				{!! Form::open(array('route' => null, 'id' => 'form-user-program', 'class' => 'form-horizontal', 'data-parsley-validate' =>'')) !!}
 					<div class="row">
 						<div class="col-lg-4 col-md-4 col-sm-4 col-xs-12 form-group has-feedback">
@@ -656,4 +739,46 @@
 			</table>
 		</div>
 	</script>
+
+
+	{{-- Template modal search entity --}}
+	<script type="text/template" id="form-users-entity-modal-tpl">
+		<div class="row">
+		  <div class="col-md-3 col-sm-6 col-xs-12">
+				<label>Nickname</label>
+				<input type="text" name="nickname_usuario_entity_datatable" id="nickname_usuario_entity_datatable" class="form-control">
+			</div>
+			<div class="col-md-3 col-sm-6 col-xs-12">
+				<label>Nombre entidad</label>
+				<input type="text" name="nombre_usuario_entity_datatable" id="nombre_usuario_entity_datatable" class="form-control">
+			</div>
+			<div class="col-md-3 col-sm-6 col-xs-12">
+				<label>Ciudad</label>
+				<select name="codigo_ciudad_entity_datatable" id="codigo_ciudad_entity_datatable" class="form-control choice-select-autocomplete" data-ajax--url="<%- window.Misc.urlFull(Route.route('ciudades.index'))%>" data-placeholder="Selecciona una ciudad" placeholder="Selecciona una ciudad"  style="width: 100%">
+				</select>
+			</div>
+		</div>
+		<br>
+		<div class="text-center">
+			<button type="button" class="btn btn-primary btn-search-entity-user"> Buscar</button>
+			<button type="button" class="btn btn-default btn-clear-entity-user"> Limpiar</button>
+		</div>
+		<br>
+		<div class="table-responsive">
+			<table id="user-entity-list-search-table" class="table table-striped table-bordered" data-page-length="15">
+				<thead>
+				<tr class="headings">
+					<th class="column-title">Nombre</th>
+					<th class="column-title">Nick Name</th>
+					<th class="column-title">Ciudad</th>
+					<th class="column-title">Codigo</th>
+				</tr>
+				</thead>
+				<tbody >
+				<!-- Render view  -->
+				</tbody>
+			</table>
+		</div>
+	</script>
+
 @stop

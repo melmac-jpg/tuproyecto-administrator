@@ -37,7 +37,7 @@ class Convocatoria extends Model
      *
      * @var array
      */
-	protected $fillable = ['nombre_convocatoria', 'fecha_cierre_convocatoria', 'tipo_convocatoria', 'resumen_convocatoria', 'imagen_convocatoria', 'descripcion_convocatoria', 'codigo_orientacion_convocatoria', 'terminos_convocatoria', 'politicas_convocatoria', 'url_externa_convocatoria', 'codigo_privacidad_contenido', 'texto_boton', 'contenido_aceptacion_terminos', 'tiempo_espera_nueva_aplicacion'];
+	protected $fillable = ['nombre_convocatoria', 'fecha_cierre_convocatoria', 'tipo_convocatoria', 'resumen_convocatoria', 'imagen_convocatoria', 'descripcion_convocatoria', 'codigo_orientacion_convocatoria', 'terminos_convocatoria', 'politicas_convocatoria', 'url_externa_convocatoria', 'codigo_privacidad_contenido', 'texto_boton', 'contenido_aceptacion_terminos', 'tiempo_espera_nueva_aplicacion', 'codigo_etapa_proyecto'];
 
 	/**
 	* Valid create content.

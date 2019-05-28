@@ -287,7 +287,6 @@ app || (app = {});
         },
 
         getProgramEdit: function(program) {
-            console.log('Entra en route');
             this.programModel = new app.ProgramModel();
             this.programModel.set( {'codigo_convocatoria': program}, {'silent':true} );
 

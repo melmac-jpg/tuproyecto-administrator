@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Core\EtapaProyecto;
 use Illuminate\Http\Request;
 
 use App\Http\Requests;
@@ -67,8 +68,9 @@ class ConvocatoriaController extends Controller
 		$processCategory = CategoriaProceso::getProcessCategory();
 		$privacyContent = PrivacidadContenido::getContentPrivacy();
 		$programOrentation = OrientacionConvocatoria::getOrientationAll();
+		$stages = EtapaProyecto::getAllStages(session('institution')->codigo_institucion);
 
-		return view('program.create-edit', compact('privacyContent', 'types', 'processCategory', 'programOrentation'));
+		return view('program.create-edit', compact('privacyContent', 'types', 'processCategory', 'programOrentation', 'stages'));
 	}
 
 	/**
@@ -85,6 +87,7 @@ class ConvocatoriaController extends Controller
 			if($program->isValid($data)){
 				DB::beginTransaction();
 				try {
+
 					$program->fill($data);
 					$program->codigo_usuario = Auth::user()->codigo_usuario;
 					$program->codigo_estado = Estado::getState('active');
@@ -97,6 +100,7 @@ class ConvocatoriaController extends Controller
 					$program->permanente_convocatoria = $request->permanente_convocatoria ? TRUE : FALSE ;
 					$program->visualizacion_usuario = $request->visualizacion_usuario ? TRUE : FALSE;
 					$program->evaluacion_convocatoria = $request->evaluacion_convocatoria ? TRUE : FALSE;
+          $program->codigo_etapa_proyecto =  $request->has('etapa_convocatoria') ? $request->etapa_convocatoria === "" ? null : $request->etapa_convocatoria : 'Brahian';
 					$program->codigo_encuesta = !is_null($program->codigo_encuesta) ? $request->has('codigo_encuesta') ? $request->codigo_encuesta : $request->codigo_encuesta : $request->codigo_encuesta;
 					$program->save();
 
@@ -105,6 +109,7 @@ class ConvocatoriaController extends Controller
 					$institutionProgram->codigo_institucion = session('institution')->codigo_institucion;
 					$institutionProgram->codigo_estado = Estado::getState('active');
 					$institutionProgram->codigo_cat_proceso_insti = $request->has('codigo_cat_proceso_insti') && !empty($request->codigo_cat_proceso_insti) ? $request->codigo_cat_proceso_insti : null;
+					$institutionProgram->save();
 					EncuestaInstitucion::where('codigo_institucion', session('institution')->codigo_institucion)
 						->where('codigo_encuesta', $program->codigo_encuesta)
 						->update([
@@ -147,6 +152,7 @@ class ConvocatoriaController extends Controller
 		return view('program.detail');
 	}
 
+
 	/**
 	 * Show the form for editing the specified resource.
 	 *
@@ -169,8 +175,9 @@ class ConvocatoriaController extends Controller
 		$processCategory = CategoriaProceso::getProcessCategory();
 		$privacyContent = PrivacidadContenido::getContentPrivacy();
 		$programOrentation = OrientacionConvocatoria::getOrientationAll();
+    $stages = EtapaProyecto::getAllStages(session('institution')->codigo_institucion);
 
-		return view('program.create-edit', compact('program', 'privacyContent', 'types', 'processCategory', 'programOrentation', 'public'));
+		return view('program.create-edit', compact('program', 'privacyContent', 'types', 'processCategory', 'programOrentation', 'public', 'stages'));
 	}
 
 	/**
@@ -197,35 +204,66 @@ class ConvocatoriaController extends Controller
 			DB::beginTransaction();
 			try {
 				if ( !$request->has('change_state') ) {
-					if ($program->isValid($data)) {
+          if ($request->has('codigo_entidad') && !$request->has('unlink_entity')) {
+            Convocatoria::where('codigo_institucion', session('institution')->codigo_institucion)
+              ->where('codigo_convocatoria', $request->codigo_convocatoria)
+              ->update([
+                'seg_codigo_usuario' => ( int ) $request->codigo_entidad
+              ]);
+          } else if ($request->has('codigo_entidad') && $request->has('unlink_entity')) {
+            Convocatoria::where('codigo_institucion', session('institution')->codigo_institucion)
+              ->where('codigo_convocatoria', $request->codigo_convocatoria)
+              ->update([
+                'seg_codigo_usuario' => null
+              ]);
+          } else {
+            if ($program->isValid($data)) {
+              // Remove before register
+              EncuestaInstitucion::where('codigo_institucion', session('institution')->codigo_institucion)
+                ->where('codigo_encuesta', $program->codigo_encuesta)
+                ->where('codigo_recurso', $program->codigo_convocatoria)
+                ->update([
+                  'codigo_lugar_aplicacion' => null,
+                  'codigo_recurso' => null
+                ]);
+              $program->fill($data);
+              $program->banner_convocatoria = $request->imagen_convocatoria;
+              $program->permanente_convocatoria = $request->permanente_convocatoria ? TRUE : FALSE;
+              $program->visualizacion_usuario = $request->visualizacion_usuario ? TRUE : FALSE;
+              $program->evaluacion_convocatoria = $request->evaluacion_convocatoria ? TRUE : FALSE;
+                if (!is_null($program->codigo_etapa_proyecto)) {
+                  if ($request->has('etapa_convocatoria')) {
+                      if ($request->etapa_convocatoria === "") {
+                        $program->codigo_etapa_proyecto = null;
+                      } else {
+                        $program->codigo_etapa_proyecto = $request->etapa_convocatoria;
+                      }
+                  } else {
+                    $program->codigo_etapa_proyecto = null;
+                  }
+                } else {
+                  if ($request->has('etapa_convocatoria')) {
+                    if ($request->etapa_convocatoria === "") {
+                      $program->codigo_etapa_proyecto = null;
+                    } else {
+                      $program->codigo_etapa_proyecto = $request->etapa_convocatoria;
+                    }
+                  }
+                }
+              $program->codigo_encuesta = !is_null($program->codigo_encuesta) ? $request->has('codigo_encuesta') ? $request->codigo_encuesta : $request->codigo_encuesta : $request->codigo_encuesta;
+              $program->save();
 
-						// Remove before register
-						EncuestaInstitucion::where('codigo_institucion', session('institution')->codigo_institucion)
-							->where('codigo_encuesta', $program->codigo_encuesta)
-							->where('codigo_recurso', $program->codigo_convocatoria)
-							->update([
-								'codigo_lugar_aplicacion' => null,
-								'codigo_recurso' => null
-							]);
-
-						$program->fill($data);
-						$program->banner_convocatoria = $request->imagen_convocatoria;
-						$program->permanente_convocatoria = $request->permanente_convocatoria ? TRUE : FALSE ;
-						$program->visualizacion_usuario = $request->visualizacion_usuario ? TRUE : FALSE;
-						$program->evaluacion_convocatoria = $request->evaluacion_convocatoria ? TRUE : FALSE;
-						$program->codigo_encuesta = !is_null($program->codigo_encuesta) ? $request->has('codigo_encuesta') ? $request->codigo_encuesta : $request->codigo_encuesta : $request->codigo_encuesta;
-						$program->save();
-
-						// Add new register
-						EncuestaInstitucion::where('codigo_institucion', session('institution')->codigo_institucion)
-							->where('codigo_encuesta', $program->codigo_encuesta)
-							->update([
-								'codigo_lugar_aplicacion' => LugarAplicacion::getPlace('programs'),
-								'codigo_recurso' => $program->codigo_convocatoria
-							]);
-					}else {
-						return response()->json(['success' => false, 'errors' => $program->errors]);
-					}
+              // Add new register
+              EncuestaInstitucion::where('codigo_institucion', session('institution')->codigo_institucion)
+                ->where('codigo_encuesta', $program->codigo_encuesta)
+                ->update([
+                  'codigo_lugar_aplicacion' => LugarAplicacion::getPlace('programs'),
+                  'codigo_recurso' => $program->codigo_convocatoria
+                ]);
+            } else {
+              return response()->json(['success' => false, 'errors' => $program->errors]);
+            }
+          }
 				}
 
 				$codigo_estado = $request->has('change_state') ? ($institutionProgram->codigo_estado == Estado::getState('active') ? Estado::getState('inactive') : Estado::getState('active')) : $institutionProgram->codigo_estado;

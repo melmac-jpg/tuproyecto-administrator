@@ -27,6 +27,8 @@ Route::group(['middleware' => 'auth'], function()
 	*/
 	Route::group(['prefix' => 'usuario' , 'as' => 'usuario.'], function() {
 		Route::get('search', ['as' => 'search', 'uses' => 'UsuarioController@search']);
+    Route::get('searchEntities', ['as' => 'searchEntities', 'uses' => 'UsuarioController@searchEntities']);
+    Route::get('unlinkEntities', ['as' => 'unlinkEntities', 'uses' => 'UsuarioController@unlinkEntities']);
 		Route::get('exportar', ['as' => 'exportar', 'uses' => 'UsuarioController@exportar']);
 		Route::resource('profesion', 'ProfesionPersonaController', ['except' => ['destroy']]);
 		Route::resource('ocupacion', 'OcupacionPersonaController', ['except' => ['destroy']]);
@@ -109,6 +111,7 @@ Route::group(['middleware' => 'auth'], function()
 	Route::group(['prefix' => 'entidad', 'as' => 'entidad.'], function()
 	{
 		Route::get('search', ['as' => 'search', 'uses' => 'EntidadController@search']);
+    Route::get('searchDataTable', ['as' => 'searchDatatable', 'uses' => 'EntidadController@searchDataTable']);
 		Route::resource('etapa', 'EtapaProyectoController', ['except' => ['destroy']]);
 		Route::resource('industria', 'CategoriaProyectoController', ['except' => ['destroy']]);
 	});
