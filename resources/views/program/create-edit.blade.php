@@ -552,6 +552,47 @@
 											</section>
 										</div>
 									</div>
+                  <h4 class="inner-title-modal modal-title">Recursos</h4>
+                  <br>
+                  <div class="row">
+                    <div class="col-md-12 col-xs-12">
+                      <input type="hidden" id="id_resource_phase" name="id_resource_phase" value="<%- codigo_adjunto %>">
+                      <label>Tipo de contenido</label>
+                      <select name="tipo_contenido_phase" id="tipo_contenido_phase" class="form-control">
+                        <% if(codigo_adjunto) { %>
+                          <option value="1" selected> Adjunto </option>
+                        <% } else { %>
+                          <option value=""> Seleccione... </option>
+                          <option value="1"> Adjunto </option>
+                        <% } %>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="row">
+                    <div class="col-md-12 col-xs-12">
+                      <label>Tipo de adjunto</label>
+                      <select name="tipo_adjunto_phase" id="tipo_adjunto_phase" class="form-control">
+                        <% if(codigo_tipo_adjunto) { %>
+                            <option selected value="<%- codigo_tipo_adjunto %>"> Link </option>
+                         <% } else { %>
+                            <option value=""> Seleccione... </option>
+                            <option value="8"> Link </option>
+                         <% } %>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="row">
+                    <div class="col-md-12 col-xs-12">
+                      <label>Titulo</label>
+                      <input name="titulo_adjunto_phase" id="titulo_adjunto_phase" class="form-control" value="<%- nombre_adjunto %>">
+                    </div>
+                  </div>
+                  <div class="row">
+                    <div class="col-md-12 col-xs-12">
+                      <label>Url</label>
+                      <input name="url_adjunto_phase" id="url_adjunto_phase" class="form-control" value="<%- direccion_adjunto %>">
+                    </div>
+                  </div>
 								</form>
 							</div>
 						</div>
@@ -668,7 +709,7 @@
 	{{-- Template search users toggle --}}
 	<script type="text/template" id="search-users-toggle-tpl">
 		<div class="x_content">
-			<div id="users-search-toggle" class="well">				
+			<div id="users-search-toggle" class="well">
 				{!! Form::open(array('route' => null, 'id' => 'form-user-program', 'class' => 'form-horizontal', 'data-parsley-validate' =>'')) !!}
 					<div class="row">
 						<div class="col-lg-4 col-md-4 col-sm-4 col-xs-12 form-group has-feedback">
