@@ -85,7 +85,7 @@ app || (app = {});
             var view = new app.ProgramPhasesItemView({
 				model: phase,
 				parameters: _.extend(this.parameters, {
-					template: 'templatePhases'
+					template: 'templatePhases',
 				})
 			});
 

@@ -9706,6 +9706,9 @@ app || (app = {});
             // Init attributes
             this.$formModal = this.$('#form-modal-all');
 
+            // Collection
+            this.programPhasesList = new app.ProgramPhasesList();
+
             // Init Attributes
             this.configAlert = {
                 'wrapper': '#main-wrap',
@@ -9719,13 +9722,16 @@ app || (app = {});
         * Render View Element
         */
         render: function() {
-
             var _this = this;
 
-            var attributes = {};
+            this.programPhasesList.fetch({data: {program: this.parameters.data.codigo_convocatoria, phase: this.parameters.data.codigo_fase}});
 
+            var attributes = {};
             // extend attributes confirm window
             if( this.model instanceof Backbone.Model ) _.extend(attributes, this.model.toJSON());
+
+            console.log(attributes);
+
 
             // Change modal text and content
             this.$el.find('.modal-title').html('Agregar fase');
@@ -29804,7 +29810,12 @@ app || (app = {});
             this.programPhasesListView = new app.ProgramPhasesListView({
                 el: this.$wrapperProgramPhases,
                 model: this.model,
-                collection: this.collection
+                collection: this.collection,
+                parameters: {
+                    data: {
+                        codigo_convocatoria: this.parameters.codigo_convocatoria
+                    }
+                }
             });
 
             this.programPhasesListView.render();
@@ -31856,12 +31867,12 @@ app || (app = {});
         */
         onEdit: function (e) {
             e.preventDefault();
-
             this.programPhasesWindow = new app.ProgramPhasesWindow({
                 model: this.model,
                 parameters: {
                     data:{
                         codigo_fase: this.model.get('codigo_fase'),
+                        codigo_convocatoria: this.parameters.data.codigo_convocatoria
                     }
                 }
             });
@@ -32030,7 +32041,7 @@ app || (app = {});
             var view = new app.ProgramPhasesItemView({
 				model: phase,
 				parameters: _.extend(this.parameters, {
-					template: 'templatePhases'
+					template: 'templatePhases',
 				})
 			});
 

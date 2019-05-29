@@ -55,12 +55,12 @@ app || (app = {});
         */
         onEdit: function (e) {
             e.preventDefault();
-
             this.programPhasesWindow = new app.ProgramPhasesWindow({
                 model: this.model,
                 parameters: {
                     data:{
                         codigo_fase: this.model.get('codigo_fase'),
+                        codigo_convocatoria: this.parameters.data.codigo_convocatoria
                     }
                 }
             });

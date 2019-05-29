@@ -552,6 +552,38 @@
 											</section>
 										</div>
 									</div>
+                  <h4 class="inner-title-modal modal-title">Recursos</h4>
+                  <br>
+                  <div class="row">
+                    <div class="col-md-12 col-xs-12">
+                      <label>Tipo de contenido</label>
+                      <select name="tipo_contenido_phase" id="tipo_contenido_phase" class="form-control">
+                        <option value=""> Seleccione... </option>
+                        <option value="1"> Adjunto </option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="row">
+                    <div class="col-md-12 col-xs-12">
+                      <label>Tipo de adjunto</label>
+                      <select name="tipo_adjunto_phase" id="tipo_adjunto_phase" class="form-control">
+                        <option value=""> Seleccione... </option>
+                        <option value="8"> Link </option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="row">
+                    <div class="col-md-12 col-xs-12">
+                      <label>Titulo</label>
+                      <input name="titulo_adjunto_phase" id="titulo_adjunto_phase" class="form-control" value="">
+                    </div>
+                  </div>
+                  <div class="row">
+                    <div class="col-md-12 col-xs-12">
+                      <label>Url</label>
+                      <input name="url_adjunto_phase" id="url_adjunto_phase" class="form-control" value="">
+                    </div>
+                  </div>
 								</form>
 							</div>
 						</div>

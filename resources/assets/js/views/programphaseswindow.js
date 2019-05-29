@@ -36,6 +36,9 @@ app || (app = {});
             // Init attributes
             this.$formModal = this.$('#form-modal-all');
 
+            // Collection
+            this.programPhasesList = new app.ProgramPhasesList();
+
             // Init Attributes
             this.configAlert = {
                 'wrapper': '#main-wrap',
@@ -49,13 +52,16 @@ app || (app = {});
         * Render View Element
         */
         render: function() {
-
             var _this = this;
 
-            var attributes = {};
+            this.programPhasesList.fetch({data: {program: this.parameters.data.codigo_convocatoria, phase: this.parameters.data.codigo_fase}});
 
+            var attributes = {};
             // extend attributes confirm window
             if( this.model instanceof Backbone.Model ) _.extend(attributes, this.model.toJSON());
+
+            console.log(attributes);
+
 
             // Change modal text and content
             this.$el.find('.modal-title').html('Agregar fase');

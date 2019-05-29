@@ -78,6 +78,15 @@ class Fase extends BaseModel
 		return $query->get();
 	}
 
+	public static function getResourceOfPhase($convocatoria, $fase) {
+	    $query = Fase::query();
+	    $query->join('core.adjunto_fase', 'adjunto_fase.codigo_fase', '=', 'fase.codigo_fase');
+	    $query->join('core.adjunto', 'adjunto.codigo_adjunto', '=', 'adjunto_fase.codigo_adjunto');
+	    $query->where('fase.codigo_convocatoria', '=', $convocatoria);
+	    $query->where('fase.codigo_fase', '=', $fase);
+	    return $query->get();
+  }
+
 	public static function getMaxPhase()
 	{
 		$query = Fase::query();
