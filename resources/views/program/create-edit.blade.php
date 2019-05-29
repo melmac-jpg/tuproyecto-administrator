@@ -265,7 +265,7 @@
 							</div>
 						</div>
             <div role="entity" class="tab-pane fade" id="tab_entity" aria-labelledby="tab_entity">
-              <div id="wrapper-render-phases">
+              <div>
                 <div class="row">
                   <div class="col-xs-12">
                     <div class="form-group">

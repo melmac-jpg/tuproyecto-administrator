@@ -294,7 +294,7 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
       $query->where("usuario.codigo_usuario", '=', $filters['identificacion_entidad']);
     }
 
-	  $query->where('institucion.codigo_institucion', '=', Institucion::institution('innpulsa'));
+	  $query->where('institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
 	  $query->where('usuario.tipo_usuario', '=', self::typeUser('entity'));
     $query->orderBy('usuario.nombre_usuario', 'asc');
 
