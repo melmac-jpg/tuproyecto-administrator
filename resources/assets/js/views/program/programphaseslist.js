@@ -86,6 +86,9 @@ app || (app = {});
 				model: phase,
 				parameters: _.extend(this.parameters, {
 					template: 'templatePhases',
+                    data: {
+					    action: false
+                    }
 				})
 			});
 
@@ -183,7 +186,8 @@ app || (app = {});
                 model: this.phaseModel,
                 parameters: {
                     data:{
-                        codigo_convocatoria: this.model.get('codigo_convocatoria')
+                        codigo_convocatoria: this.model.get('codigo_convocatoria'),
+                        action: true    // TRUE: NEW PHASE / FALSE: UPDATE PHASE
                     }
                 }
             });

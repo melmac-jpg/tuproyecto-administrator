@@ -190,14 +190,32 @@ class FaseController extends Controller
 						$phase->codigo_estado = $request->codigo_estado == Estado::getState('active') ? Estado::getState('inactive') : Estado::getState('active');
 
 						$event = $phase->codigo_estado == Estado::getState('active') ? 'activada' : 'inactivada';
-					} elseif ($request->tipo_contenido_phase) {
-            dd('Recurso');
           }else{
 						$phase->fill($data);
 						$phase->fase_registro = $request->fase_registro ? TRUE : FALSE;
 						$phase->fase_entidad_editable = $request->fase_entidad_editable ? TRUE : FALSE;
 						$phase->asignacion_especialidad = $request->asignacion_especialidad ? TRUE : FALSE;
 						$phase->edicion_formulario_registro = $request->edicion_formulario_registro ? TRUE : FALSE;
+
+            if ($request->id_resource_phase != "") {
+              Adjunto::where('codigo_adjunto', $request->id_resource_phase)
+                      ->update(['direccion_adjunto' => $request->url_adjunto_phase,
+                                'nombre_adjunto' => $request->titulo_adjunto_phase,
+                                'codigo_tipo_adjunto' => $request->tipo_adjunto_phase]);
+            } else  {
+              $adjunto = new Adjunto();
+              $adjunto->codigo_tipo_adjunto = $request->tipo_adjunto_phase;
+              $adjunto->nombre_adjunto = $request->titulo_adjunto_phase;
+              $adjunto->direccion_adjunto = $request->url_adjunto_phase;
+              $adjunto->save();
+
+              $codigo_adjunto = $adjunto->codigo_adjunto;
+              $adjuntoFase = new AdjuntoFase();
+              $adjuntoFase->codigo_estado = Estado::getState('active');
+              $adjuntoFase->codigo_adjunto = $codigo_adjunto;
+              $adjuntoFase->codigo_fase = $id;
+              $adjuntoFase->save();
+            }
 
 						if( isset($request->fecha_edicion_formulario_registro) ){
 							$phase->fecha_edicion_formulario_registro = $request->fecha_edicion_formulario_registro;
