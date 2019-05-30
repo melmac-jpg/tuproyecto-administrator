@@ -243,9 +243,10 @@ class Entidad extends Model
 		$object->cor_codigo_categoria_proyecto = $entity->cor_codigo_categoria_proyecto;
 		$object->codigo_categoria_proyecto = $entity->codigo_categoria_proyecto;
 		$object->codigo_privacidad_contenido = $entity->codigo_privacidad_contenido;
-		$object->facebook_entidad = $entity->facebook_entidad;
-		$object->twitter_entidad = $entity->twitter_entidad;
-		$object->instagram_entidad = $entity->instagram_entidad;
+		$object->facebook_usuario = $entity->facebook_usuario;
+		$object->twitter_usuario = $entity->twitter_usuario;
+		$object->linkedin_usuario = $entity->linkedin_usuario;
+		$object->instagram_usuario = $entity->instagram_usuario;
 		$object->pagina_web_usuario = $entity->pagina_web_usuario;
 
 

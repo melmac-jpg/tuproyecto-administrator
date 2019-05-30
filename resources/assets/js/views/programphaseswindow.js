@@ -49,7 +49,6 @@ app || (app = {});
         * Render View Element
         */
         render: function() {
-
             var _this = this;
 
             var attributes = {};
@@ -57,9 +56,17 @@ app || (app = {});
             // extend attributes confirm window
             if( this.model instanceof Backbone.Model ) _.extend(attributes, this.model.toJSON());
 
+            if (this.parameters.data.action === false) {
+                var data_resource = this.parameters.data_resource[0];
+                attributes.codigo_adjunto = data_resource.codigo_adjunto;
+                attributes.direccion_adjunto = data_resource.direccion_adjunto;
+                attributes.codigo_tipo_adjunto = data_resource.codigo_tipo_adjunto;
+                attributes.nombre_adjunto = data_resource.nombre_adjunto;
+            }
+            
             // Change modal text and content
             this.$el.find('.modal-title').html('Agregar fase');
-            this.$el.find('.content-modal').html( this.parameters.template(attributes) );
+            this.$el.find('.content-modal').html( this.parameters.template( attributes ) );
 
             this.$el.modal("show").removeAttr('tabindex');
             this.ready();

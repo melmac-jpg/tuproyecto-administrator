@@ -56029,13 +56029,13 @@ var FormatOptions = [
 			e.preventDefault();
 
 			var _this = this;
-
 			var data = formToJson( this.settings.formCrop );
+
 			data.targ_w = this.settings.configImg.minWidthImg;
 			data.targ_h = this.settings.configImg.minHeightImg;
 
 			$.extend(data, this.settings.cropping.params);
-
+            console.log('submmitCropImage', data );
 			// emit callback
 			if( $.isFunction(this.settings.callbacks['onCropping']) )
 				this.settings.callbacks['onCropping'].call(this, this.jcrop_img);
