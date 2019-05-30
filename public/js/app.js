@@ -30724,6 +30724,18 @@ app || (app = {});
                 this.gridSearchTable.select.style('multi');
                 this.gridSearchTable.select.selector('td:last-child');
                 this.gridSearchTable.ajax.reload();
+            } else if(this.$searchordenPhase.val() == _tp.getPhases['one_challenge'] && this.$searchordenNotified.val() === 'false') {
+                $('div.col-sm-1').html('<button class="btn btn-success btn-notify">Notificar</button>');
+                this.gridSearchTable.column(9).visible(true);
+                this.gridSearchTable.select.style('multi');
+                this.gridSearchTable.select.selector('td:last-child');
+                this.gridSearchTable.ajax.reload();
+            } else if(this.$searchordenPhase.val() == _tp.getPhases['two_challenge'] && this.$searchordenNotified.val() === 'false') {
+                $('div.col-sm-1').html('<button class="btn btn-success btn-notify">Notificar</button>');
+                this.gridSearchTable.column(9).visible(true);
+                this.gridSearchTable.select.style('multi');
+                this.gridSearchTable.select.selector('td:last-child');
+                this.gridSearchTable.ajax.reload();
             } else {
                 $('div.col-sm-1').html('');
                 this.gridSearchTable.column(9).visible(false);
@@ -30930,7 +30942,8 @@ app || (app = {});
                             $.post( window.Misc.urlFull( Route.route('convocatoria.usuario.store') ), {
                                 '_token': $('meta[name=csrf-token]').attr('content'),
                                 data: {
-                                    codigo_registro_fase_usuario: dataUser
+                                    codigo_registro_fase_usuario: dataUser,
+                                    turn: true
                                 }
                             }).success(function (resp) {
                                 // complete proccess
