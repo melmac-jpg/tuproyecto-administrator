@@ -386,7 +386,7 @@ class ReportMonitoreo extends Command
 					->where('usuario_institucion.codigo_institucion', '=', 51);
 			});
 
-			$query->leftJoin('core.estado', 'estado.codigo_estado', '=', 'ue.codigo_estado');
+			$query->join('core.estado', 'estado.codigo_estado', '=', 'registro_convocatoria.codigo_estado');
 			$query->join('core.clase_emprendimiento_insti', 'entidad.codigo_clase_empre_insti', '=', 'clase_emprendimiento_insti.codigo_clase_empre_insti');
 			$query->join('core.clase_emprendimiento', 'clase_emprendimiento_insti.codigo_clase_emprendimiento', '=', 'clase_emprendimiento.codigo_clase_emprendimiento');
 			$query->join('core.dato_entidad', 'usuario_institucion.codigo_usuario_institucion', '=', 'dato_entidad.codigo_usuario_institucion');
@@ -427,7 +427,6 @@ class ReportMonitoreo extends Command
 			$query->where('registro_convocatoria.codigo_estado', '!=', Estado::getState('removed'));
 			$query->orderBy('fecha_registro_convocatoria', 'asc');
 			$query->orderBy('hora_registro_convocatoria','asc');
-			$query->limit(100);
 			$data = $query->get();
 
 			// Prepare file
