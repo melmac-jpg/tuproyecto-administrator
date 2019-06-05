@@ -21,7 +21,8 @@ app || (app = {});
             // 'click .btn-search-user-entity': 'searchEntity',
             'click .btn-clear-user-entity': 'clearEntity',
             'click .btn-add-user-entity': 'addEntity',
-            'click .btn-unlink-entities': 'unlinkEntity'
+            'click .btn-unlink-entities': 'unlinkEntity',
+            'submit #program-add-results': 'addResults'
         },
         parameters: {
             'codigo_convocatoria': null,
@@ -502,6 +503,15 @@ app || (app = {});
                 }
             }
          },
+
+
+        addResults: function(e) {
+            e.preventDefault();
+            var data = window.Misc.formToJson(e.target);
+            data.codigo_convocatoria = this.model.get('codigo_convocatoria');
+            this.model.save(data, { wait: true, patch: true });
+        },
+
 
         // Event change field
         onFields: function (e) {
