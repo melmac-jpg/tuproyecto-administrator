@@ -217,6 +217,28 @@ class ConvocatoriaController extends Controller
               ->update([
                 'seg_codigo_usuario' => null
               ]);
+          } else if ($request->has('numero_resultados') && $request->has('codigo_convocatoria')) {
+            $user = Usuario::find(\Auth::user()->codigo_usuario);
+            if(!$user instanceof Usuario) {
+              throw new \Exception("Error recuperando usuario ".\Auth::user()->codigo_usuario);
+            }
+
+            Convocatoria::where('codigo_institucion',  session('institution')->codigo_institucion)
+              ->where('codigo_convocatoria', $request->codigo_convocatoria)
+              ->update([
+                'contador_inscritos' => $request->numero_resultados
+              ]);
+
+              activity()
+                ->performedOn($user)
+                ->withProperties([
+                  'attributes' => [
+                    'user' => $user->nombre_usuario,
+                    'user_id' => $user->codigo_usuario,
+                    'convocatoria' => $program->nombre_convocatoria
+                  ]
+                ])
+                ->log('activitylog.program');
           } else {
             if ($program->isValid($data)) {
               // Remove before register

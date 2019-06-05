@@ -30,6 +30,10 @@
 						@endif
             <li role="entity"><a href="#tab_entity" id="entity-tab" role="tab" data-toggle="tab" aria-expanded="true">Entidades</a>
             </li>
+            @if($program->tipo_convocatoria == 2)
+              <li role="results"><a href="#tab_results" id="results-tab" role="tab" data-toggle="tab" aria-expanded="true">{{transtp('programs.results')}}</a>
+              </li>
+            @endif
 					</ul>
 					@else
 					<div class="x_title">
@@ -312,6 +316,34 @@
                     <!-- Render view  -->
                     </tbody>
                   </table>
+                </div>
+              </div>
+            </div>
+            <div role="results" class="tab-pane fade" id="tab_results" aria-labelledby="tab_results">
+              <div>
+                <div class="row">
+                  <div class="col-xs-12">
+                    {!! Form::open(array('route' => null,'id' => 'program-add-results', 'class' =>'form-horizontal')) !!}
+                    <div class="form-group">
+                      <fieldset class="well panel-section-form" name="fields_results" id="fields_results">
+                        <div class="col-md-6 col-sm-4 col-xs-12 form-group has-feedback">
+                          <div class="control-group">
+                            <div class="controls">
+                              <label>Resultados</label>
+                              @if($program->tipo_convocatoria == 2)
+                                <input type="number" name="numero_resultados" id="numero_resultados" class="form-control" data-name="numero_resultados" value="{{$program->contador_inscritos}}" required/>
+                                <br>
+                                <button type="submit" class="btn btn-success btn-add-results"> Editar</button>
+                              @else
+                                <input type="number" name="numero_resultados" id="numero_resultados" class="form-control" data-name="numero_resultados" readonly/>
+                              @endif
+                            </div>
+                          </div>
+                        </div>
+                      </fieldset>
+                    </div>
+                    {!! Form::close() !!}
+                  </div>
                 </div>
               </div>
             </div>
