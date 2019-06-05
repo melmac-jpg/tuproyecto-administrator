@@ -35,6 +35,9 @@ app || (app = {});
             this.$el.data('codigo_fase', this.model.get('codigo_fase'));
             this.$el.data('orden_fase', this.model.get('orden_fase'));
 
+            // Collection
+            this.ProgramPhasesList = new app.ProgramPhasesList();
+
             // Events Listener
 			this.listenTo( this.model, "change", this.render );
         },
@@ -55,16 +58,23 @@ app || (app = {});
         */
         onEdit: function (e) {
             e.preventDefault();
+            var _this = this;
+            this.ProgramPhasesList.fetch({data: {program: this.model.get('codigo_convocatoria'), phase: this.model.get('codigo_fase')}, success: function() {
+                    var data_resource = _this.ProgramPhasesList.toJSON();
+                    _this.programPhasesWindow = new app.ProgramPhasesWindow({
+                        model: _this.model,
+                        parameters: {
+                            data:{
+                                codigo_fase: _this.model.get('codigo_fase'),
+                                action: _this.parameters.data.action,
+                            },
+                            data_resource: data_resource,
+                        }
+                    });
 
-            this.programPhasesWindow = new app.ProgramPhasesWindow({
-                model: this.model,
-                parameters: {
-                    data:{
-                        codigo_fase: this.model.get('codigo_fase'),
-                    }
-                }
+                    _this.programPhasesWindow.render();
+                },
             });
-            this.programPhasesWindow.render();
         },
 
         /*

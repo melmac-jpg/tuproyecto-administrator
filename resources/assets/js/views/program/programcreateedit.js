@@ -414,7 +414,12 @@ app || (app = {});
             this.programPhasesListView = new app.ProgramPhasesListView({
                 el: this.$wrapperProgramPhases,
                 model: this.model,
-                collection: this.collection
+                collection: this.collection,
+                parameters: {
+                    data: {
+                        codigo_convocatoria: this.parameters.codigo_convocatoria
+                    }
+                }
             });
 
             this.programPhasesListView.render();

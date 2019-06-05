@@ -44,7 +44,8 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
      */
 	protected $fillable = ['codigo_ciudad', 'nombre_usuario', 'fecha_nacimiento_usuario', 'movil_usuario',
     'correo_electronico', 'identificacion_usuario', 'tipo_identificacion_usuario', 'codigo_localidad_ciudad',
-    'codigo_barrio_localidad', 'telefono_usuario','imagen_usuario','imagen_usuario','biografia_usuario', 'pagina_web_usuario'];
+    'facebook_usuario', 'twitter_usuario', 'linkedin_usuario', 'instagram_usuario',
+    'codigo_barrio_localidad', 'telefono_usuario','imagen_usuario','biografia_usuario', 'pagina_web_usuario'];
 
 	/**
 	* Valid create content.
@@ -294,7 +295,7 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
       $query->where("usuario.codigo_usuario", '=', $filters['identificacion_entidad']);
     }
 
-	  $query->where('institucion.codigo_institucion', '=', Institucion::institution('innpulsa'));
+	  $query->where('institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
 	  $query->where('usuario.tipo_usuario', '=', self::typeUser('entity'));
     $query->orderBy('usuario.nombre_usuario', 'asc');
 
