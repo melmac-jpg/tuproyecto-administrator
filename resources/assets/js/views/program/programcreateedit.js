@@ -507,9 +507,13 @@ app || (app = {});
 
         addResults: function(e) {
             e.preventDefault();
+            var _this = this;
             var data = window.Misc.formToJson(e.target);
             data.codigo_convocatoria = this.model.get('codigo_convocatoria');
-            this.model.save(data, { wait: true, patch: true });
+            this.stopListening(this.model, 'change');
+            this.model.save(data, { wait: true, patch: true, success: function() {
+                _this.listenTo( _this.model, 'change', _this.render );
+            }});
         },
 
 
