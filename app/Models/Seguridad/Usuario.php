@@ -311,10 +311,10 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
     $query->join('core.convocatoria', 'convocatoria.seg_codigo_usuario', '=', 'entidad.codigo_usuario');
     $query->leftJoin('core.ciudad', 'ciudad.codigo_ciudad', '=', 'usuario.codigo_ciudad');
 
-    if( isset($filters['codigo_convocatoria']) && !empty($filters['codivo_convocatoria']) ) {
+    if( isset($filters['codigo_convocatoria']) && !empty($filters['codigo_convocatoria']) ) {
       $query->where('convocatoria.codigo_convocatoria', '=', $filters['codigo_convocatoria']);
     }
-    $query->where('institucion.codigo_institucion', '=', Institucion::institution('innpulsa'));
+    $query->where('institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
     $query->where('usuario.tipo_usuario', '=', self::typeUser('entity'));
     $query->orderBy('usuario.nombre_usuario', 'asc');
 
