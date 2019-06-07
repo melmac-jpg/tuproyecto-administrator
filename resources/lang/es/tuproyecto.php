@@ -63,5 +63,9 @@ return [
 
 	'text_security' => [
 		'email' => ''
-	]
+	],
+
+  'programs' => [
+    'results' => 'Resultados'
+  ]
 ];
