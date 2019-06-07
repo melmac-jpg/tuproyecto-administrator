@@ -7832,17 +7832,14 @@ app || (app = {});
 				template: 'qq-attachments-template',
 				request: {
 					inputName: 'file',
-					endpoint: window.Misc.urlFull(Route.route('file.course')),
+					endpoint: window.Misc.urlFull(Route.route('file.upload')),
 					customHeaders: {
 						'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
 						'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
 					},
 					params: {
 						'_token': $('meta[name="csrf-token"]').attr('content'),
-                        'codigo_curso':this.parameters.data.codigo_curso,
-                        'codigo_tema': this.parameters.data.codigo_tema_curso,
-                        'parameters':  this.parameters
-                    }
+					}
 				},
 				thumbnails: {
 					placeholders: {
@@ -13908,8 +13905,6 @@ app || (app = {});
                 parameters: {
                     data:{
                         codigo_contenido_curso: this.model.get('codigo_contenido_curso'),
-                        codigo_curso: this.parameters.codigo_curso,
-                        codigo_tema_curso: this.model.get('codigo_tema_curso')
                     }
                 }
             });
@@ -15234,8 +15229,7 @@ app || (app = {});
             var view = new app.CourseContentItemView({
 				model: coursecontent,
 				parameters: {
-					template: 'templateCourseContent',
-                    codigo_curso:this.model.get('codigo_curso')
+					template: 'templateCourseContent'
 				}
 			});
 
@@ -15285,7 +15279,6 @@ app || (app = {});
                 model: this.courseContentModel,
                 parameters: {
                     data:{
-                        codigo_curso: this.model.get('codigo_curso'),
                         codigo_tema_curso: this.model.get('codigo_tema_curso')
                     }
                 }
@@ -24391,7 +24384,6 @@ app || (app = {});
             if(!this.model.get('assignment') || this.model.get('codigo_estado') == window._tp.getState['confirmed'] || this.model.get('codigo_estado') == window._tp.getState['active'] || this.model.get('codigo_estado') == window._tp.getState['progress'] || this.model.get('codigo_estado') == window._tp.getState['to_finalize'] || this.model.get('codigo_estado') == window._tp.getState['finalized']) {
                 var attributes = this.model.toJSON();
                 attributes.dataFilter = this.parameters['dataFilter'];
-
                 this.$wrapperAgreement.html( this.templateShow(attributes) );
             }else{
                 // undelegate events
@@ -29429,8 +29421,7 @@ app || (app = {});
             // 'click .btn-search-user-entity': 'searchEntity',
             'click .btn-clear-user-entity': 'clearEntity',
             'click .btn-add-user-entity': 'addEntity',
-            'click .btn-unlink-entities': 'unlinkEntity',
-            'submit #program-add-results': 'addResults'
+            'click .btn-unlink-entities': 'unlinkEntity'
         },
         parameters: {
             'codigo_convocatoria': null,
@@ -29911,19 +29902,6 @@ app || (app = {});
                 }
             }
          },
-
-
-        addResults: function(e) {
-            e.preventDefault();
-            var _this = this;
-            var data = window.Misc.formToJson(e.target);
-            data.codigo_convocatoria = this.model.get('codigo_convocatoria');
-            this.stopListening(this.model, 'change');
-            this.model.save(data, { wait: true, patch: true, success: function() {
-                _this.listenTo( _this.model, 'change', _this.render );
-            }});
-        },
-
 
         // Event change field
         onFields: function (e) {
@@ -30745,6 +30723,18 @@ app || (app = {});
                 this.gridSearchTable.select.style('multi');
                 this.gridSearchTable.select.selector('td:last-child');
                 this.gridSearchTable.ajax.reload();
+            } else if(this.$searchordenPhase.val() == _tp.getPhases['one_challenge'] && this.$searchordenNotified.val() === 'false') {
+                $('div.col-sm-1').html('<button class="btn btn-success btn-notify">Notificar</button>');
+                this.gridSearchTable.column(9).visible(true);
+                this.gridSearchTable.select.style('multi');
+                this.gridSearchTable.select.selector('td:last-child');
+                this.gridSearchTable.ajax.reload();
+            } else if(this.$searchordenPhase.val() == _tp.getPhases['two_challenge'] && this.$searchordenNotified.val() === 'false') {
+                $('div.col-sm-1').html('<button class="btn btn-success btn-notify">Notificar</button>');
+                this.gridSearchTable.column(9).visible(true);
+                this.gridSearchTable.select.style('multi');
+                this.gridSearchTable.select.selector('td:last-child');
+                this.gridSearchTable.ajax.reload();
             } else {
                 $('div.col-sm-1').html('');
                 this.gridSearchTable.column(9).visible(false);
@@ -30951,7 +30941,8 @@ app || (app = {});
                             $.post( window.Misc.urlFull( Route.route('convocatoria.usuario.store') ), {
                                 '_token': $('meta[name=csrf-token]').attr('content'),
                                 data: {
-                                    codigo_registro_fase_usuario: dataUser
+                                    codigo_registro_fase_usuario: dataUser,
+                                    turn: true
                                 }
                             }).success(function (resp) {
                                 // complete proccess
@@ -31150,7 +31141,6 @@ app || (app = {});
         * Render View Element
         */
         render: function() {
-
             var attributes = this.model.toJSON();
             attributes.dataFilter = this.parameters['dataFilter'];
             this.$el.html( this.template(attributes) );
@@ -33164,14 +33154,12 @@ app || (app = {});
         el: '#entity-content',
         templateTypeIdentification: _.template( ($('#tipo-identificacion-tpl').html() || '') ),
         templateNumberIdentification: _.template( ($('#numero-identificacion-tpl').html() || '') ),
-        templateUserSearch: _.template( ($('#persona-encargada-tpl').html() || '') ),
         events: {
             'change #codigo_clase_empre_insti': 'onFields',
             'submit #form-project': 'addProject'
         },
         parameters: {
-            'codigo_entidad': null,
-            'entidad':null
+            'codigo_entidad': null
         },
 
         /**
@@ -33192,13 +33180,6 @@ app || (app = {});
                 'speedOpen': 500,
                 'speedClose': 500
             };
-
-            if(this.parameters.entidad){
-                this.fieldsShow( $('option:selected', this.$el.find('#codigo_clase_empre_insti')).attr('data-clase_emprendimiento')   );
-                this.userSearchShow(true);
-            }
-
-
 
             var _this = this;
             this.render = _.wrap(this.render, function(render) {
@@ -33301,9 +33282,8 @@ app || (app = {});
             this.fieldsShow($('option:selected', e.target).attr('data-clase_emprendimiento'));
         },
 
-        // Render section identification type and number
+        // Render section url external and survey
         fieldsShow: function (param) {
-
             var typeIdentification= this.$el.find('#tipo-identificacion');
             var numberIdentification= this.$el.find('#numero-identificacion');
 
@@ -33314,18 +33294,6 @@ app || (app = {});
             }else{
                 $('#tipo-identificacion-section').remove();
                 $('#numero-identificacion-section').remove();
-            }
-
-        },
-
-        // Render section person
-        userSearchShow: function (param) {
-            var userSearch= this.$el.find('#persona-encargada');
-            if( param){
-                userSearch.html( this.templateUserSearch);
-
-            }else{
-                $('#users-search-toggle').remove();
             }
 
         },
@@ -33368,13 +33336,12 @@ app || (app = {});
             if( resp.success !== undefined ) {
                 if( resp.success ){
                     window.Misc.showAlertBox(this.configAlert);
-                    _
+
                     if(resp.redirect){
-                        window.Misc.redirect( app.AppRouter.navigate( Route.route('entidad.edit',{entidad: resp.url_entidad}) ) );
+                       window.Misc.redirect( app.AppRouter.navigate( Route.route('entidad.index') ) );
                     }
                 }else {
                     window.Misc.showAlertBox(this.configAlert);
-                    this.render();
                     return false;
                 }
             }
@@ -33474,7 +33441,7 @@ app || (app = {});
 						if( resp.success !== undefined ) {
 
                             if( resp.success ){
-                                _this.$('[name="imagen_usuario"]').val(resp.file_path);
+                                _this.$('[name="imagen_entidad"]').val(resp.file_path);
                                 window.Misc.showAlertBox( confCrop );
 							}else{
 								window.Misc.showAlertBox( confCrop );
@@ -34089,7 +34056,6 @@ app || (app = {});
                 ajax: {
                     url: window.Misc.urlFull( Route.route('entidad.index') ),
                     data: function( data ) {
-                        console.log(data);
                         data.nombre_usuario   = _this.$searchNombre.val();
                         data.codigo_etapa_proyecto  = _this.$searchStageProyect.val();
                         data.codigo_categoria_proyecto  = _this.$searchCategoryProyect.val();
@@ -34110,15 +34076,6 @@ app || (app = {});
                         targets: 0,
                         render: function ( data, type, full, row ) {
                             return '<a href="' + window.Misc.urlFull( Route.route('entidad.show', {entidad: full.nickname_usuario})) + '" title="Ver proyecto">'+full.nombre_usuario+'</a>';
-                        }
-                    },
-                    {
-                        targets: 4,
-                        width: '10%',
-                        orderable: false,
-                        className: 'text-center',
-                        render: function ( data, type, full, row ) {
-                            return _this.templateButtonsAction( {full: full} )
                         }
                     }
                 ]
@@ -37301,7 +37258,6 @@ app || (app = {});
             'evento/create': 'getEventCreate',
             'evento/:evento/edit': 'getEventEdit',
             'entidad/create(/)' : 'getProjectCreate',
-            'entidad/:entidad/edit' : 'getProjectEdit',
             'entidad(/)' : 'getProjectMain',
             'entidad/etapa(/)' : 'getProjectStagesMain',
             'entidad/etapa/create': 'getProjectStageCreate',
@@ -38533,7 +38489,6 @@ app || (app = {});
         getProjectCreate: function() {
             this.projectModel = new app.ProjectModel();
 
-
             if( this.projectCreateEditView instanceof Backbone.View ) {
                 this.projectCreateEditView.stopListening;
                 this.projectCreateEditView.undelegateEvents;
@@ -38543,7 +38498,7 @@ app || (app = {});
             this.projectCreateEditView = new app.ProjectCreateEditView({
                 model: this.projectModel,
                 parameters: {
-                codigo_convocatoria: ''
+                    codigo_convocatoria: ''
                 }
             });
 
@@ -38552,46 +38507,7 @@ app || (app = {});
             ReactDOM.render(React.createElement(ProjectEditor, {
                 content: this.projectModel,
                 formCreate: this.projectCreateEditView.$formCreate,
-                nameField: "biografia_usuario",
-                required: true
-            }, null), document.getElementById('description-project-editor'));
-
-        },
-
-        /**
-         * Create new project
-         */
-        getProjectEdit: function(entidad) {
-            this.projectModel = new app.ProjectModel();
-            this.projectModel.idAttribute = 'nickname_usuario';
-            this.projectModel.set( {'nickname_usuario': entidad}, {'silent':true} );
-            _this = this;
-            this.projectModel.fetch({wait:true}).done(function(){
-                _this.projectCreateEditView.render();
-            });;
-
-
-            if( this.projectCreateEditView instanceof Backbone.View ) {
-                this.projectCreateEditView.stopListening;
-                this.projectCreateEditView.undelegateEvents;
-            }
-
-            // Render create view project
-            this.projectCreateEditView = new app.ProjectCreateEditView({
-                model: this.projectModel,
-                parameters: {
-                    entidad: entidad
-                }
-            });
-
-            this.projectCreateEditView.render();
-
-
-
-            ReactDOM.render(React.createElement(ProjectEditor, {
-                content: this.projectModel,
-                formCreate: this.projectCreateEditView.$formCreate,
-                nameField: "biografia_usuario",
+                nameField: "descripcion_proyecto",
                 required: true
             }, null), document.getElementById('description-project-editor'));
 
