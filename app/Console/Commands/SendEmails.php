@@ -43,8 +43,8 @@ class SendEmails extends Command
         try{
 
             $codigo_institucion = 51;
-            $codigo_convocatoria = 113;
-            $codigo_fase = 138;
+            $codigo_convocatoria = 198;
+            $codigo_fase = 204;
             
             // $query = Usuario::query();
             // $query -> select("usuario.*");                
@@ -75,7 +75,7 @@ class SendEmails extends Command
             $query->where('registro_convocatoria.codigo_convocatoria', '=', $codigo_convocatoria);
             $query->where('registro_convocatoria.codigo_estado', '=', 8);
             $query->where('rfu.codigo_fase', '=', $codigo_fase);
-            $query->where('rfu.codigo_estado', '=', 24);
+            // $query->where('rfu.codigo_estado', '=', 24);
             $query->whereNotNull('rfu.valor_asignacion_rfu');            
             $query->whereNotNull('propietario.correo_electronico');
             $query->groupBy('u.codigo_usuario', 'propietario.correo_electronico', 'propietario.nombre_usuario');
@@ -86,7 +86,7 @@ class SendEmails extends Command
 
             $data['_template'] = 'emails.mailing.mail';
             $data['_inst_name'] = 'ALDEA - iNNpulsa Colombia';
-            $data['_subject'] = 'Se parte del Mobile 360 en México';
+            $data['_subject'] = 'LANZAMIENTO WISE LATIN AMERICA BOGOTÁ';
                     
             $contador_enviados = 0;
             $enviar = 0;
@@ -115,7 +115,7 @@ class SendEmails extends Command
                         $message->to($data['_to'], isset($data['_to_name']) ? $data['_to_name'] : null);
                     }); 
                     $contador_enviados++;
-                    \Log::info("Se envio: Mobile 360 en México ".$contador_enviados." -> ".$data['_to']);  
+                    \Log::info("Se envio: WISE ".$contador_enviados." -> ".$data['_to']);  
                 // }                
             }
             \Log::info("Se termino el proceso de envio");             

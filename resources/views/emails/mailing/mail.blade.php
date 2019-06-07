@@ -1,11 +1,10 @@
 <!doctype html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
-    <head>
-       
+    <head>        
         <meta charset="UTF-8">
         <meta http-equiv="X-UA-Compatible" content="IE=edge">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>Se parte del Mobile 360 en México</title>
+        <title>LANZAMIENTO WISE LATIN AMERICA BOGOTÁ</title>
         
     <style type="text/css">
 		p{
@@ -94,20 +93,16 @@
 		}
 		.mcnDividerBlock{
 			table-layout:fixed !important;
-		}
-	
+		}	
 		body,#bodyTable{
 			background-color:#FAFAFA;
 		}
-	
 		#bodyCell{
 			border-top:0;
 		}
-	
 		.templateContainer{
 			border:0;
-		}
-	
+		}	
 		h1{
 			color:#202020;
 			font-family:Helvetica;
@@ -118,7 +113,6 @@
 			letter-spacing:normal;
 			text-align:left;
 		}
-	
 		h2{
 			color:#202020;
 			font-family:Helvetica;
@@ -129,7 +123,6 @@
 			letter-spacing:normal;
 			text-align:left;
 		}
-	
 		h3{
 			color:#202020;
 			font-family:Helvetica;
@@ -140,7 +133,6 @@
 			letter-spacing:normal;
 			text-align:left;
 		}
-	
 		h4{
 			color:#202020;
 			font-family:Helvetica;
@@ -151,7 +143,6 @@
 			letter-spacing:normal;
 			text-align:left;
 		}
-	
 		#templatePreheader{
 			background-color:#fafafa;
 			background-image:none;
@@ -163,7 +154,6 @@
 			padding-top:9px;
 			padding-bottom:9px;
 		}
-	
 		#templatePreheader .mcnTextContent,#templatePreheader .mcnTextContent p{
 			color:#656565;
 			font-family:Helvetica;
@@ -171,13 +161,11 @@
 			line-height:150%;
 			text-align:left;
 		}
-	
 		#templatePreheader .mcnTextContent a,#templatePreheader .mcnTextContent p a{
 			color:#656565;
 			font-weight:normal;
 			text-decoration:underline;
 		}
-	
 		#templateHeader{
 			background-color:#ffffff;
 			background-image:none;
@@ -189,7 +177,6 @@
 			padding-top:20px;
 			padding-bottom:0;
 		}
-	
 		#templateHeader .mcnTextContent,#templateHeader .mcnTextContent p{
 			color:#202020;
 			font-family:Helvetica;
@@ -197,13 +184,11 @@
 			line-height:150%;
 			text-align:left;
 		}
-	
 		#templateHeader .mcnTextContent a,#templateHeader .mcnTextContent p a{
 			color:#007C89;
 			font-weight:normal;
 			text-decoration:underline;
 		}
-	
 		#templateBody{
 			background-color:#ffffff;
 			background-image:none;
@@ -215,7 +200,6 @@
 			padding-top:0;
 			padding-bottom:9px;
 		}
-	
 		#templateBody .mcnTextContent,#templateBody .mcnTextContent p{
 			color:#202020;
 			font-family:Helvetica;
@@ -223,13 +207,11 @@
 			line-height:150%;
 			text-align:left;
 		}
-	
 		#templateBody .mcnTextContent a,#templateBody .mcnTextContent p a{
 			color:#007C89;
 			font-weight:normal;
 			text-decoration:underline;
 		}
-	
 		#templateFooter{
 			background-color:#0380dc;
 			background-image:none;
@@ -241,7 +223,6 @@
 			padding-top:9px;
 			padding-bottom:9px;
 		}
-	
 		#templateFooter .mcnTextContent,#templateFooter .mcnTextContent p{
 			color:#656565;
 			font-family:Helvetica;
@@ -249,7 +230,6 @@
 			line-height:150%;
 			text-align:center;
 		}
-	
 		#templateFooter .mcnTextContent a,#templateFooter .mcnTextContent p a{
 			color:#656565;
 			font-weight:normal;
@@ -349,69 +329,59 @@
 		}
 
 }	@media only screen and (max-width: 480px){
-	
 		h1{
 			font-size:22px !important;
 			line-height:125% !important;
 		}
 
 }	@media only screen and (max-width: 480px){
-	
 		h2{
 			font-size:20px !important;
 			line-height:125% !important;
 		}
 
 }	@media only screen and (max-width: 480px){
-	
 		h3{
 			font-size:18px !important;
 			line-height:125% !important;
 		}
 
 }	@media only screen and (max-width: 480px){
-	
 		h4{
 			font-size:16px !important;
 			line-height:150% !important;
 		}
 
 }	@media only screen and (max-width: 480px){
-	
 		.mcnBoxedTextContentContainer .mcnTextContent,.mcnBoxedTextContentContainer .mcnTextContent p{
 			font-size:14px !important;
 			line-height:150% !important;
 		}
 
 }	@media only screen and (max-width: 480px){
-	
 		#templatePreheader{
 			display:block !important;
 		}
 
 }	@media only screen and (max-width: 480px){
-	
 		#templatePreheader .mcnTextContent,#templatePreheader .mcnTextContent p{
 			font-size:14px !important;
 			line-height:150% !important;
 		}
 
 }	@media only screen and (max-width: 480px){
-	
 		#templateHeader .mcnTextContent,#templateHeader .mcnTextContent p{
 			font-size:16px !important;
 			line-height:150% !important;
 		}
 
 }	@media only screen and (max-width: 480px){
-	
 		#templateBody .mcnTextContent,#templateBody .mcnTextContent p{
 			font-size:16px !important;
 			line-height:150% !important;
 		}
 
 }	@media only screen and (max-width: 480px){
-	
 		#templateFooter .mcnTextContent,#templateFooter .mcnTextContent p{
 			font-size:14px !important;
 			line-height:150% !important;
@@ -423,7 +393,6 @@
             <table align="center" border="0" cellpadding="0" cellspacing="0" height="100%" width="100%" id="bodyTable">
                 <tr>
                     <td align="center" valign="top" id="bodyCell">
-                        
                         <table border="0" cellpadding="0" cellspacing="0" width="100%" class="templateContainer">
                             <tr>
                                 <td valign="top" id="templatePreheader"></td>
@@ -454,46 +423,50 @@
     <tbody class="mcnTextBlockOuter">
         <tr>
             <td valign="top" class="mcnTextBlockInner" style="padding-top:9px;">
-              	
                 <table align="left" border="0" cellpadding="0" cellspacing="0" style="max-width:100%; min-width:100%;" width="100%" class="mcnTextContentContainer">
                     <tbody><tr>
                         
                         <td valign="top" class="mcnTextContent" style="padding-top:0; padding-right:18px; padding-bottom:9px; padding-left:18px;">
                         
-                            <h1 style="text-align: center;line-height:1.1;"><br>
-&nbsp;</h1>
-
-<p>Estimado empresario,<br>
+                            <div style="text-align: justify;">Estimada&nbsp;Emprendedora,&nbsp;<br>
 <br>
-El próximo mes en Ciudad de México (4-6 de junio), el Mobile 360 tendrá lugar en el Hotel Hilton de Reforma. M360 contará con Carlos Slim (América Móvil), Carlos Alberto Morales (Telefónica), Javier Hauss (Uber Eats) y otras personalidades del mundo de las telecomunicaciones y la tecnología&nbsp;<br>
+Hoy los cambios tecnológicos están impactando el futuro de las personas, las organizaciones y los países en forma exponencial, y la acción de los emprendedores como transformadores de la realidad es cada día más reconocida; así mismo la creciente participación de la mujer en todos los ámbitos de la vida de una sociedad agrega un inmenso valor. Latinoamérica y Colombia en particular necesitan crecer y fortalecer este círculo virtuoso del desarrollo. La innovación basada en el conocimiento será el camino.&nbsp;<br>
 <br>
-Tendrá más de 1000 representantes de la industria de las telecomunicaciones, la tecnología y las startups. Cada startup podrá aplicar para participar en nuestras actividades: competición de pitching en el escenario, reuniones 1-1 con inversores, programas de aceleración, programas de apoyo a las startups y reuniones con partners de EEUU interesados en trabajar con startups de Latinoamérica.<br>
+Para contribuir a este objetivo se ha diseñado el Programa WISE - Women in STEM Entrepreneurship, una iniciativa del IAE Business School - Universidad Austral, desarrollada en conjunto con el Banco Interamericano de Desarrollo (BID) y el BID Lab, en alianza con la Universidad ICESI y el INALDE Business School de la Universidad de La Sabana en Colombia, el HUB UDEP de la Universidad de Piura en Perú y el IDE Business School de la Universidad de los Hemisferios en Ecuador.&nbsp;<br>
 <br>
-Esto es lo que incluye el paquete que se creado para Emprendedores Innpulsa por $499 USD/startup:<br>
-<span style="color: #333333;">&nbsp;</span></p>
-
-<ul style="color:#0380dc;">
-	<li>Una mesa por cada startup. La startup puede traer su propio pull up banner.</li>
-	<li>Acceso a las actividades exclusivas para las startups. * Perfil de la startup + enlace web incluidos en la web de Mobile 360.</li>
-	<li>Inclusión del perfil en el catálogo de inversores.</li>
-	<li>Inclusión del logo en el informe que se producirá tras el evento.</li>
-	<li>Wi-Fi</li>
-</ul>
+Queremos invitarte al evento de lanzamiento de WISE Latin America en Bogotá que realizaremos el 13 de junio a las 8:30 am, en el Club Nogal de Bogotá (Carrera 7, Nro.78-96). Allí estaremos presentado los detalles del programa, que busca fortalecer el ecosistema emprendedor logrando la mayor integración de la mujer, como creadora de proyectos innovadores y de impacto; contaremos con dos páneles, incluyendo emprendedoras de las áreas STEM (Ciencia, Tecnología, Ingeniería y Matemática, por sus siglas en inglés) y representantes de organizaciones estratégicas del sector privado y público, que hoy aportan al ecosistema, demostrando la importancia del trabajo conjunto.&nbsp;</div>
 <br>
-En caso de estar interesadas, las startups tendrán que ponerse en contacto directo con:<br>
+Adjuntamos la invitación, la agenda y el link para registrarse<br>
 <br>
-- Pablo Ortega (4YFN Account Manager)&nbsp;<br>
-- <a href="mailto:portega@gsma.com" style="color:#0380dc;">portega@gsma.com</a><br>
-- +1 323 688 9123 (whatsapp)<br>
+<a href="https://forms.gle/C2LXo8zvhVoGFG529" style="color: #0380dc;" target="_blank">forms.gle/C2LXo8zvhVoGFG529</a><br>
 <br>
-Vídeo del evento el año pasado:&nbsp;<a href="https://www.mobile360series.com/latin-america/overview/event-highlights/" style="color:#0380dc;" target="_blank">mobile360series.com/latin-america/overview/event-highlights</a><br>
+Te esperamos!!!&nbsp;<br>
+<br>
+Equipo WISE Latin America<br>
 &nbsp;
                         </td>
                     </tr>
                 </tbody></table>
-				
             </td>
         </tr>
+    </tbody>
+</table><table border="0" cellpadding="0" cellspacing="0" width="100%" class="mcnImageBlock" style="min-width:100%;">
+    <tbody class="mcnImageBlockOuter">
+            <tr>
+                <td valign="top" style="padding:0px" class="mcnImageBlockInner">
+                    <table align="left" width="100%" border="0" cellpadding="0" cellspacing="0" class="mcnImageContentContainer" style="min-width:100%;">
+                        <tbody><tr>
+                            <td class="mcnImageContent" valign="top" style="padding-right: 0px; padding-left: 0px; padding-top: 0; padding-bottom: 0; text-align:center;">
+                                
+                                    
+                                        <img align="center" alt="" src="https://gallery.mailchimp.com/8f6560ac7b90e76036e868855/images/726c5a70-68e8-4cc8-b502-c7a7bf582b74.jpg" width="600" style="max-width:650px; padding-bottom: 0; display: inline !important; vertical-align: bottom;" class="mcnImage">
+                                    
+                                
+                            </td>
+                        </tr>
+                    </tbody></table>
+                </td>
+            </tr>
     </tbody>
 </table></td>
                             </tr>
@@ -502,7 +475,6 @@ Vídeo del evento el año pasado:&nbsp;<a href="https://www.mobile360series.com/
     <tbody class="mcnTextBlockOuter">
         <tr>
             <td valign="top" class="mcnTextBlockInner" style="padding-top:9px;">
-              	
                 <table align="left" border="0" cellpadding="0" cellspacing="0" style="max-width:100%; min-width:100%;" width="100%" class="mcnTextContentContainer">
                     <tbody><tr>
                         
@@ -512,14 +484,12 @@ Vídeo del evento el año pasado:&nbsp;<a href="https://www.mobile360series.com/
                         </td>
                     </tr>
                 </tbody></table>
-				
             </td>
         </tr>
     </tbody>
 </table></td>
                             </tr>
                         </table>
-                        
                     </td>
                 </tr>
             </table>
