@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 
 use Validator, Input;
 
+use App\Models\Core\Estado;
+
 class EtapaProyecto extends Model
 {
 	/**
@@ -50,6 +52,14 @@ class EtapaProyecto extends Model
     $query->select('codigo_etapa_proyecto', 'nombre_etapa_proyecto');
     $query->where('codigo_institucion', '=', $inst);
     $query->where('codigo_estado', '=', Estado::getState('active'));
+    return $query->get();
+  }
+
+  public static function getAllStagerForPrograms() {
+    $query = EtapaProyecto::query();
+    $query->where('codigo_estado', Estado::getState('active'));
+    $query->where('codigo_institucion', session('institution')->codigo_institucion);
+    $query->orderby('codigo_etapa_proyecto','asc');
     return $query->get();
   }
 
