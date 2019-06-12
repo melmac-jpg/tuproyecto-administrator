@@ -616,6 +616,12 @@
                   </div>
                   <div class="row">
                     <div class="col-md-12 col-xs-12">
+                      <label>Descripción</label>
+                      <textarea name="despcripcion_adjunto_phase" id="despcripcion_adjunto_phase" class="form-control"></textarea>
+                    </div>
+                  </div>
+                  <div class="row">
+                    <div class="col-md-12 col-xs-12">
                       <label>Url</label>
                       <input name="url_adjunto_phase" id="url_adjunto_phase" class="form-control" value="<%- direccion_adjunto %>">
                     </div>
