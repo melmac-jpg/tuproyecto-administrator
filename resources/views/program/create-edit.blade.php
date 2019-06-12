@@ -322,13 +322,16 @@
                           <div class="control-group">
                             <div class="controls">
                               <label>Resultados</label>
-                              @if($program->tipo_convocatoria == 2)
-                                <input type="number" name="numero_resultados" id="numero_resultados" class="form-control" data-name="numero_resultados" value="{{$program->contador_inscritos}}" required/>
-                                <br>
-                                <button type="submit" class="btn btn-success btn-add-results"> Editar</button>
-                              @else
-                                <input type="number" name="numero_resultados" id="numero_resultados" class="form-control" data-name="numero_resultados" readonly/>
+                              @if (isset($program))
+                                @if($program->tipo_convocatoria == 2)
+                                  <input type="number" name="numero_resultados" id="numero_resultados" class="form-control" data-name="numero_resultados" value="{{$program->contador_inscritos}}" required/>
+                                  <br>
+                                  <button type="submit" class="btn btn-success btn-add-results"> Editar</button>
+                                @else
+                                  <input type="number" name="numero_resultados" id="numero_resultados" class="form-control" data-name="numero_resultados" readonly/>
+                                @endif
                               @endif
+
                             </div>
                           </div>
                         </div>
@@ -638,10 +641,12 @@
       <div class="row">
         <div class="col-md-9 col-sm-9 col-xs-12">
           <label>Categorías</label>
-          <select multiple="multiple" class="keepOrder my-select" id="my-select" name="my-select[]" data-route="convocatoria.convocatoriacategoria" data-params='{"categoria":0}' data-id="{{ $program->codigo_convocatoria }}">
-            @foreach ($categoriesProgram as $category)
-              <option value="{{ $category->codigo_categoria_proceso  }}" {{ $category->comparator === true ? 'selected' : '' }}>{{ $category->nombre_categoria_proceso }}</option>
-            @endforeach
+          <select multiple="multiple" class="keepOrder my-select" id="my-select" name="my-select[]" data-route="convocatoria.convocatoriacategoria" data-params='{"categoria":0}' data-id="{{ isset($program) ? $program->codigo_convocatoria : ''}}">
+            @if (isset($categoriesProgram))
+              @foreach ($categoriesProgram as $category)
+                <option value="{{ $category->codigo_categoria_proceso  }}" {{ $category->comparator === true ? 'selected' : '' }}>{{ $category->nombre_categoria_proceso }}</option>
+              @endforeach
+            @endif
           </select>
         </div>
       </div>
@@ -649,10 +654,12 @@
       <div class="row">
         <div class="col-md-9 col-sm-9 col-xs-12">
           <label>Etapas</label>
-          <select multiple="multiple" class="keepOrder my-select" id="my-select" name="my-select[]" data-route="convocatoria.convocatoriaetapa" data-params='{"etapa":0}' data-id="{{ $program->codigo_convocatoria }}">
-            @foreach($stagesProgram  as $stage)
-              <option value="{{ $stage->codigo_etapa_proyecto  }}" {{ $stage->comparator === true ? 'selected' : '' }}>{{ $stage->nombre_etapa_proyecto }}</option>
-            @endforeach
+          <select multiple="multiple" class="keepOrder my-select" id="my-select" name="my-select[]" data-route="convocatoria.convocatoriaetapa" data-params='{"etapa":0}' data-id="{{ isset($program) ? $program->codigo_convocatoria : ''}}">
+            @if (isset($stagesProgram))
+              @foreach($stagesProgram  as $stage)
+                <option value="{{ $stage->codigo_etapa_proyecto  }}" {{ $stage->comparator === true ? 'selected' : '' }}>{{ $stage->nombre_etapa_proyecto }}</option>
+              @endforeach
+            @endif
           </select>
         </div>
       </div>
