@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Core\ConvocatoriaCategoria;
+use App\Models\Core\ConvocatoriaEtapa;
 use App\Models\Core\EtapaProyecto;
 use Illuminate\Http\Request;
 
@@ -177,8 +179,9 @@ class ConvocatoriaController extends Controller
 		$privacyContent = PrivacidadContenido::getContentPrivacy();
 		$programOrentation = OrientacionConvocatoria::getOrientationAll();
     $stages = EtapaProyecto::getAllStages(session('institution')->codigo_institucion);
-
-		return view('program.create-edit', compact('program', 'privacyContent', 'types', 'processCategory', 'programOrentation', 'public', 'stages'));
+    $categoriesProgram = ConvocatoriaCategoria::getCategoriesProgram($program->codigo_convocatoria);
+    $stagesProgram = ConvocatoriaEtapa::getStagePrograms($program->codigo_convocatoria);
+		return view('program.create-edit', compact('program', 'privacyContent', 'types', 'processCategory', 'programOrentation', 'public', 'stages', 'categoriesProgram', 'stagesProgram'));
 	}
 
 	/**

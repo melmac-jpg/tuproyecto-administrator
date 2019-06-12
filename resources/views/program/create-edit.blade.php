@@ -64,27 +64,17 @@
 												@endforeach
 											</select>
 										</div>
-										<div class="col-md-4 col-sm-4 col-xs-12">
-											<label>Categoría</label>
-											<select name="codigo_cat_proceso_insti" id="codigo_cat_proceso_insti" class="form-control">
-												<option value="">Seleccione...</option>
-												@foreach ($processCategory as $value)
-													<option value="{{ $value->codigo_cat_proceso_insti }}" {{ isset($program) ? $value->codigo_cat_proceso_insti == $program->codigo_cat_proceso_insti ? 'selected' : ''
-														: '' }} >{{ $value->nombre_categoria_proceso }}</option>
-												@endforeach
-											</select>
-										</div>
+                    <div class="col-md-4 col-sm-4 col-xs-12">
+                      <label>Privacidad <span class="required">*</span></label>
+                      <select name="codigo_privacidad_contenido" id="codigo_privacidad_contenido" class="form-control">
+                        <option value="">Seleccione...</option>
+                        @foreach ($privacyContent as $value)
+                          <option value="{{ $value->id }}" {{ isset($program) ?  $program->codigo_privacidad_contenido == $value->id ? 'selected' :  '' : $value->id == App\Models\Core\PrivacidadContenido::getPrivacy('public') ? 'selected' : '' }}>{{ $value->text }}</option>
+                        @endforeach
+                      </select>
+                    </div>
 									</div>
 									<div class="row">
-										<div class="col-md-4 col-sm-4 col-xs-12">
-											<label>Privacidad <span class="required">*</span></label>
-											<select name="codigo_privacidad_contenido" id="codigo_privacidad_contenido" class="form-control">
-												<option value="">Seleccione...</option>
-												@foreach ($privacyContent as $value)
-													<option value="{{ $value->id }}" {{ isset($program) ?  $program->codigo_privacidad_contenido == $value->id ? 'selected' :  '' : $value->id == App\Models\Core\PrivacidadContenido::getPrivacy('public') ? 'selected' : '' }}>{{ $value->text }}</option>
-												@endforeach
-											</select>
-										</div>
 										<div class="col-md-4 col-sm-4 col-xs-12">
 											<label>Texto botón </label><small> por defecto 'participa'</small>
 											<input type="text" name="texto_boton" id="texto_boton" class="form-control"  value="{{ isset($program) ? $program->texto_boton : '' }}" >
@@ -114,15 +104,6 @@
 												{{-- Render input template id="url-external-program-tpl" --}}
 											</div>
 										</div>
-                    <div class="col-md-4 col-sm-4 col-xs-12">
-                      <label> Etapas </label>
-                      <select name="etapa_convocatoria" id="etapa_convocatoria" class="form-control">
-                        <option value="">Seleccione...</option>
-                        @foreach ($stages as $key => $stage)
-                          <option value="{{ $stage->codigo_etapa_proyecto }}" {{ isset($program) ? $program->codigo_etapa_proyecto == $stage->codigo_etapa_proyecto ? 'selected' : '' : '' }}>{{ $stage->nombre_etapa_proyecto }}</option>
-                        @endforeach
-                      </select>
-                    </div>
 									</div>
 									<div class="row">
 										<div class="col-lg-2 col-md-4 col-sm-4 col-xs-12">
@@ -205,6 +186,8 @@
 										</li>
 										<li role="presentation"><a href="#tab_upload_files" role="tab" id="profile-tab" data-toggle="tab" aria-expanded="false">Cargar Archivo</a>
 										</li>
+                    <li role="presentation"><a href="#tab_categories_and_stages" role="tab" id="profile-tab" data-toggle="tab" aria-expanded="false">Categorías y Etapas</a>
+                    </li>
 									</ul>
 									<div id="section-descriptions-program-content" class="tab-content">
 										<div role="tabpanel" class="tab-pane fade active in" id="tab_description" aria-labelledby="home-tab">
@@ -261,6 +244,15 @@
 												</div>
 											</div>
 										</div>
+                    <div role="tabpanel" class="tab-pane fade" id="tab_categories_and_stages" aria-labelledby="home-tab">
+                      <div class="row">
+                        <div class="col-md-12 form-group">
+                          <section id="render-categories-entities">
+                            {{-- Render Tables @backend01 --}}
+                          </section>
+                        </div>
+                      </div>
+                    </div>
 									</div>
 									<div class="col-md-2 col-md-offset-5 col-sm-4 col-sm-offset-4 col-xs-12">
 										<button type="submit" class="btn btn-success btn-block">{{ (isset($program)) ? 'Editar' : 'Guardar' }}</button>
@@ -640,6 +632,32 @@
 			<input type="text" name="fecha_edicion_formulario_registro" id="fecha_edicion_formulario_registro" class="form-control datepicker" data-inputmask="'mask':'9999-99-99'" required>
 		</div>
 	</script>
+
+  <script type="text/template" id="categories-and-entities-tables-tpl">
+    <div class="x_panel">
+      <div class="row">
+        <div class="col-md-9 col-sm-9 col-xs-12">
+          <label>Categorías</label>
+          <select multiple="multiple" class="keepOrder my-select" id="my-select" name="my-select[]" data-route="convocatoria.convocatoriacategoria" data-params='{"categoria":0}' data-id="{{ $program->codigo_convocatoria }}">
+            @foreach ($categoriesProgram as $category)
+              <option value="{{ $category->codigo_categoria_proceso  }}" {{ $category->comparator === true ? 'selected' : '' }}>{{ $category->nombre_categoria_proceso }}</option>
+            @endforeach
+          </select>
+        </div>
+      </div>
+      <br>
+      <div class="row">
+        <div class="col-md-9 col-sm-9 col-xs-12">
+          <label>Etapas</label>
+          <select multiple="multiple" class="keepOrder my-select" id="my-select" name="my-select[]" data-route="convocatoria.convocatoriaetapa" data-params='{"etapa":0}' data-id="{{ $program->codigo_convocatoria }}">
+            @foreach($stagesProgram  as $stage)
+              <option value="{{ $stage->codigo_etapa_proyecto  }}" {{ $stage->comparator === true ? 'selected' : '' }}>{{ $stage->nombre_etapa_proyecto }}</option>
+            @endforeach
+          </select>
+        </div>
+      </div>
+    </div>
+  </script>
 
 	{{-- template phases --}}
 	<script type="text/template" id="item-phases-tpl">

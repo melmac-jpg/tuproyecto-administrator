@@ -336,6 +336,8 @@ app || (app = {});
             }, null), document.getElementById('policies-program-editor'));
 
             $('#upload-program-editor').html(this.programCreateEditView.renderUploaderFile());
+
+            $('#render-categories-entities').html($('#categories-and-entities-tables-tpl').html());
         },
 
         /**
