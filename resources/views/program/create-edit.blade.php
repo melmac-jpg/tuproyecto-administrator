@@ -613,9 +613,11 @@
                       <label>Tipo de recurso</label>
                       <select name="tipo_recurso_phase" id="tipo_recurso_phase" class="form-control">
                         <option value=""> Seleccione... </option>
-                        @foreach ($resourcesPhases as $resource)
-                          <option value="{{ $resource->codigo_tipo_recurso_fase  }}" <%- codigo_recurso_fase === {{  $resource->codigo_tipo_recurso_fase }} ? 'selected' : ''  %> > {{ $resource->nombre_tipo_recurso_fase  }} </option>
-                        @endforeach
+                        @if (isset($resourcesPhases))
+                          @foreach ($resourcesPhases as $resource)
+                            <option value="{{ $resource->codigo_tipo_recurso_fase  }}" <%- codigo_recurso_fase === {{  $resource->codigo_tipo_recurso_fase }} ? 'selected' : ''  %> > {{ $resource->nombre_tipo_recurso_fase  }} </option>
+                          @endforeach
+                        @endif
                       </select>
                     </div>
                   </div>
