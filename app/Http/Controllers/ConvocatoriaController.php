@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Core\ConvocatoriaCategoria;
 use App\Models\Core\ConvocatoriaEtapa;
 use App\Models\Core\EtapaProyecto;
+use App\Models\Core\TipoRecursoFase;
 use Illuminate\Http\Request;
 
 use App\Http\Requests;
@@ -181,7 +182,9 @@ class ConvocatoriaController extends Controller
     $stages = EtapaProyecto::getAllStages(session('institution')->codigo_institucion);
     $categoriesProgram = ConvocatoriaCategoria::getCategoriesProgram($program->codigo_convocatoria);
     $stagesProgram = ConvocatoriaEtapa::getStagePrograms($program->codigo_convocatoria);
-		return view('program.create-edit', compact('program', 'privacyContent', 'types', 'processCategory', 'programOrentation', 'public', 'stages', 'categoriesProgram', 'stagesProgram'));
+    $resourcesPhases = TipoRecursoFase::getAllResourcesPhases();
+
+		return view('program.create-edit', compact('program', 'privacyContent', 'types', 'processCategory', 'programOrentation', 'public', 'stages', 'categoriesProgram', 'stagesProgram', 'resourcesPhases'));
 	}
 
 	/**

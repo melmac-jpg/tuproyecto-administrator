@@ -37,6 +37,9 @@ app || (app = {});
             'codigo_tipo_adjunto': '',
             'direccion_adjunto': '',
             'nombre_adjunto': '',
+            'codigo_recurso_fase': '',
+            'nombre_recurso_fase': '',
+            'descripcion_adjunto_fase': ''
         },
 
         /**
