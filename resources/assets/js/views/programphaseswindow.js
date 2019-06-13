@@ -62,7 +62,12 @@ app || (app = {});
                 attributes.direccion_adjunto = data_resource.direccion_adjunto;
                 attributes.codigo_tipo_adjunto = data_resource.codigo_tipo_adjunto;
                 attributes.nombre_adjunto = data_resource.nombre_adjunto;
+                attributes.codigo_recurso_fase = data_resource.codigo_recurso_fase;
+                attributes.nombre_recurso_fase = data_resource.nombre_recurso_fase;
+                attributes.descripcion_adjunto_fase = data_resource.descripcion_adjunto_fase;
             }
+
+            console.log(attributes);
             
             // Change modal text and content
             this.$el.find('.modal-title').html('Agregar fase');

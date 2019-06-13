@@ -610,8 +610,25 @@
                   </div>
                   <div class="row">
                     <div class="col-md-12 col-xs-12">
+                      <label>Tipo de recurso</label>
+                      <select name="tipo_recurso_phase" id="tipo_recurso_phase" class="form-control">
+                        <option value=""> Seleccione... </option>
+                        @foreach ($resourcesPhases as $resource)
+                          <option value="{{ $resource->codigo_tipo_recurso_fase  }}" <%- codigo_recurso_fase === {{  $resource->codigo_tipo_recurso_fase }} ? 'selected' : ''  %> > {{ $resource->nombre_tipo_recurso_fase  }} </option>
+                        @endforeach
+                      </select>
+                    </div>
+                  </div>
+                  <div class="row">
+                    <div class="col-md-12 col-xs-12">
                       <label>Titulo</label>
                       <input name="titulo_adjunto_phase" id="titulo_adjunto_phase" class="form-control" value="<%- nombre_adjunto %>">
+                    </div>
+                  </div>
+                  <div class="row">
+                    <div class="col-md-12 col-xs-12">
+                      <label>Descripcion de recurso</label>
+                      <textarea name="descripcion_recurso_phase" id="descripcion_recurso_phase" class="form-control" value="<% descripcion_adjunto_fase %>"><%- descripcion_adjunto_fase %></textarea>
                     </div>
                   </div>
                   <div class="row">
