@@ -113,6 +113,8 @@ class FaseController extends Controller
             $resourcePhase->codigo_estado = Estado::getState('active');
             $resourcePhase->codigo_adjunto = $codigo_adjunto;
             $resourcePhase->codigo_fase = $codigo_phase;
+            $resourcePhase->codigo_tipo_recurso_fase = $request->tipo_recurso_phase;
+            $resourcePhase->descripcion_adjunto_fase = $request->descripcion_recurso_phase;
             $resourcePhase->save();
 
           } else {
@@ -203,6 +205,10 @@ class FaseController extends Controller
                   ->update(['direccion_adjunto' => $request->url_adjunto_phase,
                     'nombre_adjunto' => $request->titulo_adjunto_phase,
                     'codigo_tipo_adjunto' => $request->tipo_adjunto_phase]);
+
+                AdjuntoFase::where('codigo_adjunto', $request->id_resource_phase)
+                  ->update(['codigo_tipo_recurso_fase' => $request->tipo_recurso_phase,
+                    'descripcion_adjunto_fase' => $request->descripcion_recurso_phase]);
               }
             } else if ($request->has('url_adjunto_phase') && isset($request->url_adjunto_phase) && !empty($request->url_adjunto_phase)) {
               $adjunto = new Adjunto();
@@ -216,6 +222,8 @@ class FaseController extends Controller
               $adjuntoFase->codigo_estado = Estado::getState('active');
               $adjuntoFase->codigo_adjunto = $codigo_adjunto;
               $adjuntoFase->codigo_fase = $id;
+              $adjuntoFase->codigo_tipo_recurso_fase = $request->tipo_recurso_phase;
+              $adjuntoFase->descripcion_adjunto_fase = $request->descripcion_recurso_phase;
               $adjuntoFase->save();
             }
 

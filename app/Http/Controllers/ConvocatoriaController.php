@@ -2,7 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Core\ConvocatoriaCategoria;
+use App\Models\Core\ConvocatoriaEtapa;
 use App\Models\Core\EtapaProyecto;
+use App\Models\Core\TipoRecursoFase;
 use Illuminate\Http\Request;
 
 use App\Http\Requests;
@@ -100,7 +103,7 @@ class ConvocatoriaController extends Controller
 					$program->permanente_convocatoria = $request->permanente_convocatoria ? TRUE : FALSE ;
 					$program->visualizacion_usuario = $request->visualizacion_usuario ? TRUE : FALSE;
 					$program->evaluacion_convocatoria = $request->evaluacion_convocatoria ? TRUE : FALSE;
-          $program->codigo_etapa_proyecto =  $request->has('etapa_convocatoria') ? $request->etapa_convocatoria === "" ? null : $request->etapa_convocatoria : 'Brahian';
+          $program->codigo_etapa_proyecto =  $request->has('etapa_convocatoria') ? $request->etapa_convocatoria === "" ? null : $request->etapa_convocatoria : null;
 					$program->codigo_encuesta = !is_null($program->codigo_encuesta) ? $request->has('codigo_encuesta') ? $request->codigo_encuesta : $request->codigo_encuesta : $request->codigo_encuesta;
 					$program->save();
 
@@ -177,8 +180,11 @@ class ConvocatoriaController extends Controller
 		$privacyContent = PrivacidadContenido::getContentPrivacy();
 		$programOrentation = OrientacionConvocatoria::getOrientationAll();
     $stages = EtapaProyecto::getAllStages(session('institution')->codigo_institucion);
+    $categoriesProgram = ConvocatoriaCategoria::getCategoriesProgram($program->codigo_convocatoria);
+    $stagesProgram = ConvocatoriaEtapa::getStagePrograms($program->codigo_convocatoria);
+    $resourcesPhases = TipoRecursoFase::getAllResourcesPhases();
 
-		return view('program.create-edit', compact('program', 'privacyContent', 'types', 'processCategory', 'programOrentation', 'public', 'stages'));
+		return view('program.create-edit', compact('program', 'privacyContent', 'types', 'processCategory', 'programOrentation', 'public', 'stages', 'categoriesProgram', 'stagesProgram', 'resourcesPhases'));
 	}
 
 	/**

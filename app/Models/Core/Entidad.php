@@ -2,11 +2,12 @@
 
 namespace App\Models\Core;
 
+
 use Illuminate\Database\Eloquent\Model;
 
 use Datatables, DB, Input, Validator, Lang;
 
-use App\Models\Seguridad\Usuario, App\Models\Seguridad\Rol;
+use App\Models\Seguridad\Usuario, App\Models\Seguridad\Rol, App\Models\Core\Convocatoria;
 
 class Entidad extends Model
 {
@@ -122,6 +123,15 @@ class Entidad extends Model
 
 		return Datatables::of( $query )->make(true);
 	}
+
+	public static function getEntitiesForProgram() {
+    $query = Convocatoria::query();
+    $query->select('usuario.codigo_usuario as id',  DB::raw('initcap(usuario.nombre_usuario) as text'));
+    $query->join('core.convocatoria_institucion', 'convocatoria_institucion.codigo_convocatoria', '=', 'convocatoria.codigo_convocatoria');
+    $query->join('seguridad.usuario', 'convocatoria.seg_codigo_usuario', '=', 'usuario.codigo_usuario');
+    $query->where('convocatoria_institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
+    return $query->distinct()->get();
+  }
 
 	public static function getEntities(array $filters = [])
 	{

@@ -94,6 +94,9 @@ Route::group(['middleware' => 'auth'], function()
 		Route::resource('usuario', 'FaseUsuarioController', ['only' => ['index','store', 'update']]);
 		Route::resource('reporte', 'Reportes\ConvocatoriaController', ['only' => ['index']]);
 		Route::resource('categoria', 'CategoriaProcesoController', ['except' => ['destroy']]);
+    Route::resource('convocatoriacategoria', 'ConvocatoriaCategoriaController', ['only' => ['index', 'store', 'destroy']]);
+    Route::resource('convocatoriaetapa', 'ConvocatoriaEtapaController', ['only' => ['index', 'store', 'destroy']]);
+
 
 		Route::group(['prefix' => 'registro', 'as' => 'registro.'], function()
 		{
@@ -251,6 +254,7 @@ Route::group(['middleware' => 'auth'], function()
 		Route::group(['prefix' => 'dinamiza', 'as' => 'dinamiza.'], function()
 		{
 			Route::resource('usuarios', 'Reportes\Dinamiza\ReporteUsuarioController', ['only' => ['index', 'store']]);
+      Route::resource('programas', 'Reportes\Dinamiza\ReporteProgramaController', ['only' => ['index', 'store']]);
 		});
    	});
 

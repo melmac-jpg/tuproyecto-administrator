@@ -139,6 +139,9 @@ app || (app = {});
                 window.initComponent.icheckTrigger();
             }
 
+            if(typeof window.initComponent.multiselectTrigger == 'function' ){
+                window.initComponent.multiselectTrigger();
+            }
             // input mask
             this.$(":input").inputmask();
         },
