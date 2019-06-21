@@ -104,6 +104,23 @@
 												{{-- Render input template id="url-external-program-tpl" --}}
 											</div>
 										</div>
+                    @if (session('institution')->codigo_institucion === 69)
+                      <div class="col-md-4 col-sm-4 col-xs-12">
+                        <label>Eje</label>
+                        <select name="eje_convocatoria" id="eje_convocatoria" class="form-control">
+                          <option value="">Seleccione...</option>
+                          @if (isset($program))
+                            @foreach ($allEjes as $ejes)
+                              <option value="{{ $ejes->codigo_eje }}" {{ $program->convocatoria_eje === $ejes->codigo_eje ? 'selected' : ''  }}>{{ ucwords(strtolower($ejes->nombre_eje)) }}</option>
+                            @endforeach
+                          @else
+                            @foreach ($allEjes as $ejes)
+                              <option value="{{ $ejes->codigo_eje }}">{{ ucwords(strtolower($ejes->nombre_eje)) }}</option>
+                            @endforeach
+                          @endif
+                        </select>
+                      </div>
+                    @endif
 									</div>
 									<div class="row">
 										<div class="col-lg-2 col-md-4 col-sm-4 col-xs-12">
