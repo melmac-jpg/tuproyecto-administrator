@@ -108,7 +108,7 @@ class ConvocatoriaController extends Controller
 					$program->evaluacion_convocatoria = $request->evaluacion_convocatoria ? TRUE : FALSE;
           $program->codigo_etapa_proyecto =  $request->has('etapa_convocatoria') ? $request->etapa_convocatoria === "" ? null : $request->etapa_convocatoria : null;
 					$program->codigo_encuesta = !is_null($program->codigo_encuesta) ? $request->has('codigo_encuesta') ? $request->codigo_encuesta : $request->codigo_encuesta : $request->codigo_encuesta;
-					$program->convocatoria_eje = $request->eje_convocatoria ? $request->eje_convocatoria : null;
+					$program->codigo_eje = $request->eje_convocatoria ? $request->eje_convocatoria : null;
 					$program->save();
 
 					$institutionProgram = new ConvocatoriaInstitucion;
@@ -287,12 +287,12 @@ class ConvocatoriaController extends Controller
                 } if (is_null($program->convocatoria_eje)){
                 if ($request->has('eje_convocatoria')) {
                   if ($request->eje_convocatoria === "") {
-                    $program->convocatoria_eje = null;
+                    $program->codigo_eje = null;
                   } else {
-                    $program->convocatoria_eje = $request->eje_convocatoria;
+                    $program->codigo_eje = $request->eje_convocatoria;
                   }
                 } else {
-                  $program->convocatoria_eje = null;
+                  $program->codigo_eje = null;
                 }
               } else {
                   if ($request->has('etapa_convocatoria')) {
