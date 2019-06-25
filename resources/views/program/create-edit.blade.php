@@ -111,7 +111,7 @@
                           <option value="">Seleccione...</option>
                           @if (isset($program))
                             @foreach ($allEjes as $ejes)
-                              <option value="{{ $ejes->codigo_eje }}" {{ $program->convocatoria_eje === $ejes->codigo_eje ? 'selected' : ''  }}>{{ ucwords(strtolower($ejes->nombre_eje)) }}</option>
+                              <option value="{{ $ejes->codigo_eje }}" {{ $program->codigo_eje === $ejes->codigo_eje ? 'selected' : ''  }}>{{ ucwords(strtolower($ejes->nombre_eje)) }}</option>
                             @endforeach
                           @else
                             @foreach ($allEjes as $ejes)
