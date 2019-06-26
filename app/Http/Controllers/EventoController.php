@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Core\CategoriaContenido;
+use App\Models\Core\EtapaContenido;
 use Illuminate\Http\Request;
 
 use App\Http\Requests;
@@ -165,7 +167,9 @@ class EventoController extends Controller
 		$populationGroup = GrupoPoblacional::populationGroup();
 		$privacyContent = PrivacidadContenido::getContentPrivacy();
 		$eventType = TipoEvento::getEventType(ClaseTipoEvento::getClass('platform'));
-		return view('event.create-edit', compact('event', 'privacyContent', 'calendars', 'eventType', 'levels', 'employment', 'zone', 'stratum', 'locations', 'housingType', 'workSector', 'selfDomination', 'populationGroup', 'communityGroup', 'socialGroup'));
+		$eventCategories = CategoriaContenido::getCategories($event->codigo_evento);
+		$eventStages = EtapaContenido::getStages($event->codigo_evento);
+		return view('event.create-edit', compact('event', 'privacyContent', 'calendars', 'eventType', 'levels', 'employment', 'zone', 'stratum', 'locations', 'housingType', 'workSector', 'selfDomination', 'populationGroup', 'communityGroup', 'socialGroup', 'eventCategories', 'eventStages'));
     }
 
     /*

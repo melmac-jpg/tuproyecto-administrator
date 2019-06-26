@@ -334,6 +334,8 @@ Route::group(['middleware' => 'auth'], function()
 			Route::post('orden', ['as' => 'orden', 'uses' => 'SesionEventoController@order']);
 		});
 		Route::resource('sesion', 'SesionEventoController', ['only' => ['index', 'store', 'update']]);
+    Route::resource('eventocategoria', 'EventoCategoriaController', ['only' => ['index', 'store', 'destroy']]);
+    Route::resource('eventoetapa', 'EventoEtapaController', ['only' => ['index', 'store', 'destroy']]);
 	});
 	Route::resource('evento', 'EventoController', ['except' => ['destroy']]);
 
