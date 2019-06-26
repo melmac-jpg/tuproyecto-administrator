@@ -35,6 +35,8 @@
 						@endif
 						<li role="seo"><a href="#tab_seo" id="seo-tab" role="tab" data-toggle="tab" aria-expanded="true">SEO</a>
 						</li>
+            <li role="category_stages"><a href="#tab_category_stages" id="category-stages-tab" role="tab" data-toggle="tab" aria-expanded="true">Categorías y Etapas</a>
+            </li>
                   	</ul>
 					@else
 						<div class="x_title">
@@ -188,6 +190,39 @@
 								{!! Form::close() !!}
 							</div>
 						</div>
+            <div role="tabpanel" class="tab-pane fade" id="tab_category_stages" aria-labelledby="home-tab">
+              <div class="row">
+                <div class="col-md-12 form-group">
+                  <div class="x_panel">
+                    <div class="row">
+                      <div class="col-md-9 col-sm-9 col-xs-12">
+                        <label>Categorías</label>
+                        <select multiple="multiple" class="keepOrder my-select" id="my-select" name="my-select[]" data-route="evento.eventocategoria" data-params='{"categoria":0}' data-id="{{ isset($event) ? $event->codigo_evento : ''}}">
+                          @if (isset($eventCategories))
+                            @foreach ($eventCategories as $category)
+                              <option value="{{ $category->codigo_categoria_contenido  }}" {{ $category->comparator === true ? 'selected' : '' }}>{{ $category->nombre_categoria_contenido }}</option>
+                            @endforeach
+                          @endif
+                        </select>
+                      </div>
+                    </div>
+                    <br>
+                    <div class="row">
+                      <div class="col-md-9 col-sm-9 col-xs-12">
+                        <label>Etapas</label>
+                        <select multiple="multiple" class="keepOrder my-select" id="my-select" name="my-select[]" data-route="evento.eventoetapa" data-params='{"etapa":0}' data-id="{{ isset($event) ? $event->codigo_evento : ''}}">
+                          @if (isset($eventStages))
+                            @foreach($eventStages  as $stage)
+                              <option value="{{ $stage->codigo_etapa_contenido  }}" {{ $stage->comparator === true ? 'selected' : '' }}>{{ $stage->nombre_etapa_contenido }}</option>
+                            @endforeach
+                          @endif
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
 						<div role="tabpanel" class="tab-pane fade" id="tab_organizers" aria-labelledby="organizers-tab">
 							<div id="wrapper-render-organizers">
 								{!! Form::open( array('action' => null, 'data-abide' => '', 'id' => 'form-add-organizers-event', 'data-parsley-validate' => '') ) !!}
