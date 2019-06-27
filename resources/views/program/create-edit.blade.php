@@ -104,6 +104,23 @@
 												{{-- Render input template id="url-external-program-tpl" --}}
 											</div>
 										</div>
+                    @if (session('institution')->codigo_institucion === 69)
+                      <div class="col-md-4 col-sm-4 col-xs-12">
+                        <label>Eje</label>
+                        <select name="eje_convocatoria" id="eje_convocatoria" class="form-control">
+                          <option value="">Seleccione...</option>
+                          @if (isset($program))
+                            @foreach ($allEjes as $ejes)
+                              <option value="{{ $ejes->codigo_eje }}" {{ $program->codigo_eje === $ejes->codigo_eje ? 'selected' : ''  }}>{{ ucwords(strtolower($ejes->nombre_eje)) }}</option>
+                            @endforeach
+                          @else
+                            @foreach ($allEjes as $ejes)
+                              <option value="{{ $ejes->codigo_eje }}">{{ ucwords(strtolower($ejes->nombre_eje)) }}</option>
+                            @endforeach
+                          @endif
+                        </select>
+                      </div>
+                    @endif
 									</div>
 									<div class="row">
 										<div class="col-lg-2 col-md-4 col-sm-4 col-xs-12">
@@ -186,8 +203,10 @@
 										</li>
 										<li role="presentation"><a href="#tab_upload_files" role="tab" id="profile-tab" data-toggle="tab" aria-expanded="false">Cargar Archivo</a>
 										</li>
-                    <li role="presentation"><a href="#tab_categories_and_stages" role="tab" id="profile-tab" data-toggle="tab" aria-expanded="false">Categorías y Etapas</a>
-                    </li>
+                    @if (isset($program))
+                      <li role="presentation"><a href="#tab_categories_and_stages" role="tab" id="profile-tab" data-toggle="tab" aria-expanded="false">Categorías y Etapas</a>
+                      </li>
+                    @endif
 									</ul>
 									<div id="section-descriptions-program-content" class="tab-content">
 										<div role="tabpanel" class="tab-pane fade active in" id="tab_description" aria-labelledby="home-tab">
