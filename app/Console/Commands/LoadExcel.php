@@ -4,7 +4,7 @@ namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
 
-use Log, Storage, Excel, DB, SendEmail;
+use Log, Lang, Storage, Excel, DB, SendEmail;
 
 use App\Models\Seguridad\Usuario,
 App\Models\Core\UsuarioInstitucion,
@@ -15,6 +15,8 @@ App\Models\Core\Ciudad,
 App\Models\Core\Entidad, 
 App\Models\Core\DatoEntidad,
 App\Models\Core\UsuarioEncuesta,
+App\Models\Core\CategoriaProducto,
+App\Models\Core\CategoriaProductoInsti,
 App\Models\Core\RespuestaEncuesta;
 
 class LoadExcel extends Command
@@ -47,9 +49,93 @@ class LoadExcel extends Command
      * Execute the console command.
      *
      * @return mixed
-     */
+     */    
     public function handle()
     {        
+        Excel::load('catalogo.xlsx', function($reader){		    
+            $results = $reader->get()->toArray();            
+		    foreach($results as $resul){  
+                $categoria = trim($resul['tipo']);
+                if($categoria){
+                    $categoria_producto = new CategoriaProducto;
+                    
+                    $url_categoria = slugtp($categoria, $categoria_producto->getTable(), 'url_categoria_producto');                    
+                    
+                    $categoria_producto->nombre_categoria_producto = $categoria;
+                    $categoria_producto->url_categoria_producto = $url_categoria;
+                    $categoria_producto->save();
+                    
+                    $codigo_categoria_producto = $categoria_producto->codigo_categoria_producto;
+
+                    $categoria_producto_institucion = new CategoriaProductoInsti;
+                    $categoria_producto_institucion->codigo_categoria_producto = $codigo_categoria_producto;
+                    $categoria_producto_institucion->codigo_institucion = 29;
+                    $categoria_producto_institucion->codigo_estado = 8;
+                    $categoria_producto_institucion->save();
+                                        
+                    \Log::info("Categoria:  ".$categoria." -> ".$url_categoria);
+                }
+                
+            }
+        });
+        \Log::info("Finalizo");
+    }    
+
+    public static function getCityByName($city_name)
+	{		
+		$query = Ciudad::query();
+		$query->whereRaw("nombre_ciudad ilike '%$city_name%'");		
+		return $query->first();	
+	}	
+
+    public static function unwantedCharacters($string)
+	{
+		$string = trim($string);
+		// Unwanted:  {UPPERCASE} ; / ? : @ & = + $ , . ! ~ * ' ( )
+	    $string = strtolower($string);
+	    // Strip accents
+		$string = strtr(utf8_decode($string), utf8_decode('àáâãäçèéêëìíîïñòóôõöùúûüýÿÀÁÂÃÄÇÈÉÊËÌÍÎÏÑÒÓÔÕÖÙÚÛÜÝ'), 'aaaaaceeeeiiiinooooouuuuyyAAAAACEEEEIIIINOOOOOUUUUY');
+	    // Strip any unwanted characters
+	    $string = preg_replace("/[^a-z0-9_\s-]/", "", $string);
+	    return $string;
+    }
+    
+    public static function getEmailUsuario($email) {
+		// return PGSeguridadUsuario::where('correo_electronico', 'ilike',  "%".trim($email)."%") -> first();
+        return Usuario::where('correo_electronico', '=',  trim($email)) -> first();
+    }
+    
+    public static function getusuarioInstitucion($codigo_usuario,$codigo_institucion){
+		return UsuarioInstitucion::where('codigo_usuario', '=', $codigo_usuario)
+		->where('codigo_institucion', '=', $codigo_institucion)
+		->first();
+    }
+    
+    public function validateUserNickname($nombre_categoria, $contador = 0)
+	{
+		if(isset($nombre_categoria) && !empty($nombre_categoria)){
+
+			$url_categoria_producto = $contador > 0 ? (strlen($nombre_categoria) >= 16) ? sprintf("%s%d",substr($nombre_categoria,0,-strlen($contador)),$contador) : sprintf("%s%d",$nombre_categoria, $contador) : $nombre_categoria;
+
+			$query = Usuario::query();
+			$query->select('usuario.*');
+			$query->whereRaw("trim(lower(nickname_usuario)) ilike trim(lower('$url_categoria_producto'))");
+			$categoria_producto = $query->first();
+
+			$contador ++;
+			if($categoria_producto instanceof Usuario){
+				$url_categoria_producto = $this->validateUserNickname($nombre_categoria, $contador);
+			}
+			return $url_categoria_producto;
+		}
+		return str_random(16);
+    }
+    
+    public static function getUserEntityByName($user_name, $tipo_usuario){        
+        return Usuario::where('nombre_usuario', '=', $user_name)->where('tipo_usuario',$tipo_usuario)->where('codigo_estado',8)->first();
+    }
+
+    public function cargueBolivar(){
         Excel::load('bolivar.xlsx', function($reader){		    
             $results = $reader->get()->toArray();            
 		    foreach($results as $resul){  
@@ -313,59 +399,5 @@ class LoadExcel extends Command
             }            
         });        
         dd("Fin");        
-    }    
-
-    public static function getCityByName($city_name)
-	{		
-		$query = Ciudad::query();
-		$query->whereRaw("nombre_ciudad ilike '%$city_name%'");		
-		return $query->first();	
-	}	
-
-    public static function unwantedCharacters($string)
-	{
-		$string = trim($string);
-		// Unwanted:  {UPPERCASE} ; / ? : @ & = + $ , . ! ~ * ' ( )
-	    $string = strtolower($string);
-	    // Strip accents
-		$string = strtr(utf8_decode($string), utf8_decode('àáâãäçèéêëìíîïñòóôõöùúûüýÿÀÁÂÃÄÇÈÉÊËÌÍÎÏÑÒÓÔÕÖÙÚÛÜÝ'), 'aaaaaceeeeiiiinooooouuuuyyAAAAACEEEEIIIINOOOOOUUUUY');
-	    // Strip any unwanted characters
-	    $string = preg_replace("/[^a-z0-9_\s-]/", "", $string);
-	    return $string;
-    }
-    
-    public static function getEmailUsuario($email) {
-		// return PGSeguridadUsuario::where('correo_electronico', 'ilike',  "%".trim($email)."%") -> first();
-        return Usuario::where('correo_electronico', '=',  trim($email)) -> first();
-    }
-    
-    public static function getusuarioInstitucion($codigo_usuario,$codigo_institucion){
-		return UsuarioInstitucion::where('codigo_usuario', '=', $codigo_usuario)
-		->where('codigo_institucion', '=', $codigo_institucion)
-		->first();
-    }
-    
-    public function validateUserNickname($nombre_categoria, $contador = 0)
-	{
-		if(isset($nombre_categoria) && !empty($nombre_categoria)){
-
-			$url_categoria_producto = $contador > 0 ? (strlen($nombre_categoria) >= 16) ? sprintf("%s%d",substr($nombre_categoria,0,-strlen($contador)),$contador) : sprintf("%s%d",$nombre_categoria, $contador) : $nombre_categoria;
-
-			$query = Usuario::query();
-			$query->select('usuario.*');
-			$query->whereRaw("trim(lower(nickname_usuario)) ilike trim(lower('$url_categoria_producto'))");
-			$categoria_producto = $query->first();
-
-			$contador ++;
-			if($categoria_producto instanceof Usuario){
-				$url_categoria_producto = $this->validateUserNickname($nombre_categoria, $contador);
-			}
-			return $url_categoria_producto;
-		}
-		return str_random(16);
-    }
-    
-    public static function getUserEntityByName($user_name, $tipo_usuario){        
-        return Usuario::where('nombre_usuario', '=', $user_name)->where('tipo_usuario',$tipo_usuario)->where('codigo_estado',8)->first();
     }
 }
