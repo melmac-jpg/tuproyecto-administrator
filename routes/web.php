@@ -286,6 +286,7 @@ Route::group(['middleware' => 'auth'], function()
 	{
 		Route::group(['prefix' => 'respuestas', 'as' => 'respuestas.'], function(){
 			Route::get('exportar/{usersurvey}', ['as' => 'exportar', 'uses' => 'RespuestaController@exportar']);
+      Route::get('exportar/{usersurvey}', ['as' => 'exportSpecializedService', 'uses' => 'RespuestaController@exportSpecializedService']);
 		});
 		Route::group(['prefix' => 'pregunta', 'as' => 'pregunta.'], function(){
 			Route::resource('opcion', 'OpcionPreguntaEncuestaController', ['only' => ['index', 'store', 'update', 'destroy']]);
