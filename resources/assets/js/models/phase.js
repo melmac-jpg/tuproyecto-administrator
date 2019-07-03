@@ -39,7 +39,8 @@ app || (app = {});
             'nombre_adjunto': '',
             'codigo_recurso_fase': '',
             'nombre_recurso_fase': '',
-            'descripcion_adjunto_fase': ''
+            'descripcion_adjunto_fase': '',
+            'codigo_estado': '',
         },
 
         /**
