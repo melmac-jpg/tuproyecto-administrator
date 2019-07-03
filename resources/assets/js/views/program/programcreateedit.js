@@ -415,7 +415,7 @@ app || (app = {});
         */
         referenceViews: function () {
             // Render view phases
-            this.programPhasesListView = new app.ProgramPhasesListView({
+            this.programPhasesListView = new app.ProgramPhaseView({
                 el: this.$wrapperProgramPhases,
                 model: this.model,
                 collection: this.collection,

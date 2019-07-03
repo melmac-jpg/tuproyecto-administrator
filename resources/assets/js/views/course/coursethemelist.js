@@ -120,7 +120,6 @@ app || (app = {});
 		* @param Object coursecontent Model instance
 		*/
 		addCourseContent: function (coursecontent) {
-
             var view = new app.CourseContentItemView({
 				model: coursecontent,
 				parameters: {
@@ -152,7 +151,6 @@ app || (app = {});
         * response of the server
         */
         responseServer: function ( model, resp, opts ) {
-
             window.Misc.removeSpinner({
                 wrap: this.$el,
                 direct: false

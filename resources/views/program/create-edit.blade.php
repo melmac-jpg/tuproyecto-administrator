@@ -363,33 +363,45 @@
             </div>
 						<div role="phase" class="tab-pane fade" id="tab_phases" aria-labelledby="phase-tab">
 							<div id="wrapper-render-phases">
-								<div class="row">
-									<div class="col-xs-12">
-										<div class="form-group">
-											<!-- Table program phases -->
-											<fieldset class="well panel-section-form" name="fields_themes_course" id="fields_themes_course">
-												<div class="form-group">
-													<div class="row">
-														<div class="col-md-12 col-xs-12" >
-															<div class="x_panel">
-																<div class="text-left">
-																	<button id="add-program-phase" class="btn btn-primary btn-sm"><i class="fa fa-plus"></i> Agregar</button>
-																</div>
-																<br>
-																<div class="dd" id="nestable">
-															    	<ol class="dd-list">
-																		{{-- Render list phases id::item-phases-tpl --}}
-															    	</ol>
-																</div>
-															</div>
-														</div>
-													</div>
-												</div>
-											</fieldset>
-											<!-- end Table program phases -->
-										</div>
-									</div>
-								</div>
+                <div class="row">
+                  <div class="col-xs-12">
+                    <div class="form-group">
+                      <!-- Table phases -->
+                      <fieldset class="well panel-section-form" name="fields_themes_course" id="fields_themes_course">
+                        <div class="form-group">
+                          <div class="row">
+                            <div class="col-md-12 col-xs-12" >
+                              <div class="x_panel">
+                                <div class="text-left">
+                                  <button id="add-program-phase" class="btn btn-primary btn-sm"><i class="fa fa-plus"></i> Agregar</button>
+                                </div>
+                              </div>
+                              <br>
+                              <div class="x_panel">
+                                <div class="x_panel">
+                                  <div class="row">
+                                    <div class="col-lg-11 col-md-10 col-sm-10 col-xs-8">
+                                      <h4 class="panel-title"><strong>Nombre</strong></h4>
+                                    </div>
+                                    <div class="col-lg-1 col-md-2 col-sm-2 col-xs-4">
+                                      <div class="text-center">
+                                        <h4 class="panel-title"><strong>Acción</strong></h4>
+                                      </div>
+                                    </div>
+                                  </div>
+                                </div>
+                                <div class="accordion" id="accordion" role="tablist" aria-multiselectable="true">
+                                  {{-- Render item them phases id:item-phases-tpl --}}
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </fieldset>
+                      <!-- end Table phases-->
+                    </div>
+                  </div>
+                </div>
 							</div>
 						</div>
 						@if( Auth::user()->ability('super-admin,admin', 'view,create,remove', ['module'  => '/contenidocanal']) )
@@ -500,8 +512,8 @@
     </div>
   </script>
 
-	{{-- section form program phases --}}
-	<script type="text/template" id="form-modal-tpl">
+	{{-- section form program phases attachment --}}
+	<script type="text/template" id="form-modal-phase-attachment-tpl">
 		<div class="row">
 			<div class="col-xs-12">
 				<div class="form-group">
@@ -509,103 +521,12 @@
 						<div class="col-md-12 col-xs-12" >
 							<div class="x_panel">
 								<form id="form-modal-all">
-									<div class="row">
-										<div class="col-md-4 col-sm-6 col-xs-12">
-											<label for="nombre_fase">Título <span class="required">*</span></label>
-											<input type="text" name="nombre_fase" id="nombre_fase" class="form-control" value="<%- nombre_fase %>" required>
-										</div>
-										<div class="col-md-4 col-sm-6 col-xs-12">
-											<label for="fecha_inicio_fase">Fecha inicio <span class="required">*</span></label>
-											<input type="text" name="fecha_inicio_fase" id="fecha_inicio_fase" class="form-control datepicker" data-inputmask="'mask':'9999-99-99'" value="<%- fecha_inicio_fase %>" required>
-										</div>
-										<div class="col-md-4 col-sm-6 col-xs-12">
-											<label for="fecha_fin_fase">Fecha fin <span class="required">*</span></label>
-											<input type="text" name="fecha_fin_fase" id="fecha_fin_fase" class="form-control datepicker" data-inputmask="'mask':'9999-99-99'" value="<%- fecha_fin_fase %>" required>
-										</div>
-									</div>
-									<div class="row">
-										<div class="col-md-4 col-sm-6 col-xs-12">
-											<label for="codigo_privacidad_contenido">Privacidad <span class="required">*</span></label>
-											<select name="codigo_privacidad_contenido" id="codigo_privacidad_contenido" class="form-control choice-select-autocomplete" data-ajax--url="<%- window.Misc.urlFull(Route.route('privacidad.index'))%>" data-placeholder="Seleccione..." placeholder="Seleccione..." data-initial-value="<%- codigo_privacidad_contenido %>" data-denied="<%- window._tp.typePrivacy['private']%>" data-lang="program.phases.privacy" style="width: 100%" value="<%- codigo_privacidad_contenido %>" required>
-											</select>
-										</div>
-										<div class="col-md-4 col-sm-6 col-xs-12">
-											<label for="codigo_evaluacion_emprendimiento">Evaluación emprendimiento</label>
-											<select name="codigo_evaluacion_emprendimiento" id="codigo_evaluacion_emprendimiento" class="form-control choice-select-autocomplete" data-ajax--url="<%- window.Misc.urlFull(Route.route('evaluacion.emprendimiento'))%>" data-placeholder="Seleccione..." placeholder="Seleccione..." data-initial-value="<%- codigo_evaluacion_emprendimiento %>" style="width: 100%" value="<%- codigo_evaluacion_emprendimiento %>">
-											</select>
-										</div>
-										<div class="col-md-2 col-sm-6 col-xs-12">
-											<label for="rango_superior_evaluacion">Rango sup. eval.</label>
-											<input type="number" class="form-control text-center" name="rango_superior_evaluacion" id="rango_superior_evaluacion"  min="0" step="5" value="<%- rango_superior_evaluacion ? rango_superior_evaluacion : 0 %>">
-										</div>
-										<div class="col-md-2 col-sm-6 col-xs-12">
-											<label for="rango_inferior_evaluacion">Rango inrior. eval.</label>
-											<input type="number" class="form-control text-center" name="rango_inferior_evaluacion" id="rango_inferior_evaluacion"  min="0" step="5" value="<%- rango_inferior_evaluacion ? rango_inferior_evaluacion : 0 %>">
-										</div>
-									</div>
-									<div class="row">
-										<div class="col-md-2 col-sm-6 col-xs-12">
-											<label for="numero_maximo_evaluadores">Núm. evaluadores</label>
-											<input type="number" class="form-control text-center" name="numero_maximo_evaluadores" id="numero_maximo_evaluadores"  min="0" max="15" value="<%- numero_maximo_evaluadores ? numero_maximo_evaluadores : 0 %>">
-										</div>
-										<div class="col-md-10 col-sm-12 col-xs-12">
-											<br>
-											<div class="checkbox-inline">
-												<label class="checkbox-inline">
-													<input type="checkbox" name="asignacion_especialidad" class="flat" <%- asignacion_especialidad ? 'checked' : '' %> > <strong>Asignación especialidad de evaluador</strong>
-												</label>
-											</div>
-											<div class="checkbox-inline">
-												<label class="checkbox-inline">
-													<input type="checkbox" name="fase_entidad_editable" class="flat" <%- fase_entidad_editable ? 'checked' : '' %> > <strong>Emprendimiento editable por evaluador</strong>
-												</label>
-				                            </div>
-											<div class="checkbox-inline">
-												<label class="checkbox-inline">
-													<input type="checkbox" name="fase_registro" class="flat" <%- fase_registro ? 'checked' : '' %> > <strong>Fase registro</strong>
-												</label>
-											</div>
-										</div>
-									</div>
-									<br>
-									<div class="row">
-										<div class="col-md-4 col-sm-8 col-xs-12">
-											<div class="checkbox-inline">
-												<label class="checkbox-inline">
-													<input type="checkbox" name="edicion_formulario_registro" id="edicion_formulario_registro" class="flat" <%- edicion_formulario_registro ? 'checked' : '' %> > <strong>Edición formulario registro</strong>
-												</label>
-											</div>
-										</div>
-										<div class="col-md-4 col-sm-4 col-xs-12">
-											<div id="registry-form-edition-date">
-												{{-- Render id:item-registry-form-edition-date-tpl --}}
-											</div>
-										</div>
-									</div>
-									<br>
-									<div class="row">
-										<div class="col-md-12 col-xs-12">
-											<label>Resumen <span class="required">*</span></label>
-											<textarea name="resumen_fase" id="resumen_fase" class="form-control" data-parsley-maxlength="200" value="<%- resumen_fase %>" required><%- resumen_fase %></textarea>
-										</div>
-									</div>
-									<div class="row">
-										<div class="col-md-12 form-group">
-											<label>Descripción <span class="required">*</span></label>
-											<section id="description-fase-editor">
-												{{-- Render component pulse-editor --}}
-												<input type="hidden" name="descripcion_fase" required>
-											</section>
-										</div>
-									</div>
-                  <h4 class="inner-title-modal modal-title">Recursos</h4>
-                  <br>
                   <div class="row">
                     <div class="col-md-12 col-xs-12">
-                      <input type="hidden" id="id_resource_phase" name="id_resource_phase" value="<%- codigo_adjunto %>">
+                      <input type="hidden" id="id_resource_phase" name="id_resource_phase" value="<%- typeof codigo_adjunto !== 'undefined' ? codigo_adjunto : '' %>">
                       <label>Tipo de contenido</label>
                       <select name="tipo_contenido_phase" id="tipo_contenido_phase" class="form-control">
-                        <% if(codigo_adjunto) { %>
+                        <% if(typeof codigo_adjunto !== 'undefined') { %>
                           <option value="1" selected> Adjunto </option>
                         <% } else { %>
                           <option value=""> Seleccione... </option>
@@ -618,7 +539,7 @@
                     <div class="col-md-12 col-xs-12">
                       <label>Tipo de adjunto</label>
                       <select name="tipo_adjunto_phase" id="tipo_adjunto_phase" class="form-control">
-                        <% if(codigo_tipo_adjunto) { %>
+                        <% if(typeof codigo_tipo_adjunto !== 'undefined') { %>
                             <option selected value="<%- codigo_tipo_adjunto %>"> Link </option>
                          <% } else { %>
                             <option value=""> Seleccione... </option>
@@ -634,7 +555,7 @@
                         <option value=""> Seleccione... </option>
                         @if (isset($resourcesPhases))
                           @foreach ($resourcesPhases as $resource)
-                            <option value="{{ $resource->codigo_tipo_recurso_fase  }}" <%- codigo_recurso_fase === {{  $resource->codigo_tipo_recurso_fase }} ? 'selected' : ''  %> > {{ $resource->nombre_tipo_recurso_fase  }} </option>
+                            <option value="{{ $resource->codigo_tipo_recurso_fase  }}" <%- typeof tipo_recurso_phase !== 'undefined' ? tipo_recurso_phase === {{  $resource->codigo_tipo_recurso_fase }} ? 'selected' : '' : '' %> > {{ $resource->nombre_tipo_recurso_fase  }} </option>
                           @endforeach
                         @endif
                       </select>
@@ -643,19 +564,19 @@
                   <div class="row">
                     <div class="col-md-12 col-xs-12">
                       <label>Titulo</label>
-                      <input name="titulo_adjunto_phase" id="titulo_adjunto_phase" class="form-control" value="<%- nombre_adjunto %>">
+                      <input name="nombre_adjunto" id="nombre_adjunto" class="form-control" value="<%- typeof nombre_adjunto !== 'undefined' ? nombre_adjunto : '' %>">
                     </div>
                   </div>
                   <div class="row">
                     <div class="col-md-12 col-xs-12">
                       <label>Descripcion de recurso</label>
-                      <textarea name="descripcion_recurso_phase" id="descripcion_recurso_phase" class="form-control" value="<% descripcion_adjunto_fase %>"><%- descripcion_adjunto_fase %></textarea>
+                      <textarea name="descripcion_adjunto_fase" id="descripcion_adjunto_fase" class="form-control" value="<% typeof descripcion_adjunto_fase !== 'undefined' ? descripcion_adjunto_fase : '' %>"><%- typeof descripcion_adjunto_fase !== 'undefined' ? descripcion_adjunto_fase ? descripcion_adjunto_fase : '' : '' %></textarea>
                     </div>
                   </div>
                   <div class="row">
                     <div class="col-md-12 col-xs-12">
                       <label>Url</label>
-                      <input name="url_adjunto_phase" id="url_adjunto_phase" class="form-control" value="<%- direccion_adjunto %>">
+                      <input name="direccion_adjunto" id="direccion_adjunto" class="form-control" value="<%- typeof direccion_adjunto !== 'undefined' ?  direccion_adjunto : '' %>">
                     </div>
                   </div>
 								</form>
@@ -666,6 +587,112 @@
 			</div>
 		</div>
 	</script>
+
+  <script type="text/template" id="form-modal-phase-tpl">
+    <div class="row">
+      <div class="col-xs-12">
+        <div class="form-group">
+          <div class="row">
+            <div class="col-md-12 col-xs-12" >
+              <div class="x_panel">
+                <form id="form-modal-all">
+                  <div class="row">
+                    <div class="col-md-4 col-sm-6 col-xs-12">
+                      <label for="nombre_fase">Título <span class="required">*</span></label>
+                      <input type="text" name="nombre_fase" id="nombre_fase" class="form-control" value="<%- nombre_fase %>" required>
+                    </div>
+                    <div class="col-md-4 col-sm-6 col-xs-12">
+                      <label for="fecha_inicio_fase">Fecha inicio <span class="required">*</span></label>
+                      <input type="text" name="fecha_inicio_fase" id="fecha_inicio_fase" class="form-control datepicker" data-inputmask="'mask':'9999-99-99'" value="<%- fecha_inicio_fase %>" required>
+                    </div>
+                    <div class="col-md-4 col-sm-6 col-xs-12">
+                      <label for="fecha_fin_fase">Fecha fin <span class="required">*</span></label>
+                      <input type="text" name="fecha_fin_fase" id="fecha_fin_fase" class="form-control datepicker" data-inputmask="'mask':'9999-99-99'" value="<%- fecha_fin_fase %>" required>
+                    </div>
+                  </div>
+                  <div class="row">
+                    <div class="col-md-4 col-sm-6 col-xs-12">
+                      <label for="codigo_privacidad_contenido">Privacidad <span class="required">*</span></label>
+                      <select name="codigo_privacidad_contenido" id="codigo_privacidad_contenido" class="form-control choice-select-autocomplete" data-ajax--url="<%- window.Misc.urlFull(Route.route('privacidad.index'))%>" data-placeholder="Seleccione..." placeholder="Seleccione..." data-initial-value="<%- codigo_privacidad_contenido %>" data-denied="<%- window._tp.typePrivacy['private']%>" data-lang="program.phases.privacy" style="width: 100%" value="<%- codigo_privacidad_contenido %>" required>
+                      </select>
+                    </div>
+                    <div class="col-md-4 col-sm-6 col-xs-12">
+                      <label for="codigo_evaluacion_emprendimiento">Evaluación emprendimiento</label>
+                      <select name="codigo_evaluacion_emprendimiento" id="codigo_evaluacion_emprendimiento" class="form-control choice-select-autocomplete" data-ajax--url="<%- window.Misc.urlFull(Route.route('evaluacion.emprendimiento'))%>" data-placeholder="Seleccione..." placeholder="Seleccione..." data-initial-value="<%- codigo_evaluacion_emprendimiento %>" style="width: 100%" value="<%- codigo_evaluacion_emprendimiento %>">
+                      </select>
+                    </div>
+                    <div class="col-md-2 col-sm-6 col-xs-12">
+                      <label for="rango_superior_evaluacion">Rango sup. eval.</label>
+                      <input type="number" class="form-control text-center" name="rango_superior_evaluacion" id="rango_superior_evaluacion"  min="0" step="5" value="<%- rango_superior_evaluacion ? rango_superior_evaluacion : 0 %>">
+                    </div>
+                    <div class="col-md-2 col-sm-6 col-xs-12">
+                      <label for="rango_inferior_evaluacion">Rango inrior. eval.</label>
+                      <input type="number" class="form-control text-center" name="rango_inferior_evaluacion" id="rango_inferior_evaluacion"  min="0" step="5" value="<%- rango_inferior_evaluacion ? rango_inferior_evaluacion : 0 %>">
+                    </div>
+                  </div>
+                  <div class="row">
+                    <div class="col-md-2 col-sm-6 col-xs-12">
+                      <label for="numero_maximo_evaluadores">Núm. evaluadores</label>
+                      <input type="number" class="form-control text-center" name="numero_maximo_evaluadores" id="numero_maximo_evaluadores"  min="0" max="15" value="<%- numero_maximo_evaluadores ? numero_maximo_evaluadores : 0 %>">
+                    </div>
+                    <div class="col-md-10 col-sm-12 col-xs-12">
+                      <br>
+                      <div class="checkbox-inline">
+                        <label class="checkbox-inline">
+                          <input type="checkbox" name="asignacion_especialidad" class="flat" <%- asignacion_especialidad ? 'checked' : '' %> > <strong>Asignación especialidad de evaluador</strong>
+                        </label>
+                      </div>
+                      <div class="checkbox-inline">
+                        <label class="checkbox-inline">
+                          <input type="checkbox" name="fase_entidad_editable" class="flat" <%- fase_entidad_editable ? 'checked' : '' %> > <strong>Emprendimiento editable por evaluador</strong>
+                        </label>
+                                    </div>
+                      <div class="checkbox-inline">
+                        <label class="checkbox-inline">
+                          <input type="checkbox" name="fase_registro" class="flat" <%- fase_registro ? 'checked' : '' %> > <strong>Fase registro</strong>
+                        </label>
+                      </div>
+                    </div>
+                  </div>
+                  <br>
+                  <div class="row">
+                    <div class="col-md-4 col-sm-8 col-xs-12">
+                      <div class="checkbox-inline">
+                        <label class="checkbox-inline">
+                          <input type="checkbox" name="edicion_formulario_registro" id="edicion_formulario_registro" class="flat" <%- edicion_formulario_registro ? 'checked' : '' %> > <strong>Edición formulario registro</strong>
+                        </label>
+                      </div>
+                    </div>
+                    <div class="col-md-4 col-sm-4 col-xs-12">
+                      <div id="registry-form-edition-date">
+{{--                         Render id:item-registry-form-edition-date-tpl--}}
+                      </div>
+                    </div>
+                  </div>
+                  <br>
+                  <div class="row">
+                    <div class="col-md-12 col-xs-12">
+                      <label>Resumen <span class="required">*</span></label>
+                      <textarea name="resumen_fase" id="resumen_fase" class="form-control" data-parsley-maxlength="200" value="<%- resumen_fase %>" required><%- resumen_fase %></textarea>
+                    </div>
+                  </div>
+                  <div class="row">
+                    <div class="col-md-12 form-group">
+                      <label>Descripción <span class="required">*</span></label>
+                      <section id="description-fase-editor">
+{{--                         Render component pulse-editor--}}
+                        <input type="hidden" name="descripcion_fase" required>
+                      </section>
+                    </div>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </script>
 
 	<script type="text/template" id="item-registry-form-edition-date-tpl">
 		<div id="form-edition-date">
@@ -706,34 +733,75 @@
 
 	{{-- template phases --}}
 	<script type="text/template" id="item-phases-tpl">
-		<div class="dd-handle dd3-handle">
-			<i class="fa fa-reorder"></i>
-		</div>
-		<div class="dd3-content">
-			<div class="col-md-4 col-sm-4 col-xs-4">
-				<div class="collapsed-item-content ellipsis">
-					<%- nombre_fase %>
-				</div>
-			</div>
-			<div class="col-md-4 col-sm-4 col-xs-4">
-				<p class="collapsed-item-content ellipsis">
-					<%- resumen_fase %>
-				</p>
-			</div>
-			<div class="col-md-4 col-sm-4 col-xs-4">
-				<div class="text-right">
-					<button title="Editar fase" class="btn btn-default btn-xs primary edit-phase close-hover-circle">
-						<i class="glyphicon glyphicon-pencil blue"></i>
-					</button>
-					<% if( typeof(codigo_estado) === "undefined" || (codigo_estado == window._tp.getState['active']) ) { %>
-						<button title="Inactivar fase" class="btn btn-default btn-xs active-phase close-hover-circle"><i class="glyphicon glyphicon-ok green"></i></button>
-					<% }else{ %>
-						<button title="Activar fase" class="btn btn-default btn-xs inactive-phase close-hover-circle"><i class="glyphicon glyphicon-remove red"></i></button>
-					<% } %>
-				</div>
-			</div>
-		</div>
+    <div class="panel">
+      <a class="panel-heading collapsed attachment-accordion" role="tab" id="heading<%- codigo_fase %>" data-toggle="collapse" data-parent="#accordion" href="#collapse<%- codigo_fase %>" aria-expanded="false" aria-controls="collapseOne">
+        <div class="row">
+          <div class="col-lg-11 col-md-10 col-sm-10 col-xs-8">
+            <div class="pull-left">
+              <i class="fa fa-chevron-right fa-pull-left collaps-arrow"></i>
+            </div>
+            <div class="media-body">
+              <h4 class="panel-title ellipsis">
+                <%- nombre_fase %>
+              </h4>
+            </div>
+          </div>
+          <div class="col-lg-1 col-md-2 col-sm-2 col-xs-4">
+            <div class="text-center">
+              <% if( typeof codigo_estado !== 'undefined' && codigo_estado == window._tp.getState['active']) { %>
+              <button title="Inactivar tema" class="btn btn-default btn-xs active-phase close-hover-circle"><i class="glyphicon glyphicon-ok green"></i></button>
+              <% }else{ %>
+              <button title="Activar tema" class="btn btn-default btn-xs inactive-phase close-hover-circle"><i class="glyphicon glyphicon-remove red"></i></button>
+              <% } %>
+            </div>
+          </div>
+        </div>
+      </a>
+      <div id="collapse<%- codigo_fase %>" class="panel-collapse collapse" role="tabpanel" aria-labelledby="heading<%- codigo_fase %>" aria-expanded="false" style="height: 0px;">
+        <div class="panel-body">
+          <p class="text-justify">Recursos</p>
+          <div class="text-left">
+            <button title="Agregar adjunto" class="btn btn-default btn-xs add-attachment-phase close-hover-circle"><i class="glyphicon glyphicon-plus green"></i> Agregar</button>
+          </div>
+          <div class="dd" id="nestable">
+            <ol class="dd-list">
+              {{-- Render list attachment id::item-attachment-phase-tpl --}}
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
 	</script>
+
+  <script type="text/template" id="item-attachment-phase-tpl">
+    <div class="dd-handle dd3-handle">
+      <i class="fa fa-reorder"></i>
+    </div>
+    <div class="dd3-content">
+      <div class="col-md-4 col-sm-4 col-xs-4">
+        <div class="collapsed-item-content ellipsis">
+          <a href="<%- direccion_adjunto %>"><%- nombre_adjunto %></a>
+        </div>
+      </div>
+      <div class="col-md-4 col-sm-4 col-xs-4">
+        <p class="collapsed-item-content ellipsis">
+          <a href="<%- direccion_adjunto %>"><%- descripcion_adjunto_fase %></a>
+        </p>
+      </div>
+      <div class="col-md-4 col-sm-4 col-xs-4">
+        <div class="text-right">
+          <button title="Editar recurso" id="<%- codigo_adjunto %>" class="btn btn-default btn-xs primary edit-phases close-hover-circle">
+            <i class="glyphicon glyphicon-pencil blue"></i>
+          </button>
+{{--          <% if( typeof(codigo_estado) === "undefined" || (codigo_estado == window._tp.getState['active']) ) { %>--}}
+{{--          <button title="Inactivar fase" class="btn btn-default btn-xs active-phase close-hover-circle"><i class="glyphicon glyphicon-ok green"></i></button>--}}
+{{--          <% }else{ %>--}}
+{{--          <button title="Activar fase" class="btn btn-default btn-xs inactive-phase close-hover-circle"><i class="glyphicon glyphicon-remove red"></i></button>--}}
+{{--          <% } %>--}}
+        </div>
+      </div>
+    </div>
+  </script>
 
 	{{-- section phase active --}}
 	<script type="text/template" id="phase-active-tpl">
