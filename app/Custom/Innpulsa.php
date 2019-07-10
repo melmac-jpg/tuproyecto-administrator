@@ -2,6 +2,8 @@
 
 namespace Custom;
 
+use App\Models\Core\ItemOpcionEncuesta;
+use function foo\func;
 use Illuminate\Support\Collection;
 
 use App\Models\Core\Convocatoria, App\Models\Core\OrientacionConvocatoria, App\Models\Core\RespuestaEncuesta, App\Models\Core\SectorInteres, App\Models\Core\RegistroFaseUsuario, App\Models\Core\Estado, App\Models\Core\Fase, App\Models\Core\Encuesta, App\Models\Core\PreguntaEncuesta, App\Models\Core\OpcionPreguntaEncuesta, App\Models\Core\Ciudad, App\Models\Core\NivelEducacion, App\Models\Core\TipoCampoPregunta, App\Models\Core\Voucher, App\Models\Core\Compra, App\Models\Core\Producto, App\Models\Core\UsuarioEncuesta, App\Models\Core\VerPregEncuesta, App\Models\Core\Adjunto;
@@ -954,7 +956,7 @@ class Innpulsa
 		$query->join('core.registro_convocatoria', 'registro_fase_usuario.codigo_registro_convocatoria', '=', 'registro_convocatoria.codigo_registro_convocatoria');
 
 		$query->where('convocatoria.codigo_convocatoria', $program->codigo_convocatoria);
-
+		
 		if( isset($filters['email']) && !empty($filters['email']) ) {
 			$email = trim($filters['email']);
 			$query->whereRaw("trim(lower(person.correo_electronico)) ilike trim(lower('%$email%'))");
@@ -1130,6 +1132,7 @@ class Innpulsa
 		$allAnswers = $query->get();
 
 		$answers = [];
+		$itemOpcion = [];
 		foreach ($allAnswers as $answer) {
 			switch ($answer->tipo_pregunta_encuesta) {
 				case PreguntaEncuesta::getType('open'):
@@ -1150,10 +1153,21 @@ class Innpulsa
 
 				case PreguntaEncuesta::getType('matriz'):
 					$answers["{$answer->codigo_usuario_encuesta}_{$answer->codigo_pregunta_encuesta}_x{$answer->cor_codigo_opcion_encuesta}_y{$answer->codigo_opcion_encuesta}"] = $answer;
+					$answerInt = intval($answer->texto_respuesta_encuesta);
+					$queryItemOption = ItemOpcionEncuesta::query();
+					$queryItemOption->select('item_opcion_encuesta.codigo_item_opcion_encuesta','item_opcion_encuesta.codigo_opcion_encuesta','item_opcion_encuesta.nombre_item_opcion_encuesta');
+          $queryItemOption->where('item_opcion_encuesta.codigo_opcion_encuesta', '=', $answer->cor_codigo_opcion_encuesta);
+          $queryItemOption->where('item_opcion_encuesta.codigo_item_opcion_encuesta', '=', $answerInt);
+          $resultItemOption = $queryItemOption->get();
+          if ($resultItemOption->count() > 0) {
+              foreach ($resultItemOption as $item) {
+              $itemOpcion["{$answer->codigo_usuario_encuesta}_{$answer->codigo_pregunta_encuesta}_x{$answer->cor_codigo_opcion_encuesta}_y{$answer->codigo_opcion_encuesta}"] = $item;
+            }
+          }
+
 				break;
 			}
 		}
-
 		$cities = [];
 		$citys = Ciudad::select('ciudad.*')->where('ciudad.codigo_estado', Estado::getState('active'))->get();
 		foreach ($citys as $city) {
@@ -1270,7 +1284,14 @@ class Innpulsa
 										$key = "{$usuario->codigo_usuario_encuesta}_{$question->codigo_pregunta_encuesta}_x{$choice->codigo_opcion_encuesta}_y{$choicey->codigo_opcion_encuesta}";
 										$answer = isset($answers[$key]) ? $answers[$key] : '';
 										if($answer instanceof RespuestaEncuesta){
-											$respuesta = $answer->texto_respuesta_encuesta;
+										  if(isset($itemOpcion[$key])){
+                        $item_o = isset($itemOpcion[$key]) ? $itemOpcion[$key] : '';
+                        if($item_o instanceof ItemOpcionEncuesta){
+                          $respuesta = $item_o->nombre_item_opcion_encuesta;
+                        }
+                      }else{
+                        $respuesta = $answer->texto_respuesta_encuesta;
+                      }
 										}
 										$record[] = $respuesta;
 									}
