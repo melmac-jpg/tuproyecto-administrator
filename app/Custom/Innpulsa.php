@@ -1123,9 +1123,10 @@ class Innpulsa
 
 		// Preparar Respuestas
     	$query = RespuestaEncuesta::query();
-		$query->select('texto_opcion_encuesta','puntaje_opcion_encuesta','pregunta_encuesta.codigo_pregunta_encuesta', 'respuesta_encuesta.texto_respuesta_encuesta', 'respuesta_encuesta.codigo_opcion_encuesta', 'respuesta_encuesta.cor_codigo_opcion_encuesta', 'respuesta_encuesta.codigo_usuario', 'tipo_pregunta_encuesta', 'codigo_usuario_encuesta');
+		$query->select('opc_enc.texto_opcion_encuesta','opc_enc.puntaje_opcion_encuesta','pregunta_encuesta.codigo_pregunta_encuesta', 'respuesta_encuesta.texto_respuesta_encuesta', 'respuesta_encuesta.codigo_opcion_encuesta', 'respuesta_encuesta.cor_codigo_opcion_encuesta', 'respuesta_encuesta.codigo_usuario', 'tipo_pregunta_encuesta', 'codigo_usuario_encuesta', 'cor_opc.tipo_campo_opcion');
 		$query->join('core.pregunta_encuesta', 'respuesta_encuesta.codigo_pregunta_encuesta', '=', 'pregunta_encuesta.codigo_pregunta_encuesta');
-		$query->leftjoin('core.opcion_encuesta','respuesta_encuesta.codigo_opcion_encuesta','=','opcion_encuesta.codigo_opcion_encuesta');
+		$query->leftjoin('core.opcion_encuesta as opc_enc','respuesta_encuesta.codigo_opcion_encuesta','=','opc_enc.codigo_opcion_encuesta');
+    $query->leftjoin('core.opcion_encuesta as cor_opc','respuesta_encuesta.cor_codigo_opcion_encuesta', '=','cor_opc.codigo_opcion_encuesta');
 		$query->whereIn('respuesta_encuesta.codigo_usuario_encuesta', $usuarios->pluck('codigo_usuario_encuesta')->all() );
 		$query->where('respuesta_encuesta.codigo_estado', Estado::getState('active'));
         $query->where('pregunta_encuesta.visibilidad_pregunta_encuesta', true);
@@ -1153,21 +1154,22 @@ class Innpulsa
 
 				case PreguntaEncuesta::getType('matriz'):
 					$answers["{$answer->codigo_usuario_encuesta}_{$answer->codigo_pregunta_encuesta}_x{$answer->cor_codigo_opcion_encuesta}_y{$answer->codigo_opcion_encuesta}"] = $answer;
-					$answerInt = intval($answer->texto_respuesta_encuesta);
-					$queryItemOption = ItemOpcionEncuesta::query();
-					$queryItemOption->select('item_opcion_encuesta.codigo_item_opcion_encuesta','item_opcion_encuesta.codigo_opcion_encuesta','item_opcion_encuesta.nombre_item_opcion_encuesta');
-          $queryItemOption->where('item_opcion_encuesta.codigo_opcion_encuesta', '=', $answer->cor_codigo_opcion_encuesta);
-          $queryItemOption->where('item_opcion_encuesta.codigo_item_opcion_encuesta', '=', $answerInt);
-          $resultItemOption = $queryItemOption->get();
-          if ($resultItemOption->count() > 0) {
+					if ($answer->tipo_campo_opcion  == TipoCampoPregunta::getTypeQuestion('select')) {
+            $queryItemOption = ItemOpcionEncuesta::query();
+            $queryItemOption->select('item_opcion_encuesta.codigo_item_opcion_encuesta', 'item_opcion_encuesta.codigo_opcion_encuesta', 'item_opcion_encuesta.nombre_item_opcion_encuesta');
+            $queryItemOption->where('item_opcion_encuesta.codigo_opcion_encuesta', '=', $answer->cor_codigo_opcion_encuesta);
+            $queryItemOption->where('item_opcion_encuesta.codigo_item_opcion_encuesta', '=', $answer->texto_respuesta_encuesta);
+            $resultItemOption = $queryItemOption->get();
+            if ($resultItemOption->count() > 0) {
               foreach ($resultItemOption as $item) {
-              $itemOpcion["{$answer->codigo_usuario_encuesta}_{$answer->codigo_pregunta_encuesta}_x{$answer->cor_codigo_opcion_encuesta}_y{$answer->codigo_opcion_encuesta}"] = $item;
+                $itemOpcion["{$answer->codigo_usuario_encuesta}_{$answer->codigo_pregunta_encuesta}_x{$answer->cor_codigo_opcion_encuesta}_y{$answer->codigo_opcion_encuesta}"] = $item;
+              }
             }
           }
-
 				break;
 			}
 		}
+//		dd($itemOpcion);
 		$cities = [];
 		$citys = Ciudad::select('ciudad.*')->where('ciudad.codigo_estado', Estado::getState('active'))->get();
 		foreach ($citys as $city) {

@@ -1306,7 +1306,6 @@ app || (app = {});
         getProjectCreate: function() {
             this.projectModel = new app.ProjectModel();
 
-
             if( this.projectCreateEditView instanceof Backbone.View ) {
                 this.projectCreateEditView.stopListening;
                 this.projectCreateEditView.undelegateEvents;
@@ -1314,10 +1313,7 @@ app || (app = {});
 
             // Render create view project
             this.projectCreateEditView = new app.ProjectCreateEditView({
-                model: this.projectModel,
-                parameters: {
-                codigo_convocatoria: ''
-                }
+                model: this.projectModel
             });
 
             this.projectCreateEditView.render();
