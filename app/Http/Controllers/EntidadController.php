@@ -21,7 +21,7 @@ class EntidadController extends Controller
      */
     public function __construct()
     {
-		$this->middleware('ability:admin|super-admin,view,entidad', ['except' => ['search', 'update']]);
+        $this->middleware('ability:admin|super-admin,view,entidad', ['except' => ['search', 'update']]);
         $this->middleware('ability:admin|super-admin,create,entidad', ['only' => ['create', 'store']]);
         $this->middleware('ability:admin|super-admin,edit,entidad', ['only' => ['edit', 'update']]);
     }
@@ -68,19 +68,18 @@ class EntidadController extends Controller
      */
 	public function store(Request $request)
 	{
-
 		if ($request->ajax()) {
 			$data = $request->all();
 			$entity = new Entidad;
 
 			if ($entity->isValid($data)) {
 
-        DB::beginTransaction();
+                DB::beginTransaction();
 				try {
 
 					//User
 					$user = new Usuario;
-          $user->fill($data);
+                    $user->fill($data);
 					$user->codigo_estado = Estado::getState('active');
 					$user->tipo_usuario = Usuario::typeUser('entity');
 					$username = TuProyecto::unwantedCharacters($data['nombre_usuario']);
@@ -101,8 +100,7 @@ class EntidadController extends Controller
 					$userInstitution->save();
 
 					// Entity
-
-          $entity->fill($data);
+                    $entity->fill($data);
 					$entity->codigo_usuario = $user->codigo_usuario;
 					$entity->seg_codigo_usuario = Auth::user()->codigo_usuario;
 					$entity->save();
@@ -118,7 +116,7 @@ class EntidadController extends Controller
 
 					$classEntrepreneurship = ClaseEmprendimientoInstitucion::find($entity->codigo_clase_empre_insti);
 					if(!$classEntrepreneurship instanceof ClaseEmprendimientoInstitucion) {
-            Log::error(sprintf('%s:%s', 'Entidad:store' ,'ClaseEmprendimientoInstitucion not found'));
+                        Log::error(sprintf('%s:%s', 'Entidad:store' ,'ClaseEmprendimientoInstitucion not found'));
 						abort(404, 'ClaseEmprendimientoInstitucion not found');
 					}
 
@@ -139,7 +137,7 @@ class EntidadController extends Controller
 
 					// Commit Transaction
 					DB::commit();
-          return response()->json(['success' => true, 'message' => 'La entidad ha sido creada correctamente!!', 'url_entidad'=> $user->nickname_usuario  , 'redirect' => true]);
+                    return response()->json(['success' => true, 'message' => 'La entidad ha sido creada correctamente!!', 'url_entidad'=> $user->nickname_usuario  , 'redirect' => true]);
 
 				}catch(\Exception $e){
 					DB::rollback();
@@ -148,10 +146,10 @@ class EntidadController extends Controller
 				}
 			}
 
-      Log::error(sprintf('%s:%s', 'Entidad:store rollback', $entity->errors));
+            Log::error(sprintf('%s:%s', 'Entidad:store rollback', $entity->errors));
 			return Response::json(array('success' => false, 'errors' => $entity->errors));
 		}
-    Log::error(sprintf('%s:%s', 'Entidad:store Error 400 BadRequest: must be ajax'));
+        Log::error(sprintf('%s:%s', 'Entidad:store Error 400 BadRequest: must be ajax'));
 		abort(400, 'Request is not ajax');
 	}
 

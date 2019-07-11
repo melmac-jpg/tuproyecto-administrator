@@ -16,8 +16,8 @@ app || (app = {});
         },
         idAttribute: 'id',
         defaults: {
-            'text': ''
-            // 'descripcionetapa_proyecto': ''
+            'biografia_usuario': '',
+            'imagen_usuario': ''
         },
 
         /**

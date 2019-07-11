@@ -46,9 +46,7 @@ app || (app = {});
                 this.fieldsShow( $('option:selected', this.$el.find('#codigo_clase_empre_insti')).attr('data-clase_emprendimiento')   );
                 this.userSearchShow(true);
             }
-
-
-
+            
             var _this = this;
             this.render = _.wrap(this.render, function(render) {
 
