@@ -956,6 +956,7 @@ class Innpulsa
 		$query->join('core.registro_convocatoria', 'registro_fase_usuario.codigo_registro_convocatoria', '=', 'registro_convocatoria.codigo_registro_convocatoria');
 
 		$query->where('convocatoria.codigo_convocatoria', $program->codigo_convocatoria);
+    //$query->where('registro_convocatoria.codigo_registro_convocatoria', '=', 9601);
 		
 		if( isset($filters['email']) && !empty($filters['email']) ) {
 			$email = trim($filters['email']);
@@ -1154,7 +1155,7 @@ class Innpulsa
 
 				case PreguntaEncuesta::getType('matriz'):
 					$answers["{$answer->codigo_usuario_encuesta}_{$answer->codigo_pregunta_encuesta}_x{$answer->cor_codigo_opcion_encuesta}_y{$answer->codigo_opcion_encuesta}"] = $answer;
-					if ($answer->tipo_campo_opcion  == TipoCampoPregunta::getTypeQuestion('select')) {
+					if ($answer->tipo_campo_opcion  == TipoCampoPregunta::getTypeQuestion('select') && $answer->texto_respuesta_encuesta != null) {
             $queryItemOption = ItemOpcionEncuesta::query();
             $queryItemOption->select('item_opcion_encuesta.codigo_item_opcion_encuesta', 'item_opcion_encuesta.codigo_opcion_encuesta', 'item_opcion_encuesta.nombre_item_opcion_encuesta');
             $queryItemOption->where('item_opcion_encuesta.codigo_opcion_encuesta', '=', $answer->cor_codigo_opcion_encuesta);
