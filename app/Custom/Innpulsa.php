@@ -956,7 +956,6 @@ class Innpulsa
 		$query->join('core.registro_convocatoria', 'registro_fase_usuario.codigo_registro_convocatoria', '=', 'registro_convocatoria.codigo_registro_convocatoria');
 
 		$query->where('convocatoria.codigo_convocatoria', $program->codigo_convocatoria);
-		$query->where('registro_convocatoria.codigo_registro_convocatoria', '=', 9601);
 		
 		if( isset($filters['email']) && !empty($filters['email']) ) {
 			$email = trim($filters['email']);
