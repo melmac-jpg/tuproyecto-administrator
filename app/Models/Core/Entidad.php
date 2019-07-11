@@ -38,24 +38,24 @@ class Entidad extends Model
 	public static function getEntity($entity)
 	{
 		$query = Entidad::query();
-    $query->select('entidad.*', 'usuario.*');
+        $query->select('entidad.*', 'usuario.*');
 		$query->join('seguridad.usuario', 'entidad.codigo_usuario', '=', 'usuario.codigo_usuario');
-    $query->join('core.usuario_institucion', function($join){
-      $join->on('entidad.codigo_usuario', '=', 'usuario_institucion.codigo_usuario')
-        ->where('usuario_institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
-    });
-    $query->join('param.institucion', 'institucion.codigo_institucion', '=', 'usuario_institucion.codigo_institucion');
-    $query->join('core.clase_emprendimiento', 'clase_emprendimiento_insti.codigo_clase_emprendimiento', '=', 'clase_emprendimiento.codigo_clase_emprendimiento');
+        $query->join('core.usuario_institucion', function($join){
+        $join->on('entidad.codigo_usuario', '=', 'usuario_institucion.codigo_usuario')
+            ->where('usuario_institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
+        });
+        $query->join('param.institucion', 'institucion.codigo_institucion', '=', 'usuario_institucion.codigo_institucion');
+        $query->join('core.clase_emprendimiento', 'clase_emprendimiento_insti.codigo_clase_emprendimiento', '=', 'clase_emprendimiento.codigo_clase_emprendimiento');
 
-    // Founder City / Country
-    $query->join('seguridad.usuario as founder', 'entidad.seg_codigo_usuario', '=', 'founder.codigo_usuario');
+        // Founder City / Country
+        $query->join('seguridad.usuario as founder', 'entidad.seg_codigo_usuario', '=', 'founder.codigo_usuario');
 
-    // User City / Country
+        // User City / Country
 		$query->leftjoin('core.ciudad', 'usuario.codigo_ciudad', '=', 'ciudad.codigo_ciudad');
 		$query->leftjoin('core.pais', 'ciudad.codigo_pais', '=', 'pais.codigo_pais');
 
 		$query->where('entidad.codigo_usuario', '=', $entity);
-    $query->where('usuario.codigo_estado', '=', Estado::getState('active'));
+        $query->where('usuario.codigo_estado', '=', Estado::getState('active'));
 
 		return $query->first();
 	}
@@ -217,12 +217,12 @@ class Entidad extends Model
   public function isValid($data)
   {
     $rules = [
-      'nombre_usuario' => 'required',
-      'telefono_usuario' => 'required',
-      'biografia_usuario'=>'required',
-      'codigo_clase_empre_insti' =>'required',
-      'codigo_ciudad' => 'required',
-      'imagen_usuario' => 'required'
+        'nombre_usuario' => 'required',
+        'telefono_usuario' => 'required',
+        'biografia_usuario'=>'required',
+        'codigo_clase_empre_insti' =>'required',
+        'codigo_ciudad' => 'required',
+        'imagen_usuario' => 'required'
     ];
 
     $validator = Validator::make($data, $rules);
