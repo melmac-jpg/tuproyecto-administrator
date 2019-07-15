@@ -67,6 +67,7 @@
 																			<th colspan="100%" class="text-center">Entregables</th>
 																		</tr>
 																		<tr>
+                                      <th>Acciones</th>
 																			<th class="text-left">Entregables acordados</th>
 																			<th class="text-right">Adjuntos</th>
 																		</tr>
@@ -74,6 +75,13 @@
 																	<tbody>
 																		@foreach($entregables as $entregable)
 																			<tr>
+                                        <td>
+                                          <div class="checkbox-inline">
+                                            <label class="checkbox-inline">
+                                              <input type="checkbox" name="entregable_{{$entregable->codigo_entregable_acuerdo}}" id="entregable_{{$entregable->codigo_entregable_acuerdo}}" class="flat">
+                                            </label>
+                                          </div>
+                                        </td>
 																				<td class="text-justify text-left" >
 																					{{ $entregable->descripcion_entregable }}
 																				</td>

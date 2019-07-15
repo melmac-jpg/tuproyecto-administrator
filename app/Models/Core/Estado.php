@@ -43,6 +43,7 @@ class Estado extends Model
             case 'incomplete': return 28;
             case 'finalized': return 29;
             case 'to_finalize': return 30;
+            case 'rejection_of_deliverables': return 33;
 			default: return 'Not state identified';
 		endswitch;
     }
