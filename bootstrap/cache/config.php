@@ -144,16 +144,16 @@
   ),
   'aws' => 
   array (
-    'region' => 'us-west-2',
-    'version' => 'latest',
-    'ua_append' => 
-    array (
-      0 => 'L5MOD/3.3.2',
-    ),
     'credentials' => 
     array (
       'key' => 'AKIAIHA6MKLO5U7CECGA',
       'secret' => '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',
+    ),
+    'region' => 'us-west-2',
+    'version' => 'latest',
+    'ua_append' => 
+    array (
+      0 => 'L5MOD/3.3.0',
     ),
   ),
   'broadcasting' => 
@@ -204,7 +204,7 @@
       'file' => 
       array (
         'driver' => 'file',
-        'path' => '/Applications/XAMPP/xamppfiles/htdocs/administrator/storage/framework/cache',
+        'path' => '/opt/lampp/htdocs/administrator/storage/framework/cache',
       ),
       'memcached' => 
       array (
@@ -245,7 +245,7 @@
       'sqlite' => 
       array (
         'driver' => 'sqlite',
-        'database' => '/Applications/XAMPP/xamppfiles/htdocs/administrator/database/database.sqlite',
+        'database' => '/opt/lampp/htdocs/administrator/database/database.sqlite',
         'prefix' => '',
       ),
       'mysql' => 
@@ -385,10 +385,10 @@
     'orientation' => 'portrait',
     'defines' => 
     array (
-      'font_dir' => '/Applications/XAMPP/xamppfiles/htdocs/administrator/storage/fonts/',
-      'font_cache' => '/Applications/XAMPP/xamppfiles/htdocs/administrator/storage/fonts/',
-      'temp_dir' => '/Applications/XAMPP/xamppfiles/htdocs/administrator/storage/temp/',
-      'chroot' => '/Applications/XAMPP/xamppfiles/htdocs/administrator',
+      'font_dir' => '/opt/lampp/htdocs/administrator/storage/fonts/',
+      'font_cache' => '/opt/lampp/htdocs/administrator/storage/fonts/',
+      'temp_dir' => '/opt/lampp/htdocs/administrator/storage/temp/',
+      'chroot' => '/opt/lampp/htdocs/administrator',
       'enable_font_subsetting' => false,
       'pdf_backend' => 'CPDF',
       'default_media_type' => 'screen',
@@ -398,7 +398,7 @@
       'enable_php' => false,
       'enable_javascript' => true,
       'enable_remote' => true,
-      'font_height_ratio' => 1.100000000000000088817841970012523233890533447265625,
+      'font_height_ratio' => 1.1,
       'enable_html5_parser' => true,
       'context' => 
       array (
@@ -438,7 +438,7 @@
         'host' => 'localhost',
         'port' => 11211,
       ),
-      'dir' => '/Applications/XAMPP/xamppfiles/htdocs/administrator/storage/cache',
+      'dir' => '/opt/lampp/htdocs/administrator/storage/cache',
     ),
     'properties' => 
     array (
@@ -504,7 +504,7 @@
       ),
       'store' => 
       array (
-        'path' => '/Applications/XAMPP/xamppfiles/htdocs/administrator/storage/exports',
+        'path' => '/opt/lampp/htdocs/administrator/storage/exports',
         'returnInfo' => false,
       ),
       'pdf' => 
@@ -514,15 +514,15 @@
         array (
           'DomPDF' => 
           array (
-            'path' => '/Applications/XAMPP/xamppfiles/htdocs/administrator/vendor/dompdf/dompdf/',
+            'path' => '/opt/lampp/htdocs/administrator/vendor/dompdf/dompdf/',
           ),
           'tcPDF' => 
           array (
-            'path' => '/Applications/XAMPP/xamppfiles/htdocs/administrator/vendor/tecnick.com/tcpdf/',
+            'path' => '/opt/lampp/htdocs/administrator/vendor/tecnick.com/tcpdf/',
           ),
           'mPDF' => 
           array (
-            'path' => '/Applications/XAMPP/xamppfiles/htdocs/administrator/vendor/mpdf/mpdf/',
+            'path' => '/opt/lampp/htdocs/administrator/vendor/mpdf/mpdf/',
           ),
         ),
       ),
@@ -689,7 +689,7 @@
       'local' => 
       array (
         'driver' => 'local',
-        'root' => '/Applications/XAMPP/xamppfiles/htdocs/administrator/storage/app',
+        'root' => '/opt/lampp/htdocs/administrator/storage/app',
       ),
       'ftp' => 
       array (
@@ -829,7 +829,7 @@
     'lifetime' => 1440,
     'expire_on_close' => false,
     'encrypt' => false,
-    'files' => '/Applications/XAMPP/xamppfiles/htdocs/administrator/storage/framework/sessions',
+    'files' => '/opt/lampp/htdocs/administrator/storage/framework/sessions',
     'connection' => NULL,
     'table' => 'sessions',
     'lottery' => 
@@ -876,9 +876,9 @@
   array (
     'paths' => 
     array (
-      0 => '/Applications/XAMPP/xamppfiles/htdocs/administrator/resources/views',
+      0 => '/opt/lampp/htdocs/administrator/resources/views',
     ),
-    'compiled' => '/Applications/XAMPP/xamppfiles/htdocs/administrator/storage/framework/views',
+    'compiled' => '/opt/lampp/htdocs/administrator/storage/framework/views',
   ),
   'image' => 
   array (
