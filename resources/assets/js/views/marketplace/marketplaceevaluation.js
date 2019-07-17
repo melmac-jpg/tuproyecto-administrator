@@ -17,7 +17,7 @@ app || (app = {});
         events: {
             'submit #form-create-eval-purchase': 'onStore',
             'click .btn-approve': 'onApprove',
-            'click .btn-refused': 'onRefused'
+            'click .btn-refused': 'onRefused',
         },
 
         /**
@@ -25,9 +25,19 @@ app || (app = {});
         */
         initialize : function(opts) {
 
+            //Init Attribute
+            this.configAlert = {
+                'wrapper': '#main-wrap',
+                'closeTime': 6000,
+                'speedOpen': 500,
+                'speedClose': 500
+            };
+
             // Init Attribute
             this.$wrapperForm = this.$('#wrapper-form-evaluation');
             this.$wrapperAction = this.$('#wrapper-action-deliverables');
+            this.$wrapperSaleAgreementDeliverables = this.$('#wrapper-sale-agreement-deliverables');
+            this.$commentaryRefuse = this.$('#comentario_rechazo');
             this.deliverablesModel = new app.PurchaseModel();
             this.deliverablesModel.set({'codigo_compra': this.model.get('codigo_compra')}, {'silent': true});
             this.deliverablesModel.fetch();
@@ -118,6 +128,7 @@ app || (app = {});
                 parameters: {
                     data:{
                         codigo_compra: this.model.get('codigo_compra'),
+                        module: window._tp.getModule['agreements'],
                         refused_deliverables: true
                     }
                 }
@@ -132,25 +143,48 @@ app || (app = {});
         onApprove: function (e) {
             e.preventDefault();
 
-            this.deliverablesModal = new app.DeliverablesWindow({
-                model: this.deliverablesModel,
-                parameters: {
-                    data:{
-                        codigo_compra: this.model.get('codigo_compra'),
-                        approve_deliverables: true
-                    }
-                }
-            });
+            var isChecked = this.$wrapperSaleAgreementDeliverables.find('input:checkbox:checked');
+            var numCheck = this.$wrapperSaleAgreementDeliverables.find('input:checkbox');
 
-            this.deliverablesModal.render();
+            if (isChecked.length === numCheck.length ) {
+                this.deliverablesModal = new app.DeliverablesWindow({
+                    model: this.deliverablesModel,
+                    parameters: {
+                        data:{
+                            codigo_compra: this.model.get('codigo_compra'),
+                            approve_deliverables: true
+                        }
+                    }
+                });
+                this.deliverablesModal.render();
+            } else {
+                var conf = {
+                    'text': 'Debes seleccionar todos los entregables',
+                    'type': 'alert'
+                };
+                _.extend(this.configAlert, conf);
+
+                window.Misc.showAlertBox(this.configAlert);
+            }
+
         },
 
         /*
         * Render buttons deliverables
         */
         deliverablesButtons: function () {
+
+            console.log(this.deliverablesModel);
+
             if(this.deliverablesModel.get('codigo_estado')){
-                this.$wrapperAction.html( this.templateButtons( {codigo_estado: this.deliverablesModel.get('codigo_estado'), state_agreement: this.deliverablesModel.get('state_agreement')} ) );
+                if (this.deliverablesModel.get('codigo_estado') === window._tp.getState['finalized']) {
+                    var checkBox = this.$wrapperSaleAgreementDeliverables.find('input:checkbox');
+                    checkBox.attr("disabled", true);
+                } else {
+                    var checkBox = this.$wrapperSaleAgreementDeliverables.find('input:checkbox');
+                    checkBox.attr("disabled", false);
+                }
+                this.$wrapperAction.html( this.templateButtons( {codigo_estado: this.deliverablesModel.get('codigo_estado'), state_agreement: this.deliverablesModel.get('state_agreement'), codigo_compra_encrypt: this.deliverablesModel.get('codigo_compra_encrypt'), codigo_acuerdo_compra: this.deliverablesModel.get('codigo_acuerdo_compra')} ) );
             }
         }
    });

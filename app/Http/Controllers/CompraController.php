@@ -2,16 +2,23 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Core\Discusion;
+use App\Models\Core\DiscusionAcuerdoCompra;
+use App\Models\Core\EvaluacionEmprendimiento;
+use App\Models\Param\DiscusionInstitucion;
+use App\Models\Seguridad\Modulo;
+use App\RegistroSesion;
 use Illuminate\Http\Request;
 
 use App\Http\Requests;
 use App\Http\Controllers\Controller;
 
-use DB, Lang, App, Log, SendEmail, Response, Auth, Excel;
+use DB, Lang, App, Log, AWS, SendEmail, Response, Auth, Excel;
 
 use App\Models\Core\Compra, App\Models\Core\Estado, App\Models\Seguridad\Usuario, App\Models\Core\Voucher, App\Models\Param\Institucion, App\Models\Core\Producto, App\Models\Core\AcuerdoCompra;
 
 use Custom\Innpulsa;
+use TuProyecto;
 
 class CompraController extends Controller
 {
@@ -82,6 +89,8 @@ class CompraController extends Controller
     {
 		if($request->ajax()){
 			$purchase = Compra::getPurchase($id);
+      $encryptPurchase = TuProyecto::encryptSrcParams([$purchase->codigo_compra]);
+      $purchase['codigo_compra_encrypt'] = $encryptPurchase;
 			return response()->json($purchase);
 		}
 		abort(404);
@@ -136,10 +145,37 @@ class CompraController extends Controller
 			DB::beginTransaction();
 			try {
 				if($request->refused_deliverables){
-					$purchase->codigo_estado = Estado::getState('confirm');
+					$purchase->codigo_estado = Estado::getState('confirmed');
 
 					// Change state agreement
-					$purchaseAgreement->codigo_estado = Estado::getState('confirmed');
+					$purchaseAgreement->codigo_estado = Estado::getState('rejection_of_deliverables');
+
+          $module = Modulo::find($request->module);
+          if(!$module instanceof Modulo) {
+            abort(403);
+          }
+
+
+          $discussion = new Discusion();
+          $discussion->codigo_estado = Estado::getState('active');
+          $discussion->codigo_usuario = Auth::user()->codigo_usuario;
+          $discussion->texto_discucion = $request->comment_refused_deliverables;
+          $discussion->codigo_modulo = $module->codigo_modulo;
+          $discussion->fecha_discucion = date('Y-m-d H:i:s');
+          $discussion->save();
+
+          $discussionInst = new DiscusionInstitucion();
+          $discussionInst->codigo_discucion = $discussion->codigo_discucion;
+          $discussionInst->codigo_institucion = session('institution')->codigo_institucion;
+          $discussionInst->codigo_estado = Estado::getState('active');
+          $discussionInst->save();
+
+          $resourceDiscussion = new DiscusionAcuerdoCompra();
+          $resourceDiscussion->codigo_acuerdo_compra = $request->codigo_acuerdo_compra;
+          $resourceDiscussion->codigo_discucion = $discussion->codigo_discucion;
+          $resourceDiscussion->codigo_estado = Estado::getState('active');
+          $resourceDiscussion->fecha_discusion = date('Y-m-d H:i:s');
+          $resourceDiscussion->save();
 
 					$message = 'Se ha enviado la solicitud correctamente.';
 					Innpulsa::sendEmailConfirmDeliverables($purchase, $purchaser, $seller, $product, $request->comment_refused_deliverables, $request->refused_deliverables);
@@ -149,8 +185,30 @@ class CompraController extends Controller
 					$purchase->codigo_estado = Estado::getState('finalized');
 					$purchaseAgreement->codigo_estado = Estado::getState('finalized');
 
-					$message = 'Se ha aceptado los entregables correctamente.';
-					Innpulsa::sendEmailConfirmDeliverables($purchase, $purchaser, $seller, $product, $request->comment_refused_deliverables);
+          $encryptPurchase = TuProyecto::encryptSrcParams([$id]);;
+
+          $data = EvaluacionEmprendimiento::exportarEvaluacion($encryptPurchase);
+
+          $pdf = App::make('dompdf.wrapper');
+          $pdf->loadHTML(view('reports.marketplace.innpulsa.aprobacionentregables', $data));
+
+
+          $s3 = AWS::createClient('s3');
+
+          $bucket = 'static.tuproyecto.com';
+
+          $filename = sprintf('%s_%s.pdf', 'acta_aprobacion_entregables', $purchaseAgreement->codigo_acuerdo_compra);
+          $key = sprintf('%s/%s/%s', 'documents', 'acuerdos', $filename);
+
+          $result = $s3->putObject([
+            'Bucket' =>  $bucket,
+            'Key'    =>  $key,
+            'Body'   =>  $pdf->output(),
+            'ACL'    => 'public-read'
+          ]);
+
+          $message = 'Se ha aceptado los entregables correctamente.';
+					Innpulsa::sendEmailConfirmDeliverables($purchase, $purchaser, $seller, $product, $request->comment_refused_deliverables, null, $result);
 				}
 
 				$purchase->save();

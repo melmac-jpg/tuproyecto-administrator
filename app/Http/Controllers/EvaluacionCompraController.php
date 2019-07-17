@@ -72,10 +72,11 @@ class EvaluacionCompraController extends Controller
 
 		$purchase = Compra::getPurchase($id);
 		if($purchase instanceof Compra) {
-			$entregables 	= EntregableAcuerdo::getDeliverableAttachment($purchase->codigo_acuerdo_compra);
-            $proveedor 		= EvaluacionCompra::getEvalPurchaseItem($id, Compra::getTypeUser('seller'));
-            $comprador 		= EvaluacionCompra::getEvalPurchaseItem($id, Compra::getTypeUser('purchaser'));
-			return view('marketplace.evaluation.main', compact('purchase', 'entregables', 'proveedor', 'comprador'));
+			$entregables = EntregableAcuerdo::getDeliverableAttachment($purchase->codigo_acuerdo_compra);
+      $proveedor = EvaluacionCompra::getEvalPurchaseItem($id, Compra::getTypeUser('seller'));
+      $comprador = EvaluacionCompra::getEvalPurchaseItem($id, Compra::getTypeUser('purchaser'));
+      $entregableFinal = EntregableAcuerdo::getDeliverableFinal();
+			return view('marketplace.evaluation.main', compact('purchase', 'entregables', 'proveedor', 'comprador', 'entregableFinal'));
 		}
 		abort(404);
     }

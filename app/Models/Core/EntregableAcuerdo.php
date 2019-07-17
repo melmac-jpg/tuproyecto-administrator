@@ -54,4 +54,11 @@ class EntregableAcuerdo extends Model
 
    		return $query->get();
    	}
+
+   	public static function getDeliverableFinal() {
+      $query = Adjunto::query();
+      $query->select('adjunto.codigo_adjunto', 'adjunto.direccion_adjunto', 'adjunto.nombre_adjunto');
+      $query->join('core.acuerdo_compra', 'acuerdo_compra.codigo_adjunto', '=', 'adjunto.codigo_adjunto');
+      return $query->get();
+    }
 }
