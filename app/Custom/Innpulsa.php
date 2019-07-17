@@ -1367,7 +1367,7 @@ class Innpulsa
 		SendEmail::notification($data);
 	}
 
-	public static function sendEmailConfirmDeliverables(Compra $purchase, Usuario $purchaser, Usuario $seller, Producto $product, $comment, $reject_deliverables = null)
+	public static function sendEmailConfirmDeliverables(Compra $purchase, Usuario $purchaser, Usuario $seller, Producto $product, $comment, $reject_deliverables = null, $awsActaAprobacion)
 	{
 		// Send notification
 		$data = [];
@@ -1385,12 +1385,13 @@ class Innpulsa
 		}else{
 			$data['_subject'] = 'Aceptación entregables';
 			$data['_template'] = 'emails.agreement.deliverableapprove';
+			$data['_urldocumentapprove'] = $awsActaAprobacion['ObjectURL'];
 			$data['_attach'] = [
 				'https://s3-us-west-2.amazonaws.com/static.tuproyecto.com/documents/innpulsa/Circular_conrtatistas_para_facturacion_260517.pdf' => 'circular contratistas para facturación 260517.pdf',
 				'https://s3-us-west-2.amazonaws.com/static.tuproyecto.com/documents/innpulsa/Circular_IVA.PDF' => 'circulariva.pdf',
 				'https://s3-us-west-2.amazonaws.com/static.tuproyecto.com/documents/innpulsa/InscripcionProvInnpulsa.doc' => 'inscripcion proveedor innpulsa.doc',
 				'https://s3-us-west-2.amazonaws.com/static.tuproyecto.com/documents/innpulsa/Informe_final.docx' => 'informe final.docx',
-				'https://s3-us-west-2.amazonaws.com/static.tuproyecto.com/documents/innpulsa/Guia_facturacion_de_servicios.docx' => 'guia facturacion de servicios.docx'
+				'https://s3-us-west-2.amazonaws.com/static.tuproyecto.com/documents/innpulsa/Guia_facturacion_de_servicios.docx' => 'guia facturacion de servicios.docx',
 			];
 		}
 

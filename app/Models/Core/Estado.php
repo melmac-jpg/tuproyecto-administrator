@@ -43,6 +43,7 @@ class Estado extends Model
             case 'incomplete': return 28;
             case 'finalized': return 29;
             case 'to_finalize': return 30;
+            case 'review_deliverables': return 32;
             case 'rejection_of_deliverables': return 33;
 			default: return 'Not state identified';
 		endswitch;
@@ -59,7 +60,7 @@ class Estado extends Model
             break;
 
             case 'state_agreement':
-                 $query->whereIn('codigo_estado', [self::getState('confirm'), self::getState('confirmed'), self::getState('active'), self::getState('finalized'), self::getState('progress'), self::getState('to_finalize')]);
+                 $query->whereIn('codigo_estado', [self::getState('confirm'), self::getState('confirmed'), self::getState('active'), self::getState('finalized'), self::getState('progress'), self::getState('to_finalize'), self::getState('review_deliverables'), self::getState('rejection_of_deliverables')]);
             break;
 
             case 'state_product':

@@ -97,6 +97,46 @@
 															</div>
 														</div>
 													</div>
+                          <br>
+                          <div class="row">
+                            <div class="col-lg-8 col-lg-offset-2 col-md-12 col-sm-12 col-xs-12">
+                              <div class="table-responsive">
+                                <table class="table table-striped jambo_table bulk_action" ><!-- data table table-striped no-margin-->
+                                  <thead>
+                                  <tr>
+                                    <th colspan="100%" class="text-center">Informe Final</th>
+                                  </tr>
+                                  <tr>
+                                    <th>Acciones</th>
+                                    <th class="text-left">Entregables acordados</th>
+                                    <th class="text-right">Adjuntos</th>
+                                  </tr>
+                                  </thead>
+                                  <tbody>
+                                  @foreach($entregableFinal as $entregable)
+                                    <tr>
+                                      <td>
+                                        <div class="checkbox-inline">
+                                          <label class="checkbox-inline">
+                                            <input type="checkbox" name="informe_final_{{$entregable->codigo_adjunto}}" id="informe_final_{{$entregable->codigo_adjunto}}" class="flat">
+                                          </label>
+                                        </div>
+                                      </td>
+                                      <td class="text-justify text-left" >
+                                        Informe final
+                                      </td>
+                                      <td class="text-right" >
+                                        @if( $entregable->direccion_adjunto != null)
+                                          <a href="{{ $entregable->direccion_adjunto }}"> {{ $entregable->nombre_adjunto }} <span class="glyphicon glyphicon-download-alt" aria-hidden="true"></span></a>
+                                        @endif
+                                      </td>
+                                    </tr>
+                                  @endforeach
+                                  </tbody>
+                                </table>
+                              </div>
+                            </div>
+                          </div>
 
 													<div class="row">
 														<div class="col-md-12 col-sm-12 col-xs-12 text-center">
@@ -313,5 +353,8 @@
 			<button class="btn btn-success btn-approve">Aceptar</button>
 			<button class="btn btn-danger btn-refused">Rechazar</button>
 		<% } %>
+    <% if(codigo_estado == window._tp.getState['finalized'] && state_agreement == window._tp.getStateAgreement['finalized']) { %>
+          <a href="https://s3-us-west-2.amazonaws.com/static.tuproyecto.com/documents/acuerdos/acta_aprobacion_entregables_<%- codigo_acuerdo_compra + '.pdf' %>" class="btn btn-info btn-export"> Ver acta de aprobacion</a>
+    <% } %>
 	</script>
 @stop
