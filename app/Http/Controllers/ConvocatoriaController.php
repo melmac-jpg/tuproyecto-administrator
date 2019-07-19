@@ -152,6 +152,10 @@ class ConvocatoriaController extends Controller
 			abort(404);
 		}
 
+		if ($program->codigo_usuario != Auth::user()->codigo_usuario) {
+      abort(404);
+    }
+
 		if ($request->ajax()) {
 			$response = Convocatoria::buildCall($program);
 			return response()->json($response);
@@ -177,6 +181,10 @@ class ConvocatoriaController extends Controller
 		if(!$program instanceof Convocatoria){
 			abort(404);
 		}
+
+    if ($program->codigo_usuario != Auth::user()->codigo_usuario) {
+      abort(404);
+    }
 		$types = Convocatoria::$type;
 		$public = PrivacidadContenido::getPrivacy('public');
 		$processCategory = CategoriaProceso::getProcessCategory();

@@ -154,6 +154,8 @@ class Convocatoria extends Model
    		$query->orderBy('convocatoria_institucion.codigo_estado','asc');
    		$query->orderBy('convocatoria.fecha_creacion_convocatoria','asc');
 
+   		$query->where('codigo_usuario', '=', Auth::user()->codigo_usuario);
+
 		// Get total posts
 		$total_entries = $query->get()->count();
 
@@ -165,7 +167,7 @@ class Convocatoria extends Model
    		return $response;
 	}
 
-	public static function getDataCallsList()
+	public static function  getDataCallsList()
 	{
 		$query = Convocatoria::query();
         $query->select('convocatoria.codigo_convocatoria as id', DB::raw('initcap(nombre_convocatoria) as text'));
