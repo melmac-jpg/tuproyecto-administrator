@@ -178,14 +178,16 @@ class CompraController extends Controller
           $resourceDiscussion->save();
 
 					$message = 'Se ha enviado la solicitud correctamente.';
-					Innpulsa::sendEmailConfirmDeliverables($purchase, $purchaser, $seller, $product, $request->comment_refused_deliverables, $request->refused_deliverables);
+					Innpulsa::sendEmailConfirmDeliverables($purchase, $purchaser, $seller, $product, $request->comment_refused_deliverables, $request->refused_deliverables, null);
 				}
 
 				if($request->approve_deliverables){
+          $purchaseAgreement->fecha_aprobacion_entregables = date('Y-m-d');
 					$purchase->codigo_estado = Estado::getState('finalized');
 					$purchaseAgreement->codigo_estado = Estado::getState('finalized');
 
-          $encryptPurchase = TuProyecto::encryptSrcParams([$id]);;
+          $purchaseAgreement->save();
+          $encryptPurchase = TuProyecto::encryptSrcParams([$id]);
 
           $data = EvaluacionEmprendimiento::exportarEvaluacion($encryptPurchase);
 
