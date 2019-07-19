@@ -213,6 +213,18 @@ class CompraController extends Controller
 					Innpulsa::sendEmailConfirmDeliverables($purchase, $purchaser, $seller, $product, $request->comment_refused_deliverables, null, $result);
 				}
 
+				if ($request->has('num_factura')) {
+          if ($purchaseAgreement->codigo_estado ==  Estado::getState('finalized')) {
+            $purchaseAgreement->numero_factura = $request->num_factura;
+            $purchaseAgreement->fecha_radicacion_factura = $request->fecha_rad_factura;
+            $purchaseAgreement->fecha_gestion_factura = $request->fecha_gestion_factura;
+            $purchaseAgreement->numero_radicacion = $request->num_radic_factura;
+            $purchaseAgreement->valor_factura = $request->val_factura;
+
+            $message = 'Se ha añadido la factura correctamente.';
+          }
+        }
+
 				$purchase->save();
 				$purchaseAgreement->save();
 

@@ -50,7 +50,8 @@ return [
 		'tabs' => [
 			'provider' => 'Proveedor',
 			'evaluation' => 'Evaluación',
-			'entreprenaur' => 'Comprador'
+			'entreprenaur' => 'Comprador',
+      'bill' => 'Facturación'
 		]
 	],
 

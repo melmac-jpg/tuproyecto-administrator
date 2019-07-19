@@ -16,6 +16,7 @@ app || (app = {});
         templateButtons: _.template( ($('#button-action-deliverables-tpl').html() || '') ),
         events: {
             'submit #form-create-eval-purchase': 'onStore',
+            'submit #form-bill': 'onStoreBill',
             'click .btn-approve': 'onApprove',
             'click .btn-refused': 'onRefused',
         },
@@ -117,6 +118,21 @@ app || (app = {});
             this.model.save( data, {wait: true} );
         },
 
+        onStoreBill: function(e) {
+            e.preventDefault();
+            var _this = this,
+            data = window.Misc.formToJson( e.target );
+            data.codigo_acuerdo_compra = this.model.get('codigo_compra');
+
+            this.deliverablesModel.save(data, {wait: true, success:function() {
+                    _this.listenTo( _this.deliverablesModel, 'request', _this.loadSpinner );
+                    _this.listenTo( _this.deliverablesModel, 'sync', _this.responseServer );
+                }
+            });
+            this.stopListening(this.deliverablesModel, 'request');
+            this.stopListening(this.deliverablesModel, 'sync');
+        },
+
         /**
         *   Reject deliverables
         */
@@ -173,9 +189,6 @@ app || (app = {});
         * Render buttons deliverables
         */
         deliverablesButtons: function () {
-
-            console.log(this.deliverablesModel);
-
             if(this.deliverablesModel.get('codigo_estado')){
                 if (this.deliverablesModel.get('codigo_estado') === window._tp.getState['finalized']) {
                     var checkBox = this.$wrapperSaleAgreementDeliverables.find('input:checkbox');
