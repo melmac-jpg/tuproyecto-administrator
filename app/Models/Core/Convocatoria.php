@@ -122,7 +122,7 @@ class Convocatoria extends Model
 	}
 
 	public static function getDataCalls()
-	{		
+	{
 		$calls = [];
         $query = Convocatoria::query();
         $query->select('convocatoria.codigo_convocatoria', 'codigo_usuario', 'nombre_convocatoria', 'fecha_creacion_convocatoria', 'descripcion_convocatoria', 'hora_creacion_convocatoria', 'terminos_convocatoria', 'imagen_convocatoria', 'url_convocatoria', 'banner_convocatoria', 'codigo_orientacion_convocatoria', 'url_externa_convocatoria', 'tipo_convocatoria', 'politicas_convocatoria', 'codigo_privacidad_contenido', 'convocatoria_institucion.contador_like', 'contador_inscritos', 'resumen_convocatoria', 'fecha_cierre_convocatoria', 'convocatoria.codigo_institucion', 'texto_boton', 'codigo_encuesta', 'codigo_agrupacion_convocatoria', 'permanente_convocatoria', 'codigo_evaluacion_emprendimiento', 'contenido_aceptacion_terminos', 'visualizacion_usuario', 'evaluacion_convocatoria', 'fase_actual', 'siguiente_fase', 'tiempo_espera_nueva_aplicacion', 'convocatoria_institucion.codigo_estado');
@@ -149,12 +149,14 @@ class Convocatoria extends Model
 		if(Input::has('codigo_estado')) {
  			$query->where("convocatoria_institucion.codigo_estado", Input::get('codigo_estado'));
  		}
+		if (session('institution')->contenido_usuario) {
+		  $query->where('codigo_usuario', '=', Auth::user()->codigo_usuario);
+    }
 
 		// Order
    		$query->orderBy('convocatoria_institucion.codigo_estado','asc');
    		$query->orderBy('convocatoria.fecha_creacion_convocatoria','asc');
 
-   		$query->where('codigo_usuario', '=', Auth::user()->codigo_usuario);
 
 		// Get total posts
 		$total_entries = $query->get()->count();

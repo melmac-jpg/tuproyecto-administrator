@@ -152,8 +152,10 @@ class ConvocatoriaController extends Controller
 			abort(404);
 		}
 
-		if ($program->codigo_usuario != Auth::user()->codigo_usuario) {
-      abort(404);
+    if (session('institution')->contenido_usuario) {
+      if ($program->codigo_usuario != Auth::user()->codigo_usuario) {
+        abort(404);
+      }
     }
 
 		if ($request->ajax()) {
@@ -182,9 +184,12 @@ class ConvocatoriaController extends Controller
 			abort(404);
 		}
 
-    if ($program->codigo_usuario != Auth::user()->codigo_usuario) {
-      abort(404);
+    if (session('institution')->contenido_usuario) {
+      if ($program->codigo_usuario != Auth::user()->codigo_usuario) {
+        abort(404);
+      }
     }
+
 		$types = Convocatoria::$type;
 		$public = PrivacidadContenido::getPrivacy('public');
 		$processCategory = CategoriaProceso::getProcessCategory();

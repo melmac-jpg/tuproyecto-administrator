@@ -34,13 +34,13 @@ class EventoController extends Controller
     public function index(Request $request)
     {
         if($request->ajax()){
-			switch ($request->data) {
-				case 'list':
-					return response()->json(Evento::getEventsList( $request->all() ));
-					break;
-				default:
-					return Datatables::of( Evento::getEvents( $request->all() ) )->make(true);
-			}
+        switch ($request->data) {
+          case 'list':
+            return response()->json(Evento::getEventsList( $request->all() ));
+            break;
+          default:
+            return Datatables::of( Evento::getEvents( $request->all() ) )->make(true);
+        }
 		}
 
 		$states = Estado::getStates([], [Estado::getState('active'), Estado::getState('inactive')], $filter = null);
@@ -122,19 +122,19 @@ class EventoController extends Controller
     public function show(Request $request, $id)
     {
         if(!is_numeric($id)){
-			abort(404);
-		}
+		    	abort(404);
+		    }
 
-		$event = Evento::getEvent($id);
-		if(!$event instanceof Evento){
-			abort(404);
-		}
+        $event = Evento::getEvent($id);
+        if(!$event instanceof Evento){
+          abort(404);
+        }
 
-		$event = Evento::buidEvent( $event );
+        $event = Evento::buidEvent( $event );
 
-		if($request->ajax()){
-			return response()->json($event);
-		}
+        if($request->ajax()){
+          return response()->json($event);
+        }
     }
 
     /**
