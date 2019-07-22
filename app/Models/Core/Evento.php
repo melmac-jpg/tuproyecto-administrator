@@ -4,7 +4,7 @@ namespace App\Models\Core;
 
 use App\Models\BaseModel;
 
-use DB, Validator;
+use DB, Validator, Auth;
 
 use App\Models\Core\ClaseTipoEvento, App\Models\Seguridad\Modulo;
 
@@ -56,7 +56,7 @@ class Evento extends BaseModel
 	public static function getEvents(array $filters = [])
 	{
 		$query = Evento::query();
-		$query->select('evento.codigo_evento', 'nombre_evento', 'fecha_evento', 'evento_institucion.codigo_estado');
+		$query->select('evento.codigo_evento', 'nombre_evento', 'fecha_evento', 'evento_institucion.codigo_estado', 'evento.codigo_usuario');
 		$query->join('core.evento_institucion', function ($join){
 			$join->on('evento.codigo_evento', '=', 'evento_institucion.codigo_evento')
 				->where('evento_institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
@@ -74,6 +74,10 @@ class Evento extends BaseModel
 		if(isset($filters['codigo_estado']) && !empty($filters['codigo_estado'])){
 			$query->where('evento_institucion.codigo_estado', $filters['codigo_estado']);
 		}
+
+    if (session('institution')->contenido_usuario) {
+      $query->where('evento.codigo_usuario', '=', Auth::user()->codigo_usuario);
+    }
 
 		$query->orderBy('fecha_evento', 'desc');
 		return $query->get();
@@ -99,6 +103,9 @@ class Evento extends BaseModel
 		});
 
 		$query->where('evento.codigo_evento', '=', $event_code);
+    if (session('institution')->contenido_usuario) {
+      $query->where('evento.codigo_usuario', '=', Auth::user()->codigo_usuario);
+    }
 		return $query->first();
 	}
 
