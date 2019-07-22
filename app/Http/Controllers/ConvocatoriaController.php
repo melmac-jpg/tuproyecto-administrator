@@ -67,14 +67,14 @@ class ConvocatoriaController extends Controller
 	 * @return \Illuminate\Http\Response
 	 */
 	public function create()
-  {
+  	{
 
-    $types = Convocatoria::$type;
-    $processCategory = CategoriaProceso::getProcessCategory();
-    $privacyContent = PrivacidadContenido::getContentPrivacy();
-    $programOrentation = OrientacionConvocatoria::getOrientationAll();
-    $stages = EtapaProyecto::getAllStages(session('institution')->codigo_institucion);
-    $allEjes = Eje::getAllEje();
+		$types = Convocatoria::$type;
+		$processCategory = CategoriaProceso::getProcessCategory();
+		$privacyContent = PrivacidadContenido::getContentPrivacy();
+		$programOrentation = OrientacionConvocatoria::getOrientationAll();
+		$stages = EtapaProyecto::getAllStages(session('institution')->codigo_institucion);
+		$allEjes = Eje::getAllEje();
 
 		return view('program.create-edit', compact('privacyContent', 'types', 'processCategory', 'programOrentation', 'stages', 'allEjes'));
 	}
@@ -106,7 +106,7 @@ class ConvocatoriaController extends Controller
 					$program->permanente_convocatoria = $request->permanente_convocatoria ? TRUE : FALSE ;
 					$program->visualizacion_usuario = $request->visualizacion_usuario ? TRUE : FALSE;
 					$program->evaluacion_convocatoria = $request->evaluacion_convocatoria ? TRUE : FALSE;
-          $program->codigo_etapa_proyecto =  $request->has('etapa_convocatoria') ? $request->etapa_convocatoria === "" ? null : $request->etapa_convocatoria : null;
+          			$program->codigo_etapa_proyecto =  $request->has('etapa_convocatoria') ? $request->etapa_convocatoria === "" ? null : $request->etapa_convocatoria : null;
 					$program->codigo_encuesta = !is_null($program->codigo_encuesta) ? $request->has('codigo_encuesta') ? $request->codigo_encuesta : $request->codigo_encuesta : $request->codigo_encuesta;
 					$program->codigo_eje = $request->eje_convocatoria ? $request->eje_convocatoria : null;
 					$program->save();
@@ -150,11 +150,7 @@ class ConvocatoriaController extends Controller
 		$program = Convocatoria::getDataProgram($id);
 		if(!$program instanceof Convocatoria) {
 			abort(404);
-		}
-
-		if ($program->codigo_usuario != Auth::user()->codigo_usuario) {
-      abort(404);
-    }
+		}		
 
 		if ($request->ajax()) {
 			$response = Convocatoria::buildCall($program);
@@ -173,28 +169,25 @@ class ConvocatoriaController extends Controller
 	public function edit($id)
 	{
 		if(!is_numeric($id)) {
-      Log::error(sprintf('%s:%s', 'ConvocatoriaController:edit', 'Error: not numeric ID'));
-      abort(404,'Error: not numeric ID') ;
-    }
+      		Log::error(sprintf('%s:%s', 'ConvocatoriaController:edit', 'Error: not numeric ID'));
+      		abort(404,'Error: not numeric ID') ;
+    	}
 
 		$program = Convocatoria::getDataProgram($id);
 		if(!$program instanceof Convocatoria){
 			abort(404);
 		}
 
-    if ($program->codigo_usuario != Auth::user()->codigo_usuario) {
-      abort(404);
-    }
 		$types = Convocatoria::$type;
 		$public = PrivacidadContenido::getPrivacy('public');
 		$processCategory = CategoriaProceso::getProcessCategory();
 		$privacyContent = PrivacidadContenido::getContentPrivacy();
 		$programOrentation = OrientacionConvocatoria::getOrientationAll();
-    $stages = EtapaProyecto::getAllStages(session('institution')->codigo_institucion);
-    $categoriesProgram = ConvocatoriaCategoria::getCategoriesProgram($program->codigo_convocatoria);
-    $stagesProgram = ConvocatoriaEtapa::getStagePrograms($program->codigo_convocatoria);
-    $resourcesPhases = TipoRecursoFase::getAllResourcesPhases();
-    $allEjes = Eje::getAllEje();
+		$stages = EtapaProyecto::getAllStages(session('institution')->codigo_institucion);
+		$categoriesProgram = ConvocatoriaCategoria::getCategoriesProgram($program->codigo_convocatoria);
+		$stagesProgram = ConvocatoriaEtapa::getStagePrograms($program->codigo_convocatoria);
+		$resourcesPhases = TipoRecursoFase::getAllResourcesPhases();
+		$allEjes = Eje::getAllEje();
 
 		return view('program.create-edit', compact('program', 'privacyContent', 'types', 'processCategory', 'programOrentation', 'public', 'stages', 'categoriesProgram', 'stagesProgram', 'resourcesPhases', 'allEjes'));
 	}
