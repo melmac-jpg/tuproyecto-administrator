@@ -57,17 +57,17 @@ class UsersModule extends Command
 
             $query = Usuario::query();
             $query->select(
-                'usuario.codigo_usuario', DB::raw('lower(usuario.correo_electronico) as correo_electronico'), 'telefono_usuario', 'direccion_usuario', 'movil_usuario', 'usuario.nickname_usuario', 'persona.genero_persona', 'usuario.identificacion_usuario',
+                'usuario.codigo_usuario', DB::raw('lower(usuario.correo_electronico) as correo_electronico'), 'telefono_usuario', 'direccion_usuario', 'movil_usuario', 'usuario.nickname_usuario', 'persona.genero_persona', 'usuario.identificacion_usuario', 'aceptacion_terminos.fecha_aceptacion_terminos',
                 'usuario.fecha_nacimiento_usuario', DB::raw('initcap(nombre_ciudad) as nombre_ciudad'), 'usuario_institucion.promedio_evaluacion_mentor', DB::raw('initcap(distrito_ciudad) nombre_departamento'),
                 DB::raw("initcap( (COALESCE(usuario.nombre_usuario, '') || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '')) ) as nombre_usuario"),
                 DB::raw("trim(initcap(nombre_ciudad) || ' - ' || COALESCE(initcap(distrito_ciudad), '') || ' - ' || COALESCE(pais.codigo_pais, '')) as ciudad"),
-                DB::raw("(SELECT fecha_aceptacion_terminos FROM seguridad.aceptacion_terminos
-                    JOIN param.version_terminos ON aceptacion_terminos.codigo_version_terminos = version_terminos.codigo_version_terminos
-                    JOIN param.terminos_condiciones ON version_terminos.codigo_terminos_condiciones = terminos_condiciones.codigo_terminos_condiciones
-                    WHERE tipo_terminos = '".TerminosCondiciones::getTypeTerms('terms')."'
-                    AND usuario_institucion.codigo_usuario_institucion = aceptacion_terminos.codigo_usuario_institucion
-                    LIMIT 1
-                    ) AS fecha_aceptacion_terminos"),
+//                DB::raw("(SELECT fecha_aceptacion_terminos FROM seguridad.aceptacion_terminos
+//                    JOIN param.version_terminos ON aceptacion_terminos.codigo_version_terminos = version_terminos.codigo_version_terminos
+//                    JOIN param.terminos_condiciones ON version_terminos.codigo_terminos_condiciones = terminos_condiciones.codigo_terminos_condiciones
+//                    WHERE tipo_terminos = '".TerminosCondiciones::getTypeTerms('terms')."'
+//                    AND usuario_institucion.codigo_usuario_institucion = aceptacion_terminos.codigo_usuario_institucion
+//                    LIMIT 1
+//                    ) AS fecha_aceptacion_terminos"),
                 (( isset($this->argument('filters')['role']) && $this->argument('filters')['role']) ? DB::raw('COALESCE(mentor.codigo_estado, 0) AS codigo_estado') : DB::raw('0 AS codigo_estado'))
             );
 
@@ -81,6 +81,10 @@ class UsersModule extends Command
                     ->where('usuario_institucion.codigo_institucion', '=', $institution->codigo_institucion)
                     ->whereNotIn('usuario_institucion.codigo_estado', [Estado::getState('inactive'), Estado::getState('removed')]);
             });
+
+            $query->join('seguridad.aceptacion_terminos', 'aceptacion_terminos.codigo_usuario_institucion', '=', 'usuario_institucion.codigo_usuario_institucion');
+            $query->join('param.version_terminos', 'version_terminos.codigo_version_terminos', '=', 'aceptacion_terminos.codigo_version_terminos');
+            $query->join('param.terminos_condiciones', 'terminos_condiciones.codigo_terminos_condiciones', '=', 'version_terminos.codigo_terminos_condiciones');
 
             if( isset($this->argument('filters')['nombre_usuario']) && !empty($this->argument('filters')['nombre_usuario']) ) {
                 $query->whereRaw("(COALESCE(trim(usuario.nombre_usuario), '') || ' ' || COALESCE(trim(persona.primer_apellido_persona), '') || ' ' || COALESCE(trim(persona.segundo_apellido_persona), '')) ilike '%".trim($this->argument('filters')['nombre_usuario'])."%'");
@@ -113,6 +117,8 @@ class UsersModule extends Command
                 $query->orderBy(DB::raw("(CASE mentor.codigo_estado WHEN ".Estado::getState('review')." THEN mentor.codigo_estado END)"));
             }
 
+            $query->where('terminos_condiciones.tipo_terminos', '=', TerminosCondiciones::getTypeTerms('terms'));
+            $query->whereRaw('aceptacion_terminos.fecha_aceptacion_terminos is not null');
             $query->where('usuario.tipo_usuario', '=',  Usuario::typeUser('person'));
             $query->orderBy('usuario.nombre_usuario', 'asc');
 
