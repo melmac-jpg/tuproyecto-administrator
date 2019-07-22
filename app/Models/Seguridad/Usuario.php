@@ -236,7 +236,7 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 		});
 
 		if( isset($filters['nombre_usuario']) && !empty($filters['nombre_usuario']) ) {
-			$query->whereRaw("(COALESCE(trim(usuario.nombre_usuario), '') || ' ' || COALESCE(trim(persona.primer_apellido_persona), '') || ' ' || COALESCE(trim(persona.segundo_apellido_persona), '')) ilike '%".trim($filters['nombre_usuario'])."%'");
+      $query->whereRaw("(COALESCE(trim(usuario.nombre_usuario), '') || ' ' || COALESCE(trim(persona.primer_apellido_persona), '') || ' ' || COALESCE(trim(persona.segundo_apellido_persona), '')) ilike '%".trim($filters['nombre_usuario'])."%'");
 		}
 
 		if( isset($filters['correo_electronico']) && !empty($filters['correo_electronico']) ) {
@@ -266,6 +266,7 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 			$query->orderBy(DB::raw("(CASE mentor.codigo_estado WHEN ".Estado::getState('review')." THEN mentor.codigo_estado END)"));
 		}
 
+		$query->where('usuario.aceptacion_terminos', '=', true);
 		$query->where('usuario.tipo_usuario', '=',  self::typeUser('person'));
 		$query->orderBy('usuario.nombre_usuario', 'asc');
 		return $query;
