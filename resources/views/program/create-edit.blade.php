@@ -201,8 +201,10 @@
 										</li>
 										<li role="presentation"><a href="#tab_policies" role="tab" id="profile-tab" data-toggle="tab" aria-expanded="false">Políticas</a>
 										</li>
-										<li role="presentation"><a href="#tab_upload_files" role="tab" id="profile-tab" data-toggle="tab" aria-expanded="false">Cargar Archivo</a>
-										</li>
+                    @if (isset($program))
+                      <li role="presentation"><a href="#tab_upload_files" role="tab" id="profile-tab" data-toggle="tab" aria-expanded="false">Cargar Archivo</a>
+                      </li>
+                    @endif
                     @if (isset($program))
                       <li role="presentation"><a href="#tab_categories_and_stages" role="tab" id="profile-tab" data-toggle="tab" aria-expanded="false">Categorías y Etapas</a>
                       </li>
