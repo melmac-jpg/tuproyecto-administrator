@@ -433,6 +433,7 @@ class ReportMonitoreo extends Command
 			$query->where('registro_convocatoria.codigo_estado', '!=', Estado::getState('removed'));
 			$query->orderBy('fecha_registro_convocatoria', 'asc');
 			$query->orderBy('hora_registro_convocatoria','asc');
+			$query->limit(100);
 			$data = $query->get();
 
 
@@ -447,20 +448,20 @@ class ReportMonitoreo extends Command
 					->setVertical(\PHPExcel_Style_Alignment::HORIZONTAL_CENTER);
 
 				$excel->sheet('Reporte único', function($sheet)  use($data) {
-					// One level titles
-					$sheet->appendRow([
-						'TRANSVERSAL','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','RETO 1 - RETO 4','','','','','','','','','','','','','','','','RETO 2 - RETO 4','','','','','','','','','','','','','','','','','','','','RETO 2 - RETO 3 - RETO 4','','','','','TRANSVERSAL','RETO 3','','','','','','','RETO 4','','','','',
-					]);
-					$sheet->mergeCells('A1:AU1');
-					$sheet->mergeCells('AV1:BK1');
-					$sheet->mergeCells('BL1:CE1');
-					$sheet->mergeCells('CF1:CJ1');
-					$sheet->mergeCells('CL1:CR1');
-					$sheet->mergeCells('CS1:DA1');
-					$sheet->cells('A1:AU1', function($cells) {
-						$cells->setBackground('#A9F5F2');
-						$cells->setAlignment('center');
-					});
+          // One level titles
+          $sheet->appendRow([
+            'TRANSVERSAL', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 'RETO 1 - RETO 4', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 'RETO 2 - RETO 4', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 'RETO 2 - RETO 3 - RETO 4', '', '', '', '', 'TRANSVERSAL', 'RETO 3', '', '', '', '', '', '', 'RETO 4', '', '', '', '',
+          ]);
+          $sheet->mergeCells('A1:AU1');
+          $sheet->mergeCells('AV1:BK1');
+          $sheet->mergeCells('BL1:CE1');
+          $sheet->mergeCells('CF1:CJ1');
+          $sheet->mergeCells('CL1:CR1');
+          $sheet->mergeCells('CS1:DA1');
+          $sheet->cells('A1:AU1', function ($cells) {
+            $cells->setBackground('#A9F5F2');
+            $cells->setAlignment('center');
+          });
 					$sheet->cell('DB1', function($cell) {
 						$cell->setBorder('none', 'none', 'none', 'thin');
 					});
@@ -526,6 +527,9 @@ class ReportMonitoreo extends Command
 					$sheet->cells('I2:V2', function($cells) {
 						$cells->setBorder('thin', 'thin', 'none', 'thin');
 					});
+          $sheet->cells('W2:AQ2', function($cells) {
+            $cells->setBorder('thin', 'thin', 'thin', 'thin');
+          });
 					$sheet->cells('AV2:BK2', function($cells) {
 						$cells->setBackground('#F5D0A9');
 						$cells->setBorder('none', 'thin', 'none', 'thin');
@@ -555,11 +559,11 @@ class ReportMonitoreo extends Command
 						$cells->setAlignment('center');
 					});
 
-					$sheet->cells('CK2', function($cells) {
-						$cells->setBackground('#A9F5F2');
-						$cells->setBorder('none', 'thin', 'none', 'thin');
-						$cells->setAlignment('center');
-					});
+          $sheet->cells('CK2', function($cells) {
+            $cells->setBackground('#A9F5F2');
+            $cells->setBorder('none', 'thin', 'none', 'thin');
+            $cells->setAlignment('center');
+          });
 					$sheet->cells('CL2:CR2', function($cells) {
 						$cells->setBackground('#9FF781');
 						$cells->setAlignment('center');
@@ -580,11 +584,12 @@ class ReportMonitoreo extends Command
 						//'Razón Social','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','','',
 					]);
 					$sheet->setBorder('AI3:AO3', 'thin');
+          $sheet->setBorder('W3:AH3', 'thin');
 					$sheet->mergeCells('W3:AH3');
 					$sheet->mergeCells('AI3:AO3');
 					$sheet->cells('W3:AH3', function($cells) {
 						$cells->setBackground('#A9F5F2');
-						$cells->setBorder('none', 'thin', 'thin', 'thin');
+//						$cells->setBorder('none', 'thin', 'thin', 'thin');
 						$cells->setAlignment('center');
 					});
 					$sheet->cells('BL3:CE3', function($cells) {
@@ -623,7 +628,6 @@ class ReportMonitoreo extends Command
 					});
 					$sheet->cells('AP3:AQ3', function($cells) {
 						$cells->setBackground('#A9F5F2');
-						$cells->setBorder('none', 'none', 'thin', 'thin');
 						$cells->setAlignment('center');
 					});
 					$sheet->cells('AI3:AO3', function($cells) {
@@ -750,6 +754,7 @@ class ReportMonitoreo extends Command
 						'Indica las ventas específicas de TU PRODUCTO (bien o servicio innovador)  en pesos colombianos del año en curso'
 					]);
 					$sheet->setBorder('AR4:AU4', 'thin');
+          $sheet->setBorder('A4:AU4', 'thin');
 					$sheet->setBorder('A4:H4', 'thin');
 					$sheet->setBorder('I4:V4', 'thin');
 					$sheet->setBorder('W4:AO4', 'thin');
@@ -765,23 +770,32 @@ class ReportMonitoreo extends Command
 						$cells->setBackground('#A9F5F2');
 					});
 					$sheet->cells('AP4:AQ4', function ($cells) {
-						$cells->setBackground('#A9F5F2');
+            $cells->setBackground('#A9F5F2');
+            $cells->setBorder('thin', 'thin', 'thin', 'thin');
+            $cells->setAlignment('center');
 					});
 					$sheet->cells('BL4:CE4', function($cells) {
 						$cells->setBackground('#F5BCA9');
 						$cells->setBorder('thin', 'thin', 'thin', 'thin');
 						$cells->setAlignment('center');
 					});
+          $sheet->cells('A4:AU4', function($cells) {
+            $cells->setBackground('#A9F5F2');
+            $cells->setBorder('thin', 'thin', 'thin', 'thin');
+            $cells->setAlignment('center');
+          });
 					$sheet->cells('AR4:AU4', function($cells) {
 						$cells->setBackground('#A9F5F2');
 						$cells->setAlignment('center');
 					});
 					$sheet->cells('CS4:DA4', function($cells) {
 						$cells->setBackground('#81BEF7');
+            $cells->setBorder('none', 'thin', 'thin', 'thin');
 						$cells->setAlignment('center');
 					});
 					$sheet->cells('CL4:CR4', function($cells) {
 						$cells->setBackground('#9FF781');
+            $cells->setBorder('none', 'thin', 'thin', 'thin');
 						$cells->setAlignment('center');
 					});
 					$sheet->cells('CF4:CJ4', function($cells) {
@@ -794,6 +808,7 @@ class ReportMonitoreo extends Command
 					});
 					$sheet->cells('AV4:BK4', function($cells) {
 						$cells->setBackground('#F5D0A9');
+            $cells->setBorder('none', 'thin', 'thin', 'thin');
 						$cells->setAlignment('center');
 					});
 					$sheet->cells('A4:H4', function ($cells) {
@@ -801,6 +816,7 @@ class ReportMonitoreo extends Command
 					});
 					$sheet->cells('CK4', function($cells) {
 						$cells->setBackground('#A9F5F2');
+            $cells->setBorder('none', 'thin', 'thin', 'thin');
 						$cells->setAlignment('center');
 					});
 					$sheet->cells('W4:AO4', function($cells) {
