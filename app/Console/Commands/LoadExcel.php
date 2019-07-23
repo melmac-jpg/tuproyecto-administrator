@@ -21,6 +21,7 @@ App\Models\Core\Convocatoria,
 App\Models\Core\ConvocatoriaInstitucion,
 App\Models\Core\CategoriaProceso,
 App\Models\Core\ConvocatoriaCategoria,
+App\Models\Core\ConvocatoriaEtapa,
 App\Models\Core\RespuestaEncuesta;
 
 class LoadExcel extends Command
@@ -92,7 +93,7 @@ class LoadExcel extends Command
                 $codigo_usuario = 296057;                
                 $tipo_usuario = 2;
 
-                \Log::info("Registro entidad: ".$nombre."\n");
+                // \Log::info("Registro entidad: ".$nombre."\n");
 
                 ######## Creacion de entidad ######
                 
@@ -167,66 +168,100 @@ class LoadExcel extends Command
                 //     $codigo_eje = 1;
                 // }
 
-                $convocatoria = new Convocatoria;
+                $convocatoria = Convocatoria::where('nombre_convocatoria','=',$nombre)->first();
+                if($convocatoria instanceof Convocatoria){
+                    if($convocatoria->codigo_convocatoria){
+                        // $codigo_etapa_proyecto = "";
+                        // if($etapa_asociada=='Arranque'){
+                        //     $codigo_etapa_proyecto = 57;
+                        // }else if($etapa_asociada=='Crecimiento'){
+                        //     $codigo_etapa_proyecto = 58;
+                        // }else if($etapa_asociada=='Ideación '){
+                        //     $codigo_etapa_proyecto = 56;
+                        // }else if($etapa_asociada=='Consolidación'){
+                        //     $codigo_etapa_proyecto = 67;
+                        // }else if($etapa_asociada=='consolidación'){
+                        //     $codigo_etapa_proyecto = 67;
+                        // }
 
-                $url_entidad = slugtp($nombre, $convocatoria->getTable(), 'url_convocatoria');
+                        // if($codigo_etapa_proyecto != ""){
+                        //     $convocatoria_etapa = new ConvocatoriaEtapa;
+                        //     $convocatoria_etapa->codigo_convocatoria = $convocatoria->codigo_convocatoria;
+                        //     $convocatoria_etapa->codigo_etapa_proyecto = $codigo_etapa_proyecto;
+                        //     $convocatoria_etapa->codigo_estado = 8;                
+                        //     $convocatoria_etapa->save();
+                        // }  
+                        
+                        $convocatoria->sync_algolia = 1;                        
+                        $convocatoria->save();
 
-                $convocatoria->codigo_usuario = $codigo_usuario;
-                $convocatoria->codigo_estado = 8;
-                $convocatoria->nombre_convocatoria = $nombre;
-                $convocatoria->fecha_creacion_convocatoria = date('Y-m-d');
-                $convocatoria->descripcion_convocatoria = $descripcion;
-                $convocatoria->hora_creacion_convocatoria = date('H:m:i');
-                $convocatoria->terminos_convocatoria = $terminos_condiciones;
-                $convocatoria->imagen_convocatoria = 'https://s3.us-west-2.amazonaws.com/static.tuproyecto.com/images/2018/10/1394558148.jpg';
-                $convocatoria->url_convocatoria = $url_entidad;                
-                $convocatoria->codigo_orientacion_convocatoria = 1;
-                $convocatoria->url_externa_convocatoria = 'http://www.cali.gov.co/';
-                $convocatoria->tipo_convocatoria = 2;
-                $convocatoria->codigo_privacidad_contenido = 2;
-                $convocatoria->resumen_convocatoria = $resumen;                
-                $convocatoria->codigo_institucion = 69;
-                $convocatoria->texto_boton = 'Participar';
-                $convocatoria->permanente_convocatoria = true;
-                $convocatoria->seg_codigo_usuario = $codigo_prestador_servicio;
-                $convocatoria->fecha_cierre_convocatoria = '2019-12-31';
-                $convocatoria->sync_algolia = 1;
-                if($codigo_eje)
-                    $convocatoria->codigo_eje = $codigo_eje;
-                $convocatoria->save();
-                
-                \Log::info("Registro convocatoria: ".$nombre."\n");
-
-                $codigo_convcocatoria = $convocatoria->codigo_convocatoria;
-
-                $convocatoria_institucion = new ConvocatoriaInstitucion;
-                $convocatoria_institucion->codigo_convocatoria = $codigo_convcocatoria;
-                $convocatoria_institucion->codigo_institucion = 69;
-                $convocatoria_institucion->codigo_estado = 8;                
-                $convocatoria_institucion->save();
-
-                \Log::info("Registro convocatoria institucion: ".$codigo_convcocatoria."\n");
-
-                $categoria_proceso1 = CategoriaProceso::where('nombre_categoria_proceso', 'ilike', "%".$categoria_1."%")->first();
-                if($categoria_proceso1 instanceof CategoriaProceso){
-                    $codigo_categoria1 = $categoria_proceso1->codigo_categoria_proceso;
-                    
-                    $convocatoria_categoria = new ConvocatoriaCategoria;
-                    $convocatoria_categoria->codigo_convocatoria = $codigo_convcocatoria;
-                    $convocatoria_categoria->codigo_categoria_proceso = $codigo_categoria1;
-                    $convocatoria_categoria->codigo_estado = 8;                
-                    $convocatoria_categoria->save();
+                        \Log::info("Actualziado: ".$convocatoria->codigo_convocatoria."\n");                 
+                    }                    
                 }
+                else{
+                    \Log::info("no esta: ".$nombre."\n");
 
-                $categoria_proceso2 = CategoriaProceso::where('nombre_categoria_proceso', 'ilike', "%".$categoria_2."%")->first();
-                if($categoria_proceso2 instanceof CategoriaProceso){
-                    $codigo_categoria2 = $categoria_proceso2->codigo_categoria_proceso;
+                    // $convocatoria = new Convocatoria;
 
-                    $convocatoria_categoria = new ConvocatoriaCategoria;
-                    $convocatoria_categoria->codigo_convocatoria = $codigo_convcocatoria;
-                    $convocatoria_categoria->codigo_categoria_proceso = $codigo_categoria2;
-                    $convocatoria_categoria->codigo_estado = 8;                
-                    $convocatoria_categoria->save();
+                    // $url_entidad = slugtp($nombre, $convocatoria->getTable(), 'url_convocatoria');
+
+                    // $convocatoria->codigo_usuario = $codigo_usuario;
+                    // $convocatoria->codigo_estado = 8;
+                    // $convocatoria->nombre_convocatoria = $nombre;
+                    // $convocatoria->fecha_creacion_convocatoria = date('Y-m-d');
+                    // $convocatoria->descripcion_convocatoria = $descripcion;
+                    // $convocatoria->hora_creacion_convocatoria = date('H:m:i');
+                    // $convocatoria->terminos_convocatoria = $terminos_condiciones;
+                    // $convocatoria->imagen_convocatoria = 'https://s3.us-west-2.amazonaws.com/static.tuproyecto.com/images/2018/10/1394558148.jpg';
+                    // $convocatoria->url_convocatoria = $url_entidad;                
+                    // $convocatoria->codigo_orientacion_convocatoria = 1;
+                    // $convocatoria->url_externa_convocatoria = 'http://www.cali.gov.co/';
+                    // $convocatoria->tipo_convocatoria = 2;
+                    // $convocatoria->codigo_privacidad_contenido = 2;
+                    // $convocatoria->resumen_convocatoria = $resumen;                
+                    // $convocatoria->codigo_institucion = 69;
+                    // $convocatoria->texto_boton = 'Participar';
+                    // $convocatoria->permanente_convocatoria = true;
+                    // $convocatoria->seg_codigo_usuario = $codigo_prestador_servicio;
+                    // $convocatoria->fecha_cierre_convocatoria = '2019-12-31';
+                    // $convocatoria->sync_algolia = 1;
+                    // if($codigo_eje)
+                    //     $convocatoria->codigo_eje = $codigo_eje;
+                    // $convocatoria->save();
+                    
+                    // \Log::info("Registro convocatoria: ".$nombre."\n");
+
+                    // $codigo_convcocatoria = $convocatoria->codigo_convocatoria;
+
+                    // $convocatoria_institucion = new ConvocatoriaInstitucion;
+                    // $convocatoria_institucion->codigo_convocatoria = $codigo_convcocatoria;
+                    // $convocatoria_institucion->codigo_institucion = 69;
+                    // $convocatoria_institucion->codigo_estado = 8;                
+                    // $convocatoria_institucion->save();
+
+                    // \Log::info("Registro convocatoria institucion: ".$codigo_convcocatoria."\n");
+
+                    // $categoria_proceso1 = CategoriaProceso::where('nombre_categoria_proceso', 'ilike', "%".$categoria_1."%")->first();
+                    // if($categoria_proceso1 instanceof CategoriaProceso){
+                    //     $codigo_categoria1 = $categoria_proceso1->codigo_categoria_proceso;
+                        
+                    //     $convocatoria_categoria = new ConvocatoriaCategoria;
+                    //     $convocatoria_categoria->codigo_convocatoria = $codigo_convcocatoria;
+                    //     $convocatoria_categoria->codigo_categoria_proceso = $codigo_categoria1;
+                    //     $convocatoria_categoria->codigo_estado = 8;                
+                    //     $convocatoria_categoria->save();
+                    // }
+
+                    // $categoria_proceso2 = CategoriaProceso::where('nombre_categoria_proceso', 'ilike', "%".$categoria_2."%")->first();
+                    // if($categoria_proceso2 instanceof CategoriaProceso){
+                    //     $codigo_categoria2 = $categoria_proceso2->codigo_categoria_proceso;
+
+                    //     $convocatoria_categoria = new ConvocatoriaCategoria;
+                    //     $convocatoria_categoria->codigo_convocatoria = $codigo_convcocatoria;
+                    //     $convocatoria_categoria->codigo_categoria_proceso = $codigo_categoria2;
+                    //     $convocatoria_categoria->codigo_estado = 8;                
+                    //     $convocatoria_categoria->save();
+                    // }                
                 }                
             }
         });
