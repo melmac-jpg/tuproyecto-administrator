@@ -376,7 +376,63 @@ class ReportMonitoreo extends Command
                             JOIN core.actividad_acuerdo ON actividad_acuerdo.codigo_acuerdo_compra = acuerdo_compra.codigo_acuerdo_compra
                             WHERE registro_fase_usuario.codigo_registro_fase_usuario = rfu_reto3.codigo_registro_fase_usuario
                         )
-                    ELSE null END ) AS fecha_final_actividades_acuerdo")
+                    ELSE null END ) AS fecha_final_actividades_acuerdo"),
+        DB::raw("
+                    (CASE WHEN rfu_reto3.codigo_registro_fase_usuario IS NOT NULL
+                        THEN
+                        (
+                            SELECT acuerdo_compra.fecha_gestion_factura
+                            FROM core.registro_fase_usuario
+                            JOIN core.detalle_voucher ON detalle_voucher.codigo_registro_fase_usuario = registro_fase_usuario.codigo_registro_fase_usuario
+                            JOIN core.consumo_voucher ON detalle_voucher.codigo_detalle_voucher = consumo_voucher.codigo_detalle_voucher
+                            JOIN core.compra ON consumo_voucher.codigo_compra = compra.codigo_compra
+                            JOIN core.acuerdo_compra ON compra.codigo_compra = acuerdo_compra.codigo_compra
+                            WHERE registro_fase_usuario.codigo_registro_fase_usuario = rfu_reto3.codigo_registro_fase_usuario
+                            AND acuerdo_compra.codigo_estado IN (7, 29)
+                        )
+                    ELSE null END ) AS fecha_gestion_factura"),
+        DB::raw("
+                    (CASE WHEN rfu_reto3.codigo_registro_fase_usuario IS NOT NULL
+                        THEN
+                        (
+                            SELECT acuerdo_compra.fecha_radicacion_factura
+                            FROM core.registro_fase_usuario
+                            JOIN core.detalle_voucher ON detalle_voucher.codigo_registro_fase_usuario = registro_fase_usuario.codigo_registro_fase_usuario
+                            JOIN core.consumo_voucher ON detalle_voucher.codigo_detalle_voucher = consumo_voucher.codigo_detalle_voucher
+                            JOIN core.compra ON consumo_voucher.codigo_compra = compra.codigo_compra
+                            JOIN core.acuerdo_compra ON compra.codigo_compra = acuerdo_compra.codigo_compra
+                            WHERE registro_fase_usuario.codigo_registro_fase_usuario = rfu_reto3.codigo_registro_fase_usuario
+                            AND acuerdo_compra.codigo_estado IN (7, 29)
+                        )
+                    ELSE null END ) AS fecha_radicacion_factura"),
+        DB::raw("
+                    (CASE WHEN rfu_reto3.codigo_registro_fase_usuario IS NOT NULL
+                        THEN
+                        (
+                            SELECT acuerdo_compra.fecha_aprobacion_entregables
+                            FROM core.registro_fase_usuario
+                            JOIN core.detalle_voucher ON detalle_voucher.codigo_registro_fase_usuario = registro_fase_usuario.codigo_registro_fase_usuario
+                            JOIN core.consumo_voucher ON detalle_voucher.codigo_detalle_voucher = consumo_voucher.codigo_detalle_voucher
+                            JOIN core.compra ON consumo_voucher.codigo_compra = compra.codigo_compra
+                            JOIN core.acuerdo_compra ON compra.codigo_compra = acuerdo_compra.codigo_compra
+                            WHERE registro_fase_usuario.codigo_registro_fase_usuario = rfu_reto3.codigo_registro_fase_usuario
+                            AND acuerdo_compra.codigo_estado IN (7, 29)
+                        )
+                    ELSE null END ) AS fecha_aprobacion_entregables"),
+        DB::raw("
+                    (CASE WHEN rfu_reto3.codigo_registro_fase_usuario IS NOT NULL
+                        THEN
+                        (
+                            SELECT acuerdo_compra.fecha_aceptacion_entregables
+                            FROM core.registro_fase_usuario
+                            JOIN core.detalle_voucher ON detalle_voucher.codigo_registro_fase_usuario = registro_fase_usuario.codigo_registro_fase_usuario
+                            JOIN core.consumo_voucher ON detalle_voucher.codigo_detalle_voucher = consumo_voucher.codigo_detalle_voucher
+                            JOIN core.compra ON consumo_voucher.codigo_compra = compra.codigo_compra
+                            JOIN core.acuerdo_compra ON compra.codigo_compra = acuerdo_compra.codigo_compra
+                            WHERE registro_fase_usuario.codigo_registro_fase_usuario = rfu_reto3.codigo_registro_fase_usuario
+                            AND acuerdo_compra.codigo_estado IN (7, 29)
+                        )
+                    ELSE null END ) AS fecha_aceptacion_entregables")
 			);
 			// User entity
 			$query->join('seguridad.usuario as ue', 'registro_convocatoria.codigo_usuario', '=', 'ue.codigo_usuario');
@@ -429,7 +485,8 @@ class ReportMonitoreo extends Command
 			$query->leftJoin('core.carta_compormiso_compra', 'rfu_reto3.codigo_registro_fase_usuario', '=', 'carta_compormiso_compra.codigo_registro_fase_usuario');
 			$query->leftJoin('core.ciudad as ciudadrepresentante', 'carta_compormiso_compra.codigo_ciudad', '=', 'ciudadrepresentante.codigo_ciudad');
 			$query->leftJoin('core.detalle_voucher', 'detalle_voucher.codigo_registro_fase_usuario', '=', 'rfu_reto3.codigo_registro_fase_usuario');
-			$query->where('registro_convocatoria.codigo_convocatoria', '=', 113);
+//			$query->where('registro_convocatoria.codigo_convocatoria', '=', 113);
+      $query->where('usuario_encuesta.codigo_usuario_encuesta', '=', 7256);
 			$query->where('registro_convocatoria.codigo_estado', '!=', Estado::getState('removed'));
 			$query->orderBy('fecha_registro_convocatoria', 'asc');
 			$query->orderBy('hora_registro_convocatoria','asc');
@@ -450,19 +507,19 @@ class ReportMonitoreo extends Command
 				$excel->sheet('Reporte único', function($sheet)  use($data) {
           // One level titles
           $sheet->appendRow([
-            'TRANSVERSAL', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 'RETO 1 - RETO 4', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 'RETO 2 - RETO 4', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 'RETO 2 - RETO 3 - RETO 4', '', '', '', '', 'TRANSVERSAL', 'RETO 3', '', '', '', '', '', '', 'RETO 4', '', '', '', '',
+            'TRANSVERSAL', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 'RETO 1 - RETO 4', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 'RETO 2 - RETO 4', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 'RETO 2 - RETO 3 - RETO 4', '', '', '', '', 'TRANSVERSAL', 'RETO 3', '', '', '', '', '', '', '','','','','','', 'RETO 4', '', '', '', '',
           ]);
           $sheet->mergeCells('A1:AU1');
           $sheet->mergeCells('AV1:BK1');
           $sheet->mergeCells('BL1:CE1');
           $sheet->mergeCells('CF1:CJ1');
-          $sheet->mergeCells('CL1:CR1');
-          $sheet->mergeCells('CS1:DA1');
+          $sheet->mergeCells('CL1:CX1');
+          $sheet->mergeCells('CY1:DG1');
           $sheet->cells('A1:AU1', function ($cells) {
             $cells->setBackground('#A9F5F2');
             $cells->setAlignment('center');
           });
-					$sheet->cell('DB1', function($cell) {
+					$sheet->cell('DH1', function($cell) {
 						$cell->setBorder('none', 'none', 'none', 'thin');
 					});
 					$sheet->cells('AV1:BK1', function($cells) {
@@ -487,12 +544,12 @@ class ReportMonitoreo extends Command
 						$cells->setAlignment('center');
 					});
 
-					$sheet->cells('CL1:CR1', function($cells) {
+					$sheet->cells('CL1:CX1', function($cells) {
 						$cells->setBackground('#9FF781');
 						$cells->setBorder('none', 'thin', 'none', 'thin');
 						$cells->setAlignment('center');
 					});
-					$sheet->cells('CS1:DA1', function($cells) {
+					$sheet->cells('CY1:DG1', function($cells) {
 						$cells->setBackground('#81BEF7');
 						$cells->setBorder('none', 'thin', 'none', 'thin');
 						$cells->setAlignment('center');
@@ -539,7 +596,7 @@ class ReportMonitoreo extends Command
 						$cells->setBackground('#F5D0A9');
 						$cells->setAlignment('center');
 					});
-					$sheet->cells('CS2:DA2', function($cells) {
+					$sheet->cells('CY2:DG2', function($cells) {
 						$cells->setBackground('#81BEF7');
 						$cells->setBorder('none', 'thin', 'none', 'thin');
 						$cells->setAlignment('center');
@@ -548,7 +605,7 @@ class ReportMonitoreo extends Command
 						$cells->setBackground('#F5BCA9');
 						$cells->setAlignment('center');
 					});
-					$sheet->cells('CL2:CR2', function($cells) {
+					$sheet->cells('CL2:CX2', function($cells) {
 						$cells->setBackground('#9FF781');
 						$cells->setBorder('none', 'thin', 'none', 'thin');
 						$cells->setAlignment('center');
@@ -564,11 +621,11 @@ class ReportMonitoreo extends Command
             $cells->setBorder('none', 'thin', 'none', 'thin');
             $cells->setAlignment('center');
           });
-					$sheet->cells('CL2:CR2', function($cells) {
+					$sheet->cells('CL2:CX2', function($cells) {
 						$cells->setBackground('#9FF781');
 						$cells->setAlignment('center');
 					});
-					$sheet->cells('CS2:DA2', function($cells) {
+					$sheet->cells('CY2:DG2', function($cells) {
 						$cells->setBackground('#81BEF7');
 						$cells->setAlignment('center');
 					});
@@ -589,14 +646,13 @@ class ReportMonitoreo extends Command
 					$sheet->mergeCells('AI3:AO3');
 					$sheet->cells('W3:AH3', function($cells) {
 						$cells->setBackground('#A9F5F2');
-//						$cells->setBorder('none', 'thin', 'thin', 'thin');
 						$cells->setAlignment('center');
 					});
 					$sheet->cells('BL3:CE3', function($cells) {
 						$cells->setBackground('#F5BCA9');
 						$cells->setAlignment('center');
 					});
-					$sheet->cells('CS3:DA3', function($cells) {
+					$sheet->cells('CY3:DG3', function($cells) {
 						$cells->setBackground('#81BEF7');
 						$cells->setBorder('none', 'thin', 'thin', 'thin');
 						$cells->setAlignment('center');
@@ -616,7 +672,7 @@ class ReportMonitoreo extends Command
 						$cells->setBorder('none', 'thin', 'thin', 'thin');
 						$cells->setAlignment('center');
 					});
-					$sheet->cells('CL3:CR3', function($cells) {
+					$sheet->cells('CL3:CX3', function($cells) {
 						$cells->setBackground('#9FF781');
 						$cells->setBorder('none', 'thin', 'thin', 'thin');
 						$cells->setAlignment('center');
@@ -742,6 +798,12 @@ class ReportMonitoreo extends Command
 						'Valor recursos liberados',
 						'Fecha de finalización servicios',
 						'Valor total de los servicios pagados',
+						'Fecha de gestión de la factura',
+						'Fecha de aprobación factura',
+						'Fecha de aprobación entregables Asesor',
+						'Fecha de aprobación entregables Empresario',
+						'Promedio de la calificación que otorgó el Empresario',
+						'Promedio de la calificación que otorgó el Asesor',
 						// RETO 4
 						'¿Cómo genera ingresos tu empresa o negocio?',
 						'Tu empresa o emprendimiento cuenta con',
@@ -763,8 +825,8 @@ class ReportMonitoreo extends Command
 					$sheet->setBorder('BL4:CE4', 'thin');
 					$sheet->setBorder('CF4:CJ4', 'thin');
 					$sheet->setBorder('CK4', 'thin');
-					$sheet->setBorder('CL4:CR4', 'thin');
-					$sheet->setBorder('CS4:DA4', 'thin');
+					$sheet->setBorder('CL4:CX4', 'thin');
+					$sheet->setBorder('CY4:DG4', 'thin');
 					$sheet->cells('A3:H3', function ($cells) {
 						$cells->setBorder('none', 'none', 'thin', 'none');
 						$cells->setBackground('#A9F5F2');
@@ -788,12 +850,12 @@ class ReportMonitoreo extends Command
 						$cells->setBackground('#A9F5F2');
 						$cells->setAlignment('center');
 					});
-					$sheet->cells('CS4:DA4', function($cells) {
+					$sheet->cells('CY4:DG4', function($cells) {
 						$cells->setBackground('#81BEF7');
             $cells->setBorder('none', 'thin', 'thin', 'thin');
 						$cells->setAlignment('center');
 					});
-					$sheet->cells('CL4:CR4', function($cells) {
+					$sheet->cells('CL4:CX4', function($cells) {
 						$cells->setBackground('#9FF781');
             $cells->setBorder('none', 'thin', 'thin', 'thin');
 						$cells->setAlignment('center');
@@ -931,6 +993,12 @@ class ReportMonitoreo extends Command
 							'',
 							$value->fecha_final_actividades_acuerdo,
 							'',
+							$value->fecha_gestion_factura,
+              $value->fecha_radicacion_factura,
+              $value->fecha_aprobacion_entregables,
+              $value->fecha_aceptacion_entregables,
+              '',
+              '',
 
 							// RETO 4
 							$value->como_genera_ingreso_empresa,
