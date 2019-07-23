@@ -32,10 +32,10 @@ class UsuarioController extends Controller
      */
     public function index(Request $request)
     {
-		if($request->ajax()) {
-			return Datatables::of( Usuario::getUsers( $request->all() ))->make(true);
-        }
-        
+      if($request->ajax()) {
+        return Datatables::of( Usuario::getUsers( $request->all() ))->make(true);
+      }
+
 	    return view('users.main');
     }
 
