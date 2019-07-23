@@ -432,7 +432,37 @@ class ReportMonitoreo extends Command
                             WHERE registro_fase_usuario.codigo_registro_fase_usuario = rfu_reto3.codigo_registro_fase_usuario
                             AND acuerdo_compra.codigo_estado IN (7, 29)
                         )
-                    ELSE null END ) AS fecha_aceptacion_entregables")
+                    ELSE null END ) AS fecha_aceptacion_entregables"),
+        DB::raw("
+                    (CASE WHEN rfu_reto3.codigo_registro_fase_usuario IS NOT NULL
+                        THEN
+                        (
+                            SELECT evaluacion_compra.promedio_evaluacion
+                            FROM core.registro_fase_usuario
+                            JOIN core.detalle_voucher ON detalle_voucher.codigo_registro_fase_usuario = registro_fase_usuario.codigo_registro_fase_usuario
+                            JOIN core.consumo_voucher ON detalle_voucher.codigo_detalle_voucher = consumo_voucher.codigo_detalle_voucher
+                            JOIN core.compra ON consumo_voucher.codigo_compra = compra.codigo_compra
+                            JOIN core.evaluacion_compra ON compra.codigo_compra = evaluacion_compra.codigo_compra
+                            WHERE registro_fase_usuario.codigo_registro_fase_usuario = rfu_reto3.codigo_registro_fase_usuario
+                            AND evaluacion_compra.tipo_evaluacion_compra = 2
+                            AND evaluacion_compra.codigo_estado = 8
+                        )
+                    ELSE null END ) AS promedio_evaluacion_asesor"),
+        DB::raw("
+                    (CASE WHEN rfu_reto3.codigo_registro_fase_usuario IS NOT NULL
+                        THEN
+                        (
+                            SELECT evaluacion_compra.promedio_evaluacion
+                            FROM core.registro_fase_usuario
+                            JOIN core.detalle_voucher ON detalle_voucher.codigo_registro_fase_usuario = registro_fase_usuario.codigo_registro_fase_usuario
+                            JOIN core.consumo_voucher ON detalle_voucher.codigo_detalle_voucher = consumo_voucher.codigo_detalle_voucher
+                            JOIN core.compra ON consumo_voucher.codigo_compra = compra.codigo_compra
+                            JOIN core.evaluacion_compra ON compra.codigo_compra = evaluacion_compra.codigo_compra
+                            WHERE registro_fase_usuario.codigo_registro_fase_usuario = rfu_reto3.codigo_registro_fase_usuario
+                            AND evaluacion_compra.tipo_evaluacion_compra = 1
+                            AND  evaluacion_compra.codigo_estado = 8
+                        )
+                    ELSE null END ) AS promedio_evaluacion_empresario")
 			);
 			// User entity
 			$query->join('seguridad.usuario as ue', 'registro_convocatoria.codigo_usuario', '=', 'ue.codigo_usuario');
@@ -485,12 +515,10 @@ class ReportMonitoreo extends Command
 			$query->leftJoin('core.carta_compormiso_compra', 'rfu_reto3.codigo_registro_fase_usuario', '=', 'carta_compormiso_compra.codigo_registro_fase_usuario');
 			$query->leftJoin('core.ciudad as ciudadrepresentante', 'carta_compormiso_compra.codigo_ciudad', '=', 'ciudadrepresentante.codigo_ciudad');
 			$query->leftJoin('core.detalle_voucher', 'detalle_voucher.codigo_registro_fase_usuario', '=', 'rfu_reto3.codigo_registro_fase_usuario');
-//			$query->where('registro_convocatoria.codigo_convocatoria', '=', 113);
-      $query->where('usuario_encuesta.codigo_usuario_encuesta', '=', 7256);
+			$query->where('registro_convocatoria.codigo_convocatoria', '=', 113);
 			$query->where('registro_convocatoria.codigo_estado', '!=', Estado::getState('removed'));
 			$query->orderBy('fecha_registro_convocatoria', 'asc');
 			$query->orderBy('hora_registro_convocatoria','asc');
-			$query->limit(100);
 			$data = $query->get();
 
 
@@ -997,8 +1025,8 @@ class ReportMonitoreo extends Command
               $value->fecha_radicacion_factura,
               $value->fecha_aprobacion_entregables,
               $value->fecha_aceptacion_entregables,
-              '',
-              '',
+              $value->promedio_evaluacion_empresario,
+              $value->promedio_evaluacion_asesor,
 
 							// RETO 4
 							$value->como_genera_ingreso_empresa,

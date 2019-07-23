@@ -150,45 +150,18 @@ class EvaluacionEmprendimiento extends Model
     $queryUserAssigned->where('asignacion_marketplace.codigo_estado', '=', Estado::getState('active'));
     $userAssigned = $queryUserAssigned->first();
 
-    $queryItems = EvaluacionCompra::query();
-    $queryItems->select('evaluacion_compra.codigo_evaluacion_compra','tipo_evaluacion_compra', DB::raw('COUNT(codigo_respuesta_eval_compra) as total_items'));
-    $queryItems->join('core.respuesta_eval_compra', 'evaluacion_compra.codigo_evaluacion_compra', '=', 'respuesta_eval_compra.codigo_evaluacion_compra');
-    $queryItems->where('evaluacion_compra.codigo_compra', '=', $codigo_compra);
-    $queryItems->groupBy('tipo_evaluacion_compra', 'evaluacion_compra.codigo_evaluacion_compra');
-    $items = $queryItems->get();
-
-    $quantityItemsBuyer = "";
-    $quantityItemsSeller = "";
-    foreach ($items as $item) {
-      if ($item->tipo_evaluacion_compra == 2) {
-        $quantityItemsBuyer = $item->total_items;
-      } else {
-        $quantityItemsSeller = $item->total_items;
-      }
-    }
-
-
     $queryEvaluation = EvaluacionCompra::query();
-    $queryEvaluation->select('evaluacion_compra.codigo_evaluacion_compra','evaluacion_compra.tipo_evaluacion_compra',DB::raw('(SUM (respuesta_eval_compra.valor_respuesta_eval_compra)) as result'));
-    $queryEvaluation->join('core.respuesta_eval_compra', 'evaluacion_compra.codigo_evaluacion_compra', '=', 'respuesta_eval_compra.codigo_evaluacion_compra');
-    $queryEvaluation->join('core.item_evaluacion_compra', 'item_evaluacion_compra.codigo_item_evaluacion_compra', '=', 'respuesta_eval_compra.codigo_item_evaluacion_compra');
+    $queryEvaluation->select('evaluacion_compra.codigo_evaluacion_compra','tipo_evaluacion_compra', 'evaluacion_compra.promedio_evaluacion');
     $queryEvaluation->where('evaluacion_compra.codigo_compra', '=', $codigo_compra);
-    $queryEvaluation->where('item_evaluacion_compra.codigo_institucion', '=', session('institution')->codigo_institucion);
-    $queryEvaluation->groupBy('tipo_evaluacion_compra', 'evaluacion_compra.codigo_evaluacion_compra');
-    $eval = $queryEvaluation->get();
+    $averageItem = $queryEvaluation->get();
 
-    $sumItemBuyer = "";
-    $sumItemsSeller = "";
-    foreach ($eval as $resultEval){
-      if ($resultEval->tipo_evaluacion_compra == 2) {
-        $sumItemBuyer = $resultEval->result;
+    foreach($averageItem as $result) {
+      if ($result->tipo_evaluacion_compra == Compra::getTypeUser('purchaser')) {
+        $resultEvalSeller = $result->promedio_evaluacion;
       } else {
-        $sumItemsSeller = $resultEval->result;
+        $resultEvalBuyer = $result->promedio_evaluacion;
       }
     }
-
-    $resultEvalBuyer = $sumItemBuyer / $quantityItemsBuyer;
-    $resultEvalSeller = $sumItemsSeller / $quantityItemsSeller;
 
     $data = [];
     $data['title'] = 'ACTA DE APROBACIÓN DE ENTREGABLES';
