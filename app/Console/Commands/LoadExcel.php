@@ -17,6 +17,10 @@ App\Models\Core\DatoEntidad,
 App\Models\Core\UsuarioEncuesta,
 App\Models\Core\CategoriaProducto,
 App\Models\Core\CategoriaProductoInsti,
+App\Models\Core\Convocatoria,
+App\Models\Core\ConvocatoriaInstitucion,
+App\Models\Core\CategoriaProceso,
+App\Models\Core\ConvocatoriaCategoria,
 App\Models\Core\RespuestaEncuesta;
 
 class LoadExcel extends Command
@@ -52,6 +56,188 @@ class LoadExcel extends Command
      */    
     public function handle()
     {        
+        Excel::load('programas.xlsx', function($reader){		    
+            $results = $reader->get()->toArray();            
+		    foreach($results as $resul){  
+                
+                // Programa
+                $nombre = trim($resul['nombre']);
+                $interna_externa = trim($resul['interna_externa']);
+                $permanente = trim($resul['permanente']);
+                $fecha_cierre = trim($resul['fecha_cierre']);
+                $etapa_asociada = trim($resul['etapa_asociada']);
+                $eje = trim($resul['eje']);
+                $resumen = trim($resul['resumen']);
+                $url_imagen = trim($resul['url_imagen']);
+                $descripcion = trim($resul['descripcion']);
+                $terminos_condiciones = trim($resul['terminos_condiciones']);
+                $categoria_1 = trim($resul['categoria_1']);
+                $categoria_2 = trim($resul['categoria_2']);                
+
+                // Entidad
+                $entidad_nombre = trim($resul['entidad_nombre']);
+                $entidad_descripcion = trim($resul['entidad_descripcion']);
+                $entidad_identificacion = trim($resul['entidad_identificacion']);
+                // $imagen_entidad = trim($resul['imagen_entidad']);
+                $entidad_ciudad = trim($resul['entidad_ciudad']);
+                $datos_ciudad = $this->getCityByName($entidad_ciudad);
+		    	if($datos_ciudad instanceof Ciudad){
+                    $codigo_ciudad = $datos_ciudad->codigo_ciudad;                    
+		    	}
+		    	else{
+		    		echo "La ciudad ".$ciudad."No existe \n";
+		    		exit();
+		    	}
+                
+                $codigo_usuario = 296057;                
+                $tipo_usuario = 2;
+
+                \Log::info("Registro entidad: ".$nombre."\n");
+
+                ######## Creacion de entidad ######
+                
+                // $razon_social = $entidad_nombre;                
+                // $empresa = $this->getUserEntityByName($razon_social, $tipo_usuario);
+                
+                // if(!$empresa instanceof Usuario){    					    				
+                //     $newnickname_entidad = substr($this->unwantedCharacters($razon_social), 0, 16);
+                //     $nickname_entidad = $this->validateUserNickname(str_replace(" ", "", $newnickname_entidad));
+                    
+                //     $nusuario_entidad = new Usuario;
+                //     $nusuario_entidad->nombre_usuario = $razon_social;		    		
+                //     $nusuario_entidad->nickname_usuario = $nickname_entidad;
+                //     if($entidad_identificacion)
+                //         $nusuario_entidad->identificacion_usuario = $entidad_identificacion;
+                //     $nusuario_entidad->tipo_usuario = 2;
+                //     $nusuario_entidad->codigo_estado = 8;						
+                //     if($codigo_ciudad)
+                //         $nusuario_entidad->codigo_ciudad = $codigo_ciudad;
+                //     if($entidad_descripcion)
+                //         $nusuario_entidad->biografia_usuario = $entidad_descripcion;
+                //     $nusuario_entidad->save();
+
+                //     $codigo_usuario_entidad = $nusuario_entidad->codigo_usuario;
+
+                //     $nusuario_institucion_entidad = new UsuarioInstitucion;
+                //     $nusuario_institucion_entidad->codigo_usuario = $codigo_usuario_entidad;
+                //     $nusuario_institucion_entidad->codigo_institucion = 69;	    			
+                //     $nusuario_institucion_entidad->codigo_estado = 8;
+                //     $nusuario_institucion_entidad->save();
+
+                //     $codigo_usuario_institucion_entidad = $nusuario_institucion_entidad->codigo_usuario_institucion;
+                    
+                //     $ndato_entidad = new DatoEntidad;
+                //     $ndato_entidad->codigo_usuario_institucion = $codigo_usuario_institucion_entidad;
+                //     $ndato_entidad->codigo_privacidad_contenido = 2;
+                //     $ndato_entidad->codigo_estado = 8;		    			
+                //     $ndato_entidad->save();                                                
+
+                //     $nentidad = new Entidad;
+                //     $nentidad->codigo_usuario = $codigo_usuario_entidad;
+                //     $nentidad->seg_codigo_usuario = $codigo_usuario;
+                //     $nentidad->codigo_clase_empre_insti = 31;                        
+                //     $nentidad->save();
+
+                //     $codigo_prestador_servicio = $codigo_usuario_entidad;
+                // }
+                // else{
+                //     $codigo_prestador_servicio = $empresa->codigo_usuario;
+                //     $empresa->save();
+
+                //     $entidad = Entidad::where('codigo_usuario',$codigo_prestador_servicio)->first();
+                //     if($entidad instanceof Entidad){
+                        
+                //     }
+                //     else{
+                //         $entidad = new Entidad;
+                //         $entidad->codigo_usuario = $codigo_prestador_servicio;
+                //         $entidad->seg_codigo_usuario = $codigo_usuario;
+                //         $entidad->codigo_clase_empre_insti = 2;                            
+                //         $entidad->save();
+                //     }						
+                // }                
+                // \Log::info("Registro entidad: ".$codigo_prestador_servicio."\n");
+                // // creacion de convocatoria
+                // $codigo_eje = "";
+                // if($eje=='Operativo'){
+                //     $codigo_eje = 3;
+                // }else if($eje=='Táctica'){
+                //     $codigo_eje = 2;
+                // }else if($eje=='Estrategia '){
+                //     $codigo_eje = 1;
+                // }
+
+                $convocatoria = new Convocatoria;
+
+                $url_entidad = slugtp($nombre, $convocatoria->getTable(), 'url_convocatoria');
+
+                $convocatoria->codigo_usuario = $codigo_usuario;
+                $convocatoria->codigo_estado = 8;
+                $convocatoria->nombre_convocatoria = $nombre;
+                $convocatoria->fecha_creacion_convocatoria = date('Y-m-d');
+                $convocatoria->descripcion_convocatoria = $descripcion;
+                $convocatoria->hora_creacion_convocatoria = date('H:m:i');
+                $convocatoria->terminos_convocatoria = $terminos_condiciones;
+                $convocatoria->imagen_convocatoria = 'https://s3.us-west-2.amazonaws.com/static.tuproyecto.com/images/2018/10/1394558148.jpg';
+                $convocatoria->url_convocatoria = $url_entidad;                
+                $convocatoria->codigo_orientacion_convocatoria = 1;
+                $convocatoria->url_externa_convocatoria = 'http://www.cali.gov.co/';
+                $convocatoria->tipo_convocatoria = 2;
+                $convocatoria->codigo_privacidad_contenido = 2;
+                $convocatoria->resumen_convocatoria = $resumen;                
+                $convocatoria->codigo_institucion = 69;
+                $convocatoria->texto_boton = 'Participar';
+                $convocatoria->permanente_convocatoria = true;
+                $convocatoria->seg_codigo_usuario = $codigo_prestador_servicio;
+                $convocatoria->fecha_cierre_convocatoria = '2019-12-31';
+                $convocatoria->sync_algolia = 1;
+                if($codigo_eje)
+                    $convocatoria->codigo_eje = $codigo_eje;
+                $convocatoria->save();
+                
+                \Log::info("Registro convocatoria: ".$nombre."\n");
+
+                $codigo_convcocatoria = $convocatoria->codigo_convocatoria;
+
+                $convocatoria_institucion = new ConvocatoriaInstitucion;
+                $convocatoria_institucion->codigo_convocatoria = $codigo_convcocatoria;
+                $convocatoria_institucion->codigo_institucion = 69;
+                $convocatoria_institucion->codigo_estado = 8;                
+                $convocatoria_institucion->save();
+
+                \Log::info("Registro convocatoria institucion: ".$codigo_convcocatoria."\n");
+
+                $categoria_proceso1 = CategoriaProceso::where('nombre_categoria_proceso', 'ilike', "%".$categoria_1."%")->first();
+                if($categoria_proceso1 instanceof CategoriaProceso){
+                    $codigo_categoria1 = $categoria_proceso1->codigo_categoria_proceso;
+                    
+                    $convocatoria_categoria = new ConvocatoriaCategoria;
+                    $convocatoria_categoria->codigo_convocatoria = $codigo_convcocatoria;
+                    $convocatoria_categoria->codigo_categoria_proceso = $codigo_categoria1;
+                    $convocatoria_categoria->codigo_estado = 8;                
+                    $convocatoria_categoria->save();
+                }
+
+                $categoria_proceso2 = CategoriaProceso::where('nombre_categoria_proceso', 'ilike', "%".$categoria_2."%")->first();
+                if($categoria_proceso2 instanceof CategoriaProceso){
+                    $codigo_categoria2 = $categoria_proceso2->codigo_categoria_proceso;
+
+                    $convocatoria_categoria = new ConvocatoriaCategoria;
+                    $convocatoria_categoria->codigo_convocatoria = $codigo_convcocatoria;
+                    $convocatoria_categoria->codigo_categoria_proceso = $codigo_categoria2;
+                    $convocatoria_categoria->codigo_estado = 8;                
+                    $convocatoria_categoria->save();
+                }                
+            }
+        });
+        \Log::info("Finalizo");
+    }  
+
+    public static function getUserEntityByName($user_name, $tipo_usuario){        
+        return Usuario::where('nombre_usuario', 'ilike', "%".$user_name."%")->where('tipo_usuario',$tipo_usuario)->first();
+    }
+    
+    public static function updateCategory(){
         Excel::load('catalogo.xlsx', function($reader){		    
             $results = $reader->get()->toArray();            
 		    foreach($results as $resul){  
@@ -59,7 +245,7 @@ class LoadExcel extends Command
                 if($categoria){
                     $categoria_producto = new CategoriaProducto;
                     
-                    $url_categoria = slugtp($categoria, $categoria_producto->getTable(), 'url_categoria_producto');                    
+                    $url_categoria = slugtp($categoria, $categoria_producto->getTable(), 'url_categoria_producto');
                     
                     $categoria_producto->nombre_categoria_producto = $categoria;
                     $categoria_producto->url_categoria_producto = $url_categoria;
@@ -74,12 +260,11 @@ class LoadExcel extends Command
                     $categoria_producto_institucion->save();
                                         
                     \Log::info("Categoria:  ".$categoria." -> ".$url_categoria);
-                }
-                
+                }                
             }
         });
         \Log::info("Finalizo");
-    }    
+    }
 
     public static function getCityByName($city_name)
 	{		
@@ -131,9 +316,9 @@ class LoadExcel extends Command
 		return str_random(16);
     }
     
-    public static function getUserEntityByName($user_name, $tipo_usuario){        
-        return Usuario::where('nombre_usuario', '=', $user_name)->where('tipo_usuario',$tipo_usuario)->where('codigo_estado',8)->first();
-    }
+    // public static function getUserEntityByName($user_name, $tipo_usuario){        
+    //     return Usuario::where('nombre_usuario', '=', $user_name)->where('tipo_usuario',$tipo_usuario)->where('codigo_estado',8)->first();
+    // }
 
     public function cargueBolivar(){
         Excel::load('bolivar.xlsx', function($reader){		    
