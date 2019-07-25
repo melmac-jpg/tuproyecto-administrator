@@ -41,21 +41,22 @@ class CompraController extends Controller
      */
     public function index(Request $request)
     {
-		if($request->ajax()) {
-            return Compra::getDataPurchases( $request->all() );
-		}
+      if($request->ajax()) {
+              return Compra::getDataPurchases( $request->all() );
+      }
 
-		$statistics = [];
-		switch (session('institution')->codigo_institucion) {
-			case Institucion::institution('innpulsa');
-				$statistics = Innpulsa::getStatisticsMarketplace();
-			break;
+      $statistics = [];
+      switch (session('institution')->codigo_institucion) {
+        case Institucion::institution('innpulsa');
+          $statistics = Innpulsa::getStatisticsMarketplace();
+        break;
 
-			default:
-				$statistics = [];
-			break;
-		}
-		return view('marketplace.main', compact('statistics'));
+        default:
+          $statistics = [];
+        break;
+      }
+
+		  return view('marketplace.main', compact('statistics'));
     }
 
     /**

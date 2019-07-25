@@ -47,7 +47,22 @@ class AcuerdoCompra extends Model
 			DB::raw("( SELECT ceil( ABS( ( extract(EPOCH FROM MAX(fecha_final_actividad_acuerdo)::date ) - extract(EPOCH FROM MIN(fecha_inicial_actividad_acuerdo)::date) ) )/30.43/24/3600) FROM core.actividad_acuerdo 
 				WHERE actividad_acuerdo.codigo_acuerdo_compra = acuerdo_compra.codigo_acuerdo_compra 
 				AND actividad_acuerdo.codigo_estado = ".Estado::getState('active').") AS plazo"),
-			'eseller.codigo_usuario as codigo_usuario_entidad'
+			'eseller.codigo_usuario as codigo_usuario_entidad',
+      DB::raw("(CASE WHEN acuerdo_compra.fecha_finalizacion_actividades IS NOT NULL THEN acuerdo_compra.fecha_finalizacion_actividades ELSE (  
+        SELECT MAX(fecha_final_actividad_acuerdo) FROM core.actividad_acuerdo
+          WHERE actividad_acuerdo.codigo_acuerdo_compra = acuerdo_compra.codigo_acuerdo_compra 
+          	AND actividad_acuerdo.codigo_estado = ".Estado::getState('active')."
+          ) END) as fecha_final_acuerdo_compra"),
+      'acuerdo_compra.comentario_finalizacion_actividades as comentario_final',
+      DB::raw("(SELECT MIN(fecha_inicial_actividad_acuerdo) FROM core.actividad_acuerdo
+          WHERE actividad_acuerdo.codigo_acuerdo_compra = acuerdo_compra.codigo_acuerdo_compra 
+          	AND actividad_acuerdo.codigo_estado = ".Estado::getState('active')."
+          ) as fecha_inicial_acuerdo_compra"),
+      DB::raw("(SELECT MAX(fecha_final_actividad_acuerdo) FROM core.actividad_acuerdo
+          WHERE actividad_acuerdo.codigo_acuerdo_compra = acuerdo_compra.codigo_acuerdo_compra 
+          	AND actividad_acuerdo.codigo_estado = ".Estado::getState('active')."
+          ) as fecha_final_acuerdo_compra_actividades"),
+      'acuerdo_compra.fecha_finalizacion_actividades as fecha_final_bool_acuerdo_compra'
 		);
 		$query->join('core.compra', 'acuerdo_compra.codigo_compra', '=', 'compra.codigo_compra');
 		$query->join('core.consumo_voucher', 'compra.codigo_compra', '=', 'consumo_voucher.codigo_compra');
@@ -108,6 +123,28 @@ class AcuerdoCompra extends Model
       return $data;
     }
 
+  public static function documentEnlarge($id, $date_enlarge, $commentary) {
+      $codigo_acuerdo_compra = $id;
+
+      $purchaseAgreement = AcuerdoCompra::getPurchaseAgreement($codigo_acuerdo_compra);
+
+      $data = [];
+      $data['title'] = 'ACTA DE AMPLIACIÓN ACUERDO DE NEGOCIACIÓN';
+      $data['company_name'] = $purchaseAgreement->comprador;
+      $data['name_rep_leg_purchaser'] = $purchaseAgreement->nombre_representante_legal_comprador . ' ' . $purchaseAgreement->apellido_representante_legal_comprador;
+      $data['name_provider'] = $purchaseAgreement->nombre_proveedor;
+      $data['name_rep_leg_seller'] = $purchaseAgreement->nombre_representante_legal_proveedor;
+      $data['product'] = $purchaseAgreement->nombre_producto;
+      $data['value_product'] = $purchaseAgreement->valor_total_compra;
+      $data['date_initial'] = $purchaseAgreement->fecha_inicial_acuerdo_compra;
+      $data['data_final'] = $purchaseAgreement->fecha_final_acuerdo_compra_actividades;
+      $data['data_final_enlarge'] = $date_enlarge;
+      $data['commentary'] = $commentary;
+      $data['official_name'] = $purchaseAgreement->nombre_funcionario;
+
+      return $data;
+  }
+
     /**
 	* Build Purchase Agreement.
 	*/
@@ -130,6 +167,11 @@ class AcuerdoCompra extends Model
 		$object->fecha_acuerdo_aceptacion_compra = $agreement->fecha_acuerdo_aceptacion_compra;
 		$object->fecha_acuerdo_aprobacion_compra = $agreement->fecha_acuerdo_aprobacion_compra;
 		$object->fecha_aprobacion_asesor_acuerdo_compra = $agreement->fecha_aprobacion_asesor_acuerdo_compra;
+		$object->fecha_final_acuerdo_compra = $agreement->fecha_final_acuerdo_compra;
+		$object->fecha_final_acuerdo_compra_actividad = $agreement->fecha_final_acuerdo_compra_actividades;
+		$object->fecha_inicial_acuerdo_compra = $agreement->fecha_inicial_acuerdo_compra;
+		$object->fecha_final_bool_acuerdo_compra = $agreement->fecha_final_bool_acuerdo_compra ? true : false;
+		$object->comentario_final = $agreement->comentario_final;
 		$object->valor_total_compra = number_format($agreement->valor_total_compra, 0,'.','.');
 		$object->resumen_producto = $agreement->resumen_producto;
 		$object->numero_contrato = $agreement->numero_contrato;

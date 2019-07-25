@@ -12,7 +12,7 @@ use Illuminate\Support\Collection as Collection;
 
 use TuProyecto;
 
-use DB, Lang, Log, Auth, SendEmail;
+use DB, Lang, Log, Auth, SendEmail, App, AWS;
 
 use App\Models\Core\AcuerdoCompra, App\Models\Core\ActividadAcuerdo, App\Models\Core\EntregableAcuerdo, App\Models\Core\UsuarioAcuerdo, App\Models\Core\Estado;
 
@@ -71,8 +71,6 @@ class AcuerdoCompraController extends Controller
 	 */
 	public function show(Request $request, $id)
 	{
-
-			
 		// Decrypt src-params
 		list($codigo_acuerdo_compra) = TuProyecto::decryptSrcParams($id);
 		if(!$codigo_acuerdo_compra || !is_numeric($codigo_acuerdo_compra)) {
@@ -87,7 +85,6 @@ class AcuerdoCompraController extends Controller
 		}
 
 		if ($request->ajax()) {
-						
 			return response()->json(AcuerdoCompra::buildPurchaseAgreement(AcuerdoCompra::getPurchaseAgreement($purchaseAgreement->codigo_acuerdo_compra)));
 		}
 		return view('marketplace.main');
@@ -114,7 +111,6 @@ class AcuerdoCompraController extends Controller
 	public function update(Request $request, $id)
 	{
 		if ($request->ajax()) {
-
 			DB::beginTransaction();
 			try {
 				// Decrypt src-params
@@ -126,97 +122,141 @@ class AcuerdoCompraController extends Controller
 					return response()->json(['success' => false, 'errors' => $message]);
 				}
 
-				// get purchase agreement for validation
-				$purchaseAgreement = AcuerdoCompra::getPurchaseAgreement($codigo_acuerdo_compra);
-				if(!$purchaseAgreement instanceof AcuerdoCompra) {
-					DB::rollback();
-					$message = 'El código del acuerdo compra no se encuentra en el sistema '; 
-					Log::error(sprintf('%s:%s', 'AcuerdoCompraController:update', $message));
-					return response()->json(['success' => false, 'errors' => $message]);
-				}
+        // get purchase agreement for validation
+        $purchaseAgreement = AcuerdoCompra::getPurchaseAgreement($codigo_acuerdo_compra);
+        if (!$purchaseAgreement instanceof AcuerdoCompra) {
+          DB::rollback();
+          $message = 'El código del acuerdo compra no se encuentra en el sistema ';
+          Log::error(sprintf('%s:%s', 'AcuerdoCompraController:update', $message));
+          return response()->json(['success' => false, 'errors' => $message]);
+        }
 
-				
-				
-				
+        // Fill agreement
+        $purchaseAgreement->fill($request->all());
+        $message = 'Se ha modificado satisfactoriamente el acuerdo';
 
-				// Fill agreement
-				$purchaseAgreement->fill($request->all());
-				$message = 'Se ha modificado satisfactoriamente el acuerdo';
+        // Prepare email
+        $data = [];
+        $data['_template'] = 'emails.program.notification';
+        $data['_inst'] = session('institution')->codigo_institucion;
 
-				// Prepare email
-				$data = [];
-				$data['_template'] = 'emails.program.notification';
-				$data['_inst'] = session('institution')->codigo_institucion;
+        // Validation if update of date_ending_agreement
+        if ($request->has('update_date_ending')) {
+          if ($request->update_date_ending) {
+            $purchaseAgreement->fecha_finalizacion_actividades = $request->date_enlarge;
+            $purchaseAgreement->comentario_finalizacion_actividades = $request->comment_enlarge;
 
-				// Valid actions
-				if($request->has('action')) {
-					switch ($request->action) {
-						case 'required-return-to-review':
-							$purchaseAgreement->codigo_estado = Estado::getState('correction');
-						break;
+            $acta = AcuerdoCompra::documentEnlarge($codigo_acuerdo_compra,   $request->date_enlarge,  $request->comment_enlarge);
 
-						case 'return-to-review':
-							$purchaseAgreement->codigo_estado = Estado::getState('progress');
-							$message = 'El acuerdo se ha enviado a revisón correctamente.';
+            $pdf = App::make('dompdf.wrapper');
+            $pdf->loadHTML(view('reports.marketplace.innpulsa.ampliacionacuerdo', $acta));
 
-							// Send mail
-							$data['_subject'] = 'Devolución de acuerdo de negociación';
-							$data['_url_action']  = sprintf("/%s/%s/%s", 'marketplace/ventas/acuerdo', $id, 'edit');
-							$data['_to'] = $purchaseAgreement->correo_vendedor;
-							$data['_to_name'] = ucwords(strtolower($purchaseAgreement->nombre_vendedor));
-							$data['comment'] = trans('program.mail.body.agreement.restore');
-							$data['label_action'] = 'Ver acuerdo de negociación';
+            $s3 = AWS::createClient('s3');
 
-							SendEmail::notification($data);
-						break;
+            $bucket = 'static.tuproyecto.com';
 
-						case 'confirmed':
-							$message = 'El acuerdo fue aprobado correctamente.';
+            $filename = sprintf('%s_%s.pdf', 'acta_ampliacion_entregables', $purchaseAgreement->codigo_acuerdo_compra);
+            $key = sprintf('%s/%s/%s', 'documents', 'acuerdos', $filename);
 
-							// Acuerdo compra
-							$purchaseAgreement->codigo_estado = Estado::getState('confirmed');
-							$purchaseAgreement->fecha_acuerdo_aprobacion_compra = date('Y-m-d');
-							$purchaseAgreement->codigo_usuario = Auth::user()->codigo_usuario;
+            $result = $s3->putObject([
+              'Bucket' =>  $bucket,
+              'Key'    =>  $key,
+              'Body'   =>  $pdf->output(),
+              'ACL'    => 'public-read'
+            ]);
 
-							// Save agreement part I
-							$purchaseAgreement->save();
+            // Mail enlarge agreement
 
-							// Prepare file
-							$filename = "acuerdo_de_negociacion_$purchaseAgreement->codigo_acuerdo_compra.pdf";
-							$filepath = "documents/acuerdos/$filename";
+            $data['_template'] = 'emails.program.enlargenotification';
+            $data['_subject'] = 'Ampliación realizada en acuerdo de negociación';
+            $data['_to'] = $purchaseAgreement->correo_comprador;
+            $data['comment'] = trans('program.mail.body.agreement.enlarge.purchaser.confirm', ['institution' => session('institution')->nombre_institucion,
+              'purchaser_rep_leg' => $purchaseAgreement->nombre_representante_legal_comprador.' '.$purchaseAgreement->apellido_representante_legal_comprador,
+              'product' => $purchaseAgreement->nombre_producto, 'seller_rep_leg' => $purchaseAgreement->nombre_representante_legal_proveedor,
+              'date_final_agreement' => $request->date_enlarge,
+              'commentary_final' => $purchaseAgreement->comentario_finalizacion_actividades]);
+            $data['_attach'] = [$result['ObjectURL'] => 'Acta ampliacion de acuerdo.pdf'];
+            SendEmail::notification($data);
 
-							// File
-							$pdf = $purchaseAgreement->pdf();
-							$file = Storage::put($filepath, $pdf->output(), 'public');
-							$fileurl = sprintf('http://%s/%s', config('filesystems.disks.s3.bucket'), $filepath);
+            $data['_to'] = $purchaseAgreement->correo_vendedor;
+            $data['comment'] = trans('program.mail.body.agreement.enlarge.purchaser.seller.confirm', ['institution' => session('institution')->nombre_institucion,
+              'purchaser_rep_leg' => $purchaseAgreement->nombre_representante_legal_comprador.' '.$purchaseAgreement->apellido_representante_legal_comprador,
+              'seller_rep_leg' => $purchaseAgreement->nombre_representante_legal_proveedor,
+              'product' => $purchaseAgreement->nombre_producto,
+              'date_final_agreement' => $request->date_enlarge,
+              'commentary_final' =>  $request->comment_enlarge]);
+            SendEmail::notification($data);
+          }
+        }
 
-							// File url
-							$purchaseAgreement->url_acuerdo_compra = $fileurl;
+        // Valid actions
+        if ($request->has('action')) {
+          switch ($request->action) {
+            case 'required-return-to-review':
+              $purchaseAgreement->codigo_estado = Estado::getState('correction');
+              break;
 
-							// Save agreement part II
-							$purchaseAgreement->save();
+            case 'return-to-review':
+              $purchaseAgreement->codigo_estado = Estado::getState('progress');
+              $message = 'El acuerdo se ha enviado a revisón correctamente.';
 
-							// File valid
-							if(!Storage::has($filepath)) {
-								$message = 'Error recuperando PDF acuerdo de acuerdo de negociacion'; 
-								Log::error(sprintf('%s:%s', 'AcuerdoCompraController:update', $message));
-								throw new \Exception("Error recuperando PDF acuerdo de acuerdo de negociacion Acuerdo($purchaseAgreement->codigo_acuerdo_compra) File($filepath).");
-							}
+              // Send mail
+              $data['_subject'] = 'Devolución de acuerdo de negociación';
+              $data['_url_action'] = sprintf("/%s/%s/%s", 'marketplace/ventas/acuerdo', $id, 'edit');
+              $data['_to'] = $purchaseAgreement->correo_vendedor;
+              $data['_to_name'] = ucwords(strtolower($purchaseAgreement->nombre_vendedor));
+              $data['comment'] = trans('program.mail.body.agreement.restore');
+              $data['label_action'] = 'Ver acuerdo de negociación';
 
-							// Send mail
-							$data['_subject'] = 'Aprobación de acuerdo de negociación';
-							$data['_url_action']  = sprintf("/%s/%s", 'marketplace/compras/acuerdo', $id);
-							$data['_to'] = $purchaseAgreement->correo_vendedor;
-							$data['to_copy'] = $purchaseAgreement->correo_comprador;
-							$data['comment'] = trans('program.mail.body.agreement.confirm', ['institution' => session('institution')->nombre_institucion]);
-							$data['_attach'] = [ $fileurl => $filename ];
-							SendEmail::notification($data);
-						break;
-					}
-				}
+              SendEmail::notification($data);
+              break;
 
-				// Save agreement
-				$purchaseAgreement->save();
+            case 'confirmed':
+              $message = 'El acuerdo fue aprobado correctamente.';
+
+              // Acuerdo compra
+              $purchaseAgreement->codigo_estado = Estado::getState('confirmed');
+              $purchaseAgreement->fecha_acuerdo_aprobacion_compra = date('Y-m-d');
+              $purchaseAgreement->codigo_usuario = Auth::user()->codigo_usuario;
+
+              // Save agreement part I
+              $purchaseAgreement->save();
+
+              // Prepare file
+              $filename = "acuerdo_de_negociacion_$purchaseAgreement->codigo_acuerdo_compra.pdf";
+              $filepath = "documents/acuerdos/$filename";
+
+              // File
+              $pdf = $purchaseAgreement->pdf();
+              $file = Storage::put($filepath, $pdf->output(), 'public');
+              $fileurl = sprintf('http://%s/%s', config('filesystems.disks.s3.bucket'), $filepath);
+
+              // File url
+              $purchaseAgreement->url_acuerdo_compra = $fileurl;
+
+              // Save agreement part II
+              $purchaseAgreement->save();
+
+              // File valid
+              if (!Storage::has($filepath)) {
+                $message = 'Error recuperando PDF acuerdo de acuerdo de negociacion';
+                Log::error(sprintf('%s:%s', 'AcuerdoCompraController:update', $message));
+                throw new \Exception("Error recuperando PDF acuerdo de acuerdo de negociacion Acuerdo($purchaseAgreement->codigo_acuerdo_compra) File($filepath).");
+              }
+
+              // Send mail
+              $data['_subject'] = 'Aprobación de acuerdo de negociación';
+              $data['_url_action'] = sprintf("/%s/%s", 'marketplace/compras/acuerdo', $id);
+              $data['_to'] = $purchaseAgreement->correo_vendedor;
+              $data['to_copy'] = $purchaseAgreement->correo_comprador;
+              $data['comment'] = trans('program.mail.body.agreement.confirm', ['institution' => session('institution')->nombre_institucion]);
+              $data['_attach'] = [$fileurl => $filename];
+              SendEmail::notification($data);
+              break;
+          }
+        }
+        // Save agreement
+        $purchaseAgreement->save();
 
 				// Commit Transaction
 				DB::commit();

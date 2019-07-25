@@ -9,6 +9,20 @@ return [
 		<p>Este acuerdo de negociación requiere ser modificado, revisa los ajustes aquí:</p>',
 	'mail.body.agreement.confirm' => '<h3 style="text-align: center">HOLA</h3>
 		<p>Este acuerdo de negociación ha sido aceptado por :institution, ya puedes iniciar las actividades correspondientes a este servicio.</p>',
+  'mail.body.agreement.enlarge.purchaser.confirm' => '<h3 style="text-align: center">Estimad(o/a) :purchaser_rep_leg </h3>
+    <p>Te informamos que Aldea de iNNpulsa Colombia ha aceptado la ampliación en la ejecución y finalización del servicio :product suscrito entre 
+     :purchaser_rep_leg y :seller_rep_leg teniendo como nueva fecha máxima de ejecución de :date_final_agreement conforme a las siguientes observaciones:
+     </p>
+     <p>
+      <strong> :commentary_final </strong> 
+     </p>',
+  'mail.body.agreement.enlarge.purchaser.seller.confirm' => '<h3 style="text-align: center">Estimad(o/a) :seller_rep_leg </h3>
+    <p>Te informamos que Aldea de iNNpulsa Colombia ha aceptado la ampliación en la ejecución y finalización del servicio :product suscrito entre
+     :purchaser_rep_leg y :seller_rep_leg teniendo como nueva fecha máxima de ejecución de :date_final_agreement conforme a las siguientes observaciones:
+     </p>
+     <p>
+      <strong> :commentary_final </strong>
+     </p>',
 	'mail.body.letter.engagement' => 'El empresario :businessman ha sido vinculado en Reto 3, para asignarlo haga click en el siguiente botón.',
 	'phases' => [
 		'privacy' => [
