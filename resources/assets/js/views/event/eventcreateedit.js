@@ -333,6 +333,9 @@ app || (app = {});
         addEvent: function (e) {
             e.preventDefault();
             var data = window.Misc.formToJson( e.target );
+            if (data.pago_evento == null) {
+                data.pago_evento = false;
+            }
             this.model.save( data, { wait: true });
         },
 

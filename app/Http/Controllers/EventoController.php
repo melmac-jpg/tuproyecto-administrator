@@ -80,37 +80,38 @@ class EventoController extends Controller
     public function store(Request $request)
     {
         if($request->ajax()){
-			$data = $request->all();
-			$event = new Evento;
-			if ($event->isValid($data)) {
-				DB::beginTransaction();
-				try {
-					$event->fill($data);
-					$event->codigo_usuario = Auth::user()->codigo_usuario;
-					$event->codigo_estado = Estado::getState('active');
-					$event->url_evento = slugtp($request->nombre_evento, $event->getTable(), 'url_evento');
-					$event->save();
+          $data = $request->all();
+          $event = new Evento;
+          if ($event->isValid($data)) {
+            DB::beginTransaction();
+            try {
+              $event->fill($data);
+              $event->codigo_usuario = Auth::user()->codigo_usuario;
+              $event->codigo_estado = Estado::getState('active');
+              $event->url_evento = slugtp($request->nombre_evento, $event->getTable(), 'url_evento');
+              $event->pago_evento = $request->pago_evento ? true : false;
+              $event->save();
 
-					$eventInstitucion = new EventoInstitucion;
-					$eventInstitucion->codigo_evento = $event->codigo_evento;
-					$eventInstitucion->codigo_institucion = session('institution')->codigo_institucion;
-					$eventInstitucion->codigo_tipo_evento_calendario = $request->codigo_tipo_evento_calendario;
-					$eventInstitucion->codigo_estado = Estado::getState('active');
-					$eventInstitucion->save();
+              $eventInstitucion = new EventoInstitucion;
+              $eventInstitucion->codigo_evento = $event->codigo_evento;
+              $eventInstitucion->codigo_institucion = session('institution')->codigo_institucion;
+              $eventInstitucion->codigo_tipo_evento_calendario = $request->codigo_tipo_evento_calendario;
+              $eventInstitucion->codigo_estado = Estado::getState('active');
+              $eventInstitucion->save();
 
-					// Commit Transaction
-					DB::commit();
-					return response()->json(['success' => true, 'message' => 'El evento ha sido creado correctamente!!', 'codigo_evento' => $event->codigo_evento, 'redirect' => true ]);
+              // Commit Transaction
+              DB::commit();
+              return response()->json(['success' => true, 'message' => 'El evento ha sido creado correctamente!!', 'codigo_evento' => $event->codigo_evento, 'redirect' => true ]);
 
-				}catch(\Exception $e){
-					DB::rollback();
-					Log::error(sprintf('%s:%s', 'EventoController:store', $e->getMessage()));
-					return response()->json(['success' => false, 'errors' => trans('app.exception')]);
-				}
-			}
-			return response()->json(['success' => false, 'errors' => $event->errors]);
-		}
-		abort(404);
+            }catch(\Exception $e){
+              DB::rollback();
+              Log::error(sprintf('%s:%s', 'EventoController:store', $e->getMessage()));
+              return response()->json(['success' => false, 'errors' => trans('app.exception')]);
+            }
+          }
+			    return response()->json(['success' => false, 'errors' => $event->errors]);
+		    }
+        abort(404);
     }
 
     /**
@@ -216,7 +217,6 @@ class EventoController extends Controller
     {
 		if($request->ajax()){
 			$data = $request->all();
-
 			$event = Evento::getEvent($id);
 			if(!$event instanceof Evento){
 				throw new \Exception("Evento no encontrado {$id}");
@@ -233,9 +233,10 @@ class EventoController extends Controller
 
 			DB::beginTransaction();
 			try {
-                if(!$request->change_state){
-                    $event->fill($data);
-                    $event->save();
+          if(!$request->change_state){
+              $event->fill($data);
+              $event->pago_evento = $request->pago_evento ? true : false;
+              $event->save();
 
 					if(!$request->has('seo')){
 	                    EventoInstitucion::where('codigo_institucion', $eventInstitucion->codigo_institucion)
