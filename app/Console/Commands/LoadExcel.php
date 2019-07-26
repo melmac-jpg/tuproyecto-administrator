@@ -168,15 +168,18 @@ class LoadExcel extends Command
                 //     $codigo_eje = 1;
                 // }
 
-                $convocatoria = Convocatoria::where('nombre_convocatoria','=',$nombre)->first();
+                $convocatoria = Convocatoria::where('nombre_convocatoria','=',$nombre)->where('codigo_institucion','=',69)->first();
                 if($convocatoria instanceof Convocatoria){
                     if($convocatoria->codigo_convocatoria){
-                        // $codigo_etapa_proyecto = "";
+                        $codigo_etapa_proyecto = "";
+                        if($etapa_asociada=='Ideación'){
+                            $codigo_etapa_proyecto = 56;
+                        }
                         // if($etapa_asociada=='Arranque'){
                         //     $codigo_etapa_proyecto = 57;
                         // }else if($etapa_asociada=='Crecimiento'){
                         //     $codigo_etapa_proyecto = 58;
-                        // }else if($etapa_asociada=='Ideación '){
+                        // }else if($etapa_asociada=='Ideación'){
                         //     $codigo_etapa_proyecto = 56;
                         // }else if($etapa_asociada=='Consolidación'){
                         //     $codigo_etapa_proyecto = 67;
@@ -184,13 +187,13 @@ class LoadExcel extends Command
                         //     $codigo_etapa_proyecto = 67;
                         // }
 
-                        // if($codigo_etapa_proyecto != ""){
-                        //     $convocatoria_etapa = new ConvocatoriaEtapa;
-                        //     $convocatoria_etapa->codigo_convocatoria = $convocatoria->codigo_convocatoria;
-                        //     $convocatoria_etapa->codigo_etapa_proyecto = $codigo_etapa_proyecto;
-                        //     $convocatoria_etapa->codigo_estado = 8;                
-                        //     $convocatoria_etapa->save();
-                        // }  
+                        if($codigo_etapa_proyecto != ""){
+                            $convocatoria_etapa = new ConvocatoriaEtapa;
+                            $convocatoria_etapa->codigo_convocatoria = $convocatoria->codigo_convocatoria;
+                            $convocatoria_etapa->codigo_etapa_proyecto = $codigo_etapa_proyecto;
+                            $convocatoria_etapa->codigo_estado = 8;                
+                            $convocatoria_etapa->save();
+                        }  
                         
                         $convocatoria->sync_algolia = 1;                        
                         $convocatoria->save();
