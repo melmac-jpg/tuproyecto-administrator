@@ -62,7 +62,8 @@ class AcuerdoCompra extends Model
           WHERE actividad_acuerdo.codigo_acuerdo_compra = acuerdo_compra.codigo_acuerdo_compra 
           	AND actividad_acuerdo.codigo_estado = ".Estado::getState('active')."
           ) as fecha_final_acuerdo_compra_actividades"),
-      'acuerdo_compra.fecha_finalizacion_actividades as fecha_final_bool_acuerdo_compra'
+      'acuerdo_compra.fecha_finalizacion_actividades as fecha_final_bool_acuerdo_compra',
+      'acuerdo_compra.motivo_liquidacion_acuerdo as motivo_liquidacion'
 		);
 		$query->join('core.compra', 'acuerdo_compra.codigo_compra', '=', 'compra.codigo_compra');
 		$query->join('core.consumo_voucher', 'compra.codigo_compra', '=', 'consumo_voucher.codigo_compra');
@@ -171,6 +172,7 @@ class AcuerdoCompra extends Model
 		$object->fecha_final_acuerdo_compra_actividad = $agreement->fecha_final_acuerdo_compra_actividades;
 		$object->fecha_inicial_acuerdo_compra = $agreement->fecha_inicial_acuerdo_compra;
 		$object->fecha_final_bool_acuerdo_compra = $agreement->fecha_final_bool_acuerdo_compra ? true : false;
+		$object->motivo_liquidacion = $agreement->motivo_liquidacion != null ? true : false;
 		$object->comentario_final = $agreement->comentario_final;
 		$object->valor_total_compra = number_format($agreement->valor_total_compra, 0,'.','.');
 		$object->resumen_producto = $agreement->resumen_producto;

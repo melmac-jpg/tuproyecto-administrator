@@ -225,7 +225,14 @@ app || (app = {});
             e.preventDefault();
             var data = window.Misc.formToJson(e.target);
 
-            console.log(data);
+            data.liquidate_agreement = true;
+            _.extend(data, this.model.toJSON());
+
+            if( this.acceptConfirm instanceof Backbone.View ) {
+                this.acceptConfirm.stopListening();
+                this.acceptConfirm.undelegateEvents();
+            }
+
 
         },
 

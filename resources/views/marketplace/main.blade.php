@@ -374,6 +374,7 @@
 		<div class="x_panel">
 		    <div class="col-md-12 col-sm-12 col-xs-12">
 		        <% if(codigo_estado == window._tp.getStateAgreement['confirmed'] || this.model.get('codigo_estado') == window._tp.getState['finalized']) { %>
+		          <% if( (fecha_final_bool_acuerdo_compra && !motivo_liquidacion) || (!fecha_final_bool_acuerdo_compra && !motivo_liquidacion)) { %>
                 <div class="pull-right">
                   <div class="btn-group tp_btn-group">
                     <button type="button" class="btn btn-default dropdown-toggle" title="Opciones" data-toggle="dropdown" aria-expanded="false">
@@ -389,6 +390,7 @@
                     </ul>
                   </div>
                  </div>
+                <% } %>
             <% } %>
 		        <h3 class="agreement_name_product"><%- nombre_producto %></h3>
             <% if(codigo_estado == window._tp.getStateAgreement['confirmed'] || this.model.get('codigo_estado') == window._tp.getState['finalized']) { %>
