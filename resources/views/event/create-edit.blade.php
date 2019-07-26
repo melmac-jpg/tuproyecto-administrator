@@ -109,7 +109,14 @@
 										</div>
 									</div>
 									<div class="row">
-										<div class="col-md-4 col-sm-4 col-xs-12">
+                    <div class="col-md-1 col-sm-1 col-xs-12">
+                      <div class="checkbox-inline">
+                        <label class="checkbox-inline">
+                          <input type="checkbox" name="pago_evento" class="flat" {{ isset($event) ? $event->pago_evento ? 'checked' : '' : '' }}> <strong>Evento Pago</strong>
+                        </label>
+                      </div>
+                    </div>
+										<div class="col-md-3 col-sm-4 col-xs-12">
 											<label>Tipo <span class="required">*</span></label>
 											<select type="text" name="codigo_tipo_evento_calendario" id="codigo_tipo_evento_calendario" class="form-control" required>
 												<option value="">Seleccione...</option>
