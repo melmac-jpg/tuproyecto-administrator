@@ -96,6 +96,7 @@ app || (app = {});
         * Render View Element
         */
         render: function() {
+            var attributes = this.model.toJSON();
             // Reference to elements
             this.$formCreate = this.$('#form-event');
             this.$modalComponent = $('#modal-base-create');
@@ -108,7 +109,9 @@ app || (app = {});
             this.$gridSearchTableOrganizer = this.$('#organizer-search-table');
 
             this.referenceViews();
-            this.renderTableOrganizer();
+            if (typeof attributes.codigo_evento != 'undefined') {
+                this.renderTableOrganizer();
+            }
             this.ready();
         },
 
