@@ -67,29 +67,50 @@ class LoadExcel extends Command
                 $permanente = trim($resul['permanente']);
                 $fecha_cierre = trim($resul['fecha_cierre']);
                 $etapa_asociada = trim($resul['etapa_asociada']);
+                $codigo_etapa_proyecto = "";
+                if($etapa_asociada=='Arranque'){
+                    $codigo_etapa_proyecto = 57;
+                }else if($etapa_asociada=='Crecimiento'){
+                    $codigo_etapa_proyecto = 58;
+                }else if($etapa_asociada=='Ideación'){
+                    $codigo_etapa_proyecto = 56;
+                }else if($etapa_asociada=='Consolidación'){
+                    $codigo_etapa_proyecto = 67;
+                }else if($etapa_asociada=='consolidación'){
+                    $codigo_etapa_proyecto = 67;
+                }
                 $eje = trim($resul['eje']);
+                $codigo_eje = "";
+                if($eje=='Operativo'){
+                    $codigo_eje = 3;
+                }else if($eje=='Táctica'){
+                    $codigo_eje = 2;
+                }else if($eje=='Estrategia'){
+                    $codigo_eje = 1;
+                }
                 $resumen = trim($resul['resumen']);
                 $url_imagen = trim($resul['url_imagen']);
                 $descripcion = trim($resul['descripcion']);
                 $terminos_condiciones = trim($resul['terminos_condiciones']);
                 $categoria_1 = trim($resul['categoria_1']);
-                $categoria_2 = trim($resul['categoria_2']);                
+                $categoria_2 = trim($resul['categoria_2']);
+                $url_programa = trim($resul['url_programa']);          
 
                 // Entidad
                 $entidad_nombre = trim($resul['entidad_nombre']);
                 $entidad_descripcion = trim($resul['entidad_descripcion']);
                 $entidad_identificacion = trim($resul['entidad_identificacion']);
-                // $imagen_entidad = trim($resul['imagen_entidad']);
+                $imagen_entidad = "https://s3-us-west-2.amazonaws.com/static.tuproyecto.com/images/svg/no-image-770x460.svg";
                 $entidad_ciudad = trim($resul['entidad_ciudad']);
                 $datos_ciudad = $this->getCityByName($entidad_ciudad);
-		    	if($datos_ciudad instanceof Ciudad){
-                    $codigo_ciudad = $datos_ciudad->codigo_ciudad;                    
-		    	}
-		    	else{
-		    		echo "La ciudad ".$ciudad."No existe \n";
-		    		exit();
-		    	}
-                
+		    	// if($datos_ciudad instanceof Ciudad){
+                //     $codigo_ciudad = $datos_ciudad->codigo_ciudad;                    
+		    	// }
+		    	// else{
+		    	// 	echo "La ciudad ".$ciudad."No existe \n";
+		    	// 	exit();
+		    	// }
+                $codigo_ciudad = 2258;
                 $codigo_usuario = 296057;                
                 $tipo_usuario = 2;
 
@@ -97,174 +118,169 @@ class LoadExcel extends Command
 
                 ######## Creacion de entidad ######
                 
-                // $razon_social = $entidad_nombre;                
-                // $empresa = $this->getUserEntityByName($razon_social, $tipo_usuario);
+                $razon_social = $entidad_nombre;                
+                $empresa = $this->getUserEntityByName($razon_social, $tipo_usuario);
                 
-                // if(!$empresa instanceof Usuario){    					    				
-                //     $newnickname_entidad = substr($this->unwantedCharacters($razon_social), 0, 16);
-                //     $nickname_entidad = $this->validateUserNickname(str_replace(" ", "", $newnickname_entidad));
+                if(!$empresa instanceof Usuario){    					    				
+                    $newnickname_entidad = substr($this->unwantedCharacters($razon_social), 0, 16);
+                    $nickname_entidad = $this->validateUserNickname(str_replace(" ", "", $newnickname_entidad));
                     
-                //     $nusuario_entidad = new Usuario;
-                //     $nusuario_entidad->nombre_usuario = $razon_social;		    		
-                //     $nusuario_entidad->nickname_usuario = $nickname_entidad;
-                //     if($entidad_identificacion)
-                //         $nusuario_entidad->identificacion_usuario = $entidad_identificacion;
-                //     $nusuario_entidad->tipo_usuario = 2;
-                //     $nusuario_entidad->codigo_estado = 8;						
-                //     if($codigo_ciudad)
-                //         $nusuario_entidad->codigo_ciudad = $codigo_ciudad;
-                //     if($entidad_descripcion)
-                //         $nusuario_entidad->biografia_usuario = $entidad_descripcion;
-                //     $nusuario_entidad->save();
+                    $nusuario_entidad = new Usuario;
+                    $nusuario_entidad->nombre_usuario = $razon_social;		    		
+                    $nusuario_entidad->nickname_usuario = $nickname_entidad;
+                    if($entidad_identificacion)
+                        $nusuario_entidad->identificacion_usuario = $entidad_identificacion;
+                    $nusuario_entidad->tipo_usuario = 2;
+                    $nusuario_entidad->codigo_estado = 8;						
+                    if($codigo_ciudad)
+                        $nusuario_entidad->codigo_ciudad = $codigo_ciudad;
+                    if($entidad_descripcion)
+                        $nusuario_entidad->biografia_usuario = $entidad_descripcion;
+                    $nusuario_entidad->save();
 
-                //     $codigo_usuario_entidad = $nusuario_entidad->codigo_usuario;
+                    $codigo_usuario_entidad = $nusuario_entidad->codigo_usuario;
 
-                //     $nusuario_institucion_entidad = new UsuarioInstitucion;
-                //     $nusuario_institucion_entidad->codigo_usuario = $codigo_usuario_entidad;
-                //     $nusuario_institucion_entidad->codigo_institucion = 69;	    			
-                //     $nusuario_institucion_entidad->codigo_estado = 8;
-                //     $nusuario_institucion_entidad->save();
+                    $nusuario_institucion_entidad = new UsuarioInstitucion;
+                    $nusuario_institucion_entidad->codigo_usuario = $codigo_usuario_entidad;
+                    $nusuario_institucion_entidad->codigo_institucion = 69;	    			
+                    $nusuario_institucion_entidad->codigo_estado = 8;
+                    $nusuario_institucion_entidad->save();
 
-                //     $codigo_usuario_institucion_entidad = $nusuario_institucion_entidad->codigo_usuario_institucion;
+                    $codigo_usuario_institucion_entidad = $nusuario_institucion_entidad->codigo_usuario_institucion;
                     
-                //     $ndato_entidad = new DatoEntidad;
-                //     $ndato_entidad->codigo_usuario_institucion = $codigo_usuario_institucion_entidad;
-                //     $ndato_entidad->codigo_privacidad_contenido = 2;
-                //     $ndato_entidad->codigo_estado = 8;		    			
-                //     $ndato_entidad->save();                                                
+                    $ndato_entidad = new DatoEntidad;
+                    $ndato_entidad->codigo_usuario_institucion = $codigo_usuario_institucion_entidad;
+                    $ndato_entidad->codigo_privacidad_contenido = 2;
+                    $ndato_entidad->codigo_estado = 8;		    			
+                    $ndato_entidad->save();                                                
 
-                //     $nentidad = new Entidad;
-                //     $nentidad->codigo_usuario = $codigo_usuario_entidad;
-                //     $nentidad->seg_codigo_usuario = $codigo_usuario;
-                //     $nentidad->codigo_clase_empre_insti = 31;                        
-                //     $nentidad->save();
+                    $nentidad = new Entidad;
+                    $nentidad->codigo_usuario = $codigo_usuario_entidad;
+                    $nentidad->seg_codigo_usuario = $codigo_usuario;
+                    $nentidad->codigo_clase_empre_insti = 31;                        
+                    $nentidad->save();
 
-                //     $codigo_prestador_servicio = $codigo_usuario_entidad;
-                // }
-                // else{
-                //     $codigo_prestador_servicio = $empresa->codigo_usuario;
-                //     $empresa->save();
+                    $codigo_prestador_servicio = $codigo_usuario_entidad;
+                }
+                else{
+                    $codigo_prestador_servicio = $empresa->codigo_usuario;
+                    $empresa->codigo_ciudad = $codigo_ciudad;
+                    $empresa->save();
 
-                //     $entidad = Entidad::where('codigo_usuario',$codigo_prestador_servicio)->first();
-                //     if($entidad instanceof Entidad){
+                    $usuario_institucion = UsuarioInstitucion::where('codigo_usuario',$codigo_prestador_servicio)->where('codigo_institucion',69)->first();
+                    if(!$usuario_institucion instanceof UsuarioInstitucion){
+                        $nusuario_institucion_entidad = new UsuarioInstitucion;
+                        $nusuario_institucion_entidad->codigo_usuario = $codigo_prestador_servicio;
+                        $nusuario_institucion_entidad->codigo_institucion = 69;	    			
+                        $nusuario_institucion_entidad->codigo_estado = 8;
+                        $nusuario_institucion_entidad->save();
+                    }
+
+                    $entidad = Entidad::where('codigo_usuario',$codigo_prestador_servicio)->first();
+                    if($entidad instanceof Entidad){
                         
-                //     }
-                //     else{
-                //         $entidad = new Entidad;
-                //         $entidad->codigo_usuario = $codigo_prestador_servicio;
-                //         $entidad->seg_codigo_usuario = $codigo_usuario;
-                //         $entidad->codigo_clase_empre_insti = 2;                            
-                //         $entidad->save();
-                //     }						
-                // }                
-                // \Log::info("Registro entidad: ".$codigo_prestador_servicio."\n");
-                // // creacion de convocatoria
-                // $codigo_eje = "";
-                // if($eje=='Operativo'){
-                //     $codigo_eje = 3;
-                // }else if($eje=='Táctica'){
-                //     $codigo_eje = 2;
-                // }else if($eje=='Estrategia '){
-                //     $codigo_eje = 1;
-                // }
+                    }
+                    else{
+                        $entidad = new Entidad;
+                        $entidad->codigo_usuario = $codigo_prestador_servicio;
+                        $entidad->seg_codigo_usuario = $codigo_usuario;
+                        $entidad->codigo_clase_empre_insti = 2;                            
+                        $entidad->save();
+                    }						
+                }                
+                \Log::info("Registro entidad: ".$codigo_prestador_servicio."\n");
+                // creacion de convocatoria                
 
                 $convocatoria = Convocatoria::where('nombre_convocatoria','=',$nombre)->where('codigo_institucion','=',69)->first();
                 if($convocatoria instanceof Convocatoria){
                     if($convocatoria->codigo_convocatoria){
-                        $codigo_etapa_proyecto = "";
-                        if($etapa_asociada=='Ideación'){
-                            $codigo_etapa_proyecto = 56;
-                        }
-                        // if($etapa_asociada=='Arranque'){
-                        //     $codigo_etapa_proyecto = 57;
-                        // }else if($etapa_asociada=='Crecimiento'){
-                        //     $codigo_etapa_proyecto = 58;
-                        // }else if($etapa_asociada=='Ideación'){
-                        //     $codigo_etapa_proyecto = 56;
-                        // }else if($etapa_asociada=='Consolidación'){
-                        //     $codigo_etapa_proyecto = 67;
-                        // }else if($etapa_asociada=='consolidación'){
-                        //     $codigo_etapa_proyecto = 67;
-                        // }
+                        // $codigo_etapa_proyecto = "";                                                
 
-                        if($codigo_etapa_proyecto != ""){
-                            $convocatoria_etapa = new ConvocatoriaEtapa;
-                            $convocatoria_etapa->codigo_convocatoria = $convocatoria->codigo_convocatoria;
-                            $convocatoria_etapa->codigo_etapa_proyecto = $codigo_etapa_proyecto;
-                            $convocatoria_etapa->codigo_estado = 8;                
-                            $convocatoria_etapa->save();
-                        }  
+                        // if($codigo_etapa_proyecto != ""){
+                        //     $convocatoria_etapa = new ConvocatoriaEtapa;
+                        //     $convocatoria_etapa->codigo_convocatoria = $convocatoria->codigo_convocatoria;
+                        //     $convocatoria_etapa->codigo_etapa_proyecto = $codigo_etapa_proyecto;
+                        //     $convocatoria_etapa->codigo_estado = 8;                
+                        //     $convocatoria_etapa->save();
+                        // }  
                         
                         $convocatoria->sync_algolia = 1;                        
+                        $convocatoria->url_externa_convocatoria = $url_programa;
                         $convocatoria->save();
 
-                        \Log::info("Actualziado: ".$convocatoria->codigo_convocatoria."\n");                 
+                        // \Log::info("Actualziado: ".$convocatoria->codigo_convocatoria."\n");                 
                     }                    
-                }
-                else{
-                    \Log::info("no esta: ".$nombre."\n");
+                }else{                    
 
-                    // $convocatoria = new Convocatoria;
+                    $convocatoria = new Convocatoria;
 
-                    // $url_entidad = slugtp($nombre, $convocatoria->getTable(), 'url_convocatoria');
+                    $url_entidad = slugtp($nombre, $convocatoria->getTable(), 'url_convocatoria');
 
-                    // $convocatoria->codigo_usuario = $codigo_usuario;
-                    // $convocatoria->codigo_estado = 8;
-                    // $convocatoria->nombre_convocatoria = $nombre;
-                    // $convocatoria->fecha_creacion_convocatoria = date('Y-m-d');
-                    // $convocatoria->descripcion_convocatoria = $descripcion;
-                    // $convocatoria->hora_creacion_convocatoria = date('H:m:i');
-                    // $convocatoria->terminos_convocatoria = $terminos_condiciones;
-                    // $convocatoria->imagen_convocatoria = 'https://s3.us-west-2.amazonaws.com/static.tuproyecto.com/images/2018/10/1394558148.jpg';
-                    // $convocatoria->url_convocatoria = $url_entidad;                
-                    // $convocatoria->codigo_orientacion_convocatoria = 1;
-                    // $convocatoria->url_externa_convocatoria = 'http://www.cali.gov.co/';
-                    // $convocatoria->tipo_convocatoria = 2;
-                    // $convocatoria->codigo_privacidad_contenido = 2;
-                    // $convocatoria->resumen_convocatoria = $resumen;                
-                    // $convocatoria->codigo_institucion = 69;
-                    // $convocatoria->texto_boton = 'Participar';
-                    // $convocatoria->permanente_convocatoria = true;
-                    // $convocatoria->seg_codigo_usuario = $codigo_prestador_servicio;
-                    // $convocatoria->fecha_cierre_convocatoria = '2019-12-31';
-                    // $convocatoria->sync_algolia = 1;
-                    // if($codigo_eje)
-                    //     $convocatoria->codigo_eje = $codigo_eje;
-                    // $convocatoria->save();
+                    $convocatoria->codigo_usuario = $codigo_usuario;
+                    $convocatoria->codigo_estado = 8;
+                    $convocatoria->nombre_convocatoria = $nombre;
+                    $convocatoria->fecha_creacion_convocatoria = date('Y-m-d');
+                    $convocatoria->descripcion_convocatoria = $descripcion;
+                    $convocatoria->hora_creacion_convocatoria = date('H:m:i');
+                    $convocatoria->terminos_convocatoria = $terminos_condiciones;
+                    $convocatoria->imagen_convocatoria = $url_imagen;
+                    $convocatoria->url_convocatoria = $url_entidad;
+                    $convocatoria->codigo_orientacion_convocatoria = 1;
+                    $convocatoria->url_externa_convocatoria = $url_programa;
+                    $convocatoria->tipo_convocatoria = 2;
+                    $convocatoria->codigo_privacidad_contenido = 2;
+                    $convocatoria->resumen_convocatoria = $resumen;           
+                    $convocatoria->codigo_institucion = 69;
+                    $convocatoria->texto_boton = 'Participar';
+                    $convocatoria->permanente_convocatoria = true;
+                    $convocatoria->seg_codigo_usuario = $codigo_prestador_servicio;
+                    $convocatoria->fecha_cierre_convocatoria = '2019-12-31';
+                    $convocatoria->sync_algolia = 1;
+                    if($codigo_eje)
+                        $convocatoria->codigo_eje = $codigo_eje;
+                    $convocatoria->save();
                     
-                    // \Log::info("Registro convocatoria: ".$nombre."\n");
+                    \Log::info("Registro convocatoria: ".$nombre."\n");
 
-                    // $codigo_convcocatoria = $convocatoria->codigo_convocatoria;
+                    $codigo_convcocatoria = $convocatoria->codigo_convocatoria;
 
-                    // $convocatoria_institucion = new ConvocatoriaInstitucion;
-                    // $convocatoria_institucion->codigo_convocatoria = $codigo_convcocatoria;
-                    // $convocatoria_institucion->codigo_institucion = 69;
-                    // $convocatoria_institucion->codigo_estado = 8;                
-                    // $convocatoria_institucion->save();
+                    $convocatoria_institucion = new ConvocatoriaInstitucion;
+                    $convocatoria_institucion->codigo_convocatoria = $codigo_convcocatoria;
+                    $convocatoria_institucion->codigo_institucion = 69;
+                    $convocatoria_institucion->codigo_estado = 8;                
+                    $convocatoria_institucion->save();
 
-                    // \Log::info("Registro convocatoria institucion: ".$codigo_convcocatoria."\n");
+                    \Log::info("Registro convocatoria institucion: ".$codigo_convcocatoria."\n");
 
-                    // $categoria_proceso1 = CategoriaProceso::where('nombre_categoria_proceso', 'ilike', "%".$categoria_1."%")->first();
-                    // if($categoria_proceso1 instanceof CategoriaProceso){
-                    //     $codigo_categoria1 = $categoria_proceso1->codigo_categoria_proceso;
+                    $categoria_proceso1 = CategoriaProceso::where('nombre_categoria_proceso', 'ilike', "%".$categoria_1."%")->first();
+                    if($categoria_proceso1 instanceof CategoriaProceso){
+                        $codigo_categoria1 = $categoria_proceso1->codigo_categoria_proceso;
                         
-                    //     $convocatoria_categoria = new ConvocatoriaCategoria;
-                    //     $convocatoria_categoria->codigo_convocatoria = $codigo_convcocatoria;
-                    //     $convocatoria_categoria->codigo_categoria_proceso = $codigo_categoria1;
-                    //     $convocatoria_categoria->codigo_estado = 8;                
-                    //     $convocatoria_categoria->save();
-                    // }
+                        $convocatoria_categoria = new ConvocatoriaCategoria;
+                        $convocatoria_categoria->codigo_convocatoria = $codigo_convcocatoria;
+                        $convocatoria_categoria->codigo_categoria_proceso = $codigo_categoria1;
+                        $convocatoria_categoria->codigo_estado = 8;                
+                        $convocatoria_categoria->save();
+                    }
 
-                    // $categoria_proceso2 = CategoriaProceso::where('nombre_categoria_proceso', 'ilike', "%".$categoria_2."%")->first();
-                    // if($categoria_proceso2 instanceof CategoriaProceso){
-                    //     $codigo_categoria2 = $categoria_proceso2->codigo_categoria_proceso;
+                    $categoria_proceso2 = CategoriaProceso::where('nombre_categoria_proceso', 'ilike', "%".$categoria_2."%")->first();
+                    if($categoria_proceso2 instanceof CategoriaProceso){
+                        $codigo_categoria2 = $categoria_proceso2->codigo_categoria_proceso;
 
-                    //     $convocatoria_categoria = new ConvocatoriaCategoria;
-                    //     $convocatoria_categoria->codigo_convocatoria = $codigo_convcocatoria;
-                    //     $convocatoria_categoria->codigo_categoria_proceso = $codigo_categoria2;
-                    //     $convocatoria_categoria->codigo_estado = 8;                
-                    //     $convocatoria_categoria->save();
-                    // }                
+                        $convocatoria_categoria = new ConvocatoriaCategoria;
+                        $convocatoria_categoria->codigo_convocatoria = $codigo_convcocatoria;
+                        $convocatoria_categoria->codigo_categoria_proceso = $codigo_categoria2;
+                        $convocatoria_categoria->codigo_estado = 8;                
+                        $convocatoria_categoria->save();
+                    }  
+                                        
+                    if($codigo_etapa_proyecto != ""){
+                        $convocatoria_etapa = new ConvocatoriaEtapa;
+                        $convocatoria_etapa->codigo_convocatoria = $convocatoria->codigo_convocatoria;
+                        $convocatoria_etapa->codigo_etapa_proyecto = $codigo_etapa_proyecto;
+                        $convocatoria_etapa->codigo_estado = 8;                
+                        $convocatoria_etapa->save();
+                    }  
                 }                
             }
         });
