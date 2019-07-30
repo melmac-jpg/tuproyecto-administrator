@@ -360,7 +360,7 @@
   </script>
 
   {{-- Template confirm enlarge --}}
-  <script type="text/template" id="confirm-agreement-enlarge-tpl">
+  <script type="text/template" id="confirm-agreement-tpl">
 		<p>¿ Estas seguro de ampliar el acuerdo ?</p>
 	</script>
 

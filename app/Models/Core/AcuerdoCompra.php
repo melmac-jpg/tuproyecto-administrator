@@ -53,7 +53,7 @@ class AcuerdoCompra extends Model
           WHERE actividad_acuerdo.codigo_acuerdo_compra = acuerdo_compra.codigo_acuerdo_compra 
           	AND actividad_acuerdo.codigo_estado = ".Estado::getState('active')."
           ) END) as fecha_final_acuerdo_compra"),
-      'acuerdo_compra.comentario_finalizacion_actividades as comentario_final',
+      'acuerdo_compra.comentario_ampliacion_acuerdo as comentario_final',
       DB::raw("(SELECT MIN(fecha_inicial_actividad_acuerdo) FROM core.actividad_acuerdo
           WHERE actividad_acuerdo.codigo_acuerdo_compra = acuerdo_compra.codigo_acuerdo_compra 
           	AND actividad_acuerdo.codigo_estado = ".Estado::getState('active')."

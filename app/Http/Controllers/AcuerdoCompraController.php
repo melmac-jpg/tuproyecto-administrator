@@ -2,6 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Core\Compra;
+use App\Models\Core\ConsumoVoucher;
+use App\Models\Core\DetalleVoucher;
+use App\Models\Core\Voucher;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -117,7 +121,7 @@ class AcuerdoCompraController extends Controller
 				list($codigo_acuerdo_compra) = TuProyecto::decryptSrcParams($id);
 				if(!$codigo_acuerdo_compra || !is_numeric($codigo_acuerdo_compra)) {
 					DB::rollback();
-					$message = 'El código de acuerdo compra no es un número'; 
+					$message = 'El código de acuerdo compra no es un número';
 					Log::error(sprintf('%s:%s', 'AcuerdoCompraController:update', $message));
 					return response()->json(['success' => false, 'errors' => $message]);
 				}
@@ -144,7 +148,7 @@ class AcuerdoCompraController extends Controller
         if ($request->has('update_date_ending')) {
           if ($request->update_date_ending) {
             $purchaseAgreement->fecha_finalizacion_actividades = $request->date_enlarge;
-            $purchaseAgreement->comentario_finalizacion_actividades = $request->comment_enlarge;
+            $purchaseAgreement->comentario_ampliacion_acuerdo = $request->comment_enlarge;
 
             $acta = AcuerdoCompra::documentEnlarge($codigo_acuerdo_compra,   $request->date_enlarge,  $request->comment_enlarge);
 
@@ -174,7 +178,7 @@ class AcuerdoCompraController extends Controller
               'purchaser_rep_leg' => $purchaseAgreement->nombre_representante_legal_comprador.' '.$purchaseAgreement->apellido_representante_legal_comprador,
               'product' => $purchaseAgreement->nombre_producto, 'seller_rep_leg' => $purchaseAgreement->nombre_representante_legal_proveedor,
               'date_final_agreement' => $request->date_enlarge,
-              'commentary_final' => $purchaseAgreement->comentario_finalizacion_actividades]);
+              'commentary_final' => $purchaseAgreement->comentario_ampliacion_acuerdo]);
             $data['_attach'] = [$result['ObjectURL'] => 'Acta ampliacion de acuerdo.pdf'];
             SendEmail::notification($data);
 
@@ -186,6 +190,46 @@ class AcuerdoCompraController extends Controller
               'date_final_agreement' => $request->date_enlarge,
               'commentary_final' =>  $request->comment_enlarge]);
             SendEmail::notification($data);
+          }
+        } else if ($request->has('liquidate_agreement')) {
+          $consumoVoucher = ConsumoVoucher::getConsumVoucher($purchaseAgreement->codigo_compra);
+
+          if (!$consumoVoucher instanceof ConsumoVoucher) {
+            DB::rollback();
+            $message = 'El código de compra no se encuentra en el sistema';
+            Log::error(sprintf('%s:%s', 'AcuerdoCompraController:update', $message));
+            return response()->json(['success' => false, 'errors' => $message]);
+          }
+
+          $detalleVoucher = DetalleVoucher::find($consumoVoucher->codigo_detalle_voucher);
+
+          if (!$detalleVoucher instanceof DetalleVoucher) {
+            DB::rollback();
+            $message = 'El detalle del voucher no se encuentra en el sistema';
+            Log::error(sprintf('%s:%s', 'AcuerdoCompraController:update', $message));
+            return response()->json(['success' => false, 'errors' => $message]);
+          }
+
+          $voucher = Voucher::find($detalleVoucher->codigo_voucher);
+
+          $purchase = Compra::find($purchaseAgreement->codigo_compra);
+
+//          $purchaseAgreement->motivo_liquidacion_acuerdo = $request->action_liquidate;
+//          $purchaseAgreement->comentario_liquidacion_acuerdo = $request->comment_liquidate;
+
+          switch ($request->action_liquidate) {
+            case 1:
+//              Compra::where('codigo_compra', $purchaseAgreement->codigo_compra)
+//              ->update(['codigo_estado' => Estado::getState('removed')]);
+//              $purchaseAgreement->codigo_estado = Estado::getState('inactive');
+
+              $devolutionResources = $purchase->valor_total_compra + $voucher->saldo_voucher;
+              dd($devolutionResources);
+
+              break;
+            case 2:
+              dd('Devolver bolsa a iNNpulsa');
+              break;
           }
         }
 

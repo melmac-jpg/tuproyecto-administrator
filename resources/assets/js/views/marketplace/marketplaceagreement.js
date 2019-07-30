@@ -16,7 +16,7 @@ app || (app = {});
         templateShow: _.template( ($('#marketplace-agreement-show-tpl').html() || '') ),
         templateLiquidate: _.template( ($('#marketplace-agreement-liquidate-tpl').html() || '') ),
         templateEnlarge: _.template( ($('#marketplace-agreement-enlarge-tpl').html() || '') ),
-        templateConfirmEnlarge: _.template( ($('#confirm-agreement-enlarge-tpl').html() || '') ),
+        templateConfirm: _.template( ($('#confirm-agreement-tpl').html() || '') ),
         events: {
             'apply.daterangepicker #fecha_inicial_actividad_acuerdo': 'onDate',
             'click .btn-agreement-enlarge': 'onAgreementEnlarge',
@@ -223,7 +223,8 @@ app || (app = {});
 
         onStoreLiquidate: function (e) {
             e.preventDefault();
-            var data = window.Misc.formToJson(e.target);
+            var _this = this,
+                data = window.Misc.formToJson(e.target);
 
             data.liquidate_agreement = true;
             _.extend(data, this.model.toJSON());
@@ -232,6 +233,58 @@ app || (app = {});
                 this.acceptConfirm.stopListening();
                 this.acceptConfirm.undelegateEvents();
             }
+
+            this.acceptConfirm = new app.ConfirmWindow({
+                parameters: {
+                    template: this.templateConfirm(this.model.toJSON()),
+                    titleConfirm: "Confirmación",
+                    onConfirm: function () {
+                        _this.model.save(data, {patch: true, success: function(model, resp) {
+                                // complete proccess
+                                window.Misc.removeSpinner({
+                                    'wrap': _this.$el,
+                                    'direct': false
+                                });
+
+                                var type = resp.success ? 'success' : 'alert',
+                                    text = resp.success ?
+                                        (resp.message !== undefined ? resp.message : '...')
+                                        : resp.errors;
+
+                                if( _.isObject( resp.errors ) ) {
+
+                                    var listError = '<ul>';
+
+                                    $.each(resp.errors, function(field, item) {
+                                        listError += '<li>'+ item[0] +'</li>';
+                                    });
+                                    listError += '</ul>';
+
+                                    text = listError;
+                                }
+
+                                var conf = {
+                                    'text': text,
+                                    'type': type
+                                };
+                                _.extend(_this.configAlert, conf);
+
+                                // //complete proccess
+                                if( resp.success !== undefined ){
+                                    window.Misc.showAlertBox(_this.configAlert);
+
+                                    _this.$actionsAgreement.html("");
+                                    _this.ready();
+
+                                    window.Misc.redirect();
+                                }
+                            }
+                        })
+                    }
+
+                }
+            });
+            this.acceptConfirm.render();
 
 
         },
@@ -254,7 +307,7 @@ app || (app = {});
 
             this.acceptConfirm = new app.ConfirmWindow({
                 parameters: {
-                    template: this.templateConfirmEnlarge(this.model.toJSON()),
+                    template: this.templateConfirm(this.model.toJSON()),
                     titleConfirm: "Confirmación",
                     onConfirm: function () {
                         _this.model.save(data, {patch: true, success: function(model, resp) {
