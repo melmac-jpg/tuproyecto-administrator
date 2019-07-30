@@ -233,12 +233,21 @@ class EventoController extends Controller
 
 			DB::beginTransaction();
 			try {
-          if(!$request->change_state){
+          if ($request->has('codigo_evento') && $request->has('codigo_organizador')) {
+            if (!empty($request->codigo_evento) && !empty($request->codigo_organizador)) {
+              Evento::where('codigo_evento', $request->codigo_evento)
+                ->update([
+                  'seg_codigo_usuario' => $request->codigo_organizador
+                ]);
+            }
+          }
+
+          if(!$request->change_state && !$request->has('codigo_organizador')){
               $event->fill($data);
               $event->pago_evento = $request->pago_evento ? true : false;
               $event->save();
 
-					if(!$request->has('seo')){
+					if(!$request->has('seo') && !$request->has('codigo_organizador')){
 	                    EventoInstitucion::where('codigo_institucion', $eventInstitucion->codigo_institucion)
 	    					->where('codigo_evento', $eventInstitucion->codigo_evento)
 	    					->update([
