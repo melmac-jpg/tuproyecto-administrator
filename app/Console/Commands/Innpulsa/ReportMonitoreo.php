@@ -68,9 +68,9 @@ class ReportMonitoreo extends Command
 				DB::raw("(SELECT pgencu.texto_respuesta_encuesta FROM core.respuesta_encuesta as pgencu WHERE pgencu.codigo_pregunta_encuesta = 1929 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as codigo_postal_usuario"),
 				DB::raw("(SELECT pgencu.texto_respuesta_encuesta FROM core.respuesta_encuesta as pgencu WHERE pgencu.codigo_pregunta_encuesta = 1965 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as ventas_actuales_negocio"),
 				DB::raw("(SELECT nombre_ciudad FROM core.respuesta_encuesta as pgencu JOIN core.ciudad ON codigo_ciudad = pgencu.texto_respuesta_encuesta::integer WHERE pgencu.codigo_pregunta_encuesta = 1954 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as lugar_expedicion_documento"),
-        DB::raw("(SELECT ciudpreg.nombre_ciudad FROM core.respuesta_encuesta as ciudpregenc JOIN core.ciudad as ciudpreg ON ciudpreg.codigo_ciudad = ciudpregenc.texto_respuesta_encuesta::integer WHERE ciudpregenc.codigo_pregunta_encuesta = 1228 and ciudpregenc.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as ciudad_pregunta"),
-        DB::raw("(SELECT ciuddistripre.distrito_ciudad FROM core.respuesta_encuesta as distrpregenc JOIN core.ciudad as ciuddistripre ON ciuddistripre.codigo_ciudad = distrpregenc.texto_respuesta_encuesta::integer WHERE distrpregenc.codigo_pregunta_encuesta = 1228 and distrpregenc.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as distrito_pregunta"),
-        DB::raw("(SELECT ciudregpregenc.region_ciudad FROM core.respuesta_encuesta as regpregenc JOIN core.ciudad as ciudregpregenc ON ciudregpregenc.codigo_ciudad = regpregenc.texto_respuesta_encuesta::integer WHERE regpregenc.codigo_pregunta_encuesta = 1228 and regpregenc.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as region_pregunta"),
+				DB::raw("(SELECT ciudpreg.nombre_ciudad FROM core.respuesta_encuesta as ciudpregenc JOIN core.ciudad as ciudpreg ON ciudpreg.codigo_ciudad = ciudpregenc.texto_respuesta_encuesta::integer WHERE ciudpregenc.codigo_pregunta_encuesta = 1228 and ciudpregenc.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as ciudad_pregunta"),
+				DB::raw("(SELECT ciuddistripre.distrito_ciudad FROM core.respuesta_encuesta as distrpregenc JOIN core.ciudad as ciuddistripre ON ciuddistripre.codigo_ciudad = distrpregenc.texto_respuesta_encuesta::integer WHERE distrpregenc.codigo_pregunta_encuesta = 1228 and distrpregenc.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as distrito_pregunta"),
+				DB::raw("(SELECT ciudregpregenc.region_ciudad FROM core.respuesta_encuesta as regpregenc JOIN core.ciudad as ciudregpregenc ON ciudregpregenc.codigo_ciudad = regpregenc.texto_respuesta_encuesta::integer WHERE regpregenc.codigo_pregunta_encuesta = 1228 and regpregenc.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as region_pregunta"),
 				DB::raw("(SELECT codigo_sector_interes FROM core.respuesta_encuesta as pgencu JOIN core.sector_interes ON codigo_sector_interes = pgencu.texto_respuesta_encuesta::integer WHERE pgencu.codigo_pregunta_encuesta = 1234 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as codigo_ciiu"),
 				DB::raw("(SELECT nombre_sector_interes FROM core.respuesta_encuesta as pgencu JOIN core.sector_interes ON codigo_sector_interes = pgencu.texto_respuesta_encuesta::integer WHERE pgencu.codigo_pregunta_encuesta = 1234 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as ciiu"),
 				DB::raw("(SELECT nombre_sector_economico FROM core.respuesta_encuesta as pgencu JOIN core.sector_interes ON codigo_sector_interes = pgencu.texto_respuesta_encuesta::integer JOIN core.sector_economico ON sector_interes.codigo_sector_economico = sector_economico.codigo_sector_economico WHERE pgencu.codigo_pregunta_encuesta = 1234 and pgencu.codigo_usuario_encuesta = usuario_encuesta.codigo_usuario_encuesta) as actividad_economica"),
@@ -362,7 +362,7 @@ class ReportMonitoreo extends Command
                         )
                     ELSE 0
                 END )
-                AS valor_acuerdos_validados_innpulsa"),
+                AS valor_acuerdos_validados_innpulsa")/*,
 				DB::raw("
                     (CASE WHEN rfu_reto3.codigo_registro_fase_usuario IS NOT NULL
                         THEN
@@ -377,7 +377,7 @@ class ReportMonitoreo extends Command
                             WHERE registro_fase_usuario.codigo_registro_fase_usuario = rfu_reto3.codigo_registro_fase_usuario
                         )
                     ELSE null END ) AS fecha_final_actividades_acuerdo"),
-        DB::raw("
+        	DB::raw("
                     (CASE WHEN rfu_reto3.codigo_registro_fase_usuario IS NOT NULL
                         THEN
                         (
@@ -391,7 +391,7 @@ class ReportMonitoreo extends Command
                             AND acuerdo_compra.codigo_estado IN (7, 29)
                         )
                     ELSE null END ) AS fecha_gestion_factura"),
-        DB::raw("
+        	DB::raw("
                     (CASE WHEN rfu_reto3.codigo_registro_fase_usuario IS NOT NULL
                         THEN
                         (
@@ -405,7 +405,7 @@ class ReportMonitoreo extends Command
                             AND acuerdo_compra.codigo_estado IN (7, 29)
                         )
                     ELSE null END ) AS fecha_radicacion_factura"),
-        DB::raw("
+        	DB::raw("
                     (CASE WHEN rfu_reto3.codigo_registro_fase_usuario IS NOT NULL
                         THEN
                         (
@@ -419,7 +419,7 @@ class ReportMonitoreo extends Command
                             AND acuerdo_compra.codigo_estado IN (7, 29)
                         )
                     ELSE null END ) AS fecha_aprobacion_entregables"),
-        DB::raw("
+        	DB::raw("
                     (CASE WHEN rfu_reto3.codigo_registro_fase_usuario IS NOT NULL
                         THEN
                         (
@@ -433,7 +433,7 @@ class ReportMonitoreo extends Command
                             AND acuerdo_compra.codigo_estado IN (7, 29)
                         )
                     ELSE null END ) AS fecha_aceptacion_entregables"),
-        DB::raw("
+        	DB::raw("
                     (CASE WHEN rfu_reto3.codigo_registro_fase_usuario IS NOT NULL
                         THEN
                         (
@@ -448,7 +448,7 @@ class ReportMonitoreo extends Command
                             AND evaluacion_compra.codigo_estado = 8
                         )
                     ELSE null END ) AS promedio_evaluacion_asesor"),
-        DB::raw("
+        	DB::raw("
                     (CASE WHEN rfu_reto3.codigo_registro_fase_usuario IS NOT NULL
                         THEN
                         (
@@ -462,7 +462,7 @@ class ReportMonitoreo extends Command
                             AND evaluacion_compra.tipo_evaluacion_compra = 1
                             AND  evaluacion_compra.codigo_estado = 8
                         )
-                    ELSE null END ) AS promedio_evaluacion_empresario")
+                    ELSE null END ) AS promedio_evaluacion_empresario")*/
 			);
 			// User entity
 			$query->join('seguridad.usuario as ue', 'registro_convocatoria.codigo_usuario', '=', 'ue.codigo_usuario');
@@ -478,14 +478,15 @@ class ReportMonitoreo extends Command
 					->where('usuario_institucion.codigo_institucion', '=', 51);
 			});
 
-			$query->join('core.estado', 'estado.codigo_estado', '=', 'registro_convocatoria.codigo_estado');
-			$query->join('core.clase_emprendimiento_insti', 'entidad.codigo_clase_empre_insti', '=', 'clase_emprendimiento_insti.codigo_clase_empre_insti');
-			$query->join('core.clase_emprendimiento', 'clase_emprendimiento_insti.codigo_clase_emprendimiento', '=', 'clase_emprendimiento.codigo_clase_emprendimiento');
-			$query->join('core.dato_entidad', 'usuario_institucion.codigo_usuario_institucion', '=', 'dato_entidad.codigo_usuario_institucion');
-			$query->join('core.categoria_proyecto', 'dato_entidad.codigo_categoria_proyecto', '=', 'categoria_proyecto.codigo_categoria_proyecto');
-			$query->leftJoin('core.categoria_proyecto as ce', 'dato_entidad.cor_codigo_categoria_proyecto', '=', 'ce.codigo_categoria_proyecto');
-			$query->join('core.usuario_encuesta', 'registro_convocatoria.codigo_usuario_encuesta', '=', 'usuario_encuesta.codigo_usuario_encuesta');
-			// Reto1
+//			$query->join('core.estado', 'estado.codigo_estado', '=', 'registro_convocatoria.codigo_estado');
+//			$query->join('core.clase_emprendimiento_insti', 'entidad.codigo_clase_empre_insti', '=', 'clase_emprendimiento_insti.codigo_clase_empre_insti');
+//			$query->join('core.clase_emprendimiento', 'clase_emprendimiento_insti.codigo_clase_emprendimiento', '=', 'clase_emprendimiento.codigo_clase_emprendimiento');
+//			$query->join('core.dato_entidad', 'usuario_institucion.codigo_usuario_institucion', '=', 'dato_entidad.codigo_usuario_institucion');
+//			$query->join('core.categoria_proyecto', 'dato_entidad.codigo_categoria_proyecto', '=', 'categoria_proyecto.codigo_categoria_proyecto');
+//			$query->leftJoin('core.categoria_proyecto as ce', 'dato_entidad.cor_codigo_categoria_proyecto', '=', 'ce.codigo_categoria_proyecto');
+//			$query->join('core.usuario_encuesta', 'registro_convocatoria.codigo_usuario_encuesta', '=', 'usuario_encuesta.codigo_usuario_encuesta');
+
+      // Reto1
 			$query->join('core.registro_fase_usuario as rfu_reto1', function($join){
 				$join->on('registro_convocatoria.codigo_registro_convocatoria', '=', 'rfu_reto1.codigo_registro_convocatoria')
 					->where('rfu_reto1.codigo_fase', '=', 134);
@@ -1019,14 +1020,14 @@ class ReportMonitoreo extends Command
 							$value->acuerdos_validados_innpulsa,
 							$value->valor_acuerdos_validados_innpulsa,
 							'',
-							$value->fecha_final_actividades_acuerdo,
 							'',
-							$value->fecha_gestion_factura,
-              $value->fecha_radicacion_factura,
-              $value->fecha_aprobacion_entregables,
-              $value->fecha_aceptacion_entregables,
-              $value->promedio_evaluacion_empresario,
-              $value->promedio_evaluacion_asesor,
+							'',
+							'',
+							'',
+							'',
+							'',
+							'',
+							'',
 
 							// RETO 4
 							$value->como_genera_ingreso_empresa,
@@ -1040,7 +1041,7 @@ class ReportMonitoreo extends Command
 							$value->ventas_actuales_producto
 						]);
 					}
-					
+
 				});
 			})->string('xlsx');
 			// Store file to s3
