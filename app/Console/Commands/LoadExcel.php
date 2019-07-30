@@ -54,9 +54,89 @@ class LoadExcel extends Command
      * Execute the console command.
      *
      * @return mixed
-     */    
+     */   
+    
+    public static function loadUsers(){
+        Excel::load('users_compensar.xlsx', function($reader){		    
+            $results = $reader->get()->toArray();            
+		    foreach($results as $resul){  
+                $nombre = trim($resul['nombre']);
+
+                $codigo_usuario = "";
+                $codigo_usuario_institucion = "";
+                $usuario = PGSeguridadUsuario::getEmailUsuario($mail_rep_legal);
+                if(!$usuario instanceof PGSeguridadUsuario){
+                    $newnickname = substr($this->unwantedCharacters($nombre_usuario), 0, 16);
+                    $nickname_usuario = $this->validateUserNickname(str_replace(" ", "", $newnickname));
+                    
+                    $nusuario = new PGSeguridadUsuario;
+                    $nusuario->nombre_usuario = $nombre_usuario;		    		
+                    $nusuario->nickname_usuario = $nickname_usuario;
+                    $nusuario->correo_electronico = $mail_rep_legal;					
+                    if($tel_rep_legal!="")
+                        $nusuario->movil_usuario = $tel_rep_legal;
+                    $nusuario->identificacion_usuario = $documento_representante;
+                    $nusuario->codigo_estado = 8;					
+                    $nusuario->save();
+
+                    $codigo_usuario = $nusuario->codigo_usuario;
+
+                    $nusuario_institucion = new PGCoreUsuarioInstitucion;
+                    $nusuario_institucion->codigo_usuario = $codigo_usuario;
+                    $nusuario_institucion->codigo_institucion = 51;	    			
+                    $nusuario_institucion->codigo_estado = 14;	    			
+                    $nusuario_institucion->codigo_rol = 3;
+                    $nusuario_institucion->fecha_registro_usuario = date('Y-m-d');
+                    $nusuario_institucion->hora_registro_usuario = date('H:m:i');
+                    $nusuario_institucion->save();
+                    
+                    $codigo_usuario_institucion = $nusuario_institucion->codigo_usuario_institucion;
+
+                    $npersona = new Persona;
+                    $npersona->codigo_usuario = $codigo_usuario;
+                    if($codigo_ciudad_exp_rep_legal!="")
+                        $npersona->codigo_ciudad = $codigo_ciudad_exp_rep_legal;
+                    if($primer_apellido_usuario!="")
+                        $npersona->primer_apellido_persona = $primer_apellido_usuario;
+                    if($segundo_apellido_usuario!="")
+                        $npersona->segundo_apellido_persona = $segundo_apellido_usuario;
+                    $npersona->save();		    		
+                }
+                else{
+                    $codigo_usuario = $usuario->codigo_usuario;
+            
+                    if($tel_rep_legal!=""){
+                        $usuario->movil_usuario = $tel_rep_legal;
+                        $usuario->save();
+                    }
+
+                    $usuario_institucion = PGCoreUsuarioInstitucion::getusuarioInstitucion($codigo_usuario, 51);
+                    if(!$usuario_institucion instanceof PGCoreUsuarioInstitucion){
+                        $nusuario_institucion = new PGCoreUsuarioInstitucion;
+                        $nusuario_institucion->codigo_usuario = $codigo_usuario;
+                        $nusuario_institucion->codigo_institucion = 51;
+                        $nusuario_institucion->codigo_estado = 14;
+                        $nusuario_institucion->codigo_rol = 3;
+                        $nusuario_institucion->fecha_registro_usuario = date('Y-m-d');
+                        $nusuario_institucion->hora_registro_usuario = date('H:m:i');
+                        $nusuario_institucion->save();
+                        $codigo_usuario_institucion = $nusuario_institucion->codigo_usuario_institucion;
+                    }
+                    else{
+                        $codigo_usuario_institucion = $usuario_institucion->codigo_usuario_institucion;
+                    }		    		
+                }		    	
+            }
+        });        
+    }
+
     public function handle()
     {        
+        // $this->loadPrograms();
+        $this->loadUsers();
+    }  
+
+    public static function loadPrograms(){
         Excel::load('programas.xlsx', function($reader){		    
             $results = $reader->get()->toArray();            
 		    foreach($results as $resul){  
@@ -285,7 +365,7 @@ class LoadExcel extends Command
             }
         });
         \Log::info("Finalizo");
-    }  
+    }
 
     public static function getUserEntityByName($user_name, $tipo_usuario){        
         return Usuario::where('nombre_usuario', 'ilike', "%".$user_name."%")->where('tipo_usuario',$tipo_usuario)->first();
