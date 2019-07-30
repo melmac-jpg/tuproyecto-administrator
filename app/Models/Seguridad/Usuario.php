@@ -724,7 +724,14 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 			$object->stage_mentoring = $user->etapamentoria()->get()->pluck('codigo_etapa_proyecto')->all();
 
 			// attachment
-			$object->attached_curriculum = $user->adjuntos()->where('codigo_documento', '=', Documento::getTypeDocument('curriculum'))->pluck('direccion_adjunto');
+			$hoja_vida = $user->adjuntos()->where('codigo_documento', '=', Documento::getTypeDocument('curriculum'))->pluck('direccion_adjunto');
+			if(count($hoja_vida)>0){
+				$hoja_vida = $hoja_vida[0];
+			}
+			else{
+				$hoja_vida = "";
+			}
+			$object->attached_curriculum = $hoja_vida;
  		}
 		$object->tipo_usuario = $user->tipo_usuario;
 
