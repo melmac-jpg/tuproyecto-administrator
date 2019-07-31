@@ -245,6 +245,10 @@ class EventoController extends Controller
           if(!$request->change_state && !$request->has('codigo_organizador')){
               $event->fill($data);
               $event->pago_evento = $request->pago_evento ? true : false;
+
+            if(isset($event->sync_algolia) && $event->sync_algolia === 0  ){
+              $event->sync_algolia = 1;
+            }
               $event->save();
 
 					if(!$request->has('seo') && !$request->has('codigo_organizador')){
@@ -313,6 +317,7 @@ class EventoController extends Controller
 
 				// Commit Transaction
 				DB::commit();
+				$event->syncIndex();
 				return response()->json(['success' => true, 'message' => 'El evento ha sido editado correctamente.', 'codigo_evento' => $event->codigo_evento, 'codigo_estado' => $codigo_estado]);
 
 			}catch(\Exception $e){
