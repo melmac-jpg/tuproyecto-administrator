@@ -63,7 +63,9 @@ class AcuerdoCompra extends Model
           	AND actividad_acuerdo.codigo_estado = ".Estado::getState('active')."
           ) as fecha_final_acuerdo_compra_actividades"),
       'acuerdo_compra.fecha_finalizacion_actividades as fecha_final_bool_acuerdo_compra',
-      'acuerdo_compra.motivo_liquidacion_acuerdo as motivo_liquidacion'
+      'acuerdo_compra.motivo_liquidacion_acuerdo as motivo_liquidacion',
+      'acuerdo_compra.fecha_liquidacion_acuerdo as fecha_liquidacion_final',
+      'acuerdo_compra.comentario_liquidacion_acuerdo as motivo_liquidacion_acuerdo'
 		);
 		$query->join('core.compra', 'acuerdo_compra.codigo_compra', '=', 'compra.codigo_compra');
 		$query->join('core.consumo_voucher', 'compra.codigo_compra', '=', 'consumo_voucher.codigo_compra');
@@ -144,6 +146,25 @@ class AcuerdoCompra extends Model
       $data['official_name'] = $purchaseAgreement->nombre_funcionario;
 
       return $data;
+  }
+
+  public static function documentLiquidate($id, $commentary) {
+    $codigo_acuerdo_compra = $id;
+
+    $purchaseAgreement = AcuerdoCompra::getPurchaseAgreement($codigo_acuerdo_compra);
+    $data['title'] = 'ACTA DE LIQUIDACIÓN ACUERDO DE NEGOCIACIÓN';
+    $data['company_name_liq'] = $purchaseAgreement->comprador;
+    $data['name_rep_leg_purchaser_liq'] = $purchaseAgreement->nombre_representante_legal_comprador . ' ' . $purchaseAgreement->apellido_representante_legal_comprador;
+    $data['name_provider_liq'] = $purchaseAgreement->nombre_proveedor;
+    $data['name_rep_leg_seller_liq'] = $purchaseAgreement->nombre_representante_legal_proveedor;
+    $data['product_liq'] = $purchaseAgreement->nombre_producto;
+    $data['value_product_liq'] = $purchaseAgreement->valor_total_compra;
+    $data['date_initial_liq'] = $purchaseAgreement->fecha_inicial_acuerdo_compra;
+    $data['data_final_liq'] = $purchaseAgreement->fecha_final_acuerdo_compra;
+    $data['commentary_liq'] = $commentary;
+    $data['official_name_liq'] = $purchaseAgreement->nombre_funcionario;
+
+    return $data;
   }
 
     /**

@@ -223,6 +223,9 @@ app || (app = {});
 
         onStoreLiquidate: function (e) {
             e.preventDefault();
+
+            this.listenToOnce( this.model, 'request', this.loadSpinnerAgreementActions );
+
             var _this = this,
                 data = window.Misc.formToJson(e.target);
 
@@ -292,7 +295,7 @@ app || (app = {});
         onStoreEnlarge: function (e) {
             e.preventDefault();
 
-            this.listenToOnce( this.model, 'request', this.loadSpinnerEnlarge );
+            this.listenToOnce( this.model, 'request', this.loadSpinnerAgreementActions );
 
             var _this = this,
                 data = window.Misc.formToJson(e.target);
@@ -361,7 +364,7 @@ app || (app = {});
         /**
          * Load spinner on the request
          */
-        loadSpinnerEnlarge: function () {
+        loadSpinnerAgreementActions: function () {
             window.Misc.setSpinner( this.$actionsAgreement );
         }
    });

@@ -23,6 +23,18 @@ return [
      <p>
       <strong> :commentary_final </strong>
      </p>',
+  'mail.body.agreement.liquidate.reintegrate.confirm' => '<h3 style="text-align: center">Estimad(o/a) :purchaser_rep_leg </h3>
+     <p>Te informamos que Aldea de iNNpulsa Colombia ha realizado la liquidación del servicio :product  suscrito entre 
+     :purchaser_rep_leg y :seller_rep_leg, conforme los siguientes elementos presentados durante la prestación del servicio:
+     </p>
+     <p>
+        <strong>:commentary_final</strong>
+     </p>
+     <p>
+        De acuerdo con lo anterior, confirmamos que los recursos de la llave de acceso liberados como resultado de la presente liquidación, se encuentran a disposición de :company_name para contratar uno o más servicios en el Marketplace de Aldea hasta la fecha :data_liquidate.
+        Si al terminar la fecha mencionada, no se ha contratado ningún servicio adicional, no podrá hacer uso de los recursos y se reintegrarán al presupuesto disponible para llaves de acceso del programa Aldea.
+     </p>
+   ',
 	'mail.body.letter.engagement' => 'El empresario :businessman ha sido vinculado en Reto 3, para asignarlo haga click en el siguiente botón.',
 	'phases' => [
 		'privacy' => [

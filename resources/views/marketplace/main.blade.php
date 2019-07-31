@@ -640,14 +640,19 @@
 					<strong class="text-uppercase">Comprador: </strong> <%- nombre_comprador %>
 					<br>
 					<strong class="text-uppercase">Fecha Compra: </strong> <%- fecha_compra %>
-					<br>
+          <br>
 					<% if( fecha_acuerdo_aceptacion_compra ){ %>
 						<strong class="text-uppercase">Fecha aceptación: </strong> <%- fecha_acuerdo_aceptacion_compra %>
 						<br>
 					<% } %>
 					<% if( fecha_acuerdo_aprobacion_compra ){ %>
-						<strong class="text-uppercase">Fecha aprobación: </strong> <%- fecha_acuerdo_aprobacion_compra %> </p>
+						<strong class="text-uppercase">Fecha aprobación: </strong> <%- fecha_acuerdo_aprobacion_compra %>
+            <br>
 					<% } %>
+          <% if(fecha_final_bool_acuerdo_compra){ %>
+            <strong class="text-uppercase">Fecha finalización: </strong> <%-fecha_final_acuerdo_compra %> </p>
+          <% } %>
+          <br>
 					<br>
 					<div class="form-group">
 						<h2>Alcance del servicio</h2>

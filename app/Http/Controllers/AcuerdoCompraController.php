@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Core\Compra;
 use App\Models\Core\ConsumoVoucher;
 use App\Models\Core\DetalleVoucher;
+use App\Models\Core\DevolucionVoucher;
 use App\Models\Core\Voucher;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -159,7 +160,7 @@ class AcuerdoCompraController extends Controller
 
             $bucket = 'static.tuproyecto.com';
 
-            $filename = sprintf('%s_%s.pdf', 'acta_ampliacion_entregables', $purchaseAgreement->codigo_acuerdo_compra);
+            $filename = sprintf('%s_%s.pdf', 'acta_ampliacion_acuerdo', $purchaseAgreement->codigo_acuerdo_compra);
             $key = sprintf('%s/%s/%s', 'documents', 'acuerdos', $filename);
 
             $result = $s3->putObject([
@@ -214,17 +215,65 @@ class AcuerdoCompraController extends Controller
 
           $purchase = Compra::find($purchaseAgreement->codigo_compra);
 
-//          $purchaseAgreement->motivo_liquidacion_acuerdo = $request->action_liquidate;
-//          $purchaseAgreement->comentario_liquidacion_acuerdo = $request->comment_liquidate;
+          $purchaseAgreement->motivo_liquidacion_acuerdo = $request->action_liquidate;
+          $purchaseAgreement->comentario_liquidacion_acuerdo = $request->comment_liquidate;
 
           switch ($request->action_liquidate) {
             case 1:
-//              Compra::where('codigo_compra', $purchaseAgreement->codigo_compra)
-//              ->update(['codigo_estado' => Estado::getState('removed')]);
-//              $purchaseAgreement->codigo_estado = Estado::getState('inactive');
+              Compra::where('codigo_compra', $purchaseAgreement->codigo_compra)
+              ->update(['codigo_estado' => Estado::getState('removed')]);
 
-              $devolutionResources = $purchase->valor_total_compra + $voucher->saldo_voucher;
-              dd($devolutionResources);
+              $fecha = date('Y-m-d');
+              $fecha_liquidacion = strtotime('+15 day', strtotime($fecha));
+              $fecha_liquidacion = date('Y-m-d', $fecha_liquidacion);
+              $purchaseAgreement->fecha_liquidacion_acuerdo = $fecha_liquidacion;
+              $purchaseAgreement->codigo_estado = Estado::getState('inactive');
+
+              $devolutionResources = $purchase->valor_total_compra + $voucher->devolucion_voucher;
+              $voucher->devolucion_voucher = $devolutionResources;
+              $voucher->save();
+
+              $devolucionVoucher = new DevolucionVoucher();
+              $devolucionVoucher->codigo_detalle_voucher = $detalleVoucher->codigo_detalle_voucher;
+              $devolucionVoucher->codigo_estado = Estado::getState('active');
+              $devolucionVoucher->codigo_usuario = Auth::user()->codigo_usuario;
+              $devolucionVoucher->codigo_voucher = $detalleVoucher->codigo_voucher;
+              $devolucionVoucher->codigo_compra = $purchase->codigo_compra;
+              $devolucionVoucher->fecha_devolucion_voucher = date('Y-m-d');
+              $devolucionVoucher->motivo_devolucion_voucher = $request->comment_liquidate;
+              $devolucionVoucher->valor_devolucion_voucher = $purchase->valor_total_compra;
+              $devolucionVoucher->save();
+
+              $acta = AcuerdoCompra::documentLiquidate($codigo_acuerdo_compra, $request->comment_liquidate);
+
+              $pdf = App::make('dompdf.wrapper');
+              $pdf->loadHTML(view('reports.marketplace.innpulsa.liquidaracuerdo', $acta));
+
+              $s3 = AWS::createClient('s3');
+
+              $bucket = 'static.tuproyecto.com';
+
+              $filename = sprintf('%s_%s.pdf', 'acta_liquidacion_acuerdo', $purchaseAgreement->codigo_acuerdo_compra);
+              $key = sprintf('%s/%s/%s', 'documents', 'acuerdos', $filename);
+
+              $result = $s3->putObject([
+                'Bucket' =>  $bucket,
+                'Key'    =>  $key,
+                'Body'   =>  $pdf->output(),
+                'ACL'    => 'public-read'
+              ]);
+
+              $data['_template'] = 'emails.program.liquidatereintegratenotification';
+              $data['_subject'] = 'Liquidación de acuerdo de negociación en Aldea';
+              $data['_to'] = $purchaseAgreement->correo_comprador;
+              $data['comment'] = trans('program.mail.body.agreement.liquidate.reintegrate.confirm', ['institution' => session('institution')->nombre_institucion,
+                'purchaser_rep_leg' => $purchaseAgreement->nombre_representante_legal_comprador.' '.$purchaseAgreement->apellido_representante_legal_comprador,
+                'product' => $purchaseAgreement->nombre_producto, 'seller_rep_leg' => $purchaseAgreement->nombre_representante_legal_proveedor,
+                'commentary_final' => $request->comment_liquidate,
+                'company_name' => $purchaseAgreement->comprador,
+                'data_liquidate' => $fecha_liquidacion]);
+              $data['_attach'] = [$result['ObjectURL'] => 'Acta liquidacion de acuerdo.pdf'];
+              SendEmail::notification($data);
 
               break;
             case 2:
