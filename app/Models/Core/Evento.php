@@ -27,7 +27,9 @@ class Evento extends BaseModel
      *
      * @var array
      */
-	protected $fillable = ['nombre_evento', 'descripcion_evento', 'fecha_evento', 'hora_inicio_evento', 'hora_fin_evento', 'codigo_calendario', 'fecha_fin_evento', 'codigo_ciudad', 'codigo_calendario_usuario', 'codigo_privacidad_contenido', 'url_evento_organizador', 'lugar_evento', 'resumen_evento', 'imagen_evento'];
+	protected $fillable = ['nombre_evento', 'descripcion_evento', 'fecha_evento', 'hora_inicio_evento', 'hora_fin_evento',
+    'codigo_calendario', 'fecha_fin_evento', 'codigo_ciudad', 'codigo_calendario_usuario', 'codigo_privacidad_contenido',
+    'url_evento_organizador', 'lugar_evento', 'resumen_evento', 'imagen_evento','sync_algolia'];
 
 	protected $nullable = ['hora_inicio_evento', 'hora_fin_evento', 'fecha_fin_evento', 'codigo_ciudad'];
 
@@ -87,7 +89,7 @@ class Evento extends BaseModel
 	public static function getEvent($event_code)
 	{
 		$query = Evento::query();
-		$query->select('evento.codigo_evento', 'nombre_evento', 'descripcion_evento', 'fecha_evento', 'privacidad_evento', 'pago_evento', 'lugar_evento', 'asistencia_evento', 'hora_inicio_evento', 'hora_fin_evento', 'fecha_fin_evento', 'evento.codigo_calendario', 'url_evento', 'codigo_privacidad_contenido', 'resumen_evento', 'evento.imagen_evento', 'evento.codigo_ciudad', 'evento_institucion.codigo_estado', 'url_evento_organizador', 'codigo_tipo_evento', 'tipo_evento_calendario.codigo_tipo_evento_calendario', 'seo.*');
+		$query->select('evento.codigo_evento', 'nombre_evento', 'descripcion_evento', 'fecha_evento', 'privacidad_evento', 'sync_algolia','pago_evento', 'lugar_evento', 'asistencia_evento', 'hora_inicio_evento', 'hora_fin_evento', 'fecha_fin_evento', 'evento.codigo_calendario', 'url_evento', 'codigo_privacidad_contenido', 'resumen_evento', 'evento.imagen_evento', 'evento.codigo_ciudad', 'evento_institucion.codigo_estado', 'url_evento_organizador', 'codigo_tipo_evento', 'tipo_evento_calendario.codigo_tipo_evento_calendario', 'seo.*');
 		$query->join('core.evento_institucion', function ($join){
 			$join->on('evento.codigo_evento', '=', 'evento_institucion.codigo_evento')
 				->where('evento_institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
@@ -205,6 +207,32 @@ class Evento extends BaseModel
     $query->orderBy('usuario.nombre_usuario', 'asc');
 
     return $query;
+  }
+
+  /**
+   * Sync Algolia index
+   */
+  public function syncIndex(){
+    \Artisan::queue('algolia:sync');
+
+
+    $user = Usuario::find(\Auth::user()->codigo_usuario);
+    if(!$user instanceof Usuario) {
+      $errormsg = "App\Models\Core\Evento@syncIndex: Error recuperando usuario ".\Auth::user()->codigo_usuario;
+      Log::error(['error'=> $errormsg]);
+      throw new \Exception($errormsg);
+    }
+
+    activity()
+      ->performedOn($user)
+      ->withProperties([
+        'attributes' => [
+          'user' => $user->nombre_usuario,
+          'user_id' => $user->codigo_usuario,
+          'evento' => $this->nombre_evento
+        ]
+      ])
+      ->log('activitylog.event');
   }
 
 	public function institutions ()

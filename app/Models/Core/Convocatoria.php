@@ -2,6 +2,7 @@
 
 namespace App\Models\Core;
 
+use App\Models\Seguridad\Usuario;
 use Illuminate\Database\Eloquent\Model;
 
 use App\Models;
@@ -237,4 +238,32 @@ class Convocatoria extends Model
 	{
 		return $this->hasMany('App\Models\Core\ConvocatoriaInstitucion', 'codigo_convocatoria', 'codigo_convocatoria');
 	}
+
+
+
+  /**
+   * Sync Algolia index
+   */
+  public function syncIndex(){
+    \Artisan::queue('algolia:sync');
+
+
+    $user = Usuario::find(\Auth::user()->codigo_usuario);
+    if(!$user instanceof Usuario) {
+      $errormsg = "App\Models\Core\Convocatoria@syncIndex: Error recuperando usuario ".\Auth::user()->codigo_usuario;
+      Log::error(['error'=> $errormsg]);
+      throw new \Exception($errormsg);
+    }
+
+    activity()
+      ->performedOn($user)
+      ->withProperties([
+        'attributes' => [
+          'user' => $user->nombre_usuario,
+          'user_id' => $user->codigo_usuario,
+          'convocatoria' => $this->nombre_convocatoria
+        ]
+      ])
+      ->log('activitylog.program');
+  }
 }
