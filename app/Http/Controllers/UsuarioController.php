@@ -35,7 +35,7 @@ class UsuarioController extends Controller
 		if($request->ajax()) {
 			return Datatables::of( Usuario::getUsers( $request->all() ))->make(true);
         }
-        
+
 	    return view('users.main');
     }
 
@@ -59,82 +59,137 @@ class UsuarioController extends Controller
     public function store(Request $request)
     {
         if($request->ajax()){
-            $data = $request->all();
-            
+
+            $trim_if_string = function ($var) { return is_string($var) ? strtolower(trim($var)) : $var; };
+            $req = $request->merge(array_map($trim_if_string, $request->all()));
+            $data = $req->all();
             $userValid = Usuario::validateMail( $request->all() );
             if($userValid instanceof Usuario){
                 return response()->json(['success' => false, 'errors' => "Ya existe el usuario con correo $request->correo_electronico, verifique."]);
             }
-            
+
+            $userExist = Usuario::validateUser( $request->all() );
+
+
             $user_name = Usuario::validateNinckname(str_slug(str_limit($request->nombre_usuario, 16), ""));
             $user = new Usuario;
-            if ($user->isValid($data)) {
-                DB::beginTransaction();
-				try {
-                    $password = str_random(8);
 
-					$user->fill($data);
-					$user->password = Hash::make($password);
-					$user->codigo_estado = Estado::getState('active');
-					$user->tipo_usuario = Usuario::typeUser('person');
-					$user->codigo_institucion = session('institution')->codigo_institucion;
-					$user->nickname_usuario = $user_name;
-                    $user->save();
-                 
-                    $person = new Persona;
-                    $person->fill($data);
-                    $person->codigo_usuario = $user->codigo_usuario;
-                    $person->save();                    
-                    
-					$userInstitution = new UsuarioInstitucion;
-					$userInstitution->codigo_usuario = $user->codigo_usuario;
-                    $userInstitution->codigo_estado = Estado::getState('active');
-					$userInstitution->codigo_institucion = session('institution')->codigo_institucion;
-                    $userInstitution->codigo_rol = Rol::getRol('user');
-                    $userInstitution->fecha_registro_usuario = date('Y-m-d');
-                    $userInstitution->hora_registro_usuario = date('H:i:s');
-                    $userInstitution->save();
+        if ($user->isValid($data)) {
+            DB::beginTransaction();
+          try {
+            $password = str_random(8);
 
-                    // register activity
-                    activity()
-                        ->performedOn($user)
-                        ->withProperties([
-                            'attributes' => [
-                                'user' => $user->nombre_usuario,
-                                'user_id' => $user->codigo_usuario
-                            ] ])
-                        ->log('activitylog.user.created');
-                        
-                    $email = TuProyecto::encryptSrcParams([$user->correo_electronico]);
+            if ($userExist instanceof Usuario) {
+              $userInstitution = new UsuarioInstitucion;
+              $userInstitution->codigo_usuario = $userExist->codigo_usuario;
+              $userInstitution->codigo_estado = Estado::getState('active');
+              $userInstitution->codigo_institucion = session('institution')->codigo_institucion;
+              $userInstitution->codigo_rol = Rol::getRol('user');
+              $userInstitution->fecha_registro_usuario = date('Y-m-d');
+              $userInstitution->hora_registro_usuario = date('H:i:s');
+              $userInstitution->save();
 
-                    // Send notification
-                    $data = [];
-                    $data['_inst'] = session('institution')->codigo_institucion;
-                    $data['_to'] = $user->correo_electronico;
-                    $data['_password'] = $password;
-                    $data['_to_name'] = ucwords(strtolower($user->nombre_usuario));
-                    $data['_subject'] = "Confirmación de registro plataforma";
-                    $data['_template'] = 'emails.user.createaccount';
-                    $data['_change_password']  = "/password/email";
-                    $data['_activate_account']  = "/usuario/confirmacion/{$email}";
 
-                    SendEmail::notification($data);
+              // register activity
+              activity()
+                ->performedOn($userExist)
+                ->withProperties([
+                  'attributes' => [
+                    'user' => $userExist->nombre_usuario,
+                    'user_id' => $userExist->codigo_usuario
+                  ] ])
+                ->log('activitylog.user.created');
 
-                    $response = Usuario::getUserMail( ['email' => $user->correo_electronico] );
-                    $response->success = true;
-                    $response->add_register = true;
-                    $response->message = 'El usuario ha sido creado correctamente.';
-                    
-					// Commit Transaction
-					DB::commit();
-					return response()->json($response);
+              $email = TuProyecto::encryptSrcParams([$userExist->correo_electronico]);
 
-				}catch(\Exception $e){
-					DB::rollback();
-					Log::error(sprintf('%s:%s', 'UsuarioController:store', $e->getMessage()));
-					return response()->json(['success' => false, 'errors' => trans('app.exception')]);
-				}
-			}
+              // Send notification
+              $data = [];
+              $data['_inst'] = session('institution')->codigo_institucion;
+              $data['_to'] = $userExist->correo_electronico;
+              $data['_password'] = $password;
+              $data['_to_name'] = ucwords(strtolower($userExist->nombre_usuario));
+              $data['_subject'] = "Confirmación de registro plataforma";
+              $data['_template'] = 'emails.user.createaccount';
+              $data['_change_password']  = "/password/email";
+              $data['_activate_account']  = "/usuario/confirmacion/{$email}";
+
+              SendEmail::notification($data);
+
+              $response = Usuario::getUserMail( ['email' => $userExist->correo_electronico] );
+              $response->success = true;
+              $response->add_register = true;
+              $response->message = 'El usuario ha sido creado correctamente.';
+
+            } else {
+              $userValidIdentification = Usuario::validateuserIdentification( $data['identificacion_usuario'] );
+              if($userValidIdentification instanceof Usuario) {
+                return response()->json(['success' => false, 'errors' => "Ya existe el usuario con el numero de identificación $request->identificacion_usuario, verifique."]);
+              }
+
+              $user->fill($data);
+              $user->password = Hash::make($password);
+              $user->codigo_estado = Estado::getState('active');
+              $user->tipo_usuario = Usuario::typeUser('person');
+              $user->codigo_institucion = session('institution')->codigo_institucion;
+              $user->nickname_usuario = $user_name;
+              $user->save();
+
+              $person = new Persona;
+              $person->fill($data);
+              $person->codigo_usuario = $user->codigo_usuario;
+              $person->save();
+
+              $userInstitution = new UsuarioInstitucion;
+              $userInstitution->codigo_usuario = $user->codigo_usuario;
+              $userInstitution->codigo_estado = Estado::getState('active');
+              $userInstitution->codigo_institucion = session('institution')->codigo_institucion;
+              $userInstitution->codigo_rol = Rol::getRol('user');
+              $userInstitution->fecha_registro_usuario = date('Y-m-d');
+              $userInstitution->hora_registro_usuario = date('H:i:s');
+              $userInstitution->save();
+
+              // register activity
+              activity()
+                ->performedOn($user)
+                ->withProperties([
+                  'attributes' => [
+                    'user' => $user->nombre_usuario,
+                    'user_id' => $user->codigo_usuario
+                  ] ])
+                ->log('activitylog.user.created');
+
+              $email = TuProyecto::encryptSrcParams([$user->correo_electronico]);
+
+              // Send notification
+              $data = [];
+              $data['_inst'] = session('institution')->codigo_institucion;
+              $data['_to'] = $user->correo_electronico;
+              $data['_password'] = $password;
+              $data['_to_name'] = ucwords(strtolower($user->nombre_usuario));
+              $data['_subject'] = "Confirmación de registro plataforma";
+              $data['_template'] = 'emails.user.createaccount';
+              $data['_change_password']  = "/password/email";
+              $data['_activate_account']  = "/usuario/confirmacion/{$email}";
+
+              SendEmail::notification($data);
+
+              $response = Usuario::getUserMail( ['email' => $user->correo_electronico] );
+              $response->success = true;
+              $response->add_register = true;
+              $response->message = 'El usuario ha sido creado correctamente.';
+
+            }
+
+            // Commit Transaction
+            DB::commit();
+            return response()->json($response);
+
+          }catch(\Exception $e){
+            DB::rollback();
+            Log::error(sprintf('%s:%s', 'UsuarioController:store', $e->getMessage()));
+            return response()->json(['success' => false, 'errors' => trans('app.exception')]);
+          }
+			  }
 			return response()->json(['success' => false, 'errors' => $user->errors]);
 		}
 		abort(404);
@@ -248,7 +303,7 @@ class UsuarioController extends Controller
 					'user' => $user->nombre_usuario,
 					'user_id' => $user->codigo_usuario,
 					'report' => 'módulo usuarios'
-				] 
+				]
 			])
 		->log('activitylog.reports');
 
