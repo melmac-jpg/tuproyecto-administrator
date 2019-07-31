@@ -218,17 +218,17 @@ class AcuerdoCompraController extends Controller
           $purchaseAgreement->motivo_liquidacion_acuerdo = $request->action_liquidate;
           $purchaseAgreement->comentario_liquidacion_acuerdo = $request->comment_liquidate;
 
+          Compra::where('codigo_compra', $purchaseAgreement->codigo_compra)
+            ->update(['codigo_estado' => Estado::getState('removed')]);
+
+          $fecha = date('Y-m-d');
+          $fecha_liquidacion = strtotime('+15 day', strtotime($fecha));
+          $fecha_liquidacion = date('Y-m-d', $fecha_liquidacion);
+          $purchaseAgreement->fecha_liquidacion_acuerdo = $fecha_liquidacion;
+          $purchaseAgreement->codigo_estado = Estado::getState('inactive');
+
           switch ($request->action_liquidate) {
             case 1:
-              Compra::where('codigo_compra', $purchaseAgreement->codigo_compra)
-              ->update(['codigo_estado' => Estado::getState('removed')]);
-
-              $fecha = date('Y-m-d');
-              $fecha_liquidacion = strtotime('+15 day', strtotime($fecha));
-              $fecha_liquidacion = date('Y-m-d', $fecha_liquidacion);
-              $purchaseAgreement->fecha_liquidacion_acuerdo = $fecha_liquidacion;
-              $purchaseAgreement->codigo_estado = Estado::getState('inactive');
-
               $devolutionResources = $purchase->valor_total_compra + $voucher->devolucion_voucher;
               $voucher->devolucion_voucher = $devolutionResources;
               $voucher->save();
@@ -253,7 +253,7 @@ class AcuerdoCompraController extends Controller
 
               $bucket = 'static.tuproyecto.com';
 
-              $filename = sprintf('%s_%s.pdf', 'acta_liquidacion_acuerdo', $purchaseAgreement->codigo_acuerdo_compra);
+              $filename = sprintf('%s_%s.pdf', 'acta_liquidacion_bolsa_acuerdo', $purchaseAgreement->codigo_acuerdo_compra);
               $key = sprintf('%s/%s/%s', 'documents', 'acuerdos', $filename);
 
               $result = $s3->putObject([
@@ -266,6 +266,54 @@ class AcuerdoCompraController extends Controller
               $data['_template'] = 'emails.program.liquidatereintegratenotification';
               $data['_subject'] = 'Liquidación de acuerdo de negociación en Aldea';
               $data['_to'] = $purchaseAgreement->correo_comprador;
+              $data['comment'] = trans('program.mail.body.agreement.liquidate.bolsa.confirm', ['institution' => session('institution')->nombre_institucion,
+                'purchaser_rep_leg' => $purchaseAgreement->nombre_representante_legal_comprador.' '.$purchaseAgreement->apellido_representante_legal_comprador,
+                'product' => $purchaseAgreement->nombre_producto, 'seller_rep_leg' => $purchaseAgreement->nombre_representante_legal_proveedor,
+                'commentary_final' => $request->comment_liquidate,
+                'company_name' => $purchaseAgreement->comprador]);
+              $data['_attach'] = [$result['ObjectURL'] => 'Acta liquidacion de acuerdo.pdf'];
+              SendEmail::notification($data);
+
+              $data['_template'] = 'emails.program.liquidateseller';
+              $data['_to'] = $purchaseAgreement->correo_vendedor;
+              $data['comment'] = trans('program.mail.body.agreement.liquidate.seller.confirm', ['institution' => session('institution')->nombre_institucion,
+                'purchaser_rep_leg' => $purchaseAgreement->nombre_representante_legal_comprador.' '.$purchaseAgreement->apellido_representante_legal_comprador,
+                'seller_rep_leg' => $purchaseAgreement->nombre_representante_legal_proveedor,
+                'product' => $purchaseAgreement->nombre_producto,
+                'commentary_final' =>  $request->comment_liquidate]);
+              SendEmail::notification($data);
+
+              break;
+            case 2:
+              $devolutionResources = $purchase->valor_total_compra + $detalleVoucher->saldo_detalle_voucher;
+
+              // Falta tabla interseccion devolucion detalle voucher
+
+              $detalleVoucher->saldo_detalle_voucher = $devolutionResources;
+              $detalleVoucher->save();
+
+              $acta = AcuerdoCompra::documentLiquidate($codigo_acuerdo_compra, $request->comment_liquidate);
+
+              $pdf = App::make('dompdf.wrapper');
+              $pdf->loadHTML(view('reports.marketplace.innpulsa.liquidaracuerdo', $acta));
+
+              $s3 = AWS::createClient('s3');
+
+              $bucket = 'static.tuproyecto.com';
+
+              $filename = sprintf('%s_%s.pdf', 'acta_liquidacion_recurso_comprador_acuerdo', $purchaseAgreement->codigo_acuerdo_compra);
+              $key = sprintf('%s/%s/%s', 'documents', 'acuerdos', $filename);
+
+              $result = $s3->putObject([
+                'Bucket' =>  $bucket,
+                'Key'    =>  $key,
+                'Body'   =>  $pdf->output(),
+                'ACL'    => 'public-read'
+              ]);
+
+              $data['_template'] = 'emails.program.liquidatebolsanotification';
+              $data['_subject'] = 'Liquidación de acuerdo de negociación en Aldea';
+              $data['_to'] = $purchaseAgreement->correo_comprador;
               $data['comment'] = trans('program.mail.body.agreement.liquidate.reintegrate.confirm', ['institution' => session('institution')->nombre_institucion,
                 'purchaser_rep_leg' => $purchaseAgreement->nombre_representante_legal_comprador.' '.$purchaseAgreement->apellido_representante_legal_comprador,
                 'product' => $purchaseAgreement->nombre_producto, 'seller_rep_leg' => $purchaseAgreement->nombre_representante_legal_proveedor,
@@ -275,9 +323,15 @@ class AcuerdoCompraController extends Controller
               $data['_attach'] = [$result['ObjectURL'] => 'Acta liquidacion de acuerdo.pdf'];
               SendEmail::notification($data);
 
-              break;
-            case 2:
-              dd('Devolver bolsa a iNNpulsa');
+              $data['_template'] = 'emails.program.liquidateseller';
+              $data['_to'] = $purchaseAgreement->correo_vendedor;
+              $data['comment'] = trans('program.mail.body.agreement.liquidate.seller.confirm', ['institution' => session('institution')->nombre_institucion,
+                'purchaser_rep_leg' => $purchaseAgreement->nombre_representante_legal_comprador.' '.$purchaseAgreement->apellido_representante_legal_comprador,
+                'seller_rep_leg' => $purchaseAgreement->nombre_representante_legal_proveedor,
+                'product' => $purchaseAgreement->nombre_producto,
+                'commentary_final' =>  $request->comment_liquidate]);
+              SendEmail::notification($data);
+
               break;
           }
         }

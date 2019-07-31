@@ -320,8 +320,8 @@
             <label> ¿ Qué acción desea realizar con la liquidación del acuerdo ? </label>
             <select id="action_liquidate" name="action_liquidate" class="form-control" required>
               <option value=""> Selecciona... </option>
-              <option value="1" > Recursos disponibles para el empresario </option>
-              <option value="2" > Devolver recursos a la bolsa del programa Aldea </option>
+              <option value="1" > Devolver recursos a la bolsa del programa Aldea </option>
+              <option value="2" > Recursos disponibles para el empresario </option>
             </select>
           </div>
           <div class="col-md-12 col-sm-12 col-xs-12 text-center">
