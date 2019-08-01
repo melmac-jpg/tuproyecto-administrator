@@ -2,6 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Core\AcuerdoCompra;
+use App\Models\Core\AsignacionMarketplace;
+use App\Models\Core\Compra;
+use App\Models\Core\EntregableAcuerdo;
+use App\Models\Core\EvaluacionCompra;
+use App\Models\Core\ItemEvaluacionCompra;
+use App\Models\Core\Producto;
+use App\Models\Core\RespuestaEvalCompra;
+use App\Models\Param\Institucion;
 use Illuminate\Http\Request;
 
 use App\Http\Requests;
@@ -10,6 +19,7 @@ use App\Http\Controllers\Controller;
 use DB, Lang, App, Log, Excel, Auth;
 
 use App\Models\Core\Estado, App\Models\Core\EvaluacionEmprendimiento, App\Models\Core\AsignacionJurado, App\Models\Seguridad\Usuario;
+use TuProyecto;
 
 class EvaluacionEmprendimientoController extends Controller
 {

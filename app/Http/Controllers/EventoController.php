@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Core\CategoriaContenido;
+use App\Models\Core\EtapaContenido;
 use Illuminate\Http\Request;
 
 use App\Http\Requests;
@@ -32,13 +34,13 @@ class EventoController extends Controller
     public function index(Request $request)
     {
         if($request->ajax()){
-			switch ($request->data) {
-				case 'list':
-					return response()->json(Evento::getEventsList( $request->all() ));
-					break;
-				default:
-					return Datatables::of( Evento::getEvents( $request->all() ) )->make(true);
-			}
+        switch ($request->data) {
+          case 'list':
+            return response()->json(Evento::getEventsList( $request->all() ));
+            break;
+          default:
+            return Datatables::of( Evento::getEvents( $request->all() ) )->make(true);
+        }
 		}
 
 		$states = Estado::getStates([], [Estado::getState('active'), Estado::getState('inactive')], $filter = null);
@@ -78,37 +80,38 @@ class EventoController extends Controller
     public function store(Request $request)
     {
         if($request->ajax()){
-			$data = $request->all();
-			$event = new Evento;
-			if ($event->isValid($data)) {
-				DB::beginTransaction();
-				try {
-					$event->fill($data);
-					$event->codigo_usuario = Auth::user()->codigo_usuario;
-					$event->codigo_estado = Estado::getState('active');
-					$event->url_evento = slugtp($request->nombre_evento, $event->getTable(), 'url_evento');
-					$event->save();
+          $data = $request->all();
+          $event = new Evento;
+          if ($event->isValid($data)) {
+            DB::beginTransaction();
+            try {
+              $event->fill($data);
+              $event->codigo_usuario = Auth::user()->codigo_usuario;
+              $event->codigo_estado = Estado::getState('active');
+              $event->url_evento = slugtp($request->nombre_evento, $event->getTable(), 'url_evento');
+              $event->pago_evento = $request->pago_evento ? true : false;
+              $event->save();
 
-					$eventInstitucion = new EventoInstitucion;
-					$eventInstitucion->codigo_evento = $event->codigo_evento;
-					$eventInstitucion->codigo_institucion = session('institution')->codigo_institucion;
-					$eventInstitucion->codigo_tipo_evento_calendario = $request->codigo_tipo_evento_calendario;
-					$eventInstitucion->codigo_estado = Estado::getState('active');
-					$eventInstitucion->save();
+              $eventInstitucion = new EventoInstitucion;
+              $eventInstitucion->codigo_evento = $event->codigo_evento;
+              $eventInstitucion->codigo_institucion = session('institution')->codigo_institucion;
+              $eventInstitucion->codigo_tipo_evento_calendario = $request->codigo_tipo_evento_calendario;
+              $eventInstitucion->codigo_estado = Estado::getState('active');
+              $eventInstitucion->save();
 
-					// Commit Transaction
-					DB::commit();
-					return response()->json(['success' => true, 'message' => 'El evento ha sido creado correctamente!!', 'codigo_evento' => $event->codigo_evento, 'redirect' => true ]);
+              // Commit Transaction
+              DB::commit();
+              return response()->json(['success' => true, 'message' => 'El evento ha sido creado correctamente!!', 'codigo_evento' => $event->codigo_evento, 'redirect' => true ]);
 
-				}catch(\Exception $e){
-					DB::rollback();
-					Log::error(sprintf('%s:%s', 'EventoController:store', $e->getMessage()));
-					return response()->json(['success' => false, 'errors' => trans('app.exception')]);
-				}
-			}
-			return response()->json(['success' => false, 'errors' => $event->errors]);
-		}
-		abort(404);
+            }catch(\Exception $e){
+              DB::rollback();
+              Log::error(sprintf('%s:%s', 'EventoController:store', $e->getMessage()));
+              return response()->json(['success' => false, 'errors' => trans('app.exception')]);
+            }
+          }
+			    return response()->json(['success' => false, 'errors' => $event->errors]);
+		    }
+        abort(404);
     }
 
     /**
@@ -120,19 +123,19 @@ class EventoController extends Controller
     public function show(Request $request, $id)
     {
         if(!is_numeric($id)){
-			abort(404);
-		}
+		    	abort(404);
+		    }
 
-		$event = Evento::getEvent($id);
-		if(!$event instanceof Evento){
-			abort(404);
-		}
+        $event = Evento::getEvent($id);
+        if(!$event instanceof Evento){
+          abort(404);
+        }
 
-		$event = Evento::buidEvent( $event );
+        $event = Evento::buidEvent( $event );
 
-		if($request->ajax()){
-			return response()->json($event);
-		}
+        if($request->ajax()){
+          return response()->json($event);
+        }
     }
 
     /**
@@ -165,7 +168,9 @@ class EventoController extends Controller
 		$populationGroup = GrupoPoblacional::populationGroup();
 		$privacyContent = PrivacidadContenido::getContentPrivacy();
 		$eventType = TipoEvento::getEventType(ClaseTipoEvento::getClass('platform'));
-		return view('event.create-edit', compact('event', 'privacyContent', 'calendars', 'eventType', 'levels', 'employment', 'zone', 'stratum', 'locations', 'housingType', 'workSector', 'selfDomination', 'populationGroup', 'communityGroup', 'socialGroup'));
+		$eventCategories = CategoriaContenido::getCategories($event->codigo_evento);
+		$eventStages = EtapaContenido::getStages($event->codigo_evento);
+		return view('event.create-edit', compact('event', 'privacyContent', 'calendars', 'eventType', 'levels', 'employment', 'zone', 'stratum', 'locations', 'housingType', 'workSector', 'selfDomination', 'populationGroup', 'communityGroup', 'socialGroup', 'eventCategories', 'eventStages'));
     }
 
     /*
@@ -212,7 +217,6 @@ class EventoController extends Controller
     {
 		if($request->ajax()){
 			$data = $request->all();
-
 			$event = Evento::getEvent($id);
 			if(!$event instanceof Evento){
 				throw new \Exception("Evento no encontrado {$id}");
@@ -229,11 +233,21 @@ class EventoController extends Controller
 
 			DB::beginTransaction();
 			try {
-                if(!$request->change_state){
-                    $event->fill($data);
-                    $event->save();
+          if ($request->has('codigo_evento') && $request->has('codigo_organizador')) {
+            if (!empty($request->codigo_evento) && !empty($request->codigo_organizador)) {
+              Evento::where('codigo_evento', $request->codigo_evento)
+                ->update([
+                  'seg_codigo_usuario' => $request->codigo_organizador
+                ]);
+            }
+          }
 
-					if(!$request->has('seo')){
+          if(!$request->change_state && !$request->has('codigo_organizador')){
+              $event->fill($data);
+              $event->pago_evento = $request->pago_evento ? true : false;
+              $event->save();
+
+					if(!$request->has('seo') && !$request->has('codigo_organizador')){
 	                    EventoInstitucion::where('codigo_institucion', $eventInstitucion->codigo_institucion)
 	    					->where('codigo_evento', $eventInstitucion->codigo_evento)
 	    					->update([

@@ -34,17 +34,7 @@ class FaseController extends Controller
     public function index(Request $request)
     {
         if ($request->ajax()) {
-            if ($request->has('program') && $request->has('phase')) {
-              $program = Convocatoria::find($request->program);
-                if(!$program instanceof Convocatoria) {
-                  abort(404);
-                }
-              $phase = Fase::find($request->phase);
-              if(!$phase instanceof Fase) {
-                abort(404);
-              }
-              return response()->json(Fase::getResourceOfPhase($request->program, $request->phase));
-            } else if ($request->has('program')) {
+             if ($request->has('program') && !$request->has('phase') && !$request->has('codigo_recurso')) {
                 $program = Convocatoria::find($request->program);
                 if(!$program instanceof Convocatoria) {
                     abort(404);
@@ -99,21 +89,6 @@ class FaseController extends Controller
               }
               $phase->orden_fase = $phase_order;
               $phase->save();
-
-              $adjunto = new Adjunto();
-              $adjunto->codigo_tipo_adjunto = $request->tipo_adjunto_phase;
-              $adjunto->direccion_adjunto = $request->url_adjunto_phase;
-              $adjunto->nombre_adjunto = $request->titulo_adjunto_phase;
-              $adjunto->save();
-
-              $codigo_adjunto = $adjunto->codigo_adjunto;
-              $codigo_phase = $phase->codigo_fase;
-
-            $resourcePhase = new AdjuntoFase();
-            $resourcePhase->codigo_estado = Estado::getState('active');
-            $resourcePhase->codigo_adjunto = $codigo_adjunto;
-            $resourcePhase->codigo_fase = $codigo_phase;
-            $resourcePhase->save();
 
           } else {
             $phase->fill($data);
@@ -197,12 +172,7 @@ class FaseController extends Controller
 						$phase->asignacion_especialidad = $request->asignacion_especialidad ? TRUE : FALSE;
 						$phase->edicion_formulario_registro = $request->edicion_formulario_registro ? TRUE : FALSE;
 
-            if ($request->id_resource_phase != "") {
-              Adjunto::where('codigo_adjunto', $request->id_resource_phase)
-                      ->update(['direccion_adjunto' => $request->url_adjunto_phase,
-                                'nombre_adjunto' => $request->titulo_adjunto_phase,
-                                'codigo_tipo_adjunto' => $request->tipo_adjunto_phase]);
-            } else  {
+            if ($request->has('url_adjunto_phase') && isset($request->url_adjunto_phase) && !empty($request->url_adjunto_phase)) {
               $adjunto = new Adjunto();
               $adjunto->codigo_tipo_adjunto = $request->tipo_adjunto_phase;
               $adjunto->nombre_adjunto = $request->titulo_adjunto_phase;
@@ -214,8 +184,12 @@ class FaseController extends Controller
               $adjuntoFase->codigo_estado = Estado::getState('active');
               $adjuntoFase->codigo_adjunto = $codigo_adjunto;
               $adjuntoFase->codigo_fase = $id;
+              $adjuntoFase->codigo_tipo_recurso_fase = $request->tipo_recurso_phase;
+              $adjuntoFase->descripcion_adjunto_fase = $request->descripcion_recurso_phase;
               $adjuntoFase->save();
             }
+
+
 
 						if( isset($request->fecha_edicion_formulario_registro) ){
 							$phase->fecha_edicion_formulario_registro = $request->fecha_edicion_formulario_registro;
@@ -286,4 +260,40 @@ class FaseController extends Controller
 		}
 		abort(404);
 	}
+
+  public function orderAdjuntoFase(Request $request)
+  {
+    if($request->ajax()){
+      DB::beginTransaction();
+      try {
+
+        foreach ($request->data as $value) {
+          $adjunto = Adjunto::find($value['codigo_adjunto']);
+
+          if(!$adjunto instanceof Adjunto){
+            return response()->json(['success' => false, 'errors' => 'El adjunto no se encuentra en el sistema, verifique.']);
+          }
+
+          $adjuntoFase = AdjuntoFase::find($value['codigo_adjunto_fase']);
+
+          if(!$adjuntoFase instanceof AdjuntoFase){
+            return response()->json(['success' => false, 'errors' => 'El adjunto de la fase no se encuentra en el sistema, verifique.']);
+          }
+
+          $adjuntoFase->orden_adjunto_fase = $value['orden_adjunto'];
+          $adjuntoFase->save();
+        }
+
+        // Commit Transaction
+        DB::commit();
+        return response()->json(['success' => true, 'message' => 'Se ha cambiado la posición del adjunto correctamente.']);
+
+      }catch(\Exception $e){
+        DB::rollback();
+        Log::error(sprintf('%s:%s', 'FaseController:orderAdjuntoFase', $e->getMessage()));
+        return response()->json(['success' => false, 'errors' => trans('app.exception')]);
+      }
+    }
+    abort(404);
+  }
 }

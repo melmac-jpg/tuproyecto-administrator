@@ -47,6 +47,7 @@ class Kernel extends ConsoleKernel
 
         // Dinamiza
         Commands\Dinamiza\Users::class,
+        Commands\Dinamiza\Program::class,
     ];
 
     /**

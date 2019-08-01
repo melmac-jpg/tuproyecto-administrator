@@ -23,7 +23,7 @@
 									<div class="row">
 										<div class="col-md-4 col-sm-4 col-xs-12">
 											<label>Nombre de la entidad<span class="required">*</span></label>
-											<input type="text" name="nombre_entidad" id="nombre_entidad" class="form-control" value="{{ isset($project) ? $project->nombre_entidad : '' }}" required>
+											<input type="text" name="nombre_usuario" id="nombre_usuario" class="form-control" value="{{ isset($project) ? $project->nombre_usuario : '' }}" required>
 										</div>
                     <div class="col-lg-2 col-md-4 col-sm-4 col-sm-offset-2  col-xs-12">
                       <br>
@@ -56,6 +56,7 @@
                       </div>
                     </div>
                   </div>
+
                   <div class="row">
                     <div class="col-md-4 col-sm-4 col-xs-12">
                       <label>Ciudad<span class="required">*</span></label>
@@ -73,80 +74,94 @@
 										<div class="col-md-4 col-sm-4 col-xs-12">
 											<div id="url-external-section">
 												<label>Página Web</label>
-												<input type="text" name="pagina_web_entidad" id="pagina_web_entidad" class="form-control"  value="{{ isset($project) ? $project->pagina_web_entidad : '' }}">
+												<input type="text" name="pagina_web_usuario" id="pagina_web_usuario" class="form-control text-center spinner-quantity"  value="{{ isset($project) ? $project->pagina_web_usuario : '' }}">
 											</div>
 										</div>
-									</div>
+                  </div>
+                  
+                  <div class="row">
+                    <div class="col-md-4 col-sm-4 col-xs-12">
+                      <label><i class="fa fa-facebook fa-sm"></i> Facebook</label>
+
+                      <input type="text" class="form-control text-center spinner-quantity" name="facebook_usuario" id="facebook_usuario" value="{{ isset($project) ? $project->facebook_usuario ? $project->facebook_usuario : '' : '' }}">
+                    </div>
+                    <div class="col-md-4 col-sm-4 col-xs-12">
+                      <label><i class="fa fa-twitter fa-sm"></i> Twitter</label>
+                      <input type="text" class="form-control text-center spinner-quantity" name="twitter_usuario" id="twitter_usuario" value="{{ isset($project) ? $project->twitter_usuario ? $project->twitter_usuario : '' : '' }}">
+                    </div>
+                  </div>
+
                 <div class="row">
                   <div class="col-md-4 col-sm-4 col-xs-12">
-                    <label>Facebook</label>
-                    <input type="text" class="form-control text-center spinner-quantity" name="facebook_entidad" id="facebook_entidad" value="{{ isset($project) ? $project->facebook_entidad ? $project->facebook_entidad : '' : '' }}">
+                    <label><i class="fa fa-instagram fa-sm"></i> Instagram</label>
+
+                    <input type="text" class="form-control text-center spinner-quantity" name="instagram_usuario" id="instagram_usuario" value="{{ isset($project) ? $project->instagram_usuario ? $project->instagram_usuario : '' : '' }}">
                   </div>
                   <div class="col-md-4 col-sm-4 col-xs-12">
-                    <label>Twitter</label>
-                    <input type="text" class="form-control text-center spinner-quantity" name="twitter_entidad" id="twitter_entidad" value="{{ isset($project) ? $project->twitter_entidad ? $project->twitter_entidad : '' : '' }}">
-                  </div>
-                  <div class="col-md-4 col-sm-4 col-xs-12">
-                    <label>Instagram</label>
-                    <input type="text" class="form-control text-center spinner-quantity" name="instagram_entidad" id="instagram_entidad" value="{{ isset($project) ? $project->instagram_entidad ? $project->instagram_entidad : '' : '' }}">
+                    <label><i class="fa fa-linkedin fa-sm"></i>  Linkedin</label>
+                    <input type="text" class="form-control text-center spinner-quantity" name="linkedin_usuario" id="linkedin_usuario" value="{{ isset($project) ? $project->linkedin_usuario ? $project->linkedin_usuario : '' : '' }}">
                   </div>
                 </div>
+                
                 <br>
+                <div id="persona-encargada">
+                  {{-- Render input template id="persona-encargada-tpl" --}}
+                </div>
 
                 <br>
-									<div class="row">
-										<div class="col-md-12">
-											<label>Imagen <span class="required">*</span></label>
-											<div class="x_panel">
-												{{-- Content crop and uploader image --}}
-												<div id="wrap-project-uploader-tocrop" class="content-area-crop-image">
-													<div class="row __fx-main-content">
-														<div class="col-xs-12 col-md-6 __fx-column">
-															<h5 class="green">Ajustar la imagen:</h5>
-															<div class="clearfix">
-																<p class="pull-left">Arrastra el cuadrado para cambiar la posición y el tamaño.</p>
-																<div id="uploader-project-image" class="uploader-article-img iuc__image-uploader">
-																	<!-- Render image uploader -->
-																</div>
-															</div>
-															<div id="image-crop-project" class="iuc__content-image-to-crop image-area-drop" iuc__drop-area-text="Arrastra una imagen aquí" style="width:100%">
-																<img id="img-project-tocrop" src="{{ isset($project) ? $project->imagen_entidad : '' }}" class="iuc__image-to-crop" />
-															</div>
-														</div>
+                <div class="row">
+                  <div class="col-md-12">
+                    <label>Imagen <span class="required">*</span></label>
+                    <div class="x_panel">
+                      {{-- Content crop and uploader image --}}
+                      <div id="wrap-project-uploader-tocrop" class="content-area-crop-image">
+                        <div class="row __fx-main-content">
+                          <div class="col-xs-12 col-md-6 __fx-column">
+                            <h5 class="green">Ajustar la imagen:</h5>
+                            <div class="clearfix">
+                              <p class="pull-left">Arrastra el cuadrado para cambiar la posición y el tamaño.</p>
+                              <div id="uploader-project-image" class="uploader-article-img iuc__image-uploader">
+                                <!-- Render image uploader -->
+                              </div>
+                            </div>
+                            <div id="image-crop-project" class="iuc__content-image-to-crop image-area-drop" iuc__drop-area-text="Arrastra una imagen aquí" style="width:100%">
+                              <img id="img-project-tocrop" src="{{ isset($project) ? $project->imagen_usuario : '' }}" class="iuc__image-to-crop" />
+                            </div>
+                          </div>
 
-														<div class="col-xs-12 col-md-6 __fx-column">
-															<h5 class="green">Vista previa:</h5>
-															<p class="">Tamaño real de la imagen (590px X 354px)</p>
-															<div id="preview-article-img" class="iuc__content-image-preview" style="width:100%">
-																<img id="project-preview-tocrop" src="" />
-															</div>
-														</div>
-													</div>
+                          <div class="col-xs-12 col-md-6 __fx-column">
+                            <h5 class="green">Vista previa:</h5>
+                            <p class="">Tamaño real de la imagen (590px X 354px)</p>
+                            <div id="preview-article-img" class="iuc__content-image-preview" style="width:100%">
+                              <img id="project-preview-tocrop" src="" />
+                            </div>
+                          </div>
+                        </div>
 
-													<input type="hidden" name="imagen_entidad" value="{{ isset($project) ? $project->imagen_entidad : '' }}" required>
-													<button id="btn-to-crop" class="btn btn-primary pull-right"><i class="fa fa-scissors fa-lg fa-fw"></i> Recortar imagen</button>
-												</div>
-											</div>
-										</div>
-									</div>
+                        <input type="hidden" name="imagen_usuario" value="{{ isset($project) ? $project->imagen_usuario : '' }}" required>
+                        <button id="btn-to-crop" class="btn btn-primary pull-right"><i class="fa fa-scissors fa-lg fa-fw"></i> Recortar imagen</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
 
-									<div id="section-descriptions-project-content" class="tab-content">
-										<div role="tabpanel" class="tab-pane fade active in" id="tab_description" aria-labelledby="home-tab">
-											<div class="row">
-												<div class="col-md-12 form-group">
-													<label>Descripción <span class="required">*</span></label>
-													<section id="description-project-editor">
-														{{-- Render component pulse-editor --}}
-														<input type="hidden" name="biografia_entidad" value="{{ isset($project) ? $project->biografia_entidad : '' }}" required>
-													</section>
-												</div>
-											</div>
-										</div>
+                <div id="section-descriptions-project-content" class="tab-content">
+                  <div role="tabpanel" class="tab-pane fade active in" id="tab_description" aria-labelledby="home-tab">
+                    <div class="row">
+                      <div class="col-md-12 form-group">
+                        <label>Descripción <span class="required">*</span></label>
+                        <section id="description-project-editor">
+                          {{-- Render component pulse-editor --}}
+                          <input type="hidden" name="biografia_usuario" value="{{ isset($project) ? $project->biografia_usuario : '' }}" required>
+                        </section>
+                      </div>
+                    </div>
+                  </div>
+                </div>
 
-
-									<div class="col-md-2 col-md-offset-5 col-sm-4 col-sm-offset-4 col-xs-12">
-										<button type="submit" class="btn btn-success btn-block">{{ (isset($project)) ? 'Editar' : 'Guardar' }}</button>
-									</div>
+                <div class="col-md-2 col-md-offset-5 col-sm-4 col-sm-offset-4 col-xs-12">
+                  <button type="submit" class="btn btn-success btn-block">{{ (isset($project)) ? 'Editar' : 'Guardar' }}</button>
+                </div>
 								{!! Form::close() !!}
 							</div>
 						</div>
@@ -159,11 +174,11 @@
 	{{-- template tipo identificacion --}}
 	<script type="text/template" id="tipo-identificacion-tpl">
 		<div id="tipo-identificacion-section">
-			<label>Tipo de identificación<span class="required">*</span></label>
-			<select name="codigo_tipo_identificacion_entidad" id="codigo_tipo_identificacion_entidad" class="form-control" required>
+			<label>Tipo de identificación <span class="required">*</span></label>
+			<select name="tipo_identificacion_usuario" id="tipo_identificacion_usuario" class="form-control" required>
 				<option value="">Seleccione...</option>
 				@foreach ($identificationType as $value)
-					<option value="{{ $value->codigo_tipo_identificacion }}" {{ isset($project) ? $value->codigo_tipo_identificacion == $project->codigo_tipo_identificacion ? 'selected' : '' : '' }}>{{ $value->nombre_tipo_identificacion }}</option>
+					<option value="{{ $value->codigo_tipo_identificacion }}" {{ isset($project) ? $value->codigo_tipo_identificacion == $project->tipo_identificacion_usuario ? 'selected' : '' : '' }}>{{ $value->nombre_tipo_identificacion }}</option>
 				@endforeach
 			</select>
 		</div>
@@ -173,13 +188,13 @@
     <script type="text/template" id="numero-identificacion-tpl">
       <div id="numero-identificacion-section">
         <label>Numero identificacion<span class="required">*</span></label>
-        <input type="text" class="form-control text-center spinner-quantity" name="identificacion_entidad" id="identificacion_entidad" value="{{ isset($project) ? $project->identificiacion_entidad ? $project->identificacion_entidad : '' : '' }}"  required>
+        <input type="text" class="form-control text-center spinner-quantity" name="identificacion_usuario" id="identificacion_usuario" value="{{ isset($project) ? $project->identificacion_usuario ? $project->identificacion_usuario : '' : '' }}"  required>
       </div>
     </script>
 
     {{-- template persona encargada --}}
     <script type="text/template" id="persona-encargada-tpl">
-      <  <div id="users-search-toggle" class="well">
+      <div id="users-search-toggle" class="well">
         <h6><b>Persona encargada </b></h6>
         <hr>
         <div class="row">
@@ -189,14 +204,14 @@
                 <label>Correo electrónico<span class="required">*</span></label>
                 <div class="input-prepend input-group">
                   <span class="add-on input-group-addon" data-title="Buscador de usuarios" data-field="correo_electronico_filter_data"><i class="fa fa-search tp_input-email-search"></i></span>
-                  <input type="email" name="correo_electronico" id="correo_electronico_filter_data" class="form-control correo_electronico_user" data-name="nombre_usuario_filter_data"/>
+                  <input type="email" name="correo_electronico_encargado" value="{{ isset($person) ? $person->correo_electronico: '' }}" id="correo_electronico_filter_data" class="form-control correo_electronico_user" data-name="nombre_usuario_filter_data"/>
                 </div>
               </div>
             </div>
           </div>
           <div class="col-lg-5 col-md-6 col-sm-5 col-xs-12">
             <label>Nombre</label>
-            <input type="text" name="nombre_usuario" id="nombre_usuario_filter_data" class="form-control" readonly>
+            <input type="text" name="nombre_encargado" value="{{ isset($person) ? $person->fullname : '' }}" id="nombre_usuario_filter_data" class="form-control" readonly>
           </div>
         </div>
       </div>

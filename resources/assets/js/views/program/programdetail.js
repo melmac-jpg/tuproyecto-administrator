@@ -14,6 +14,7 @@ app || (app = {});
         template: _.template( ($('#program-detail-tpl').html() || '') ),
         templateAldea: _.template( ($('#program-participants-tpl').html() || '') ),
         templateAldeaEmpodera: _.template( ($('#program-participants-empodera-tpl').html() || '') ),
+        templateSpecializedService: _.template( ($('#program-user-specialized-service-advisors-tpl').html() || '') ),
         templateProgramUser: _.template( ($('#program-user-tpl').html() || '') ),
         templateProgramEntity: _.template( ($('#program-entity-tpl').html() || '') ),
         templateProgramRegister: _.template( ($('#program-register-tpl').html() || '') ),
@@ -21,6 +22,7 @@ app || (app = {});
         templateError: _.template( ($('#turn-error-tpl').html() || '') ),
         templateButtonsAction: _.template( ($('#buttons-action-tpl').html() || '') ),
         templateButtonsActionDinamiza: _.template( ($('#buttons-action-dinamiza-tpl').html() || '') ),
+        templateButtonsSpecializedService: _.template( ($('#buttons-action-specialized-service-tpl').html() || '') ),
         templateConfirmForwardFourChallenge: _.template( ($('#forward_email_four_challenge-confirm-tpl').html() || '') ),
         events: {
             'click .btn-search': 'search',
@@ -108,6 +110,15 @@ app || (app = {});
                         this.$searchordenNumber = this.$('#number_register');
                         this.$searchordenEntrepreneurship = this.$('#emprendimiento');
                         this.renderProgramRegister();
+                        break;
+
+                    case window._tp.getProgram['specialized_service_advisors']:
+                        this.$('#grid-container').html( this.templateSpecializedService( this.model.toJSON()) );
+                        this.$searchordenEmail = this.$('#email');
+                        this.$searchordenPhase = this.$('#phase');
+                        this.$searchordenNumber = this.$('#number_register');
+                        this.$searchordenCity = this.$('#city');
+                        this.renderSpecializedService();
                         break;
 
                     default:
@@ -414,6 +425,60 @@ app || (app = {});
         },
 
         /**
+         * render program SpecializedService
+         */
+        renderSpecializedService: function (data) {
+            var _this = this;
+
+            this.$gridSearchTable = this.$('#program-user-specialized-service-search-table');
+            this.gridSearchTable = this.$gridSearchTable.DataTable({
+                dom:"<'row'<'col-sm-5'i><'col-sm-7'p>>" +
+                    "<'row'<'col-sm-12'tr>>" +
+                    "<'row'<'col-sm-5'i><'col-sm-7'p>>",
+                processing: true,
+                serverSide: true,
+                language: window.Misc.dataTableES(),
+                searching: false,
+                ajax: {
+                    url: window.Misc.urlFull( Route.route('convocatoria.usuario.index') ),
+                    data: function( data ) {
+                        data.program = _this.model.get('codigo_convocatoria');
+                        data.email = _this.$searchordenEmail.val();
+                        data.phase = _this.$searchordenPhase.val();
+                        data.number_register = _this.$searchordenNumber.val();
+                        data.city = _this.$searchordenCity.val();
+                    }
+                },
+                columns: [
+                    { data: 'numero_registro_convocatoria', name: 'numero_registro_convocatoria' },
+                    { data: 'nombre_usuario', name: 'nombre_usuario' },
+                    { data: 'correo_electronico', name: 'correo_electronico' },
+                    { data: 'nombre_ciudad', name: 'nombre_ciudad' },
+                    { data: 'fecha_registro_fase_usuario', name: 'fecha_registro_fase_usuario' },
+                    { data: 'nombre_fase', name: 'nombre_fase' }
+                ],
+                order: [
+                    [ 0, 'asc' ]
+                ],
+                columnDefs: [
+                    {
+                        targets: 0,
+                        width: '10%'
+                    },
+                    {
+                        targets: 6,
+                        orderable: false,
+                        className: 'text-center',
+                        render: function ( data, type, full, row ) {
+                            return _this.templateButtonsSpecializedService( {full: full} );
+                        }
+                    }
+                ]
+            });
+        },
+
+
+        /**
          * render program register
          */
         renderProgramRegister: function (data) {
@@ -574,28 +639,12 @@ app || (app = {});
         searchAldea: function(e) {
             e.preventDefault();
             if(this.$searchordenPhase.val() == _tp.getPhases['challenge_1.2'] && this.$searchordenNotified.val() === 'false') {
-                $('div.col-sm-1').html('<button class="btn btn-success btn-notify">Notificar</button>');
                 this.gridSearchTable.column(9).visible(true);
                 this.gridSearchTable.select.style('multi');
                 this.gridSearchTable.select.selector('td:last-child');
-                this.gridSearchTable.ajax.reload();
-            } else if(this.$searchordenPhase.val() == _tp.getPhases['one_challenge'] && this.$searchordenNotified.val() === 'false') {
-                $('div.col-sm-1').html('<button class="btn btn-success btn-notify">Notificar</button>');
-                this.gridSearchTable.column(9).visible(true);
-                this.gridSearchTable.select.style('multi');
-                this.gridSearchTable.select.selector('td:last-child');
-                this.gridSearchTable.ajax.reload();
-            } else if(this.$searchordenPhase.val() == _tp.getPhases['two_challenge'] && this.$searchordenNotified.val() === 'false') {
-                $('div.col-sm-1').html('<button class="btn btn-success btn-notify">Notificar</button>');
-                this.gridSearchTable.column(9).visible(true);
-                this.gridSearchTable.select.style('multi');
-                this.gridSearchTable.select.selector('td:last-child');
-                this.gridSearchTable.ajax.reload();
             } else {
-                $('div.col-sm-1').html('');
                 this.gridSearchTable.column(9).visible(false);
                 this.gridSearchTable.select.style('api');
-                this.gridSearchTable.ajax.reload();
             }
         },
 

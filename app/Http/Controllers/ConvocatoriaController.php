@@ -2,7 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Core\ConvocatoriaCategoria;
+use App\Models\Core\ConvocatoriaEtapa;
+use App\Models\Core\Eje;
 use App\Models\Core\EtapaProyecto;
+use App\Models\Core\TipoRecursoFase;
 use Illuminate\Http\Request;
 
 use App\Http\Requests;
@@ -63,14 +67,16 @@ class ConvocatoriaController extends Controller
 	 * @return \Illuminate\Http\Response
 	 */
 	public function create()
-	{
+  	{
+
 		$types = Convocatoria::$type;
 		$processCategory = CategoriaProceso::getProcessCategory();
 		$privacyContent = PrivacidadContenido::getContentPrivacy();
 		$programOrentation = OrientacionConvocatoria::getOrientationAll();
 		$stages = EtapaProyecto::getAllStages(session('institution')->codigo_institucion);
+		$allEjes = Eje::getAllEje();
 
-		return view('program.create-edit', compact('privacyContent', 'types', 'processCategory', 'programOrentation', 'stages'));
+		return view('program.create-edit', compact('privacyContent', 'types', 'processCategory', 'programOrentation', 'stages', 'allEjes'));
 	}
 
 	/**
@@ -100,8 +106,9 @@ class ConvocatoriaController extends Controller
 					$program->permanente_convocatoria = $request->permanente_convocatoria ? TRUE : FALSE ;
 					$program->visualizacion_usuario = $request->visualizacion_usuario ? TRUE : FALSE;
 					$program->evaluacion_convocatoria = $request->evaluacion_convocatoria ? TRUE : FALSE;
-          $program->codigo_etapa_proyecto =  $request->has('etapa_convocatoria') ? $request->etapa_convocatoria === "" ? null : $request->etapa_convocatoria : 'Brahian';
+          $program->codigo_etapa_proyecto =  $request->has('etapa_convocatoria') ? $request->etapa_convocatoria === "" ? null : $request->etapa_convocatoria : null;
 					$program->codigo_encuesta = !is_null($program->codigo_encuesta) ? $request->has('codigo_encuesta') ? $request->codigo_encuesta : $request->codigo_encuesta : $request->codigo_encuesta;
+					$program->codigo_eje = $request->eje_convocatoria ? $request->eje_convocatoria : null;
 					$program->save();
 
 					$institutionProgram = new ConvocatoriaInstitucion;
@@ -145,6 +152,12 @@ class ConvocatoriaController extends Controller
 			abort(404);
 		}
 
+    if (session('institution')->contenido_usuario) {
+      if ($program->codigo_usuario != Auth::user()->codigo_usuario) {
+        abort(404);
+      }
+    }
+
 		if ($request->ajax()) {
 			$response = Convocatoria::buildCall($program);
 			return response()->json($response);
@@ -162,13 +175,20 @@ class ConvocatoriaController extends Controller
 	public function edit($id)
 	{
 		if(!is_numeric($id)) {
-			abort(404);
-		}
+      		Log::error(sprintf('%s:%s', 'ConvocatoriaController:edit', 'Error: not numeric ID'));
+      		abort(404,'Error: not numeric ID') ;
+    	}
 
 		$program = Convocatoria::getDataProgram($id);
 		if(!$program instanceof Convocatoria){
 			abort(404);
 		}
+
+    if (session('institution')->contenido_usuario) {
+      if ($program->codigo_usuario != Auth::user()->codigo_usuario) {
+        abort(404);
+      }
+    }
 
 		$types = Convocatoria::$type;
 		$public = PrivacidadContenido::getPrivacy('public');
@@ -176,8 +196,12 @@ class ConvocatoriaController extends Controller
 		$privacyContent = PrivacidadContenido::getContentPrivacy();
 		$programOrentation = OrientacionConvocatoria::getOrientationAll();
     $stages = EtapaProyecto::getAllStages(session('institution')->codigo_institucion);
+    $categoriesProgram = ConvocatoriaCategoria::getCategoriesProgram($program->codigo_convocatoria);
+    $stagesProgram = ConvocatoriaEtapa::getStagePrograms($program->codigo_convocatoria);
+    $resourcesPhases = TipoRecursoFase::getAllResourcesPhases();
+    $allEjes = Eje::getAllEje();
 
-		return view('program.create-edit', compact('program', 'privacyContent', 'types', 'processCategory', 'programOrentation', 'public', 'stages'));
+		return view('program.create-edit', compact('program', 'privacyContent', 'types', 'processCategory', 'programOrentation', 'public', 'stages', 'categoriesProgram', 'stagesProgram', 'resourcesPhases', 'allEjes'));
 	}
 
 	/**
@@ -216,6 +240,28 @@ class ConvocatoriaController extends Controller
               ->update([
                 'seg_codigo_usuario' => null
               ]);
+          } else if ($request->has('numero_resultados') && $request->has('codigo_convocatoria')) {
+            $user = Usuario::find(\Auth::user()->codigo_usuario);
+            if(!$user instanceof Usuario) {
+              throw new \Exception("Error recuperando usuario ".\Auth::user()->codigo_usuario);
+            }
+
+            Convocatoria::where('codigo_institucion',  session('institution')->codigo_institucion)
+              ->where('codigo_convocatoria', $request->codigo_convocatoria)
+              ->update([
+                'contador_inscritos' => $request->numero_resultados
+              ]);
+
+              activity()
+                ->performedOn($user)
+                ->withProperties([
+                  'attributes' => [
+                    'user' => $user->nombre_usuario,
+                    'user_id' => $user->codigo_usuario,
+                    'convocatoria' => $program->nombre_convocatoria
+                  ]
+                ])
+                ->log('activitylog.program');
           } else {
             if ($program->isValid($data)) {
               // Remove before register
@@ -241,7 +287,27 @@ class ConvocatoriaController extends Controller
                   } else {
                     $program->codigo_etapa_proyecto = null;
                   }
+                } if (!is_null($program->convocatoria_eje)) {
+                  if ($request->has('eje_convocatoria')) {
+                    if ($request->eje_convocatoria === "") {
+                      $program->convocatoria_eje = null;
+                    } else {
+                      $program->convocatoria_eje = $request->eje_convocatoria;
+                    }
+                  } else {
+                   $program->convocatoria_eje = null;
+                  }
+                } if (is_null($program->convocatoria_eje)){
+                if ($request->has('eje_convocatoria')) {
+                  if ($request->eje_convocatoria === "") {
+                    $program->codigo_eje = null;
+                  } else {
+                    $program->codigo_eje = $request->eje_convocatoria;
+                  }
                 } else {
+                  $program->codigo_eje = null;
+                }
+              } else {
                   if ($request->has('etapa_convocatoria')) {
                     if ($request->etapa_convocatoria === "") {
                       $program->codigo_etapa_proyecto = null;

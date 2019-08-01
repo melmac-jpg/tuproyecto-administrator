@@ -229,6 +229,7 @@
 		    getProgram: {
 				'invitation_entrepreneurs': 113,
 				'empodera': 198,
+                'specialized_service_advisors': 185,
 		        'club_best': 115,
 		        'award_innova': 121,
 				'participants_only': 122,
@@ -270,7 +271,8 @@
 				'calendar': 13,
                 'blog': 14,
 				'program': 28,
-				'course': 24
+				'course': 24,
+                'agreements': 52
 			},
 
             getProgramClass: {

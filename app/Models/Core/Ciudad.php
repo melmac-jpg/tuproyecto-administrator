@@ -42,7 +42,7 @@ class Ciudad extends Model
 
             $query->orderby('distrito_ciudad','asc');
             $query->orderby('nombre_ciudad','asc');
-            return $query->take(50)->get();
+            return $query->get();
 
         });
     }

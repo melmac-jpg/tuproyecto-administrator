@@ -867,9 +867,7 @@
 			</div>
 			<div class="col-md-8 col-sm-8 col-xs-12 text-center">
 				<a href="#" formnovalidate class="btn btn-success" id="enviar-revision">Devolver a revisión</a>
-				<% if( codigo_estado == window._tp.getStateAgreement['confirm']) {  %>
 					<a href="#" formnovalidate class="btn btn-primary" id="confirmar">Confirmar</a>
-					<% } %>
 				</div>
 			<div class="col-md-2 col-sm-2 col-xs-12 text-right">
 				<a href="<%- window.Misc.urlFull(Route.route('marketplace.transacciones.acuerdo.exportar', {'acuerdo': codigo_acuerdo_compra })) %>" class="btn btn-primary" target="_blank" ><i class="fa fa-file-pdf-o"></i> Generar PDF</a>

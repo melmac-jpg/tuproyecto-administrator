@@ -1,4 +1,4 @@
-/**
+/**ProgramPhasesList
 * Class ProgramPhasesList extend of Backbone Collection
 * @author TuProyecto || Desarrollador : @dortegon
 * @link http://TuProyecto.com

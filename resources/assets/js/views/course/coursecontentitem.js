@@ -43,7 +43,6 @@ app || (app = {});
         * Render View Element
         */
         render: function () {
-
             var attributes = this.model.toJSON();
 			this.$el.html( this[this.parameters.template](attributes) );
 
@@ -61,6 +60,8 @@ app || (app = {});
                 parameters: {
                     data:{
                         codigo_contenido_curso: this.model.get('codigo_contenido_curso'),
+                        codigo_curso: this.parameters.codigo_curso,
+                        codigo_tema_curso: this.model.get('codigo_tema_curso')
                     }
                 }
             });

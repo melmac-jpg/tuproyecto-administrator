@@ -3,7 +3,7 @@
 namespace App\Models\Core;
 
 use Illuminate\Database\Eloquent\Model;
-
+use App\Models\Core\Estado;
 use Validator, Input;
 
 class CategoriaProceso extends Model
@@ -97,4 +97,13 @@ class CategoriaProceso extends Model
 		$query->orderby('nombre_categoria_proceso', 'asc');
 		return $query->get();
 	}
+
+	public static function getCategoriesProgram() {
+	  $query = CategoriaProceso::query();
+    $query->select( 'categoria_proceso.nombre_categoria_proceso', 'categoria_proceso.codigo_categoria_proceso');
+    $query->join('core.categoria_proceso_insti', 'categoria_proceso_insti.codigo_categoria_proceso', '=', 'categoria_proceso.codigo_categoria_proceso');
+    $query->where('categoria_proceso_insti.codigo_institucion', '=', session('institution')->codigo_institucion);
+    $query->where('categoria_proceso_insti.codigo_estado', '=', Estado::getState('active'));
+    return $query->get();
+  }
 }
