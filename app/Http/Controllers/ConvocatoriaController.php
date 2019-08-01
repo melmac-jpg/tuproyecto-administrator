@@ -37,6 +37,7 @@ class ConvocatoriaController extends Controller
 	 */
 	public function index(Request $request)
 	{
+
 		if($request->ajax()) {
 			switch ($request->data) {
 				case 'list':
@@ -232,13 +233,15 @@ class ConvocatoriaController extends Controller
             Convocatoria::where('codigo_institucion', session('institution')->codigo_institucion)
               ->where('codigo_convocatoria', $request->codigo_convocatoria)
               ->update([
-                'seg_codigo_usuario' => ( int ) $request->codigo_entidad
+                'seg_codigo_usuario' => ( int ) $request->codigo_entidad,
+                'sync_algolia'=> 1
               ]);
           } else if ($request->has('codigo_entidad') && $request->has('unlink_entity')) {
             Convocatoria::where('codigo_institucion', session('institution')->codigo_institucion)
               ->where('codigo_convocatoria', $request->codigo_convocatoria)
               ->update([
-                'seg_codigo_usuario' => null
+                'seg_codigo_usuario' => null,
+                'sync_algolia'=> 1
               ]);
           } else if ($request->has('numero_resultados') && $request->has('codigo_convocatoria')) {
             $user = Usuario::find(\Auth::user()->codigo_usuario);
@@ -249,7 +252,8 @@ class ConvocatoriaController extends Controller
             Convocatoria::where('codigo_institucion',  session('institution')->codigo_institucion)
               ->where('codigo_convocatoria', $request->codigo_convocatoria)
               ->update([
-                'contador_inscritos' => $request->numero_resultados
+                'contador_inscritos' => $request->numero_resultados,
+                'sync_algolia'=> 1
               ]);
 
               activity()
@@ -277,6 +281,7 @@ class ConvocatoriaController extends Controller
               $program->permanente_convocatoria = $request->permanente_convocatoria ? TRUE : FALSE;
               $program->visualizacion_usuario = $request->visualizacion_usuario ? TRUE : FALSE;
               $program->evaluacion_convocatoria = $request->evaluacion_convocatoria ? TRUE : FALSE;
+
                 if (!is_null($program->codigo_etapa_proyecto)) {
                   if ($request->has('etapa_convocatoria')) {
                       if ($request->etapa_convocatoria === "") {
@@ -317,6 +322,11 @@ class ConvocatoriaController extends Controller
                   }
                 }
               $program->codigo_encuesta = !is_null($program->codigo_encuesta) ? $request->has('codigo_encuesta') ? $request->codigo_encuesta : $request->codigo_encuesta : $request->codigo_encuesta;
+
+              if(isset($program->sync_algolia) && $program->sync_algolia === 0  ){
+                  $program->sync_algolia = 1;
+                }
+
               $program->save();
 
               // Add new register
@@ -345,6 +355,7 @@ class ConvocatoriaController extends Controller
 
 				// Commit Transaction
 				DB::commit();
+        $this->syncIndex($program);
 				return response()->json(['success' => true, 'message' => 'La convocatoria ha sido editada correctamente!!', 'codigo_convocatoria' => $id, 'codigo_estado' => $codigo_estado]);
 
 			}catch(\Exception $e){
@@ -375,5 +386,26 @@ class ConvocatoriaController extends Controller
 		abort(403);
 	}
 
+  private function syncIndex($program){
+    \Artisan::queue('algolia:sync');
 
+
+    $user = Usuario::find(\Auth::user()->codigo_usuario);
+    if(!$user instanceof Usuario) {
+      $errormsg = "ConvocatoriaController@syncIndex: Error recuperando usuario ".\Auth::user()->codigo_usuario;
+      Log::error(['error'=> $errormsg]);
+      throw new \Exception($errormsg);
+    }
+
+    activity()
+      ->performedOn($user)
+      ->withProperties([
+        'attributes' => [
+          'user' => $user->nombre_usuario,
+          'user_id' => $user->codigo_usuario,
+          'convocatoria' => $program->nombre_convocatoria
+        ]
+      ])
+      ->log('activitylog.program');
+  }
 }
