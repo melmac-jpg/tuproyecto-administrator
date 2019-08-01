@@ -42,13 +42,13 @@ app || (app = {});
             this.listenTo( this.model, 'request', this.loadSpinner);
             this.listenTo( this.model, 'sync', this.responseServer);
         },
-        
+
         /*
         * Render View Element
         */
         render: function() {
             this.$el.html( this.templateCreateUser );
-        
+
             // init filed document
             this.validateInputIdentity();
             this.ready();
@@ -86,7 +86,7 @@ app || (app = {});
                     'wrap': this.$el,
                     'direct': false
                 });
-                
+
                 // response success or error
                 var text = resp.success ? resp.message : resp.errors,
                     type = resp.success ? 'success' : 'alert';
@@ -108,8 +108,8 @@ app || (app = {});
                     'type': type
                 };
                 _.extend( this.configAlert, config );
-                window.Misc.showAlertBox( this.configAlert );         
-            }   
+                window.Misc.showAlertBox( this.configAlert );
+            }
 		},
 
         /**
@@ -142,7 +142,7 @@ app || (app = {});
 
         onMaxlengthField: function (e) {
             var maxlength = $(e.target).val();
-            
+
             if( this.typeIdentityData == window._tp.getTypeID['ce'] || this.typeIdentityData == window._tp.getTypeID['p'] || this.typeIdentityData == window._tp.getTypeID['rc'] || this.typeIdentityData == window._tp.getTypeID['nui'] || this.typeIdentityData == window._tp.getTypeID['rut'] ){
                 this.$('#identificacion_usuario').attr('maxlength', maxlength);
             }
@@ -150,7 +150,6 @@ app || (app = {});
 
         onStore: function (e) {
             e.preventDefault();
-
             var data = window.Misc.formToJson( e.target );
             this.model.save( data, {wait: true} );
         }
