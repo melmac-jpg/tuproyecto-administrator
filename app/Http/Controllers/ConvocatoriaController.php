@@ -110,6 +110,7 @@ class ConvocatoriaController extends Controller
           $program->codigo_etapa_proyecto =  $request->has('etapa_convocatoria') ? $request->etapa_convocatoria === "" ? null : $request->etapa_convocatoria : null;
 					$program->codigo_encuesta = !is_null($program->codigo_encuesta) ? $request->has('codigo_encuesta') ? $request->codigo_encuesta : $request->codigo_encuesta : $request->codigo_encuesta;
 					$program->codigo_eje = $request->eje_convocatoria ? $request->eje_convocatoria : null;
+          $program->sync_algolia = 1;
 					$program->save();
 
 					$institutionProgram = new ConvocatoriaInstitucion;
@@ -127,6 +128,7 @@ class ConvocatoriaController extends Controller
 
 					// Commit Transaction
 					DB::commit();
+          $program->syncIndex();
 					return response()->json(['success' => true, 'message' => 'La convocatoria ha sido creada correctamente!!', 'codigo_convocatoria' => $program->codigo_convocatoria, 'redirect' => true]);
 
 				}catch(\Exception $e){
@@ -355,7 +357,7 @@ class ConvocatoriaController extends Controller
 
 				// Commit Transaction
 				DB::commit();
-        $this->syncIndex($program);
+        $program->syncIndex();
 				return response()->json(['success' => true, 'message' => 'La convocatoria ha sido editada correctamente!!', 'codigo_convocatoria' => $id, 'codigo_estado' => $codigo_estado]);
 
 			}catch(\Exception $e){
@@ -386,26 +388,4 @@ class ConvocatoriaController extends Controller
 		abort(403);
 	}
 
-  private function syncIndex($program){
-    \Artisan::queue('algolia:sync');
-
-
-    $user = Usuario::find(\Auth::user()->codigo_usuario);
-    if(!$user instanceof Usuario) {
-      $errormsg = "ConvocatoriaController@syncIndex: Error recuperando usuario ".\Auth::user()->codigo_usuario;
-      Log::error(['error'=> $errormsg]);
-      throw new \Exception($errormsg);
-    }
-
-    activity()
-      ->performedOn($user)
-      ->withProperties([
-        'attributes' => [
-          'user' => $user->nombre_usuario,
-          'user_id' => $user->codigo_usuario,
-          'convocatoria' => $program->nombre_convocatoria
-        ]
-      ])
-      ->log('activitylog.program');
-  }
 }
