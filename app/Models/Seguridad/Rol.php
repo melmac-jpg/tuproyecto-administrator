@@ -2,7 +2,7 @@
 
 namespace App\Models\Seguridad;
 
-use Input, Cache, Validator, Auth, DB;
+use Input, Cache, Validator, Auth, DB, Log;
 
 use Zizaco\Entrust\EntrustRole;
 
@@ -65,6 +65,7 @@ class Rol extends EntrustRole
 
 	public static function getRole($id)
 	{
+
 		$query = Rol::query();
 		$query->join('seguridad.rol_institucion', function($join){
 			$join->on('rol.id', '=', 'rol_institucion.role_id')
@@ -76,8 +77,20 @@ class Rol extends EntrustRole
 		return $query->first();
 	}
 
+  public static function getRoleId($role) {
+    switch ($role) :
+      case 'superadmin': return 1;
+      case 'admininstitution': return 2;
+      case 'user': return 3;
+      case 'mentor': return 7;
+      case 'seller': return 14;
+      default: return 'Not role identified';
+    endswitch;
+  }
+
 	public static function getRoles(array $filters = [])
 	{
+
 		$query = Rol::query();
 		$query->select('id', 'title', 'description', DB::raw( "(CASE WHEN rol.tipo_rol = ".self::getTypeRole('administrator')." THEN 'Administrador' ELSE 'Plataforma' END) as type"), 'rol_institucion.codigo_estado');
 		$query->join('seguridad.rol_institucion', function($join){

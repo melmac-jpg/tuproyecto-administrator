@@ -9,6 +9,12 @@
     'activity_model' => 'App\\Models\\Bita\\LogActivity',
     'table_name' => 'bita.activity_log',
   ),
+  'algolia' => 
+  array (
+    'id' => 'CDVN7BI554',
+    'search_api_key' => 'd81d2ef2bb0c9fd5e4c87dad9666c1e9',
+    'admin_api_key' => 'ae8a7667af680962dee72b0d3b47026a',
+  ),
   'app' => 
   array (
     'name' => 'Administrator COPO',
@@ -50,14 +56,13 @@
       23 => 'App\\Providers\\EventServiceProvider',
       24 => 'App\\Providers\\RouteServiceProvider',
       25 => 'App\\Providers\\PdfServiceProvider',
-      26 => 'Jenssegers\\Mongodb\\MongodbServiceProvider',
-      27 => 'Collective\\Html\\HtmlServiceProvider',
-      28 => 'Aws\\Laravel\\AwsServiceProvider',
-      29 => 'Lord\\Laroute\\LarouteServiceProvider',
-      30 => 'Maatwebsite\\Excel\\ExcelServiceProvider',
-      31 => 'Zizaco\\Entrust\\EntrustServiceProvider',
-      32 => 'Yajra\\Datatables\\DatatablesServiceProvider',
-      33 => 'Intervention\\Image\\ImageServiceProvider',
+      26 => 'Collective\\Html\\HtmlServiceProvider',
+      27 => 'Aws\\Laravel\\AwsServiceProvider',
+      28 => 'Lord\\Laroute\\LarouteServiceProvider',
+      29 => 'Maatwebsite\\Excel\\ExcelServiceProvider',
+      30 => 'Zizaco\\Entrust\\EntrustServiceProvider',
+      31 => 'Yajra\\Datatables\\DatatablesServiceProvider',
+      32 => 'Intervention\\Image\\ImageServiceProvider',
     ),
     'aliases' => 
     array (
@@ -158,7 +163,7 @@
   ),
   'broadcasting' => 
   array (
-    'default' => 'redis',
+    'default' => 'log',
     'connections' => 
     array (
       'pusher' => 
@@ -285,8 +290,8 @@
       array (
         'driver' => 'mongodb',
         'host' => 'localhost',
-        'port' => 27017,
-        'database' => NULL,
+        'port' => '27017',
+        'database' => 'tuproyecto',
         'username' => NULL,
         'password' => NULL,
         'options' => 

@@ -34,6 +34,8 @@ app || (app = {});
             'click .btn-clear-assist-control': 'clearAssistControl',
             'click .btn-clear-user-invitation': 'clearUserInvitation',
             'click .btn-search-user-invitation': 'searchUserInvitation',
+            'click .btn-add-user-organizer': 'onAddPrincipalOrganizer',
+            'click  .btn-clear-user-organizer': 'onClearPrincipalOrganizer',
             'submit #form-guest-event': 'sendUserInvitationAll',
         },
         parameters: {
@@ -94,6 +96,7 @@ app || (app = {});
         * Render View Element
         */
         render: function() {
+            var attributes = this.model.toJSON();
             // Reference to elements
             this.$formCreate = this.$('#form-event');
             this.$modalComponent = $('#modal-base-create');
@@ -101,8 +104,14 @@ app || (app = {});
             this.$wrapperImgToCrop = this.$('#wrap-event-uploader-tocrop');
             this.$wrapperEventSessions = this.$('#wrapper-render-sessions');
             this.$wrapperEventBenefits = this.$('#wrapper-render-benefits');
+            this.$searchOrganizerId = this.$('#id_organizador_filter_data');
+            this.$searchOrganizerName = this.$('#organizador_filter_data');
+            this.$gridSearchTableOrganizer = this.$('#organizer-search-table');
 
             this.referenceViews();
+            if (typeof attributes.codigo_evento != 'undefined') {
+                this.renderTableOrganizer();
+            }
             this.ready();
         },
 
@@ -110,6 +119,22 @@ app || (app = {});
         * fires libraries js
         */
         ready: function () {
+            // reload plugins
+            if( typeof window.initComponent.select2Trigger == 'function' ){
+                window.initComponent.select2Trigger();
+            }
+
+            if( typeof(window.initComponent.autosizeTrigger) == 'function')
+                window.initComponent.autosizeTrigger();
+
+            if( typeof window.initComponent.icheckTrigger == 'function' ){
+                window.initComponent.icheckTrigger();
+            }
+
+            if(typeof window.initComponent.multiselectTrigger == 'function' ){
+                window.initComponent.multiselectTrigger();
+            }
+
             // input mask
             this.$(":input").inputmask();
         },
@@ -218,6 +243,62 @@ app || (app = {});
                 this.renderGuests();
             }
         },
+
+        renderTableOrganizer: function() {
+          var _this = this;
+
+            this.gridSearchTableOrganizer = this.$gridSearchTableOrganizer.DataTable({
+                retrieve: true,
+                paging: false,
+                dom:"<'row'<'col-sm-5'i><'col-sm-7'p>>" +
+                    "<'row'<'col-sm-12'tr>>" +
+                    "<'row'<'col-sm-5'i><'col-sm-7'p>>",
+                processing: true,
+                serverSide: true,
+                language: window.Misc.dataTableES(),
+                ajax: {
+                    url: window.Misc.urlFull( Route.route('evento.organizerev') ),
+                    data: function( data ) {
+                        data.codigo_evento = _this.model.get('codigo_evento');
+                    }
+                },
+                columns: [
+                    { data: 'nombre_usuario',       name: 'nombre_usuario'      },
+                    { data: 'nickname_usuario',     name: 'nickname_usuario'    },
+                    { data: 'ciudad',               name: 'ciudad'              },
+                ],
+                order: [
+                    [ 0, 'desc' ]
+                ],
+            });
+        },
+
+        onAddPrincipalOrganizer: function(e) {
+            e.preventDefault();
+
+            var data = {};
+            var _this = this;
+
+            if (this.$searchOrganizerId.val() &&  this.$searchOrganizerName.val()) {
+                data.codigo_evento = this.model.get('codigo_evento');
+                data.codigo_organizador = this.$searchOrganizerId.val();
+                this.model.save(data, { patch: true, success: function() {
+                        _this.gridSearchTableOrganizer.ajax.reload();
+                        _this.listenToOnce( _this.model, 'change', _this.render );
+                    }
+                });
+            }
+        },
+
+        onClearPrincipalOrganizer: function(e) {
+          e.preventDefault();
+
+          this.$searchOrganizerId.val('');
+          this.$searchOrganizerName.val('');
+
+          this.gridSearchTableOrganizer.ajax.reload();
+        },
+
 
         /**
         * Render view tap facebook

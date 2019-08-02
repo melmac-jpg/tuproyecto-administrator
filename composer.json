@@ -23,7 +23,8 @@
 		"pusher/pusher-php-server": "~3.0",
 		"spatie/laravel-activitylog": "^2.7",
 		"yajra/laravel-datatables-oracle": "~8.0",
-		"zizaco/entrust": "5.2.x-dev"
+		"zizaco/entrust": "5.2.x-dev",
+		"algolia/algoliasearch-client-php": "1.7.*"
 	},
 	"require-dev": {
 		"filp/whoops": "~2.0",

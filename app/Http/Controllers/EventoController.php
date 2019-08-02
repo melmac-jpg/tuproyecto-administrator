@@ -90,7 +90,9 @@ class EventoController extends Controller
               $event->codigo_estado = Estado::getState('active');
               $event->url_evento = slugtp($request->nombre_evento, $event->getTable(), 'url_evento');
               $event->pago_evento = $request->pago_evento ? true : false;
+              $event->sync_algolia = 1;
               $event->save();
+
 
               $eventInstitucion = new EventoInstitucion;
               $eventInstitucion->codigo_evento = $event->codigo_evento;
@@ -101,6 +103,7 @@ class EventoController extends Controller
 
               // Commit Transaction
               DB::commit();
+              $event->syncIndex();
               return response()->json(['success' => true, 'message' => 'El evento ha sido creado correctamente!!', 'codigo_evento' => $event->codigo_evento, 'redirect' => true ]);
 
             }catch(\Exception $e){
@@ -233,12 +236,25 @@ class EventoController extends Controller
 
 			DB::beginTransaction();
 			try {
-          if(!$request->change_state){
+          if ($request->has('codigo_evento') && $request->has('codigo_organizador')) {
+            if (!empty($request->codigo_evento) && !empty($request->codigo_organizador)) {
+              Evento::where('codigo_evento', $request->codigo_evento)
+                ->update([
+                  'seg_codigo_usuario' => $request->codigo_organizador
+                ]);
+            }
+          }
+
+          if(!$request->change_state && !$request->has('codigo_organizador')){
               $event->fill($data);
               $event->pago_evento = $request->pago_evento ? true : false;
+
+            if(isset($event->sync_algolia) && $event->sync_algolia === 0  ){
+              $event->sync_algolia = 1;
+            }
               $event->save();
 
-					if(!$request->has('seo')){
+					if(!$request->has('seo') && !$request->has('codigo_organizador')){
 	                    EventoInstitucion::where('codigo_institucion', $eventInstitucion->codigo_institucion)
 	    					->where('codigo_evento', $eventInstitucion->codigo_evento)
 	    					->update([
@@ -304,6 +320,7 @@ class EventoController extends Controller
 
 				// Commit Transaction
 				DB::commit();
+				$event->syncIndex();
 				return response()->json(['success' => true, 'message' => 'El evento ha sido editado correctamente.', 'codigo_evento' => $event->codigo_evento, 'codigo_estado' => $codigo_estado]);
 
 			}catch(\Exception $e){
