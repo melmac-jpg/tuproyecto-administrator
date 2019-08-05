@@ -41,7 +41,6 @@ class AlgoliaSync extends Command
    */
   public function handle()
   {
-
     $this->indexBlog();
     $this->indexForum();
     $this->indexCourse();
@@ -227,7 +226,7 @@ class AlgoliaSync extends Command
     if($events->count()) {
 
       $this->sycn('event', 'event.event', $events);
-      Log::debug(['query'=>$events]);
+      //Log::debug(['query'=>$events]);
       // Update state sync algolia
       Evento::where('codigo_estado', Estado::getState('active'))->where('sync_algolia', 1)->update(['sync_algolia' => 0] );
       Evento::where('codigo_estado', Estado::getState('active'))->where('sync_algolia', 3)->update(['sync_algolia' => 2]);

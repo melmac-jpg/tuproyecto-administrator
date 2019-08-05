@@ -90,7 +90,9 @@ class EventoController extends Controller
               $event->codigo_estado = Estado::getState('active');
               $event->url_evento = slugtp($request->nombre_evento, $event->getTable(), 'url_evento');
               $event->pago_evento = $request->pago_evento ? true : false;
+              $event->sync_algolia = 1;
               $event->save();
+
 
               $eventInstitucion = new EventoInstitucion;
               $eventInstitucion->codigo_evento = $event->codigo_evento;
@@ -101,6 +103,7 @@ class EventoController extends Controller
 
               // Commit Transaction
               DB::commit();
+              $event->syncIndex();
               return response()->json(['success' => true, 'message' => 'El evento ha sido creado correctamente!!', 'codigo_evento' => $event->codigo_evento, 'redirect' => true ]);
 
             }catch(\Exception $e){
