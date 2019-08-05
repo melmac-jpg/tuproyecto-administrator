@@ -15731,9 +15731,9 @@ if (typeof jQuery === 'undefined') {
   var _clone = _.clone;
   var _each = _.each;
   var _pick = _.pick;
-  var _contains = _.contains;
+  var _contains = _.includes;
   var _isEmpty = _.isEmpty;
-  var _pairs = _.pairs;
+  var _pairs = _.pairs || _.toPairs;
   var _invert = _.invert;
   var _isArray = _.isArray;
   var _isFunction = _.isFunction;
@@ -15755,10 +15755,10 @@ if (typeof jQuery === 'undefined') {
 
   function queryStringToParams (qs) {
     var kvp, k, v, ls, params = {}, decode = decodeURIComponent;
-    var kvps = qs.split('&');
+    var kvps = qs.split("&");
     for (var i = 0, l = kvps.length; i < l; i++) {
       var param = kvps[i];
-      kvp = param.split('='), k = kvp[0], v = kvp[1];
+      kvp = param.split("="), k = kvp[0], v = kvp[1];
       if (v == null) v = true;
       k = decode(k), v = decode(v), ls = params[k];
       if (_isArray(ls)) ls.push(v);
@@ -15885,13 +15885,13 @@ if (typeof jQuery === 'undefined') {
        You can override the default state by extending this class or specifying
        them in `options.queryParams` object hash to the constructor.
 
-       @property {string} currentPage = "page"
-       @property {string} pageSize = "per_page"
-       @property {string} totalPages = "total_pages"
-       @property {string} totalRecords = "total_entries"
-       @property {string} sortKey = "sort_by"
-       @property {string} order = "order"
-       @property {string} directions = {"-1": "asc", "1": "desc"} - A map for
+       @property {string|function():string} currentPage = "page"
+       @property {string|function():string} pageSize = "per_page"
+       @property {string|function():string} totalPages = "total_pages"
+       @property {string|function():string} totalRecords = "total_entries"
+       @property {string|function():string} sortKey = "sort_by"
+       @property {string|function():string} order = "order"
+       @property {Object} directions = {"-1": "asc", "1": "desc"} - A map for
        translating a PageableCollection#state.order constant to the ones your
        server API accepts.
     */
@@ -15989,7 +15989,9 @@ if (typeof jQuery === 'undefined') {
       models = models.slice();
 
       if (mode != "server" && state.totalRecords == null && !_isEmpty(models)) {
-        state.totalRecords = models.length;
+        // Can't use models.length naively here because Backbone.Collection will
+        // dedupe by `idAttribute`
+        state.totalRecords = this.length;
       }
 
       this.switchMode(mode, _extend({fetch: false,
@@ -16015,9 +16017,7 @@ if (typeof jQuery === 'undefined') {
         // make sure the models in the current page and full collection have the
         // same references
         if (!_isEmpty(models)) {
-          this.reset(models, _extend({silent: true}, options));
           this.getPage(state.currentPage);
-          models.splice.apply(models, [0, models.length].concat(this.models));
         }
       }
 
@@ -16166,7 +16166,7 @@ if (typeof jQuery === 'undefined') {
             }
             else if (removedIndex >= pageStart && removedIndex < pageEnd) {
               if (nextModel = fullCol.at(pageEnd - 1)) {
-                runOnceAtLastHandler(pageCol, event, function() {
+                runOnceAtLastHandler(pageCol, event, function () {
                   pageCol.push(nextModel, {onRemove: true});
                 });
               }
@@ -16241,6 +16241,8 @@ if (typeof jQuery === 'undefined') {
 
        @private
 
+       @param {Object} state
+
        @throws {TypeError} If `totalRecords`, `pageSize`, `currentPage` or
        `firstPage` is not a finite integer.
 
@@ -16279,7 +16281,7 @@ if (typeof jQuery === 'undefined') {
         state.lastPage = firstPage === 0 ? max(0, totalPages - 1) : totalPages || firstPage;
 
         if (mode == "infinite") {
-          if (!links[currentPage + '']) {
+          if (!links[currentPage]) {
             throw new RangeError("No link found for page " + currentPage);
           }
         }
@@ -16289,7 +16291,7 @@ if (typeof jQuery === 'undefined') {
           throw new RangeError("`currentPage` must be firstPage <= currentPage " +
                                (firstPage ? "<" : "<=") +
                                " totalPages if " + firstPage + "-based. Got " +
-                               currentPage + '.');
+                               currentPage + ".");
         }
       }
 
@@ -16600,6 +16602,7 @@ if (typeof jQuery === 'undefined') {
        current page of this collection to the page for the provided item offset
        in client mode.
 
+       @param {number} offset
        @param {Object} options {@linkPageableCollection#getPage} options.
 
        @chainable
@@ -16610,7 +16613,7 @@ if (typeof jQuery === 'undefined') {
       if (offset < 0) {
         throw new RangeError("`offset must be > 0`");
       }
-      offset = finiteInt(offset);
+      offset = finiteInt(offset, "offset");
 
       var page = floor(offset / this.state.pageSize);
       if (this.state.firstPage !== 0) page++;
@@ -16671,12 +16674,12 @@ if (typeof jQuery === 'undefined') {
         var relations = ["first", "prev", "next"];
         _each(linkHeader.split(","), function (linkValue) {
           var linkParts = linkValue.split(";");
-          var url = linkParts[0].replace(URL_TRIM_RE, '');
+          var url = linkParts[0].replace(URL_TRIM_RE, "");
           var params = linkParts.slice(1);
           _each(params, function (param) {
             var paramParts = param.split("=");
-            var key = paramParts[0].replace(PARAM_TRIM_RE, '');
-            var value = paramParts[1].replace(PARAM_TRIM_RE, '');
+            var key = paramParts[0].replace(PARAM_TRIM_RE, "");
+            var value = paramParts[1].replace(PARAM_TRIM_RE, "");
             if (key == "rel" && _contains(relations, value)) links[value] = url;
           });
         });
@@ -16714,14 +16717,19 @@ if (typeof jQuery === 'undefined') {
        new code is encouraged to overridePageableCollection#parseState
        andPageableCollection#parseRecords instead.
 
+       @fires PageableCollection#pageable:state:change
+
        @param {Object} resp The deserialized response data from the server.
-       @param {Object} the options for the ajax request
+       @param {Object} options The options for the ajax request
 
        @return {Array.<Object>} An array of model objects
     */
     parse: function (resp, options) {
       var newState = this.parseState(resp, _clone(this.queryParams), _clone(this.state), options);
-      if (newState) this.state = this._checkState(_extend({}, this.state, newState));
+      if (newState) {
+        this.state = this._checkState(_extend({}, this.state, newState));
+        if (!(options || {}).silent) this.trigger("pageable:state:change", this.state);
+      }
       return this.parseRecords(resp, options);
     },
 
@@ -16838,7 +16846,7 @@ if (typeof jQuery === 'undefined') {
       // dedup query params
       var url = options.url || this.url || "";
       if (_isFunction(url)) url = url.call(this);
-      var qsi = url.indexOf('?');
+      var qsi = url.indexOf("?");
       if (qsi != -1) {
         _extend(data, queryStringToParams(url.slice(qsi + 1)));
         url = url.slice(0, qsi);
@@ -16847,47 +16855,49 @@ if (typeof jQuery === 'undefined') {
       options.url = url;
       options.data = data;
 
-      // map params except directions
+      // pick the appropriate query param keys to map according to the mode
       var queryParams = this.mode == "client" ?
-        _pick(this.queryParams, "sortKey", "order") :
-        _omit(_pick(this.queryParams, _keys(PageableProto.queryParams)),
-              "directions");
+          _pick(this.queryParams, "sortKey") :
+          _omit(_pick(this.queryParams, _keys(PageableProto.queryParams)),
+                "order", "directions", "totalPages", "totalRecords");
 
-      var thisCopy = _.clone(this);
-      _.each(queryParams, function (v, k) {
-        v = _isFunction(v) ? v.call(thisCopy) : v;
+      // map the query params to the data object used by the underlying ajax lib
+      // to construct the query string
+      _each(queryParams, function (v, k) {
+        v = _isFunction(v) ? v.call(this) : v;
         if (state[k] != null && v != null && _.isUndefined(data[v])) {
           data[v] = state[k];
         }
       }, this);
 
-      // fix up sorting parameters
-      var i;
-      if (state.sortKey && state.order) {
-        var o = _isFunction(queryParams.order) ?
-          queryParams.order.call(thisCopy) :
-          queryParams.order;
-          if (!_isArray(state.order)) {
-              data[o] = this.queryParams.directions[state.order + ""];
+      var sortKey = _isFunction(this.queryParams.sortKey) ?
+          this.queryParams.sortKey.call(this) :
+          this.queryParams.sortKey;
+
+      var order = _isFunction(this.queryParams.order) ?
+          this.queryParams.order.call(this) :
+          this.queryParams.order;
+
+      if (sortKey != null && state.sortKey != null &&
+          order != null && state.order != null) {
+        if (_isArray(state.order)) {
+          data[order] = [];
+          for (var i = 0; i < state.order.length; i++) {
+            data[order].push(this.queryParams.directions[state.order[i]]);
           }
-          else {
-              data[o] = [];
-              for (i = 0; i < state.order.length; i += 1) {
-                  data[o].push(this.queryParams.directions[state.order[i]]);
-              }
-          }
+        }
+        else {
+          data[order] = this.queryParams.directions[state.order + ""];
+        }
       }
-      else if (!state.sortKey) delete data[queryParams.order];
 
       // map extra query parameters
       var extraKvps = _pairs(_omit(this.queryParams,
-                                   _keys(PageableProto.queryParams))),
-          kvp,
-          v;
-      for (i = 0; i < extraKvps.length; i++) {
-        kvp = extraKvps[i];
-        v = kvp[1];
-        v = _isFunction(v) ? v.call(thisCopy) : v;
+                                   _keys(PageableProto.queryParams)));
+      for (var i = 0; i < extraKvps.length; i++) {
+        var kvp = extraKvps[i];
+        var v = kvp[1];
+        v = _isFunction(v) ? v.call(this) : v;
         if (v != null) data[kvp[0]] = v;
       }
 
@@ -16946,6 +16956,8 @@ if (typeof jQuery === 'undefined') {
        @param {(function(Backbone.Model, string): Object) | string} sortValue -
        See PageableCollection#setSorting.
 
+       @return {function(Backbone.Model, string): number}
+
        See [Backbone.Collection.comparator](http://backbonejs.org/#Collection-comparator).
     */
     _makeComparator: function (sortKey, order, sortValue) {
@@ -16956,9 +16968,11 @@ if (typeof jQuery === 'undefined') {
 
       if (!sortKey || !order) return;
 
-      if (!sortValue) sortValue = function (model, attr) {
-        return model.get(attr);
-      };
+      if (!sortValue) {
+        sortValue = function (model, attr) {
+          return model.get(attr);
+        };
+      }
 
       return function (left, right) {
         var l = sortValue(left, sortKey), r = sortValue(right, sortKey), t;
@@ -16994,6 +17008,8 @@ if (typeof jQuery === 'undefined') {
        `"client"`, `"server"` otherwise.
        @param {boolean} options.full = true
        @param {(function(Backbone.Model, string): Object) | string} options.sortValue
+
+       @return {PageableCollection} this
     */
     setSorting: function (sortKey, order, options) {
 
@@ -53903,11 +53919,11 @@ var FormatOptions = [
 }));
 
 /**
- * jquery.Jcrop.js v0.9.12
+ * jquery.Jcrop.js v0.9.15
  * jQuery Image Cropping Plugin - released under MIT License 
  * Author: Kelly Hallman <khallman@gmail.com>
  * http://github.com/tapmodo/Jcrop
- * Copyright (c) 2008-2013 Tapmodo Interactive LLC {{{
+ * Copyright (c) 2008-2018 Tapmodo Interactive LLC {{{
  *
  * Permission is hereby granted, free of charge, to any person
  * obtaining a copy of this software and associated documentation
@@ -56029,13 +56045,13 @@ var FormatOptions = [
 			e.preventDefault();
 
 			var _this = this;
-			var data = formToJson( this.settings.formCrop );
 
+			var data = formToJson( this.settings.formCrop );
 			data.targ_w = this.settings.configImg.minWidthImg;
 			data.targ_h = this.settings.configImg.minHeightImg;
 
 			$.extend(data, this.settings.cropping.params);
-            console.log('submmitCropImage', data );
+
 			// emit callback
 			if( $.isFunction(this.settings.callbacks['onCropping']) )
 				this.settings.callbacks['onCropping'].call(this, this.jcrop_img);
