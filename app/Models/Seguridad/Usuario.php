@@ -379,6 +379,29 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 			$query->where('convocatoria.codigo_convocatoria', '=', $filters['codigo_convocatoria']);
 		}
 
+		if( isset($filters['codigo_convocatoria']) && !empty($filters['codigo_convocatoria']) && !isset($filters['identificacion_usuario_search']) && empty($filters['identificacion_usuario_search']) ) {
+			$query->join('core.registro_fase_usuario', 'usuario.codigo_usuario', '=', 'registro_fase_usuario.codigo_usuario');
+			$query->join('core.fase', 'fase.codigo_fase', '=', 'registro_fase_usuario.codigo_fase');
+			$query->join('core.convocatoria', 'fase.codigo_convocatoria', '=', 'convocatoria.codigo_convocatoria');
+			$query->where('convocatoria.codigo_convocatoria', '=', $filters['codigo_convocatoria']);
+		}
+
+		if ( isset($filters['identificacion_usuario_search']) && !empty($filters['identificacion_usuario_search']) ) {
+		  $query->where('usuario.codigo_usuario', '=', $filters['identificacion_usuario_search']);
+    }
+
+		if ( isset($filters['identificacion_usuario_search']) && !empty($filters['identificacion_usuario_search']) && $filters['codigo_convocatoria'] && !empty($filters['codigo_convocatoria']) ) {
+      $query->join('core.registro_fase_usuario', 'usuario.codigo_usuario', '=', 'registro_fase_usuario.codigo_usuario');
+      $query->join('core.fase', 'fase.codigo_fase', '=', 'registro_fase_usuario.codigo_fase');
+      $query->join('core.convocatoria', 'fase.codigo_convocatoria', '=', 'convocatoria.codigo_convocatoria');
+      $query->where('convocatoria.codigo_convocatoria', '=', $filters['codigo_convocatoria']);
+      $query->where('usuario.codigo_usuario', '=', $filters['identificacion_usuario_search']);
+  }
+
+		if (isset($filters['codigo_usuario']) && !empty($filters['codigo_usuario'])) {
+      $query->where('usuario.codigo_usuario', '=', $filters['codigo_usuario']);
+    }
+
 		if( isset($filters['fecha_nacimiento_usuario']) && !empty($filters['fecha_nacimiento_usuario']) ) {
 			$query->where("usuario.fecha_nacimiento_usuario", '=', $filters['fecha_nacimiento_usuario']);
 		}

@@ -17,4 +17,14 @@ class ConsumoVoucher extends Model
 
    	public $timestamps = false;
 
+
+   	public static function getConsumVoucher($purchase) {
+      $query = ConsumoVoucher::query();
+      $query->select('codigo_consumo_voucher', 'codigo_compra', 'codigo_detalle_voucher');
+      $query->where('codigo_compra', '=', $purchase);
+      $data = $query->first();
+
+      return $data;
+    }
+
 }
