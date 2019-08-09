@@ -144,7 +144,7 @@
                     <div class="col-md-2 col-sm-2 col-xs-12">
                       <div class="checkbox-inline">
                         <label class="checkbox-inline">
-                          <input type="checkbox" name="participacion_evento" class="flat" {{ isset($event) ? $event->registro_interes_evento ? 'checked' : '' : '' }}> <strong>Participacion evento</strong>
+                          <input type="checkbox" name="participacion_evento" class="flat" {{ isset($event) ? $event->registro_interes_evento ? 'checked' : '' : 'checked' }}> <strong>Participacion evento</strong>
                         </label>
                       </div>
                     </div>
