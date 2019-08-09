@@ -37,7 +37,9 @@
 						</li>
             <li role="category_stages"><a href="#tab_category_stages" id="category-stages-tab" role="tab" data-toggle="tab" aria-expanded="true">Categorías y Etapas</a>
             </li>
-                  	</ul>
+            <li role="responsable"><a href="#responsable" id="responsable-tab" role="tab" data-toggle="tab" aria-expanded="true">Encargado</a>
+            </li>
+          </ul>
 					@else
 						<div class="x_title">
 							<h2>Evento</h2>
@@ -204,6 +206,53 @@
 								{!! Form::close() !!}
 							</div>
 						</div>
+            <div role="tabpanel" class="tab-pane fade" id="responsable" aria-labelledby="home-tab">
+              <div class="row">
+                <div class="col-xs-12">
+                  <div class="form-group">
+                    <fieldset class="well panel-section-form" name="field_responsable_event" id="field_responsable_event">
+                      <div class="col-md-6 col-sm-4 col-xs-12 form-group has-feedback">
+                        <div class="control-group">
+                          <div class="controls">
+                            <label>Usuario</label>
+                            <div class="input-prepend input-group">
+                              <span class="add-on input-group-addon tp_input-search_user_responsable" data-title="Buscador de usuarios" data-field="usuario_responsable_filter_data"><i class="fa fa-search"></i></span>
+                              <input type="text" name="nombre_entidad" id="usuario_responsable_filter_data" class="form-control" data-name="id_usuario_responsable_filter_data"/>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="col-md-6 col-sm-7 col-xs-10">
+                        <label>Identificacion usuario</label>
+                        <input type="text" name="id_usuario_responsable" id="id_usuario_responsable_filter_data" class="form-control" readonly>
+                      </div>
+                      <div class="row">
+                        <div class="col-md-12 col-sm-12 col-xs-12 text-center">
+                          {{--                            <button type="button" class="btn btn-primary btn-search-user-entity"> Buscar </button>--}}
+                          <button type="button" class="btn btn-success btn-add-user-responsable"> Añadir </button>
+                          <button type="button" class="btn btn-default btn-clear-user-responsable"> Limpiar </button>
+                        </div>
+                      </div>
+                    </fieldset>
+                  </div>
+                </div>
+              </div>
+              <div class="table-responsive">
+                <table id="user-responsable-search-table" class="table table-striped table-bordered" data-page-length="15">
+                  <thead>
+                  <tr class="headings">
+                    <th class="column-title">Nombre</th>
+                    <th class="column-title">Nick Name</th>
+                    <th class="column-title">Ciudad</th>
+                    <th class="column-title">Codigo</th>
+                  </tr>
+                  </thead>
+                  <tbody >
+                  <!-- Render view  -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
             <div role="tabpanel" class="tab-pane fade" id="tab_category_stages" aria-labelledby="home-tab">
               <div class="row">
                 <div class="col-md-12 form-group">
@@ -1126,6 +1175,45 @@
     <br>
     <div class="table-responsive">
       <table id="user-principal-organizer-list-search-table" class="table table-striped table-bordered" data-page-length="15">
+        <thead>
+        <tr class="headings">
+          <th class="column-title">Nombre</th>
+          <th class="column-title">Nick Name</th>
+          <th class="column-title">Ciudad</th>
+          <th class="column-title">Codigo</th>
+        </tr>
+        </thead>
+        <tbody >
+        <!-- Render view  -->
+        </tbody>
+      </table>
+    </div>
+  </script>
+
+  <script type="text/template" id="form-user-responsable-modal-tpl">
+    <div class="row">
+      <div class="col-md-4 col-sm-6 col-xs-12">
+        <label>Nickname</label>
+        <input type="text" name="nickname_usuario_responsable_datatable" id="nickname_usuario_responsable_datatable" class="form-control">
+      </div>
+      <div class="col-md-4 col-sm-6 col-xs-12">
+        <label>Nombre usuario</label>
+        <input type="text" name="nombre_usuario_responsable_datatable" id="nombre_usuario_responsable_datatable" class="form-control">
+      </div>
+      <div class="col-md-4 col-sm-6 col-xs-12">
+        <label>Ciudad</label>
+        <select name="codigo_ciudad_usuario_responsable_datatable" id="codigo_ciudad_usuario_responsable_datatable" class="form-control choice-select-autocomplete" data-ajax--url="<%- window.Misc.urlFull(Route.route('ciudades.index'))%>" data-placeholder="Selecciona una ciudad" placeholder="Selecciona una ciudad"  style="width: 100%">
+        </select>
+      </div>
+    </div>
+    <br>
+    <div class="text-center">
+      <button type="button" class="btn btn-primary btn-search-user-responsable"> Buscar</button>
+      <button type="button" class="btn btn-default btn-clear-user-responsable"> Limpiar</button>
+    </div>
+    <br>
+    <div class="table-responsive">
+      <table id="user-responsable-list-search-table" class="table table-striped table-bordered" data-page-length="15">
         <thead>
         <tr class="headings">
           <th class="column-title">Nombre</th>
