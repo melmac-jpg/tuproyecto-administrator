@@ -141,7 +141,14 @@
 										</div>
 									</div>
 									<div class="row">
-										<div class="col-md-12 col-xs-12">
+                    <div class="col-md-2 col-sm-2 col-xs-12">
+                      <div class="checkbox-inline">
+                        <label class="checkbox-inline">
+                          <input type="checkbox" name="participacion_evento" class="flat" {{ isset($event) ? $event->registro_interes_evento ? 'checked' : '' : '' }}> <strong>Participacion evento</strong>
+                        </label>
+                      </div>
+                    </div>
+										<div class="col-md-10 col-xs-10">
 											<label>Descripción <span class="required">*</span></label>
 											<textarea name="resumen_evento" id="resumen_evento" class="form-control" data-parsley-maxlength="255" value="{{ isset($event) ? $event->resumen_evento : '' }}" required>{{ isset($event) ? $event->resumen_evento : '' }}</textarea>
 										</div>

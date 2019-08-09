@@ -424,6 +424,11 @@ app || (app = {});
             if (data.pago_evento == null) {
                 data.pago_evento = false;
             }
+
+            if (data.participacion_evento == null) {
+                data.participacion_evento = false;
+            }
+
             this.model.save( data, { wait: true });
         },
 
