@@ -16,6 +16,7 @@ app || (app = {});
         templateSearchEntity: _.template( ($('#form-users-entity-modal-tpl').html()  || '') ),
         templateSearchPrincipalOrganizer: _.template( ($('#form-users-principal-organizer-modal-tpl').html() || '') ),
         templateSearchEntityInvitation: _.template( ($('#form-users-entity-invitation-modal-tpl').html() || '' ) ),
+        templateSearchUserResponsable: _.template( ($('#form-user-responsable-modal-tpl').html() || '' ) ),
 		events: {
             'click .btn-search-user': 'search',
             'click .btn-search-entity-user': 'searchEntity',
@@ -23,6 +24,8 @@ app || (app = {});
             'click .btn-search-principal-organizer-user' : 'searchPrincipalOrganizer',
             'click .btn-clear-principal-organizer-user': 'clearPrincipalOrganizer',
             'click .btn-search-entity-invitation-user' : 'searchEntityInvitation',
+            'click .btn-search-user-responsable': 'searchUserResponsable',
+            'click .btn-clear-user-responsable' : 'clearUserResponsable',
             'click .btn-clear-entity-invitations-user': 'clearEntityInvitation',
             'click .btn-clear-user': 'clear',
             'click .tp_input-group-addon': 'onModalUserSearch',
@@ -30,11 +33,12 @@ app || (app = {});
             'click .a-search-entity-tercero-component-table': 'setUserEntity',
             'click .a-search-principal-organizer-tercero-component-table': 'setPrincipalOrganizer',
             'click .a-search-entity-invitation-tercero-component-table': 'setUserEntityInvitation',
+            'click .a-search-user-responsable-tercero-component-table' : 'setUserResponsable',
             'change input.correo_electronico_user': 'emailChanged',
             'click .tp_input-email-search': 'byemailUserSearch',
             'click .tp_input-search_entity' : 'onModalSearchEntity',
             'click .tp_input-search_organizer' : 'onModalSearchPrincipalOrganizer',
-            'click .tp_input-search_entity' : 'onModalSearchEntity',
+            'click .tp_input-search_user_responsable' : 'onModalSearchUserResponsable',
             'click .tp_input-search_entity_invitation': 'onModalSearchEntityInvitation'
 		},
 
@@ -47,6 +51,7 @@ app || (app = {});
             this.$modalSearchEntity = this.$('#modal-form-entity');
             this.$modalSearchPrincipalOrganizer = this.$('#modal-form-principal-organizer');
             this.$modalSearchEntityInvitation = this.$('#modal-form-entity-invitation');
+            this.$modalSearchUserResponsable = this.$('#modal-form-user-responsable');
 
             //Init Attribute
             this.configAlert = {
@@ -56,6 +61,68 @@ app || (app = {});
                 'speedClose': 500
             };
 		},
+
+        onModalSearchUserResponsable: function(e) {
+		    e.preventDefault();
+
+            var _this = this;
+
+            this.$modalSearchUserResponsable.find('.modal-title').html( $(e.target).attr('data-title') );
+            this.$modalSearchUserResponsable.find('.content-modal').html( this.templateSearchUserResponsable({ }) );
+
+            this.$searchNombreUsuarioResponsable      = this.$('#nombre_usuario_responsable_datatable');
+            this.$searchNicknameUsuarioResponsable   = this.$('#nickname_usuario_responsable_datatable');
+            this.$searchCityUsuarioResponsable        = this.$('#codigo_ciudad_usuario_responsable_datatable');
+
+            this.$userResponsableSearchTable = this.$('#user-responsable-list-search-table');
+            this.$inputContent = this.$("#"+$(e.currentTarget).attr("data-field"));
+            this.$inputName = this.$("#"+this.$inputContent.attr("data-name"));
+
+            this.userResponsableSearchTable = this.$userResponsableSearchTable.DataTable({
+                dom:"<'row'<'col-sm-5'i><'col-sm-7'p>>" +
+                    "<'row'<'col-sm-12'tr>>" +
+                    "<'row'<'col-sm-5'i><'col-sm-7'p>>",
+                processing: true,
+                serverSide: true,
+                language: window.Misc.dataTableES(),
+                ajax: {
+                    url: window.Misc.urlFull( Route.route('usuario.index') ),
+                    data: function( data ) {
+                        data.nombre_usuario     = _this.$searchNombreUsuarioResponsable.val();
+                        data.nickname_usuario   = _this.$searchNicknameUsuarioResponsable.val();
+                        data.nombre_ciudad      = _this.$searchCityUsuarioResponsable.val();
+                    }
+                },
+                columns: [
+                    { data: 'nombre_usuario',       name: 'nombre_usuario'      },
+                    { data: 'nickname_usuario',     name: 'nickname_usuario'    },
+                    { data: 'ciudad',               name: 'ciudad'              },
+                    { data: 'codigo_usuario',       name: 'codigo_usuario'      },
+                ],
+                order: [
+                    [ 0, 'desc' ]
+                ],
+                columnDefs: [
+                    {
+                        targets: 0,
+                        className: 'text-capitalize',
+                        render: function ( data, type, full, row ) {
+                            return '<a href="" title="Ver usuario" style="color:#3FC1A5" class="a-search-user-responsable-tercero-component-table">'+full.nombre_usuario+'</a>';
+                        }
+                    },
+                    {
+                        targets : 3 ,
+                        visible : false
+                    }
+                ],
+                fnRowCallback: function( row, data ) {
+                }
+            });
+
+            // Modal show
+            this.ready();
+            this.$modalSearchUserResponsable.modal('show');
+        },
 
         onModalSearchPrincipalOrganizer: function(e) {
 		    e.preventDefault();
@@ -134,6 +201,16 @@ app || (app = {});
 		  this.$searchCityEntityPrincipalOrganizer.select2('val', '');
 
 		  this.userPrincipalOrganizerListSearchTable.ajax.reload();
+        },
+
+        clearUserResponsable: function(e) {
+		  e.preventDefault(e);
+
+            this.$searchNombreUsuarioResponsable.val('');
+            this.$searchNicknameUsuarioResponsable.val('');
+            this.$searchCityUsuarioResponsable.select2('val', '');
+
+            this.userResponsableSearchTable.ajax.reload();
         },
 
         setPrincipalOrganizer: function(e) {
@@ -360,6 +437,17 @@ app || (app = {});
             this.$modalSearchEntityInvitation.modal('hide');
         },
 
+        setUserResponsable: function(e) {
+		    e.preventDefault();
+
+            var data = this.userResponsableSearchTable.row( $(e.currentTarget).parents('tr') ).data();
+
+            this.$inputContent.val( data.nombre_usuario );
+            this.$inputName.val( data.codigo_usuario );
+
+            this.$modalSearchUserResponsable.modal('hide');
+        },
+
 		setUser: function(e) {
 			e.preventDefault();
 
@@ -387,6 +475,12 @@ app || (app = {});
 		  e.preventDefault();
 
 		  this.userEntityInvitationListSearchTable.ajax.reload();
+        },
+
+        searchUserResponsable: function(e) {
+		    e.preventDefault();
+
+		    this.userResponsableSearchTable.ajax.reload();
         },
 
 

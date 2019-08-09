@@ -34,6 +34,8 @@ app || (app = {});
 			'click .btn-create-benefit': 'onModalBenefitCreate',
             'click .btn-clear-assist-control': 'clearAssistControl',
             'click .btn-clear-user-invitation': 'clearUserInvitation',
+            'click .btn-clear-user-responsable' : 'clearUserResponsable',
+            'click .btn-add-user-responsable' : 'onAddUserResponsable',
             'click .btn-search-user-invitation': 'searchUserInvitation',
             'click .btn-add-user-organizer': 'onAddPrincipalOrganizer',
             'click  .btn-clear-user-organizer': 'onClearPrincipalOrganizer',
@@ -113,6 +115,8 @@ app || (app = {});
             if (typeof attributes.codigo_evento != 'undefined') {
                 this.renderTableOrganizer();
             }
+
+            this.renderTableUserResponsable();
             this.ready();
         },
 
@@ -223,6 +227,8 @@ app || (app = {});
                 // Render view Guest
                 this.$('#guest-event-grid').html( this.templateGuest( {codigo_evento: this.model.get('codigo_evento')} ) );
                 this.$searchProgram = this.$('#codigo_convocatoria');
+                this.$searchUserResponsableName = this.$('#usuario_responsable_filter_data');
+                this.$searchIdentificationUserResponsable = this.$('#id_usuario_responsable_filter_data');
                 this.$searchEntityInvitation = this.$('#entidad_filter_data_invitation');
                 this.$searchIdentificationEntityInvitation = this.$('#id_entidad_filter_data_invitation');
                 this.$searchBirthdate = this.$('#fecha_nacimiento_usuario');
@@ -242,6 +248,7 @@ app || (app = {});
                 this.$searchSocialGroup = this.$('#codigo_grupo_social');
                 this.$searchDisability = this.$('#disability');
                 this.$gridSearchTableGuest = this.$('#guest-event-search-table');
+                this.$gridSearchTableUserResponsable = this.$('#user-responsable-search-table');
                 this.$sendInvitationAll = this.$('.btn-send-user-invitation-all');
                 this.$formGuestEvent = this.$('#form-guest-event');
 
@@ -249,6 +256,43 @@ app || (app = {});
 
                 this.renderGuests();
             }
+        },
+
+        renderTableUserResponsable: function() {
+            var _this = this;
+
+            this.gridSearchTableUserResponsable = this.$gridSearchTableUserResponsable.DataTable({
+                dom:"<'row'<'col-sm-5'i><'col-sm-7'p>>" +
+                    "<'row'<'col-sm-12'tr>>" +
+                    "<'row'<'col-sm-5'i><'col-sm-7'p>>",
+                processing: true,
+                serverSide: true,
+                language: window.Misc.dataTableES(),
+                ajax: {
+                    url: window.Misc.urlFull( Route.route('evento.organizerev') ),
+                    data: function( data ) {
+                        data.codigo_evento     = _this.model.get('codigo_evento');
+                        data.responsable = true;
+                    }
+                },
+                columns: [
+                    { data: 'nombre_usuario',       name: 'nombre_usuario'      },
+                    { data: 'nickname_usuario',     name: 'nickname_usuario'    },
+                    { data: 'ciudad',               name: 'ciudad'              },
+                    { data: 'codigo_usuario',       name: 'codigo_usuario'      },
+                ],
+                order: [
+                    [ 0, 'desc' ]
+                ],
+                columnDefs: [
+                    {
+                        targets : 3 ,
+                        visible : false
+                    }
+                ],
+                fnRowCallback: function( row, data ) {
+                }
+            });
         },
 
         renderTableOrganizer: function() {
@@ -1134,6 +1178,13 @@ app || (app = {});
             this.gridSearchTableGuest.ajax.reload();
         },
 
+        clearUserResponsable: function(e) {
+            this.$searchUserResponsableName.val('');
+            this.$searchIdentificationUserResponsable.val('');
+
+            this.gridSearchTableUserResponsable.ajax.reload();
+        },
+
         /**
          * Search user
          * @param {*} e
@@ -1147,6 +1198,21 @@ app || (app = {});
             }
 
             this.gridSearchTableGuest.ajax.reload();
+        },
+
+        onAddUserResponsable: function(e) {
+          e.preventDefault();
+
+          var _this = this,
+              attributes = {};
+          attributes.codigo_evento = this.model.get('codigo_evento');
+          attributes.responsable = true;
+          attributes.identification_responsable = this.$searchIdentificationUserResponsable.val();
+
+          this.model.save(attributes, { patch: true, success: function () {
+                  _this.gridSearchTableUserResponsable.ajax.reload();
+              }
+          });
         },
 
         /**

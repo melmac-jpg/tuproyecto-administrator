@@ -246,7 +246,16 @@ class EventoController extends Controller
             }
           }
 
-          if(!$request->change_state && !$request->has('codigo_organizador')){
+          if ($request->has('codigo_evento') && $request->has('responsable')) {
+            if (!empty($request->codigo_evento) && $request->identification_responsable != "" && !empty($request->identification_responsable)) {
+              Evento::where('codigo_evento', $request->codigo_evento)
+                ->update([
+                  'codigo_usuario' => $request->identification_responsable
+                ]);
+            }
+          }
+
+          if(!$request->change_state && !$request->has('codigo_organizador') && !$request->has('responsable')){
               $event->fill($data);
               $event->pago_evento = $request->pago_evento ? true : false;
               $event->registro_interes_evento = $request->participacion_evento ? true : false;

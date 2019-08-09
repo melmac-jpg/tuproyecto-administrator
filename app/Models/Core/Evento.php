@@ -183,6 +183,18 @@ class Evento extends BaseModel
     return $query;
   }
 
+  public static function getResponsableEvent($event) {
+    $query = Evento::query();
+    $query->select( 'usuario.nombre_usuario', 'usuario.nickname_usuario', 'ciudad.distrito_ciudad as ciudad', 'evento.codigo_usuario as codigo_usuario');
+    $query->join('core.evento_institucion', 'evento_institucion.codigo_evento', '=', 'evento.codigo_evento');
+    $query->join('seguridad.usuario', 'usuario.codigo_usuario', '=', 'evento.codigo_usuario');
+    $query->leftJoin('core.ciudad', 'ciudad.codigo_ciudad', '=', 'usuario.codigo_ciudad');
+    $query->where('evento_institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
+    $query->where('evento.codigo_evento', '=', $event);
+
+    return $query;
+  }
+
   public static function getAllOrganizers(array $filters = []) {
     $query = UsuarioInstitucion::query();
     $query->select('usuario.nombre_usuario', 'usuario.nickname_usuario', 'ciudad.distrito_ciudad as ciudad', 'entidad.codigo_usuario');
