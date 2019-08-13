@@ -162,12 +162,12 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
    		}
    		return $name;
 	}
-	   
+
 	public static function getUserMail(array $filters = [])
 	{
 		$query = Usuario::query();
 		$query->select('usuario.*',  DB::raw('initcap(nombre_ciudad) as nombre_ciudad'), DB::raw("(COALESCE(usuario.nombre_usuario, '') || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '')) as user_name"));
-		
+
 		// User institution
 		$query->join('core.usuario_institucion', function($join) {
 			$join->on('usuario_institucion.codigo_usuario', '=', 'usuario.codigo_usuario')
@@ -199,28 +199,48 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 	public static function validateMail(array $filters = [])
 	{
 		$query = Usuario::query();
-		
-		$query->whereRaw("trim(lower(correo_electronico)) = trim(lower('$filters[correo_electronico]'))");
-		$query->whereNotNull('correo_electronico');
+		$query->join('core.usuario_institucion', 'usuario_institucion.codigo_usuario', '=', 'usuario.codigo_usuario');
+		$query->whereRaw("trim(lower(usuario.correo_electronico)) = trim(lower('$filters[correo_electronico]'))");
+		$query->whereNotNull('usuario.correo_electronico');
+		$query->where('usuario_institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
 
 		return $query->first();
 	}
 
-	public static function getUsers(array $filters = [])
+  public static function validateUser(array $filters = [])
+  {
+    $query = Usuario::query();
+    $query->whereRaw("trim(lower(usuario.correo_electronico)) = trim(lower('$filters[correo_electronico]'))");
+    $query->whereNotNull('usuario.correo_electronico');
+
+    return $query->first();
+  }
+
+  public static function validateuserIdentification($user_identification)
+  {
+    $query = Usuario::query();
+    $query->where("usuario.identificacion_usuario", "=", $user_identification);
+    $query->whereNotNull('identificacion_usuario');
+
+    return $query->first();
+  }
+
+  public static function getUsers(array $filters = [])
 	{
 		$query = Usuario::query();
 		$query->select(
-			'usuario.codigo_usuario', DB::raw('lower(usuario.correo_electronico) as correo_electronico'), 'telefono_usuario', 'direccion_usuario', 'movil_usuario', 'usuario.nickname_usuario', 'persona.genero_persona', 'usuario.identificacion_usuario',
+			'usuario.codigo_usuario', DB::raw('lower(usuario.correo_electronico) as correo_electronico'), 'telefono_usuario', 'direccion_usuario', 'movil_usuario', 'usuario.nickname_usuario', 'persona.genero_persona', 'usuario.identificacion_usuario', 'aceptacion_terminos.fecha_aceptacion_terminos',
 			'usuario.fecha_nacimiento_usuario', DB::raw('initcap(nombre_ciudad) as nombre_ciudad'), 'usuario_institucion.promedio_evaluacion_mentor', DB::raw('initcap(distrito_ciudad) nombre_departamento'),
 			DB::raw("initcap( (COALESCE(usuario.nombre_usuario, '') || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '')) ) as nombre_usuario"),
 			DB::raw("trim(initcap(nombre_ciudad) || ' - ' || COALESCE(initcap(distrito_ciudad), '') || ' - ' || COALESCE(pais.codigo_pais, '')) as ciudad"),
-			DB::raw("(SELECT fecha_aceptacion_terminos FROM seguridad.aceptacion_terminos
-				JOIN param.version_terminos ON aceptacion_terminos.codigo_version_terminos = version_terminos.codigo_version_terminos
-				JOIN param.terminos_condiciones ON version_terminos.codigo_terminos_condiciones = terminos_condiciones.codigo_terminos_condiciones
-				WHERE tipo_terminos = '".TerminosCondiciones::getTypeTerms('terms')."'
-				AND usuario_institucion.codigo_usuario_institucion = aceptacion_terminos.codigo_usuario_institucion
-				LIMIT 1
-				) AS fecha_aceptacion_terminos"),
+  //      DB::raw("(SELECT fecha_aceptacion_terminos FROM seguridad.aceptacion_terminos
+  //				JOIN param.version_terminos ON aceptacion_terminos.codigo_version_terminos = version_terminos.codigo_version_terminos
+  //				JOIN param.terminos_condiciones ON version_terminos.codigo_terminos_condiciones = terminos_condiciones.codigo_terminos_condiciones
+  //				WHERE tipo_terminos = '".TerminosCondiciones::getTypeTerms('terms')."'
+  //				AND usuario_institucion.codigo_usuario_institucion = aceptacion_terminos.codigo_usuario_institucion
+  //				AND aceptacion_terminos.fecha_aceptacion_terminos IS NOT NULL
+  //        LIMIT 1
+  //				) AS fecha_aceptacion_terminos"),
 			(( isset($filters['role']) && $filters['role']) ? DB::raw('COALESCE(mentor.codigo_estado, 0) AS codigo_estado') : DB::raw('0 AS codigo_estado'))
 		);
 
@@ -235,8 +255,12 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 				->whereNotIn('usuario_institucion.codigo_estado', [Estado::getState('inactive'), Estado::getState('removed')]);
 		});
 
+		$query->join('seguridad.aceptacion_terminos', 'aceptacion_terminos.codigo_usuario_institucion', '=', 'usuario_institucion.codigo_usuario_institucion');
+		$query->join('param.version_terminos', 'version_terminos.codigo_version_terminos', '=', 'aceptacion_terminos.codigo_version_terminos');
+		$query->join('param.terminos_condiciones', 'terminos_condiciones.codigo_terminos_condiciones', '=', 'version_terminos.codigo_terminos_condiciones');
+
 		if( isset($filters['nombre_usuario']) && !empty($filters['nombre_usuario']) ) {
-			$query->whereRaw("(COALESCE(trim(usuario.nombre_usuario), '') || ' ' || COALESCE(trim(persona.primer_apellido_persona), '') || ' ' || COALESCE(trim(persona.segundo_apellido_persona), '')) ilike '%".trim($filters['nombre_usuario'])."%'");
+      $query->whereRaw("(COALESCE(trim(usuario.nombre_usuario), '') || ' ' || COALESCE(trim(persona.primer_apellido_persona), '') || ' ' || COALESCE(trim(persona.segundo_apellido_persona), '')) ilike '%".trim($filters['nombre_usuario'])."%'");
 		}
 
 		if( isset($filters['correo_electronico']) && !empty($filters['correo_electronico']) ) {
@@ -266,6 +290,8 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 			$query->orderBy(DB::raw("(CASE mentor.codigo_estado WHEN ".Estado::getState('review')." THEN mentor.codigo_estado END)"));
 		}
 
+    $query->where('terminos_condiciones.tipo_terminos', '=', TerminosCondiciones::getTypeTerms('terms'));
+		$query->whereRaw('aceptacion_terminos.fecha_aceptacion_terminos is not null');
 		$query->where('usuario.tipo_usuario', '=',  self::typeUser('person'));
 		$query->orderBy('usuario.nombre_usuario', 'asc');
 		return $query;
@@ -345,7 +371,7 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 			$join->on('usuario_institucion.codigo_usuario_institucion', '=', 'usuario_evento.codigo_usuario_institucion')
 				->where('usuario_evento.codigo_evento', '=', $filters['codigo_evento']);
 		});
-		
+
 		if( isset($filters['codigo_convocatoria']) && !empty($filters['codigo_convocatoria']) ) {
 			$query->join('core.registro_fase_usuario', 'usuario.codigo_usuario', '=', 'registro_fase_usuario.codigo_usuario');
 			$query->join('core.fase', 'fase.codigo_fase', '=', 'registro_fase_usuario.codigo_fase');
@@ -353,14 +379,37 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 			$query->where('convocatoria.codigo_convocatoria', '=', $filters['codigo_convocatoria']);
 		}
 
+		if( isset($filters['codigo_convocatoria']) && !empty($filters['codigo_convocatoria']) && !isset($filters['identificacion_usuario_search']) && empty($filters['identificacion_usuario_search']) ) {
+			$query->join('core.registro_fase_usuario', 'usuario.codigo_usuario', '=', 'registro_fase_usuario.codigo_usuario');
+			$query->join('core.fase', 'fase.codigo_fase', '=', 'registro_fase_usuario.codigo_fase');
+			$query->join('core.convocatoria', 'fase.codigo_convocatoria', '=', 'convocatoria.codigo_convocatoria');
+			$query->where('convocatoria.codigo_convocatoria', '=', $filters['codigo_convocatoria']);
+		}
+
+		if ( isset($filters['identificacion_usuario_search']) && !empty($filters['identificacion_usuario_search']) ) {
+		  $query->where('usuario.codigo_usuario', '=', $filters['identificacion_usuario_search']);
+    }
+
+		if ( isset($filters['identificacion_usuario_search']) && !empty($filters['identificacion_usuario_search']) && $filters['codigo_convocatoria'] && !empty($filters['codigo_convocatoria']) ) {
+      $query->join('core.registro_fase_usuario', 'usuario.codigo_usuario', '=', 'registro_fase_usuario.codigo_usuario');
+      $query->join('core.fase', 'fase.codigo_fase', '=', 'registro_fase_usuario.codigo_fase');
+      $query->join('core.convocatoria', 'fase.codigo_convocatoria', '=', 'convocatoria.codigo_convocatoria');
+      $query->where('convocatoria.codigo_convocatoria', '=', $filters['codigo_convocatoria']);
+      $query->where('usuario.codigo_usuario', '=', $filters['identificacion_usuario_search']);
+  }
+
+		if (isset($filters['codigo_usuario']) && !empty($filters['codigo_usuario'])) {
+      $query->where('usuario.codigo_usuario', '=', $filters['codigo_usuario']);
+    }
+
 		if( isset($filters['fecha_nacimiento_usuario']) && !empty($filters['fecha_nacimiento_usuario']) ) {
 			$query->where("usuario.fecha_nacimiento_usuario", '=', $filters['fecha_nacimiento_usuario']);
 		}
-		
+
 		if( isset($filters['codigo_nivel_educacion']) && !empty($filters['codigo_nivel_educacion']) ) {
 			$query->where("persona.codigo_nivel_educacion", '=', $filters['codigo_nivel_educacion']);
 		}
-		
+
 		if( isset($filters['codigo_lista_ocupacion']) && !empty($filters['codigo_lista_ocupacion']) ) {
 			$query->where("persona.codigo_lista_ocupacion", '=', $filters['codigo_lista_ocupacion']);
 		}
@@ -368,7 +417,7 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 		if( isset($filters['codigo_ciudad']) && !empty($filters['codigo_ciudad']) ) {
 			$query->where("usuario.codigo_ciudad", '=', $filters['codigo_ciudad']);
 		}
-		
+
 		if( isset($filters['codigo_localidad_ciudad']) && !empty($filters['codigo_localidad_ciudad']) ) {
 			$query->where("usuario.codigo_localidad_ciudad", '=', $filters['codigo_localidad_ciudad']);
 		}
@@ -376,15 +425,15 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 		if( isset($filters['codigo_barrio_localidad']) && !empty($filters['codigo_barrio_localidad']) ) {
 			$query->where("usuario.codigo_barrio_localidad", '=', $filters['codigo_barrio_localidad']);
 		}
-		
+
 		if( isset($filters['codigo_estrato']) && !empty($filters['codigo_estrato']) ) {
 			$query->where("persona.codigo_estrato", '=', $filters['codigo_estrato']);
 		}
-		
+
 		if( isset($filters['codigo_tipo_vivienda']) && !empty($filters['codigo_tipo_vivienda']) ) {
 			$query->where("persona.codigo_tipo_vivienda", '=', $filters['codigo_tipo_vivienda']);
 		}
-		
+
 		if( isset($filters['jefe_hogar']) && !empty($filters['jefe_hogar']) ) {
 			$query->where("persona.jefe_hogar", '=', $filters['jefe_hogar']);
 		}
@@ -412,23 +461,23 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
                 });
             }
 		}
-		
+
 		if( isset($filters['codigo_autodenominacion']) && !empty($filters['codigo_autodenominacion']) ) {
 			$query->where("persona.codigo_autodenominacion", '=', $filters['codigo_autodenominacion']);
 		}
-		
+
 		if( isset($filters['codigo_grupo_poblacional']) && !empty($filters['codigo_grupo_poblacional']) ) {
 			$query->where("persona.codigo_grupo_poblacional", '=', $filters['codigo_grupo_poblacional']);
 		}
-		
+
 		if( isset($filters['codigo_grupo_comunitario']) && !empty($filters['codigo_grupo_comunitario']) ) {
 			$query->where("persona.codigo_grupo_comunitario", '=', $filters['codigo_grupo_comunitario']);
 		}
-		
+
 		if( isset($filters['codigo_grupo_social']) && !empty($filters['codigo_grupo_social']) ) {
 			$query->where("persona.codigo_grupo_social", '=', $filters['codigo_grupo_social']);
 		}
-		
+
 		if( isset($filters['disability']) && !empty($filters['disability']) ) {
 			$query->where("persona.discapacidad", '=', $filters['disability']);
 		}
@@ -645,7 +694,7 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 
 		return $query->first();
 	}
-	   
+
 	/**
 	* User data validate from nickname.
 	*/
@@ -717,7 +766,14 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 			$object->stage_mentoring = $user->etapamentoria()->get()->pluck('codigo_etapa_proyecto')->all();
 
 			// attachment
-			$object->attached_curriculum = $user->adjuntos()->where('codigo_documento', '=', Documento::getTypeDocument('curriculum'))->pluck('direccion_adjunto');
+			$hoja_vida = $user->adjuntos()->where('codigo_documento', '=', Documento::getTypeDocument('curriculum'))->pluck('direccion_adjunto');
+			if(count($hoja_vida)>0){
+				$hoja_vida = $hoja_vida[0];
+			}
+			else{
+				$hoja_vida = "";
+			}
+			$object->attached_curriculum = $hoja_vida;
  		}
 		$object->tipo_usuario = $user->tipo_usuario;
 

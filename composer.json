@@ -9,7 +9,7 @@
 		"arielcr/numero-a-letras": "dev-master",
 		"artisaninweb/laravel-soap": "0.3.*",
 		"aws/aws-sdk-php-laravel": "~3.0",
-		"barryvdh/laravel-dompdf": "^0.8.2",
+		"barryvdh/laravel-dompdf": "^0.8.4",
 		"guzzlehttp/guzzle": "~5.3|~6.0",
 		"intervention/image": "^2.3",
 		"jpgraph/jpgraph": "^4.0",
@@ -17,13 +17,14 @@
 		"laravelcollective/html": "5.5.*",
 		"jenssegers/mongodb": "~3.3",
 		"league/flysystem-aws-s3-v3": "~1.0",
-		"lord/laroute": "2.*",		
+		"lord/laroute": "2.*",
 		"maatwebsite/excel": "~2.1.0",
 		"predis/predis": "^1.0",
 		"pusher/pusher-php-server": "~3.0",
 		"spatie/laravel-activitylog": "^2.7",
 		"yajra/laravel-datatables-oracle": "~8.0",
-		"zizaco/entrust": "5.2.x-dev"
+		"zizaco/entrust": "5.2.x-dev",
+		"algolia/algoliasearch-client-php": "1.7.*"
 	},
 	"require-dev": {
 		"filp/whoops": "~2.0",

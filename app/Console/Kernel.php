@@ -39,8 +39,8 @@ class Kernel extends ConsoleKernel
         Commands\Innpulsa\ReportReto4::class,
         Commands\Innpulsa\ReportMonitoreo::class,
         Commands\Innpulsa\UpdateScoringEmpodera::class,
-		Commands\Innpulsa\ReportEvents::class,
-		Commands\Innpulsa\ReportEmpodera::class,
+		    Commands\Innpulsa\ReportEvents::class,
+		    Commands\Innpulsa\ReportEmpodera::class,
 
         // RedCoomeva
         Commands\Redcoomeva\SyncMembership::class,
@@ -48,6 +48,9 @@ class Kernel extends ConsoleKernel
         // Dinamiza
         Commands\Dinamiza\Users::class,
         Commands\Dinamiza\Program::class,
+
+        // Algolia
+        Commands\Algolia\AlgoliaSync::class
     ];
 
     /**

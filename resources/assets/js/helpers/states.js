@@ -271,7 +271,8 @@
 				'calendar': 13,
                 'blog': 14,
 				'program': 28,
-				'course': 24
+				'course': 24,
+                'agreements': 52
 			},
 
             getProgramClass: {
