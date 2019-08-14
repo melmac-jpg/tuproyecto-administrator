@@ -112,11 +112,13 @@ app || (app = {});
             this.$gridSearchTableOrganizer = this.$('#organizer-search-table');
 
             this.referenceViews();
-            if (typeof attributes.codigo_evento != 'undefined') {
-                this.renderTableOrganizer();
-            }
 
-            this.renderTableUserResponsable();
+            console.log(attributes.codigo_evento);
+
+            if (attributes.codigo_evento !== undefined) {
+                this.renderTableOrganizer();
+                this.renderTableUserResponsable();
+            }
             this.ready();
         },
 
