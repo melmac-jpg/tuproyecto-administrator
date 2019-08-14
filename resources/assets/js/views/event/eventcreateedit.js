@@ -113,8 +113,6 @@ app || (app = {});
 
             this.referenceViews();
 
-            console.log(attributes.codigo_evento);
-
             if (attributes.codigo_evento !== undefined) {
                 this.renderTableOrganizer();
                 this.renderTableUserResponsable();
