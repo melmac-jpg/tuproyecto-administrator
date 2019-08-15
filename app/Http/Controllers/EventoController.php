@@ -90,6 +90,7 @@ class EventoController extends Controller
               $event->codigo_estado = Estado::getState('active');
               $event->url_evento = slugtp($request->nombre_evento, $event->getTable(), 'url_evento');
               $event->pago_evento = $request->pago_evento ? true : false;
+              $event->registro_interes_evento = $request->participacion_evento ? true : false;
               $event->sync_algolia = 1;
               $event->save();
 
@@ -245,9 +246,19 @@ class EventoController extends Controller
             }
           }
 
-          if(!$request->change_state && !$request->has('codigo_organizador')){
+          if ($request->has('codigo_evento') && $request->has('responsable')) {
+            if (!empty($request->codigo_evento) && $request->identification_responsable != "" && !empty($request->identification_responsable)) {
+              Evento::where('codigo_evento', $request->codigo_evento)
+                ->update([
+                  'codigo_usuario' => $request->identification_responsable
+                ]);
+            }
+          }
+
+          if(!$request->change_state && !$request->has('codigo_organizador') && !$request->has('responsable')){
               $event->fill($data);
               $event->pago_evento = $request->pago_evento ? true : false;
+              $event->registro_interes_evento = $request->participacion_evento ? true : false;
 
             if(isset($event->sync_algolia) && $event->sync_algolia === 0  ){
               $event->sync_algolia = 1;
@@ -279,7 +290,7 @@ class EventoController extends Controller
 					if(!$seo instanceof Seo){
 						$seo = new Seo;
 					}
-					
+
 					$seo->fill($data);
 					$seo->id_recurso = $event->codigo_evento;
 					$seo->codigo_modulo = Modulo::getModule('calendar');
@@ -287,9 +298,9 @@ class EventoController extends Controller
 
 					if($request->has('seo_general') && $request->seo_general){
 						$seo->indexar_motores = $request->indexar_motores ? TRUE : FALSE;
-						$seo->enlaces_motores_busqueda = $request->enlaces_motores_busqueda ? TRUE : FALSE;	
+						$seo->enlaces_motores_busqueda = $request->enlaces_motores_busqueda ? TRUE : FALSE;
 					}
-					
+
 					$seo->codigo_institucion = session('institution')->codigo_institucion;
 					$seo->save();
 

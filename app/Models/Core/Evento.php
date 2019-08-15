@@ -89,7 +89,7 @@ class Evento extends BaseModel
 	public static function getEvent($event_code)
 	{
 		$query = Evento::query();
-		$query->select('evento.codigo_evento', 'nombre_evento', 'descripcion_evento', 'fecha_evento', 'privacidad_evento', 'sync_algolia','pago_evento', 'lugar_evento', 'asistencia_evento', 'hora_inicio_evento', 'hora_fin_evento', 'fecha_fin_evento', 'evento.codigo_calendario', 'url_evento', 'codigo_privacidad_contenido', 'resumen_evento', 'evento.imagen_evento', 'evento.codigo_ciudad', 'evento_institucion.codigo_estado', 'url_evento_organizador', 'codigo_tipo_evento', 'tipo_evento_calendario.codigo_tipo_evento_calendario', 'seo.*');
+		$query->select('evento.codigo_evento', 'nombre_evento', 'descripcion_evento', 'fecha_evento', 'privacidad_evento', 'sync_algolia','pago_evento', 'registro_interes_evento', 'lugar_evento', 'asistencia_evento', 'hora_inicio_evento', 'hora_fin_evento', 'fecha_fin_evento', 'evento.codigo_calendario', 'url_evento', 'codigo_privacidad_contenido', 'resumen_evento', 'evento.imagen_evento', 'evento.codigo_ciudad', 'evento_institucion.codigo_estado', 'url_evento_organizador', 'codigo_tipo_evento', 'tipo_evento_calendario.codigo_tipo_evento_calendario', 'seo.*');
 		$query->join('core.evento_institucion', function ($join){
 			$join->on('evento.codigo_evento', '=', 'evento_institucion.codigo_evento')
 				->where('evento_institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
@@ -141,6 +141,7 @@ class Evento extends BaseModel
 		$object->fecha_fin_evento = $event->fecha_fin_evento;
 		$object->privacidad_evento = $event->privacidad_evento;
 		$object->pago_evento = $event->pago_evento;
+		$object->registro_interes_evento = $event->registro_interes_evento;
 		$object->lugar_evento = $event->lugar_evento;
 		$object->asistencia_evento = $event->asistencia_evento;
 		$object->hora_inicio_evento = $event->hora_inicio_evento;
@@ -175,6 +176,18 @@ class Evento extends BaseModel
     $query->select( 'usuario.nombre_usuario', 'usuario.nickname_usuario', 'ciudad.distrito_ciudad as ciudad', 'evento.seg_codigo_usuario as codigo_usuario');
     $query->join('core.evento_institucion', 'evento_institucion.codigo_evento', '=', 'evento.codigo_evento');
     $query->join('seguridad.usuario', 'usuario.codigo_usuario', '=', 'evento.seg_codigo_usuario');
+    $query->leftJoin('core.ciudad', 'ciudad.codigo_ciudad', '=', 'usuario.codigo_ciudad');
+    $query->where('evento_institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
+    $query->where('evento.codigo_evento', '=', $event);
+
+    return $query;
+  }
+
+  public static function getResponsableEvent($event) {
+    $query = Evento::query();
+    $query->select( 'usuario.nombre_usuario', 'usuario.nickname_usuario', 'ciudad.distrito_ciudad as ciudad', 'evento.codigo_usuario as codigo_usuario');
+    $query->join('core.evento_institucion', 'evento_institucion.codigo_evento', '=', 'evento.codigo_evento');
+    $query->join('seguridad.usuario', 'usuario.codigo_usuario', '=', 'evento.codigo_usuario');
     $query->leftJoin('core.ciudad', 'ciudad.codigo_ciudad', '=', 'usuario.codigo_ciudad');
     $query->where('evento_institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
     $query->where('evento.codigo_evento', '=', $event);

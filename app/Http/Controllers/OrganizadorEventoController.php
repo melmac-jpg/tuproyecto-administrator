@@ -157,10 +157,12 @@ class OrganizadorEventoController extends Controller
 
     public function organizerEvent(Request $request) {
       if ($request->ajax()) {
-        if ($request->has('codigo_evento') && $request->codigo_evento != "") {
+        if ($request->has('codigo_evento') && $request->codigo_evento != "" && !$request->has('responsable')) {
           return Datatables::of(Evento::getOrganizerPrincipal($request->codigo_evento))->make(true);
-        } else if ($request->has('tableModal')) {
+        } else if ($request->has('tableModal') && !$request->has('responsable')) {
           return Datatables::of(Evento::getAllOrganizers($request->all()))->make(true);
+        } else if ($request->has('codigo_evento') && $request->codigo_evento != "" && $request->has('responsable')) {
+          return Datatables::of(Evento::getResponsableEvent($request->codigo_evento))->make(true);
         }
       }
     }
