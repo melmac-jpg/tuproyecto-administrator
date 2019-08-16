@@ -9,9 +9,10 @@ use Illuminate\Http\Request;
 use App\Http\Requests;
 use App\Http\Controllers\Controller;
 
-use Datatables, Log, DB, Auth;
+use Datatables, Log, DB, Auth, App, AWS;
 
 use App\Models\Seguridad\Usuario, App\Models\Core\Evento, App\Models\Core\EventoInstitucion, App\Models\Core\Estado, App\Models\Core\PrivacidadContenido, App\Models\Core\Calendario, App\Models\Core\TipoEvento, App\Models\Core\ClaseTipoEvento, App\Models\Core\Tag, App\Models\Core\Seo, App\Models\Seguridad\Modulo, App\Models\Core\NivelEducacion, App\Models\Core\ListaOcupacion, App\Models\Core\LocalidadCiudad, App\Models\Core\BarrioLocalidad, App\Models\Core\Estrato, App\Models\Core\TipoVivienda, App\Models\Core\SectorTrabajo, App\Models\Core\Autodenominacion, App\Models\Core\GrupoPoblacional, App\Models\Core\GrupoComunitario, App\Models\Core\GrupoSocial;
+use SendEmail;
 
 class EventoController extends Controller
 {
@@ -272,11 +273,11 @@ class EventoController extends Controller
 	    						'codigo_tipo_evento_calendario' => $request->codigo_tipo_evento_calendario
 	    					]);
 					}
-                }
+          }
 
 				$codigo_estado = $request->has('change_state') ? ($eventInstitucion->codigo_estado == Estado::getState('active') ? Estado::getState('inactive') : Estado::getState('active')) : $eventInstitucion->codigo_estado;
 
-				if(!$request->has('seo')){
+				if(!$request->has('seo') && !$request->has('certificate')){
 					EventoInstitucion::where('codigo_institucion', $eventInstitucion->codigo_institucion)
 						->where('codigo_evento', $eventInstitucion->codigo_evento)
 						->update([
@@ -328,11 +329,42 @@ class EventoController extends Controller
 						}
 					}
 				}
+        $cetificate = false;
+				if ($request->has('codigo_evento') && $request->has('certificate')) {
+          $data = Evento::getDatesCertificate($request->all());
+
+          $pdf = App::make('dompdf.wrapper');
+          $pdf->loadHTML(view('reports.event.compensar.certificado', $data));
+
+          $s3 = AWS::createClient('s3');
+
+          $bucket = 'static.tuproyecto.com';
+
+          $filename = sprintf('%s_%s_%s_%s.pdf', 'certificado_evento', $request->codigo_evento, $request->codigo_usuario, session('institution')->codigo_institucion);
+          $key = sprintf('%s/%s/%s', 'documents', 'certificados', $filename);
+
+          $result = $s3->putObject([
+            'Bucket' =>  $bucket,
+            'Key'    =>  $key,
+            'Body'   =>  $pdf->output(),
+            'ACL'    => 'public-read'
+          ]);
+
+          $dataMail = [];
+          $dataMail['_template'] = 'emails.event.certificate';
+          $dataMail['_inst'] = session('institution')->codigo_institucion;
+          $dataMail['_subject'] = 'Certificación';
+          $dataMail['_to'] = $data['correo_electronico'];
+          $dataMail['comment'] = trans('program.mail.body.certificate',
+            ['name_user' => $data['nombre_usuario']]);
+          $dataMail['_attach'] = [$result['ObjectURL'] => 'Certificacion.pdf'];
+          SendEmail::notification($dataMail);
+        }
 
 				// Commit Transaction
 				DB::commit();
 				$event->syncIndex();
-				return response()->json(['success' => true, 'message' => 'El evento ha sido editado correctamente.', 'codigo_evento' => $event->codigo_evento, 'codigo_estado' => $codigo_estado]);
+				return response()->json(['success' => true, 'message' => "El evento ha sido editado correctamente", 'codigo_evento' => $event->codigo_evento, 'codigo_estado' => $codigo_estado]);
 
 			}catch(\Exception $e){
 				DB::rollback();
