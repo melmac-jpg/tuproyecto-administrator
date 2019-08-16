@@ -643,6 +643,7 @@
 							<th>Correo electrónico</th>
 							<th>Número de documento</th>
 							<th>Número de celular</th>
+              <th>Acciones</th>
 						</tr>
 					</thead>
 					<tbody>
@@ -652,6 +653,22 @@
 			</div>
       	</div>
 	</script>
+
+
+  <script type="text/template" id="button-actions-certificate">
+    <div class="btn-group tp_btn-group">
+      <button type="button" class="btn btn-default dropdown-toggle" title="Opciones" data-toggle="dropdown" aria-expanded="false">
+        <i class="fa fa-ellipsis-v"></i>
+      </button>
+      <ul class="dropdown-menu dropdown-menu-right" role="menu">
+        @if (session('institution')->certificado_evento)
+          <li><a href="#" class="btn-certificate" role="button" data-user="<%- codigo_usuario %>" data-user-event="<%- codigo_usuario_evento %>"><i class="fa fa-file-text"></i> Certificado </a></li>
+        @else
+          <li><a href="#" role="button"><i class="fa fa-file-text"></i> No hay acciones </a></li>
+        @endif
+      </ul>
+    </div>
+  </script>
 
 	{{-- Render template assist control grid --}}
 	<script type="text/template" id="assist-control-event-grid-tpl">

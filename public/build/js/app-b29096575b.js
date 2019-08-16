@@ -19537,6 +19537,7 @@ app || (app = {});
         templateGuest: _.template( ($('#guest-event-grid-tpl').html() || '') ),
         template: _.template( ($('#participants-event-grid-tpl').html() || '') ),
         templateButtonsAction: _.template( ($('#buttons-action-tpl').html() || '') ),
+        templateButtonsActionCertificate: _.template( ($('#button-actions-certificate').html() || '') ),
         templateConfirm: _.template( ($('#confirm-remove-assist-tpl').html() || '') ),
         templateCreateBenefit: _.template( ($('#create-benefit-event-tpl').html() || '') ),
         templateAssistControl: _.template( ($('#assist-control-event-grid-tpl').html() || '') ),
@@ -19562,6 +19563,7 @@ app || (app = {});
             'click .btn-search-user-invitation': 'searchUserInvitation',
             'click .btn-add-user-organizer': 'onAddPrincipalOrganizer',
             'click  .btn-clear-user-organizer': 'onClearPrincipalOrganizer',
+            'click .btn-certificate' : 'onCertificate',
             'submit #form-guest-event': 'sendUserInvitationAll',
         },
         parameters: {
@@ -19572,7 +19574,7 @@ app || (app = {});
         * Constructor Method
         */
         initialize: function(opts){
-            _.bindAll(this, 'beforeRender', 'render', 'afterRender');
+            _.bindAll(this, 'beforeRender', 'render', 'afterRender', 'onCertificate');
 
             // extends parameters
             if( opts.parameters !== undefined && _.isObject(opts.parameters) )
@@ -19633,6 +19635,7 @@ app || (app = {});
             this.$searchOrganizerId = this.$('#id_organizador_filter_data');
             this.$searchOrganizerName = this.$('#organizador_filter_data');
             this.$gridSearchTableOrganizer = this.$('#organizer-search-table');
+            this.$btnCertificate = this.$('.btn-certificate');
 
             this.referenceViews();
 
@@ -20228,6 +20231,14 @@ app || (app = {});
                         render: function ( data, type, full, row ) {
                             return '<a href="' + window.Misc.urlFull( Route.route('usuario.show', {usuario: full.codigo_usuario})) + '" title="Ver usuario" style="color:#3FC1A5">' + full.nombre_usuario + '</a>';
                         }
+                    },
+                    {
+                        targets: 4,
+                        orderable: false,
+                        className: 'text-center',
+                        render: function ( data, type, full, row ) {
+                            return _this.templateButtonsActionCertificate({ codigo_usuario: full.codigo_usuario, codigo_usuario_evento: full.codigo_usuario_evento });
+                        }
                     }
                 ]
             });
@@ -20736,6 +20747,19 @@ app || (app = {});
                   _this.gridSearchTableUserResponsable.ajax.reload();
               }
           });
+        },
+
+        onCertificate: function(e) {
+          e.preventDefault(e);
+
+          var _this = this,
+              attributes = {};
+          attributes.codigo_usuario = $(e.currentTarget).data('user');
+          attributes.codigo_usuario_evento = $(e.currentTarget).data('user-event');
+          attributes.codigo_evento = this.model.get('codigo_evento');
+          attributes.certificate = true;
+
+          this.model.save(attributes, { wait: true });
         },
 
         /**

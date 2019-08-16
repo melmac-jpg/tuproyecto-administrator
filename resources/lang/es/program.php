@@ -57,6 +57,10 @@ return [
         De acuerdo con lo anterior, no se tendrá lugar a la ejecución de actividades faltantes y no se tendrá reconocimiento del valor contratado a favor de :seller_rep_leg.
      </p>
    ',
+
+  'mail.body.certificate' => '<h3 style="text-align: center">Estimad(o/a) :name_user </h3>
+     <p>Comepnsar genero su certificado</p>
+   ',
 	'mail.body.letter.engagement' => 'El empresario :businessman ha sido vinculado en Reto 3, para asignarlo haga click en el siguiente botón.',
 	'phases' => [
 		'privacy' => [
