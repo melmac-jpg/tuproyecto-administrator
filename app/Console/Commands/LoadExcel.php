@@ -846,7 +846,7 @@ class LoadExcel extends Command
                     $npersona->codigo_usuario = $codigo_usuario;                    
                     if($apellido!="")
                         $npersona->primer_apellido_persona = $apellido;                    
-                    $npersona->save();		    		
+                    $npersona->save();
                 }
                 else{
                     $codigo_usuario = $usuario->codigo_usuario;
