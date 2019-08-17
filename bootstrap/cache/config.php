@@ -704,6 +704,13 @@
         'username' => 'your-username',
         'password' => 'your-password',
       ),
+      'sftp' => 
+      array (
+        'driver' => 'sftp',
+        'host' => 'ftps.compensar.co',
+        'username' => 'SVCFTPTUPROYECTO',
+        'password' => 'SVCFTPTUPROYECTO',
+      ),
       's3' => 
       array (
         'driver' => 's3',

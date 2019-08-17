@@ -5,6 +5,7 @@ namespace App\Models\Core;
 use App\Models\BaseModel;
 
 use App\Models\Seguridad\Usuario;
+use DateTime;
 use DB, Validator, Auth;
 
 use App\Models\Core\ClaseTipoEvento, App\Models\Seguridad\Modulo;
@@ -55,6 +56,44 @@ class Evento extends BaseModel
 		$this->errors = $validator->errors();
 		return false;
 	}
+
+	public static function getDatesCertificate($data) {
+    $event = Evento::find($data['codigo_evento']);
+    if (!$event instanceof Evento) {
+      abort(403);
+    }
+
+    $query = Usuario::query();
+    $query->select('usuario.nombre_usuario',  'usuario.identificacion_usuario', 'usuario.correo_electronico', 'persona.primer_apellido_persona', 'segundo_apellido_persona');
+    $query->join('core.usuario_institucion', 'usuario_institucion.codigo_usuario', '=', 'usuario.codigo_usuario');
+    $query->leftJoin('core.persona', 'persona.codigo_usuario', '=', 'usuario.codigo_usuario');
+    $query->where('usuario_institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
+    $query->where('usuario.codigo_usuario', '=', $data['codigo_usuario']);
+    $user = $query->first();
+
+    $data_certificate = [];
+
+    $hora_inicial = explode(':', $event->hora_inicio_evento);
+    $hora_final = explode(':', $event->hora_fin_evento);
+    $cantidad_horas = (int)$hora_final[0] - (int)$hora_inicial[0];
+
+    $num_mes = date('n');
+    $dateObj   = DateTime::createFromFormat('!m', $num_mes);
+    $monthName = strftime('%B', $dateObj->getTimestamp());
+
+
+    $data_certificate['title'] = 'LA AGENCIA DE EMPLEO Y EMPRENDIMIENTO DE COMPENSAR';
+    $data_certificate['nombre_usuario_completo'] = $user->nombre_usuario.' '.$user->primer_apellido_persona.' '.$user->segundo_apellido_persona;
+    $data_certificate['nombre_usuario'] = $user->nombre_usuario.' '.$user->primer_apellido_persona;
+    $data_certificate['identificacion_usuario'] = $user->identificacion_usuario;
+    $data_certificate['correo_electronico'] = $user->correo_electronico;
+    $data_certificate['nombre_evento'] = $event->nombre_evento;
+    $data_certificate['fecha_evento'] = $event->fecha_evento;
+    $data_certificate['cantidad_horas'] = $cantidad_horas;
+    $data_certificate['nombre_mes'] = $monthName;
+
+    return $data_certificate;
+  }
 
 	public static function getEvents(array $filters = [])
 	{

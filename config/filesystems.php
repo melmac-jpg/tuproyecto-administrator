@@ -62,6 +62,20 @@ return [
 			// 'timeout'  => 30,
 		],
 
+    'sftp' => [
+      'driver'   => 'sftp',
+      'host'     => 'ftps.compensar.co',
+      'username' => 'SVCFTPTUPROYECTO',
+      'password' => 'SVCFTPTUPROYECTO',
+
+      // Optional FTP Settings...
+      // 'port'     => 21,
+      // 'root'     => '',
+      // 'passive'  => true,
+      // 'ssl'      => true,
+      // 'timeout'  => 30,
+    ],
+
 		's3' => [
 			'driver' => 's3',
 			'key'    => 'AKIAIHA6MKLO5U7CECGA',
