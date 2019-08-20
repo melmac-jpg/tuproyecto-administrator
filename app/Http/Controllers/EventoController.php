@@ -329,12 +329,12 @@ class EventoController extends Controller
 						}
 					}
 				}
-        $cetificate = false;
 				if ($request->has('codigo_evento') && $request->has('certificate')) {
           $data = Evento::getDatesCertificate($request->all());
 
           $pdf = App::make('dompdf.wrapper');
           $pdf->loadHTML(view('reports.event.compensar.certificado', $data));
+          $pdf->setEncryption($data['identificacion_usuario']);
 
           $s3 = AWS::createClient('s3');
 
@@ -356,7 +356,8 @@ class EventoController extends Controller
           $dataMail['_subject'] = 'Certificación';
           $dataMail['_to'] = $data['correo_electronico'];
           $dataMail['comment'] = trans('program.mail.body.certificate',
-            ['name_user' => $data['nombre_usuario']]);
+            ['name_user' => $data['nombre_usuario'],
+            'name_event' => $data['nombre_evento']]);
           $dataMail['_attach'] = [$result['ObjectURL'] => 'Certificacion.pdf'];
           SendEmail::notification($dataMail);
         }
