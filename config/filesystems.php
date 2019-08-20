@@ -50,16 +50,16 @@ return [
 
 		'ftp' => [
 			'driver'   => 'ftp',
-			'host'     => 'ftp.example.com',
-			'username' => 'your-username',
-			'password' => 'your-password',
-
+			'host'     => 'ftps.compensar.co',
+			'username' => 'SVCFTPTUPROYECTO',
+			'password' => 'Pr0y3ct0.2019',
+      'port'     => 1015,
 			// Optional FTP Settings...
 			// 'port'     => 21,
 			// 'root'     => '',
 			// 'passive'  => true,
 			// 'ssl'      => true,
-			// 'timeout'  => 30,
+      // 'timeout'  => 30,
 		],
 
     'sftp' => [

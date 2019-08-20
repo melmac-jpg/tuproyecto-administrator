@@ -54,20 +54,23 @@ class Users extends Command
 //          'timeout' => 10,
 //        ]));
 
-//      $sftp = Storage::createSftpDriver([
+//      $ftp = Storage::createftpDriver([
 //        'host'     => 'ftps.compensar.co',
 //        'username' => 'SVCFTPTUPROYECTO',
-//        'password' => 'SVCFTPTUPROYECTO',
+//        'password' => 'Pr0y3ct0.2019',
 //        'port'     => '1015',
-//        //‘root’     => ‘’,
-//        //‘passive’  => ‘’,
-//        //‘ssl’      => ‘’,
-//        'timeout'  => '30',
+          //‘root’     => ‘’,
+//        'passive' => true,
+//        'ssl'      => true,
+//        'ignorePassiveAddress' => false,
 //      ]);
-////
-//      $filename = 'Archivos Emprendimiento/Emprendimiento_30072019.xlsx';
-//      $filecontent = $sftp->get($filename);
 
+      $filename = 'Archivos Emprendimiento/Emprendimiento_30072019.xlsx';
+//      $filecontent = $ftp->get($filename);
+
+//      $exists = Storage::disk('ftp')->exists($filename);
+
+//      dd($filecontent);
 
       Excel::load('', function($reader){
 //        $results = $reader->get()->toArray();
