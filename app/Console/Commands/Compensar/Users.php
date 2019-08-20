@@ -68,7 +68,7 @@ class Users extends Command
       $filename = 'Archivos Emprendimiento/Emprendimiento_30072019.xlsx';
 //      $filecontent = $ftp->get($filename);
 
-//      $exists = Storage::disk('ftp')->exists($filename);
+        Storage::disk('ftp')->exists('Prueba');
 
 //      dd($filecontent);
 

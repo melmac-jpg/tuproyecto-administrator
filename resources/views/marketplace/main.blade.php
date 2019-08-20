@@ -373,25 +373,25 @@
 	<script type="text/template" id="marketplace-agreement-show-tpl">
 		<div class="x_panel">
 		    <div class="col-md-12 col-sm-12 col-xs-12">
-{{--		        <% if(codigo_estado == window._tp.getStateAgreement['confirmed'] || this.model.get('codigo_estado') == window._tp.getState['finalized']) { %>--}}
-{{--		          <% if( (fecha_final_bool_acuerdo_compra && !motivo_liquidacion) || (!fecha_final_bool_acuerdo_compra && !motivo_liquidacion)) { %>--}}
-{{--                <div class="pull-right">--}}
-{{--                  <div class="btn-group tp_btn-group">--}}
-{{--                    <button type="button" class="btn btn-default dropdown-toggle" title="Opciones" data-toggle="dropdown" aria-expanded="false">--}}
-{{--                      <i class="fa fa-ellipsis-v"></i>--}}
-{{--                    </button>--}}
-{{--                    <ul class="dropdown-menu dropdown-menu-right" role="menu">--}}
-{{--                    <% if(!fecha_final_bool_acuerdo_compra) { %>--}}
-{{--                      <li><a href="" class="btn-agreement-enlarge"><i class="fa fa-file-text-o"></i> Ampliar acuerdo</a>--}}
-{{--                      </li>--}}
-{{--                    <% } %>--}}
-{{--                      <li><a href="" class="btn-evaluation-liquidate"><i class="fa fa-file-text"></i> Liquidar acuerdo </a>--}}
-{{--                      </li>--}}
-{{--                    </ul>--}}
-{{--                  </div>--}}
-{{--                 </div>--}}
-{{--                <% } %>--}}
-{{--            <% } %>--}}
+		        <% if(codigo_estado == window._tp.getStateAgreement['confirmed'] || this.model.get('codigo_estado') == window._tp.getState['finalized']) { %>
+		          <% if( (fecha_final_bool_acuerdo_compra && !motivo_liquidacion) || (!fecha_final_bool_acuerdo_compra && !motivo_liquidacion)) { %>
+                <div class="pull-right">
+                  <div class="btn-group tp_btn-group">
+                    <button type="button" class="btn btn-default dropdown-toggle" title="Opciones" data-toggle="dropdown" aria-expanded="false">
+                      <i class="fa fa-ellipsis-v"></i>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-right" role="menu">
+                    <% if(!fecha_final_bool_acuerdo_compra) { %>
+                      <li><a href="" class="btn-agreement-enlarge"><i class="fa fa-file-text-o"></i> Ampliar acuerdo</a>
+                      </li>
+                    <% } %>
+                      <li><a href="" class="btn-evaluation-liquidate"><i class="fa fa-file-text"></i> Liquidar acuerdo </a>
+                      </li>
+                    </ul>
+                  </div>
+                 </div>
+                <% } %>
+            <% } %>
 		        <h3 class="agreement_name_product"><%- nombre_producto %></h3>
             <% if(codigo_estado == window._tp.getStateAgreement['confirmed'] || this.model.get('codigo_estado') == window._tp.getState['finalized']) { %>
 					    <h2 class="text_confirmed_agreement"> <i class="fa fa-check"></i> Acuerdo confirmado </h2>
