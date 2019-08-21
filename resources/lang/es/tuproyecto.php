@@ -16,9 +16,20 @@ return [
 		]
 	],
 
-	'mentoring' => [
-		'description' => 'Este espacio esta diseñado para centralizar el proceso de acompañamiento que a partir de este momento desarrollaran mentor y mentorizado, recuerden que todos los documento o información que requieran deberá enviarse por este canal en la opción de adjuntos.'
-	],
+  // Mentorias
+  'mentoring' => [
+    'invitation' => 'Aún no eres mentor. <a href=":route" class="button xtiny sky-blue radius btn-shadow btn-lowerc btn-clean-margin">Conviértete en mentor</a> y obtén beneficios apoyando a emprendedores a lograr sus metas.',
+    'description' => 'Este espacio esta diseñado para centralizar el proceso de acompañamiento que a partir de este momento desarrollaran mentor y mentorizado, recuerden que todos los documento o información que requieran deberá enviarse por este canal en la opción de adjuntos.',
+    'create' => [
+      'experience' => 'Mi experiencia',
+      'select' => 'Elige un proyecto',
+      'specialties' => 'Especialidades (áreas de experiencia)',
+      'sectors' => 'Sectores Económicos (industrias)',
+      'attached' => 'Adjunto Hoja de vida',
+      'terms1' => 'Acepto los',
+      'terms2' => 'de <span>mentoría de la plataforma.</span>'
+      ]
+    ],
 
 	'dashboard' => [
 		'events' => [

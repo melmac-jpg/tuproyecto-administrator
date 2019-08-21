@@ -4,7 +4,7 @@ namespace App\Models\Core;
 
 use Illuminate\Database\Eloquent\Model;
 
-use Validator, Input;
+use Validator, Input, Cache;
 
 class SectorEconomico extends Model
 {
@@ -44,9 +44,22 @@ class SectorEconomico extends Model
 		return $query->first();
 	}
 
+  public static function getSectors()
+  {
+    if (Cache::has('_economic_sectors')) {
+      return Cache::get('_economic_sectors');
+    }
+
+    return Cache::rememberForever('_economic_sectors', function() {
+      $query = self::query();
+      $query->orderby('nombre_sector_economico', 'asc');
+      return $query->get();
+    });
+  }
+
 	public static function getIndustries()
 	{
-		$query = SectorEconomico::query();
+		$query = self::query();
 		$query->select('codigo_sector_economico', 'nombre_sector_economico', 'codigo_estado');
 
 		if(Input::has('nombre_sector_economico')) {

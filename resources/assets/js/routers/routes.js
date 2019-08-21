@@ -710,10 +710,11 @@ app || (app = {});
                 this.userDetailView.undelegateEvents();
             }
 
+
             this.userDetailView = new app.UserDetailView({
                 collection: this.rolesUserList,
                 parameters: {
-                    userCode: user
+                    userCode: user,
                 }
             });
 

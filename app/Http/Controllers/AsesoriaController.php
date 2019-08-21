@@ -168,7 +168,7 @@ class AsesoriaController extends Controller
 
 		$mentor = Asesoria::getMentor($id);
 		if(!$mentor instanceof Asesoria){
-			abort(404);
+			abort(404.'menor no encontrado');
 		}
 
 		$attached = $mentor->attachedAdvice()->get();

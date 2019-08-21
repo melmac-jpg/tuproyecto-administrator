@@ -64,7 +64,7 @@ class MentorController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function show($id)
+    public function show(Request $request, $id)
     {
 		if(!is_numeric($id)) {
             abort(404);
@@ -76,6 +76,11 @@ class MentorController extends Controller
 		}
 
 		$advisory = Usuario::buildUser($user);
+
+      if ($request->ajax()) {
+        return response()->json($advisory);
+      }
+
 		return view('mentor.advisory.detail', compact('advisory'));
     }
 
