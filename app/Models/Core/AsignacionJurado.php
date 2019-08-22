@@ -61,7 +61,7 @@ class AsignacionJurado extends Model
         });
 
 
-        if( isset($filters['evaluated']) && !empty($filters['evaluated']) ) {   
+        if( isset($filters['evaluated']) && !empty($filters['evaluated']) ) {
         	if($filters['evaluated'] == AsignacionJurado::getEvaluated('evaluated')){
            		$query->whereNotNull('codigo_resultado_evaluacion');
             }
@@ -70,24 +70,24 @@ class AsignacionJurado extends Model
             }
         }
 
-        if( isset($filters['email']) && !empty($filters['email']) ) {   
+        if( isset($filters['email']) && !empty($filters['email']) ) {
             $email = trim($filters['email']);
             $query->whereRaw("trim(lower(person.correo_electronico)) ilike trim(lower('%$email%'))");
         }
 
-        if( isset($filters['emprendimiento']) && !empty($filters['emprendimiento']) ) {   
+        if( isset($filters['emprendimiento']) && !empty($filters['emprendimiento']) ) {
 			$query->whereRaw("usuario.nombre_usuario ilike '%".trim($filters['emprendimiento'])."%'");
  		}
 
-        if( isset($filters['fecha_asignacion']) && !empty($filters['fecha_asignacion']) ) {   
+        if( isset($filters['fecha_asignacion']) && !empty($filters['fecha_asignacion']) ) {
             $query->where('asignacion_jurado.fecha_asignacion_jurado', $filters['fecha_asignacion']);
         }
 
-        if( isset($filters['fecha_evaluacion']) && !empty($filters['fecha_evaluacion']) ) {   
+        if( isset($filters['fecha_evaluacion']) && !empty($filters['fecha_evaluacion']) ) {
             $query->where('resultado_evaluacion_emprendimiento.fecha_resultado_evaluacion', $filters['fecha_evaluacion']);
         }
 
-        if( isset($filters['number_register']) && !empty($filters['number_register']) ) {   
+        if( isset($filters['number_register']) && !empty($filters['number_register']) ) {
             $query->where('registro_convocatoria.numero_registro_convocatoria', '=', $filters['number_register']);
         }
 
@@ -117,6 +117,9 @@ class AsignacionJurado extends Model
         $query->join('seguridad.usuario', 'registro_fase_usuario.codigo_usuario', '=', 'usuario.codigo_usuario');
         $query->join('core.convocatoria', 'fase.codigo_convocatoria', '=', 'convocatoria.codigo_convocatoria');
 
+        $query->leftJoin('core.asignacion_jurado', 'asignacion_jurado.codigo_registro_fase_usuario', '=', 'registro_fase_usuario.codigo_registro_fase_usuario');
+        $query->leftJoin('seguridad.usuario as usev', 'usev.codigo_usuario', '=', 'asignacion_jurado.codigo_usuario');
+
         // User institution
         $query->join('core.usuario_institucion', function($join) {
             $join->on('usuario_institucion.codigo_usuario', '=', 'usuario.codigo_usuario')
@@ -133,20 +136,24 @@ class AsignacionJurado extends Model
         $query->join('core.registro_convocatoria', 'registro_fase_usuario.codigo_registro_convocatoria', '=', 'registro_convocatoria.codigo_registro_convocatoria');
         $query->whereNotNull('fase.codigo_evaluacion_emprendimiento');
 
-        if( isset($filters['program']) && !empty($filters['program']) ) {   
+        if( isset($filters['program']) && !empty($filters['program']) ) {
             $query->where('convocatoria.codigo_convocatoria', '=', $filters['program']);
         }
 
-        if( isset($filters['phase']) && !empty($filters['phase']) ) {   
+        if( isset($filters['phase']) && !empty($filters['phase']) ) {
             $query->where('registro_fase_usuario.codigo_fase', '=', $filters['phase']);
         }
 
-        if( isset($filters['emprendimiento']) && !empty($filters['emprendimiento']) ) {   
+        if( isset($filters['emprendimiento']) && !empty($filters['emprendimiento']) ) {
             $query->whereRaw("usuario.nombre_usuario ilike '%".trim($filters['emprendimiento'])."%'");
         }
 
-        if( isset($filters['number_register']) && !empty($filters['number_register']) ) {   
+        if( isset($filters['number_register']) && !empty($filters['number_register']) ) {
             $query->where('registro_convocatoria.numero_registro_convocatoria', '=', $filters['number_register']);
+        }
+
+        if (isset($filters['mail']) && !empty($filters['mail'])) {
+          $query->where('usev.correo_electronico', '=', $filters['mail']);
         }
 
         $query->where('registro_fase_usuario.codigo_estado', '!=', Estado::getState('inactive'));
