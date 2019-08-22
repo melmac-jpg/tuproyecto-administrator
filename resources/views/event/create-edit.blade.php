@@ -35,7 +35,11 @@
 						@endif
 						<li role="seo"><a href="#tab_seo" id="seo-tab" role="tab" data-toggle="tab" aria-expanded="true">SEO</a>
 						</li>
-                  	</ul>
+            <li role="category_stages"><a href="#tab_category_stages" id="category-stages-tab" role="tab" data-toggle="tab" aria-expanded="true">Categorías y Etapas</a>
+            </li>
+            <li role="responsable"><a href="#responsable" id="responsable-tab" role="tab" data-toggle="tab" aria-expanded="true">Encargado</a>
+            </li>
+          </ul>
 					@else
 						<div class="x_title">
 							<h2>Evento</h2>
@@ -107,7 +111,14 @@
 										</div>
 									</div>
 									<div class="row">
-										<div class="col-md-4 col-sm-4 col-xs-12">
+                    <div class="col-md-1 col-sm-1 col-xs-12">
+                      <div class="checkbox-inline">
+                        <label class="checkbox-inline">
+                          <input type="checkbox" name="pago_evento" class="flat" {{ isset($event) ? $event->pago_evento ? 'checked' : '' : '' }}> <strong>Evento Pago</strong>
+                        </label>
+                      </div>
+                    </div>
+										<div class="col-md-3 col-sm-4 col-xs-12">
 											<label>Tipo <span class="required">*</span></label>
 											<select type="text" name="codigo_tipo_evento_calendario" id="codigo_tipo_evento_calendario" class="form-control" required>
 												<option value="">Seleccione...</option>
@@ -132,7 +143,14 @@
 										</div>
 									</div>
 									<div class="row">
-										<div class="col-md-12 col-xs-12">
+                    <div class="col-md-2 col-sm-2 col-xs-12">
+                      <div class="checkbox-inline">
+                        <label class="checkbox-inline">
+                          <input type="checkbox" name="participacion_evento" class="flat" {{ isset($event) ? $event->registro_interes_evento ? 'checked' : '' : 'checked' }}> <strong>Participacion evento</strong>
+                        </label>
+                      </div>
+                    </div>
+										<div class="col-md-10 col-xs-10">
 											<label>Descripción <span class="required">*</span></label>
 											<textarea name="resumen_evento" id="resumen_evento" class="form-control" data-parsley-maxlength="255" value="{{ isset($event) ? $event->resumen_evento : '' }}" required>{{ isset($event) ? $event->resumen_evento : '' }}</textarea>
 										</div>
@@ -156,7 +174,7 @@
 																<img id="img-event-tocrop" src="{{ isset($event) ? $event->imagen_evento : '' }}" class="iuc__image-to-crop" />
 															</div>
 														</div>
-	
+
 														<div class="col-xs-12 col-md-6 __fx-column">
 															<h5 class="green">Vista previa:</h5>
 															<p class="">Tamaño real de la imagen (780px X 520px)</p>
@@ -165,7 +183,7 @@
 															</div>
 														</div>
 													</div>
-	
+
 													<input type="hidden" name="imagen_evento" value="{{ isset($event) ? $event->imagen_evento : '' }}" >
 													<button id="btn-to-crop" class="btn btn-primary pull-right"><i class="fa fa-scissors fa-lg fa-fw"></i> Recortar imagen</button>
 												</div>
@@ -188,6 +206,86 @@
 								{!! Form::close() !!}
 							</div>
 						</div>
+            <div role="tabpanel" class="tab-pane fade" id="responsable" aria-labelledby="home-tab">
+              <div class="row">
+                <div class="col-xs-12">
+                  <div class="form-group">
+                    <fieldset class="well panel-section-form" name="field_responsable_event" id="field_responsable_event">
+                      <div class="col-md-6 col-sm-4 col-xs-12 form-group has-feedback">
+                        <div class="control-group">
+                          <div class="controls">
+                            <label>Usuario</label>
+                            <div class="input-prepend input-group">
+                              <span class="add-on input-group-addon tp_input-search_user_responsable" data-title="Buscador de usuarios" data-field="usuario_responsable_filter_data"><i class="fa fa-search"></i></span>
+                              <input type="text" name="nombre_entidad" id="usuario_responsable_filter_data" class="form-control" data-name="id_usuario_responsable_filter_data"/>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="col-md-6 col-sm-7 col-xs-10">
+                        <label>Identificacion usuario</label>
+                        <input type="text" name="id_usuario_responsable" id="id_usuario_responsable_filter_data" class="form-control" readonly>
+                      </div>
+                      <div class="row">
+                        <div class="col-md-12 col-sm-12 col-xs-12 text-center">
+                          {{--                            <button type="button" class="btn btn-primary btn-search-user-entity"> Buscar </button>--}}
+                          <button type="button" class="btn btn-success btn-add-user-responsable"> Añadir </button>
+                          <button type="button" class="btn btn-default btn-clear-user-responsable"> Limpiar </button>
+                        </div>
+                      </div>
+                    </fieldset>
+                  </div>
+                </div>
+              </div>
+              <div class="table-responsive">
+                <table id="user-responsable-search-table" class="table table-striped table-bordered" data-page-length="15">
+                  <thead>
+                  <tr class="headings">
+                    <th class="column-title">Nombre</th>
+                    <th class="column-title">Nick Name</th>
+                    <th class="column-title">Ciudad</th>
+                    <th class="column-title">Codigo</th>
+                  </tr>
+                  </thead>
+                  <tbody >
+                  <!-- Render view  -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div role="tabpanel" class="tab-pane fade" id="tab_category_stages" aria-labelledby="home-tab">
+              <div class="row">
+                <div class="col-md-12 form-group">
+                  <div class="x_panel">
+                    <div class="row">
+                      <div class="col-md-9 col-sm-9 col-xs-12">
+                        <label>Categorías</label>
+                        <select multiple="multiple" class="keepOrder my-select" id="my-select" name="my-select[]" data-route="evento.eventocategoria" data-params='{"categoria":0}' data-id="{{ isset($event) ? $event->codigo_evento : ''}}">
+                          @if (isset($eventCategories))
+                            @foreach ($eventCategories as $category)
+                              <option value="{{ $category->codigo_categoria_contenido  }}" {{ $category->comparator === true ? 'selected' : '' }}>{{ $category->nombre_categoria_contenido }}</option>
+                            @endforeach
+                          @endif
+                        </select>
+                      </div>
+                    </div>
+                    <br>
+                    <div class="row">
+                      <div class="col-md-9 col-sm-9 col-xs-12">
+                        <label>Etapas</label>
+                        <select multiple="multiple" class="keepOrder my-select" id="my-select" name="my-select[]" data-route="evento.eventoetapa" data-params='{"etapa":0}' data-id="{{ isset($event) ? $event->codigo_evento : ''}}">
+                          @if (isset($eventStages))
+                            @foreach($eventStages  as $stage)
+                              <option value="{{ $stage->codigo_etapa_contenido  }}" {{ $stage->comparator === true ? 'selected' : '' }}>{{ $stage->nombre_etapa_contenido }}</option>
+                            @endforeach
+                          @endif
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
 						<div role="tabpanel" class="tab-pane fade" id="tab_organizers" aria-labelledby="organizers-tab">
 							<div id="wrapper-render-organizers">
 								{!! Form::open( array('action' => null, 'data-abide' => '', 'id' => 'form-add-organizers-event', 'data-parsley-validate' => '') ) !!}
@@ -196,6 +294,52 @@
 											<div class="form-group">
 												<!-- Table themes course -->
 												<fieldset class="well panel-section-form" name="fields_organizers-event" id="fields_organizers-event">
+                          <div>
+                            <div class="x_panel">
+                              <div class="row">
+                                <div class="col-xs-12">
+                                  <div class="form-group">
+                                    <div class="col-md-6 col-sm-4 col-xs-12 form-group has-feedback">
+                                      <div class="control-group">
+                                        <div class="controls">
+                                          <label>Organizador</label>
+                                          <div class="input-prepend input-group">
+                                            <span class="add-on input-group-addon tp_input-search_organizer" data-title="Buscador de organizadores" data-field="organizador_filter_data"><i class="fa fa-search"></i></span>
+                                            <input type="email" name="nombre_organizador" id="organizador_filter_data" class="form-control" data-name="id_organizador_filter_data"/>
+                                          </div>
+                                        </div>
+                                      </div>
+                                    </div>
+                                    <div class="col-md-6 col-sm-7 col-xs-10">
+                                      <label>Identificacion organizador</label>
+                                      <input type="text" name="id_organizador" id="id_organizador_filter_data" class="form-control" readonly>
+                                    </div>
+                                    <div class="row">
+                                      <div class="col-md-12 col-sm-12 col-xs-12 text-center">
+                                        <button type="button" class="btn btn-default btn-clear-user-organizer"> Limpiar </button>
+                                        <button type="button" class="btn btn-success btn-add-user-organizer"> Añadir </button>
+                                      </div>
+                                    </div>
+                                    <br>
+                                    <div class="table-responsive">
+                                      <table id="organizer-search-table" class="table table-striped table-bordered" data-page-length="15">
+                                        <thead>
+                                        <tr class="headings">
+                                          <th class="column-title">Nombre</th>
+                                          <th class="column-title">Nick Name</th>
+                                          <th class="column-title">Ciudad</th>
+                                        </tr>
+                                        </thead>
+                                        <tbody >
+                                        <!-- Render view  -->
+                                        </tbody>
+                                      </table>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
 													<div class="form-group">
 														<div class="row">
 															<div class="col-md-12 col-xs-12" >
@@ -499,6 +643,7 @@
 							<th>Correo electrónico</th>
 							<th>Número de documento</th>
 							<th>Número de celular</th>
+              <th>Acciones</th>
 						</tr>
 					</thead>
 					<tbody>
@@ -508,6 +653,22 @@
 			</div>
       	</div>
 	</script>
+
+
+  <script type="text/template" id="button-actions-certificate">
+    <div class="btn-group tp_btn-group">
+      <button type="button" class="btn btn-default dropdown-toggle" title="Opciones" data-toggle="dropdown" aria-expanded="false">
+        <i class="fa fa-ellipsis-v"></i>
+      </button>
+      <ul class="dropdown-menu dropdown-menu-right" role="menu">
+        @if (session('institution')->certificado_evento)
+          <li><a href="#" class="btn-certificate" role="button" data-user="<%- codigo_usuario %>" data-user-event="<%- codigo_usuario_evento %>"><i class="fa fa-file-text"></i> Certificado </a></li>
+        @else
+          <li><a href="#" role="button"><i class="fa fa-file-text"></i> No hay acciones </a></li>
+        @endif
+      </ul>
+    </div>
+  </script>
 
 	{{-- Render template assist control grid --}}
 	<script type="text/template" id="assist-control-event-grid-tpl">
@@ -550,157 +711,173 @@
 		  	<div class="well">
 	            {!! Form::open(array('route' => null,'id' => 'form-guest-event', 'class' =>'')) !!}
 					<div class="row">
-		                <div class="col-md-4 col-sm-4 col-xs-12">
-				        	<label>Programas</label>
-				            <select name="codigo_convocatoria" id="codigo_convocatoria" class="form-control choice-select-autocomplete" data-ajax--url="<%- window.Misc.urlFull( Route.route('convocatoria.index') ) %>" data-placeholder="Selecciona un programa" placeholder="Selecciona un programa" data-param="list" style="width: 100%">
+            <div class="col-md-4 col-sm-4 col-xs-12 form-group has-feedback">
+              <div class="control-group">
+                <div class="controls">
+                  <label>Usuario</label>
+                  <div class="input-prepend input-group">
+                    <span class="add-on input-group-addon tp_input-search_entity_invitation" data-title="Buscador de entidades por invitar" data-field="entidad_filter_data_invitation"><i class="fa fa-search"></i></span>
+                    <input type="text" name="nombre_entidad" id="entidad_filter_data_invitation" class="form-control" data-name="id_entidad_filter_data_invitation"/>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-4 col-sm-4 col-xs-12">
+              <label>Identificacion usuario</label>
+              <input type="text" name="id_entidad_invitation" id="id_entidad_filter_data_invitation" class="form-control" readonly>
+            </div>
+            <div class="col-md-4 col-sm-4 col-xs-12">
+              <label>Programas</label>
+              <select name="codigo_convocatoria" id="codigo_convocatoria" class="form-control choice-select-autocomplete" data-ajax--url="<%- window.Misc.urlFull( Route.route('convocatoria.index') ) %>" data-placeholder="Selecciona un programa" placeholder="Selecciona un programa" data-param="list" style="width: 100%">
 							</select>
 						</div>
-						<div class="col-md-4 col-sm-4 col-xs-12">
-							<label>Fecha de nacimiento</label>
-							<input type="text" name="fecha_nacimiento_usuario" id="fecha_nacimiento_usuario" class="form-control dateDefault"  data-inputmask="'mask':'9999-99-99'">
-						</div>
-						<div class="col-md-4 col-sm-4 col-xs-12">
-							<label>Nivel de educación</label>
-							<select type="text" name="codigo_nivel_educacion" id="codigo_nivel_educacion" class="form-control">
-								<option value="">Seleccione...</option>
-								@foreach ($levels as $level)
-									<option value="{{ $level->codigo_nivel_educacion }}" >{{ $level->nombre_nivel_educacion }}</option>
-								@endforeach
-							</select>
-						</div>
+{{--						<div class="col-md-4 col-sm-4 col-xs-12">--}}
+{{--							<label>Fecha de nacimiento</label>--}}
+{{--							<input type="text" name="fecha_nacimiento_usuario" id="fecha_nacimiento_usuario" class="form-control dateDefault"  data-inputmask="'mask':'9999-99-99'">--}}
+{{--						</div>--}}
+{{--						<div class="col-md-4 col-sm-4 col-xs-12">--}}
+{{--							<label>Nivel de educación</label>--}}
+{{--							<select type="text" name="codigo_nivel_educacion" id="codigo_nivel_educacion" class="form-control">--}}
+{{--								<option value="">Seleccione...</option>--}}
+{{--								@foreach ($levels as $level)--}}
+{{--									<option value="{{ $level->codigo_nivel_educacion }}" >{{ $level->nombre_nivel_educacion }}</option>--}}
+{{--								@endforeach--}}
+{{--							</select>--}}
+{{--						</div>--}}
 					</div>
-					<div class="row">
-						<div class="col-md-4 col-sm-4 col-xs-12">
-							<label>Ocupación actual</label>
-							<select type="text" name="codigo_lista_ocupacion" id="codigo_lista_ocupacion" class="form-control">
-								<option value="">Seleccione...</option>
-								@foreach ($employment as $value)
-									<option value="{{ $value->codigo_lista_ocupacion }}">{{ $value->nombre_lista_ocupacion }}</option>
-								@endforeach
-							</select>
-						</div>
-						<div class="col-md-4 col-sm-4 col-xs-12">
-							<label>Ciudad</label>
-							<select name="codigo_ciudad_usuario" id="codigo_ciudad_usuario" class="form-control choice-select-autocomplete" data-ajax--url="{{ route('ciudades.index') }}" data-placeholder="Seleccione..."  placeholder="Seleccione..." style="width: 100%">
-							</select>
-						</div>
-						<div class="col-md-4 col-sm-4 col-xs-12">
-							<label>Comuna/Corregimiento</label>
-							<select type="text" name="codigo_localidad_ciudad" id="codigo_localidad_ciudad" class="form-control">
-								<option value="">Seleccione...</option>
-								@foreach ($locations as $location)
-									<option value="{{ $location->id }}">{{ $location->text }}</option>
-								@endforeach
-							</select>
-						</div>
-                    </div>
-					<div class="row">
-						<div class="col-md-4 col-sm-4 col-xs-12">
-							<label>Barrio</label>
-							<select name="codigo_barrio_localidad" id="codigo_barrio_localidad" class="form-control choice-select-autocomplete" data-ajax--url="{{ route('ciudades.localidades.barrios.index') }}" data-placeholder="Selecciona un barrio" placeholder="Selecciona un barrio" data-param="list" style="width: 100%">
-							</select>
-						</div>
-						<div class="col-md-4 col-sm-4 col-xs-12">
-							<label>Estrato</label>
-							<select type="text" name="codigo_estrato" id="codigo_estrato" class="form-control">
-								<option value="">Seleccione...</option>
-								@foreach ($stratum as $value)
-									<option value="{{ $value->codigo_estrato }}">{{ $value->nombre_estrato }}</option>
-								@endforeach
-							</select>
-						</div>
-						<div class="col-md-4 col-sm-4 col-xs-12">
-							<label>Tipo de vivienda</label>
-							<select type="text" name="codigo_tipo_vivienda" id="codigo_tipo_vivienda" class="form-control">
-								<option value="">Seleccione...</option>
-								@foreach ($housingType as $value)
-									<option value="{{ $value->codigo_tipo_vivienda }}">{{ $value->nombre_tipo_vivienda }}</option>
-								@endforeach
-							</select>
-						</div>
-                    </div>
-					<div class="row">
-						<div class="col-md-4 col-sm-4 col-xs-12">
-							<label>Cabeza de familia</label>
-							<select type="text" name="jefe_hogar" id="jefe_hogar" class="form-control">
-								<option value="">Seleccione...</option>
-								<option value="true">Sí</option>
-								<option value="false">No</option>
-							</select>
-						</div>
-						<div class="col-md-4 col-sm-4 col-xs-12">
-							<label>Sector donde trabaja</label>
-							<select type="text" name="codigo_sector_trabajo" id="codigo_sector_trabajo" class="form-control">
-								<option value="">Seleccione...</option>
-								@foreach ($workSector as $value)
-									<option value="{{ $value->codigo_sector_trabajo }}">{{ $value->nombre_sector_trabajo }}</option>
-								@endforeach
-							</select>
-						</div>
-						<div class="col-md-4 col-sm-4 col-xs-12">
-							<label>Tiene empresa o unidad productiva</label>
-							<select type="text" name="enterprise" id="enterprise" class="form-control">
-								<option value="">Seleccione...</option>
-								<option value="true">Sí</option>
-								<option value="false">No</option>
-							</select>
-						</div>
-                    </div>
-					<div class="row">
-						<div class="col-md-4 col-sm-4 col-xs-12">
-							<label>Autodenominación</label>
-							<select type="text" name="codigo_autodenominacion" id="codigo_autodenominacion" class="form-control">
-								<option value="">Seleccione...</option>
-								@foreach ($selfDomination as $value)
-									<option value="{{ $value->codigo_autodenominacion }}">{{ $value->nombre_autodenominacion }}</option>
-								@endforeach
-							</select>
-						</div>
-						<div class="col-md-4 col-sm-4 col-xs-12">
-							<label>Grupo poblacional</label>
-							<select type="text" name="codigo_grupo_poblacional" id="codigo_grupo_poblacional" class="form-control">
-								<option value="">Seleccione...</option>
-								@foreach ($populationGroup as $value)
-									<option value="{{ $value->codigo_grupo_poblacional }}">{{ $value->nombre_grupo_poblacional }}</option>
-								@endforeach
-							</select>
-						</div>
-						<div class="col-md-4 col-sm-4 col-xs-12">
-							<label>Grupo comunitario</label>
-							<select type="text" name="codigo_grupo_comunitario" id="codigo_grupo_comunitario" class="form-control">
-								<option value="">Seleccione...</option>
-								@foreach ($communityGroup as $value)
-									<option value="{{ $value->codigo_grupo_comunitario }}">{{ $value->nombre_grupo_comunitario }}</option>
-								@endforeach
-							</select>
-						</div>
-                    </div>
-					<div class="row">
-						<div class="col-md-4 col-sm-4 col-xs-12">
-							<label>Grupo social</label>
-							<select type="text" name="codigo_grupo_social" id="codigo_grupo_social" class="form-control">
-								<option value="">Seleccione...</option>
-								@foreach ($socialGroup as $value)
-									<option value="{{ $value->codigo_grupo_social }}">{{ $value->nombre_grupo_social }}</option>
-								@endforeach
-							</select>
-						</div>
-						<div class="col-md-4 col-sm-4 col-xs-12">
-							<label>Discapacidad</label>
-							<select type="text" name="disability" id="disability" class="form-control">
-								<option value="">Seleccione...</option>
-								<option value="true">Sí</option>
-								<option value="false">No</option>
-							</select>
-						</div>
-					</div>
+{{--					<div class="row">--}}
+{{--						<div class="col-md-4 col-sm-4 col-xs-12">--}}
+{{--							<label>Ocupación actual</label>--}}
+{{--							<select type="text" name="codigo_lista_ocupacion" id="codigo_lista_ocupacion" class="form-control">--}}
+{{--								<option value="">Seleccione...</option>--}}
+{{--								@foreach ($employment as $value)--}}
+{{--									<option value="{{ $value->codigo_lista_ocupacion }}">{{ $value->nombre_lista_ocupacion }}</option>--}}
+{{--								@endforeach--}}
+{{--							</select>--}}
+{{--						</div>--}}
+{{--						<div class="col-md-4 col-sm-4 col-xs-12">--}}
+{{--							<label>Ciudad</label>--}}
+{{--							<select name="codigo_ciudad_usuario" id="codigo_ciudad_usuario" class="form-control choice-select-autocomplete" data-ajax--url="{{ route('ciudades.index') }}" data-placeholder="Seleccione..."  placeholder="Seleccione..." style="width: 100%">--}}
+{{--							</select>--}}
+{{--						</div>--}}
+{{--						<div class="col-md-4 col-sm-4 col-xs-12">--}}
+{{--							<label>Comuna/Corregimiento</label>--}}
+{{--							<select type="text" name="codigo_localidad_ciudad" id="codigo_localidad_ciudad" class="form-control">--}}
+{{--								<option value="">Seleccione...</option>--}}
+{{--								@foreach ($locations as $location)--}}
+{{--									<option value="{{ $location->id }}">{{ $location->text }}</option>--}}
+{{--								@endforeach--}}
+{{--							</select>--}}
+{{--						</div>--}}
+{{--          </div>--}}
+{{--					<div class="row">--}}
+{{--						<div class="col-md-4 col-sm-4 col-xs-12">--}}
+{{--							<label>Barrio</label>--}}
+{{--							<select name="codigo_barrio_localidad" id="codigo_barrio_localidad" class="form-control choice-select-autocomplete" data-ajax--url="{{ route('ciudades.localidades.barrios.index') }}" data-placeholder="Selecciona un barrio" placeholder="Selecciona un barrio" data-param="list" style="width: 100%">--}}
+{{--							</select>--}}
+{{--						</div>--}}
+{{--						<div class="col-md-4 col-sm-4 col-xs-12">--}}
+{{--							<label>Estrato</label>--}}
+{{--							<select type="text" name="codigo_estrato" id="codigo_estrato" class="form-control">--}}
+{{--								<option value="">Seleccione...</option>--}}
+{{--								@foreach ($stratum as $value)--}}
+{{--									<option value="{{ $value->codigo_estrato }}">{{ $value->nombre_estrato }}</option>--}}
+{{--								@endforeach--}}
+{{--							</select>--}}
+{{--						</div>--}}
+{{--						<div class="col-md-4 col-sm-4 col-xs-12">--}}
+{{--							<label>Tipo de vivienda</label>--}}
+{{--							<select type="text" name="codigo_tipo_vivienda" id="codigo_tipo_vivienda" class="form-control">--}}
+{{--								<option value="">Seleccione...</option>--}}
+{{--								@foreach ($housingType as $value)--}}
+{{--									<option value="{{ $value->codigo_tipo_vivienda }}">{{ $value->nombre_tipo_vivienda }}</option>--}}
+{{--								@endforeach--}}
+{{--							</select>--}}
+{{--						</div>--}}
+{{--          </div>--}}
+{{--					<div class="row">--}}
+{{--						<div class="col-md-4 col-sm-4 col-xs-12">--}}
+{{--							<label>Cabeza de familia</label>--}}
+{{--							<select type="text" name="jefe_hogar" id="jefe_hogar" class="form-control">--}}
+{{--								<option value="">Seleccione...</option>--}}
+{{--								<option value="true">Sí</option>--}}
+{{--								<option value="false">No</option>--}}
+{{--							</select>--}}
+{{--						</div>--}}
+{{--						<div class="col-md-4 col-sm-4 col-xs-12">--}}
+{{--							<label>Sector donde trabaja</label>--}}
+{{--							<select type="text" name="codigo_sector_trabajo" id="codigo_sector_trabajo" class="form-control">--}}
+{{--								<option value="">Seleccione...</option>--}}
+{{--								@foreach ($workSector as $value)--}}
+{{--									<option value="{{ $value->codigo_sector_trabajo }}">{{ $value->nombre_sector_trabajo }}</option>--}}
+{{--								@endforeach--}}
+{{--							</select>--}}
+{{--						</div>--}}
+{{--						<div class="col-md-4 col-sm-4 col-xs-12">--}}
+{{--							<label>Tiene empresa o unidad productiva</label>--}}
+{{--							<select type="text" name="enterprise" id="enterprise" class="form-control">--}}
+{{--								<option value="">Seleccione...</option>--}}
+{{--								<option value="true">Sí</option>--}}
+{{--								<option value="false">No</option>--}}
+{{--							</select>--}}
+{{--						</div>--}}
+{{--          </div>--}}
+{{--					<div class="row">--}}
+{{--						<div class="col-md-4 col-sm-4 col-xs-12">--}}
+{{--							<label>Autodenominación</label>--}}
+{{--							<select type="text" name="codigo_autodenominacion" id="codigo_autodenominacion" class="form-control">--}}
+{{--								<option value="">Seleccione...</option>--}}
+{{--								@foreach ($selfDomination as $value)--}}
+{{--									<option value="{{ $value->codigo_autodenominacion }}">{{ $value->nombre_autodenominacion }}</option>--}}
+{{--								@endforeach--}}
+{{--							</select>--}}
+{{--						</div>--}}
+{{--						<div class="col-md-4 col-sm-4 col-xs-12">--}}
+{{--							<label>Grupo poblacional</label>--}}
+{{--							<select type="text" name="codigo_grupo_poblacional" id="codigo_grupo_poblacional" class="form-control">--}}
+{{--								<option value="">Seleccione...</option>--}}
+{{--								@foreach ($populationGroup as $value)--}}
+{{--									<option value="{{ $value->codigo_grupo_poblacional }}">{{ $value->nombre_grupo_poblacional }}</option>--}}
+{{--								@endforeach--}}
+{{--							</select>--}}
+{{--						</div>--}}
+{{--						<div class="col-md-4 col-sm-4 col-xs-12">--}}
+{{--							<label>Grupo comunitario</label>--}}
+{{--							<select type="text" name="codigo_grupo_comunitario" id="codigo_grupo_comunitario" class="form-control">--}}
+{{--								<option value="">Seleccione...</option>--}}
+{{--								@foreach ($communityGroup as $value)--}}
+{{--									<option value="{{ $value->codigo_grupo_comunitario }}">{{ $value->nombre_grupo_comunitario }}</option>--}}
+{{--								@endforeach--}}
+{{--							</select>--}}
+{{--						</div>--}}
+{{--          </div>--}}
+{{--					<div class="row">--}}
+{{--						<div class="col-md-4 col-sm-4 col-xs-12">--}}
+{{--							<label>Grupo social</label>--}}
+{{--							<select type="text" name="codigo_grupo_social" id="codigo_grupo_social" class="form-control">--}}
+{{--								<option value="">Seleccione...</option>--}}
+{{--								@foreach ($socialGroup as $value)--}}
+{{--									<option value="{{ $value->codigo_grupo_social }}">{{ $value->nombre_grupo_social }}</option>--}}
+{{--								@endforeach--}}
+{{--							</select>--}}
+{{--						</div>--}}
+{{--						<div class="col-md-4 col-sm-4 col-xs-12">--}}
+{{--							<label>Discapacidad</label>--}}
+{{--							<select type="text" name="disability" id="disability" class="form-control">--}}
+{{--								<option value="">Seleccione...</option>--}}
+{{--								<option value="true">Sí</option>--}}
+{{--								<option value="false">No</option>--}}
+{{--							</select>--}}
+{{--						</div>--}}
+{{--					</div>--}}
 					<br>
 					<div class="row">
 						<div class="col-xs-12">
-							<div class="text-center">
+							<div id="buttons-action" class="text-center">
 								<button type="button" class="btn btn-primary btn-search-user-invitation">Buscar</button>
 								<button type="button" class="btn btn-default btn-clear-user-invitation">Limpiar</button>
-								<button type="submit" class="btn btn-success btn-send-user-invitation-all" data-event="{{ isset($event) && !empty($event) ? $event->codigo_evento : '' }}">Invitar</button>							</div>
+								<button type="submit" class="btn btn-success btn-send-user-invitation-all" data-event="{{ isset($event) && !empty($event) ? $event->codigo_evento : '' }}">Invitar</button>
+              </div>
 						</div>
 					</div>
 			    {!! Form::close() !!}
@@ -716,6 +893,7 @@
 							<th>Número de documento</th>
 							<th>Número de celular</th>
 							<th>Acción</th>
+              <th>Codigo</th>
 						</tr>
 					</thead>
 					<tbody>
@@ -725,6 +903,47 @@
 			</div>
       	</div>
 	</script>
+
+
+  {{-- Template modal search entity invitation --}}
+  <script type="text/template" id="form-users-entity-invitation-modal-tpl">
+    <div class="row">
+      <div class="col-md-3 col-sm-6 col-xs-12">
+        <label>Nickname</label>
+        <input type="text" name="nickname_usuario_entity_invitation_datatable" id="nickname_usuario_entity_invitation_datatable" class="form-control">
+      </div>
+      <div class="col-md-3 col-sm-6 col-xs-12">
+        <label>Nombre entidad</label>
+        <input type="text" name="nombre_usuario_entity_invitation_datatable" id="nombre_usuario_entity_invitation_datatable" class="form-control">
+      </div>
+      <div class="col-md-3 col-sm-6 col-xs-12">
+        <label>Ciudad</label>
+        <select name="codigo_ciudad_entity_invitation_datatable" id="codigo_ciudad_entity_invitation_datatable" class="form-control choice-select-autocomplete" data-ajax--url="<%- window.Misc.urlFull(Route.route('ciudades.index'))%>" data-placeholder="Selecciona una ciudad" placeholder="Selecciona una ciudad"  style="width: 100%">
+        </select>
+      </div>
+    </div>
+    <br>
+    <div class="text-center">
+      <button type="button" class="btn btn-primary btn-search-entity-invitation-user"> Buscar</button>
+      <button type="button" class="btn btn-default btn-clear-entity-invitations-user"> Limpiar</button>
+    </div>
+    <br>
+    <div class="table-responsive">
+      <table id="user-entity-invitation-list-search-table" class="table table-striped table-bordered" data-page-length="15">
+        <thead>
+        <tr class="headings">
+          <th class="column-title">Nombre</th>
+          <th class="column-title">Nick Name</th>
+          <th class="column-title">Ciudad</th>
+          <th class="column-title">Codigo</th>
+        </tr>
+        </thead>
+        <tbody >
+        <!-- Render view  -->
+        </tbody>
+      </table>
+    </div>
+  </script>
 
 	{{-- template item organizers --}}
 	<script type="text/template" id="item-organizers-tpl">
@@ -743,14 +962,14 @@
 							<li>
 								<a href="" title="Eliminar organizador" class="remove-theme"><i class="fa fa-trash"></i> Eliminar
 								</a>
-							</li>	
+							</li>
 						</ul>
 					</div>
 				</div>
 			</div>
 		</div>
 	</script>
-	
+
 	{{-- template item benefits --}}
 	<script type="text/template" id="item-benefits-tpl">
 		<% typeof(codigo_beneficio_evento) !== "undefined" || (codigo_beneficio_evento = this.model.cid);  %>
@@ -771,7 +990,7 @@
 							</li>	 --}}
 							<li>
 								No hay acciones
-							</li>	
+							</li>
 						</ul>
 					</div>
 				</div>
@@ -815,7 +1034,7 @@
 								<li><a href="#" class="btn-active success" data-action="activar" data-id="<%- codigo_sesion_evento %>" data-name="<%- numero_sesion %> Sesión" data-state="<%- codigo_estado %>"><i class="fa fa-power-off"></i> Activar</a>
 								</li>
 							<% }
-			
+
 							if(codigo_estado == window._tp.getState['active']) { %>
 								<li><a href="#" class="btn-inactive danger" data-action="inactivar" data-id="<%- codigo_sesion_evento %>" data-name="<%- numero_sesion %> Sesión" data-state="<%- codigo_estado %>"><i class="fa fa-power-off"></i> Inactivar</a>
 								</li>
@@ -823,7 +1042,7 @@
 							<li>
 								<a href="" title="Editar sesión" class="edit-session"><i class="fa fa-pencil"></i> Editar
 								</a>
-							</li>	
+							</li>
 						</ul>
 					</div>
 				</div>
@@ -887,12 +1106,12 @@
 	<script type="text/template" id="confirm-session-event-tpl">
 		<p>¿Estás seguro de <strong><%- action %></strong> la <strong><%- event_name %></strong>?</p>
 	</script>
-	
+
 	{{--  Template confirm invitation --}}
 	<script type="text/template" id="confirm-invitation-event-tpl">
 		<p>¿Estás seguro de <strong><%- action %></strong> a <strong><%- user_name %></strong>?</p>
 	</script>
-	
+
 	{{--  Template create benefit --}}
 	<script type="text/template" id="create-benefit-event-tpl">
 		<div class="row">
@@ -912,11 +1131,11 @@
 					<ul id="benefits-assist-control-event">
 						{{-- Render template id="benefits-assist-control-event-tpl" --}}
 					</ul>
-				</div>	
-			</div>				
+				</div>
+			</div>
 		</div>
 	</script>
-	
+
 	{{-- Template benefits assist control event --}}
 	<script type="text/template" id="benefits-assist-control-event-tpl">
 		<div class="row">
@@ -931,12 +1150,12 @@
 	<script type="text/template" id="confirm-remove-organizer-tpl">
 		<p>¿Estás seguro de eliminar el organizador?</p>
 	</script>
-	
+
 	{{-- Template modal remove --}}
 	<script type="text/template" id="confirm-remove-benefit-tpl">
 		<p>¿Estás seguro de eliminar el beneficio?</p>
 	</script>
-	
+
 	{{-- Template modal remove --}}
 	<script type="text/template" id="confirm-remove-assist-tpl">
 		<p>¿Estás seguro de quitar la asistencia al usuario <strong><%- nombre_usuario %></strong>?, ¡recuerda que al confirmar se eliminará los beneficios que tenga asignados!</p>
@@ -947,6 +1166,86 @@
 		<p>¿Estás seguro de enviar la invitación?</p>
 	</script>
 
+
+  {{-- Template modal search entity --}}
+  <script type="text/template" id="form-users-principal-organizer-modal-tpl">
+    <div class="row">
+      <div class="col-md-4 col-sm-6 col-xs-12">
+        <label>Nickname</label>
+        <input type="text" name="nickname_usuario_principal_organizer_datatable" id="nickname_usuario_principal_organizer_datatable" class="form-control">
+      </div>
+      <div class="col-md-4 col-sm-6 col-xs-12">
+        <label>Nombre entidad</label>
+        <input type="text" name="nombre_usuario_principal_organizer_datatable" id="nombre_usuario_principal_organizer_datatable" class="form-control">
+      </div>
+      <div class="col-md-4 col-sm-6 col-xs-12">
+        <label>Ciudad</label>
+        <select name="codigo_ciudad_principal_organizer_datatable" id="codigo_ciudad_principal_organizer_datatable" class="form-control choice-select-autocomplete" data-ajax--url="<%- window.Misc.urlFull(Route.route('ciudades.index'))%>" data-placeholder="Selecciona una ciudad" placeholder="Selecciona una ciudad"  style="width: 100%">
+        </select>
+      </div>
+    </div>
+    <br>
+    <div class="text-center">
+      <button type="button" class="btn btn-primary btn-search-principal-organizer-user"> Buscar</button>
+      <button type="button" class="btn btn-default btn-clear-principal-organizer-user"> Limpiar</button>
+    </div>
+    <br>
+    <div class="table-responsive">
+      <table id="user-principal-organizer-list-search-table" class="table table-striped table-bordered" data-page-length="15">
+        <thead>
+        <tr class="headings">
+          <th class="column-title">Nombre</th>
+          <th class="column-title">Nick Name</th>
+          <th class="column-title">Ciudad</th>
+          <th class="column-title">Codigo</th>
+        </tr>
+        </thead>
+        <tbody >
+        <!-- Render view  -->
+        </tbody>
+      </table>
+    </div>
+  </script>
+
+  <script type="text/template" id="form-user-responsable-modal-tpl">
+    <div class="row">
+      <div class="col-md-4 col-sm-6 col-xs-12">
+        <label>Nickname</label>
+        <input type="text" name="nickname_usuario_responsable_datatable" id="nickname_usuario_responsable_datatable" class="form-control">
+      </div>
+      <div class="col-md-4 col-sm-6 col-xs-12">
+        <label>Nombre usuario</label>
+        <input type="text" name="nombre_usuario_responsable_datatable" id="nombre_usuario_responsable_datatable" class="form-control">
+      </div>
+      <div class="col-md-4 col-sm-6 col-xs-12">
+        <label>Ciudad</label>
+        <select name="codigo_ciudad_usuario_responsable_datatable" id="codigo_ciudad_usuario_responsable_datatable" class="form-control choice-select-autocomplete" data-ajax--url="<%- window.Misc.urlFull(Route.route('ciudades.index'))%>" data-placeholder="Selecciona una ciudad" placeholder="Selecciona una ciudad"  style="width: 100%">
+        </select>
+      </div>
+    </div>
+    <br>
+    <div class="text-center">
+      <button type="button" class="btn btn-primary btn-search-user-responsable"> Buscar</button>
+      <button type="button" class="btn btn-default btn-clear-user-responsable"> Limpiar</button>
+    </div>
+    <br>
+    <div class="table-responsive">
+      <table id="user-responsable-list-search-table" class="table table-striped table-bordered" data-page-length="15">
+        <thead>
+        <tr class="headings">
+          <th class="column-title">Nombre</th>
+          <th class="column-title">Nick Name</th>
+          <th class="column-title">Ciudad</th>
+          <th class="column-title">Codigo</th>
+        </tr>
+        </thead>
+        <tbody >
+        <!-- Render view  -->
+        </tbody>
+      </table>
+    </div>
+  </script>
+
 	{{-- buttons acction --}}
 	<script type="text/template" id="buttons-action-tpl">
 		<div class="btn-group tp_btn-group">
@@ -956,7 +1255,7 @@
 			<ul class="dropdown-menu dropdown-menu-right" role="menu">
 				<%  if(full.assist_to_event) { %>
 					<li>
-						<a href="#" title="Desmarcar invitación" class="btn btn-default btn-xs invitation" data-turn="false" data-register="<%- full.codigo_usuario %>" data-name="<%- full.nombre_usuario %>" data-remove="<%- full.codigo_usuario_evento %>" data-action="quitar la invitación"> 
+						<a href="#" title="Desmarcar invitación" class="btn btn-default btn-xs invitation" data-turn="false" data-register="<%- full.codigo_usuario %>" data-name="<%- full.nombre_usuario %>" data-remove="<%- full.codigo_usuario_evento %>" data-action="quitar la invitación">
 							<i class="fa fa-close"></i> Desmarcar invitación
 						</a>
 					</li>

@@ -2,12 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Core\Evento;
 use Illuminate\Http\Request;
 
 use App\Http\Requests;
 use App\Http\Controllers\Controller;
 
-use DB, Log;
+use DB, Log, Datatables;
 
 use App\Models\Core\OrganizadorEvento, App\Models\Aprende\Patrocinador, App\Models\Core\Estado;
 
@@ -152,5 +153,17 @@ class OrganizadorEventoController extends Controller
 				return response()->json(['success' => false, 'errors' => trans('app.exception')]);
 			}
 		}
+    }
+
+    public function organizerEvent(Request $request) {
+      if ($request->ajax()) {
+        if ($request->has('codigo_evento') && $request->codigo_evento != "" && !$request->has('responsable')) {
+          return Datatables::of(Evento::getOrganizerPrincipal($request->codigo_evento))->make(true);
+        } else if ($request->has('tableModal') && !$request->has('responsable')) {
+          return Datatables::of(Evento::getAllOrganizers($request->all()))->make(true);
+        } else if ($request->has('codigo_evento') && $request->codigo_evento != "" && $request->has('responsable')) {
+          return Datatables::of(Evento::getResponsableEvent($request->codigo_evento))->make(true);
+        }
+      }
     }
 }

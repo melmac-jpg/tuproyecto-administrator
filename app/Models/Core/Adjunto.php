@@ -24,7 +24,7 @@ class Adjunto extends Model
      *
      * @var array
      */
-	protected $fillable = ['codigo_tipo_adjunto', 'direccion_adjunto', 'nombre_adjunto'];
+	protected $fillable = ['codigo_adjunto','codigo_tipo_adjunto', 'direccion_adjunto', 'nombre_adjunto'];
 
 	/**
 	* Valid create content.

@@ -21,7 +21,8 @@ return [
 		],
 		'session' => [
 			'platform' => '<a class="blue" href="/usuario/:user_id">:user</a> ingresó a la plataforma'
-		]
+		],
+    'modifications' => 'Se editaron los siguiente campos <strong> :modification </strong>'
 	],
 
 	'mentoring' => [
@@ -41,5 +42,7 @@ return [
 		'back' => 'Se ha rechazado <strong>:title</strong> No. <a class="blue" href="/marketplace/promociones/:promotion_id">:promotion_id</a>'
 	],
 
-	'reports' => 'Se ha generado el reporte <strong>:report</strong>'
+	'reports' => 'Se ha generado el reporte <strong>:report</strong>',
+
+  'program' => 'Se ha modificado el resultado en la convocatoria <strong> :convocatoria </strong>',
 ];

@@ -21,7 +21,8 @@ app || (app = {});
             // 'click .btn-search-user-entity': 'searchEntity',
             'click .btn-clear-user-entity': 'clearEntity',
             'click .btn-add-user-entity': 'addEntity',
-            'click .btn-unlink-entities': 'unlinkEntity'
+            'click .btn-unlink-entities': 'unlinkEntity',
+            'submit #program-add-results': 'addResults'
         },
         parameters: {
             'codigo_convocatoria': null,
@@ -138,6 +139,9 @@ app || (app = {});
                 window.initComponent.icheckTrigger();
             }
 
+            if(typeof window.initComponent.multiselectTrigger == 'function' ){
+                window.initComponent.multiselectTrigger();
+            }
             // input mask
             this.$(":input").inputmask();
         },
@@ -411,7 +415,7 @@ app || (app = {});
         */
         referenceViews: function () {
             // Render view phases
-            this.programPhasesListView = new app.ProgramPhasesListView({
+            this.programPhasesListView = new app.ProgramPhaseView({
                 el: this.$wrapperProgramPhases,
                 model: this.model,
                 collection: this.collection,
@@ -502,6 +506,19 @@ app || (app = {});
                 }
             }
          },
+
+
+        addResults: function(e) {
+            e.preventDefault();
+            var _this = this;
+            var data = window.Misc.formToJson(e.target);
+            data.codigo_convocatoria = this.model.get('codigo_convocatoria');
+            this.stopListening(this.model, 'change');
+            this.model.save(data, { wait: true, patch: true, success: function() {
+                _this.listenTo( _this.model, 'change', _this.render );
+            }});
+        },
+
 
         // Event change field
         onFields: function (e) {

@@ -45,8 +45,8 @@ class SendEmail {
 		$meta_tags = $institution->metatags();
 		$data['_inst_url'] = $institution->url_institucion ? $institution->url_institucion : config('tuproyecto.url');
 
-		Mail::send($data['_template'], $data, function($message) use($data) {
- 			$message->from(config('tuproyecto.noreply'), $data['_inst_name']);
+		Mail::send($data['_template'], $data, function($message) use($data, $institution) {
+ 			$message->from(($institution->correo_envio_notificaciones ? $institution->correo_envio_notificaciones : config('tuproyecto.noreply')), $data['_inst_name']);
  			$message->subject($data['_subject']);
         	$message->to($data['_to'], isset($data['_to_name']) ? $data['_to_name'] : null);
 

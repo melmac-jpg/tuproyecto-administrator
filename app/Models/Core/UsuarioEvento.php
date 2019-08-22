@@ -22,11 +22,11 @@ class UsuarioEvento extends Model
 	public static function usuariosEvento(array $filters = [])
 	{
 		$query = UsuarioEvento::query();
-		$query->select('identificacion_usuario', 'movil_usuario', 'correo_electronico', 'fecha_usuario_evento', 'usuario.codigo_usuario', 'usuario_evento.codigo_usuario_evento', 
+		$query->select('identificacion_usuario', 'movil_usuario', 'correo_electronico', 'fecha_usuario_evento', 'usuario.codigo_usuario', 'usuario_evento.codigo_usuario_evento',
 			DB::raw("initcap(usuario.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '')) as nombre_usuario"),
-			(isset($filters['numero_sesion']) && !empty($filters['numero_sesion']) ? 
+			(isset($filters['numero_sesion']) && !empty($filters['numero_sesion']) ?
 				DB::raw("(CASE WHEN codigo_asistencia_sesion IS NULL THEN false ELSE true END) AS assist_to_event")
-			: DB::raw('false as assist_to_event') ), 
+			: DB::raw('false as assist_to_event') ),
 			(isset($filters['numero_sesion']) && !empty($filters['numero_sesion']) ? 'codigo_asistencia_sesion' : DB::raw('null as codigo_asistencia_sesion') )
 		);
 		$query->join('core.usuario_institucion', function($join){
@@ -41,7 +41,7 @@ class UsuarioEvento extends Model
 			$query->leftJoin('core.asistencia_sesion', function($join) use($filters){
 				$join->on('usuario_evento.codigo_usuario_evento', '=', 'asistencia_sesion.codigo_usuario_evento')
 					->where('codigo_sesion_evento', $filters['numero_sesion']);
-			});	
+			});
 		}
 
 		if(isset($filters['correo_electronico']) && !empty($filters['correo_electronico'])){

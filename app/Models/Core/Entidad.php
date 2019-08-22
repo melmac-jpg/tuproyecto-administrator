@@ -2,11 +2,12 @@
 
 namespace App\Models\Core;
 
+
 use Illuminate\Database\Eloquent\Model;
 
 use Datatables, DB, Input, Validator, Lang;
 
-use App\Models\Seguridad\Usuario, App\Models\Seguridad\Rol;
+use App\Models\Seguridad\Usuario, App\Models\Seguridad\Rol, App\Models\Core\Convocatoria;
 
 class Entidad extends Model
 {
@@ -37,24 +38,24 @@ class Entidad extends Model
 	public static function getEntity($entity)
 	{
 		$query = Entidad::query();
-    $query->select('entidad.*', 'usuario.*');
+        $query->select('entidad.*', 'usuario.*');
 		$query->join('seguridad.usuario', 'entidad.codigo_usuario', '=', 'usuario.codigo_usuario');
-    $query->join('core.usuario_institucion', function($join){
-      $join->on('entidad.codigo_usuario', '=', 'usuario_institucion.codigo_usuario')
-        ->where('usuario_institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
-    });
-    $query->join('param.institucion', 'institucion.codigo_institucion', '=', 'usuario_institucion.codigo_institucion');
-    $query->join('core.clase_emprendimiento', 'clase_emprendimiento_insti.codigo_clase_emprendimiento', '=', 'clase_emprendimiento.codigo_clase_emprendimiento');
+        $query->join('core.usuario_institucion', function($join){
+        $join->on('entidad.codigo_usuario', '=', 'usuario_institucion.codigo_usuario')
+            ->where('usuario_institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
+        });
+        $query->join('param.institucion', 'institucion.codigo_institucion', '=', 'usuario_institucion.codigo_institucion');
+        $query->join('core.clase_emprendimiento', 'clase_emprendimiento_insti.codigo_clase_emprendimiento', '=', 'clase_emprendimiento.codigo_clase_emprendimiento');
 
-    // Founder City / Country
-    $query->join('seguridad.usuario as founder', 'entidad.seg_codigo_usuario', '=', 'founder.codigo_usuario');
+        // Founder City / Country
+        $query->join('seguridad.usuario as founder', 'entidad.seg_codigo_usuario', '=', 'founder.codigo_usuario');
 
-    // User City / Country
+        // User City / Country
 		$query->leftjoin('core.ciudad', 'usuario.codigo_ciudad', '=', 'ciudad.codigo_ciudad');
 		$query->leftjoin('core.pais', 'ciudad.codigo_pais', '=', 'pais.codigo_pais');
 
 		$query->where('entidad.codigo_usuario', '=', $entity);
-    $query->where('usuario.codigo_estado', '=', Estado::getState('active'));
+        $query->where('usuario.codigo_estado', '=', Estado::getState('active'));
 
 		return $query->first();
 	}
@@ -122,6 +123,15 @@ class Entidad extends Model
 
 		return Datatables::of( $query )->make(true);
 	}
+
+	public static function getEntitiesForProgram() {
+    $query = Convocatoria::query();
+    $query->select('usuario.codigo_usuario as id',  DB::raw('initcap(usuario.nombre_usuario) as text'));
+    $query->join('core.convocatoria_institucion', 'convocatoria_institucion.codigo_convocatoria', '=', 'convocatoria.codigo_convocatoria');
+    $query->join('seguridad.usuario', 'convocatoria.seg_codigo_usuario', '=', 'usuario.codigo_usuario');
+    $query->where('convocatoria_institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
+    return $query->distinct()->get();
+  }
 
 	public static function getEntities(array $filters = [])
 	{
@@ -207,12 +217,12 @@ class Entidad extends Model
   public function isValid($data)
   {
     $rules = [
-      'nombre_usuario' => 'required',
-      'telefono_usuario' => 'required',
-      'biografia_usuario'=>'required',
-      'codigo_clase_empre_insti' =>'required',
-      'codigo_ciudad' => 'required',
-      'imagen_usuario' => 'required'
+        'nombre_usuario' => 'required',
+        'telefono_usuario' => 'required',
+        'biografia_usuario'=>'required',
+        'codigo_clase_empre_insti' =>'required',
+        'codigo_ciudad' => 'required',
+        'imagen_usuario' => 'required'
     ];
 
     $validator = Validator::make($data, $rules);
@@ -243,9 +253,10 @@ class Entidad extends Model
 		$object->cor_codigo_categoria_proyecto = $entity->cor_codigo_categoria_proyecto;
 		$object->codigo_categoria_proyecto = $entity->codigo_categoria_proyecto;
 		$object->codigo_privacidad_contenido = $entity->codigo_privacidad_contenido;
-		$object->facebook_entidad = $entity->facebook_entidad;
-		$object->twitter_entidad = $entity->twitter_entidad;
-		$object->instagram_entidad = $entity->instagram_entidad;
+		$object->facebook_usuario = $entity->facebook_usuario;
+		$object->twitter_usuario = $entity->twitter_usuario;
+		$object->linkedin_usuario = $entity->linkedin_usuario;
+		$object->instagram_usuario = $entity->instagram_usuario;
 		$object->pagina_web_usuario = $entity->pagina_web_usuario;
 
 

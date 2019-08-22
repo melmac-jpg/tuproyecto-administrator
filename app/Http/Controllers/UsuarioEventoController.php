@@ -30,7 +30,7 @@ class UsuarioEventoController extends Controller
 			return Datatables::of( UsuarioEvento::usuariosEvento( $request->all() ) )->make(true);
 		}
     }
-    
+
     /**
 	 * Store a newly created resource in storage.
 	 *
@@ -41,40 +41,115 @@ class UsuarioEventoController extends Controller
 	{
 		if($request->ajax()){
 			$data = $request->all();
+      DB::beginTransaction();
+      try {
+        $message = "Se ha invitado a los usuarios correctamente.";
 
-			$userEvent = Usuario::usersList( $request->all() )->get();
-			// dd($userEvent);
+        $event = Evento::find($request->codigo_evento);
+        if(!$event instanceof Evento){
+          abort(404);
+        }
 
-            $event = Evento::find($request->codigo_evento);
-			if(!$event instanceof Evento){
-				abort(404);
-			}
-			
-			DB::beginTransaction();
-			try {
-				
-				foreach ($userEvent as $value) {
-					$userEvent = UsuarioEvento::find($value->codigo_usuario_evento);
-					if(!$userEvent instanceof UsuarioEvento){
-						$userInstitution = UsuarioInstitucion::where('codigo_institucion', session('institution')->codigo_institucion)
-							->where('codigo_usuario', $value->codigo_usuario)->first();
-						
-						$userEvent = new UsuarioEvento;
-						$userEvent->codigo_evento = $event->codigo_evento;
-						$userEvent->codigo_estado = Estado::getState('active');
-						$userEvent->codigo_usuario_institucion = $userInstitution->codigo_usuario_institucion;
-						$userEvent->fecha_usuario_evento =  date('Y-m-d H:m:s');
-						$userEvent->save();
-					}
-				}
+        if ($request->has('codigo_usuario') && !$request->has('turn')) {
+          $user = Usuario::find($data['codigo_usuario']);
+          if (!$user instanceof Usuario) {
+            abort(404);
+          }
 
-				DB::commit();
-				return response()->json(['success' => true, 'message' => "Se ha invitado a los usuarios correctamente."]);
-			}catch(\Exception $e){
-				DB::rollback();
-				Log::error(sprintf('%s:%s', 'UsuarioEventoController:store', $e->getMessage()));
-                return response()->json(['success' => false, 'errors' => trans('app.exception')]);
-			}
+          $userList = Usuario::usersList($request->all())->get();
+
+          foreach ($userList as $value) {
+            $userEvent = UsuarioEvento::find($value->codigo_usuario_evento);
+            if (!$userEvent instanceof UsuarioEvento) {
+              $userInstitution = UsuarioInstitucion::where('codigo_institucion', session('institution')->codigo_institucion)
+                ->where('codigo_usuario', $value->codigo_usuario)->first();
+
+              $userEvent = new UsuarioEvento;
+              $userEvent->codigo_evento = $event->codigo_evento;
+              $userEvent->codigo_estado = Estado::getState('active');
+              $userEvent->codigo_usuario_institucion = $userInstitution->codigo_usuario_institucion;
+              $userEvent->fecha_usuario_evento = date('Y-m-d H:m:s');
+              $userEvent->save();
+            }
+          }
+        } else if ($request->has('codigos_usuarios') && !$request->has('turn') ) {
+          $filter = [];
+          $filter['codigo_evento'] = $event->codigo_evento;
+          foreach ($data['codigos_usuarios'] as $value) {
+            $user = Usuario::find($value);
+            if (!$user instanceof Usuario) {
+              abort(404);
+            }
+
+            $filter['codigo_usuario'] = $value;
+            $userList = Usuario::usersList($filter)->first();
+
+            $userEvent = UsuarioEvento::find($userList->codigo_usuario_evento);
+
+            if (!$userEvent instanceof UsuarioEvento) {
+              $userInstitution = UsuarioInstitucion::where('codigo_institucion', session('institution')->codigo_institucion)
+                ->where('codigo_usuario', $value)->first();
+
+              $userEvent = new UsuarioEvento;
+              $userEvent->codigo_evento = $event->codigo_evento;
+              $userEvent->codigo_estado = Estado::getState('active');
+              $userEvent->codigo_usuario_institucion = $userInstitution->codigo_usuario_institucion;
+              $userEvent->fecha_usuario_evento = date('Y-m-d H:m:s');
+              $userEvent->save();
+            }
+          }
+        } else if($request->has('codigo_usuario') && $request->has('turn')) {
+          $data = $request->all();
+          $dataSend = [];
+
+          if ($request->turn) {
+            $user = Usuario::find($data['codigo_usuario']);
+            if (!$user instanceof Usuario) {
+              abort(404);
+            }
+
+            $dataSend['codigo_usuario'] = $data['codigo_usuario'];
+            $dataSend['codigo_evento'] = $data['codigo_evento'];
+            $userList = Usuario::usersList($dataSend)->first();
+
+
+            $userEvent = UsuarioEvento::find($userList->codigo_usuario_evento);
+            $userEvent->delete();
+
+            $message = "Se ha devinculado a los usuarios correctamente";
+
+          } else {
+            $user = Usuario::find($data['codigo_usuario']);
+            if (!$user instanceof Usuario) {
+              abort(404);
+            }
+
+            $dataSend['codigo_usuario'] = $data['codigo_usuario'];
+            $dataSend['codigo_evento'] = $data['codigo_evento'];
+            $userList = Usuario::usersList($dataSend)->first();
+
+            $userEvent = UsuarioEvento::find($userList->codigo_usuario_evento);
+
+            if (!$userEvent instanceof UsuarioEvento) {
+              $userInstitution = UsuarioInstitucion::where('codigo_institucion', session('institution')->codigo_institucion)
+                ->where('codigo_usuario', $data['codigo_usuario'])->first();
+
+              $userEvent = new UsuarioEvento;
+              $userEvent->codigo_evento = $event->codigo_evento;
+              $userEvent->codigo_estado = Estado::getState('active');
+              $userEvent->codigo_usuario_institucion = $userInstitution->codigo_usuario_institucion;
+              $userEvent->fecha_usuario_evento = date('Y-m-d H:m:s');
+              $userEvent->save();
+            }
+          }
+        }
+        DB::commit();
+        return response()->json(['success' => true, 'message' => $message]);
+      } catch (\Exception $e) {
+        DB::rollback();
+        Log::error(sprintf('%s:%s', 'UsuarioEventoController:store', $e->getMessage()));
+        return response()->json(['success' => false, 'errors' => trans('app.exception')]);
+      }
 		}
 		abort(404);
 	}
@@ -88,34 +163,34 @@ class UsuarioEventoController extends Controller
     public function destroy(Request $request, $id)
     {
         if($request->ajax()){
-			if(!is_numeric($id)){
-				return response()->json(['success' => false, 'error' => 'El dato seleccionado no corresponde con la base de datos, verifique.']);
-			}
+          if(!is_numeric($id)){
+            return response()->json(['success' => false, 'error' => 'El dato seleccionado no corresponde con la base de datos, verifique.']);
+          }
 
-			$sessionAssits = AsistenciaSesion::where('codigo_usuario_evento', $id)->first();
-			if($sessionAssits instanceof AsistenciaSesion){
-				return response()->json(['success' => false, 'error' => 'No se puede remover la invitación porque la persona tiene una asistencia registrada en este evento, verifique.']);
-			}
+          $sessionAssits = AsistenciaSesion::where('codigo_usuario_evento', $id)->first();
+          if($sessionAssits instanceof AsistenciaSesion){
+            return response()->json(['success' => false, 'error' => 'No se puede remover la invitación porque la persona tiene una asistencia registrada en este evento, verifique.']);
+          }
 
-			$userEvent = UsuarioEvento::find($id);
-			if(!$userEvent instanceof UsuarioEvento){
-				abort(404);
-			}
+          $userEvent = UsuarioEvento::find($id);
+          if(!$userEvent instanceof UsuarioEvento){
+            abort(404);
+          }
 
-			DB::beginTransaction();
-			try {
-				$userEvent->delete();
+          DB::beginTransaction();
+          try {
+            $userEvent->delete();
 
-				// Commit Transaction
-				DB::commit();
-				return response()->json(['success' => true, 'message' => 'Se ha removido la invitación correctamente.']);
+            // Commit Transaction
+            DB::commit();
+            return response()->json(['success' => true, 'message' => 'Se ha removido la invitación correctamente.']);
 
-			}catch(\Exception $e){
-				DB::rollback();
-				Log::error(sprintf('%s:%s', 'UsuarioEventoController:destroy', $e->getMessage()));
-				return response()->json(['success' => false, 'errors' => trans('app.exception')]);
-			}
-		}
-		abort(404);
+          }catch(\Exception $e){
+            DB::rollback();
+            Log::error(sprintf('%s:%s', 'UsuarioEventoController:destroy', $e->getMessage()));
+            return response()->json(['success' => false, 'errors' => trans('app.exception')]);
+          }
+		  }
+		  abort(404);
     }
 }

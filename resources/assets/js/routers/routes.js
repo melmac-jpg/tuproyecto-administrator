@@ -97,7 +97,7 @@ app || (app = {});
 
             // Initialize resource view
             this.searchUserView = new app.ComponentSearchUserView();
-            
+
             // Initialize resource view
             // this.createUserView = new app.ComponentCreateUserView();
 
@@ -250,7 +250,7 @@ app || (app = {});
             }
 
             // Render create view program
-            this.programCreateEditView = new app.ProgramCreateEditView({ 
+            this.programCreateEditView = new app.ProgramCreateEditView({
                 model: this.programModel,
                 parameters: {
                     codigo_convocatoria: ''
@@ -336,6 +336,8 @@ app || (app = {});
             }, null), document.getElementById('policies-program-editor'));
 
             $('#upload-program-editor').html(this.programCreateEditView.renderUploaderFile());
+
+            $('#render-categories-entities').html($('#categories-and-entities-tables-tpl').html());
         },
 
         /**
@@ -668,7 +670,7 @@ app || (app = {});
             this.programCommitmentView = new app.ProgramCommitmentView({ model: this.commitmentModel, parameters: parameters });
             this.commitmentModel.fetch();
         },
-        
+
         /**
          * get User for marketplace
          */
@@ -677,9 +679,9 @@ app || (app = {});
                 this.userListView.stopListening();
                 this.userListView.undelegateEvents();
             }
-            
+
             this.userListView = new app.UserListView();
-            
+
             // Render list user
             this.userListView.render();
         },
@@ -697,7 +699,7 @@ app || (app = {});
 
             this.userCreateEditView.render();
         },
-        
+
         /**
         * show view list roles user
         * @param String show
@@ -1032,7 +1034,7 @@ app || (app = {});
                 this.notificationListView.undelegateEvents();
             }
 
-            this.notificationListView = new app.NotificationListView();  
+            this.notificationListView = new app.NotificationListView();
 
             // Render list notifications output
             this.notificationListView.render();
@@ -1215,14 +1217,14 @@ app || (app = {});
 
             this.occupationCreateEditView.render();
         },
-        
+
         /**
          * Occupation edit
          */
         getOccupationEdit: function(occupation){
             this.occupationModel = new app.OccupationModel();
             this.occupationModel.set( {'codigo_ocupacion_persona': occupation}, {'silent':true} );
-            
+
             // Render list occupation
             this.occupationCreateEditView = new app.OccupationCreateEditView({
                 model: this.occupationModel,
@@ -1230,11 +1232,11 @@ app || (app = {});
                     occupation: occupation
                 }
             });
-            
+
             // Render list user occupation
             this.occupationCreateEditView.render();
         },
-        
+
         /**
          * List industries
          */
@@ -1243,34 +1245,34 @@ app || (app = {});
                 this.industriesView.stopListening();
                 this.industriesView.undelegateEvents();
             }
-            
+
             this.industriesView = new app.IndustriesListView();
-            
+
             // Render list industries
             this.industriesView.render();
         },
-        
+
         /**
          * Industry create
          */
         getIndustryCreate : function() {
             this.industryModel = new app.IndustryModel();
-            
+
             // Render create view industry
             this.industryCreateEditView = new app.IndustryCreateEditView({
                 model: this.industryModel
             });
-            
+
             this.industryCreateEditView.render();
         },
-        
+
         /**
          * Industry edit
          */
         getIndustryEdit: function(industry){
             this.industryModel = new app.IndustryModel();
             this.industryModel.set( {'codigo_categoria_proyecto': industry}, {'silent':true} );
-            
+
             // Render list industry
             this.industryCreateEditView = new app.IndustryCreateEditView({
                 model: this.industryModel,
@@ -1278,11 +1280,11 @@ app || (app = {});
                     industry: industry
                 }
             });
-            
+
             // Render list user industry
             this.industryCreateEditView.render();
         },
-        
+
         /**
          * List Projects
          */
@@ -1291,9 +1293,9 @@ app || (app = {});
                 this.projectsView.stopListening();
                 this.projectsView.undelegateEvents();
             }
-            
+
             this.projectsView = new app.ProjectsListView();
-            
+
             // Render list ProjectStages
             this.projectsView.render();
         },
@@ -1304,7 +1306,6 @@ app || (app = {});
         getProjectCreate: function() {
             this.projectModel = new app.ProjectModel();
 
-
             if( this.projectCreateEditView instanceof Backbone.View ) {
                 this.projectCreateEditView.stopListening;
                 this.projectCreateEditView.undelegateEvents;
@@ -1312,10 +1313,7 @@ app || (app = {});
 
             // Render create view project
             this.projectCreateEditView = new app.ProjectCreateEditView({
-                model: this.projectModel,
-                parameters: {
-                codigo_convocatoria: ''
-                }
+                model: this.projectModel
             });
 
             this.projectCreateEditView.render();
@@ -1367,26 +1365,26 @@ app || (app = {});
             }, null), document.getElementById('description-project-editor'));
 
         },
-        
+
         /**
          * Detail Projects
          */
         getProjectDetail : function(entity) {
-            
+
             if ( this.projectDetailView instanceof Backbone.View ){
                 this.projectDetailView.stopListening();
                 this.projectDetailView.undelegateEvents();
             }
-            
+
             this.projectDetailView = new app.ProjectDetailView({
                 parameters: {
                     entity: entity
                 }
             });
-            
+
             this.projectDetailView.render();
         },
-        
+
         /**
          * List Project Stages
          */
@@ -1395,34 +1393,34 @@ app || (app = {});
                 this.projectStagesView.stopListening();
                 this.projectStagesView.undelegateEvents();
             }
-            
+
             this.projectStagesView = new app.ProjectStagesListView();
-            
+
             // Render list ProjectStages
             this.projectStagesView.render();
         },
-        
+
         /**
          * Project stage create
          */
         getProjectStageCreate : function() {
             this.projectStageModel = new app.ProjectStageModel();
-            
+
             // Render create view project stage
             this.projectStageCreateEditView = new app.ProjectStageCreateEditView({
                 model: this.projectStageModel
             });
-            
+
             this.projectStageCreateEditView.render();
         },
-        
+
         /**
          * Project stage edit
          */
         getProjectStageEdit: function(stage){
             this.projectStageModel = new app.ProjectStageModel();
             this.projectStageModel.set( {'codigo_etapa_proyecto': stage}, {'silent':true} );
-            
+
             // Render list stage
             this.projectStageCreateEditView = new app.ProjectStageCreateEditView({
                 model: this.projectStageModel,
@@ -1430,11 +1428,11 @@ app || (app = {});
                     stage: stage
                 }
             });
-            
+
             // Render list project stage
             this.projectStageCreateEditView.render();
         },
-        
+
         /**
          * get Evaluation
          */
@@ -1442,24 +1440,24 @@ app || (app = {});
             this.evaluationPurchaseModel = new app.EvaluationPurchaseModel();
             this.evaluationPurchaseModel.idAttribute = 'codigo_compra';
             this.evaluationPurchaseModel.set({'codigo_compra': compra}, {'silent': true});
-            
+
             if(this.marketplaceEvaluationView instanceof Backbone.View){
                 this.marketplaceEvaluationView.stopListening();
                 this.marketplaceEvaluationView.undelegateEvents();
             }
-            
+
             this.marketplaceEvaluationView = new app.MarketplaceEvaluationView({model: this.evaluationPurchaseModel});
             this.evaluationPurchaseModel.fetch();
         },
-        
+
         /**
          * get marketplace assignments
          */
         getMarketplaceAssignmentsMain: function () {
-            
+
             this.marketplaceAssignmentsView.render();
         },
-        
+
         /**
          * get marketplace assignment detail
          */
@@ -1471,7 +1469,7 @@ app || (app = {});
             });
             this.MarketplaceAssignmentView.render();
         },
-        
+
         /**
          * get marketplace promotion
          */
@@ -1479,20 +1477,20 @@ app || (app = {});
             this.marketplacePromotionListView = new app.MarketplacePromotionListView();
             this.marketplacePromotionListView.render();
         },
-        
+
         /**
          * get marketplace assignments
          */
         getMarketplaceVouchers: function () {
-            
+
             this.marketplaceVouchersView.render();
         },
-        
+
         /**
          * get marketplace voucher detail
          */
         getMarketplaceVoucher: function (vouchers) {
-            
+
             this.MarketplaceVoucherView = new app.MarketplaceVoucherDetailView({
                 parameters: {
                     codigo_detalle_voucher: vouchers
@@ -1500,37 +1498,37 @@ app || (app = {});
             });
             this.MarketplaceVoucherView.render();
         },
-        
+
         /**
          * get Forum Category
          */
         getForoCategoryMain: function (){
             // Course Themes Resources
             this.forumCategoriesList = new app.ForumCategoriesList();
-            
+
             if ( this.forumCategorylListView instanceof Backbone.View ){
                 this.forumCategorylListView.stopListening();
                 this.forumCategorylListView.undelegateEvents();
             }
-            
+
             this.forumCategorylListView = new app.ForumCategoriesListView({
                 collection: this.forumCategoriesList
 			});
-            
+
             // Render list category
             this.forumCategorylListView.render();
             this.forumCategorylListView.trigger('getdata');
         },
-        
+
         /**
          * Get Gestion reports
          */
         getGestionMain: function() {
             this.managementListView = new app.ManagementListView();
-            
+
             // Render list reports
             this.managementListView.render();
         }
     }) );
-    
+
 })(jQuery, this, this.document);

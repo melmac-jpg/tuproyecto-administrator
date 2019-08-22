@@ -3,7 +3,7 @@
 namespace App\Http\Middleware;
 
 use Closure;
-
+use Request;
 use App\Models\Param\Institucion;
 
 class Institution

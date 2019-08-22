@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Core\AcuerdoCompra;
 use Illuminate\Http\Request;
 
 use App\Http\Requests;
@@ -72,10 +73,14 @@ class EvaluacionCompraController extends Controller
 
 		$purchase = Compra::getPurchase($id);
 		if($purchase instanceof Compra) {
-			$entregables 	= EntregableAcuerdo::getDeliverableAttachment($purchase->codigo_acuerdo_compra);
-            $proveedor 		= EvaluacionCompra::getEvalPurchaseItem($id, Compra::getTypeUser('seller'));
-            $comprador 		= EvaluacionCompra::getEvalPurchaseItem($id, Compra::getTypeUser('purchaser'));
-			return view('marketplace.evaluation.main', compact('purchase', 'entregables', 'proveedor', 'comprador'));
+      $entregables = EntregableAcuerdo::getDeliverableAttachment($purchase->codigo_acuerdo_compra);
+      $proveedor = EvaluacionCompra::getEvalPurchaseItem($id, Compra::getTypeUser('seller'));
+      $comprador = EvaluacionCompra::getEvalPurchaseItem($id, Compra::getTypeUser('purchaser'));
+      $entregableFinal = EntregableAcuerdo::getDeliverableFinal();
+      $entregableFactura = EntregableAcuerdo::getDeliverableBill();
+      $agreement = AcuerdoCompra::getAgreement($purchase->codigo_compra);
+
+			return view('marketplace.evaluation.main', compact('purchase', 'entregables', 'proveedor', 'comprador', 'entregableFinal', 'entregableFactura', 'agreement'));
 		}
 		abort(404);
     }

@@ -9,6 +9,12 @@
     'activity_model' => 'App\\Models\\Bita\\LogActivity',
     'table_name' => 'bita.activity_log',
   ),
+  'algolia' => 
+  array (
+    'id' => 'CDVN7BI554',
+    'search_api_key' => 'd81d2ef2bb0c9fd5e4c87dad9666c1e9',
+    'admin_api_key' => 'ae8a7667af680962dee72b0d3b47026a',
+  ),
   'app' => 
   array (
     'name' => 'Administrator COPO',
@@ -50,14 +56,13 @@
       23 => 'App\\Providers\\EventServiceProvider',
       24 => 'App\\Providers\\RouteServiceProvider',
       25 => 'App\\Providers\\PdfServiceProvider',
-      26 => 'Jenssegers\\Mongodb\\MongodbServiceProvider',
-      27 => 'Collective\\Html\\HtmlServiceProvider',
-      28 => 'Aws\\Laravel\\AwsServiceProvider',
-      29 => 'Lord\\Laroute\\LarouteServiceProvider',
-      30 => 'Maatwebsite\\Excel\\ExcelServiceProvider',
-      31 => 'Zizaco\\Entrust\\EntrustServiceProvider',
-      32 => 'Yajra\\Datatables\\DatatablesServiceProvider',
-      33 => 'Intervention\\Image\\ImageServiceProvider',
+      26 => 'Collective\\Html\\HtmlServiceProvider',
+      27 => 'Aws\\Laravel\\AwsServiceProvider',
+      28 => 'Lord\\Laroute\\LarouteServiceProvider',
+      29 => 'Maatwebsite\\Excel\\ExcelServiceProvider',
+      30 => 'Zizaco\\Entrust\\EntrustServiceProvider',
+      31 => 'Yajra\\Datatables\\DatatablesServiceProvider',
+      32 => 'Intervention\\Image\\ImageServiceProvider',
     ),
     'aliases' => 
     array (
@@ -144,16 +149,16 @@
   ),
   'aws' => 
   array (
-    'credentials' => 
-    array (
-      'key' => 'AKIAIHA6MKLO5U7CECGA',
-      'secret' => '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',
-    ),
     'region' => 'us-west-2',
     'version' => 'latest',
     'ua_append' => 
     array (
-      0 => 'L5MOD/3.3.0',
+      0 => 'L5MOD/3.3.2',
+    ),
+    'credentials' => 
+    array (
+      'key' => 'AKIAIHA6MKLO5U7CECGA',
+      'secret' => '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',
     ),
   ),
   'broadcasting' => 
@@ -398,7 +403,7 @@
       'enable_php' => false,
       'enable_javascript' => true,
       'enable_remote' => true,
-      'font_height_ratio' => 1.1,
+      'font_height_ratio' => 1.100000000000000088817841970012523233890533447265625,
       'enable_html5_parser' => true,
       'context' => 
       array (
@@ -694,9 +699,17 @@
       'ftp' => 
       array (
         'driver' => 'ftp',
-        'host' => 'ftp.example.com',
-        'username' => 'your-username',
-        'password' => 'your-password',
+        'host' => 'ftps.compensar.co',
+        'username' => 'SVCFTPTUPROYECTO',
+        'password' => 'Pr0y3ct0.2019',
+        'port' => 1015,
+      ),
+      'sftp' => 
+      array (
+        'driver' => 'sftp',
+        'host' => 'ftps.compensar.co',
+        'username' => 'SVCFTPTUPROYECTO',
+        'password' => 'SVCFTPTUPROYECTO',
       ),
       's3' => 
       array (

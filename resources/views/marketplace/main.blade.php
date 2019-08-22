@@ -266,11 +266,13 @@
 		                    </ul>
 		                    <div id="myTabContent" class="tab-content">
 				                <div role="tabpanel" class="tab-pane fade active in" id="tab_agreement" aria-labelledby="profile-tab">
+                            <div id="agreement-actions">
+                              {{-- Render agreement actions --}}
+                            </div>
 				                  	<div id="wrapper-render-agreement">
 				                  		{{-- Render agreement template --}}
 				                  	</div>
 				                </div>
-
 				                <div role="tabpanel" class="tab-pane fade" id="tab_agreement_disscusion" aria-labelledby="profile-tab">
 									<div class="col-lg-6 col-md-10 col-sm-10 col-xs-12">
 										<div id="wrapper-sale-agreement-discussion" class="panel panel-default">
@@ -301,27 +303,116 @@
         </div>
 	</script>
 
+  {{-- Template agreement liquidate --}}
+  <script type="text/template" id="marketplace-agreement-liquidate-tpl">
+    <div class="x_panel">
+      {!! Form::open(array('route' => null,'id' => 'form-liquidate', 'class' =>'form-horizontal', 'data-parsley-validate'=>'')) !!}
+        <div class="row">
+          <div class="col-md-12 col-xs-12">
+           <h3> Liquidar acuerdo </h3>
+          </div>
+          <div class="col-md-12 col-xs-12">
+            <label>Resumen <span class="required">*</span></label>
+           <textarea name="comment_liquidate" id="comment_liquidate" class="form-control" required></textarea>
+          </div>
+          <br>
+          <div class="col-md-12 col-sm-4 col-xs-12">
+            <label> ¿ Qué acción desea realizar con la liquidación del acuerdo ? </label>
+            <select id="action_liquidate" name="action_liquidate" class="form-control" required>
+              <option value=""> Selecciona... </option>
+              <option value="1" > Devolver recursos a la bolsa del programa Aldea </option>
+              <option value="2" > Recursos disponibles para el empresario </option>
+            </select>
+          </div>
+          <div class="col-md-12 col-sm-12 col-xs-12 text-center">
+           <br>
+            <button type="submit" class="btn btn-success btn-liquidate"> Enviar </button>
+          </div>
+        </div>
+      {!! Form::close() !!}
+    </div>
+  </script>
+
+  {{-- Template agreement enlarge --}}
+  <script type="text/template" id="marketplace-agreement-enlarge-tpl">
+    <div class="x_panel">
+      {!! Form::open(array('action' => null, 'data-abide' => '', 'id' => 'form-enlarge', 'data-parsley-validate' => '') ) !!}
+        <div class="row">
+          <div class="col-md-12 col-xs-12">
+           <h3> Ampliar acuerdo </h3>
+          </div>
+          <br>
+          <div class="col-md-12 col-sm-4 col-xs-12">
+            <label>Fecha cierre</label>
+            <input type="text" id="date_enlarge" name="date_enlarge" class="form-control datepicker" data-inputmask="'mask':'9999-99-99'"  value="<%- fecha_final_acuerdo_compra ? fecha_final_acuerdo_compra : '' %>" required>
+          </div>
+          <div class="col-md-12 col-xs-12">
+            <label>Comentario <span class="required">*</span></label>
+            <textarea name="comment_enlarge" id="comment_enlarge" class="form-control" required></textarea>
+          </div>
+          <div class="col-md-12 col-sm-12 col-xs-12 text-center">
+           <br>
+            <button type="submit" class="btn btn-success btn-enlarge"> Enviar </button>
+          </div>
+        </div>
+      {!! Form::close() !!}
+    </div>
+  </script>
+
+  {{-- Template confirm enlarge --}}
+  <script type="text/template" id="confirm-agreement-tpl">
+		<p>¿ Estas seguro de ampliar el acuerdo ?</p>
+	</script>
+
+	 {{-- Template confirm liquidate --}}
+  <script type="text/template" id="confirm-agreement-liquidate-tpl">
+		<p>¿ Estas seguro de liquidar el acuerdo ?</p>
+	</script>
+
 	{{-- template agreement show --}}
 	<script type="text/template" id="marketplace-agreement-show-tpl">
 		<div class="x_panel">
 		    <div class="col-md-12 col-sm-12 col-xs-12">
+		        <% if(codigo_estado == window._tp.getStateAgreement['confirmed'] || this.model.get('codigo_estado') == window._tp.getState['finalized']) { %>
+		          <% if( (fecha_final_bool_acuerdo_compra && !motivo_liquidacion) || (!fecha_final_bool_acuerdo_compra && !motivo_liquidacion)) { %>
+                <div class="pull-right">
+                  <div class="btn-group tp_btn-group">
+                    <button type="button" class="btn btn-default dropdown-toggle" title="Opciones" data-toggle="dropdown" aria-expanded="false">
+                      <i class="fa fa-ellipsis-v"></i>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-right" role="menu">
+                    <% if(!fecha_final_bool_acuerdo_compra) { %>
+                      <li><a href="" class="btn-agreement-enlarge"><i class="fa fa-file-text-o"></i> Ampliar acuerdo</a>
+                      </li>
+                    <% } %>
+                      <li><a href="" class="btn-evaluation-liquidate"><i class="fa fa-file-text"></i> Liquidar acuerdo </a>
+                      </li>
+                    </ul>
+                  </div>
+                 </div>
+                <% } %>
+            <% } %>
 		        <h3 class="agreement_name_product"><%- nombre_producto %></h3>
-				<% if(codigo_estado == window._tp.getStateAgreement['confirmed'] || this.model.get('codigo_estado') == window._tp.getState['finalized']) { %>
-					<h2 class="text_confirmed_agreement"> <i class="fa fa-check"></i> Acuerdo confirmado </h2>
-				<% } %>
-				<strong class="text-uppercase">Vendedor:</strong> <%- nombre_vendedor %>
-				<br>
-				<strong class="text-uppercase">Comprador: </strong> <%- nombre_comprador %>
-				<br>
-				<strong class="text-uppercase">Fecha Compra: </strong> <%- fecha_compra %>
-				<br>
-				<% if( fecha_acuerdo_aceptacion_compra ){ %>
-					<strong class="text-uppercase">Fecha aceptación: </strong> <%- fecha_acuerdo_aceptacion_compra %>
-					<br>
-				<% } %>
-				<% if( fecha_acuerdo_aprobacion_compra ){ %>
-				<strong class="text-uppercase">Fecha aprobación: </strong> <%- fecha_acuerdo_aprobacion_compra %> </p>
-					<% } %>
+            <% if(codigo_estado == window._tp.getStateAgreement['confirmed'] || this.model.get('codigo_estado') == window._tp.getState['finalized']) { %>
+					    <h2 class="text_confirmed_agreement"> <i class="fa fa-check"></i> Acuerdo confirmado </h2>
+				    <% } %>
+            <strong class="text-uppercase">Vendedor:</strong> <%- nombre_vendedor %>
+            <br>
+            <strong class="text-uppercase">Comprador: </strong> <%- nombre_comprador %>
+            <br>
+            <strong class="text-uppercase">Fecha Compra: </strong> <%- fecha_compra %>
+            <br>
+            <% if( fecha_acuerdo_aceptacion_compra ){ %>
+              <strong class="text-uppercase">Fecha aceptación: </strong> <%- fecha_acuerdo_aceptacion_compra %>
+              <br>
+            <% } %>
+            <% if( fecha_acuerdo_aprobacion_compra ){ %>
+              <strong class="text-uppercase">Fecha aprobación: </strong> <%- fecha_acuerdo_aprobacion_compra %>
+              <br>
+            <% } %>
+            <% if(fecha_final_bool_acuerdo_compra){ %>
+              <strong class="text-uppercase">Fecha finalización: </strong> <%-fecha_final_acuerdo_compra %> </p>
+            <% } %>
 		    </div>
 		    {!! Form::open(array('route' => null,'id' => 'form-documenter', 'class' =>'form-horizontal form-label-left')) !!}
 		        <!-- Table agreement purchase-->
@@ -549,14 +640,19 @@
 					<strong class="text-uppercase">Comprador: </strong> <%- nombre_comprador %>
 					<br>
 					<strong class="text-uppercase">Fecha Compra: </strong> <%- fecha_compra %>
-					<br>
+          <br>
 					<% if( fecha_acuerdo_aceptacion_compra ){ %>
 						<strong class="text-uppercase">Fecha aceptación: </strong> <%- fecha_acuerdo_aceptacion_compra %>
 						<br>
 					<% } %>
 					<% if( fecha_acuerdo_aprobacion_compra ){ %>
-						<strong class="text-uppercase">Fecha aprobación: </strong> <%- fecha_acuerdo_aprobacion_compra %> </p>
+						<strong class="text-uppercase">Fecha aprobación: </strong> <%- fecha_acuerdo_aprobacion_compra %>
+            <br>
 					<% } %>
+          <% if(fecha_final_bool_acuerdo_compra){ %>
+            <strong class="text-uppercase">Fecha finalización: </strong> <%-fecha_final_acuerdo_compra %> </p>
+          <% } %>
+          <br>
 					<br>
 					<div class="form-group">
 						<h2>Alcance del servicio</h2>
@@ -1064,7 +1160,7 @@
 					</li>
 					<li><a href="#" class="btn-back" data-action="rechazar" data-id="<%- full.codigo_producto %>" data-name="<%- full.nombre_producto %>" data-state="<%- full.codigo_estado %>"><i class="fa fa-close"></i> Rechazar</a>
 					</li>
-				<% } 
+				<% }
 
 				if(full.codigo_estado == window._tp.getState['inactive']) { %>
 					<li><a href="#" class="btn-active success" data-action="activar" data-id="<%- full.codigo_producto %>" data-name="<%- full.nombre_producto %>" data-state="<%- full.codigo_estado %>"><i class="fa fa-power-off"></i> Activar</a>
@@ -1074,7 +1170,7 @@
 				if(full.codigo_estado == window._tp.getState['active']) { %>
 					<li><a href="#" class="btn-inactive danger" data-action="inactivar" data-id="<%- full.codigo_producto %>" data-name="<%- full.nombre_producto %>" data-state="<%- full.codigo_estado %>"><i class="fa fa-power-off"></i> Inactivar</a>
 					</li>
-				<% } 
+				<% }
 
 				if(full.codigo_estado == window._tp.getState['pending']) { %>
 					<li><a>No hay acciones.</a></li>
