@@ -18,7 +18,8 @@ app || (app = {});
             'click .attachment-accordion': 'onGetAttachmentPhase',
             'click .add-attachment-phase': 'onModalAttachmentPhase',
             'click .active-phase': 'onModalConfirm',
-            'click .inactive-phase': 'onModalConfirm'
+            'click .inactive-phase': 'onModalConfirm',
+            'click .edit-phase' : 'onEditPhase',
         },
         parameters: {
             template: 'templatePhase',
@@ -45,6 +46,7 @@ app || (app = {});
             // this.collection.comparator = 'orden_fase';
             this.phaseAttachList = new app.AttachmentPhaseList();
             this.phaseAttachList.comparator = 'orden_adjunto_fase';
+            this.ProgramPhasesList = new app.ProgramPhasesList();
 
             // Events Listener
             this.listenTo( this.model, 'change', this.render );
@@ -121,13 +123,21 @@ app || (app = {});
         * Load spinner on the request
         */
         loadSpinner: function () {
-            window.Misc.setSpinner( this.$wrapperPhasesAttachment );
+            window.Misc.setSpinner( this.$wrapperPhases );
         },
 
         /**
         * response of the server
         */
         responseServer: function ( model, resp, opts ) {
+            //complete proccess
+            window.Misc.removeSpinner({
+                'wrap': this.$el,
+                'direct': false
+            });
+        },
+
+        responseServerPhases: function (model, resp, opts) {
             //complete proccess
             window.Misc.removeSpinner({
                 'wrap': this.$el,
@@ -240,6 +250,36 @@ app || (app = {});
             });
 
             this.programPhasesWindow.render();
+        },
+
+        onEditPhase: function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+
+            var _this = this;
+
+            this.phaseModel = new app.PhaseModel();
+
+            this.phaseModel.fetch({data: {phase: this.model.get('codigo_fase')}, success: function () {
+                    var data_resource = _this.phaseModel.toJSON();
+
+                    _this.programPhasesWindow = new app.ProgramPhasesWindow({
+                        model: _this.phaseModel,
+                        parameters: {
+                            template: 'templateAddPhase',
+                            data:{
+                                codigo_fase: _this.model.get('codigo_fase'),
+                                action: false,
+                            },
+                            data_resource: data_resource,
+                        }
+                    });
+
+                    _this.programPhasesWindow.render();
+
+                }
+            });
+
         },
 
         /*
