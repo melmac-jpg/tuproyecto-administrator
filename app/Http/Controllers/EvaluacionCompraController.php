@@ -76,7 +76,7 @@ class EvaluacionCompraController extends Controller
       $entregables = EntregableAcuerdo::getDeliverableAttachment($purchase->codigo_acuerdo_compra);
       $proveedor = EvaluacionCompra::getEvalPurchaseItem($id, Compra::getTypeUser('seller'));
       $comprador = EvaluacionCompra::getEvalPurchaseItem($id, Compra::getTypeUser('purchaser'));
-      $entregableFinal = EntregableAcuerdo::getDeliverableFinal();
+      $entregableFinal = EntregableAcuerdo::getDeliverableFinal($purchase->codigo_acuerdo_compra);
       $entregableFactura = EntregableAcuerdo::getDeliverableBill();
       $agreement = AcuerdoCompra::getAgreement($purchase->codigo_compra);
 
