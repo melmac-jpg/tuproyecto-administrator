@@ -12,7 +12,7 @@ app || (app = {});
     app.MentorModel = Backbone.Model.extend({
 
         urlRoot: function () {
-            return window.Misc.urlFull( Route.route('mentoria.mentores.index') );
+            return window.Misc.urlFull( Route.route('mentoria.mentorprofile.index') );
         },
         idAttribute: 'codigo_usuario',
         defaults: {
@@ -23,6 +23,7 @@ app || (app = {});
             'forma_ayuda_mentoria': '',
             'nombre_especialidad': '',
             'codigo_especialidad': 0,
+            'codigo_especialidad_destaca':0,
             'imagen_usuario': '',
             'nickname_usuario': '',
             'url_profile': '',

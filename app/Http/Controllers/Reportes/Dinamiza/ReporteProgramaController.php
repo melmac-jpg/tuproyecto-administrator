@@ -21,7 +21,7 @@ class ReporteProgramaController extends Controller
       if ($request->ajax()) {
         return response()->json(Entidad::getEntitiesForProgram());
       }
-      $stages = EtapaProyecto::getAllStagerForPrograms();
+      $stages = EtapaProyecto::getAllStagesForPrograms();
       $categories = CategoriaProceso::getCategoriesProgram();
       return view('reports.dinamiza.programs.index', compact('stages', 'categories'));
     }

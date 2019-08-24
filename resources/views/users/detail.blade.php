@@ -107,166 +107,164 @@
 							<div class="panel-content radius <%- owner ? 'editable' : '' %>">
                 <div class="row">
                   <div class="col-md-12 col-xs-12">
-                    <label>En qué puedo ayudar</label>
-                    <% console.log(typeof(experiencia_usuario) !== 'undefined' ? experiencia_usuario : '') %>
-                    <textarea name="forma_ayuda_mentoria" id="forma_ayuda_mentoria" class="form-control" data-parsley-maxlength="255" value="<%- typeof(forma_ayuda_mentoria) !== 'undefined' ?  forma_ayuda_mentoria : '' %>" ><%- typeof(forma_ayuda_mentoria) !== 'undefined' ?  forma_ayuda_mentoria : '' %></textarea>
+                    <label><h4 class="thin-header inst-color-secondary">En qué puedo ayudar</h4></label>
+                    <textarea name="forma_ayuda_mentoria" id="forma_ayuda_mentoria" class="form-control" data-parsley-maxlength="255" value="<%- typeof(mentor.forma_ayuda_mentoria) !== 'undefined' ?  mentor.forma_ayuda_mentoria : '' %>" ><%- typeof(mentor.forma_ayuda_mentoria) !== 'undefined' ?  mentor.forma_ayuda_mentoria : '' %></textarea>
                   </div>
                 </div>
 						  </div>
               <div class="panel-content radius <%- owner ? 'editable' : '' %>">
                 <div class="row">
                   <div class="col-md-12 col-xs-12">
-                    <label>Mi experiencia</label>
-                    <textarea name="experiencia_usuario" id="experiencia_usuario" class="form-control" data-parsley-maxlength="255" value="<%- typeof(experiencia_usuario) !== 'undefined' ? experiencia_usuario : '' %>" ><%-typeof(experiencia_usuario) !== 'undefined' ? experiencia_usuario : ''  %></textarea>
+                    <label><h4 class="thin-header inst-color-secondary">Mi experiencia</h4></label>
+                    <textarea name="experiencia_usuario" id="experiencia_usuario" class="form-control" data-parsley-maxlength="255" value="<%- typeof(mentor.experiencia_usuario) !== 'undefined' ? mentor.experiencia_usuario : '' %>" > <%-typeof(mentor.experiencia_usuario) !== 'undefined' ? mentor.experiencia_usuario : ''  %> </textarea>
                   </div>
                 </div>
               </div>
           <div class="panel-content radius <%- owner ? 'editable' : '' %>">
             <div class="row">
               <div class="col-md-12 col-xs-12">
-                <label>Linkedin</label>
-                <input type="text" class="form-control text-center spinner-quantity" name="linkedin_usuario" id="linkedin_usuario" value="<%- typeof(linkedin_usuario) !== 'undefined' ? linkedin_usuario : '' %>">
+                <label><h4 class="thin-header inst-color-secondary">Linkedin</h4></label>
+                <input type="text" class="form-control text-center spinner-quantity" name="linkedin_usuario" id="linkedin_usuario" value="<%- typeof(mentor.linkedin_usuario) !== 'undefined' ? mentor.linkedin_usuario : '' %>">
               </div>
             </div>
           </div>
-						<div class="tablet-6 columns">
+          <div class="panel-content radius <%- owner ? 'editable' : '' %>">
+          <div class="row">
+          <div class="tablet-6 columns">
+            <div class="edit-field" data-dropdown="drop-edit-form-alt" aria-controls="drop-edit-form-alt" data-options="align:right" aria-expanded="false" data-edit-template="level-development">
+              <h4 class="thin-header inst-color-secondary">
+                <span class="field-text">Nivel de desarrollo</span>
+              </h4>
+              <ul class="no-bullet list-separator">
+                @foreach( App\Models\Core\EtapaProyecto::getAllStagesForPrograms() as $value)
+                  <li>
+                    <input type="checkbox" name="codigo_etapa_proyecto_{{ $value->codigo_etapa_proyecto }}" id="codigo_etapa_proyecto_{{ $value->codigo_etapa_proyecto }}" value="{{ $value->codigo_etapa_proyecto }}" class="filled-in" <%- ( (typeof(mentor.stage_mentoring) !== 'undefined') && _.contains(mentor.stage_mentoring, {{ $value->codigo_etapa_proyecto }}) ? 'checked' : '' )%> >
+                    <label for="codigo_etapa_proyecto_{{ $value->codigo_etapa_proyecto }}">
+                      {{ $value->nombre_etapa_proyecto }}
+                      <span class="text-sm">{{ $value->descripcionetapa_proyecto }}</span>
+                    </label>
+                  </li>
+                @endforeach
+              </ul>
+            </div>
+          </div>
+          </div>
+          </div>
+          <div class="tablet-6 columns">
 							<div class="panel-content radius <%- owner ? 'editable' : '' %>">
 								<div id="mentor-specialities-container" class="input-field">
-									<h4 class="thin-header inst-color-secondary">{!! transtp('mentoring.create.specialties') !!}</h4>
-                    <select name="codigo_especialidad" id="codigo_especialidad" class="choice-filter-specialities" placeholder="Seleccione una especialidad" data-placeholder="Seleccione una especialidad">
+									<h4 class="thin-header inst-color-secondary">{!! transtp('mentoring.create.highlightedspecialty') !!}</h4>
+                    <select name="codigo_especialidad_destaca" id="codigo_especialidad_destaca" class="choice-filter-specialities" placeholder="Seleccione una especialidad" data-placeholder="Seleccione una especialidad">
 											<option value="" selected disabled>Seleccione una especialidad</option>
                       @foreach( App\Models\Core\Especialidad::getSpecialtiesList() as $key => $value)
-                        <option value="{{ $key }}">{{ $value }}</option>
+                        <option value="{{ $key }}" <%- (typeof(mentor.codigo_especialidad_destaca) !== 'undefined') && (mentor.codigo_especialidad_destaca == {{ $key }}) ? 'selected' : ''  %> >{{ $value }}</option>
                       @endforeach
 										</select>
-
-									<div class="content-data-list content-specialities-list">
-										<ul class="list-info-editing list-specialities-mentor disc text-md gray-dark-text list-highlighted">
-											{{-- Render views item of specialities --}}
-										</ul>
-									</div>
 								</div>
 								<br>
-								<div id="mentor-economic-sector-container" class="input-field">
-									<h4 class="thin-header inst-color-secondary">{!! transtp('mentoring.create.sectors') !!}</h4>
-									<% if(owner){ %>
-										<select name="codigo_sector_economico" id="codigo_sector_economico" class="choice-filter-economic-sector" data-placeholder="Selecciona sector económico" placeholder="Selecciona sector económico">
-											<option value="" selected disabled>Seleccione sector económico</option>
-											@foreach( App\Models\Core\SectorEconomico::getSectors() as $sector)
-												<option value="{{ $sector->codigo_sector_economico }}">{{ $sector->nombre_sector_economico }}</option>
-											@endforeach
-										</select>
-									<% } %>
-									<div class="content-data-list content-economic-sector-list">
-										<ul class="list-info-editing list-economic-sector-mentor disc text-md gray-dark-text list-highlighted">
-											{{-- Render views item of economic-sector --}}
-										</ul>
-									</div>
-								</div>
-							</div>
-						</div>
-          {{--PRUEBA--}}
-          <div class="panel-content radius <%- owner ? 'editable' : '' %>">
-            <div class="row">
-              <div class="col-md-12 col-xs-12">
-                <div id="wrapper-render-organizers">
-                {!! Form::open( array('action' => null, 'data-abide' => '', 'id' => 'form-add-organizers-event', 'data-parsley-validate' => '') ) !!}
-                <div class="row">
-                  <div class="col-xs-12">
-                    <div class="form-group">
-                      <!-- Table themes course -->
-                      <fieldset class="well panel-section-form" name="fields_organizers-event" id="fields_organizers-event">
-                        <div class="form-group">
-                          <div class="row">
-                            <div class="col-md-12 col-xs-12" >
-                              <div class="x_panel">
-                                <div class="row">
-                                  <div class="col-md-4 col-md-offset-4 col-sm-11 col-xs-9">
-                                    <label>Sectores Económicos (industrias) <span class="required">*</span></label>
-                                    <select name="codigo_patrocinador" id="codigo_patrocinador" class="form-control choice-select-autocomplete" data-ajax--url="{{ route('patrocinador.index') }}"  data-placeholder="Seleccione..." placeholder="Seleccione..." data-param="list" style="width: 100%">
-                                    </select>
-                                  </div>
-                                </div>
-                                <br>
-                                <div class="text-center">
-                                  <button type="submit" class="btn btn-success" title="Agregar organizador"><i class="fa fa-plus"></i> Agregar</button>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                          <div class="row">
-                            <div class="col-md-12 col-xs-12" >
-                              <div class="x_panel">
-                                <div class="row">
-                                  <div class="col-md-6 col-md-offset-3 col-xs-12" >
-                                    <div class="x_panel">
-                                      <div class="row">
-                                        <div class="col-md-10 col-sm-10 col-xs-9">
-                                          <h4 class="panel-title">
-                                            <strong>Nombre</strong>
-                                          </h4>
-                                        </div>
-                                        <div class="col-md-2 col-sm-2 col-xs-3">
-                                          <h4 class="panel-title text-center">
-                                            <strong>Acción</strong>
-                                          </h4>
-                                        </div>
-                                      </div>
-                                    </div>
-                                    <div class="">
-                                      <ul class="to_do">
-                                        {{-- Render item them course id:item-organizers-tpl --}}
-                                      </ul>
-                                    </div>
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      </fieldset>
-                      <!-- end Table themes coruse-->
-                    </div>
-                  </div>
+          </div>
+            <div class="tablet-6 columns">
+              <div class="panel-content radius <%- owner ? 'editable' : '' %>">
+                <div id="mentor-specialities-container" class="input-field">
+                  <h4 class="thin-header inst-color-secondary">{!! transtp('mentoring.create.specialties') !!}</h4>
+                  <select multiple="multiple" class="keepOrder my-select" id="my-select" name="my-select[]" data-route="usuario.mentoria.especialidades" data-params='{"especialidad_id":0}' data-id="<%- codigo_usuario %>">
+                    <% _.each(mentor.especialidades_usuario, function (option) { %>
+                    <option value="<%- option.codigo_especialidad %>" <%- option.comparator ? 'selected' : '' %> ><%- option.nombre_especialidad %></option>
+                    <% }); %>
+                  </select>
                 </div>
-                {!! Form::close() !!}
+                <br>
               </div>
-              </div>
+          <div class="tablet-6 columns">
+            <div id="mentor-economic-sector-container" class="input-field">
+              <h4 class="thin-header inst-color-secondary">{!! transtp('mentoring.create.sectors') !!}</h4>
+              <select multiple="multiple" class="keepOrder my-select" id="my-select" name="my-select[]" data-route="usuario.mentoria.sectoreconomico" data-params='{"sector_id":0}' data-id="<%- codigo_usuario %>">
+                <% _.each(mentor.sectores_economicos_usuario, function (option) { %>
+                <option value="<%- option.codigo_sector_economico %>" <%- option.comparator ? 'selected' : '' %> ><%- option.nombre_sector_economico %></option>
+                <% }); %>
+              </select>
             </div>
           </div>
+              <br>
+              <div class="panel-content radius <%- owner ? 'editable' : '' %>">
+                <div class="row">
+                  <div class="col-md-12 form-group">
+                    <label><h4 class="thin-header inst-color-secondary">Adjuntar archivos</h4></label>
+                    <section id="upload-mentor-editor" >
+                      {{-- Render Upload @backend01--}}
+                      <div class="row edit-form">
+                        <div class="small-12 columns">
+                          <div id="fnuploader-attach-file" class="uploader-attachments"></div>
+                        </div>
+                      </div>
+                    </section>
+                  </div>
+                </div>
+              </div>
 
-					</div>
-				</div>
+          <div class="small-12 tablet-6 medium-2  columns ">
+              {!! Form::submit('Guardar', ['class' => 'btn btn-success ']) !!}
+          </div>
 			{!! Form::close() !!}
 		</section>
 	</script>
 
 
-  {{-- template item organizers --}}
-  <script type="text/template" id="item-specialities-tpl">
-    <% typeof(codigo_organizador_evento) !== "undefined" || (codigo_organizador_evento = this.model.cid);  %>
-    <div class="row">
-      <div class="col-md-10 col-sm-10 col-xs-9">
-        <h4><%- nombre_patrocinador %></h4>
-      </div>
-      <div class="col-md-2 col-sm-2 col-xs-3">
-        <div class="text-center">
-          <div class="btn-group tp_btn-group">
-            <button type="button" class="btn btn-default btn-xs dropdown-toggle" title="Opciones" data-toggle="dropdown" aria-expanded="false">
-              <i class="fa fa-ellipsis-h"></i>
-            </button>
-            <ul class="dropdown-menu dropdown-menu-right" role="menu">
-              <li>
-                <a href="" title="Eliminar organizador" class="remove-theme"><i class="fa fa-trash"></i> Eliminar
-                </a>
-              </li>
-            </ul>
+  {{-- Template attachments file uploader --}}
+  <script type="text/template" id="qq-attachments-mentor-template">
+    <div class="qq-uploader-selector qq-uploader qq-uploader-attachments" qq-drop-area-text="Arrastra un archivo hasta aquí">
+      <div class="row">
+        <div class="small-12 tablet-4 tablet-centered columns">
+          <div id="button-upload" class="qq-upload-button-selector qq-upload-btn-file button tiny expand sky-blue btn-shadow radius">
+            <div>Selecciona un archivo</div>
           </div>
         </div>
       </div>
+      <div  id="bar-progress" class="qq-total-progress-bar-container-selector qq-total-progress-bar-container">
+        <div role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" class="qq-total-progress-bar-selector qq-progress-bar qq-total-progress-bar"></div>
+      </div>
+      <div class="qq-upload-drop-area-selector qq-upload-drop-area" qq-hide-dropzone>
+        <span class="qq-upload-drop-area-text-selector"></span>
+      </div>
+      <span class="qq-drop-processing-selector qq-drop-processing">
+				<span>Processing dropped files...</span>
+				<span class="qq-drop-processing-spinner-selector qq-drop-processing-spinner"></span>
+			</span>
+      <div class="content-list-attachments scroll-general-v">
+        <ul class="qq-upload-list-selector qq-upload-list-attachments uploaded-files-list" aria-live="polite" aria-relevant="additions removals">
+          <li>
+            <div class="qq-progress-bar-container-selector">
+              <div role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" class="qq-progress-bar-selector qq-progress-bar"></div>
+            </div>
+            <div class="row">
+              <div class="small-12 columns">
+                <span class="qq-upload-spinner-selector qq-upload-spinner-circle"></span>
+                <img class="qq-thumbnail-selector" qq-max-size="45" qq-server-scale>
+                <a class="preview-link" target="_blank">
+                  <span class="qq-upload-file-selector qq-upload-file"></span>
+                </a>
+                <span class="qq-upload-size-selector qq-upload-size"></span>
+
+                <span class="qq-edit-filename-icon-selector qq-edit-filename-icon" aria-label="Edit filename"></span>
+                <input class="qq-edit-filename-selector qq-edit-filename" tabindex="0" type="text">
+                <button class="qq-btn qq-upload-cancel-selector qq-upload-cancel">Cancelar</button>
+                <button class="qq-btn qq-upload-retry-selector qq-upload-retry">Procesar de nuevo</button>
+                <button id="clean-upload" class="qq-btn qq-upload-delete-selector qq-upload-delete">Borrar</button>
+                <span role="status" class="qq-upload-status-text-selector qq-upload-status-text"></span>
+              </div>
+            </div>
+          </li>
+        </ul>
+      </div>
     </div>
   </script>
-
-
-
+  {{-- gallery image template --}}
+  <script type="text/template" id="gallery-image-item-tpl">
+    <div class="item-gallery-image <%- editable ? 'image-area-drop' : 'light-preview-image' %>" data-gallery-img="g-img-<%- codigo_adjunto %>" data-lightbox="<%- direccion_adjunto ? direccion_adjunto : '{{ config('tuproyecto.no_image') }}' %>">
+      <a href="#" class="<%- editable ? 'change-image-gallery' : '' %>" data-gallery-img="g-img-<%- codigo_adjunto %>">
+        <img src="<%- direccion_adjunto ? direccion_adjunto : '{{ config('tuproyecto.no_image') }}' %>" alt="">
+        <i class="mdi mdi-plus hidesoft"></i>
+      </a>
+    </div>
+  </script>
 @stop

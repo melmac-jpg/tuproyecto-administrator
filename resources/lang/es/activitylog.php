@@ -19,6 +19,14 @@ return [
 			'created' => 'Se ha asignado el rol <strong>:title</strong> a <a class="blue" href="/usuario/:user_id">:user</a>',
 			'deleted' => 'Se ha removido el rol <strong>:title</strong> a <a class="blue" href="/usuario/:user_id">:user</a>'
 		],
+    'speciality' => [
+      'created' => 'Se ha asignado la especialidad <strong>:title</strong> a <a class="blue" href="/usuario/:user_id">:user</a>',
+      'deleted' => 'Se ha removido la especialidad <strong>:title</strong> a <a class="blue" href="/usuario/:user_id">:user</a>'
+    ],
+    'sector' => [
+      'created' => 'Se ha asignado el sector económico <strong>:title</strong> a <a class="blue" href="/usuario/:user_id">:user</a>',
+      'deleted' => 'Se ha removido el sector económico <strong>:title</strong> a <a class="blue" href="/usuario/:user_id">:user</a>'
+    ],
 		'session' => [
 			'platform' => '<a class="blue" href="/usuario/:user_id">:user</a> ingresó a la plataforma'
 		]

@@ -55,12 +55,13 @@ class EtapaProyecto extends Model
     return $query->get();
   }
 
-  public static function getAllStagerForPrograms() {
+  public static function getAllStagesForPrograms() {
     $query = EtapaProyecto::query();
     $query->where('codigo_estado', Estado::getState('active'));
     $query->where('codigo_institucion', session('institution')->codigo_institucion);
     $query->orderby('codigo_etapa_proyecto','asc');
-    return $query->get();
+    $return = $query->get();
+    return $return;
   }
 
 	public static function stages(array $filters = [])
@@ -92,7 +93,7 @@ class EtapaProyecto extends Model
 			$query->where("codigo_estado", "=", $filters['codigo_estado']);
 		}
 
-        $query->orderby('codigo_etapa_proyecto','asc');
+		  $query->orderby('codigo_etapa_proyecto','asc');
     	return $query->get();
     }
 }

@@ -4,7 +4,9 @@ namespace App\Models\Core;
 
 use Illuminate\Database\Eloquent\Model;
 
-use Cache;
+use Cache, Log, DB;
+
+use App\Models\Core\Estado;
 
 class Especialidad extends Model
 {
@@ -41,6 +43,13 @@ class Especialidad extends Model
     }
   }
 
+  public static function getSpecialtyById($specialty)
+  {
+    $query = Especialidad::query();
+    $query->where('codigo_especialidad', '=', $specialty);
+    return $query->first();
+  }
+
   public static function getSpecialties($type)
   {
     $query = self::query();
@@ -53,7 +62,7 @@ class Especialidad extends Model
   public static function getSpecialtiesList( $other = null )
   {
     $specialties = [];
-    $cache = sprintf('_%s_%s', '_get_user_specialties_institution',30);
+    $cache = sprintf('_%s_%s', '_get_user_specialties_institution', session('institution')->codigo_institucion);
     if (Cache::has($cache)) {
       $specialties = Cache::get($cache);
     }else{
@@ -62,7 +71,7 @@ class Especialidad extends Model
         $query->select('especialidad.codigo_especialidad', 'nombre_especialidad');
         $query->join('core.especialidad_institucion', function($join){
           $join->on('especialidad.codigo_especialidad', '=', 'especialidad_institucion.codigo_especialidad')
-            ->where('especialidad_institucion.codigo_institucion', '=', 30);
+            ->where('especialidad_institucion.codigo_institucion', '=', session('institution')->codigo_institucion );
         });
         $query->orderby('nombre_especialidad', 'asc');
         return $query->get();
@@ -76,7 +85,27 @@ class Especialidad extends Model
       })->pluck('nombre_especialidad', 'codigo_especialidad')->toArray();
     }
     $return = $specialties->pluck('nombre_especialidad', 'codigo_especialidad')->toArray();
-    \Log::debug(['query'=>$return]);
+    return $return;
+  }
+
+
+  public static function getSpecialitiesByUser($codigo_usuario)
+  {
+    $query = Especialidad::query();
+    $query->select('especialidad.codigo_especialidad', 'especialidad.nombre_especialidad',
+      DB::raw("(CASE WHEN especialidad_usuario.codigo_usuario IS NOT NULL THEN true ELSE false END) as comparator"));
+    $query->join('core.especialidad_institucion', function($join){
+      $join->on('especialidad.codigo_especialidad', '=', 'especialidad_institucion.codigo_especialidad')
+        ->where('especialidad_institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
+    });
+
+    $query->leftJoin('core.especialidad_usuario', function($join) use($codigo_usuario) {
+      $join->on('especialidad.codigo_especialidad', '=', 'especialidad_usuario.codigo_especialidad')
+        ->where('especialidad_usuario.codigo_estado', '=', Estado::getState('active'))
+        ->where('especialidad_usuario.codigo_usuario', '=', $codigo_usuario);
+    });
+    $query->orderby('nombre_especialidad', 'asc');
+    $return = $query->get();
     return $return;
   }
 

@@ -86,6 +86,11 @@
 		        'administrator': 3
 		    },
 
+            docAttached: {
+                'image': 5,
+                'curriculum': 10
+            },
+
 		    typePart: {
 		        'seller': 1,
 		        'purchaser': 2
@@ -321,6 +326,31 @@
 				global: 2,
 				filters: 3
 			},
+
+            messages: {
+                typeError: '{file} tiene una extensión inválida. Extensiones válidas {extensions}.',
+                sizeError: "{file} es demasiado grande, el tamaño máximo de archivo es {sizeLimit}.",
+                minSizeError: "{file} es demasiado pequeño, el tamaño mínimo de archivo es {minSizeLimit}.",
+                emptyError: "{file} está vacío, por favor seleccione los archivos nuevamente sin él.",
+                noFilesError: "No hay archivos para cargar",
+                tooManyItemsError: "Demasiados artículos ({netItems}) sería cargado. Límite de artículo es {itemLimit}.",
+                maxHeightImageError: 'La imagen es muy alta.',
+                maxWidthImageError: "La imagen es muy amplia.",
+                minHeightImageError: "La imagen no es lo suficientemente alta",
+                minWidthImageError: "La imagen no es lo suficientemente amplia",
+                retryFailTooManyItems: "Error de reintentos - ha alcanzado el límite de su archivo.",
+                onLeave: "Los archivos se cargan, si se va ahora, la carga se cancelará.",
+                unsupportedBrowserIos8Safari: "Error irrecuperable: este navegador no permite la carga de archivos de ningún tipo debido a errores graves en iOS8 Safari. Utilice iOS8 Chrome hasta que Apple resuelva estos problemas."
+            },
+
+            text: {
+                fileInputTitle: 'Carga un archivo',
+                failUpload: 'La carga falló',
+                paused: 'Pausado',
+                waitingForResponse: 'Procesando...'
+            },
+
+            confirmMessage: "Estás seguro que quieres eliminar {filename}?",
 
 			getTypeID: {
                 'cc': 1,

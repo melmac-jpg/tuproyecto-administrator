@@ -24,6 +24,7 @@ return [
       'experience' => 'Mi experiencia',
       'select' => 'Elige un proyecto',
       'specialties' => 'Especialidades (áreas de experiencia)',
+      'highlightedspecialty' => 'Especialidad Destacada',
       'sectors' => 'Sectores Económicos (industrias)',
       'attached' => 'Adjunto Hoja de vida',
       'terms1' => 'Acepto los',
