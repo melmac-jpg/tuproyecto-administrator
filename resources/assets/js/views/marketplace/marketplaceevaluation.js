@@ -25,6 +25,7 @@ app || (app = {});
         * Constructor Method
         */
         initialize : function(opts) {
+            _.bindAll(this, 'render', 'onReadyFile', 'onCompleteFetchFiles', 'onDeleteFile');
 
             //Init Attribute
             this.configAlert = {
@@ -39,6 +40,7 @@ app || (app = {});
             this.$wrapperAction = this.$('#wrapper-action-deliverables');
             this.$wrapperSaleAgreementDeliverables = this.$('#wrapper-sale-agreement-deliverables');
             this.$commentaryRefuse = this.$('#comentario_rechazo');
+            this.$inputBill = this.$('#bill_req');
             this.deliverablesModel = new app.PurchaseModel();
             this.deliverablesModel.set({'codigo_compra': this.model.get('codigo_compra')}, {'silent': true});
             this.deliverablesModel.fetch();
@@ -60,8 +62,183 @@ app || (app = {});
             this.deliverablesButtons();
         },
 
+        ready: function () {
+            // reload plugins
+            if( typeof window.initComponent.select2Trigger == 'function' ){
+                window.initComponent.select2Trigger();
+            }
+
+            if( typeof(window.initComponent.autosizeTrigger) == 'function')
+                window.initComponent.autosizeTrigger();
+
+            if( typeof window.initComponent.icheckTrigger == 'function' ){
+                window.initComponent.icheckTrigger();
+            }
+
+            if(typeof window.initComponent.multiselectTrigger == 'function' ){
+                window.initComponent.multiselectTrigger();
+            }
+            // input mask
+            this.$(":input").inputmask();
+        },
+
+
+
         /**
-        * Load spinner on the request
+         * Uploader Bill @backend01
+         */
+
+        renderUploaderFileBill: function () {
+            var _this = this;
+
+            this.uploaderFile = $('#uploader-bill');
+
+            this.uploaderFile.fineUploader({
+                debug: false,
+                template: 'qq-attachments-template',
+                session: {
+                    endpoint: window.Misc.urlFull(Route.route('marketplace.transacciones.factura')),
+                    params: {
+                        'codigo_compra': _this.model.get('codigo_compra'),
+                    },
+                    refreshOnRequest: false
+                },
+                request: {
+                    inputName: 'file',
+                    endpoint: window.Misc.urlFull(Route.route('marketplace.transacciones.facturauploader')),
+                    customHeaders: {
+                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+                        'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
+                    },
+                    params: {
+                        '_token': $('meta[name="csrf-token"]').attr('content'),
+                        'codigo_compra': _this.model.get('codigo_compra')
+                    }
+                },
+                deleteFile: {
+                    enabled: true,
+                    endpoint: window.Misc.urlFull(Route.route('marketplace.transacciones.evaluacion.index')),
+                    customHeaders: {
+                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+                        'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
+                    },
+                    params: {
+                        '_token': $('meta[name="csrf-token"]').attr('content'),
+                        'codigo_compra': _this.model.get('codigo_compra'),
+                        'delete_bill' : true
+                    }
+                },
+                thumbnails: {
+                    placeholders: {
+                        waitingPath: window.Misc.urlFull('img/waiting-generic.png'),
+                        notAvailablePath: window.Misc.urlFull('img/not_available-generic.png')
+                    }
+                },
+                autoUpload: true,
+                multiple: false,
+                validation: {
+                    allowedExtensions: ['pdf'],
+                    itemLimit: 0,
+                    stopOnFirstInvalidFile: false,
+                    sizeLimit: (8 * 1024) * 1024 // 8 MB = (8 * 1024) * 1024 bytes
+                },
+                // Events handlers
+                callbacks: {
+                    onSubmitted: _this.onReadyFile,
+                    onSessionRequestComplete: _this.onCompleteFetchFiles,
+                    onSubmitDelete: this.onDeleteFile,
+                    onStatusChange: function (id, oldStatus, newStatus) {
+                        if(newStatus == qq.status['UPLOAD_SUCCESSFUL']) {
+                            window.setTimeout(function () {
+                                var $itemFile = _this.uploaderFile.fineUploader('getItemByFileId', id);
+                            }, 500);
+                        }
+                    }
+                },
+                dragAndDrop: {
+                    extraDropzones: []
+                },
+                text: {
+                    fileInputTitle: 'Carga un archivo',
+                    failUpload: 'La carga falló',
+                    paused: 'Pausado',
+                    waitingForResponse: 'Procesando...',
+                },
+                messages: window._tp.messages,
+                showMessage: function (message) {
+                    return window.Misc.alertDialog({
+                        text: message
+                    });
+                },
+                showConfirm: function (message) {
+                    var promise = new qq.Promise();
+
+                    window.Misc.confirmDialog({
+                        text: message,
+                        onConfirm: function (notice, result) {
+                            return promise.success(result);
+                        },
+                        onCancel: function () {
+                            return promise.failure();
+                        }
+                    });
+                    return promise;
+                },
+                showPrompt: function (message, defaultValue) {
+                    var promise = new qq.Promise();
+
+                    window.Misc.promptDialog({
+                        text: message,
+                        prompt_default: defaultValue,
+                        onConfirm: function (notice, val) {
+                            return promise.success(val);
+                        },
+                        onCancel: function () {
+                            return promise.failure('');
+                        }
+                    });
+                    return promise;
+                }
+            });
+        },
+
+        onReadyFile: function (id, name) {
+            this.ready();
+
+            this.$inputBill.val(name);
+        },
+
+        onCompleteFetchFiles: function (resp, success) {
+            this.uploaderFile = $('#uploader-bill');
+
+            var _this = this,
+                count = 0;
+            if( success ) {
+                _.each(resp, function(file) {
+                    var $itemFile = this.uploaderFile.fineUploader('getItemByFileId', count);
+                    this.itemWasLoaded($itemFile, file);
+                    this.$inputBill.val(file.name);
+
+                    count++;
+                }, this);
+            }
+        },
+
+        onDeleteFile: function(id) {
+            this.$inputBill.val('');
+        },
+
+        itemWasLoaded: function ($itemFile, fileObj) {
+            $itemFile.find('.preview-link').attr('href', fileObj.direccion_adjunto);
+            // reload plugins function
+            this.ready();
+
+            $itemFile.find('select').addClass('qq-hide')
+                .next('.select2-container').addClass('qq-hide');
+        },
+
+        /**
+         * Load spinner on the request
         */
         loadSpinner: function () {
              window.Misc.setSpinner( this.$wrapperForm );

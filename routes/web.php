@@ -207,8 +207,10 @@ Route::group(['middleware' => 'auth'], function()
 			});
 			Route::resource('discusion', 'DiscusionAcuerdoController', ['only' => ['index','store','destroy']]);
 			Route::resource('acuerdo', 'AcuerdoCompraController', ['only' => ['index', 'show', 'store', 'update']]);
-			Route::resource('evaluacion', 'EvaluacionCompraController', ['only' => ['index', 'update', 'show']]);
-			Route::get('exportar', ['as' => 'exportar', 'uses' => 'CompraController@exportar']);
+			Route::resource('evaluacion', 'EvaluacionCompraController', ['only' => ['index', 'update', 'show', 'destroy']]);
+      Route::get('factura', ['as' => 'factura', 'uses' => 'EvaluacionCompraController@bill']);
+      Route::post('facturauploader', ['as' => 'facturauploader', 'uses' => 'EvaluacionCompraController@billUploader']);
+      Route::get('exportar', ['as' => 'exportar', 'uses' => 'CompraController@exportar']);
 		});
 		Route::resource('transacciones', 'CompraController', ['only' => ['index']]);
 		Route::resource('compra', 'CompraController', ['only' => ['index', 'show', 'store', 'update']]);
