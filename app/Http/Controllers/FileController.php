@@ -149,7 +149,7 @@ class FileController extends Controller
 				$img->save($output_file_path, 100);
 
 				// Upload File
-				$result = Adjunto::upload($output_file_path, $file_name, 'image', '');
+				$result = Adjunto::upload($output_file_path, $file_name, 'image', '', null);
 				if(is_object($result) && $result->success === true) {
 					return response()->json(['success' => true, 'message' => 'La imagen ha sido recortada correctamente!!', 'file_path' => $result->file_path]);
 				}
@@ -210,14 +210,14 @@ class FileController extends Controller
 					$file = $request->file('file');
           $request->has('codigo_convocatoria') ? $convocatoria = $request->codigo_convocatoria : $convocatoria = null;
             if (!$convocatoria) {
-              $result = Adjunto::upload($file->getRealPath(), $file->getClientOriginalName(), 'image', $convocatoria);
+              $result = Adjunto::upload($file->getRealPath(), $file->getClientOriginalName(), 'image', $convocatoria, null);
             } else {
-              $result = Adjunto::upload($file->getRealPath(), $file->getClientOriginalName(), 'documents', $convocatoria);
+              $result = Adjunto::upload($file->getRealPath(), $file->getClientOriginalName(), 'documents', $convocatoria, null);
             }
 					return response()->json(['success' => true, 'file_path' => $result->file_path]);
 				} catch (\Exception $e) {
 					Log::error($e->getMessage());
-                    return response()->json(['success' => false, 'errors' => Lang::get('app.exception')]);
+          return response()->json(['success' => false, 'errors' => Lang::get('app.exception')]);
 				}
 		    }
 	    }
