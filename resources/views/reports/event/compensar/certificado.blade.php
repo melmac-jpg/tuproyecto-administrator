@@ -20,6 +20,7 @@
       </b>
     </p>
     <br>
+{{--    <img src="https://s3-us-west-2.amazonaws.com/static.tuproyecto.com/images/institutions/compensar/compensar-favicon.png" alt="Firma Digital"/>--}}
     <p>
       Código: CE- {{ date('dmY') }}
     </p>
