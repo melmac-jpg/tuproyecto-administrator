@@ -9,6 +9,7 @@ use DateTime;
 use DB, Validator, Auth;
 
 use App\Models\Core\ClaseTipoEvento, App\Models\Seguridad\Modulo;
+use TuProyecto;
 
 class Evento extends BaseModel
 {
@@ -80,6 +81,9 @@ class Evento extends BaseModel
     $num_mes = date('n');
     $dateObj   = DateTime::createFromFormat('!m', $num_mes);
     $monthName = strftime('%B', $dateObj->getTimestamp());
+
+//    $month = TuProyecto::dateFormat(date("Ymd"), "month");
+//    $monthName = explode(" ", $month);
 
 
     $data_certificate['title'] = 'LA AGENCIA DE EMPLEO Y EMPRENDIMIENTO DE COMPENSAR';
@@ -274,7 +278,6 @@ class Evento extends BaseModel
       Log::error(['error'=> $errormsg]);
       throw new \Exception($errormsg);
     }
-
     activity()
       ->performedOn($user)
       ->withProperties([
@@ -284,7 +287,7 @@ class Evento extends BaseModel
           'evento' => $this->nombre_evento
         ]
       ])
-      ->log('activitylog.event');
+      ->log('activitylog.event.sync');
   }
 
 	public function institutions ()

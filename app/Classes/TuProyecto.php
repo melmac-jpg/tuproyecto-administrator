@@ -38,6 +38,40 @@ class TuProyecto
 	    return $string;
 	}
 
+  public static function dateFormat($date = NULL, $type = 'large')
+  {
+    if($date === NULL) {
+      return;
+    }
+
+    $date = strtotime($date);
+    $month = strtolower(jdmonthname(gregoriantojd(date('m',$date), 1, 1), CAL_MONTH_GREGORIAN_LONG));
+    $day_week = strtolower(jddayofweek ( cal_to_jd(CAL_GREGORIAN, date("m",$date),date("d",$date), date("Y",$date)) , 1 ));
+    $day_month = strftime('%e',strtotime($date));
+
+    switch ($type) {
+      case 'short':
+        $date_format = "%s/%d";
+        return sprintf($date_format, substr(strtoupper(Lang::get("app.$month")) ,0, 3), date('d',$date));
+      case 'large':
+        $date_format = "%d-%s-%d";
+        return sprintf($date_format, date('d',$date), substr(Lang::get("app.$month") ,0, 3), date('y',$date));
+      case 'complete':
+        $date_format = "%s, %s %d, %d";
+        return sprintf($date_format, substr(Lang::get("app.$day_week") ,0), substr(Lang::get("app.$month") ,0), date('d',$date), date('Y',$date));
+      case 'daymonthnameyear':
+        $date_format = "%d de %s, %d";
+        return sprintf($date_format, date('d',$date),  substr(Lang::get("app.$month") ,0), date('Y',$date));
+      case 'month':
+        $date_format = "%s %s";
+        return sprintf($date_format, date('Y',$date), Lang::get("app.$month"));
+      case 'day':
+        $date_format = "%s";
+        return sprintf($date_format, mb_substr(Lang::get("app.$day_week") ,0, 3));
+      default: return $date;
+    }
+  }
+
 	public static function getPastYears($data)
 	{
 	    $anios = [];
@@ -47,14 +81,14 @@ class TuProyecto
 	    return $anios;
 	}
 
-	public static function formatBytes($bytes, $precision = 2) { 
-        $units = array('B', 'KB', 'MB', 'GB', 'TB'); 
-    
-        $bytes = max($bytes, 0); 
-        $pow = floor(($bytes ? log($bytes) : 0) / log(1024)); 
-        $pow = min($pow, count($units) - 1); 
-	
+	public static function formatBytes($bytes, $precision = 2) {
+        $units = array('B', 'KB', 'MB', 'GB', 'TB');
+
+        $bytes = max($bytes, 0);
+        $pow = floor(($bytes ? log($bytes) : 0) / log(1024));
+        $pow = min($pow, count($units) - 1);
+
 		$exp = floor(log($bytes, 1024)) | 0;
-        return round($bytes / (pow(1024, $exp)), 1) . ' ' . $units[$pow]; 
-    } 
+        return round($bytes / (pow(1024, $exp)), 1) . ' ' . $units[$pow];
+    }
 }
