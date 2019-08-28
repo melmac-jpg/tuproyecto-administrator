@@ -2077,6 +2077,7 @@
             },
 
             messages: {
+		        notBeneficie: "No existen beneficios creados ¿ Estas seguro de marcar asistencia ?",
                 typeError: '{file} tiene una extensión inválida. Extensiones válidas {extensions}.',
                 sizeError: "{file} es demasiado grande, el tamaño máximo de archivo es {sizeLimit}.",
                 minSizeError: "{file} es demasiado pequeño, el tamaño mínimo de archivo es {minSizeLimit}.",
@@ -2100,11 +2101,11 @@
                 promotion: 1,
                 advertisement: 2
 			},
-			
+
 			getTypeNotification: {
 				module: 1,
 				text: 2
-			}, 
+			},
 
 			getAddressee: {
 				addressee_to: 1,
@@ -19409,8 +19410,6 @@ app || (app = {});
         render: function() {
             var attributes = this.model.toJSON();
 
-            console.log(this.parameters);
-
             this.$el.find('.modal-title').html(this.parameters.title);
             this.$el.find('.content-modal').html(this.template( attributes ));
             this.$el.modal("show").removeAttr('tabindex');
@@ -19428,11 +19427,15 @@ app || (app = {});
 		*/
 		addOne: function (benefitModel) {
 
-            var view = new app.EventBenefitModalItemView({
-                model: benefitModel
-            });
+		    if (benefitModel) {
+                var view = new app.EventBenefitModalItemView({
+                    model: benefitModel
+                });
 
-            this.$postsWrap.append( view.render().el );
+                this.$postsWrap.append( view.render().el );
+            } else {
+                this.$postsWrap.html( window._tp.messages.notBeneficie );
+            }
 
             // reload plugins
             if( typeof window.initComponent.icheckTrigger == 'function' && _.has($.fn, 'iCheck')){
@@ -19445,7 +19448,10 @@ app || (app = {});
          */
         addAll: function () {
             this.$postsWrap.html('');
-            this.collection.forEach( this.addOne, this );
+            this.collection.length > 0 ?
+                this.collection.forEach( this.addOne, this )
+            :
+                this.addOne(false)
         },
 
         /**
@@ -19574,6 +19580,7 @@ app || (app = {});
         */
         render: function () {
             var attributes = this.model.toJSON();
+            console.log('Entro');
             this.$el.html( this.template(attributes) );
 
             return this;
