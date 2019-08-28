@@ -57,7 +57,7 @@ class EventoController extends Controller
     {
 		$stratum = Estrato::stratum();
 		$zone = BarrioLocalidad::zone([]);
-        $calendars = Calendario::getCalendars();
+    $calendars = Calendario::getCalendars();
 		$workSector = SectorTrabajo::workSector();
 		$socialGroup = GrupoSocial::socialGroup();
 		$housingType = TipoVivienda::housingType();
@@ -92,6 +92,7 @@ class EventoController extends Controller
               $event->url_evento = slugtp($request->nombre_evento, $event->getTable(), 'url_evento');
               $event->pago_evento = $request->pago_evento ? true : false;
               $event->registro_interes_evento = $request->participacion_evento ? true : false;
+              $event->cantidad_horas = $request->cantidad_horas ? (int)$request->cantidad_horas : 0;
               $event->sync_algolia = 1;
               $event->save();
 
@@ -260,6 +261,7 @@ class EventoController extends Controller
               $event->fill($data);
               $event->pago_evento = $request->pago_evento ? true : false;
               $event->registro_interes_evento = $request->participacion_evento ? true : false;
+              $event->cantidad_horas = $request->cantidad_horas;
 
             if(isset($event->sync_algolia) && $event->sync_algolia === 0  ){
               $event->sync_algolia = 1;

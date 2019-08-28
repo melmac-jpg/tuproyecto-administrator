@@ -150,10 +150,14 @@
                         </label>
                       </div>
                     </div>
-										<div class="col-md-10 col-xs-10">
+										<div class="col-md-6 col-xs-6">
 											<label>Descripción <span class="required">*</span></label>
 											<textarea name="resumen_evento" id="resumen_evento" class="form-control" data-parsley-maxlength="255" value="{{ isset($event) ? $event->resumen_evento : '' }}" required>{{ isset($event) ? $event->resumen_evento : '' }}</textarea>
 										</div>
+                    <div class="col-md-4 col-sm-4 col-xs-2">
+                      <label>Cantidad de horas</label>
+                      <input type="number" name="cantidad_horas" id="cantidad_horas" class="form-control" value="{{ isset($event) ? $event->cantidad_horas : '' }}">
+                    </div>
 									</div>
 									<div class="row">
 										<div class="col-md-12">
