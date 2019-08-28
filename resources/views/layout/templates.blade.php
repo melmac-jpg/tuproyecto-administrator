@@ -338,7 +338,7 @@
 										<img id="img-social-seo-tocrop" src="<%- imagen %>" class="iuc__image-to-crop" />
 									</div>
 								</div>
-	
+
 								<div class="col-xs-12 col-md-6 __fx-column">
 									<h5 class="green">Vista previa:</h5>
 									<p class="">Tamaño real de la imagen (780px X 520px)</p>
@@ -347,7 +347,7 @@
 									</div>
 								</div>
 							</div>
-	
+
 							<input type="hidden" name="imagen_<%- social %>" value="<%- imagen %>" required>
 							<button id="btn-to-crop-social-seo" class="btn btn-primary pull-right"><i class="fa fa-scissors fa-lg fa-fw"></i> Recortar imagen</button>
 						</div>
@@ -378,7 +378,7 @@
 			<div class="col-md-4 col-sm-4 col-xs-12">
 				<label>Segundo apellido</label>
 				<input type="text" name="segundo_apellido_persona" id="segundo_apellido_persona" class="form-control" value="">
-			</div>                            
+			</div>
 		</div>
 		<div class="row">
 			<div class="col-md-4 col-sm-4 col-xs-12">
@@ -460,9 +460,9 @@
 		<br>
 		<div class="row">
 			<div class="col-md-2 col-md-offset-5 col-sm-4 col-sm-offset-4 col-xs-12">
-				<button type="submit" class="btn btn-success btn-block"> Crear</button>
+				<button type="submit" class="btn btn-success btn-block"> Crear </button>
 			</div>
-		</div>  
+		</div>
 	{!! Form::close() !!}
 </script>
 
