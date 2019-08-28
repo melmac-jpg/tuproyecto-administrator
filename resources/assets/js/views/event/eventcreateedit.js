@@ -44,7 +44,7 @@ app || (app = {});
             'submit #form-guest-event': 'sendUserInvitationAll',
         },
         parameters: {
-            //
+            haveBenefits: 0
         },
 
         /**
@@ -879,13 +879,14 @@ app || (app = {});
 
             if(data.turn == 'true'){
                 data['codigo_sesion_evento'] = sessionNumber;
+
                 this.eventBenefitWindow = new app.EventBenefitWindow({
                     model: this.eventAssistControlModel,
                     collection: this.eventBenefitsAssitList,
                     parameters: {
                         title: "Control asistencia",
                         data: data,
-                        dataTableView: this.gridSearchTableAssistControl
+                        dataTableView: this.gridSearchTableAssistControl,
                     }
                 });
 
@@ -971,7 +972,7 @@ app || (app = {});
             this.acceptConfirm = new app.ConfirmWindow({
                 model:this.eventParticipantModel.set(data),
                 parameters: {
-                    template: this.templateConfirm( data ),
+                    template: data.turn ? this.templateConfirm( data ) : this.templateConfirmSendUsersInvitationAll( data ),
                     titleConfirm: "Confirmación",
                     onConfirm: function () {
                         _this.eventParticipantModel.save(data, {

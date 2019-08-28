@@ -19,7 +19,7 @@ app || (app = {});
         parameters: {
             title: '',
             data: {},
-            dataTableView: ''
+            dataTableView: '',
         },
 
         /**
@@ -30,15 +30,15 @@ app || (app = {});
             // extends attributtes
             if( opts !== undefined && _.isObject(opts.parameters) ){
                 this.parameters = _.extend({}, this.parameters, opts.parameters );
-            }     
+            }
 
             // Events Listeners
 			this.listenTo( this.collection, 'add', this.addOne );
 			this.listenTo( this.collection, 'reset', this.addAll );
 			this.listenTo( this.collection, 'request', this.loadSpinner);
             this.listenTo( this.collection, 'sync', this.responseServer);
-            
-            this.collection.fetch( {data: this.parameters.data, reset: true}  );
+
+            this.collection.fetch( {data: this.parameters.data, reset: true });
         },
 
         /*
@@ -46,6 +46,8 @@ app || (app = {});
         */
         render: function() {
             var attributes = this.model.toJSON();
+
+            console.log(this.parameters);
 
             this.$el.find('.modal-title').html(this.parameters.title);
             this.$el.find('.content-modal').html(this.template( attributes ));
@@ -71,11 +73,11 @@ app || (app = {});
             this.$postsWrap.append( view.render().el );
 
             // reload plugins
-            if( typeof window.initComponent.icheckTrigger == 'function' && _.has($.fn, 'iCheck')){            
+            if( typeof window.initComponent.icheckTrigger == 'function' && _.has($.fn, 'iCheck')){
                 window.initComponent.icheckTrigger();
             }
         },
- 
+
         /**
          * Render all view Benefit of the collection
          */
@@ -83,14 +85,14 @@ app || (app = {});
             this.$postsWrap.html('');
             this.collection.forEach( this.addOne, this );
         },
- 
+
         /**
          * Load spinner on the request
          */
         loadSpinner: function ( target, xhr, opts ) {
             window.Misc.setSpinner( this.$el );
         },
- 
+
         /**
          * response of the server
          */
@@ -102,7 +104,7 @@ app || (app = {});
 
         /**
          * Submit benefits by assits control
-         * @param {*} e 
+         * @param {*} e
          */
         onSubmit: function (e) {
             e.preventDefault();
@@ -111,8 +113,8 @@ app || (app = {});
                 data = window.Misc.formToJson( e.target );
             data = _.extend(data, this.parameters.data);
 
-            this.model.save( data, {wait: true, 
-                success: function (model, resp) { 
+            this.model.save( data, {wait: true,
+                success: function (model, resp) {
                     // complete proccess
                     window.Misc.removeSpinner({
                         'wrap': this.$el,

@@ -2100,11 +2100,11 @@
                 promotion: 1,
                 advertisement: 2
 			},
-			
+
 			getTypeNotification: {
 				module: 1,
 				text: 2
-			}, 
+			},
 
 			getAddressee: {
 				addressee_to: 1,
@@ -2540,7 +2540,7 @@ app || (app = {});
         * @param Object. modified attributes model
         */
         validate: function (attrs) {
-            
+
         }
     });
 
@@ -2765,7 +2765,7 @@ app || (app = {});
         * @param Object. modified attributes model
         */
         validate: function (attrs) {
-            
+
         }
     });
 
@@ -2972,7 +2972,7 @@ app || (app = {});
             'texto_comentario': '',
             'imagen_usuario': '',
             'nickname_usuario': '',
-            'contador_like': 0,            
+            'contador_like': 0,
             'fecha_comentario': '',
             'hora_comentario': '',
             'srcparams': '',
@@ -3167,14 +3167,14 @@ app || (app = {});
         },
         idAttribute: 'codigo_registro_fase_usuario',
         defaults: {
-            // 
+            //
         },
 
         /**
         * Constructor Method
         */
         initialize: function(attrs, opts){
-            
+
         }
     });
 
@@ -3294,7 +3294,7 @@ app || (app = {});
         },
         idAttribute: 'codigo_asistencia_sesion',
         defaults: {
-            //
+            beneficio: ''
         },
 
         /**
@@ -3948,7 +3948,7 @@ app || (app = {});
             'icono_menu_item': '',
             'ruta_menu_institucion': '',
             'descripcion_menu_item': '',
-            'tipo_menu_institucion': 0 
+            'tipo_menu_institucion': 0
         },
 
         /**
@@ -3965,7 +3965,7 @@ app || (app = {});
         * @param Object. modified attributes model
         */
         validate: function (attrs) {
-            
+
         }
     });
 
@@ -4195,7 +4195,7 @@ app || (app = {});
         * Constructor Method
         */
         initialize: function(attrs, opts){
-            
+
         }
     });
 
@@ -4302,7 +4302,7 @@ app || (app = {});
         * @param Object. modified attributes model
         */
         validate: function (attrs) {
-            
+
         }
     });
 
@@ -4673,14 +4673,14 @@ app || (app = {});
         },
         idAttribute: 'codigo_usuario',
         defaults: {
-            'visualizacion_usuario': ''        
+            'visualizacion_usuario': ''
         },
 
         /**
         * Constructor Method
         */
         initialize: function(attrs, opts){
-            
+
         }
     });
 
@@ -4721,7 +4721,7 @@ app || (app = {});
         * @param Object. modified attributes model
         */
         validate: function (attrs) {
-            
+
         }
     });
 
@@ -9420,7 +9420,7 @@ app || (app = {});
         */
 		initialize: function() {
 			// Initialize
-		},	
+		},
 
 		clickSidebar: function(e) {
 			e.preventDefault();
@@ -11172,7 +11172,7 @@ app || (app = {});
 		template: _.template( ($('#seo-social-tpl').html() || '') ),
         events: {
             'submit #form-social-seo': 'addSocialSeo'
-        },        
+        },
         parameters: {
 			data: {},
 			social: '',
@@ -11182,12 +11182,12 @@ app || (app = {});
         /**
         * Constructor Method
         */
-        initialize : function(opts) {			
+        initialize : function(opts) {
             // extends parameters
             if( opts.parameters !== undefined && _.isObject(opts.parameters) ){
                 this.parameters = $.extend({}, this.parameters, opts.parameters);
 			}
-			
+
             this.configAlert = {
                 'wrapper': '#main-wrap',
                 'closeTime': 6000,
@@ -11195,7 +11195,7 @@ app || (app = {});
                 'speedClose': 500
 			};
 		},
-		
+
 		/*
         * Render View Element
         */
@@ -11206,7 +11206,7 @@ app || (app = {});
 			this.$el.html( this.template(attributes) );
 
 			this.$wrapperImgToCrop = this.$('#wrap-uploader-tocrop');
-			   
+
 			setTimeout(function(){
                 this.setImgUploaderCrop();
             }.bind(this), 200);
@@ -11231,7 +11231,7 @@ app || (app = {});
 		/**
 		* set image uploader crop
 		*/
-		setImgUploaderCrop: function () {            
+		setImgUploaderCrop: function () {
 			var _this = this;
 
 			this.$wrapperImgToCrop.imageUploaderCrop({
@@ -11401,7 +11401,7 @@ app || (app = {});
     app.WysiwygView = Backbone.View.extend({
         template: _.template( ($('#bootstrap-wysiwyg-tpl').html() || '') ),
         events: {
-            // 
+            //
         },
 
         /**
@@ -11435,7 +11435,7 @@ app || (app = {});
         loadSpinner: function ( target, xhr, opts ) {
             window.Misc.setSpinner( this.$el );
         }
-    });    
+    });
 
 })(jQuery, this, this.document);
 
@@ -13022,7 +13022,7 @@ app || (app = {});
             if( opts !== undefined && _.isObject(opts.parameters) ){
                 this.parameters = $.extend({}, this.parameters, opts.parameters);
             }
-            
+
             this.channelModel = new app.ChannelModel();
         },
 
@@ -14024,7 +14024,7 @@ app || (app = {});
         templateBlog: _.template( ($('#module-resource-blog-tpl').html() || '') ),
         templateCourse: _.template( ($('#module-resource-course-tpl').html() || '') ),
         templateProgram: _.template( ($('#module-resource-program-tpl').html() || '') ),
-        events: { 
+        events: {
             'submit #form-publish-channels': 'addPublish',
             'change #codigo_modulo': 'onDataModule',
             'change #codigo_recurso_modulo': 'onResourceModule',
@@ -14512,7 +14512,7 @@ app || (app = {});
             if(this.model.id){
                 this.fieldsShow(this.$el.find('#codigo_orientacion_curso').val());
             }
-            
+
             // Events Listener
             this.listenTo( this.model, 'request', this.loadSpinner );
             this.listenTo( this.model, 'sync', this.responseServer );
@@ -14602,7 +14602,7 @@ app || (app = {});
         /**
         * Render view tap facebook
         */
-        onRenderViewTabFacebook: function () {     
+        onRenderViewTabFacebook: function () {
             // Tab facebook
             if ( this.socialSeoView instanceof Backbone.View ){
                 this.socialSeoView.stopListening();
