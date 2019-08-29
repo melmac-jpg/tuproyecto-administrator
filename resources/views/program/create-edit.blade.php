@@ -179,7 +179,7 @@
 
 														<div class="col-xs-12 col-md-6 __fx-column">
 															<h5 class="green">Vista previa:</h5>
-															<p class="">Tamaño real de la imagen (590px X 354px)</p>
+															<p class="">Tamaño real de la imagen (590px X 354px) - Peso maximo 8MB</p>
 															<div id="preview-article-img" class="iuc__content-image-preview" style="width:100%">
 																<img id="program-preview-tocrop" src="" />
 															</div>
