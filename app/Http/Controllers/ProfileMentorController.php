@@ -78,8 +78,7 @@ class ProfileMentorController extends Controller
   public function update(Request $request, $id)
   {
 
-    Log::debug('UPDATE');
-    Log::debug(['request'=>$request->all()]);
+
 
     if($request->ajax()) {
       // Decrypt src-params
@@ -98,10 +97,10 @@ class ProfileMentorController extends Controller
       }
       $person = Persona::find($user->persona->codigo_persona);
       if(!$person instanceof Persona) {
-        App::abort(404);
+        abort(404);
       }
+
       // Validate users update mentor
-      if(in_array(Auth::user()->codigo_usuario, $user->getAllowedUsers())) {
         $data = $request->all();
         DB::beginTransaction();
         try{
@@ -147,6 +146,8 @@ class ProfileMentorController extends Controller
           // Prepare response
           $mentor = Usuario::getMentor($user->codigo_usuario);
 
+
+
           if(!$mentor instanceof Usuario){
             DB::rollback();
             abort(404);
@@ -157,14 +158,14 @@ class ProfileMentorController extends Controller
           $response->success = true;
 
           DB::commit();
+
           return response()->json($response);
         }catch(\Exception $e){
           DB::rollback();
           Log::error($e->getMessage());
           return response()->json(['success' => false, 'errors' => Lang::get('app.exception')]);
         }
-      }
-      abort(403);
+
     }
     abort(404);
   }

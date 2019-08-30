@@ -719,6 +719,8 @@ app || (app = {});
             });
 
             this.rolesUserList.fetch( {data: {user: user}, reset:true} );
+
+            $('#fnuploader-attach-file').html(this.userDetailView.renderUploaderMentorFile());
         },
 
         /**

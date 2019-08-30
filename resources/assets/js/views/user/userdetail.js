@@ -14,9 +14,10 @@ app || (app = {});
         el: '#user-content',
         templateMultiSelect: _.template( ($('#multiselect-tpl').html() || '') ),
         templateMentoring: _.template( ($('#mentor-detail-tpl').html() || '') ),
-        templateMentorAttachment: _.template( ($('#mentor-detail-tpl').html() || '') ),
+        templateNavTabs: _.template( ($('#user-detail-nav-tab-tpl').html() || '') ),
         events: {
-            'submit #form-mentor-profile': 'submitMentor'
+            'submit #form-mentor-profile': 'submitMentor',
+            'change #my-select-rol':'switchMentorTab'
         },
         parameters: {
             userCode: ''
@@ -26,7 +27,7 @@ app || (app = {});
         * Constructor Method
         */
         initialize : function(opts) {
-            _.bindAll(this, 'beforeRender', 'render', 'afterRender', 'onReadyFile', 'onCompleteLoadFile', 'onCompleteFetchFiles');
+            _.bindAll(this, 'beforeRender', 'render', 'afterRender', 'onReadyMentorFile', 'onCompleteLoadMentorFile', 'onCompleteFetchMentorFiles', 'onMentorFileChange');
 
             if( _.isObject(opts) && opts.parameters ) {
                 this.parameters = _.extend({}, this.parameters, opts.parameters);
@@ -42,7 +43,7 @@ app || (app = {});
 
             this.mentorModel = new app.MentorModel();
             this.mentorModel.idAttribute = 'codigo_usuario';
-            this.mentorModel.set( {codigo_usuario:this.parameters['userCode']}, {'silent':true} );
+            this.mentorModel.set( {codigo_usuario:this.parameters['userCode']}, {'silent': true} );
             this.mentorModel.fetch({'codigo_usuario':this.parameters['userCode']});
 
             this.changes_in_form = [];
@@ -61,7 +62,6 @@ app || (app = {});
 
             // Events Listener
             this.listenTo( this.collection, 'reset', this.render );
-            this.listenTo( this.mentorModel, 'change', this.render );
             this.listenTo( this.mentorModel, 'sync', this.render );
             this.listenTo( this.mentorModel, 'request', this.loadSpinner );
             this.listenTo( this.mentorModel, 'sync', this.responseServer );
@@ -78,18 +78,20 @@ app || (app = {});
             attributes.codigo_usuario = this.parameters['userCode'];
             attributes.roles = this.collection.toJSON();
             attributes.owner = true;
+
+
             attributes.mentor = this.mentorModel.toJSON() ;
 
-            console.log( attributes);
+
+            this.$('#user-detail-nav-tab').html( this.templateNavTabs( attributes ) );
 
             this.$('#multiple-select').html( this.templateMultiSelect( attributes ) );
+
             this.$('#mentoring-content').html( this.templateMentoring( attributes) );
-
-            this.$formEdit = this.$('#form-mentor-attachment');
-            this.uploaderFile = this.$('#fnuploader-attach-file');
-
+            this.$('#mentoring-tab-list-item').hide();
+            this.switchMentorTab();
             this.onShowActivitiesLog();
-           this.$wrapperDocuments = this.$('#upload-mentor-editor');
+
             this.ready();
         },
 
@@ -106,9 +108,9 @@ app || (app = {});
         afterRender: function () {
 
             //trigger functions
-            this.renderUploaderFile();
 
             this.ready();
+            this.renderUploaderMentorFile();
         },
 
         /**
@@ -117,31 +119,33 @@ app || (app = {});
         submitMentor: function (e) {
             e.preventDefault();
             var _this = this;
-            this.uploaderFile = this.$('#fnuploader-attach-file');
-            console.log('submitMentor',this.$('#fnuploader-attach-file') );
+
+
             var data = window.Misc.formToJson(e.target);
 
-            var changes = this.changesInForm(data);
-            var getUploadsSubmitted = this.uploaderFile.fineUploader('getUploads', ({
-                status: [qq.status.SUBMITTED]
-            }));
+             this.mentorModel.save(data, {wait: true, patch: true});
 
-            if (getUploadsSubmitted.length === 0) {
-                this.mentorModel.save(data, {wait: true, patch: true});
+        },
+
+        /**
+         * Add new mentor
+         */
+        switchMentorTab: function (e) {
+
+            var selection = $("#my-select-rol").val();
+
+            if(_.contains(selection, '7') ){
+
+                if (typeof e !== 'undefined') {
+                    window.Misc.redirect(  window.Misc.urlFull( Route.route('usuario.show', {usuario: this.parameters['userCode'] }) ) );
+                }
+
+                this.$('#mentoring-tab-list-item').show();
+
+            }else{
+                this.$('#mentoring-tab-list-item').hide();
+                this.ready();
             }
-
-            if (getUploadsSubmitted.length > 0 && changes === false) {
-                this.uploaderFile.fineUploader('uploadStoredFiles');
-            }
-
-            if (getUploadsSubmitted.length > 0 && changes === true) {
-                this.mentorModel.save(data, { wait: true, patch: true, success: function () {
-                        _this.uploaderFile.fineUploader('uploadStoredFiles');
-                    }
-                });
-            }
-
-
 
         },
 
@@ -244,12 +248,13 @@ app || (app = {});
         /**
          * render files uploader
          */
-        renderUploaderFile: function () {
-            this.uploaderFile = this.$('#fnuploader-attach-file');
+        renderUploaderMentorFile: function () {
+
             var _this = this;
-            this.uploaderFile.fineUploader({
+            this.$uploaderMentorFile = $('#fnuploader-attach-file');
+            this.$uploaderMentorFile.fineUploader({
                 debug: true,
-                template: 'qq-attachments-mentor-template',
+                template: 'qq-attachments-template',
                 session: {
                     endpoint: window.Misc.urlFull(Route.route('adjunto.usuario.index')),
                     params: {
@@ -282,7 +287,7 @@ app || (app = {});
                         '_token': $('meta[name="csrf-token"]').attr('content'),
                         'codigo_usuario': _this.mentorModel.get('codigo_usuario')
                     },
-                    forceConfirm: false,
+                    forceConfirm: true,
                     confirmMessage: window._tp.confirmMessage
                 },
 
@@ -293,7 +298,7 @@ app || (app = {});
                     }
                 },
                 autoUpload: true,
-                multiple: false,
+                multiple: true,
                 validation: {
                     allowedExtensions: ['pdf', 'txt', 'doc', 'docx', 'xls', 'xlsx', 'pps', 'ppt', 'pptx', 'png', 'jpg', 'jpeg', 'zip'],
                     itemLimit: 0,
@@ -302,9 +307,10 @@ app || (app = {});
                 },
                 // Events handlers
                 callbacks: {
-                    onSubmitted: _this.onReadyFile,
-                    onComplete: _this.onCompleteLoadFile,
-                    onSessionRequestComplete: _this.onCompleteFetchFiles
+                    onSubmitted: this.onReadyMentorFile,
+                    onComplete: this.onCompleteLoadMentorFile,
+                    onSessionRequestComplete: this.onCompleteFetchMentorFiles
+
                 },
                 dragAndDrop: {
                     extraDropzones: []
@@ -312,14 +318,19 @@ app || (app = {});
                 text: window._tp.text,
                 messages: window._tp.messages,
                 showMessage: function (message) {
-                    return alertify.alert(message);
+                    return window.Misc.alertDialog({
+                        text: message
+                    });
                 },
                 showConfirm: function (message) {
                     var promise = new qq.Promise();
-                    alertify.confirm(message, function(result) {
-                        if (result) {
+
+                    window.Misc.confirmDialog({
+                        text: message,
+                        onConfirm: function (notice, result) {
                             return promise.success(result);
-                        } else {
+                        },
+                        onCancel: function () {
                             return promise.failure();
                         }
                     });
@@ -328,13 +339,16 @@ app || (app = {});
                 showPrompt: function (message, defaultValue) {
                     var promise = new qq.Promise();
 
-                    alertify.prompt(message, function(result, inStr) {
-                        if (result) {
-                            return promise.success(inStr);
-                        } else {
-                            return promise.failure(inStr);
+                    window.Misc.promptDialog({
+                        text: message,
+                        prompt_default: defaultValue,
+                        onConfirm: function (notice, val) {
+                            return promise.success(val);
+                        },
+                        onCancel: function () {
+                            return promise.failure('');
                         }
-                    }, defaultValue);
+                    });
                     return promise;
                 }
             });
@@ -345,7 +359,7 @@ app || (app = {});
          * @param Number id
          * @param String name
          */
-        onReadyFile: function (id, name) {
+        onReadyMentorFile: function (id, name) {
             this.ready();
         },
 
@@ -355,10 +369,11 @@ app || (app = {});
          * @param Strinf name
          * @param Object resp
          */
-        onCompleteLoadFile: function (id, name, resp) {
+        onCompleteLoadMentorFile: function (id, name, resp) {
+            var _this = this;
 
-            var $itemFile = this.uploaderFile.fineUploader('getItemByFileId', id);
-            this.uploaderFile.fineUploader('setUuid', id, resp.uuid);
+            var $itemFile = this.$uploaderMentorFile.fineUploader('getItemByFileId', id);
+            this.$uploaderMentorFile.fineUploader('setUuid', id, resp.uuid);
             this.itemWasLoaded($itemFile, resp);
         },
 
@@ -367,23 +382,30 @@ app || (app = {});
          * @param Array resp | object array
          * @param Boolean succcess
          */
-        onCompleteFetchFiles: function (resp, success) {
-
-            var _this = this,
-                count = 0;
-                console.log('resp',resp);
-            console.log('success', success);
+        onCompleteFetchMentorFiles: function (resp, success) {
+            count = 0;
             if( _.has($.fn, 'chosen') && typeof window.initComponent.chosenTrigger == 'function' )
+
                 window.initComponent.chosenTrigger();
 
             if( success ) {
                 _.each(resp, function(file) {
 
-                    var $itemFile = this.uploaderFile.fineUploader('getItemByFileId', count);
-                    this.itemWasLoaded($itemFile, file);
+                    var $itemFile = this.$uploaderMentorFile.fineUploader('getItemByFileId', count);
 
+                    this.itemWasLoaded($itemFile, file);
                     count++;
                 }, this);
+            }
+        },
+
+        onMentorFileChange: function (id, oldStatus, newStatus) {
+
+            if(newStatus == qq.status['UPLOAD_SUCCESSFUL']) {
+                var _this = this;
+                window.setTimeout(function () {
+                    var $itemFile = _this.$uploaderFile.fineUploader('getItemByFileId', id);
+                }, 500);
             }
         },
 
@@ -391,12 +413,13 @@ app || (app = {});
          *
          */
         itemWasLoaded: function ($itemFile, fileObj) {
+
             $itemFile.find('.preview-link').attr('href', fileObj.direccion_adjunto);
+            // reload plugins function
+            this.ready();
 
-            var $fieldFile = this.$('#direccion_adjunto');
-            $fieldFile.val( fileObj.direccion_adjunto );
-
-            this.onReadyFile();
+            $itemFile.find('select').addClass('qq-hide')
+                .next('.select2-container').addClass('qq-hide');
         },
 
         // show activities log

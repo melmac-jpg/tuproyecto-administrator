@@ -141,10 +141,22 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 		return Usuario::select(
 				DB::raw("initcap( (usuario.nombre_usuario || ' ' || persona.primer_apellido_persona || ' ' || persona.segundo_apellido_persona) ) as user_fullname"),
 				'usuario.codigo_usuario', 'usuario.codigo_usuario', 'usuario.correo_electronico', 'telefono_usuario', 'direccion_usuario', 'movil_usuario',
-				'usuario.nickname_usuario', 'persona.genero_persona',
+				'usuario.nickname_usuario', 'persona.genero_persona', DB::raw('(CASE WHEN mentor.role_id IS NOT NULL THEN true ELSE false END) AS mentor'),
 				'usuario.fecha_nacimiento_usuario', 'usuario.imagen_usuario', 'usuario.profesion_usuario'
 			)
 			->join('core.persona','usuario.codigo_usuario','=','persona.codigo_usuario')
+      // User institution
+		  ->join('core.usuario_institucion', function($join) {
+      $join->on('usuario_institucion.codigo_usuario', '=', 'usuario.codigo_usuario')
+        ->where('usuario_institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
+      })
+
+      	// Mentor
+		  ->leftjoin('seguridad.rol_usuario as mentor', function($join) {
+        $join->on('mentor.codigo_institucion', '=', 'usuario_institucion.codigo_institucion')
+          ->on('mentor.user_id', '=', 'usuario_institucion.codigo_usuario')
+          ->where('mentor.role_id', '=', Rol::getRol('mentor'));
+      })
 			->where('usuario.codigo_usuario', '=', $user_code)
 			->first();
 	}
