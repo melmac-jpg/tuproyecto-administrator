@@ -292,6 +292,7 @@
             },
 
             messages: {
+		        notBeneficie: "No existen beneficios creados ¿ Estas seguro de marcar asistencia ?",
                 typeError: '{file} tiene una extensión inválida. Extensiones válidas {extensions}.',
                 sizeError: "{file} es demasiado grande, el tamaño máximo de archivo es {sizeLimit}.",
                 minSizeError: "{file} es demasiado pequeño, el tamaño mínimo de archivo es {minSizeLimit}.",
@@ -315,11 +316,11 @@
                 promotion: 1,
                 advertisement: 2
 			},
-			
+
 			getTypeNotification: {
 				module: 1,
 				text: 2
-			}, 
+			},
 
 			getAddressee: {
 				addressee_to: 1,

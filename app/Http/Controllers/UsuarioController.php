@@ -121,9 +121,11 @@ class UsuarioController extends Controller
               $response->message = 'El usuario ha sido creado correctamente.';
 
             } else {
-              $userValidIdentification = Usuario::validateuserIdentification( $data['identificacion_usuario'] );
-              if($userValidIdentification instanceof Usuario) {
-                return response()->json(['success' => false, 'errors' => "Ya existe el usuario con el numero de identificación $request->identificacion_usuario, verifique."]);
+              if (session('institution')->validacion_identificacion) {
+                $userValidIdentification = Usuario::validateuserIdentification( $data['identificacion_usuario'] );
+                if($userValidIdentification instanceof Usuario) {
+                  return response()->json(['success' => false, 'errors' => "Ya existe el usuario con el numero de identificación $request->identificacion_usuario, verifique."]);
+                }
               }
 
               $user->fill($data);

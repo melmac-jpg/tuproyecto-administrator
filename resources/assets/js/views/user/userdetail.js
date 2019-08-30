@@ -253,7 +253,7 @@ app || (app = {});
             var _this = this;
             this.$uploaderMentorFile = $('#fnuploader-attach-file');
             this.$uploaderMentorFile.fineUploader({
-                debug: true,
+                debug: false,
                 template: 'qq-attachments-template',
                 session: {
                     endpoint: window.Misc.urlFull(Route.route('adjunto.usuario.index')),

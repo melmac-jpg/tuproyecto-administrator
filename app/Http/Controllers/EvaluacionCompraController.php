@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Core\AcuerdoCompra;
+use App\Models\Core\Adjunto;
+use App\Models\Core\TipoAdjunto;
 use Illuminate\Http\Request;
 
 use App\Http\Requests;
@@ -76,8 +78,8 @@ class EvaluacionCompraController extends Controller
       $entregables = EntregableAcuerdo::getDeliverableAttachment($purchase->codigo_acuerdo_compra);
       $proveedor = EvaluacionCompra::getEvalPurchaseItem($id, Compra::getTypeUser('seller'));
       $comprador = EvaluacionCompra::getEvalPurchaseItem($id, Compra::getTypeUser('purchaser'));
-      $entregableFinal = EntregableAcuerdo::getDeliverableFinal();
-      $entregableFactura = EntregableAcuerdo::getDeliverableBill();
+      $entregableFinal = EntregableAcuerdo::getDeliverableFinal($purchase->codigo_acuerdo_compra);
+      $entregableFactura = EntregableAcuerdo::getDeliverableBill($purchase->codigo_acuerdo_compra);
       $agreement = AcuerdoCompra::getAgreement($purchase->codigo_compra);
 
 			return view('marketplace.evaluation.main', compact('purchase', 'entregables', 'proveedor', 'comprador', 'entregableFinal', 'entregableFactura', 'agreement'));
@@ -161,8 +163,56 @@ class EvaluacionCompraController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function destroy($id)
+    public function destroy(Request $request, $id)
     {
-        //
+        // Delete Bill @backend01
+
+        if ($request->ajax()) {
+          if ($request->has('codigo_compra') && $request->has('delete_bill')) {
+            $compra = $request->codigo_compra;
+
+            AcuerdoCompra::where('codigo_compra', $compra)
+              ->update(['cor_codigo_adjunto' => null]);
+          }
+
+          return response()->json(['success' => true]);
+        }
+    }
+
+    public function bill(Request $request) {
+      if ($request->ajax()) {
+        if ($request->has('codigo_compra')) {
+          $codigo_compra = $request->codigo_compra;
+          return response()->json(EvaluacionCompra::getBill($codigo_compra));
+        }
+      }
+    }
+
+    public function billUploader(Request $request) {
+      if ($request->ajax()) {
+        if ($request->hasFile('file')) {
+          try {
+            $file = $request->file('file');
+            $request->has('codigo_compra') ? $compra = $request->codigo_compra : $compra = null;
+            if ($compra) {
+              $result = Adjunto::upload($file->getRealPath(), $file->getClientOriginalName(), 'documents', null, $compra);
+
+              $attachment = new Adjunto();
+              $attachment->codigo_tipo_adjunto = TipoAdjunto::getTypeAttached('document');
+              $attachment->direccion_adjunto = $result->file_path;
+              $attachment->nombre_adjunto = $file->getClientOriginalName();
+              $attachment->fecha_adjunto = date('Y-m-d H:i:s');
+              $attachment->save();
+
+              AcuerdoCompra::where('codigo_compra', $compra)
+                ->update(['cor_codigo_adjunto' => $attachment->codigo_adjunto]);
+            }
+            return response()->json(['success' => true, 'file_path' => $result->file_path]);
+          } catch (\Exception $e) {
+            Log::error($e->getMessage());
+            return response()->json(['success' => false, 'errors' => Lang::get('app.exception')]);
+          }
+        }
+      }
     }
 }

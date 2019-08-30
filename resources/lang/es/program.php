@@ -57,6 +57,15 @@ return [
         De acuerdo con lo anterior, no se tendrá lugar a la ejecución de actividades faltantes y no se tendrá reconocimiento del valor contratado a favor de :seller_rep_leg.
      </p>
    ',
+
+  'mail.body.certificate' => '<h3 style="text-align: center">Estimad(o/a) :name_user </h3>
+     <p>Agradecemos tu participación en la capacitación <b>:name_event</b> que hemos diseñado para hacer realidad tu proyecto empresarial.</p>
+     <p>Adjunto encontrarás el certificado de asistencia. Para abrirlo debes hacer doble clic sobre el archivo y digitar tú número de cédula cuando te solicite contraseña.</p>
+     <p>Si tienes alguna duda o comentario, por favor escribir al correo electrónico emprendimiento@compensar.com</p>
+     <br>
+     <p>Cordialmente</p>
+     <p>Programa de Emprendimiento de la Agencia de Empleo y Emprendimiento de COMPENSAR.</p>
+   ',
 	'mail.body.letter.engagement' => 'El empresario :businessman ha sido vinculado en Reto 3, para asignarlo haga click en el siguiente botón.',
 	'phases' => [
 		'privacy' => [

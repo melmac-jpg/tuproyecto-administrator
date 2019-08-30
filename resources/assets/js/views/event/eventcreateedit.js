@@ -14,6 +14,7 @@ app || (app = {});
         templateGuest: _.template( ($('#guest-event-grid-tpl').html() || '') ),
         template: _.template( ($('#participants-event-grid-tpl').html() || '') ),
         templateButtonsAction: _.template( ($('#buttons-action-tpl').html() || '') ),
+        templateButtonsActionCertificate: _.template( ($('#button-actions-certificate').html() || '') ),
         templateConfirm: _.template( ($('#confirm-remove-assist-tpl').html() || '') ),
         templateCreateBenefit: _.template( ($('#create-benefit-event-tpl').html() || '') ),
         templateAssistControl: _.template( ($('#assist-control-event-grid-tpl').html() || '') ),
@@ -34,20 +35,23 @@ app || (app = {});
 			'click .btn-create-benefit': 'onModalBenefitCreate',
             'click .btn-clear-assist-control': 'clearAssistControl',
             'click .btn-clear-user-invitation': 'clearUserInvitation',
+            'click .btn-clear-user-responsable' : 'clearUserResponsable',
+            'click .btn-add-user-responsable' : 'onAddUserResponsable',
             'click .btn-search-user-invitation': 'searchUserInvitation',
             'click .btn-add-user-organizer': 'onAddPrincipalOrganizer',
             'click  .btn-clear-user-organizer': 'onClearPrincipalOrganizer',
+            'click .btn-certificate' : 'onCertificate',
             'submit #form-guest-event': 'sendUserInvitationAll',
         },
         parameters: {
-            //
+            haveBenefits: 0
         },
 
         /**
         * Constructor Method
         */
         initialize: function(opts){
-            _.bindAll(this, 'beforeRender', 'render', 'afterRender');
+            _.bindAll(this, 'beforeRender', 'render', 'afterRender', 'onCertificate');
 
             // extends parameters
             if( opts.parameters !== undefined && _.isObject(opts.parameters) )
@@ -108,10 +112,13 @@ app || (app = {});
             this.$searchOrganizerId = this.$('#id_organizador_filter_data');
             this.$searchOrganizerName = this.$('#organizador_filter_data');
             this.$gridSearchTableOrganizer = this.$('#organizer-search-table');
+            this.$btnCertificate = this.$('.btn-certificate');
 
             this.referenceViews();
-            if (typeof attributes.codigo_evento != 'undefined') {
+
+            if (attributes.codigo_evento !== undefined) {
                 this.renderTableOrganizer();
+                this.renderTableUserResponsable();
             }
             this.ready();
         },
@@ -223,6 +230,8 @@ app || (app = {});
                 // Render view Guest
                 this.$('#guest-event-grid').html( this.templateGuest( {codigo_evento: this.model.get('codigo_evento')} ) );
                 this.$searchProgram = this.$('#codigo_convocatoria');
+                this.$searchUserResponsableName = this.$('#usuario_responsable_filter_data');
+                this.$searchIdentificationUserResponsable = this.$('#id_usuario_responsable_filter_data');
                 this.$searchEntityInvitation = this.$('#entidad_filter_data_invitation');
                 this.$searchIdentificationEntityInvitation = this.$('#id_entidad_filter_data_invitation');
                 this.$searchBirthdate = this.$('#fecha_nacimiento_usuario');
@@ -242,6 +251,7 @@ app || (app = {});
                 this.$searchSocialGroup = this.$('#codigo_grupo_social');
                 this.$searchDisability = this.$('#disability');
                 this.$gridSearchTableGuest = this.$('#guest-event-search-table');
+                this.$gridSearchTableUserResponsable = this.$('#user-responsable-search-table');
                 this.$sendInvitationAll = this.$('.btn-send-user-invitation-all');
                 this.$formGuestEvent = this.$('#form-guest-event');
 
@@ -249,6 +259,43 @@ app || (app = {});
 
                 this.renderGuests();
             }
+        },
+
+        renderTableUserResponsable: function() {
+            var _this = this;
+
+            this.gridSearchTableUserResponsable = this.$gridSearchTableUserResponsable.DataTable({
+                dom:"<'row'<'col-sm-5'i><'col-sm-7'p>>" +
+                    "<'row'<'col-sm-12'tr>>" +
+                    "<'row'<'col-sm-5'i><'col-sm-7'p>>",
+                processing: true,
+                serverSide: true,
+                language: window.Misc.dataTableES(),
+                ajax: {
+                    url: window.Misc.urlFull( Route.route('evento.organizerev') ),
+                    data: function( data ) {
+                        data.codigo_evento     = _this.model.get('codigo_evento');
+                        data.responsable = true;
+                    }
+                },
+                columns: [
+                    { data: 'nombre_usuario',       name: 'nombre_usuario'      },
+                    { data: 'nickname_usuario',     name: 'nickname_usuario'    },
+                    { data: 'ciudad',               name: 'ciudad'              },
+                    { data: 'codigo_usuario',       name: 'codigo_usuario'      },
+                ],
+                order: [
+                    [ 0, 'desc' ]
+                ],
+                columnDefs: [
+                    {
+                        targets : 3 ,
+                        visible : false
+                    }
+                ],
+                fnRowCallback: function( row, data ) {
+                }
+            });
         },
 
         renderTableOrganizer: function() {
@@ -424,6 +471,11 @@ app || (app = {});
             if (data.pago_evento == null) {
                 data.pago_evento = false;
             }
+
+            if (data.participacion_evento == null) {
+                data.participacion_evento = false;
+            }
+
             this.model.save( data, { wait: true });
         },
 
@@ -656,6 +708,14 @@ app || (app = {});
                         render: function ( data, type, full, row ) {
                             return '<a href="' + window.Misc.urlFull( Route.route('usuario.show', {usuario: full.codigo_usuario})) + '" title="Ver usuario" style="color:#3FC1A5">' + full.nombre_usuario + '</a>';
                         }
+                    },
+                    {
+                        targets: 4,
+                        orderable: false,
+                        className: 'text-center',
+                        render: function ( data, type, full, row ) {
+                            return _this.templateButtonsActionCertificate({ codigo_usuario: full.codigo_usuario, codigo_usuario_evento: full.codigo_usuario_evento });
+                        }
                     }
                 ]
             });
@@ -819,13 +879,14 @@ app || (app = {});
 
             if(data.turn == 'true'){
                 data['codigo_sesion_evento'] = sessionNumber;
+
                 this.eventBenefitWindow = new app.EventBenefitWindow({
                     model: this.eventAssistControlModel,
                     collection: this.eventBenefitsAssitList,
                     parameters: {
                         title: "Control asistencia",
                         data: data,
-                        dataTableView: this.gridSearchTableAssistControl
+                        dataTableView: this.gridSearchTableAssistControl,
                     }
                 });
 
@@ -911,7 +972,7 @@ app || (app = {});
             this.acceptConfirm = new app.ConfirmWindow({
                 model:this.eventParticipantModel.set(data),
                 parameters: {
-                    template: this.templateConfirm( data ),
+                    template: data.turn ? this.templateConfirm( data ) : this.templateConfirmSendUsersInvitationAll( data ),
                     titleConfirm: "Confirmación",
                     onConfirm: function () {
                         _this.eventParticipantModel.save(data, {
@@ -1129,6 +1190,13 @@ app || (app = {});
             this.gridSearchTableGuest.ajax.reload();
         },
 
+        clearUserResponsable: function(e) {
+            this.$searchUserResponsableName.val('');
+            this.$searchIdentificationUserResponsable.val('');
+
+            this.gridSearchTableUserResponsable.ajax.reload();
+        },
+
         /**
          * Search user
          * @param {*} e
@@ -1142,6 +1210,34 @@ app || (app = {});
             }
 
             this.gridSearchTableGuest.ajax.reload();
+        },
+
+        onAddUserResponsable: function(e) {
+          e.preventDefault();
+
+          var _this = this,
+              attributes = {};
+          attributes.codigo_evento = this.model.get('codigo_evento');
+          attributes.responsable = true;
+          attributes.identification_responsable = this.$searchIdentificationUserResponsable.val();
+
+          this.model.save(attributes, { patch: true, success: function () {
+                  _this.gridSearchTableUserResponsable.ajax.reload();
+              }
+          });
+        },
+
+        onCertificate: function(e) {
+          e.preventDefault(e);
+
+          var _this = this,
+              attributes = {};
+          attributes.codigo_usuario = $(e.currentTarget).data('user');
+          attributes.codigo_usuario_evento = $(e.currentTarget).data('user-event');
+          attributes.codigo_evento = this.model.get('codigo_evento');
+          attributes.certificate = true;
+
+          this.model.save(attributes, { wait: true });
         },
 
         /**

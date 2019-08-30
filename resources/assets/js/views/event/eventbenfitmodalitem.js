@@ -39,6 +39,7 @@ app || (app = {});
         */
         render: function () {
             var attributes = this.model.toJSON();
+            console.log('Entro');
             this.$el.html( this.template(attributes) );
 
             return this;

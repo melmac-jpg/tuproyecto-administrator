@@ -19,6 +19,7 @@ app || (app = {});
             'direccion_adjunto': '',
             'nombre_adjunto': '',
             'codigo_adjunto_fase': '',
+            'descripcion_adjunto_fase': ''
         },
 
         /**

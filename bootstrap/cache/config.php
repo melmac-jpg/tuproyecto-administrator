@@ -699,9 +699,17 @@
       'ftp' => 
       array (
         'driver' => 'ftp',
-        'host' => 'ftp.example.com',
-        'username' => 'your-username',
-        'password' => 'your-password',
+        'host' => 'ftps.compensar.co',
+        'username' => 'SVCFTPTUPROYECTO',
+        'password' => 'Pr0y3ct0.2019',
+        'port' => 1015,
+      ),
+      'sftp' => 
+      array (
+        'driver' => 'sftp',
+        'host' => 'ftps.compensar.co',
+        'username' => 'SVCFTPTUPROYECTO',
+        'password' => 'SVCFTPTUPROYECTO',
       ),
       's3' => 
       array (

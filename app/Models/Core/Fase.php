@@ -59,7 +59,7 @@ class Fase extends BaseModel
 			case 'two_challenge': return 137;
 			case 'two_challenge_empodera': return 213;
 			case 'three_challenge': return 138;
-			case 'three_challenge_empodera': return 214;			
+			case 'three_challenge_empodera': return 214;
 		    case 'four_challenge': return 139;
 			case 'challenge_1.2': return 150;
 			case 'challenge_empodera_1.2': return 212;
@@ -77,6 +77,14 @@ class Fase extends BaseModel
 	    $query->orderby('orden_fase','asc');
 		return $query->get();
 	}
+
+	public static function getPhase($phase) {
+    $query = Fase::query();
+    $query->select('codigo_convocatoria', 'codigo_fase', 'nombre_fase', 'descripcion_fase', 'fecha_inicio_fase', 'fecha_fin_fase', 'fase_registro', 'resumen_fase', 'codigo_evaluacion_emprendimiento', 'codigo_privacidad_contenido', 'rango_superior_evaluacion', 'rango_inferior_evaluacion', 'numero_maximo_evaluadores', 'asignacion_especialidad', 'fase_entidad_editable', 'edicion_formulario_registro', 'fecha_edicion_formulario_registro');
+    $query->where('codigo_fase', '=', $phase);
+
+    return $query->first();
+  }
 
 	public static function getResourceSpecificOfPhase($program, $phase, $attach) {
     $query = Fase::query();

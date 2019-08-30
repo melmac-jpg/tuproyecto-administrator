@@ -179,7 +179,7 @@
 
 														<div class="col-xs-12 col-md-6 __fx-column">
 															<h5 class="green">Vista previa:</h5>
-															<p class="">Tamaño real de la imagen (590px X 354px)</p>
+															<p class="">Tamaño real de la imagen (590px X 354px) - Peso maximo 8MB</p>
 															<div id="preview-article-img" class="iuc__content-image-preview" style="width:100%">
 																<img id="program-preview-tocrop" src="" />
 															</div>
@@ -380,7 +380,7 @@
                               </div>
                               <br>
                               <div class="x_panel">
-                                <div class="x_panel">
+                                <div class="x_panel" >
                                   <div class="row">
                                     <div class="col-lg-11 col-md-10 col-sm-10 col-xs-8">
                                       <h4 class="panel-title"><strong>Nombre</strong></h4>
@@ -572,7 +572,7 @@
                   <div class="row">
                     <div class="col-md-12 col-xs-12">
                       <label>Descripcion de recurso</label>
-                      <textarea name="descripcion_adjunto_fase" id="descripcion_adjunto_fase" class="form-control" value="<% typeof descripcion_adjunto_fase !== 'undefined' ? descripcion_adjunto_fase : '' %>"><%- typeof descripcion_adjunto_fase !== 'undefined' ? descripcion_adjunto_fase ? descripcion_adjunto_fase : '' : '' %></textarea>
+                      <textarea name="descripcion_adjunto_fase" id="descripcion_adjunto_fase" class="form-control" value="<%- typeof descripcion_adjunto_fase !== undefined ? descripcion_adjunto_fase ? descripcion_adjunto_fase : '' : '' %>"><%- typeof descripcion_adjunto_fase !== undefined ? descripcion_adjunto_fase ? descripcion_adjunto_fase : '' : '' %></textarea>
                     </div>
                   </div>
                   <div class="row">
@@ -750,10 +750,13 @@
           </div>
           <div class="col-lg-1 col-md-2 col-sm-2 col-xs-4">
             <div class="text-center">
+              <button title="Editar fase" id="<%-codigo_fase %>" class="btn btn-default btn-xs primary edit-phase close-hover-circle">
+                <i class="glyphicon glyphicon-pencil blue"></i>
+              </button>
               <% if( typeof codigo_estado !== 'undefined' && codigo_estado == window._tp.getState['active']) { %>
-              <button title="Inactivar tema" class="btn btn-default btn-xs active-phase close-hover-circle"><i class="glyphicon glyphicon-ok green"></i></button>
+              <button title="Inactivar fase" class="btn btn-default btn-xs active-phase close-hover-circle"><i class="glyphicon glyphicon-ok green"></i></button>
               <% }else{ %>
-              <button title="Activar tema" class="btn btn-default btn-xs inactive-phase close-hover-circle"><i class="glyphicon glyphicon-remove red"></i></button>
+              <button title="Activar fase" class="btn btn-default btn-xs inactive-phase close-hover-circle"><i class="glyphicon glyphicon-remove red"></i></button>
               <% } %>
             </div>
           </div>

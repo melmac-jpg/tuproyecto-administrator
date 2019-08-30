@@ -40,7 +40,15 @@ class FaseController extends Controller
                     abort(404);
                 }
                 return response()->json(Fase::getPhaseProgram($program->codigo_convocatoria));
-            }
+             } else if ($request->has('phase') && !$request->has('program')) {
+                $phase = Fase::find($request->phase);
+                if (!$phase instanceof Fase) {
+                  abort(404);
+                }
+                $code_phase = $phase->codigo_fase;
+
+                return response()->json(Fase::getPhase($code_phase));
+             }
         }
         abort(404);
     }
@@ -152,7 +160,6 @@ class FaseController extends Controller
     {
 		if($request->ajax()){
 			$data = $request->all();
-
 			$phase = Fase::find($id);
 			if(!$phase instanceof Fase ){
 				throw new \Exception("Fase no encontrada {$id}");
@@ -201,7 +208,7 @@ class FaseController extends Controller
 
           // Commit Transaction
           DB::commit();
-          return response()->json(['success' => true, 'message' => trans('app.rest.success', ['resource' => 'La fase', 'event' => $event]), 'codigo_fase' => $phase->codigo_fase, 'codigo_estado' => $phase->codigo_estado, 'fase_registro' => $phase->fase_registro, 'fase_entidad_editable' => $phase->fase_entidad_editable, 'asignacion_especialidad' => $phase->asignacion_especialidad, 'fase_cancelacion' => $phase->fase_cancelacion, 'edicion_formulario_registro' => $phase->edicion_formulario_registro]);
+          return response()->json(['success' => true, 'redirect' => true, 'message' => trans('app.rest.success', ['resource' => 'La fase', 'event' => $event]), 'codigo_fase' => $phase->codigo_fase, 'codigo_estado' => $phase->codigo_estado, 'fase_registro' => $phase->fase_registro, 'fase_entidad_editable' => $phase->fase_entidad_editable, 'asignacion_especialidad' => $phase->asignacion_especialidad, 'fase_cancelacion' => $phase->fase_cancelacion, 'edicion_formulario_registro' => $phase->edicion_formulario_registro]);
 
 				}catch(\Exception $e){
           DB::rollback();

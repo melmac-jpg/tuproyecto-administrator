@@ -50,7 +50,7 @@
 									<li role="presentation">
 										<a href="#tab_agreement_comprador" role="tab" id="purchaser-tab" data-toggle="tab" aria-expanded="false">{{ transtp('evaluation.tabs.entreprenaur') }}</a>
 									</li>
-                  @if($purchase->codigo_estado == \App\Models\Core\Estado::getState('finalized') && isset($agreement->cor_codigo_adjunto))
+                  @if($purchase->codigo_estado == \App\Models\Core\Estado::getState('finalized'))
                     <li role="presentation">
                       <a href="#tab_agreement_bill" role="tab" id="bill-tab" data-toggle="tab" aria-expanded="false">{{ transtp('evaluation.tabs.bill') }}</a>
                     </li>
@@ -296,6 +296,16 @@
                             <div class="col-md-4 col-sm-4 col-xs-12">
                               <label>Valor de factura<span class="required">*</span></label>
                               <input type="number" name="val_factura" id="val_factura" class="form-control" value="{{ isset($agreement) ? $agreement->valor_factura : '' }}" required>
+                            </div>
+                          </div>
+                          <br>
+                          <div class="row">
+                            <div class="col-md-12 col-sm-12 col-xs-12">
+                              <label>Adjuntar factura<span class="required">*</span></label>
+                              <section id="uploader-bill">
+                                {{-- Uploader of Bill @backend01  --}}
+                              </section>
+                              <input type="hidden" id="bill_req" name="bill_req" required>
                             </div>
                           </div>
                           <br>

@@ -100,7 +100,7 @@ class AdjuntoUsuario extends Model {
     $object->direccion_adjunto = $attached->direccion_adjunto;
     $object->name = $attached->nombre_adjunto;
 
-//  $object->owner = Auth::check() && Auth::user()->codigo_usuario == $attached->codigo_usuario ? true : false;
+    $object->owner = Auth::check() && Auth::user()->codigo_usuario == $attached->codigo_usuario ? true : false;
     $object->owner = true;
     return $object;
   }

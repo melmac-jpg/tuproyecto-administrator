@@ -89,7 +89,7 @@ class AdjuntoUsuarioController extends Controller {
           }elseif (Request::hasFile('file')) {
             $file = Input::file('file');
 //						Log::debug('AdjuntoUsuarioController file OK!');
-            $result = Adjunto::upload($file->getRealPath(), $file->getClientOriginalName(), 'document');
+            $result = Adjunto::upload($file->getRealPath(), $file->getClientOriginalName(), 'document',false,false);
             if(is_object($result) && $result->success === true) {
               // Adjunto
               $attached = new Adjunto();
@@ -275,8 +275,6 @@ class AdjuntoUsuarioController extends Controller {
           abort(404);
         }
 
-        // Validate users update attach
-        if(in_array(Auth::user()->codigo_usuario, $user->getAllowedUsers())) {
           // Decrypt src-params
           list($codigo_adjunto) = TuProyecto::decryptSrcParams($id);
           if(!$codigo_adjunto || !is_numeric($codigo_adjunto)) {
@@ -294,9 +292,7 @@ class AdjuntoUsuarioController extends Controller {
 
           DB::commit();
           return Response::json(array('success' => true));
-        }
-        DB::rollback();
-        abort(403);
+
       }catch(\Exception $e){
         DB::rollback();
         Log::error($e->getMessage());

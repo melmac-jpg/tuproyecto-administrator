@@ -19,7 +19,7 @@ app || (app = {});
         parameters: {
             title: '',
             data: {},
-            dataTableView: ''
+            dataTableView: '',
         },
 
         /**
@@ -30,15 +30,15 @@ app || (app = {});
             // extends attributtes
             if( opts !== undefined && _.isObject(opts.parameters) ){
                 this.parameters = _.extend({}, this.parameters, opts.parameters );
-            }     
+            }
 
             // Events Listeners
 			this.listenTo( this.collection, 'add', this.addOne );
 			this.listenTo( this.collection, 'reset', this.addAll );
 			this.listenTo( this.collection, 'request', this.loadSpinner);
             this.listenTo( this.collection, 'sync', this.responseServer);
-            
-            this.collection.fetch( {data: this.parameters.data, reset: true}  );
+
+            this.collection.fetch( {data: this.parameters.data, reset: true });
         },
 
         /*
@@ -64,33 +64,40 @@ app || (app = {});
 		*/
 		addOne: function (benefitModel) {
 
-            var view = new app.EventBenefitModalItemView({
-                model: benefitModel
-            });
+		    if (benefitModel) {
+                var view = new app.EventBenefitModalItemView({
+                    model: benefitModel
+                });
 
-            this.$postsWrap.append( view.render().el );
+                this.$postsWrap.append( view.render().el );
+            } else {
+                this.$postsWrap.html( window._tp.messages.notBeneficie );
+            }
 
             // reload plugins
-            if( typeof window.initComponent.icheckTrigger == 'function' && _.has($.fn, 'iCheck')){            
+            if( typeof window.initComponent.icheckTrigger == 'function' && _.has($.fn, 'iCheck')){
                 window.initComponent.icheckTrigger();
             }
         },
- 
+
         /**
          * Render all view Benefit of the collection
          */
         addAll: function () {
             this.$postsWrap.html('');
-            this.collection.forEach( this.addOne, this );
+            this.collection.length > 0 ?
+                this.collection.forEach( this.addOne, this )
+            :
+                this.addOne(false)
         },
- 
+
         /**
          * Load spinner on the request
          */
         loadSpinner: function ( target, xhr, opts ) {
             window.Misc.setSpinner( this.$el );
         },
- 
+
         /**
          * response of the server
          */
@@ -102,7 +109,7 @@ app || (app = {});
 
         /**
          * Submit benefits by assits control
-         * @param {*} e 
+         * @param {*} e
          */
         onSubmit: function (e) {
             e.preventDefault();
@@ -111,8 +118,8 @@ app || (app = {});
                 data = window.Misc.formToJson( e.target );
             data = _.extend(data, this.parameters.data);
 
-            this.model.save( data, {wait: true, 
-                success: function (model, resp) { 
+            this.model.save( data, {wait: true,
+                success: function (model, resp) {
                     // complete proccess
                     window.Misc.removeSpinner({
                         'wrap': this.$el,

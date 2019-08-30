@@ -90,6 +90,10 @@
 				font-size: 8;
 			}
 
+      .size-12 {
+        font-size: 12;
+      }
+
 			.border-left {
 				border-left: 1px solid black;
 				padding-left: 2px;
