@@ -214,7 +214,7 @@ class RegisteredProgram extends Command
                         default :
                             // Recuperar Usuarios
                             $query = RegistroFaseUsuario::query();
-                            $query->select('registro_fase_usuario.codigo_registro_fase_usuario as codigo_registro_fase', 'codigo_usuario_encuesta', "fase.codigo_evaluacion_emprendimiento", "registro_fase_usuario.codigo_registro_fase_usuario", "registro_fase_usuario.codigo_usuario",  DB::raw("CONCAT(fecha_registro_fase_usuario, ' ', hora_registro_fase_usuario) as fecha_registro_fase_usuario"), "entity.nombre_usuario as nombre_entidad", "registro_fase_usuario.visualizacion_usuario", "convocatoria.codigo_convocatoria", "entity.nickname_usuario", "person.correo_electronico as correo_electronico", 'genero_persona', 'nombre_categoria_proyecto', 'fecha_registro_convocatoria', 'hora_registro_convocatoria',
+                            $query->select('registro_fase_usuario.codigo_registro_fase_usuario as codigo_registro_fase', 'registro_fase_usuario.codigo_estado', 'codigo_usuario_encuesta', "fase.codigo_evaluacion_emprendimiento", "registro_fase_usuario.codigo_registro_fase_usuario", "registro_fase_usuario.codigo_usuario",  DB::raw("CONCAT(fecha_registro_fase_usuario, ' ', hora_registro_fase_usuario) as fecha_registro_fase_usuario"), "entity.nombre_usuario as nombre_entidad", "registro_fase_usuario.visualizacion_usuario", "convocatoria.codigo_convocatoria", "entity.nickname_usuario", "person.correo_electronico as correo_electronico", 'genero_persona', 'nombre_categoria_proyecto', 'fecha_registro_convocatoria', 'hora_registro_convocatoria',
                              DB::raw("(CASE person.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN person.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '') ELSE person.nombre_usuario END) as nombre_usuario"), 'numero_registro_convocatoria',
                              DB::raw("trim(initcap(nombre_ciudad) || ' - ' || COALESCE(initcap(distrito_ciudad), '') || ' - ' || COALESCE(pais.codigo_pais, '')) as nombre_ciudad")
                             );
@@ -275,11 +275,11 @@ class RegisteredProgram extends Command
                                 $query->where('person.codigo_ciudad', $filters['city']);
                             }
 
-                            $query->where('registro_fase_usuario.codigo_estado', Estado::getState('active'));
+                            $query->where('registro_fase_usuario.codigo_estado','!=', Estado::getState('inactive'));
                             $query->where('convocatoria.codigo_estado', Estado::getState('active'));
                             $query->orderBy('numero_registro_convocatoria','asc');
                             $usuarios = $query->get();
-                            
+
                             // Prepare headers
                             $header = [];
                             $header[] = 'Aplicación';
@@ -290,7 +290,9 @@ class RegisteredProgram extends Command
                             $header[] = 'Fecha registro';
                             $header[] = 'Proyecto';
                             $header[] = transtp('entities.project.industry', [], $institution->slug_institucion);
-
+                            if ($institution->codigo_institucion == Institucion::institution('compensar')) {
+                              $header[] = 'Resultado';
+                            }
                             $result = RespuestaEncuesta::buildReportHeaders($arQuestions, $header, $matriz);
                             $header = $result->header;
                             $matriz = $result->matriz;
@@ -311,6 +313,9 @@ class RegisteredProgram extends Command
                                 $record[] = $register->fecha_registro_fase_usuario.' '.$register->hora_registro_fase_usuario;
                                 $record[] = $register->nombre_entidad;
                                 $record[] = $register->nombre_categoria_proyecto;
+                                if ($institution->codigo_institucion == Institucion::institution('compensar')) {
+                                  $record[] = $register->codigo_estado == Estado::getState('rejected') ? 'No paso' : 'Paso';
+                                }
 
                                 // Prepare survey answers
                                 $record = RespuestaEncuesta::buildAnswers($arQuestions, $answers, $matriz, $cities, $sectors, $levels, $register->codigo_usuario_encuesta, $record);
