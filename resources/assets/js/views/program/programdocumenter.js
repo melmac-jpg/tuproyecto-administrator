@@ -46,6 +46,8 @@ app || (app = {});
                 return _this;
             });
 
+            this.changes_in_form = [];
+
             // Events Listener
             this.listenTo( this.model, 'change:codigo_registro_fase_usuario', this.render );
             this.listenTo(this.model, 'request', this.loadSpinner);

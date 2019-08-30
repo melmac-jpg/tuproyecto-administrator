@@ -53,10 +53,85 @@ class MentorController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    public function store(Request $request)
-    {
-        //
+  public function store(Request $request)
+  {
+
+    if ($request->ajax()) {
+      $data = $request->all();
+      $user = Usuario::find(Auth::user()->codigo_usuario);
+      if(!$user instanceof Usuario) {
+        abort(404);
+      }
+
+      if ($user->isValidMentor($data)) {
+
+        DB::beginTransaction();
+        try {
+
+          $user->experiencia_usuario = $request->input("experiencia_usuario");
+          $user->imagen_usuario = $request->input("imagen_usuario");
+          $user->linkedin_usuario = $request->input("linkedin_usuario");
+          $user->save();
+
+          $person = Persona::where('codigo_usuario', '=', $user->codigo_usuario)->first();
+          if(!$person instanceof Persona) {
+            abort(404);
+          }
+
+          $person->codigo_especialidad = $request->input("codigo_especialidad_destaca");
+          $person->forma_ayuda_mentoria = $request->input("forma_ayuda_mentoria");
+          $person->save();
+
+          // Stage Mentoring
+          $items = EtapaProyecto::getStages();
+
+          foreach ($items as $item) {
+            if($request->has("codigo_etapa_proyecto_$item->codigo_etapa_proyecto")) {
+              //Stage mentoring for user
+              $stageMentorinUser = EtapaMentoria::where('codigo_usuario', '=', $user->codigo_usuario)->where('codigo_etapa_proyecto', $item->codigo_etapa_proyecto)->first();
+              if(!$stageMentorinUser instanceof EtapaMentoria){
+                $stageMentoring = new EtapaMentoria();
+                $stageMentoring->codigo_usuario = $user->codigo_usuario;
+                $stageMentoring->codigo_etapa_proyecto = $request->input("codigo_etapa_proyecto_$item->codigo_etapa_proyecto");
+                $stageMentoring->codigo_estado = Estado::getState('active');
+                $stageMentoring->save();
+              }
+            }
+          }
+
+          // Get user institution
+          $userInstitution = UsuarioInstitucion::getUserInstitution($user->codigo_usuario);
+
+          // Terms and sales policies
+          $terms = TerminosCondiciones::termsAndConditions(TerminosCondiciones::getTypeTerms('mentoring'));
+          if($terms instanceof TerminosCondiciones) {
+            $acceptanceTerms = AceptacionTerminos::where('codigo_usuario_institucion', $userInstitution->codigo_usuario_institucion)->where('codigo_version_terminos', $terms->codigo_version_terminos)->first();
+            if(!$acceptanceTerms instanceof AceptacionTerminos) {
+              $acceptanceTerms = new AceptacionTerminos();
+              $acceptanceTerms->codigo_usuario_institucion = $userInstitution->codigo_usuario_institucion;
+              $acceptanceTerms->codigo_version_terminos = $terms->codigo_version_terminos;
+              $acceptanceTerms->codigo_estado = Estado::getState('active');
+              $acceptanceTerms->fecha_aceptacion_terminos = date('Y-m-d H:i:s');
+              $acceptanceTerms->save();
+            }
+          }
+
+          // Role User
+          $user->attachRole(Rol::find( Rol::getRole('mentor') ), Estado::getState('review'));
+
+          // Commit Transaction
+          DB::commit();
+          return response()->json(['success' => true, 'message' => 'Hemos recibido tu solicitud para registrarte como Mentor, te estaremos notificando la respuesta posterior a nuestro proceso de valoración. Gracias']);
+        }catch(\Exception $e){
+          DB::rollback();
+          Log::error($e->getMessage());
+          return response()->json(['success' => false, 'errors' => Lang::get('app.exception')]);
+        }
+      }
+      return response()->json(['success' => false, 'errors' => $user->errors]);
     }
+    abort(404);
+  }
 
     /**
      * Display the specified resource.
@@ -64,7 +139,7 @@ class MentorController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function show($id)
+    public function show(Request $request, $id)
     {
 		if(!is_numeric($id)) {
             abort(404);
@@ -76,6 +151,11 @@ class MentorController extends Controller
 		}
 
 		$advisory = Usuario::buildUser($user);
+
+      if ($request->ajax()) {
+        return response()->json($advisory);
+      }
+
 		return view('mentor.advisory.detail', compact('advisory'));
     }
 
@@ -98,8 +178,9 @@ class MentorController extends Controller
      * @return \Illuminate\Http\Response
      */
     public function update(Request $request, $id)
-    {
-        if($request->ajax()){
+    {  if($request->ajax()){
+
+
 			$message = 'activado';
 			$codigo_estado = '';
 
@@ -127,7 +208,7 @@ class MentorController extends Controller
 
 					if($codigo_estado == Estado::getState('inactive')){
 						$message = 'inactivado';
-					}
+					 }
 
 					if($request->codigo_estado == Estado::getState('review')){
 						// Send notification

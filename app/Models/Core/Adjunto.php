@@ -51,7 +51,7 @@ class Adjunto extends Model
 	* @param  file  $file
 	* @return Response
 	*/
-	public static function upload($file_path, $file_name, $type, $convocatoria)
+	public static function upload($file_path, $file_name, $type, $convocatoria = false)
 	{
 		if($file_path && $type) {
 			try {

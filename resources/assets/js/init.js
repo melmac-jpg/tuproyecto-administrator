@@ -708,6 +708,49 @@ var app = app || {};
             }
         },
 
+        /**
+         * Trigger chosen plugin config
+         */
+        chosenTrigger: function () {
+            var _this = this,
+                config = {
+                    'select.chosen-select': {width:'100%', no_results_text:"No se encontrarón resultados", placeholder_text_single:' '},
+                    'select.chosen-select-nosearch': {width:'100%', no_results_text:"No se encontrarón resultados", placeholder_text_single:' ', disable_search: true},
+                    'select.chosen-select-deselect': {width:'100%', no_results_text:"No se encontrarón resultados", placeholder_text_single:' ', allow_single_deselect: true},
+                    'select.chosen-select-deselect-nosearch': {width:'100%', no_results_text:"No se encontrarón resultados", placeholder_text_single:' ', allow_single_deselect: true, disable_search: true},
+                    'select.chosen-select-no-single': {disable_search_threshold:10},
+                    'select.chosen-select-multiple': {
+                        max_selected_options: 6,
+                        display_selected_options: false,
+                        no_results_text:'¡No se encontrarón resultados! de:'
+                    }
+                };
+
+            // chosen events listener
+            $(document).off('chosen:ready', 'select[data-chosenopts]', this.getItemsChosen);
+            $(document).on('chosen:ready', 'select[data-chosenopts]', this.getItemsChosen);
+            $(document).on('chosen:ready', 'select[class*=chosen-select]', function (event, params) {
+                var chosen = params.chosen,
+                    $chosenResults = chosen.search_results;
+
+                $chosenResults.addClass('scroll-chosen');
+                _this.configScrollbar();
+            });
+
+            // Instance selects to chosen plugin
+            for (var selector in config) {
+
+                $(selector).each(function(index, el) {
+                    var $el = $(el);
+
+                    if( $el.data('chosen') == undefined ){
+                        $el.chosen(config[selector]);
+                    }
+                });
+            }
+
+        },
+
         /*
         * colorpicker
         */
