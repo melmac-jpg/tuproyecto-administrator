@@ -232,6 +232,8 @@ app || (app = {});
             data.liquidate_agreement = true;
             _.extend(data, this.model.toJSON());
 
+            this.model.set({ liquidate: true });
+
             if( this.acceptConfirm instanceof Backbone.View ) {
                 this.acceptConfirm.stopListening();
                 this.acceptConfirm.undelegateEvents();
@@ -288,8 +290,6 @@ app || (app = {});
                 }
             });
             this.acceptConfirm.render();
-
-
         },
 
         onStoreEnlarge: function (e) {
@@ -302,6 +302,8 @@ app || (app = {});
 
                 data.update_date_ending = true;
                 _.extend(data, this.model.toJSON());
+
+            this.model.set({ liquidate: false });
 
             if( this.acceptConfirm instanceof Backbone.View ) {
                 this.acceptConfirm.stopListening();
