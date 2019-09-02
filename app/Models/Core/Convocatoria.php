@@ -83,6 +83,7 @@ class Convocatoria extends Model
 			case 'award_innova': return 121;
 			case 'participants_only': return 122;
 			case 'empodera': return 198;
+      case 'application_proccess_entrepreneurship': return 341;
 			default: return 'Not program identified';
 		endswitch;
 	}

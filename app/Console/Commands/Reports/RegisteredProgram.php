@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands\Reports;
 
+use App\Custom\Compensar;
 use Illuminate\Console\Command;
 
 use Custom\Innpulsa;
@@ -211,6 +212,11 @@ class RegisteredProgram extends Command
                             $header = $result->headers;
                             $data = $result->data;
                         break;
+                        case Convocatoria::getProgram('application_proccess_entrepreneurship'):
+                          $result = Compensar::getResultExportApplicationProccessEntrepreneurship($institution, $arQuestions, $matriz, $program, $this->argument('filters'), $cities, $sectors, $levels);
+                          $header = $result->headers;
+                          $data = $result->data;
+                        break;
                         default :
                             // Recuperar Usuarios
                             $query = RegistroFaseUsuario::query();
@@ -279,7 +285,7 @@ class RegisteredProgram extends Command
                             $query->where('convocatoria.codigo_estado', Estado::getState('active'));
                             $query->orderBy('numero_registro_convocatoria','asc');
                             $usuarios = $query->get();
-                            
+
                             // Prepare headers
                             $header = [];
                             $header[] = 'Aplicación';
