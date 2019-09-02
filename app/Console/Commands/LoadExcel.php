@@ -294,9 +294,9 @@ class LoadExcel extends Command
           $direccion = trim($resul['direccion']);
           $genero = trim($resul['genero']);
           $codigo_genero = "";
-          if($genero == 'Másculino'){
+          if($genero == 'M'){
             $codigo_genero = 1;
-          }else if($genero == 'Femenino'){
+          }else if($genero == 'F'){
             $codigo_genero = 2;
           }
           // $nivel_académico = trim($resul['nivel_académico']);
@@ -315,6 +315,10 @@ class LoadExcel extends Command
               $nusuario->correo_electronico = $mail_rep_legal;
               if($tel_rep_legal!="")
                 $nusuario->movil_usuario = $tel_rep_legal;
+              if($telefono!="")
+                $nusuario->telefono_usuario = $telefono;
+              if($direccion!="")
+                $nusuario->direccion_usuario = $direccion;              
               if($codigo_tipo_identificacion!="")
                 $nusuario->tipo_identificacion_usuario = $codigo_tipo_identificacion;
               if($documento_representante!="")
@@ -337,6 +341,7 @@ class LoadExcel extends Command
 
               $npersona = new Persona;
               $npersona->codigo_usuario = $codigo_usuario;
+              $npersona->genero_persona = $codigo_genero;
               if($primer_apellido_usuario!="")
                 $npersona->primer_apellido_persona = $primer_apellido_usuario;
               if($segundo_apellido_usuario!="")
@@ -348,18 +353,23 @@ class LoadExcel extends Command
             else{
               $codigo_usuario = $usuario->codigo_usuario;
 
+              if($telefono!="")
+                $usuario->telefono_usuario = $telefono;
+              if($direccion!="")
+                $usuario->direccion_usuario = $direccion;              
+              if($codigo_tipo_identificacion!="")
+                $usuario->tipo_identificacion_usuario = $codigo_tipo_identificacion;
               if($tel_rep_legal!="")
                 $usuario->movil_usuario = $tel_rep_legal;
-
               if($documento_representante!="")
                 $nusuario->identificacion_usuario = $documento_representante;
               $usuario->save();
 
-              $usuario_institucion = $this->getusuarioInstitucion($codigo_usuario, 51);
+              $usuario_institucion = $this->getusuarioInstitucion($codigo_usuario, 30);
               if(!$usuario_institucion instanceof UsuarioInstitucion){
                 $nusuario_institucion = new UsuarioInstitucion;
                 $nusuario_institucion->codigo_usuario = $codigo_usuario;
-                $nusuario_institucion->codigo_institucion = 51;
+                $nusuario_institucion->codigo_institucion = 30;
                 $nusuario_institucion->codigo_estado = 14;
                 $nusuario_institucion->codigo_rol = 3;
                 $nusuario_institucion->fecha_registro_usuario = date('Y-m-d');
