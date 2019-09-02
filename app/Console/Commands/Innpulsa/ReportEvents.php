@@ -80,7 +80,7 @@ class ReportEvents extends Command
 			$querySesionOfEvent->groupBy('sesion_evento.numero_sesion', 'sesion_evento.codigo_sesion_evento');
 			$dataSessionOfEvent = $querySesionOfEvent->get();
 			$filename = sprintf('%s_%s.xlsx', 'reporte_evento', date('YmdHms'));
-			$filepath = sprintf('reports/%s/%s/%s', Institucion::institution('innpulsa'), $user->codigo_usuario, $filename);
+			$filepath = sprintf('reports/%s/%s/%s', session('institution')->codigo_institucion, $user->codigo_usuario, $filename);
 			$file = Excel::create($filename, function($excel) use($data, $dataSessionOfEvent) {
 				$excel->sheet('Reporte evento', function($sheet)  use($data, $dataSessionOfEvent) {
 					$sheet->setAllBorders('thin');
@@ -204,7 +204,7 @@ class ReportEvents extends Command
 			$data['_subject'] = 'Reporte evento';
 			$data['_to'] = $user->correo_electronico;
 			$data['_to_name'] = ucwords(strtolower($user->nombre_usuario));
-			$data['_inst'] = Institucion::institution('innpulsa');
+			$data['_inst'] = session('institution')->codigo_institucion;
 			$data['_url'] = $fileurl;
 			SendEmail::notification($data);
 		} catch (\Exception $e) {

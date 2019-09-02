@@ -4,7 +4,7 @@ namespace App\Models\Core;
 
 use Illuminate\Database\Eloquent\Model;
 
-use Config, App, AWS, Validator;
+use Config, App, AWS, Validator, Auth;
 
 class Adjunto extends Model
 {
@@ -51,7 +51,7 @@ class Adjunto extends Model
 	* @param  file  $file
 	* @return Response
 	*/
-	public static function upload($file_path, $file_name, $type, $convocatoria)
+	public static function upload($file_path, $file_name, $type, $convocatoria = false, $compra = false)
 	{
 		if($file_path && $type) {
 			try {
@@ -63,10 +63,12 @@ class Adjunto extends Model
 				if(!$s3->doesBucketExist($bucket)) {
 				    $s3->createBucket(['Bucket' => $bucket]);
 				}
-				if ($convocatoria) {
+				if ($convocatoria && !$compra) {
           $key = sprintf('%s/%s/%d/%d/%s', $type, 'convocatorias', session('institution')->codigo_institucion, $convocatoria, $file_name);
-        } else {
+        } else if (!$convocatoria && !$compra) {
           $key = sprintf('%s/%d/%d/%s', $type, date('Y'), date('m'), $file_name);
+        } else if ($compra && !$convocatoria) {
+          $key = sprintf('%s/%s/%s/%s-%s', $type, 'users', Auth::user()->codigo_usuario, date('YmdHis'), $file_name);
         }
 
 				// Upload file to S3

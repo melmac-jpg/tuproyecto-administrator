@@ -9,6 +9,7 @@ use DateTime;
 use DB, Validator, Auth;
 
 use App\Models\Core\ClaseTipoEvento, App\Models\Seguridad\Modulo;
+use TuProyecto;
 
 class Evento extends BaseModel
 {
@@ -73,13 +74,8 @@ class Evento extends BaseModel
 
     $data_certificate = [];
 
-    $hora_inicial = explode(':', $event->hora_inicio_evento);
-    $hora_final = explode(':', $event->hora_fin_evento);
-    $cantidad_horas = (int)$hora_final[0] - (int)$hora_inicial[0];
-
-    $num_mes = date('n');
-    $dateObj   = DateTime::createFromFormat('!m', $num_mes);
-    $monthName = strftime('%B', $dateObj->getTimestamp());
+    $month = TuProyecto::dateFormat(date("Ymd"), "month");
+    $monthName = explode(" ", $month);
 
 
     $data_certificate['title'] = 'LA AGENCIA DE EMPLEO Y EMPRENDIMIENTO DE COMPENSAR';
@@ -89,8 +85,9 @@ class Evento extends BaseModel
     $data_certificate['correo_electronico'] = $user->correo_electronico;
     $data_certificate['nombre_evento'] = $event->nombre_evento;
     $data_certificate['fecha_evento'] = $event->fecha_evento;
-    $data_certificate['cantidad_horas'] = $cantidad_horas;
-    $data_certificate['nombre_mes'] = $monthName;
+    $data_certificate['resumen_evento'] = $event->resumen_evento;
+    $data_certificate['cantidad_horas'] = $event->cantidad_horas;
+    $data_certificate['nombre_mes'] = $monthName[1];
 
     return $data_certificate;
   }
@@ -128,7 +125,7 @@ class Evento extends BaseModel
 	public static function getEvent($event_code)
 	{
 		$query = Evento::query();
-		$query->select('evento.codigo_evento', 'nombre_evento', 'descripcion_evento', 'fecha_evento', 'privacidad_evento', 'sync_algolia','pago_evento', 'registro_interes_evento', 'lugar_evento', 'asistencia_evento', 'hora_inicio_evento', 'hora_fin_evento', 'fecha_fin_evento', 'evento.codigo_calendario', 'url_evento', 'codigo_privacidad_contenido', 'resumen_evento', 'evento.imagen_evento', 'evento.codigo_ciudad', 'evento_institucion.codigo_estado', 'url_evento_organizador', 'codigo_tipo_evento', 'tipo_evento_calendario.codigo_tipo_evento_calendario', 'seo.*');
+		$query->select('evento.codigo_evento', 'nombre_evento', 'descripcion_evento', 'fecha_evento', 'privacidad_evento', 'evento.cantidad_horas', 'sync_algolia','pago_evento', 'registro_interes_evento', 'lugar_evento', 'asistencia_evento', 'hora_inicio_evento', 'hora_fin_evento', 'fecha_fin_evento', 'evento.codigo_calendario', 'url_evento', 'codigo_privacidad_contenido', 'resumen_evento', 'evento.imagen_evento', 'evento.codigo_ciudad', 'evento_institucion.codigo_estado', 'url_evento_organizador', 'codigo_tipo_evento', 'tipo_evento_calendario.codigo_tipo_evento_calendario', 'seo.*');
 		$query->join('core.evento_institucion', function ($join){
 			$join->on('evento.codigo_evento', '=', 'evento_institucion.codigo_evento')
 				->where('evento_institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
@@ -190,6 +187,7 @@ class Evento extends BaseModel
 		$object->url_evento = $event->url_evento;
 		$object->url_evento_organizador = $event->url_evento_organizador;
 		$object->codigo_ciudad = $event->codigo_ciudad;
+		$object->cantidad_horas = $event->cantidad_horas;
 		$object->resumen_evento = $event->resumen_evento;
 		$object->imagen_evento = $event->imagen_evento;
 		$object->codigo_estado = $event->codigo_estado;
@@ -274,7 +272,6 @@ class Evento extends BaseModel
       Log::error(['error'=> $errormsg]);
       throw new \Exception($errormsg);
     }
-
     activity()
       ->performedOn($user)
       ->withProperties([
@@ -284,7 +281,7 @@ class Evento extends BaseModel
           'evento' => $this->nombre_evento
         ]
       ])
-      ->log('activitylog.event');
+      ->log('activitylog.event.sync');
   }
 
 	public function institutions ()

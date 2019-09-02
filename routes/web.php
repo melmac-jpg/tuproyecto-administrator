@@ -34,7 +34,13 @@ Route::group(['middleware' => 'auth'], function()
 		Route::resource('ocupacion', 'OcupacionPersonaController', ['except' => ['destroy']]);
 		Route::resource('rol', 'RolUsuarioController', ['only' => ['index', 'store', 'destroy']]);
 		Route::resource('equipo', 'GrupoUsuarioController', ['only' => ['index', 'show']]);
+    Route::group(['prefix' => 'mentoria' , 'as' => 'mentoria.'], function() {
+      Route::resource('sectoreconomico', 'SectorEconomicoController', ['only' => ['index', 'store', 'destroy']]);
+      Route::resource('especialidades', 'EspecialidadUsuarioController', ['only' => ['index', 'store', 'destroy']]);
+    });
+
 	});
+
 	Route::resource('usuario', 'UsuarioController', ['only' => ['index', 'create', 'store', 'show']]);
 
 	/*
@@ -69,6 +75,7 @@ Route::group(['middleware' => 'auth'], function()
 	Route::group(['prefix' => 'mentoria', 'as' => 'mentoria.'], function()
 	{
 		Route::resource('mentores', 'MentorController', ['only' => ['index', 'update', 'show']]);
+    Route::resource('mentorprofile', 'ProfileMentorController', ['only' => ['index', 'update', 'show']]);
 		Route::resource('discusion', 'DiscusionMentoriaController', ['only' => ['index']]);
 	});
 	Route::resource('mentoria', 'AsesoriaController', ['only' => ['index', 'store', 'show', 'destroy']]);
@@ -184,6 +191,7 @@ Route::group(['middleware' => 'auth'], function()
 	Route::group(['prefix' => 'adjunto', 'as' => 'adjunto.'], function()
 	{
 		Route::resource('documentador', 'AdjuntoDocumentadorController', ['only' => ['index', 'store']]);
+    Route::resource('usuario', 'AdjuntoUsuarioController', ['only' => ['index', 'store', 'update', 'destroy']]);
 	});
 	Route::resource('adjuntos', 'AdjuntoConvocatoriaController', ['only' => ['index', 'store', 'update', 'destroy']]);
 
@@ -207,8 +215,10 @@ Route::group(['middleware' => 'auth'], function()
 			});
 			Route::resource('discusion', 'DiscusionAcuerdoController', ['only' => ['index','store','destroy']]);
 			Route::resource('acuerdo', 'AcuerdoCompraController', ['only' => ['index', 'show', 'store', 'update']]);
-			Route::resource('evaluacion', 'EvaluacionCompraController', ['only' => ['index', 'update', 'show']]);
-			Route::get('exportar', ['as' => 'exportar', 'uses' => 'CompraController@exportar']);
+			Route::resource('evaluacion', 'EvaluacionCompraController', ['only' => ['index', 'update', 'show', 'destroy']]);
+      Route::get('factura', ['as' => 'factura', 'uses' => 'EvaluacionCompraController@bill']);
+      Route::post('facturauploader', ['as' => 'facturauploader', 'uses' => 'EvaluacionCompraController@billUploader']);
+      Route::get('exportar', ['as' => 'exportar', 'uses' => 'CompraController@exportar']);
 		});
 		Route::resource('transacciones', 'CompraController', ['only' => ['index']]);
 		Route::resource('compra', 'CompraController', ['only' => ['index', 'show', 'store', 'update']]);

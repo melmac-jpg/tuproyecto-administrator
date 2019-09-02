@@ -710,14 +710,17 @@ app || (app = {});
                 this.userDetailView.undelegateEvents();
             }
 
+
             this.userDetailView = new app.UserDetailView({
                 collection: this.rolesUserList,
                 parameters: {
-                    userCode: user
+                    userCode: user,
                 }
             });
 
             this.rolesUserList.fetch( {data: {user: user}, reset:true} );
+
+            $('#fnuploader-attach-file').html(this.userDetailView.renderUploaderMentorFile());
         },
 
         /**
@@ -1448,6 +1451,8 @@ app || (app = {});
 
             this.marketplaceEvaluationView = new app.MarketplaceEvaluationView({model: this.evaluationPurchaseModel});
             this.evaluationPurchaseModel.fetch();
+
+            $('#uploader-bill').html(this.marketplaceEvaluationView.renderUploaderFileBill());
         },
 
         /**
