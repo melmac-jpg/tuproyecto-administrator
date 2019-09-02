@@ -361,7 +361,11 @@
 
   {{-- Template confirm enlarge --}}
   <script type="text/template" id="confirm-agreement-tpl">
-		<p>¿ Estas seguro de ampliar el acuerdo ?</p>
+    <% if (liquidate) { %>
+      <p> ¿ Estas seguro de liquidar el acuerdo ?</p>
+    <% } else { %>
+     <p> ¿ Estas seguro de ampliar el acuerdo ?</p>
+    <% } %>
 	</script>
 
 	 {{-- Template confirm liquidate --}}
