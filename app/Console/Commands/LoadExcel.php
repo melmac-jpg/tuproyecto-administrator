@@ -362,7 +362,7 @@ class LoadExcel extends Command
               if($tel_rep_legal!="")
                 $usuario->movil_usuario = $tel_rep_legal;
               if($documento_representante!="")
-                $nusuario->identificacion_usuario = $documento_representante;
+                $usuario->identificacion_usuario = $documento_representante;
               $usuario->save();
 
               $usuario_institucion = $this->getusuarioInstitucion($codigo_usuario, 30);
