@@ -18522,6 +18522,7 @@ app || (app = {});
             this.$searchordenpPhase = this.$('#phase');
             this.$searchordenNumber = this.$('#number_register');
             this.$searchMail = this.$('#email_evaluator');
+            this.$searchDocument = this.$('#documento_usuario');
 
             this.referenceViews();
         },
@@ -18577,6 +18578,7 @@ app || (app = {});
                         data.program = _this.$searchordenpProgram.val();
                         data.phase = _this.$searchordenpPhase.val();
                         data.mail = _this.$searchMail.val();
+                        data.identification_user = _this.$searchDocument.val();
                     }
                 },
                 columns: [
@@ -18635,6 +18637,7 @@ app || (app = {});
             this.$searchordenpPhase.val('');
             this.$searchordenNumber.val('');
             this.$searchMail.val('');
+            this.$searchDocument.val('');
 
             this.assignmentsSearchTable.ajax.reload();
         },

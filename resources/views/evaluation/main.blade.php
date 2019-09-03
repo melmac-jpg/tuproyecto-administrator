@@ -190,6 +190,10 @@
                       <label>Correo electronico</label>
                       <input type="text" id="email_evaluator" name="email_evaluator" class="form-control">
                     </div>
+                    <div class="col-md-3 col-sm-12 col-xs-12 form-group">
+                      <label>Identificación</label>
+                      <input type="number" id="documento_usuario" name="documento_usuario" class="form-control">
+                    </div>
 		                    </div>
 	                        <div class="col-md-7 col-md-offset-5">
 	                          	<button type="button" class="btn btn-primary btn-search"> Buscar</button>
