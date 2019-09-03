@@ -156,6 +156,10 @@ class AsignacionJurado extends Model
           $query->where('usev.correo_electronico', '=', $filters['mail']);
         }
 
+        if (isset($filters['identification_user']) && !empty($filters['identification_user'])) {
+          $query->where('usev.identificacion_usuario', '=', $filters['identification_user']);
+        }
+
         $query->where('registro_fase_usuario.codigo_estado', '!=', Estado::getState('inactive'));
 
         return Datatables::of($query)
