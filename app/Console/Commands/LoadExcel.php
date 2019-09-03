@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
 
+use Illuminate\Support\Facades\Mail;
 use Log, Lang, Storage, Excel, DB, SendEmail;
 
 use App\Models\Seguridad\Usuario,
@@ -318,7 +319,7 @@ class LoadExcel extends Command
               if($telefono!="")
                 $nusuario->telefono_usuario = $telefono;
               if($direccion!="")
-                $nusuario->direccion_usuario = $direccion;              
+                $nusuario->direccion_usuario = $direccion;
               if($codigo_tipo_identificacion!="")
                 $nusuario->tipo_identificacion_usuario = $codigo_tipo_identificacion;
               if($documento_representante!="")
@@ -356,7 +357,7 @@ class LoadExcel extends Command
               if($telefono!="")
                 $usuario->telefono_usuario = $telefono;
               if($direccion!="")
-                $usuario->direccion_usuario = $direccion;              
+                $usuario->direccion_usuario = $direccion;
               if($codigo_tipo_identificacion!="")
                 $usuario->tipo_identificacion_usuario = $codigo_tipo_identificacion;
               if($tel_rep_legal!="")
@@ -380,6 +381,19 @@ class LoadExcel extends Command
               else{
                 $codigo_usuario_institucion = $usuario_institucion->codigo_usuario_institucion;
               }
+
+              // Send notification
+              $data = [];
+              $data['_inst'] = 30;
+              $data['_to'] = $mail_rep_legal;
+              $data['_to_name'] = ucwords(strtolower($nombre_usuario));
+              $data['_subject'] = "Confirmación de registro plataforma";
+              $data['_template'] = 'emails.user.restorepassword';
+              $data['_change_password']  = "/password/email";
+
+              SendEmail::notification($data);
+
+
               \Log::info("Edito el usuario: ".$mail_rep_legal."\n");
             }
           }
