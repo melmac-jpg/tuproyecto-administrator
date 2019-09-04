@@ -401,7 +401,6 @@ class LoadExcel extends Command
           }
         }
         array_push($history, "Finalizo");
-//        dd($history);
 
         // Send notification
         $data = [];
