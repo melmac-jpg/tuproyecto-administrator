@@ -84,6 +84,7 @@
 				</div>
             </div>
         </div>
+
     </div>
 
 	<script type="text/template" id="multiselect-tpl">
@@ -107,7 +108,8 @@
 
 	{{-- Section Detail Mentor --}}
 	<script type="text/template" id="mentor-detail-tpl">
-		<section id="profile-mentor-section" class="">
+    <div class="wrapper-spinner"></div>
+		<section id="profile-mentor-section" >
       {!! Form::open( array('action' => null, 'data-abide' => '', 'id' => 'form-mentor-profile') ) !!}
 
 				<div id="content-profile-mentor">
@@ -199,10 +201,8 @@
                     <label><h4 class="thin-header inst-color-secondary">Adjuntar archivos</h4></label>
                     <section id="upload-mentor-editor">
                       {{-- Render Upload @backend01--}}
-                      <div class="row edit-form">
-                        <div class="small-12 columns">
+                      <div class="edit-form">
                           <div id="fnuploader-attach-file" class="uploader-attachments"></div>
-                        </div>
                       </div>
                     </section>
                   </div>
@@ -211,8 +211,12 @@
 
           <div class="small-12 tablet-6 medium-2  columns ">
               {!! Form::submit('Guardar', ['class' => 'btn btn-success ']) !!}
+            <% if(!mentor.terminos_aceptados){ %>
+              {!! Form::button('Enviar Términos y políticas', ['class' => 'btn btn-danger', 'id'=>'btn-mentor-terms']) !!}
+            <% } %>
           </div>
 			{!! Form::close() !!}
+
 		</section>
 	</script>
 
