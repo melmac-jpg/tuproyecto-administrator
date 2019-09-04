@@ -75,7 +75,7 @@ class Kernel extends ConsoleKernel
             ->emailOutputTo(['desarrollo@tuproyecto.com', 'diego.gomez@tuproyecto.com']);
 
 //      $filePathCompensar = storage_path('cron/scheduled_tasks_compensar.txt');
-//      $schedule->command('compensar:users')->dailyAt('16:32')
+//      $schedule->command('admin:loadexcel')->dailyAt('09:39')
 //        ->appendOutputTo($filePathCompensar)
 //        ->emailOutputTo(['backend01tuproyecto@gmail.com', 'backend01tuproyecto@gmail.com']);
 

@@ -270,7 +270,8 @@ class LoadExcel extends Command
 
     public function handle()
     {
-      Excel::load('users_compensar.xlsx', function($reader){
+      $history = array();
+      Excel::load('users_compensar.xlsx', function($reader) use($history) {
         $results = $reader->get()->toArray();
         foreach($results as $resul){
           $mail_rep_legal = trim($resul['correo_electronico']);
@@ -349,6 +350,18 @@ class LoadExcel extends Command
                 $npersona->segundo_apellido_persona = $segundo_apellido_usuario;
               $npersona->save();
 
+              // Send notification
+              $data = [];
+              $data['_inst'] = 30;
+              $data['_to'] = $mail_rep_legal;
+              $data['_to_name'] = ucwords(strtolower($nombre_usuario));
+              $data['_subject'] = "Confirmación de registro plataforma";
+              $data['_template'] = 'emails.user.restorepassword';
+              $data['_change_password']  = "/password/email";
+
+              SendEmail::notification($data);
+
+              array_push($history, "Creo el usuario: ".$mail_rep_legal."\n");
               \Log::info("Creo el usuario: ".$mail_rep_legal."\n");
             }
             else{
@@ -382,24 +395,25 @@ class LoadExcel extends Command
                 $codigo_usuario_institucion = $usuario_institucion->codigo_usuario_institucion;
               }
 
-              // Send notification
-              $data = [];
-              $data['_inst'] = 30;
-              $data['_to'] = $mail_rep_legal;
-              $data['_to_name'] = ucwords(strtolower($nombre_usuario));
-              $data['_subject'] = "Confirmación de registro plataforma";
-              $data['_template'] = 'emails.user.restorepassword';
-              $data['_change_password']  = "/password/email";
-
-              SendEmail::notification($data);
-
-
+              array_push($history, "Edito el usuario: ".$mail_rep_legal."\n");
               \Log::info("Edito el usuario: ".$mail_rep_legal."\n");
             }
           }
         }
-      });
+        array_push($history, "Finalizo");
+//        dd($history);
 
+        // Send notification
+        $data = [];
+        $data['_inst'] = 30;
+        $data['_to'] = 'emprendimiento@compensar.com';
+        $data['_to_name'] = 'diego.gomez@tuproyecto.com';
+        $data['_subject'] = "Carga de datos";
+        $data['_template'] = 'emails.user.notificationdata';
+        $data['_history'] = $history;
+
+        SendEmail::notification($data);
+      });
       \Log::info("Finalizo");
     }
 
