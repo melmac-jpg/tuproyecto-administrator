@@ -134,7 +134,6 @@ class Compensar
     $header[] = 'Usuario';
     $header[] = 'Genero';
     $header[] = 'Fecha postulación';
-    $header[] = 'Fecha registro';
     $header[] = 'Proyecto';
     $header[] = transtp('entities.project.industry', [], $institution->slug_institucion);
     $header[] = 'Ciudad';
@@ -155,12 +154,23 @@ class Compensar
       $record[] = $usuario->nombre_usuario;
       $record[] =  isset(Usuario::$gender[$usuario->genero_persona]) ? Usuario::$gender[$usuario->genero_persona]: '';
       $record[] = $usuario->fecha_registro_convocatoria.' '.$usuario->hora_registro_convocatoria;
-      $record[] = $usuario->fecha_registro_fase_usuario.' '.$usuario->hora_registro_fase_usuario;
       $record[] = $usuario->nombre_entidad;
       $record[] = $usuario->nombre_categoria_proyecto;
       $record[] = $usuario->nombre_ciudad_entidad;
       $record[] = isset($usuario->puntaje_evaluacion) ? $usuario->puntaje_evaluacion : 'Sin evaluar';
-      $record[] = $usuario->codigo_estado == Estado::getState('rejected') ? 'No paso' : 'Paso';
+      if (isset($usuario->puntaje_evaluacion)) {
+        if ($usuario->codigo_estado === Estado::getState('rejected')) {
+          $record[] = 'No paso';
+        } else if ($usuario->codigo_estado === Estado::getState('active')) {
+          if ($usuario->puntaje_evaluacion < 6.5) {
+            $record[] = 'No paso';
+          } else {
+            $record[] = 'Paso';
+          }
+        }
+      } else if (!isset($usuario->puntaje_evaluacion)) {
+        $record[] = 'Sin evaluar';
+      }
 
       // Questions Survey
       foreach ($arQuestions as $question)
