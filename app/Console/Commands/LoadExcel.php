@@ -290,7 +290,7 @@ class LoadExcel extends Command
           $nombre_usuario = $primer_nombre." ".$segundo_nombre;
           $primer_apellido_usuario = trim($resul['primer_apellido']);
           $segundo_apellido_usuario = trim($resul['segundo_apellido']);
-          // $fecha_de_nacimiento = trim($resul['fecha_de_nacimiento']);
+          $fecha_de_nacimiento = trim($resul['fecha_de_nacimiento']);
           $telefono = trim($resul['telefono']);
           $tel_rep_legal = trim($resul['celular']);
           $direccion = trim($resul['direccion']);
@@ -301,104 +301,107 @@ class LoadExcel extends Command
           }else if($genero == 'F'){
             $codigo_genero = 2;
           }
+
+          \Log::info("Creo el usuario: ".$fecha_de_nacimiento."\n");
+
           // $nivel_académico = trim($resul['nivel_académico']);
 
-          if($mail_rep_legal != ""){
-            $codigo_usuario = "";
-            $codigo_usuario_institucion = "";
-            $usuario =$this->getEmailUsuario($mail_rep_legal);
-            if(!$usuario instanceof Usuario){
-              $newnickname = substr($this->unwantedCharacters($nombre_usuario), 0, 16);
-              $nickname_usuario = $this->validateUserNickname(str_replace(" ", "", $newnickname));
+          // if($mail_rep_legal != ""){
+          //   $codigo_usuario = "";
+          //   $codigo_usuario_institucion = "";
+          //   $usuario =$this->getEmailUsuario($mail_rep_legal);
+          //   if(!$usuario instanceof Usuario){
+          //     $newnickname = substr($this->unwantedCharacters($nombre_usuario), 0, 16);
+          //     $nickname_usuario = $this->validateUserNickname(str_replace(" ", "", $newnickname));
 
-              $nusuario = new Usuario;
-              $nusuario->nombre_usuario = $nombre_usuario;
-              $nusuario->nickname_usuario = $nickname_usuario;
-              $nusuario->correo_electronico = $mail_rep_legal;
-              if($tel_rep_legal!="")
-                $nusuario->movil_usuario = $tel_rep_legal;
-              if($telefono!="")
-                $nusuario->telefono_usuario = $telefono;
-              if($direccion!="")
-                $nusuario->direccion_usuario = $direccion;
-              if($codigo_tipo_identificacion!="")
-                $nusuario->tipo_identificacion_usuario = $codigo_tipo_identificacion;
-              if($documento_representante!="")
-                $nusuario->identificacion_usuario = $documento_representante;
-              $nusuario->codigo_estado = 8;
-              // $nusuario->codigo_estado = 8; revisar genero
-              $nusuario->save();
+          //     $nusuario = new Usuario;
+          //     $nusuario->nombre_usuario = $nombre_usuario;
+          //     $nusuario->nickname_usuario = $nickname_usuario;
+          //     $nusuario->correo_electronico = $mail_rep_legal;
+          //     if($tel_rep_legal!="")
+          //       $nusuario->movil_usuario = $tel_rep_legal;
+          //     if($telefono!="")
+          //       $nusuario->telefono_usuario = $telefono;
+          //     if($direccion!="")
+          //       $nusuario->direccion_usuario = $direccion;
+          //     if($codigo_tipo_identificacion!="")
+          //       $nusuario->tipo_identificacion_usuario = $codigo_tipo_identificacion;
+          //     if($documento_representante!="")
+          //       $nusuario->identificacion_usuario = $documento_representante;
+          //     $nusuario->codigo_estado = 8;
+          //     // $nusuario->codigo_estado = 8; revisar genero
+          //     $nusuario->save();
 
-              $codigo_usuario = $nusuario->codigo_usuario;
+          //     $codigo_usuario = $nusuario->codigo_usuario;
 
-              $nusuario_institucion = new UsuarioInstitucion;
-              $nusuario_institucion->codigo_usuario = $codigo_usuario;
-              $nusuario_institucion->codigo_institucion = 30;
-              $nusuario_institucion->codigo_estado = 14;
-              $nusuario_institucion->fecha_registro_usuario = date('Y-m-d');
-              $nusuario_institucion->hora_registro_usuario = date('H:m:i');
-              $nusuario_institucion->save();
+          //     $nusuario_institucion = new UsuarioInstitucion;
+          //     $nusuario_institucion->codigo_usuario = $codigo_usuario;
+          //     $nusuario_institucion->codigo_institucion = 30;
+          //     $nusuario_institucion->codigo_estado = 14;
+          //     $nusuario_institucion->fecha_registro_usuario = date('Y-m-d');
+          //     $nusuario_institucion->hora_registro_usuario = date('H:m:i');
+          //     $nusuario_institucion->save();
 
-              $codigo_usuario_institucion = $nusuario_institucion->codigo_usuario_institucion;
+          //     $codigo_usuario_institucion = $nusuario_institucion->codigo_usuario_institucion;
 
-              $npersona = new Persona;
-              $npersona->codigo_usuario = $codigo_usuario;
-              $npersona->genero_persona = $codigo_genero;
-              if($primer_apellido_usuario!="")
-                $npersona->primer_apellido_persona = $primer_apellido_usuario;
-              if($segundo_apellido_usuario!="")
-                $npersona->segundo_apellido_persona = $segundo_apellido_usuario;
-              $npersona->save();
+          //     $npersona = new Persona;
+          //     $npersona->codigo_usuario = $codigo_usuario;
+          //     $npersona->genero_persona = $codigo_genero;
+          //     if($primer_apellido_usuario!="")
+          //       $npersona->primer_apellido_persona = $primer_apellido_usuario;
+          //     if($segundo_apellido_usuario!="")
+          //       $npersona->segundo_apellido_persona = $segundo_apellido_usuario;
+          //     $npersona->save();
 
-              // Send notification
-              $data = [];
-              $data['_inst'] = 30;
-              $data['_to'] = $mail_rep_legal;
-              $data['_to_name'] = ucwords(strtolower($nombre_usuario));
-              $data['_subject'] = "Confirmación de registro plataforma";
-              $data['_template'] = 'emails.user.restorepassword';
-              $data['_change_password']  = "/password/email";
+          //     // Send notification
+          //     $data = [];
+          //     $data['_inst'] = 30;
+          //     $data['_to'] = $mail_rep_legal;
+          //     $data['_to_name'] = ucwords(strtolower($nombre_usuario));
+          //     $data['_subject'] = "Confirmación de registro plataforma";
+          //     $data['_template'] = 'emails.user.restorepassword';
+          //     $data['_change_password']  = "/password/email";
 
-              SendEmail::notification($data);
+          //     SendEmail::notification($data);
 
-              array_push($history, "Creo el usuario: ".$mail_rep_legal."\n");
-              \Log::info("Creo el usuario: ".$mail_rep_legal."\n");
-            }
-            else{
-              $codigo_usuario = $usuario->codigo_usuario;
+          //     array_push($history, "Creo el usuario: ".$mail_rep_legal."\n");
+          //     \Log::info("Creo el usuario: ".$mail_rep_legal."\n");
+          //   }
+          //   else{
+          //     $codigo_usuario = $usuario->codigo_usuario;
 
-              if($telefono!="")
-                $usuario->telefono_usuario = $telefono;
-              if($direccion!="")
-                $usuario->direccion_usuario = $direccion;
-              if($codigo_tipo_identificacion!="")
-                $usuario->tipo_identificacion_usuario = $codigo_tipo_identificacion;
-              if($tel_rep_legal!="")
-                $usuario->movil_usuario = $tel_rep_legal;
-              if($documento_representante!="")
-                $usuario->identificacion_usuario = $documento_representante;
-              $usuario->save();
+          //     if($telefono!="")
+          //       $usuario->telefono_usuario = $telefono;
+          //     if($direccion!="")
+          //       $usuario->direccion_usuario = $direccion;
+          //     if($codigo_tipo_identificacion!="")
+          //       $usuario->tipo_identificacion_usuario = $codigo_tipo_identificacion;
+          //     if($tel_rep_legal!="")
+          //       $usuario->movil_usuario = $tel_rep_legal;
+          //     if($documento_representante!="")
+          //       $usuario->identificacion_usuario = $documento_representante;
+          //     $usuario->save();
 
-              $usuario_institucion = $this->getusuarioInstitucion($codigo_usuario, 30);
-              if(!$usuario_institucion instanceof UsuarioInstitucion){
-                $nusuario_institucion = new UsuarioInstitucion;
-                $nusuario_institucion->codigo_usuario = $codigo_usuario;
-                $nusuario_institucion->codigo_institucion = 30;
-                $nusuario_institucion->codigo_estado = 14;
-                $nusuario_institucion->codigo_rol = 3;
-                $nusuario_institucion->fecha_registro_usuario = date('Y-m-d');
-                $nusuario_institucion->hora_registro_usuario = date('H:m:i');
-                $nusuario_institucion->save();
-                $codigo_usuario_institucion = $nusuario_institucion->codigo_usuario_institucion;
-              }
-              else{
-                $codigo_usuario_institucion = $usuario_institucion->codigo_usuario_institucion;
-              }
+          //     $usuario_institucion = $this->getusuarioInstitucion($codigo_usuario, 30);
+          //     if(!$usuario_institucion instanceof UsuarioInstitucion){
+          //       $nusuario_institucion = new UsuarioInstitucion;
+          //       $nusuario_institucion->codigo_usuario = $codigo_usuario;
+          //       $nusuario_institucion->codigo_institucion = 30;
+          //       $nusuario_institucion->codigo_estado = 14;
+          //       $nusuario_institucion->codigo_rol = 3;
+          //       $nusuario_institucion->fecha_registro_usuario = date('Y-m-d');
+          //       $nusuario_institucion->hora_registro_usuario = date('H:m:i');
+          //       $nusuario_institucion->save();
+          //       $codigo_usuario_institucion = $nusuario_institucion->codigo_usuario_institucion;
+          //     }
+          //     else{
+          //       $codigo_usuario_institucion = $usuario_institucion->codigo_usuario_institucion;
+          //     }
 
-              array_push($history, "Edito el usuario: ".$mail_rep_legal."\n");
-              \Log::info("Edito el usuario: ".$mail_rep_legal."\n");
-            }
-          }
+          //     array_push($history, "Edito el usuario: ".$mail_rep_legal."\n");
+          //     \Log::info("Edito el usuario: ".$mail_rep_legal."\n");
+          //   }
+          // }
         }
         array_push($history, "Finalizo");
 
