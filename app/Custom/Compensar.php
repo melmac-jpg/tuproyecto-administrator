@@ -21,14 +21,17 @@ class Compensar
 
     // Recuperar Usuarios
     $query = RegistroFaseUsuario::query();
-    $query->select('registro_fase_usuario.codigo_registro_fase_usuario as codigo_registro_fase', 'registro_fase_usuario.codigo_estado', 'codigo_usuario_encuesta', "fase.codigo_evaluacion_emprendimiento", "registro_fase_usuario.codigo_registro_fase_usuario", "registro_fase_usuario.codigo_usuario", DB::raw("CONCAT(fecha_registro_fase_usuario, ' ', hora_registro_fase_usuario) as fecha_registro_fase_usuario"), "entity.nombre_usuario as nombre_entidad", "registro_fase_usuario.visualizacion_usuario", "convocatoria.codigo_convocatoria", "entity.nickname_usuario", "person.correo_electronico as correo_electronico", 'genero_persona', 'nombre_categoria_proyecto', 'fecha_registro_convocatoria', 'hora_registro_convocatoria',
+    $query->select('registro_fase_usuario.codigo_registro_fase_usuario as codigo_registro_fase', 'registro_fase_usuario.codigo_estado', 'codigo_usuario_encuesta', "fase.codigo_evaluacion_emprendimiento", "registro_fase_usuario.codigo_registro_fase_usuario", "registro_fase_usuario.codigo_usuario", "ciuent.nombre_ciudad as nombre_ciudad_entidad", "resultado_evaluacion_emprendimiento.puntaje_total_eval_emprendi as puntaje_evaluacion", DB::raw("CONCAT(fecha_registro_fase_usuario, ' ', hora_registro_fase_usuario) as fecha_registro_fase_usuario"), "entity.nombre_usuario as nombre_entidad", "registro_fase_usuario.visualizacion_usuario", "convocatoria.codigo_convocatoria", "entity.nickname_usuario", "person.correo_electronico as correo_electronico", 'genero_persona', 'nombre_categoria_proyecto', 'fecha_registro_convocatoria', 'hora_registro_convocatoria',
       DB::raw("(CASE person.tipo_usuario WHEN " . Usuario::typeUser('person') . " THEN person.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '') ELSE person.nombre_usuario END) as nombre_usuario"), 'numero_registro_convocatoria',
-      DB::raw("trim(initcap(nombre_ciudad) || ' - ' || COALESCE(initcap(distrito_ciudad), '') || ' - ' || COALESCE(pais.codigo_pais, '')) as nombre_ciudad")
+      DB::raw("trim(initcap(ciudad.nombre_ciudad) || ' - ' || COALESCE(initcap(ciudad.distrito_ciudad), '') || ' - ' || COALESCE(pais.codigo_pais, '')) as nombre_ciudad")
     );
 
     $query->join('core.estado', 'registro_fase_usuario.codigo_estado', '=', 'estado.codigo_estado');
     $query->join('core.registro_convocatoria', 'registro_fase_usuario.codigo_registro_convocatoria', '=', 'registro_convocatoria.codigo_registro_convocatoria');
     $query->join('core.fase', 'registro_fase_usuario.codigo_fase', '=', 'fase.codigo_fase');
+
+    $query->leftJoin('core.asignacion_jurado', 'asignacion_jurado.codigo_registro_fase_usuario', '=', 'registro_fase_usuario.codigo_registro_fase_usuario');
+    $query->leftJoin('core.resultado_evaluacion_emprendimiento', 'resultado_evaluacion_emprendimiento.codigo_asignacion_jurado', '=', 'asignacion_jurado.codigo_asignacion_jurado');
 
     // User / Program
     $query->join('seguridad.usuario as entity', 'registro_fase_usuario.codigo_usuario', '=', 'entity.codigo_usuario');
@@ -53,6 +56,8 @@ class Compensar
         ->where('convocatoria_institucion.codigo_estado', '=', Estado::getState('active'));
     });
     $query->join('core.encuesta', 'convocatoria.codigo_encuesta', '=', 'encuesta.codigo_encuesta');
+
+    $query->leftJoin('core.ciudad as ciuent', 'ciuent.codigo_ciudad', '=', 'entity.codigo_ciudad');
 
     // City / Country
     $query->leftjoin('core.ciudad', 'person.codigo_ciudad', '=', 'ciudad.codigo_ciudad');
@@ -132,6 +137,8 @@ class Compensar
     $header[] = 'Fecha registro';
     $header[] = 'Proyecto';
     $header[] = transtp('entities.project.industry', [], $institution->slug_institucion);
+    $header[] = 'Ciudad';
+    $header[] = 'Puntaje';
     $header[] = 'Resultado';
 
     $result = RespuestaEncuesta::buildReportHeaders($arQuestions, $header, $matriz);
@@ -151,6 +158,8 @@ class Compensar
       $record[] = $usuario->fecha_registro_fase_usuario.' '.$usuario->hora_registro_fase_usuario;
       $record[] = $usuario->nombre_entidad;
       $record[] = $usuario->nombre_categoria_proyecto;
+      $record[] = $usuario->nombre_ciudad_entidad;
+      $record[] = isset($usuario->puntaje_evaluacion) ? $usuario->puntaje_evaluacion : 'Sin evaluar';
       $record[] = $usuario->codigo_estado == Estado::getState('rejected') ? 'No paso' : 'Paso';
 
       // Questions Survey
