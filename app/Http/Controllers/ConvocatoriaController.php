@@ -100,11 +100,29 @@ class ConvocatoriaController extends Controller
 					$program->codigo_estado = Estado::getState('active');
 					$program->fecha_creacion_convocatoria = date('Y-m-d');
 					$program->hora_creacion_convocatoria = date('H:m:s');
-					$program->fecha_cierre_convocatoria = $request->fecha_cierre_convocatoria === "" ? date('Y-m-d') : $request->fecha_cierre_convocatoria;
 					$program->url_convocatoria = slugtp($request->nombre_convocatoria, $program->getTable(), 'url_convocatoria');
 					$program->banner_convocatoria = $request->imagen_convocatoria;
 					$program->codigo_institucion = session('institution')->codigo_institucion;
 					$program->permanente_convocatoria = $request->permanente_convocatoria ? TRUE : FALSE ;
+
+          if($program->permanente_convocatoria){
+            if(isset($request->fecha_cierre_convocatoria) ){
+              $program->fecha_cierre_convocatoria = trim($request->fecha_cierre_convocatoria) === '' ? NULL : trim($request->fecha_cierre_convocatoria);
+            }else{
+              $program->fecha_cierre_convocatoria = NULL;
+            }
+          }else{
+            if(isset($request->fecha_cierre_convocatoria) ){
+              $program->fecha_cierre_convocatoria = trim($request->fecha_cierre_convocatoria) === '' ? date('Y-m-d') : trim($request->fecha_cierre_convocatoria);
+            }else{
+              $program->fecha_cierre_convocatoria = date('Y-m-d');
+            }
+          }
+
+
+
+
+
 					$program->visualizacion_usuario = $request->visualizacion_usuario ? TRUE : FALSE;
 					$program->evaluacion_convocatoria = $request->evaluacion_convocatoria ? TRUE : FALSE;
           $program->codigo_etapa_proyecto =  $request->has('etapa_convocatoria') ? $request->etapa_convocatoria === "" ? null : $request->etapa_convocatoria : null;
@@ -284,6 +302,19 @@ class ConvocatoriaController extends Controller
               $program->visualizacion_usuario = $request->visualizacion_usuario ? TRUE : FALSE;
               $program->evaluacion_convocatoria = $request->evaluacion_convocatoria ? TRUE : FALSE;
 
+              if($program->permanente_convocatoria){
+                if(isset($request->fecha_cierre_convocatoria) ){
+                  $program->fecha_cierre_convocatoria = trim($request->fecha_cierre_convocatoria) === '' ? NULL : trim($request->fecha_cierre_convocatoria);
+                }else{
+                  $program->fecha_cierre_convocatoria = NULL;
+                }
+              }else{
+                if(isset($request->fecha_cierre_convocatoria) ){
+                  $program->fecha_cierre_convocatoria = trim($request->fecha_cierre_convocatoria) === '' ? date('Y-m-d') : trim($request->fecha_cierre_convocatoria);
+                }else{
+                  $program->fecha_cierre_convocatoria = date('Y-m-d');
+                }
+              }
                 if (!is_null($program->codigo_etapa_proyecto)) {
                   if ($request->has('etapa_convocatoria')) {
                       if ($request->etapa_convocatoria === "") {
