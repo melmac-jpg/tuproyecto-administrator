@@ -120,6 +120,9 @@ class AsignacionJurado extends Model
         $query->leftJoin('core.asignacion_jurado', 'asignacion_jurado.codigo_registro_fase_usuario', '=', 'registro_fase_usuario.codigo_registro_fase_usuario');
         $query->leftJoin('seguridad.usuario as usev', 'usev.codigo_usuario', '=', 'asignacion_jurado.codigo_usuario');
 
+        $query->leftJoin('core.entidad', 'entidad.codigo_usuario', '=', 'usuario.codigo_usuario');
+        $query->leftJoin('seguridad.usuario as propietario', 'entidad.seg_codigo_usuario', '=', 'propietario.codigo_usuario');
+
         // User institution
         $query->join('core.usuario_institucion', function($join) {
             $join->on('usuario_institucion.codigo_usuario', '=', 'usuario.codigo_usuario')
@@ -154,6 +157,10 @@ class AsignacionJurado extends Model
 
         if (isset($filters['mail']) && !empty($filters['mail'])) {
           $query->where('usev.correo_electronico', '=', $filters['mail']);
+        }
+
+        if (isset($filters['identification_user']) && !empty($filters['identification_user'])) {
+          $query->where('propietario.identificacion_usuario', '=', $filters['identification_user']);
         }
 
         $query->where('registro_fase_usuario.codigo_estado', '!=', Estado::getState('inactive'));
