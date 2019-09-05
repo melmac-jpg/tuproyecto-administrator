@@ -120,7 +120,7 @@ app || (app = {});
         submitMentor: function (e) {
             e.preventDefault();
             var _this = this;
-
+            this.loadSpinner()
 
             var data = window.Misc.formToJson(e.target);
 
@@ -188,7 +188,7 @@ app || (app = {});
                         };
                         _.extend( _this.configAlert, config );
 
-                        console.log('configAlert', _this.configAlert);
+
                         //complete proccess
                         window.Misc.removeSpinner({
                             'wrap': _this.$el,
@@ -286,7 +286,7 @@ app || (app = {});
          */
         responseServer: function ( model, resp, opts ) {
             // response success or error
-            var text = resp.success ? '' : resp.errors,
+            var text = resp.success ? resp.message : resp.errors,
                 type = resp.success ? 'success' : 'alert';
 
             if( _.isObject( resp.errors ) ){
@@ -304,16 +304,15 @@ app || (app = {});
             };
             _.extend( this.configAlert, config );
 
+            _this = this;
             //complete proccess
             window.Misc.removeSpinner({
                 'wrap': this.$el,
                 'direct': false,
-                'callback': (function (conf, re) {
+                'callback': (function (conf, resp) {
                     return function () {
-                        if(!_.isUndefined(re.success)) {
-                            if( !re.success ){
-                                window.Misc.showAlertBox( conf );
-                            }
+                        if(!_.isUndefined(resp.success)) {
+                                window.Misc.showAlertBox( _this.configAlert );
                         }
                     }
                 })(this.configAlert, resp)

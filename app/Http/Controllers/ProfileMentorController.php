@@ -157,6 +157,7 @@ class ProfileMentorController extends Controller
           $response = Usuario::buildUser($mentor);
 
           $response->success = true;
+          $response->message = "Se ha actualizado la información del mentor";
 
           DB::commit();
 
