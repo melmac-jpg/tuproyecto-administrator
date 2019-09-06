@@ -745,7 +745,7 @@
   ),
   'mail' => 
   array (
-    'driver' => 'log',
+    'driver' => 'mandrill',
     'host' => 'smtp.mandrillapp.com',
     'port' => '587',
     'from' => 
