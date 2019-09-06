@@ -279,18 +279,31 @@ class LoadExcel extends Command
           $codigo_tipo_identificacion = "";
           if($tipo_identificacion == 'Cédula'){
             $codigo_tipo_identificacion = 1;
-          }else if($tipo_identificacion == 'Permiso Especial de Permanecia'){
+          }else if($tipo_identificacion == 'Permiso especial de permanencia'){
             $codigo_tipo_identificacion = 9;
-          }else if($tipo_identificacion == 'Cédula Extranjeria'){
+          }else if($tipo_identificacion == 'Cédula de extranjería'){
             $codigo_tipo_identificacion = 2;
+          }else if($tipo_identificacion == 'Cédula de otro país'){
+            $codigo_tipo_identificacion = 11;
+          }else if($tipo_identificacion == 'Pasaporte'){
+            $codigo_tipo_identificacion = 5;
+          }else if($tipo_identificacion == 'Tarjeta de Identidad'){
+            $codigo_tipo_identificacion = 4;
+          }else if($tipo_identificacion == 'Documento nacional de identificación'){
+            $codigo_tipo_identificacion = 12;
+          }else if($tipo_identificacion == 'Nit'){
+            $codigo_tipo_identificacion = 3;
+          }else if($tipo_identificacion == 'Registro Civil'){
+            $codigo_tipo_identificacion = 6;
           }
+
           $documento_representante = trim($resul['numero_identificacion']);
           $primer_nombre = trim($resul['primer_nombre']);
           $segundo_nombre = trim($resul['segundo_nombre']);
           $nombre_usuario = $primer_nombre." ".$segundo_nombre;
           $primer_apellido_usuario = trim($resul['primer_apellido']);
           $segundo_apellido_usuario = trim($resul['segundo_apellido']);
-          // $fecha_de_nacimiento = trim($resul['fecha_de_nacimiento']);
+          $fecha_de_nacimiento = trim($resul['fecha_de_nacimiento']);
           $telefono = trim($resul['telefono']);
           $tel_rep_legal = trim($resul['celular']);
           $direccion = trim($resul['direccion']);
@@ -301,8 +314,35 @@ class LoadExcel extends Command
           }else if($genero == 'F'){
             $codigo_genero = 2;
           }
-          // $nivel_académico = trim($resul['nivel_académico']);
 
+          \Log::info("Fecha: ".$fecha_de_nacimiento."\n");
+
+          $nivel_academico = trim($resul['nivel_academico']);
+          $nivel_academico_usuario = "";
+          if($nivel_academico == 'Bachiller'){
+            $nivel_academico_usuario = 8;
+          }else if($nivel_academico == 'Básica Secundaria'){
+            $nivel_academico_usuario = 14;
+          }else if($nivel_academico == 'Doctorado'){
+            $nivel_academico_usuario = 5;
+          }else if($nivel_academico == 'Especialización'){
+            $nivel_academico_usuario = 4;
+          }else if($nivel_academico == 'Maestría'){
+            $nivel_academico_usuario = 11;
+          }else if($nivel_academico == 'Primaria'){
+            $nivel_academico_usuario = 13;
+          }else if($nivel_academico == 'Profesional'){
+            $nivel_academico_usuario = 3;
+          }else if($nivel_academico == 'Sin título'){
+            $nivel_academico_usuario = 12;
+          }else if($nivel_academico == 'Técnico laboral'){
+            $nivel_academico_usuario = 1;
+          }else if($nivel_academico == 'Técnico Profesional'){
+            $nivel_academico_usuario = 15;
+          }else if($nivel_academico == 'Tecnólogica'){
+            $nivel_academico_usuario = 9;
+          }
+                    
           if($mail_rep_legal != ""){
             $codigo_usuario = "";
             $codigo_usuario_institucion = "";
@@ -314,6 +354,7 @@ class LoadExcel extends Command
               $nusuario = new Usuario;
               $nusuario->nombre_usuario = $nombre_usuario;
               $nusuario->nickname_usuario = $nickname_usuario;
+              $nusuario->fecha_nacimiento_usuario = $fecha_de_nacimiento;
               $nusuario->correo_electronico = $mail_rep_legal;
               if($tel_rep_legal!="")
                 $nusuario->movil_usuario = $tel_rep_legal;
@@ -348,6 +389,9 @@ class LoadExcel extends Command
                 $npersona->primer_apellido_persona = $primer_apellido_usuario;
               if($segundo_apellido_usuario!="")
                 $npersona->segundo_apellido_persona = $segundo_apellido_usuario;
+              if($nivel_academico_usuario!="")
+                $npersona->codigo_nivel_educacion = $nivel_academico_usuario;
+                
               $npersona->save();
 
               // Send notification
@@ -394,7 +438,7 @@ class LoadExcel extends Command
               else{
                 $codigo_usuario_institucion = $usuario_institucion->codigo_usuario_institucion;
               }
-
+                            
               array_push($history, "Edito el usuario: ".$mail_rep_legal."\n");
               \Log::info("Edito el usuario: ".$mail_rep_legal."\n");
             }
@@ -406,7 +450,8 @@ class LoadExcel extends Command
         $data = [];
         $data['_inst'] = 30;
         $data['_to'] = 'emprendimiento@compensar.com';
-        $data['_to_name'] = 'diego.gomez@tuproyecto.com';
+        $data['to_copy'] = 'diego.gomez@tuproyecto.com';
+        $data['_to_name'] = 'Emprendimiento Compensar';
         $data['_subject'] = "Carga de datos";
         $data['_template'] = 'emails.user.notificationdata';
         $data['_history'] = $history;
