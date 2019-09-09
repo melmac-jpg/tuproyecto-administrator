@@ -257,8 +257,8 @@
       'mysql' => 
       array (
         'driver' => 'mysql',
-        'host' => 'localhost',
-        'database' => 'tuproyecto',
+        'host' => 'www.tuproyecto.com',
+        'database' => 'tuproyecto_test',
         'username' => 'tuproyecto',
         'password' => 'postupTupr0y3ct0!.co13',
         'charset' => 'utf8',
@@ -269,8 +269,8 @@
       'pgsql' => 
       array (
         'driver' => 'pgsql',
-        'host' => 'localhost',
-        'database' => 'tuproyecto',
+        'host' => 'www.tuproyecto.com',
+        'database' => 'tuproyecto_test',
         'username' => 'tuproyecto',
         'password' => 'postupTupr0y3ct0!.co13',
         'charset' => 'utf8',
@@ -280,8 +280,8 @@
       'sqlsrv' => 
       array (
         'driver' => 'sqlsrv',
-        'host' => 'localhost',
-        'database' => 'tuproyecto',
+        'host' => 'www.tuproyecto.com',
+        'database' => 'tuproyecto_test',
         'username' => 'tuproyecto',
         'password' => 'postupTupr0y3ct0!.co13',
         'charset' => 'utf8',
@@ -745,8 +745,8 @@
   ),
   'mail' => 
   array (
-    'driver' => 'log',
-    'host' => 'smtp.gmail.com',
+    'driver' => 'mandrill',
+    'host' => 'smtp.mandrillapp.com',
     'port' => '587',
     'from' => 
     array (
@@ -822,7 +822,7 @@
     ),
     'mandrill' => 
     array (
-      'secret' => NULL,
+      'secret' => '7B1KJi4pNOHLWkRLdmMohg',
     ),
     'ses' => 
     array (

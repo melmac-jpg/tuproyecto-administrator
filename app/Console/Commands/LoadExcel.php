@@ -295,6 +295,8 @@ class LoadExcel extends Command
             $codigo_tipo_identificacion = 3;
           }else if($tipo_identificacion == 'Registro Civil'){
             $codigo_tipo_identificacion = 6;
+          }else{
+            $codigo_tipo_identificacion = null;
           }
 
           $documento_representante = trim($resul['numero_identificacion']);
@@ -313,6 +315,8 @@ class LoadExcel extends Command
             $codigo_genero = 1;
           }else if($genero == 'F'){
             $codigo_genero = 2;
+          }else{
+            $codigo_genero = null;
           }
 
           \Log::info("Fecha: ".$fecha_de_nacimiento."\n");
@@ -341,6 +345,8 @@ class LoadExcel extends Command
             $nivel_academico_usuario = 15;
           }else if($nivel_academico == 'Tecnólogica'){
             $nivel_academico_usuario = 9;
+          }else{
+            $nivel_academico_usuario = null;
           }
                     
           if($mail_rep_legal != ""){
@@ -354,7 +360,8 @@ class LoadExcel extends Command
               $nusuario = new Usuario;
               $nusuario->nombre_usuario = $nombre_usuario;
               $nusuario->nickname_usuario = $nickname_usuario;
-              $nusuario->fecha_nacimiento_usuario = $fecha_de_nacimiento;
+              if($fecha_de_nacimiento)
+                $nusuario->fecha_nacimiento_usuario = $fecha_de_nacimiento;
               $nusuario->correo_electronico = $mail_rep_legal;
               if($tel_rep_legal!="")
                 $nusuario->movil_usuario = $tel_rep_legal;
@@ -366,8 +373,7 @@ class LoadExcel extends Command
                 $nusuario->tipo_identificacion_usuario = $codigo_tipo_identificacion;
               if($documento_representante!="")
                 $nusuario->identificacion_usuario = $documento_representante;
-              $nusuario->codigo_estado = 8;
-              // $nusuario->codigo_estado = 8; revisar genero
+              $nusuario->codigo_estado = 8;              
               $nusuario->save();
 
               $codigo_usuario = $nusuario->codigo_usuario;
@@ -384,7 +390,8 @@ class LoadExcel extends Command
 
               $npersona = new Persona;
               $npersona->codigo_usuario = $codigo_usuario;
-              $npersona->genero_persona = $codigo_genero;
+              if($codigo_genero!="")
+                $npersona->genero_persona = $codigo_genero;
               if($primer_apellido_usuario!="")
                 $npersona->primer_apellido_persona = $primer_apellido_usuario;
               if($segundo_apellido_usuario!="")
@@ -434,12 +441,26 @@ class LoadExcel extends Command
                 $nusuario_institucion->hora_registro_usuario = date('H:m:i');
                 $nusuario_institucion->save();
                 $codigo_usuario_institucion = $nusuario_institucion->codigo_usuario_institucion;
+
+                // Send notification
+                $data = [];
+                $data['_inst'] = 30;
+                $data['_to'] = $mail_rep_legal;
+                $data['_to_name'] = ucwords(strtolower($nombre_usuario));
+                $data['_subject'] = "Confirmación de registro plataforma";
+                $data['_template'] = 'emails.user.restorepassword';
+                $data['_change_password']  = "/password/email";
+
+                SendEmail::notification($data);
+
+                array_push($history, "Creo el usuario: ".$mail_rep_legal."\n");
+
               }
               else{
                 $codigo_usuario_institucion = $usuario_institucion->codigo_usuario_institucion;
+                array_push($history, "Edito el usuario: ".$mail_rep_legal."\n");
               }
-                            
-              array_push($history, "Edito el usuario: ".$mail_rep_legal."\n");
+                                          
               \Log::info("Edito el usuario: ".$mail_rep_legal."\n");
             }
           }
