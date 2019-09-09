@@ -16,6 +16,8 @@ app || (app = {});
         templateAldeaEmpodera: _.template( ($('#program-participants-empodera-tpl').html() || '') ),
         templateSpecializedService: _.template( ($('#program-user-specialized-service-advisors-tpl').html() || '') ),
         templateProgramUser: _.template( ($('#program-user-tpl').html() || '') ),
+        templateProgramMentoresProvedoresUser: _.template( ($('#program-mentores-provedores-user-tpl').html() || '') ),
+        templateProgramEntidadProvedoresUser: _.template( ($('#program-entity-provedores-tpl').html() || '') ),
         templateProgramEntity: _.template( ($('#program-entity-tpl').html() || '') ),
         templateProgramRegister: _.template( ($('#program-register-tpl').html() || '') ),
         templateConfirm: _.template( ($('#turn-confirm-tpl').html() || '') ),
@@ -121,6 +123,15 @@ app || (app = {});
                         this.renderSpecializedService();
                         break;
 
+                    case window._tp.getProgram['reg_mentores_provedores']:
+                        this.$('#grid-container').html( this.templateProgramMentoresProvedoresUser( this.model.toJSON()) );
+                        this.$searchordenEmail = this.$('#email');
+                        this.$searchordenPhase = this.$('#phase');
+                        this.$searchordenNumber = this.$('#number_register');
+                        this.$searchordenCity = this.$('#city');
+                        this.renderProgramMentoresProvedores();
+                        break;
+
                     default:
                         this.$('#grid-container').html( this.templateProgramUser( this.model.toJSON()) );
                         this.$searchordenEmail = this.$('#email');
@@ -133,7 +144,6 @@ app || (app = {});
             }else {
                 switch(this.model.get('codigo_convocatoria')) {
                     case window._tp.getProgram['invitation_entrepreneurs']:
-
                         this.$('#grid-container').html( this.templateAldea( this.model.toJSON()) );
                         this.$searchordenEmail = this.$('#email');
                         this.$searchordenPhase = this.$('#phase');
@@ -158,6 +168,15 @@ app || (app = {});
                         this.$searchordenSortby_2 = this.$('#sortby_2');
                         this.$searchordenScoring_2 = this.$('#scoring_2');
                         this.renderAldeaEmpodera();
+                        break;
+
+                    case window._tp.getProgram['reg_entidades_provedores']:
+                        this.$('#grid-container').html( this.templateProgramEntidadProvedoresUser( this.model.toJSON()) );
+                        this.$searchordenNumber = this.$('#number_register');
+                        this.$searchordenEmail = this.$('#email');
+                        this.$searchordenEntrepreneurship = this.$('#emprendimiento');
+                        this.$searchordenCity = this.$('#city');
+                        this.renderProgramEntidadesProvedores();
                         break;
 
                     default:
@@ -425,6 +444,64 @@ app || (app = {});
         },
 
         /**
+         * Render Mentores - Provedores
+         */
+
+        renderProgramMentoresProvedores: function (data) {
+            var _this = this;
+            this.$gridSearchTable = this.$('#program-user-mentores-provedores-search-table');
+            this.gridSearchTable = this.$gridSearchTable.DataTable({
+                dom:"<'row'<'col-sm-5'i><'col-sm-7'p>>" +
+                    "<'row'<'col-sm-12'tr>>" +
+                    "<'row'<'col-sm-5'i><'col-sm-7'p>>",
+                processing: true,
+                serverSide: true,
+                language: window.Misc.dataTableES(),
+                searching: false,
+                ajax: {
+                    url: window.Misc.urlFull( Route.route('convocatoria.usuario.index') ),
+                    data: function( data ) {
+                        data.program = _this.model.get('codigo_convocatoria');
+                        data.email = _this.$searchordenEmail.val();
+                        data.phase = _this.$searchordenPhase.val();
+                        data.number_register = _this.$searchordenNumber.val();
+                        data.city = _this.$searchordenCity.val();
+                        data.codigo_usuario = _this.model.get('codigo_usuario');
+                    }
+                },
+                columns: [
+                    { data: 'numero_registro_convocatoria', name: 'numero_registro_convocatoria' },
+                    { data: 'nombre_usuario', name: 'nombre_usuario' },
+                    { data: 'correo_electronico', name: 'correo_electronico' },
+                    { data: 'nombre_ciudad', name: 'nombre_ciudad' },
+                    { data: 'fecha_registro_fase_usuario', name: 'fecha_registro_fase_usuario' },
+                    { data: 'nombre_fase', name: 'nombre_fase' }
+                ],
+                order: [
+                    [ 0, 'asc' ]
+                ],
+                columnDefs: [
+                    {
+                        targets: 0,
+                        width: '10%'
+                    },
+                    {
+                        targets: 6,
+                        orderable: false,
+                        className: 'text-center',
+                        render: function ( data, type, full, row ) {
+                            if( full.provedor ) {
+                                return '<a href="#" title="Quitar Rol" class="btn btn-default btn-xs confirm-turn" data-turn="false" data-register="'+full.codigo_registro_fase_usuario+'" data-scoring="'+full.total_evaluation+'" > <i class="fa fa-toggle-on"></i></a>';
+                            }else {
+                                return '<a href="#" title="Añadir Rol" class="btn btn-default btn-xs confirm-turn" data-turn="true" data-register="'+full.codigo_registro_fase_usuario+'" data-scoring="'+full.total_evaluation+'"> <i class="fa fa-toggle-off"></i></a>';
+                            }
+                        }
+                    },
+                ]
+            });
+        },
+
+        /**
          * render program SpecializedService
          */
         renderSpecializedService: function (data) {
@@ -613,6 +690,66 @@ app || (app = {});
             });
         },
 
+        renderProgramEntidadesProvedores: function (data) {
+            var _this = this;
+            this.$gridSearchTable = this.$('#participants-search-entitdades-provedores-table');
+            this.gridSearchTable = this.$gridSearchTable.DataTable({
+                dom: "<'row'<'col-sm-5'i><'col-sm-7'p>>" +
+                    "<'row'<'col-sm-12'tr>>" +
+                    "<'row'<'col-sm-5'i><'col-sm-7'p>>",
+                processing: true,
+                serverSide: true,
+                language: window.Misc.dataTableES(),
+                searching: false,
+                ajax: {
+                    url: window.Misc.urlFull( Route.route('convocatoria.usuario.index') ),
+                    data: function( data ) {
+                        data.program = _this.model.get('codigo_convocatoria');
+                        data.number_register = _this.$searchordenNumber.val();
+                        data.email = _this.$searchordenEmail.val();
+                        data.emprendimiento = _this.$searchordenEntrepreneurship.val();
+                        data.city = _this.$searchordenCity.val();
+                    }
+                },
+                columns: [
+                    { data: 'numero_registro_convocatoria', name: 'numero_registro_convocatoria' },
+                    { data: 'nombre_entidad', name: 'nombre_entidad' },
+                    { data: 'nombre_usuario', name: 'nombre_usuario' },
+                    { data: 'nombre_ciudad', name: 'nombre_ciudad' },
+                    { data: 'fecha_registro_fase_usuario', name: 'fecha_registro_fase_usuario' },
+                    { data: 'nickname_usuario', name: 'nickname_usuario'}
+                ],
+                order: [
+                    [ 0, 'asc' ]
+                ],
+                columnDefs: [
+                    {
+                        targets: 0,
+                        width: '10%'
+                    },
+                    {
+                        targets: 2,
+                        render: function ( data, type, full, row ) {
+                            return data + ' <br>' + full.correo_electronico;
+                        }
+                    },
+                    {
+                        targets: 5,
+                        orderable: false,
+                        className: 'text-center',
+                        render: function ( data, type, full, row ) {
+
+                            if( full.visualizacion_usuario ) {
+                                return '<a href="#" title="Quitar Rol" class="btn btn-default btn-xs confirm-turn" data-turn="false" data-register="'+full.codigo_registro_fase_usuario+'" data-scoring="'+full.total_evaluation+'" > <i class="fa fa-toggle-on"></i></a>';
+                            }else {
+                                return '<a href="#" title="Añadir Rol" class="btn btn-default btn-xs confirm-turn" data-turn="true" data-register="'+full.codigo_registro_fase_usuario+'" data-scoring="'+full.total_evaluation+'"> <i class="fa fa-toggle-off"></i></a>';
+                            }
+                        }
+                    },
+                ]
+            });
+        },
+
         /**
          * Load spinner on the request
          */
@@ -726,7 +863,8 @@ app || (app = {});
             var _this = this,
                 data = {
                     turn: $(e.currentTarget).data('turn'),
-                    codigo_registro_fase_usuario: $(e.currentTarget).data('register')
+                    codigo_registro_fase_usuario: $(e.currentTarget).data('register'),
+                    codigo_usuario: this.model.get('codigo_usuario')
                 };
 
             if( this.acceptConfirm instanceof Backbone.View ) {
