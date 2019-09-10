@@ -238,7 +238,9 @@
 		        'club_best': 115,
 		        'award_innova': 121,
 				'participants_only': 122,
-				'register': 196
+				'register': 196,
+                'reg_mentores_provedores': 350,
+                'reg_entidades_provedores': 351
 		    },
 
 		    getStateAgreement: {

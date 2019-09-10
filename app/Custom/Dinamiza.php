@@ -12,14 +12,13 @@ class Dinamiza
     {
         switch ($phase->codigo_fase) {
             case  Fase::getIdPhase('register'):
-
                 if($registerPhase->visualizacion_usuario){
                     $registerPhase->codigo_estado = Estado::getState('linked');
                     $registerPhase->save();
-   
+
                     $role = Rol::getRol('seller');
                     $user->attachRole($role);
-    
+
                     // Send mail
                     $data = [];
                     $data['_template'] = 'emails.program.dinamiza.selectionprovider';
@@ -36,9 +35,33 @@ class Dinamiza
                     $registerPhase->codigo_estado = Estado::getState('active');
                     $registerPhase->save();
                 }
+            break;
 
+            case Fase::getIdPhase('reg_mentores_provedores'):
+              if($registerPhase->visualizacion_usuario){
+                $role = Rol::getRol('seller');
+                $user->attachRole($role);
+
+                // Send mail
+                $data = [];
+                $data['_template'] = 'emails.program.dinamiza.approvementore';
+                $data['_subject'] = 'Solicitud de Mentor';
+                $data['_to'] = $user->correo_electronico;
+                $data['_name'] = ucfirst($user->nombre_usuario);
+                $data['_to_name'] = ucwords(strtolower($user->nombre_usuario));
+                $data['_inst'] = session('institution')->codigo_institucion;
+                $data['_url_action'] = '/marketplace';
+                $data['_url_action_mentor'] = '/mentoria/mentores/create';
+                SendEmail::notification($data);
+              } else {
+                $role = Rol::getRol('seller');
+                $user->detachRole($role);
+              }
+            break;
+
+            case Fase::getIdPhase('reg_entidades_provedores'):
+              dd('Entidades - Provedores');
             break;
         }
     }
-
 }
