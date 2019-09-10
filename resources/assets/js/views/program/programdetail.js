@@ -490,7 +490,8 @@ app || (app = {});
                         orderable: false,
                         className: 'text-center',
                         render: function ( data, type, full, row ) {
-                            if( full.provedor ) {
+                            console.log(full);
+                            if( full.mentor ) {
                                 return '<a href="#" title="Quitar Rol" class="btn btn-default btn-xs confirm-turn" data-turn="false" data-register="'+full.codigo_registro_fase_usuario+'" data-scoring="'+full.total_evaluation+'" > <i class="fa fa-toggle-on"></i></a>';
                             }else {
                                 return '<a href="#" title="Añadir Rol" class="btn btn-default btn-xs confirm-turn" data-turn="true" data-register="'+full.codigo_registro_fase_usuario+'" data-scoring="'+full.total_evaluation+'"> <i class="fa fa-toggle-off"></i></a>';
@@ -738,8 +739,7 @@ app || (app = {});
                         orderable: false,
                         className: 'text-center',
                         render: function ( data, type, full, row ) {
-
-                            if( full.visualizacion_usuario ) {
+                            if( full.provedor ) {
                                 return '<a href="#" title="Quitar Rol" class="btn btn-default btn-xs confirm-turn" data-turn="false" data-register="'+full.codigo_registro_fase_usuario+'" data-scoring="'+full.total_evaluation+'" > <i class="fa fa-toggle-on"></i></a>';
                             }else {
                                 return '<a href="#" title="Añadir Rol" class="btn btn-default btn-xs confirm-turn" data-turn="true" data-register="'+full.codigo_registro_fase_usuario+'" data-scoring="'+full.total_evaluation+'"> <i class="fa fa-toggle-off"></i></a>';
