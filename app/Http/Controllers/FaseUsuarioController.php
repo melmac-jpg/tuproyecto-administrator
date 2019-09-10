@@ -45,6 +45,9 @@ class FaseUsuarioController extends Controller
 				switch ($program->codigo_orientacion_convocatoria) {
 					case OrientacionConvocatoria::getOrientation('user'):
 						switch ($program->codigo_convocatoria){
+              case Convocatoria::getProgram('reg_mentores_provedores'):
+                $respuesta = RegistroFaseUsuario::getProgramUserAndRol($program, $request->all());
+              break;
 							default :
 								$respuesta = RegistroFaseUsuario::getProgramUser($program, $request->all());
 							break;
@@ -53,6 +56,9 @@ class FaseUsuarioController extends Controller
 
 					case OrientacionConvocatoria::getOrientation('entity'):
 						switch ($program->codigo_convocatoria){
+              case Convocatoria::getProgram('reg_entidades_provedores'):
+                $respuesta = RegistroFaseUsuario::getProgramEntityRol($program, $request->all());
+              break;
 							case Convocatoria::getProgram('invitation_entrepreneurs'):
 								$respuesta =  Innpulsa::getParticipants($program, $request->all());
 							break;
@@ -571,14 +577,14 @@ class FaseUsuarioController extends Controller
 						}
 					break;
 
-					case OrientacionConvocatoria::getOrientation('entity'):						
-						$dataUser = Usuario::getUserByEntity($registerPhase->codigo_usuario);						
+					case OrientacionConvocatoria::getOrientation('entity'):
+						$dataUser = Usuario::getUserByEntity($registerPhase->codigo_usuario);
 						if(!$dataUser instanceof Usuario) {
 							return response()->json(['success' => false, 'errors' => 'La entidad no pertenece a un usuario registrado.']);
 						}
 					break;
 				}
-				
+
 //				// Validate apply
 				$query = RegistroConvocatoria::query();
 				if(!is_null($dataUser->identificacion_usuario)){
@@ -637,17 +643,17 @@ class FaseUsuarioController extends Controller
 											$register->codigo_registro_convocatoria = $registerPhase->codigo_registro_convocatoria;
 											$register->codigo_estado = Estado::getState('active');
 											$register->visualizacion_usuario = false;
-											$register->save();											
+											$register->save();
 
 											$juries = collect([70994,166240,194378,235272,236782, 290465]);
-											
+
 											// Insert Assignment
 											$assignment = new AsignacionJurado;
 											if($dataUser->distrito_ciudad == "CUNDINAMARCA"){
 												$assignment->codigo_usuario =  286451;
 											}else{
 												$assignment->codigo_usuario =  $juries->random();
-											}											
+											}
 											$assignment->codigo_estado = Estado::getState('active');
 											$assignment->fecha_asignacion_jurado = date('Y-m-d');
 											$assignment->hora_asignacion_jurado = date('H:i:s');
