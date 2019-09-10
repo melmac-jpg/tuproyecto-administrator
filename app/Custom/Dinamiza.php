@@ -39,12 +39,12 @@ class Dinamiza
 
             case Fase::getIdPhase('reg_mentores_provedores'):
               if($registerPhase->visualizacion_usuario){
-                $role = Rol::getRol('seller');
+                $role = Rol::getRol('mentor');
                 $user->attachRole($role);
 
                 // Send mail
                 $data = [];
-                $data['_template'] = 'emails.program.dinamiza.approvementore';
+                $data['_template'] = 'emails.program.dinamiza.approvementoreprovedor';
                 $data['_subject'] = 'Solicitud de Mentor';
                 $data['_to'] = $user->correo_electronico;
                 $data['_name'] = ucfirst($user->nombre_usuario);
@@ -53,14 +53,34 @@ class Dinamiza
                 $data['_url_action'] = '/marketplace';
                 $data['_url_action_mentor'] = '/mentoria/mentores/create';
                 SendEmail::notification($data);
+
               } else {
-                $role = Rol::getRol('seller');
+                $role = Rol::getRol('mentor');
                 $user->detachRole($role);
               }
             break;
 
             case Fase::getIdPhase('reg_entidades_provedores'):
-              dd('Entidades - Provedores');
+              $userEntityApply = Usuario::find($user->owner_id);
+              if($registerPhase->visualizacion_usuario){
+                $role = Rol::getRol('seller');
+                $userEntityApply->attachRole($role);
+
+                // Send mail
+                $data = [];
+                $data['_template'] = 'emails.program.dinamiza.approveentityprovedor';
+                $data['_subject'] = 'Solicitud de Mentor';
+                $data['_to'] = $userEntityApply->correo_electronico;
+                $data['_name'] = ucfirst($userEntityApply->nombre_usuario);
+                $data['_to_name'] = ucwords(strtolower($user->nombre_usuario));
+                $data['_inst'] = session('institution')->codigo_institucion;
+                $data['_url_action'] = '/marketplace';
+                SendEmail::notification($data);
+
+              } else {
+                $role = Rol::getRol('seller');
+                $userEntityApply->detachRole($role);
+              }
             break;
         }
     }
