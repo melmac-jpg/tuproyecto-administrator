@@ -147,7 +147,7 @@ class RegistroFaseUsuario extends Model
       DB::raw("trim(initcap(nombre_ciudad) || ' - ' || COALESCE(initcap(distrito_ciudad), '') || ' - ' || COALESCE(pais.codigo_pais, '')) as nombre_ciudad"),
       DB::raw('(CASE  WHEN observaciones_registro_fase_usuario IS NULL THEN false ELSE true END) as documentado'),
       DB::raw("initcap((CASE usuario.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN usuario.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '') ELSE usuario.nombre_usuario END)) as nombre_usuario"),
-      DB::raw("( CASE WHEN role.role_id IS NOT NULL THEN true ELSE false END) as provedor")
+      DB::raw("( CASE WHEN role.role_id IS NOT NULL THEN true ELSE false END) as mentor")
     );
 
     $query->join('core.fase', 'fase.codigo_fase', '=', 'registro_fase_usuario.codigo_fase');
@@ -171,7 +171,7 @@ class RegistroFaseUsuario extends Model
     $query->leftJoin('seguridad.rol_usuario as role', function ($join) {
       $join->on('role.user_id', '=', 'usrol.codigo_usuario')
         ->where('role.codigo_institucion', '=', session('institution')->codigo_institucion)
-        ->where('role.role_id', '=', Rol::getRol('seller'));
+          ->where('role.role_id', '=', Rol::getRol('mentor'));
     });
 
     $query->leftJoin('core.encuesta', 'convocatoria.codigo_encuesta', '=', 'encuesta.codigo_encuesta');
@@ -313,7 +313,9 @@ class RegistroFaseUsuario extends Model
         ->where('regco.codigo_estado', '=', Estado::getState('active'));
     });
 
-    $query->leftJoin('seguridad.usuario as usrol', 'usrol.codigo_usuario', '=', 'regco.codigo_usuario');
+    $query->join('core.entidad as entuser', 'entuser.codigo_usuario', '=', 'regco.codigo_usuario');
+
+    $query->leftJoin('seguridad.usuario as usrol', 'usrol.codigo_usuario', '=', 'entuser.seg_codigo_usuario');
     $query->leftJoin('seguridad.rol_usuario as role', function ($join) {
       $join->on('role.user_id', '=', 'usrol.codigo_usuario')
         ->where('role.codigo_institucion', '=', session('institution')->codigo_institucion)
