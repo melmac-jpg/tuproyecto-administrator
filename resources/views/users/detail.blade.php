@@ -212,7 +212,7 @@
           <div class="small-12 tablet-6 medium-2  columns ">
               {!! Form::submit('Guardar', ['class' => 'btn btn-success ']) !!}
             <% if(!mentor.terminos_aceptados){ %>
-              {!! Form::button('Enviar Términos y políticas', ['class' => 'btn btn-danger', 'id'=>'btn-mentor-terms']) !!}
+              {!! Form::button('Enviar Términos y Políticas', ['class' => 'btn btn-danger', 'id'=>'btn-mentor-terms']) !!}
             <% } %>
           </div>
 			{!! Form::close() !!}
