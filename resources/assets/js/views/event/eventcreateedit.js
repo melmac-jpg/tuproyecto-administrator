@@ -19,6 +19,7 @@ app || (app = {});
         templateCreateBenefit: _.template( ($('#create-benefit-event-tpl').html() || '') ),
         templateAssistControl: _.template( ($('#assist-control-event-grid-tpl').html() || '') ),
         templateConfirmInvitation: _.template( ($('#confirm-invitation-event-tpl').html() || '') ),
+        templateRemoveInvitation: _.template( ($('#confirm-remove-invitation-tpl').html() || '') ),
         templateConfirmSendUsersInvitationAll: _.template( ($('#confirm-send-users-invitation-all-tpl').html() || '') ),
         events: {
             'click .btn-clear': 'clear',
@@ -833,10 +834,10 @@ app || (app = {});
                       orderable: false,
                       className: 'text-center',
                       render: function(data, type, full, row) {
-                          if( full.assist_to_event == false ) {
-                              return '<a href="#" title="Desactivar invitación" class="btn btn-default btn-xs confirm-assist" data-turn="false" data-user="'+full.codigo_usuario+'" data-name="'+full.nombre_usuario+'"> <i class="fa fa-toggle-off"></i></a>';
+                          if( full.invitation_event ) {
+                              return '<a href="#" title="Desactivar invitación" class="btn btn-default btn-xs confirm-assist" data-invitation="true" data-turn="true" data-user="'+full.codigo_usuario+'" data-name="'+full.nombre_usuario+'"> <i class="fa fa-toggle-on"></i></a>';
                           }else {
-                              return '<a href="#" title="Activar invitación" class="btn btn-default btn-xs confirm-assist" data-turn="true" data-user="'+full.codigo_usuario+'" data-name="'+full.nombre_usuario+'"> <i class="fa fa-toggle-on"></i></a>';
+                              return '<a href="#" title="Activar invitación" class="btn btn-default btn-xs confirm-assist" data-invitation="true" data-turn="false" data-user="'+full.codigo_usuario+'" data-name="'+full.nombre_usuario+'"> <i class="fa fa-toggle-off"></i></a>';
                           }
                       }
                     },
@@ -965,6 +966,7 @@ app || (app = {});
                     turn: $(e.currentTarget).data('turn'),
                     codigo_usuario: $(e.currentTarget).data('user'),
                     nombre_usuario: $(e.currentTarget).data('name'),
+                    invitation: $(e.currentTarget).data('invitation') ? true : false,
                     codigo_evento: this.model.get('codigo_evento')
                 };
 
@@ -972,7 +974,7 @@ app || (app = {});
             this.acceptConfirm = new app.ConfirmWindow({
                 model:this.eventParticipantModel.set(data),
                 parameters: {
-                    template: data.turn ? this.templateConfirm( data ) : this.templateConfirmSendUsersInvitationAll( data ),
+                    template: data.turn && data.invitation ? this.templateRemoveInvitation : data.turn ? this.templateConfirm( data ) : this.templateConfirmSendUsersInvitationAll( data ),
                     titleConfirm: "Confirmación",
                     onConfirm: function () {
                         _this.eventParticipantModel.save(data, {
@@ -1007,7 +1009,7 @@ app || (app = {});
                                         });
                                     }else{
                                         window.Misc.showAlertBox({
-                                            text: resp.error,
+                                            text: resp.errors,
                                             type: 'alert',
                                             closeTime: 5000
                                         });
