@@ -15,7 +15,8 @@ app || (app = {});
         template: _.template( ($('#participants-event-grid-tpl').html() || '') ),
         templateButtonsAction: _.template( ($('#buttons-action-tpl').html() || '') ),
         templateButtonsActionCertificate: _.template( ($('#button-actions-certificate').html() || '') ),
-        templateConfirm: _.template( ($('#confirm-remove-assist-tpl').html() || '') ),
+        templateConfirmRemove: _.template( ($('#confirm-remove-assist-tpl').html() || '') ),
+        templateConfirm: _.template( ($('#confirm-assist-tpl').html() || '') ),
         templateCreateBenefit: _.template( ($('#create-benefit-event-tpl').html() || '') ),
         templateAssistControl: _.template( ($('#assist-control-event-grid-tpl').html() || '') ),
         templateConfirmInvitation: _.template( ($('#confirm-invitation-event-tpl').html() || '') ),
@@ -881,17 +882,56 @@ app || (app = {});
             if(data.turn == 'true'){
                 data['codigo_sesion_evento'] = sessionNumber;
 
-                this.eventBenefitWindow = new app.EventBenefitWindow({
-                    model: this.eventAssistControlModel,
-                    collection: this.eventBenefitsAssitList,
+                this.acceptConfirm = new app.ConfirmWindow({
+                    model: this.eventAssistControlModel.set(data),
                     parameters: {
-                        title: "Control asistencia",
-                        data: data,
-                        dataTableView: this.gridSearchTableAssistControl,
+                        template: this.templateConfirm( data ),
+                        titleConfirm: "Confirmación",
+                        onConfirm: function () {
+                            _this.eventAssistControlModel.save(data, {
+                                success: function (model, resp) {
+
+                                    // response success or error
+                                    var type = resp.success ? 'success' : 'alert',
+                                        text = resp.success ?
+                                            (resp.message !== undefined ? resp.message : '...')
+                                            : resp.errors;
+
+                                    if( _.isObject( resp.errors ) ){
+
+                                        var listError = '<ul>';
+
+                                        $.each(resp.errors, function(field, item) {
+                                            listError += '<li>'+ item[0] +'</li>';
+                                        });
+                                        listError += '</ul>';
+
+                                        text = listError;
+                                    }
+
+                                    //complete proccess
+                                    if( resp.success !== undefined ){
+                                        if( resp.success ){
+                                            _this.gridSearchTableAssistControl.ajax.reload();
+                                            window.Misc.showAlertBox({
+                                                text: resp.message,
+                                                type: 'success',
+                                                closeTime: 5000
+                                            });
+                                        }else{
+                                            window.Misc.showAlertBox({
+                                                text: resp.error,
+                                                type: 'alert',
+                                                closeTime: 5000
+                                            });
+                                        }
+                                    }
+                                }
+                            });
+                        }
                     }
                 });
-
-                this.eventBenefitWindow.render();
+                this.acceptConfirm.render();
             }
 
             if(data.turn == 'false'){
@@ -905,7 +945,7 @@ app || (app = {});
                 this.acceptConfirm = new app.ConfirmWindow({
                     model: this.eventAssistControlModel.set(data),
                     parameters: {
-                        template: this.templateConfirm( data ),
+                        template: this.templateConfirmRemove( data ),
                         titleConfirm: "Confirmación",
                         onConfirm: function () {
                             _this.eventAssistControlModel.destroy({
