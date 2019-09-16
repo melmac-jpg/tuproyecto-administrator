@@ -56,7 +56,7 @@ class ReportEvents extends Command
 			);
 			$query->leftJoin('core.asistencia_sesion', 'usuario_evento.codigo_usuario_evento', 'asistencia_sesion.codigo_usuario_evento');
 			$query->join('core.usuario_institucion', 'usuario_evento.codigo_usuario_institucion', '=', 'usuario_institucion.codigo_usuario_institucion');
-			$query->join('core.sesion_evento', 'sesion_evento.codigo_sesion_evento', '=', 'asistencia_sesion.codigo_sesion_evento');
+			$query->leftJoin('core.sesion_evento', 'sesion_evento.codigo_sesion_evento', '=', 'asistencia_sesion.codigo_sesion_evento');
 			$query->join('seguridad.usuario', 'usuario_institucion.codigo_usuario', '=', 'usuario.codigo_usuario');
 			$query->leftJoin('core.entrega_beneficio', 'entrega_beneficio.codigo_asistencia_sesion', '=', 'asistencia_sesion.codigo_asistencia_sesion');
 			$query->leftJoin('core.lista_beneficio_evento', 'lista_beneficio_evento.codigo_lista_ben_even', '=', 'entrega_beneficio.codigo_lista_ben_even');
@@ -77,6 +77,7 @@ class ReportEvents extends Command
 			$querySesionOfEvent->leftJoin('core.lista_beneficio_evento', 'lista_beneficio_evento.codigo_lista_ben_even', '=', 'entrega_beneficio.codigo_lista_ben_even');
 			$querySesionOfEvent->leftJoin('core.beneficio_evento', 'beneficio_evento.codigo_beneficio_evento', '=', 'lista_beneficio_evento.codigo_beneficio_evento');
 			$querySesionOfEvent->where('sesion_evento.codigo_evento', '=',  $this->argument('event'));
+			$querySesionOfEvent->orderBy('sesion_evento.numero_sesion', 'asc');
 			$querySesionOfEvent->groupBy('sesion_evento.numero_sesion', 'sesion_evento.codigo_sesion_evento');
 			$dataSessionOfEvent = $querySesionOfEvent->get();
 			$filename = sprintf('%s_%s.xlsx', 'reporte_evento', date('YmdHms'));
