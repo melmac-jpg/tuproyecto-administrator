@@ -112,12 +112,16 @@ class UsuarioEventoController extends Controller
             $dataSend['codigo_evento'] = $data['codigo_evento'];
             $userList = Usuario::usersList($dataSend)->first();
 
+            $assistSession = AsistenciaSesion::where('codigo_usuario_evento', $userList->codigo_usuario_evento)->first();
 
-            $userEvent = UsuarioEvento::find($userList->codigo_usuario_evento);
-            $userEvent->delete();
-
-            $message = "Se ha devinculado a los usuarios correctamente";
-
+            if ($assistSession instanceof AsistenciaSesion) {
+              DB::rollback();
+              return response()->json(['success' => false, 'errors' => 'No se puede quitar invitación a usuarios que ya asistieron a sesiones']);
+            } else {
+              $userEvent = UsuarioEvento::find($userList->codigo_usuario_evento);
+              $userEvent->delete();
+              $message = "Se ha devinculado a los usuarios correctamente";
+            }
           } else {
             $user = Usuario::find($data['codigo_usuario']);
             if (!$user instanceof Usuario) {

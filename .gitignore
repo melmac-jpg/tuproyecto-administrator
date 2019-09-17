@@ -15,13 +15,14 @@ Homestead.json
 .DS_Store
 package-lock.json
 .vscode
+*
 composer.lock
 
 # Public
 /public/temp
 
 # Cache
-/bootstrap/cache
+/bootstrap/cache/
 
 ### PhpStorm ###
 # Covers JetBrains IDEs: IntelliJ, RubyMine, PhpStorm, AppCode, PyCharm, CLion, Android Studio and WebStorm
@@ -103,3 +104,6 @@ fabric.properties
 .idea/sonarlint
 
 # End of https://www.gitignore.io/api/phpstorm
+
+.vscode/*
+*.code-*

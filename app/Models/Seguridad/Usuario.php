@@ -366,6 +366,7 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 		$query->select('identificacion_usuario', 'movil_usuario', 'usuario.codigo_usuario', DB::raw('lower(usuario.correo_electronico) as correo_electronico'),
 			DB::raw("initcap( (COALESCE(usuario.nombre_usuario, '') || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '')) ) as nombre_usuario"),
 			DB::raw('(CASE WHEN usuario_evento.codigo_usuario_evento IS NOT NULL THEN TRUE ELSE FALSE END) AS assist_to_event'),
+			DB::raw('(CASE WHEN usuario_evento.codigo_usuario_institucion = usuario_institucion.codigo_usuario_institucion THEN true ELSE false END) AS invitation_event'),
 			'usuario_evento.codigo_usuario_evento'
 		);
 
