@@ -288,6 +288,10 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 			$query->whereRaw("usuario.nickname_usuario ilike '%".trim($filters['nickname_usuario'])."%'");
 		}
 
+		if (isset($filters['identificacion_usuario']) && !empty($filters['identificacion_usuario'])) {
+      $query->where("usuario.identificacion_usuario", "=", $filters['identificacion_usuario']);
+    }
+
 		// Filter Role
 		if( isset($filters['role']) && !empty($filters['role']) ) {
 			$query->join('seguridad.rol_usuario as mentor', function($join) use($filters) {

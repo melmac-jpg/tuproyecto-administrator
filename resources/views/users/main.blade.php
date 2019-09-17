@@ -37,8 +37,13 @@
 								<select name="codigo_ciudad" id="codigo_ciudad" class="form-control choice-select-autocomplete" data-ajax--url="{{ route('ciudades.index') }}" data-param="user_city" data-placeholder="Seleccione..."  placeholder="Seleccione..." style="width: 100%">
 								</select>
 							</div>
-
 						</div>
+            <div class="row">
+              <div class="col-md-3 col-sm-12 col-xs-12 form-group">
+                <label>Numero de identificación</label>
+                <input type="number" name="identificacion_usuario" id="identificacion_usuario" class="form-control">
+              </div>
+            </div>
 						<div class="row">
 							<div class="col-md-12">
 								<div class="text-center">
