@@ -28,6 +28,8 @@
 											<br>
 										@endif
 										<strong class="text-uppercase">Valor Compra: </strong> $ {{ number_format($purchase->valor_total_compra, 0,'.','.') }}
+                    <br>
+                    <strong class="text-uppercase"> Puntaje del Servicio: </strong> {{ $score_general_service }}
 									</div>
 								</div>
 							@endif
