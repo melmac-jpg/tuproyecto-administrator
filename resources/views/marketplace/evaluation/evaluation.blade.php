@@ -355,10 +355,14 @@
 												</div>
 												<div class="ln_solid"></div>
 												<div class="row col-equal-height align-bottom">
-													<div class="col-md-12">
+													<div class="col-md-6">
 														<label>Comentario Evaluación Compra:</label>
 														<p>{{ $proveedor->evaluacioncompra->cometario_evaluacion_compra }}</p>
 													</div>
+                          <div class="col-md-6">
+                            <label>Puntaje total:</label>
+                            <p>{{ $proveedor->evaluacioncompra->promedio_evaluacion }}</p>
+                          </div>
 												</div>
 											</div>
 										@else
@@ -404,10 +408,14 @@
 												</div>
 												<div class="ln_solid"></div>
 												<div class="row col-equal-height align-bottom">
-													<div class="col-md-12">
+													<div class="col-md-6">
 														<label>Comentario Evaluación Compra:</label>
 														<p>{{ $comprador->evaluacioncompra->cometario_evaluacion_compra }}</p>
 													</div>
+                          <div class="col-md-6">
+                            <label>Puntaje total:</label>
+                            <p>{{ $comprador->evaluacioncompra->promedio_evaluacion }}</p>
+                          </div>
 												</div>
 											</div>
 											@else
