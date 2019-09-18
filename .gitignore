@@ -14,8 +14,7 @@ Homestead.json
 *.log
 .DS_Store
 package-lock.json
-.vscode
-*
+.vscode/*
 composer.lock
 
 # Public
