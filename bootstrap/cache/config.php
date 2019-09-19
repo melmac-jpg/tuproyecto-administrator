@@ -210,7 +210,7 @@
       'file' => 
       array (
         'driver' => 'file',
-        'path' => '/opt/lampp/htdocs/administrator/storage/framework/cache',
+        'path' => '/Applications/XAMPP/xamppfiles/htdocs/administrator/storage/framework/cache',
       ),
       'memcached' => 
       array (
@@ -251,7 +251,7 @@
       'sqlite' => 
       array (
         'driver' => 'sqlite',
-        'database' => '/opt/lampp/htdocs/administrator/database/database.sqlite',
+        'database' => '/Applications/XAMPP/xamppfiles/htdocs/administrator/database/database.sqlite',
         'prefix' => '',
       ),
       'mysql' => 
@@ -391,10 +391,10 @@
     'orientation' => 'portrait',
     'defines' => 
     array (
-      'font_dir' => '/opt/lampp/htdocs/administrator/storage/fonts/',
-      'font_cache' => '/opt/lampp/htdocs/administrator/storage/fonts/',
-      'temp_dir' => '/opt/lampp/htdocs/administrator/storage/temp/',
-      'chroot' => '/opt/lampp/htdocs/administrator',
+      'font_dir' => '/Applications/XAMPP/xamppfiles/htdocs/administrator/storage/fonts/',
+      'font_cache' => '/Applications/XAMPP/xamppfiles/htdocs/administrator/storage/fonts/',
+      'temp_dir' => '/Applications/XAMPP/xamppfiles/htdocs/administrator/storage/temp/',
+      'chroot' => '/Applications/XAMPP/xamppfiles/htdocs/administrator',
       'enable_font_subsetting' => false,
       'pdf_backend' => 'CPDF',
       'default_media_type' => 'screen',
@@ -444,7 +444,7 @@
         'host' => 'localhost',
         'port' => 11211,
       ),
-      'dir' => '/opt/lampp/htdocs/administrator/storage/cache',
+      'dir' => '/Applications/XAMPP/xamppfiles/htdocs/administrator/storage/cache',
     ),
     'properties' => 
     array (
@@ -510,7 +510,7 @@
       ),
       'store' => 
       array (
-        'path' => '/opt/lampp/htdocs/administrator/storage/exports',
+        'path' => '/Applications/XAMPP/xamppfiles/htdocs/administrator/storage/exports',
         'returnInfo' => false,
       ),
       'pdf' => 
@@ -520,15 +520,15 @@
         array (
           'DomPDF' => 
           array (
-            'path' => '/opt/lampp/htdocs/administrator/vendor/dompdf/dompdf/',
+            'path' => '/Applications/XAMPP/xamppfiles/htdocs/administrator/vendor/dompdf/dompdf/',
           ),
           'tcPDF' => 
           array (
-            'path' => '/opt/lampp/htdocs/administrator/vendor/tecnick.com/tcpdf/',
+            'path' => '/Applications/XAMPP/xamppfiles/htdocs/administrator/vendor/tecnick.com/tcpdf/',
           ),
           'mPDF' => 
           array (
-            'path' => '/opt/lampp/htdocs/administrator/vendor/mpdf/mpdf/',
+            'path' => '/Applications/XAMPP/xamppfiles/htdocs/administrator/vendor/mpdf/mpdf/',
           ),
         ),
       ),
@@ -695,7 +695,7 @@
       'local' => 
       array (
         'driver' => 'local',
-        'root' => '/opt/lampp/htdocs/administrator/storage/app',
+        'root' => '/Applications/XAMPP/xamppfiles/htdocs/administrator/storage/app',
       ),
       'ftp' => 
       array (
@@ -745,8 +745,8 @@
   ),
   'mail' => 
   array (
-    'driver' => 'mandrill',
-    'host' => 'smtp.mandrillapp.com',
+    'driver' => 'log',
+    'host' => 'smtp.gmail.com',
     'port' => '587',
     'from' => 
     array (
@@ -822,7 +822,7 @@
     ),
     'mandrill' => 
     array (
-      'secret' => '7B1KJi4pNOHLWkRLdmMohg',
+      'secret' => NULL,
     ),
     'ses' => 
     array (
@@ -843,7 +843,7 @@
     'lifetime' => 1440,
     'expire_on_close' => false,
     'encrypt' => false,
-    'files' => '/opt/lampp/htdocs/administrator/storage/framework/sessions',
+    'files' => '/Applications/XAMPP/xamppfiles/htdocs/administrator/storage/framework/sessions',
     'connection' => NULL,
     'table' => 'sessions',
     'lottery' => 
@@ -890,9 +890,9 @@
   array (
     'paths' => 
     array (
-      0 => '/opt/lampp/htdocs/administrator/resources/views',
+      0 => '/Applications/XAMPP/xamppfiles/htdocs/administrator/resources/views',
     ),
-    'compiled' => '/opt/lampp/htdocs/administrator/storage/framework/views',
+    'compiled' => '/Applications/XAMPP/xamppfiles/htdocs/administrator/storage/framework/views',
   ),
   'image' => 
   array (
