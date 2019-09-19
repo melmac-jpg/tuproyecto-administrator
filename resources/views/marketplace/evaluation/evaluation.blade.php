@@ -28,6 +28,8 @@
 											<br>
 										@endif
 										<strong class="text-uppercase">Valor Compra: </strong> $ {{ number_format($purchase->valor_total_compra, 0,'.','.') }}
+                    <br>
+                    <strong class="text-uppercase"> Puntaje del Servicio: </strong> {{ $score_general_service }}
 									</div>
 								</div>
 							@endif
@@ -355,10 +357,14 @@
 												</div>
 												<div class="ln_solid"></div>
 												<div class="row col-equal-height align-bottom">
-													<div class="col-md-12">
+													<div class="col-md-6">
 														<label>Comentario Evaluación Compra:</label>
 														<p>{{ $proveedor->evaluacioncompra->cometario_evaluacion_compra }}</p>
 													</div>
+                          <div class="col-md-6">
+                            <label>Puntaje total:</label>
+                            <p>{{ $proveedor->evaluacioncompra->promedio_evaluacion }}</p>
+                          </div>
 												</div>
 											</div>
 										@else
@@ -404,10 +410,14 @@
 												</div>
 												<div class="ln_solid"></div>
 												<div class="row col-equal-height align-bottom">
-													<div class="col-md-12">
+													<div class="col-md-6">
 														<label>Comentario Evaluación Compra:</label>
 														<p>{{ $comprador->evaluacioncompra->cometario_evaluacion_compra }}</p>
 													</div>
+                          <div class="col-md-6">
+                            <label>Puntaje total:</label>
+                            <p>{{ $comprador->evaluacioncompra->promedio_evaluacion }}</p>
+                          </div>
 												</div>
 											</div>
 											@else

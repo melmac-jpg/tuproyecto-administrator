@@ -94,7 +94,6 @@ class ConvocatoriaController extends Controller
 			if($program->isValid($data)){
 				DB::beginTransaction();
 				try {
-
 					$program->fill($data);
 					$program->codigo_usuario = Auth::user()->codigo_usuario;
 					$program->codigo_estado = Estado::getState('active');
@@ -102,6 +101,7 @@ class ConvocatoriaController extends Controller
 					$program->hora_creacion_convocatoria = date('H:m:s');
 					$program->url_convocatoria = slugtp($request->nombre_convocatoria, $program->getTable(), 'url_convocatoria');
 					$program->banner_convocatoria = $request->imagen_convocatoria;
+					$program->texto_boton = isset($request->texto_boton) && !empty($request->texto_boton) ? $request->texto_boton : 'Participar';
 					$program->codigo_institucion = session('institution')->codigo_institucion;
 					$program->permanente_convocatoria = $request->permanente_convocatoria ? TRUE : FALSE ;
 
@@ -301,6 +301,7 @@ class ConvocatoriaController extends Controller
               $program->permanente_convocatoria = $request->permanente_convocatoria ? TRUE : FALSE;
               $program->visualizacion_usuario = $request->visualizacion_usuario ? TRUE : FALSE;
               $program->evaluacion_convocatoria = $request->evaluacion_convocatoria ? TRUE : FALSE;
+              $program->texto_boton = isset($request->texto_boton) && !empty($request->texto_boton) ? $request->texto_boton : 'Participar';
 
               if($program->permanente_convocatoria){
                 if(isset($request->fecha_cierre_convocatoria) ){

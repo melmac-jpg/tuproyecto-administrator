@@ -219,7 +219,7 @@ class CursoController extends Controller
 					if(!$seo instanceof Seo){
 						$seo = new Seo;
 					}
-					
+
 					$seo->fill($data);
 					$seo->id_recurso = $course->codigo_curso;
 					$seo->codigo_modulo = Modulo::getModule('learn');
@@ -227,9 +227,9 @@ class CursoController extends Controller
 
 					if($request->has('seo_general') && $request->seo_general){
 						$seo->indexar_motores = $request->indexar_motores ? TRUE : FALSE;
-						$seo->enlaces_motores_busqueda = $request->enlaces_motores_busqueda ? TRUE : FALSE;	
+						$seo->enlaces_motores_busqueda = $request->enlaces_motores_busqueda ? TRUE : FALSE;
 					}
-					
+
 					$seo->codigo_institucion = session('institution')->codigo_institucion;
 					$seo->save();
 
