@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Core\AcuerdoCompra;
 use App\Models\Core\Adjunto;
+use App\Models\Seguridad\Usuario;
 use App\Models\Core\TipoAdjunto;
 use Illuminate\Http\Request;
 
@@ -81,8 +82,9 @@ class EvaluacionCompraController extends Controller
       $entregableFinal = EntregableAcuerdo::getDeliverableFinal($purchase->codigo_acuerdo_compra);
       $entregableFactura = EntregableAcuerdo::getDeliverableBill($purchase->codigo_acuerdo_compra);
       $agreement = AcuerdoCompra::getAgreement($purchase->codigo_compra);
+      $score_general_service = Usuario::find($purchase->seg_codigo_usuario)->promedio_evaluacion_compra_usuario;
 
-			return view('marketplace.evaluation.main', compact('purchase', 'entregables', 'proveedor', 'comprador', 'entregableFinal', 'entregableFactura', 'agreement'));
+			return view('marketplace.evaluation.main', compact('purchase', 'entregables', 'proveedor', 'comprador', 'entregableFinal', 'entregableFactura', 'agreement', 'score_general_service'));
 		}
 		abort(404);
     }

@@ -288,6 +288,10 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 			$query->whereRaw("usuario.nickname_usuario ilike '%".trim($filters['nickname_usuario'])."%'");
 		}
 
+		if (isset($filters['identificacion_usuario']) && !empty($filters['identificacion_usuario'])) {
+      $query->where("usuario.identificacion_usuario", "=", $filters['identificacion_usuario']);
+    }
+
 		// Filter Role
 		if( isset($filters['role']) && !empty($filters['role']) ) {
 			$query->join('seguridad.rol_usuario as mentor', function($join) use($filters) {
@@ -366,6 +370,7 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 		$query->select('identificacion_usuario', 'movil_usuario', 'usuario.codigo_usuario', DB::raw('lower(usuario.correo_electronico) as correo_electronico'),
 			DB::raw("initcap( (COALESCE(usuario.nombre_usuario, '') || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '')) ) as nombre_usuario"),
 			DB::raw('(CASE WHEN usuario_evento.codigo_usuario_evento IS NOT NULL THEN TRUE ELSE FALSE END) AS assist_to_event'),
+			DB::raw('(CASE WHEN usuario_evento.codigo_usuario_institucion = usuario_institucion.codigo_usuario_institucion THEN true ELSE false END) AS invitation_event'),
 			'usuario_evento.codigo_usuario_evento'
 		);
 

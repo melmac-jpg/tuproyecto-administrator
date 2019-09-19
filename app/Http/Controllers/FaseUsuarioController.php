@@ -134,14 +134,14 @@ class FaseUsuarioController extends Controller
 							if (!$dataUser instanceof Usuario) {
 								return response()->json(['success' => false, 'errors' => 'El usuario no se encuentra registrado.']);
 							}
-							break;
+						break;
 
 						case OrientacionConvocatoria::getOrientation('entity'):
 							$dataUser = Usuario::getUserByEntity($registerPhase->codigo_usuario);
 							if (!$dataUser instanceof Usuario) {
 								return response()->json(['success' => false, 'errors' => 'La entidad no pertenece a un usuario registrado.']);
 							}
-							break;
+						break;
 					}
 
 					// Validate apply
@@ -154,7 +154,7 @@ class FaseUsuarioController extends Controller
 					}
 					$query->where('codigo_convocatoria', $program->codigo_convocatoria);
 					$query->orderBy('codigo_registro_convocatoria', 'desc');
-          $registerProgram = $query->first();
+          			$registerProgram = $query->first();
 
 					// Set turn on-off
 					$registerPhase->visualizacion_usuario = $request->turn;
@@ -204,7 +204,7 @@ class FaseUsuarioController extends Controller
                         $register->visualizacion_usuario = false;
                         $register->save();
 
-                        $juries = collect([70994,166240,194378,235272,236782, 290465]);
+                        $juries = collect([70994,166240,235272,236782, 290465]);
 
                         // Insert Assignment
                         $assignment = new AsignacionJurado;
@@ -228,7 +228,7 @@ class FaseUsuarioController extends Controller
                     }
                   }
 
-                  break;
+                break;
 
                 case Fase::getIdPhase('one_challenge_empodera'):
 
@@ -273,7 +273,7 @@ class FaseUsuarioController extends Controller
                         $register->visualizacion_usuario = false;
                         $register->save();
 
-                        $juries = collect([72034, 166240, 179348, 190705, 194378]);
+                        $juries = collect([72034, 166240, 179348, 190705]);
 
                         // Insert Assignment
                         $assignment = new AsignacionJurado;
@@ -645,7 +645,7 @@ class FaseUsuarioController extends Controller
 											$register->visualizacion_usuario = false;
 											$register->save();
 
-											$juries = collect([70994,166240,194378,235272,236782, 290465]);
+											$juries = collect([70994,166240,235272,236782, 290465]);
 
 											// Insert Assignment
 											$assignment = new AsignacionJurado;
@@ -714,7 +714,7 @@ class FaseUsuarioController extends Controller
 											$register->visualizacion_usuario = false;
 											$register->save();
 
-											$juries = collect([72034, 166240, 179348, 190705, 194378]);
+											$juries = collect([72034, 166240, 179348, 190705]);
 
 											// Insert Assignment
 											$assignment = new AsignacionJurado;

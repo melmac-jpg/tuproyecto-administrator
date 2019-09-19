@@ -1162,8 +1162,18 @@
 
 	{{-- Template modal remove --}}
 	<script type="text/template" id="confirm-remove-assist-tpl">
-		<p>¿Estás seguro de quitar la asistencia al usuario <strong><%- nombre_usuario %></strong>?, ¡recuerda que al confirmar se eliminará los beneficios que tenga asignados!</p>
+		<p>¿Estás seguro de quitar la asistencia al usuario <strong><%- nombre_usuario %></strong>?</p>
 	</script>
+
+  {{-- Template modal confirm --}}
+  <script type="text/template" id="confirm-assist-tpl">
+    <p>¿Estás seguro de marcar la asistencia al usuario <strong><%- nombre_usuario %></strong>?</p>
+  </script>
+
+  {{-- Template modal remove invitation --}}
+  <script type="text/template" id="confirm-remove-invitation-tpl">
+    <p>¿Estás seguro de quitar la invitación al usuario <strong><%- nombre_usuario %></strong>?</p>
+  </script>
 
 	{{-- Template modal remove --}}
 	<script type="text/template" id="confirm-send-users-invitation-all-tpl">

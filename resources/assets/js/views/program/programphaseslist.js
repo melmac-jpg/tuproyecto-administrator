@@ -244,6 +244,7 @@ app || (app = {});
                     template: 'templateAttachment',
                     data:{
                         codigo_fase: this.model.get('codigo_fase'),
+                        codigo_convocatoria: this.model.get('codigo_convocatoria'),
                         action: true,
                     },
                 }
