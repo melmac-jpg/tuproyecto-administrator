@@ -201,8 +201,8 @@ class ProfileMentorController extends Controller
       $data['_template'] = 'emails.mentoring.mentorterms';
       $data['_inst'] = session('institution')->codigo_institucion;
       $data['_subject'] = 'Aceptación de términos y políticas de mentor';
-      $data['_url_action']  = '/mentoria/mentores/create';
-      //$data['_url_link']  = '/terminos-mentoria';
+      $data['_url_action']  = '/mentoria/mentores/';
+      $data['_url_link']  = trim(strtolower($user->nickname_usuario));
       $data['_to'] = $user->correo_electronico;
       $data['_to_name'] = ucwords(strtolower($user->nombre_usuario));
       SendEmail::notification($data);
