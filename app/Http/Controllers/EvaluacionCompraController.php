@@ -83,8 +83,15 @@ class EvaluacionCompraController extends Controller
       $entregableFactura = EntregableAcuerdo::getDeliverableBill($purchase->codigo_acuerdo_compra);
       $agreement = AcuerdoCompra::getAgreement($purchase->codigo_compra);
       $score_general_service = Usuario::find($purchase->seg_codigo_usuario)->promedio_evaluacion_compra_usuario;
+      $permision_of_revision = false;
 
-			return view('marketplace.evaluation.main', compact('purchase', 'entregables', 'proveedor', 'comprador', 'entregableFinal', 'entregableFactura', 'agreement', 'score_general_service'));
+      if (date("Y-m-d") >= $agreement->fecha_inicio_revision_entregables && date("Y-m-d") <= $agreement->fecha_fin_revision_entregables) {
+        $permision_of_revision = true;
+      } else {
+        $permision_of_revision = false;
+      }
+
+			return view('marketplace.evaluation.main', compact('purchase', 'entregables', 'proveedor', 'comprador', 'entregableFinal', 'entregableFactura', 'agreement', 'score_general_service', 'permision_of_revision'));
 		}
 		abort(404);
     }
