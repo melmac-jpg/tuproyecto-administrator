@@ -27455,8 +27455,8 @@ app || (app = {});
                 ],
                 fnRowCallback: function( row, data ) {
                     var date = new Date();
-                    var month =  date.getMonth() + 1;
-                    var monthCurrent = month < 10 ? `0${month}` : month;
+                    date.setMonth(date.getMonth() + 1);
+                    var monthCurrent = '0' + date.getMonth();;
                     var dateStartRevision = data.fecha_inicio_revision;
                     var dateEndRevision = data.fecha_fin_revision;
 
