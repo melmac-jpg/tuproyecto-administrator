@@ -64,150 +64,139 @@
 											<!-- Tab panes -->
 											<div class="tab-content">
 												<div class="tab-pane active" id="entregables">
-                          @if($permision_of_revision)
-                            <!-- Table deliverable agreement-->
+
+                          <!-- Table deliverable agreement-->
+                          <div class="row">
+                            <div class="col-lg-8 col-lg-offset-2 col-md-12 col-sm-12 col-xs-12">
+                              <div class="table-responsive">
+                                <table class="table table-striped jambo_table bulk_action" ><!-- data table table-striped no-margin-->
+                                  <thead>
+                                    <tr>
+                                      <th colspan="100%" class="text-center">Entregables</th>
+                                    </tr>
+                                    <tr>
+                                      <th>Acciones</th>
+                                      <th class="text-left">Entregables acordados</th>
+                                      <th class="text-right">Adjuntos</th>
+                                    </tr>
+                                  </thead>
+                                  <tbody>
+                                    @foreach($entregables as $entregable)
+                                      <tr>
+                                        <td>
+                                          <div class="checkbox-inline">
+                                            <label class="checkbox-inline">
+                                              <input type="checkbox" name="entregable_{{$entregable->codigo_entregable_acuerdo}}" id="entregable_{{$entregable->codigo_entregable_acuerdo}}" class="flat">
+                                            </label>
+                                          </div>
+                                        </td>
+                                        <td class="text-justify text-left" >
+                                          {{ $entregable->descripcion_entregable }}
+                                        </td>
+                                        <td class="text-right" >
+                                          @if( $entregable->direccion_adjunto != null)
+                                            <a href="{{ $entregable->direccion_adjunto }}"> {{ $entregable->nombre_adjunto }} <span class="glyphicon glyphicon-download-alt" aria-hidden="true"></span></a>
+                                          @endif
+                                        </td>
+                                      </tr>
+                                    @endforeach
+                                  </tbody>
+                                </table>
+                              </div>
+                            </div>
+                          </div>
+                          <br>
+                          @if($agreement->codigo_estado != \App\Models\Core\Estado::getState('confirmed'))
                             <div class="row">
                               <div class="col-lg-8 col-lg-offset-2 col-md-12 col-sm-12 col-xs-12">
                                 <div class="table-responsive">
                                   <table class="table table-striped jambo_table bulk_action" ><!-- data table table-striped no-margin-->
                                     <thead>
-                                      <tr>
-                                        <th colspan="100%" class="text-center">Entregables</th>
-                                      </tr>
-                                      <tr>
-                                        <th>Acciones</th>
-                                        <th class="text-left">Entregables acordados</th>
-                                        <th class="text-right">Adjuntos</th>
-                                      </tr>
+                                    <tr>
+                                      <th colspan="100%" class="text-center">Informe Final</th>
+                                    </tr>
+                                    <tr>
+                                      <th>Acciones</th>
+                                      <th class="text-left">Entregables acordados</th>
+                                      <th class="text-right">Adjuntos</th>
+                                    </tr>
                                     </thead>
                                     <tbody>
-                                      @foreach($entregables as $entregable)
-                                        <tr>
-                                          <td>
-                                            <div class="checkbox-inline">
-                                              <label class="checkbox-inline">
-                                                <input type="checkbox" name="entregable_{{$entregable->codigo_entregable_acuerdo}}" id="entregable_{{$entregable->codigo_entregable_acuerdo}}" class="flat">
-                                              </label>
-                                            </div>
-                                          </td>
-                                          <td class="text-justify text-left" >
-                                            {{ $entregable->descripcion_entregable }}
-                                          </td>
-                                          <td class="text-right" >
-                                            @if( $entregable->direccion_adjunto != null)
-                                              <a href="{{ $entregable->direccion_adjunto }}"> {{ $entregable->nombre_adjunto }} <span class="glyphicon glyphicon-download-alt" aria-hidden="true"></span></a>
-                                            @endif
-                                          </td>
-                                        </tr>
-                                      @endforeach
+                                    @foreach($entregableFinal as $entregable)
+                                      <tr>
+                                        <td>
+                                          <div class="checkbox-inline">
+                                            <label class="checkbox-inline">
+                                              <input type="checkbox" name="informe_final_{{$entregable->codigo_adjunto}}" id="informe_final_{{$entregable->codigo_adjunto}}" class="flat">
+                                            </label>
+                                          </div>
+                                        </td>
+                                        <td class="text-justify text-left" >
+                                          Informe final
+                                        </td>
+                                        <td class="text-right" >
+                                          @if( $entregable->direccion_adjunto != null)
+                                            <a href="{{ $entregable->direccion_adjunto }}"> {{ $entregable->nombre_adjunto }} <span class="glyphicon glyphicon-download-alt" aria-hidden="true"></span></a>
+                                          @endif
+                                        </td>
+                                      </tr>
+                                    @endforeach
                                     </tbody>
                                   </table>
                                 </div>
                               </div>
                             </div>
-                            <br>
-                            @if($agreement->codigo_estado != \App\Models\Core\Estado::getState('confirmed'))
-                              <div class="row">
-                                <div class="col-lg-8 col-lg-offset-2 col-md-12 col-sm-12 col-xs-12">
-                                  <div class="table-responsive">
-                                    <table class="table table-striped jambo_table bulk_action" ><!-- data table table-striped no-margin-->
-                                      <thead>
-                                      <tr>
-                                        <th colspan="100%" class="text-center">Informe Final</th>
-                                      </tr>
-                                      <tr>
-                                        <th>Acciones</th>
-                                        <th class="text-left">Entregables acordados</th>
-                                        <th class="text-right">Adjuntos</th>
-                                      </tr>
-                                      </thead>
-                                      <tbody>
-                                      @foreach($entregableFinal as $entregable)
-                                        <tr>
-                                          <td>
-                                            <div class="checkbox-inline">
-                                              <label class="checkbox-inline">
-                                                <input type="checkbox" name="informe_final_{{$entregable->codigo_adjunto}}" id="informe_final_{{$entregable->codigo_adjunto}}" class="flat">
-                                              </label>
-                                            </div>
-                                          </td>
-                                          <td class="text-justify text-left" >
-                                            Informe final
-                                          </td>
-                                          <td class="text-right" >
-                                            @if( $entregable->direccion_adjunto != null)
-                                              <a href="{{ $entregable->direccion_adjunto }}"> {{ $entregable->nombre_adjunto }} <span class="glyphicon glyphicon-download-alt" aria-hidden="true"></span></a>
-                                            @endif
-                                          </td>
-                                        </tr>
-                                      @endforeach
-                                      </tbody>
-                                    </table>
-                                  </div>
-                                </div>
-                              </div>
-                            @endif
-                            @if($purchase->codigo_estado == \App\Models\Core\Estado::getState('finalized') && isset($agreement->cor_codigo_adjunto))
-                              <div class="row">
-                                <div class="col-lg-8 col-lg-offset-2 col-md-12 col-sm-12 col-xs-12">
-                                  <div class="table-responsive">
-                                    <table class="table table-striped jambo_table bulk_action" ><!-- data table table-striped no-margin-->
-                                      <thead>
-                                      <tr>
-                                        <th colspan="100%" class="text-center">Factura</th>
-                                      </tr>
-                                      <tr>
-                                        <th>Acciones</th>
-                                        <th class="text-left">Entregables acordados</th>
-                                        <th class="text-right">Adjuntos</th>
-                                      </tr>
-                                      </thead>
-                                      <tbody>
-                                      @foreach($entregableFactura as $entregableFac)
-                                        <tr>
-                                          <td>
-                                            <div class="checkbox-inline">
-                                              <label class="checkbox-inline">
-                                                <input type="checkbox" name="factura_{{$entregableFac->codigo_adjunto}}" id="factura_{{$entregableFac->codigo_adjunto}}" class="flat">
-                                              </label>
-                                            </div>
-                                          </td>
-                                          <td class="text-justify text-left" >
-                                            Factura
-                                          </td>
-                                          <td class="text-right" >
-                                            @if( $entregable->direccion_adjunto != null)
-                                              <a href="{{ $entregableFac->direccion_adjunto }}"> {{ $entregableFac->nombre_adjunto }} <span class="glyphicon glyphicon-download-alt" aria-hidden="true"></span></a>
-                                            @endif
-                                          </td>
-                                        </tr>
-                                      @endforeach
-                                      </tbody>
-                                    </table>
-                                  </div>
-                                </div>
-                              </div>
-                            @endif
+                          @endif
+                          @if($purchase->codigo_estado == \App\Models\Core\Estado::getState('finalized') && isset($agreement->cor_codigo_adjunto))
                             <div class="row">
-                              <div class="col-md-12 col-sm-12 col-xs-12 text-center">
-                                <div id="wrapper-action-deliverables">
-                                  {{-- render template id="button-action-deliverables-tpl" --}}
+                              <div class="col-lg-8 col-lg-offset-2 col-md-12 col-sm-12 col-xs-12">
+                                <div class="table-responsive">
+                                  <table class="table table-striped jambo_table bulk_action" ><!-- data table table-striped no-margin-->
+                                    <thead>
+                                    <tr>
+                                      <th colspan="100%" class="text-center">Factura</th>
+                                    </tr>
+                                    <tr>
+                                      <th>Acciones</th>
+                                      <th class="text-left">Entregables acordados</th>
+                                      <th class="text-right">Adjuntos</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody>
+                                    @foreach($entregableFactura as $entregableFac)
+                                      <tr>
+                                        <td>
+                                          <div class="checkbox-inline">
+                                            <label class="checkbox-inline">
+                                              <input type="checkbox" name="factura_{{$entregableFac->codigo_adjunto}}" id="factura_{{$entregableFac->codigo_adjunto}}" class="flat">
+                                            </label>
+                                          </div>
+                                        </td>
+                                        <td class="text-justify text-left" >
+                                          Factura
+                                        </td>
+                                        <td class="text-right" >
+                                          @if( $entregable->direccion_adjunto != null)
+                                            <a href="{{ $entregableFac->direccion_adjunto }}"> {{ $entregableFac->nombre_adjunto }} <span class="glyphicon glyphicon-download-alt" aria-hidden="true"></span></a>
+                                          @endif
+                                        </td>
+                                      </tr>
+                                    @endforeach
+                                    </tbody>
+                                  </table>
                                 </div>
                               </div>
                             </div>
-                          @else
-                              <div class="row">
-                                <div class="col-md-12 col-sm-12 col-xs-12 text-center">
-                                  <div>
-                                    <p>
-                                      No puedes realizar aprobación de entregables en esta fecha
-                                    </p>
-                                  </div>
-                                </div>
-                              </div>
                           @endif
+                          <div class="row">
+                            <div class="col-md-12 col-sm-12 col-xs-12 text-center">
+                              <div id="wrapper-action-deliverables">
+                                {{-- render template id="button-action-deliverables-tpl" --}}
+                              </div>
+                            </div>
                           </div>
                         </div>
+                      </div>
 										</div>
 									</div>
 									<div role="tabpanel" class="tab-pane fade {{ !$purchase->acuerdo_producto ? 'active in' : ''}}" id="tab_agreement_evaluacion" aria-labelledby="profile-tab">
