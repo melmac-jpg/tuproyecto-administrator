@@ -27454,16 +27454,31 @@ app || (app = {});
                     }
                 ],
                 fnRowCallback: function( row, data ) {
+                    var date = new Date();
+                    var month =  date.getMonth() + 1;
+                    var monthCurrent = month < 10 ? `0${month}` : month;
+                    var dateStartRevision = data.fecha_inicio_revision;
+                    var dateEndRevision = data.fecha_fin_revision;
+
                     if ( data.state_agreement == window._tp.getStateAgreement['confirm'] || data.state_agreement == window._tp.getStateAgreement['correction'] ) {
                         $(row).css( {"color":"#C9302C"} );
                     }
                     if(data.state_purchase == window._tp.getState['finalized'] && data.state_agreement == window._tp.getStateAgreement['finalized']){
                         $(row).css( {"color":"#3FC1A5"} );
                     }
+
+                    if (typeof dateStartRevision == 'string' && typeof dateEndRevision == 'string') {
+                        dateStartRevision = dateStartRevision.split('-');
+                        dateEndRevision = dateEndRevision.split('-');
+                        if (dateStartRevision[1] == monthCurrent) {
+                            if (date.getDate() >= dateStartRevision[2] && date.getDate() <= dateEndRevision[2]) {
+                                $(row).css( {"color":"#FFAF33"} );
+                            }
+                        }
+                    }
                 }
             });
         },
-
         /**
         * Load spinner on the request
         */

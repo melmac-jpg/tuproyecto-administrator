@@ -106,7 +106,7 @@ class ProductoController extends Controller
 			if(!$product instanceof Producto) {
 				throw new \Exception("Producto no encontrado {$codigo_producto}");
             }
-            
+
             $user = Usuario::find($product->codigo_usuario);
             if(!$user instanceof Usuario){
                 throw new \Exception("Usuario no encontrado {$product->codigo_usuario}");
@@ -123,7 +123,7 @@ class ProductoController extends Controller
 						case 'rechazar':
 							$message = 'rechazado';
                             $codigo_estado = Estado::getState('pending');
-                            
+
                             // Send mail refused product
                             $data = [];
                             $data['_template'] = 'emails.marketplace.productrefused';
@@ -184,7 +184,7 @@ class ProductoController extends Controller
 		if(!$user instanceof Usuario) {
 			throw new \Exception("Error recuperando usuario en sesión.");
         }
-        
+
         $query = Producto::query();
         $query->select('producto.*', 'nombre_estado', 'nombre_categoria_producto', 'nombre_cat_padre_producto', 'nombre_clase_producto', 'usuario.correo_electronico', DB::raw("(usuario.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '')) as nombre_usuario"), 'entity.nombre_usuario as nombre_entidad');
 
@@ -272,7 +272,7 @@ class ProductoController extends Controller
 					'user' => $user->nombre_usuario,
 					'user_id' => $user->codigo_usuario,
 					'report' => $filename
-				] 
+				]
 			])
 		->log('activitylog.reports');
 

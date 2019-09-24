@@ -42,7 +42,7 @@ class CompraController extends Controller
     public function index(Request $request)
     {
       if($request->ajax()) {
-              return Compra::getDataPurchases( $request->all() );
+        return Compra::getDataPurchases( $request->all() );
       }
 
       $statistics = [];
@@ -366,7 +366,7 @@ class CompraController extends Controller
 					'user' => $user->nombre_usuario,
 					'user_id' => $user->codigo_usuario,
 					'report' => $filename
-				] 
+				]
 			])
 		->log('activitylog.reports');
 
