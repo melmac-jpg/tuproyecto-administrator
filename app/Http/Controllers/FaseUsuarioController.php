@@ -99,6 +99,7 @@ class FaseUsuarioController extends Controller
 	{
 		if($request->ajax()) {
 			$request->all();
+			$dataReq = $request->data;
 			$array = $request->data;
 			$array = $array['codigo_registro_fase_usuario'];
 			$count = 0;
@@ -154,11 +155,10 @@ class FaseUsuarioController extends Controller
 					}
 					$query->where('codigo_convocatoria', $program->codigo_convocatoria);
 					$query->orderBy('codigo_registro_convocatoria', 'desc');
-          			$registerProgram = $query->first();
+          $registerProgram = $query->first();
 
 					// Set turn on-off
 					$registerPhase->visualizacion_usuario = $request->turn;
-
           switch ($program->codigo_institucion) {
             case Institucion::institution('innpulsa'):
               switch ($phase->codigo_fase) {
@@ -167,7 +167,7 @@ class FaseUsuarioController extends Controller
                   $scoringSurvey = UsuarioEncuesta::find($registerPhase->codigo_usuario_encuesta);
                   if($scoringSurvey instanceof UsuarioEncuesta){
                     if($scoringSurvey->puntaje_total_encuesta <= $phase->rango_inferior_evaluacion) {
-                      if($request->turn){
+                      if($request->turn || $request->data['turn']){
                         $data = [];
                         $data['_template'] = 'emails.program.notification';
                         $data['_subject'] = 'Conoce los resultados de tu aplicación Reto1 - ALDEA';
