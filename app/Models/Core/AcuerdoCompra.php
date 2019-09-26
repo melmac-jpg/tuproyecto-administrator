@@ -120,7 +120,7 @@ class AcuerdoCompra extends Model
 
    	public static function getAgreement($purchase) {
       $query = AcuerdoCompra::query();
-      $query->select('codigo_estado', 'cor_codigo_adjunto', 'numero_factura', 'fecha_radicacion_factura', 'fecha_gestion_factura', 'numero_radicacion', 'valor_factura');
+      $query->select('codigo_estado', 'cor_codigo_adjunto', 'numero_factura', 'fecha_radicacion_factura', 'fecha_gestion_factura', 'numero_radicacion', 'valor_factura', 'fecha_inicio_revision_entregables', 'fecha_fin_revision_entregables');
       $query->where('codigo_compra', '=', $purchase);
       $data = $query->first();
       return $data;

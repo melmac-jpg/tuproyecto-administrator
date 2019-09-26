@@ -50,20 +50,15 @@ class ReportEvents extends Command
 			$querySesionOfEvent = SesionEvento::query();
 			$query->select('usuario.nombre_usuario', 'persona.primer_apellido_persona', 'persona.segundo_apellido_persona', 'usuario.identificacion_usuario', 'usuario.correo_electronico', 'usuario.movil_usuario','tipo_identificacion.nombre_tipo_identificacion', 'ciudad.nombre_ciudad', 'usuario_evento.asistencia_evento', 'usuario_evento.codigo_evento', 'usuario_institucion.codigo_institucion', 'usuario_institucion.codigo_usuario_institucion',
 				DB::raw("string_agg(asistencia_sesion.codigo_sesion_evento::text, ',') as sesiones_usuario"),
-				DB::raw("string_agg(sesion_evento.numero_sesion::text, ',' ORDER BY sesion_evento.numero_sesion ASC) as num_sesiones"),
-				DB::raw("string_agg(beneficio_evento.codigo_beneficio_evento::text, ',') as codigo_beneificio"),
-				DB::raw("string_agg(beneficio_evento.nombre_beneficio_evento::text, ',') as nombre_beneficio")
+				DB::raw("string_agg(sesion_evento.numero_sesion::text, ',' ORDER BY sesion_evento.numero_sesion ASC) as num_sesiones")
 			);
 			$query->leftJoin('core.asistencia_sesion', 'usuario_evento.codigo_usuario_evento', 'asistencia_sesion.codigo_usuario_evento');
 			$query->join('core.usuario_institucion', 'usuario_evento.codigo_usuario_institucion', '=', 'usuario_institucion.codigo_usuario_institucion');
 			$query->leftJoin('core.sesion_evento', 'sesion_evento.codigo_sesion_evento', '=', 'asistencia_sesion.codigo_sesion_evento');
 			$query->join('seguridad.usuario', 'usuario_institucion.codigo_usuario', '=', 'usuario.codigo_usuario');
-			$query->leftJoin('core.entrega_beneficio', 'entrega_beneficio.codigo_asistencia_sesion', '=', 'asistencia_sesion.codigo_asistencia_sesion');
-			$query->leftJoin('core.lista_beneficio_evento', 'lista_beneficio_evento.codigo_lista_ben_even', '=', 'entrega_beneficio.codigo_lista_ben_even');
-			$query->leftJoin('core.beneficio_evento', 'beneficio_evento.codigo_beneficio_evento', '=', 'lista_beneficio_evento.codigo_beneficio_evento');
 			$query->join('core.persona', 'persona.codigo_usuario', '=', 'usuario.codigo_usuario');
-			$query->join('core.tipo_identificacion', 'usuario.tipo_identificacion_usuario', '=', 'tipo_identificacion.codigo_tipo_identificacion');
-			$query->join('core.ciudad', 'usuario.codigo_ciudad', '=', 'ciudad.codigo_ciudad');
+			$query->leftJoin('core.tipo_identificacion', 'usuario.tipo_identificacion_usuario', '=', 'tipo_identificacion.codigo_tipo_identificacion');
+			$query->leftJoin('core.ciudad', 'usuario.codigo_ciudad', '=', 'ciudad.codigo_ciudad');
 			$query->where('usuario_evento.codigo_evento', '=', $this->argument('event'));
 			$query->groupBy('usuario.nombre_usuario', 'persona.primer_apellido_persona', 'persona.segundo_apellido_persona', 'usuario.identificacion_usuario', 'usuario.correo_electronico', 'usuario.movil_usuario','tipo_identificacion.nombre_tipo_identificacion', 'ciudad.nombre_ciudad', 'usuario_evento.asistencia_evento', 'usuario_evento.codigo_evento', 'usuario_institucion.codigo_institucion', 'usuario_institucion.codigo_usuario_institucion');
 			$data = $query->get();
@@ -162,7 +157,7 @@ class ReportEvents extends Command
 						foreach ($data as $value) {
 							$sheet->appendRow([
 								$value->nombre_usuario,
-								$value->primer_apellido_usuario_v1.' '.$value->segundo_apellido_usuario_v1,
+                $value->primer_apellido_persona.' '.$value->segundo_apellido_persona,
 								$value->movil_usuario,
 								$value->correo_electronico,
 								$value->identificacion_usuario,

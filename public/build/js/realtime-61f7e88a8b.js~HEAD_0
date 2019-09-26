@@ -2024,178 +2024,13 @@ module.exports = function(obj, fn){
 
 },{}],10:[function(require,module,exports){
 
-/**
- * Expose `Emitter`.
- */
-
-if (typeof module !== 'undefined') {
-  module.exports = Emitter;
-}
-
-/**
- * Initialize a new `Emitter`.
- *
- * @api public
- */
-
-function Emitter(obj) {
-  if (obj) return mixin(obj);
-};
-
-/**
- * Mixin the emitter properties.
- *
- * @param {Object} obj
- * @return {Object}
- * @api private
- */
-
-function mixin(obj) {
-  for (var key in Emitter.prototype) {
-    obj[key] = Emitter.prototype[key];
-  }
-  return obj;
-}
-
-/**
- * Listen on the given `event` with `fn`.
- *
- * @param {String} event
- * @param {Function} fn
- * @return {Emitter}
- * @api public
- */
-
-Emitter.prototype.on =
-Emitter.prototype.addEventListener = function(event, fn){
-  this._callbacks = this._callbacks || {};
-  (this._callbacks['$' + event] = this._callbacks['$' + event] || [])
-    .push(fn);
-  return this;
-};
-
-/**
- * Adds an `event` listener that will be invoked a single
- * time then automatically removed.
- *
- * @param {String} event
- * @param {Function} fn
- * @return {Emitter}
- * @api public
- */
-
-Emitter.prototype.once = function(event, fn){
-  function on() {
-    this.off(event, on);
-    fn.apply(this, arguments);
-  }
-
-  on.fn = fn;
-  this.on(event, on);
-  return this;
-};
-
-/**
- * Remove the given callback for `event` or all
- * registered callbacks.
- *
- * @param {String} event
- * @param {Function} fn
- * @return {Emitter}
- * @api public
- */
-
-Emitter.prototype.off =
-Emitter.prototype.removeListener =
-Emitter.prototype.removeAllListeners =
-Emitter.prototype.removeEventListener = function(event, fn){
-  this._callbacks = this._callbacks || {};
-
-  // all
-  if (0 == arguments.length) {
-    this._callbacks = {};
-    return this;
-  }
-
-  // specific event
-  var callbacks = this._callbacks['$' + event];
-  if (!callbacks) return this;
-
-  // remove all handlers
-  if (1 == arguments.length) {
-    delete this._callbacks['$' + event];
-    return this;
-  }
-
-  // remove specific handler
-  var cb;
-  for (var i = 0; i < callbacks.length; i++) {
-    cb = callbacks[i];
-    if (cb === fn || cb.fn === fn) {
-      callbacks.splice(i, 1);
-      break;
-    }
-  }
-  return this;
-};
-
-/**
- * Emit `event` with the given args.
- *
- * @param {String} event
- * @param {Mixed} ...
- * @return {Emitter}
- */
-
-Emitter.prototype.emit = function(event){
-  this._callbacks = this._callbacks || {};
-  var args = [].slice.call(arguments, 1)
-    , callbacks = this._callbacks['$' + event];
-
-  if (callbacks) {
-    callbacks = callbacks.slice(0);
-    for (var i = 0, len = callbacks.length; i < len; ++i) {
-      callbacks[i].apply(this, args);
-    }
-  }
-
-  return this;
-};
-
-/**
- * Return array of callbacks for `event`.
- *
- * @param {String} event
- * @return {Array}
- * @api public
- */
-
-Emitter.prototype.listeners = function(event){
-  this._callbacks = this._callbacks || {};
-  return this._callbacks['$' + event] || [];
-};
-
-/**
- * Check if this emitter has `event` handlers.
- *
- * @param {String} event
- * @return {Boolean}
- * @api public
- */
-
-Emitter.prototype.hasListeners = function(event){
-  return !! this.listeners(event).length;
-};
-
-},{}],11:[function(require,module,exports){
-
 module.exports = function(a, b){
   var fn = function(){};
   fn.prototype = b.prototype;
   a.prototype = new fn;
   a.prototype.constructor = a;
 };
-},{}],12:[function(require,module,exports){
+},{}],11:[function(require,module,exports){
 
 module.exports = require('./socket');
 
@@ -2207,7 +2042,7 @@ module.exports = require('./socket');
  */
 module.exports.parser = require('engine.io-parser');
 
-},{"./socket":13,"engine.io-parser":24}],13:[function(require,module,exports){
+},{"./socket":12,"engine.io-parser":24}],12:[function(require,module,exports){
 /**
  * Module dependencies.
  */
@@ -2955,7 +2790,7 @@ Socket.prototype.filterUpgrades = function (upgrades) {
   return filteredUpgrades;
 };
 
-},{"./transport":14,"./transports/index":15,"component-emitter":10,"debug":21,"engine.io-parser":24,"indexof":31,"parseqs":33,"parseuri":34}],14:[function(require,module,exports){
+},{"./transport":13,"./transports/index":14,"component-emitter":20,"debug":21,"engine.io-parser":24,"indexof":31,"parseqs":33,"parseuri":34}],13:[function(require,module,exports){
 /**
  * Module dependencies.
  */
@@ -3117,7 +2952,7 @@ Transport.prototype.onClose = function () {
   this.emit('close');
 };
 
-},{"component-emitter":10,"engine.io-parser":24}],15:[function(require,module,exports){
+},{"component-emitter":20,"engine.io-parser":24}],14:[function(require,module,exports){
 /**
  * Module dependencies
  */
@@ -3172,7 +3007,7 @@ function polling (opts) {
   }
 }
 
-},{"./polling-jsonp":16,"./polling-xhr":17,"./websocket":19,"xmlhttprequest-ssl":20}],16:[function(require,module,exports){
+},{"./polling-jsonp":15,"./polling-xhr":16,"./websocket":18,"xmlhttprequest-ssl":19}],15:[function(require,module,exports){
 (function (global){
 /**
  * Module requirements.
@@ -3415,7 +3250,7 @@ JSONPPolling.prototype.doWrite = function (data, fn) {
 };
 
 }).call(this,typeof global !== "undefined" ? global : typeof self !== "undefined" ? self : typeof window !== "undefined" ? window : {})
-},{"./polling":18,"component-inherit":11}],17:[function(require,module,exports){
+},{"./polling":17,"component-inherit":10}],16:[function(require,module,exports){
 /* global attachEvent */
 
 /**
@@ -3832,7 +3667,7 @@ function unloadHandler () {
   }
 }
 
-},{"./polling":18,"component-emitter":10,"component-inherit":11,"debug":21,"xmlhttprequest-ssl":20}],18:[function(require,module,exports){
+},{"./polling":17,"component-emitter":20,"component-inherit":10,"debug":21,"xmlhttprequest-ssl":19}],17:[function(require,module,exports){
 /**
  * Module dependencies.
  */
@@ -4079,7 +3914,7 @@ Polling.prototype.uri = function () {
   return schema + '://' + (ipv6 ? '[' + this.hostname + ']' : this.hostname) + port + this.path + query;
 };
 
-},{"../transport":14,"component-inherit":11,"debug":21,"engine.io-parser":24,"parseqs":33,"xmlhttprequest-ssl":20,"yeast":52}],19:[function(require,module,exports){
+},{"../transport":13,"component-inherit":10,"debug":21,"engine.io-parser":24,"parseqs":33,"xmlhttprequest-ssl":19,"yeast":54}],18:[function(require,module,exports){
 (function (Buffer){
 /**
  * Module dependencies.
@@ -4376,7 +4211,7 @@ WS.prototype.check = function () {
 };
 
 }).call(this,require("buffer").Buffer)
-},{"../transport":14,"buffer":8,"component-inherit":11,"debug":21,"engine.io-parser":24,"parseqs":33,"ws":7,"yeast":52}],20:[function(require,module,exports){
+},{"../transport":13,"buffer":8,"component-inherit":10,"debug":21,"engine.io-parser":24,"parseqs":33,"ws":7,"yeast":54}],19:[function(require,module,exports){
 // browser shim for xmlhttprequest module
 
 var hasCORS = require('has-cors');
@@ -4415,7 +4250,172 @@ module.exports = function (opts) {
   }
 };
 
-},{"has-cors":29}],21:[function(require,module,exports){
+},{"has-cors":29}],20:[function(require,module,exports){
+
+/**
+ * Expose `Emitter`.
+ */
+
+if (typeof module !== 'undefined') {
+  module.exports = Emitter;
+}
+
+/**
+ * Initialize a new `Emitter`.
+ *
+ * @api public
+ */
+
+function Emitter(obj) {
+  if (obj) return mixin(obj);
+};
+
+/**
+ * Mixin the emitter properties.
+ *
+ * @param {Object} obj
+ * @return {Object}
+ * @api private
+ */
+
+function mixin(obj) {
+  for (var key in Emitter.prototype) {
+    obj[key] = Emitter.prototype[key];
+  }
+  return obj;
+}
+
+/**
+ * Listen on the given `event` with `fn`.
+ *
+ * @param {String} event
+ * @param {Function} fn
+ * @return {Emitter}
+ * @api public
+ */
+
+Emitter.prototype.on =
+Emitter.prototype.addEventListener = function(event, fn){
+  this._callbacks = this._callbacks || {};
+  (this._callbacks['$' + event] = this._callbacks['$' + event] || [])
+    .push(fn);
+  return this;
+};
+
+/**
+ * Adds an `event` listener that will be invoked a single
+ * time then automatically removed.
+ *
+ * @param {String} event
+ * @param {Function} fn
+ * @return {Emitter}
+ * @api public
+ */
+
+Emitter.prototype.once = function(event, fn){
+  function on() {
+    this.off(event, on);
+    fn.apply(this, arguments);
+  }
+
+  on.fn = fn;
+  this.on(event, on);
+  return this;
+};
+
+/**
+ * Remove the given callback for `event` or all
+ * registered callbacks.
+ *
+ * @param {String} event
+ * @param {Function} fn
+ * @return {Emitter}
+ * @api public
+ */
+
+Emitter.prototype.off =
+Emitter.prototype.removeListener =
+Emitter.prototype.removeAllListeners =
+Emitter.prototype.removeEventListener = function(event, fn){
+  this._callbacks = this._callbacks || {};
+
+  // all
+  if (0 == arguments.length) {
+    this._callbacks = {};
+    return this;
+  }
+
+  // specific event
+  var callbacks = this._callbacks['$' + event];
+  if (!callbacks) return this;
+
+  // remove all handlers
+  if (1 == arguments.length) {
+    delete this._callbacks['$' + event];
+    return this;
+  }
+
+  // remove specific handler
+  var cb;
+  for (var i = 0; i < callbacks.length; i++) {
+    cb = callbacks[i];
+    if (cb === fn || cb.fn === fn) {
+      callbacks.splice(i, 1);
+      break;
+    }
+  }
+  return this;
+};
+
+/**
+ * Emit `event` with the given args.
+ *
+ * @param {String} event
+ * @param {Mixed} ...
+ * @return {Emitter}
+ */
+
+Emitter.prototype.emit = function(event){
+  this._callbacks = this._callbacks || {};
+  var args = [].slice.call(arguments, 1)
+    , callbacks = this._callbacks['$' + event];
+
+  if (callbacks) {
+    callbacks = callbacks.slice(0);
+    for (var i = 0, len = callbacks.length; i < len; ++i) {
+      callbacks[i].apply(this, args);
+    }
+  }
+
+  return this;
+};
+
+/**
+ * Return array of callbacks for `event`.
+ *
+ * @param {String} event
+ * @return {Array}
+ * @api public
+ */
+
+Emitter.prototype.listeners = function(event){
+  this._callbacks = this._callbacks || {};
+  return this._callbacks['$' + event] || [];
+};
+
+/**
+ * Check if this emitter has `event` handlers.
+ *
+ * @param {String} event
+ * @return {Boolean}
+ * @api public
+ */
+
+Emitter.prototype.hasListeners = function(event){
+  return !! this.listeners(event).length;
+};
+
+},{}],21:[function(require,module,exports){
 (function (process){
 /**
  * This is the web browser implementation of `debug()`.
@@ -6390,7 +6390,7 @@ exports.connect = lookup;
 exports.Manager = require('./manager');
 exports.Socket = require('./socket');
 
-},{"./manager":37,"./socket":39,"./url":40,"debug":41,"socket.io-parser":45}],37:[function(require,module,exports){
+},{"./manager":37,"./socket":39,"./url":40,"debug":42,"socket.io-parser":46}],37:[function(require,module,exports){
 
 /**
  * Module dependencies.
@@ -6965,7 +6965,7 @@ Manager.prototype.onreconnect = function () {
   this.emitAll('reconnect', attempt);
 };
 
-},{"./on":38,"./socket":39,"backo2":3,"component-bind":9,"component-emitter":10,"debug":41,"engine.io-client":12,"indexof":31,"socket.io-parser":45}],38:[function(require,module,exports){
+},{"./on":38,"./socket":39,"backo2":3,"component-bind":9,"component-emitter":41,"debug":42,"engine.io-client":11,"indexof":31,"socket.io-parser":46}],38:[function(require,module,exports){
 
 /**
  * Module exports.
@@ -7431,7 +7431,7 @@ Socket.prototype.binary = function (binary) {
   return this;
 };
 
-},{"./on":38,"component-bind":9,"component-emitter":10,"debug":41,"has-binary2":27,"parseqs":33,"socket.io-parser":45,"to-array":51}],40:[function(require,module,exports){
+},{"./on":38,"component-bind":9,"component-emitter":41,"debug":42,"has-binary2":27,"parseqs":33,"socket.io-parser":46,"to-array":53}],40:[function(require,module,exports){
 
 /**
  * Module dependencies.
@@ -7508,13 +7508,15 @@ function url (uri, loc) {
   return obj;
 }
 
-},{"debug":41,"parseuri":34}],41:[function(require,module,exports){
+},{"debug":42,"parseuri":34}],41:[function(require,module,exports){
+arguments[4][20][0].apply(exports,arguments)
+},{"dup":20}],42:[function(require,module,exports){
 arguments[4][21][0].apply(exports,arguments)
-},{"./debug":42,"_process":35,"dup":21}],42:[function(require,module,exports){
+},{"./debug":43,"_process":35,"dup":21}],43:[function(require,module,exports){
 arguments[4][22][0].apply(exports,arguments)
-},{"dup":22,"ms":43}],43:[function(require,module,exports){
+},{"dup":22,"ms":44}],44:[function(require,module,exports){
 arguments[4][23][0].apply(exports,arguments)
-},{"dup":23}],44:[function(require,module,exports){
+},{"dup":23}],45:[function(require,module,exports){
 /*global Blob,File*/
 
 /**
@@ -7657,7 +7659,7 @@ exports.removeBlobs = function(data, callback) {
   }
 };
 
-},{"./is-buffer":46,"isarray":49}],45:[function(require,module,exports){
+},{"./is-buffer":47,"isarray":51}],46:[function(require,module,exports){
 
 /**
  * Module dependencies.
@@ -8074,7 +8076,7 @@ function error(msg) {
   };
 }
 
-},{"./binary":44,"./is-buffer":46,"component-emitter":10,"debug":47,"isarray":49}],46:[function(require,module,exports){
+},{"./binary":45,"./is-buffer":47,"component-emitter":48,"debug":49,"isarray":51}],47:[function(require,module,exports){
 (function (Buffer){
 
 module.exports = isBuf;
@@ -8098,15 +8100,17 @@ function isBuf(obj) {
 }
 
 }).call(this,require("buffer").Buffer)
-},{"buffer":8}],47:[function(require,module,exports){
+},{"buffer":8}],48:[function(require,module,exports){
+arguments[4][20][0].apply(exports,arguments)
+},{"dup":20}],49:[function(require,module,exports){
 arguments[4][21][0].apply(exports,arguments)
-},{"./debug":48,"_process":35,"dup":21}],48:[function(require,module,exports){
+},{"./debug":50,"_process":35,"dup":21}],50:[function(require,module,exports){
 arguments[4][22][0].apply(exports,arguments)
-},{"dup":22,"ms":50}],49:[function(require,module,exports){
+},{"dup":22,"ms":52}],51:[function(require,module,exports){
 arguments[4][28][0].apply(exports,arguments)
-},{"dup":28}],50:[function(require,module,exports){
+},{"dup":28}],52:[function(require,module,exports){
 arguments[4][23][0].apply(exports,arguments)
-},{"dup":23}],51:[function(require,module,exports){
+},{"dup":23}],53:[function(require,module,exports){
 module.exports = toArray
 
 function toArray(list, index) {
@@ -8121,7 +8125,7 @@ function toArray(list, index) {
     return array
 }
 
-},{}],52:[function(require,module,exports){
+},{}],54:[function(require,module,exports){
 'use strict';
 
 var alphabet = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_'.split('')
@@ -8191,76 +8195,12 @@ yeast.encode = encode;
 yeast.decode = decode;
 module.exports = yeast;
 
-},{}],53:[function(require,module,exports){
+},{}],55:[function(require,module,exports){
 module.exports={
-    "NODE_ENV": "production",
-    "TEST": false,
-    "port": 8443,
-    "host": "https://coposoftware.com",
-    "db": {
-        "name": "tuproyecto",
-        "host": "172.31.44.90",
-        "username": "tuproyecto",
-        "password": "mongoTupr0y3ct0"
-    },
-    "redis": {
-        "port": 6379,
-        "host": "172.31.44.90"
-    },
-    "session": {
-        "secret": "TuProyecto",
-        "key": "tp"
-    },
-    "cookie": {
-        "secret": "TuProyecto"
-    },
-    "secure": false,
-    "loginsecure": false,
-    "sentry": "dsn",
-    "assetsPath": "/resources/assets",
-    "publicPath": "/public",
-    "relativePath": "../",
-    "BASE_PATHNAME": "/plataforma/public",
-    "certs": [
-        {
-            "domain": "redcoomeva.com",
-            "key": "/usr/local/apache/ssl/redcoomeva/redcoomeva.key",
-            "cert": "/usr/local/apache/ssl/redcoomeva/STAR_redcoomeva_com.crt",
-            "ca": "/usr/local/apache/ssl/redcoomeva/STAR_redcoomeva_com.ca-bundle"
-        },
-        {
-            "domain": "aldeainnpulsa.com",
-            "key": "/usr/local/apache/ssl/aldeainnpulsa/aldeainnpulsa.key",
-            "cert": "/usr/local/apache/ssl/aldeainnpulsa/STAR_aldeainnpulsa_com.crt",
-            "ca": "/usr/local/apache/ssl/aldeainnpulsa/intermediate.crt"
-        },
-        {
-            "domain": "disenaelcambio.fundacionterpel.org",
-            "key": "/usr/local/apache/ssl/terpel/terpel.key",
-            "cert": "/usr/local/apache/ssl/terpel/STAR_fundacionterpel_org.crt",
-            "ca": "/usr/local/apache/ssl/terpel/intermediate.crt"
-        },
-        {
-            "domain": "coposoftware.com",
-            "key": "/usr/local/apache/ssl/coposoftware/coposoftware.key",
-            "cert": "/usr/local/apache/ssl/coposoftware/STAR_coposoftware_com.crt",
-            "ca": "/usr/local/apache/ssl/coposoftware/STAR_coposoftware_com.ca-bundle"
-        },
-        {
-            "domain": "dinamiza.cali.gov.co",
-            "key": "/usr/local/apache/ssl/dinamiza/dinamiza.key",
-            "cert": "/usr/local/apache/ssl/dinamiza/STAR_cali_gov_co.crt",
-            "ca": "/usr/local/apache/ssl/dinamiza/STAR_cali_gov_co.ca-bundle"
-        },
-        {
-            "domain": "emprendimiento.compensar.com",
-            "key": "/usr/local/apache/ssl/compensar/compensar.key",
-            "cert": "/usr/local/apache/ssl/compensar/STAR_compensar_com.crt",
-            "ca": "/usr/local/apache/ssl/compensar/STAR_compensar_com.ca-bundle"
-        }
-    ]
+	"port": 8443,
+	"host": "http://localhost"
 }
-},{}],54:[function(require,module,exports){
+},{}],56:[function(require,module,exports){
 (function (global){
 'use strict';
 
@@ -9840,7 +9780,7 @@ var _typeof = typeof Symbol === "function" && typeof Symbol.iterator === "symbol
 });
 
 }).call(this,typeof global !== "undefined" ? global : typeof self !== "undefined" ? self : typeof window !== "undefined" ? window : {})
-},{}],55:[function(require,module,exports){
+},{}],57:[function(require,module,exports){
 'use strict';
 
 var _socket = require('socket.io-client');
@@ -9870,6 +9810,6 @@ ioNotify.on('connect', function () {
 	ioNotify.emit('checkuser', { id: userid });
 });
 
-},{"../config/config.json":53,"../js/helpers/misc":54,"socket.io-client":36}]},{},[55]);
+},{"../config/config.json":55,"../js/helpers/misc":56,"socket.io-client":36}]},{},[57]);
 
 //# sourceMappingURL=realtime.js.map
