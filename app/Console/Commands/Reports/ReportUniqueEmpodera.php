@@ -94,7 +94,7 @@ class ReportUniqueEmpodera extends Command
 
           // Recuperar Usuarios
           $query = UsuarioInstitucion::query();
-          $query->select("entity.nombre_usuario as nombre_entidad", 'ue.codigo_usuario_encuesta', "convocatoria.codigo_convocatoria", "entity.nickname_usuario", "person.correo_electronico as correo_electronico", 'genero_persona', 'nombre_categoria_proyecto', 'rc.fecha_registro_convocatoria', 'rc.hora_registro_convocatoria',
+          $query->select("entity.nombre_usuario as nombre_entidad", 'ue.codigo_usuario_encuesta', "convocatoria.codigo_convocatoria", "entity.nickname_usuario", "person.correo_electronico as correo_electronico", 'genero_persona', 'categoria_proyecto.nombre_categoria_proyecto', 'rc.fecha_registro_convocatoria', 'rc.hora_registro_convocatoria',
             DB::raw("(CASE person.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN person.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '') ELSE person.nombre_usuario END) as nombre_usuario"), 'rc.numero_registro_convocatoria',
             DB::raw("trim(initcap(nombre_ciudad) || ' - ' || COALESCE(initcap(distrito_ciudad), '') || ' - ' || COALESCE(pais.codigo_pais, '')) as nombre_ciudad"),
             "person.identificacion_usuario as numero_documento", "person.fecha_nacimiento_usuario as fecha_nacimiento", "ciudad.distrito_ciudad as departamento", "ciudad.nombre_ciudad as municipio", "person.telefono_usuario as telefono", "person.movil_usuario as movil",
@@ -111,8 +111,10 @@ class ReportUniqueEmpodera extends Command
           $query->leftJoin('core.entidad as empresa', 'empresa.codigo_usuario', '=', 'entidad.codigo_usuario');
           $query->leftJoin('seguridad.usuario as entity', 'entity.codigo_usuario', '=', 'empresa.codigo_usuario');
 
+          $query->leftJoin('core.usuario_institucion as ui', 'ui.codigo_usuario', '=', 'empresa.codigo_usuario');
+
           // Data entity
-          $query->leftJoin('core.dato_entidad', 'usuario_institucion.codigo_usuario_institucion', '=', 'dato_entidad.codigo_usuario_institucion');
+          $query->leftJoin('core.dato_entidad', 'ui.codigo_usuario_institucion', '=', 'dato_entidad.codigo_usuario_institucion');
           $query->leftJoin('core.categoria_proyecto', 'dato_entidad.codigo_categoria_proyecto', '=', 'categoria_proyecto.codigo_categoria_proyecto');
 
 
@@ -154,7 +156,6 @@ class ReportUniqueEmpodera extends Command
           $query->where('terminos_condiciones.tipo_terminos', '=', TerminosCondiciones::getTypeTerms('privacy'));
           $query->orderBy('numero_registro_convocatoria','asc');
           $usuarios = $query->get();
-
 
           // Prepare headers
           $header = [];
