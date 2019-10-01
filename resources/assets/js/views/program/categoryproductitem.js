@@ -43,7 +43,10 @@ app || (app = {});
 
             var attributes = this.model.toJSON();
             attributes.dataFilter = this.parameters['dataFilter'];
-            this.$el.html( this.template(attributes) )
+
+            console.log(attributes);
+
+            this.$el.html( this.template(attributes) );
 
             return this;
         },
