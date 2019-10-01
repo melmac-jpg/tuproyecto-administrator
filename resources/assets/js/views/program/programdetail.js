@@ -684,7 +684,7 @@ app || (app = {});
                         targets: 6,
                         orderable: false,
                         render: function ( data, type, full, row ) {
-                            return '<a href="' + window.Misc.urlPlatform('proyecto/' + data) + '" title="Ver emprendimiento" class="btn btn-default btn-xs" ><i class="fa fa-file-text"></i></a>';
+                            return '<a href="' + window.Misc.urlPlatform('proyecto/' + full.nickname_usuario) + '" title="Ver emprendimiento" class="btn btn-default btn-xs" ><i class="fa fa-file-text"></i></a>';
                         }
                     }
                 ]
