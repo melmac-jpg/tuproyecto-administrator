@@ -43,9 +43,6 @@ app || (app = {});
 
             var attributes = this.model.toJSON();
             attributes.dataFilter = this.parameters['dataFilter'];
-
-            console.log(attributes);
-
             this.$el.html( this.template(attributes) );
 
             return this;

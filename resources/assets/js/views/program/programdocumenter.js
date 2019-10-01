@@ -177,7 +177,7 @@ app || (app = {});
         onStore: function (e) {
             e.preventDefault();
             this.$formDocumenter.find(':submit').addClass('disabled');
-            var data = window.Misc.formToJson( e.target )
+            var data = window.Misc.formToJson( e.target );
             data.codigo_registro_fase_usuario = this.model.get('codigo_registro_fase_usuario');
             this.model.save( data, {patch: true, wait: true,
                 success: function (model, resp) {

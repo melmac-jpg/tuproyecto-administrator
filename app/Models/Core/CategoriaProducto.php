@@ -86,6 +86,18 @@ class CategoriaProducto extends Model
       return $data;
     }
 
+    public static function getCategorieForFather($id) {
+      $query = CategoriaPadreProducto::query();
+      $query->select('cat_padre_producto.codigo_cat_padre_producto', 'nombre_cat_padre_producto', 'categoria_producto_insti.codigo_categoria_producto as categoria_producto');
+      $query->join('core.categoria_producto_insti', 'categoria_producto_insti.codigo_cat_padre_producto', '=', 'cat_padre_producto.codigo_cat_padre_producto');
+
+      $query->where('cat_padre_producto.codigo_cat_padre_producto', '=', $id);
+
+      $data = $query->get();
+
+      return $data;
+    }
+
     /**
 	 * Build Category.
 	*/
@@ -95,7 +107,6 @@ class CategoriaProducto extends Model
 		$object = new \stdClass();
 		$object->codigo_categoria_producto = $category->codigo_cat_padre_producto;
 		$object->nombre_categoria_producto = $category->nombre_cat_padre_producto;
-		$object->cod_categoria = $category->cod_categoria;
 		foreach ($cat_select as $cat) {
 		  if ($cat == $category->codigo_cat_padre_producto) {
         $selected = true;
