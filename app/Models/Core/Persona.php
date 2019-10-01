@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 use App\Models\BaseModel;
 
-use Log;
+use Log, Validator;
 
 class Persona extends BaseModel
 {
@@ -71,5 +71,19 @@ class Persona extends BaseModel
 
     $this->economicsectors()->detach($sector);
   }
+
+  public function isValid($data)
+	{
+		$rules = [
+			'primer_apellido_persona' => 'max:250'
+		];
+
+		$validator = Validator::make($data, $rules);
+		if ($validator->passes()) {
+			return true;
+		}
+		$this->errors = $validator->errors();
+		return false;
+	}
 
 }

@@ -369,14 +369,14 @@ class LoadExcel extends Command
               if(!$usuario instanceof Usuario){
                 $usuarioIdentificacion = $this->getIdentificationUser($documento_representante);
                 if (!$usuarioIdentificacion instanceof Usuario) {
-                  $newnickname = substr($this->unwantedCharacters($nombre_usuario), 0, 16);
-                  $nickname_usuario = $this->validateUserNickname(str_replace(" ", "", $newnickname));
+                  // $newnickname = substr($this->unwantedCharacters($nombre_usuario), 0, 16);
+                  // $nickname_usuario = $this->validateUserNickname(str_replace(" ", "", $newnickname));
 
                   $nusuario = new Usuario;
                   if($nombre_usuario!="")
                     $nusuario->nombre_usuario = $nombre_usuario;
-                  if($nickname_usuario!="")
-                    $nusuario->nickname_usuario = $nickname_usuario;
+                  // if($nickname_usuario!="")
+                  //   $nusuario->nickname_usuario = $nickname_usuario;
                   if($fecha_de_nacimiento!="")
                     $nusuario->fecha_nacimiento_usuario = $fecha_de_nacimiento;
                   $nusuario->correo_electronico = $mail_rep_legal;

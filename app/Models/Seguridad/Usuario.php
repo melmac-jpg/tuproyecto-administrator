@@ -14,7 +14,7 @@ use Zizaco\Entrust\Traits\EntrustUserTrait;
 
 use DB, Cache, Config, Validator, Auth;
 use App\Models\Param\TerminosCondiciones, App\Models\Param\Documento, App\Models\Core\Estado,
-  App\Models\Core\Especialidad, App\Models\Core\SectorEconomico;
+  App\Models\Core\Especialidad, App\Models\Core\SectorEconomico, App\Models\Core\Persona;
 
 class Usuario extends Model implements AuthenticatableContract, CanResetPasswordContract
 {
@@ -61,6 +61,21 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 			'correo_electronico'	=> 'required',
 			'identificacion_usuario'	=> 'required',
 			'tipo_identificacion_usuario'	=> 'required'
+		];
+
+		$validator = Validator::make($data, $rules);
+		if ($validator->passes()) {
+			return true;
+		}
+		$this->errors = $validator->errors();
+		return false;
+	}
+
+	public function isValidApi($data)
+	{
+		$rules = [			
+			'nombre_usuario'	=> 'required',			
+			'correo_electronico'	=> 'required'			
 		];
 
 		$validator = Validator::make($data, $rules);
@@ -159,6 +174,39 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
       })
 			->where('usuario.codigo_usuario', '=', $user_code)
 			->first();
+	}
+
+	public static function storeApi($data)
+	{
+		try
+		{
+			$user = new Usuario;
+			// Basic data validate
+			if (!$user->isValidApi($data)) {
+				throw new \Exception($user->errors);
+			}
+
+			// User
+			$user->fill($data);
+			$user->codigo_estado = Estado::getState('confirm');
+			$user->tipo_usuario = Usuario::typeUser('person');			
+			$user->save();
+
+			// Basic person validate
+			$person = new Persona;
+			if (!$person->isValid($data)) {
+				throw new \Exception($person->errors);
+			}
+			// Person
+			$person->fill($data);
+			$person->codigo_usuario = $user->codigo_usuario;
+			$person->save();
+
+			// Return
+			return $user;
+		}catch(\Exception $e){
+			throw new \Exception($e->getMessage());
+		}
 	}
 
 	public function getName()
