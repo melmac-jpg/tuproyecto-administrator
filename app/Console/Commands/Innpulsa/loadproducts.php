@@ -6,7 +6,8 @@ use Illuminate\Console\Command;
 
 use Log, Storage, Excel, DB;
 
-use App\Models\Seguridad\Usuario, 
+use App\Models\Seguridad\Usuario,
+    App\Models\Seguridad\RolUsuario,
     App\Models\Core\Ciudad, 
     App\Models\Core\Entidad, 
     App\Models\Core\Persona, 
@@ -110,7 +111,9 @@ class loadproducts extends Command
 		    	else{                    
                     \Log::info("La ciudad ".$ciudad_expedicion_rep_legal." No existe \n");
 		    		exit();
-		    	}
+                }
+                
+                $contador_productos = 0;
                 
                 $usuario = $this->getEmailUsuario($correo_representante_legal);
                 
@@ -164,115 +167,133 @@ class loadproducts extends Command
                     //     $acceptanceTerms->save();
                     // }
                     
-                    \Log::info("CREA usuario: ".$correo_representante_legal."\n");
+                    \Log::info("CREA usuario: ".$correo_representante_legal."\n");                    
+                    exit();
                 }
                 else{                  
                     $codigo_usuario = $usuario->codigo_usuario;
                     
                     if($cedula)
-                        $usuario->identificacion_usuario = $cedula;                        
+                        $usuario->identificacion_usuario = $cedula;
+                    $usuario->nombre_usuario = $nombre;
                     $usuario->save();
 
                     $nueva_persona = Persona::where('codigo_usuario',$codigo_usuario)->first();
                     if($nueva_persona instanceof Persona){
-                        // if($primer_apellido!="")
-                        //     $nueva_persona->primer_apellido_persona = $primer_apellido;
-                        // if($segundo_apellido!="")
-                        //     $nueva_persona->segundo_apellido_persona = $segundo_apellido;
-                        // if($codigo_ciudad_expedicion!="")
-                        //     $nueva_persona->codigo_ciudad = $codigo_ciudad_expedicion;
-                        // $nueva_persona->save();
+                        if($primer_apellido!="")
+                            $nueva_persona->primer_apellido_persona = $primer_apellido;
+                        if($segundo_apellido!="")
+                            $nueva_persona->segundo_apellido_persona = $segundo_apellido;
+                        if($codigo_ciudad_expedicion!="")
+                            $nueva_persona->codigo_ciudad = $codigo_ciudad_expedicion;
+                        $nueva_persona->save();
                     }
                     
-
                     $usuario_institucion = $this->getusuarioInstitucion($codigo_usuario, 51);
                     if(!$usuario_institucion instanceof UsuarioInstitucion){
 
-                        // $nusuario_institucion = new UsuarioInstitucion;
-                        // $nusuario_institucion->codigo_usuario = $codigo_usuario;
-                        // $nusuario_institucion->codigo_institucion = 51;
-                        // $nusuario_institucion->codigo_estado = 8;
-                        // $nusuario_institucion->codigo_rol = 3;
-                        // $nusuario_institucion->fecha_registro_usuario = date('Y-m-d');
-                        // $nusuario_institucion->hora_registro_usuario = date('H:m:i');
-                        // $nusuario_institucion->save();
-                        // $codigo_usuario_institucion = $nusuario_institucion->codigo_usuario_institucion;
+                        $nusuario_institucion = new UsuarioInstitucion;
+                        $nusuario_institucion->codigo_usuario = $codigo_usuario;
+                        $nusuario_institucion->codigo_institucion = 51;
+                        $nusuario_institucion->codigo_estado = 8;
+                        $nusuario_institucion->codigo_rol = 3;
+                        $nusuario_institucion->fecha_registro_usuario = date('Y-m-d');
+                        $nusuario_institucion->hora_registro_usuario = date('H:m:i');
+                        $nusuario_institucion->save();
+                        $codigo_usuario_institucion = $nusuario_institucion->codigo_usuario_institucion;
 
-                        // $terms = TerminosCondiciones::termsAndConditions(TerminosCondiciones::getTypeTerms('terms'));
-                        // if($terms instanceof TerminosCondiciones) {
-                        //     $acceptanceTerms = new AceptacionTerminos();
-                        //     $acceptanceTerms->codigo_usuario_institucion = $codigo_usuario_institucion;
-                        //     $acceptanceTerms->codigo_version_terminos = $terms->codigo_version_terminos;
-                        //     $acceptanceTerms->codigo_estado = Estado::getState('active');
-                        //     $acceptanceTerms->fecha_aceptacion_terminos = date('Y-m-d H:i:s');
-                        //     $acceptanceTerms->direccion_ip = $ip;
-                        //     $acceptanceTerms->save();
-                        // }
+                        $terms = TerminosCondiciones::termsAndConditions(TerminosCondiciones::getTypeTerms('terms'));
+                        if($terms instanceof TerminosCondiciones) {
+                            $acceptanceTerms = new AceptacionTerminos();
+                            $acceptanceTerms->codigo_usuario_institucion = $codigo_usuario_institucion;
+                            $acceptanceTerms->codigo_version_terminos = $terms->codigo_version_terminos;
+                            $acceptanceTerms->codigo_estado = Estado::getState('active');
+                            $acceptanceTerms->fecha_aceptacion_terminos = date('Y-m-d H:i:s');
+                            $acceptanceTerms->direccion_ip = $ip;
+                            $acceptanceTerms->save();
+                        }
 
-                        // // Privacy
-                        // $privacy = TerminosCondiciones::termsAndConditions(TerminosCondiciones::getTypeTerms('privacy'));
-                        // if($privacy instanceof TerminosCondiciones) {
-                        //     $acceptanceTerms = new AceptacionTerminos();
-                        //     $acceptanceTerms->codigo_usuario_institucion = $codigo_usuario_institucion;
-                        //     $acceptanceTerms->codigo_version_terminos = $privacy->codigo_version_terminos;
-                        //     $acceptanceTerms->codigo_estado = Estado::getState('active');
-                        //     $acceptanceTerms->fecha_aceptacion_terminos = date('Y-m-d H:i:s');
-                        //     $acceptanceTerms->direccion_ip = $ip;
-                        //     $acceptanceTerms->save();
-                        // }
+                        // Privacy
+                        $privacy = TerminosCondiciones::termsAndConditions(TerminosCondiciones::getTypeTerms('privacy'));
+                        if($privacy instanceof TerminosCondiciones) {
+                            $acceptanceTerms = new AceptacionTerminos();
+                            $acceptanceTerms->codigo_usuario_institucion = $codigo_usuario_institucion;
+                            $acceptanceTerms->codigo_version_terminos = $privacy->codigo_version_terminos;
+                            $acceptanceTerms->codigo_estado = Estado::getState('active');
+                            $acceptanceTerms->fecha_aceptacion_terminos = date('Y-m-d H:i:s');
+                            $acceptanceTerms->direccion_ip = $ip;
+                            $acceptanceTerms->save();
+                        }
 
                         \Log::info("VINCULO usuario: ".$correo_representante_legal."\n");
                     }
                     else{
                         $codigo_usuario_institucion = $usuario_institucion->codigo_usuario_institucion;
-                        \Log::info("YA existe usuario: ".$correo_representante_legal."\n");
+                        // \Log::info("YA existe usuario: ".$correo_representante_legal."\n");
                     }
                 }
 
-                $empresa = Entidad::where('entidad.seg_codigo_usuario', $codigo_usuario)->where('ent.codigo_estado',8)->join('seguridad.usuario as ent','entidad.codigo_usuario','=','ent.codigo_usuario')->first();
+                $rol_usuario_institucion = RolUsuario::getRolUsuarioInstitucion(51,$codigo_usuario,14);
+                if(!$rol_usuario_institucion instanceof RolUsuario){	    			
+                    $rol_usuario = new RolUsuario;
+                    $rol_usuario->role_id = 14;
+                    $rol_usuario->user_id = $codigo_usuario;
+                    $rol_usuario->codigo_institucion = 51;
+                    $rol_usuario->save();
+                }
+
+                $empresa = Entidad::where('entidad.seg_codigo_usuario', $codigo_usuario)->where('ent.codigo_estado',8)->where('ui.codigo_institucion',51)->join('seguridad.usuario as ent','entidad.codigo_usuario','=','ent.codigo_usuario')->join('core.usuario_institucion as ui','ent.codigo_usuario','=','ui.codigo_usuario')->first();
                 if($empresa instanceof Entidad){
                     $codigo_empresa = $empresa->codigo_usuario;
-                    \Log::info("YA existe empresa: ".$proponente."\n");
+
+                    $usuario_empresa = Usuario::find($codigo_empresa);
+                    if($usuario_empresa instanceof Usuario){
+                        $usuario_empresa->nombre_usuario = $proponente;
+                        $usuario_empresa->identificacion_usuario = $nit;
+                        $usuario_empresa->codigo_ciudad = $codigo_ciudad_empresa;
+                        $usuario_empresa->save();
+                    }                    
+                    \Log::info("YA existe empresa: ".$proponente." -> ".$empresa->nombre_usuario."\n");
                 }
                 else{
                     if($proponente){
-                        // $newnickname_entidad = substr($this->unwantedCharacters($proponente), 0, 16);
-                        // $nickname_entidad = $this->validateUserNickname(str_replace(" ", "", $newnickname_entidad));
+                        $newnickname_entidad = substr($this->unwantedCharacters($proponente), 0, 16);
+                        $nickname_entidad = $this->validateUserNickname(str_replace(" ", "", $newnickname_entidad));
                         
-                        // $nusuario_entidad = new Usuario;
-                        // $nusuario_entidad->nombre_usuario = $proponente;		    		
-                        // $nusuario_entidad->nickname_usuario = $nickname_entidad;
-                        // $nusuario_entidad->codigo_ciudad = $codigo_ciudad_empresa;		
-                        // $nusuario_entidad->identificacion_usuario = $nit;
-                        // $nusuario_entidad->tipo_usuario = 2;
-                        // $nusuario_entidad->codigo_estado = 8;						
-                        // $nusuario_entidad->save();
+                        $nusuario_entidad = new Usuario;
+                        $nusuario_entidad->nombre_usuario = $proponente;		    		
+                        $nusuario_entidad->nickname_usuario = $nickname_entidad;
+                        $nusuario_entidad->codigo_ciudad = $codigo_ciudad_empresa;		
+                        $nusuario_entidad->identificacion_usuario = $nit;
+                        $nusuario_entidad->tipo_usuario = 2;
+                        $nusuario_entidad->codigo_estado = 8;						
+                        $nusuario_entidad->save();
 
-                        // $codigo_usuario_entidad = $nusuario_entidad->codigo_usuario;						
+                        $codigo_usuario_entidad = $nusuario_entidad->codigo_usuario;						
 
-                        // $nusuario_institucion_entidad = new UsuarioInstitucion;
-                        // $nusuario_institucion_entidad->codigo_usuario = $codigo_usuario_entidad;
-                        // $nusuario_institucion_entidad->codigo_institucion = 51;	    			
-                        // $nusuario_institucion_entidad->codigo_estado = 8;
-                        // $nusuario_institucion_entidad->save();
+                        $nusuario_institucion_entidad = new UsuarioInstitucion;
+                        $nusuario_institucion_entidad->codigo_usuario = $codigo_usuario_entidad;
+                        $nusuario_institucion_entidad->codigo_institucion = 51;	    			
+                        $nusuario_institucion_entidad->codigo_estado = 8;
+                        $nusuario_institucion_entidad->save();
 
-                        // $codigo_usuario_institucion_entidad = $nusuario_institucion_entidad->codigo_usuario_institucion;
+                        $codigo_usuario_institucion_entidad = $nusuario_institucion_entidad->codigo_usuario_institucion;
                         
-                        // $ndato_entidad = new DatoEntidad;
-                        // $ndato_entidad->codigo_usuario_institucion = $codigo_usuario_institucion_entidad;
-                        // $ndato_entidad->codigo_privacidad_contenido = 2;
-                        // $ndato_entidad->codigo_etapa_proyecto = 28;
-                        // $ndato_entidad->codigo_estado = 8;		    			
-                        // $ndato_entidad->save();
+                        $ndato_entidad = new DatoEntidad;
+                        $ndato_entidad->codigo_usuario_institucion = $codigo_usuario_institucion_entidad;
+                        $ndato_entidad->codigo_privacidad_contenido = 2;
+                        $ndato_entidad->codigo_etapa_proyecto = 28;
+                        $ndato_entidad->codigo_estado = 8;		    			
+                        $ndato_entidad->save();
                                 
-                        // $nentidad = new Entidad;
-                        // $nentidad->codigo_usuario = $codigo_usuario_entidad;
-                        // $nentidad->seg_codigo_usuario = $codigo_usuario;
-                        // $nentidad->codigo_clase_empre_insti = 2;			
-                        // $nentidad->save();
+                        $nentidad = new Entidad;
+                        $nentidad->codigo_usuario = $codigo_usuario_entidad;
+                        $nentidad->seg_codigo_usuario = $codigo_usuario;
+                        $nentidad->codigo_clase_empre_insti = 2;			
+                        $nentidad->save();
 
-                        // $codigo_empresa = $codigo_usuario_entidad;
-                        \Log::info("CREA empresa: ".$proponente."\n");
+                        $codigo_empresa = $codigo_usuario_entidad;
+                        // \Log::info("CREA empresa: ".$proponente."\n");
                     }		                
                 }
                 
@@ -326,73 +347,75 @@ class loadproducts extends Command
                 $ciudad_prestacion = trim($resul['ciudad_prestacion']);
                 $plazo = trim($resul['plazo']);
                 $alcance = trim($resul['alcance']);
+                $resultados = trim($resul['resultados']);                
 
-                $informacion_adicional = "
+                $texto_actividades = "
                 Información Adicional<br><br>
                 <ul>";
                 
                 if($alcance != ""){
-			    	$informacion_adicional .= "
+			    	$texto_actividades .= "
 		    		<li>Alcance: $alcance</li>";
                 }
 
                 if($ciudad_prestacion != ""){
-			    	$informacion_adicional .= "
+			    	$texto_actividades .= "
 		    		<li>Ciudad de prestacion: $ciudad_prestacion</li>";
 			    }
                 
-		    	if($modalidad != ""){
-		    		$informacion_adicional .= "
-		    		<li>Modalidad: $modalidad</li>";	
-		    	}
-
 		    	if($plazo != ""){
-			    	$informacion_adicional .= "
+			    	$texto_actividades .= "
 		    		<li>Plazo: $plazo</li>";
-                }			    
+                }
+
+                if($resultados != ""){
+			    	$texto_actividades .= "
+		    		<li>Resultados: $resultados</li>";
+                }
 		    	
-		    	$informacion_adicional .= "
-		    	</ul>";
+		    	$texto_actividades .= "
+		    	</ul><br><br>";
                 
                 $precio_total_servicio = round($precio);                
 
                 $producto = Producto::where('nombre_producto',$nombre_servicio)->where('codigo_institucion',51)->first();
                 if(!$producto instanceof Producto){
-                    // $newurl_producto = $this->seoUrl($nombre_servicio);
-                    // $url_producto = $this->validateProductUrl($newurl_producto);                
+                    $newurl_producto = $this->seoUrl($nombre_servicio);
+                    $url_producto = $this->validateProductUrl($newurl_producto);                
 
-                    // $nproducto = new Producto;                
-                    // $nproducto->codigo_estado = 8;
-                    // $nproducto->codigo_clase_producto = 3;
-                    // $nproducto->nombre_producto = $nombre_servicio;                    
-                    // if(is_numeric($precio_total_servicio)){
-                    //     $nproducto->precio_producto = $precio_total_servicio;	
-                    // }
-                    // else{
-                    //     $nproducto->precio_producto = 0;
-                    // }				
-                    // $nproducto->iva_producto = 19;
-                    // $nproducto->url_producto = $url_producto;
-                    // $nproducto->codigo_iva_producto = 1;								
-                    // $nproducto->codigo_usuario = $codigo_usuario;
-                    // $nproducto->resumen_producto = $alcance;
-                    // $nproducto->codigo_categoria_prod_insti = $codigo_categoria_producto_institucion;                
-                    // $nproducto->modalidad_prestacion_servicio = $codigo_modalidad;
-                    // $nproducto->informacion_adicional_producto = $informacion_adicional;
-                    // $nproducto->seg_codigo_usuario = $codigo_empresa;
-                    // $nproducto->codigo_institucion = 51;
-                    // $nproducto->alcance_servicio = $alcance;
-                    // $nproducto->save();
+                    $nproducto = new Producto;                
+                    $nproducto->codigo_estado = 8;
+                    $nproducto->codigo_clase_producto = 3;
+                    $nproducto->nombre_producto = $nombre_servicio;                    
+                    if(is_numeric($precio_total_servicio)){
+                        $nproducto->precio_producto = $precio_total_servicio;	
+                    }
+                    else{
+                        $nproducto->precio_producto = 0;
+                    }				
+                    $nproducto->iva_producto = 19;
+                    $nproducto->url_producto = $url_producto;
+                    $nproducto->codigo_iva_producto = 1;								
+                    $nproducto->codigo_usuario = $codigo_usuario;
+                    $nproducto->resumen_producto = $alcance;
+                    $nproducto->codigo_categoria_prod_insti = $codigo_categoria_producto_institucion;                
+                    $nproducto->modalidad_prestacion_servicio = $codigo_modalidad;                    
+                    $nproducto->seg_codigo_usuario = $codigo_empresa;
+                    $nproducto->codigo_institucion = 51;
+                    $nproducto->alcance_servicio = $alcance;
+                    $nproducto->resultados_servicio = $resultados;
+                    $nproducto->save();
 
-                    // $codigo_producto = $nproducto->codigo_producto;
+                    $codigo_producto = $nproducto->codigo_producto;
+                    $contador_productos++;
+                    \Log::info($contador_productos." Creo el producto: ".$nombre_servicio."\n");
 
-                    \Log::info("Creo el producto: ".$nombre_servicio."\n");
                 }else{
                     $codigo_producto = $producto->codigo_producto;
-                    \Log::info("YA existe producto: ".$nombre_servicio."\n");
+                    // \Log::info("YA existe producto: ".$nombre_servicio."\n");
                 }   
                 
-                $texto_actividades = "
+                $texto_actividades .= "
                 Actividades<br><br>
                 <ul>";
                             
@@ -414,19 +437,31 @@ class loadproducts extends Command
                             $responsable = 1;
                         }
                         
-                        // $actividad_servicio = new ActividadServicio();
-                        // $actividad_servicio->codigo_producto = $codigo_producto;
-                        // $actividad_servicio->codigo_estado = Estado::getState('active');
-                        // $actividad_servicio->descripcion_actividad_servicio = $a;                
-                        // $actividad_servicio->sesiones_presenciales_actividad = $a_sp;
-                        // $actividad_servicio->sesiones_virtuales_actividad = $a_sv;
-                        // $actividad_servicio->responsable_actividad = $responsable;
-                        // $actividad_servicio->horas_sesiones_presen_actividad = $a_hsp;
-                        // $actividad_servicio->horas_sesiones_virtua_actividad = $a_hsv;
-                        // $actividad_servicio->save();
+                        $actividad_servicio = new ActividadServicio();
+                        $actividad_servicio->codigo_producto = $codigo_producto;
+                        $actividad_servicio->codigo_estado = Estado::getState('active');
+                        $actividad_servicio->descripcion_actividad_servicio = $a;
+                        if($a_sp)
+                            $actividad_servicio->sesiones_presenciales_actividad = $a_sp;
+                        if($a_sv)
+                            $actividad_servicio->sesiones_virtuales_actividad = $a_sv;
+                        $actividad_servicio->responsable_actividad = $responsable;
+                        if($a_hsp)
+                            $actividad_servicio->horas_sesiones_presen_actividad = $a_hsp;
+                        if($a_hsv)
+                            $actividad_servicio->horas_sesiones_virtua_actividad = $a_hsv;
+                        $actividad_servicio->save();
 
                         $texto_actividades .= "
-		    		    <li>$a sesiones presenciales: $a_sp sesiones virtuales $a_sv</li>";
+                        <li>$a";
+                        
+                        if($a_hsp)
+                            $texto_actividades .= " sesiones presenciales: $a_sp ";
+                        
+                        if($a_hsv)
+                            $texto_actividades .= " sesiones virtuales $a_sv";
+                        
+                        $texto_actividades .= "</li>";
                     }
                 }
 
@@ -436,11 +471,11 @@ class loadproducts extends Command
                 for($j = 1; $j<=17; $j++){
                     $e = trim($resul['e'.$j]);
                     if($e != ""){
-                        // $entregable_servicio = new EntregableServicio();
-                        // $entregable_servicio->codigo_producto = $codigo_producto;
-                        // $entregable_servicio->codigo_estado = Estado::getState('active');
-                        // $entregable_servicio->descripcion_entregable_servicio = $e;                                        
-                        // $entregable_servicio->save();
+                        $entregable_servicio = new EntregableServicio();
+                        $entregable_servicio->codigo_producto = $codigo_producto;
+                        $entregable_servicio->codigo_estado = Estado::getState('active');
+                        $entregable_servicio->descripcion_entregable_servicio = $e;                                        
+                        $entregable_servicio->save();
 
                         $texto_actividades .= "
 		    		    <li>$e</li>";
@@ -492,52 +527,53 @@ class loadproducts extends Command
                             if($segundo_apellido!="")
                                 $data_user['segundo_apellido_persona'] = $segundo_apellido;
                             
-                            // $nusuario = Usuario::storeApi($data_user);
+                            $nusuario = Usuario::storeApi($data_user);
 
-                            // $codigo_asesor = $nusuario->codigo_usuario;
+                            $codigo_asesor = $nusuario->codigo_usuario;
 
-                            // $nusuario_institucion = new UsuarioInstitucion;
-                            // $nusuario_institucion->codigo_usuario = $codigo_asesor;
-                            // $nusuario_institucion->codigo_institucion = 51;
-                            // $nusuario_institucion->codigo_estado = 8;
-                            // $nusuario_institucion->fecha_registro_usuario = date('Y-m-d');
-                            // $nusuario_institucion->hora_registro_usuario = date('H:m:i');
-                            // $nusuario_institucion->save();
+                            $nusuario_institucion = new UsuarioInstitucion;
+                            $nusuario_institucion->codigo_usuario = $codigo_asesor;
+                            $nusuario_institucion->codigo_institucion = 51;
+                            $nusuario_institucion->codigo_estado = 8;
+                            $nusuario_institucion->fecha_registro_usuario = date('Y-m-d');
+                            $nusuario_institucion->hora_registro_usuario = date('H:m:i');
+                            $nusuario_institucion->save();
 
-                            // $codigo_usuario_grupo = $nusuario_institucion->codigo_usuario;
+                            $codigo_usuario_grupo = $nusuario_institucion->codigo_usuario;
 
                             // \Log::info("Se creo usuario: ".$cp."\n");
                         }else {
-                            // $usuario_institucion = $this->getusuarioInstitucion($usuario_asesor->codigo_usuario, 51);
-                            // if(!$usuario_institucion instanceof UsuarioInstitucion){
-                            //     $nusuario_institucion = new UsuarioInstitucion;
-                            //     $nusuario_institucion->codigo_usuario = $usuario_asesor->codigo_usuario;
-                            //     $nusuario_institucion->codigo_institucion = 51;
-                            //     $nusuario_institucion->codigo_estado = 8;
-                            //     $nusuario_institucion->codigo_rol = 3;
-                            //     $nusuario_institucion->fecha_registro_usuario = date('Y-m-d');
-                            //     $nusuario_institucion->hora_registro_usuario = date('H:m:i');
-                            //     $nusuario_institucion->save();
-                            //     $codigo_usuario_institucion = $nusuario_institucion->codigo_usuario_institucion;
-                            //     \Log::info("Se vinculo el usuario: ".$cp."\n");
-                            // }else{
-                            //     \Log::info("YA esta el usuario: ".$cp."\n");
-                            // }
-                            // $codigo_usuario_grupo = $usuario_asesor->codigo_usuario;
+                            $usuario_institucion = $this->getusuarioInstitucion($usuario_asesor->codigo_usuario, 51);
+                            if(!$usuario_institucion instanceof UsuarioInstitucion){
+                                $nusuario_institucion = new UsuarioInstitucion;
+                                $nusuario_institucion->codigo_usuario = $usuario_asesor->codigo_usuario;
+                                $nusuario_institucion->codigo_institucion = 51;
+                                $nusuario_institucion->codigo_estado = 8;
+                                $nusuario_institucion->codigo_rol = 3;
+                                $nusuario_institucion->fecha_registro_usuario = date('Y-m-d');
+                                $nusuario_institucion->hora_registro_usuario = date('H:m:i');
+                                $nusuario_institucion->save();
+                                $codigo_usuario_institucion = $nusuario_institucion->codigo_usuario_institucion;
+                                // \Log::info("Se vinculo el usuario: ".$cp."\n");
+                            }
+
+                            $codigo_usuario_grupo = $usuario_asesor->codigo_usuario;
                         }  
                         
-                        // $grupo_usuario = new GrupoUsuario;
-                        // $grupo_usuario->codigo_estado = Estado::getState('active');;
-                        // $grupo_usuario->codigo_usuario = $codigo_empresa;
-                        // $grupo_usuario->seg_codigo_usuario = $codigo_usuario_grupo;
-                        // $grupo_usuario->codigo_rol_usuario_grupo_insti = 16;                        
-                        // $grupo_usuario->save();
+                        $grupo_usuario = new GrupoUsuario;
+                        $grupo_usuario->codigo_estado = Estado::getState('active');;
+                        $grupo_usuario->codigo_usuario = $codigo_empresa;
+                        $grupo_usuario->seg_codigo_usuario = $codigo_usuario_grupo;
+                        $grupo_usuario->codigo_rol_usuario_grupo_insti = 16;                        
+                        $grupo_usuario->save();
                     }                                        
                 }  
                 
-                // $producto_actualizar = Producto::find($codigo_producto);
-                // $producto_actualizar->descripcion_producto = $texto_actividades;
-                // $producto_actualizar->save();
+                $producto_actualizar = Producto::find($codigo_producto);
+                $producto_actualizar->descripcion_producto = $texto_actividades;
+                $producto_actualizar->informacion_adicional_producto = $texto_actividades;
+                // $producto_actualizar->resultados_servicio = $resultados;
+                $producto_actualizar->save();
             }            
         });
         \Log::info("Finalizo");
