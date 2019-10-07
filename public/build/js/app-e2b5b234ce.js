@@ -9877,6 +9877,9 @@ app || (app = {});
 
             this.modelPhase = new app.PhaseModel;
 
+            this.listenTo( this.model, 'sync', this.responseServer);
+            this.listenTo( this.model, 'request', this.loadSpinner );
+
             // Init Attributes
             this.configAlert = {
                 'wrapper': '#main-wrap',
@@ -10086,7 +10089,20 @@ app || (app = {});
 
         onModalDestroy: function (e){
             this.$el.modal().off();
+        },
+
+        loadSpinner: function () {
+            window.Misc.setSpinner( this.$el );
+        },
+
+        responseServer: function(model, resp, opts) {
+            //complete proccess
+            window.Misc.removeSpinner({
+                'wrap': this.$el,
+                'direct': false
+            });
         }
+
    });
 
 })(jQuery, this, this.document);
