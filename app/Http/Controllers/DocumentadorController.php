@@ -137,15 +137,18 @@ class DocumentadorController extends Controller
 				$items = CategoriaProducto::getCategories();
 				RecomProductoEval::where('codigo_registro_fase_usuario', $registerPhase->codigo_registro_fase_usuario)->delete();
 				foreach ($items as $item) {
-					if($request->has("codigo_categoria_producto_$item->codigo_categoria_producto")) {
+            if($request->has("codigo_categoria_producto_$item->codigo_categoria_producto")) {
+              $cat_product = CategoriaProducto::getCategorieForFather($item->codigo_categoria_producto);
+              foreach ($cat_product as $cat_item) {
 
-						// Recom Product Eval
-						$recom = new RecomProductoEval;
-						$recom->codigo_registro_fase_usuario = $registerPhase->codigo_registro_fase_usuario;
-						$recom->codigo_estado = Estado::getState('active');
-						$recom->codigo_categoria_producto = $request->input('codigo_categoria_producto_'.$item->codigo_categoria_producto);
-						$recom->save();
-					}
+                // Recom Product Eval
+                $recom = new RecomProductoEval;
+                $recom->codigo_registro_fase_usuario = $registerPhase->codigo_registro_fase_usuario;
+                $recom->codigo_estado = Estado::getState('active');
+                $recom->codigo_categoria_producto = $cat_item->categoria_producto;
+                $recom->save();
+              }
+            }
 				}
 
 				// Prepare response

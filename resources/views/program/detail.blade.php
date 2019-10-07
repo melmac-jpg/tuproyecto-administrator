@@ -891,7 +891,7 @@
 		<td>
 			<div class="checkbox text-center">
             	<label>
-              		<input type="checkbox" class="valid-checkbox" name="codigo_categoria_producto_<%-codigo_categoria_producto%>" id="codigo_categoria_producto_<%-codigo_categoria_producto%>" value='<%-codigo_categoria_producto%>' <%- cod_categoria == codigo_categoria_producto ? 'checked' : '' %> >
+              		<input type="checkbox" class="valid-checkbox" name="codigo_categoria_producto_<%-codigo_categoria_producto%>" id="codigo_categoria_producto_<%-codigo_categoria_producto%>" value='<%-codigo_categoria_producto%>' <%- selected ? 'checked' : '' %> >
             	</label>
           	</div>
 		</td>
