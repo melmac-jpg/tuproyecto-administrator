@@ -257,8 +257,8 @@
       'mysql' => 
       array (
         'driver' => 'mysql',
-        'host' => 'localhost',
-        'database' => 'tuproyecto',
+        'host' => 'www.tuproyecto.com',
+        'database' => 'tuproyecto_test',
         'username' => 'tuproyecto',
         'password' => 'postupTupr0y3ct0!.co13',
         'charset' => 'utf8',
@@ -269,8 +269,8 @@
       'pgsql' => 
       array (
         'driver' => 'pgsql',
-        'host' => 'localhost',
-        'database' => 'tuproyecto',
+        'host' => 'www.tuproyecto.com',
+        'database' => 'tuproyecto_test',
         'username' => 'tuproyecto',
         'password' => 'postupTupr0y3ct0!.co13',
         'charset' => 'utf8',
@@ -280,8 +280,8 @@
       'sqlsrv' => 
       array (
         'driver' => 'sqlsrv',
-        'host' => 'localhost',
-        'database' => 'tuproyecto',
+        'host' => 'www.tuproyecto.com',
+        'database' => 'tuproyecto_test',
         'username' => 'tuproyecto',
         'password' => 'postupTupr0y3ct0!.co13',
         'charset' => 'utf8',
