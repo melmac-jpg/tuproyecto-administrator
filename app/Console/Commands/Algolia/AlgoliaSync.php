@@ -13,7 +13,10 @@ class AlgoliaSync extends Command
    *
    * @var string
    */
-  protected $signature = 'algolia:sync';
+  protected $signature = 'algolia:sync 
+                          {--F|force : Force sync to algolia ignoring config algolia_sync parameter value}
+                          {--D|dev : Print to LOG and sync objects}
+                          {--L|log : Print to LOG  but don\'t sync objects}';
   /**
    * The console command description.
    *
@@ -28,6 +31,7 @@ class AlgoliaSync extends Command
    */
   public function __construct()
   {
+    $this->remote_sync  = config()->has('tuproyecto.algolia_sync') ?  config('tuproyecto.algolia_sync') : true;
     $client = new \AlgoliaSearch\Client(config('algolia.id'), config('algolia.admin_api_key'));
     // Algolia index
     $this->index = $client->initIndex("content");
@@ -41,15 +45,28 @@ class AlgoliaSync extends Command
    */
   public function handle()
   {
+
+    if($this->option('dev')){ 
+      $this->info('Algolia Sync is on dev mode!');
+      Log::debug('Algolia Sync is on dev mode!');
+    }elseif($this->option('log')) {
+      $this->info('Algolia Sync is on log mode!');
+      Log::debug('Algolia Sync is on log mode!');
+    }
+    elseif(!$this->remote_sync &&  !$this->option('force')) {
+      $this->info('Algolia Sync is off!');   
+      Log::debug('Algolia Sync is off!');
+    }
+
     $this->indexBlog();
     $this->indexForum();
     $this->indexCourse();
 		$this->indexProduct();
 		$this->indexEvent();
 		$this->indexMentor();
-    $this->indexProgram();
+    //$this->indexProgram();
 
-    $this->info('Articles, courses and forums were successfully synchronized!');
+    $this->info('Algolia Sync completed!');
 
   }
   public function indexBlog()
@@ -83,6 +100,7 @@ class AlgoliaSync extends Command
       // Update state sync algolia
       Contenido::where('codigo_estado', Estado::getState('active'))->where('sync_algolia', 1)->update(['sync_algolia' => 0]);
       Contenido::where('codigo_estado', Estado::getState('active'))->where('sync_algolia', 3)->update(['sync_algolia' => 2]);
+      $this->info('Articles were successfully synchronized!');
     }
   }
   public function indexForum()
@@ -105,6 +123,7 @@ class AlgoliaSync extends Command
       // Update state sync algolia
       Foro::where('codigo_estado', Estado::getState('active'))->where('foro_grupo', false)->where('sync_algolia', 1)->update(['sync_algolia' => 0]);
       Foro::where('codigo_estado', Estado::getState('active'))->where('foro_grupo', false)->where('sync_algolia', 3)->update(['sync_algolia' => 2]);
+      $this->info('Forums were successfully synchronized!');
     }
   }
   public function indexCourse()
@@ -125,6 +144,7 @@ class AlgoliaSync extends Command
       // Update state sync algolia
       Curso::where('codigo_estado', Estado::getState('active'))->where('sync_algolia', 1)->update(['sync_algolia' => 0]);
       Curso::where('codigo_estado', Estado::getState('active'))->where('sync_algolia', 3)->update(['sync_algolia' => 2]);
+      $this->info('Courses were successfully synchronized!');
     }
   }
   public function indexProduct()
@@ -165,10 +185,13 @@ class AlgoliaSync extends Command
     $products = $query->get();
 
     if($products->count()) {
-      $this->sycn('product', 'product.product', $products);
-      // Update state sync algolia
-      Producto::where('codigo_estado', Estado::getState('active'))->where('sync_algolia', 1)->update(['sync_algolia' => 0] );
-      Producto::where('codigo_estado', Estado::getState('active'))->where('sync_algolia', 3)->update(['sync_algolia' => 2]);
+      if($this->sycn('product', 'product.product', $products)){
+        // Update state sync algolia
+        Producto::where('codigo_estado', Estado::getState('active'))->where('sync_algolia', 1)->update(['sync_algolia' => 0] );
+        Producto::where('codigo_estado', Estado::getState('active'))->where('sync_algolia', 3)->update(['sync_algolia' => 2]);
+      }
+
+      $this->info('Products were successfully synchronized!');
     }
   }
   public function indexEvent()
@@ -230,6 +253,7 @@ class AlgoliaSync extends Command
       // Update state sync algolia
       Evento::where('codigo_estado', Estado::getState('active'))->where('sync_algolia', 1)->update(['sync_algolia' => 0] );
       Evento::where('codigo_estado', Estado::getState('active'))->where('sync_algolia', 3)->update(['sync_algolia' => 2]);
+      $this->info('Events were successfully synchronized!');
     }
   }
   public function indexMentor()
@@ -277,6 +301,7 @@ class AlgoliaSync extends Command
       // Update state sync algolia
       Usuario::where('codigo_estado', Estado::getState('active'))->where('sync_algolia', 1)->update(['sync_algolia' => 0] );
       Usuario::where('codigo_estado', Estado::getState('active'))->where('sync_algolia', 3)->update(['sync_algolia' => 2]);
+      $this->info('Mentors were successfully synchronized!');
     }
   }
   public function indexProgram()
@@ -328,67 +353,88 @@ class AlgoliaSync extends Command
       // Update state sync algolia
       Convocatoria::where('codigo_estado', Estado::getState('active'))->where('sync_algolia', 1)->update(['sync_algolia' => 0] );
       Convocatoria::where('codigo_estado', Estado::getState('active'))->where('sync_algolia', 3)->update(['sync_algolia' => 2]);
+      $this->info('Programs were successfully synchronized!');
     }
   }
 
   public function sycn($type, $lang, $data)
   {
-
+    
     foreach ($data as $post)
     {
       $objectID = sprintf('%s-%s', $type, $post->id);
-      switch ($post->sync_algolia) {
-        // Por Sincronizar
-        case '1':
-          $res = $this->index->saveObject([
-//					$res = $this->testSave([
-            'objectID' => $objectID,
-            'type' => $type,
-            'title' => trim($post->title),
-            'description' => trim($post->description),
-            'image' => $post->image,
-            'url' => trim($post->url),
-            'url_category' => isset($post->url_category) ? trim($post->url_category)  : '',
-            'likes' => $post->likes ?? 0,
-            'comments' => $post->comments ?? 0,
-            'participants' => $post->participants ?? 0,
-            'stage' => $post->stage ?? '',
-            'deadline' => $post->deadline ?? '',
-            'location' => $post->location ?? '',
-            'entity'=>$post->entity ?? '',
-            'entity_name'=>$post->entity_name ?? '',
-            'speciality'=>$post->especialidad ?? '',
-            'speciality_name'=>$post->nombre_especialidad ?? '',
-            'precio'=>$post->precio ?? '',
-            'category_program' =>$post->category_program ?? '',
-            'lang' => $lang,
-            '_stages' => $post->etapas ?? '' ,
-            '_stagesid' => ($post->idetapas ? array_map('intval', explode(',', $post->idetapas)) : []),
-            '_institutions' => ($post->instituciones ? array_map('intval', explode(',', $post->instituciones)) : []),
-            '_categories' => $post->categorias ? $post->categorias : '',
-            '_categoriesid' => ($post->idcategorias ? array_map('intval', explode(',', $post->idcategorias)) : []),
-            '_tags' => ($post->tags ? explode(',', $post->tags) : [])
-          ]);
-          break;
+      $object = [
+        'objectID' => $objectID,
+        'type' => $type,
+        'title' => trim($post->title),
+        'description' => trim($post->description),
+        'image' => $post->image,
+        'url' => trim($post->url),
+        'url_category' => isset($post->url_category) ? trim($post->url_category)  : '',
+        'likes' => $post->likes ?? 0,
+        'comments' => $post->comments ?? 0,
+        'participants' => $post->participants ?? 0,
+        'stage' => $post->stage ?? '',
+        'deadline' => $post->deadline ?? '',
+        'location' => $post->location ?? '',
+        'entity'=>$post->entity ?? '',
+        'entity_name'=>$post->entity_name ?? '',
+        'speciality'=>$post->especialidad ?? '',
+        'speciality_name'=>$post->nombre_especialidad ?? '',
+        'precio'=>$post->precio ?? '',
+        'category_program' =>$post->category_program ?? '',
+        'lang' => $lang,
+        '_stages' => $post->etapas ?? '' ,
+        '_stagesid' => ($post->idetapas ? array_map('intval', explode(',', $post->idetapas)) : []),
+        '_institutions' => ($post->instituciones ? array_map('intval', explode(',', $post->instituciones)) : []),
+        '_categories' => $post->categorias ? $post->categorias : '',
+        '_categoriesid' => ($post->idcategorias ? array_map('intval', explode(',', $post->idcategorias)) : []),
+        '_tags' => ($post->tags ? explode(',', $post->tags) : [])
+      ]; 
+
+      if($this->option('dev') || $this->option('log')){           
+        switch ($post->sync_algolia) {
+          // Por Sincronizar
+          case '1':
+            // $res = $this->index->saveObject([
+  					$res = $this->testSave($object, 'save index');
+            break;
 
 
-        // 3 - Eliminar indice
-        case '3':
-          $this->index->deleteObject($objectID);
+          // 3 - Eliminar indice
+          case '3':
+          $res = $this->testSave($object, 'delete index');
           break;
+        }
+       
+
+      }elseif($this->remote_sync ||  $this->option('force')){           
+        switch ($post->sync_algolia) {
+          // Por Sincronizar
+          case '1':
+            // $res = $this->index->saveObject([
+  					$res = $this->testSave($object ,'delete');
+            break;
+
+
+          // 3 - Eliminar indice
+          case '3':
+            $this->index->deleteObject($objectID);
+            break;
+        }
+        
       }
+
     }
 
+    return ($this->remote_sync ||  $this->option('force') || $this->option('dev') );
 
   }
 
-  private function testSave(array $data)
+  private function testSave(array $data, $case = 'testsave')
   {
-    Log::debug('Algolia save ' . $data['objectID']);
-    foreach ($data as $key => $value){
-      Log::debug(['key'=>$key, 'value'=>$value]);
-    }
+    Log::debug('Algolia ' . $case . ' ' . $data['objectID']);
+    Log::debug(['data-'.$data['objectID']=>$data]);
   }
-
 
 }
