@@ -41,7 +41,7 @@
             <div class="row">
               <div class="col-md-3 col-sm-12 col-xs-12 form-group">
                 <label>Numero de identificación</label>
-                <input type="number" name="identificacion_usuario" id="identificacion_usuario" class="form-control">
+                <input type="text" name="identificacion_usuario" id="identificacion_usuario" class="form-control">
               </div>
             </div>
 						<div class="row">
