@@ -80,5 +80,9 @@ return [
 
   'programs' => [
     'results' => 'Resultados'
+  ],
+
+  'marketplace' => [
+    'exception_assign' => 'Falta asignar un asesor a la transacción'
   ]
 ];
