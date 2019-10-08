@@ -183,35 +183,49 @@ class CompraController extends Controller
 				}
 
 				if($request->approve_deliverables){
-          $purchaseAgreement->fecha_aprobacion_entregables = date('Y-m-d');
-					$purchase->codigo_estado = Estado::getState('finalized');
-					$purchaseAgreement->codigo_estado = Estado::getState('finalized');
+          $queryUserAssigned = AcuerdoCompra::query();
+          $queryUserAssigned->select('asignacion_marketplace.codigo_usuario');
+          $queryUserAssigned->join('core.consumo_voucher', 'consumo_voucher.codigo_compra', '=', 'acuerdo_compra.codigo_compra');
+          $queryUserAssigned->join('core.detalle_voucher', 'detalle_voucher.codigo_detalle_voucher', '=', 'consumo_voucher.codigo_detalle_voucher');
+          $queryUserAssigned->join('core.carta_compormiso_compra', 'carta_compormiso_compra.codigo_registro_fase_usuario', '=', 'detalle_voucher.codigo_registro_fase_usuario');
+          $queryUserAssigned->join('core.asignacion_marketplace', 'asignacion_marketplace.codigo_registro_fase_usuario', '=','carta_compormiso_compra.codigo_registro_fase_usuario');
+          $queryUserAssigned->where('acuerdo_compra.codigo_compra', '=', $purchase->codigo_compra);
+          $queryUserAssigned->where('asignacion_marketplace.codigo_estado', '=', Estado::getState('active'));
+          $dataUserAssigned = $queryUserAssigned->first();
 
-          $purchaseAgreement->save();
-          $encryptPurchase = TuProyecto::encryptSrcParams([$id]);
+				  if ($dataUserAssigned instanceof AcuerdoCompra) {
+            $purchaseAgreement->fecha_aprobacion_entregables = date('Y-m-d');
+            $purchase->codigo_estado = Estado::getState('finalized');
+            $purchaseAgreement->codigo_estado = Estado::getState('finalized');
 
-          $data = EvaluacionEmprendimiento::exportarEvaluacion($encryptPurchase);
+            $purchaseAgreement->save();
+            $encryptPurchase = TuProyecto::encryptSrcParams([$id]);
 
-          $pdf = App::make('dompdf.wrapper');
-          $pdf->loadHTML(view('reports.marketplace.innpulsa.aprobacionentregables', $data));
+            $data = EvaluacionEmprendimiento::exportarEvaluacion($encryptPurchase);
+
+            $pdf = App::make('dompdf.wrapper');
+            $pdf->loadHTML(view('reports.marketplace.innpulsa.aprobacionentregables', $data));
 
 
-          $s3 = AWS::createClient('s3');
+            $s3 = AWS::createClient('s3');
 
-          $bucket = 'static.tuproyecto.com';
+            $bucket = 'static.tuproyecto.com';
 
-          $filename = sprintf('%s_%s.pdf', 'acta_aprobacion_entregables', $purchaseAgreement->codigo_acuerdo_compra);
-          $key = sprintf('%s/%s/%s', 'documents', 'acuerdos', $filename);
+            $filename = sprintf('%s_%s.pdf', 'acta_aprobacion_entregables', $purchaseAgreement->codigo_acuerdo_compra);
+            $key = sprintf('%s/%s/%s', 'documents', 'acuerdos', $filename);
 
-          $result = $s3->putObject([
-            'Bucket' =>  $bucket,
-            'Key'    =>  $key,
-            'Body'   =>  $pdf->output(),
-            'ACL'    => 'public-read'
-          ]);
+            $result = $s3->putObject([
+              'Bucket' => $bucket,
+              'Key' => $key,
+              'Body' => $pdf->output(),
+              'ACL' => 'public-read'
+            ]);
 
-          $message = 'Se ha aceptado los entregables correctamente.';
-					Innpulsa::sendEmailConfirmDeliverables($purchase, $purchaser, $seller, $product, $request->comment_refused_deliverables, null, $result);
+            $message = 'Se ha aceptado los entregables correctamente.';
+            Innpulsa::sendEmailConfirmDeliverables($purchase, $purchaser, $seller, $product, $request->comment_refused_deliverables, null, $result);
+          } else {
+            return response()->json(['success' => false, 'errors' => transtp('marketplace.exception_assign')]);
+          }
 				}
 
 				if ($request->has('num_factura')) {
