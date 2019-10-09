@@ -209,7 +209,7 @@ app || (app = {});
                 fnRowCallback: function( row, data ) {
                     var date = new Date();
                     date.setMonth(date.getMonth() + 1);
-                    var monthCurrent = '0' + date.getMonth();;
+                    var monthCurrent = date.getMonth();
                     var dateStartRevision = data.fecha_inicio_revision;
                     var dateEndRevision = data.fecha_fin_revision;
 
@@ -223,6 +223,9 @@ app || (app = {});
                     if (typeof dateStartRevision == 'string' && typeof dateEndRevision == 'string') {
                         dateStartRevision = dateStartRevision.split('-');
                         dateEndRevision = dateEndRevision.split('-');
+                        if (date.getMonth() < 9) {
+                            monthCurrent = '0' + date.getMonth();
+                        }
                         if (dateStartRevision[1] == monthCurrent) {
                             if (date.getDate() >= dateStartRevision[2] && date.getDate() <= dateEndRevision[2]) {
                                 $(row).css( {"color":"#FFAF33"} );
