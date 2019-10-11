@@ -203,6 +203,12 @@ class CompraController extends Controller
 
             $data = EvaluacionEmprendimiento::exportarEvaluacion($encryptPurchase);
 
+            $fileAgreement = EvaluacionEmprendimiento::getFileAgreement($purchase->codigo_compra);
+
+            if (!$fileAgreement instanceof AcuerdoCompra) {
+              return response()->json(['success' => false, 'errors' => 'Falta cargar el acta de aprobación de pago']);
+            }
+
             $pdf = App::make('dompdf.wrapper');
             $pdf->loadHTML(view('reports.marketplace.innpulsa.aprobacionentregables', $data));
 
@@ -222,7 +228,7 @@ class CompraController extends Controller
             ]);
 
             $message = 'Se ha aceptado los entregables correctamente.';
-            Innpulsa::sendEmailConfirmDeliverables($purchase, $purchaser, $seller, $product, $request->comment_refused_deliverables, null, $result);
+            Innpulsa::sendEmailConfirmDeliverables($purchase, $purchaser, $seller, $product, $request->comment_refused_deliverables, null, $result, $fileAgreement);
           } else {
             return response()->json(['success' => false, 'errors' => transtp('marketplace.exception_assign')]);
           }

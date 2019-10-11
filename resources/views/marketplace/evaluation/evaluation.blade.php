@@ -29,7 +29,7 @@
 										@endif
 										<strong class="text-uppercase">Valor Compra: </strong> $ {{ number_format($purchase->valor_total_compra, 0,'.','.') }}
                     <br>
-                    <strong class="text-uppercase"> Puntaje del Servicio: </strong> {{ $score_general_service }}
+                    <strong class="text-uppercase"> Puntaje de la Compra: </strong> {{ isset($proveedor->evaluacioncompra->promedio_evaluacion) ?  $proveedor->evaluacioncompra->promedio_evaluacion : '0' }}
 									</div>
 								</div>
 							@endif
@@ -147,47 +147,15 @@
                               </div>
                             </div>
                           @endif
-                          @if($purchase->codigo_estado == \App\Models\Core\Estado::getState('finalized') && isset($agreement->cor_codigo_adjunto))
-                            <div class="row">
-                              <div class="col-lg-8 col-lg-offset-2 col-md-12 col-sm-12 col-xs-12">
-                                <div class="table-responsive">
-                                  <table class="table table-striped jambo_table bulk_action" ><!-- data table table-striped no-margin-->
-                                    <thead>
-                                    <tr>
-                                      <th colspan="100%" class="text-center">Factura</th>
-                                    </tr>
-                                    <tr>
-                                      <th>Acciones</th>
-                                      <th class="text-left">Entregables acordados</th>
-                                      <th class="text-right">Adjuntos</th>
-                                    </tr>
-                                    </thead>
-                                    <tbody>
-                                    @foreach($entregableFactura as $entregableFac)
-                                      <tr>
-                                        <td>
-                                          <div class="checkbox-inline">
-                                            <label class="checkbox-inline">
-                                              <input type="checkbox" name="factura_{{$entregableFac->codigo_adjunto}}" id="factura_{{$entregableFac->codigo_adjunto}}" class="flat">
-                                            </label>
-                                          </div>
-                                        </td>
-                                        <td class="text-justify text-left" >
-                                          Factura
-                                        </td>
-                                        <td class="text-right" >
-                                          @if( $entregable->direccion_adjunto != null)
-                                            <a href="{{ $entregableFac->direccion_adjunto }}"> {{ $entregableFac->nombre_adjunto }} <span class="glyphicon glyphicon-download-alt" aria-hidden="true"></span></a>
-                                          @endif
-                                        </td>
-                                      </tr>
-                                    @endforeach
-                                    </tbody>
-                                  </table>
-                                </div>
+                          <div class="row">
+                            <div class="col-lg-8 col-lg-offset-2 col-md-12 col-sm-12 col-xs-12">
+                              <label> Acta de aprobación de pago </label>
+                              <div id="wrapper-uploader-agreement">
+                                {{-- uploader-agreement-tpl" --}}
                               </div>
                             </div>
-                          @endif
+                          </div>
+                          <br>
                           <div class="row">
                             <div class="col-md-12 col-sm-12 col-xs-12 text-center">
                               <div id="wrapper-action-deliverables">
@@ -299,16 +267,6 @@
                             <div class="col-md-4 col-sm-4 col-xs-12">
                               <label>Valor de factura<span class="required">*</span></label>
                               <input type="number" name="val_factura" id="val_factura" class="form-control" value="{{ isset($agreement) ? $agreement->valor_factura : '' }}" required>
-                            </div>
-                          </div>
-                          <br>
-                          <div class="row">
-                            <div class="col-md-12 col-sm-12 col-xs-12">
-                              <label>Adjuntar factura<span class="required">*</span></label>
-                              <section id="uploader-bill">
-                                {{-- Uploader of Bill @backend01  --}}
-                              </section>
-                              <input type="hidden" id="bill_req" name="bill_req" required>
                             </div>
                           </div>
                           <br>

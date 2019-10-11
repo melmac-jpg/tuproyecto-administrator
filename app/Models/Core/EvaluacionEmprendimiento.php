@@ -76,6 +76,16 @@ class EvaluacionEmprendimiento extends Model
 		return $query->get();
 	}
 
+	public static function getFileAgreement($purchase) {
+    $queryPurchaseAgreement = AcuerdoCompra::query();
+    $queryPurchaseAgreement->select('adjunto.codigo_adjunto', 'adjunto.direccion_adjunto');
+    $queryPurchaseAgreement->join('core.adjunto', 'adjunto.codigo_adjunto', '=', 'acuerdo_compra.cor_codigo_adjunto');
+    $queryPurchaseAgreement->where('acuerdo_compra.codigo_compra', '=', $purchase);
+    $dataPurchaseAgreement = $queryPurchaseAgreement->first();
+
+    return $dataPurchaseAgreement;
+  }
+
   public static function exportarEvaluacion($id) {
     list($codigo_compra) = TuProyecto::decryptSrcParams($id);
     if(!$codigo_compra || !is_numeric($codigo_compra)) {
