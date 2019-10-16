@@ -1452,7 +1452,7 @@ app || (app = {});
             this.marketplaceEvaluationView = new app.MarketplaceEvaluationView({model: this.evaluationPurchaseModel});
             this.evaluationPurchaseModel.fetch();
 
-            $('#uploader-bill').html(this.marketplaceEvaluationView.renderUploaderFileBill());
+            $('#wrapper-uploader-agreement').html(this.marketplaceEvaluationView.renderUploaderFileBill());
         },
 
         /**

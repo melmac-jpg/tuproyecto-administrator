@@ -91,7 +91,7 @@ app || (app = {});
         renderUploaderFileBill: function () {
             var _this = this;
 
-            this.uploaderFile = $('#uploader-bill');
+            this.uploaderFile = $('#wrapper-uploader-agreement');
 
             this.uploaderFile.fineUploader({
                 debug: false,
