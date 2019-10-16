@@ -30,6 +30,7 @@ class Kernel extends ConsoleKernel
         Commands\Reports\ReportVotes::class,
         Commands\Reports\Cursos::class,
         Commands\Reports\ReportUniqueEmpodera::class,
+        Commands\Reports\Evaluation::class,
 
         // Notifications
         Commands\Notifications\MentorAlerts::class,
