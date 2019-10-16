@@ -69,7 +69,7 @@ class Dinamiza
                 // Send mail
                 $data = [];
                 $data['_template'] = 'emails.program.dinamiza.approveentityprovedor';
-                $data['_subject'] = 'Solicitud de Mentor';
+                $data['_subject'] = 'Solicitud proveedor de servicios';
                 $data['_to'] = $userEntityApply->correo_electronico;
                 $data['_name'] = ucfirst($userEntityApply->nombre_usuario);
                 $data['_to_name'] = ucwords(strtolower($user->nombre_usuario));

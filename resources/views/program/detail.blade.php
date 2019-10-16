@@ -623,6 +623,7 @@
             <th>Ciudad</th>
             <th>Registro</th>
             <th>Acciones</th>
+            <th>Formulario</th>
           </tr>
           </thead>
           <tbody>
@@ -1103,6 +1104,10 @@
 				@endif
 			</ul>
 		</div>
+	</script>
+
+	<script type="text/template" id="buttons-action-entidad-provedor-tpl">
+	  <a href="<%- window.Misc.urlPlatform('encuesta/revision/'+full.url_encuesta+'/'+full.codigo_usuario_encuesta) %>" title="Ver aplicación" class="btn btn-default btn-xs" ><i class="fa fa-file-text"></i></a>
 	</script>
 
   <script type="text/template" id="buttons-action-specialized-service-tpl">
