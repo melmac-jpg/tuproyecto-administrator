@@ -44,12 +44,12 @@ class SendEmails extends Command
                         
             $codigo_convocatoria = 203;
             $codigo_fase = 216;
-            $codigo_institucion = 37;
-            $terminos = 5; //39 Aldea, 25, coomeva, 76 Dinamiza, 30 Emprendepais, 5 Terpel
+            $codigo_institucion = 38;
+            $terminos = 30; //39 Aldea, 25, coomeva, 76 Dinamiza, 30 Emprendepais, 5 Terpel
             $ciudades = ["Bogotá D.C.","CUNDINAMARCA","Cundinamarca","Norte de Santander","SANTANDER","Santander","Antioquia","Valle del Cauca", "Valle del cauca","Tolima"];
             $usuario = 'diego.gomez@tuproyecto.com';
 
-            $codigo_encuesta = 99;
+            $codigo_encuesta = 110;
             
             // $query = Usuario::query();
             // $query -> select("usuario.*");                
@@ -68,34 +68,34 @@ class SendEmails extends Command
             // $query -> orderby('usuario.codigo_usuario', 'asc');
             
 
-            $query = RegistroConvocatoria::query();
-            $query->select('propietario.correo_electronico', 'propietario.nombre_usuario');                
-            $query->join('seguridad.usuario as u', 'registro_convocatoria.codigo_usuario', '=', 'u.codigo_usuario'); 
-            $query->join('core.entidad', 'u.codigo_usuario', '=', 'entidad.codigo_usuario');
-            $query->join('seguridad.usuario as propietario', 'entidad.seg_codigo_usuario', '=', 'propietario.codigo_usuario');
-            $query->join('core.registro_fase_usuario as rfu', 'registro_convocatoria.codigo_registro_convocatoria', '=', 'rfu.codigo_registro_convocatoria');
-            $query->where('registro_convocatoria.codigo_convocatoria', '=', $codigo_convocatoria);
-            $query->where('registro_convocatoria.codigo_estado', '=', 8);
-            $query->where('rfu.codigo_fase', '=', $codigo_fase);
-            // $query->where('rfu.codigo_estado', '=', 24);
-            $query->whereNotNull('rfu.valor_asignacion_rfu');            
-            $query->whereNotNull('propietario.correo_electronico');
-            $query->groupBy('u.codigo_usuario', 'propietario.correo_electronico', 'propietario.nombre_usuario');
+            // $query = RegistroConvocatoria::query();
+            // $query->select('propietario.correo_electronico', 'propietario.nombre_usuario');                
+            // $query->join('seguridad.usuario as u', 'registro_convocatoria.codigo_usuario', '=', 'u.codigo_usuario'); 
+            // $query->join('core.entidad', 'u.codigo_usuario', '=', 'entidad.codigo_usuario');
+            // $query->join('seguridad.usuario as propietario', 'entidad.seg_codigo_usuario', '=', 'propietario.codigo_usuario');
+            // $query->join('core.registro_fase_usuario as rfu', 'registro_convocatoria.codigo_registro_convocatoria', '=', 'rfu.codigo_registro_convocatoria');
+            // $query->where('registro_convocatoria.codigo_convocatoria', '=', $codigo_convocatoria);
+            // $query->where('registro_convocatoria.codigo_estado', '=', 8);
+            // $query->where('rfu.codigo_fase', '=', $codigo_fase);
+            // // $query->where('rfu.codigo_estado', '=', 24);
+            // $query->whereNotNull('rfu.valor_asignacion_rfu');            
+            // $query->whereNotNull('propietario.correo_electronico');
+            // $query->groupBy('u.codigo_usuario', 'propietario.correo_electronico', 'propietario.nombre_usuario');
 
-            // $query = UsuarioEncuesta::query();
-            // $query->select("u.*");                
-            // $query->join('core.entidad', 'usuario_encuesta.codigo_usuario', '=', 'entidad.codigo_usuario'); 
-            // $query->join('seguridad.usuario as u', 'entidad.seg_codigo_usuario', '=', 'u.codigo_usuario'); 
-            // $query->where('usuario_encuesta.codigo_encuesta', '=', $codigo_encuesta);
-            // $query->where('usuario_encuesta.codigo_estado', '=', 8);
+            $query = UsuarioEncuesta::query();
+            $query->select("u.*");                
+            $query->join('core.entidad', 'usuario_encuesta.codigo_usuario', '=', 'entidad.codigo_usuario'); 
+            $query->join('seguridad.usuario as u', 'entidad.seg_codigo_usuario', '=', 'u.codigo_usuario'); 
+            $query->where('usuario_encuesta.codigo_encuesta', '=', $codigo_encuesta);
+            $query->where('usuario_encuesta.codigo_estado', '=', 8);
             
             $users = $query->get();
 
             \Log::info("Usuarios encontrados ".$users->count());
 
             $data['_template'] = 'emails.mailing.mail';
-            $data['_inst_name'] = 'Fundación Terpel - Diseña el Cambio';
-            $data['_subject'] = 'Gracias por participar en el Reto Diseña el Cambio 2019';
+            $data['_inst_name'] = 'Emprende País';
+            $data['_subject'] = 'Recuerda finalizar tu inscripción a Emprende País';
                     
             $contador_enviados = 0;
             $enviar = 0;
@@ -124,7 +124,7 @@ class SendEmails extends Command
                         $message->to($data['_to'], isset($data['_to_name']) ? $data['_to_name'] : null);
                     }); 
                     $contador_enviados++;
-                    \Log::info("Se envio: Tk Funda ".$contador_enviados." -> ".$data['_to']);  
+                    \Log::info("Se envio: Recor 1 EP ".$contador_enviados." -> ".$data['_to']);  
                 // }                
             }
             \Log::info("Se termino el proceso de envio");             

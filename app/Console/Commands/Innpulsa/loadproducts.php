@@ -225,7 +225,7 @@ class loadproducts extends Command
                             $acceptanceTerms->save();
                         }
 
-                        \Log::info("VINCULO usuario: ".$correo_representante_legal."\n");
+                        // \Log::info("VINCULO usuario: ".$correo_representante_legal."\n");
                     }
                     else{
                         $codigo_usuario_institucion = $usuario_institucion->codigo_usuario_institucion;
@@ -303,6 +303,8 @@ class loadproducts extends Command
                 $categoria = trim($resul['categoria']);
                 $codigo_categoria_producto_institucion = "";
 
+                // (322,323,324, 325, 326, 327, 328, 329, 330, 16, 19)
+
                 if($categoria == 'Servicios de Asesoría en temas financieros'){
                     $codigo_categoria_producto_institucion = 322;
                 }else if($categoria == 'Servicios de Asesorías legales y/o jurídicas'){
@@ -362,7 +364,7 @@ class loadproducts extends Command
 
                 if($ciudad_prestacion != ""){
 			    	$texto_actividades .= "
-		    		<li>Ciudad de prestacion: $ciudad_prestacion</li>";
+		    		<li>Ciudad de prestación: $ciudad_prestacion</li>";
 			    }
                 
 		    	if($plazo != ""){
@@ -466,20 +468,20 @@ class loadproducts extends Command
                             $responsable = 1;
                         }
                         
-                        // $actividad_servicio = new ActividadServicio();
-                        // $actividad_servicio->codigo_producto = $codigo_producto;
-                        // $actividad_servicio->codigo_estado = Estado::getState('active');
-                        // $actividad_servicio->descripcion_actividad_servicio = $a;
-                        // if($a_sp)
-                        //     $actividad_servicio->sesiones_presenciales_actividad = $a_sp;
-                        // if($a_sv)
-                        //     $actividad_servicio->sesiones_virtuales_actividad = $a_sv;
-                        // $actividad_servicio->responsable_actividad = $responsable;
-                        // if($a_hsp)
-                        //     $actividad_servicio->horas_sesiones_presen_actividad = $a_hsp;
-                        // if($a_hsv)
-                        //     $actividad_servicio->horas_sesiones_virtua_actividad = $a_hsv;
-                        // $actividad_servicio->save();
+                        $actividad_servicio = new ActividadServicio();
+                        $actividad_servicio->codigo_producto = $codigo_producto;
+                        $actividad_servicio->codigo_estado = Estado::getState('active');
+                        $actividad_servicio->descripcion_actividad_servicio = $a;
+                        if($a_sp)
+                            $actividad_servicio->sesiones_presenciales_actividad = $a_sp;
+                        if($a_sv)
+                            $actividad_servicio->sesiones_virtuales_actividad = $a_sv;
+                        $actividad_servicio->responsable_actividad = $responsable;
+                        if($a_hsp)
+                            $actividad_servicio->horas_sesiones_presen_actividad = $a_hsp;
+                        if($a_hsv)
+                            $actividad_servicio->horas_sesiones_virtua_actividad = $a_hsv;
+                        $actividad_servicio->save();
 
                         $texto_actividades .= "
                         <li>$a";
@@ -500,11 +502,11 @@ class loadproducts extends Command
                 for($j = 1; $j<=17; $j++){
                     $e = trim($resul['e'.$j]);
                     if($e != ""){
-                        // $entregable_servicio = new EntregableServicio();
-                        // $entregable_servicio->codigo_producto = $codigo_producto;
-                        // $entregable_servicio->codigo_estado = Estado::getState('active');
-                        // $entregable_servicio->descripcion_entregable_servicio = $e;                                        
-                        // $entregable_servicio->save();
+                        $entregable_servicio = new EntregableServicio();
+                        $entregable_servicio->codigo_producto = $codigo_producto;
+                        $entregable_servicio->codigo_estado = Estado::getState('active');
+                        $entregable_servicio->descripcion_entregable_servicio = $e;                                        
+                        $entregable_servicio->save();
 
                         $texto_actividades .= "
 		    		    <li>$e</li>";
@@ -560,13 +562,13 @@ class loadproducts extends Command
 
                             $codigo_asesor = $nusuario->codigo_usuario;
 
-                            // $nusuario_institucion = new UsuarioInstitucion;
-                            // $nusuario_institucion->codigo_usuario = $codigo_asesor;
-                            // $nusuario_institucion->codigo_institucion = 51;
-                            // $nusuario_institucion->codigo_estado = 8;
-                            // $nusuario_institucion->fecha_registro_usuario = date('Y-m-d');
-                            // $nusuario_institucion->hora_registro_usuario = date('H:m:i');
-                            // $nusuario_institucion->save();
+                            $nusuario_institucion = new UsuarioInstitucion;
+                            $nusuario_institucion->codigo_usuario = $codigo_asesor;
+                            $nusuario_institucion->codigo_institucion = 51;
+                            $nusuario_institucion->codigo_estado = 8;
+                            $nusuario_institucion->fecha_registro_usuario = date('Y-m-d');
+                            $nusuario_institucion->hora_registro_usuario = date('H:m:i');
+                            $nusuario_institucion->save();
 
                             $codigo_usuario_grupo = $nusuario_institucion->codigo_usuario;
 
@@ -574,34 +576,35 @@ class loadproducts extends Command
                         }else {
                             $usuario_institucion = $this->getusuarioInstitucion($usuario_asesor->codigo_usuario, 51);
                             if(!$usuario_institucion instanceof UsuarioInstitucion){
-                                // $nusuario_institucion = new UsuarioInstitucion;
-                                // $nusuario_institucion->codigo_usuario = $usuario_asesor->codigo_usuario;
-                                // $nusuario_institucion->codigo_institucion = 51;
-                                // $nusuario_institucion->codigo_estado = 8;
-                                // $nusuario_institucion->codigo_rol = 3;
-                                // $nusuario_institucion->fecha_registro_usuario = date('Y-m-d');
-                                // $nusuario_institucion->hora_registro_usuario = date('H:m:i');
-                                // $nusuario_institucion->save();
-                                // $codigo_usuario_institucion = $nusuario_institucion->codigo_usuario_institucion;
+                                $nusuario_institucion = new UsuarioInstitucion;
+                                $nusuario_institucion->codigo_usuario = $usuario_asesor->codigo_usuario;
+                                $nusuario_institucion->codigo_institucion = 51;
+                                $nusuario_institucion->codigo_estado = 8;
+                                $nusuario_institucion->codigo_rol = 3;
+                                $nusuario_institucion->fecha_registro_usuario = date('Y-m-d');
+                                $nusuario_institucion->hora_registro_usuario = date('H:m:i');
+                                $nusuario_institucion->save();
+                                $codigo_usuario_institucion = $nusuario_institucion->codigo_usuario_institucion;
                                 // \Log::info("Se vinculo el usuario: ".$cp."\n");
                             }
 
                             $codigo_usuario_grupo = $usuario_asesor->codigo_usuario;
-                        }  
-                        
-                        // $grupo_usuario = new GrupoUsuario;
-                        // $grupo_usuario->codigo_estado = Estado::getState('active');;
-                        // $grupo_usuario->codigo_usuario = $codigo_empresa;
-                        // $grupo_usuario->seg_codigo_usuario = $codigo_usuario_grupo;
-                        // $grupo_usuario->codigo_rol_usuario_grupo_insti = 16;                        
-                        // $grupo_usuario->save();
+                        }
+                        $miembro_equipo = GrupoUsuario::where('seg_codigo_usuario',$codigo_usuario_grupo)->where('codigo_usuario',$codigo_empresa)->first();
+                        if(!$miembro_equipo instanceof GrupoUsuario){
+                            $grupo_usuario = new GrupoUsuario;
+                            $grupo_usuario->codigo_estado = Estado::getState('active');;
+                            $grupo_usuario->codigo_usuario = $codigo_empresa;
+                            $grupo_usuario->seg_codigo_usuario = $codigo_usuario_grupo;
+                            $grupo_usuario->codigo_rol_usuario_grupo_insti = 16;                        
+                            $grupo_usuario->save();
+                        }                        
                     }                                        
                 }  
                 
                 $producto_actualizar = Producto::find($codigo_producto);
                 $producto_actualizar->descripcion_producto = $texto_actividades;
-                $producto_actualizar->informacion_adicional_producto = $texto_actividades;
-                // $producto_actualizar->resultados_servicio = $resultados;
+                $producto_actualizar->informacion_adicional_producto = $texto_actividades;                
                 $producto_actualizar->save();
             }            
         });
