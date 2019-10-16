@@ -115,4 +115,29 @@ class Producto extends Model
 		$query->where('producto.codigo_institucion', '=', session('institution')->codigo_institucion);
 		return $query->first();
 	}
+
+	 /**
+   * Sync Algolia index
+   */
+	public function syncIndex(){
+		\Artisan::queue('algolia:sync');
+
+
+		$user = Usuario::find(\Auth::user()->codigo_usuario);
+		if(!$user instanceof Usuario) {
+		$errormsg = "App\Models\Core\Producto@syncIndex: Error recuperando usuario ".\Auth::user()->codigo_usuario;
+		Log::error(['error'=> $errormsg]);
+		throw new \Exception($errormsg);
+		}
+		activity()
+		->performedOn($user)
+		->withProperties([
+			'attributes' => [
+			'user' => $user->nombre_usuario,
+			'user_id' => $user->codigo_usuario,
+			'producto' => $this->nombre_producto
+			]
+		])
+		->log('activitylog.product.sync');
+	}
 }

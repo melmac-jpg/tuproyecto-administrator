@@ -118,7 +118,8 @@ class ProductoController extends Controller
 					switch($request->get('action')){
 						case 'aprobar':
 							$message = 'aprobado';
-							$codigo_estado = Estado::getState('active');
+                            $codigo_estado = Estado::getState('active');
+                            $product->sync_algolia = 1;
 							break;
 						case 'rechazar':
 							$message = 'rechazado';
@@ -141,7 +142,8 @@ class ProductoController extends Controller
 							break;
 						case 'activar':
 							$message = 'activado';
-							$codigo_estado = Estado::getState('active');
+                            $codigo_estado = Estado::getState('active');
+                            $product->sync_algolia = 1;
 							break;
 					}
 				}
@@ -151,6 +153,11 @@ class ProductoController extends Controller
 
                 // Commit Transaction
                 DB::commit();
+                if($product->sync_algolia === 1)
+                {
+                    $product->syncIndex();
+                }
+                    
                 return response()->json(['success' => true, 'message' => "El producto {$product->nombre_producto} se ha {$message} correctamente.", 'codigo_estado' => $product->codigo_estado]);
             }catch(\Exception $e){
                 DB::rollback();
