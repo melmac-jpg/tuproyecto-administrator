@@ -81,10 +81,11 @@ class EvaluacionCompraController extends Controller
       $comprador = EvaluacionCompra::getEvalPurchaseItem($id, Compra::getTypeUser('purchaser'));
       $entregableFinal = EntregableAcuerdo::getDeliverableFinal($purchase->codigo_acuerdo_compra);
       $entregableFactura = EntregableAcuerdo::getDeliverableBill($purchase->codigo_acuerdo_compra);
+      $entregableCamara = EntregableAcuerdo::getCertificateComercio($purchase->codigo_acuerdo_compra);
       $agreement = AcuerdoCompra::getAgreement($purchase->codigo_compra);
       $score_general_service = Usuario::find($purchase->seg_codigo_usuario)->promedio_evaluacion_compra_usuario;
 
-			return view('marketplace.evaluation.main', compact('purchase', 'entregables', 'proveedor', 'comprador', 'entregableFinal', 'entregableFactura', 'agreement', 'score_general_service'));
+			return view('marketplace.evaluation.main', compact('purchase', 'entregables', 'proveedor', 'comprador', 'entregableFinal', 'entregableFactura', 'agreement', 'score_general_service', 'entregableCamara'));
 		}
 		abort(404);
     }

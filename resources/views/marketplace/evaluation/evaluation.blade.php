@@ -146,7 +146,47 @@
                                 </div>
                               </div>
                             </div>
+                            <div class="row">
+                              <div class="col-lg-8 col-lg-offset-2 col-md-12 col-sm-12 col-xs-12">
+                                <div class="table-responsive">
+                                  <table class="table table-striped jambo_table bulk_action" ><!-- data table table-striped no-margin-->
+                                    <thead>
+                                    <tr>
+                                      <th colspan="100%" class="text-center">Certificado de Existencia y Representación Legal no mayor a 30 días </th>
+                                    </tr>
+                                    <tr>
+                                      <th>Acciones</th>
+                                      <th class="text-left">Entregables acordados</th>
+                                      <th class="text-right">Adjuntos</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody>
+                                    @foreach($entregableCamara as $entregable_camara)
+                                      <tr>
+                                        <td>
+                                          <div class="checkbox-inline">
+                                            <label class="checkbox-inline">
+                                              <input type="checkbox" name="informe_final_{{$entregable_camara->codigo_adjunto}}" id="informe_final_{{$entregable_camara->codigo_adjunto}}" class="flat">
+                                            </label>
+                                          </div>
+                                        </td>
+                                        <td class="text-justify text-left" >
+                                          Certificado
+                                        </td>
+                                        <td class="text-right" >
+                                          @if( $entregable_camara->direccion_adjunto != null)
+                                            <a href="{{ $entregable_camara->direccion_adjunto }}"> {{ $entregable_camara->nombre_adjunto }} <span class="glyphicon glyphicon-download-alt" aria-hidden="true"></span></a>
+                                          @endif
+                                        </td>
+                                      </tr>
+                                    @endforeach
+                                    </tbody>
+                                  </table>
+                                </div>
+                              </div>
+                            </div>
                           @endif
+
                           <div class="row">
                             <div class="col-lg-8 col-lg-offset-2 col-md-12 col-sm-12 col-xs-12">
                               <label> Acta de aprobación de pago </label>
