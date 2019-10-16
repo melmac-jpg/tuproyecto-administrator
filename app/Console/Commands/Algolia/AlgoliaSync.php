@@ -67,6 +67,7 @@ use App\Models\Core\Contenido,App\Models\Core\Convocatoria, App\Models\Core\Esta
       //$this->indexProgram();
   
       $this->info('Algolia Sync completed!');
+      Log::info('Algolia Sync completed!');
   
     }
     public function indexBlog()

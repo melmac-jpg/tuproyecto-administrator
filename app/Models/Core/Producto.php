@@ -10,7 +10,7 @@ use Datatables;
 
 use TuProyecto;
 
-use App\Models\Core\Estado;
+use App\Models\Core\Estado, App\Models\Seguridad\Usuario ;
 
 class Producto extends Model
 {
