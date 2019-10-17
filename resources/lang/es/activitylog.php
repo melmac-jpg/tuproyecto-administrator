@@ -33,6 +33,10 @@ return [
     	'modifications' => 'Se editaron los siguiente campos <strong> :modification </strong>'
 	],
 
+	'mentor' => [
+    	'sync' => 'Se ha sincronizado indice de algolia el usuario :user - :user_id al mentor <strong>:mentor</strong>'
+	],
+
 	'mentoring' => [
 		'created' => 'Se ha creado la asesoría <strong>No.</strong> <a class="blue" href="/mentoria/:mentoring">:mentoring</a>',
 		'deleted' => 'Se ha eliminado la asesoría <strong>No.</strong> <a class="blue" href="/mentoria/:mentoring">:mentoring</a>'
