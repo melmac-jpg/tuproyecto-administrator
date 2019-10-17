@@ -491,7 +491,6 @@ app || (app = {});
                         orderable: false,
                         className: 'text-center',
                         render: function ( data, type, full, row ) {
-                            console.log(full);
                             if( full.mentor ) {
                                 return '<a href="#" title="Quitar Rol" class="btn btn-default btn-xs confirm-turn" data-turn="false" data-register="'+full.codigo_registro_fase_usuario+'" data-scoring="'+full.total_evaluation+'" > <i class="fa fa-toggle-on"></i></a>';
                             }else {
@@ -752,7 +751,6 @@ app || (app = {});
                         orderable: false,
                         className: 'text-center',
                         render: function ( data, type, full, row ) {
-                            console.log(full);
                             return _this.templateButtonsActionEntidadProvedor( {full: full} );
                         }
                     },
