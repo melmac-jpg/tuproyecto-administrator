@@ -351,15 +351,46 @@
 																</dd>
 															@endforeach
 														</dl>
-
+                            <div class="row">
+                              <div class="col-md-8">
+                                <dt> {{ transtp('evaluation.evaluation_recom') }}</dt>
+                              </div>
+                              <div class="col-md-4">
+                                <p class="text-right">{{isset($proveedorRecomendacion) ? isset($proveedorRecomendacion->label_tipo_comen_insti) ? $proveedorRecomendacion->label_tipo_comen_insti : $proveedorRecomendacion->nombre_tipo_come_eval : ''}}</p>
+                              </div>
+                            </div>
+                            <div class="row">
+                              <div class="col-md-8">
+                                <dt> ¿Por que? </dt>
+                              </div>
+                            </div>
+                            <br>
+                            <div class="pull-left">
+                              <p> {{ isset($proveedorRecomendacion) ? $proveedorRecomendacion->cometario_evaluacion_compra : '' }} </p>
+                            </div>
+                            <br>
+                            <hr>
+                            <div class="row">
+                              <div class="col-md-8">
+                                <dt> {{ transtp('evaluation.evaluation_apobe') }}</dt>
+                              </div>
+                              <div class="col-md-4">
+                                <p class="text-right">{{isset($proveedorAprove) ? isset($proveedorAprove->label_tipo_comen_insti) ? $proveedorAprove->label_tipo_comen_insti : $proveedorAprove->nombre_tipo_come_eval : ''}}</p>
+                              </div>
+                            </div>
+                            <div class="row">
+                              <div class="col-md-8">
+                                <dt> ¿Por que? </dt>
+                              </div>
+                            </div>
+                            <br>
+                            <div class="pull-left">
+                              <p> {{ isset($proveedorAprove) ? $proveedorAprove->cometario_calidad_compra : '' }} </p>
+                            </div>
 													</div>
 												</div>
 												<div class="ln_solid"></div>
 												<div class="row col-equal-height align-bottom">
-													<div class="col-md-6">
-														<label>Comentario Evaluación Compra:</label>
-														<p>{{ $proveedor->evaluacioncompra->cometario_evaluacion_compra }}</p>
-													</div>
                           <div class="col-md-6">
                             <label>Puntaje total:</label>
                             <p>{{ $proveedor->evaluacioncompra->promedio_evaluacion }}</p>
