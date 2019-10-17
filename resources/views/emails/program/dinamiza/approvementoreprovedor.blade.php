@@ -2,7 +2,7 @@
 
 @section('content')
   <p style="text-align:justify">
-    Ha sido aprobada tu solicitud para ser un mentor en la plataforma DINAMIZA, en las siguiente acción podrás completar tu perfil mentor.
+    Ha sido aprobada tu solicitud para ser un mentor en la plataforma DINAMIZA, en la siguiente acción podrás completar tu perfil mentor.
   </p>
   <div>
 {{--    @include('emails.calltoaction', ['label' => 'Crea tus servicios', 'action' => "$_inst_url$_url_action", 'color' => $_inst_color])--}}
