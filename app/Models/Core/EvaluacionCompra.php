@@ -100,6 +100,26 @@ class EvaluacionCompra extends Model
     return $object;
   }
 
+  public static function getRecomendationPurchase($purchase) {
+    $query = self::query();
+    $query->join('core.tipo_comentario_evaluacion', 'tipo_comentario_evaluacion.cod_tip_comen_eval', '=', 'evaluacion_compra.tipo_comentario_evaluacion');
+    $query->join('core.tipo_comen_eval_insti', 'tipo_comen_eval_insti.tipo_comentario_evaluacion', 'tipo_comentario_evaluacion.cod_tip_comen_eval');
+    $query->where('codigo_compra', '=', $purchase);
+    $query->where('tipo_comen_eval_insti.codigo_institucion', '=', session('institution')->codigo_institucion);
+
+    return $query->first();
+  }
+
+  public static function getAprovePurchase($purchase) {
+    $query = self::query();
+    $query->join('core.tipo_comen_eval_insti', 'tipo_comen_eval_insti.tipo_comentario_evaluacion', 'evaluacion_compra.cor_tipo_comentario_evaluacion');
+    $query->join('core.tipo_comentario_evaluacion', 'tipo_comentario_evaluacion.cod_tip_comen_eval', '=', 'tipo_comen_eval_insti.cod_tip_comen_eval');
+    $query->where('codigo_compra', '=', $purchase);
+    $query->where('tipo_comen_eval_insti.codigo_institucion', '=', session('institution')->codigo_institucion);
+
+    return $query->first();
+  }
+
 	public static function getEvalPurchaseItem($purchase, $type)
 	{
 		$object = new \stdClass();
