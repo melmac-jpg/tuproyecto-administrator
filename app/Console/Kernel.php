@@ -54,6 +54,7 @@ class Kernel extends ConsoleKernel
 
         // Algolia
         Commands\Algolia\AlgoliaSync::class,
+        Commands\Algolia\AlgoliaDesync::class,
 
         // Compensar
         Commands\Compensar\Users::class,

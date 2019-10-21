@@ -308,19 +308,19 @@ use App\Models\Core\Contenido,App\Models\Core\Convocatoria, App\Models\Core\Esta
     $query->join('core.persona', 'persona.codigo_usuario', '=', 'usuario.codigo_usuario');
     $query->join('core.usuario_institucion', 'usuario_institucion.codigo_usuario', '=', 'usuario.codigo_usuario');
     $query->join('seguridad.aceptacion_terminos', function($join) {
-    $join->on('aceptacion_terminos.codigo_usuario_institucion', '=', 'usuario_institucion.codigo_usuario_institucion')
+      $join->on('aceptacion_terminos.codigo_usuario_institucion', '=', 'usuario_institucion.codigo_usuario_institucion')
         ->where('aceptacion_terminos.codigo_estado', '=', Estado::getState('active') );
     });
         $query->join('param.version_terminos', 'version_terminos.codigo_version_terminos', '=', 'aceptacion_terminos.codigo_version_terminos');
     $query->join('param.terminos_condiciones', function($join) {
-    $join->on('terminos_condiciones.codigo_terminos_condiciones', '=', 'version_terminos.codigo_terminos_condiciones')
-        ->where('terminos_condiciones.codigo_estado', '=', Estado::getState('active') );
+      $join->on('terminos_condiciones.codigo_terminos_condiciones', '=', 'version_terminos.codigo_terminos_condiciones')
+        ->where('terminos_condiciones.codigo_estado', '=', Estado::getState('active') )
+        ->where('terminos_condiciones.tipo_terminos', '=', TerminosCondiciones::getTypeTerms('mentoring'));
     });
     $query->leftJoin('core.especialidad', 'especialidad.codigo_especialidad', '=', 'persona.codigo_especialidad');
     $query->where('usuario.tipo_usuario', Usuario::typeUser('person'));
     $query->where('rol.id', Rol::getRol('mentor') );
-    $query->where('terminos_condiciones.tipo_terminos', '=', TerminosCondiciones::getTypeTerms('mentoring'));
-        $query->whereRaw('aceptacion_terminos.fecha_aceptacion_terminos is not null');
+    $query->whereRaw('aceptacion_terminos.fecha_aceptacion_terminos is not null');
     $query->where('usuario.codigo_estado', Estado::getState('active'));
     $query->where('usuario_institucion.codigo_estado', Estado::getState('active'));
     $query->where('rol_usuario.codigo_estado', Estado::getState('active'));
