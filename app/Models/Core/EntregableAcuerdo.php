@@ -70,4 +70,12 @@ class EntregableAcuerdo extends Model
     $query->where('acuerdo_compra.codigo_acuerdo_compra', '=', $agreement);
     return $query->get();
   }
+
+  public static function getCertificateComercio($agreement) {
+    $query = Adjunto::query();
+    $query->select('adjunto.codigo_adjunto', 'adjunto.direccion_adjunto', 'adjunto.nombre_adjunto');
+    $query->join('core.acuerdo_compra', 'acuerdo_compra.camara_comercio_asesor', '=', 'adjunto.codigo_adjunto');
+    $query->where('acuerdo_compra.codigo_acuerdo_compra', '=', $agreement);
+    return $query->get();
+  }
 }

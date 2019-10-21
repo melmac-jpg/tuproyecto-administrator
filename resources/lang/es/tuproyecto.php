@@ -64,7 +64,9 @@ return [
 			'evaluation' => 'Evaluación',
 			'entreprenaur' => 'Comprador',
       'bill' => 'Facturación'
-		]
+		],
+    'evaluation_recom' => '¿Recomienda los servicios prestados por el asesor a otro empresario?',
+    'evaluation_apobe' => '¿Apruebas el pago al asesor sobre el servicio prestado?'
 	],
 
 	'text' => [
@@ -80,5 +82,9 @@ return [
 
   'programs' => [
     'results' => 'Resultados'
+  ],
+
+  'marketplace' => [
+    'exception_assign' => 'Falta asignar un asesor a la transacción'
   ]
 ];

@@ -225,7 +225,7 @@ class loadproducts extends Command
                             $acceptanceTerms->save();
                         }
 
-                        \Log::info("VINCULO usuario: ".$correo_representante_legal."\n");
+                        // \Log::info("VINCULO usuario: ".$correo_representante_legal."\n");
                     }
                     else{
                         $codigo_usuario_institucion = $usuario_institucion->codigo_usuario_institucion;
@@ -294,12 +294,16 @@ class loadproducts extends Command
 
                         $codigo_empresa = $codigo_usuario_entidad;
                         // \Log::info("CREA empresa: ".$proponente."\n");
+                    }else{
+                        $codigo_empresa = $codigo_usuario;
                     }		                
                 }
                 
                 $nombre_servicio = trim($resul['nombre_servicio']);
                 $categoria = trim($resul['categoria']);
                 $codigo_categoria_producto_institucion = "";
+
+                // (322,323,324, 325, 326, 327, 328, 329, 330, 16, 19)
 
                 if($categoria == 'Servicios de Asesoría en temas financieros'){
                     $codigo_categoria_producto_institucion = 322;
@@ -360,7 +364,7 @@ class loadproducts extends Command
 
                 if($ciudad_prestacion != ""){
 			    	$texto_actividades .= "
-		    		<li>Ciudad de prestacion: $ciudad_prestacion</li>";
+		    		<li>Ciudad de prestación: $ciudad_prestacion</li>";
 			    }
                 
 		    	if($plazo != ""){
@@ -404,6 +408,9 @@ class loadproducts extends Command
                     $nproducto->codigo_institucion = 51;
                     $nproducto->alcance_servicio = $alcance;
                     $nproducto->resultados_servicio = $resultados;
+                    $nproducto->producto_oferta = true;
+                    $nproducto->acuerdo_producto = true;
+                    
                     $nproducto->save();
 
                     $codigo_producto = $nproducto->codigo_producto;
@@ -411,8 +418,32 @@ class loadproducts extends Command
                     \Log::info($contador_productos." Creo el producto: ".$nombre_servicio."\n");
 
                 }else{
+
                     $codigo_producto = $producto->codigo_producto;
-                    // \Log::info("YA existe producto: ".$nombre_servicio."\n");
+
+                    $producto->codigo_estado = 8;
+                    $producto->codigo_clase_producto = 3;
+                    if(is_numeric($precio_total_servicio)){
+                        $producto->precio_producto = $precio_total_servicio;	
+                    }
+                    else{
+                        $producto->precio_producto = 0;
+                    }				
+                    $producto->iva_producto = 19;
+                    $producto->codigo_iva_producto = 1;								
+                    $producto->codigo_usuario = $codigo_usuario;
+                    $producto->resumen_producto = $alcance;
+                    $producto->codigo_categoria_prod_insti = $codigo_categoria_producto_institucion;                
+                    $producto->modalidad_prestacion_servicio = $codigo_modalidad;                    
+                    $producto->seg_codigo_usuario = $codigo_empresa;
+                    $producto->codigo_institucion = 51;
+                    $producto->alcance_servicio = $alcance;
+                    $producto->resultados_servicio = $resultados;
+                    $producto->producto_oferta = true;
+                    $producto->acuerdo_producto = true;
+                    
+                    $producto->save();
+                    \Log::info("YA existe producto: ".$nombre_servicio."\n");
                 }   
                 
                 $texto_actividades .= "
@@ -558,21 +589,22 @@ class loadproducts extends Command
                             }
 
                             $codigo_usuario_grupo = $usuario_asesor->codigo_usuario;
-                        }  
-                        
-                        $grupo_usuario = new GrupoUsuario;
-                        $grupo_usuario->codigo_estado = Estado::getState('active');;
-                        $grupo_usuario->codigo_usuario = $codigo_empresa;
-                        $grupo_usuario->seg_codigo_usuario = $codigo_usuario_grupo;
-                        $grupo_usuario->codigo_rol_usuario_grupo_insti = 16;                        
-                        $grupo_usuario->save();
+                        }
+                        $miembro_equipo = GrupoUsuario::where('seg_codigo_usuario',$codigo_usuario_grupo)->where('codigo_usuario',$codigo_empresa)->first();
+                        if(!$miembro_equipo instanceof GrupoUsuario){
+                            $grupo_usuario = new GrupoUsuario;
+                            $grupo_usuario->codigo_estado = Estado::getState('active');;
+                            $grupo_usuario->codigo_usuario = $codigo_empresa;
+                            $grupo_usuario->seg_codigo_usuario = $codigo_usuario_grupo;
+                            $grupo_usuario->codigo_rol_usuario_grupo_insti = 16;                        
+                            $grupo_usuario->save();
+                        }                        
                     }                                        
                 }  
                 
                 $producto_actualizar = Producto::find($codigo_producto);
                 $producto_actualizar->descripcion_producto = $texto_actividades;
-                $producto_actualizar->informacion_adicional_producto = $texto_actividades;
-                // $producto_actualizar->resultados_servicio = $resultados;
+                $producto_actualizar->informacion_adicional_producto = $texto_actividades;                
                 $producto_actualizar->save();
             }            
         });

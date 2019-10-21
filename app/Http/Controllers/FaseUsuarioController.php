@@ -545,7 +545,7 @@ class FaseUsuarioController extends Controller
 		if ($request->ajax()) {
 			DB::beginTransaction();
 			try {
-//				// Decrypt src-params
+				// Decrypt src-params
 				list($codigo_registro_fase_usuario) = TuProyecto::decryptSrcParams($id);
 				if(!$codigo_registro_fase_usuario || !is_numeric($codigo_registro_fase_usuario)) {
 					DB::rollback();
@@ -585,7 +585,7 @@ class FaseUsuarioController extends Controller
 					break;
 				}
 
-//				// Validate apply
+				// Validate apply
 				$query = RegistroConvocatoria::query();
 				if(!is_null($dataUser->identificacion_usuario)){
 					$query->join('seguridad.usuario', 'registro_convocatoria.codigo_usuario', '=', 'usuario.codigo_usuario');
@@ -599,7 +599,7 @@ class FaseUsuarioController extends Controller
 
 				// Set turn on-off
 				$registerPhase->visualizacion_usuario = $request->turn;
-//
+
 				switch ($program->codigo_institucion) {
 					case Institucion::institution('innpulsa'):
 						switch ($phase->codigo_fase) {

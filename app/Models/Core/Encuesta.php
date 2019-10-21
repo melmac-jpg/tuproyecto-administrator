@@ -20,7 +20,7 @@ class Encuesta extends Model
 	/**
 	 * Returns a formatted and ordered array with the questions of the survey
 	 *
-	 * @return array an ordered list of questions of the survey 
+	 * @return array an ordered list of questions of the survey
 	 */
 	public function getSurveyQuestions()
 	{
@@ -34,9 +34,9 @@ class Encuesta extends Model
 		$query->where('pregunta_encuesta.codigo_estado', Estado::getState('active'));
 		$query->where('pregunta_encuesta.visibilidad_pregunta_encuesta', true);
 		$query->orderBy('grupo_pregunta_encuesta.pagina_grupo_pregunta', 'asc');
-        $query->orderBy('pregunta_encuesta.numero_pregunta_encuesta', 'asc');
-        $query->orderBy('pregunta_encuesta.codigo_pregunta_encuesta', 'asc');
-			
+    $query->orderBy('pregunta_encuesta.numero_pregunta_encuesta', 'asc');
+    $query->orderBy('pregunta_encuesta.codigo_pregunta_encuesta', 'asc');
+
 		return $query->get();
 	}
 
@@ -255,7 +255,7 @@ class Encuesta extends Model
 		$query->orderBy('text', 'asc');
 		return $query->get();
 	}
-	
+
 
 
    	/**
