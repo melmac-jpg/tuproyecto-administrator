@@ -72,19 +72,23 @@ body {
 <table width="650" class="fluid_width" border="0" cellspacing="0" cellpadding="0" style="background:#ffffff; margin-bottom:30px;" align="center">
   <tbody>
     <tr>
-      <td><img src="https://s3-us-west-2.amazonaws.com/static.tuproyecto.com/images/institutions/fundacion-bolivar/mailing/images/EP_mailing_topIMG_03.jpg" alt="Convocatoria Emprende País 2020 - El conocimiento revoluciona" style="width:100%; display:block; border:0;"/></td>
+      <td><img src="https://s3-us-west-2.amazonaws.com/static.tuproyecto.com/images/institutions/fundacion-bolivar/mailing/images/EP_mailing_topIMG_04.jpg" alt="Convocatoria Emprende País 2020 - El conocimiento revoluciona" style="width:100%; display:block; border:0;"/></td>
     </tr>
 	<tr>
-      <td class="title01" style="text-align:center; font-family: 'Gill Sans', 'Gill Sans MT', 'Myriad Pro', 'DejaVu Sans Condensed', Helvetica, Arial, sans-serif; color:#828282; font-weight:normal; font-size:27px; text-transform:none; padding:10px 40px 0px 40px;">Usted está a <span style="color:#424244; font-weight:normal; text-transform: uppercase;">un paso</span> de <span style="color:#ec6a37; font-weight:normal; text-transform:uppercase;">ser parte de</span></td>
+      <td class="title02" style="text-align:center; font-family: 'Gill Sans', 'Gill Sans MT', 'Myriad Pro', 'DejaVu Sans Condensed', Helvetica, Arial, sans-serif; color:#ec6a37; font-weight:normal; font-size:28px; text-transform:uppercase; padding:10px 10px 0px 10px;">No pierda la oportunidad de</td>
+    </tr>
+	<tr>
+      <td class="title03" style="text-align:center; font-family: 'Gill Sans', 'Gill Sans MT', 'Myriad Pro', 'DejaVu Sans Condensed', Helvetica, Arial, sans-serif; color:#5d5e5e; font-weight:normal; font-size:40px; line-height: 46px; text-transform:uppercase; padding:0px 15px 0px 15px;">fortalecer su empresa</td>
     </tr>
     <tr>
-      <td class="title03" style="text-align:center; font-family: 'Gill Sans', 'Gill Sans MT', 'Myriad Pro', 'DejaVu Sans Condensed', Helvetica, Arial, sans-serif; color:#828282; font-weight:normal; font-size:44px; line-height: 52px; text-transform:uppercase; padding:0px 15px 40px 15px;">Emprende País 2020</td>
+      <td class="title01" style="text-align:center; font-family: 'Gill Sans', 'Gill Sans MT', 'Myriad Pro', 'DejaVu Sans Condensed', Helvetica, Arial, sans-serif; color:#828282; font-weight:normal; font-size:28px; text-transform:none; padding:0px 10px 50px 10px;">con Emprende País</td>
+    </tr>    
+    <tr>
+      <td style="text-align:left; font-family: Helvetica, Arial, sans-serif; color:#828282; font-weight:normal; font-size:16px; line-height:22px; text-transform:none; padding:0px 60px 	0px 60px;">Hemos identificado que <span style="font-weight:bold; color:#616161;">aún no ha completado su registro.</span><br>
+Todavía está a tiempo de hacerlo para continuar con el proceso.</td>
     </tr>
     <tr>
-      <td style="text-align:left; font-family: Helvetica, Arial, sans-serif; color:#828282; font-weight:normal; font-size:16px; line-height:22px; text-transform:none; padding:0px 60px 0px 60px;">Para ingresar al programa y acceder al acompañamiento, las capacitaciones y tener los consejos de nuestros expertos es importante completar el registro.</td>
-    </tr>
-    <tr>
-      <td style="text-align:left; font-family: Helvetica, Arial, sans-serif; color:#828282; font-weight:normal; font-size:16px; line-height:22px; text-transform:none; padding:35px 60px 0px 60px;">Para continuar haga clic en el siguiente botón:</td>
+      <td style="text-align:left; font-family: Helvetica, Arial, sans-serif; color:#828282; font-weight:normal; font-size:16px; line-height:22px; text-transform:none; padding:35px 60px 0px 60px;">Haga clic en el siguiente botón para completarlo:</td>
     </tr>
     <tr>
       <td style="text-align: center; padding: 30px 0px 40px 0px;"><a href="https://comunidademprendepais.com/convocatoria/emprende-pais-2020/aplicar/entidad" target="_blank"><img src="https://s3-us-west-2.amazonaws.com/static.tuproyecto.com/images/institutions/fundacion-bolivar/mailing/images/EP_mailing_CTA.png" width="162" height="35" alt="Continuar"/></a></td>
