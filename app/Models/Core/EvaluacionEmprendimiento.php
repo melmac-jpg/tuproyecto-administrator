@@ -213,6 +213,7 @@ class EvaluacionEmprendimiento extends Model
    	  $query->join('core.item_evaluacion_emprendimiento', 'item_evaluacion_emprendimiento.codigo_evaluacion_emprendimiento', '=','evaluacion_emprendimiento.codigo_evaluacion_emprendimiento');
    	  $query->leftJoin('core.grupo_item_eval', 'grupo_item_eval.codigo_grupo_item_eval', '=', 'item_evaluacion_emprendimiento.codigo_grupo_item_eval');
    	  $query->where('evaluacion_emprendimiento.codigo_institucion', '=', session('institution')->codigo_institucion);
+   	  $query->whereNotIn('item_evaluacion_emprendimiento.codigo_item_evaluacion', array(145, 146, 147));
    	  $query->orderBy('item_evaluacion_emprendimiento.codigo_item_evaluacion', 'ASC');
    	  $data = $query->get();
 
@@ -252,5 +253,39 @@ class EvaluacionEmprendimiento extends Model
     $data = $query->get();
 
     return $data;
+  }
+
+  public static function getCommentaryEvaluation($evaluation) {
+    $query = AsignacionJurado::query();
+    $query->select(DB::raw("UPPER(resultado_evaluacion_emprendimiento.comentario_resultado_evaluacion) as commentary"), "resultado_evaluacion_emprendimiento.codigo_resultado_evaluacion");
+    $query->join('core.registro_fase_usuario', 'registro_fase_usuario.codigo_registro_fase_usuario', '=', 'asignacion_jurado.codigo_registro_fase_usuario');
+    $query->join('core.fase', 'fase.codigo_fase', '=', 'registro_fase_usuario.codigo_fase');
+    $query->join('core.registro_convocatoria', 'registro_convocatoria.codigo_registro_convocatoria', '=', 'registro_fase_usuario.codigo_registro_convocatoria');
+    $query->leftJoin('core.resultado_evaluacion_emprendimiento', 'resultado_evaluacion_emprendimiento.codigo_asignacion_jurado', '=', 'asignacion_jurado.codigo_asignacion_jurado');
+    $query->whereIn('asignacion_jurado.codigo_estado', [Estado::getState('active'), Estado::getState('evaluated')]);
+    $query->where('fase.codigo_evaluacion_emprendimiento', '=', $evaluation);
+    $query->orderBy('resultado_evaluacion_emprendimiento.codigo_resultado_evaluacion', 'ASC');
+    $data = $query->get();
+
+    return $data;
+  }
+
+  public static function getOtherQuestions($evaluation) {
+    $query = AsignacionJurado::query();
+    $query->select( 'item_evaluacion_emprendimiento.nombre_item_evaluacion');
+    $query->join('core.registro_fase_usuario', 'asignacion_jurado.codigo_registro_fase_usuario', '=', 'registro_fase_usuario.codigo_registro_fase_usuario');
+    $query->join('core.fase', 'registro_fase_usuario.codigo_fase', '=', 'fase.codigo_fase');
+    $query->join('core.registro_convocatoria', 'registro_convocatoria.codigo_registro_convocatoria', '=', 'registro_fase_usuario.codigo_registro_convocatoria');
+    $query->leftJoin('core.resultado_evaluacion_emprendimiento', 'resultado_evaluacion_emprendimiento.codigo_asignacion_jurado', '=', 'asignacion_jurado.codigo_asignacion_jurado');
+    $query->leftJoin('core.evaluacion_item_emprendimiento', 'evaluacion_item_emprendimiento.codigo_resultado_evaluacion', '=', 'resultado_evaluacion_emprendimiento.codigo_resultado_evaluacion');
+    $query->leftJoin('core.item_evaluacion_emprendimiento', 'item_evaluacion_emprendimiento.codigo_item_evaluacion', '=', 'evaluacion_item_emprendimiento.codigo_item_evaluacion');
+    $query->leftJoin('core.opc_eval_pregunta', 'opc_eval_pregunta.codigo_opc_eval_pregunta', '=', 'evaluacion_item_emprendimiento.valor_evaluacion_item');
+    $query->where('fase.codigo_evaluacion_emprendimiento', $evaluation);
+    $query->whereIn('asignacion_jurado.codigo_estado', [Estado::getState('active'), Estado::getState('evaluated')]);
+    $query->whereIn('evaluacion_item_emprendimiento.codigo_item_evaluacion', array(145, 146, 147));
+    $data = $query->distinct()->get();
+
+    return $data;
+
   }
 }
