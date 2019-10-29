@@ -745,8 +745,8 @@
   ),
   'mail' => 
   array (
-    'driver' => 'log',
-    'host' => 'smtp.gmail.com',
+    'driver' => 'mandrill',
+    'host' => 'smtp.mandrillapp.com',
     'port' => '587',
     'from' => 
     array (
@@ -822,7 +822,7 @@
     ),
     'mandrill' => 
     array (
-      'secret' => NULL,
+      'secret' => '7B1KJi4pNOHLWkRLdmMohg',
     ),
     'ses' => 
     array (

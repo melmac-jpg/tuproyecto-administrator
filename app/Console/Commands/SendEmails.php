@@ -93,8 +93,8 @@ class SendEmails extends Command
             \Log::info("Usuarios encontrados ".$users->count());
 
             $data['_template'] = 'emails.mailing.mail';
-            $data['_inst_name'] = 'Emprende País';
-            $data['_subject'] = '¡Faltan pocos días! Finaliza tu inscripción a Emprende País';
+            $data['_inst_name'] = 'Emprende País - Fundación Bolivar Davivienda';
+            $data['_subject'] = 'Extensión fecha de inscripciones Convocatoria Emprende País 2020';
                     
             $contador_enviados = 0;
             $enviar = 0;
@@ -124,7 +124,7 @@ class SendEmails extends Command
                         $message->to($data['_to'], isset($data['_to_name']) ? $data['_to_name'] : null);
                     }); 
                     $contador_enviados++;
-                    \Log::info("Se envio: Recor 2 EP ".$contador_enviados." -> ".$data['_to']);  
+                    \Log::info("Se envio: Recordatoria 3 EP ".$contador_enviados." -> ".$data['_to']);  
                 // }                
             }
             \Log::info("Se termino el proceso de envio");             
