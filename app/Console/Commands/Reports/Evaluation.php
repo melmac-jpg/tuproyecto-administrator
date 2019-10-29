@@ -55,7 +55,7 @@ class Evaluation extends Command
         $query = AsignacionJurado::query();
         $query->select('asignacion_jurado.codigo_asignacion_jurado', 'asignacion_jurado.codigo_usuario as owner', 'fecha_asignacion_jurado', 'registro_fase_usuario.codigo_fase', 'fase.codigo_evaluacion_emprendimiento', 'asignacion_jurado.codigo_registro_fase_usuario', 'fase.url_fase', 'fase.nombre_fase', DB::raw("(CASE person.tipo_usuario WHEN " . Usuario::typeUser('person') . " THEN person.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '') ELSE person.nombre_usuario END) as nombre_usuario"), 'nombre_fase', DB::raw('COALESCE(puntaje_total_eval_emprendi, 0) AS puntaje_total_eval_emprendi'),
           // Project data
-          DB::raw("usuario.nombre_usuario as nombre_usuario_proyecto"), DB::raw('(CASE  WHEN codigo_resultado_evaluacion IS NULL THEN false ELSE true END) as evaluation'), 'resultado_evaluacion_emprendimiento.fecha_resultado_evaluacion', 'resultado_evaluacion_emprendimiento.hora_resultado_evaluacion', 'person.correo_electronico', 'numero_registro_convocatoria', 'empresa.nombre_usuario as usuario_empresa', 'ciudad.nombre_ciudad  as ciudad_empre', 'codigo_resultado_evaluacion as codigo_resultado'
+          DB::raw("usuario.nombre_usuario as nombre_usuario_proyecto"), DB::raw('(CASE  WHEN codigo_resultado_evaluacion IS NULL THEN false ELSE true END) as evaluation'), 'resultado_evaluacion_emprendimiento.fecha_resultado_evaluacion', 'resultado_evaluacion_emprendimiento.hora_resultado_evaluacion', 'person.correo_electronico', 'numero_registro_convocatoria', 'empresa.nombre_usuario as usuario_empresa', 'ciudad.nombre_ciudad  as ciudad_empre', 'ciudad.codigo_ciudad as cod_ciudad_empre', 'codigo_resultado_evaluacion as codigo_resultado'
         );
 
         // User project
@@ -111,7 +111,7 @@ class Evaluation extends Command
         $header[] = 'Fecha de la evaluación';
 
         // Build headers
-
+        $result_text = '';
         foreach ($questions as $item_question) {
           if (isset($item_question->codigo_grupo_item_eval) && !empty($item_question->codigo_grupo_item_eval)) {
             foreach ($groups as $item_groups) {
@@ -133,7 +133,6 @@ class Evaluation extends Command
         $header[] = 'Resultado';
 
         $dataReport = collect([]);
-
         foreach ($data as $value) {
           unset($record);
           $record[] = $value->numero_registro_convocatoria;
@@ -168,8 +167,18 @@ class Evaluation extends Command
             }
           }
 
+          if ($value->cod_ciudad_empre == 2257) {
+           if ($result >= 65) {
+             $result_text = 'Paso';
+           } else {
+             $result_text = 'No paso';
+           }
+          } else {
+            $result_text = 'No paso';
+          }
+
           $record[] = $result;
-          $record[] = $result >= 65 ? 'Paso' : 'No paso';
+          $record[] = $result_text;
           $dataReport[] = $record;
         }
 
