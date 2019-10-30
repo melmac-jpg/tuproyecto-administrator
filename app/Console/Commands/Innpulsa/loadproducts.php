@@ -317,12 +317,8 @@ class loadproducts extends Command
                     $codigo_categoria_producto_institucion = 16;
                 }else if($categoria == 'Servicios de Asesoría en acceso a nuevos mercados'){
                     $codigo_categoria_producto_institucion = 19;
-                }else if($categoria == 'Servicios relacionados con el diseño, ejecución y promoción de las industrias culturales y creativas'){
-                    $codigo_categoria_producto_institucion = 326;
                 }else if($categoria == 'Servicios relacionados con habilidades gerenciales/liderazgo'){
                     $codigo_categoria_producto_institucion = 327;
-                }else if($categoria == 'Servicios relacionados con softlanding'){
-                    $codigo_categoria_producto_institucion = 328;
                 }else if($categoria == 'Servicios de consultoría en tecnologías de información'){
                     $codigo_categoria_producto_institucion = 329;
                 }else if($categoria == 'Servicios de mercadeo/ marketing'){

@@ -61,7 +61,6 @@ class SendEmails extends Command
             // $query -> where('aceptacion_terminos.codigo_estado', '=', 8);        
             // // $query->whereNotIn('ciudad.distrito_ciudad',$ciudades);
             // $query -> where('aceptacion_terminos.codigo_version_terminos', '=', $terminos);            
-            
             // $query -> whereNotNull('usuario.correo_electronico');
             // $query -> where('usuario.correo_electronico', '=', $usuario);
             // // $query -> where('usuario.correo_electronico', 'not like', '%@coomeva.com.co%');
@@ -94,8 +93,8 @@ class SendEmails extends Command
             \Log::info("Usuarios encontrados ".$users->count());
 
             $data['_template'] = 'emails.mailing.mail';
-            $data['_inst_name'] = 'Emprende País';
-            $data['_subject'] = 'Recuerda finalizar tu inscripción a Emprende País';
+            $data['_inst_name'] = 'Emprende País - Fundación Bolivar Davivienda';
+            $data['_subject'] = 'Extensión fecha de inscripciones Convocatoria Emprende País 2020';
                     
             $contador_enviados = 0;
             $enviar = 0;
@@ -119,12 +118,13 @@ class SendEmails extends Command
 
                 // if($enviar == 1){                
                     Mail::send('emails.mailing.mail', $data, function($message) use($data) {
+                        // $message->from('info@emprendepais.com', $data['_inst_name']);
                         $message->from(config('tuproyecto.noreply'), $data['_inst_name']);
                         $message->subject($data['_subject']);
                         $message->to($data['_to'], isset($data['_to_name']) ? $data['_to_name'] : null);
                     }); 
                     $contador_enviados++;
-                    \Log::info("Se envio: Recor 1 EP ".$contador_enviados." -> ".$data['_to']);  
+                    \Log::info("Se envio: Recordatoria 3 EP ".$contador_enviados." -> ".$data['_to']);  
                 // }                
             }
             \Log::info("Se termino el proceso de envio");             

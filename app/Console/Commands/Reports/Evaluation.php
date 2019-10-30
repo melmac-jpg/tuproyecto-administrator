@@ -55,7 +55,7 @@ class Evaluation extends Command
         $query = AsignacionJurado::query();
         $query->select('asignacion_jurado.codigo_asignacion_jurado', 'asignacion_jurado.codigo_usuario as owner', 'fecha_asignacion_jurado', 'registro_fase_usuario.codigo_fase', 'fase.codigo_evaluacion_emprendimiento', 'asignacion_jurado.codigo_registro_fase_usuario', 'fase.url_fase', 'fase.nombre_fase', DB::raw("(CASE person.tipo_usuario WHEN " . Usuario::typeUser('person') . " THEN person.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '') ELSE person.nombre_usuario END) as nombre_usuario"), 'nombre_fase', DB::raw('COALESCE(puntaje_total_eval_emprendi, 0) AS puntaje_total_eval_emprendi'),
           // Project data
-          DB::raw("usuario.nombre_usuario as nombre_usuario_proyecto"), DB::raw('(CASE  WHEN codigo_resultado_evaluacion IS NULL THEN false ELSE true END) as evaluation'), 'resultado_evaluacion_emprendimiento.fecha_resultado_evaluacion', 'resultado_evaluacion_emprendimiento.hora_resultado_evaluacion', 'person.correo_electronico', 'numero_registro_convocatoria', 'empresa.nombre_usuario as usuario_empresa', 'ciudad.nombre_ciudad  as ciudad_empre', 'codigo_resultado_evaluacion as codigo_resultado'
+          DB::raw("usuario.nombre_usuario as nombre_usuario_proyecto"), DB::raw('(CASE  WHEN codigo_resultado_evaluacion IS NULL THEN false ELSE true END) as evaluation'), 'resultado_evaluacion_emprendimiento.fecha_resultado_evaluacion', 'resultado_evaluacion_emprendimiento.hora_resultado_evaluacion', 'person.correo_electronico', 'numero_registro_convocatoria', 'empresa.nombre_usuario as usuario_empresa', 'ciudad.nombre_ciudad  as ciudad_empre', 'ciudad.codigo_ciudad as cod_ciudad_empre', 'codigo_resultado_evaluacion as codigo_resultado'
         );
 
         // User project
@@ -96,8 +96,10 @@ class Evaluation extends Command
         $questions = EvaluacionEmprendimiento::getQuestionsEvaluations();
         $groups = EvaluacionEmprendimiento::getGroupsEvaluations();
         $answers = EvaluacionEmprendimiento::getAnswersEvaluation($evaluation);
+        $evaluation_commentary = EvaluacionEmprendimiento::getCommentaryEvaluation($evaluation);
+        $otherQuestions = EvaluacionEmprendimiento::getOtherQuestions($evaluation);
 
-//        dd($questions);
+//        dd($answers);
 
         $header = [];
         $header[] = 'Número de aplicación';
@@ -109,24 +111,11 @@ class Evaluation extends Command
         $header[] = 'Fecha de la evaluación';
 
         // Build headers
-//        $header_groups = [];
-//        $header_groups[] = '';
-//        $header_groups[] = '';
-//        $header_groups[] = '';
-//        $header_groups[] = '';
-//        $header_groups[] = '';
-//        $header_groups[] = '';
-//        $header_groups[] = '';
-
-        $group_item = 0;
+        $result_text = '';
         foreach ($questions as $item_question) {
           if (isset($item_question->codigo_grupo_item_eval) && !empty($item_question->codigo_grupo_item_eval)) {
             foreach ($groups as $item_groups) {
               if ($item_groups->codigo_grupo_item_eval == $item_question->codigo_grupo_item_eval) {
-//                if ($group_item != $item_question->codigo_grupo_item_eval) {
-//                  $group_item = $item_question->codigo_grupo_item_eval;
-//                  $header_groups[] = strip_tags($item_question->nombre_grupo_item_eval);
-//                }
                 $header[] = strip_tags($item_question->nombre_item_evaluacion);
               }
             }
@@ -135,10 +124,15 @@ class Evaluation extends Command
           }
         }
 
+        foreach ($otherQuestions as $other) {
+          $header[] = $other->nombre_item_evaluacion;
+        }
+
+        $header[] = 'Comentario Evaluación';
         $header[] = 'Puntaje final de la evaluación';
+        $header[] = 'Resultado';
 
         $dataReport = collect([]);
-        $group_answer = 0;
         foreach ($data as $value) {
           unset($record);
           $record[] = $value->numero_registro_convocatoria;
@@ -149,30 +143,44 @@ class Evaluation extends Command
           $record[] = $value->correo_electronico;
           $record[] = $value->fecha_resultado_evaluacion;
 
+          $result = 0;
           foreach ($answers as $item_answers) {
             if ($value->codigo_resultado == $item_answers->codigo_resultado_evaluacion) {
-              foreach ($questions as $item_questions ) {
+              foreach ($questions as $item_questions) {
                 if ($item_questions->codigo_item_evaluacion == $item_answers->codigo_item_evaluacion) {
                   if ($item_questions->codigo_grupo_item_eval == $item_answers->codigo_grupo_item_eval) {
-                    $record[] = $item_answers->respuesta.' - '.$item_answers->puntaje_resul_eval_empren;
-//                    if ($group_answer != $item_answers->codigo_grupo_item_eval) {
-//                      $group_answer = $item_answers->codigo_grupo_item_eval;
-//                      $record[] = '';
-//                    } else {
-//                      $record[] = $item_answers->respuesta;
-//                    }
+                    $record[] = $item_answers->puntaje_resul_eval_empren;
+                    $result += $item_answers->puntaje_resul_eval_empren;
                   }
                 }
+              }
+
+              if ($item_answers->codigo_item_evaluacion == 145 || $item_answers->codigo_item_evaluacion == 146 || $item_answers->codigo_item_evaluacion == 147) {
+                $record[] = $item_answers->respuesta;
               }
             }
           }
 
-          $record[] = $value->puntaje_total_eval_emprendi;
+          foreach ($evaluation_commentary as $commentary) {
+            if ($value->codigo_resultado == $commentary->codigo_resultado_evaluacion) {
+              $record[] = $commentary->commentary;
+            }
+          }
 
+          if ($value->cod_ciudad_empre == 2257) {
+           if ($result >= 65) {
+             $result_text = 'Paso';
+           } else {
+             $result_text = 'No paso';
+           }
+          } else {
+            $result_text = 'No paso';
+          }
+
+          $record[] = $result;
+          $record[] = $result_text;
           $dataReport[] = $record;
         }
-
-//        dd($dataReport);
 
         // Prepare file
         $filename = sprintf('%s_%s.xlsx', 'reporte_evaluaciones', date('YmdHms'));
@@ -180,7 +188,6 @@ class Evaluation extends Command
         $file = Excel::create($filename, function ($excel) use ($header, $dataReport) {
           $excel->sheet('Reporte evaluaciones', function ($sheet) use ($header, $dataReport) {
 
-//            $sheet->appendRow($header_groups);
             $sheet->appendRow($header);
             $sheet->rows($dataReport);
 
