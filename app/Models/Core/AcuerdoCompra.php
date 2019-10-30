@@ -170,7 +170,7 @@ class AcuerdoCompra extends Model
     /**
 	* Build Purchase Agreement.
 	*/
-   	public static function buildPurchaseAgreement($agreement)
+   	public static function buildPurchaseAgreement( AcuerdoCompra $agreement)
    	{
 		$object = new \stdClass();
 		$object->codigo_acuerdo_compra = TuProyecto::encryptSrcParams([$agreement->codigo_acuerdo_compra]);
