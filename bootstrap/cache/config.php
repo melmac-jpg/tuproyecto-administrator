@@ -56,13 +56,14 @@
       23 => 'App\\Providers\\EventServiceProvider',
       24 => 'App\\Providers\\RouteServiceProvider',
       25 => 'App\\Providers\\PdfServiceProvider',
-      26 => 'Collective\\Html\\HtmlServiceProvider',
-      27 => 'Aws\\Laravel\\AwsServiceProvider',
-      28 => 'Lord\\Laroute\\LarouteServiceProvider',
-      29 => 'Maatwebsite\\Excel\\ExcelServiceProvider',
-      30 => 'Zizaco\\Entrust\\EntrustServiceProvider',
-      31 => 'Yajra\\Datatables\\DatatablesServiceProvider',
-      32 => 'Intervention\\Image\\ImageServiceProvider',
+      26 => 'Jenssegers\\Mongodb\\MongodbServiceProvider',
+      27 => 'Collective\\Html\\HtmlServiceProvider',
+      28 => 'Aws\\Laravel\\AwsServiceProvider',
+      29 => 'Lord\\Laroute\\LarouteServiceProvider',
+      30 => 'Maatwebsite\\Excel\\ExcelServiceProvider',
+      31 => 'Zizaco\\Entrust\\EntrustServiceProvider',
+      32 => 'Yajra\\Datatables\\DatatablesServiceProvider',
+      33 => 'Intervention\\Image\\ImageServiceProvider',
     ),
     'aliases' => 
     array (
@@ -163,7 +164,7 @@
   ),
   'broadcasting' => 
   array (
-    'default' => 'log',
+    'default' => 'redis',
     'connections' => 
     array (
       'pusher' => 
@@ -290,8 +291,8 @@
       array (
         'driver' => 'mongodb',
         'host' => 'localhost',
-        'port' => '27017',
-        'database' => 'tuproyecto',
+        'port' => 27017,
+        'database' => NULL,
         'username' => NULL,
         'password' => NULL,
         'options' => 
@@ -884,7 +885,7 @@
     'grecatcha_api_key' => '6LdCY0sUAAAAAHPUA9Yz0uvDTa0Vg9mZKgzmN-uj',
     'grecatcha_secret_key' => '6LdCY0sUAAAAAPC3DD4c5lo7izux5mtIXLgRDqHQ',
     'url_download_aws' => 'https://s3-us-west-2.amazonaws.com/static.tuproyecto.com',
-    'algolia_sync' => false,
+    'algolia_sync' => true,
   ),
   'view' => 
   array (
