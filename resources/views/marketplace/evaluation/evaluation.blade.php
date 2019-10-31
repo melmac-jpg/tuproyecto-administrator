@@ -361,7 +361,7 @@
                             </div>
                             <div class="row">
                               <div class="col-md-8">
-                                <dt> ¿Por que? </dt>
+                                <dt> ¿Por qué? </dt>
                               </div>
                             </div>
                             <br>
@@ -380,7 +380,7 @@
                             </div>
                             <div class="row">
                               <div class="col-md-8">
-                                <dt> ¿Por que? </dt>
+                                <dt> ¿Por qué? </dt>
                               </div>
                             </div>
                             <br>

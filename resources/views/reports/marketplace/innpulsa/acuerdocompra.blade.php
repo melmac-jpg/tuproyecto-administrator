@@ -216,49 +216,98 @@
 				de forma virtual por el medio que las partes acuerden.
 			@endif
 		</li>
-		<li class="justify">OBLIGACIONES DEL ASESOR:
+		<li class="justify">ASPECTOS A CUMPLIR POR PARTE DE LOS ASESORES: 
 			<ol>
-				<li class="justify">Prestar el/los servicio (s) habilitados por INNPULSA COLOMBIA conforme al alcance, actividades, número de sesiones de trabajo, entregable, resultados y condiciones pactadas y consignadas en el presente documento, el cual forma parte integral del contrato suscrito entre INNPULSA COLOMBIA y el asesor.</li>
-				<li class="justify">Transferir conocimientos y herramientas al EMPRESARIO conforme a los servicios prestados.</li>
-				<li class="justify">Identificar e informar a INNPULSA COLOMBIA, las falencias y oportunidades empresariales que permitan el crecimiento de la empresa atendida.</li>
-				<li class="justify">Llevar un control de asistencia de las sesiones de trabajo realizadas con el empresario de acuerdo a las condiciones pactadas y consignadas en el presente documento.</li>
-				<li class="justify">Socializar con INNPULSA COLOMBIA y EL EMPRESARIO las herramientas e instrumentos requeridos para la prestación del servicio conforme a las condiciones pactadas y consignadas en el presente documento.</li>
-				<li class="justify">Documentar adecuadamente cada una de las actividades realizadas que servirán como insumo para la construcción y presentación de los entregables correspondientes a INNPULSA COLOMBIA y al EMPRESARIO.</li>
-				<li class="justify">Informar a INNPULSA COLOMBIA el desempeño, disposición y compromiso de la empresa que recibe el servicio.</li>
-				<li class="justify">Cumplir con la presentación de los entregables definidos en el acuerdo de negociación.</li>
-				<li class="justify">Suministrar al supervisor del contrato del cual se deriva el presente acuerdo, toda la información que éste requiera y sea pertinente sobre el desarrollo de los servicios, y en general todos los requerimientos que el mismo formule y que se relacionen directamente con la prestación del servicio.</li>
-				<li class="justify">En caso de que el plazo del acuerdo supere la duración del contrato suscrito entre INNPULSA COLOMBIA y el ASESOR, el ASESOR deberá informar y solicitar la ampliación del contrato a INNPULSA COLOMBIA, quien deberá evaluar y responder formalmente dicha solicitud.</li>
-				<li class="justify">El asesor no podrá ceder total ni parcialmente la prestación de los servicios a persona natural o jurídica alguna, sin autorización previa por parte de INNPULSA COLOMBIA.</li>
-				<li class="justify">El equipo de trabajo por parte del asesor debe ser el habilitado previamente por INNPULSA COLOMBIA. En caso de ser un asesor diferente al habilitado, el asesor debe enviar una comunicación formal a INNPULSA COLOMBIA, solicitando la inclusión o cambio en el equipo de trabajo, anexando con ello la hoja de vida y soportes correspondientes. INNPULSA COLOMBIA debe hacer la evaluación a partir del perfil y experiencia del asesor en la prestación del servicio y emitir una comunicación formal autorizando o rechazando la solicitud correspondiente.</li>
+				<li class="justify">OBLIGACIONES ESPECÍFICAS DE LOS ASESORES: 
+					<ol>
+						<li class="justify">Prestar a LA EMPRESA los servicios aprobados por INNPULSA COLOMBIA conforme al alcance, actividades, número de sesiones de trabajo, entregables, resultados y condiciones pactadas y consignadas en el presente documento el cual forma parte integral del contrato suscrito con INNPULSA.</li>
+						<li class="justify">Transferir conocimientos y herramientas a LA EMPRESA conforme a los servicios seleccionados por LA EMPRESA.</li>
+						<li class="justify">Llevar un control de asistencia de las sesiones de trabajo realizadas con LA EMPRESA de acuerdo con las condiciones pactadas y consignadas en el presente documento.</li>
+						<li class="justify">En ningún caso EL ASESOR podrá prestar servicios a una EMPRESA diferente a la que suscriba el acuerdo de negociación, de presentarse esta situación no se pagará el servicio.</li>
+						<li class="justify">Documentar adecuadamente cada una de las actividades realizadas con LA EMPRESA que servirán como insumo para la construcción y presentación de los entregables correspondientes, adicionalmente los entregables deben contener como mínimo lo siguiente:</li>
+						<li class="justify">Entregar la información que INNPULSA COLOMBIA requiera sobre el estado de la prestación del servicio en cualquier momento.</li>
+						<li class="justify">Informar a INNPULSA COLOMBIA acerca del desempeño, disposición y compromiso del EMPRESARIO que recibe el servicio.</li>
+						<li class="justify">Poner a disposición de LA EMPRESA el equipo de trabajo ofrecido en su propuesta garantizando que sea éste el que efectivamente preste el respectivo servicio. <br>Si durante la prestación del servicio se requieren cambios en el equipo de trabajo designado por el ASESOR, este deberá remitir para evaluación y aprobación por parte de INNPULSA COLOMBIA la hoja de vida del profesional propuesto con los respectivos soportes de ésta. <br> En ningún caso el ASESOR podrá prestar servicios si el equipo de trabajo no está aprobado por INNPULSA COLOMBIA</li>
+					</ol>
+				</li>
+				<li class="justify">ENTREGABLES TÉCNICOS: 
+					<ul>
+						<li class="justify">Descripción y desarrollo de Metodología empleada.</li>
+						<li class="justify">Descripción del estado inicial y final del empresario respecto de la implementación del servicio.</li>
+						<li class="justify">Resultados logrados con la implementación del servicio (Indicadores, herramientas, certificaciones, planes, estrategias implementadas, ventas, empleos, fotografías (sí aplica), entre otros.)</li>
+					</ul>
+				</li>
+				<li class="justify">INFORME FINAL:
+						<ul>
+							<li class="justify">Documento que evidencie la prestación del servicio, conforme a lo consignado en el acuerdo de negociación entre LA EMPRESA y EL ASESOR.<br/>Este informe final debe incluir como mínimo: la ejecución de las actividades correspondientes al servicio prestado, las actividades desarrolladas, los resultados alcanzados gracias a la prestación del servicio y las recomendaciones al empresario, así como la descripción de los entregables y la utilidad de estos para el empresario, falencias y oportunidades empresariales que permitan el crecimiento de la empresa atendida y las lecciones aprendidas, conclusiones y recomendaciones, entre otra información que INNPULSA COLOMBIA considere conforme a la dinámica del programa con sus respectivos soportes (listados de asistencia, evidencias fotográficas, entre otros).</li>
+						</ul>
+				</li>
+				<li class="justify">ENTREGABLES AL FINALIZAR EL SERVICIO:
+						Al finalizar la prestación del respectivo servicio, EL ASESOR entregará a INNPULSA COLOMBIA, en el medio que se solicite los documentos que se relacionan a continuación:
+						<br/>
+						<ul>
+							<li class="justify">Entregables definidos en cada acuerdo de negociación: se refiere a los documentos que recibe LA EMPRESA como resultado de la prestación del servicio.</li>
+							<li class="justify">Evaluación del servicio realizada por LA EMPRESA al asesor, conforme al formato establecido previamente por parte de la INNPULSA COLOMBIA, en el cual se manifieste expresamente por LA EMPRESA el recibo a satisfacción de los servicios.<br>Esta evaluación deberá ser realizada en el Marketplace o en el medio que disponga INNPULSA COLOMBIA para ello, por parte del representante legal de la empresa beneficiaria conforme a las indicaciones que INNPULSA COLOMBIA defina para ello y el resultado de dicha evaluación no podrá ser inferior a 3.5 puntos.</li>
+							<li class="justify">Evaluación a LA EMPRESA por parte del ASESOR: Esta evaluación deberá ser diligenciada y suscrita por parte del representante legal del ASESOR conforme a las indicaciones impartidas por INNPULSA COLOMBIA.<br>El ASESOR deberá realizar la evaluación de EL EMPRESARIO en un tiempo no mayor a treinta (30) días calendario, después de finalizar el servicio conforme al procedimiento, tiempos y criterios establecidos por INNPULSA COLOMBIA.</li>
+							<li class="justify">Informe que contenga la identificación de las falencias y oportunidades empresariales que permitan el crecimiento de las empresas atendidas.</li>
+						</ul>
+				</li>
+				<li class="justify">OBLIGACIONES GENERALES: 
+					<ul>
+						<li class="justify">Desarrollar las actividades que se requieren para la efectiva prestación de los servicios ofrecidos a LA EMPRESA de conformidad con lo establecido en el acuerdo de negociación suscrito entre LA EMPRESA y EL ASESOR.</li>
+						<li class="justify">Prestar el/los servicios al LA EMPRESA dentro del tiempo estimado en el acuerdo de negociación, aprobado entre LA EMPRESA y EL ASESOR para el desarrollo de las actividades correspondientes. En caso de requerirse un plazo adicional para la culminación de las actividades definidas en el mencionado acuerdo, el ASESOR y el EMPRESARIO deberán informar a INNPULSA COLOMBIA para su aprobación con treinta (30) días calendario de anterioridad al vencimiento del servicio, la justificación y el tiempo adicional requerido para la culminación de las actividades, el cual en ningún caso podrá ser superior a sesenta (60) días calendario adicionales al plazo inicialmente establecido.</li>
+						<li class="justify">Informar a INNPULSA COLOMBIA para aprobación, cualquier modificación de las condiciones de ejecución del acuerdo de servicios suscrito entre LA EMPRESA y EL ASESOR.</li>
+						<li class="justify">Presentar a consideración de INNPULSA COLOMBIA el(los) acuerdo(s) de negociación previa suscripción de este con LA EMPRESA.</li>
+						<li class="justify">Transferir el conocimiento y las herramientas a LA EMPRESA conforme a los servicios prestados.</li>
+						<li class="justify">Cumplir con la presentación de los entregables establecidos en el acuerdo de negociación firmado entre LA EMPRESA y EL ASESOR.</li>
+						<li class="justify">Presentar a INNPULSA COLOMBIA los entregables definidos en el presente contrato.</li>
+						<li class="justify">Presentar los informes requeridos por el supervisor del contrato o por otros organismos de seguimiento y control en las condiciones y plazos establecidos por los mismos y atender las visitas de seguimiento que adelanten dichos entes.</li>
+						<li class="justify">Formalizar con LA EMPRESA y bajo su exclusiva responsabilidad la forma de pago del precio que exceda el monto de la llave de acceso otorgada a LA EMPRESA en los casos que aplique, lo cual en ningún caso hará parte del acuerdo de servicio que se pagará con cargo a los recursos de la llave de acceso que otorgará INNPULSA COLOMBIA.</li>
+						<li class="justify">Asistir a las reuniones que se requieran para atender cualquier requerimiento efectuado por INNPULSA COLOMBIA y/o LA EMPRESA/li>
+						<li class="justify">Suministrar al SUPERVISOR del contrato toda la información que éste requiera y sea pertinente sobre el desarrollo del contrato y en general, todos los requerimientos que el mismo formule y que se relacionen directamente con el mismo.</li>
+						<li class="justify">Abstenerse de realizar cualquier acto fraudulento en desarrollo del presente contrato.</li>
+						<li class="justify">Guardar absoluta reserva y no utilizar total o parcialmente la información de carácter confidencial que reciba directa o indirectamente de INNPULSA COLOMBIA y del EMPRESARIO para propósitos diferentes al cumplimiento del presente contrato.</li>
+						<li class="justify">Adoptar las medidas necesarias para mantener la confidencialidad de la información recibida por INNPULSA COLOMBIA y LA EMPRESA.</li>
+						<li class="justify">Abstenerse de adquirir compromisos a nombre de INNPULSA COLOMBIA ante LA EMPRESA beneficiario del servicio.</li>
+						<li class="justify">Informar oportunamente a INNPULSA COLOMBIA de cualquier cambio de dirección de notificación, representación legal o de su calidad tributaria.</li>
+						<li class="justify">Las demás obligaciones pactadas en el Contrato Celebrado con INNPULSA y las que contribuyan a garantizar su cabal cumplimiento, ejecución y finalización.</li>
+					</ul>
+				</li>
 			</ol>
 		</li>
-		<li class="justify">OBLIGACIONES EMPRESARIO:
+		<li class="justify">ASPECTOS A CUMPLIR POR PARTE DE LA EMPRESA:
 			<ol>
-				<li class="justify">Recibir el/los servicio (s) habilitados por INNPULSA COLOMBIA conforme al alcance, actividades, número de sesiones de trabajo, entregable, resultados y condiciones pactadas y consignadas en el presente documento.</li>
-				<li class="justify">Recibir y aplicar los conocimientos y herramientas transferidos por EL ASESOR conforme a los servicios prestados y consignados en el presente documento.</li>
-				<li class="justify">Firmar el control de asistencia de las sesiones de trabajo realizadas con el ASESOR de acuerdo a las condiciones pactadas y consignadas en el presente documento.</li>
-				<li class="justify">Presentar a INNPULSA COLOMBIA la evaluación del servicio prestado por EL ASESOR.</li>
-				<li class="justify">Informar a INNPULSA COLOMBIA el desempeño, disposición y compromiso del ASESOR prestador del servicio.</li>
-				<li class="justify">Reconocer y pagar a EL ASESOR la remuneración que le corresponda conforme a la diferencia entre el valor total del servicio seleccionado y el valor aportado por INNPULSA COLOMBIA, de acuerdo con lo establecido en el presente acuerdo de negociación.</li>
-				<li class="justify">Asumir por su cuenta y riesgo los gastos no especificados y/o no cubiertos  por INNPULSA COLOMBIA.</li>
-				<li class="justify">Autorizar expresa e irrevocablemente a iNNpulsa Colombia para reproducir, distribuir, comunicar públicamente en cualquier forma y por cualquier medio la socialización sobre su experiencia en el programa Aldea de INNPULSA COLOMBIA y para el cual recibió la llave de acceso.</li>
+				<li class="justify">OBLIGACIONES DE LA EMPRESA: 
+					<ol>
+						<li class="justify">LA EMPRESA debe disponer del equipo de trabajo necesario para el desarrollo de las actividades que permitan la prestación del servicio por parte del ASESOR.</li>	
+						<li class="justify">LA EMPRESA debe recibir y aplicar los conocimientos y herramientas transferidos por EL ASESOR conforme a los servicios prestados y consignados en el acuerdo de negociación firmado.</li>
+						<li class="justify">LA EMPRESA debe informar de manera permanente a INNPULSA COLOMBIA sobre el desempeño, disposición y compromiso del ASESOR prestador del servicio.</li>
+						<li class="justify">LA EMPRESA deberá informar a INNPULSA COLOMBIA, cualquier situación que afecte la prestación normal del servicio y/o que altere la ejecución del acuerdo de negociación suscrito, con el fin de identificar soluciones y tomar las medidas correspondientes.</li>
+						<li class="justify">LA EMPRESA dentro de los treinta (30) días calendario siguientes de finalizado la prestación del servicio por parte del ASESOR deberá presentar a INNPULSA COLOMBIA una evaluación integral del servicio prestado por EL ASESOR por medio de la plataforma de ALDEA o en el medio que INNPULSA COLOMBIA disponga para ello.</li>
+						<li class="justify">El precio del servicio a negociar entre LA EMPRESA y asesor no podrá superar en ningún caso el valor del servicio presentado por el asesor y publicado en el Marketplace o en el medio que INNPULSA COLOMBIA disponga para ello.</li>
+						<li class="justify">INNPULSA COLOMBIA no tendrá ninguna responsabilidad si LA EMPRESA decide contratar servicios por un valor superior al monto de la Llave de Acceso otorgada. Por lo anterior, es obligación de LA EMPRESA reconocer y pagar a EL ASESOR la remuneración que le corresponda, conforme a la diferencia que llegare a existir entre el valor total del servicio seleccionado y el valor del servicio habilitado por INNPULSA COLOMBIA.</li>
+						<li class="justify">LA EMPRESA autoriza expresa e irrevocablemente a INNPULSA COLOMBIA para reproducir, distribuir, comunicar públicamente en cualquier forma y por cualquier medio la información relacionada con su experiencia en el programa ALDEA de INNPULSA COLOMBIA.</li>
+						<li class="justify">LA EMPRESA debe hacer uso de el/los servicios contratados en el tiempo estimado en el acuerdo de negociación.</li>
+						<li class="justify">En caso de requerirse un plazo adicional para la culminación de las actividades definidas en el acuerdo, el ASESOR y LA EMPRESA deberán informar a INNPULSA COLOMBIA para su aprobación con treinta (30) días calendario de anterioridad al vencimiento del servicio, la justificación y el tiempo adicional requerido para la culminación de las actividades, el cual en ningún caso podrá ser superior a sesenta (60) días calendario adicionales al plazo</li>
+						<li class="justify">El uso de la de la Llave de Acceso estará sujeto a la disponibilidad de recursos de iNNpulsa Colombia.</li>
+						<li class="justify">LA EMPRESA debe cumplir con todas y cada una de las condiciones que se pacten en el acuerdo de negociación.</li>
+						<li class="justify">LA EMPRESA debe participar en cada parte del proceso a que se refiere este reto; si decide abandonarlo, perderá el beneficio otorgado y no podrá postularse al programa ALDEA hasta un año después de la notificación de pérdida de beneficio enviada por parte de iNNpulsa Colombia.</li>
+						<li class="justify">Si existe alguna inconformidad deberá reportar oportunamente a iNNpulsa Colombia.</li>
+						<li class="justify">iNNpulsa Colombia podrá solicitarle información de la evolución de la empresa en cualquier momento, así como información necesaria para conocer el impacto de cara a los servicios recibidos.</li>
+						<li class="justify">LA EMPRESA no podrá trasladar o trasferir la llave de acceso a otras empresas. LA EMPRESA solo podrá utilizar las llaves de acceso para prestaciones de servicios de asesores sobre ella, quien fue la que surtió los retos anteriores del programa ALDEA, en ningún caso LA EMPRESA podrá hacer uso de los servicios especializados para fortalecer otras personas diferente a ella misma.</li>
+						<li class="justify">Las demás obligaciones indicadas en los términos de invitación del programa ALDEA y sus respectivas adendas.</li>
+					</ol>
+				</li>	
 			</ol>
 		</li>
-		<li class="justify">CONFIDENCIALIDAD DE LA INFORMACIÓN: Las partes se obligan a mantener bajo absoluta confidencialidad y reserva toda la información y documentación que intercambien en desarrollo del servicio, en especial la información entregada por el EMPRESARIO, para lo cual deberán tomar todas las precauciones necesarias y apropiadas para la guarda de la confidencialidad y comunicará a todos sus empleados que puedan tener acceso a dicha información y documentos, que la misma es de carácter estrictamente confidencial y reservado y que por lo tanto, no puede ser divulgado a terceros, ni usada para ningún propósito diferente al consignado en el presente documento.</li>
-		<li>PROPIEDAD INTELECTUAL:  Con la suscripción del presente Acuerdo de Negociación EL ASESOR cede a título gratuito a EL EMPRESARIO los derechos patrimoniales de autor que tiene sobre la totalidad de las obras creadas y entregadas en virtud del presente contrato y renuncia a cualquier acción judicial o extrajudicial para exigir algún tipo de titularidad sobre tales derechos.
-		<br>
-		<br>
-			La utilización por parte de EL ASESOR de componentes o aplicaciones desarrollados con anterioridad al presente acuerdo, seguirá siendo propiedad de este, otorgando a EL EMPRESARIO únicamente licencia de uso a perpetuidad sobre las mismas. De tal forma que EL ASESOR conservará la facultad de utilizar para trabajos futuros las metodologías, documentos y herramientas desarrollados por éste.
-		<br>
-		<br>
-			El EMPRESARIO por su parte deberá respetar los derechos de propiedad de la metodología, documentos y herramientas suministradas por EL ASESOR para la prestación del servicio.
+		<li class="justify">OTRAS CONSIDERACIONES:
+			<ul>
+				<li class="justify">CONFIDENCIALIDAD DE LA INFORMACIÓN: Las partes se obligan a mantener bajo absoluta confidencialidad y reserva toda la información y documentación que intercambien en desarrollo del servicio, en especial la información entregada por el EMPRESARIO, para lo cual deberán tomar todas las precauciones necesarias y apropiadas para la guarda de la confidencialidad y comunicará a todos sus empleados que puedan tener acceso a dicha información y documentos, que la misma es de carácter estrictamente confidencial y reservado y que por lo tanto, no puede ser divulgado a terceros, ni usada para ningún propósito diferente al consignado en el presente documento.</li>
+				<li class="justify">PROPIEDAD INTELECTUAL: EL ASESOR entiende y acepta que LA EMPRESA adquiere todos los derechos sobre los bienes protegibles por vía de la propiedad intelectual e industrial, creados o desarrollados en virtud del presente acuerdo de negociación. <br>Respecto de las obras protegibles por el derecho de autor, que sean creadas en ejecución del presente instrumento, estas serán obras por encargo, en virtud del artículo 28 de la Ley 1450 de 2011, y por lo tanto el ASESOR cederá a favor de LA EMPRESA, la totalidad de los derechos patrimoniales de autor sobre las mencionadas obras, para todos los países del mundo, y por el término de protección de dichas obras. <br>Los derechos patrimoniales que adquiere LA EMPRESA, en virtud de este documento, incluyen, pero no están limitados a, la reproducción, edición, publicación, transformación, adaptación, comunicación, distribución y en general, cualquier tipo de explotación sobre las obras creadas, reproducidas o adaptadas en virtud del presente acuerdo, incluyendo el derecho de puesta a disposición. LA EMPRESA podrá reproducir, comunicar, distribuir o explotar dichas obras por cualquier medio conocido o por conocerse, incluyendo, pero sin limitarse a, publicación electrónica, en forma de mensaje de datos (Internet, EDI, Correo electrónico etc.), podcast, webcast.<br>EL ASESOR se obliga a obtener de terceros, personas naturales y jurídicas, que participen en las actividades necesarias para la ejecución del presente acuerdo, las cesiones, autorizaciones y releases necesarios para asegurar la cesión a LA EMPRESA de cualquier derecho de propiedad intelectual e industrial sobre las obras producidas o creadas que resulten de la ejecución del presente contrato. <br>EL ASESOR declara que entiende y consiente que LA EMPRESA podrá disponer libre e indefinidamente de todos y cada uno de los derechos patrimoniales de autor de que tratan los artículos 12 y 76 de la Ley 23 de 1982, teniendo como único límite los derechos morales que la ley reconoce a los autores de las obras protegibles por el derecho de autor. <br>LA EMPRESA y EL ASESOR manifiestan que los derechos sobre los bienes protegibles por vía de la propiedad intelectual e industrial, que hayan sido creados con anterioridad a la firma de este contrato, seguirán siendo propiedad de la parte que corresponda.<br>EL ASESOR conservará la facultad de utilizar para trabajos futuros las metodologías, documentos y herramientas desarrollados por éste. <br>LA EMPRESA por su parte deberá respetar los derechos de propiedad de la metodología, documentos y herramientas suministradas por EL ASESOR para la prestación del servicio. <br>EL ASESOR declara y acepta que LA EMPRESA está facultado para conceder sublicencias a terceros.</li>
+				<li class="justify">SOLUCIÓN DE CONTROVERSIAS: Si se presentan diferencias entre el ASESOR y el EMPRESARIO en relación con la prestación de los servicios, deberán ser solucionadas a través de un acuerdo directo, donde se buscará llegar a un acuerdo, cuando no se haya logrado, podrán resolverse acudiendo ante un centro de arbitraje y conciliación de la cámara de comercio o de consultorios jurídicos que sea definido por las partes, la decisión deberá ser en derecho. De no encontrar solución deberán explorar mecanismos alternativos de solución de conflictos.</li>
+			</ul>
 		</li>
-		<li class="justify">SEGUIMIENTO DEL ACUERDO DE NEGOCIACIÓN: El seguimiento al presente acuerdo será realizado por parte de INNPULSA COLOMBIA, en desarrollo del cual el Supervisor designado cumplirá las siguientes funciones: (i) verificar las actividades ejecutadas por EL ASESOR a través de los entregables presentados por éste. (ii) celebrar reuniones  con EL ASESOR con el fin de revisar los avances y cumplimientos de las condiciones del servicio prestado y de manera aleatoria, presenciar algunas de las sesiones de asesoría para realizar seguimiento a la prestación del servicio, (iii) seguimiento a la evaluación del servicio realizada por parte del EMPRESARIO con base en el formato de evaluación diligenciado por este, (iv) hacer seguimiento a la capacidad operativa del ASESOR teniendo en cuenta los empresarios atendidos y los servicios prestados, (v) controlar que la tarifa del servicio acordada con EL EMPRESARIO, en lo  que respecta a los servicios que se van a pagar con recursos de INNPULSA COLOMBIA, no supere la tarifa ofrecida por EL ASESOR en la ficha de servicio, (vi) Para los eventos que aplique, controlar que el monto de los acuerdos de negociación celebrados por EL ASESOR se encuentre dentro de los límites establecidos por el órgano social respectivo y (vii) Las demás actividades de seguimiento que considere el Supervisor de acuerdo con las características del servicio prestado.
-		<br>
-			PARAGRÁFO 1: iNNpulsa Colombia podrá terminar de manera unilateral la validez del presente  Acuerdo de negociación, sin lugar a reconocimiento de indemnizaciones por parte de LA UNIDAD  al EMPRESARIO o al ASESOR en caso de encontrar irregularidades en el proceso de negociación, ejecución o finalización del mismo.
-
-			La supervisión que adelante INNPULSA COLOMBIA, se hará sin perjuicio del seguimiento y supervisión que del presente acuerdo efectúe EL EMPRESARIO.</li>
-		<li>SOLUCIÓN DE CONFLICTOS: Las partes acuerdan que en caso de suscitarse diferencias en relación con la ejecución o interpretación del presente acuerdo, las mismas convienen en prever todos los medios para resolver amistosamente, sin litigios, cualquier controversia. En caso de no llegar a un acuerdo, las partes acudirán ante la Jurisdicción Ordinaria para que resuelva la controversia existente.</li>
+	
 	</ol>
 	<br>
 	<p class="justify">Para constancia de su celebración se aprueba este instrumento por las partes el:</p>
