@@ -251,9 +251,11 @@ class loadproducts extends Command
                         $usuario_empresa->nombre_usuario = $proponente;
                         $usuario_empresa->identificacion_usuario = $nit;
                         $usuario_empresa->codigo_ciudad = $codigo_ciudad_empresa;
+                        if($contrato!="")
+                            $usuario_empresa->numero_contrato = $contrato;
                         $usuario_empresa->save();
                     }                    
-                    \Log::info("YA existe empresa: ".$proponente." -> ".$empresa->nombre_usuario."\n");
+                    \Log::info("YA existe empresa: ".$codigo_empresa." -> ".$proponente." -> ".$empresa->nombre_usuario."\n");
                 }
                 else{
                     if($proponente){
@@ -266,7 +268,9 @@ class loadproducts extends Command
                         $nusuario_entidad->codigo_ciudad = $codigo_ciudad_empresa;		
                         $nusuario_entidad->identificacion_usuario = $nit;
                         $nusuario_entidad->tipo_usuario = 2;
-                        $nusuario_entidad->codigo_estado = 8;						
+                        $nusuario_entidad->codigo_estado = 8;
+                        if($contrato!="")
+                            $nusuario_entidad->numero_contrato = $contrato;
                         $nusuario_entidad->save();
 
                         $codigo_usuario_entidad = $nusuario_entidad->codigo_usuario;						
