@@ -90,9 +90,9 @@ class Kernel extends ConsoleKernel
         //      ->emailOutputTo(['desarrollo@tuproyecto.com', 'diego.gomez@tuproyecto.com']);
 
         // Redcoomeva
-        $filePath = storage_path('cron/scheduled_tasks_redcoomeva.txt');
-        $schedule->command('redcoomeva:syncmembership')->dailyAt('01:00')
-            ->appendOutputTo($filePath)
-            ->emailOutputTo(['desarrollo@tuproyecto.com', 'diego.gomez@tuproyecto.com']);
+        // $filePath = storage_path('cron/scheduled_tasks_redcoomeva.txt');
+        // $schedule->command('redcoomeva:syncmembership')->dailyAt('01:00')
+        //     ->appendOutputTo($filePath)
+        //     ->emailOutputTo(['desarrollo@tuproyecto.com', 'diego.gomez@tuproyecto.com']);
     }
 }

@@ -89,8 +89,14 @@ class AcuerdoCompraController extends Controller
 			abort(404);
 		}
 
-		if ($request->ajax()) {
-			return response()->json(AcuerdoCompra::buildPurchaseAgreement(AcuerdoCompra::getPurchaseAgreement($purchaseAgreement->codigo_acuerdo_compra)));
+		if($request->ajax()) {
+      $purchasedAgreement = AcuerdoCompra::getPurchaseAgreement($purchaseAgreement->codigo_acuerdo_compra);
+      if(!$purchasedAgreement instanceof AcuerdoCompra) {
+          $message = 'El acuerdo de compra no es válido';
+          Log::error(sprintf('%s:%s ID #%s', 'AcuerdoCompraController::show', $message, $purchaseAgreement->codigo_acuerdo_compra));
+          return response()->json(['success' => false, 'errors' => $message], 500);    
+      }
+			return response()->json(AcuerdoCompra::buildPurchaseAgreement($purchasedAgreement));
 		}
 		return view('marketplace.main');
 	}
@@ -99,7 +105,7 @@ class AcuerdoCompraController extends Controller
 	 * Show the form for editing the specified resource.
 	 *
 	 * @param  int  $id
-	 * @return \Illuminate\Http\Response
+	 * @return \Illuminate\Http\Responseº
 	 */
 	public function edit($id)
 	{
