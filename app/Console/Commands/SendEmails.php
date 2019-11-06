@@ -44,27 +44,27 @@ class SendEmails extends Command
                         
             $codigo_convocatoria = 203;
             $codigo_fase = 216;
-            $codigo_institucion = 38;
-            $terminos = 30; //39 Aldea, 25, coomeva, 76 Dinamiza, 30 Emprendepais, 5 Terpel
+            $codigo_institucion = 69;
+            $terminos = 76; //39 Aldea, 25, coomeva, 76 Dinamiza, 30 Emprendepais, 5 Terpel
             $ciudades = ["Bogotá D.C.","CUNDINAMARCA","Cundinamarca","Norte de Santander","SANTANDER","Santander","Antioquia","Valle del Cauca", "Valle del cauca","Tolima"];
             $usuario = 'diego.gomez@tuproyecto.com';
 
             $codigo_encuesta = 110;
             
-            // $query = Usuario::query();
-            // $query -> select("usuario.*");                
-            // $query->join('core.usuario_institucion', 'usuario_institucion.codigo_usuario', '=', 'usuario.codigo_usuario'); 
-            // $query->join('seguridad.aceptacion_terminos', 'usuario_institucion.codigo_usuario_institucion', '=', 'aceptacion_terminos.codigo_usuario_institucion');
-            // // $query->join('core.ciudad', 'usuario.codigo_ciudad', '=', 'ciudad.codigo_ciudad');        
-            // $query -> where('usuario_institucion.codigo_institucion', '=', $codigo_institucion);
-            // $query -> where('usuario_institucion.codigo_estado', '=', 8);
-            // $query -> where('aceptacion_terminos.codigo_estado', '=', 8);        
-            // // $query->whereNotIn('ciudad.distrito_ciudad',$ciudades);
-            // $query -> where('aceptacion_terminos.codigo_version_terminos', '=', $terminos);            
-            // $query -> whereNotNull('usuario.correo_electronico');
+            $query = Usuario::query();
+            $query -> select("usuario.*");                
+            $query->join('core.usuario_institucion', 'usuario_institucion.codigo_usuario', '=', 'usuario.codigo_usuario'); 
+            $query->join('seguridad.aceptacion_terminos', 'usuario_institucion.codigo_usuario_institucion', '=', 'aceptacion_terminos.codigo_usuario_institucion');
+            // $query->join('core.ciudad', 'usuario.codigo_ciudad', '=', 'ciudad.codigo_ciudad');        
+            $query -> where('usuario_institucion.codigo_institucion', '=', $codigo_institucion);
+            $query -> where('usuario_institucion.codigo_estado', '=', 8);
+            $query -> where('aceptacion_terminos.codigo_estado', '=', 8);        
+            // $query->whereNotIn('ciudad.distrito_ciudad',$ciudades);
+            $query -> where('aceptacion_terminos.codigo_version_terminos', '=', $terminos);            
+            $query -> whereNotNull('usuario.correo_electronico');
             // $query -> where('usuario.correo_electronico', '=', $usuario);
-            // // $query -> where('usuario.correo_electronico', 'not like', '%@coomeva.com.co%');
-            // $query -> orderby('usuario.codigo_usuario', 'asc');
+            // $query -> where('usuario.correo_electronico', 'not like', '%@coomeva.com.co%');
+            $query -> orderby('usuario.codigo_usuario', 'asc');
             
 
             // $query = RegistroConvocatoria::query();
@@ -81,20 +81,20 @@ class SendEmails extends Command
             // $query->whereNotNull('propietario.correo_electronico');
             // $query->groupBy('u.codigo_usuario', 'propietario.correo_electronico', 'propietario.nombre_usuario');
 
-            $query = UsuarioEncuesta::query();
-            $query->select("u.*");                
-            $query->join('core.entidad', 'usuario_encuesta.codigo_usuario', '=', 'entidad.codigo_usuario'); 
-            $query->join('seguridad.usuario as u', 'entidad.seg_codigo_usuario', '=', 'u.codigo_usuario'); 
-            $query->where('usuario_encuesta.codigo_encuesta', '=', $codigo_encuesta);
-            $query->where('usuario_encuesta.codigo_estado', '=', 8);
+            // $query = UsuarioEncuesta::query();
+            // $query->select("u.*");                
+            // $query->join('core.entidad', 'usuario_encuesta.codigo_usuario', '=', 'entidad.codigo_usuario'); 
+            // $query->join('seguridad.usuario as u', 'entidad.seg_codigo_usuario', '=', 'u.codigo_usuario'); 
+            // $query->where('usuario_encuesta.codigo_encuesta', '=', $codigo_encuesta);
+            // $query->where('usuario_encuesta.codigo_estado', '=', 8);
             
             $users = $query->get();
 
             \Log::info("Usuarios encontrados ".$users->count());
 
             $data['_template'] = 'emails.mailing.mail';
-            $data['_inst_name'] = 'Emprende País - Fundación Bolivar Davivienda';
-            $data['_subject'] = 'Extensión fecha de inscripciones Convocatoria Emprende País 2020';
+            $data['_inst_name'] = 'Dinamiza - Alcaldía de Santiago de Cali';
+            $data['_subject'] = 'Conéctate con oportunidades empresariales';
                     
             $contador_enviados = 0;
             $enviar = 0;
@@ -124,7 +124,7 @@ class SendEmails extends Command
                         $message->to($data['_to'], isset($data['_to_name']) ? $data['_to_name'] : null);
                     }); 
                     $contador_enviados++;
-                    \Log::info("Se envio: Recordatoria 3 EP ".$contador_enviados." -> ".$data['_to']);  
+                    \Log::info("Se envio: Dinamiza ".$contador_enviados." -> ".$data['_to']);  
                 // }                
             }
             \Log::info("Se termino el proceso de envio");             
