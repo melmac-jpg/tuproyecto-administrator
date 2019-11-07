@@ -57,23 +57,26 @@ class UsersModule extends Command
 
             $query = Usuario::query();
             $query->select(
-                'usuario.codigo_usuario', DB::raw('lower(usuario.correo_electronico) as correo_electronico'), 'telefono_usuario', 'direccion_usuario', 'movil_usuario', 'usuario.nickname_usuario', 'persona.genero_persona', 'usuario.identificacion_usuario', 'aceptacion_terminos.fecha_aceptacion_terminos',
-                'usuario.fecha_nacimiento_usuario', DB::raw('initcap(nombre_ciudad) as nombre_ciudad'), 'usuario_institucion.promedio_evaluacion_mentor', DB::raw('initcap(distrito_ciudad) nombre_departamento'),
+                'usuario.codigo_usuario', DB::raw('lower(usuario.correo_electronico) as correo_electronico'), 'telefono_usuario', 'direccion_usuario', 'movil_usuario', 'usuario.nickname_usuario', 'persona.genero_persona', 'aceptacion_terminos.direccion_ip',  'usuario.identificacion_usuario', 'aceptacion_terminos.fecha_aceptacion_terminos', 'nivel_educacion.nombre_nivel_educacion',
+                'usuario.fecha_nacimiento_usuario', 'tipo_identificacion.nombre_tipo_identificacion', DB::raw('initcap(nombre_ciudad) as nombre_ciudad'), 'usuario_institucion.promedio_evaluacion_mentor', DB::raw('initcap(distrito_ciudad) nombre_departamento'),
                 DB::raw("initcap( (COALESCE(usuario.nombre_usuario, '') || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '')) ) as nombre_usuario"),
                 DB::raw("trim(initcap(nombre_ciudad) || ' - ' || COALESCE(initcap(distrito_ciudad), '') || ' - ' || COALESCE(pais.codigo_pais, '')) as ciudad"),
-//                DB::raw("(SELECT fecha_aceptacion_terminos FROM seguridad.aceptacion_terminos
-//                    JOIN param.version_terminos ON aceptacion_terminos.codigo_version_terminos = version_terminos.codigo_version_terminos
-//                    JOIN param.terminos_condiciones ON version_terminos.codigo_terminos_condiciones = terminos_condiciones.codigo_terminos_condiciones
-//                    WHERE tipo_terminos = '".TerminosCondiciones::getTypeTerms('terms')."'
-//                    AND usuario_institucion.codigo_usuario_institucion = aceptacion_terminos.codigo_usuario_institucion
-//                    LIMIT 1
-//                    ) AS fecha_aceptacion_terminos"),
+                DB::raw("(SELECT fecha_aceptacion_terminos FROM seguridad.aceptacion_terminos
+                    JOIN param.version_terminos ON aceptacion_terminos.codigo_version_terminos = version_terminos.codigo_version_terminos
+                    JOIN param.terminos_condiciones ON version_terminos.codigo_terminos_condiciones = terminos_condiciones.codigo_terminos_condiciones
+                    WHERE tipo_terminos = '".TerminosCondiciones::getTypeTerms('privacy')."'
+                    AND usuario_institucion.codigo_usuario_institucion = aceptacion_terminos.codigo_usuario_institucion
+                    LIMIT 1
+                    ) AS fecha_aceptacion_privacidad"),
                 (( isset($this->argument('filters')['role']) && $this->argument('filters')['role']) ? DB::raw('COALESCE(mentor.codigo_estado, 0) AS codigo_estado') : DB::raw('0 AS codigo_estado'))
             );
 
             $query->join('core.persona','usuario.codigo_usuario','=','persona.codigo_usuario');
             $query->leftjoin('core.ciudad', 'usuario.codigo_ciudad', '=', 'ciudad.codigo_ciudad');
             $query->leftjoin('core.pais', 'ciudad.codigo_pais', '=', 'pais.codigo_pais');
+
+            $query->leftJoin('core.tipo_identificacion', 'tipo_identificacion.codigo_tipo_identificacion', '=', 'usuario.tipo_identificacion_usuario');
+            $query->leftJoin('core.nivel_educacion', 'nivel_educacion.codigo_nivel_educacion', '=', 'persona.codigo_nivel_educacion');
 
             //  User institution
             $query->join('core.usuario_institucion', function($join) use($institution){
@@ -128,13 +131,17 @@ class UsersModule extends Command
             $header = [];
             $header[] = 'Nombre';
             $header[] = 'Número de identificación';
+            $header[] = 'Tipo de identificación';
             $header[] = 'Género';
             $header[] = 'Correo Electrónico';
             $header[] = 'Nick Name';
             $header[] = 'Fecha de Nacimiento';
+            $header[] = 'Nivel de educación';
             $header[] = 'Departamento';
             $header[] = 'Municipio';
             $header[] = 'Fecha Aceptación de Términos';
+            $header[] = 'Fecha Aceptación de Privacidad';
+            $header[] = 'Direccion IP';
             $header[] = 'Teléfono';
             $header[] = 'Celular';
             $header[] = 'Dirección';
@@ -145,19 +152,23 @@ class UsersModule extends Command
                 unset($record);
                 $record[] = $usuario->nombre_usuario;
                 $record[] = $usuario->identificacion_usuario;
+                $record[] = $usuario->nombre_tipo_identificacion;
                 $record[] = isset(Usuario::$gender[$usuario->genero_persona]) ? Usuario::$gender[$usuario->genero_persona]: '';
                 $record[] = $usuario->correo_electronico;
                 $record[] = $usuario->nickname_usuario;
                 $record[] = $usuario->fecha_nacimiento_usuario;
+                $record[] = $usuario->nombre_nivel_educacion;
                 $record[] = $usuario->nombre_departamento;
                 $record[] = $usuario->nombre_ciudad;
                 $record[] = $usuario->fecha_aceptacion_terminos;
+                $record[] = $usuario->fecha_aceptacion_privacidad;
+                $record[] = $usuario->direccion_ip;
                 $record[] = $usuario->telefono_usuario;
                 $record[] = $usuario->movil_usuario;
                 $record[] = $usuario->direccion_usuario;
                 $data[] = $record;
             }
-            
+
             // Prepare file
             $filename = sprintf('%s_%s.xlsx', 'usuarios', date('YmdHms'));
             $filepath = sprintf('reports/%s/%s/%s', $institution->codigo_institucion, $user->codigo_usuario, $filename);
@@ -170,7 +181,7 @@ class UsersModule extends Command
                     $sheet->rows($data);
                 });
             })->string('xlsx');
-            
+
             // Store file to s3
             Storage::put($filepath, $file, 'public');
 

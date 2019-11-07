@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Core\AcuerdoCompra;
 use App\Models\Core\Adjunto;
+use App\Models\Seguridad\Usuario;
 use App\Models\Core\TipoAdjunto;
 use Illuminate\Http\Request;
 
@@ -78,11 +79,17 @@ class EvaluacionCompraController extends Controller
       $entregables = EntregableAcuerdo::getDeliverableAttachment($purchase->codigo_acuerdo_compra);
       $proveedor = EvaluacionCompra::getEvalPurchaseItem($id, Compra::getTypeUser('seller'));
       $comprador = EvaluacionCompra::getEvalPurchaseItem($id, Compra::getTypeUser('purchaser'));
+      $proveedorRecomendacion = EvaluacionCompra::getRecomendationPurchase($id);
+      $proveedorAprove = EvaluacionCompra::getAprovePurchase($id);
       $entregableFinal = EntregableAcuerdo::getDeliverableFinal($purchase->codigo_acuerdo_compra);
       $entregableFactura = EntregableAcuerdo::getDeliverableBill($purchase->codigo_acuerdo_compra);
+      $entregableCamara = EntregableAcuerdo::getCertificateComercio($purchase->codigo_acuerdo_compra);
       $agreement = AcuerdoCompra::getAgreement($purchase->codigo_compra);
+      $score_general_service = Usuario::find($purchase->seg_codigo_usuario)->promedio_evaluacion_compra_usuario;
 
-			return view('marketplace.evaluation.main', compact('purchase', 'entregables', 'proveedor', 'comprador', 'entregableFinal', 'entregableFactura', 'agreement'));
+//      dd($proveedorRecomendacion);
+
+			return view('marketplace.evaluation.main', compact('purchase', 'entregables', 'proveedor', 'comprador', 'entregableFinal', 'entregableFactura', 'agreement', 'score_general_service', 'entregableCamara', 'proveedorRecomendacion', 'proveedorAprove'));
 		}
 		abort(404);
     }

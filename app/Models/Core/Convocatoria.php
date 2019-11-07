@@ -84,6 +84,8 @@ class Convocatoria extends Model
 			case 'participants_only': return 122;
 			case 'empodera': return 198;
       case 'application_proccess_entrepreneurship': return 341;
+      case 'reg_mentores_provedores': return 350;
+      case 'reg_entidades_provedores': return 351;
 			default: return 'Not program identified';
 		endswitch;
 	}
@@ -201,6 +203,7 @@ class Convocatoria extends Model
    	{
 		$object = new \stdClass();
 		$object->codigo_convocatoria = $call->codigo_convocatoria;
+		$object->codigo_usuario = $call->codigo_usuario;
 		$object->codigo_encuesta = $call->codigo_encuesta;
 		$object->nombre_convocatoria = $call->nombre_convocatoria;
 		$object->contador_inscritos = $call->contador_inscritos;

@@ -17,7 +17,8 @@ app || (app = {});
         templateNavTabs: _.template( ($('#user-detail-nav-tab-tpl').html() || '') ),
         events: {
             'submit #form-mentor-profile': 'submitMentor',
-            'change #my-select-rol':'switchMentorTab'
+            'change #my-select-rol':'switchMentorTab',
+            'click #btn-mentor-terms':'sendMentorTerms'
         },
         parameters: {
             userCode: ''
@@ -35,7 +36,7 @@ app || (app = {});
 
             // Init Attributes
             this.configAlert = {
-                'wrapper': '#main-wrap',
+                'wrapper': this.$el,
                 'closeTime': 6000,
                 'speedOpen': 500,
                 'speedClose': 500
@@ -119,7 +120,7 @@ app || (app = {});
         submitMentor: function (e) {
             e.preventDefault();
             var _this = this;
-
+            this.loadSpinner()
 
             var data = window.Misc.formToJson(e.target);
 
@@ -146,6 +147,81 @@ app || (app = {});
                 this.$('#mentoring-tab-list-item').hide();
                 this.ready();
             }
+
+        },
+
+        /**
+         * Add new mentor
+         */
+        sendMentorTerms: function (e) {
+            this.loadSpinner();
+            _this = this;
+
+            var data = {};
+
+            //Make Ajax Call
+            Backbone.ajax({
+                dataType: "json",
+                method:"GET",
+                url:   window.Misc.urlFull(Route.route( 'mentoria.terminos.enviar',{usuario: this.parameters['userCode'] }) ),
+                data: data,
+                success: function(resp){
+                    //code after success
+                    if(resp.success !== undefined )
+                    {
+                        // response success or error
+                        var text = resp.success ? resp.message : resp.errors,
+                            type = resp.success ? 'success' : 'alert';
+
+                        if( _.isObject( resp.errors ) ){
+                            var listError = '<ul>';
+                            $.each(resp.errors, function(field, item) {
+                                listError += '<li>'+ item[0] +'</li>';
+                            });
+                            listError += '</ul>';
+                            text = listError;
+                        }
+
+                        var config = {
+                            'text': text,
+                            'type': type
+                        };
+                        _.extend( _this.configAlert, config );
+
+
+                        //complete proccess
+                        window.Misc.removeSpinner({
+                            'wrap': _this.$el,
+                            'direct': false,
+                            'callback': (function (config, resp) {
+                                return function () {
+
+                                    if(!_.isUndefined(resp.success)) {
+                                            window.Misc.showAlertBox( _this.configAlert );
+
+                                        if(resp.success){
+                                            $('#btn-mentor-terms')
+                                                .prop("disabled", true)
+                                                .removeClass("btn-danger")
+                                                .addClass("btn-primary");
+                                        }
+                                    }
+                                }
+                            })(_this.configAlert, resp)
+                        });
+                    }
+                },
+                complete:function(resp){
+
+                    if(_.isUndefined(resp.success) ) {
+                        window.Misc.removeSpinner({
+                            'wrap': _this.$el,
+                            'direct': true
+                        });
+                    }
+                }
+
+            });
 
         },
 
@@ -210,7 +286,7 @@ app || (app = {});
          */
         responseServer: function ( model, resp, opts ) {
             // response success or error
-            var text = resp.success ? '' : resp.errors,
+            var text = resp.success ? resp.message : resp.errors,
                 type = resp.success ? 'success' : 'alert';
 
             if( _.isObject( resp.errors ) ){
@@ -228,16 +304,15 @@ app || (app = {});
             };
             _.extend( this.configAlert, config );
 
+            _this = this;
             //complete proccess
             window.Misc.removeSpinner({
                 'wrap': this.$el,
                 'direct': false,
-                'callback': (function (conf, re) {
+                'callback': (function (conf, resp) {
                     return function () {
-                        if(!_.isUndefined(re.success)) {
-                            if( !re.success ){
-                                window.Misc.showAlertBox( conf );
-                            }
+                        if(!_.isUndefined(resp.success)) {
+                                window.Misc.showAlertBox( _this.configAlert );
                         }
                     }
                 })(this.configAlert, resp)

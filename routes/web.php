@@ -77,6 +77,7 @@ Route::group(['middleware' => 'auth'], function()
 		Route::resource('mentores', 'MentorController', ['only' => ['index', 'update', 'show']]);
     Route::resource('mentorprofile', 'ProfileMentorController', ['only' => ['index', 'update', 'show']]);
 		Route::resource('discusion', 'DiscusionMentoriaController', ['only' => ['index']]);
+    Route::get('enviarterminosmentor/{usuario}', ['as' => 'terminos.enviar', 'uses' => 'ProfileMentorController@sendMentorTerms']);
 	});
 	Route::resource('mentoria', 'AsesoriaController', ['only' => ['index', 'store', 'show', 'destroy']]);
 
@@ -255,12 +256,14 @@ Route::group(['middleware' => 'auth'], function()
 	Route::group(['prefix' => 'reportes', 'as' => 'reportes.'], function()
 	{
 		Route::resource('empodera', 'Reportes\Innpulsa\ReportEmpoderaController', ['only' => ['index', 'store']]);
-   		Route::resource('monitoreo12', 'Reportes\Monitoreo12Controller', ['only' => ['index', 'store']]);
+    Route::resource('monitoreo12', 'Reportes\Monitoreo12Controller', ['only' => ['index', 'store']]);
 		Route::resource('reto3', 'Reportes\Reto3Controller', ['only' => ['index', 'store']]);
 		Route::resource('reto4', 'Reportes\Reto4Controller', ['only' => ['index', 'store']]);
 		Route::resource('cursos', 'Reportes\CursoController', ['only' => ['index', 'store']]);
-   		Route::resource('monitoreo', 'Reportes\MonitoreoController', ['only' => ['index', 'store']]);
-   		Route::resource('seguimiento', 'Reportes\SeguimientoConvocatoriaController', ['only' => ['index', 'store']]);
+		Route::resource('unicoempo', 'Reportes\UnicoEmpoderaController', ['only' => ['index', 'store']]);
+    Route::resource('monitoreo', 'Reportes\MonitoreoController', ['only' => ['index', 'store']]);
+    Route::resource('evaluaciones', 'Reportes\EvaluacionController', ['only' => ['index', 'store']]);
+    Route::resource('seguimiento', 'Reportes\SeguimientoConvocatoriaController', ['only' => ['index', 'store']]);
 		Route::resource('votos', 'Reportes\VotoController', ['only' => ['index', 'store']]);
 		Route::resource('usuarios', 'Reportes\ReporteUsuarioController', ['only' => ['index', 'store']]);
 		Route::resource('gestion', 'Reportes\GestionController', ['only' => ['index', 'destroy']]);

@@ -66,6 +66,14 @@
 				text-decoration: underline;
 			}
 
+			.upper-roman-list {
+				list-style-type: upper-roman;
+			}
+
+			.disc-style-list {
+				list-style-type: disc;
+			}
+
 			.currency {
 				text-align: right;
 			}
@@ -194,6 +202,10 @@
 			.link {
 				text-decoration: underline;
 				color: #0000EE;
+			}
+
+			.underlined {
+				text-decoration: underline;
 			}
 		</style>
 	</head>

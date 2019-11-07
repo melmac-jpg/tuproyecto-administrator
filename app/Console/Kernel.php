@@ -29,6 +29,8 @@ class Kernel extends ConsoleKernel
         Commands\Reports\MonitoringProgram::class,
         Commands\Reports\ReportVotes::class,
         Commands\Reports\Cursos::class,
+        Commands\Reports\ReportUniqueEmpodera::class,
+        Commands\Reports\Evaluation::class,
 
         // Notifications
         Commands\Notifications\MentorAlerts::class,
@@ -40,8 +42,10 @@ class Kernel extends ConsoleKernel
         Commands\Innpulsa\ReportReto4::class,
         Commands\Innpulsa\ReportMonitoreo::class,
         Commands\Innpulsa\UpdateScoringEmpodera::class,
-		    Commands\Innpulsa\ReportEvents::class,
-		    Commands\Innpulsa\ReportEmpodera::class,
+        Commands\Innpulsa\ReportEvents::class,
+        Commands\Innpulsa\ReportEmpodera::class,
+        Commands\Innpulsa\loadproducts::class,
+        Commands\Innpulsa\CloseAgreement::class,        
 
         // RedCoomeva
         Commands\Redcoomeva\SyncMembership::class,
@@ -52,6 +56,7 @@ class Kernel extends ConsoleKernel
 
         // Algolia
         Commands\Algolia\AlgoliaSync::class,
+        Commands\Algolia\AlgoliaDesync::class,
 
         // Compensar
         Commands\Compensar\Users::class,
@@ -75,19 +80,19 @@ class Kernel extends ConsoleKernel
             ->emailOutputTo(['desarrollo@tuproyecto.com', 'diego.gomez@tuproyecto.com']);
 
 //      $filePathCompensar = storage_path('cron/scheduled_tasks_compensar.txt');
-//      $schedule->command('compensar:users')->dailyAt('16:32')
+//      $schedule->command('admin:loadexcel')->dailyAt('09:39')
 //        ->appendOutputTo($filePathCompensar)
 //        ->emailOutputTo(['backend01tuproyecto@gmail.com', 'backend01tuproyecto@gmail.com']);
 
-         $filePathEmpodera = storage_path('cron/scheduled_tasks_innpulsa_empodera.txt');
-         $schedule->command('innpulsa:notabsoluteempodera')->dailyAt('08:00')
-             ->appendOutputTo($filePathEmpodera)
-             ->emailOutputTo(['desarrollo@tuproyecto.com', 'diego.gomez@tuproyecto.com']);
+        //  $filePathEmpodera = storage_path('cron/scheduled_tasks_innpulsa_empodera.txt');
+        //  $schedule->command('innpulsa:notabsoluteempodera')->dailyAt('08:00')
+        //      ->appendOutputTo($filePathEmpodera)
+        //      ->emailOutputTo(['desarrollo@tuproyecto.com', 'diego.gomez@tuproyecto.com']);
 
         // Redcoomeva
-        $filePath = storage_path('cron/scheduled_tasks_redcoomeva.txt');
-        $schedule->command('redcoomeva:syncmembership')->dailyAt('01:00')
-            ->appendOutputTo($filePath)
-            ->emailOutputTo(['desarrollo@tuproyecto.com', 'diego.gomez@tuproyecto.com']);
+        // $filePath = storage_path('cron/scheduled_tasks_redcoomeva.txt');
+        // $schedule->command('redcoomeva:syncmembership')->dailyAt('01:00')
+        //     ->appendOutputTo($filePath)
+        //     ->emailOutputTo(['desarrollo@tuproyecto.com', 'diego.gomez@tuproyecto.com']);
     }
 }

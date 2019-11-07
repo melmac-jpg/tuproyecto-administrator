@@ -137,7 +137,7 @@ app || (app = {});
                     if( resp.success !== undefined ){
                         if( resp.success ){
                             window.Misc.showAlertBox( confCrop );
-
+                            location.reload();
                         }else{
                             window.Misc.showAlertBox( confCrop );
                         }

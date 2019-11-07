@@ -59,7 +59,6 @@ class UsuarioController extends Controller
     public function store(Request $request)
     {
         if($request->ajax()){
-
             $trim_if_string = function ($var) { return is_string($var) ? strtolower(trim($var)) : $var; };
             $req = $request->merge(array_map($trim_if_string, $request->all()));
             $data = $req->all();
@@ -69,8 +68,6 @@ class UsuarioController extends Controller
             }
 
             $userExist = Usuario::validateUser( $request->all() );
-
-
             $user_name = Usuario::validateNinckname(str_slug(str_limit($request->nombre_usuario, 16), ""));
             $user = new Usuario;
 

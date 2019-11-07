@@ -40,6 +40,9 @@ app || (app = {});
 
             this.modelPhase = new app.PhaseModel;
 
+            this.listenTo( this.model, 'sync', this.responseServer);
+            this.listenTo( this.model, 'request', this.loadSpinner );
+
             // Init Attributes
             this.configAlert = {
                 'wrapper': '#main-wrap',
@@ -194,6 +197,7 @@ app || (app = {});
                 data['codigo_adjunto'] = this.model.get('codigo_adjunto');
                 data['codigo_convocatoria'] = this.model.get('codigo_convocatoria');
                 _.extend(data, this.parameters.data);
+
             this.model.save(data, {wait: true, patch: true,
                 success: function (model, resp) {
                     // complete proccess
@@ -235,10 +239,7 @@ app || (app = {});
                             window.Misc.showAlertBox( confCrop );
 
                             if (resp.redirect) {
-                                var location = window.location.pathname;
-                                var codigo_convocatoria = location.split("/");
-
-                                window.Misc.redirect( app.AppRouter.navigate( Route.route('convocatoria.edit',{convocatorium: codigo_convocatoria[4]}) ) )
+                                window.Misc.redirect( app.AppRouter.navigate( Route.route('convocatoria.edit',{convocatorium: data['codigo_convocatoria']}) ) )
                             }
                         }else{
                             window.Misc.showAlertBox( confCrop );
@@ -251,7 +252,20 @@ app || (app = {});
 
         onModalDestroy: function (e){
             this.$el.modal().off();
+        },
+
+        loadSpinner: function () {
+            window.Misc.setSpinner( this.$el );
+        },
+
+        responseServer: function(model, resp, opts) {
+            //complete proccess
+            window.Misc.removeSpinner({
+                'wrap': this.$el,
+                'direct': false
+            });
         }
+
    });
 
 })(jQuery, this, this.document);

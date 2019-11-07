@@ -16,6 +16,7 @@ app || (app = {});
         },
         idAttribute: 'codigo_convocatoria',
         defaults: {
+            'codigo_usuario': '',
             'url_convocatoria': '',
             'nombre_convocatoria' : '',
             'imagen_convocatoria' : '',

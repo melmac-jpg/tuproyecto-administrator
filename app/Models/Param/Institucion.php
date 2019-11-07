@@ -23,26 +23,26 @@ class Institucion extends Model
     	switch ($institution) :
 		    case 'andi': return 17;
 		    case 'unisabana': return 20;
-		    case 'redcoo': return 29;
-        case 'terpel': return 37;
-        case 'bolivar': return 38;
+            case 'redcoo': return 29;
+            case 'compensar': return 30;
+            case 'terpel': return 37;
+            case 'bolivar': return 38;
+            case 'cenisoft': return 46;
 		    case 'demo': return 48;
 		    case 'innpulsa': return 51;
 		    case 'ecopetrol': return 53;
 		    case 'creame': return 64;
 		    case 'medellinstartupcity': return 66;
-        case 'copo': return 68;
-        case 'dinamiza': return 69;
-        case 'sacudete': return 70;
-        case 'bolivar': return 38;
-        case 'compensar': return 30;
+            case 'copo': return 68;
+            case 'dinamiza': return 69;
+            case 'sacudete': return 70;
 			default: return 'Not institution identified';
 		endswitch;
     }
 
     public static function getInstitution()
     {
-   		$institution = self::institution('innpulsa');
+   		$institution = self::institution('compensar');
 		if (strpos(Request::getHost(), 'terpel') !== false) {
 			$institution = self::institution('terpel');
   		}elseif (strpos(Request::getHost(), 'innpulsa') !== false) {
@@ -71,6 +71,8 @@ class Institucion extends Model
 			$institution = self::institution('bolivar');
 		}elseif (strpos(Request::getHost(), 'compensar') !== false) {
 			$institution = self::institution('compensar');
+		}elseif (strpos(Request::getHost(), 'cenisoft') !== false) {
+			$institution = self::institution('cenisoft');
 		}
 
 		$institution = self::findOrFail($institution);

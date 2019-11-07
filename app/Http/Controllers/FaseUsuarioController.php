@@ -45,6 +45,9 @@ class FaseUsuarioController extends Controller
 				switch ($program->codigo_orientacion_convocatoria) {
 					case OrientacionConvocatoria::getOrientation('user'):
 						switch ($program->codigo_convocatoria){
+              case Convocatoria::getProgram('reg_mentores_provedores'):
+                $respuesta = RegistroFaseUsuario::getProgramUserAndRol($program, $request->all());
+              break;
 							default :
 								$respuesta = RegistroFaseUsuario::getProgramUser($program, $request->all());
 							break;
@@ -53,6 +56,9 @@ class FaseUsuarioController extends Controller
 
 					case OrientacionConvocatoria::getOrientation('entity'):
 						switch ($program->codigo_convocatoria){
+              case Convocatoria::getProgram('reg_entidades_provedores'):
+                $respuesta = RegistroFaseUsuario::getProgramEntityRol($program, $request->all());
+              break;
 							case Convocatoria::getProgram('invitation_entrepreneurs'):
 								$respuesta =  Innpulsa::getParticipants($program, $request->all());
 							break;
@@ -93,6 +99,7 @@ class FaseUsuarioController extends Controller
 	{
 		if($request->ajax()) {
 			$request->all();
+			$dataReq = $request->data;
 			$array = $request->data;
 			$array = $array['codigo_registro_fase_usuario'];
 			$count = 0;
@@ -128,14 +135,14 @@ class FaseUsuarioController extends Controller
 							if (!$dataUser instanceof Usuario) {
 								return response()->json(['success' => false, 'errors' => 'El usuario no se encuentra registrado.']);
 							}
-							break;
+						break;
 
 						case OrientacionConvocatoria::getOrientation('entity'):
 							$dataUser = Usuario::getUserByEntity($registerPhase->codigo_usuario);
 							if (!$dataUser instanceof Usuario) {
 								return response()->json(['success' => false, 'errors' => 'La entidad no pertenece a un usuario registrado.']);
 							}
-							break;
+						break;
 					}
 
 					// Validate apply
@@ -152,7 +159,6 @@ class FaseUsuarioController extends Controller
 
 					// Set turn on-off
 					$registerPhase->visualizacion_usuario = $request->turn;
-
           switch ($program->codigo_institucion) {
             case Institucion::institution('innpulsa'):
               switch ($phase->codigo_fase) {
@@ -161,7 +167,7 @@ class FaseUsuarioController extends Controller
                   $scoringSurvey = UsuarioEncuesta::find($registerPhase->codigo_usuario_encuesta);
                   if($scoringSurvey instanceof UsuarioEncuesta){
                     if($scoringSurvey->puntaje_total_encuesta <= $phase->rango_inferior_evaluacion) {
-                      if($request->turn){
+                      if($request->turn || $request->data['turn']){
                         $data = [];
                         $data['_template'] = 'emails.program.notification';
                         $data['_subject'] = 'Conoce los resultados de tu aplicación Reto1 - ALDEA';
@@ -198,7 +204,7 @@ class FaseUsuarioController extends Controller
                         $register->visualizacion_usuario = false;
                         $register->save();
 
-                        $juries = collect([70994,166240,194378,235272,236782,234396, 290465]);
+                        $juries = collect([70994,166240,235272,236782, 290465]);
 
                         // Insert Assignment
                         $assignment = new AsignacionJurado;
@@ -222,7 +228,7 @@ class FaseUsuarioController extends Controller
                     }
                   }
 
-                  break;
+                break;
 
                 case Fase::getIdPhase('one_challenge_empodera'):
 
@@ -267,7 +273,7 @@ class FaseUsuarioController extends Controller
                         $register->visualizacion_usuario = false;
                         $register->save();
 
-                        $juries = collect([72034, 166240, 179348, 190705, 194378, 234396]);
+                        $juries = collect([72034, 166240, 179348, 190705]);
 
                         // Insert Assignment
                         $assignment = new AsignacionJurado;
@@ -406,7 +412,7 @@ class FaseUsuarioController extends Controller
                   $attachedrfu = AdjuntoRegistroFaseUsuario::join('core.adjunto', 'adjunto_rfu.codigo_adjunto', '=', 'adjunto.codigo_adjunto')->where('codigo_registro_fase_usuario', $registerPhase->codigo_registro_fase_usuario)->first();
                   if(!$attachedrfu instanceof AdjuntoRegistroFaseUsuario) {
                     DB::rollback();
-                    return response()->json(['success' => false, 'errors' => "Debe adjuntar carta de notificatión. {$registerPhase->codigo_registro_fase_usuario}"]);
+                    return response()->json(['success' => false, 'errors' => "Debe adjuntar carta de notificatión. {$registerPhase->numero_registro_convocatoria}"]);
                   }
 
                   // Prepare email notification
@@ -539,7 +545,7 @@ class FaseUsuarioController extends Controller
 		if ($request->ajax()) {
 			DB::beginTransaction();
 			try {
-//				// Decrypt src-params
+				// Decrypt src-params
 				list($codigo_registro_fase_usuario) = TuProyecto::decryptSrcParams($id);
 				if(!$codigo_registro_fase_usuario || !is_numeric($codigo_registro_fase_usuario)) {
 					DB::rollback();
@@ -571,15 +577,15 @@ class FaseUsuarioController extends Controller
 						}
 					break;
 
-					case OrientacionConvocatoria::getOrientation('entity'):						
-						$dataUser = Usuario::getUserByEntity($registerPhase->codigo_usuario);						
+					case OrientacionConvocatoria::getOrientation('entity'):
+						$dataUser = Usuario::getUserByEntity($registerPhase->codigo_usuario);
 						if(!$dataUser instanceof Usuario) {
 							return response()->json(['success' => false, 'errors' => 'La entidad no pertenece a un usuario registrado.']);
 						}
 					break;
 				}
-				
-//				// Validate apply
+
+				// Validate apply
 				$query = RegistroConvocatoria::query();
 				if(!is_null($dataUser->identificacion_usuario)){
 					$query->join('seguridad.usuario', 'registro_convocatoria.codigo_usuario', '=', 'usuario.codigo_usuario');
@@ -593,7 +599,7 @@ class FaseUsuarioController extends Controller
 
 				// Set turn on-off
 				$registerPhase->visualizacion_usuario = $request->turn;
-//
+
 				switch ($program->codigo_institucion) {
 					case Institucion::institution('innpulsa'):
 						switch ($phase->codigo_fase) {
@@ -637,17 +643,17 @@ class FaseUsuarioController extends Controller
 											$register->codigo_registro_convocatoria = $registerPhase->codigo_registro_convocatoria;
 											$register->codigo_estado = Estado::getState('active');
 											$register->visualizacion_usuario = false;
-											$register->save();											
+											$register->save();
 
-											$juries = collect([70994,166240,194378,235272,236782,234396, 290465]);
-											
+											$juries = collect([70994,166240,235272,236782, 290465]);
+
 											// Insert Assignment
 											$assignment = new AsignacionJurado;
 											if($dataUser->distrito_ciudad == "CUNDINAMARCA"){
 												$assignment->codigo_usuario =  286451;
 											}else{
 												$assignment->codigo_usuario =  $juries->random();
-											}											
+											}
 											$assignment->codigo_estado = Estado::getState('active');
 											$assignment->fecha_asignacion_jurado = date('Y-m-d');
 											$assignment->hora_asignacion_jurado = date('H:i:s');
@@ -708,7 +714,7 @@ class FaseUsuarioController extends Controller
 											$register->visualizacion_usuario = false;
 											$register->save();
 
-											$juries = collect([72034, 166240, 179348, 190705, 194378, 234396]);
+											$juries = collect([72034, 166240, 179348, 190705]);
 
 											// Insert Assignment
 											$assignment = new AsignacionJurado;

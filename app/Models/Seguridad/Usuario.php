@@ -14,7 +14,7 @@ use Zizaco\Entrust\Traits\EntrustUserTrait;
 
 use DB, Cache, Config, Validator, Auth;
 use App\Models\Param\TerminosCondiciones, App\Models\Param\Documento, App\Models\Core\Estado,
-  App\Models\Core\Especialidad, App\Models\Core\SectorEconomico;
+  App\Models\Core\Especialidad, App\Models\Core\SectorEconomico, App\Models\Core\Persona;
 
 class Usuario extends Model implements AuthenticatableContract, CanResetPasswordContract
 {
@@ -61,6 +61,21 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 			'correo_electronico'	=> 'required',
 			'identificacion_usuario'	=> 'required',
 			'tipo_identificacion_usuario'	=> 'required'
+		];
+
+		$validator = Validator::make($data, $rules);
+		if ($validator->passes()) {
+			return true;
+		}
+		$this->errors = $validator->errors();
+		return false;
+	}
+
+	public function isValidApi($data)
+	{
+		$rules = [
+			'nombre_usuario'	=> 'required',
+			'correo_electronico'	=> 'required'
 		];
 
 		$validator = Validator::make($data, $rules);
@@ -161,6 +176,39 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 			->first();
 	}
 
+	public static function storeApi($data)
+	{
+		try
+		{
+			$user = new Usuario;
+			// Basic data validate
+			if (!$user->isValidApi($data)) {
+				throw new \Exception($user->errors);
+			}
+
+			// User
+			$user->fill($data);
+			$user->codigo_estado = Estado::getState('confirm');
+			$user->tipo_usuario = Usuario::typeUser('person');
+			$user->save();
+
+			// Basic person validate
+			$person = new Persona;
+			if (!$person->isValid($data)) {
+				throw new \Exception($person->errors);
+			}
+			// Person
+			$person->fill($data);
+			$person->codigo_usuario = $user->codigo_usuario;
+			$person->save();
+
+			// Return
+			return $user;
+		}catch(\Exception $e){
+			throw new \Exception($e->getMessage());
+		}
+	}
+
 	public function getName()
    	{
    		$name = $this->attributes['nombre_usuario'];
@@ -232,7 +280,9 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
   public static function validateuserIdentification($user_identification)
   {
     $query = Usuario::query();
+    $query->join('core.usuario_institucion', 'usuario_institucion.codigo_usuario', '=', 'usuario.codigo_usuario');
     $query->where("usuario.identificacion_usuario", "=", $user_identification);
+    $query->where('usuario_institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
     $query->whereNotNull('identificacion_usuario');
 
     return $query->first();
@@ -273,7 +323,7 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 		$query->join('param.terminos_condiciones', 'terminos_condiciones.codigo_terminos_condiciones', '=', 'version_terminos.codigo_terminos_condiciones');
 
 		if( isset($filters['nombre_usuario']) && !empty($filters['nombre_usuario']) ) {
-      $query->whereRaw("(COALESCE(trim(usuario.nombre_usuario), '') || ' ' || COALESCE(trim(persona.primer_apellido_persona), '') || ' ' || COALESCE(trim(persona.segundo_apellido_persona), '')) ilike '%".trim($filters['nombre_usuario'])."%'");
+      		$query->whereRaw("(COALESCE(trim(usuario.nombre_usuario), '') || ' ' || COALESCE(trim(persona.primer_apellido_persona), '') || ' ' || COALESCE(trim(persona.segundo_apellido_persona), '')) ilike '%".trim($filters['nombre_usuario'])."%'");
 		}
 
 		if( isset($filters['correo_electronico']) && !empty($filters['correo_electronico']) ) {
@@ -287,6 +337,10 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 		if( isset($filters['nickname_usuario']) && !empty($filters['nickname_usuario']) ) {
 			$query->whereRaw("usuario.nickname_usuario ilike '%".trim($filters['nickname_usuario'])."%'");
 		}
+
+		if (isset($filters['identificacion_usuario']) && !empty($filters['identificacion_usuario'])) {
+      $query->where("usuario.identificacion_usuario", "=", $filters['identificacion_usuario']);
+    }
 
 		// Filter Role
 		if( isset($filters['role']) && !empty($filters['role']) ) {
@@ -303,7 +357,7 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 			$query->orderBy(DB::raw("(CASE mentor.codigo_estado WHEN ".Estado::getState('review')." THEN mentor.codigo_estado END)"));
 		}
 
-    $query->where('terminos_condiciones.tipo_terminos', '=', TerminosCondiciones::getTypeTerms('terms'));
+    	$query->where('terminos_condiciones.tipo_terminos', '=', TerminosCondiciones::getTypeTerms('terms'));
 		$query->whereRaw('aceptacion_terminos.fecha_aceptacion_terminos is not null');
 		$query->where('usuario.tipo_usuario', '=',  self::typeUser('person'));
 		$query->orderBy('usuario.nombre_usuario', 'asc');
@@ -366,6 +420,7 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 		$query->select('identificacion_usuario', 'movil_usuario', 'usuario.codigo_usuario', DB::raw('lower(usuario.correo_electronico) as correo_electronico'),
 			DB::raw("initcap( (COALESCE(usuario.nombre_usuario, '') || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '')) ) as nombre_usuario"),
 			DB::raw('(CASE WHEN usuario_evento.codigo_usuario_evento IS NOT NULL THEN TRUE ELSE FALSE END) AS assist_to_event'),
+			DB::raw('(CASE WHEN usuario_evento.codigo_usuario_institucion = usuario_institucion.codigo_usuario_institucion THEN true ELSE false END) AS invitation_event'),
 			'usuario_evento.codigo_usuario_evento'
 		);
 
@@ -724,7 +779,24 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 	public static function getMentor($codigo_usuario)
    	{
     $query = Usuario::query();
-		$query->select('usuario.codigo_usuario', 'usuario.imagen_usuario', 'usuario.correo_electronico', 'usuario.biografia_usuario' , 'usuario.experiencia_usuario', 'usuario.fecha_nacimiento_usuario', 'usuario.pagina_web_usuario', 'usuario.profesion_usuario', 'usuario.codigo_ciudad', 'usuario.codigo_concepto_institucion', 'usuario.cargo_entidad', 'usuario.twitter_usuario', 'usuario.facebook_usuario', 'usuario.linkedin_usuario', 'usuario.tipo_usuario', 'codigo_persona', 'promedio_evaluacion_mentor', DB::raw("initcap( (COALESCE(usuario.nombre_usuario, '') || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '')) ) as nombre_usuario"), 'genero_persona', 'estado_civil_persona', 'codigo_nivel_educacion', DB::raw('trim(lower(nickname_usuario)) as nickname_usuario'), 'nombre_ciudad', 'nombre_pais', 'usuario_institucion.codigo_usuario_institucion', 'forma_ayuda_mentoria','nombre_especialidad', 'persona.codigo_especialidad', 'persona.codigo_profesion_persona', 'rol_usuario_institucion', DB::raw('(CASE WHEN mentor.role_id IS NOT NULL THEN true ELSE false END) AS mentor')
+		$query->select('usuario.codigo_usuario', 'usuario.imagen_usuario', 'usuario.correo_electronico',
+      'usuario.biografia_usuario' , 'usuario.experiencia_usuario', 'usuario.fecha_nacimiento_usuario',
+      'usuario.pagina_web_usuario', 'usuario.profesion_usuario', 'usuario.codigo_ciudad', 'usuario.codigo_concepto_institucion',
+      'usuario.cargo_entidad', 'usuario.twitter_usuario', 'usuario.facebook_usuario', 'usuario.linkedin_usuario',
+      'usuario.tipo_usuario', 'codigo_persona', 'promedio_evaluacion_mentor',
+      DB::raw("initcap( (COALESCE(usuario.nombre_usuario, '') || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '')) ) as nombre_usuario"),
+      'genero_persona', 'estado_civil_persona', 'codigo_nivel_educacion',
+      DB::raw('trim(lower(nickname_usuario)) as nickname_usuario'), 'nombre_ciudad', 'nombre_pais',
+      'usuario_institucion.codigo_usuario_institucion', 'forma_ayuda_mentoria','nombre_especialidad',
+      'persona.codigo_especialidad', 'persona.codigo_profesion_persona', 'rol_usuario_institucion',
+      DB::raw("(SELECT CASE WHEN aceptacion_terminos.fecha_aceptacion_terminos IS NULL THEN FALSE ELSE TRUE END  FROM seguridad.aceptacion_terminos
+  				JOIN param.version_terminos ON aceptacion_terminos.codigo_version_terminos = version_terminos.codigo_version_terminos
+  				JOIN param.terminos_condiciones ON version_terminos.codigo_terminos_condiciones = terminos_condiciones.codigo_terminos_condiciones
+  				JOIN core.usuario_institucion ON usuario_institucion.codigo_usuario = usuario.codigo_usuario
+  				AND usuario_institucion.codigo_institucion = ".session('institution')->codigo_institucion." 
+  				WHERE terminos_condiciones.tipo_terminos ='".TerminosCondiciones::getTypeTerms('mentoring')."'
+  				AND usuario_institucion.codigo_usuario_institucion = aceptacion_terminos.codigo_usuario_institucion) AS terminos_aceptados"),
+      DB::raw('(CASE WHEN mentor.role_id IS NOT NULL THEN true ELSE false END) AS mentor')
 		);
 
 		// City / Country
@@ -809,6 +881,7 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 		$object->linkedin_usuario = $user->linkedin_usuario;
 
 		$object->mentor = $user->mentor;
+		$object->terminos_aceptados = $user->terminos_aceptados;
 		$object->owner = false;
 
 		$object->stage_mentoring = [];

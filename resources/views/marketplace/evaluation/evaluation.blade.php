@@ -28,6 +28,8 @@
 											<br>
 										@endif
 										<strong class="text-uppercase">Valor Compra: </strong> $ {{ number_format($purchase->valor_total_compra, 0,'.','.') }}
+                    <br>
+                    <strong class="text-uppercase"> Puntaje de la Compra: </strong> {{ isset($proveedor->evaluacioncompra->promedio_evaluacion) ?  $proveedor->evaluacioncompra->promedio_evaluacion : '0' }}
 									</div>
 								</div>
 							@endif
@@ -62,24 +64,25 @@
 											<!-- Tab panes -->
 											<div class="tab-content">
 												<div class="tab-pane active" id="entregables">
-													<!-- Table deliverable agreement-->
-													<div class="row">
-														<div class="col-lg-8 col-lg-offset-2 col-md-12 col-sm-12 col-xs-12">
-															<div class="table-responsive">
-																<table class="table table-striped jambo_table bulk_action" ><!-- data table table-striped no-margin-->
-																	<thead>
-																		<tr>
-																			<th colspan="100%" class="text-center">Entregables</th>
-																		</tr>
-																		<tr>
+
+                          <!-- Table deliverable agreement-->
+                          <div class="row">
+                            <div class="col-lg-8 col-lg-offset-2 col-md-12 col-sm-12 col-xs-12">
+                              <div class="table-responsive">
+                                <table class="table table-striped jambo_table bulk_action" ><!-- data table table-striped no-margin-->
+                                  <thead>
+                                    <tr>
+                                      <th colspan="100%" class="text-center">Entregables</th>
+                                    </tr>
+                                    <tr>
                                       <th>Acciones</th>
-																			<th class="text-left">Entregables acordados</th>
-																			<th class="text-right">Adjuntos</th>
-																		</tr>
-																	</thead>
-																	<tbody>
-																		@foreach($entregables as $entregable)
-																			<tr>
+                                      <th class="text-left">Entregables acordados</th>
+                                      <th class="text-right">Adjuntos</th>
+                                    </tr>
+                                  </thead>
+                                  <tbody>
+                                    @foreach($entregables as $entregable)
+                                      <tr>
                                         <td>
                                           <div class="checkbox-inline">
                                             <label class="checkbox-inline">
@@ -87,21 +90,21 @@
                                             </label>
                                           </div>
                                         </td>
-																				<td class="text-justify text-left" >
-																					{{ $entregable->descripcion_entregable }}
-																				</td>
-																				<td class="text-right" >
-																					@if( $entregable->direccion_adjunto != null)
-																						<a href="{{ $entregable->direccion_adjunto }}"> {{ $entregable->nombre_adjunto }} <span class="glyphicon glyphicon-download-alt" aria-hidden="true"></span></a>
-																					@endif
-																				</td>
-																			</tr>
-																		@endforeach
-																	</tbody>
-																</table>
-															</div>
-														</div>
-													</div>
+                                        <td class="text-justify text-left" >
+                                          {{ $entregable->descripcion_entregable }}
+                                        </td>
+                                        <td class="text-right" >
+                                          @if( $entregable->direccion_adjunto != null)
+                                            <a href="{{ $entregable->direccion_adjunto }}"> {{ $entregable->nombre_adjunto }} <span class="glyphicon glyphicon-download-alt" aria-hidden="true"></span></a>
+                                          @endif
+                                        </td>
+                                      </tr>
+                                    @endforeach
+                                  </tbody>
+                                </table>
+                              </div>
+                            </div>
+                          </div>
                           <br>
                           @if($agreement->codigo_estado != \App\Models\Core\Estado::getState('confirmed'))
                             <div class="row">
@@ -143,15 +146,13 @@
                                 </div>
                               </div>
                             </div>
-                          @endif
-                          @if($purchase->codigo_estado == \App\Models\Core\Estado::getState('finalized') && isset($agreement->cor_codigo_adjunto))
                             <div class="row">
                               <div class="col-lg-8 col-lg-offset-2 col-md-12 col-sm-12 col-xs-12">
                                 <div class="table-responsive">
                                   <table class="table table-striped jambo_table bulk_action" ><!-- data table table-striped no-margin-->
                                     <thead>
                                     <tr>
-                                      <th colspan="100%" class="text-center">Factura</th>
+                                      <th colspan="100%" class="text-center">Certificado de Existencia y Representación Legal no mayor a 30 días </th>
                                     </tr>
                                     <tr>
                                       <th>Acciones</th>
@@ -160,21 +161,21 @@
                                     </tr>
                                     </thead>
                                     <tbody>
-                                    @foreach($entregableFactura as $entregableFac)
+                                    @foreach($entregableCamara as $entregable_camara)
                                       <tr>
                                         <td>
                                           <div class="checkbox-inline">
                                             <label class="checkbox-inline">
-                                              <input type="checkbox" name="factura_{{$entregableFac->codigo_adjunto}}" id="factura_{{$entregableFac->codigo_adjunto}}" class="flat">
+                                              <input type="checkbox" name="informe_final_{{$entregable_camara->codigo_adjunto}}" id="informe_final_{{$entregable_camara->codigo_adjunto}}" class="flat">
                                             </label>
                                           </div>
                                         </td>
                                         <td class="text-justify text-left" >
-                                          Factura
+                                          Certificado
                                         </td>
                                         <td class="text-right" >
-                                          @if( $entregable->direccion_adjunto != null)
-                                            <a href="{{ $entregableFac->direccion_adjunto }}"> {{ $entregableFac->nombre_adjunto }} <span class="glyphicon glyphicon-download-alt" aria-hidden="true"></span></a>
+                                          @if( $entregable_camara->direccion_adjunto != null)
+                                            <a href="{{ $entregable_camara->direccion_adjunto }}"> {{ $entregable_camara->nombre_adjunto }} <span class="glyphicon glyphicon-download-alt" aria-hidden="true"></span></a>
                                           @endif
                                         </td>
                                       </tr>
@@ -185,15 +186,25 @@
                               </div>
                             </div>
                           @endif
-													<div class="row">
-														<div class="col-md-12 col-sm-12 col-xs-12 text-center">
-															<div id="wrapper-action-deliverables">
-																{{-- render template id="button-action-deliverables-tpl" --}}
-															</div>
-														</div>
-													</div>
-												</div>
-											</div>
+
+                          <div class="row">
+                            <div class="col-lg-8 col-lg-offset-2 col-md-12 col-sm-12 col-xs-12">
+                              <label> Acta de aprobación de pago </label>
+                              <div id="wrapper-uploader-agreement">
+                                {{-- uploader-agreement-tpl" --}}
+                              </div>
+                            </div>
+                          </div>
+                          <br>
+                          <div class="row">
+                            <div class="col-md-12 col-sm-12 col-xs-12 text-center">
+                              <div id="wrapper-action-deliverables">
+                                {{-- render template id="button-action-deliverables-tpl" --}}
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
 										</div>
 									</div>
 									<div role="tabpanel" class="tab-pane fade {{ !$purchase->acuerdo_producto ? 'active in' : ''}}" id="tab_agreement_evaluacion" aria-labelledby="profile-tab">
@@ -300,16 +311,6 @@
                           </div>
                           <br>
                           <div class="row">
-                            <div class="col-md-12 col-sm-12 col-xs-12">
-                              <label>Adjuntar factura<span class="required">*</span></label>
-                              <section id="uploader-bill">
-                                {{-- Uploader of Bill @backend01  --}}
-                              </section>
-                              <input type="hidden" id="bill_req" name="bill_req" required>
-                            </div>
-                          </div>
-                          <br>
-                          <div class="row">
                             <div class="col-md-2 col-md-offset-5 col-sm-4 col-sm-offset-4 col-xs-12">
                               <button type="submit" class="btn btn-success btn-block">Guardar</button>
                             </div>
@@ -350,15 +351,50 @@
 																</dd>
 															@endforeach
 														</dl>
-
+                            <div class="row">
+                              <div class="col-md-8">
+                                <dt> {{ transtp('evaluation.evaluation_recom') }}</dt>
+                              </div>
+                              <div class="col-md-4">
+                                <p class="text-right">{{isset($proveedorRecomendacion) ? isset($proveedorRecomendacion->label_tipo_comen_insti) ? $proveedorRecomendacion->label_tipo_comen_insti : $proveedorRecomendacion->nombre_tipo_come_eval : ''}}</p>
+                              </div>
+                            </div>
+                            <div class="row">
+                              <div class="col-md-8">
+                                <dt> ¿Por qué? </dt>
+                              </div>
+                            </div>
+                            <br>
+                            <div class="pull-left">
+                              <p> {{ isset($proveedorRecomendacion) ? $proveedorRecomendacion->cometario_evaluacion_compra : '' }} </p>
+                            </div>
+                            <br>
+                            <hr>
+                            <div class="row">
+                              <div class="col-md-8">
+                                <dt> {{ transtp('evaluation.evaluation_apobe') }}</dt>
+                              </div>
+                              <div class="col-md-4">
+                                <p class="text-right">{{isset($proveedorAprove) ? isset($proveedorAprove->label_tipo_comen_insti) ? $proveedorAprove->label_tipo_comen_insti : $proveedorAprove->nombre_tipo_come_eval : ''}}</p>
+                              </div>
+                            </div>
+                            <div class="row">
+                              <div class="col-md-8">
+                                <dt> ¿Por qué? </dt>
+                              </div>
+                            </div>
+                            <br>
+                            <div class="pull-left">
+                              <p> {{ isset($proveedorAprove) ? $proveedorAprove->cometario_calidad_compra : '' }} </p>
+                            </div>
 													</div>
 												</div>
 												<div class="ln_solid"></div>
 												<div class="row col-equal-height align-bottom">
-													<div class="col-md-12">
-														<label>Comentario Evaluación Compra:</label>
-														<p>{{ $proveedor->evaluacioncompra->cometario_evaluacion_compra }}</p>
-													</div>
+                          <div class="col-md-6">
+                            <label>Puntaje total:</label>
+                            <p>{{ $proveedor->evaluacioncompra->promedio_evaluacion }}</p>
+                          </div>
 												</div>
 											</div>
 										@else
@@ -404,10 +440,14 @@
 												</div>
 												<div class="ln_solid"></div>
 												<div class="row col-equal-height align-bottom">
-													<div class="col-md-12">
+													<div class="col-md-6">
 														<label>Comentario Evaluación Compra:</label>
 														<p>{{ $comprador->evaluacioncompra->cometario_evaluacion_compra }}</p>
 													</div>
+                          <div class="col-md-6">
+                            <label>Puntaje total:</label>
+                            <p>{{ $comprador->evaluacioncompra->promedio_evaluacion }}</p>
+                          </div>
 												</div>
 											</div>
 											@else
