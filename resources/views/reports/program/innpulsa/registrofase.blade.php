@@ -135,7 +135,7 @@
 		</thead>
 		<tbody>
 			@foreach($categories as $category)
-				@if($category->cod_categoria != '')
+				@if($category->codigo_categoria_producto != '')
 					<tr>
 						<td>{{ $category->nombre_categoria_producto }}</td>
 					</tr>

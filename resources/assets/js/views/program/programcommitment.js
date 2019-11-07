@@ -66,6 +66,8 @@ app || (app = {});
             attributes.dataFilter = this.parameters['dataFilter'];
             this.$el.html( this.template(attributes) );
 
+            console.log(attributes);
+
             // Initialize attributes
          	this.$formCommitment = this.$('#form-program-commitment');
 
@@ -142,7 +144,7 @@ app || (app = {});
         onStore: function (e) {
             e.preventDefault();
             this.$formCommitment.find(':submit').addClass('disabled');
-            var data = window.Misc.formToJson( e.target )
+            var data = window.Misc.formToJson( e.target );
             data.codigo_registro_fase_usuario = this.model.get('codigo_registro_fase_usuario');
             this.model.save( data, {patch: true, wait: true,
                 success: function (model, resp) {
@@ -195,7 +197,7 @@ app || (app = {});
             data.codigo_registro_fase_usuario = this.model.get('codigo_registro_fase_usuario');
             data.action = 'close';
 
-            _this = this
+            _this = this;
 
             if( this.acceptConfirm instanceof Backbone.View ) {
                 this.acceptConfirm.stopListening();

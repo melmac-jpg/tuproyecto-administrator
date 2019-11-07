@@ -73,9 +73,9 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 
 	public function isValidApi($data)
 	{
-		$rules = [			
-			'nombre_usuario'	=> 'required',			
-			'correo_electronico'	=> 'required'			
+		$rules = [
+			'nombre_usuario'	=> 'required',
+			'correo_electronico'	=> 'required'
 		];
 
 		$validator = Validator::make($data, $rules);
@@ -189,7 +189,7 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 			// User
 			$user->fill($data);
 			$user->codigo_estado = Estado::getState('confirm');
-			$user->tipo_usuario = Usuario::typeUser('person');			
+			$user->tipo_usuario = Usuario::typeUser('person');
 			$user->save();
 
 			// Basic person validate
@@ -280,7 +280,9 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
   public static function validateuserIdentification($user_identification)
   {
     $query = Usuario::query();
+    $query->join('core.usuario_institucion', 'usuario_institucion.codigo_usuario', '=', 'usuario.codigo_usuario');
     $query->where("usuario.identificacion_usuario", "=", $user_identification);
+    $query->where('usuario_institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
     $query->whereNotNull('identificacion_usuario');
 
     return $query->first();
