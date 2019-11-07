@@ -4,7 +4,7 @@ namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
 
-use App\Models\Core\Encuesta, App\Models\Core\EncuestaInstitucion, App\Models\Core\PreguntaEncuesta, App\Models\Core\OpcionPreguntaEncuesta, App\Models\Core\SubpreguntaEncuesta, App\Models\Core\VersionFormulario, App\Models\Core\VerPregEncuesta;
+use App\Models\Core\Encuesta, App\Models\Core\EncuestaInstitucion, App\Models\Core\PreguntaEncuesta, App\Models\Core\OpcionPreguntaEncuesta, App\Models\Core\SubpreguntaEncuesta, App\Models\Core\VersionFormulario, App\Models\Core\VerPregEncuesta, App\Models\Core\GrupoPreguntaEncuesta, App\Models\Core\PaginaEncuesta;
 
 use DB;
 
@@ -40,7 +40,35 @@ class DuplicateSurvey extends Command
      * @return mixed
      */
     public function handle()
-    {
+    {        
+        $grupos_preguntas = GrupoPreguntaEncuesta::select('grupo_pregunta_encuesta.pagina_grupo_pregunta','grupo_pregunta_encuesta.codigo_encuesta')
+        ->whereNotNull('grupo_pregunta_encuesta.pagina_grupo_pregunta')
+        ->join('core.encuesta as e','grupo_pregunta_encuesta.codigo_encuesta','=','e.codigo_encuesta')
+        ->groupBy('grupo_pregunta_encuesta.pagina_grupo_pregunta','grupo_pregunta_encuesta.codigo_encuesta')
+        ->orderBy('grupo_pregunta_encuesta.codigo_encuesta','ASC')
+        ->orderBy('grupo_pregunta_encuesta.pagina_grupo_pregunta','ASC')        
+        ->get();
+
+        foreach($grupos_preguntas as $grupo_preguntas){            
+            $pagina = new PaginaEncuesta;
+            $pagina->codigo_encuesta = $grupo_preguntas->codigo_encuesta;
+            $pagina->pagina_grupo_pregunta = $grupo_preguntas->pagina_grupo_pregunta;
+            $pagina->save();
+            $codigo_pagina = $pagina->codigo_pagina_encuesta;
+            
+            GrupoPreguntaEncuesta::where('grupo_pregunta_encuesta.pagina_grupo_pregunta', '=', $grupo_preguntas->pagina_grupo_pregunta)->where('grupo_pregunta_encuesta.codigo_encuesta', '=', $grupo_preguntas->codigo_encuesta)->update(
+				array(
+					'codigo_pagina_encuesta' => $codigo_pagina
+				)
+			);
+
+            \Log::info("Grupo: ".$grupo_preguntas->codigo_encuesta." -> ".$grupo_preguntas->pagina_grupo_pregunta);
+        }
+        
+        dd("Finalizo");
+    }
+
+    public function duplicateSurvey(){
         $codigo_encuesta = 95;
         $nombre_nueva_encuesta = "Formulario emprende país Santander 2";
         $url_encuesta = "emprede-pais-santander-2018-2";
