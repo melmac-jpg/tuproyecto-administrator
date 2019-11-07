@@ -181,7 +181,6 @@ class Evaluation extends Command
           $record[] = $result_text;
           $dataReport[] = $record;
         }
-
         // Prepare file
         $filename = sprintf('%s_%s.xlsx', 'reporte_evaluaciones', date('YmdHms'));
         $filepath = sprintf('reports/%s/%s/%s', session('institution')->codigo_institucion, $user->codigo_usuario, $filename);
@@ -202,15 +201,17 @@ class Evaluation extends Command
         }
         // Get url
         $fileurl = \AWS::createClient('s3')->getObjectUrl(config('filesystems.disks.s3.bucket'), $filepath);
-        // Send mail
-        $data = [];
-        $data['_template'] = 'emails.report';
-        $data['_subject'] = 'Reporte evaluaciones';
-        $data['_to'] = $user->correo_electronico;
-        $data['_to_name'] = ucwords(strtolower($user->nombre_usuario));
-        $data['_inst'] = session('institution')->codigo_institucion;
-        $data['_url'] = $fileurl;
-        SendEmail::notification($data);
+        if (isset(session('institution')->codigo_institucion) && isset($user->codigo_usuario)) {
+          // Send mail
+          $data = [];
+          $data['_template'] = 'emails.report';
+          $data['_subject'] = 'Reporte evaluaciones';
+          $data['_to'] = $user->correo_electronico;
+          $data['_to_name'] = ucwords(strtolower($user->nombre_usuario));
+          $data['_inst'] = session('institution')->codigo_institucion;
+          $data['_url'] = $fileurl;
+          SendEmail::notification($data);
+        }
       } catch (\Exception $e) {
         \Log::error(sprintf('%s:%s', 'ReportMonitoreo:Command', $e->getMessage()));
         abort(500);
