@@ -98,6 +98,17 @@ app || (app = {});
             page = this.parameters.pages.length;
 
             this.$el.find('.content-pages').append(this.templatePage({ pagina: page }));
+
+            var view = new app.FormGroup({
+               el: this.$el,
+               model: this.model,
+               collection: this.collection,
+               parameters: {
+                page: page
+               }
+            });
+
+            view.render();
         }
     });
 })(jQuery, this, this.document);

@@ -263,7 +263,7 @@
 	</script>
 
 	<script type="text/template" id="container-pages-tpl">
-		<div class="x_panel tile-stats ">
+		<div class="x_panel tile-stats">
 			<div class="x_title">
                 <h2><strong>Página <%- pagina %> </strong></h2>
 {{--				<% if(editable){ %>--}}
@@ -276,14 +276,14 @@
 {{--				<% } %>--}}
                 <div class="clearfix"></div>
           	</div>
-			<div class="add-item-group">
-				<div class="container-group">
-					{{-- Render id="container-group-tpl" --}}
-				</div>
-				<div class="add-actions-container text-center">
-					{{-- Render id="actions-question-tpl" --}}
-				</div>
-			</div>
+        <div class="add-item-group">
+          <div class="container-group">
+            {{-- Render id="container-group-tpl" --}}
+          </div>
+          <div class="add-actions-container page_<%- pagina %> text-center">
+            {{-- Render id="actions-question-tpl" --}}
+          </div>
+        </div>
 		</div>
 		<div class="add-page-question-container text-center">
 			{{-- Render template id="container-btn-pages-tpl" --}}
@@ -343,10 +343,10 @@
 
 	{{-- Template buttons for goups question and subquestion--}}
 	<script type="text/template" id="actions-question-tpl">
-		<div class="btn-group buttons-for-question">
-			<a id="add-group-q" class="text-button add-group" data-page="<%- typeof pagina_grupo_pregunta != 'undefined' ? pagina_grupo_pregunta : '' %>"><i class="fa fa-copy"></i> Agregar grupo</a>
-			<a id="add-question-q" class="text-button add-question" data-group="<%- typeof codigo_grupo_pregunta_encuesta !='undefined' ? codigo_grupo_pregunta_encuesta : '' %>"><i class="fa fa-question-circle"></i> Agregar pregunta</a>
-		</div>
+    <div class="btn-group-page buttons-for-question">
+      <a id="add-group-q" data-page="<%- page %>" class="text-button add-group"><i class="fa fa-copy"></i> Agregar grupo </a>
+      <br><br>
+    </div>
 	</script>
 
 	{{-- Template buttons for question and subquestion --}}
