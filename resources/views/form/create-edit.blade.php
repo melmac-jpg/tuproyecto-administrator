@@ -176,11 +176,16 @@
 						<br>
 						{{-- <div class="x_panel"> --}}
 						<div class="row">
-							<div class="col-md-10 col-md-offset-1 col-sm-10 col-sm-offset-1 col-xs-12">
-								<div id="pagination-type">
-									{{-- Render Template id="form-questions-edit-tpl" --}}
+							<div class="col-md-12">
+								<div id="pagination">
+                  <div class="content-pages">
+									  {{-- Render Template id="form-questions-edit-tpl" --}}
+                  </div>
 								</div>
 							</div>
+              <div class="col-md-6 col-md-offset-5 title-pagination">
+
+              </div>
 						</div>
 						{{-- </div> --}}
 					</div>
@@ -243,9 +248,7 @@
 
 	{{-- Template section edit questions form --}}
 	<script type="text/template" id="form-questions-edit-tpl">
-		<div id="content-pages">
 			{{-- Render id="content-pages-tpl" --}}
-		</div>
 	</script>
 
 	{{-- Template item page --}}
@@ -262,15 +265,15 @@
 	<script type="text/template" id="container-pages-tpl">
 		<div class="x_panel tile-stats ">
 			<div class="x_title">
-                <h2><strong>Página <%- pagina_grupo_pregunta %> </strong></h2>
-				<% if(editable){ %>
-	                <ul class="nav navbar-right panel_toolbox tp_panel-btnbox">
-	                  	<!-- <li><a class="move-page" title="Mover"><i class="fa fa-arrows"></i> </a> -->
-	                  	<!-- </li> -->
-	                  	<li><a class="remove-page" data-value="<%- pagina_grupo_pregunta %>" title="Eliminar"><i class="fa fa-close"></i> </a>
-	                  	</li>
-	                </ul>
-				<% } %>
+                <h2><strong>Página <%- pagina %> </strong></h2>
+{{--				<% if(editable){ %>--}}
+{{--	                <ul class="nav navbar-right panel_toolbox tp_panel-btnbox">--}}
+{{--	                  	<!-- <li><a class="move-page" title="Mover"><i class="fa fa-arrows"></i> </a> -->--}}
+{{--	                  	<!-- </li> -->--}}
+{{--	                  	<li><a class="remove-page" data-value="<%- pagina_grupo_pregunta %>" title="Eliminar"><i class="fa fa-close"></i> </a>--}}
+{{--	                  	</li>--}}
+{{--	                </ul>--}}
+{{--				<% } %>--}}
                 <div class="clearfix"></div>
           	</div>
 			<div class="add-item-group">
@@ -284,7 +287,7 @@
 		</div>
 		<div class="add-page-question-container text-center">
 			{{-- Render template id="container-btn-pages-tpl" --}}
-      	</div>
+    </div>
 	</script>
 
 	{{-- Template item group --}}
