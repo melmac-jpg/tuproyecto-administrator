@@ -205,7 +205,7 @@
 								<i class="fa fa-ellipsis-v"></i>
 							</button>
 							<ul class="dropdown-menu dropdown-menu-right" role="menu">
-								<% if(codigo_estado == window._tp.getState['pending']){ %>
+								<% if(codigo_estado != window._tp.getState['pending']){ %>
 									<li>
 										<a href="#" title="Eliminar usuario" data-action="eliminar" data-id="<%- codigo_asesoria %>" data-name="<%- nombre_mentor %>" data-state="<%- codigo_estado %>" class="danger"><i class="fa fa-trash"></i> Eliminar</a>
 									</li>

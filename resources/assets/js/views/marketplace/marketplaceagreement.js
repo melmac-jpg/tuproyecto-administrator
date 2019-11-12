@@ -14,8 +14,15 @@ app || (app = {});
         el: '#marketplaces-content',
         template: _.template( ($('#marketplace-agreement-tpl').html() || '') ),
         templateShow: _.template( ($('#marketplace-agreement-show-tpl').html() || '') ),
+        templateLiquidate: _.template( ($('#marketplace-agreement-liquidate-tpl').html() || '') ),
+        templateEnlarge: _.template( ($('#marketplace-agreement-enlarge-tpl').html() || '') ),
+        templateConfirm: _.template( ($('#confirm-agreement-tpl').html() || '') ),
         events: {
-            'apply.daterangepicker #fecha_inicial_actividad_acuerdo': 'onDate'
+            'apply.daterangepicker #fecha_inicial_actividad_acuerdo': 'onDate',
+            'click .btn-agreement-enlarge': 'onAgreementEnlarge',
+            'click .btn-evaluation-liquidate': 'onAgreementLiquidate',
+            'submit #form-liquidate': 'onStoreLiquidate',
+            'submit #form-enlarge': 'onStoreEnlarge'
         },
         parameters: {
             dataFilter: {}
@@ -26,6 +33,13 @@ app || (app = {});
         */
         initialize : function(opts) {
             _.bindAll(this, 'beforeRender', 'render', 'afterRender');
+
+            this.configAlert = {
+                'wrapper': '#main-wrap',
+                'closeTime': 6000,
+                'speedOpen': 500,
+                'speedClose': 500
+            };
 
             // extends parameters
             if( opts.parameters !== undefined && _.isObject(opts.parameters) )
@@ -66,6 +80,7 @@ app || (app = {});
             // references
             this.$wrapperDiscussion = this.$('#wrapper-sale-agreement-discussion');
             this.$wrapperAgreement = this.$('#wrapper-render-agreement');
+            this.$actionsAgreement = this.$('#agreement-actions');
 
             if ( this.discussionListView instanceof Backbone.View ){
                 this.discussionListView.stopListening();
@@ -111,14 +126,25 @@ app || (app = {});
             var _this = this;
 
             // reload plugins
-            if(typeof window.initComponent.select2Trigger == 'function' )
+            if(typeof window.initComponent.select2Trigger == 'function' ) {
                 window.initComponent.select2Trigger();
+            }
 
-            if( typeof(window.initComponent.datepickerTrigger) == 'function')
+            if( typeof(window.initComponent.datepickerTrigger) == 'function') {
                 window.initComponent.datepickerTrigger();
+            }
 
-            if( typeof(window.initComponent.autosizeTrigger) == 'function')
+            if( typeof(window.initComponent.autosizeTrigger) == 'function') {
                 window.initComponent.autosizeTrigger();
+            }
+
+            if( typeof window.initComponent.icheckTrigger == 'function' ){
+                window.initComponent.icheckTrigger();
+            }
+
+            if(typeof window.initComponent.multiselectTrigger == 'function' ) {
+                window.initComponent.multiselectTrigger();
+            }
         },
 
         /**
@@ -177,6 +203,171 @@ app || (app = {});
                     format: 'YYYY-MM-DD'
                 }
             });
+        },
+
+        onAgreementEnlarge: function (e) {
+            e.preventDefault();
+            var attributes = this.model.toJSON();
+
+            this.$actionsAgreement.html( this.templateEnlarge( attributes ) );
+
+            this.ready();
+        },
+
+        onAgreementLiquidate: function (e) {
+            e.preventDefault();
+            this.$actionsAgreement.html( this.templateLiquidate( { } ) );
+
+            this.ready();
+        },
+
+        onStoreLiquidate: function (e) {
+            e.preventDefault();
+
+            this.listenToOnce( this.model, 'request', this.loadSpinnerAgreementActions );
+
+            var _this = this,
+                data = window.Misc.formToJson(e.target);
+
+            data.liquidate_agreement = true;
+            _.extend(data, this.model.toJSON());
+
+            this.model.set({ liquidate: true });
+
+            if( this.acceptConfirm instanceof Backbone.View ) {
+                this.acceptConfirm.stopListening();
+                this.acceptConfirm.undelegateEvents();
+            }
+
+            this.acceptConfirm = new app.ConfirmWindow({
+                parameters: {
+                    template: this.templateConfirm(this.model.toJSON()),
+                    titleConfirm: "Confirmación",
+                    onConfirm: function () {
+                        _this.model.save(data, {patch: true, success: function(model, resp) {
+                                // complete proccess
+                                window.Misc.removeSpinner({
+                                    'wrap': _this.$el,
+                                    'direct': false
+                                });
+
+                                var type = resp.success ? 'success' : 'alert',
+                                    text = resp.success ?
+                                        (resp.message !== undefined ? resp.message : '...')
+                                        : resp.errors;
+
+                                if( _.isObject( resp.errors ) ) {
+
+                                    var listError = '<ul>';
+
+                                    $.each(resp.errors, function(field, item) {
+                                        listError += '<li>'+ item[0] +'</li>';
+                                    });
+                                    listError += '</ul>';
+
+                                    text = listError;
+                                }
+
+                                var conf = {
+                                    'text': text,
+                                    'type': type
+                                };
+                                _.extend(_this.configAlert, conf);
+
+                                // //complete proccess
+                                if( resp.success !== undefined ){
+                                    window.Misc.showAlertBox(_this.configAlert);
+
+                                    _this.$actionsAgreement.html("");
+                                    _this.ready();
+
+                                    window.Misc.redirect();
+                                }
+                            }
+                        })
+                    }
+
+                }
+            });
+            this.acceptConfirm.render();
+        },
+
+        onStoreEnlarge: function (e) {
+            e.preventDefault();
+
+            this.listenToOnce( this.model, 'request', this.loadSpinnerAgreementActions );
+
+            var _this = this,
+                data = window.Misc.formToJson(e.target);
+
+                data.update_date_ending = true;
+                _.extend(data, this.model.toJSON());
+
+            this.model.set({ liquidate: false });
+
+            if( this.acceptConfirm instanceof Backbone.View ) {
+                this.acceptConfirm.stopListening();
+                this.acceptConfirm.undelegateEvents();
+            }
+
+            this.acceptConfirm = new app.ConfirmWindow({
+                parameters: {
+                    template: this.templateConfirm(this.model.toJSON()),
+                    titleConfirm: "Confirmación",
+                    onConfirm: function () {
+                        _this.model.save(data, {patch: true, success: function(model, resp) {
+                                // complete proccess
+                                window.Misc.removeSpinner({
+                                    'wrap': _this.$el,
+                                    'direct': false
+                                });
+
+                                var type = resp.success ? 'success' : 'alert',
+                                    text = resp.success ?
+                                        (resp.message !== undefined ? resp.message : '...')
+                                        : resp.errors;
+
+                                if( _.isObject( resp.errors ) ) {
+
+                                    var listError = '<ul>';
+
+                                    $.each(resp.errors, function(field, item) {
+                                        listError += '<li>'+ item[0] +'</li>';
+                                    });
+                                    listError += '</ul>';
+
+                                    text = listError;
+                                }
+
+                                var conf = {
+                                    'text': text,
+                                    'type': type
+                                };
+                                _.extend(_this.configAlert, conf);
+
+                                //complete proccess
+                                if( resp.success !== undefined ){
+                                    window.Misc.showAlertBox(_this.configAlert);
+
+                                    _this.$actionsAgreement.html("");
+                                    _this.ready();
+
+                                    window.Misc.redirect();
+                                }
+                            }
+                        })
+                    }
+
+                }
+            });
+            this.acceptConfirm.render();
+        },
+
+        /**
+         * Load spinner on the request
+         */
+        loadSpinnerAgreementActions: function () {
+            window.Misc.setSpinner( this.$actionsAgreement );
         }
    });
 

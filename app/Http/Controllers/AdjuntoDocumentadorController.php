@@ -64,7 +64,7 @@ class AdjuntoDocumentadorController extends Controller
 				if ($request->hasFile('file'))
 				{
 					$file = $request->file('file');
-					$result = Adjunto::upload($file->getRealPath(), $file->getClientOriginalName(), 'document');
+					$result = Adjunto::upload($file->getRealPath(), $file->getClientOriginalName(), 'document', '');
 
 					if(is_object($result) && $result->success === true) {
 						// Adjunto

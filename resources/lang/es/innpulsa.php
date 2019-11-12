@@ -8,5 +8,9 @@ return [
 			'evaluation' => 'Innpulsa Colombia',
 			'entreprenaur' => 'Asesor-Empresario'
 		]
-	]
+	],
+
+  'programs' => [
+    'results' => 'Resultados'
+  ]
 ];

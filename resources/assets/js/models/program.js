@@ -16,6 +16,7 @@ app || (app = {});
         },
         idAttribute: 'codigo_convocatoria',
         defaults: {
+            'codigo_usuario': '',
             'url_convocatoria': '',
             'nombre_convocatoria' : '',
             'imagen_convocatoria' : '',
@@ -45,6 +46,8 @@ app || (app = {});
             'userentitys': [],
             'type_user': 0,
             'url_encuesta': '',
+            'codigo_etapa_proyecto': '',
+            'seg_codigo_usuario': '',
         },
 
         /**

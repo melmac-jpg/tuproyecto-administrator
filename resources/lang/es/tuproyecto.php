@@ -16,9 +16,21 @@ return [
 		]
 	],
 
-	'mentoring' => [
-		'description' => 'Este espacio esta diseñado para centralizar el proceso de acompañamiento que a partir de este momento desarrollaran mentor y mentorizado, recuerden que todos los documento o información que requieran deberá enviarse por este canal en la opción de adjuntos.'
-	],
+  // Mentorias
+  'mentoring' => [
+    'invitation' => 'Aún no eres mentor. <a href=":route" class="button xtiny sky-blue radius btn-shadow btn-lowerc btn-clean-margin">Conviértete en mentor</a> y obtén beneficios apoyando a emprendedores a lograr sus metas.',
+    'description' => 'Este espacio esta diseñado para centralizar el proceso de acompañamiento que a partir de este momento desarrollaran mentor y mentorizado, recuerden que todos los documento o información que requieran deberá enviarse por este canal en la opción de adjuntos.',
+    'create' => [
+      'experience' => 'Mi experiencia',
+      'select' => 'Elige un proyecto',
+      'specialties' => 'Especialidades (áreas de experiencia)',
+      'highlightedspecialty' => 'Especialidad Destacada',
+      'sectors' => 'Sectores Económicos (industrias)',
+      'attached' => 'Adjunto Hoja de vida',
+      'terms1' => 'Acepto los',
+      'terms2' => 'de <span>mentoría de la plataforma.</span>'
+      ]
+    ],
 
 	'dashboard' => [
 		'events' => [
@@ -50,8 +62,11 @@ return [
 		'tabs' => [
 			'provider' => 'Proveedor',
 			'evaluation' => 'Evaluación',
-			'entreprenaur' => 'Comprador'
-		]
+			'entreprenaur' => 'Comprador',
+      'bill' => 'Facturación'
+		],
+    'evaluation_recom' => '¿Recomienda los servicios prestados por el asesor a otro empresario?',
+    'evaluation_apobe' => '¿Apruebas el pago al asesor sobre el servicio prestado?'
 	],
 
 	'text' => [
@@ -63,5 +78,13 @@ return [
 
 	'text_security' => [
 		'email' => ''
-	]
+	],
+
+  'programs' => [
+    'results' => 'Resultados'
+  ],
+
+  'marketplace' => [
+    'exception_assign' => 'Falta asignar un asesor a la transacción'
+  ]
 ];

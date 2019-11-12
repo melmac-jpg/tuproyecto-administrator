@@ -43,7 +43,7 @@ class Compra extends Model
 	public static function getDataPurchases(array $filters = [])
 	{
 		$query = Compra::query();
-		$query->select('compra.codigo_compra', 'nombre_producto', 'url_producto', 'fecha_compra', 'hora_compra', 'valor_total_compra', 'acuerdo_compra.codigo_estado as state_agreement', 'estado.nombre_estado as state_purchase_name', 'compra.codigo_estado as state_purchase', 'acuerdo_producto',
+		$query->select('compra.codigo_compra', 'nombre_producto', 'url_producto', 'fecha_compra', 'hora_compra', 'valor_total_compra', 'acuerdo_compra.codigo_estado as state_agreement', 'estado.nombre_estado as state_purchase_name', 'compra.codigo_estado as state_purchase', 'acuerdo_producto', 'acuerdo_compra.fecha_inicio_revision_entregables as fecha_inicio_revision', 'acuerdo_compra.fecha_fin_revision_entregables as fecha_fin_revision',
 			DB::raw("(CASE buyer.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN buyer.nombre_usuario || ' ' || COALESCE(pbuyer.primer_apellido_persona, '') || ' ' || COALESCE(pbuyer.segundo_apellido_persona, '') ELSE buyer.nombre_usuario END) as nombre_comprador"),
 			DB::raw("(CASE seller.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN seller.nombre_usuario || ' ' || COALESCE(pseller.primer_apellido_persona, '') || ' ' || COALESCE(pseller.segundo_apellido_persona, '') ELSE seller.nombre_usuario END) as nombre_vendedor"), 'acuerdo_compra.codigo_acuerdo_compra','nombre_categoria_producto', 'state.nombre_estado as state_agreement_name', DB::raw("COALESCE(entity.nombre_usuario, '') as entity_name"), DB::raw("COALESCE(buyer_entity.nombre_usuario, '') as buyer_entity_name")
 			);

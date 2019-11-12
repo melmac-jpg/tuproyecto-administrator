@@ -120,7 +120,6 @@ class ProjectEditor extends Component {
             return response.json();
         }).then(data => {
             this.editor.insertImage(data.file_path);
-
             // remove spinner
             removeSpinner({
                 wrap: noteEditor,
@@ -133,7 +132,6 @@ class ProjectEditor extends Component {
     }
 
     render() {
-
         let defaults = {
             lang: 'es-ES',
             minHeight: 250,

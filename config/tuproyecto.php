@@ -68,6 +68,19 @@ return array(
 	/*
 	** AWS
 	*/
-	'url_download_aws' => 'https://s3-us-west-2.amazonaws.com/static.tuproyecto.com'
+	'url_download_aws' => 'https://s3-us-west-2.amazonaws.com/static.tuproyecto.com',
+
+
+	/*
+    |--------------------------------------------------------------------------
+    | Sync Algolia Auto On Update or Create Item
+    |--------------------------------------------------------------------------
+    |
+    | This is  a custom parameter for tuproyecto.com
+    | the parameter is 'true' to allow  sync to algolia 
+	| when running php artisan algolia:sync
+    */
+
+    'algolia_sync' => env('ALGOLIA_SYNC', true) 
 
 );

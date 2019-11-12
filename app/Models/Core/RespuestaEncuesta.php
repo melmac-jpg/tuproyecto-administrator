@@ -12,7 +12,7 @@ class RespuestaEncuesta extends Model
     protected $table = 'core.respuesta_encuesta';
 
 	protected $primaryKey = 'codigo_respuesta_encuesta';
-	
+
 	public $timestamps = false;
 
     public static function buildAnswer(Collection $arAnswers, $tipo_pregunta, $codigo_pregunta)
@@ -82,7 +82,6 @@ class RespuestaEncuesta extends Model
     public static function buildReportHeaders(Collection $arQuestions, $header, $matriz)
     {
 		$object = new \stdClass();
-
     	foreach ($arQuestions as $question) {
 			if(!in_array($question->tipo_campo_pregunta, [TipoCampoPregunta::getTypeQuestion('password'),TipoCampoPregunta::getTypeQuestion('terms_conditions')])) {
 
@@ -236,7 +235,7 @@ class RespuestaEncuesta extends Model
 						$record[] = $respuesta;
 
 						if($show_puntaje_pregunta) {
-							
+
 							if($question->puntaje_pregunta_encuesta) {
 								$puntajeOpcion = "";
 								if($answer instanceof RespuestaEncuesta) {

@@ -68,8 +68,9 @@
                             <tr class="headings">
                                 <th class="column-title">Nombre</th>
                                 <th class="column-title">Creador</th>
-								<th class="column-title">Etapa</th>
+								                <th class="column-title">Etapa</th>
                                 <th class="column-title">Categoría</th>
+                                <th class="column-title"></th>
                             </tr>
                             </thead>
                             <tbody >
@@ -103,7 +104,7 @@
 					</li>
 				<% } %>
 				<li>
-					<a href="<%= window.Misc.urlFull(Route.route('entidad.edit', {etapa: full.id}) ) %>" title="Editar etapa"><i class="fa fa-pencil"></i> Editar
+					<a href="<%= window.Misc.urlFull(Route.route('entidad.edit', {entidad: full.nickname_usuario}) ) %>" title="Editar entidad"><i class="fa fa-pencil"></i> Editar
 					</a>
 				</li>
 			</ul>

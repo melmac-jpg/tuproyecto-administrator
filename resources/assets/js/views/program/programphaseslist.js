@@ -10,12 +10,19 @@ app || (app = {});
 (function ($, window, document, undefined) {
 
     app.ProgramPhasesListView = Backbone.View.extend({
-        template: _.template( ($('#item-phases-tpl').html() || '') ),
+        templatePhase: _.template( ($('#item-phases-tpl').html() || '') ),
+        templateConfirm: _.template( ($('#phase-active-tpl').html() || '') ),
         events: {
             'change .dd': 'onGetNestable',
-            'click #add-program-phase': 'onModalProgramPhases'
+            'click #add-program-phase': 'onModalProgramPhases',
+            'click .attachment-accordion': 'onGetAttachmentPhase',
+            'click .add-attachment-phase': 'onModalAttachmentPhase',
+            'click .active-phase': 'onModalConfirm',
+            'click .inactive-phase': 'onModalConfirm',
+            'click .edit-phase' : 'onEditPhase',
         },
         parameters: {
+            template: 'templatePhase',
             dataFilter: {}
         },
 
@@ -37,13 +44,16 @@ app || (app = {});
 
             // Collection phases
             // this.collection.comparator = 'orden_fase';
+            this.phaseAttachList = new app.AttachmentPhaseList();
+            this.phaseAttachList.comparator = 'orden_adjunto_fase';
+            this.ProgramPhasesList = new app.ProgramPhasesList();
 
             // Events Listener
-            this.listenTo( this.collection, 'change', this.render );
-			this.listenTo( this.collection, 'add', this.addPhase );
-			this.listenTo( this.collection, 'reset', this.addAll );
-            this.listenTo( this.collection, 'request', this.loadSpinner );
-			this.listenTo( this.collection, 'sync', this.responseServer);
+            this.listenTo( this.model, 'change', this.render );
+			this.listenTo( this.phaseAttachList, 'add', this.addPhase );
+			this.listenTo( this.phaseAttachList, 'reset', this.addAll );
+            this.listenTo( this.phaseAttachList, 'request', this.loadSpinner );
+			this.listenTo( this.phaseAttachList, 'sync', this.responseServer);
 
             // Events Listener custome
             this.on( 'beforeRender', this.beforeRender );
@@ -56,7 +66,12 @@ app || (app = {});
         */
         render: function() {
             // Reference to elements
-            this.$wrapperPhases = this.$('#nestable');
+            var attributes = this.model.toJSON();
+            this.$el.html( this[this.parameters.template](attributes) );
+
+            this.$wrapperPhasesAttachment = this.$('#nestable');
+
+            return this;
         },
 
         /**
@@ -81,15 +96,18 @@ app || (app = {});
 		* @param Object phase Model instance
 		*/
 		addPhase: function (phase) {
-
             var view = new app.ProgramPhasesItemView({
 				model: phase,
 				parameters: _.extend(this.parameters, {
-					template: 'templatePhases'
+					template: 'templateAttachmentPhases',
+                    data: {
+					    codigo_adjunto: phase.get('codigo_adjunto'),
+					    action: false
+                    }
 				})
 			});
 
-			this.$wrapperPhases.find('ol').append( view.render().el );
+			this.$wrapperPhasesAttachment.find('ol').append( view.render().el );
 
 		},
 
@@ -97,8 +115,8 @@ app || (app = {});
 		* Render all view Course of the collection
 		*/
 		addAll: function () {
-			this.$wrapperPhases.html('');
-			this.collection.forEach( this.addPhase, this );
+			this.$wrapperPhasesAttachment.find('ol').html('');
+			this.phaseAttachList.forEach( this.addPhase, this );
 		},
 
         /**
@@ -112,7 +130,14 @@ app || (app = {});
         * response of the server
         */
         responseServer: function ( model, resp, opts ) {
+            //complete proccess
+            window.Misc.removeSpinner({
+                'wrap': this.$el,
+                'direct': false
+            });
+        },
 
+        responseServerPhases: function (model, resp, opts) {
             //complete proccess
             window.Misc.removeSpinner({
                 'wrap': this.$el,
@@ -126,12 +151,12 @@ app || (app = {});
         onGetNestable: function (e) {
             var _this = this,
                 sortedItems = $(e.target).nestable('serialize');
-            
+
             _.each(sortedItems, function (sortItem, indx) {
-                sortItem.orden_fase = indx + 1;
+                sortItem.orden_adjunto = indx + 1;
             });
 
-            $.post( window.Misc.urlFull( Route.route('convocatoria.fase.orden') ), {
+            $.post( window.Misc.urlFull( Route.route('convocatoria.fase.orderAdjuntoFase') ), {
                 '_token': $('meta[name=csrf-token]').attr('content'),
                 data: sortedItems
             }).success( function (resp){
@@ -151,7 +176,7 @@ app || (app = {});
                         });
 
                         // Sort new collection
-                        _this.collection.set(sortedItems, {merge:true, add:false, remove:false});
+                        _this.phaseAttachList.set(sortedItems, {merge:true, add:false, remove:false});
                     }else {
                         window.Misc.showAlertBox({
                             text: resp.errors,
@@ -183,11 +208,156 @@ app || (app = {});
                 model: this.phaseModel,
                 parameters: {
                     data:{
-                        codigo_convocatoria: this.model.get('codigo_convocatoria')
+                        codigo_convocatoria: this.model.get('codigo_convocatoria'),
+                        action: true    // TRUE: NEW PHASE / FALSE: UPDATE PHASE
                     }
                 }
             });
             this.programPhasesWindow.render();
+        },
+
+        onGetAttachmentPhase: function(e) {
+            e.preventDefault();
+            var ariaExpanded = $(e.currentTarget).attr('aria-expanded');
+
+            if( ariaExpanded == 'false' ){
+                var phase =  $(e.currentTarget).attr('id');
+                var codigoPhase = phase.split("g");
+                this.phaseAttachList.fetch({
+                    data: { program: this.model.get('codigo_convocatoria'), phase: codigoPhase[1]},
+                    reset: true
+                });
+            }
+        },
+
+        onModalAttachmentPhase: function(e) {
+            e.preventDefault();
+
+            this.attachmentPhase = new app.AttachmentPhaseModel();
+            this.listenToOnce( this.attachmentPhase, 'change:nombre_adjunto', function (model) {
+                this.phaseAttachList.add(model);
+            });
+
+            this.programPhasesWindow = new app.ProgramPhasesWindow({
+                model: this.attachmentPhase,
+                parameters: {
+                    template: 'templateAttachment',
+                    data:{
+                        codigo_fase: this.model.get('codigo_fase'),
+                        codigo_convocatoria: this.model.get('codigo_convocatoria'),
+                        action: true,
+                    },
+                }
+            });
+
+            this.programPhasesWindow.render();
+        },
+
+        onEditPhase: function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+
+            var _this = this;
+
+            this.phaseModel = new app.PhaseModel();
+
+            this.phaseModel.fetch({data: {phase: this.model.get('codigo_fase')}, success: function () {
+                    var data_resource = _this.phaseModel.toJSON();
+
+                    _this.programPhasesWindow = new app.ProgramPhasesWindow({
+                        model: _this.phaseModel,
+                        parameters: {
+                            template: 'templateAddPhase',
+                            data:{
+                                codigo_fase: _this.model.get('codigo_fase'),
+                                action: false,
+                            },
+                            data_resource: data_resource,
+                        }
+                    });
+
+                    _this.programPhasesWindow.render();
+
+                }
+            });
+
+        },
+
+        /*
+       * Modal Confirm
+       */
+        onModalConfirm: function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+
+            var _this = this,
+                data = {
+                    'change_state': true
+                };
+
+
+            if( this.acceptConfirm instanceof Backbone.View ) {
+                this.acceptConfirm.stopListening();
+                this.acceptConfirm.undelegateEvents();
+            }
+
+            this.parameters.template = 'templatePhase';
+
+            this.acceptConfirm = new app.ConfirmWindow({
+                model: this.model,
+                parameters: {
+                    template: this.templateConfirm,
+                    titleConfirm: "Confirmación",
+                    onConfirm: function () {
+                        _this.model.save(data, {wait: true,
+                            success: function (model, resp) {
+                                // complete proccess
+                                window.Misc.removeSpinner({
+                                    'wrap': _this.$el,
+                                    'direct': false
+                                });
+
+                                // response success or error
+                                var type = resp.success ? 'success' : 'alert',
+                                    text = resp.success ?
+                                        (resp.message !== undefined ? resp.message : '...')
+                                        : resp.errors;
+
+                                if( _.isObject( resp.errors ) ){
+
+                                    var listError = '<ul>';
+
+                                    $.each(resp.errors, function(field, item) {
+                                        listError += '<li>'+ item[0] +'</li>';
+                                    });
+                                    listError += '</ul>';
+
+                                    text = listError;
+                                }
+
+                                //complete proccess
+                                if( resp.success !== undefined ){
+                                    if( resp.success ){
+                                        window.Misc.showAlertBox({
+                                            text: resp.message,
+                                            type: 'success',
+                                            closeTime: 5000
+                                        });
+                                    }else{
+                                        window.Misc.showAlertBox({
+                                            text: resp.error,
+                                            type: 'alert',
+                                            closeTime: 5000
+                                        });
+                                    }
+                                }
+                            }
+                        });
+                    }
+                }
+            });
+
+            this.acceptConfirm.render();
         }
    });
 

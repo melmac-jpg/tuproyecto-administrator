@@ -53,4 +53,13 @@ class RolUsuario extends Model
 		$query->orderby('rol.title', 'asc');
 		return $query->get();
 	}
+
+	public static function getRolUsuarioInstitucion($codigo_institucion, $codigo_usuario, $codigo_rol)
+	{		
+		$query = RolUsuario::query();		
+		$query->where("codigo_institucion",$codigo_institucion);
+		$query->where("user_id",$codigo_usuario);
+		$query->where("role_id",$codigo_rol);
+		return $query->first();	
+	}
 }

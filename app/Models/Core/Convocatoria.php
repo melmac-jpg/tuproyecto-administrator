@@ -2,6 +2,7 @@
 
 namespace App\Models\Core;
 
+use App\Models\Seguridad\Usuario;
 use Illuminate\Database\Eloquent\Model;
 
 use App\Models;
@@ -37,7 +38,7 @@ class Convocatoria extends Model
      *
      * @var array
      */
-	protected $fillable = ['nombre_convocatoria', 'fecha_cierre_convocatoria', 'tipo_convocatoria', 'resumen_convocatoria', 'imagen_convocatoria', 'descripcion_convocatoria', 'codigo_orientacion_convocatoria', 'terminos_convocatoria', 'politicas_convocatoria', 'url_externa_convocatoria', 'codigo_privacidad_contenido', 'texto_boton', 'contenido_aceptacion_terminos', 'tiempo_espera_nueva_aplicacion'];
+	protected $fillable = ['nombre_convocatoria', 'fecha_cierre_convocatoria', 'tipo_convocatoria', 'resumen_convocatoria', 'imagen_convocatoria', 'descripcion_convocatoria', 'codigo_orientacion_convocatoria', 'terminos_convocatoria', 'politicas_convocatoria', 'url_externa_convocatoria', 'codigo_privacidad_contenido', 'texto_boton', 'contenido_aceptacion_terminos', 'tiempo_espera_nueva_aplicacion', 'codigo_etapa_proyecto'];
 
 	/**
 	* Valid create content.
@@ -46,9 +47,8 @@ class Convocatoria extends Model
 	{
 		$rules = [
 			'nombre_convocatoria'				=> 'required',
-			'fecha_cierre_convocatoria'			=> 'required',
 			'tipo_convocatoria' 				=> 'required',
-			'resumen_convocatoria' 				=> 'required|max:300',
+			'resumen_convocatoria' 				=> 'required|max:512',
 			'imagen_convocatoria' 				=> 'required',
 			'descripcion_convocatoria'			=> 'required',
 			'codigo_orientacion_convocatoria'	=> 'required',
@@ -83,6 +83,9 @@ class Convocatoria extends Model
 			case 'award_innova': return 121;
 			case 'participants_only': return 122;
 			case 'empodera': return 198;
+      case 'application_proccess_entrepreneurship': return 341;
+      case 'reg_mentores_provedores': return 350;
+      case 'reg_entidades_provedores': return 351;
 			default: return 'Not program identified';
 		endswitch;
 	}
@@ -123,7 +126,7 @@ class Convocatoria extends Model
 	}
 
 	public static function getDataCalls()
-	{		
+	{
 		$calls = [];
         $query = Convocatoria::query();
         $query->select('convocatoria.codigo_convocatoria', 'codigo_usuario', 'nombre_convocatoria', 'fecha_creacion_convocatoria', 'descripcion_convocatoria', 'hora_creacion_convocatoria', 'terminos_convocatoria', 'imagen_convocatoria', 'url_convocatoria', 'banner_convocatoria', 'codigo_orientacion_convocatoria', 'url_externa_convocatoria', 'tipo_convocatoria', 'politicas_convocatoria', 'codigo_privacidad_contenido', 'convocatoria_institucion.contador_like', 'contador_inscritos', 'resumen_convocatoria', 'fecha_cierre_convocatoria', 'convocatoria.codigo_institucion', 'texto_boton', 'codigo_encuesta', 'codigo_agrupacion_convocatoria', 'permanente_convocatoria', 'codigo_evaluacion_emprendimiento', 'contenido_aceptacion_terminos', 'visualizacion_usuario', 'evaluacion_convocatoria', 'fase_actual', 'siguiente_fase', 'tiempo_espera_nueva_aplicacion', 'convocatoria_institucion.codigo_estado');
@@ -150,10 +153,14 @@ class Convocatoria extends Model
 		if(Input::has('codigo_estado')) {
  			$query->where("convocatoria_institucion.codigo_estado", Input::get('codigo_estado'));
  		}
+		if (session('institution')->contenido_usuario) {
+		  $query->where('codigo_usuario', '=', Auth::user()->codigo_usuario);
+    }
 
 		// Order
    		$query->orderBy('convocatoria_institucion.codigo_estado','asc');
    		$query->orderBy('convocatoria.fecha_creacion_convocatoria','asc');
+
 
 		// Get total posts
 		$total_entries = $query->get()->count();
@@ -166,7 +173,7 @@ class Convocatoria extends Model
    		return $response;
 	}
 
-	public static function getDataCallsList()
+	public static function  getDataCallsList()
 	{
 		$query = Convocatoria::query();
         $query->select('convocatoria.codigo_convocatoria as id', DB::raw('initcap(nombre_convocatoria) as text'));
@@ -196,6 +203,7 @@ class Convocatoria extends Model
    	{
 		$object = new \stdClass();
 		$object->codigo_convocatoria = $call->codigo_convocatoria;
+		$object->codigo_usuario = $call->codigo_usuario;
 		$object->codigo_encuesta = $call->codigo_encuesta;
 		$object->nombre_convocatoria = $call->nombre_convocatoria;
 		$object->contador_inscritos = $call->contador_inscritos;
@@ -234,4 +242,32 @@ class Convocatoria extends Model
 	{
 		return $this->hasMany('App\Models\Core\ConvocatoriaInstitucion', 'codigo_convocatoria', 'codigo_convocatoria');
 	}
+
+
+
+  /**
+   * Sync Algolia index
+   */
+  public function syncIndex(){
+    \Artisan::queue('algolia:sync');
+
+
+    $user = Usuario::find(\Auth::user()->codigo_usuario);
+    if(!$user instanceof Usuario) {
+      $errormsg = "App\Models\Core\Convocatoria@syncIndex: Error recuperando usuario ".\Auth::user()->codigo_usuario;
+      Log::error(['error'=> $errormsg]);
+      throw new \Exception($errormsg);
+    }
+
+    activity()
+      ->performedOn($user)
+      ->withProperties([
+        'attributes' => [
+          'user' => $user->nombre_usuario,
+          'user_id' => $user->codigo_usuario,
+          'convocatoria' => $this->nombre_convocatoria
+        ]
+      ])
+      ->log('activitylog.program');
+  }
 }

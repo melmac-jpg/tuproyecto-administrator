@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 use App\Http\Requests;
 use App\Http\Controllers\Controller;
 
-use TuProyecto, Response, App, Lang, Log, Input, URL, File, Image, AWS;
+use TuProyecto, Response, App, Lang, Log, Input, URL, File, Image, Storage;
 
 use App\Models\Core\Adjunto;
 
@@ -149,7 +149,7 @@ class FileController extends Controller
 				$img->save($output_file_path, 100);
 
 				// Upload File
-				$result = Adjunto::upload($output_file_path, $file_name, 'image');
+				$result = Adjunto::upload($output_file_path, $file_name, 'image', '', null);
 				if(is_object($result) && $result->success === true) {
 					return response()->json(['success' => true, 'message' => 'La imagen ha sido recortada correctamente!!', 'file_path' => $result->file_path]);
 				}
@@ -208,13 +208,46 @@ class FileController extends Controller
 			if ($request->hasFile('file')) {
 				try {
 					$file = $request->file('file');
-					$result = Adjunto::upload($file->getRealPath(), $file->getClientOriginalName(), 'document');
+          $request->has('codigo_convocatoria') ? $convocatoria = $request->codigo_convocatoria : $convocatoria = null;
+            if (!$convocatoria) {
+              $result = Adjunto::upload($file->getRealPath(), $file->getClientOriginalName(), 'image', $convocatoria, null);
+            } else {
+              $result = Adjunto::upload($file->getRealPath(), $file->getClientOriginalName(), 'documents', $convocatoria, null);
+            }
 					return response()->json(['success' => true, 'file_path' => $result->file_path]);
 				} catch (\Exception $e) {
 					Log::error($e->getMessage());
-                    return response()->json(['success' => false, 'errors' => Lang::get('app.exception')]);
+          return response()->json(['success' => false, 'errors' => Lang::get('app.exception')]);
 				}
 		    }
 	    }
 	}
+
+  /**
+   * upload course attachment file resource.
+   *
+   * @return Response
+   */
+  public function uploadCourseAttachment(Request $request)
+  {
+
+    if ($request->ajax()) {
+    $data = $request->all();
+    Log::debug(['data'=>$data]);
+      if ($request->hasFile('file')) {
+
+
+        try {
+          $file = $request->file('file');
+
+          $result = Adjunto::uploadCourseAttachment($file->getRealPath(), $request->qqfilename, $request->codigo_curso, $request->codigo_tema);
+
+          return response()->json(['success' => true, 'file_path' => $result->file_path]);
+        } catch (\Exception $e) {
+          Log::error($e->getMessage());
+          return response()->json(['success' => false, 'errors' => Lang::get('app.exception')]);
+        }
+      }
+    }
+  }
 }

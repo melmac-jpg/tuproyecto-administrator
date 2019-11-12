@@ -54,18 +54,20 @@ class Fase extends BaseModel
    	public static function getIdPhase($phase) {
     	switch ($phase) :
 		    case 'general': return 1;
-			case 'one_challenge': return 134;
-			case 'one_challenge_empodera': return 204;
-			case 'two_challenge': return 137;
-			case 'two_challenge_empodera': return 213;
-			case 'three_challenge': return 138;
-			case 'three_challenge_empodera': return 214;			
-		    case 'four_challenge': return 139;
-			case 'challenge_1.2': return 150;
-			case 'challenge_empodera_1.2': return 212;
-		    case 'register': return 202;
-			case 'reg_emprende_bog_2019' : return 210;
-			case 'diag_emprende_bog_2019' : return 219;
+        case 'one_challenge': return 134;
+        case 'one_challenge_empodera': return 204;
+        case 'two_challenge': return 137;
+        case 'two_challenge_empodera': return 213;
+        case 'three_challenge': return 138;
+        case 'three_challenge_empodera': return 214;
+        case 'four_challenge': return 139;
+        case 'challenge_1.2': return 150;
+        case 'challenge_empodera_1.2': return 212;
+        case 'register': return 202;
+        case 'reg_emprende_bog_2019' : return 210;
+        case 'diag_emprende_bog_2019' : return 219;
+        case 'reg_mentores_provedores' : return 230;
+        case 'reg_entidades_provedores': return 228;
 			default: return 'Not phase identified';
 		endswitch;
     }
@@ -77,6 +79,35 @@ class Fase extends BaseModel
 	    $query->orderby('orden_fase','asc');
 		return $query->get();
 	}
+
+	public static function getPhase($phase) {
+    $query = Fase::query();
+    $query->select('codigo_convocatoria', 'codigo_fase', 'nombre_fase', 'descripcion_fase', 'fecha_inicio_fase', 'fecha_fin_fase', 'fase_registro', 'resumen_fase', 'codigo_evaluacion_emprendimiento', 'codigo_privacidad_contenido', 'rango_superior_evaluacion', 'rango_inferior_evaluacion', 'numero_maximo_evaluadores', 'asignacion_especialidad', 'fase_entidad_editable', 'edicion_formulario_registro', 'fecha_edicion_formulario_registro');
+    $query->where('codigo_fase', '=', $phase);
+
+    return $query->first();
+  }
+
+	public static function getResourceSpecificOfPhase($program, $phase, $attach) {
+    $query = Fase::query();
+    $query->join('core.adjunto_fase', 'adjunto_fase.codigo_fase', '=', 'fase.codigo_fase');
+    $query->join('core.adjunto', 'adjunto.codigo_adjunto', '=', 'adjunto_fase.codigo_adjunto');
+    $query->join('core.tipo_recurso_fase', 'tipo_recurso_fase.codigo_tipo_recurso_fase', '=', 'adjunto_fase.codigo_tipo_recurso_fase');
+    $query->where('fase.codigo_convocatoria', '=', $program);
+    $query->where('fase.codigo_fase', '=', $phase);
+    $query->where('adjunto.codigo_adjunto', '=', $attach);
+    return $query->get();
+  }
+
+	public static function getResourceOfPhase($convocatoria, $fase) {
+	    $query = Fase::query();
+	    $query->join('core.adjunto_fase', 'adjunto_fase.codigo_fase', '=', 'fase.codigo_fase');
+	    $query->join('core.adjunto', 'adjunto.codigo_adjunto', '=', 'adjunto_fase.codigo_adjunto');
+	    $query->join('core.tipo_recurso_fase', 'tipo_recurso_fase.codigo_tipo_recurso_fase', '=', 'adjunto_fase.codigo_tipo_recurso_fase');
+	    $query->where('fase.codigo_convocatoria', '=', $convocatoria);
+	    $query->where('fase.codigo_fase', '=', $fase);
+	    return $query->get();
+  }
 
 	public static function getMaxPhase()
 	{

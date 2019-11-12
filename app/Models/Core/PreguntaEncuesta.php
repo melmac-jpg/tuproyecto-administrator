@@ -57,8 +57,6 @@ class PreguntaEncuesta extends Model
 				->where("subpregunta_encuesta.codigo_estado", '=', Estado::getState('active'));
 		});
 
-		Log::debug(['PReguntaEncuesta::getQuestions'=>$query->limit(10)->get()]);
-
 		return $query->get();
 	}
 

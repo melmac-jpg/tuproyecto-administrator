@@ -2,6 +2,8 @@
 
 namespace Custom;
 
+use App\Models\Core\ItemOpcionEncuesta;
+use function foo\func;
 use Illuminate\Support\Collection;
 
 use App\Models\Core\Convocatoria, App\Models\Core\OrientacionConvocatoria, App\Models\Core\RespuestaEncuesta, App\Models\Core\SectorInteres, App\Models\Core\RegistroFaseUsuario, App\Models\Core\Estado, App\Models\Core\Fase, App\Models\Core\Encuesta, App\Models\Core\PreguntaEncuesta, App\Models\Core\OpcionPreguntaEncuesta, App\Models\Core\Ciudad, App\Models\Core\NivelEducacion, App\Models\Core\TipoCampoPregunta, App\Models\Core\Voucher, App\Models\Core\Compra, App\Models\Core\Producto, App\Models\Core\UsuarioEncuesta, App\Models\Core\VerPregEncuesta, App\Models\Core\Adjunto;
@@ -954,6 +956,7 @@ class Innpulsa
 		$query->join('core.registro_convocatoria', 'registro_fase_usuario.codigo_registro_convocatoria', '=', 'registro_convocatoria.codigo_registro_convocatoria');
 
 		$query->where('convocatoria.codigo_convocatoria', $program->codigo_convocatoria);
+//    $query->where('registro_convocatoria.codigo_registro_convocatoria', '=', 9601);
 
 		if( isset($filters['email']) && !empty($filters['email']) ) {
 			$email = trim($filters['email']);
@@ -1121,15 +1124,17 @@ class Innpulsa
 
 		// Preparar Respuestas
     	$query = RespuestaEncuesta::query();
-		$query->select('texto_opcion_encuesta','puntaje_opcion_encuesta','pregunta_encuesta.codigo_pregunta_encuesta', 'respuesta_encuesta.texto_respuesta_encuesta', 'respuesta_encuesta.codigo_opcion_encuesta', 'respuesta_encuesta.cor_codigo_opcion_encuesta', 'respuesta_encuesta.codigo_usuario', 'tipo_pregunta_encuesta', 'codigo_usuario_encuesta');
+		$query->select('opc_enc.texto_opcion_encuesta','opc_enc.puntaje_opcion_encuesta','pregunta_encuesta.codigo_pregunta_encuesta', 'respuesta_encuesta.texto_respuesta_encuesta', 'respuesta_encuesta.codigo_opcion_encuesta', 'respuesta_encuesta.cor_codigo_opcion_encuesta', 'respuesta_encuesta.codigo_usuario', 'tipo_pregunta_encuesta', 'codigo_usuario_encuesta', 'cor_opc.tipo_campo_opcion');
 		$query->join('core.pregunta_encuesta', 'respuesta_encuesta.codigo_pregunta_encuesta', '=', 'pregunta_encuesta.codigo_pregunta_encuesta');
-		$query->leftjoin('core.opcion_encuesta','respuesta_encuesta.codigo_opcion_encuesta','=','opcion_encuesta.codigo_opcion_encuesta');
+		$query->leftjoin('core.opcion_encuesta as opc_enc','respuesta_encuesta.codigo_opcion_encuesta','=','opc_enc.codigo_opcion_encuesta');
+    $query->leftjoin('core.opcion_encuesta as cor_opc','respuesta_encuesta.cor_codigo_opcion_encuesta', '=','cor_opc.codigo_opcion_encuesta');
 		$query->whereIn('respuesta_encuesta.codigo_usuario_encuesta', $usuarios->pluck('codigo_usuario_encuesta')->all() );
 		$query->where('respuesta_encuesta.codigo_estado', Estado::getState('active'));
         $query->where('pregunta_encuesta.visibilidad_pregunta_encuesta', true);
 		$allAnswers = $query->get();
 
 		$answers = [];
+		$itemOpcion = [];
 		foreach ($allAnswers as $answer) {
 			switch ($answer->tipo_pregunta_encuesta) {
 				case PreguntaEncuesta::getType('open'):
@@ -1150,10 +1155,22 @@ class Innpulsa
 
 				case PreguntaEncuesta::getType('matriz'):
 					$answers["{$answer->codigo_usuario_encuesta}_{$answer->codigo_pregunta_encuesta}_x{$answer->cor_codigo_opcion_encuesta}_y{$answer->codigo_opcion_encuesta}"] = $answer;
+					if ($answer->tipo_campo_opcion  == TipoCampoPregunta::getTypeQuestion('select') && $answer->texto_respuesta_encuesta != null && is_numeric($answer->texto_respuesta_encuesta) ) {
+            $queryItemOption = ItemOpcionEncuesta::query();
+            $queryItemOption->select('item_opcion_encuesta.codigo_item_opcion_encuesta', 'item_opcion_encuesta.codigo_opcion_encuesta', 'item_opcion_encuesta.nombre_item_opcion_encuesta');
+            $queryItemOption->where('item_opcion_encuesta.codigo_opcion_encuesta', '=', $answer->cor_codigo_opcion_encuesta);
+            $queryItemOption->where('item_opcion_encuesta.codigo_item_opcion_encuesta', '=', $answer->texto_respuesta_encuesta);
+            $resultItemOption = $queryItemOption->get();
+            if ($resultItemOption->count() > 0) {
+              foreach ($resultItemOption as $item) {
+                $itemOpcion["{$answer->codigo_usuario_encuesta}_{$answer->codigo_pregunta_encuesta}_x{$answer->cor_codigo_opcion_encuesta}_y{$answer->codigo_opcion_encuesta}"] = $item;
+              }
+            }
+          }
 				break;
 			}
 		}
-
+//		dd($itemOpcion);
 		$cities = [];
 		$citys = Ciudad::select('ciudad.*')->where('ciudad.codigo_estado', Estado::getState('active'))->get();
 		foreach ($citys as $city) {
@@ -1270,7 +1287,14 @@ class Innpulsa
 										$key = "{$usuario->codigo_usuario_encuesta}_{$question->codigo_pregunta_encuesta}_x{$choice->codigo_opcion_encuesta}_y{$choicey->codigo_opcion_encuesta}";
 										$answer = isset($answers[$key]) ? $answers[$key] : '';
 										if($answer instanceof RespuestaEncuesta){
-											$respuesta = $answer->texto_respuesta_encuesta;
+										  if(isset($itemOpcion[$key])){
+                        $item_o = isset($itemOpcion[$key]) ? $itemOpcion[$key] : '';
+                        if($item_o instanceof ItemOpcionEncuesta){
+                          $respuesta = $item_o->nombre_item_opcion_encuesta;
+                        }
+                      }else{
+                        $respuesta = $answer->texto_respuesta_encuesta;
+                      }
 										}
 										$record[] = $respuesta;
 									}
@@ -1343,7 +1367,7 @@ class Innpulsa
 		SendEmail::notification($data);
 	}
 
-	public static function sendEmailConfirmDeliverables(Compra $purchase, Usuario $purchaser, Usuario $seller, Producto $product, $comment, $reject_deliverables = null)
+	public static function sendEmailConfirmDeliverables(Compra $purchase, Usuario $purchaser, Usuario $seller, Producto $product, $comment, $reject_deliverables = null, $awsActaAprobacion, $ActaAprobacionPago = null)
 	{
 		// Send notification
 		$data = [];
@@ -1361,13 +1385,8 @@ class Innpulsa
 		}else{
 			$data['_subject'] = 'Aceptación entregables';
 			$data['_template'] = 'emails.agreement.deliverableapprove';
-			$data['_attach'] = [
-				'https://s3-us-west-2.amazonaws.com/static.tuproyecto.com/documents/innpulsa/Circular_conrtatistas_para_facturacion_260517.pdf' => 'circular contratistas para facturación 260517.pdf',
-				'https://s3-us-west-2.amazonaws.com/static.tuproyecto.com/documents/innpulsa/Circular_IVA.PDF' => 'circulariva.pdf',
-				'https://s3-us-west-2.amazonaws.com/static.tuproyecto.com/documents/innpulsa/InscripcionProvInnpulsa.doc' => 'inscripcion proveedor innpulsa.doc',
-				'https://s3-us-west-2.amazonaws.com/static.tuproyecto.com/documents/innpulsa/Informe_final.docx' => 'informe final.docx',
-				'https://s3-us-west-2.amazonaws.com/static.tuproyecto.com/documents/innpulsa/Guia_facturacion_de_servicios.docx' => 'guia facturacion de servicios.docx'
-			];
+			$data['_urldocumentapprove'] = $awsActaAprobacion['ObjectURL'];
+			$data['_urlagreementaprove'] = $ActaAprobacionPago->direccion_adjunto;
 		}
 
 		SendEmail::notification($data);
