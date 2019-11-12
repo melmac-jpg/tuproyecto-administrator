@@ -18,7 +18,8 @@ app || (app = {});
         events: {
             'click .round-button': 'onModalNewVersion',
             'submit #form-survey': 'addSurvey',
-            'select2:select #codigo_version_encuesta': 'onChangeFormVersion'
+            'select2:select #codigo_version_encuesta': 'onChangeFormVersion',
+            'click .add-group': 'onCreateGroup'
         },
         parameters: {
             //
@@ -518,5 +519,25 @@ app || (app = {});
             });
             this.modalQuestionForm.render();
         },
+
+        onCreateGroup: function (e) {
+            e.preventDefault();
+
+            this.modalFormGroup = new app.FormWindow({
+                model: this.model,
+                collection: this.collection,
+                parameters: {
+                    title: 'Agregar grupo',
+                    template: _.template( ($('#form-modal-group-tpl').html() || '') ),
+                    data: {
+                        codigo_encuesta: this.model.get('codigo_encuesta'),
+                        pagina_grupo_pregunta: $(e.currentTarget).attr('data-page'),
+                        codigo_version_encuesta: $('#codigo_version_encuesta').find('option:selected').val()
+                    },
+                }
+            });
+
+            this.modalFormGroup.render();
+        }
     });
 })(jQuery, this, this.document);

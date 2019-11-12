@@ -99,14 +99,8 @@ app || (app = {});
 
             _.extend(data, this.parameters.data);
 
-            // this.listenToOnce( this.model, 'change:codigo_grupo_pregunta_encuesta', function (model) {
-            //     console.log('entra');
-            //     this.collection.add(model);
-            // });
-// console.log('collection: ', this.collection);
             if(this.model.id){
 
-                // return;
                 this.model.save(data, {wait: true,
                     success: function (model, resp) {
                         // complete proccess

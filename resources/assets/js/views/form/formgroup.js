@@ -11,7 +11,7 @@ app || (app = {});
     app.FormGroup = Backbone.View.extend({
         templateActions: _.template( $('#actions-question-tpl').html() || ''),
         events: {
-            'click #add-group-q': 'onCreateGroup'
+
         },
         parameters: {
             //
@@ -83,13 +83,5 @@ app || (app = {});
             // input mask
             this.$(":input").inputmask();
         },
-
-        onCreateGroup: function (e) {
-            e.preventDefault();
-
-            // console.log($(e.target).attr('data-page'));
-            //
-            // this.$el.find('.page_group_' + this.parameters.page).html('Prueba ' + this.parameters.page);
-        }
     });
 })(jQuery, this, this.document);
