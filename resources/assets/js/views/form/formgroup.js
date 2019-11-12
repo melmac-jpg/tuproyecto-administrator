@@ -9,7 +9,9 @@ app || (app = {});
 
 (function ($, window, document, undefined) {
     app.FormGroup = Backbone.View.extend({
+        el: '#pagination',
         templateActions: _.template( $('#actions-question-tpl').html() || ''),
+        templateGroup: _.template( $('#container-group-tpl').html() || ''),
         events: {
 
         },
@@ -39,6 +41,12 @@ app || (app = {});
 
                 return _this;
             });
+
+            // Events Listener
+            this.listenTo( this.collection, 'add', this.addOne );
+            this.listenTo( this.collection, 'reset', this.addAll );
+            this.listenTo( this.collection, 'request', this.loadSpinner );
+            this.listenTo( this.collection, 'sync', this.responseServer );
 
         },
 
@@ -83,5 +91,26 @@ app || (app = {});
             // input mask
             this.$(":input").inputmask();
         },
+
+        addOne: function(model) {
+           var page = this.parameters.page,
+                attributes = {};
+
+           $.extend(attributes, this.parameters.data);
+           attributes.editable = true;
+           this.$el.find('#page_' + page).children('.container-group').append(this.templateGroup( attributes ));
+        },
+
+        addAll: function() {
+            console.log('Reset');
+        },
+
+        loadSpinner: function() {
+            console.log('Load Spinner');
+        },
+
+        responseServer: function(model, resp, opts) {
+            console.log('Response server');
+        }
     });
 })(jQuery, this, this.document);

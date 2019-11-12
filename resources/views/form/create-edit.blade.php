@@ -276,7 +276,7 @@
 {{--				<% } %>--}}
                 <div class="clearfix"></div>
           	</div>
-        <div class="add-item-group">
+        <div class="add-item-group" id="page_<%- pagina %>">
           <div class="container-group">
             {{-- Render id="container-group-tpl" --}}
           </div>
@@ -294,14 +294,14 @@
 	<script type="text/template" id="container-group-tpl">
 		<div class="x_panel tile-stats add-item-question">
 			<div class="x_title">
-                <h2><strong><%= nombre_grupo_pregunta_encuesta %></strong></h2>
+                <h2><strong>{!! '<%= nombre_grupo_pregunta_encuesta %>' !!}</strong></h2>
 				<% if(editable){ %>
 	                <ul class="nav navbar-right panel_toolbox tp_panel-btnbox">
 	                  	<li><a class="edit-group" title="Editar"><i class="fa fa-pencil"></i> </a>
 	                  	</li>
 						<!-- <li><a class="move-group" title="Mover"><i class="fa fa-arrows"></i> </a> -->
 	                  	</li>
-	                  	<li><a class="remove-group" data-value="<%- codigo_grupo_pregunta_encuesta %>" title="Eliminar"><i class="fa fa-close"></i> </a>
+	                  	<li><a class="remove-group" data-value="" title="Eliminar"><i class="fa fa-close"></i> </a>
 	                  	</li>
 	                </ul>
 				<% } %>

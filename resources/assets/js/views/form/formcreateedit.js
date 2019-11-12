@@ -534,6 +534,7 @@ app || (app = {});
                         pagina_grupo_pregunta: $(e.currentTarget).attr('data-page'),
                         codigo_version_encuesta: $('#codigo_version_encuesta').find('option:selected').val()
                     },
+                    page: $(e.target).data('page'),
                 }
             });
 

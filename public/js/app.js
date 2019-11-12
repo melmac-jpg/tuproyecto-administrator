@@ -9330,113 +9330,130 @@ app || (app = {});
         */
         onSubmit: function (e) {
             e.preventDefault();
-            window.Misc.setSpinner( this.$el );
+            // window.Misc.setSpinner( this.$el );
+
+            var collectionDemo = new (Backbone.Collection.extend({}));
 
             var _this = this,
                 data = window.Misc.formToJson( this.$formModal );
 
-            _.extend(data, this.parameters.data);
+            this.$el.modal().off();
 
-            if(this.model.id){
+            this.$el.modal('hide');
 
-                this.model.save(data, {wait: true,
-                    success: function (model, resp) {
-                        // complete proccess
-                        window.Misc.removeSpinner({
-                            'wrap': _this.$el,
-                            'direct': false
-                        });
+            this.group = new app.FormGroup({
+               model: this.model,
+               collection: collectionDemo,
+               parameters: {
+                   page: this.parameters.page,
+                   data: data
+               }
+            });
 
-                        _this.$el.modal().off();
-                        _this.$el.modal('hide');
+            collectionDemo.add(this.model);
 
-                        // response success or error
-                        var type = resp.success ? 'success' : 'alert',
-                            text = resp.success ?
-                                (resp.message !== undefined ? resp.message : '...')
-                                : resp.errors;
+            // _.extend(data, this.parameters.data);
 
-                        if( _.isObject( resp.errors ) ){
-
-                            var listError = '<ul>';
-
-                            $.each(resp.errors, function(field, item) {
-                                 listError += '<li>'+ item[0] +'</li>';
-                            });
-                            listError += '</ul>';
-
-                            text = listError;
-                        }
-
-                        var config = {
-                            'text': text,
-                            'type': type
-                        }
-                        confCrop =  _.extend({}, _this.configAlert, config);
-
-                        //complete proccess
-                        if( resp.success !== undefined ){
-                            if( resp.success ){
-                                window.Misc.showAlertBox( confCrop );
-                            }else{
-                                window.Misc.showAlertBox( confCrop );
-                            }
-                        }
-                    }
-                });
-            }else{
-
-                this.collection.create(data, {wait: true, reset: true,
-                    success: function (model, resp) {
-                        // complete proccess
-                        window.Misc.removeSpinner({
-                            'wrap': _this.$el,
-                            'direct': false
-                        });
-
-                        _this.$el.modal().off();
-                        _this.$el.modal('hide');
-
-                        // response success or error
-                        var type = resp.success ? 'success' : 'alert',
-                            text = resp.success ?
-                                (resp.message !== undefined ? resp.message : '...')
-                                : resp.errors;
-
-                        if( _.isObject( resp.errors ) ){
-
-                            var listError = '<ul>';
-
-                            $.each(resp.errors, function(field, item) {
-                                listError += '<li>'+ item[0] +'</li>';
-                            });
-                            listError += '</ul>';
-
-                            text = listError;
-                        }
-
-                        var config = {
-                            'text': text,
-                            'type': type
-                        }
-                        confCrop = _.extend({}, _this.configAlert, config);
-
-                        //complete proccess
-                        if( resp.success !== undefined ){
-                            if( resp.success ){
-                                window.Misc.showAlertBox( confCrop );
-                            }else{
-                                window.Misc.showAlertBox( confCrop );
-                            }
-                        }
-                    }
-                });
-            }
+            // if(this.model.id){
+            //
+            //     this.model.save(data, {wait: true,
+            //         success: function (model, resp) {
+            //             // complete proccess
+            //             window.Misc.removeSpinner({
+            //                 'wrap': _this.$el,
+            //                 'direct': false
+            //             });
+            //
+            //             _this.$el.modal().off();
+            //             _this.$el.modal('hide');
+            //
+            //             // response success or error
+            //             var type = resp.success ? 'success' : 'alert',
+            //                 text = resp.success ?
+            //                     (resp.message !== undefined ? resp.message : '...')
+            //                     : resp.errors;
+            //
+            //             if( _.isObject( resp.errors ) ){
+            //
+            //                 var listError = '<ul>';
+            //
+            //                 $.each(resp.errors, function(field, item) {
+            //                      listError += '<li>'+ item[0] +'</li>';
+            //                 });
+            //                 listError += '</ul>';
+            //
+            //                 text = listError;
+            //             }
+            //
+            //             var config = {
+            //                 'text': text,
+            //                 'type': type
+            //             }
+            //             confCrop =  _.extend({}, _this.configAlert, config);
+            //
+            //             //complete proccess
+            //             if( resp.success !== undefined ){
+            //                 if( resp.success ){
+            //                     window.Misc.showAlertBox( confCrop );
+            //                 }else{
+            //                     window.Misc.showAlertBox( confCrop );
+            //                 }
+            //             }
+            //         }
+            //     });
+            // }else{
+            //
+            //     this.collection.create(data, {wait: true, reset: true,
+            //         success: function (model, resp) {
+            //             // complete proccess
+            //             window.Misc.removeSpinner({
+            //                 'wrap': _this.$el,
+            //                 'direct': false
+            //             });
+            //
+            //             _this.$el.modal().off();
+            //             _this.$el.modal('hide');
+            //
+            //             // response success or error
+            //             var type = resp.success ? 'success' : 'alert',
+            //                 text = resp.success ?
+            //                     (resp.message !== undefined ? resp.message : '...')
+            //                     : resp.errors;
+            //
+            //             if( _.isObject( resp.errors ) ){
+            //
+            //                 var listError = '<ul>';
+            //
+            //                 $.each(resp.errors, function(field, item) {
+            //                     listError += '<li>'+ item[0] +'</li>';
+            //                 });
+            //                 listError += '</ul>';
+            //
+            //                 text = listError;
+            //             }
+            //
+            //             var config = {
+            //                 'text': text,
+            //                 'type': type
+            //             }
+            //             confCrop = _.extend({}, _this.configAlert, config);
+            //
+            //             //complete proccess
+            //             if( resp.success !== undefined ){
+            //                 if( resp.success ){
+            //                     window.Misc.showAlertBox( confCrop );
+            //                 }else{
+            //                     window.Misc.showAlertBox( confCrop );
+            //                 }
+            //             }
+            //         }
+            //     });
+            // }
         },
 
         onModalDestroy: function (e){
             this.$el.modal().off();
-        }
+        },
    });
 
 })(jQuery, this, this.document);
@@ -22549,6 +22566,7 @@ app || (app = {});
                         pagina_grupo_pregunta: $(e.currentTarget).attr('data-page'),
                         codigo_version_encuesta: $('#codigo_version_encuesta').find('option:selected').val()
                     },
+                    page: $(e.target).data('page'),
                 }
             });
 
@@ -22702,7 +22720,9 @@ app || (app = {});
 
 (function ($, window, document, undefined) {
     app.FormGroup = Backbone.View.extend({
+        el: '#pagination',
         templateActions: _.template( $('#actions-question-tpl').html() || ''),
+        templateGroup: _.template( $('#container-group-tpl').html() || ''),
         events: {
 
         },
@@ -22732,6 +22752,12 @@ app || (app = {});
 
                 return _this;
             });
+
+            // Events Listener
+            this.listenTo( this.collection, 'add', this.addOne );
+            this.listenTo( this.collection, 'reset', this.addAll );
+            this.listenTo( this.collection, 'request', this.loadSpinner );
+            this.listenTo( this.collection, 'sync', this.responseServer );
 
         },
 
@@ -22776,6 +22802,27 @@ app || (app = {});
             // input mask
             this.$(":input").inputmask();
         },
+
+        addOne: function(model) {
+           var page = this.parameters.page,
+                attributes = {};
+
+           $.extend(attributes, this.parameters.data);
+           attributes.editable = true;
+           this.$el.find('#page_' + page).children('.container-group').append(this.templateGroup( attributes ));
+        },
+
+        addAll: function() {
+            console.log('Reset');
+        },
+
+        loadSpinner: function() {
+            console.log('Load Spinner');
+        },
+
+        responseServer: function(model, resp, opts) {
+            console.log('Response server');
+        }
     });
 })(jQuery, this, this.document);
 
