@@ -72,6 +72,7 @@ app || (app = {});
             'evento/create': 'getEventCreate',
             'evento/:evento/edit': 'getEventEdit',
             'entidad/create(/)' : 'getProjectCreate',
+            'entidad/:entidad/edit' : 'getProjectEdit',
             'entidad(/)' : 'getProjectMain',
             'entidad/etapa(/)' : 'getProjectStagesMain',
             'entidad/etapa/create': 'getProjectStageCreate',
@@ -90,14 +91,13 @@ app || (app = {});
         * Constructor Method
         */
         initialize : function ( opts ){
-            _.bindAll(this, 'onReadyFile', 'onCompleteLoadFile');
 
             // Initialize resources
             this.globalView = new app.GlobalView();
 
             // Initialize resource view
             this.searchUserView = new app.ComponentSearchUserView();
-            
+
             // Initialize resource view
             // this.createUserView = new app.ComponentCreateUserView();
 
@@ -133,13 +133,6 @@ app || (app = {});
 
             // Marketplace resources
             this.marketplaceAssignmentsView = new app.MarketplaceAssignmentsView();
-        },
-
-
-        ready: function () {
-            // reload plugins
-            if( typeof(window.initComponent.autosizeTrigger) == 'function')
-                window.initComponent.autosizeTrigger();
         },
 
         /**
@@ -248,120 +241,6 @@ app || (app = {});
             this.programListView.trigger('getdata');
         },
 
-        onReadyFile: function (id, name) {
-            this.ready();
-        },
-
-        onCompleteLoadFile: function (id, name, resp) {
-            $('#direccion_adjunto').val(resp.file_path);
-        },
-
-        renderUploaderFile: function () {
-            var _this = this;
-            this.uploaderFile = $('#upload-program-editor');
-
-            this.uploaderFile.fineUploader({
-                debug: false,
-                template: 'qq-attachments-template',
-                request: {
-                    inputName: 'file',
-                    endpoint: window.Misc.urlFull(Route.route('file.upload')),
-                    customHeaders: {
-                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
-                        'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
-                    },
-                    params: {
-                        '_token': $('meta[name="csrf-token"]').attr('content'),
-                    }
-                },
-                thumbnails: {
-                    placeholders: {
-                        waitingPath: window.Misc.urlFull('img/waiting-generic.png'),
-                        notAvailablePath: window.Misc.urlFull('img/not_available-generic.png')
-                    }
-                },
-                autoUpload: false,
-                multiple: true,
-                validation: {
-                    allowedExtensions: ['doc', 'pdf', 'xlsx', 'pptx'],
-                    itemLimit: 0,
-                    stopOnFirstInvalidFile: false,
-                    sizeLimit: (8 * 1024) * 1024 // 8 MB = (8 * 1024) * 1024 bytes
-                },
-                // Events handlers
-                callbacks: {
-                    onManualRetry: function() {
-                      console.log('On Manual retry')
-                    },
-                    onSubmitted: _this.onReadyFile,
-                    onComplete: this.onCompleteLoadFile,
-                    onStatusChange: function (id, oldStatus, newStatus) {
-                        console.log(`State Chage: Old ${oldStatus} New ${newStatus}`);
-                        if(newStatus == qq.status['UPLOAD_SUCCESSFUL']) {
-                            window.setTimeout(function () {
-                                var $itemFile = _this.uploaderFile.fineUploader('getItemByFileId', id);
-                            }, 500);
-                        }
-                    }
-                },
-                dragAndDrop: {
-                    extraDropzones: []
-                },
-                text: {
-                    fileInputTitle: 'Carga un archivo',
-                    failUpload: 'La carga falló',
-                    paused: 'Pausado',
-                    waitingForResponse: 'Procesando...',
-                },
-                messages: window._tp.messages,
-                showMessage: function (message) {
-                    return window.Misc.alertDialog({
-                        text: message
-                    });
-                },
-                showConfirm: function (message) {
-                    var promise = new qq.Promise();
-
-                    window.Misc.confirmDialog({
-                        text: message,
-                        onConfirm: function (notice, result) {
-                            return promise.success(result);
-                        },
-                        onCancel: function () {
-                            return promise.failure();
-                        }
-                    });
-                    return promise;
-                },
-                showPrompt: function (message, defaultValue) {
-                    var promise = new qq.Promise();
-
-                    window.Misc.promptDialog({
-                        text: message,
-                        prompt_default: defaultValue,
-                        onConfirm: function (notice, val) {
-                            return promise.success(val);
-                        },
-                        onCancel: function () {
-                            return promise.failure('');
-                        }
-                    });
-                    return promise;
-                }
-            });
-
-            this.uploaderFile.fineUploader('addInitialFiles', [
-                {
-                    "name": "prueba.jpg",
-                    // "uuid": "a3ef2360-881d-452c-a5f6-a173d5291066",
-                    // "size": "66000",
-                    "thumbnailUrl": "https://s3.amazonaws.com/myfineuploaderbucket.com/1032/ecdca7bb-fb02-4072-b526-4e51cedb1f2b.jpg",
-                    // "s3Key": "1032/a3ef2360-881d-452c-a5f6-a173d5291066.jpg",
-                    // "s3Bucket": "myfineuploaderbucket.com"
-                }
-            ]);
-        },
-
         getProgramCreate: function() {
             this.programModel = new app.ProgramModel();
 
@@ -371,7 +250,7 @@ app || (app = {});
             }
 
             // Render create view program
-            this.programCreateEditView = new app.ProgramCreateEditView({ 
+            this.programCreateEditView = new app.ProgramCreateEditView({
                 model: this.programModel,
                 parameters: {
                     codigo_convocatoria: ''
@@ -404,10 +283,11 @@ app || (app = {});
                 formCreate: this.programCreateEditView.$formCreate,
                 nameField: "politicas_convocatoria"
             }, null), document.getElementById('policies-program-editor'));
+
+            $('#upload-program-editor').html(this.programCreateEditView.renderUploaderFile());
         },
 
         getProgramEdit: function(program) {
-
             this.programModel = new app.ProgramModel();
             this.programModel.set( {'codigo_convocatoria': program}, {'silent':true} );
 
@@ -455,7 +335,9 @@ app || (app = {});
                 nameField: "politicas_convocatoria"
             }, null), document.getElementById('policies-program-editor'));
 
-            $('#upload-program-editor').html(this.renderUploaderFile());
+            $('#upload-program-editor').html(this.programCreateEditView.renderUploaderFile());
+
+            $('#render-categories-entities').html($('#categories-and-entities-tables-tpl').html());
         },
 
         /**
@@ -788,7 +670,7 @@ app || (app = {});
             this.programCommitmentView = new app.ProgramCommitmentView({ model: this.commitmentModel, parameters: parameters });
             this.commitmentModel.fetch();
         },
-        
+
         /**
          * get User for marketplace
          */
@@ -797,9 +679,9 @@ app || (app = {});
                 this.userListView.stopListening();
                 this.userListView.undelegateEvents();
             }
-            
+
             this.userListView = new app.UserListView();
-            
+
             // Render list user
             this.userListView.render();
         },
@@ -817,7 +699,7 @@ app || (app = {});
 
             this.userCreateEditView.render();
         },
-        
+
         /**
         * show view list roles user
         * @param String show
@@ -828,14 +710,17 @@ app || (app = {});
                 this.userDetailView.undelegateEvents();
             }
 
+
             this.userDetailView = new app.UserDetailView({
                 collection: this.rolesUserList,
                 parameters: {
-                    userCode: user
+                    userCode: user,
                 }
             });
 
             this.rolesUserList.fetch( {data: {user: user}, reset:true} );
+
+            $('#fnuploader-attach-file').html(this.userDetailView.renderUploaderMentorFile());
         },
 
         /**
@@ -1152,7 +1037,7 @@ app || (app = {});
                 this.notificationListView.undelegateEvents();
             }
 
-            this.notificationListView = new app.NotificationListView();  
+            this.notificationListView = new app.NotificationListView();
 
             // Render list notifications output
             this.notificationListView.render();
@@ -1335,14 +1220,14 @@ app || (app = {});
 
             this.occupationCreateEditView.render();
         },
-        
+
         /**
          * Occupation edit
          */
         getOccupationEdit: function(occupation){
             this.occupationModel = new app.OccupationModel();
             this.occupationModel.set( {'codigo_ocupacion_persona': occupation}, {'silent':true} );
-            
+
             // Render list occupation
             this.occupationCreateEditView = new app.OccupationCreateEditView({
                 model: this.occupationModel,
@@ -1350,11 +1235,11 @@ app || (app = {});
                     occupation: occupation
                 }
             });
-            
+
             // Render list user occupation
             this.occupationCreateEditView.render();
         },
-        
+
         /**
          * List industries
          */
@@ -1363,34 +1248,34 @@ app || (app = {});
                 this.industriesView.stopListening();
                 this.industriesView.undelegateEvents();
             }
-            
+
             this.industriesView = new app.IndustriesListView();
-            
+
             // Render list industries
             this.industriesView.render();
         },
-        
+
         /**
          * Industry create
          */
         getIndustryCreate : function() {
             this.industryModel = new app.IndustryModel();
-            
+
             // Render create view industry
             this.industryCreateEditView = new app.IndustryCreateEditView({
                 model: this.industryModel
             });
-            
+
             this.industryCreateEditView.render();
         },
-        
+
         /**
          * Industry edit
          */
         getIndustryEdit: function(industry){
             this.industryModel = new app.IndustryModel();
             this.industryModel.set( {'codigo_categoria_proyecto': industry}, {'silent':true} );
-            
+
             // Render list industry
             this.industryCreateEditView = new app.IndustryCreateEditView({
                 model: this.industryModel,
@@ -1398,11 +1283,11 @@ app || (app = {});
                     industry: industry
                 }
             });
-            
+
             // Render list user industry
             this.industryCreateEditView.render();
         },
-        
+
         /**
          * List Projects
          */
@@ -1411,9 +1296,9 @@ app || (app = {});
                 this.projectsView.stopListening();
                 this.projectsView.undelegateEvents();
             }
-            
+
             this.projectsView = new app.ProjectsListView();
-            
+
             // Render list ProjectStages
             this.projectsView.render();
         },
@@ -1431,10 +1316,7 @@ app || (app = {});
 
             // Render create view project
             this.projectCreateEditView = new app.ProjectCreateEditView({
-                model: this.projectModel,
-                parameters: {
-                    codigo_convocatoria: ''
-                }
+                model: this.projectModel
             });
 
             this.projectCreateEditView.render();
@@ -1442,31 +1324,70 @@ app || (app = {});
             ReactDOM.render(React.createElement(ProjectEditor, {
                 content: this.projectModel,
                 formCreate: this.projectCreateEditView.$formCreate,
-                nameField: "descripcion_proyecto",
+                nameField: "biografia_usuario",
                 required: true
             }, null), document.getElementById('description-project-editor'));
 
         },
-        
+
+        /**
+         * Create new project
+         */
+        getProjectEdit: function(entidad) {
+            this.projectModel = new app.ProjectModel();
+            this.projectModel.idAttribute = 'nickname_usuario';
+            this.projectModel.set( {'nickname_usuario': entidad}, {'silent':true} );
+            _this = this;
+            this.projectModel.fetch({wait:true}).done(function(){
+                _this.projectCreateEditView.render();
+            });;
+
+
+            if( this.projectCreateEditView instanceof Backbone.View ) {
+                this.projectCreateEditView.stopListening;
+                this.projectCreateEditView.undelegateEvents;
+            }
+
+            // Render create view project
+            this.projectCreateEditView = new app.ProjectCreateEditView({
+                model: this.projectModel,
+                parameters: {
+                    entidad: entidad
+                }
+            });
+
+            this.projectCreateEditView.render();
+
+
+
+            ReactDOM.render(React.createElement(ProjectEditor, {
+                content: this.projectModel,
+                formCreate: this.projectCreateEditView.$formCreate,
+                nameField: "biografia_usuario",
+                required: true
+            }, null), document.getElementById('description-project-editor'));
+
+        },
+
         /**
          * Detail Projects
          */
         getProjectDetail : function(entity) {
-            
+
             if ( this.projectDetailView instanceof Backbone.View ){
                 this.projectDetailView.stopListening();
                 this.projectDetailView.undelegateEvents();
             }
-            
+
             this.projectDetailView = new app.ProjectDetailView({
                 parameters: {
                     entity: entity
                 }
             });
-            
+
             this.projectDetailView.render();
         },
-        
+
         /**
          * List Project Stages
          */
@@ -1475,34 +1396,34 @@ app || (app = {});
                 this.projectStagesView.stopListening();
                 this.projectStagesView.undelegateEvents();
             }
-            
+
             this.projectStagesView = new app.ProjectStagesListView();
-            
+
             // Render list ProjectStages
             this.projectStagesView.render();
         },
-        
+
         /**
          * Project stage create
          */
         getProjectStageCreate : function() {
             this.projectStageModel = new app.ProjectStageModel();
-            
+
             // Render create view project stage
             this.projectStageCreateEditView = new app.ProjectStageCreateEditView({
                 model: this.projectStageModel
             });
-            
+
             this.projectStageCreateEditView.render();
         },
-        
+
         /**
          * Project stage edit
          */
         getProjectStageEdit: function(stage){
             this.projectStageModel = new app.ProjectStageModel();
             this.projectStageModel.set( {'codigo_etapa_proyecto': stage}, {'silent':true} );
-            
+
             // Render list stage
             this.projectStageCreateEditView = new app.ProjectStageCreateEditView({
                 model: this.projectStageModel,
@@ -1510,11 +1431,11 @@ app || (app = {});
                     stage: stage
                 }
             });
-            
+
             // Render list project stage
             this.projectStageCreateEditView.render();
         },
-        
+
         /**
          * get Evaluation
          */
@@ -1522,24 +1443,26 @@ app || (app = {});
             this.evaluationPurchaseModel = new app.EvaluationPurchaseModel();
             this.evaluationPurchaseModel.idAttribute = 'codigo_compra';
             this.evaluationPurchaseModel.set({'codigo_compra': compra}, {'silent': true});
-            
+
             if(this.marketplaceEvaluationView instanceof Backbone.View){
                 this.marketplaceEvaluationView.stopListening();
                 this.marketplaceEvaluationView.undelegateEvents();
             }
-            
+
             this.marketplaceEvaluationView = new app.MarketplaceEvaluationView({model: this.evaluationPurchaseModel});
             this.evaluationPurchaseModel.fetch();
+
+            $('#wrapper-uploader-agreement').html(this.marketplaceEvaluationView.renderUploaderFileBill());
         },
-        
+
         /**
          * get marketplace assignments
          */
         getMarketplaceAssignmentsMain: function () {
-            
+
             this.marketplaceAssignmentsView.render();
         },
-        
+
         /**
          * get marketplace assignment detail
          */
@@ -1551,7 +1474,7 @@ app || (app = {});
             });
             this.MarketplaceAssignmentView.render();
         },
-        
+
         /**
          * get marketplace promotion
          */
@@ -1559,20 +1482,20 @@ app || (app = {});
             this.marketplacePromotionListView = new app.MarketplacePromotionListView();
             this.marketplacePromotionListView.render();
         },
-        
+
         /**
          * get marketplace assignments
          */
         getMarketplaceVouchers: function () {
-            
+
             this.marketplaceVouchersView.render();
         },
-        
+
         /**
          * get marketplace voucher detail
          */
         getMarketplaceVoucher: function (vouchers) {
-            
+
             this.MarketplaceVoucherView = new app.MarketplaceVoucherDetailView({
                 parameters: {
                     codigo_detalle_voucher: vouchers
@@ -1580,37 +1503,37 @@ app || (app = {});
             });
             this.MarketplaceVoucherView.render();
         },
-        
+
         /**
          * get Forum Category
          */
         getForoCategoryMain: function (){
             // Course Themes Resources
             this.forumCategoriesList = new app.ForumCategoriesList();
-            
+
             if ( this.forumCategorylListView instanceof Backbone.View ){
                 this.forumCategorylListView.stopListening();
                 this.forumCategorylListView.undelegateEvents();
             }
-            
+
             this.forumCategorylListView = new app.ForumCategoriesListView({
                 collection: this.forumCategoriesList
 			});
-            
+
             // Render list category
             this.forumCategorylListView.render();
             this.forumCategorylListView.trigger('getdata');
         },
-        
+
         /**
          * Get Gestion reports
          */
         getGestionMain: function() {
             this.managementListView = new app.ManagementListView();
-            
+
             // Render list reports
             this.managementListView.render();
         }
     }) );
-    
+
 })(jQuery, this, this.document);

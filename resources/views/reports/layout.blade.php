@@ -66,6 +66,14 @@
 				text-decoration: underline;
 			}
 
+			.upper-roman-list {
+				list-style-type: upper-roman;
+			}
+
+			.disc-style-list {
+				list-style-type: disc;
+			}
+
 			.currency {
 				text-align: right;
 			}
@@ -89,6 +97,10 @@
 			.size-8 {
 				font-size: 8;
 			}
+
+      .size-12 {
+        font-size: 12;
+      }
 
 			.border-left {
 				border-left: 1px solid black;
@@ -190,6 +202,10 @@
 			.link {
 				text-decoration: underline;
 				color: #0000EE;
+			}
+
+			.underlined {
+				text-decoration: underline;
 			}
 		</style>
 	</head>

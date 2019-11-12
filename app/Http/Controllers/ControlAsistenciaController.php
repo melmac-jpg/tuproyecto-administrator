@@ -19,7 +19,7 @@ class ControlAsistenciaController extends Controller
     {
         //
     }
-    
+
     /**
      * Store a newly created resource in storage.
      *
@@ -45,32 +45,14 @@ class ControlAsistenciaController extends Controller
 			if(!$user instanceof Usuario){
 				abort(404);
 			}
-			
+
 			DB::beginTransaction();
 			try {
 				$sessionAssits = new AsistenciaSesion;
-				$sessionAssits->codigo_sesion_evento = $request->codigo_sesion_evento; 
-				$sessionAssits->codigo_usuario_evento = $userEvent->codigo_usuario_evento; 
-				$sessionAssits->codigo_estado = Estado::getState('active'); 
-				$sessionAssits->save(); 
-
-				if(!empty($request->assist_control_benefit)){
-					if(is_array($request->assist_control_benefit)){
-						foreach ($request->assist_control_benefit as $value) {
-							$deliveryBenefit = new EntregaBeneficio;
-							$deliveryBenefit->codigo_asistencia_sesion = $sessionAssits->codigo_asistencia_sesion;
-							$deliveryBenefit->codigo_lista_ben_even = $value;
-							$deliveryBenefit->codigo_estado = Estado::getState('active');
-							$deliveryBenefit->save();
-						}
-					}else{
-						$deliveryBenefit = new EntregaBeneficio;
-						$deliveryBenefit->codigo_asistencia_sesion = $sessionAssits->codigo_asistencia_sesion;
-						$deliveryBenefit->codigo_lista_ben_even = $request->assist_control_benefit;
-						$deliveryBenefit->codigo_estado = Estado::getState('active');
-						$deliveryBenefit->save();
-					}
-				}
+				$sessionAssits->codigo_sesion_evento = $request->codigo_sesion_evento;
+				$sessionAssits->codigo_usuario_evento = $userEvent->codigo_usuario_evento;
+				$sessionAssits->codigo_estado = Estado::getState('active');
+				$sessionAssits->save();
 
 				if($request->turn){
 					$message = 'Se ha registrado la asistencia correctamente!!';
@@ -137,7 +119,7 @@ class ControlAsistenciaController extends Controller
 
 			DB::beginTransaction();
 			try {
-				
+
 				$sessionAssits->benefitsAssist()->delete();
 				$sessionAssits->delete();
 

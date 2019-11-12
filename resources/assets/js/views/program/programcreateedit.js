@@ -13,19 +13,27 @@ app || (app = {});
         el: '#programs-content',
         templateSurvey: _.template( ($('#survey-program-tpl').html() || '') ),
         templateUrlExternal: _.template( ($('#url-external-program-tpl').html() || '') ),
+        templateButtonsAction: _.template( ($('#buttons-action-entity-tpl').html() || '') ),
         events: {
             'submit #form-program': 'addProgram',
-            'change #tipo_convocatoria': 'onFields'
+            'change #tipo_convocatoria': 'onFields',
+            /* Boton encargado de realizar busquedas en la tabla entidad */
+            // 'click .btn-search-user-entity': 'searchEntity',
+            'click .btn-clear-user-entity': 'clearEntity',
+            'click .btn-add-user-entity': 'addEntity',
+            'click .btn-unlink-entities': 'unlinkEntity',
+            'submit #program-add-results': 'addResults'
         },
         parameters: {
-            'codigo_convocatoria': null
+            'codigo_convocatoria': null,
+            'data': []
         },
 
         /**
         * Constructor Method
         */
         initialize: function(opts){
-            _.bindAll(this, 'beforeRender', 'render', 'afterRender');
+            _.bindAll(this, 'beforeRender', 'render', 'afterRender', 'onReadyFile', 'onCompleteLoadFile', 'onCompleteFetchFiles', 'onDeleteFile');
 
             // extends parameters
             if( opts.parameters !== undefined && _.isObject(opts.parameters) ){
@@ -51,6 +59,10 @@ app || (app = {});
 
                 return _this;
             });
+
+            this.changes_in_form = [];
+
+            this.stateUpload = "";
 
             // Model AttachmentModel
             this.AttachmentModel = new app.AttachmentModel;
@@ -79,13 +91,19 @@ app || (app = {});
             // references
             this.$wrapperProgramUsers = this.$('#wrapper-render-users');
             this.$wrapperProgramPhases = this.$('#wrapper-render-phases');
+            this.$searchEntityId      = this.$('#id_entidad_filter_data');
+            this.$searchEntityName = this.$('#entidad_filter_data');
+            this.$userListSearchTable = this.$('#entity-search-table');
+            this.$userAddEntity = this.$('.btn-add-user-entity');
 
             // Initialize attributes
             this.$wrapperImgToCrop = this.$('#wrap-program-uploader-tocrop');
             this.$ºate = this.$('#form-program');
 
+
             this.ready();
             this.referenceViews();
+            this.renderDatatableEntity();
         },
 
         /**
@@ -99,7 +117,6 @@ app || (app = {});
         * Fires before of run render function
         */
         afterRender: function () {
-            
             this.ready();
 
             // render uploader and cropper of image
@@ -115,24 +132,298 @@ app || (app = {});
                 window.initComponent.select2Trigger();
             }
 
+            if( typeof(window.initComponent.autosizeTrigger) == 'function')
+                window.initComponent.autosizeTrigger();
+
             if( typeof window.initComponent.icheckTrigger == 'function' ){
                 window.initComponent.icheckTrigger();
             }
 
+            if(typeof window.initComponent.multiselectTrigger == 'function' ){
+                window.initComponent.multiselectTrigger();
+            }
             // input mask
             this.$(":input").inputmask();
+        },
+
+        renderDatatableEntity: function() {
+            var _this = this;
+
+            this.userListSearchTable = this.$userListSearchTable.DataTable({
+                retrieve: true,
+                paging: false,
+                dom:"<'row'<'col-sm-5'i><'col-sm-7'p>>" +
+                    "<'row'<'col-sm-12'tr>>" +
+                    "<'row'<'col-sm-5'i><'col-sm-7'p>>",
+                processing: true,
+                serverSide: true,
+                language: window.Misc.dataTableES(),
+                ajax: {
+                    url: window.Misc.urlFull( Route.route('usuario.searchEntities') ),
+                    data: function( data ) {
+                        data.identificacion_entidad = _this.$searchEntityId.val();
+                        data.codigo_convocatoria = _this.model.get('codigo_convocatoria');
+                    }
+                },
+                columns: [
+                    { data: 'nombre_usuario',       name: 'nombre_usuario'      },
+                    { data: 'nickname_usuario',     name: 'nickname_usuario'    },
+                    { data: 'ciudad',               name: 'ciudad'              },
+                    { data: 'codigo_usuario',       name: 'codigo_usuario'      },
+                ],
+                order: [
+                    [ 0, 'desc' ]
+                ],
+                columnDefs: [
+                    {
+                        targets : 3 ,
+                        visible : false
+                    },
+                    {
+                        targets : 4,
+                        orderable: false,
+                        className: 'text-center',
+                        render: function ( data, type, full, row ) {
+                            return _this.templateButtonsAction({codigo_entidad: full.codigo_usuario, codigo_convocatoria: _this.model.get('codigo_convocatoria')});
+                        }
+                    }
+                ],
+                fnRowCallback: function( row, data ) {
+                }
+            });
+        },
+
+        // searchEntity: function(e) {
+        //     e.preventDefault();
+        //     this.userListSearchTable.ajax.reload();
+        // },
+
+        clearEntity: function(e) {
+          e.preventDefault();
+
+            this.$searchEntityId.val('');
+            this.$searchEntityName.val('');
+
+            this.userListSearchTable.ajax.reload();
+        },
+
+        addEntity: function(e) {
+            e.preventDefault();
+            var data = {};
+            var _this = this;
+            if (this.$searchEntityId.val() &&  this.$searchEntityName.val()) {
+                this.stopListening(this.model, 'change');
+                  data.codigo_convocatoria = this.model.get('codigo_convocatoria');
+                  data.codigo_entidad = this.$searchEntityId.val();
+                  this.model.save(data, { patch: true, success: function() {
+                          _this.userListSearchTable.ajax.reload();
+                          _this.listenTo( _this.model, 'change', _this.render );
+                    }
+                  });
+            }
+        },
+
+        unlinkEntity: function(e) {
+          e.preventDefault();
+          var _this = this;
+          var codigo_entidad = $('.' + e.target.className).data('entidad');
+          var codigo_convocatoria = $('.' + e.target.className).data('convocatoria');
+          var data = {};
+          data.codigo_convocatoria = codigo_convocatoria;
+          data.codigo_entidad = codigo_entidad;
+          data.unlink_entity = true;
+            this.stopListening(this.model, 'change');
+          this.model.save(data, { wait: true, patch: true, success: function(){
+                  _this.userListSearchTable.ajax.reload();
+                  _this.listenTo( _this.model, 'change', _this.render );
+              }
+          })
+        },
+
+        // Uploader
+
+        renderUploaderFile: function () {
+            var _this = this;
+
+            this.uploaderFile = $('#upload-program-editor');
+
+            this.uploaderFile.fineUploader({
+                debug: false,
+                template: 'qq-attachments-template',
+                session: {
+                    endpoint: window.Misc.urlFull(Route.route('adjuntos.index')),
+                    params: {
+                        'codigo_convocatoria': _this.model.get('codigo_convocatoria'),
+                    },
+                    refreshOnRequest: false
+                },
+                request: {
+                    inputName: 'file',
+                    endpoint: window.Misc.urlFull(Route.route('file.upload')),
+                    customHeaders: {
+                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+                        'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
+                    },
+                    params: {
+                        '_token': $('meta[name="csrf-token"]').attr('content'),
+                        'codigo_convocatoria': _this.model.get('codigo_convocatoria')
+                    }
+                },
+                deleteFile: {
+                    enabled: true,
+                    endpoint: window.Misc.urlFull(Route.route('adjuntos.index')),
+                    customHeaders: {
+                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+                        'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
+                    }
+                },
+                thumbnails: {
+                    placeholders: {
+                        waitingPath: window.Misc.urlFull('img/waiting-generic.png'),
+                        notAvailablePath: window.Misc.urlFull('img/not_available-generic.png')
+                    }
+                },
+                autoUpload: false,
+                multiple: true,
+                validation: {
+                    allowedExtensions: ['doc', 'pdf', 'xlsx', 'pptx'],
+                    itemLimit: 0,
+                    stopOnFirstInvalidFile: false,
+                    sizeLimit: (8 * 1024) * 1024 // 8 MB = (8 * 1024) * 1024 bytes
+                },
+                // Events handlers
+                callbacks: {
+                    onSubmitted: _this.onReadyFile,
+                    onComplete: _this.onCompleteLoadFile,
+                    onSessionRequestComplete: _this.onCompleteFetchFiles,
+                    onSubmitDelete: this.onDeleteFile,
+                    onStatusChange: function (id, oldStatus, newStatus) {
+                        if(newStatus == qq.status['UPLOAD_SUCCESSFUL']) {
+                            window.setTimeout(function () {
+                                var $itemFile = _this.uploaderFile.fineUploader('getItemByFileId', id);
+                            }, 500);
+                        }
+                    }
+                },
+                dragAndDrop: {
+                    extraDropzones: []
+                },
+                text: {
+                    fileInputTitle: 'Carga un archivo',
+                    failUpload: 'La carga falló',
+                    paused: 'Pausado',
+                    waitingForResponse: 'Procesando...',
+                },
+                messages: window._tp.messages,
+                showMessage: function (message) {
+                    return window.Misc.alertDialog({
+                        text: message
+                    });
+                },
+                showConfirm: function (message) {
+                    var promise = new qq.Promise();
+
+                    window.Misc.confirmDialog({
+                        text: message,
+                        onConfirm: function (notice, result) {
+                            return promise.success(result);
+                        },
+                        onCancel: function () {
+                            return promise.failure();
+                        }
+                    });
+                    return promise;
+                },
+                showPrompt: function (message, defaultValue) {
+                    var promise = new qq.Promise();
+
+                    window.Misc.promptDialog({
+                        text: message,
+                        prompt_default: defaultValue,
+                        onConfirm: function (notice, val) {
+                            return promise.success(val);
+                        },
+                        onCancel: function () {
+                            return promise.failure('');
+                        }
+                    });
+                    return promise;
+                }
+            });
+        },
+
+        onReadyFile: function (id, name) {
+            this.ready();
+        },
+
+        onCompleteLoadFile: function (id, name, resp) {
+            var _this = this;
+            this.uploaderFile = $('#upload-program-editor');
+            var dataAttachment = {
+                'direccion_adjunto': resp.file_path,
+                'nombre_adjunto': name,
+                'codigo_convocatoria': this.model.get('codigo_convocatoria')
+            };
+            var $itemFile = this.uploaderFile.fineUploader('getItemByFileId', id);
+            this.itemWasLoaded($itemFile, dataAttachment);
+            this.AttachmentModel.idAttribute = null;
+            this.AttachmentModel.save(dataAttachment, { type: 'POST', wait: true, success: function(){
+                _this.parameters.data.push({"codigo_adjunto" : _this.AttachmentModel.get('codigo_adjunto')});
+            }});
+        },
+
+        onCompleteFetchFiles: function (resp, success) {
+            this.uploaderFile = $('#upload-program-editor');
+            if (Array.isArray(resp)) {
+                this.parameters.data = resp;
+            } else {
+                return false
+            }
+            var _this = this,
+                count = 0;
+            if( success ) {
+                _.each(resp, function(file) {
+
+                    var $itemFile = this.uploaderFile.fineUploader('getItemByFileId', count);
+                    this.itemWasLoaded($itemFile, file);
+
+                    count++;
+                }, this);
+            }
+        },
+
+        itemWasLoaded: function ($itemFile, fileObj) {
+            $itemFile.find('.preview-link').attr('href', fileObj.direccion_adjunto);
+            // reload plugins function
+            this.ready();
+
+            $itemFile.find('select').addClass('qq-hide')
+                .next('.select2-container').addClass('qq-hide');
+        },
+
+        onDeleteFile: function(id) {
+            var data = this.parameters.data[id];
+            var parameters = {
+                "codigo_convocatoria": this.model.get('codigo_convocatoria'),
+                "codigo_adjunto": data.codigo_adjunto
+            };
+            this.uploaderFile.fineUploader('setDeleteFileParams', parameters, id);
         },
 
         /**
         * reference to views
         */
         referenceViews: function () {
-            
             // Render view phases
-            this.programPhasesListView = new app.ProgramPhasesListView({
+            this.programPhasesListView = new app.ProgramPhaseView({
                 el: this.$wrapperProgramPhases,
                 model: this.model,
-                collection: this.collection
+                collection: this.collection,
+                parameters: {
+                    data: {
+                        codigo_convocatoria: this.parameters.codigo_convocatoria
+                    }
+                }
             });
 
             this.programPhasesListView.render();
@@ -170,20 +461,7 @@ app || (app = {});
         * Load spinner on the request
         */
         loadSpinner: function () {
-            window.Misc.setSpinner( this.$('#section-content') );
-        },
-
-        /**
-         * Get name of File, attachment
-         */
-        getNameFile: function(data) {
-            if (data === '') {
-                data = null;
-                return data;
-            } else {
-                var splitData = data.split("/");
-                return splitData[7];
-            }
+            window.Misc.setSpinner( this.$('#section-content') )
         },
 
         /**
@@ -191,26 +469,56 @@ app || (app = {});
         */
         addProgram: function (e) {
             e.preventDefault();
+            var _this = this;
             this.uploaderFile = $('#upload-program-editor');
-            this.uploaderFile.fineUploader('getUploads', 'SUBMITTED');
-            // this.uploaderFile.fineUploader('uploadStoredFiles');
-            var data = window.Misc.formToJson( e.target );
-            var getNameFile = this.getNameFile(data.direccion_adjunto);
-            var dataAttachment = {
-                'direccion_adjunto': data.direccion_adjunto,
-                'nombre_adjunto': getNameFile,
-                'codigo_convocatoria': this.model.attributes.codigo_convocatoria
-            };
-            if (getNameFile) {
-                this.model.save(data, {wait: true, patch: true });
-                this.AttachmentModel.save(dataAttachment, { wait: true, patch: true, success: function(){
-                    // $('#direccion_adjunto').val('');
-                    // $('#upload-program-editor').fineUploader('reset');
-                }});
-            } else {
+            var data = window.Misc.formToJson(e.target);
+            var changes = this.changesInForm(data);
+            var getUploadsSubmitted = this.uploaderFile.fineUploader('getUploads', ({
+                status: [qq.status.SUBMITTED]
+            }));
+            if (getUploadsSubmitted.length === 0) {
                 this.model.save(data, {wait: true, patch: true});
             }
+
+            if (getUploadsSubmitted.length > 0 && changes === false) {
+                this.uploaderFile.fineUploader('uploadStoredFiles');
+            }
+
+            if (getUploadsSubmitted.length > 0 && changes === true) {
+                this.model.save(data, { wait: true, patch: true, success: function () {
+                        _this.uploaderFile.fineUploader('uploadStoredFiles');
+                    }
+                });
+            }
         },
+
+        changesInForm: function(obj) {
+            var change = this.changes_in_form.push(obj);
+            if (change === 1) {
+                return true;
+            } else {
+                if (change > 1) {
+                    if (this.changes_in_form[change -  1] === this.changes_in_form[change - 2]) {
+                        return false;
+                    } else {
+                        return true
+                    }
+                }
+            }
+         },
+
+
+        addResults: function(e) {
+            e.preventDefault();
+            var _this = this;
+            var data = window.Misc.formToJson(e.target);
+            data.codigo_convocatoria = this.model.get('codigo_convocatoria');
+            this.stopListening(this.model, 'change');
+            this.model.save(data, { wait: true, patch: true, success: function() {
+                _this.listenTo( _this.model, 'change', _this.render );
+            }});
+        },
+
 
         // Event change field
         onFields: function (e) {
@@ -239,6 +547,7 @@ app || (app = {});
         * response of the server
         */
         responseServer: function ( model, resp, opts ) {
+            var _this = this;
             window.Misc.removeSpinner({
                 wrap: this.$('#section-content'),
                 direct: false
@@ -247,15 +556,15 @@ app || (app = {});
             // response success or error
             var type = resp.success ? 'success' : 'alert',
                 text = resp.success ?
-                        (resp.message !== undefined ? resp.message : '...')
-                            : resp.errors;
+                    (resp.message !== undefined ? resp.message : '...')
+                    : resp.errors;
 
             if( _.isObject( resp.errors ) ) {
 
                 var listError = '<ul>';
 
                 $.each(resp.errors, function(field, item) {
-                     listError += '<li>'+ item[0] +'</li>';
+                    listError += '<li>'+ item[0] +'</li>';
                 });
                 listError += '</ul>';
 
@@ -271,10 +580,13 @@ app || (app = {});
             //complete proccess
             if( resp.success !== undefined ) {
                 if( resp.success ){
-                    window.Misc.showAlertBox(this.configAlert);
-
-                    if(resp.redirect){
-                        window.Misc.redirect( app.AppRouter.navigate( Route.route('convocatoria.edit',{convocatorium: this.model.get('codigo_convocatoria')}) ) );
+                    window.setTimeout(function() {
+                        window.Misc.showAlertBox(_this.configAlert);
+                    }, 2000);
+                    if(resp.redirect) {
+                        window.setTimeout(function() {
+                            window.Misc.redirect( app.AppRouter.navigate( Route.route('convocatoria.edit',{convocatorium: _this.model.get('codigo_convocatoria')}) ) )
+                        }, 3000);
                     }
                 }else {
                     window.Misc.showAlertBox(this.configAlert);

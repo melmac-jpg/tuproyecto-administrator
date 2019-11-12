@@ -16,18 +16,31 @@ app || (app = {});
         templateButtons: _.template( ($('#button-action-deliverables-tpl').html() || '') ),
         events: {
             'submit #form-create-eval-purchase': 'onStore',
+            'submit #form-bill': 'onStoreBill',
             'click .btn-approve': 'onApprove',
-            'click .btn-refused': 'onRefused'
+            'click .btn-refused': 'onRefused',
         },
 
         /**
         * Constructor Method
         */
         initialize : function(opts) {
+            _.bindAll(this, 'render', 'onReadyFile', 'onCompleteFetchFiles', 'onDeleteFile');
+
+            //Init Attribute
+            this.configAlert = {
+                'wrapper': '#main-wrap',
+                'closeTime': 6000,
+                'speedOpen': 500,
+                'speedClose': 500
+            };
 
             // Init Attribute
             this.$wrapperForm = this.$('#wrapper-form-evaluation');
             this.$wrapperAction = this.$('#wrapper-action-deliverables');
+            this.$wrapperSaleAgreementDeliverables = this.$('#wrapper-sale-agreement-deliverables');
+            this.$commentaryRefuse = this.$('#comentario_rechazo');
+            this.$inputBill = this.$('#bill_req');
             this.deliverablesModel = new app.PurchaseModel();
             this.deliverablesModel.set({'codigo_compra': this.model.get('codigo_compra')}, {'silent': true});
             this.deliverablesModel.fetch();
@@ -49,8 +62,183 @@ app || (app = {});
             this.deliverablesButtons();
         },
 
+        ready: function () {
+            // reload plugins
+            if( typeof window.initComponent.select2Trigger == 'function' ){
+                window.initComponent.select2Trigger();
+            }
+
+            if( typeof(window.initComponent.autosizeTrigger) == 'function')
+                window.initComponent.autosizeTrigger();
+
+            if( typeof window.initComponent.icheckTrigger == 'function' ){
+                window.initComponent.icheckTrigger();
+            }
+
+            if(typeof window.initComponent.multiselectTrigger == 'function' ){
+                window.initComponent.multiselectTrigger();
+            }
+            // input mask
+            this.$(":input").inputmask();
+        },
+
+
+
         /**
-        * Load spinner on the request
+         * Uploader Bill @backend01
+         */
+
+        renderUploaderFileBill: function () {
+            var _this = this;
+
+            this.uploaderFile = $('#wrapper-uploader-agreement');
+
+            this.uploaderFile.fineUploader({
+                debug: false,
+                template: 'qq-attachments-template',
+                session: {
+                    endpoint: window.Misc.urlFull(Route.route('marketplace.transacciones.factura')),
+                    params: {
+                        'codigo_compra': _this.model.get('codigo_compra'),
+                    },
+                    refreshOnRequest: false
+                },
+                request: {
+                    inputName: 'file',
+                    endpoint: window.Misc.urlFull(Route.route('marketplace.transacciones.facturauploader')),
+                    customHeaders: {
+                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+                        'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
+                    },
+                    params: {
+                        '_token': $('meta[name="csrf-token"]').attr('content'),
+                        'codigo_compra': _this.model.get('codigo_compra')
+                    }
+                },
+                deleteFile: {
+                    enabled: true,
+                    endpoint: window.Misc.urlFull(Route.route('marketplace.transacciones.evaluacion.index')),
+                    customHeaders: {
+                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+                        'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
+                    },
+                    params: {
+                        '_token': $('meta[name="csrf-token"]').attr('content'),
+                        'codigo_compra': _this.model.get('codigo_compra'),
+                        'delete_bill' : true
+                    }
+                },
+                thumbnails: {
+                    placeholders: {
+                        waitingPath: window.Misc.urlFull('img/waiting-generic.png'),
+                        notAvailablePath: window.Misc.urlFull('img/not_available-generic.png')
+                    }
+                },
+                autoUpload: true,
+                multiple: false,
+                validation: {
+                    allowedExtensions: ['pdf'],
+                    itemLimit: 0,
+                    stopOnFirstInvalidFile: false,
+                    sizeLimit: (8 * 1024) * 1024 // 8 MB = (8 * 1024) * 1024 bytes
+                },
+                // Events handlers
+                callbacks: {
+                    onSubmitted: _this.onReadyFile,
+                    onSessionRequestComplete: _this.onCompleteFetchFiles,
+                    onSubmitDelete: this.onDeleteFile,
+                    onStatusChange: function (id, oldStatus, newStatus) {
+                        if(newStatus == qq.status['UPLOAD_SUCCESSFUL']) {
+                            window.setTimeout(function () {
+                                var $itemFile = _this.uploaderFile.fineUploader('getItemByFileId', id);
+                            }, 500);
+                        }
+                    }
+                },
+                dragAndDrop: {
+                    extraDropzones: []
+                },
+                text: {
+                    fileInputTitle: 'Carga un archivo',
+                    failUpload: 'La carga falló',
+                    paused: 'Pausado',
+                    waitingForResponse: 'Procesando...',
+                },
+                messages: window._tp.messages,
+                showMessage: function (message) {
+                    return window.Misc.alertDialog({
+                        text: message
+                    });
+                },
+                showConfirm: function (message) {
+                    var promise = new qq.Promise();
+
+                    window.Misc.confirmDialog({
+                        text: message,
+                        onConfirm: function (notice, result) {
+                            return promise.success(result);
+                        },
+                        onCancel: function () {
+                            return promise.failure();
+                        }
+                    });
+                    return promise;
+                },
+                showPrompt: function (message, defaultValue) {
+                    var promise = new qq.Promise();
+
+                    window.Misc.promptDialog({
+                        text: message,
+                        prompt_default: defaultValue,
+                        onConfirm: function (notice, val) {
+                            return promise.success(val);
+                        },
+                        onCancel: function () {
+                            return promise.failure('');
+                        }
+                    });
+                    return promise;
+                }
+            });
+        },
+
+        onReadyFile: function (id, name) {
+            this.ready();
+
+            this.$inputBill.val(name);
+        },
+
+        onCompleteFetchFiles: function (resp, success) {
+            this.uploaderFile = $('#uploader-bill');
+
+            var _this = this,
+                count = 0;
+            if( success ) {
+                _.each(resp, function(file) {
+                    var $itemFile = this.uploaderFile.fineUploader('getItemByFileId', count);
+                    this.itemWasLoaded($itemFile, file);
+                    this.$inputBill.val(file.name);
+
+                    count++;
+                }, this);
+            }
+        },
+
+        onDeleteFile: function(id) {
+            this.$inputBill.val('');
+        },
+
+        itemWasLoaded: function ($itemFile, fileObj) {
+            $itemFile.find('.preview-link').attr('href', fileObj.direccion_adjunto);
+            // reload plugins function
+            this.ready();
+
+            $itemFile.find('select').addClass('qq-hide')
+                .next('.select2-container').addClass('qq-hide');
+        },
+
+        /**
+         * Load spinner on the request
         */
         loadSpinner: function () {
              window.Misc.setSpinner( this.$wrapperForm );
@@ -107,6 +295,21 @@ app || (app = {});
             this.model.save( data, {wait: true} );
         },
 
+        onStoreBill: function(e) {
+            e.preventDefault();
+            var _this = this,
+            data = window.Misc.formToJson( e.target );
+            data.codigo_acuerdo_compra = this.model.get('codigo_compra');
+
+            this.deliverablesModel.save(data, {wait: true, success:function() {
+                    _this.listenTo( _this.deliverablesModel, 'request', _this.loadSpinner );
+                    _this.listenTo( _this.deliverablesModel, 'sync', _this.responseServer );
+                }
+            });
+            this.stopListening(this.deliverablesModel, 'request');
+            this.stopListening(this.deliverablesModel, 'sync');
+        },
+
         /**
         *   Reject deliverables
         */
@@ -118,6 +321,7 @@ app || (app = {});
                 parameters: {
                     data:{
                         codigo_compra: this.model.get('codigo_compra'),
+                        module: window._tp.getModule['agreements'],
                         refused_deliverables: true
                     }
                 }
@@ -132,17 +336,30 @@ app || (app = {});
         onApprove: function (e) {
             e.preventDefault();
 
-            this.deliverablesModal = new app.DeliverablesWindow({
-                model: this.deliverablesModel,
-                parameters: {
-                    data:{
-                        codigo_compra: this.model.get('codigo_compra'),
-                        approve_deliverables: true
-                    }
-                }
-            });
+            var isChecked = this.$wrapperSaleAgreementDeliverables.find('input:checkbox:checked');
+            var numCheck = this.$wrapperSaleAgreementDeliverables.find('input:checkbox');
 
-            this.deliverablesModal.render();
+            if (isChecked.length === numCheck.length ) {
+                this.deliverablesModal = new app.DeliverablesWindow({
+                    model: this.deliverablesModel,
+                    parameters: {
+                        data:{
+                            codigo_compra: this.model.get('codigo_compra'),
+                            approve_deliverables: true
+                        }
+                    }
+                });
+                this.deliverablesModal.render();
+            } else {
+                var conf = {
+                    'text': 'Debes seleccionar todos los entregables',
+                    'type': 'alert'
+                };
+                _.extend(this.configAlert, conf);
+
+                window.Misc.showAlertBox(this.configAlert);
+            }
+
         },
 
         /*
@@ -150,7 +367,14 @@ app || (app = {});
         */
         deliverablesButtons: function () {
             if(this.deliverablesModel.get('codigo_estado')){
-                this.$wrapperAction.html( this.templateButtons( {codigo_estado: this.deliverablesModel.get('codigo_estado'), state_agreement: this.deliverablesModel.get('state_agreement')} ) );
+                if (this.deliverablesModel.get('codigo_estado') === window._tp.getState['finalized']) {
+                    var checkBox = this.$wrapperSaleAgreementDeliverables.find('input:checkbox');
+                    checkBox.attr("disabled", true);
+                } else {
+                    var checkBox = this.$wrapperSaleAgreementDeliverables.find('input:checkbox');
+                    checkBox.attr("disabled", false);
+                }
+                this.$wrapperAction.html( this.templateButtons( {codigo_estado: this.deliverablesModel.get('codigo_estado'), state_agreement: this.deliverablesModel.get('state_agreement'), codigo_compra_encrypt: this.deliverablesModel.get('codigo_compra_encrypt'), codigo_acuerdo_compra: this.deliverablesModel.get('codigo_acuerdo_compra')} ) );
             }
         }
    });

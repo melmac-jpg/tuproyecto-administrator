@@ -4,9 +4,12 @@ namespace App\Models\Core;
 
 use App\Models\BaseModel;
 
-use DB, Validator;
+use App\Models\Seguridad\Usuario;
+use DateTime;
+use DB, Validator, Auth;
 
 use App\Models\Core\ClaseTipoEvento, App\Models\Seguridad\Modulo;
+use TuProyecto;
 
 class Evento extends BaseModel
 {
@@ -26,7 +29,9 @@ class Evento extends BaseModel
      *
      * @var array
      */
-	protected $fillable = ['nombre_evento', 'descripcion_evento', 'fecha_evento', 'hora_inicio_evento', 'hora_fin_evento', 'codigo_calendario', 'fecha_fin_evento', 'codigo_ciudad', 'codigo_calendario_usuario', 'codigo_privacidad_contenido', 'url_evento_organizador', 'lugar_evento', 'resumen_evento', 'imagen_evento'];
+	protected $fillable = ['nombre_evento', 'descripcion_evento', 'fecha_evento', 'hora_inicio_evento', 'hora_fin_evento',
+    'codigo_calendario', 'fecha_fin_evento', 'codigo_ciudad', 'codigo_calendario_usuario', 'codigo_privacidad_contenido',
+    'url_evento_organizador', 'lugar_evento', 'resumen_evento', 'imagen_evento','sync_algolia'];
 
 	protected $nullable = ['hora_inicio_evento', 'hora_fin_evento', 'fecha_fin_evento', 'codigo_ciudad'];
 
@@ -53,10 +58,44 @@ class Evento extends BaseModel
 		return false;
 	}
 
+	public static function getDatesCertificate($data) {
+    $event = Evento::find($data['codigo_evento']);
+    if (!$event instanceof Evento) {
+      abort(403);
+    }
+
+    $query = Usuario::query();
+    $query->select('usuario.nombre_usuario',  'usuario.identificacion_usuario', 'usuario.correo_electronico', 'persona.primer_apellido_persona', 'segundo_apellido_persona');
+    $query->join('core.usuario_institucion', 'usuario_institucion.codigo_usuario', '=', 'usuario.codigo_usuario');
+    $query->leftJoin('core.persona', 'persona.codigo_usuario', '=', 'usuario.codigo_usuario');
+    $query->where('usuario_institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
+    $query->where('usuario.codigo_usuario', '=', $data['codigo_usuario']);
+    $user = $query->first();
+
+    $data_certificate = [];
+
+    $month = TuProyecto::dateFormat(date("Ymd"), "month");
+    $monthName = explode(" ", $month);
+
+
+    $data_certificate['title'] = 'LA AGENCIA DE EMPLEO Y EMPRENDIMIENTO DE COMPENSAR';
+    $data_certificate['nombre_usuario_completo'] = $user->nombre_usuario.' '.$user->primer_apellido_persona.' '.$user->segundo_apellido_persona;
+    $data_certificate['nombre_usuario'] = $user->nombre_usuario.' '.$user->primer_apellido_persona;
+    $data_certificate['identificacion_usuario'] = $user->identificacion_usuario;
+    $data_certificate['correo_electronico'] = $user->correo_electronico;
+    $data_certificate['nombre_evento'] = $event->nombre_evento;
+    $data_certificate['fecha_evento'] = $event->fecha_evento;
+    $data_certificate['resumen_evento'] = $event->resumen_evento;
+    $data_certificate['cantidad_horas'] = $event->cantidad_horas;
+    $data_certificate['nombre_mes'] = $monthName[1];
+
+    return $data_certificate;
+  }
+
 	public static function getEvents(array $filters = [])
 	{
 		$query = Evento::query();
-		$query->select('evento.codigo_evento', 'nombre_evento', 'fecha_evento', 'evento_institucion.codigo_estado');
+		$query->select('evento.codigo_evento', 'nombre_evento', 'fecha_evento', 'evento_institucion.codigo_estado', 'evento.codigo_usuario');
 		$query->join('core.evento_institucion', function ($join){
 			$join->on('evento.codigo_evento', '=', 'evento_institucion.codigo_evento')
 				->where('evento_institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
@@ -75,6 +114,10 @@ class Evento extends BaseModel
 			$query->where('evento_institucion.codigo_estado', $filters['codigo_estado']);
 		}
 
+    if (session('institution')->contenido_usuario) {
+      $query->where('evento.codigo_usuario', '=', Auth::user()->codigo_usuario);
+    }
+
 		$query->orderBy('fecha_evento', 'desc');
 		return $query->get();
 	}
@@ -82,7 +125,7 @@ class Evento extends BaseModel
 	public static function getEvent($event_code)
 	{
 		$query = Evento::query();
-		$query->select('evento.codigo_evento', 'nombre_evento', 'descripcion_evento', 'fecha_evento', 'privacidad_evento', 'lugar_evento', 'asistencia_evento', 'hora_inicio_evento', 'hora_fin_evento', 'fecha_fin_evento', 'evento.codigo_calendario', 'url_evento', 'codigo_privacidad_contenido', 'resumen_evento', 'evento.imagen_evento', 'evento.codigo_ciudad', 'evento_institucion.codigo_estado', 'url_evento_organizador', 'codigo_tipo_evento', 'tipo_evento_calendario.codigo_tipo_evento_calendario', 'seo.*');
+		$query->select('evento.codigo_evento', 'nombre_evento', 'descripcion_evento', 'fecha_evento', 'privacidad_evento', 'evento.cantidad_horas', 'sync_algolia','pago_evento', 'registro_interes_evento', 'lugar_evento', 'asistencia_evento', 'hora_inicio_evento', 'hora_fin_evento', 'fecha_fin_evento', 'evento.codigo_calendario', 'url_evento', 'codigo_privacidad_contenido', 'resumen_evento', 'evento.imagen_evento', 'evento.codigo_ciudad', 'evento_institucion.codigo_estado', 'url_evento_organizador', 'codigo_tipo_evento', 'tipo_evento_calendario.codigo_tipo_evento_calendario', 'seo.*');
 		$query->join('core.evento_institucion', function ($join){
 			$join->on('evento.codigo_evento', '=', 'evento_institucion.codigo_evento')
 				->where('evento_institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
@@ -99,6 +142,9 @@ class Evento extends BaseModel
 		});
 
 		$query->where('evento.codigo_evento', '=', $event_code);
+    if (session('institution')->contenido_usuario) {
+      $query->where('evento.codigo_usuario', '=', Auth::user()->codigo_usuario);
+    }
 		return $query->first();
 	}
 
@@ -130,6 +176,8 @@ class Evento extends BaseModel
 		$object->fecha_evento = $event->fecha_evento;
 		$object->fecha_fin_evento = $event->fecha_fin_evento;
 		$object->privacidad_evento = $event->privacidad_evento;
+		$object->pago_evento = $event->pago_evento;
+		$object->registro_interes_evento = $event->registro_interes_evento;
 		$object->lugar_evento = $event->lugar_evento;
 		$object->asistencia_evento = $event->asistencia_evento;
 		$object->hora_inicio_evento = $event->hora_inicio_evento;
@@ -139,6 +187,7 @@ class Evento extends BaseModel
 		$object->url_evento = $event->url_evento;
 		$object->url_evento_organizador = $event->url_evento_organizador;
 		$object->codigo_ciudad = $event->codigo_ciudad;
+		$object->cantidad_horas = $event->cantidad_horas;
 		$object->resumen_evento = $event->resumen_evento;
 		$object->imagen_evento = $event->imagen_evento;
 		$object->codigo_estado = $event->codigo_estado;
@@ -158,6 +207,82 @@ class Evento extends BaseModel
 		$object->tags = $event->tags()->get()->implode('texto_tag', ',');
 		return $object;
 	}
+
+	public static function getOrganizerPrincipal($event) {
+    $query = Evento::query();
+    $query->select( 'usuario.nombre_usuario', 'usuario.nickname_usuario', 'ciudad.distrito_ciudad as ciudad', 'evento.seg_codigo_usuario as codigo_usuario');
+    $query->join('core.evento_institucion', 'evento_institucion.codigo_evento', '=', 'evento.codigo_evento');
+    $query->join('seguridad.usuario', 'usuario.codigo_usuario', '=', 'evento.seg_codigo_usuario');
+    $query->leftJoin('core.ciudad', 'ciudad.codigo_ciudad', '=', 'usuario.codigo_ciudad');
+    $query->where('evento_institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
+    $query->where('evento.codigo_evento', '=', $event);
+
+    return $query;
+  }
+
+  public static function getResponsableEvent($event) {
+    $query = Evento::query();
+    $query->select( 'usuario.nombre_usuario', 'usuario.nickname_usuario', 'ciudad.distrito_ciudad as ciudad', 'evento.codigo_usuario as codigo_usuario');
+    $query->join('core.evento_institucion', 'evento_institucion.codigo_evento', '=', 'evento.codigo_evento');
+    $query->join('seguridad.usuario', 'usuario.codigo_usuario', '=', 'evento.codigo_usuario');
+    $query->leftJoin('core.ciudad', 'ciudad.codigo_ciudad', '=', 'usuario.codigo_ciudad');
+    $query->where('evento_institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
+    $query->where('evento.codigo_evento', '=', $event);
+
+    return $query;
+  }
+
+  public static function getAllOrganizers(array $filters = []) {
+    $query = UsuarioInstitucion::query();
+    $query->select('usuario.nombre_usuario', 'usuario.nickname_usuario', 'ciudad.distrito_ciudad as ciudad', 'entidad.codigo_usuario');
+    $query->join('param.institucion', 'institucion.codigo_institucion', '=', 'usuario_institucion.codigo_institucion');
+    $query->join('seguridad.usuario', 'usuario.codigo_usuario', '=', 'usuario_institucion.codigo_usuario');
+    $query->join('core.entidad', 'entidad.codigo_usuario', '=', 'usuario.codigo_usuario');
+    $query->leftJoin('core.ciudad', 'ciudad.codigo_ciudad', '=', 'usuario.codigo_ciudad');
+
+    if( isset($filters['nombre_usuario']) && !empty($filters['nombre_usuario']) ) {
+      $query->whereRaw("usuario.nombre_usuario ilike '%".trim($filters['nombre_usuario'])."%'" );
+    }
+
+    if( isset($filters['nickname_usuario']) && !empty($filters['nickname_usuario']) ) {
+      $query->whereRaw("usuario.nickname_usuario ilike '%".trim($filters['nickname_usuario'])."%'" );
+    }
+
+    if( isset($filters['nombre_ciudad']) && !empty($filters['nombre_ciudad']) ) {
+      $query->where("usuario.codigo_ciudad", '=', $filters['nombre_ciudad']);
+    }
+
+    $query->where('institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
+    $query->where('usuario.tipo_usuario', '=', Usuario::typeUser('entity'));
+    $query->orderBy('usuario.nombre_usuario', 'asc');
+
+    return $query;
+  }
+
+  /**
+   * Sync Algolia index
+   */
+  public function syncIndex(){
+    \Artisan::queue('algolia:sync');
+
+
+    $user = Usuario::find(\Auth::user()->codigo_usuario);
+    if(!$user instanceof Usuario) {
+      $errormsg = "App\Models\Core\Evento@syncIndex: Error recuperando usuario ".\Auth::user()->codigo_usuario;
+      Log::error(['error'=> $errormsg]);
+      throw new \Exception($errormsg);
+    }
+    activity()
+      ->performedOn($user)
+      ->withProperties([
+        'attributes' => [
+          'user' => $user->nombre_usuario,
+          'user_id' => $user->codigo_usuario,
+          'evento' => $this->nombre_evento
+        ]
+      ])
+      ->log('activitylog.event.sync');
+  }
 
 	public function institutions ()
 	{

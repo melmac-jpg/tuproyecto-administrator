@@ -32,7 +32,15 @@ app || (app = {});
             'asignacion_especialidad': '',
             'numero_maximo_evaluadores': '',
             'edicion_formulario_registro': '',
-            'fecha_edicion_formulario_registro': ''
+            'fecha_edicion_formulario_registro': '',
+            'codigo_adjunto': '',
+            'codigo_tipo_adjunto': '',
+            'direccion_adjunto': '',
+            'nombre_adjunto': '',
+            'codigo_recurso_fase': '',
+            'nombre_recurso_fase': '',
+            'descripcion_adjunto_fase': '',
+            'codigo_estado': '',
         },
 
         /**

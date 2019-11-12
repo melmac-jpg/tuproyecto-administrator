@@ -2,14 +2,17 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Core\CategoriaContenido;
+use App\Models\Core\EtapaContenido;
 use Illuminate\Http\Request;
 
 use App\Http\Requests;
 use App\Http\Controllers\Controller;
 
-use Datatables, Log, DB, Auth;
+use Datatables, Log, DB, Auth, App, AWS;
 
 use App\Models\Seguridad\Usuario, App\Models\Core\Evento, App\Models\Core\EventoInstitucion, App\Models\Core\Estado, App\Models\Core\PrivacidadContenido, App\Models\Core\Calendario, App\Models\Core\TipoEvento, App\Models\Core\ClaseTipoEvento, App\Models\Core\Tag, App\Models\Core\Seo, App\Models\Seguridad\Modulo, App\Models\Core\NivelEducacion, App\Models\Core\ListaOcupacion, App\Models\Core\LocalidadCiudad, App\Models\Core\BarrioLocalidad, App\Models\Core\Estrato, App\Models\Core\TipoVivienda, App\Models\Core\SectorTrabajo, App\Models\Core\Autodenominacion, App\Models\Core\GrupoPoblacional, App\Models\Core\GrupoComunitario, App\Models\Core\GrupoSocial;
+use SendEmail;
 
 class EventoController extends Controller
 {
@@ -32,13 +35,13 @@ class EventoController extends Controller
     public function index(Request $request)
     {
         if($request->ajax()){
-			switch ($request->data) {
-				case 'list':
-					return response()->json(Evento::getEventsList( $request->all() ));
-					break;
-				default:
-					return Datatables::of( Evento::getEvents( $request->all() ) )->make(true);
-			}
+        switch ($request->data) {
+          case 'list':
+            return response()->json(Evento::getEventsList( $request->all() ));
+            break;
+          default:
+            return Datatables::of( Evento::getEvents( $request->all() ) )->make(true);
+        }
 		}
 
 		$states = Estado::getStates([], [Estado::getState('active'), Estado::getState('inactive')], $filter = null);
@@ -54,7 +57,7 @@ class EventoController extends Controller
     {
 		$stratum = Estrato::stratum();
 		$zone = BarrioLocalidad::zone([]);
-        $calendars = Calendario::getCalendars();
+    $calendars = Calendario::getCalendars();
 		$workSector = SectorTrabajo::workSector();
 		$socialGroup = GrupoSocial::socialGroup();
 		$housingType = TipoVivienda::housingType();
@@ -78,37 +81,43 @@ class EventoController extends Controller
     public function store(Request $request)
     {
         if($request->ajax()){
-			$data = $request->all();
-			$event = new Evento;
-			if ($event->isValid($data)) {
-				DB::beginTransaction();
-				try {
-					$event->fill($data);
-					$event->codigo_usuario = Auth::user()->codigo_usuario;
-					$event->codigo_estado = Estado::getState('active');
-					$event->url_evento = slugtp($request->nombre_evento, $event->getTable(), 'url_evento');
-					$event->save();
+          $data = $request->all();
+          $event = new Evento;
+          if ($event->isValid($data)) {
+            DB::beginTransaction();
+            try {
+              $event->fill($data);
+              $event->codigo_usuario = Auth::user()->codigo_usuario;
+              $event->codigo_estado = Estado::getState('active');
+              $event->url_evento = slugtp($request->nombre_evento, $event->getTable(), 'url_evento');
+              $event->pago_evento = $request->pago_evento ? true : false;
+              $event->registro_interes_evento = $request->participacion_evento ? true : false;
+              $event->cantidad_horas = $request->cantidad_horas ? (int)$request->cantidad_horas : 0;
+              $event->sync_algolia = 1;
+              $event->save();
 
-					$eventInstitucion = new EventoInstitucion;
-					$eventInstitucion->codigo_evento = $event->codigo_evento;
-					$eventInstitucion->codigo_institucion = session('institution')->codigo_institucion;
-					$eventInstitucion->codigo_tipo_evento_calendario = $request->codigo_tipo_evento_calendario;
-					$eventInstitucion->codigo_estado = Estado::getState('active');
-					$eventInstitucion->save();
 
-					// Commit Transaction
-					DB::commit();
-					return response()->json(['success' => true, 'message' => 'El evento ha sido creado correctamente!!', 'codigo_evento' => $event->codigo_evento, 'redirect' => true ]);
+              $eventInstitucion = new EventoInstitucion;
+              $eventInstitucion->codigo_evento = $event->codigo_evento;
+              $eventInstitucion->codigo_institucion = session('institution')->codigo_institucion;
+              $eventInstitucion->codigo_tipo_evento_calendario = $request->codigo_tipo_evento_calendario;
+              $eventInstitucion->codigo_estado = Estado::getState('active');
+              $eventInstitucion->save();
 
-				}catch(\Exception $e){
-					DB::rollback();
-					Log::error(sprintf('%s:%s', 'EventoController:store', $e->getMessage()));
-					return response()->json(['success' => false, 'errors' => trans('app.exception')]);
-				}
-			}
-			return response()->json(['success' => false, 'errors' => $event->errors]);
-		}
-		abort(404);
+              // Commit Transaction
+              DB::commit();
+              $event->syncIndex();
+              return response()->json(['success' => true, 'message' => 'El evento ha sido creado correctamente!!', 'codigo_evento' => $event->codigo_evento, 'redirect' => true ]);
+
+            }catch(\Exception $e){
+              DB::rollback();
+              Log::error(sprintf('%s:%s', 'EventoController:store', $e->getMessage()));
+              return response()->json(['success' => false, 'errors' => trans('app.exception')]);
+            }
+          }
+			    return response()->json(['success' => false, 'errors' => $event->errors]);
+		    }
+        abort(404);
     }
 
     /**
@@ -120,19 +129,19 @@ class EventoController extends Controller
     public function show(Request $request, $id)
     {
         if(!is_numeric($id)){
-			abort(404);
-		}
+		    	abort(404);
+		    }
 
-		$event = Evento::getEvent($id);
-		if(!$event instanceof Evento){
-			abort(404);
-		}
+        $event = Evento::getEvent($id);
+        if(!$event instanceof Evento){
+          abort(404);
+        }
 
-		$event = Evento::buidEvent( $event );
+        $event = Evento::buidEvent( $event );
 
-		if($request->ajax()){
-			return response()->json($event);
-		}
+        if($request->ajax()){
+          return response()->json($event);
+        }
     }
 
     /**
@@ -165,7 +174,9 @@ class EventoController extends Controller
 		$populationGroup = GrupoPoblacional::populationGroup();
 		$privacyContent = PrivacidadContenido::getContentPrivacy();
 		$eventType = TipoEvento::getEventType(ClaseTipoEvento::getClass('platform'));
-		return view('event.create-edit', compact('event', 'privacyContent', 'calendars', 'eventType', 'levels', 'employment', 'zone', 'stratum', 'locations', 'housingType', 'workSector', 'selfDomination', 'populationGroup', 'communityGroup', 'socialGroup'));
+		$eventCategories = CategoriaContenido::getCategories($event->codigo_evento);
+		$eventStages = EtapaContenido::getStages($event->codigo_evento);
+		return view('event.create-edit', compact('event', 'privacyContent', 'calendars', 'eventType', 'levels', 'employment', 'zone', 'stratum', 'locations', 'housingType', 'workSector', 'selfDomination', 'populationGroup', 'communityGroup', 'socialGroup', 'eventCategories', 'eventStages'));
     }
 
     /*
@@ -212,7 +223,6 @@ class EventoController extends Controller
     {
 		if($request->ajax()){
 			$data = $request->all();
-
 			$event = Evento::getEvent($id);
 			if(!$event instanceof Evento){
 				throw new \Exception("Evento no encontrado {$id}");
@@ -229,22 +239,47 @@ class EventoController extends Controller
 
 			DB::beginTransaction();
 			try {
-                if(!$request->change_state){
-                    $event->fill($data);
-                    $event->save();
+          if ($request->has('codigo_evento') && $request->has('codigo_organizador')) {
+            if (!empty($request->codigo_evento) && !empty($request->codigo_organizador)) {
+              Evento::where('codigo_evento', $request->codigo_evento)
+                ->update([
+                  'seg_codigo_usuario' => $request->codigo_organizador
+                ]);
+            }
+          }
 
-					if(!$request->has('seo')){
+          if ($request->has('codigo_evento') && $request->has('responsable')) {
+            if (!empty($request->codigo_evento) && $request->identification_responsable != "" && !empty($request->identification_responsable)) {
+              Evento::where('codigo_evento', $request->codigo_evento)
+                ->update([
+                  'codigo_usuario' => $request->identification_responsable
+                ]);
+            }
+          }
+
+          if(!$request->change_state && !$request->has('codigo_organizador') && !$request->has('responsable')){
+              $event->fill($data);
+              $event->pago_evento = $request->pago_evento ? true : false;
+              $event->registro_interes_evento = $request->participacion_evento ? true : false;
+              $event->cantidad_horas = $request->cantidad_horas;
+
+            if(isset($event->sync_algolia) && $event->sync_algolia === 0  ){
+              $event->sync_algolia = 1;
+            }
+              $event->save();
+
+					if(!$request->has('seo') && !$request->has('codigo_organizador')){
 	                    EventoInstitucion::where('codigo_institucion', $eventInstitucion->codigo_institucion)
 	    					->where('codigo_evento', $eventInstitucion->codigo_evento)
 	    					->update([
 	    						'codigo_tipo_evento_calendario' => $request->codigo_tipo_evento_calendario
 	    					]);
 					}
-                }
+          }
 
 				$codigo_estado = $request->has('change_state') ? ($eventInstitucion->codigo_estado == Estado::getState('active') ? Estado::getState('inactive') : Estado::getState('active')) : $eventInstitucion->codigo_estado;
 
-				if(!$request->has('seo')){
+				if(!$request->has('seo') && !$request->has('certificate')){
 					EventoInstitucion::where('codigo_institucion', $eventInstitucion->codigo_institucion)
 						->where('codigo_evento', $eventInstitucion->codigo_evento)
 						->update([
@@ -258,7 +293,7 @@ class EventoController extends Controller
 					if(!$seo instanceof Seo){
 						$seo = new Seo;
 					}
-					
+
 					$seo->fill($data);
 					$seo->id_recurso = $event->codigo_evento;
 					$seo->codigo_modulo = Modulo::getModule('calendar');
@@ -266,9 +301,9 @@ class EventoController extends Controller
 
 					if($request->has('seo_general') && $request->seo_general){
 						$seo->indexar_motores = $request->indexar_motores ? TRUE : FALSE;
-						$seo->enlaces_motores_busqueda = $request->enlaces_motores_busqueda ? TRUE : FALSE;	
+						$seo->enlaces_motores_busqueda = $request->enlaces_motores_busqueda ? TRUE : FALSE;
 					}
-					
+
 					$seo->codigo_institucion = session('institution')->codigo_institucion;
 					$seo->save();
 
@@ -296,10 +331,43 @@ class EventoController extends Controller
 						}
 					}
 				}
+				if ($request->has('codigo_evento') && $request->has('certificate')) {
+          $data = Evento::getDatesCertificate($request->all());
+
+          $pdf = App::make('dompdf.wrapper');
+          $pdf->loadHTML(view('reports.event.compensar.certificado', $data));
+          $pdf->setEncryption($data['identificacion_usuario']);
+
+          $s3 = AWS::createClient('s3');
+
+          $bucket = 'static.tuproyecto.com';
+
+          $filename = sprintf('%s_%s_%s_%s.pdf', 'certificado_evento', $request->codigo_evento, $request->codigo_usuario, session('institution')->codigo_institucion);
+          $key = sprintf('%s/%s/%s', 'documents', 'certificados', $filename);
+
+          $result = $s3->putObject([
+            'Bucket' =>  $bucket,
+            'Key'    =>  $key,
+            'Body'   =>  $pdf->output(),
+            'ACL'    => 'public-read'
+          ]);
+
+          $dataMail = [];
+          $dataMail['_template'] = 'emails.event.certificate';
+          $dataMail['_inst'] = session('institution')->codigo_institucion;
+          $dataMail['_subject'] = 'Certificación';
+          $dataMail['_to'] = $data['correo_electronico'];
+          $dataMail['comment'] = trans('program.mail.body.certificate',
+            ['name_user' => $data['nombre_usuario'],
+            'name_event' => $data['nombre_evento']]);
+          $dataMail['_attach'] = [$result['ObjectURL'] => 'Certificacion.pdf'];
+          SendEmail::notification($dataMail);
+        }
 
 				// Commit Transaction
 				DB::commit();
-				return response()->json(['success' => true, 'message' => 'El evento ha sido editado correctamente.', 'codigo_evento' => $event->codigo_evento, 'codigo_estado' => $codigo_estado]);
+				$event->syncIndex();
+				return response()->json(['success' => true, 'message' => "El evento ha sido editado correctamente", 'codigo_evento' => $event->codigo_evento, 'codigo_estado' => $codigo_estado]);
 
 			}catch(\Exception $e){
 				DB::rollback();

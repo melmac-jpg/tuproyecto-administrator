@@ -377,6 +377,139 @@
       	</div>
 	</script>
 
+  {{-- Grid Program Mentores - Provedores view --}}
+  <script type="text/template" id="program-mentores-provedores-user-tpl">
+    @if (session('message'))
+    <div class="alert alert-info">
+      {{ session('message') }}
+    </div>
+    @endif
+    <div id="program-user-list">
+      <div class="well">
+        {!! Form::open(array('route' => null,'id' => 'form-filter-program', 'class' =>'')) !!}
+        <div class="row">
+          <div class="col-md-1 col-sm-12 col-xs-12 form-group">
+            <label>Aplicación</label>
+            <input type="number" name="number_register" id="number_register" min="1" class="form-control">
+          </div>
+          <div class="col-md-3 col-sm-12 col-xs-12 form-group">
+            <label>Email</label>
+            <input type="text" id="email" name="email" class="form-control">
+          </div>
+          <div class="col-md-4 col-sm-12 col-xs-12 form-group">
+            <label>Ciudad</label>
+            <select name="city" id="city" class="form-control choice-select-autocomplete" data-ajax--url="{{ route('ciudades.index') }}" data-placeholder="Seleccione..." placeholder="Seleccione..." style="width: 100%">
+            </select>
+          </div>
+          <div class="col-md-4 col-sm-12 col-xs-12 form-group">
+            <label>Fase</label>
+            <select name="phase" id="phase" class="form-control"  data-placeholder="Selecciona una fase" placeholder="Selecciona una fase" tabindex="-1" required>
+              <option value="1">General</option>
+              <% _.each(phases, function (option) { %>
+              <option value="<%- option.codigo_fase %>"><%- option.nombre_fase %></option>
+              <% }); %>
+            </select>
+          </div>
+        </div>
+        <input type="hidden" name="program" id="program" value="<%-codigo_convocatoria %>">
+        <div class="col-md-7 col-md-offset-5">
+          <button type="button" class="btn btn-primary btn-search"> Buscar</button>
+          <button type="button" class="btn btn-default btn-clear"> Limpiar</button>
+          @if( Auth::user()->ability('admin,super-admin', 'export', ['module'  => '/convocatoria']) )
+            <button type="button" class="btn btn-success data-export"> Exportar</button>
+          @endif
+        </div>
+        {!! Form::close() !!}
+      </div>
+      <br/>
+      <!-- start user club -->
+      <div class="table-responsive">
+        <table id="program-user-mentores-provedores-search-table" class="table table-striped table-bordered" data-page-length="15">
+          <thead>
+          <tr>
+            <th>Aplicación</th>
+            <th>Usuario</th>
+            <th>Correo</th>
+            <th>Ciudad</th>
+            <th>Registro</th>
+            <th>Fase</th>
+            <th>Acciones</th>
+          </tr>
+          </thead>
+          <tbody>
+          <!-- Render view  -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </script>
+
+	<script type="text/template" id="program-user-specialized-service-advisors-tpl">
+		@if (session('message'))
+		    <div class="alert alert-info">
+		        {{ session('message') }}
+		    </div>
+		@endif
+		<div id="program-user-list">
+		  	<div class="well">
+	            {!! Form::open(array('route' => null,'id' => 'form-filter-program', 'class' =>'')) !!}
+					<div class="row">
+						<div class="col-md-1 col-sm-12 col-xs-12 form-group">
+					        <label>Aplicación</label>
+                            <input type="number" name="number_register" id="number_register" min="1" class="form-control">
+                     	</div>
+		                <div class="col-md-3 col-sm-12 col-xs-12 form-group">
+				        	<label>Email</label>
+				            <input type="text" id="email" name="email" class="form-control">
+				        </div>
+				        <div class="col-md-4 col-sm-12 col-xs-12 form-group">
+				            <label>Ciudad</label>
+				            <select name="city" id="city" class="form-control choice-select-autocomplete" data-ajax--url="{{ route('ciudades.index') }}" data-placeholder="Seleccione..." placeholder="Seleccione..." style="width: 100%">
+							</select>
+				        </div>
+				        <div class="col-md-4 col-sm-12 col-xs-12 form-group">
+				            <label>Fase</label>
+				            <select name="phase" id="phase" class="form-control"  data-placeholder="Selecciona una fase" placeholder="Selecciona una fase" tabindex="-1" required>
+								<option value="1">General</option>
+								<% _.each(phases, function (option) { %>
+									<option value="<%- option.codigo_fase %>"><%- option.nombre_fase %></option>
+								<% }); %>
+							</select>
+				        </div>
+                    </div>
+                    <input type="hidden" name="program" id="program" value="<%-codigo_convocatoria %>">
+                    <div class="col-md-7 col-md-offset-5">
+                      		<button type="button" class="btn btn-primary btn-search"> Buscar</button>
+							<button type="button" class="btn btn-default btn-clear"> Limpiar</button>
+						@if( Auth::user()->ability('admin,super-admin', 'export', ['module'  => '/convocatoria']) )
+	                		<button type="button" class="btn btn-success data-export"> Exportar</button>
+		           		@endif
+		            </div>
+			    {!! Form::close() !!}
+		   	</div>
+			<br/>
+            <!-- start user club -->
+            <div class="table-responsive">
+				<table id="program-user-specialized-service-search-table" class="table table-striped table-bordered" data-page-length="15">
+					<thead>
+						<tr>
+							<th>Aplicación</th>
+							<th>Usuario</th>
+							<th>Correo</th>
+							<th>Ciudad</th>
+							<th>Registro</th>
+							<th>Fase</th>
+							<th>Acciones</th>
+						</tr>
+					</thead>
+					<tbody>
+						<!-- Render view  -->
+					</tbody>
+				</table>
+			</div>
+      	</div>
+	</script>
+
 	{{-- Grid Program entity view --}}
 	<script type="text/template" id="program-entity-tpl">
 		@if (session('message'))
@@ -438,6 +571,68 @@
 			</div>
       	</div>
 	</script>
+
+  {{-- Grid Program entidades provedores view --}}
+  <script type="text/template" id="program-entity-provedores-tpl">
+    @if (session('message'))
+    <div class="alert alert-info">
+      {{ session('message') }}
+    </div>
+    @endif
+    <div id="program-user-list">
+      <div class="well">
+        {!! Form::open(array('route' => null,'id' => 'form-filter-program', 'class' =>'')) !!}
+        <div class="row">
+          <div class="col-md-1 col-sm-12 col-xs-12 form-group">
+            <label>Aplicación</label>
+            <input type="number" name="number_register" id="number_register" class="form-control">
+          </div>
+          <div class="col-md-3 col-sm-12 col-xs-12 form-group">
+            <label>Email</label>
+            <input type="text" id="email" name="email" class="form-control">
+          </div>
+          <div class="col-md-4 col-sm-12 col-xs-12 form-group">
+            <label>Emprendimiento</label>
+            <input type="text" id="emprendimiento" name="emprendimiento" class="form-control">
+          </div>
+          <div class="col-md-4 col-sm-12 col-xs-12 form-group">
+            <label>Ciudad</label>
+            <select name="city" id="city" class="form-control choice-select-autocomplete" data-ajax--url="{{ route('ciudades.index') }}" data-placeholder="Seleccione..." placeholder="Seleccione..." style="width: 100%">
+            </select>
+          </div>
+        </div>
+        <input type="hidden" name="program" id="program" value="<%-codigo_convocatoria %>">
+        <div class="col-md-7 col-md-offset-5">
+          <button type="button" class="btn btn-primary btn-search"> Buscar</button>
+          <button type="button" class="btn btn-default btn-clear"> Limpiar</button>
+          @if( Auth::user()->ability('admin,super-admin', 'export', ['module'  => '/convocatoria']) )
+            <button type="button" class="btn btn-success data-export"> Exportar</button>
+          @endif
+        </div>
+        {!! Form::close() !!}
+      </div>
+      <br/>
+      <!-- start user club -->
+      <div class="table-responsive">
+        <table id="participants-search-entitdades-provedores-table" class="table table-striped table-bordered" data-page-length="15">
+          <thead>
+          <tr>
+            <th>Aplicación</th>
+            <th>Emprendimiento</th>
+            <th>Usuario</th>
+            <th>Ciudad</th>
+            <th>Registro</th>
+            <th>Acciones</th>
+            <th>Formulario</th>
+          </tr>
+          </thead>
+          <tbody>
+          <!-- Render view  -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </script>
 
 	{{-- Grid Program register view --}}
 	<script type="text/template" id="program-register-tpl">
@@ -697,7 +892,7 @@
 		<td>
 			<div class="checkbox text-center">
             	<label>
-              		<input type="checkbox" class="valid-checkbox" name="codigo_categoria_producto_<%-codigo_categoria_producto%>" id="codigo_categoria_producto_<%-codigo_categoria_producto%>" value='<%-codigo_categoria_producto%>' <%- cod_categoria == codigo_categoria_producto ? 'checked' : '' %> >
+              		<input type="checkbox" class="valid-checkbox" name="codigo_categoria_producto_<%-codigo_categoria_producto%>" id="codigo_categoria_producto_<%-codigo_categoria_producto%>" value='<%-codigo_categoria_producto%>' <%- selected ? 'checked' : '' %> >
             	</label>
           	</div>
 		</td>
@@ -907,6 +1102,22 @@
 						</li>
 					<% } %>
 				@endif
+			</ul>
+		</div>
+	</script>
+
+	<script type="text/template" id="buttons-action-entidad-provedor-tpl">
+	  <a href="<%- window.Misc.urlPlatform('encuesta/revision/'+full.url_encuesta+'/'+full.codigo_usuario_encuesta) %>" title="Ver aplicación" class="btn btn-default btn-xs" ><i class="fa fa-file-text"></i></a>
+	</script>
+
+  <script type="text/template" id="buttons-action-specialized-service-tpl">
+		<div class="btn-group tp_btn-group">
+			<button type="button" class="btn btn-default dropdown-toggle" title="Opciones" data-toggle="dropdown" aria-expanded="false">
+				<i class="fa fa-ellipsis-v"></i>
+			</button>
+			<ul class="dropdown-menu dropdown-menu-right" role="menu">
+				<li><a href="<%- window.Misc.urlFull(Route.route('formulario.respuestas.exportSpecializedService', {'usersurvey': full.codigo_usuario_encuesta})) %>" title="Ver pdf" target="_blank"><i class="fa fa-file-pdf-o"></i> PDF</a>
+				</li>
 			</ul>
 		</div>
 	</script>

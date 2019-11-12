@@ -35,7 +35,7 @@ class Asesoria extends Model
 		$query->join('aprende.asesoria_institucion', function($join) {
 			$join->on('asesoria.codigo_asesoria', '=', 'asesoria_institucion.codigo_asesoria')
 				->where('asesoria_institucion.codigo_institucion', '=', session('institution')->codigo_institucion)
-				->where('asesoria_institucion.codigo_estado', '!=', Estado::getState('inactive'));
+				->whereNotIn('asesoria_institucion.codigo_estado', [ Estado::getState('inactive'), Estado::getState('removed') ] );
 		});
 
 		$query->join('core.estado', 'asesoria_institucion.codigo_estado', '=', 'estado.codigo_estado');

@@ -106,7 +106,7 @@ class ProductoController extends Controller
 			if(!$product instanceof Producto) {
 				throw new \Exception("Producto no encontrado {$codigo_producto}");
             }
-            
+
             $user = Usuario::find($product->codigo_usuario);
             if(!$user instanceof Usuario){
                 throw new \Exception("Usuario no encontrado {$product->codigo_usuario}");
@@ -118,12 +118,13 @@ class ProductoController extends Controller
 					switch($request->get('action')){
 						case 'aprobar':
 							$message = 'aprobado';
-							$codigo_estado = Estado::getState('active');
+                            $codigo_estado = Estado::getState('active');
+                            $product->sync_algolia = 1;
 							break;
 						case 'rechazar':
 							$message = 'rechazado';
                             $codigo_estado = Estado::getState('pending');
-                            
+
                             // Send mail refused product
                             $data = [];
                             $data['_template'] = 'emails.marketplace.productrefused';
@@ -141,7 +142,8 @@ class ProductoController extends Controller
 							break;
 						case 'activar':
 							$message = 'activado';
-							$codigo_estado = Estado::getState('active');
+                            $codigo_estado = Estado::getState('active');
+                            $product->sync_algolia = 1;
 							break;
 					}
 				}
@@ -151,6 +153,11 @@ class ProductoController extends Controller
 
                 // Commit Transaction
                 DB::commit();
+                if($product->sync_algolia === 1)
+                {
+                    $product->syncIndex();
+                }
+                    
                 return response()->json(['success' => true, 'message' => "El producto {$product->nombre_producto} se ha {$message} correctamente.", 'codigo_estado' => $product->codigo_estado]);
             }catch(\Exception $e){
                 DB::rollback();
@@ -184,7 +191,7 @@ class ProductoController extends Controller
 		if(!$user instanceof Usuario) {
 			throw new \Exception("Error recuperando usuario en sesión.");
         }
-        
+
         $query = Producto::query();
         $query->select('producto.*', 'nombre_estado', 'nombre_categoria_producto', 'nombre_cat_padre_producto', 'nombre_clase_producto', 'usuario.correo_electronico', DB::raw("(usuario.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '')) as nombre_usuario"), 'entity.nombre_usuario as nombre_entidad');
 
@@ -272,7 +279,7 @@ class ProductoController extends Controller
 					'user' => $user->nombre_usuario,
 					'user_id' => $user->codigo_usuario,
 					'report' => $filename
-				] 
+				]
 			])
 		->log('activitylog.reports');
 

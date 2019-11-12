@@ -169,7 +169,7 @@ class CartaCompromisoController extends Controller
             		$data = [];
 					$data['_template'] = 'emails.program.innpulsa.cartacompromiso';
 					$data['_inst'] = session('institution')->codigo_institucion;
-                	$data['_subject'] = 'Proceso de vinculación reto3 "Conéctate con tus aliados" - ALDEA';
+                	$data['_subject'] = 'Bienvenido al Reto 3 de Aldea ¡Conéctate con tu asesor! - ALDEA';
                     $data['_to'] = $user->correo_electronico;
 					$data['_to_name'] = ucwords(strtolower($user->user_name));
 					$data['_url_action'] = '/marketplace';

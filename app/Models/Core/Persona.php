@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 
 use App\Models\BaseModel;
 
+use Log, Validator;
+
 class Persona extends BaseModel
 {
     /**
@@ -32,5 +34,56 @@ class Persona extends BaseModel
     {
         return $this->belongsToMany('App\Models\Core\SectorEconomico', 'core.sector_economico_persona', 'codigo_persona', 'codigo_sector_economico');
     }
+
+
+  /**
+   * Alias to eloquent many-to-many relation's attach() method.
+   *
+   * @param mixed $role
+   */
+  public function attachEconomicSector($sector)
+  {
+    if(is_object($sector)) {
+      $sector = $sector->getKey();
+    }
+
+    if(is_array($sector)) {
+      $sector = $sector['id'];
+    }
+
+    $this->economicsectors()->attach($sector,['codigo_estado'=>8]);
+  }
+
+  /**
+   * Alias to eloquent many-to-many relation's detach() method.
+   *
+   * @param mixed $role
+   */
+  public function detachEconomicSector($sector)
+  {
+    if (is_object($sector)) {
+      $sector = $sector->getKey();
+    }
+
+    if (is_array($sector)) {
+      $sector = $sector['id'];
+    }
+
+    $this->economicsectors()->detach($sector);
+  }
+
+  public function isValid($data)
+	{
+		$rules = [
+			'primer_apellido_persona' => 'max:250'
+		];
+
+		$validator = Validator::make($data, $rules);
+		if ($validator->passes()) {
+			return true;
+		}
+		$this->errors = $validator->errors();
+		return false;
+	}
 
 }

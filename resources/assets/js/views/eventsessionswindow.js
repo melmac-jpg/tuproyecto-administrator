@@ -43,6 +43,9 @@ app || (app = {});
                 'speedOpen': 500,
                 'speedClose': 500
             };
+
+            this.listenTo( this.model, 'request', this.loadSpinner );
+            this.listenTo( this.model, 'sync', this.responseServer);
         },
 
         /*
@@ -65,7 +68,7 @@ app || (app = {});
 
             this.$el.modal("show");
             this.ready();
-            
+
             fecha_evento['fecha_evento'] = this.model.get('fecha_evento');
             fecha_evento['fecha_fin_evento'] = this.model.get('fecha_fin_evento');
             _.extend(fecha_evento, this.parameters.data);
@@ -105,6 +108,23 @@ app || (app = {});
                 window.initComponent.datetimepickerTrigger();
             }
         },
+
+        loadSpinner: function () {
+            window.Misc.setSpinner( this.$el );
+        },
+
+        /**
+         * response of the server
+         */
+        responseServer: function ( model, resp, opts ) {
+
+            //complete proccess
+            window.Misc.removeSpinner({
+                'wrap': this.$el,
+                'direct': false
+            });
+        },
+
         /*
             Funcion encargada de validacion de Fechas
             @backend01

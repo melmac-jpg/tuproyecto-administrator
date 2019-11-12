@@ -46,6 +46,7 @@ app || (app = {});
             this.$searchNickname        = this.$('#nickname_usuario');
             this.$searchEmail           = this.$('#correo_electronico');
             this.$searchCity            = this.$('#codigo_ciudad');
+            this.$searchDocumentUser    = this.$('#identificacion_usuario');
             this.$formFilters           = this.$('#form-user-filter');
 
             // overwrite model id attribute
@@ -72,6 +73,7 @@ app || (app = {});
                         data.nickname_usuario   = _this.$searchNickname.val();
                         data.correo_electronico = _this.$searchEmail.val();
                         data.nombre_ciudad = _this.$searchCity.val();
+                        data.identificacion_usuario = _this.$searchDocumentUser.val();
                     }
                 },
                 columns: [
@@ -117,6 +119,7 @@ app || (app = {});
             this.$searchEmail.val('');
             this.$searchNickname.val('');
             this.$searchCity.select2('val', '');
+            this.$searchDocumentUser.val('');
 
             this.userListSearchTable.ajax.reload();
         },
