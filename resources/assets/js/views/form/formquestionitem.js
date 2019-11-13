@@ -14,6 +14,7 @@ app || (app = {});
         templateMultipleQuestion: _.template( ($('#form-multiple-answer-tpl').html() || '') ),
         templateUploadQuestion: _.template( ($('#form-upload-question-tpl').html() || '') ),
         templateMatrizQuestion: _.template( ($('#form-matriz-question-tpl').html() || '') ),
+        templateQuestionBlockOptions: _.template( ( $('#question-block-options-tpl').html()  || '' ) ),
         events: {
             //
         },
@@ -43,12 +44,6 @@ app || (app = {});
 
                 return _this;
             });
-
-            // Events Listener
-            this.listenTo( this.collection, 'add', this.addOne );
-            this.listenTo( this.collection, 'reset', this.addAll );
-            this.listenTo( this.collection, 'request', this.loadSpinner );
-            this.listenTo( this.collection, 'sync', this.responseServer );
         },
 
         /*
@@ -75,6 +70,7 @@ app || (app = {});
             }
 
             this.$el.find('#group_' + group).children('.container-questions').append(this[renderQuestion](attributes));
+            this.$('#question-block-options').html( this.templateQuestionBlockOptions() );
 
             this.ready();
             return this;
@@ -104,24 +100,13 @@ app || (app = {});
 
         },
 
-        addOne: function(model) {
-            var group = this.parameters.group,
-                attributes = {};
-            $.extend(attributes, this.parameters.data);
+        // Render modal for question
+        onModalQuestionEdit: function (e) {
+            e.preventDefault();
+            e.stopPropagation();
 
-            this.$el.find('#group_' + group).children('.container-questions').append('Muchas pruebas juntas')
-        },
-
-        addAll: function() {
-            console.log('Reset');
-        },
-
-        loadSpinner: function() {
-            console.log('Load');
-        },
-
-        responseServer: function () {
-            console.log('Response');
+            this.parameters.view.trigger('edit', this.model);
+            // this.onViewModal(this.model);
         }
 
     });
