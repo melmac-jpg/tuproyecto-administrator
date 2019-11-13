@@ -88,8 +88,21 @@ app || (app = {});
         },
 
         addOne: function(model) {
-            var group = this.parameters.group;
-            this.$el.find('#group_' + group).children('.container-questions').append('Muchas pruebas juntas')
+            var group = this.parameters.group,
+                attributes = {};
+            $.extend(attributes, this.parameters.data);
+
+            this.questionItem = new app.FormQuestionItem({
+                el: this.$el,
+                model: this.model,
+                parameters: {
+                   data: attributes,
+                   group: group,
+                }
+            });
+
+            this.questionItem.render();
+            this.questionItem.ready();
         },
 
         addAll: function() {

@@ -329,7 +329,8 @@ app || (app = {});
                 model: this.model,
                 collection: collectionDemo,
                 parameters: {
-                    group: this.parameters.group
+                    group: this.parameters.group,
+                    data: data
                 }
             });
 
