@@ -10,7 +10,7 @@ app || (app = {});
 (function ($, window, document, undefined) {
     app.FormGroup = Backbone.View.extend({
         el: '#pagination',
-        templateActions: _.template( $('#actions-question-tpl').html() || ''),
+        templateActions: _.template( $('#actions-group-tpl').html() || ''),
         templateGroup: _.template( $('#container-group-tpl').html() || ''),
         events: {
 
@@ -96,9 +96,23 @@ app || (app = {});
            var page = this.parameters.page,
                 attributes = {};
 
-           $.extend(attributes, this.parameters.data);
+           $.extend(attributes, this.parameters);
            attributes.editable = true;
+
            this.$el.find('#page_' + page).children('.container-group').append(this.templateGroup( attributes ));
+
+           // Item groups
+
+            this.groupItem = new app.FormGroupItem({
+                el: '#pagination',
+                model: model,
+                parameters: {
+                    page: page,
+                    group: attributes.group
+                }
+            });
+
+            this.groupItem.render();
         },
 
         addAll: function() {

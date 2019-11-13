@@ -19,7 +19,8 @@ app || (app = {});
         parameters: {
             data: {},
             title: '',
-            dataFilter: {}
+            dataFilter: {},
+            groups: []
         },
 
         /**
@@ -103,12 +104,19 @@ app || (app = {});
 
             this.$el.modal('hide');
 
+            var group = 0;
+            group = group + 1;
+
+            this.parameters.groups.push(group);
+            group = this.parameters.groups.length;
+
             this.group = new app.FormGroup({
                model: this.model,
                collection: collectionDemo,
                parameters: {
                    page: this.parameters.page,
-                   data: data
+                   data: data,
+                   group: group,
                }
             });
 

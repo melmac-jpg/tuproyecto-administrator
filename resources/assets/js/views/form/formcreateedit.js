@@ -19,7 +19,8 @@ app || (app = {});
             'click .round-button': 'onModalNewVersion',
             'submit #form-survey': 'addSurvey',
             'select2:select #codigo_version_encuesta': 'onChangeFormVersion',
-            'click .add-group': 'onCreateGroup'
+            'click .add-group': 'onCreateGroup',
+            'click .add-question' : 'onCreateQuestion'
         },
         parameters: {
             //
@@ -539,6 +540,20 @@ app || (app = {});
             });
 
             this.modalFormGroup.render();
+        },
+
+        onCreateQuestion: function(e) {
+		    e.preventDefault();
+
+            this.modalQuestionForm = new app.QuestionFormWindow({
+                model: this.model,
+                collection: this.collection,
+                parameters: {
+                    group: $(e.target).data('group')
+                },
+           });
+
+            this.modalQuestionForm.render();
         }
     });
 })(jQuery, this, this.document);

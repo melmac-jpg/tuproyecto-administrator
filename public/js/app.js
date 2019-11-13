@@ -9257,7 +9257,8 @@ app || (app = {});
         parameters: {
             data: {},
             title: '',
-            dataFilter: {}
+            dataFilter: {},
+            groups: []
         },
 
         /**
@@ -9341,12 +9342,19 @@ app || (app = {});
 
             this.$el.modal('hide');
 
+            var group = 0;
+            group = group + 1;
+
+            this.parameters.groups.push(group);
+            group = this.parameters.groups.length;
+
             this.group = new app.FormGroup({
                model: this.model,
                collection: collectionDemo,
                parameters: {
                    page: this.parameters.page,
-                   data: data
+                   data: data,
+                   group: group,
                }
             });
 
@@ -10442,122 +10450,136 @@ app || (app = {});
             e.preventDefault();
 
             var _this = this,
-                data = window.Misc.formToJson( this.$formModal );
+                data = window.Misc.formToJson( this.$formModal ),
+                collectionDemo = new (Backbone.Collection.extend({}));
 
-            if(this.optionList.length){
-                data.options = this.optionList.toJSON();
-            }
+            this.question = new app.FormQuestion({
+                model: this.model,
+                collection: collectionDemo,
+                parameters: {
+                    group: this.parameters.group
+                }
+            });
 
-            _.extend(data, this.parameters.data);
-            this.$wrapperQuestions = this.$('.container-questions');
-            if(this.model.id){
-                data.codigo_pregunta_encuesta = this.model.get('codigo_pregunta_encuesta');
-                this.model.save(data, {wait: true, patch: true,
-                    success: function (model, resp) {
-                        window.Misc.removeSpinner({
-                            'wrap': _this.$el,
-                            'direct': false
-                        });
+            collectionDemo.add(this.model);
 
-                        _this.$el.modal().off();
-                        _this.$el.modal('hide');
+            this.$el.modal().off();
+            this.$el.modal('hide');
 
-                        // response success or error
-                        var type = resp.success ? 'success' : 'alert',
-                            text = resp.success ?
-                                (resp.message !== undefined ? resp.message : '...')
-                                : resp.errors;
-
-                        if( _.isObject( resp.errors ) ){
-
-                            var listError = '<ul>';
-
-                            $.each(resp.errors, function(field, item) {
-                                listError += '<li>'+ item[0] +'</li>';
-                            });
-                            listError += '</ul>';
-
-                            text = listError;
-                        }
-
-                        var config = {
-                            'text': text,
-                            'type': type
-                        }
-                        confCrop =  _.extend({}, _this.configAlert, config);
-
-                        //complete proccess
-                        if( resp.success !== undefined ){
-                            if( resp.success ){
-                                _this.model.changed;
-                                window.Misc.showAlertBox( confCrop );
-                            }else{
-                                window.Misc.showAlertBox( confCrop );
-                            }
-                        }
-                    }
-                });
-            }else{
-                this.collection.create(data, {wait: true,
-                    success: function (model, resp) {
-                        var dataReplace = _this.collection.models;
-                        var view = new app.FormQuestionsListView({
-                            el: $('.container-questions'),
-                            collection: _this.formQuestionsList,
-                            parameters: {
-                                editable: true,
-                                view: _this.parameters.view
-                            }
-                        });
-                        view.ready();
-                        view.render();
-                        _this.formQuestionsList.reset(dataReplace);
-                        // complete proccess
-                        window.Misc.removeSpinner({
-                            'wrap': _this.$el,
-                            'direct': false
-                        });
-
-                        _this.$el.modal().off();
-                        _this.$el.modal('hide');
-
-                        // response success or error
-                        var type = resp.success ? 'success' : 'alert',
-                            text = resp.success ?
-                                (resp.message !== undefined ? resp.message : '...')
-                                : resp.errors;
-
-                        if( _.isObject( resp.errors ) ){
-
-                            var listError = '<ul>';
-
-                            $.each(resp.errors, function(field, item) {
-                                listError += '<li>'+ item[0] +'</li>';
-                            });
-                            listError += '</ul>';
-
-                            text = listError;
-                        }
-
-                        var config = {
-                            'text': text,
-                            'type': type
-                        }
-                        confCrop =  _.extend({}, _this.configAlert, config);
-
-                        //complete proccess
-                        if( resp.success !== undefined ){
-                            if( resp.success ){
-                                window.Misc.showAlertBox( confCrop );
-                            }else{
-                                window.Misc.showAlertBox( confCrop );
-                            }
-                        }
-                    }, error: function() {
-                        console.log('Error');
-                    }
-                });
-            }
+            // if(this.optionList.length){
+            //     data.options = this.optionList.toJSON();
+            // }
+            //
+            // _.extend(data, this.parameters.data);
+            // this.$wrapperQuestions = this.$('.container-questions');
+            // if(this.model.id){
+            //     data.codigo_pregunta_encuesta = this.model.get('codigo_pregunta_encuesta');
+            //     this.model.save(data, {wait: true, patch: true,
+            //         success: function (model, resp) {
+            //             window.Misc.removeSpinner({
+            //                 'wrap': _this.$el,
+            //                 'direct': false
+            //             });
+            //
+            //             _this.$el.modal().off();
+            //             _this.$el.modal('hide');
+            //
+            //             // response success or error
+            //             var type = resp.success ? 'success' : 'alert',
+            //                 text = resp.success ?
+            //                     (resp.message !== undefined ? resp.message : '...')
+            //                     : resp.errors;
+            //
+            //             if( _.isObject( resp.errors ) ){
+            //
+            //                 var listError = '<ul>';
+            //
+            //                 $.each(resp.errors, function(field, item) {
+            //                     listError += '<li>'+ item[0] +'</li>';
+            //                 });
+            //                 listError += '</ul>';
+            //
+            //                 text = listError;
+            //             }
+            //
+            //             var config = {
+            //                 'text': text,
+            //                 'type': type
+            //             }
+            //             confCrop =  _.extend({}, _this.configAlert, config);
+            //
+            //             //complete proccess
+            //             if( resp.success !== undefined ){
+            //                 if( resp.success ){
+            //                     _this.model.changed;
+            //                     window.Misc.showAlertBox( confCrop );
+            //                 }else{
+            //                     window.Misc.showAlertBox( confCrop );
+            //                 }
+            //             }
+            //         }
+            //     });
+            // }else{
+            //     this.collection.create(data, {wait: true,
+            //         success: function (model, resp) {
+            //             var dataReplace = _this.collection.models;
+            //             var view = new app.FormQuestionsListView({
+            //                 el: $('.container-questions'),
+            //                 collection: _this.formQuestionsList,
+            //                 parameters: {
+            //                     editable: true,
+            //                     view: _this.parameters.view
+            //                 }
+            //             });
+            //             view.ready();
+            //             view.render();
+            //             _this.formQuestionsList.reset(dataReplace);
+            //             // complete proccess
+            //             window.Misc.removeSpinner({
+            //                 'wrap': _this.$el,
+            //                 'direct': false
+            //             });
+            //
+            //             _this.$el.modal().off();
+            //             _this.$el.modal('hide');
+            //
+            //             // response success or error
+            //             var type = resp.success ? 'success' : 'alert',
+            //                 text = resp.success ?
+            //                     (resp.message !== undefined ? resp.message : '...')
+            //                     : resp.errors;
+            //
+            //             if( _.isObject( resp.errors ) ){
+            //
+            //                 var listError = '<ul>';
+            //
+            //                 $.each(resp.errors, function(field, item) {
+            //                     listError += '<li>'+ item[0] +'</li>';
+            //                 });
+            //                 listError += '</ul>';
+            //
+            //                 text = listError;
+            //             }
+            //
+            //             var config = {
+            //                 'text': text,
+            //                 'type': type
+            //             }
+            //             confCrop =  _.extend({}, _this.configAlert, config);
+            //
+            //             //complete proccess
+            //             if( resp.success !== undefined ){
+            //                 if( resp.success ){
+            //                     window.Misc.showAlertBox( confCrop );
+            //                 }else{
+            //                     window.Misc.showAlertBox( confCrop );
+            //                 }
+            //             }
+            //         }, error: function() {
+            //             console.log('Error');
+            //         }
+            //     });
+            // }
         },
 
         // Destroy modal
@@ -22051,7 +22073,8 @@ app || (app = {});
             'click .round-button': 'onModalNewVersion',
             'submit #form-survey': 'addSurvey',
             'select2:select #codigo_version_encuesta': 'onChangeFormVersion',
-            'click .add-group': 'onCreateGroup'
+            'click .add-group': 'onCreateGroup',
+            'click .add-question' : 'onCreateQuestion'
         },
         parameters: {
             //
@@ -22571,6 +22594,20 @@ app || (app = {});
             });
 
             this.modalFormGroup.render();
+        },
+
+        onCreateQuestion: function(e) {
+		    e.preventDefault();
+
+            this.modalQuestionForm = new app.QuestionFormWindow({
+                model: this.model,
+                collection: this.collection,
+                parameters: {
+                    group: $(e.target).data('group')
+                },
+           });
+
+            this.modalQuestionForm.render();
         }
     });
 })(jQuery, this, this.document);
@@ -22721,7 +22758,7 @@ app || (app = {});
 (function ($, window, document, undefined) {
     app.FormGroup = Backbone.View.extend({
         el: '#pagination',
-        templateActions: _.template( $('#actions-question-tpl').html() || ''),
+        templateActions: _.template( $('#actions-group-tpl').html() || ''),
         templateGroup: _.template( $('#container-group-tpl').html() || ''),
         events: {
 
@@ -22807,9 +22844,23 @@ app || (app = {});
            var page = this.parameters.page,
                 attributes = {};
 
-           $.extend(attributes, this.parameters.data);
+           $.extend(attributes, this.parameters);
            attributes.editable = true;
+
            this.$el.find('#page_' + page).children('.container-group').append(this.templateGroup( attributes ));
+
+           // Item groups
+
+            this.groupItem = new app.FormGroupItem({
+                el: '#pagination',
+                model: model,
+                parameters: {
+                    page: page,
+                    group: attributes.group
+                }
+            });
+
+            this.groupItem.render();
         },
 
         addAll: function() {
@@ -22823,6 +22874,91 @@ app || (app = {});
         responseServer: function(model, resp, opts) {
             console.log('Response server');
         }
+    });
+})(jQuery, this, this.document);
+
+/**
+ * Class FormGroupItem extends of Backbone View
+ * @author TuProyecto || Desarrollador : @backend01
+ * @link http://TuProyecto.com
+ */
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+    app.FormGroupItem = Backbone.View.extend({
+        templateActionQuestion: _.template( $('#actions-question-tpl').html() || ''),
+        events: {
+            //
+        },
+        parameters: {
+            //
+        },
+
+        /**
+         * Constructor Method
+         */
+        initialize: function(opts){
+            _.bindAll(this, 'beforeRender', 'render', 'afterRender');
+
+            // extends parameters
+            if( opts.parameters !== undefined && _.isObject(opts.parameters) ) {
+                this.parameters = $.extend({}, this.parameters, opts.parameters);
+            }
+
+            var _this = this;
+            this.render = _.wrap(this.render, function(render) {
+
+                _this.trigger('beforeRender');
+
+                render();
+
+                _this.trigger('afterRender');
+
+                return _this;
+            });
+        },
+
+        /*
+        * Render View Element
+       */
+        render: function() {
+            this.$el.find('.actions-question-container').html(this.templateActionQuestion( { group: this.parameters.group, page: this.parameters.page } ))
+        },
+
+        /**
+         * Fires before of run render function
+         */
+        beforeRender: function () {
+            //
+        },
+
+        afterRender: function () {
+            this.ready();
+        },
+
+        /**
+         * fires libraries js
+         */
+        ready: function () {
+            var _this = this;
+
+            if( typeof window.initComponent.colorpickerTrigger == 'function' ){
+                window.initComponent.colorpickerTrigger();
+            }
+
+            if( typeof window.initComponent.icheckTrigger == 'function' ){
+                window.initComponent.icheckTrigger();
+            }
+
+            if(typeof window.initComponent.select2Trigger == 'function' ){
+                window.initComponent.select2Trigger();
+            }
+
+            // input mask
+            this.$(":input").inputmask();
+        },
     });
 })(jQuery, this, this.document);
 
@@ -23138,6 +23274,114 @@ app || (app = {});
             });
 
             view.render();
+        }
+    });
+})(jQuery, this, this.document);
+
+/**
+ * Class FormQuestion extends of Backbone View
+ * @author TuProyecto || Desarrollador : @backend01
+ * @link http://TuProyecto.com
+ */
+
+//Global App Backbone
+app || (app = {});
+
+(function ($, window, document, undefined) {
+    app.FormQuestion = Backbone.View.extend({
+        el: '#pagination',
+        events: {
+            //
+        },
+        parameters: {
+            //
+        },
+
+        /**
+         * Constructor Method
+         */
+        initialize: function(opts){
+            _.bindAll(this, 'beforeRender', 'render', 'afterRender');
+
+            // extends parameters
+            if( opts.parameters !== undefined && _.isObject(opts.parameters) ) {
+                this.parameters = $.extend({}, this.parameters, opts.parameters);
+            }
+
+            var _this = this;
+            this.render = _.wrap(this.render, function(render) {
+
+                _this.trigger('beforeRender');
+
+                render();
+
+                _this.trigger('afterRender');
+
+                return _this;
+            });
+
+            // Events Listener
+            this.listenTo( this.collection, 'add', this.addOne );
+            this.listenTo( this.collection, 'reset', this.addAll );
+            this.listenTo( this.collection, 'request', this.loadSpinner );
+            this.listenTo( this.collection, 'sync', this.responseServer );
+        },
+
+        /*
+       * Render View Element
+      */
+        render: function() {
+            //
+        },
+
+        /**
+         * Fires before of run render function
+         */
+        beforeRender: function () {
+            //
+        },
+
+        afterRender: function () {
+            this.ready();
+        },
+
+        /**
+         * fires libraries js
+         */
+        ready: function () {
+            var _this = this;
+
+            if( typeof window.initComponent.colorpickerTrigger == 'function' ){
+                window.initComponent.colorpickerTrigger();
+            }
+
+            if( typeof window.initComponent.icheckTrigger == 'function' ){
+                window.initComponent.icheckTrigger();
+            }
+
+            if(typeof window.initComponent.select2Trigger == 'function' ){
+                window.initComponent.select2Trigger();
+            }
+
+            // input mask
+            this.$(":input").inputmask();
+        },
+
+        addOne: function(model) {
+            var group = this.parameters.group;
+            this.$el.find('#group_' + group).children('.container-questions').append('Muchas pruebas juntas')
+        },
+
+        addAll: function() {
+            console.log('Reset');
+        },
+
+        loadSpinner: function() {
+            console.log('Load');
+        },
+
+        responseServer: function () {
+            console.log('Response');
         }
     });
 })(jQuery, this, this.document);

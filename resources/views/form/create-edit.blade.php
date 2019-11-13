@@ -292,9 +292,9 @@
 
 	{{-- Template item group --}}
 	<script type="text/template" id="container-group-tpl">
-		<div class="x_panel tile-stats add-item-question">
+		<div class="x_panel tile-stats add-item-question" id="group_<%- group %>">
 			<div class="x_title">
-                <h2><strong>{!! '<%= nombre_grupo_pregunta_encuesta %>' !!}</strong></h2>
+                <h2><strong>{!! '<%= data.nombre_grupo_pregunta_encuesta %>' !!}</strong></h2>
 				<% if(editable){ %>
 	                <ul class="nav navbar-right panel_toolbox tp_panel-btnbox">
 	                  	<li><a class="edit-group" title="Editar"><i class="fa fa-pencil"></i> </a>
@@ -342,12 +342,20 @@
 	</script>
 
 	{{-- Template buttons for goups question and subquestion--}}
-	<script type="text/template" id="actions-question-tpl">
+	<script type="text/template" id="actions-group-tpl">
     <div class="btn-group-page buttons-for-question">
       <a id="add-group-q" data-page="<%- page %>" class="text-button add-group"><i class="fa fa-copy"></i> Agregar grupo </a>
       <br><br>
     </div>
 	</script>
+
+  {{-- Template buttons for question--}}
+  <script type="text/template" id="actions-question-tpl">
+    <div class="btn-group-page buttons-for-question">
+      <a id="add-question-q" data-group="<%- group %>" class="text-button add-question"><i class="fa fa-copy"></i> Agregar pregunta </a>
+      <br><br>
+    </div>
+  </script>
 
 	{{-- Template buttons for question and subquestion --}}
 	<script type="text/template" id="actions-sub-question-tpl">
