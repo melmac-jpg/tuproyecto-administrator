@@ -101,8 +101,8 @@ app || (app = {});
                 }
             });
 
-            this.questionItem.render();
             this.questionItem.ready();
+            this.questionItem.render();
         },
 
         addAll: function() {
