@@ -18,12 +18,16 @@ app || (app = {});
         events: {
             'submit #form-mentor-profile': 'submitMentor',
             'change #my-select-rol':'switchMentorTab',
-            'click #btn-mentor-terms':'sendMentorTerms'
+            'click #btn-mentor-terms':'sendMentorTerms',
+            'change #forma_ayuda_mentoria':'onChangeField',
+            'change #experiencia_usuario':'onChangeField',
+            'change [id^=codigo_etapa_proyecto_]':'onChangeField',
+            'change #codigo_especialidad_destaca':'onChangeField',
         },
         parameters: {
             userCode: ''
         },
-
+        
         /**
         * Constructor Method
         */
@@ -85,13 +89,14 @@ app || (app = {});
 
 
             this.$('#user-detail-nav-tab').html( this.templateNavTabs( attributes ) );
-
+           
             this.$('#multiple-select').html( this.templateMultiSelect( attributes ) );
 
             this.$('#mentoring-content').html( this.templateMentoring( attributes) );
             this.$('#mentoring-tab-list-item').hide();
             this.switchMentorTab();
             this.onShowActivitiesLog();
+            this.$formCreate = this.$('#form-mentor-profile');
 
             this.ready();
         },
@@ -157,7 +162,11 @@ app || (app = {});
             this.loadSpinner();
             _this = this;
 
-            var data = {};
+            var data = {}; 
+            data['codigo_especialidad_destaca'] = this.mentorModel.get('codigo_especialidad_destaca');
+            data['experiencia_usuario'] =  typeof this.mentorModel.get('experiencia_usuario') === 'string' ? this.mentorModel.get('experiencia_usuario').trim() : ''; 
+            data['forma_ayuda_mentoria'] = typeof this.mentorModel.get('forma_ayuda_mentoria') === 'string' ? this.mentorModel.get('forma_ayuda_mentoria').trim() : '';
+            data['stage_mentoring'] = this.mentorModel.get('stage_mentoring');
 
             //Make Ajax Call
             Backbone.ajax({
@@ -170,12 +179,12 @@ app || (app = {});
                     if(resp.success !== undefined )
                     {
                         // response success or error
-                        var text = resp.success ? resp.message : resp.errors,
+                        var text = resp.success ? resp.message : resp.errors2,
                             type = resp.success ? 'success' : 'alert';
 
-                        if( _.isObject( resp.errors ) ){
+                        if( _.isObject( resp.errors2 ) ){
                             var listError = '<ul>';
-                            $.each(resp.errors, function(field, item) {
+                            $.each(resp.errors2, function(field, item) {
                                 listError += '<li>'+ item[0] +'</li>';
                             });
                             listError += '</ul>';
@@ -197,7 +206,7 @@ app || (app = {});
                                 return function () {
 
                                     if(!_.isUndefined(resp.success)) {
-                                            window.Misc.showAlertBox( _this.configAlert );
+                                        window.Misc.showAlertBox( _this.configAlert );
 
                                         if(resp.success){
                                             $('#btn-mentor-terms')
@@ -221,24 +230,29 @@ app || (app = {});
                     }
                 }
 
-            });
-
+            }); 
         },
 
-        changesInForm: function(obj) {
-            var change = this.changes_in_form.push(obj);
-            if (change === 1) {
-                return true;
-            } else {
-                if (change > 1) {
-                    if (this.changes_in_form[change -  1] === this.changes_in_form[change - 2]) {
-                        return false;
-                    } else {
-                        return true
-                    }
-                }
-            }
-        },
+        /**
+        * change text fields
+        */
+       onChangeField: function(e) {
+        e.preventDefault();
+        
+        var attributes = this.mentorModel.toJSON();
+        var val = this.mentorModel.has(e.target.name) ? this.mentorModel.get(e.target.name) : e.target.value;
+   
+       if( (typeof e.target.value !== 'undefined' && $.trim(val) !==  $.trim(e.target.value) ) || e.target.type === 'checkbox' ){
+    
+            $('#btn-mentor-terms')
+                .prop("disabled", true)
+                .removeClass("btn-danger")
+                .addClass("btn-primary")
+                .prop('title', 'Debes guardar primero los cambios realizados');
+       }
+
+       return;
+    },
 
         ready: function () {
 

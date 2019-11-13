@@ -191,26 +191,46 @@ class ProfileMentorController extends Controller
       if (!$codigo_usuario || !is_numeric($codigo_usuario)) {
         abort(403);
       }
+
       $user = Usuario::find($codigo_usuario);
       if (!$user instanceof Usuario) {
         abort(404);
       }
 
-      // Send notification
-      $data = [];
-      $data['_template'] = 'emails.mentoring.mentorterms';
-      $data['_inst'] = session('institution')->codigo_institucion;
-      $data['_subject'] = 'Aceptación de términos y políticas de mentor';
-      $data['_url_action']  = '/mentoria/mentores/';
-      $data['_url_link']  = trim(strtolower($user->nickname_usuario));
-      $data['_to'] = $user->correo_electronico;
-      $data['_to_name'] = ucwords(strtolower($user->nombre_usuario));
-      SendEmail::notification($data);
+      $mentor = Usuario::getMentor($id);
+      if(!$mentor instanceof Usuario){
+        abort(404);
+      }
 
+      
+      $data = $request->all();
+      try{  
+
+          if($mentor->isValidMentor($data)){
+       
+            // Send notification
+            $data = [];
+            $data['_template'] = 'emails.mentoring.mentorterms';
+            $data['_inst'] = session('institution')->codigo_institucion;
+            $data['_subject'] = 'Aceptación de términos y políticas de mentor';
+            $data['_url_action']  = '/mentoria/mentores/';
+            $data['_url_link']  = trim(strtolower($user->nickname_usuario));
+            $data['_to'] = $user->correo_electronico;
+            $data['_to_name'] = ucwords(strtolower($user->nombre_usuario));
+            SendEmail::notification($data);
+        }else{  
+          Log::error(sprintf('%s:%s', 'ProfileMentorController::sendMentorTerms', $mentor->errors));
+          return response()->json(['success' => false, 'errors2' => $mentor->errors]);
+        }
+      }catch(\Exception $e){
+        Log::error(sprintf('%s:%s', 'ProfileMentorController::sendMentorTerms', $e->getMessage()));
+        return response()->json(['success' => false, 'errors2' => Lang::get('app.exception')]);
+    }  
       $response = new \stdClass();
       $response->success = true;
       $response->message = "Se ha enviado el correo de aceptación de los términos y políticas para mentores";
       return response()->json($response);
     }
+    abort(404);
   }
 }

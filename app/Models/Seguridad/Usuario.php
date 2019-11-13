@@ -71,6 +71,26 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 		return false;
 	}
 
+	/**
+	* Valid create content.
+	*/
+	public function isValidMentor($data)
+	{
+		$rules = [
+			'codigo_especialidad_destaca'=> 'required',
+			'experiencia_usuario'	=> 'required',
+			'forma_ayuda_mentoria'	=> 'required',
+			'stage_mentoring'		=> 'required',
+		];
+
+		$validator = Validator::make($data, $rules);
+		if ($validator->passes()) {
+			return true;
+		}
+		$this->errors = $validator->errors();
+		return false;
+	}
+
 	public function isValidApi($data)
 	{
 		$rules = [			
