@@ -41,6 +41,8 @@ app || (app = {});
                 return _this;
             });
 
+            this.listenTo( this.collection, 'add', this.onAdd );
+
             // Init Wrappers
 
             this.$titlePagination = $('.title-pagination');
@@ -91,11 +93,24 @@ app || (app = {});
         onAddPages: function(e) {
             e.preventDefault();
 
-            var page = 0;
-            page = page + 1;
+            var attributes = this.model.toJSON(),
+                _this = this;
 
-            this.parameters.pages.push(page);
-            page = this.parameters.pages.length;
+            var page = 0;
+            if (!this.parameters.pages.length) {
+                if (attributes.paginas.length) {
+                    for (var i = 1; i <= attributes.paginas.length; i++) {
+                        _this.parameters.pages.push(1);
+                    }
+                    this.parameters.pages.push(1);
+                } else {
+                    this.parameters.pages.push(1);
+                }
+                page = this.parameters.pages.length;
+            } else {
+                this.parameters.pages.push(1);
+                page = this.parameters.pages.length;
+            }
 
             this.$el.find('.content-pages').append(this.templatePage({ pagina: page }));
 
@@ -106,6 +121,22 @@ app || (app = {});
                parameters: {
                 page: page
                }
+            });
+
+            view.render();
+        },
+
+        onAdd: function (model) {
+            var page = model.get('pagina_grupo_pregunta');
+            console.log(page);
+            this.$el.find('.content-pages').append(this.templatePage({ pagina: page }));
+
+            var view = new app.FormGroup({
+                el: this.$el,
+                model: this.model,
+                parameters: {
+                    page: page
+                }
             });
 
             view.render();

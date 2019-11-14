@@ -4209,6 +4209,46 @@ app || (app = {});
 })(this, this.document);
 
 /**
+ * Class PagesModel of Backbone Model
+ * @author TuProyecto || Desarrollador : @backend01
+ * @link http://TuProyecto.com
+ */
+
+//Global App Backbone
+app || (app = {});
+
+(function (window, document, undefined) {
+    app.PagesModel = Backbone.Model.extend({
+        urlRoot: function () {
+            return window.Misc.urlFull( Route.route('formulario.paginas.index') );
+        },
+        idAttribute: 'codigo_pagina_encuesta',
+        defaults: {
+            'codigo_estado': 1,
+            'codigo_encuesta': '',
+            'pagina_grupo_encuesta': '',
+        },
+
+        /**
+         * Constructor Method
+         * @param Object attrs, model attributes
+         * @param Object opts, model Options
+         */
+        initialize: function(attrs, opts){
+            //
+        },
+
+        /**
+         * validate attributes model in the change
+         * @param Object. modified attributes model
+         */
+        validate: function (attrs) {
+
+        }
+    })
+})(this, this.document);
+
+/**
 * Class ParticipantProgramModel extend of Backbone Model
 * @author TuProyecto || Desarrollador : @xindykatalina
 * @link http://TuProyecto.com
@@ -6599,6 +6639,43 @@ app || (app = {});
         }
    });
 
+})(this, this.document);
+
+/**
+ * Class PageList of Backbone Collection
+ * @author TuProyecto || Desarrollador : @backend01
+ * @link http://TuProyecto.com
+ */
+
+//Global App Backbone
+app || (app = {});
+
+(function (window, document, undefined) {
+    app.PageList = Backbone.Collection.extend({
+        url: function() {
+            return window.Misc.urlFull( Route.route('formulario.index') );
+        },
+        model: app.PagesModel,
+        state: {
+            firstPage: 0,
+            pageSize: 15 //number of records to show by page
+        },
+
+        queryParams: {
+            totalPages: null,
+            totalRecords: null,
+            pageSize: "limit",
+            currentPage: null,
+            offset: function () { return this.state.currentPage * this.state.pageSize; }
+        },
+
+        /**
+         * Constructor Method
+         */
+        initialize : function(){
+            //
+        },
+    })
 })(this, this.document);
 
 /**
@@ -22177,6 +22254,7 @@ app || (app = {});
             this.formPageList = new (Backbone.Collection.extend({
             	model: this.PageModel
             }));
+            this.pageList = new app.PageList();
 
             // Events Listener
             this.listenTo( this.model, 'change:codigo_encuesta', this.referenceViews );
@@ -22263,7 +22341,6 @@ app || (app = {});
         */
         referenceViews: function (model) {
             var attributes = model.toJSON();
-            console.log(attributes);
 
             this.$versionContent.html( this.formVersionsTpl(attributes) );
 
@@ -22274,13 +22351,17 @@ app || (app = {});
 
         // On Pagination
         onPagination: function(model) {
-          var view = new app.FormPagesList({
+            var attributes = model.toJSON();
+
+            var view = new app.FormPagesList({
               el: this.$el,
               model: model,
-              collection: this.collection
-          });
+              collection: this.pageList
+            });
 
-          view.render();
+            this.pageList.add(attributes.paginas);
+
+            view.render();
         },
 
         // Select version
@@ -23255,6 +23336,8 @@ app || (app = {});
                 return _this;
             });
 
+            this.listenTo( this.collection, 'add', this.onAdd );
+
             // Init Wrappers
 
             this.$titlePagination = $('.title-pagination');
@@ -23305,11 +23388,24 @@ app || (app = {});
         onAddPages: function(e) {
             e.preventDefault();
 
-            var page = 0;
-            page = page + 1;
+            var attributes = this.model.toJSON(),
+                _this = this;
 
-            this.parameters.pages.push(page);
-            page = this.parameters.pages.length;
+            var page = 0;
+            if (!this.parameters.pages.length) {
+                if (attributes.paginas.length) {
+                    for (var i = 1; i <= attributes.paginas.length; i++) {
+                        _this.parameters.pages.push(1);
+                    }
+                    this.parameters.pages.push(1);
+                } else {
+                    this.parameters.pages.push(1);
+                }
+                page = this.parameters.pages.length;
+            } else {
+                this.parameters.pages.push(1);
+                page = this.parameters.pages.length;
+            }
 
             this.$el.find('.content-pages').append(this.templatePage({ pagina: page }));
 
@@ -23320,6 +23416,22 @@ app || (app = {});
                parameters: {
                 page: page
                }
+            });
+
+            view.render();
+        },
+
+        onAdd: function (model) {
+            var page = model.get('pagina_grupo_pregunta');
+            console.log(page);
+            this.$el.find('.content-pages').append(this.templatePage({ pagina: page }));
+
+            var view = new app.FormGroup({
+                el: this.$el,
+                model: this.model,
+                parameters: {
+                    page: page
+                }
             });
 
             view.render();

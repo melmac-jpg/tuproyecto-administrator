@@ -76,6 +76,7 @@ app || (app = {});
             this.formPageList = new (Backbone.Collection.extend({
             	model: this.PageModel
             }));
+            this.pageList = new app.PageList();
 
             // Events Listener
             this.listenTo( this.model, 'change:codigo_encuesta', this.referenceViews );
@@ -162,7 +163,6 @@ app || (app = {});
         */
         referenceViews: function (model) {
             var attributes = model.toJSON();
-            console.log(attributes);
 
             this.$versionContent.html( this.formVersionsTpl(attributes) );
 
@@ -173,13 +173,17 @@ app || (app = {});
 
         // On Pagination
         onPagination: function(model) {
-          var view = new app.FormPagesList({
+            var attributes = model.toJSON();
+
+            var view = new app.FormPagesList({
               el: this.$el,
               model: model,
-              collection: this.collection
-          });
+              collection: this.pageList
+            });
 
-          view.render();
+            this.pageList.add(attributes.paginas);
+
+            view.render();
         },
 
         // Select version
