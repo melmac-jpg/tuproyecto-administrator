@@ -162,6 +162,7 @@ app || (app = {});
         */
         referenceViews: function (model) {
             var attributes = model.toJSON();
+            console.log(attributes);
 
             this.$versionContent.html( this.formVersionsTpl(attributes) );
 
@@ -523,17 +524,18 @@ app || (app = {});
 
         onCreateGroup: function (e) {
             e.preventDefault();
-
+            this.formQuestionGroupModel.clear().set(this.formQuestionGroupModel.defaults);
             this.modalFormGroup = new app.FormWindow({
-                model: this.model,
-                collection: this.collection,
+                model: this.formQuestionGroupModel,
+                collection: this.formQuestionGroup,
                 parameters: {
                     title: 'Agregar grupo',
                     template: _.template( ($('#form-modal-group-tpl').html() || '') ),
                     data: {
                         codigo_encuesta: this.model.get('codigo_encuesta'),
                         pagina_grupo_pregunta: $(e.currentTarget).attr('data-page'),
-                        codigo_version_encuesta: $('#codigo_version_encuesta').find('option:selected').val()
+                        codigo_version_encuesta: $('#codigo_version_encuesta').find('option:selected').val(),
+                        update: false,
                     },
                     page: $(e.target).data('page'),
                 }

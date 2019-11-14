@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Core\Estado;
+use App\Models\Core\PaginaEncuesta;
 use Illuminate\Http\Request;
 
 use App\Http\Requests;
@@ -49,10 +51,16 @@ class GrupoPreguntaEncuestaController extends Controller
 			if ($group->isValid($data)) {
 				DB::beginTransaction();
 				try {
+          $page = new PaginaEncuesta();
+          $page->codigo_estado = Estado::getState('active');
+          $page->codigo_encuesta = $data['codigo_encuesta'];
+          $page->pagina_grupo_pregunta = $data['pagina_grupo_pregunta'];
+          $page->save();
+
 					$group->fill($data);
 					$group->desc_grupo_pregunta_encuesta = preg_replace('/<p[^>]*>(.*)<\/p[^>]*>/i', '$1', $request->desc_grupo_pregunta_encuesta);
 					$group->nombre_grupo_pregunta_encuesta = preg_replace('/<p[^>]*>(.*)<\/p[^>]*>/i', '$1', $request->nombre_grupo_pregunta_encuesta);
-					$group->pagina_grupo_pregunta = $request->pagina_grupo_pregunta ? $request->pagina_grupo_pregunta : null;
+					$group->codigo_pagina_encuesta = $page->codigo_pagina_encuesta;
 					$group->save();
 
 					$response = $group;

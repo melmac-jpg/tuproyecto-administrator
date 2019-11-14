@@ -93,36 +93,82 @@ app || (app = {});
         */
         onSubmit: function (e) {
             e.preventDefault();
-            // window.Misc.setSpinner( this.$el );
-
-            var collectionDemo = new (Backbone.Collection.extend({}));
+            window.Misc.setSpinner( this.$el );
 
             var _this = this,
-                data = window.Misc.formToJson( this.$formModal );
+                data = window.Misc.formToJson( this.$formModal ),
+                group = 0, attributes = {},
+                collectionDemo = new (Backbone.Collection.extend({}));
 
-            this.$el.modal().off();
-
-            this.$el.modal('hide');
-
-            var group = 0;
             group = group + 1;
+            _.extend(attributes, this.parameters.data, data);
 
-            this.parameters.groups.push(group);
-            group = this.parameters.groups.length;
+            if (!attributes.update) {
+                this.model.save(attributes, {
+                    wait: true, type: 'POST', success: function (model, resp) {
 
-            this.group = new app.FormGroup({
-               model: this.model,
-               collection: collectionDemo,
-               parameters: {
-                   page: this.parameters.page,
-                   data: data,
-                   group: group,
-               }
-            });
+                        // complete proccess
 
-            collectionDemo.add(this.model);
+                        window.Misc.removeSpinner({
+                            'wrap': _this.$el,
+                            'direct': false
+                        });
 
-            // _.extend(data, this.parameters.data);
+                        _this.$el.modal().off();
+                        _this.$el.modal('hide');
+
+                        // response success or error
+
+                        var type = resp.success ? 'success' : 'alert',
+                            text = resp.success ?
+                                (resp.message !== undefined ? resp.message : '...')
+                                : resp.errors;
+
+                        if (_.isObject(resp.errors)) {
+
+                            var listError = '<ul>';
+
+                            $.each(resp.errors, function (field, item) {
+                                listError += '<li>' + item[0] + '</li>';
+                            });
+                            listError += '</ul>';
+
+                            text = listError;
+                        }
+
+                        var config = {
+                            'text': text,
+                            'type': type
+                        }
+                        confCrop = _.extend({}, _this.configAlert, config);
+
+                        //complete proccess
+
+                        if (resp.success !== undefined) {
+                            if (resp.success) {
+                                window.Misc.showAlertBox(confCrop);
+                            } else {
+                                window.Misc.showAlertBox(confCrop);
+                            }
+                        }
+                    }
+                });
+            }
+
+                // this.parameters.groups.push(group);
+                // group = this.parameters.groups.length;
+
+                // this.group = new app.FormGroup({
+                //    model: this.model,
+                //    collection: collectionDemo,
+                //    parameters: {
+                //        page: this.parameters.page,
+                //        data: data,
+                //        group: group,
+                //    }
+                // });
+                //
+                // collectionDemo.add(this.model);
 
             // if(this.model.id){
             //
