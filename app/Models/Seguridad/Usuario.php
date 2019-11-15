@@ -83,7 +83,15 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 			'stage_mentoring'		=> 'required',
 		];
 
-		$validator = Validator::make($data, $rules);
+		$messages = [
+			'codigo_especialidad_destaca.required' => 'Debe seleccionar una especialidad destacada',
+			'experiencia_usuario.required'	=> 'El campo "experiencia" es obligatorio',
+			'forma_ayuda_mentoria.required'	=> 'El campo "Forma de ayuda de la mentoría" es obligatorio',
+			'stage_mentoring.required'		=> 'Debe seleccionar un nivel de desarrollo ',
+		];
+		
+
+		$validator = Validator::make($data, $rules, $messages);
 		if ($validator->passes()) {
 			return true;
 		}

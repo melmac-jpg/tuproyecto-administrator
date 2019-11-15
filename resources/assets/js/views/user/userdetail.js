@@ -238,11 +238,9 @@ app || (app = {});
         */
        onChangeField: function(e) {
         e.preventDefault();
-        
         var attributes = this.mentorModel.toJSON();
         var val = this.mentorModel.has(e.target.name) ? this.mentorModel.get(e.target.name) : e.target.value;
-   
-       if( (typeof e.target.value !== 'undefined' && $.trim(val) !==  $.trim(e.target.value) ) || e.target.type === 'checkbox' ){
+       if( (typeof e.target.value !== 'undefined' && $.trim(val) !==  $.trim(e.target.value) ) || e.target.type === 'checkbox' ||  e.target.type === 'select-one' ){
     
             $('#btn-mentor-terms')
                 .prop("disabled", true)

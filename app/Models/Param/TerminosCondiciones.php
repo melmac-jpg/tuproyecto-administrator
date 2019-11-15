@@ -3,6 +3,7 @@
 namespace App\Models\Param;
 
 use Illuminate\Database\Eloquent\Model;
+use App\Models\Core\Estado;
 
 class TerminosCondiciones extends Model
 {
@@ -31,7 +32,7 @@ class TerminosCondiciones extends Model
 		$query->select('titulo_terminos_condiciones','texto_version_terminos','numero_version_terminos','fecha_inicio_terminos', 'version_terminos.codigo_version_terminos');
 		$query->join('param.version_terminos', 'terminos_condiciones.codigo_terminos_condiciones', '=', 'version_terminos.codigo_terminos_condiciones');
 		$query->whereRaw('version_actual_terminos = numero_version_terminos');
-		$query->where('codigo_institucion', session('institution')->codigo_institution);
+		$query->where('codigo_institucion', session('institution')->codigo_institucion);
 		$query->where('codigo_estado', Estado::getState('active'));
 		$query->where('tipo_terminos', $type);
 		return $query->first();
