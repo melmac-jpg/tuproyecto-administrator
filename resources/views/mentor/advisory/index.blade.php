@@ -57,7 +57,8 @@
 								<th class="column-title">Nick Name</th>
                                 <th class="column-title">Correo</th>
                                 <th class="column-title">Municipio</th>
-                                <th class="column-title text-center">Promedio evaluaciones</th>
+								<th class="column-title text-center">Promedio evaluaciones</th>
+								<th class="column-title text-center">Fecha Aceptación Términos</th>
                                 <th class="column-title text-center">Acciones</th>
                             </tr>
                             </thead>

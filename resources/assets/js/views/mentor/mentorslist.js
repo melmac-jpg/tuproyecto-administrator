@@ -87,6 +87,7 @@ app || (app = {});
                     { data: 'correo_electronico',   name: 'correo_electronico'  },
                     { data: 'ciudad',               name: 'ciudad'              },
                     { data: 'promedio_evaluacion_mentor',   name: 'promedio_evaluacion_mentor'              },
+                    { data: 'fecha_aceptacion_terminos',   name: 'fecha_aceptacion_terminos' },
                 ],
                 order: [
                     [ 0, 'desc' ]
@@ -104,7 +105,7 @@ app || (app = {});
                         className: 'text-center',
                     },
                     {
-                        targets: 5,
+                        targets: 6,
                         width: '10%',
                         orderable: false,
                         className: 'text-center',
