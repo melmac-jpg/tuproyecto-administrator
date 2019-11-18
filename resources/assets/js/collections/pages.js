@@ -9,21 +9,13 @@ app || (app = {});
 
 (function (window, document, undefined) {
     app.PageList = Backbone.Collection.extend({
+        mode: 'server',
         url: function() {
             return window.Misc.urlFull( Route.route('formulario.index') );
         },
         model: app.PagesModel,
         state: {
-            firstPage: 0,
-            pageSize: 15 //number of records to show by page
-        },
-
-        queryParams: {
-            totalPages: null,
-            totalRecords: null,
-            pageSize: "limit",
-            currentPage: null,
-            offset: function () { return this.state.currentPage * this.state.pageSize; }
+            //
         },
 
         /**

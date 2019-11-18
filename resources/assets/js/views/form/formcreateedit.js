@@ -174,14 +174,18 @@ app || (app = {});
         // On Pagination
         onPagination: function(model) {
             var attributes = model.toJSON();
+            console.log('Entra');
 
             var view = new app.FormPagesList({
-              el: this.$el,
+              el: '#pagination',
               model: model,
-              collection: this.pageList
+              collection: this.pageList,
+              parameters: {
+                data: attributes
+              }
             });
 
-            this.pageList.add(attributes.paginas);
+            this.pageList.reset(attributes.paginas);
 
             view.render();
         },

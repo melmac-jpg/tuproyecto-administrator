@@ -22,9 +22,9 @@ class GrupoPreguntaEncuestaController extends Controller
      */
     public function index(Request $request)
     {
-		if($request->ajax()){
-			return response()->json(GrupoPreguntaEncuesta::getGroups($request));
-		}
+      if($request->ajax()){
+        return response()->json(GrupoPreguntaEncuesta::getGroups($request));
+      }
     }
 
     /**

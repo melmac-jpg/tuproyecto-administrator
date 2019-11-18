@@ -304,7 +304,12 @@ class Formulario extends BaseModel
 		}
 
 		// Options questions closed unique or mulplique answer
-		$object->agrupaciones = $survey->groups()->select('codigo_grupo_pregunta_encuesta', 'codigo_encuesta', 'nombre_grupo_pregunta_encuesta', 'desc_grupo_pregunta_encuesta', 'pagina_grupo_pregunta')->get();
+
+    $queryGroups = GrupoPreguntaEncuesta::query();
+  	$queryGroups->join('core.pagina_encuesta', 'pagina_encuesta.codigo_pagina_encuesta', '=', 'grupo_pregunta_encuesta.codigo_pagina_encuesta');
+  	$queryGroups->where('grupo_pregunta_encuesta.codigo_encuesta', '=', $survey->codigo_encuesta);
+  	$dataGroups = $queryGroups->get();
+		$object->agrupaciones = $dataGroups;
 
 		// Prepare Pages
 

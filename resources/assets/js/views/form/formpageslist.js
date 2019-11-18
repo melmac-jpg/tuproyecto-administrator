@@ -10,6 +10,7 @@ app || (app = {});
 (function ($, window, document, undefined) {
     app.FormPagesList = Backbone.View.extend({
         templateCreatePagination: _.template( $('#container-btn-pages-tpl').html() || ''),
+        templateActions: _.template( $('#actions-group-tpl').html() || ''),
         templatePage: _.template( $('#container-pages-tpl').html() || ''),
         events: {
             'click .add-page': 'onAddPages',
@@ -41,11 +42,16 @@ app || (app = {});
                 return _this;
             });
 
-            this.listenTo( this.collection, 'add', this.onAdd );
+            // Collections
+
+            this.formQuestionGroup = new app.FormQuestionGroupsList();
 
             // Init Wrappers
 
             this.$titlePagination = $('.title-pagination');
+
+            this.listenTo( this.collection, 'add', this.render );
+            this.listenTo( this.collection, 'reset', this.onReset );
         },
 
         /*
@@ -127,19 +133,31 @@ app || (app = {});
         },
 
         onAdd: function (model) {
-            var page = model.get('pagina_grupo_pregunta');
-            console.log(page);
-            this.$el.find('.content-pages').append(this.templatePage({ pagina: page }));
-
+            var page = model.get('pagina_grupo_pregunta'),
+                attributes = {};
+            _.extend(attributes, this.parameters.data);
+            this.$el.append(this.templatePage({ pagina: page }));
+            this.$el.find('.page_' + page).html( this.templateActions({ page: page }) );
+            
             var view = new app.FormGroup({
-                el: this.$el,
-                model: this.model,
+                model: model,
+                tagName: 'section',
+                collection: this.formQuestionGroup,
                 parameters: {
-                    page: page
+                    page: page,
+                    data: attributes,
+                    grupos: attributes.agrupaciones,
                 }
             });
 
-            view.render();
+            console.log(view.render().el);
+
+            // this.$el.find('#page_' + page).html('Render correcto ' + page);
+        },
+
+        onReset: function(collection) {
+            this.$el.html('');
+            collection.forEach(this.onAdd, this);
         }
     });
 })(jQuery, this, this.document);

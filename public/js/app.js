@@ -6652,21 +6652,13 @@ app || (app = {});
 
 (function (window, document, undefined) {
     app.PageList = Backbone.Collection.extend({
+        mode: 'server',
         url: function() {
             return window.Misc.urlFull( Route.route('formulario.index') );
         },
         model: app.PagesModel,
         state: {
-            firstPage: 0,
-            pageSize: 15 //number of records to show by page
-        },
-
-        queryParams: {
-            totalPages: null,
-            totalRecords: null,
-            pageSize: "limit",
-            currentPage: null,
-            offset: function () { return this.state.currentPage * this.state.pageSize; }
+            //
         },
 
         /**
@@ -22352,14 +22344,18 @@ app || (app = {});
         // On Pagination
         onPagination: function(model) {
             var attributes = model.toJSON();
+            console.log('Entra');
 
             var view = new app.FormPagesList({
-              el: this.$el,
+              el: '#pagination',
               model: model,
-              collection: this.pageList
+              collection: this.pageList,
+              parameters: {
+                data: attributes
+              }
             });
 
-            this.pageList.add(attributes.paginas);
+            this.pageList.reset(attributes.paginas);
 
             view.render();
         },
@@ -22887,11 +22883,9 @@ app || (app = {});
 
 (function ($, window, document, undefined) {
     app.FormGroup = Backbone.View.extend({
-        el: '#pagination',
-        templateActions: _.template( $('#actions-group-tpl').html() || ''),
         templateGroup: _.template( $('#container-group-tpl').html() || ''),
         events: {
-
+            //
         },
         parameters: {
             //
@@ -22901,7 +22895,7 @@ app || (app = {});
          * Constructor Method
          */
         initialize: function(opts){
-            _.bindAll(this, 'beforeRender', 'render', 'afterRender');
+            _.bindAll(this, 'beforeRender', 'render', 'afterRender', 'addOne');
 
             // extends parameters
             if( opts.parameters !== undefined && _.isObject(opts.parameters) ) {
@@ -22933,8 +22927,13 @@ app || (app = {});
             */
         render: function() {
             var attributes = {};
-            $.extend(attributes, this.parameters);
-            this.$el.find('.page_' + attributes.page).html(this.templateActions( attributes ));
+            _.extend(attributes, this.parameters.grupos);
+
+            console.log(attributes);
+
+            // this.$el.html( this.templateGroup( attributes ) );
+
+            // return attributes;
         },
 
         /**
@@ -22971,30 +22970,14 @@ app || (app = {});
         },
 
         addOne: function(model) {
-           var page = this.parameters.page,
-                attributes = {};
+            var attributes = model.toJSON();
+            this.parameters.grupos = attributes;
 
-           $.extend(attributes, this.parameters);
-           attributes.editable = true;
-
-           this.$el.find('#page_' + page).children('.container-group').append(this.templateGroup( attributes ));
-
-           // Item groups
-
-            this.groupItem = new app.FormGroupItem({
-                el: '#pagination',
-                model: model,
-                parameters: {
-                    page: page,
-                    group: attributes.group
-                }
-            });
-
-            this.groupItem.render();
+           this.render();
         },
 
-        addAll: function() {
-            console.log('Reset');
+        addAll: function(collection) {
+            collection.forEach(this.addOne, this);
         },
 
         loadSpinner: function() {
@@ -23305,6 +23288,7 @@ app || (app = {});
 (function ($, window, document, undefined) {
     app.FormPagesList = Backbone.View.extend({
         templateCreatePagination: _.template( $('#container-btn-pages-tpl').html() || ''),
+        templateActions: _.template( $('#actions-group-tpl').html() || ''),
         templatePage: _.template( $('#container-pages-tpl').html() || ''),
         events: {
             'click .add-page': 'onAddPages',
@@ -23336,11 +23320,16 @@ app || (app = {});
                 return _this;
             });
 
-            this.listenTo( this.collection, 'add', this.onAdd );
+            // Collections
+
+            this.formQuestionGroup = new app.FormQuestionGroupsList();
 
             // Init Wrappers
 
             this.$titlePagination = $('.title-pagination');
+
+            this.listenTo( this.collection, 'add', this.render );
+            this.listenTo( this.collection, 'reset', this.onReset );
         },
 
         /*
@@ -23422,19 +23411,31 @@ app || (app = {});
         },
 
         onAdd: function (model) {
-            var page = model.get('pagina_grupo_pregunta');
-            console.log(page);
-            this.$el.find('.content-pages').append(this.templatePage({ pagina: page }));
-
+            var page = model.get('pagina_grupo_pregunta'),
+                attributes = {};
+            _.extend(attributes, this.parameters.data);
+            this.$el.append(this.templatePage({ pagina: page }));
+            this.$el.find('.page_' + page).html( this.templateActions({ page: page }) );
+            
             var view = new app.FormGroup({
-                el: this.$el,
-                model: this.model,
+                model: model,
+                tagName: 'section',
+                collection: this.formQuestionGroup,
                 parameters: {
-                    page: page
+                    page: page,
+                    data: attributes,
+                    grupos: attributes.agrupaciones,
                 }
             });
 
-            view.render();
+            console.log(view.render().el);
+
+            // this.$el.find('#page_' + page).html('Render correcto ' + page);
+        },
+
+        onReset: function(collection) {
+            this.$el.html('');
+            collection.forEach(this.onAdd, this);
         }
     });
 })(jQuery, this, this.document);

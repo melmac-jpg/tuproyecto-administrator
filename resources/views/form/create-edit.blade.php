@@ -292,7 +292,7 @@
 
 	{{-- Template item group --}}
 	<script type="text/template" id="container-group-tpl">
-		<div class="x_panel tile-stats add-item-question" id="group_<%- group %>">
+		<div class="x_panel tile-stats add-item-question" id="group_<%- codigo_grupo_pregunta_encuesta %>">
 			<div class="x_title">
                 <h2><strong>{!! '<%= data.nombre_grupo_pregunta_encuesta %>' !!}</strong></h2>
 				<% if(editable){ %>

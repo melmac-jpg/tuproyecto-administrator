@@ -9,11 +9,9 @@ app || (app = {});
 
 (function ($, window, document, undefined) {
     app.FormGroup = Backbone.View.extend({
-        el: '#pagination',
-        templateActions: _.template( $('#actions-group-tpl').html() || ''),
         templateGroup: _.template( $('#container-group-tpl').html() || ''),
         events: {
-
+            //
         },
         parameters: {
             //
@@ -23,7 +21,7 @@ app || (app = {});
          * Constructor Method
          */
         initialize: function(opts){
-            _.bindAll(this, 'beforeRender', 'render', 'afterRender');
+            _.bindAll(this, 'beforeRender', 'render', 'afterRender', 'addOne');
 
             // extends parameters
             if( opts.parameters !== undefined && _.isObject(opts.parameters) ) {
@@ -55,8 +53,13 @@ app || (app = {});
             */
         render: function() {
             var attributes = {};
-            $.extend(attributes, this.parameters);
-            this.$el.find('.page_' + attributes.page).html(this.templateActions( attributes ));
+            _.extend(attributes, this.parameters.grupos);
+
+            console.log(attributes);
+
+            // this.$el.html( this.templateGroup( attributes ) );
+
+            // return attributes;
         },
 
         /**
@@ -93,30 +96,14 @@ app || (app = {});
         },
 
         addOne: function(model) {
-           var page = this.parameters.page,
-                attributes = {};
+            var attributes = model.toJSON();
+            this.parameters.grupos = attributes;
 
-           $.extend(attributes, this.parameters);
-           attributes.editable = true;
-
-           this.$el.find('#page_' + page).children('.container-group').append(this.templateGroup( attributes ));
-
-           // Item groups
-
-            this.groupItem = new app.FormGroupItem({
-                el: '#pagination',
-                model: model,
-                parameters: {
-                    page: page,
-                    group: attributes.group
-                }
-            });
-
-            this.groupItem.render();
+           this.render();
         },
 
-        addAll: function() {
-            console.log('Reset');
+        addAll: function(collection) {
+            collection.forEach(this.addOne, this);
         },
 
         loadSpinner: function() {
