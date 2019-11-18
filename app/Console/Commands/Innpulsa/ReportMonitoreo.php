@@ -323,9 +323,11 @@ class ReportMonitoreo extends Command
                     (CASE WHEN rfu_reto2.codigo_registro_fase_usuario IS NOT NULL
                         THEN
                         (
-                            SELECT STRING_AGG(categoria_producto.nombre_categoria_producto::text, ',') FROM core.recom_producto_eval
+                            SELECT STRING_AGG(cat_padre_producto.nombre_cat_padre_producto::text, ',') FROM core.recom_producto_eval
                             JOIN core.categoria_producto ON recom_producto_eval.codigo_categoria_producto = categoria_producto.codigo_categoria_producto
-                            WHERE rfu_reto2.codigo_registro_fase_usuario = recom_producto_eval.codigo_registro_fase_usuario
+                            JOIN core.categoria_producto_insti ON categoria_producto_insti.codigo_categoria_producto = categoria_producto.codigo_categoria_producto
+                            JOIN core.cat_padre_producto ON cat_padre_producto.codigo_cat_padre_producto = categoria_producto_insti.codigo_cat_padre_producto
+                            WHERE rfu_reto2.codigo_registro_fase_usuario = recom_producto_eval.codigo_registro_fase_usuario AND categoria_producto_insti.codigo_institucion = 51
                         )
                     ELSE null
                 END )
