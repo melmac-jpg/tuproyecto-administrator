@@ -1,7 +1,7 @@
 {
     "NODE_ENV": "production",
     "TEST": false,
-    "port": 8443,
+    "port": 7443,
     "host": "https://coposoftware.com",
     "db": {
         "name": "tuproyecto",
@@ -63,6 +63,12 @@
             "key": "/usr/local/apache/ssl/compensar/compensar.key",
             "cert": "/usr/local/apache/ssl/compensar/STAR_compensar_com.crt",
             "ca": "/usr/local/apache/ssl/compensar/STAR_compensar_com.ca-bundle"
+        },
+        {
+            "domain": "cenisoft.org",
+            "key": "/usr/local/apache/ssl/cenisoft/cenisoft.key",
+            "cert": "/usr/local/apache/ssl/cenisoft/STAR_cenisoft_org.crt",
+            "ca": "/usr/local/apache/ssl/cenisoft/STAR_cenisoft_org.ca-bundle"
         }
     ]
 }

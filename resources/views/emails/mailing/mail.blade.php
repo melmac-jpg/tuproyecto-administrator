@@ -26,6 +26,56 @@
         font-family: arial;
         font-size: 15px;
       }
+      p{
+        font-size: 0.8rem;
+        line-height: 1.8;
+        color: #545452;
+        margin: 1.5rem 0rem 1.5rem 0rem;
+        text-align: justify;
+        padding: 0rem 1rem 0rem 1rem;
+      }
+      h1{
+        font-size: 1rem !important;
+        line-height: 1.5;
+        color: #444343;
+      }
+      .boton2{
+        background: #ff671f;
+        padding: 15px;
+        color: #e8e8e8;
+        border-radius: 0.4rem;
+        font-size: 1rem;
+        font-weight: 700;
+        display: table;
+        margin: auto;
+        margin-bottom: 1rem;
+      }
+      .boton2:hover{
+        cursor: pointer;
+        color: white;
+
+      }
+      .boton1{
+        background: #ff671f;
+        padding: 15px;
+        color: #e8e8e8;
+        border-radius: 0.4rem;
+        font-size: 1rem;
+        font-weight: 700;
+        display: table;
+        margin: auto;
+        margin-bottom: 1rem;
+      }
+      .boton1:hover{
+        cursor: pointer;
+        color: white;
+
+      }
+      li{
+        line-height: 1.5;
+        font-size: 0.8rem;
+        color: #545452;
+      }
       body {
         color: #000000;
       }
@@ -130,47 +180,50 @@
         </td>
       </tr>
     </table>
+    <table class="wrapper" role="module" data-type="image" border="0" cellpadding="0" cellspacing="0" width="100%" style="table-layout: fixed;">
+      <tr>
+        <td style="font-size:6px;line-height:10px;padding:0px 0px 9px 0px;" valign="top" align="center">
+          <img class="max-width" width="210" src="https://marketing-image-production.s3.amazonaws.com/uploads/d027b250110301774370b0c938ad73c0d2d616e005acededb4f2e41689c9e6df19e2016023cd4e08db3980ed8667b3cb0576e8887c2825dfe579ade8dad2a1a2.jpg" alt="" border="0" style="display:block;color:#000;text-decoration:none;font-family:Helvetica, arial, sans-serif;font-size:16px;max-width:35% !important;width:35%;height:auto !important;">
+        </td>
+      </tr>
+    </table>
   
     <table class="wrapper" role="module" data-type="image" border="0" cellpadding="0" cellspacing="0" width="100%" style="table-layout: fixed;">
       <tr>
         <td style="font-size:6px;line-height:10px;padding:0px 0px 0px 0px;" valign="top" align="center">
-          <img class="max-width" border="0" style="display:block;color:#000000;text-decoration:none;font-family:Helvetica, arial, sans-serif;font-size:16px;max-width:100% !important;width:100%;height:auto !important;" src="https://marketing-image-production.s3.amazonaws.com/uploads/5f9ca559d423f4d6d1e3c9688522ae4655a7da69dbd126ccb5b98349e127cd8b6ab5e1a7864454afcaaf8895b49b18d73248790a37b7ca5f3bb84345983dc283.jpg" alt="" width="600">
+          <img class="max-width" border="0" style="display:block;color:#000000;text-decoration:none;font-family:Helvetica, arial, sans-serif;font-size:16px;max-width:100% !important;width:100%;height:auto !important;" src="https://marketing-image-production.s3.amazonaws.com/uploads/8ed05d0998175a941d5641546c799ce19542205d17f88b17e63a8d8d5edc2ce2842901d6a67215f99e726f3eed64617d4ed0dcd9c94f77de2a4051553dfdb56c.png" alt="" width="600">
         </td>
       </tr>
     </table>
   
     <table class="module" role="module" data-type="text" border="0" cellpadding="0" cellspacing="0" width="100%" style="table-layout: fixed;">
       <tr>
-        <td style="padding:40px 34px 50px 34px;background-color:#FFFFFF;text-align:inherit;line-height:25px;"
+        <td style="padding:40px 34px 50px 34px;text-align:inherit;line-height:10px;"
             height="100%"
             valign="top"
-            bgcolor="#FFFFFF">
+            bgcolor="">
             <div style="font-style: normal; font-variant-ligatures: normal; font-variant-caps: normal; font-size: 14px; background-color: rgb(255, 255, 255);">
 <div style="font-style: normal; font-variant-ligatures: normal; font-variant-caps: normal; font-size: 14px; background-color: rgb(255, 255, 255);">
-<p><span style="font-size:16px;"><span style="font-family:arial,helvetica,sans-serif;"><span id="docs-internal-guid-0d773052-7fff-0236-c16b-49b3e736f0e5" style="font-weight:normal;"><span style="color: rgb(0, 0, 0); background-color: transparent; font-weight: 400; font-style: normal; font-variant: normal; white-space: pre-wrap;">Bogot&aacute;, 28 de Octubre del 2019</span></span></span></span></p>
-
-<p dir="ltr" style="line-height: 1.38; text-align: justify; margin-top: 0pt; margin-bottom: 0pt; padding: 0pt 0pt 19pt;"><span style="font-size:16px;"><span style="font-family:arial,helvetica,sans-serif;"><span id="docs-internal-guid-0d773052-7fff-0236-c16b-49b3e736f0e5" style="font-weight:normal;"><span style="color: rgb(0, 0, 0); background-color: transparent; font-weight: 400; font-style: normal; font-variant: normal; white-space: pre-wrap;">Apreciados usuarios,&nbsp;</span></span></span></span></p>
-
-<p dir="ltr" style="line-height: 1.38; text-align: justify; margin-top: 0pt; margin-bottom: 0pt; padding: 0pt 0pt 19pt;"><span style="font-size:16px;"><span style="font-family:arial,helvetica,sans-serif;"><span id="docs-internal-guid-0d773052-7fff-0236-c16b-49b3e736f0e5" style="font-weight:normal;"><span style="color: rgb(0, 0, 0); background-color: transparent; font-weight: 400; font-style: normal; font-variant: normal; white-space: pre-wrap;">Nos dirigimos a ustedes para comunicarles que extenderemos la fecha de inscripciones de la Convocatoria Emprende Pa&iacute;s de la Fundaci&oacute;n Bol&iacute;var Davivienda, hasta el 8 de noviembre a las 23:00 horas.&nbsp; Hasta la nueva fecha podr&aacute;n terminar su proceso de inscripci&oacute;n y poder as&iacute; participar en el programa enfocado en emprendimientos de alto impacto.</span></span></span></span></p>
-
-<p dir="ltr" style="line-height:1.38;margin-top:0pt;margin-bottom:0pt;"><span style="font-size:16px;"><span style="font-family:arial,helvetica,sans-serif;"><span id="docs-internal-guid-0d773052-7fff-0236-c16b-49b3e736f0e5" style="font-weight:normal;"><span style="color: rgb(0, 0, 0); background-color: transparent; font-weight: 400; font-style: normal; font-variant: normal; white-space: pre-wrap;">No pierda la oportunidad de obtener grandes beneficios para ustedes y sus empresas.&nbsp;</span></span></span></span></p>
-&nbsp;
-
-<p dir="ltr" style="line-height:1.38;margin-top:0pt;margin-bottom:0pt;"><span style="font-size:16px;"><span style="font-family:arial,helvetica,sans-serif;"><span id="docs-internal-guid-0d773052-7fff-0236-c16b-49b3e736f0e5" style="font-weight:normal;"><span style="color: rgb(0, 0, 0); background-color: transparent; font-weight: 400; font-style: normal; font-variant: normal; white-space: pre-wrap;">Cordialmente,</span></span></span></span></p>
-<span style="font-size:16px;"><span style="font-family:arial,helvetica,sans-serif;">&nbsp;</span></span>
-
-<p dir="ltr" style="line-height:1.38;margin-top:0pt;margin-bottom:0pt;"><span style="font-size:16px;"><span style="font-family:arial,helvetica,sans-serif;"><span id="docs-internal-guid-0d773052-7fff-0236-c16b-49b3e736f0e5" style="font-weight:normal;"><span style="color: rgb(0, 0, 0); background-color: transparent; font-weight: 400; font-style: normal; font-variant: normal; white-space: pre-wrap;">Equipo de Emprende Pa&iacute;s</span></span></span></span></p>
-
-<p dir="ltr" style="line-height: 1.38; text-align: justify; margin-top: 0pt; margin-bottom: 19pt;"><span style="font-size:16px;"><span style="font-family:arial,helvetica,sans-serif;"><span id="docs-internal-guid-0d773052-7fff-0236-c16b-49b3e736f0e5" style="font-weight:normal;"><span style="color: rgb(0, 0, 0); background-color: transparent; font-weight: 400; font-style: normal; font-variant: normal; white-space: pre-wrap;">Programa de la Fundaci&oacute;n Bol&iacute;var Davivienda&nbsp;&nbsp;</span></span></span></span></p>
-
-<div>&nbsp;</div>
-
-<p dir="ltr" style="line-height:1.38;margin-top:0pt;margin-bottom:0pt;">&nbsp;</p>
-
-<p dir="ltr" style="line-height:1.38;margin-top:0pt;margin-bottom:0pt;">&nbsp;</p>
-
+<h1 style="text-align: center;"><span style=""><strong>Fundación Bolívar Davivienda y su programa Emprende País pone a su disposición la mesa de ayuda para atender:  </strong></span></h1>
+<ul>
+  <li>
+    Asistencia técnica
+  </li>
+  <li>
+    Obtener más información
+  </li>
+  <li>
+    Acompañamiento 
+  </li>
+  <li>
+    Consultas sobre solicitudes e información general
+  </li>
+</ul>
+<a class="boton1" href="http://ayuda.convocatoriaemprendepais.com/support/home">Ir a Mesa de Ayuda</a>
+<h1 style="text-align: center;"><span style=""><strong>Genere un nuevo ticket de soporte:   </strong></span></h1>
+<a class="boton2" href="http://ayuda.convocatoriaemprendepais.com/support/tickets/new">Generar Ticket de Soporte</a>
+<p>A través de la mesa de ayuda se reciben solicitudes las 24 horas del día. Las respuestas se dan en orden de llegada y de prioridad. Los horarios de atención por parte del equipo de soporte son los días hábiles de Lunes a Viernes de 8AM a 12:33PM y de 2PM a 5:30PM. Adicionalmente, para solicitudes generadas por la mesa de ayuda que presenten tiempos prolongados de respuesta los usuarios pueden escribir a testertuproyecto@gmail.com o llamar al número en Bogotá: +57 1 3251138 para dar seguimiento a sus solicitudes. </p>
 <div>
-<p style="text-align: center;"><span style="font-family:arial,helvetica,sans-serif;"><span style="font-size:14px;"><strong style="color: rgb(255, 102, 0); font-family: &quot;lucida sans unicode&quot;, &quot;lucida grande&quot;, sans-serif; font-size: 16px; font-style: normal; font-variant-ligatures: normal; font-variant-caps: normal; text-align: center; background-color: rgb(255, 255, 255);"><span style="line-height: 16.12px;">Desarrollamos talento para construir pa&iacute;s.</span></strong></span></span></p>
 </div>
 </div>
 </div>
