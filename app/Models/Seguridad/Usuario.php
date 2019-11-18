@@ -322,14 +322,6 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 			'usuario.fecha_nacimiento_usuario', DB::raw('initcap(nombre_ciudad) as nombre_ciudad'), 'usuario_institucion.promedio_evaluacion_mentor', DB::raw('initcap(distrito_ciudad) nombre_departamento'),
 			DB::raw("initcap( (COALESCE(usuario.nombre_usuario, '') || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '')) ) as nombre_usuario"),
 			DB::raw("trim(initcap(nombre_ciudad) || ' - ' || COALESCE(initcap(distrito_ciudad), '') || ' - ' || COALESCE(pais.codigo_pais, '')) as ciudad"),
-  //      DB::raw("(SELECT fecha_aceptacion_terminos FROM seguridad.aceptacion_terminos
-  //				JOIN param.version_terminos ON aceptacion_terminos.codigo_version_terminos = version_terminos.codigo_version_terminos
-  //				JOIN param.terminos_condiciones ON version_terminos.codigo_terminos_condiciones = terminos_condiciones.codigo_terminos_condiciones
-  //				WHERE tipo_terminos = '".TerminosCondiciones::getTypeTerms('terms')."'
-  //				AND usuario_institucion.codigo_usuario_institucion = aceptacion_terminos.codigo_usuario_institucion
-  //				AND aceptacion_terminos.fecha_aceptacion_terminos IS NOT NULL
-  //        LIMIT 1
-  //				) AS fecha_aceptacion_terminos"),
 			(( isset($filters['role']) && $filters['role']) ? DB::raw('COALESCE(mentor.codigo_estado, 0) AS codigo_estado') : DB::raw('0 AS codigo_estado'))
 		);
 
@@ -365,7 +357,7 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 		}
 
 		if (isset($filters['identificacion_usuario']) && !empty($filters['identificacion_usuario'])) {
-      $query->where("usuario.identificacion_usuario", "=", $filters['identificacion_usuario']);
+      		$query->where("usuario.identificacion_usuario", "=", $filters['identificacion_usuario']);
     }
 
 		// Filter Role
@@ -383,10 +375,29 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 			$query->orderBy(DB::raw("(CASE mentor.codigo_estado WHEN ".Estado::getState('review')." THEN mentor.codigo_estado END)"));
 		}
 
+		
+
     	$query->where('terminos_condiciones.tipo_terminos', '=', TerminosCondiciones::getTypeTerms('terms'));
 		$query->whereRaw('aceptacion_terminos.fecha_aceptacion_terminos is not null');
 		$query->where('usuario.tipo_usuario', '=',  self::typeUser('person'));
-		$query->orderBy('usuario.nombre_usuario', 'asc');
+
+		// Filter Order
+		$order = null;
+		$columns = null;
+		$dir = 'asc';
+		if( isset($filters['order']) && !empty($filters['order']) && isset($filters['columns']) && !empty($filters['columns']) ) {
+			$order = $filters['order'];
+			$columns = $filters['columns'];
+			$dir = (isset($order[0]['dir']) && !empty($order[0]['dir'])) ? $order[0]['dir'] : 'asc';
+			if(isset($order[0]['column']) && !empty($order[0]['column']) && is_numeric($order[0]['column']) && isset($columns[$order[0]['column']]['data']) && !empty($columns[$order[0]['column']]['data']) ){	
+				$query->orderBy($columns[$order[0]['column']]['data'], $dir);
+			}else {
+				$query->orderBy('usuario.nombre_usuario', 'asc');
+			}		
+		}else{
+			$query->orderBy('usuario.nombre_usuario', 'asc');
+		}
+
 		return $query;
 	}
 
