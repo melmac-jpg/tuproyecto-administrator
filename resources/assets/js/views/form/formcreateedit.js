@@ -15,15 +15,18 @@ app || (app = {});
         formPaginationTpl: _.template( $('#form-pagination-tpl').html() || '' ),
         templateActions: _.template( ( $('#actions-question-tpl').html()  || '' ) ),
         formPaginationTypeTpl: _.template( $('#form-questions-edit-tpl').html() || '' ),
+        templatePage: _.template( $('#container-pages-tpl').html() || ''),
         events: {
             'click .round-button': 'onModalNewVersion',
             'submit #form-survey': 'addSurvey',
             'select2:select #codigo_version_encuesta': 'onChangeFormVersion',
             'click .add-group': 'onCreateGroup',
-            'click .add-question' : 'onCreateQuestion'
+            'click .add-question' : 'onCreateQuestion',
+            'click .add-page': 'onAddPages',
         },
         parameters: {
-            //
+            pages: [],
+            action: false,
         },
 
         /**
@@ -73,9 +76,6 @@ app || (app = {});
             //Instance new collection
             this.formQuestionsList = new app.FormQuestionsList();
             this.formQuestionGroup = new app.FormQuestionGroupsList();
-            this.formPageList = new (Backbone.Collection.extend({
-            	model: this.PageModel
-            }));
             this.pageList = new app.PageList();
 
             // Events Listener
@@ -167,11 +167,18 @@ app || (app = {});
             this.$versionContent.html( this.formVersionsTpl(attributes) );
 
             // Pagination
-            this.onPagination(model);
+
+            if (this.parameters.action == false) {
+                this.onPagination(model);
+            } else {
+                this.onPaginationCreate(model);
+            }
+            
             this.ready();
         },
 
-        // On Pagination
+        // On Pagination without Create
+
         onPagination: function(model) {
             var attributes = model.toJSON();
 
@@ -185,6 +192,23 @@ app || (app = {});
             });
 
             this.pageList.reset(attributes);
+
+            view.render();
+        },
+
+        // On Pagination Create
+
+        onPaginationCreate: function(model) {
+            var attributes = model.toJSON();
+
+            var view = new app.FormPagesList({
+                el: '#pagination',
+                model: model,
+                collection: this.pageList,
+                parameters: {
+                    data: attributes
+                }
+            });
 
             view.render();
         },
@@ -248,7 +272,7 @@ app || (app = {});
                     window.Misc.showAlertBox(this.configAlert);
                     this.referenceViews(model);
                     if(resp.redirect){
-                        window.Misc.redirect( app.AppRouter.navigate( Route.route('formulario.edit',{formulario: this.model.get('codigo_encuesta')}) ) );
+                       window.Misc.redirect( app.AppRouter.navigate( Route.route('formulario.edit',{formulario: this.model.get('codigo_encuesta')}) ) );
                     }
                 }else {
                     window.Misc.showAlertBox(this.configAlert);
@@ -263,7 +287,9 @@ app || (app = {});
         addSurvey: function (e) {
             e.preventDefault();
 
-            var data = window.Misc.formToJson( e.target )
+            var data = window.Misc.formToJson( e.target );
+            this.parameters.action = true;
+
             this.model.save( data, {wait: true} );
         },
 
@@ -563,6 +589,40 @@ app || (app = {});
            });
 
             this.modalQuestionForm.render();
+        },
+
+        onAddPages: function(e) {
+            e.preventDefault();
+
+            var attributes = this.model.toJSON(),
+                _this = this;
+
+            var page = 0;
+            if (!this.parameters.pages.length) {
+                if (attributes.paginas.length) {
+                    for (var i = 1; i <= attributes.paginas.length; i++) {
+                        _this.parameters.pages.push(1);
+                    }
+                    this.parameters.pages.push(1);
+                } else {
+                    this.parameters.pages.push(1);
+                }
+                page = this.parameters.pages.length;
+            } else {
+                this.parameters.pages.push(1);
+                page = this.parameters.pages.length;
+            }
+
+            var view = new app.FormPagesList({
+                el: '#pagination',
+                model: this.model,
+                collection: this.collection,
+                parameters: {
+                    page: page
+                }
+            });
+
+            view.onAddPages();
         }
     });
 })(jQuery, this, this.document);

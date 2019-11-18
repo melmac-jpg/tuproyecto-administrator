@@ -97,40 +97,12 @@ app || (app = {});
             this.$(":input").inputmask();
         },
 
-        onAddPages: function(e) {
-            e.preventDefault();
+        onAddPages: function() {
+            var page = this.parameters.page;
 
-            var attributes = this.model.toJSON(),
-                _this = this;
+            this.$el.append(this.templatePage({ pagina: page }));
 
-            var page = 0;
-            if (!this.parameters.pages.length) {
-                if (attributes.paginas.length) {
-                    for (var i = 1; i <= attributes.paginas.length; i++) {
-                        _this.parameters.pages.push(1);
-                    }
-                    this.parameters.pages.push(1);
-                } else {
-                    this.parameters.pages.push(1);
-                }
-                page = this.parameters.pages.length;
-            } else {
-                this.parameters.pages.push(1);
-                page = this.parameters.pages.length;
-            }
-
-            this.$el.find('.content-pages').append(this.templatePage({ pagina: page }));
-
-            var view = new app.FormGroup({
-               el: this.$el,
-               model: this.model,
-               collection: this.collection,
-               parameters: {
-                page: page
-               }
-            });
-
-            view.render();
+            this.$el.find('.page_' + page).html(this.templateActions( { page: page } ))
         },
 
         onAdd: function (model) {

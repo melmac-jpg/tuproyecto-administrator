@@ -95,6 +95,8 @@ app || (app = {});
         },
 
         addOne: function(model) {
+            console.log('Entra');
+
             var attributes = model.toJSON();
             this.parameters.grupos = attributes;
 

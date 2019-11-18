@@ -43,6 +43,10 @@ app || (app = {});
                 'speedOpen': 500,
                 'speedClose': 500
             };
+
+            // Collections
+
+            this.formQuestionGroup = new app.FormQuestionGroupsList;
         },
 
         /*
@@ -106,6 +110,13 @@ app || (app = {});
             if (!attributes.update) {
                 this.model.save(attributes, {
                     wait: true, type: 'POST', success: function (model, resp) {
+
+                        // var view = app.FormGroup({
+                        //    model: this.model,
+                        //    collection: this.formQuestionGroup,
+                        // });
+                        //
+                        // this.formQuestionGroup.add(this.model);
 
                         // complete proccess
 
