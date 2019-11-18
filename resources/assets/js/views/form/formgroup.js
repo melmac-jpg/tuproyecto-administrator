@@ -54,12 +54,11 @@ app || (app = {});
         render: function() {
             var attributes = {};
             _.extend(attributes, this.parameters.grupos);
+            attributes.editable = true;
 
-            console.log(attributes);
+            this.$el.html( this.templateGroup( attributes ) );
 
-            // this.$el.html( this.templateGroup( attributes ) );
-
-            // return attributes;
+            return this;
         },
 
         /**
@@ -99,19 +98,21 @@ app || (app = {});
             var attributes = model.toJSON();
             this.parameters.grupos = attributes;
 
-           this.render();
+            this.render();
         },
 
         addAll: function(collection) {
-            collection.forEach(this.addOne, this);
+            // console.log(collection);
+
+            // collection.forEach(this.addOne, this);
         },
 
         loadSpinner: function() {
-            console.log('Load Spinner');
+            // console.log('Load Spinner');
         },
 
         responseServer: function(model, resp, opts) {
-            console.log('Response server');
+            // console.log('Response server');
         }
     });
 })(jQuery, this, this.document);

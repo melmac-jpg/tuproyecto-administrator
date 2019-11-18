@@ -12,6 +12,7 @@ app || (app = {});
         templateCreatePagination: _.template( $('#container-btn-pages-tpl').html() || ''),
         templateActions: _.template( $('#actions-group-tpl').html() || ''),
         templatePage: _.template( $('#container-pages-tpl').html() || ''),
+        templateActionsGroups: _.template( $('#actions-question-tpl').html() || ''),
         events: {
             'click .add-page': 'onAddPages',
         },
@@ -133,31 +134,32 @@ app || (app = {});
         },
 
         onAdd: function (model) {
-            var page = model.get('pagina_grupo_pregunta'),
-                attributes = {};
-            _.extend(attributes, this.parameters.data);
+            var page = model.pagina_grupo_pregunta, findGroup = '', dataGroup = {};
+
+            findGroup = this.parameters.data.agrupaciones.filter(x => x.codigo_pagina_encuesta == model.codigo_pagina_encuesta);
+            _.extend(dataGroup, findGroup[0]);
             this.$el.append(this.templatePage({ pagina: page }));
             this.$el.find('.page_' + page).html( this.templateActions({ page: page }) );
-            
+
             var view = new app.FormGroup({
                 model: model,
                 tagName: 'section',
                 collection: this.formQuestionGroup,
                 parameters: {
                     page: page,
-                    data: attributes,
-                    grupos: attributes.agrupaciones,
+                    grupos: dataGroup,
                 }
             });
 
-            console.log(view.render().el);
-
-            // this.$el.find('#page_' + page).html('Render correcto ' + page);
+            this.$el.find('#page_' + page).children('.container-group').append(view.render().el);
+            this.$el.find('.group_' + dataGroup.codigo_grupo_pregunta_encuesta).html(this.templateActionsGroups( { group: dataGroup.codigo_grupo_pregunta_encuesta } ));
         },
 
         onReset: function(collection) {
+            var paginas = collection.models[0].attributes.paginas;
+
             this.$el.html('');
-            collection.forEach(this.onAdd, this);
+            paginas.forEach(this.onAdd, this);
         }
     });
 })(jQuery, this, this.document);

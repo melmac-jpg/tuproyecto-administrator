@@ -294,7 +294,7 @@
 	<script type="text/template" id="container-group-tpl">
 		<div class="x_panel tile-stats add-item-question" id="group_<%- codigo_grupo_pregunta_encuesta %>">
 			<div class="x_title">
-                <h2><strong>{!! '<%= data.nombre_grupo_pregunta_encuesta %>' !!}</strong></h2>
+                <h2><strong>{!! '<%= nombre_grupo_pregunta_encuesta %>' !!}</strong></h2>
 				<% if(editable){ %>
 	                <ul class="nav navbar-right panel_toolbox tp_panel-btnbox">
 	                  	<li><a class="edit-group" title="Editar"><i class="fa fa-pencil"></i> </a>
@@ -311,7 +311,7 @@
 				{{-- Render id="add-item-question-tpl" --}}
 			</div>
 
-			<div class="actions-question-container text-center">
+			<div class="actions-question-container text-center group_<%- codigo_grupo_pregunta_encuesta %>">
 				{{-- Render id="actions-question-tpl" --}}
 			</div>
 		</div>

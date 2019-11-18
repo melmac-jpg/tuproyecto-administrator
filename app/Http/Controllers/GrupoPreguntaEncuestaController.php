@@ -90,7 +90,7 @@ class GrupoPreguntaEncuestaController extends Controller
      */
     public function show($id)
     {
-        //
+        dd('Entra');
     }
 
     /**

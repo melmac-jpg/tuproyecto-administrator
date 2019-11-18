@@ -48,7 +48,9 @@ class GrupoPreguntaEncuesta extends Model
 	public static function getGroups(Request $request)
 	{
 		$query = GrupoPreguntaEncuesta::query();
-		$query->where('codigo_encuesta', '=', $request->formulario);
+		$query->select('grupo_pregunta_encuesta.codigo_grupo_pregunta_encuesta', 'grupo_pregunta_encuesta.codigo_pagina_encuesta');
+		$query->join('core.pagina_encuesta', 'pagina_encuesta.codigo_pagina_encuesta', '=', 'grupo_pregunta_encuesta.codigo_pagina_encuesta');
+		$query->where('pagina_encuesta.codigo_encuesta', '=', $request->formulario);
 		return $query->get();
 	}
 }

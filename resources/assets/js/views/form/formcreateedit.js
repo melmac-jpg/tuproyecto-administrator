@@ -174,7 +174,6 @@ app || (app = {});
         // On Pagination
         onPagination: function(model) {
             var attributes = model.toJSON();
-            console.log('Entra');
 
             var view = new app.FormPagesList({
               el: '#pagination',
@@ -185,7 +184,7 @@ app || (app = {});
               }
             });
 
-            this.pageList.reset(attributes.paginas);
+            this.pageList.reset(attributes);
 
             view.render();
         },
