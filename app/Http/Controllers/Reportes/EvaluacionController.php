@@ -42,6 +42,7 @@ class EvaluacionController extends Controller
     {
       \Artisan::queue('evaluations:monitoreo', [
         'user' => \Auth::user()->codigo_usuario,
+        'institution' => session('institution')->codigo_institucion,
         'filters' => $request->has('slc_survey') ? $request->slc_survey : null
       ]);
 
