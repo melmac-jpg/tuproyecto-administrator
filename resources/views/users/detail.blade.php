@@ -117,7 +117,7 @@
                 <div class="row">
                   <div class="col-md-12 col-xs-12">
                     <label><h4 class="thin-header inst-color-secondary">En qué puedo ayudar</h4></label>
-                    <textarea name="forma_ayuda_mentoria" id="forma_ayuda_mentoria" class="form-control" data-parsley-maxlength="255" value="<%- typeof(mentor.forma_ayuda_mentoria) !== 'undefined' ?  mentor.forma_ayuda_mentoria : '' %>" ><%- typeof(mentor.forma_ayuda_mentoria) !== 'undefined' ?  mentor.forma_ayuda_mentoria : '' %></textarea>
+                    <textarea name="forma_ayuda_mentoria" id="forma_ayuda_mentoria" class="form-control input-required" data-parsley-maxlength="255" value="<%- typeof(mentor.forma_ayuda_mentoria) !== 'undefined' ?  mentor.forma_ayuda_mentoria : '' %>" ><%- typeof(mentor.forma_ayuda_mentoria) !== 'undefined' ?  mentor.forma_ayuda_mentoria : '' %></textarea>
                   </div>
                 </div>
 						  </div>
@@ -125,7 +125,7 @@
                 <div class="row">
                   <div class="col-md-12 col-xs-12">
                     <label><h4 class="thin-header inst-color-secondary">Mi experiencia</h4></label>
-                    <textarea name="experiencia_usuario" id="experiencia_usuario" class="form-control" data-parsley-maxlength="255" value="<%- typeof(mentor.experiencia_usuario) !== 'undefined' ? mentor.experiencia_usuario : '' %>" > <%-typeof(mentor.experiencia_usuario) !== 'undefined' ? mentor.experiencia_usuario : ''  %> </textarea>
+                    <textarea name="experiencia_usuario" id="experiencia_usuario" class="form-control input-required" data-parsley-maxlength="255" value="<%- typeof(mentor.experiencia_usuario) !== 'undefined' ? mentor.experiencia_usuario : '' %>" > <%-typeof(mentor.experiencia_usuario) !== 'undefined' ? mentor.experiencia_usuario : ''  %> </textarea>
                   </div>
                 </div>
               </div>
@@ -133,7 +133,7 @@
             <div class="row">
               <div class="col-md-12 col-xs-12">
                 <label><h4 class="thin-header inst-color-secondary">Linkedin</h4></label>
-                <input type="text" class="form-control text-center spinner-quantity" name="linkedin_usuario" id="linkedin_usuario" value="<%- typeof(mentor.linkedin_usuario) !== 'undefined' ? mentor.linkedin_usuario : '' %>">
+                <input type="text" class="form-control input-required text-center spinner-quantity" name="linkedin_usuario" id="linkedin_usuario" value="<%- typeof(mentor.linkedin_usuario) !== 'undefined' ? mentor.linkedin_usuario : '' %>">
               </div>
             </div>
           </div>
@@ -211,9 +211,14 @@
 
           <div class="small-12 tablet-6 medium-2  columns ">
               {!! Form::submit('Guardar', ['class' => 'btn btn-success ']) !!}
+              @php
+                $terms = App\Models\Param\TerminosCondiciones::termsAndConditions(App\Models\Param\TerminosCondiciones::getTypeTerms('mentoring')); 
+              @endphp  
+            @if($terms)
             <% if(!mentor.terminos_aceptados){ %>
-              {!! Form::button('Enviar Términos y Políticas', ['class' => 'btn btn-danger', 'id'=>'btn-mentor-terms']) !!}
+              {!! Form::submit('Enviar Términos y Políticas', ['class' => 'btn btn-danger', 'id'=>'btn-mentor-terms']) !!}
             <% } %>
+            @endif
           </div>
 			{!! Form::close() !!}
 

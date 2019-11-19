@@ -30,7 +30,7 @@ class MentorController extends Controller
     public function index(Request $request)
     {
 		if($request->ajax()){
-			return Datatables::of( Usuario::getUsers( $request->all() ))->make(true);
+			return Datatables::of( Usuario::getMentors( $request->all() ))->make(true);
 		}
 
 		$states = Estado::getStates([], [Estado::getState('active'), Estado::getState('inactive'), Estado::getState('review')], $filter = null);
@@ -144,7 +144,7 @@ class MentorController extends Controller
 		if(!is_numeric($id)) {
             abort(404);
         }
-
+        dd("ok");
 		$user = Usuario::getMentor($id);
 		if(!$user instanceof Usuario){
 			abort(404);
