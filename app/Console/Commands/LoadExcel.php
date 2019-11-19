@@ -59,248 +59,7 @@ class LoadExcel extends Command
      * Execute the console command.
      *
      * @return mixed
-     */
-
-    public static function loadUsers(){
-      $history = array();
-      Excel::load('users_compensar.xlsx', function($reader) use($history) {
-        $results = $reader->get()->toArray();
-        foreach($results as $resul){
-          $mail_rep_legal = trim($resul['correo_electronico']);
-          $tipo_identificacion = trim($resul['tipo_identificacion']);
-          $codigo_tipo_identificacion = "";
-          if($tipo_identificacion == 'Cédula'){
-            $codigo_tipo_identificacion = 1;
-          }else if($tipo_identificacion == 'Permiso especial de permanencia'){
-            $codigo_tipo_identificacion = 9;
-          }else if($tipo_identificacion == 'Cédula de extranjería'){
-            $codigo_tipo_identificacion = 2;
-          }else if($tipo_identificacion == 'Cédula de otro país'){
-            $codigo_tipo_identificacion = 11;
-          }else if($tipo_identificacion == 'Pasaporte'){
-            $codigo_tipo_identificacion = 5;
-          }else if($tipo_identificacion == 'Tarjeta de Identidad'){
-            $codigo_tipo_identificacion = 4;
-          }else if($tipo_identificacion == 'Documento nacional de identificación'){
-            $codigo_tipo_identificacion = 12;
-          }else if($tipo_identificacion == 'Nit'){
-            $codigo_tipo_identificacion = 3;
-          }else if($tipo_identificacion == 'Registro Civil'){
-            $codigo_tipo_identificacion = 6;
-          }else{
-            $codigo_tipo_identificacion = null;
-          }
-
-          $documento_representante = trim($resul['numero_identificacion']);
-          $primer_nombre = trim($resul['primer_nombre']);
-          $segundo_nombre = trim($resul['segundo_nombre']);
-          $nombre_usuario = $primer_nombre." ".$segundo_nombre;
-          $primer_apellido_usuario = trim($resul['primer_apellido']);
-          $segundo_apellido_usuario = trim($resul['segundo_apellido']);
-          $fecha_de_nacimiento = trim($resul['fecha_de_nacimiento']);
-          if($fecha_de_nacimiento!= ""){
-            $porciones = explode("-", $fecha_de_nacimiento);
-            if(count($porciones)==3){
-              if(!checkdate($porciones[1], $porciones[2], $porciones[0])){
-                $fecha_de_nacimiento = null;
-              }
-            }else{
-              $fecha_de_nacimiento = null;
-            }            
-          }
-          
-          $telefono = trim($resul['telefono']);
-          $tel_rep_legal = trim($resul['celular']);
-          $direccion = trim($resul['direccion']);
-          $genero = trim($resul['genero']);
-          $codigo_genero = "";
-          if($genero == 'M'){
-            $codigo_genero = 1;
-          }else if($genero == 'F'){
-            $codigo_genero = 2;
-          }else{
-            $codigo_genero = null;
-          }
-
-          // \Log::info("Fecha: ".$fecha_de_nacimiento."\n");
-
-          $nivel_academico = trim($resul['nivel_academico']);
-          $nivel_academico_usuario = "";
-          if($nivel_academico == 'Bachiller'){
-            $nivel_academico_usuario = 8;
-          }else if($nivel_academico == 'Básica Secundaria'){
-            $nivel_academico_usuario = 14;
-          }else if($nivel_academico == 'Doctorado'){
-            $nivel_academico_usuario = 5;
-          }else if($nivel_academico == 'Especialización'){
-            $nivel_academico_usuario = 4;
-          }else if($nivel_academico == 'Maestría'){
-            $nivel_academico_usuario = 11;
-          }else if($nivel_academico == 'Primaria'){
-            $nivel_academico_usuario = 13;
-          }else if($nivel_academico == 'Profesional'){
-            $nivel_academico_usuario = 3;
-          }else if($nivel_academico == 'Sin título'){
-            $nivel_academico_usuario = 12;
-          }else if($nivel_academico == 'Técnico laboral'){
-            $nivel_academico_usuario = 1;
-          }else if($nivel_academico == 'Técnico Profesional'){
-            $nivel_academico_usuario = 15;
-          }else if($nivel_academico == 'Tecnólogica'){
-            $nivel_academico_usuario = 9;
-          }else{
-            $nivel_academico_usuario = null;
-          }
-
-          if($mail_rep_legal != ""){
-            $codigo_usuario = "";
-            $codigo_usuario_institucion = "";
-            $filter_mail = filter_var($mail_rep_legal, FILTER_VALIDATE_EMAIL);
-            if($filter_mail){
-              $usuario = $this->getEmailUsuario($mail_rep_legal);
-              if(!$usuario instanceof Usuario){
-                $usuarioIdentificacion = $this->getIdentificationUser($documento_representante);
-                if (!$usuarioIdentificacion instanceof Usuario) {
-                  // $newnickname = substr($this->unwantedCharacters($nombre_usuario), 0, 16);
-                  // $nickname_usuario = $this->validateUserNickname(str_replace(" ", "", $newnickname));
-
-                  $nusuario = new Usuario;
-                  if($nombre_usuario!="")
-                    $nusuario->nombre_usuario = $nombre_usuario;
-                  // if($nickname_usuario!="")
-                  //   $nusuario->nickname_usuario = $nickname_usuario;
-                  if($fecha_de_nacimiento!="")
-                    $nusuario->fecha_nacimiento_usuario = $fecha_de_nacimiento;
-                  $nusuario->correo_electronico = $mail_rep_legal;
-                  if($tel_rep_legal!="")
-                    $nusuario->movil_usuario = $tel_rep_legal;
-                  if($telefono!="")
-                    $nusuario->telefono_usuario = $telefono;
-                  if($direccion!="")
-                    $nusuario->direccion_usuario = $direccion;
-                  if($codigo_tipo_identificacion!="")
-                    $nusuario->tipo_identificacion_usuario = $codigo_tipo_identificacion;
-                  if($documento_representante!="")
-                    $nusuario->identificacion_usuario = $documento_representante;
-                  $nusuario->codigo_estado = 8;
-                  // $nusuario->codigo_estado = 8; revisar genero
-                  $nusuario->save();
-
-                  $codigo_usuario = $nusuario->codigo_usuario;
-
-                  $nusuario_institucion = new UsuarioInstitucion;
-                  $nusuario_institucion->codigo_usuario = $codigo_usuario;
-                  $nusuario_institucion->codigo_institucion = 30;
-                  $nusuario_institucion->codigo_estado = 14;
-                  $nusuario_institucion->fecha_registro_usuario = date('Y-m-d');
-                  $nusuario_institucion->hora_registro_usuario = date('H:m:i');
-                  $nusuario_institucion->save();
-
-                  $codigo_usuario_institucion = $nusuario_institucion->codigo_usuario_institucion;
-
-                  $npersona = new Persona;
-                  $npersona->codigo_usuario = $codigo_usuario;
-                  $npersona->genero_persona = $codigo_genero;
-                  if($primer_apellido_usuario!="")
-                    $npersona->primer_apellido_persona = $primer_apellido_usuario;
-                  if($segundo_apellido_usuario!="")
-                    $npersona->segundo_apellido_persona = $segundo_apellido_usuario;
-                  if($nivel_academico_usuario!="")
-                    $npersona->codigo_nivel_educacion = $nivel_academico_usuario;
-
-                  $npersona->save();
-                  // Send notification
-                  $data = [];
-                  $data['_inst'] = 30;
-                  $data['_to'] = $mail_rep_legal;
-                  $data['_to_name'] = ucwords(strtolower($nombre_usuario));
-                  $data['_subject'] = "Confirmación de registro plataforma";
-                  $data['_template'] = 'emails.user.restorepassword';
-                  $data['_change_password']  = "/password/email";
-
-                  SendEmail::notification($data);
-
-                  array_push($history, "Creo el usuario: ".$mail_rep_legal."\n");
-                  \Log::info("Creo el usuario: ".$mail_rep_legal."\n");
-                } else {
-                  array_push($history, "Usuario con codigo de identificacion : ".$documento_representante." ya se encuentra registrado \n");
-                  \Log::info("Usuario con codigo de identificacion : ".$documento_representante." ya se encuentra registrado \n");
-                }
-              }
-              else{
-                $codigo_usuario = $usuario->codigo_usuario;
-
-                if($telefono!="")
-                  $usuario->telefono_usuario = $telefono;
-                if($direccion!="")
-                  $usuario->direccion_usuario = $direccion;
-                if($codigo_tipo_identificacion!="")
-                  $usuario->tipo_identificacion_usuario = $codigo_tipo_identificacion;
-                if($tel_rep_legal!="")
-                  $usuario->movil_usuario = $tel_rep_legal;
-                if($documento_representante!="")
-                  $usuario->identificacion_usuario = $documento_representante;
-                $usuario->save();
-
-                $usuario_institucion = $this->getusuarioInstitucion($codigo_usuario, 30);
-                if(!$usuario_institucion instanceof UsuarioInstitucion){
-                  $usuarioIdentificacion = $this->getIdentificationUser($documento_representante);
-                  if (!$usuarioIdentificacion instanceof Usuario) {
-                    $nusuario_institucion = new UsuarioInstitucion;
-                    $nusuario_institucion->codigo_usuario = $codigo_usuario;
-                    $nusuario_institucion->codigo_institucion = 30;
-                    $nusuario_institucion->codigo_estado = 14;
-                    $nusuario_institucion->codigo_rol = 3;
-                    $nusuario_institucion->fecha_registro_usuario = date('Y-m-d');
-                    $nusuario_institucion->hora_registro_usuario = date('H:m:i');
-                    $nusuario_institucion->save();
-                    $codigo_usuario_institucion = $nusuario_institucion->codigo_usuario_institucion;
-
-                    // Send notification
-                    $data = [];
-                    $data['_inst'] = 30;
-                    $data['_to'] = $mail_rep_legal;
-                    $data['_to_name'] = ucwords(strtolower($nombre_usuario));
-                    $data['_subject'] = "Confirmación de registro plataforma";
-                    $data['_template'] = 'emails.user.restorepassword';
-                    $data['_change_password']  = "/password/email";
-
-                    SendEmail::notification($data);
-                    array_push($history, "Creo el usuario: ".$mail_rep_legal."\n");
-                    \Log::info("Creo el usuario: ".$mail_rep_legal."\n");
-                  } else {
-                    array_push($history, "Usuario con codigo de identificacion : ".$documento_representante." ya se encuentra registrado \n");
-                    \Log::info("Usuario con codigo de identificacion : ".$documento_representante." ya se encuentra registrado \n");
-                  }
-                }
-                else{
-                  $codigo_usuario_institucion = $usuario_institucion->codigo_usuario_institucion;
-                  array_push($history, "Usuario ya existe: ".$mail_rep_legal."\n");
-                  \Log::info("Usuario ya existe: ".$mail_rep_legal."\n");
-                }
-              }
-            }else{
-              array_push($history, "Correo en formato no valido: ".$mail_rep_legal."\n");
-              \Log::info("Formato no valido: ".$mail_rep_legal."\n");
-            }           
-          }
-        }
-        array_push($history, "Finalizo");
-
-        // Send notification
-        $data = [];
-        $data['_inst'] = 30;
-        $data['_to'] = 'emprendimiento@compensar.com';
-        $data['to_copy'] = 'administracion@tuproyecto.com';
-        $data['_to_name'] = 'Emprendimiento Compensar';
-        $data['_subject'] = "Carga de datos";
-        $data['_template'] = 'emails.user.notificationdata';
-        $data['_history'] = $history;
-
-        SendEmail::notification($data);
-      });
-      \Log::info("Finalizo");
-    }
+     */    
 
     public function loadEvents() {
       Excel::load('eventos.xlsx', function($reader){
@@ -1047,20 +806,20 @@ class LoadExcel extends Command
     }
 
     public static function getCityByName($city_name)
-	{
-		$query = Ciudad::query();
-		$query->whereRaw("nombre_ciudad ilike '%$city_name%'");
-		return $query->first();
-	}
+    {
+      $query = Ciudad::query();
+      $query->whereRaw("nombre_ciudad ilike '%$city_name%'");
+      return $query->first();
+    }
 
     public static function unwantedCharacters($string)
-	{
-		$string = trim($string);
-		// Unwanted:  {UPPERCASE} ; / ? : @ & = + $ , . ! ~ * ' ( )
-	    $string = strtolower($string);
-	    // Strip accents
-		$string = strtr(utf8_decode($string), utf8_decode('àáâãäçèéêëìíîïñòóôõöùúûüýÿÀÁÂÃÄÇÈÉÊËÌÍÎÏÑÒÓÔÕÖÙÚÛÜÝ'), 'aaaaaceeeeiiiinooooouuuuyyAAAAACEEEEIIIINOOOOOUUUUY');
-	    // Strip any unwanted characters
+    {
+      $string = trim($string);
+      // Unwanted:  {UPPERCASE} ; / ? : @ & = + $ , . ! ~ * ' ( )
+        $string = strtolower($string);
+        // Strip accents
+      $string = strtr(utf8_decode($string), utf8_decode('àáâãäçèéêëìíîïñòóôõöùúûüýÿÀÁÂÃÄÇÈÉÊËÌÍÎÏÑÒÓÔÕÖÙÚÛÜÝ'), 'aaaaaceeeeiiiinooooouuuuyyAAAAACEEEEIIIINOOOOOUUUUY');
+        // Strip any unwanted characters
 	    $string = preg_replace("/[^a-z0-9_\s-]/", "", $string);
 	    return $string;
     }
@@ -1070,40 +829,32 @@ class LoadExcel extends Command
         return Usuario::where('correo_electronico', '=',  trim($email)) -> first();
     }
 
-    public static function getIdentificationUser($identification) {
-      $query = Usuario::query();
-      $query->select('*');
-      $query->join('core.usuario_institucion', 'usuario_institucion.codigo_usuario', '=', 'usuario.codigo_usuario');
-      $query->where('usuario_institucion.codigo_institucion', '=', '30');
-      $query->where('usuario.identificacion_usuario', '=', trim($identification));
-      $data = $query->first();
-      return $data;
-    }
+    
 
     public static function getusuarioInstitucion($codigo_usuario,$codigo_institucion){
-		return UsuarioInstitucion::where('codigo_usuario', '=', $codigo_usuario)
-		->where('codigo_institucion', '=', $codigo_institucion)
-		->first();
+      return UsuarioInstitucion::where('codigo_usuario', '=', $codigo_usuario)
+      ->where('codigo_institucion', '=', $codigo_institucion)
+      ->first();
     }
 
     public function validateUserNickname($nombre_categoria, $contador = 0)
-	{
-		if(isset($nombre_categoria) && !empty($nombre_categoria)){
+    {
+      if(isset($nombre_categoria) && !empty($nombre_categoria)){
 
-			$url_categoria_producto = $contador > 0 ? (strlen($nombre_categoria) >= 16) ? sprintf("%s%d",substr($nombre_categoria,0,-strlen($contador)),$contador) : sprintf("%s%d",$nombre_categoria, $contador) : $nombre_categoria;
+        $url_categoria_producto = $contador > 0 ? (strlen($nombre_categoria) >= 16) ? sprintf("%s%d",substr($nombre_categoria,0,-strlen($contador)),$contador) : sprintf("%s%d",$nombre_categoria, $contador) : $nombre_categoria;
 
-			$query = Usuario::query();
-			$query->select('usuario.*');
-			$query->whereRaw("trim(lower(nickname_usuario)) ilike trim(lower('$url_categoria_producto'))");
-			$categoria_producto = $query->first();
+        $query = Usuario::query();
+        $query->select('usuario.*');
+        $query->whereRaw("trim(lower(nickname_usuario)) ilike trim(lower('$url_categoria_producto'))");
+        $categoria_producto = $query->first();
 
-			$contador ++;
-			if($categoria_producto instanceof Usuario){
-				$url_categoria_producto = $this->validateUserNickname($nombre_categoria, $contador);
-			}
-			return $url_categoria_producto;
-		}
-		return str_random(16);
+        $contador ++;
+        if($categoria_producto instanceof Usuario){
+          $url_categoria_producto = $this->validateUserNickname($nombre_categoria, $contador);
+        }
+        return $url_categoria_producto;
+      }
+      return str_random(16);
     }
 
     // public static function getUserEntityByName($user_name, $tipo_usuario){
