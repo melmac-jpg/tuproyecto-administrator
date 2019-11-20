@@ -51,16 +51,19 @@ class GrupoPreguntaEncuestaController extends Controller
 			if ($group->isValid($data)) {
 				DB::beginTransaction();
 				try {
-          $page = new PaginaEncuesta();
-          $page->codigo_estado = Estado::getState('active');
-          $page->codigo_encuesta = $data['codigo_encuesta'];
-          $page->pagina_grupo_pregunta = $data['pagina_grupo_pregunta'];
-          $page->save();
+				  $pageQuestion = PaginaEncuesta::find($data['pagina_grupo_pregunta']);
+				  if (!$pageQuestion instanceof PaginaEncuesta) {
+            $page = new PaginaEncuesta();
+            $page->codigo_estado = Estado::getState('active');
+            $page->codigo_encuesta = $data['codigo_encuesta'];
+            $page->pagina_grupo_pregunta = $data['pagina_grupo_pregunta'];
+            $page->save();
+          }
 
 					$group->fill($data);
 					$group->desc_grupo_pregunta_encuesta = preg_replace('/<p[^>]*>(.*)<\/p[^>]*>/i', '$1', $request->desc_grupo_pregunta_encuesta);
 					$group->nombre_grupo_pregunta_encuesta = preg_replace('/<p[^>]*>(.*)<\/p[^>]*>/i', '$1', $request->nombre_grupo_pregunta_encuesta);
-					$group->codigo_pagina_encuesta = $page->codigo_pagina_encuesta;
+					$group->codigo_pagina_encuesta = $data['pagina_grupo_pregunta'];
 					$group->save();
 
 					$response = $group;

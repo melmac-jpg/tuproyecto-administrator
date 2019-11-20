@@ -276,11 +276,11 @@
 {{--				<% } %>--}}
                 <div class="clearfix"></div>
           	</div>
-        <div class="add-item-group" id="page_<%- pagina %>">
+        <div class="add-item-group" id="page_<%- codigo_page %>">
           <div class="container-group">
             {{-- Render id="container-group-tpl" --}}
           </div>
-          <div class="add-actions-container page_<%- pagina %> text-center">
+          <div class="add-actions-container page_<%- codigo_page %> text-center">
             {{-- Render id="actions-question-tpl" --}}
           </div>
         </div>
@@ -344,7 +344,7 @@
 	{{-- Template buttons for goups question and subquestion--}}
 	<script type="text/template" id="actions-group-tpl">
     <div class="btn-group-page buttons-for-question">
-      <a id="add-group-q" data-page="<%- page %>" class="text-button add-group"><i class="fa fa-copy"></i> Agregar grupo </a>
+      <a id="add-group-q" data-page="<%- codigo_page %>" class="text-button add-group"><i class="fa fa-copy"></i> Agregar grupo </a>
       <br><br>
     </div>
 	</script>

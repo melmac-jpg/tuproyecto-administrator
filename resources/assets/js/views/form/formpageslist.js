@@ -106,12 +106,12 @@ app || (app = {});
         },
 
         onAdd: function (model) {
-            var page = model.pagina_grupo_pregunta, findGroup = '', dataGroup = {};
+            var page = model.pagina_grupo_pregunta, code_page =  model.codigo_pagina_encuesta, findGroup = '', dataGroup = {};
 
             findGroup = this.parameters.data.agrupaciones.filter(x => x.codigo_pagina_encuesta == model.codigo_pagina_encuesta);
             _.extend(dataGroup, findGroup[0]);
-            this.$el.append(this.templatePage({ pagina: page }));
-            this.$el.find('.page_' + page).html( this.templateActions({ page: page }) );
+            this.$el.append(this.templatePage({ pagina: page, codigo_page: code_page }));
+            this.$el.find('.page_' + code_page).html( this.templateActions({ codigo_page: code_page }) );
 
             var view = new app.FormGroup({
                 model: model,
@@ -123,7 +123,7 @@ app || (app = {});
                 }
             });
 
-            this.$el.find('#page_' + page).children('.container-group').append(view.render().el);
+            this.$el.find('#page_' + code_page).children('.container-group').append(view.render().el);
             this.$el.find('.group_' + dataGroup.codigo_grupo_pregunta_encuesta).html(this.templateActionsGroups( { group: dataGroup.codigo_grupo_pregunta_encuesta } ));
         },
 

@@ -56,6 +56,8 @@ app || (app = {});
             _.extend(attributes, this.parameters.grupos);
             attributes.editable = true;
 
+            console.log(attributes);
+
             this.$el.html( this.templateGroup( attributes ) );
 
             return this;
@@ -95,8 +97,6 @@ app || (app = {});
         },
 
         addOne: function(model) {
-            console.log('Entra');
-
             var attributes = model.toJSON();
             this.parameters.grupos = attributes;
 
