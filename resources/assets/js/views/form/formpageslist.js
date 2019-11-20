@@ -17,7 +17,8 @@ app || (app = {});
             'click .add-page': 'onAddPages',
         },
         parameters: {
-            pages: []
+            pages: [],
+            codigo_encuesta: '',
         },
 
         /**
@@ -46,6 +47,7 @@ app || (app = {});
             // Collections
 
             this.formQuestionGroup = new app.FormQuestionGroupsList();
+            this.formQuestionGroup.fetch({data: {formulario: this.parameters.data.codigo_encuesta}});
 
             // Init Wrappers
 
@@ -100,9 +102,9 @@ app || (app = {});
         onAddPages: function() {
             var page = this.parameters.page;
 
-            this.$el.append(this.templatePage({ pagina: page }));
+            this.$el.append(this.templatePage({ codigo_page: page }));
 
-            this.$el.find('.page_' + page).html(this.templateActions( { page: page } ))
+            this.$el.find('.page_' + page).html(this.templateActions( { codigo_page: page } ))
         },
 
         onAdd: function (model) {

@@ -265,7 +265,7 @@
 	<script type="text/template" id="container-pages-tpl">
 		<div class="x_panel tile-stats">
 			<div class="x_title">
-                <h2><strong>Página <%- pagina %> </strong></h2>
+                <h2><strong>Página <%- codigo_page %> </strong></h2>
 {{--				<% if(editable){ %>--}}
 {{--	                <ul class="nav navbar-right panel_toolbox tp_panel-btnbox">--}}
 {{--	                  	<!-- <li><a class="move-page" title="Mover"><i class="fa fa-arrows"></i> </a> -->--}}

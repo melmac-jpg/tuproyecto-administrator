@@ -173,7 +173,7 @@ app || (app = {});
             } else {
                 this.onPaginationCreate(model);
             }
-            
+
             this.ready();
         },
 
@@ -618,7 +618,10 @@ app || (app = {});
                 model: this.model,
                 collection: this.collection,
                 parameters: {
-                    page: page
+                    page: page,
+                    data: {
+                        codigo_encuesta: attributes.codigo_encuesta,
+                    }
                 }
             });
 
