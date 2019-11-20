@@ -17,7 +17,7 @@ class Evaluation extends Command
      *
      * @var string
      */
-    protected $signature = 'evaluations:monitoreo {user}{filters}';
+    protected $signature = 'evaluations:monitoreo {user}{institution}{filters}';
 
     /**
      * The console command description.
@@ -46,6 +46,9 @@ class Evaluation extends Command
       $evaluation = $this->argument('filters');
 
       try {
+        //Institution
+        $institution = $this->argument('institution');
+
         // Valid user
         $user = Usuario::find($this->argument('user'));
         if (!$user instanceof Usuario) {
@@ -183,7 +186,7 @@ class Evaluation extends Command
         }
         // Prepare file
         $filename = sprintf('%s_%s.xlsx', 'reporte_evaluaciones', date('YmdHms'));
-        $filepath = sprintf('reports/%s/%s/%s', session('institution')->codigo_institucion, $user->codigo_usuario, $filename);
+        $filepath = sprintf('reports/%s/%s/%s', $institution, $user->codigo_usuario, $filename);
         $file = Excel::create($filename, function ($excel) use ($header, $dataReport) {
           $excel->sheet('Reporte evaluaciones', function ($sheet) use ($header, $dataReport) {
 
@@ -201,7 +204,7 @@ class Evaluation extends Command
         }
         // Get url
         $fileurl = \AWS::createClient('s3')->getObjectUrl(config('filesystems.disks.s3.bucket'), $filepath);
-        if (isset(session('institution')->codigo_institucion) && isset($user->codigo_usuario)) {
+        if (isset($institution) && isset($user->codigo_usuario)) {
           // Send mail
           $data = [];
           $data['_template'] = 'emails.report';

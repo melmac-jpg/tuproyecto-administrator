@@ -44,8 +44,8 @@ class SendEmails extends Command
                         
             $codigo_convocatoria = 203;
             $codigo_fase = 216;
-            $codigo_institucion = 38;
-            $terminos = 30; //39 Aldea, 25, coomeva, 76 Dinamiza, 30 Emprendepais, 5 Terpel
+            $codigo_institucion = 69;
+            $terminos = 76; //39 Aldea, 25, coomeva, 76 Dinamiza, 30 Emprendepais, 5 Terpel
             $ciudades = ["Bogotá D.C.","CUNDINAMARCA","Cundinamarca","Norte de Santander","SANTANDER","Santander","Antioquia","Valle del Cauca", "Valle del cauca","Tolima"];
             $usuario = 'diego.gomez@tuproyecto.com';
 
@@ -93,8 +93,9 @@ class SendEmails extends Command
             \Log::info("Usuarios encontrados ".$users->count());
 
             $data['_template'] = 'emails.mailing.mail';
-            $data['_inst_name'] = 'Emprende País - Fundación Bolívar Davivienda';
-            $data['_subject'] = 'Soporte técnico plataforma Emprende País';
+            // $data['_inst_name'] = 'Emprende País - Fundación Bolívar Davivienda';
+            $data['_inst_name'] = 'Dinamiza - Alcaldía de Santiago de Cali';
+            $data['_subject'] = 'Descubre cómo potencializar tu negocio';
                     
             $contador_enviados = 0;
             $enviar = 0;
@@ -124,7 +125,7 @@ class SendEmails extends Command
                         $message->to($data['_to'], isset($data['_to_name']) ? $data['_to_name'] : null);
                     }); 
                     $contador_enviados++;
-                    \Log::info("Se envio: EP-S ".$contador_enviados." -> ".$data['_to']);  
+                    \Log::info("Se envio: Din ".$contador_enviados." -> ".$data['_to']);  
                 // }                
             }
             \Log::info("Se termino el proceso de envio");             

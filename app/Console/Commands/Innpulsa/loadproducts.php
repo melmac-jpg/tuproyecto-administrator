@@ -63,7 +63,7 @@ class loadproducts extends Command
 
                 $nit = trim($resul['nit']);
                 $proponente = trim($resul['proponente']);
-                $contrato = trim($resul['contrato']);                                
+                $numero_contrato = trim($resul['numero_contrato']);                                
                 $direccion = trim($resul['direccion']);
                 $ciudad = trim($resul['ciudad']);
                 $datos_ciudad_empresa = $this->getCityByName($ciudad);
@@ -251,8 +251,8 @@ class loadproducts extends Command
                         $usuario_empresa->nombre_usuario = $proponente;
                         $usuario_empresa->identificacion_usuario = $nit;
                         $usuario_empresa->codigo_ciudad = $codigo_ciudad_empresa;
-                        if($contrato!="")
-                            $usuario_empresa->numero_contrato = $contrato;
+                        if($numero_contrato!="")
+                            $usuario_empresa->numero_contrato = $numero_contrato;
                         $usuario_empresa->save();
                     }                    
                     \Log::info("YA existe empresa: ".$codigo_empresa." -> ".$proponente." -> ".$empresa->nombre_usuario."\n");
@@ -269,8 +269,8 @@ class loadproducts extends Command
                         $nusuario_entidad->identificacion_usuario = $nit;
                         $nusuario_entidad->tipo_usuario = 2;
                         $nusuario_entidad->codigo_estado = 8;
-                        if($contrato!="")
-                            $nusuario_entidad->numero_contrato = $contrato;
+                        if($numero_contrato!="")
+                            $nusuario_entidad->numero_contrato = $numero_contrato;
                         $nusuario_entidad->save();
 
                         $codigo_usuario_entidad = $nusuario_entidad->codigo_usuario;						
@@ -382,7 +382,7 @@ class loadproducts extends Command
                 
                 $precio_total_servicio = round($precio);                
 
-                $producto = Producto::where('nombre_producto',$nombre_servicio)->where('codigo_institucion',51)->first();
+                $producto = Producto::where('nombre_producto',$nombre_servicio)->where('codigo_institucion',51)->where('seg_codigo_usuario',$codigo_empresa)->where('codigo_usuario',$codigo_usuario)->first();
                 if(!$producto instanceof Producto){
                     $newurl_producto = $this->seoUrl($nombre_servicio);
                     $url_producto = $this->validateProductUrl($newurl_producto);                
