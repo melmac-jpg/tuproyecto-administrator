@@ -2,6 +2,7 @@
 
 namespace App\Models\Core;
 
+use App\RegistroSesion;
 use Illuminate\Database\Eloquent\Model;
 
 use Validator, Input, Auth, DB, Lang, App, URL, Request, Cache;
@@ -96,6 +97,29 @@ class CategoriaProducto extends Model
       $data = $query->get();
 
       return $data;
+    }
+
+    public static function getCategoriesSelected($register){
+      $categories = [];
+      $query = CategoriaProducto::query();
+      $query->select('cat_padre_producto.nombre_cat_padre_producto');
+      $query->join('core.categoria_producto_insti', function($join) {
+        $join->on('categoria_producto.codigo_categoria_producto', '=', 'categoria_producto_insti.codigo_categoria_producto')
+          ->where('categoria_producto_insti.codigo_institucion', '=', session('institution')->codigo_institucion)
+          ->where('categoria_producto_insti.codigo_estado', '=', Estado::getState('active'));
+      });
+
+      $query->join('core.recom_producto_eval', function($join) use($register){
+        $join->on('recom_producto_eval.codigo_categoria_producto', '=', 'categoria_producto_insti.codigo_categoria_producto')
+          ->where('recom_producto_eval.codigo_registro_fase_usuario', '=', $register);
+      });
+
+      $query->join('core.cat_padre_producto', 'cat_padre_producto.codigo_cat_padre_producto', '=', 'categoria_producto_insti.codigo_cat_padre_producto');
+
+      // Get total posts
+      $query->groupBy('cat_padre_producto.codigo_cat_padre_producto');
+      // Get posts
+      return $query->get();
     }
 
     /**
