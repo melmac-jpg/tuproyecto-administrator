@@ -68,9 +68,9 @@ class CategoriaProducto extends Model
 		    return $categories;
     }
 
-    public static function getCategoriesService($register) {
+    public static function getCategoriesService($register = null) {
 	    $query = CategoriaPadreProducto::query();
-	    $query->select('categoria_producto_insti.codigo_cat_padre_producto as cat_padre', 'categoria_producto_insti.codigo_categoria_producto');
+	    $query->select('categoria_producto_insti.codigo_cat_padre_producto as cat_padre', 'categoria_producto_insti.codigo_categoria_producto', 'cat_padre_producto.nombre_cat_padre_producto');
 
       $query->join('core.recom_producto_eval', function($join) use($register){
         $join->where('recom_producto_eval.codigo_registro_fase_usuario', '=', $register);
