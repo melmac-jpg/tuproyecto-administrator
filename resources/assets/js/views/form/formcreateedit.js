@@ -625,6 +625,7 @@ app || (app = {});
                 }
             });
 
+            view.stopListening();
             view.onAddPages();
         }
     });

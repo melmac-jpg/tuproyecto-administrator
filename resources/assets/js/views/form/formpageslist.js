@@ -47,7 +47,7 @@ app || (app = {});
             // Collections
 
             this.formQuestionGroup = new app.FormQuestionGroupsList();
-            this.formQuestionGroup.fetch({data: {formulario: this.parameters.data.codigo_encuesta}});
+            this.formQuestionGroup.fetch({data: {formulario: this.parameters.data.codigo_encuesta}, reset: true});
 
             // Init Wrappers
 
@@ -55,6 +55,8 @@ app || (app = {});
 
             this.listenTo( this.collection, 'add', this.render );
             this.listenTo( this.collection, 'reset', this.onReset );
+
+            this.listenTo(this.formQuestionGroup, 'reset', this.onResetGroups );
         },
 
         /*
@@ -102,9 +104,9 @@ app || (app = {});
         onAddPages: function() {
             var page = this.parameters.page;
 
-            this.$el.append(this.templatePage({ codigo_page: page }));
+            this.$el.append(this.templatePage({ pagina: page, codigo_page: page }));
 
-            this.$el.find('.page_' + page).html(this.templateActions( { codigo_page: page } ))
+            this.$el.find('.page_' + page).html(this.templateActions( {codigo_page: page } ))
         },
 
         onAdd: function (model) {
@@ -114,6 +116,17 @@ app || (app = {});
             _.extend(dataGroup, findGroup[0]);
             this.$el.append(this.templatePage({ pagina: page, codigo_page: code_page }));
             this.$el.find('.page_' + code_page).html( this.templateActions({ codigo_page: code_page }) );
+        },
+
+        onReset: function(collection) {
+            var paginas = collection.models[0].attributes.paginas;
+
+            this.$el.html('');
+            paginas.forEach(this.onAdd, this);
+        },
+
+        onAddGroups: function(model) {
+            var page = model.get('pagina_grupo_pregunta'), code_page = model.get('codigo_pagina_encuesta'), dataGroup = model.toJSON();
 
             var view = new app.FormGroup({
                 model: model,
@@ -129,11 +142,9 @@ app || (app = {});
             this.$el.find('.group_' + dataGroup.codigo_grupo_pregunta_encuesta).html(this.templateActionsGroups( { group: dataGroup.codigo_grupo_pregunta_encuesta } ));
         },
 
-        onReset: function(collection) {
-            var paginas = collection.models[0].attributes.paginas;
+        onResetGroups: function(collection) {
 
-            this.$el.html('');
-            paginas.forEach(this.onAdd, this);
-        }
+            collection.forEach(this.onAddGroups, this);
+        },
     });
 })(jQuery, this, this.document);

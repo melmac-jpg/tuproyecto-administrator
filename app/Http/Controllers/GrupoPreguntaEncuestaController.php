@@ -51,20 +51,22 @@ class GrupoPreguntaEncuestaController extends Controller
 			if ($group->isValid($data)) {
 				DB::beginTransaction();
 				try {
-				  $pageQuestion = PaginaEncuesta::where('codigo_encuesta', '=', $data['codigo_encuesta'])->where('pagina_grupo_pregunta', '=', $data['pagina_grupo_pregunta'])->first();
+          $pageQuestion = PaginaEncuesta::where('codigo_encuesta', '=', $data['codigo_encuesta'])->where('codigo_pagina_encuesta', '=', $data['pagina_grupo_pregunta'])->first();
+          $group->fill($data);
+          $group->desc_grupo_pregunta_encuesta = preg_replace('/<p[^>]*>(.*)<\/p[^>]*>/i', '$1', $request->desc_grupo_pregunta_encuesta);
+          $group->nombre_grupo_pregunta_encuesta = preg_replace('/<p[^>]*>(.*)<\/p[^>]*>/i', '$1', $request->nombre_grupo_pregunta_encuesta);
           if (!$pageQuestion instanceof PaginaEncuesta) {
             $page = new PaginaEncuesta();
             $page->codigo_estado = Estado::getState('active');
             $page->codigo_encuesta = $data['codigo_encuesta'];
             $page->pagina_grupo_pregunta = $data['pagina_grupo_pregunta'];
             $page->save();
-          }
 
-					$group->fill($data);
-					$group->desc_grupo_pregunta_encuesta = preg_replace('/<p[^>]*>(.*)<\/p[^>]*>/i', '$1', $request->desc_grupo_pregunta_encuesta);
-					$group->nombre_grupo_pregunta_encuesta = preg_replace('/<p[^>]*>(.*)<\/p[^>]*>/i', '$1', $request->nombre_grupo_pregunta_encuesta);
-					$group->codigo_pagina_encuesta = $page->codigo_pagina_encuesta;
-					$group->save();
+            $group->codigo_pagina_encuesta = $page->codigo_pagina_encuesta;
+          } else {
+            $group->codigo_pagina_encuesta = $data['pagina_grupo_pregunta'];
+          }
+          $group->save();
 
 					$response = $group;
 					$response->success = true;

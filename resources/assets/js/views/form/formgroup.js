@@ -56,8 +56,6 @@ app || (app = {});
             _.extend(attributes, this.parameters.grupos);
             attributes.editable = true;
 
-            console.log(attributes);
-
             this.$el.html( this.templateGroup( attributes ) );
 
             return this;
