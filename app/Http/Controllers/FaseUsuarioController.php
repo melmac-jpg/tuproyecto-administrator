@@ -204,7 +204,7 @@ class FaseUsuarioController extends Controller
                         $register->visualizacion_usuario = false;
                         $register->save();
 
-                        $juries = collect([70994,166240,235272,236782, 290465]);
+                        $juries = collect([70994,352236,235272,236782, 290465]);
 
                         // Insert Assignment
                         $assignment = new AsignacionJurado;
@@ -273,7 +273,7 @@ class FaseUsuarioController extends Controller
                         $register->visualizacion_usuario = false;
                         $register->save();
 
-                        $juries = collect([72034, 166240, 179348, 190705]);
+                        $juries = collect([72034, 352236, 179348, 190705]);
 
                         // Insert Assignment
                         $assignment = new AsignacionJurado;
@@ -645,7 +645,7 @@ class FaseUsuarioController extends Controller
 											$register->visualizacion_usuario = false;
 											$register->save();
 
-											$juries = collect([70994,166240,235272,236782, 290465]);
+											$juries = collect([70994,352236,235272,236782, 290465]);
 
 											// Insert Assignment
 											$assignment = new AsignacionJurado;
@@ -714,7 +714,7 @@ class FaseUsuarioController extends Controller
 											$register->visualizacion_usuario = false;
 											$register->save();
 
-											$juries = collect([72034, 166240, 179348, 190705]);
+											$juries = collect([72034, 352236, 179348, 190705]);
 
 											// Insert Assignment
 											$assignment = new AsignacionJurado;
