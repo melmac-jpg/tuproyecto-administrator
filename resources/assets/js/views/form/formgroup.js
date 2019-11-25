@@ -10,6 +10,7 @@ app || (app = {});
 (function ($, window, document, undefined) {
     app.FormGroup = Backbone.View.extend({
         templateGroup: _.template( $('#container-group-tpl').html() || ''),
+        templateActionsGroups: _.template( $('#actions-question-tpl').html() || ''),
         events: {
             //
         },
@@ -95,10 +96,12 @@ app || (app = {});
         },
 
         addOne: function(model) {
-            var attributes = model.toJSON();
-            this.parameters.grupos = attributes;
+           var attributes = model.toJSON();
+           attributes.editable = true;
 
-            this.render();
+           this.$el.find('#page_' + model.get('pagina_grupo_pregunta')).children('.container-group').append(this.templateGroup( attributes ));
+
+           this.$el.find('.group_' + model.get('codigo_grupo_pregunta_encuesta')).html(this.templateActionsGroups( { group: model.get('codigo_grupo_pregunta_encuesta') } ))
         },
 
         addAll: function(collection) {

@@ -102,7 +102,6 @@ app || (app = {});
             var _this = this,
                 data = window.Misc.formToJson( this.$formModal ),
                 group = 0, attributes = {},
-                collectionDemo = new (Backbone.Collection.extend({}));
 
             group = group + 1;
             _.extend(attributes, this.parameters.data, data);
@@ -111,12 +110,14 @@ app || (app = {});
                 this.model.save(attributes, {
                     wait: true, type: 'POST', success: function (model, resp) {
 
-                        // var view = app.FormGroup({
-                        //    model: this.model,
-                        //    collection: this.formQuestionGroup,
-                        // });
-                        //
-                        // this.formQuestionGroup.add(this.model);
+                        var view = new app.FormGroup({
+                           el: '#pagination',
+                           tagName: 'section',
+                           model: _this.model,
+                           collection: _this.formQuestionGroup,
+                        });
+
+                        _this.formQuestionGroup.add(model);
 
                         // complete proccess
 
