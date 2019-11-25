@@ -75,10 +75,10 @@ class Kernel extends ConsoleKernel
         $schedule->command('admin:percentageaccompaniments')->daily();
 
 //        // Innpulsa
-        $filePath = storage_path('cron/scheduled_tasks_innpulsa.txt');
-        $schedule->command('innpulsa:notabsolute')->dailyAt('08:00')
-            ->appendOutputTo($filePath)
-            ->emailOutputTo(['desarrollo@tuproyecto.com', 'diego.gomez@tuproyecto.com']);
+        // $filePath = storage_path('cron/scheduled_tasks_innpulsa.txt');
+        // $schedule->command('innpulsa:notabsolute')->dailyAt('08:00')
+        //     ->appendOutputTo($filePath)
+        //     ->emailOutputTo(['desarrollo@tuproyecto.com', 'diego.gomez@tuproyecto.com']);
 
 //      $filePathCompensar = storage_path('cron/scheduled_tasks_compensar.txt');
 //      $schedule->command('admin:loadexcel')->dailyAt('09:39')

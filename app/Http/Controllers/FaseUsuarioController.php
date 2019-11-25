@@ -335,7 +335,7 @@ class FaseUsuarioController extends Controller
                     $data['_to_name'] = ucwords(strtolower($dataUser->user_name));
                     $data['_inst'] = session('institution')->codigo_institucion;
                     $data['_url_action'] = sprintf("/%s/%s/%s", 'proyecto',$dataUser->nickname_usuario,'convocatorias');
-                    SendEmail::notification($data);
+                    // SendEmail::notification($data);
 
                     $onePhase = RegistroFaseUsuario::where('codigo_fase', Fase::getIdPhase('one_challenge'))->where('codigo_usuario',$registerPhase->codigo_usuario)->first();
                     $onePhase->visualizacion_usuario = true;
