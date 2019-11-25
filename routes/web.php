@@ -305,6 +305,8 @@ Route::group(['middleware' => 'auth'], function()
 		Route::group(['prefix' => 'pregunta', 'as' => 'pregunta.'], function(){
 			Route::resource('opcion', 'OpcionPreguntaEncuestaController', ['only' => ['index', 'store', 'update', 'destroy']]);
 		});
+    Route::get('{survey}/pregunta/create', ['as' => 'createQuestion', 'uses' => 'FormularioController@createQuestion']);
+
 		Route::resource('version', 'VersionFormularioController', ['only' => ['index', 'store']]);
 		Route::resource('pregunta', 'PreguntaFormularioController', ['only' => ['index', 'store', 'update']]);
 		Route::resource('grupo', 'GrupoPreguntaEncuestaController', ['only' => ['index', 'store', 'update', 'destroy', 'show']]);
