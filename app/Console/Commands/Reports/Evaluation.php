@@ -77,9 +77,9 @@ class Evaluation extends Command
         $query->join('seguridad.usuario as empresa', 'empresa.codigo_usuario', '=', 'entidad.seg_codigo_usuario');
 
         // User institution
-        $query->join('core.usuario_institucion', function ($join) {
+        $query->join('core.usuario_institucion', function ($join) use($institution) {
           $join->on('usuario_institucion.codigo_usuario', '=', 'usuario.codigo_usuario')
-            ->where('usuario_institucion.codigo_institucion', '=', session('institution')->codigo_institucion)
+            ->where('usuario_institucion.codigo_institucion', '=', $institution)
             ->where('usuario_institucion.codigo_estado', '=', Estado::getState('active'));
         });
 
@@ -210,8 +210,9 @@ class Evaluation extends Command
           $data['_template'] = 'emails.report';
           $data['_subject'] = 'Reporte evaluaciones';
           $data['_to'] = $user->correo_electronico;
+          $data['_to'] = $user->correo_electronico;
           $data['_to_name'] = ucwords(strtolower($user->nombre_usuario));
-          $data['_inst'] = session('institution')->codigo_institucion;
+          $data['_inst'] = $institution;
           $data['_url'] = $fileurl;
           SendEmail::notification($data);
         }
