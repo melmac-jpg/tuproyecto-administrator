@@ -187,6 +187,7 @@ class EventoController extends Controller
 		\Artisan::queue('innpulsa:events', [
 			'event' => $event,
 			'user' => \Auth::user()->codigo_usuario,
+      'institution' => session('institution')->codigo_institucion
 		]);
 
 		if(!is_numeric($event)){
