@@ -196,7 +196,7 @@ class DocumentadorController extends Controller
 		$dataEval = ResultadoEvaluation::buildResultEvaluation($register);
 		$data = [];
 		$data['data'] = $dataEval;
-		$data['categories'] = CategoriaProducto::getCategories($id);
+		$data['categories'] = CategoriaProducto::getCategoriesSelected($id);
 		$data['title'] = $dataEval->nombre_usuario;
 		$data['recommendation'] = ResultadoEvaluation::getResultEvaluations($register);
 
