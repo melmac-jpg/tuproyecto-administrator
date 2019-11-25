@@ -818,7 +818,7 @@ class ReportMonitoreo extends Command
           foreach ($data as $value) {
             $categorias_marketplace = []; // explode(',', $value->categorias_marketplace)
             if (isset($value->register_phase_2)) {
-              foreach (CategoriaProducto::getCategoriesSelected($value->register_phase_2) as $category) {
+              foreach ($this->getCategoriesSelected($value->register_phase_2) as $category) {
                 $categorias_marketplace[] = $category->nombre_cat_padre_producto;
               }
             }
@@ -962,5 +962,29 @@ class ReportMonitoreo extends Command
       \Log::error(sprintf('%s:%s', 'ReportUnicoInnpulsa:Command', $e->getMessage()));
       abort(500);
     }
+  }
+
+
+  public function getCategoriesSelected($register){
+    $categories = [];
+    $query = CategoriaProducto::query();
+    $query->select('cat_padre_producto.nombre_cat_padre_producto');
+    $query->join('core.categoria_producto_insti', function($join) {
+      $join->on('categoria_producto.codigo_categoria_producto', '=', 'categoria_producto_insti.codigo_categoria_producto')
+        ->where('categoria_producto_insti.codigo_institucion', '=', Institucion::institution('innpulsa'))
+        ->where('categoria_producto_insti.codigo_estado', '=', Estado::getState('active'));
+    });
+
+    $query->join('core.recom_producto_eval', function($join) use($register){
+      $join->on('recom_producto_eval.codigo_categoria_producto', '=', 'categoria_producto_insti.codigo_categoria_producto')
+        ->where('recom_producto_eval.codigo_registro_fase_usuario', '=', $register);
+    });
+
+    $query->join('core.cat_padre_producto', 'cat_padre_producto.codigo_cat_padre_producto', '=', 'categoria_producto_insti.codigo_cat_padre_producto');
+
+    // Get total posts
+    $query->groupBy('cat_padre_producto.codigo_cat_padre_producto');
+    // Get posts
+    return $query->get();
   }
 }
