@@ -959,7 +959,7 @@ class ReportMonitoreo extends Command
       $data['_url'] = $fileurl;
       SendEmail::notification($data);
     }catch(\Exception $e) {
-      \Log::error(sprintf('%s:%s', 'ReportMonitoreo:Command', $e->getMessage()));
+      \Log::error(sprintf('%s:%s', 'ReportUnicoInnpulsa:Command', $e->getMessage()));
       abort(500);
     }
   }
