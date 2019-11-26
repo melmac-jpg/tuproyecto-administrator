@@ -297,7 +297,7 @@
                 <h2><strong>{!! '<%= nombre_grupo_pregunta_encuesta %>' !!}</strong></h2>
 				<% if(editable){ %>
 	                <ul class="nav navbar-right panel_toolbox tp_panel-btnbox">
-	                  	<li><a class="edit-group" title="Editar"><i class="fa fa-pencil"></i> </a>
+	                  	<li><a class="edit-group" data-group="<%- codigo_grupo_pregunta_encuesta %>" title="Editar"><i class="fa fa-pencil"></i> </a>
 	                  	</li>
 						<!-- <li><a class="move-group" title="Mover"><i class="fa fa-arrows"></i> </a> -->
 	                  	</li>

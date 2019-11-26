@@ -23,7 +23,13 @@ class GrupoPreguntaEncuestaController extends Controller
     public function index(Request $request)
     {
       if($request->ajax()){
-        return response()->json(GrupoPreguntaEncuesta::getGroups($request));
+        if ($request->has('formulario')) {
+          return response()->json(GrupoPreguntaEncuesta::getGroups($request));
+        } else if ($request->has('grupo')) {
+          dd('Entra');
+        } else {
+          dd($request->all());
+        }
       }
     }
 

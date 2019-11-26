@@ -12,7 +12,7 @@ app || (app = {});
         templateGroup: _.template( $('#container-group-tpl').html() || ''),
         templateActionsGroups: _.template( $('#actions-question-tpl').html() || ''),
         events: {
-            //
+            'click .edit-group': 'onEditGroup',
         },
         parameters: {
             //
@@ -40,6 +40,14 @@ app || (app = {});
 
                 return _this;
             });
+
+            // Instance of Models
+
+            this.formQuestionGroupModel = new app.FormQuestionGroupModel();
+
+            // Instance of Collections
+
+            this.formQuestionGroup = new app.FormQuestionGroupsList();
 
             // Events Listener
             this.listenTo( this.collection, 'add', this.addOne );
@@ -108,6 +116,32 @@ app || (app = {});
             // console.log(collection);
 
             // collection.forEach(this.addOne, this);
+        },
+
+        onEditGroup: function(e) {
+            e.preventDefault();
+
+            var group = $(e.target).data('group');
+
+            this.formQuestionGroup.fetch({data:{grupo: group}});
+
+            // this.modalFormGroup = new app.FormWindow({
+            //     model: this.formQuestionGroupModel,
+            //     collection: this.formQuestionGroup,
+            //     parameters: {
+            //         title: 'Agregar grupo',
+            //         template: _.template( ($('#form-modal-group-tpl').html() || '') ),
+            //         data: {
+            //             codigo_encuesta: this.model.get('codigo_encuesta'),
+            //             pagina_grupo_pregunta: $(e.currentTarget).attr('data-page'),
+            //             codigo_version_encuesta: $('#codigo_version_encuesta').find('option:selected').val(),
+            //             update: false,
+            //         },
+            //         page: $(e.target).data('page'),
+            //     }
+            // });
+            //
+            // this.modalFormGroup.render();
         },
 
         loadSpinner: function() {

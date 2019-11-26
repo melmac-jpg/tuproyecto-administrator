@@ -55,4 +55,8 @@ class GrupoPreguntaEncuesta extends Model
 		$query->orderBy('pagina_encuesta.codigo_pagina_encuesta', 'ASC');
 		return $query->get();
 	}
+
+	public static function getGroup($id) {
+    dd($id);
+  }
 }
