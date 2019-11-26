@@ -21,7 +21,8 @@ app || (app = {});
             'click .cancel-action': 'onModalDestroy',
             'click .q-elements-content': 'onRenderTypeQuestion',
             'click .add-option': 'onAddOption',
-            'change #cor_codigo_pregunta_encuesta': 'onChangeFatherQuestion'
+            'change #cor_codigo_pregunta_encuesta': 'onChangeFatherQuestion',
+            'change #tipo_pregunta_encuesta': 'onChangeTypeQuestion',
 		},
         parameters: {
             view: {},
@@ -322,19 +323,16 @@ app || (app = {});
             e.preventDefault();
 
             var _this = this,
-                data = window.Misc.formToJson( this.$formModal ),
-                collectionDemo = new (Backbone.Collection.extend({}));
+                data = window.Misc.formToJson( this.$formModal );
 
-            this.question = new app.FormQuestion({
-                model: this.model,
-                collection: collectionDemo,
-                parameters: {
-                    group: this.parameters.group,
-                    data: data
-                }
-            });
-
-            collectionDemo.add(this.model);
+            // this.question = new app.FormQuestion({
+            //     model: this.model,
+            //     collection: this.collection,
+            //     parameters: {
+            //         group: this.parameters.group,
+            //         data: data
+            //     }
+            // });
 
             this.$el.modal().off();
             this.$el.modal('hide');
@@ -459,6 +457,21 @@ app || (app = {});
         onModalDestroy: function (e){
             this.$el.modal().off();
         },
+
+        onChangeTypeQuestion: function(e) {
+            e.preventDefault();
+
+            var value = e.target.value;
+
+            if (value == 1) {
+              this.$el.find('#cor_codigo_pregunta_encuesta').prop( "disabled", true );
+            } else if (value == 2)  {
+                this.$el.find('#cor_codigo_pregunta_encuesta').prop( "disabled", false );
+            } else if (value == 0) {
+                this.$el.find('#cor_codigo_pregunta_encuesta').prop( "disabled", false );
+            }
+        },
+
    });
 
 })(jQuery, this, this.document);

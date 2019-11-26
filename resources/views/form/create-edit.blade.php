@@ -388,15 +388,30 @@
 			</div>
 		</div>
 		<div class="form-group">
-			<div class="col-md-6 col-sm-6 col-xs-12">
-				<label>Número pregunta</label>
-				<input type="number" name="numero_pregunta_encuesta" id="numero_pregunta_encuesta" class="form-control" min="1" value="<%- typeof numero_pregunta_encuesta != 'undefined' ? numero_pregunta_encuesta : '' %>">
-			</div>
-			<div class="col-md-6 col-sm-6 col-xs-12">
-				<label>Pregunta padre</label>
-				<select name="cor_codigo_pregunta_encuesta" id="cor_codigo_pregunta_encuesta" class="form-control choice-select-autocomplete" data-ajax--url="{{ route('formulario.pregunta.index') }}" data-initial-value="<%- typeof pregunta_padre != 'undefined' ? pregunta_padre : '' %>" data-param="<%- codigo_version_encuesta %>" data-placeholder="Seleccione..." placeholder="Seleccione..." style="width: 100%">
-				</select>
-			</div>
+      <div class="col-md-4 col-sm-4 col-xs-12">
+        <label>Tipo de pregunta</label>
+        <select name="tipo_pregunta_encuesta" id="tipo_pregunta_encuesta" class="form-control">
+          <option value="0" selected> Selecciona </option>
+          <option value="1"> Pregunta </option>
+          <option value="2"> Subpregunta </option>
+        </select>
+      </div>
+      <div class="col-md-4 col-sm-6 col-xs-12">
+        <br>
+        <div class="checkbox-inline">
+          <label class="checkbox-inline">
+            <input type="checkbox" name="pregunta_padre_check" class="flat"> <strong>Pregunta Padre</strong>
+          </label>
+        </div>
+      </div>
+      <div class="col-md-4 col-sm-6 col-xs-12">
+        <br>
+        <div class="checkbox-inline">
+          <label class="checkbox-inline">
+            <input type="checkbox" name="puntaje_pregunta_encuesta" class="flat" <%- typeof puntaje_pregunta_encuesta != 'undefined' ? puntaje_pregunta_encuesta ? 'checked' : '' : '' %>> <strong>Pregunta con puntaje</strong>
+          </label>
+        </div>
+      </div>
 		</div>
 		<div class="form-group">
 			<div id="options-question-father">
@@ -404,8 +419,8 @@
 			</div>
 		</div>
 		<div class="form-group">
-			<div class="col-md-6 col-sm-6 col-xs-12">
-				<label>Periodo pregunta</label>
+			<div class="col-md-4 col-sm-4 col-xs-12">
+				<label>Periodo de aplicación</label>
 				<select type="text" name="periodo_pregunta_encuesta" id="periodo_pregunta_encuesta" class="form-control">
 					<option value="">Seleccione...</option>
 					@foreach( TuProyecto::getPastYears(3) as $key => $value)
@@ -413,25 +428,18 @@
 					@endforeach
 				</select>
 			</div>
-			<div class="col-md-3 col-sm-6 col-xs-12">
-				<br>
-				<div class="checkbox-inline">
-					<label class="checkbox-inline">
-						<input type="checkbox" name="puntaje_pregunta_encuesta" class="flat" <%- typeof puntaje_pregunta_encuesta != 'undefined' ? puntaje_pregunta_encuesta ? 'checked' : '' : '' %>> <strong>Pregunta con puntaje</strong>
-					</label>
-				</div>
-			</div>
-			<div class="col-md-3 col-sm-6 col-xs-12">
-				<br>
-				<div class="checkbox-inline">
-					<label class="checkbox-inline">
-						<input type="checkbox" name="opcional_pregunta_encuesta" class="flat" <%- typeof opcional_pregunta_encuesta != 'undefined' ? opcional_pregunta_encuesta ? 'checked' : '' : 'checked' %>> <strong>Pregunta opcional</strong>
-					</label>
-				</div>
-			</div>
+      <div class="col-md-4 col-sm-4 col-xs-12">
+        <label>Número pregunta</label>
+        <input type="number" name="numero_pregunta_encuesta" id="numero_pregunta_encuesta" class="form-control" min="1" value="<%- typeof numero_pregunta_encuesta != 'undefined' ? numero_pregunta_encuesta : '' %>">
+      </div>
+      <div class="col-md-4 col-sm-4 col-xs-12">
+        <label>Pregunta padre</label>
+        <select name="cor_codigo_pregunta_encuesta" id="cor_codigo_pregunta_encuesta" class="form-control choice-select-autocomplete" data-ajax--url="{{ route('formulario.pregunta.index') }}" data-initial-value="<%- typeof pregunta_padre != 'undefined' ? pregunta_padre : '' %>" data-param="<%- codigo_version_encuesta %>" data-placeholder="Seleccione..." placeholder="Seleccione..." style="width: 100%">
+        </select>
+      </div>
 		</div>
 		<div class="form-group">
-			<div class="col-md-12 col-sm-12 col-xs-12">
+			<div class="col-md-6 col-sm-6 col-xs-12">
 				<label>Tipo pregunta</label>
 			  	<select class="select2_group form-control q-elements-content" name="tipo_pregunta_encuesta" id="tipo_pregunta_encuesta"  required>
 					<option value="">Seleccione...</option>
@@ -448,7 +456,15 @@
 					@endforeach
 			  	</select>
 		  	</div>
-	  	</div>
+        <div class="col-md-6 col-sm-6 col-xs-12">
+          <br>
+          <div class="checkbox-inline">
+            <label class="checkbox-inline">
+              <input type="checkbox" name="opcional_pregunta_encuesta" class="flat"> <strong>Pregunta opcional</strong>
+            </label>
+          </div>
+        </div>
+    </div>
 		<div class="form-group">
 			<div class="col-md-12 col-sm-12 col-xs-12">
 				<div class="type-question-field">

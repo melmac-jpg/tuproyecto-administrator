@@ -71,12 +71,14 @@ app || (app = {});
             // Intance new model
             this.formVersionModel = new app.FormVersionModel();
             this.formQuestionGroupModel = new app.FormQuestionGroupModel();
-            this.PageModel = Backbone.Model.extend({ idAttribute: 'pagina_grupo_pregunta' }),
+            this.PageModel = Backbone.Model.extend({ idAttribute: 'pagina_grupo_pregunta' });
+            this.formQuestion = new app.FormQuestionModel();
 
             //Instance new collection
             this.formQuestionsList = new app.FormQuestionsList();
             this.formQuestionGroup = new app.FormQuestionGroupsList();
             this.pageList = new app.PageList();
+            this.formQuestionList = new app.FormQuestionsList();
 
             // Events Listener
             this.listenTo( this.model, 'change:codigo_encuesta', this.referenceViews );
@@ -581,8 +583,8 @@ app || (app = {});
 		    e.preventDefault();
 
             this.modalQuestionForm = new app.QuestionFormWindow({
-                model: this.model,
-                collection: this.collection,
+                model: this.formQuestion,
+                collection: this.formQuestionList,
                 parameters: {
                     group: $(e.target).data('group')
                 },

@@ -208,11 +208,6 @@ class FormularioController extends Controller
 		abort(404);
     }
 
-    public function createQuestion($id) {
-
-      return view('form.create-question');
-    }
-
     /**
      * Remove the specified resource from storage.
      *
