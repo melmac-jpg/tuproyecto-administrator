@@ -113,35 +113,51 @@ app || (app = {});
         },
 
         addAll: function(collection) {
-            // console.log(collection);
+            if (collection.length > 0) {
+                var group = collection.at(0).toJSON();
+                group.editable = true;
 
-            // collection.forEach(this.addOne, this);
+                this.$el.find('#group_' + group.codigo_grupo_pregunta_encuesta).html(this.templateGroup( group ));
+
+                this.$el.find('.group_' + group.codigo_grupo_pregunta_encuesta).html(this.templateActionsGroups({ group: group.codigo_grupo_pregunta_encuesta }));
+            }
         },
 
         onEditGroup: function(e) {
             e.preventDefault();
 
-            var group = $(e.target).data('group');
+            var group = $(e.currentTarget).data('group');
 
-            this.formQuestionGroup.fetch({data:{grupo: group}});
+            this.formQuestionGroup.fetch({ data: { grupo: group }, success: function(model) {
 
-            // this.modalFormGroup = new app.FormWindow({
-            //     model: this.formQuestionGroupModel,
-            //     collection: this.formQuestionGroup,
-            //     parameters: {
-            //         title: 'Agregar grupo',
-            //         template: _.template( ($('#form-modal-group-tpl').html() || '') ),
-            //         data: {
-            //             codigo_encuesta: this.model.get('codigo_encuesta'),
-            //             pagina_grupo_pregunta: $(e.currentTarget).attr('data-page'),
-            //             codigo_version_encuesta: $('#codigo_version_encuesta').find('option:selected').val(),
-            //             update: false,
-            //         },
-            //         page: $(e.target).data('page'),
-            //     }
-            // });
-            //
-            // this.modalFormGroup.render();
+                   var modelJSON = model.models[0].toJSON();
+
+                    if ( this.modalFormGroup instanceof Backbone.View ){
+                        console.log('Ya esta instanciada modalFormGroup');
+                        this.modalFormGroup.stopListening();
+                        this.modalFormGroup.undelegateEvents();
+                    }
+
+                    this.modalFormGroup = new app.FormWindow({
+                        model: model.models[0],
+                        parameters: {
+                            title: 'Actualizar grupo',
+                            template: _.template( ($('#form-modal-group-tpl').html() || '') ),
+                            data: {
+                                codigo_version_encuesta: $('#codigo_version_encuesta').find('option:selected').val(),
+                                group: group,
+                                codigo_encuesta: modelJSON.codigo_encuesta,
+                                update: true,
+                            },
+                        }
+                    });
+
+                    this.modalFormGroup.render();
+
+                    console.log('Entra');
+                }
+            });
+
         },
 
         loadSpinner: function() {

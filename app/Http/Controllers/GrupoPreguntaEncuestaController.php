@@ -26,7 +26,7 @@ class GrupoPreguntaEncuestaController extends Controller
         if ($request->has('formulario')) {
           return response()->json(GrupoPreguntaEncuesta::getGroups($request));
         } else if ($request->has('grupo')) {
-          dd('Entra');
+          return response()->json(GrupoPreguntaEncuesta::getGroup($request->grupo));
         } else {
           dd($request->all());
         }
@@ -125,32 +125,32 @@ class GrupoPreguntaEncuestaController extends Controller
     public function update(Request $request, $id)
     {
         if($request->ajax()){
-			$data = $request->all();
-			$group = GrupoPreguntaEncuesta::find($id);
-			if ($group->isValid($data)) {
-				DB::beginTransaction();
-				try {
-					$group->fill($data);
-					$group->desc_grupo_pregunta_encuesta = preg_replace('/<p[^>]*>(.*)<\/p[^>]*>/i', '$1', $request->desc_grupo_pregunta_encuesta);
-					$group->nombre_grupo_pregunta_encuesta = preg_replace('/<p[^>]*>(.*)<\/p[^>]*>/i', '$1', $request->nombre_grupo_pregunta_encuesta);
-					$group->pagina_grupo_pregunta = $request->pagina_grupo_pregunta ? $request->pagina_grupo_pregunta : null;
-					$group->save();
+          $data = $request->all();
+          $group = GrupoPreguntaEncuesta::find($id);
+          if ($group->isValid($data)) {
+            DB::beginTransaction();
+            try {
+              $group->fill($data);
+              $group->desc_grupo_pregunta_encuesta = preg_replace('/<p[^>]*>(.*)<\/p[^>]*>/i', '$1', $request->desc_grupo_pregunta_encuesta);
+              $group->nombre_grupo_pregunta_encuesta = preg_replace('/<p[^>]*>(.*)<\/p[^>]*>/i', '$1', $request->nombre_grupo_pregunta_encuesta);
+              $group->pagina_grupo_pregunta = $request->pagina_grupo_pregunta ? $request->pagina_grupo_pregunta : null;
+              $group->save();
 
-					$response = $group;
-					$response->success = true;
-					$response->message = 'Se ha editado el grupo correctamente!!';
+              $response = $group;
+              $response->success = true;
+              $response->message = 'Se ha editado el grupo correctamente!!';
 
-					// Commit Transaction
-					DB::commit();
-					return response()->json($response);
+              // Commit Transaction
+              DB::commit();
+              return response()->json($response);
 
-				}catch(\Exception $e){
-					DB::rollback();
-					Log::error(sprintf('%s:%s', 'GrupoPreguntaEncuestaController:update', $e->getMessage()));
-					return response()->json(['success' => false, 'errors' => trans('app.exception')]);
-				}
-			}
-			return response()->json(['success' => false, 'errors' => $group->errors]);
+            }catch(\Exception $e){
+              DB::rollback();
+              Log::error(sprintf('%s:%s', 'GrupoPreguntaEncuestaController:update', $e->getMessage()));
+              return response()->json(['success' => false, 'errors' => trans('app.exception')]);
+            }
+          }
+			  return response()->json(['success' => false, 'errors' => $group->errors]);
 		}
 		abort(404);
     }

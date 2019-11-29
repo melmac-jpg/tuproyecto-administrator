@@ -33,7 +33,7 @@ class GrupoPreguntaEncuesta extends Model
 	public function isValid($data)
 	{
 		$rules = [
-			'codigo_encuesta'					=> 'required',
+			'codigo_encuesta' => 'required',
 			'nombre_grupo_pregunta_encuesta'	=> 'required'
 		];
 
@@ -57,6 +57,11 @@ class GrupoPreguntaEncuesta extends Model
 	}
 
 	public static function getGroup($id) {
-    dd($id);
+    $query = GrupoPreguntaEncuesta::query();
+    $query->select('grupo_pregunta_encuesta.codigo_grupo_pregunta_encuesta',  'grupo_pregunta_encuesta.codigo_encuesta', 'grupo_pregunta_encuesta.codigo_pagina_encuesta', 'grupo_pregunta_encuesta.nombre_grupo_pregunta_encuesta', 'grupo_pregunta_encuesta.desc_grupo_pregunta_encuesta');
+    $query->where('codigo_grupo_pregunta_encuesta', '=', $id);
+    $data = $query->first();
+
+    return $data;
   }
 }

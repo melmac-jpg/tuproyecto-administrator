@@ -47,6 +47,15 @@ app || (app = {});
             // Collections
 
             this.formQuestionGroup = new app.FormQuestionGroupsList;
+
+            // View
+
+            // this.formViewGroup = new app.FormGroup({
+            //     el: '#pagination',
+            //     tagName: 'section',
+            //     model: this.model,
+            //     collection: this.formQuestionGroup,
+            // });
         },
 
         /*
@@ -165,121 +174,73 @@ app || (app = {});
                         }
                     }
                 });
+            } else {
+                this.model.save(attributes, {
+                    wait: true, patch: true, success: function (model, resp) {
+
+                        // if ( _this.formViewGroup instanceof Backbone.View ){
+                        //     console.log('Ya esta instanciada FormViewGroup');
+                        //     _this.formViewGroup.stopListening();
+                        //     _this.formViewGroup.undelegateEvents();
+                        // }
+
+                        console.log('Enviado correctamente');
+
+                        // var view = new app.FormGroup({ el: '#pagination', collection: _this.formQuestionGroup });
+                        // _this.formQuestionGroup.reset(model);
+
+                        // complete proccess
+
+                        window.Misc.removeSpinner({
+                            'wrap': _this.$el,
+                            'direct': false
+                        });
+
+                        _this.$el.modal().off();
+                        _this.$el.modal('hide');
+                        //
+                        // // response success or error
+                        //
+                        // var type = resp.success ? 'success' : 'alert',
+                        //     text = resp.success ?
+                        //         (resp.message !== undefined ? resp.message : '...')
+                        //         : resp.errors;
+                        //
+                        // if (_.isObject(resp.errors)) {
+                        //
+                        //     var listError = '<ul>';
+                        //
+                        //     $.each(resp.errors, function (field, item) {
+                        //         listError += '<li>' + item[0] + '</li>';
+                        //     });
+                        //     listError += '</ul>';
+                        //
+                        //     text = listError;
+                        // }
+                        //
+                        // var config = {
+                        //     'text': text,
+                        //     'type': type
+                        // }
+                        // confCrop = _.extend({}, _this.configAlert, config);
+                        //
+                        // //complete proccess
+                        //
+                        // if (resp.success !== undefined) {
+                        //     if (resp.success) {
+                        //         window.Misc.showAlertBox(confCrop);
+                        //     } else {
+                        //         window.Misc.showAlertBox(confCrop);
+                        //     }
+                        // }
+                    }
+                });
             }
-
-                // this.parameters.groups.push(group);
-                // group = this.parameters.groups.length;
-
-                // this.group = new app.FormGroup({
-                //    model: this.model,
-                //    collection: collectionDemo,
-                //    parameters: {
-                //        page: this.parameters.page,
-                //        data: data,
-                //        group: group,
-                //    }
-                // });
-                //
-                // collectionDemo.add(this.model);
-
-            // if(this.model.id){
-            //
-            //     this.model.save(data, {wait: true,
-            //         success: function (model, resp) {
-            //             // complete proccess
-            //             window.Misc.removeSpinner({
-            //                 'wrap': _this.$el,
-            //                 'direct': false
-            //             });
-            //
-            //             _this.$el.modal().off();
-            //             _this.$el.modal('hide');
-            //
-            //             // response success or error
-            //             var type = resp.success ? 'success' : 'alert',
-            //                 text = resp.success ?
-            //                     (resp.message !== undefined ? resp.message : '...')
-            //                     : resp.errors;
-            //
-            //             if( _.isObject( resp.errors ) ){
-            //
-            //                 var listError = '<ul>';
-            //
-            //                 $.each(resp.errors, function(field, item) {
-            //                      listError += '<li>'+ item[0] +'</li>';
-            //                 });
-            //                 listError += '</ul>';
-            //
-            //                 text = listError;
-            //             }
-            //
-            //             var config = {
-            //                 'text': text,
-            //                 'type': type
-            //             }
-            //             confCrop =  _.extend({}, _this.configAlert, config);
-            //
-            //             //complete proccess
-            //             if( resp.success !== undefined ){
-            //                 if( resp.success ){
-            //                     window.Misc.showAlertBox( confCrop );
-            //                 }else{
-            //                     window.Misc.showAlertBox( confCrop );
-            //                 }
-            //             }
-            //         }
-            //     });
-            // }else{
-            //
-            //     this.collection.create(data, {wait: true, reset: true,
-            //         success: function (model, resp) {
-            //             // complete proccess
-            //             window.Misc.removeSpinner({
-            //                 'wrap': _this.$el,
-            //                 'direct': false
-            //             });
-            //
-            //             _this.$el.modal().off();
-            //             _this.$el.modal('hide');
-            //
-            //             // response success or error
-            //             var type = resp.success ? 'success' : 'alert',
-            //                 text = resp.success ?
-            //                     (resp.message !== undefined ? resp.message : '...')
-            //                     : resp.errors;
-            //
-            //             if( _.isObject( resp.errors ) ){
-            //
-            //                 var listError = '<ul>';
-            //
-            //                 $.each(resp.errors, function(field, item) {
-            //                     listError += '<li>'+ item[0] +'</li>';
-            //                 });
-            //                 listError += '</ul>';
-            //
-            //                 text = listError;
-            //             }
-            //
-            //             var config = {
-            //                 'text': text,
-            //                 'type': type
-            //             }
-            //             confCrop = _.extend({}, _this.configAlert, config);
-            //
-            //             //complete proccess
-            //             if( resp.success !== undefined ){
-            //                 if( resp.success ){
-            //                     window.Misc.showAlertBox( confCrop );
-            //                 }else{
-            //                     window.Misc.showAlertBox( confCrop );
-            //                 }
-            //             }
-            //         }
-            //     });
-            // }
         },
 
         onModalDestroy: function (e){
+            e.preventDefault();
+
             this.$el.modal().off();
         },
    });
