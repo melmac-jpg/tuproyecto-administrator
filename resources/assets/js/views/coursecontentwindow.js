@@ -90,6 +90,18 @@ app || (app = {});
             // reload plugins
             if( typeof(window.initComponent.autosizeTrigger) == 'function')
                 window.initComponent.autosizeTrigger();
+
+            if( typeof window.initComponent.select2Trigger == 'function' ){
+                window.initComponent.select2Trigger();
+            }
+            
+            if( typeof window.initComponent.icheckTrigger == 'function' ){
+                window.initComponent.icheckTrigger();
+            }
+
+            if(typeof window.initComponent.multiselectTrigger == 'function' ){
+                window.initComponent.multiselectTrigger();
+            }
         },
 
         /*
@@ -135,7 +147,7 @@ app || (app = {});
         */
         optionTypeAttachment: function (param) {
             var attachmentType = this.$el.find('#attachment-type');
-
+      
             if(param == window._tp.getTypeAttachment['youtube'] || param == window._tp.getTypeAttachment['vimeo']){
                 var templateAttachmentVideo = _.template( ($('#attachment-type-video-tpl').html() || '') );
                 attachmentType.html( templateAttachmentVideo(this.model.toJSON()) );
@@ -144,6 +156,12 @@ app || (app = {});
             if(param == window._tp.getTypeAttachment['link'] || param == window._tp.getTypeAttachment['html']){
                 var templateAttachmentVideo = _.template( ($('#attachment-type-article-tpl').html() || '') );
                 attachmentType.html( templateAttachmentVideo(this.model.toJSON()) );
+            }
+
+            if(param == window._tp.getTypeAttachment['survey']){
+                var templateAttachmentVideo = _.template( ($('#attachment-type-survey-tpl').html() || '') );
+                attachmentType.html( templateAttachmentVideo(this.model.toJSON()) );
+                this.ready();
             }
 
             if(param == window._tp.getTypeAttachment['pdf']){

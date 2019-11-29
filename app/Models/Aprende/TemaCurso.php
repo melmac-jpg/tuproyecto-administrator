@@ -52,6 +52,7 @@ class TemaCurso extends Model
 		$query->where('codigo_curso', $course);
 		$query->orderby('nombre_tema_curso', 'asc');
 		$data = $query->get();
+
 		return $data;
 	}
 }

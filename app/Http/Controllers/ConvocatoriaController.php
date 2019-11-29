@@ -125,10 +125,10 @@ class ConvocatoriaController extends Controller
 
 					$program->visualizacion_usuario = $request->visualizacion_usuario ? TRUE : FALSE;
 					$program->evaluacion_convocatoria = $request->evaluacion_convocatoria ? TRUE : FALSE;
-          $program->codigo_etapa_proyecto =  $request->has('etapa_convocatoria') ? $request->etapa_convocatoria === "" ? null : $request->etapa_convocatoria : null;
+          			$program->codigo_etapa_proyecto =  $request->has('etapa_convocatoria') ? $request->etapa_convocatoria === "" ? null : $request->etapa_convocatoria : null;
 					$program->codigo_encuesta = !is_null($program->codigo_encuesta) ? $request->has('codigo_encuesta') ? $request->codigo_encuesta : $request->codigo_encuesta : $request->codigo_encuesta;
 					$program->codigo_eje = $request->eje_convocatoria ? $request->eje_convocatoria : null;
-          $program->sync_algolia = 1;
+          			$program->sync_algolia = 1;
 					$program->save();
 
 					$institutionProgram = new ConvocatoriaInstitucion;
