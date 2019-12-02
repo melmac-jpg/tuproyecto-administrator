@@ -455,8 +455,9 @@
 	<script type="text/template" id="attachment-type-survey-tpl">
 		<label>Título Encuesta<span class="required">*</span></label>
 		<input type="text" name="nombre_adjunto" id="nombre_adjunto" class="form-control" value="<%- !_.isUndefined(titulo_contenido_curso) ? titulo_contenido_curso : '' %>" required>
-		<select name="codigo_encuesta" id="codigo_encuesta" class="form-control choice-select-autocomplete" data-ajax--url="<%- window.Misc.urlFull(Route.route('formulario.index'))%>" data-placeholder="Seleccione..." placeholder="Seleccione..." data-initial-value="<%- !_.isUndefined(codigo_encuesta) ? codigo_encuesta : '' %>" style="width: 100%" value="<%- !_.isUndefined(codigo_encuesta) ? codigo_encuesta : '' %>" data-param="<%- !_.isUndefined(codigo_encuesta) ? codigo_encuesta : '' %>" required>
-		</select>
+		<%typeof(codigo_encuesta_institucion) !== 'undefined' ? console.log('codigoei',codigo_encuesta_institucion) : ''%>
+		<select name="codigo_encuesta" id="codigo_encuesta" class="form-control choice-select-autocomplete" data-ajax--url="<%- window.Misc.urlFull(Route.route('formulario.index'))%>" data-placeholder="Seleccione..." placeholder="Seleccione..." data-initial-value="<%- typeof(codigo_encuesta) !== 'undefined' ? codigo_encuesta : '' %>" style="width: 100%" value="<%- typeof(codigo_encuesta) !== 'undefined' ? codigo_encuesta : '' %>" data-param="" required>
+		</select> 
 	</script>
 
 

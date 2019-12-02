@@ -243,7 +243,17 @@ class ContenidoCursoController extends Controller
 								EncuestaInstitucion::where('codigo_institucion', session('institution')->codigo_institucion)
 										->where('codigo_lugar_aplicacion',LugarAplicacion::getPlace('aprende'))
 										->where('codigo_recurso', $attachment->codigo_adjunto)
-										->update(['codigo_encuesta' => $survey->codigo_encuesta]);
+										->update([
+											'codigo_lugar_aplicacion' => NULL,
+											'codigo_recurso' => NULL
+										]);
+										
+								EncuestaInstitucion::where('codigo_institucion', session('institution')->codigo_institucion)
+										->where('codigo_encuesta', $survey->codigo_encuesta)
+										->update([
+											'codigo_lugar_aplicacion' => LugarAplicacion::getPlace('aprende'),
+											'codigo_recurso' => $attachment->codigo_adjunto
+										]);
 							}
 							
 							$survey->save();
