@@ -20,6 +20,7 @@ class TipoAdjunto extends Model
 		    case 'image': return 6;
 		    case 'gallery': return 7;
 			case 'link': return 8;
+			case 'survey': return 9;
 			default: return 'Not attached identified';
 		endswitch;
     }
@@ -29,7 +30,7 @@ class TipoAdjunto extends Model
 		$query = TipoAdjunto::query();
 		$query->whereIn('codigo_tipo_adjunto', [TipoAdjunto::getTypeAttached('document'),
 			TipoAdjunto::getTypeAttached('youtube'), TipoAdjunto::getTypeAttached('vimeo'),
-			TipoAdjunto::getTypeAttached('html'), TipoAdjunto::getTypeAttached('link')] );
+			TipoAdjunto::getTypeAttached('html'), TipoAdjunto::getTypeAttached('link'),  TipoAdjunto::getTypeAttached('survey')] );
 		return $query->get();
 	}
 

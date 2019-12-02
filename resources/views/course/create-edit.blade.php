@@ -412,7 +412,7 @@
 		<label>Tipo adjunto <span class="required">*</span></label>
 		<select type="text" name="codigo_tipo_adjunto" id="codigo_tipo_adjunto" class="form-control type-attachment" required>
 			<option value="">Seleccione...</option>
-
+			
 			@foreach ($attachmentTypes as $attachmentType)
 				<option value="{{ $attachmentType->codigo_tipo_adjunto }}" <%- !_.isUndefined(codigo_tipo_adjunto) && (codigo_tipo_adjunto == {{ $attachmentType->codigo_tipo_adjunto }} ) ? 'selected' : '' %>  >{{ $attachmentType->nombre_tipo_adjunto }}</option>
 			@endforeach

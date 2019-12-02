@@ -9,7 +9,7 @@ use DB, Log;
 use App\Http\Requests;
 use App\Http\Controllers\Controller;
 
-use App\Models\Aprende\ContenidoCurso, App\Models\Core\Adjunto, App\Models\Aprende\AdjuntoTema, App\Models\Core\Estado,  App\Models\Core\LugarAplicacion, App\Models\Core\EncuestaInstitucion, App\Models\Core\Encuesta, App\Models\Core\PrivacidadContenido;
+use App\Models\Aprende\ContenidoCurso, App\Models\Core\Adjunto, App\Models\Aprende\AdjuntoTema, App\Models\Core\Estado,  App\Models\Core\LugarAplicacion, App\Models\Core\EncuestaInstitucion, App\Models\Core\Encuesta, App\Models\Core\PrivacidadContenido, App\Models\Core\TipoAdjunto;
 
 class ContenidoCursoController extends Controller
 {
@@ -107,7 +107,7 @@ class ContenidoCursoController extends Controller
 					$attachmentTheme->url_adjunto = $coursecontent->url_contenido_curso;
 					$attachmentTheme->codigo_contenido_curso = $coursecontent->codigo_contenido_curso;
 	
-					if($attachment->codigo_tipo_adjunto == 9){
+					if($attachment->codigo_tipo_adjunto ==  TipoAdjunto::getTypeAttached('survey')){
 						$survey = Encuesta::find($request->codigo_encuesta);
 						if(!$survey instanceof Encuesta){
 							throw new \Exception("Encuesta no encontrada {$request->codigo_encuesta}");
@@ -191,7 +191,6 @@ class ContenidoCursoController extends Controller
 		if($request->ajax()){
 			$attachmentCode = '';
 			$data = $request->all();
-
 			DB::beginTransaction();
 			try {
 				$coursecontent = ContenidoCurso::find($request->codigo_contenido_curso);
@@ -221,15 +220,26 @@ class ContenidoCursoController extends Controller
 						$attachment->save();
 						$attachmentCode = $attachment->codigo_adjunto;
 
-						$attachmentTheme = AdjuntoTema::where('codigo_adjunto', $attachment->codigo_adjunto)->first();
-						//dd($attachmentTheme);
-						if($attachment->codigo_tipo_adjunto == 9){
+						$attachmentTheme = AdjuntoTema::where('codigo_contenido_curso', $coursecontent->codigo_contenido_curso)->first();
+						
+				
+						if($attachment->codigo_tipo_adjunto ==  TipoAdjunto::getTypeAttached('survey')){
 							$survey = Encuesta::find($request->codigo_encuesta);
 							if($survey instanceof Encuesta){
 								$survey->respuesta_encuesta = $survey->respuesta_encuesta ?? '';
 								$coursecontent->url_contenido_curso = $survey->url_encuesta;
 								$attachment->direccion_adjunto = $survey->url_encuesta;
 								$attachmentTheme->url_adjunto = $survey->url_encuesta;
+
+								AdjuntoTema::where('codigo_contenido_curso', $coursecontent->codigo_contenido_curso)
+								->where('codigo_tema_curso', $request->codigo_tema_curso)
+								->update([
+										'url_adjunto' =>  $survey->url_encuesta, 
+										'codigo_adjunto'=>$attachment->codigo_adjunto,
+										'fehca_adjunto_tema' => date('Y-m-d'),
+										'hora_adjunto_tema' =>  date('H:m:s')
+									]);
+
 								EncuestaInstitucion::where('codigo_institucion', session('institution')->codigo_institucion)
 										->where('codigo_lugar_aplicacion',LugarAplicacion::getPlace('aprende'))
 										->where('codigo_recurso', $attachment->codigo_adjunto)
@@ -241,7 +251,6 @@ class ContenidoCursoController extends Controller
 						}
 					
 						$coursecontent->save();
-						$attachmentTheme->save();	
 						$attachment->save();
 					
 					}
