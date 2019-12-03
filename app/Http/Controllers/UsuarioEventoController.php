@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 
-use Datatables, Log, DB;
+use Datatables, Log, DB, SendEmail;
 
 use App\Models\Core\UsuarioEvento, App\Models\Core\Evento, App\Models\Core\UsuarioInstitucion, App\Models\Core\Estado, App\Models\Seguridad\Usuario, App\Models\Core\AsistenciaSesion;
 
@@ -40,7 +40,8 @@ class UsuarioEventoController extends Controller
 	public function store(Request $request)
 	{
 		if($request->ajax()){
-			$data = $request->all();
+      $data = $request->all();
+
       DB::beginTransaction();
       try {
         $message = "Se ha invitado a los usuarios correctamente.";
@@ -49,13 +50,13 @@ class UsuarioEventoController extends Controller
         if(!$event instanceof Evento){
           abort(404);
         }
-
+        
         if ($request->has('codigo_usuario') && !$request->has('turn')) {
           $user = Usuario::find($data['codigo_usuario']);
           if (!$user instanceof Usuario) {
             abort(404);
           }
-
+          //dd("OK 1");
           $userList = Usuario::usersList($request->all())->get();
 
           foreach ($userList as $value) {
@@ -73,6 +74,7 @@ class UsuarioEventoController extends Controller
             }
           }
         } else if ($request->has('codigos_usuarios') && !$request->has('turn') ) {
+          //dd("OK 2");
           $filter = [];
           $filter['codigo_evento'] = $event->codigo_evento;
           foreach ($data['codigos_usuarios'] as $value) {
@@ -90,7 +92,7 @@ class UsuarioEventoController extends Controller
               $userInstitution = UsuarioInstitucion::where('codigo_institucion', session('institution')->codigo_institucion)
                 ->where('codigo_usuario', $value)->first();
 
-              $userEvent = new UsuarioEvento;
+              $userEvent =  new UsuarioEvento;
               $userEvent->codigo_evento = $event->codigo_evento;
               $userEvent->codigo_estado = Estado::getState('active');
               $userEvent->codigo_usuario_institucion = $userInstitution->codigo_usuario_institucion;
@@ -101,7 +103,7 @@ class UsuarioEventoController extends Controller
         } else if($request->has('codigo_usuario') && $request->has('turn')) {
           $data = $request->all();
           $dataSend = [];
-
+   
           if ($request->turn) {
             $user = Usuario::find($data['codigo_usuario']);
             if (!$user instanceof Usuario) {
@@ -111,7 +113,7 @@ class UsuarioEventoController extends Controller
             $dataSend['codigo_usuario'] = $data['codigo_usuario'];
             $dataSend['codigo_evento'] = $data['codigo_evento'];
             $userList = Usuario::usersList($dataSend)->first();
-
+     
             $assistSession = AsistenciaSesion::where('codigo_usuario_evento', $userList->codigo_usuario_evento)->first();
 
             if ($assistSession instanceof AsistenciaSesion) {
@@ -131,9 +133,9 @@ class UsuarioEventoController extends Controller
             $dataSend['codigo_usuario'] = $data['codigo_usuario'];
             $dataSend['codigo_evento'] = $data['codigo_evento'];
             $userList = Usuario::usersList($dataSend)->first();
-
+          
             $userEvent = UsuarioEvento::find($userList->codigo_usuario_evento);
-
+          
             if (!$userEvent instanceof UsuarioEvento) {
               $userInstitution = UsuarioInstitucion::where('codigo_institucion', session('institution')->codigo_institucion)
                 ->where('codigo_usuario', $data['codigo_usuario'])->first();
@@ -145,6 +147,19 @@ class UsuarioEventoController extends Controller
               $userEvent->fecha_usuario_evento = date('Y-m-d H:m:s');
               $userEvent->save();
             }
+          
+            $dataMail = [];
+            $dataMail['_template'] = 'emails.event.invitation';
+            $dataMail['_inst'] = session('institution')->codigo_institucion;
+            $dataMail['_subject'] = 'Invitación a Evento';
+            $dataMail['_to'] = $user->correo_electronico;
+            $dataMail['_name_user'] = $user->nombre_usuario;
+            $dataMail['_name_event'] = $event->nombre_evento;
+            $dataMail['_url_action'] = '/calendario/evento/';
+            $dataMail['_url_link'] = trim(strtolower($event->url_evento));
+            $dataMail['label_action'] = 'Ver detalle del evento';
+            SendEmail::notification($dataMail);
+
           }
         }
         DB::commit();

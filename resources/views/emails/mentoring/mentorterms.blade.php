@@ -9,3 +9,4 @@
 		@include('emails.calltoaction', ['label' => (isset($label_action) ? $label_action : 'Ir al perfil de mentor' ), 'action' => "$_inst_url$_url_action$_url_link", 'color' => $_inst_color])
 	</p>
 @stop
+
