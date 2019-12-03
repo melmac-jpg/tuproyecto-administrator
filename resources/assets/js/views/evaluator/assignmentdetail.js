@@ -15,7 +15,8 @@ app || (app = {});
         template: _.template( ($('#assigment-detail-tpl').html() || '') ),
         events: {
             'submit #form-assignment-list-jury': 'onAddJury',
-            'focusout #email': 'onValidateEmail'
+            'focusout #email': 'onValidateEmail',
+            'focusout #identificacion_evaluador': 'onValidateIdentification',
         },
         parameters: {
             dataFilter: {},
@@ -174,6 +175,24 @@ app || (app = {});
                 if(resp.success) this.assignmentList.trigger('store', data, $(e.target));
             }.bind(this));
         },
+
+        /**
+         * Validate identification
+         */
+
+        onValidateIdentification: function(e) {
+            var _this = this,
+                $elField = e !== undefined ? $(e.currentTarget) : this.$('#identificacion_evaluador'),
+                identification = $elField.val(),
+                sendData = {
+                    'identification': identification
+                };
+
+        },
+
+        validateIdentification: function(sendData, callback) {
+
+        }
 
         /**
         * validate email

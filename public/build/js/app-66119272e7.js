@@ -17779,7 +17779,8 @@ app || (app = {});
         template: _.template( ($('#assigment-detail-tpl').html() || '') ),
         events: {
             'submit #form-assignment-list-jury': 'onAddJury',
-            'focusout #email': 'onValidateEmail'
+            'focusout #email': 'onValidateEmail',
+            'focusout #identificacion_evaluador': 'onValidateIdentification',
         },
         parameters: {
             dataFilter: {},
@@ -17938,6 +17939,24 @@ app || (app = {});
                 if(resp.success) this.assignmentList.trigger('store', data, $(e.target));
             }.bind(this));
         },
+
+        /**
+         * Validate identification
+         */
+
+        onValidateIdentification: function(e) {
+            var _this = this,
+                $elField = e !== undefined ? $(e.currentTarget) : this.$('#identificacion_evaluador'),
+                identification = $elField.val(),
+                sendData = {
+                    'identification': identification
+                };
+
+        },
+
+        validateIdentification: function(sendData, callback) {
+
+        }
 
         /**
         * validate email
@@ -18540,6 +18559,7 @@ app || (app = {});
             this.$searchordenNumber = this.$('#number_register');
             this.$searchMail = this.$('#email_evaluator');
             this.$searchDocument = this.$('#documento_usuario');
+            this.$searchAssignment = this.$('#slcAsign');
 
             this.referenceViews();
         },
@@ -18596,6 +18616,7 @@ app || (app = {});
                         data.phase = _this.$searchordenpPhase.val();
                         data.mail = _this.$searchMail.val();
                         data.identification_user = _this.$searchDocument.val();
+                        data.assignment = _this.$searchAssignment.val();
                     }
                 },
                 columns: [
@@ -18655,6 +18676,7 @@ app || (app = {});
             this.$searchordenNumber.val('');
             this.$searchMail.val('');
             this.$searchDocument.val('');
+            this.$searchAssignment.val('');
 
             this.assignmentsSearchTable.ajax.reload();
         },
@@ -40243,7 +40265,7 @@ app || (app = {});
         * @param String show
         */
         getAssignmentMain: function () {
-
+            
             if ( this.assignmentListView instanceof Backbone.View ){
                 this.assignmentListView.stopListening();
                 this.assignmentListView.undelegateEvents();
