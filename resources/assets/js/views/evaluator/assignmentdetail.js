@@ -15,7 +15,10 @@ app || (app = {});
         template: _.template( ($('#assigment-detail-tpl').html() || '') ),
         events: {
             'submit #form-assignment-list-jury': 'onAddJury',
-            'focusout #email': 'onValidateEmail'
+            'focusout #email': 'onValidateEmail',
+            'keyup #email': 'onKeyUpEmail',
+            'keyup #identificacion_evaluador': 'onKeyUpIdentification',
+            'focusout #identificacion_evaluador': 'onValidateIdentification',
         },
         parameters: {
             dataFilter: {},
@@ -74,6 +77,7 @@ app || (app = {});
             this.$el.html( this.template(attributes) );
 
             this.$("#error-email").css('display', 'none');
+            this.$("#error-identification").css('display', 'none');
 
             // Initialize attributes
             this.$wrapperJury = this.$('#wrapper-assignment-jury');
@@ -162,17 +166,132 @@ app || (app = {});
         */
         onAddJury: function (e) {
             e.preventDefault();
+            var data = window.Misc.formToJson(e.target);
+
 
             // evaluate the form using generic validaing
             if( !validator.checkAll($(e.target)) )
                 return false;
 
-            // validate email exits
-            $.when( this.onValidateEmail() ).done(function (resp) {
-                var data = window.Misc.formToJson(e.target);
+            if (data.email) {
 
-                if(resp.success) this.assignmentList.trigger('store', data, $(e.target));
-            }.bind(this));
+                // validate email exits
+                $.when(this.onValidateEmail()).done(function (resp) {
+
+                    if (resp.success) this.assignmentList.trigger('store', data, $(e.target));
+                }.bind(this));
+
+            } else if (data.identificacion_evaluador) {
+
+                // validate email exits
+                $.when(this.onValidateIdentification()).done(function (resp) {
+
+                    if (resp.success) this.assignmentList.trigger('store', data, $(e.target));
+                }.bind(this));
+
+            }
+        },
+
+        /**
+         * Validate identification
+         */
+
+        onValidateIdentification: function(e) {
+            var _this = this,
+                $elField = e !== undefined ? $(e.currentTarget) : this.$('#identificacion_evaluador'),
+                identification = $elField.val(),
+                sendData = {
+                    'identification': identification
+                };
+
+            return this.validateIdentification(sendData, function (respState, respAlert, resp) {
+
+                window.Misc.removeSpinner({
+                    'wrap': _this.$formJury,
+                    'direct': true
+                });
+
+                if( !respState && identification !== "" ){
+                    validator.mark($elField, 'La identificación ingresada no existe');
+                }else{
+                    validator.unmark($elField);
+                }
+
+                // this.emailOld = email;
+            });
+
+        },
+
+        validateIdentification: function(sendData, callback) {
+            var _this = this,
+                respReturn = true,
+                configAlert = this.configAlert,
+                _data = {
+                    'identification': ''
+                };
+
+            if( _.isObject(sendData) )
+                _.extend(_data, sendData);
+
+            window.Misc.setSpinner(_this.$formJury);
+            return $.get(document.url + Route.route('usuario.valid.identification'), _data, function (resp) {
+                if( resp.success !== undefined ) {
+
+                    var type = resp.success ? 'success' : 'alert',
+                        text = resp.success ?
+                            (resp.message !== undefined ? resp.message : '')
+                            : resp.errors;
+
+                    if( _.isObject(resp.errors) ){
+
+                        var listError = '<ul>';
+
+                        $.each(resp.errors, function(field, item) {
+                            listError += '<li>'+ item[0] +'</li>';
+                        });
+                        listError += '</ul>';
+
+                        text = listError;
+                    }
+
+                    var conf = {
+                        'text': text,
+                        'type': type
+                    };
+
+                    _.extend(configAlert, conf);
+
+                    if (!resp.success) {
+
+                        respReturn = false;
+                    }
+                }
+
+                if( typeof callback == 'function' ){
+                    callback.call(null, respReturn, configAlert, resp);
+                }
+            });
+
+        },
+
+        onKeyUpEmail: function(e) {
+
+          this.$(e.currentTarget).prop("required", true);
+          this.$('#identificacion_evaluador').removeAttr("required");
+          this.$('#identificacion_evaluador').removeClass('parsley-error');
+          this.$('.parsley-errors-list').remove();
+
+          validator.unmark(this.$('#identificacion_evaluador'));
+        },
+
+        onKeyUpIdentification: function(e) {
+
+            this.$(e.currentTarget).prop("required", true);
+            this.$('#email').removeAttr("required");
+            this.$('#email').removeClass('parsley-error');
+            this.$('.parsley-errors-list').remove();
+
+            validator.unmark(this.$('#email'));
         },
 
         /**
@@ -194,9 +313,9 @@ app || (app = {});
                     'direct': true
                 });
 
-                if( !respState ){
+                if( !respState && email !== "" ){
                     validator.mark($elField, 'El email ingresado no existe');
-                }else{
+                }else if (respState) {
                     validator.unmark($elField);
                 }
 

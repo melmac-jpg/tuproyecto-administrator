@@ -163,6 +163,22 @@ class AsignacionJurado extends Model
           $query->where('propietario.identificacion_usuario', '=', $filters['identification_user']);
         }
 
+      if (isset($filters['assignment']) && !empty($filters['assignment']) ) {
+
+        if ($filters['assignment'] == 1) {
+          $query->whereNull('asignacion_jurado.codigo_asignacion_jurado');
+
+        } elseif ($filters['assignment'] == 2) {
+          $query->whereNotNull('asignacion_jurado.codigo_asignacion_jurado');
+          $query->where('asignacion_jurado.codigo_estado', '!=', Estado::getState('evaluated'));
+
+        } elseif ($filters['assignment'] == 3) {
+          $query->whereNotNull('asignacion_jurado.codigo_asignacion_jurado');
+          $query->where('asignacion_jurado.codigo_estado', '=', Estado::getState('evaluated'));
+
+        }
+      }
+
         $query->where('registro_fase_usuario.codigo_estado', '!=', Estado::getState('inactive'));
 
         return Datatables::of($query)

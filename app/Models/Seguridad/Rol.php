@@ -84,6 +84,7 @@ class Rol extends EntrustRole
       case 'user': return 3;
       case 'mentor': return 7;
       case 'seller': return 14;
+      case 'evaluator': return 9;
       default: return 'Not role identified';
     endswitch;
   }

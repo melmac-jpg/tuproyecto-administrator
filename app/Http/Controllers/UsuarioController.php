@@ -276,6 +276,35 @@ class UsuarioController extends Controller
         abort(404);
     }
 
+  /**
+   * Validate identification
+   */
+
+  public function verifyIdentification(Request $request) {
+    if ($request->ajax()) {
+      try {
+        if($request->has('identification') && !empty($request->identification)) {
+          $user = Usuario::getUsersEvaluators($request->identification);
+          if($user instanceof Usuario) {
+            $lastname = '';
+            if($user->tipo_usuario == Usuario::typeUser('person')) {
+              $person = Persona::where('codigo_usuario', $user->codigo_usuario)->first();
+              $lastname = $person->primer_apellido_persona;
+            }
+
+            return response()->json(['success' => true, 'labelname' => $user->nombre_usuario, 'labellastname' => $lastname, 'codigo_usuario' => $user->codigo_usuario, 'correo_electronico' => $user->correo_electronico]);
+          }
+          return response()->json(['success' => false, 'errors' => 'La identificación ingresada no existe']);
+        }
+
+        return response()->json(['success' => false, 'errors' => 'Identificación no válida']);
+      }catch(\Exception $e){
+        Log::error($e->getMessage());
+        return response()->json(['success' => false, 'errors' => 'Ocurrió un error']);
+      }
+    }
+  }
+
     /*
      * Export data to excel
      *

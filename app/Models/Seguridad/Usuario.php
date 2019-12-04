@@ -89,7 +89,7 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 			'forma_ayuda_mentoria.required'	=> 'El campo "Forma de ayuda de la mentoría" es obligatorio',
 			'stage_mentoring.required'		=> 'Debe seleccionar un nivel de desarrollo ',
 		];
-		
+
 
 		$validator = Validator::make($data, $rules, $messages);
 		if ($validator->passes()) {
@@ -316,6 +316,18 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
     return $query->first();
   }
 
+  public static function getUsersEvaluators($user_identification) {
+    $query = Usuario::query();
+    $query->join('core.usuario_institucion', 'usuario_institucion.codigo_usuario', '=', 'usuario.codigo_usuario');
+    $query->join('seguridad.rol_usuario', 'rol_usuario.user_id', '=', 'usuario.codigo_usuario');
+    $query->where('rol_usuario.role_id', '=', Rol::getRoleId('evaluator'));
+    $query->where('usuario_institucion.codigo_institucion', '=', session('institution')->codigo_institucion);
+    $query->where('usuario.identificacion_usuario', '=', $user_identification);
+    $query->whereNotNull('identificacion_usuario');
+
+    return $query->first();
+  }
+
   public static function getUsers(array $filters = [])
 	{
 		$query = Usuario::query();
@@ -377,7 +389,7 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 			$query->orderBy(DB::raw("(CASE mentor.codigo_estado WHEN ".Estado::getState('review')." THEN mentor.codigo_estado END)"));
 		}
 
-		
+
 
     	$query->where('terminos_condiciones.tipo_terminos', '=', TerminosCondiciones::getTypeTerms('terms'));
 		$query->whereRaw('aceptacion_terminos.fecha_aceptacion_terminos is not null');
@@ -391,11 +403,11 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 			$order = $filters['order'];
 			$columns = $filters['columns'];
 			$dir = (isset($order[0]['dir']) && !empty($order[0]['dir'])) ? $order[0]['dir'] : 'asc';
-			if(isset($order[0]['column']) && !empty($order[0]['column']) && is_numeric($order[0]['column']) && isset($columns[$order[0]['column']]['data']) && !empty($columns[$order[0]['column']]['data']) ){	
+			if(isset($order[0]['column']) && !empty($order[0]['column']) && is_numeric($order[0]['column']) && isset($columns[$order[0]['column']]['data']) && !empty($columns[$order[0]['column']]['data']) ){
 				$query->orderBy($columns[$order[0]['column']]['data'], $dir);
 			}else {
 				$query->orderBy('usuario.nombre_usuario', 'asc');
-			}		
+			}
 		}else{
 			$query->orderBy('usuario.nombre_usuario', 'asc');
 		}
@@ -479,11 +491,11 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
             $order = $filters['order'];
             $columns = $filters['columns'];
             $dir = (isset($order[0]['dir']) && !empty($order[0]['dir'])) ? $order[0]['dir'] : 'asc';
-            if(isset($order[0]['column']) && !empty($order[0]['column']) && is_numeric($order[0]['column']) && isset($columns[$order[0]['column']]['data']) && !empty($columns[$order[0]['column']]['data']) ){ 
+            if(isset($order[0]['column']) && !empty($order[0]['column']) && is_numeric($order[0]['column']) && isset($columns[$order[0]['column']]['data']) && !empty($columns[$order[0]['column']]['data']) ){
                 $query->orderBy($columns[$order[0]['column']]['data'], $dir);
             }else {
                 $query->orderBy('usuario.nombre_usuario', 'asc');
-            }       
+            }
         }else{
             $query->orderBy('usuario.nombre_usuario', 'asc');
         }
@@ -920,7 +932,7 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
   				JOIN param.version_terminos ON aceptacion_terminos.codigo_version_terminos = version_terminos.codigo_version_terminos
   				JOIN param.terminos_condiciones ON version_terminos.codigo_terminos_condiciones = terminos_condiciones.codigo_terminos_condiciones
   				JOIN core.usuario_institucion ON usuario_institucion.codigo_usuario = usuario.codigo_usuario
-  				AND usuario_institucion.codigo_institucion = ".session('institution')->codigo_institucion." 
+  				AND usuario_institucion.codigo_institucion = ".session('institution')->codigo_institucion."
   				WHERE terminos_condiciones.tipo_terminos ='".TerminosCondiciones::getTypeTerms('mentoring')."'
   				AND usuario_institucion.codigo_usuario_institucion = aceptacion_terminos.codigo_usuario_institucion) AS terminos_aceptados"),
       DB::raw('(CASE WHEN mentor.role_id IS NOT NULL THEN true ELSE false END) AS mentor')

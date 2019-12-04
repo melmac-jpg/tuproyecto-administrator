@@ -564,7 +564,7 @@ app || (app = {});
         * @param String show
         */
         getAssignmentMain: function () {
-
+            
             if ( this.assignmentListView instanceof Backbone.View ){
                 this.assignmentListView.stopListening();
                 this.assignmentListView.undelegateEvents();

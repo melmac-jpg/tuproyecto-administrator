@@ -67,9 +67,16 @@ class AsignacionController extends Controller
     public function store(Request $request)
     {
         if($request->ajax()) {
-            $user = Usuario::getUserMail(['email' => $request->email]);
-            if(!$user instanceof Usuario) {
-                return response()->json(['success' => false, 'errors' => 'No existe evaluador asociado a esta dirección de correo electrónico.']);
+            if ($request->has('email') && isset($request->email) && !empty($request->email)) {
+              $user = Usuario::getUserMail(['email' => $request->email]);
+              if(!$user instanceof Usuario) {
+                  return response()->json(['success' => false, 'errors' => 'No existe evaluador asociado a esta dirección de correo electrónico.']);
+              }
+            } else if ($request->has('identificacion_evaluador') && isset($request->identificacion_evaluador) && !empty($request->identificacion_evaluador)) {
+              $user = Usuario::getUsersEvaluators($request->identificacion_evaluador);
+              if(!$user instanceof Usuario) {
+                return response()->json(['success' => false, 'errors' => 'No existe evaluador asociado a ese numero de identificación.']);
+              }
             }
 
             if(!$user->hasRole(['jurado'])) {
@@ -127,7 +134,7 @@ class AsignacionController extends Controller
                 // Prepare response
                 $response = AsignacionJurado::buildAssignment(AsignacionJurado::getDataJury($assignmentJury));
                 $response->success = true;
-                $response->message = 'Asignación se ha realizada con éxito.';
+                $response->message = 'Asignación realizada con éxito.';
 
                 // Commit Transaction
                 DB::commit();

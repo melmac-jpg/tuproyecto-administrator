@@ -161,30 +161,30 @@
 		        </div>
 				<div class="x_content">
 					<div class="well">
-		                {!! Form::open(array('route' => null,'id' => 'form-list-assignment-filter', 'class' =>'form-horizontal')) !!}
-	                        <div class="row">
-						        <div class="col-md-1 col-sm-12 col-xs-12 form-group">
-								    <label>Aplicación</label>
-			                        <input type="number" name="number_register" id="number_register" class="form-control">
-			                    </div>
-						        <div class="col-md-3 col-sm-12 col-xs-12 form-group">
-						            <label>Emprendimiento</label>
-						            <input type="text" id="emprendimiento" name="emprendimiento" class="form-control">
-						        </div>
-				                <div class="col-md-4 col-sm-12 col-xs-12 form-group">
-						        	<label>(Elige una convocatoria para seleccionar una fase)</label>
-						            <select name="program" id="program" class="form-control select-program" required data-placeholder="Selecciona una convocatoria" placeholder="Selecciona una convocatoria">
-										<option value="">Selecciona una convocatoria</option>
-										@foreach( App\Models\Core\Convocatoria::getProgramList() as $value)
-											<option value="{{ $value->key }}">{{ $value->value}}</option>
-										@endforeach
-									</select>
-						        </div>
-						        <div class="col-md-4 col-sm-12 col-xs-12 form-group">
-						            <label>Fase</label>
-						            <select name="phase" id="phase" class="form-control" required data-placeholder="Selecciona una fase" placeholder="Selecciona una fase">
-										        <option value="">Selecciona una fase</option>
-									      </select>
+                {!! Form::open(array('route' => null,'id' => 'form-list-assignment-filter', 'class' =>'form-horizontal')) !!}
+                  <div class="row">
+                    <div class="col-md-1 col-sm-12 col-xs-12 form-group">
+                    <label>Aplicación</label>
+                    <input type="number" name="number_register" id="number_register" class="form-control">
+                    </div>
+                    <div class="col-md-3 col-sm-12 col-xs-12 form-group">
+                        <label>Emprendimiento</label>
+                        <input type="text" id="emprendimiento" name="emprendimiento" class="form-control">
+                    </div>
+                    <div class="col-md-4 col-sm-12 col-xs-12 form-group">
+                      <label>(Elige una convocatoria para seleccionar una fase)</label>
+                      <select name="program" id="program" class="form-control select-program" required data-placeholder="Selecciona una convocatoria" placeholder="Selecciona una convocatoria">
+                        <option value="">Selecciona una convocatoria</option>
+                        @foreach( App\Models\Core\Convocatoria::getProgramList() as $value)
+                          <option value="{{ $value->key }}">{{ $value->value}}</option>
+                        @endforeach
+                       </select>
+                    </div>
+                    <div class="col-md-4 col-sm-12 col-xs-12 form-group">
+                        <label>Fase</label>
+                        <select name="phase" id="phase" class="form-control" required data-placeholder="Selecciona una fase" placeholder="Selecciona una fase">
+                            <option value="">Selecciona una fase</option>
+                        </select>
                     </div>
                     <div class="col-md-3 col-sm-12 col-xs-12 form-group">
                       <label>Correo electronico</label>
@@ -194,13 +194,22 @@
                       <label>Identificación</label>
                       <input type="number" id="documento_usuario" name="documento_usuario" class="form-control">
                     </div>
-		                    </div>
-	                        <div class="col-md-7 col-md-offset-5">
-	                          	<button type="button" class="btn btn-primary btn-search"> Buscar</button>
-			                	<button type="button" class="btn btn-default btn-clear"> Limpiar</button>
-				            </div>
-				        {!! Form::close() !!}
-				    </div>
+                    <div class="col-md-4 col-sm-12 col-xs-12 form-group">
+                      <label>Asignación</label>
+                      <select name="slcAsign" id="slcAsign" class="form-control" required data-placeholder="Selecciona una asigación" placeholder="Selecciona una asigación">
+                        <option value="">Selecciona una asignación</option>
+                        <option value="1"> Sin asignación (Proyectos sin asignación de evaluador) </option>
+                        <option value="2"> Asignado (Proyectos con evaluador asignado) </option>
+                        <option value="3"> Evaluado (Proyectos ya evaluados) </option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="col-md-7 col-md-offset-5">
+                  <button type="button" class="btn btn-primary btn-search"> Buscar</button>
+                  <button type="button" class="btn btn-default btn-clear"> Limpiar</button>
+            </div>
+            {!! Form::close() !!}
+          </div>
 					<br/>
 					<div class="table-responsive">
 						<table id="evaluation-search-table" class="table table-striped table-bordered" data-page-length="15">
@@ -258,43 +267,48 @@
 				                        </div>
 
         	                			{!! Form::open(array('route' => null,'id' => 'form-assignment-list-jury', 'class' =>'form-horizontal form-label-left', 'novalidate' => '', 'data-parsley-validate' => '')) !!}
-											<div class="row">
+											          <div class="row">
 						                      	<div class="col-md-4 col-sm-12 col-xs-12 item form-group">
-													<label>Correo <span class="required">*</span></label>
-												    <input type="email" required="required" class="form-control" placeholder="Email" id="email" name="email">
-												    <span id='error-email' class="alert alert-danger"></span>
-												</div>
-												<div class="col-md-4 col-sm-12 col-xs-12 item form-group">
-											     	<label>Lugar evaluación (Campo opcional)</label>
-						                           	<input type="text"  name="lugar_evaluacion_jurado" id="lugar_evaluacion_jurado"  class="form-control">
-						                     	</div>
-						                     	<div class="col-md-4 col-sm-12 col-xs-12 form-group">
-										        	<label>Fecha evaluación</label>
-										            <input type="text" id="fecha_evaluacion_jurado" name="fecha_evaluacion_jurado" class="form-control datepicker" data-inputmask="'mask':'9999-99-99'">
-										            <p>(Si desea establecer una fecha fija para evaluar el emprendimiento, por favor diligencie este campo.)</p>
-										    	</div>
-									    	</div>
+                                      <label>Correo <span class="required">*</span></label>
+                                      <input type="email" required="required" class="form-control" placeholder="Email" id="email" name="email">
+                                      <span id='error-email' class="alert alert-danger"></span>
+												            </div>
+                                    <div class="col-md-4 col-sm-12 col-xs-12 item form-group">
+                                        <label>Lugar evaluación (Campo opcional)</label>
+                                        <input type="text"  name="lugar_evaluacion_jurado" id="lugar_evaluacion_jurado"  class="form-control">
+                                    </div>
+                                    <div class="col-md-4 col-sm-12 col-xs-12 form-group">
+                                          <label>Fecha evaluación</label>
+                                          <input type="text" id="fecha_evaluacion_jurado" name="fecha_evaluacion_jurado" class="form-control datepicker" data-inputmask="'mask':'9999-99-99'">
+                                          <p>(Si desea establecer una fecha fija para evaluar el emprendimiento, por favor diligencie este campo.)</p>
+                                    </div>
+                                  <div class="col-md-4 col-sm-12 col-xs-12 item form-group">
+                                    <label>Identificación evaluador <span class="required">*</span></label>
+                                    <input type="number" id="identificacion_evaluador" name="identificacion_evaluador" class="form-control" placeholder="Identificación" required="required">
+                                    <span id='error-identification' class="alert alert-danger"></span>
+                                  </div>
+                                </div>
 
 					                     	<% if(asignacion_especialidad) { %>
-											    <div class="row">
-											    	<div class="col-md-4 col-sm-12 col-xs-12 item form-group">
-											    		<label>Tipo experto <span class="required">*</span></label>
-		    								            <select id="codigo_especialidad" name="codigo_especialidad" class="form-control" required="required">
-															<option value="" selected>Elige especialidad</option>
-															@foreach( App\Models\Core\Especialidad::getSpecialties(App\Models\Core\Especialidad::getType('theme')) as $value)
-																<option value="{{$value->codigo_especialidad}}">{{ $value->nombre_especialidad }}</option>
-															@endforeach
-														</select>
-												    </div>
-										    	</div>
-										    <% } %>
+                                  <div class="row">
+                                    <div class="col-md-4 col-sm-12 col-xs-12 item form-group">
+                                      <label>Tipo experto <span class="required">*</span></label>
+                                      <select id="codigo_especialidad" name="codigo_especialidad" class="form-control" required="required">
+                                        <option value="" selected>Elige especialidad</option>
+                                        @foreach( App\Models\Core\Especialidad::getSpecialties(App\Models\Core\Especialidad::getType('theme')) as $value)
+                                          <option value="{{$value->codigo_especialidad}}">{{ $value->nombre_especialidad }}</option>
+                                        @endforeach
+                                      </select>
+                                    </div>
+                                  </div>
+										             <% } %>
 
-									    	<div class="row">
+									    	        <div class="row">
 						                        <div class="col-md-7 col-md-offset-5">
 						                          	<button type="submit" class="btn btn-dark add-jury">Agregar</button>
-									         	</div>
+									         	        </div>
 						                    </div>
-							   			{!! Form::close() !!}
+							   			          {!! Form::close() !!}
 							   		</div>
 
 		                          	<br /><br />
