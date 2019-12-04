@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Core\CategoriaContenido;
 use App\Models\Core\EtapaContenido;
+use App\Models\Core\UsuarioEvento;
 use Illuminate\Http\Request;
 
 use App\Http\Requests;
@@ -334,10 +335,16 @@ class EventoController extends Controller
 				}
 				if ($request->has('codigo_evento') && $request->has('certificate')) {
           $data = Evento::getDatesCertificate($request->all());
+          $data['usuario_evento'] = $request->codigo_usuario_evento;
 
           $pdf = App::make('dompdf.wrapper');
           $pdf->loadHTML(view('reports.event.compensar.certificado', $data));
           $pdf->setEncryption($data['identificacion_usuario']);
+
+          $user_event = UsuarioEvento::find($request->codigo_usuario_evento);
+          $user_event->certificado_evento = true;
+          $user_event->fecha_certificado = date('Y-m-d H:i:s');
+          $user_event->save();
 
           $s3 = AWS::createClient('s3');
 
