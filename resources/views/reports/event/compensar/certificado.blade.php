@@ -21,7 +21,7 @@
     </p>
     <br>
     <p>
-      Código: CE- {{ date('dmY') }}
+      Código: CE- {{ $usuario_evento }}
     </p>
   </div>
 @stop
