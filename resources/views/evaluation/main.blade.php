@@ -282,9 +282,10 @@
                                           <input type="text" id="fecha_evaluacion_jurado" name="fecha_evaluacion_jurado" class="form-control datepicker" data-inputmask="'mask':'9999-99-99'">
                                           <p>(Si desea establecer una fecha fija para evaluar el emprendimiento, por favor diligencie este campo.)</p>
                                     </div>
-                                  <div class="col-md-4 col-sm-12 col-xs-12 form-group">
-                                    <label>Identificación evaluador</label>
-                                    <input type="number" id="identificacion_evaluador" name="identificacion_evaluador" class="form-control" placeholder="Identificación">
+                                  <div class="col-md-4 col-sm-12 col-xs-12 item form-group">
+                                    <label>Identificación evaluador <span class="required">*</span></label>
+                                    <input type="number" id="identificacion_evaluador" name="identificacion_evaluador" class="form-control" placeholder="Identificación" required="required">
+                                    <span id='error-identification' class="alert alert-danger"></span>
                                   </div>
                                 </div>
 

@@ -21,6 +21,7 @@ Route::group(['middleware' => 'auth'], function()
 {
 	Route::get('/', ['as' => 'dashboard', 'uses' => 'HomeController@index']);
 	Route::get('valid', ['as' => 'usuario.valid.email', 'uses' => 'UsuarioController@verifyEmail']);
+  Route::get('validIdent', ['as' => 'usuario.valid.identification', 'uses' => 'UsuarioController@verifyIdentification']);
 
 	/*
 	| Prefix Usuarios
