@@ -237,6 +237,7 @@ app || (app = {});
             this.$searchNombreEntityInvitation      = this.$('#nombre_usuario_entity_invitation_datatable');
             this.$searchNicknameEntityInvitation   = this.$('#nickname_usuario_entity_invitation_datatable');
             this.$searchCityEntityInvitation        = this.$('#codigo_ciudad_entity_invitation_datatable');
+            this.$searchIdentificationUserInvitation = this.$('#codigo_identification_invitation_datatable');
 
             this.$userEntityInvitationListSearchTable = this.$('#user-entity-invitation-list-search-table');
             this.$inputContent = this.$("#"+$(e.currentTarget).attr("data-field"));
@@ -255,6 +256,7 @@ app || (app = {});
                         data.nombre_usuario     = _this.$searchNombreEntityInvitation.val();
                         data.nickname_usuario   = _this.$searchNicknameEntityInvitation.val();
                         data.nombre_ciudad      = _this.$searchCityEntityInvitation.val();
+                        data.identificacion_usuario = _this.$searchIdentificationUserInvitation.val();
                     }
                 },
                 columns: [
@@ -500,6 +502,7 @@ app || (app = {});
             this.$searchNombreEntityInvitation.val('');
             this.$searchNicknameEntityInvitation.val('');
             this.$searchCityEntityInvitation.select2('val', '');
+            this.$searchIdentificationUserInvitation.val('');
 
             this.userEntityInvitationListSearchTable.ajax.reload();
         },
