@@ -35,6 +35,9 @@
 						<li>
 							<i class="fa fa-briefcase user-profile-icon"></i> {{ $user->profesion_usuario }}
 						</li>
+            <li>
+              <i class="fa fa-address-card"></i> {{ $user->identificacion_usuario }}
+            </li>
 						<li class="m-top-xs">
 							<i class="fa fa-at user-profile-icon"></i>
 							<a href="mailto:{{ $user->correo_electronico }}" target="_top">{{ $user->correo_electronico }}</a>
@@ -212,8 +215,8 @@
           <div class="small-12 tablet-6 medium-2  columns ">
               {!! Form::submit('Guardar', ['class' => 'btn btn-success ']) !!}
               @php
-                $terms = App\Models\Param\TerminosCondiciones::termsAndConditions(App\Models\Param\TerminosCondiciones::getTypeTerms('mentoring')); 
-              @endphp  
+                $terms = App\Models\Param\TerminosCondiciones::termsAndConditions(App\Models\Param\TerminosCondiciones::getTypeTerms('mentoring'));
+              @endphp
             @if($terms)
             <% if(!mentor.terminos_aceptados){ %>
               {!! Form::submit('Enviar Términos y Políticas', ['class' => 'btn btn-danger', 'id'=>'btn-mentor-terms']) !!}
