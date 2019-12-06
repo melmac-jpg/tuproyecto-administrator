@@ -37,7 +37,7 @@
 						<table id="data-marketplace-voucher-detail" class="table table-striped jambo_table bulk_action">
 							<thead>
 								<tr>
-									<th colspan="5" class="text-center">Compras realizadas</th>
+									<th colspan="6" class="text-center">Compras realizadas</th>
 								</tr>
 								<tr>
 									<th>Codigo compra</th>
@@ -45,6 +45,7 @@
 									<th>Valor</th>
 									<th>Fecha y hora</th>
 									<th>Estado</th>
+                  <th>Acciones</th>
 								</tr>
 							</thead>
 							<tbody>
@@ -64,6 +65,20 @@
 		<td><a href="<%- window.Misc.urlFull( Route.route('marketplace.show', {marketplace: url_producto }) ) %>" title="Ver producto"><%- nombre_producto %></a></td>
 		<td><%- window.copCurrencyF.to(parseFloat(valor_total_compra)) %></td>
 		<td><%- fecha_compra %> <%- hora_compra %></td>
-		<td><%- state_purchase %></td>
+		<td><%- state_purchase_name %></td>
+    <td>
+      <div class="btn-group tp_btn-group">
+        <% if (state_purchase != window._tp.getState['removed']) { %>
+          <a href="#" class="cancelTransaction" data-purchase="<%- codigo_compra %>" title="Cancelar transaccion">Cancelar Transaccion</a>
+        <% } else { %>
+          <p> Transaccion Cancelada </p>
+        <% } %>
+      </div>
+    </td>
 	</script>
+
+  {{-- Template modal confirm --}}
+  <script type="text/template" id="confirm-remove-transaction-tpl">
+    <p>¿ Estás seguro de cancelar el transacción ?</p>
+  </script>
 @stop
