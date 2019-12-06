@@ -12,7 +12,9 @@ app || (app = {});
     app.MarketplaceVoucherDetailView = Backbone.View.extend({
         el: '#marketplace-voucher-content',
         template: _.template( ($('#marketplace-voucher-tpl').html() || '') ),
+        templateConfirm: _.template( ($('#confirm-remove-transaction-tpl').html() || '') ),
         events: {
+            'click .cancelTransaction': 'onCancelTransaction',
         },
         parameters: {
             codigo_compra: null
@@ -48,6 +50,10 @@ app || (app = {});
 
                 return _this;
             });
+
+            // Models
+
+            this.voucher = new app.VoucherModel();
 
             // Events listener custom
             this.on( 'beforeRender', this.beforeRender );
@@ -106,6 +112,67 @@ app || (app = {});
             });
             this.voucherListView.render();
             this.voucherList.fetch({data: {voucher : this.parameters['codigo_detalle_voucher']},reset:true});
+        },
+
+        // On cancel transaction
+
+        onCancelTransaction: function(e) {
+          e.preventDefault();
+            var _this = this, purchase = $(e.currentTarget).data('purchase');
+
+            this.voucher.set({codigo_voucher: this.parameters.codigo_detalle_voucher});
+
+            this.acceptConfirm = new app.ConfirmWindow({
+                model: this.voucher,
+                parameters: {
+                    template: this.templateConfirm,
+                    titleConfirm: "Confirmación",
+                    onConfirm: function () {
+                        _this.voucher.save({purchase: purchase}, {
+                            success: function (model, resp) {
+
+                                // response success or error
+                                var type = resp.success ? 'success' : 'alert',
+                                    text = resp.success ?
+                                        (resp.message !== undefined ? resp.message : '...')
+                                        : resp.errors;
+
+                                if( _.isObject( resp.errors ) ){
+
+                                    var listError = '<ul>';
+
+                                    $.each(resp.errors, function(field, item) {
+                                        listError += '<li>'+ item[0] +'</li>';
+                                    });
+                                    listError += '</ul>';
+
+                                    text = listError;
+                                }
+
+                                //complete proccess
+                                if( resp.success !== undefined ){
+                                    if( resp.success ){
+                                        window.Misc.showAlertBox({
+                                            text: resp.message,
+                                            type: 'success',
+                                            closeTime: 5000
+                                        });
+
+                                        window.Misc.redirect();
+                                    }else{
+                                        window.Misc.showAlertBox({
+                                            text: resp.errors,
+                                            type: 'alert',
+                                            closeTime: 5000
+                                        });
+                                    }
+                                }
+                            }
+                        });
+                    }
+                }
+            });
+            this.acceptConfirm.render();
         },
 
         /**

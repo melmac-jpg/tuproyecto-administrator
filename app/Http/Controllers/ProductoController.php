@@ -157,7 +157,7 @@ class ProductoController extends Controller
                 {
                     $product->syncIndex();
                 }
-                    
+
                 return response()->json(['success' => true, 'message' => "El producto {$product->nombre_producto} se ha {$message} correctamente.", 'codigo_estado' => $product->codigo_estado]);
             }catch(\Exception $e){
                 DB::rollback();
