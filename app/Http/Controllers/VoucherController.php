@@ -165,6 +165,17 @@ class VoucherController extends Controller
 
         Voucher::sendEmailCancelTransaction($purchase->codigo_producto, $code_purchase, $purchase->seg_codigo_usuario, number_format($purchase->valor_total_compra));
 
+        activity()
+          ->performedOn(Auth::user())
+          ->withProperties([
+            'attributes' => [
+              'user' => Auth::user()->nombre_usuario,
+              'user_id' => Auth::user()->codigo_usuario,
+              'purchase' => $code_purchase,
+            ]
+          ])
+          ->log('activitylog.voucher');
+
         DB::commit();
         return response()->json(['success' => true, 'message' => 'Transaccion cancelada correctamente']);
       } catch (\Exception $e) {

@@ -62,4 +62,6 @@ return [
 	'reports' => 'Se ha generado el reporte <strong>:report</strong>',
 
   'program' => 'Se ha modificado el resultado en la convocatoria <strong> :convocatoria </strong>',
+
+  'voucher' => 'Se ha cancelado la transaccion <strong> :purchase </strong>'
 ];
