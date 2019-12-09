@@ -247,7 +247,7 @@ Route::group(['middleware' => 'auth'], function()
 	/*
 	| Prefix voucher
 	*/
-	Route::resource('voucher', 'VoucherController', ['only' => ['index','store']]);
+	Route::resource('voucher', 'VoucherController', ['only' => ['index','store', 'update']]);
 
    	/*
 	|-------------------------

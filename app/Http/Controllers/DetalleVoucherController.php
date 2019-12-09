@@ -53,7 +53,7 @@ class DetalleVoucherController extends Controller
      */
     public function show($id)
     {
-		$detalleVoucher = DetalleVoucher::getVoucherDetailInstitution($filter = ['voucher' => $id]);
+		    $detalleVoucher = DetalleVoucher::getVoucherDetailInstitution($filter = ['voucher' => $id]);
         return view('marketplace.voucher.detail', compact('detalleVoucher'));
     }
 
