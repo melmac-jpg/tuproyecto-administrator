@@ -81,7 +81,7 @@ class LoadUsers extends Command
             $nombre_usuario = $primer_nombre." ".$segundo_nombre;
             $primer_apellido_usuario = trim($resul['primer_apellido']);
             $segundo_apellido_usuario = trim($resul['segundo_apellido']);
-            $fecha_de_nacimiento = trim($resul['fecha_de_nacimiento']);
+            $fecha_de_nacimiento = substr(trim($resul['fecha_de_nacimiento']),0,10);
             if($fecha_de_nacimiento!= ""){
                 $porciones = explode("-", $fecha_de_nacimiento);
                 if(count($porciones)==3){
