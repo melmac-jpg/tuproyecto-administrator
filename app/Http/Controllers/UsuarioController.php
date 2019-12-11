@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Bita\LogActivity;
 use Illuminate\Http\Request;
 
 use App\Http\Requests;
@@ -359,5 +360,12 @@ class UsuarioController extends Controller
 
   public function unlinkEntities(Request $request) {
      dd($request->all());
+  }
+
+  public function userDetail($id) {
+      $activity_events = LogActivity::getActivityEvents($id);
+      dd($id);
+
+      return view('users.detail.user-detail');
   }
 }

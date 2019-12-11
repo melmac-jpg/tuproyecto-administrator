@@ -55,9 +55,9 @@ class LogActivity extends Activity
 					}
 				}
 			}
-			
+
 			$activity = sprintf('%s %s', ( (isset($filters['type']) && $filters['type'] == 'full') || count($old) <= 0) ? trans($item->description, $attributes) : '', implode(',', $fields));
-			
+
 			$item->description = trim($activity);
 		}
 
@@ -66,4 +66,18 @@ class LogActivity extends Activity
 		$response->items = $data;
 		return $response;
 	}
+
+	public static function getActivityEvents($user) {
+    $query = LogActivity::query();
+    $query->select('activity_log.*', 'usuario.codigo_usuario',
+      DB::raw("initcap( (usuario.nombre_usuario || ' ' || persona.primer_apellido_persona || ' ' || persona.segundo_apellido_persona) ) as nombre_usuario"));
+    $query->join('seguridad.usuario', 'activity_log.causer_id', '=', 'usuario.codigo_usuario');
+    $query->join('core.persona','usuario.codigo_usuario','=','persona.codigo_usuario');
+    $query->where('activity_log.codigo_institucion', '=', session('institution')->codigo_institucion);
+    $query->where('causer_id', '=', $user);
+    $query->where('subject_type', '=', 'App\UsuarioEvento');
+    $query->where('subject_id', '=', $user);
+
+    return $query->get();
+  }
 }

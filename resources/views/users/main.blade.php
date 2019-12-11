@@ -66,11 +66,12 @@
                             <thead>
                             <tr class="headings">
                                 <th class="column-title">Nombre</th>
-								<th class="column-title">Nick Name</th>
+								                <th class="column-title">Nick Name</th>
                                 <th class="column-title">Correo</th>
-								<th class="column-title">Fecha de Nacimiento</th>
+								                <th class="column-title">Fecha de Nacimiento</th>
                                 <th class="column-title">Municipio</th>
                                 <th class="column-title">Fecha de Aceptación de Términos</th>
+                                <th class="column-title"> Actividad Detallada </th>
                             </tr>
                             </thead>
                             <tbody >
@@ -81,5 +82,20 @@
                 </div>
             </div>
         </div>
+    </script>
+
+    <script type="text/template" id="buttons-action-activity-detail">
+      <div class="btn-group tp_btn-group">
+        <button type="button" class="btn btn-default dropdown-toggle" title="Opciones" data-toggle="dropdown" aria-expanded="false">
+          <i class="fa fa-ellipsis-v"></i>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-right" role="menu">
+          <li>
+            <a href="#" title="Detalles de actividad" class="btn btn-default btn-xs detail-activity" data-user="<%- full.codigo_usuario %>" data-turn="false" data-action="Detalle de actividad">
+              <i class="fa fa-eye"></i> Ver detalles de actividad
+            </a>
+          </li>
+        </ul>
+      </div>
     </script>
 @stop

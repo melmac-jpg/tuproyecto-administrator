@@ -31,6 +31,7 @@ Route::group(['middleware' => 'auth'], function()
     Route::get('searchEntities', ['as' => 'searchEntities', 'uses' => 'UsuarioController@searchEntities']);
     Route::get('unlinkEntities', ['as' => 'unlinkEntities', 'uses' => 'UsuarioController@unlinkEntities']);
 		Route::get('exportar', ['as' => 'exportar', 'uses' => 'UsuarioController@exportar']);
+    Route::get('detail/{user}', ['as' => 'detail', 'uses' => 'UsuarioController@userDetail']);
 		Route::resource('profesion', 'ProfesionPersonaController', ['except' => ['destroy']]);
 		Route::resource('ocupacion', 'OcupacionPersonaController', ['except' => ['destroy']]);
 		Route::resource('rol', 'RolUsuarioController', ['only' => ['index', 'store', 'destroy']]);
@@ -39,7 +40,6 @@ Route::group(['middleware' => 'auth'], function()
       Route::resource('sectoreconomico', 'SectorEconomicoController', ['only' => ['index', 'store', 'destroy']]);
       Route::resource('especialidades', 'EspecialidadUsuarioController', ['only' => ['index', 'store', 'destroy']]);
     });
-
 	});
 
 	Route::resource('usuario', 'UsuarioController', ['only' => ['index', 'create', 'store', 'show']]);
