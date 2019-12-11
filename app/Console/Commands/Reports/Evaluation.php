@@ -96,8 +96,8 @@ class Evaluation extends Command
 
         $data = $query->get();
 
-        $questions = EvaluacionEmprendimiento::getQuestionsEvaluations();
-        $groups = EvaluacionEmprendimiento::getGroupsEvaluations();
+        $questions = $this->getQuestionsEvaluations($institution);
+        $groups = $this->getGroupsEvaluations($institution);
         $answers = EvaluacionEmprendimiento::getAnswersEvaluation($evaluation);
         $evaluation_commentary = EvaluacionEmprendimiento::getCommentaryEvaluation($evaluation);
         $otherQuestions = EvaluacionEmprendimiento::getOtherQuestions($evaluation);
@@ -220,5 +220,30 @@ class Evaluation extends Command
         \Log::error(sprintf('%s:%s', 'ReportMonitoreo:Command', $e->getMessage()));
         abort(500);
       }
+    }
+
+    public function getQuestionsEvaluations($institution) {
+      $query = EvaluacionEmprendimiento::query();
+      $query->select('evaluacion_emprendimiento.codigo_evaluacion_emprendimiento','evaluacion_emprendimiento.nombre_evaluacion_emprendimiento', 'item_evaluacion_emprendimiento.codigo_item_evaluacion', 'item_evaluacion_emprendimiento.nombre_item_evaluacion', 'grupo_item_eval.codigo_grupo_item_eval', DB::raw("UPPER(grupo_item_eval.nombre_grupo_item_eval) as nombre_grupo_item_eval"));
+      $query->join('core.item_evaluacion_emprendimiento', 'item_evaluacion_emprendimiento.codigo_evaluacion_emprendimiento', '=','evaluacion_emprendimiento.codigo_evaluacion_emprendimiento');
+      $query->leftJoin('core.grupo_item_eval', 'grupo_item_eval.codigo_grupo_item_eval', '=', 'item_evaluacion_emprendimiento.codigo_grupo_item_eval');
+      $query->where('evaluacion_emprendimiento.codigo_institucion', '=', $institution);
+      $query->whereNotIn('item_evaluacion_emprendimiento.codigo_item_evaluacion', array(145, 146, 147));
+      $query->orderBy('item_evaluacion_emprendimiento.codigo_item_evaluacion', 'ASC');
+      $data = $query->get();
+
+      return $data;
+    }
+
+    public function getGroupsEvaluations($institution) {
+      $query = EvaluacionEmprendimiento::query();
+      $query->select('grupo_item_eval.codigo_grupo_item_eval', 'grupo_item_eval.nombre_grupo_item_eval');
+      $query->join('core.item_evaluacion_emprendimiento', 'item_evaluacion_emprendimiento.codigo_evaluacion_emprendimiento', '=','evaluacion_emprendimiento.codigo_evaluacion_emprendimiento');
+      $query->join('core.grupo_item_eval', 'grupo_item_eval.codigo_grupo_item_eval', '=', 'item_evaluacion_emprendimiento.codigo_grupo_item_eval');
+      $query->where('evaluacion_emprendimiento.codigo_institucion', '=', $institution);
+      $query->orderBy('grupo_item_eval.codigo_grupo_item_eval', 'ASC');
+      $data = $query->distinct()->get();
+
+      return $data;
     }
 }
