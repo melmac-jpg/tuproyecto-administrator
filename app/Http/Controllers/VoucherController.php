@@ -2,13 +2,17 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Core\AcuerdoCompra;
+use App\Models\Core\Persona;
+use App\Models\Core\Producto;
+use App\Models\Core\Voucher;
 use Illuminate\Http\Request;
 
 use App\Http\Requests;
 use App\Http\Controllers\Controller;
 
 use TuProyecto;
-use DB, Lang, App, Log, View;
+use DB, Lang, App, Log, View, Auth;
 
 use App\Models\Core\DetalleVoucher, App\Models\Core\RegistroFaseUsuario, App\Models\Core\Estado, App\Models\Core\ResultadoEvaluation, App\Models\Core\Compra;
 
@@ -125,7 +129,61 @@ class VoucherController extends Controller
      */
     public function update(Request $request, $id)
     {
-        //
+
+      DB::beginTransaction();
+      try {
+
+        // Codigo_voucher => codigo_detalle_voucher ( ONLY IN THIS CASE )
+
+        $code_voucher = $request->codigo_voucher;
+        $code_purchase = $request->purchase;
+
+        $purchase = Compra::find($code_purchase);
+        $agreement = AcuerdoCompra::where('codigo_compra', $code_purchase)->first();
+        $detailVoucher = DetalleVoucher::find($code_voucher);
+
+        if (!$purchase instanceof Compra) {
+          abort(404);
+          return response()->json(['success' => false, 'message' => "Compra no encontrada - ( Codigo Compra ) {$code_purchase}"]);
+        }
+
+        if (!$detailVoucher instanceof DetalleVoucher) {
+          abort(404);
+          return response()->json(['success' => false, 'message' => "Detalle voucher no encontrado - ( Codigo detalle voucher ) {$code_voucher}"]);
+        }
+
+        if ($agreement instanceof AcuerdoCompra) {
+          $agreement->codigo_estado = Estado::getState('inactive');
+          $agreement->save();
+        }
+
+        $detailVoucher->saldo_detalle_voucher += $purchase->valor_total_compra;
+        $detailVoucher->save();
+
+        $purchase->codigo_estado = Estado::getState('removed');
+        $purchase->save();
+
+        Voucher::sendEmailCancelTransaction($purchase->codigo_producto, $code_purchase, $purchase->seg_codigo_usuario, number_format($purchase->valor_total_compra));
+
+        activity()
+          ->performedOn(Auth::user())
+          ->withProperties([
+            'attributes' => [
+              'user' => Auth::user()->nombre_usuario,
+              'user_id' => Auth::user()->codigo_usuario,
+              'purchase' => $code_purchase,
+            ]
+          ])
+          ->log('activitylog.voucher');
+
+        DB::commit();
+        return response()->json(['success' => true, 'message' => 'Transaccion cancelada correctamente']);
+      } catch (\Exception $e) {
+        DB::rollback();
+        Log::error(sprintf('%s:%s', 'VoucherController:update', $e->getMessage()));
+        return response()->json(['success' => false, 'errors' => trans('app.exception')]);
+      }
+
     }
 
     /**

@@ -925,6 +925,10 @@
         <select name="codigo_ciudad_entity_invitation_datatable" id="codigo_ciudad_entity_invitation_datatable" class="form-control choice-select-autocomplete" data-ajax--url="<%- window.Misc.urlFull(Route.route('ciudades.index'))%>" data-placeholder="Selecciona una ciudad" placeholder="Selecciona una ciudad"  style="width: 100%">
         </select>
       </div>
+      <div class="col-md-3 col-sm-6 col-xs-12">
+        <label>Identificación</label>
+        <input type="number" name="codigo_identification_invitation_datatable" id="codigo_identification_invitation_datatable" class="form-control">
+      </div>
     </div>
     <br>
     <div class="text-center">
