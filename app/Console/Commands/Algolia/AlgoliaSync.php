@@ -4,7 +4,7 @@ use Illuminate\Console\Command;
 use URL, DB, Log;
 use App\Models\Core\Contenido,App\Models\Core\Convocatoria, App\Models\Core\Estado, App\Models\Core\Foro,
   App\Models\Aprende\Curso, App\Models\Core\Producto, App\Models\Core\Evento, App\Models\Seguridad\Usuario,
-  App\Models\Seguridad\Rol, App\Models\Param\TerminosCondiciones;
+  App\Models\Core\PrivacidadContenido, App\Models\Seguridad\Rol, App\Models\Param\TerminosCondiciones;
 
   class AlgoliaSync extends Command
 {
@@ -377,6 +377,7 @@ use App\Models\Core\Contenido,App\Models\Core\Convocatoria, App\Models\Core\Esta
     $query->join('core.convocatoria_institucion', 'convocatoria_institucion.codigo_convocatoria', '=', 'convocatoria.codigo_convocatoria');
     $query->leftjoin('seguridad.usuario as ue', 'ue.codigo_usuario', '=', 'convocatoria.seg_codigo_usuario');
     $query->leftjoin('core.entidad as en', 'en.codigo_usuario', '=', 'ue.codigo_usuario');
+    $query->whereIn('convocatoria.codigo_privacidad_contenido', [PrivacidadContenido::getPrivacy('public')]);
     $query->where('convocatoria.codigo_estado', Estado::getState('active'));
     $query->where('convocatoria_institucion.codigo_estado', Estado::getState('active'));
     $query->whereIn('convocatoria.sync_algolia', [1,3]);
