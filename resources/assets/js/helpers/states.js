@@ -72,7 +72,8 @@
 		        'flash': 3,
 		        'vimeo': 4,
 		        'html': 5,
-                'link':8
+				'link':8,
+				'survey':9
 		    },
 
 		    getTypeRole: {

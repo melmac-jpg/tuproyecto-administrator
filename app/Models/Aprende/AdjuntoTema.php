@@ -11,7 +11,8 @@ class AdjuntoTema extends Model
 	 *
 	 * @var string
 	 */
-    protected $table = 'aprende.adjunto_tema';
+	protected $table = 'aprende.adjunto_tema';
+	protected $primaryKey = null;
 
    	public $incrementing = false;
 

@@ -18,7 +18,7 @@ class ConvocatoriaCategoriaController extends Controller
     public function index(Request $request)
     {
       if($request->ajax()){
-        dd('Hola');
+        
       }
       abort(404);
     }

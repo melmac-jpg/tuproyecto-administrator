@@ -17,7 +17,7 @@ class ConvocatoriaEtapaController extends Controller
      */
     public function index(Request $request)
     {
-        dd('Hola Etapa Controller');
+       // dd('Hola Etapa Controller');
     }
 
     /**
