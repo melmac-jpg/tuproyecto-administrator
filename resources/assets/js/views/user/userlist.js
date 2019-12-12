@@ -11,11 +11,13 @@ app || (app = {});
 
         el: '#user-content',
         template: _.template( ($('#user-list-tpl').html() || '') ),
+        templateButtonsAction: _.template( ($('#buttons-action-activity-detail').html() || '') ),
         events: {
             'click .btn-search': 'search',
             'click .btn-clear': 'clear',
             'click .data-export': 'onFilterExport',
-            'click .active-product': 'onConfirm'
+            'click .active-product': 'onConfirm',
+            'click .detail-activity': 'onDetailActivity',
         },
         parameters: {
             dataFilter: {}
@@ -100,6 +102,13 @@ app || (app = {});
                         render: function ( data, type, full, row ) {
                             return '<a href="' + window.Misc.urlFull( Route.route('usuario.show', {usuario: full.codigo_usuario})) + '" title="Ver usuario" style="color:#3FC1A5">' + full.correo_electronico + '</a>';
                         }
+                    },
+                    {
+                        targets: 6,
+                        className: 'text-center',
+                        render: function ( data, type, full, row ) {
+                            return _this.templateButtonsAction( { full: full } );
+                        }
                     }
                 ],
                 fnRowCallback: function( row, data ) {
@@ -131,6 +140,14 @@ app || (app = {});
             e.preventDefault();
             data = window.Misc.formToJson(this.$formFilters);
             window.Misc.redirect( window.Misc.urlFull( Route.route( 'usuario.exportar', data) ) );
+        },
+
+        onDetailActivity: function(e) {
+            e.preventDefault();
+
+            var code_user = $(e.currentTarget).data('user');
+
+            window.Misc.redirect( app.AppRouter.navigate( Route.route('usuario.detail',{user: code_user}) ) );
         }
 
     });

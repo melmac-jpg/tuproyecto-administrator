@@ -38,16 +38,18 @@ return [
 	],
 
 	'mentoring' => [
-		'created' => 'Se ha creado la asesoría <strong>No.</strong> <a class="blue" href="/mentoria/:mentoring">:mentoring</a>',
-		'deleted' => 'Se ha eliminado la asesoría <strong>No.</strong> <a class="blue" href="/mentoria/:mentoring">:mentoring</a>'
+		'created' => 'Se ha creado la asesoría <strong>No.</strong> <a class="blue" href="/mentoria/:mentoring">:mentoring</a> , se asigno el mentor <b> :user_asign </b> al proyecto <b> :entity </b>',
+		'deleted' => 'Se ha eliminado la asesoría <strong>No.</strong> <a class="blue" href="/mentoria/:mentoring">:mentoring</a>, del mentor <b> :user_asign </b> al proyecto <b> :entity </b>'
 	],
 
 	'event' => [
-		'inscription' => 'Se ha inscrito <a class="blue" href="/usuario/:user_id">:user</a> al evento <strong>:title</strong>',
-    	'sync' => 'Se ha sincronizado indice de algolia el usuario :user - :user_id al evento <strong>:evento</strong>',
+		'inscription' => '<a class="blue" href="/usuario/:user_id">:user</a> se ha inscrito al evento <strong>:title</strong>',
+    'invitation' => 'Se ha invitado al usuario <a class="blue" href="/usuario/:user_id">:user</a> al evento <strong>:title</strong>',
+    'uninvitation' => 'Se ha cancelado la invitacion al usuario <a class="blue" href="/usuario/:user_id">:user</a> al evento <strong>:title</strong>',
+    'sync' => 'Se ha sincronizado indice de algolia el usuario :user - :user_id al evento <strong>:evento</strong>',
 		'unsuscribe' => '<a class="blue" href="/usuario/:user_id">:user</a> ha cancelado la inscripción al evento <strong>:title</strong>',
 		'attended' => 'Se ha confirmado la asistencia de <a class="blue" href="/usuario/:user_id">:user</a> al evento <strong>:title</strong>',
-		'removed' => 'Se ha eliminado la confirmación de <a class="blue" href="/usuario/:user_id">:user</a> al evento <strong>:title</strong>'
+		'removed' => 'Se ha eliminado la confirmación de asistencia de <a class="blue" href="/usuario/:user_id">:user</a> al evento <strong>:title</strong>'
 	],
 
 	'product' => [
@@ -63,5 +65,20 @@ return [
 
   'program' => 'Se ha modificado el resultado en la convocatoria <strong> :convocatoria </strong>',
 
-  'voucher' => 'Se ha cancelado la transaccion <strong> :purchase </strong>'
+  'voucher' => 'Se ha cancelado la transaccion <strong> :purchase </strong>',
+
+  'call' => [
+    'inscription' => 'Se ha inscrito la entidad <a class="blue" href="/usuario/:user_id">:user</a> a la convocatoria <strong>:title</strong>',
+  ],
+
+  'curse' => [
+    'inscription' => '<a class="blue" href="/usuario/:user_id">:user</a> se ha inscrito al curso <strong>:title</strong>',
+    'unsuscribe' => '<a class="blue" href="/usuario/:user_id">:user</a> ha cancelado la inscripción al curso <strong>:title</strong>',
+  ],
+
+  'assign' => [
+    'evaluator' => 'Se asigno el evaluador <a class="blue" href="/usuario/:user_id">:user</a> al proyecto <strong>:proyect</strong>',
+    'unsucribe_evaluator' => 'Se elimino la asignacion del evaluador <a class="blue" href="/usuario/:user_id">:user</a> al proyecto <strong>:proyect</strong>',
+    'evaluated' => 'Se evaluó el proyecto <strong>:project</strong>'
+  ]
 ];

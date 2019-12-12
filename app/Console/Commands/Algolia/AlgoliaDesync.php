@@ -3,8 +3,8 @@ namespace App\Console\Commands\Algolia;
 use Illuminate\Console\Command;
 use URL, DB, Log;
 use App\Models\Core\Contenido,App\Models\Core\Convocatoria, App\Models\Core\Estado, App\Models\Core\Foro,
-  App\Models\Aprende\Curso, App\Models\Core\Producto, App\Models\Core\Evento, App\Models\Seguridad\Usuario,
-  App\Models\Seguridad\Rol, App\Models\Param\TerminosCondiciones;
+  App\Models\Aprende\Curso, App\Models\Core\Producto, App\Models\Core\Evento, App\Models\Core\PrivacidadContenido, 
+  App\Models\Seguridad\Usuario, App\Models\Seguridad\Rol, App\Models\Param\TerminosCondiciones;
 
   class AlgoliaDesync extends Command
   {
@@ -69,13 +69,16 @@ use App\Models\Core\Contenido,App\Models\Core\Convocatoria, App\Models\Core\Esta
       $this->info('Algolia Desync completed!');
   
     }
+
     public function indexBlog()
     {
       // Desync content blog
       $query = Contenido::query();
       $query->select(DB::raw('contenido.codigo_contenido as id'), 'contenido.*');
-      $query->whereIn('contenido.codigo_estado', [ Estado::getState('inactive'), Estado::getState('removed') ]);
-      $query->whereNotIn('contenido.sync_algolia',[2]);
+      $query->where(function ($query) {
+        $query->whereIn('contenido.codigo_estado', [ Estado::getState('inactive'), Estado::getState('removed') ]);
+        $query->whereNotIn('contenido.sync_algolia',[2]);
+      });
       $query->orWhere(function ($query) {
           $query->whereIn('contenido.imagen_contenido', [
               'https://lh6.googleusercontent.com/-NtJLiTZeioY/Uk8mE2BraXI/AAAAAAAABlc/0J7qX7azPUo/w370-h206-c/sinimagenproducto.png'
@@ -104,8 +107,10 @@ use App\Models\Core\Contenido,App\Models\Core\Convocatoria, App\Models\Core\Esta
       // Desync content forum
       $query = Foro::query();
       $query->select( DB::raw('foro.codigo_foro as id'), 'foro.*');
-      $query->whereIn('foro.codigo_estado', [ Estado::getState('inactive'), Estado::getState('removed') ]);
-      $query->whereNotIn('foro.sync_algolia', [2]);
+      $query->where(function ($query) {
+        $query->whereIn('foro.codigo_estado', [ Estado::getState('inactive'), Estado::getState('removed') ]);
+        $query->whereNotIn('foro.sync_algolia', [2]);
+      });
       $query->orWhere(function ($query) {
           $query->where('foro.foro_grupo', true)
           ->whereNotIn('foro.sync_algolia',[2]);
@@ -113,6 +118,7 @@ use App\Models\Core\Contenido,App\Models\Core\Convocatoria, App\Models\Core\Esta
       $query->orWhere(function ($query) {
           $query->whereIn('foro.sync_algolia', [3]);
       });
+
       $forums = $query->get();
       if($forums->count()) {
         $this->info('Desynchronizing forums index...');
@@ -127,16 +133,24 @@ use App\Models\Core\Contenido,App\Models\Core\Convocatoria, App\Models\Core\Esta
         Log::info('Forums were successfully desynchronized!');
       }
     }
+
     public function indexCourse()
     {
       // Desync content course
       $query = Curso::query();
       $query->select(DB::raw('curso.codigo_curso as id'), 'curso.*');
-      $query->whereIn('curso.codigo_estado', [ Estado::getState('inactive'), Estado::getState('removed') ]);
-      $query->whereNotIn('curso.sync_algolia', [2]);
+      $query->where(function ($query) {
+        $query->whereIn('curso.codigo_estado', [ Estado::getState('inactive'), Estado::getState('removed') ]);
+        $query->whereNotIn('curso.sync_algolia', [2]);
+      });
+      $query->orWhere(function ($query) {
+        $query->whereNotIn('curso.codigo_privacidad_contenido', [PrivacidadContenido::getPrivacy('public')]);
+        $query->whereNotIn('curso.sync_algolia', [2]);
+      });
       $query->orWhere(function ($query) {
           $query->whereIn('curso.sync_algolia', [3]);
       });
+
       $courses = $query->get();
       if($courses->count()) {
           $this->info('Desynchronizing courses index...');
@@ -151,20 +165,21 @@ use App\Models\Core\Contenido,App\Models\Core\Convocatoria, App\Models\Core\Esta
           Log::info('Courses were successfully desynchronized!'); 
       }
     }
+
     public function indexProduct()
     {
       // Desync content product
       $query = Producto::query();
       $query->select(DB::raw('producto.codigo_producto as id'), 'producto.*');
-      $query->whereIn('producto.codigo_estado', [ Estado::getState('inactive'), Estado::getState('removed') ]);
-      $query->whereNotIn('producto.sync_algolia', [2]);
+      $query->where(function ($query) {
+        $query->whereIn('producto.codigo_estado', [ Estado::getState('inactive'), Estado::getState('removed') ]);
+        $query->whereNotIn('producto.sync_algolia', [2]);
+      });
       $query->orWhere(function ($query) {
           $query->whereIn('producto.sync_algolia', [3]);
       });
       
-      
       $products = $query->get();
-  
       if($products->count()) {
         $this->info('Desynchronizing products index...');
         Log::info('Desynchronizing products index...'); 
@@ -178,6 +193,7 @@ use App\Models\Core\Contenido,App\Models\Core\Convocatoria, App\Models\Core\Esta
         Log::info('Products were successfully desynchronized!');
       }
     }
+
     public function indexEvent()
     {
       // Desync content event
@@ -185,11 +201,17 @@ use App\Models\Core\Contenido,App\Models\Core\Convocatoria, App\Models\Core\Esta
       $query->select(DB::raw('evento.codigo_evento as id'),'evento.*');
       $query->leftJoin('core.evento_institucion', 'evento_institucion.codigo_evento', '=', 'evento.codigo_evento');
       $query->leftJoin('core.tipo_evento_calendario', 'tipo_evento_calendario.codigo_tipo_evento_calendario' , '=','evento_institucion.codigo_tipo_evento_calendario' );
-      $query->whereIn('evento.codigo_estado', [ Estado::getState('inactive'), Estado::getState('removed') ]);
-      $query->whereNotIn('evento.sync_algolia', [2]);
+      $query->where(function ($query) {
+        $query->whereIn('evento.codigo_estado', [ Estado::getState('inactive'), Estado::getState('removed') ]);
+        $query->whereNotIn('evento.sync_algolia', [2]);
+      });
       $query->orWhere(function ($query) {
           $query->whereIn('evento_institucion.codigo_estado', [ Estado::getState('inactive'), Estado::getState('removed') ]);
           $query->whereNotIn('evento.sync_algolia', [2]);
+      });
+      $query->orWhere(function ($query) {
+        $query->whereNotIn('evento.codigo_privacidad_contenido', [PrivacidadContenido::getPrivacy('public')]);
+        $query->whereNotIn('evento.sync_algolia', [2]);
       });
       $query->orWhere(function ($query) {
           $query->whereIn('tipo_evento_calendario.codigo_estado', [ Estado::getState('inactive'), Estado::getState('removed') ]);
@@ -198,10 +220,9 @@ use App\Models\Core\Contenido,App\Models\Core\Convocatoria, App\Models\Core\Esta
       $query->orWhere(function ($query) {
           $query->whereIn('evento.sync_algolia', [3]);
       });
+
       $events = $query->get();
-  
       if($events->count()) {
-        
         $this->info('Desynchronizing events index...');
         Log::info('Desynchronizing events index...');
         if($this->desycn('event', 'event.event', $events)){
@@ -215,17 +236,19 @@ use App\Models\Core\Contenido,App\Models\Core\Convocatoria, App\Models\Core\Esta
         Log::info('Events were successfully desynchronized!');
       }
     }
+
     public function indexMentor()
     {
       // Desync content mentor
       $query = Usuario::query();
-      $query->select(
-        DB::raw('usuario.codigo_usuario as id'),'usuario.*');
+      $query->select(DB::raw('usuario.codigo_usuario as id'),'usuario.*');
       $query->leftJoin('seguridad.rol_usuario', 'rol_usuario.user_id', '=', 'usuario.codigo_usuario');
       $query->leftJoin('seguridad.rol', 'rol.id', '=', 'rol_usuario.role_id');
       $query->leftJoin('core.usuario_institucion', 'usuario_institucion.codigo_usuario', '=', 'usuario.codigo_usuario');
-      $query->whereIn('usuario.codigo_estado', [ Estado::getState('inactive'), Estado::getState('removed') ]);
-      $query->whereNotIn('usuario.sync_algolia', [2]);   
+      $query->where(function ($query) {
+        $query->whereIn('usuario.codigo_estado', [ Estado::getState('inactive'), Estado::getState('removed') ]);
+        $query->whereNotIn('usuario.sync_algolia', [2]);
+    });   
       $query->orWhere(function ($query) {
           $query->whereNotIn('usuario.tipo_usuario', [ Usuario::typeUser('person') ]);
           $query->whereNotIn('usuario.sync_algolia', [2]);
@@ -247,7 +270,6 @@ use App\Models\Core\Contenido,App\Models\Core\Convocatoria, App\Models\Core\Esta
       });
   
       $mentors = $query->get();
-  
       if($mentors->count()) {
         $this->info('Desynchronizing mentors index...');
         Log::info('Desynchronizing mentors index...');
@@ -261,18 +283,25 @@ use App\Models\Core\Contenido,App\Models\Core\Convocatoria, App\Models\Core\Esta
         Log::info('Mentors were successfully desynchronized!');
       }
     }
+
     public function indexProgram()
     {
       // Desync content program
       $query = Convocatoria::query();
       $query->select(DB::raw('convocatoria.codigo_convocatoria as id'),'convocatoria.*');
       $query->leftJoin('core.convocatoria_institucion', 'convocatoria_institucion.codigo_convocatoria', '=', 'convocatoria.codigo_convocatoria');
-      $query->whereIn('convocatoria.codigo_estado', [ Estado::getState('inactive'), Estado::getState('removed') ]);
-      $query->whereNotIn('convocatoria.sync_algolia', [2]);   
+      $query->where(function ($query) {
+        $query->whereIn('convocatoria.codigo_estado', [ Estado::getState('inactive'), Estado::getState('removed') ]);
+        $query->whereNotIn('convocatoria.sync_algolia', [2]); 
+      });   
       $query->orWhere(function ($query) {
           $query->whereIn('convocatoria_institucion.codigo_estado', [ Estado::getState('inactive'), Estado::getState('removed') ]);
           $query->whereNotIn('convocatoria.sync_algolia', [2]);
       });
+      $query->orWhere(function ($query) {
+        $query->wherenotIn('convocatoria.codigo_privacidad_contenido', [PrivacidadContenido::getPrivacy('public')]);
+        $query->whereNotIn('convocatoria.sync_algolia', [2]);
+    });
       
       $programs = $query->get();
       if($programs->count()) {       

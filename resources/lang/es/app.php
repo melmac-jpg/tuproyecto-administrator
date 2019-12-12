@@ -40,6 +40,14 @@ return [
   'november' => 'Noviembre',
   'december' => 'Diciembre',
 
+  'sunday' => 'Domingo',
+  'monday' => 'Lunes',
+  'tuesday' => 'Martes',
+  'wednesday' => 'Miércoles',
+  'thursday' => 'Jueves',
+  'friday' => 'Viernes',
+  'saturday' => 'Sábado',
+
 	'text' => [
 		'calendar' => 'Trabajamos para el fomento de las habilidades de nuestra comunidad, por eso queremos compartimos contigo el evento :name al cual esperamos puedas asistir, para conocer más acerca del evento haz click en el siguiente enlace: <a href=":link">Ver más</a>',
 		'blog' => 'Trabajamos para el fomento de las habilidades de nuestra comunidad, por eso te compartimos el artículo :name que seguro será de gran valor para ti, para acceder a este contenido da click en el siguiente enlace: <a href=":link">Ver más</a>',

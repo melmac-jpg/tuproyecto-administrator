@@ -4,7 +4,7 @@ use Illuminate\Console\Command;
 use URL, DB, Log;
 use App\Models\Core\Contenido,App\Models\Core\Convocatoria, App\Models\Core\Estado, App\Models\Core\Foro,
   App\Models\Aprende\Curso, App\Models\Core\Producto, App\Models\Core\Evento, App\Models\Seguridad\Usuario,
-  App\Models\Seguridad\Rol, App\Models\Param\TerminosCondiciones;
+  App\Models\Core\PrivacidadContenido, App\Models\Seguridad\Rol, App\Models\Param\TerminosCondiciones;
 
   class AlgoliaSync extends Command
 {
@@ -146,6 +146,7 @@ use App\Models\Core\Contenido,App\Models\Core\Convocatoria, App\Models\Core\Esta
     );
     $query->join('aprende.categoria_curso', 'curso.codigo_categoria_curso', '=', 'categoria_curso.codigo_categoria_curso');
     $query->join('aprende.curso_institucion as ci', 'ci.codigo_curso', '=', 'curso.codigo_curso');
+    $query->where('curso.codigo_privacidad_contenido', '=', PrivacidadContenido::getPrivacy('public'));
     $query->where('curso.codigo_estado', Estado::getState('active'));
     $query->whereIn('curso.sync_algolia', [1,3]);
     $courses = $query->get();
@@ -253,6 +254,7 @@ use App\Models\Core\Contenido,App\Models\Core\Convocatoria, App\Models\Core\Esta
     $query->join('core.tipo_evento_calendario', 'tipo_evento_calendario.codigo_tipo_evento_calendario' , '=','evento_institucion.codigo_tipo_evento_calendario' );
     $query->join('core.tipo_evento', 'tipo_evento.codigo_tipo_evento', '=', 'tipo_evento_calendario.codigo_tipo_evento');
     $query->leftJoin('core.ciudad', 'ciudad.codigo_ciudad', '=', 'evento.codigo_ciudad');
+    $query->where('evento.codigo_privacidad_contenido', PrivacidadContenido::getPrivacy('public'));
     $query->where('evento.codigo_estado', Estado::getState('active'));
     $query->where('evento_institucion.codigo_estado', Estado::getState('active'));
     $query->where('tipo_evento_calendario.codigo_estado', Estado::getState('active'));
@@ -377,6 +379,7 @@ use App\Models\Core\Contenido,App\Models\Core\Convocatoria, App\Models\Core\Esta
     $query->join('core.convocatoria_institucion', 'convocatoria_institucion.codigo_convocatoria', '=', 'convocatoria.codigo_convocatoria');
     $query->leftjoin('seguridad.usuario as ue', 'ue.codigo_usuario', '=', 'convocatoria.seg_codigo_usuario');
     $query->leftjoin('core.entidad as en', 'en.codigo_usuario', '=', 'ue.codigo_usuario');
+    $query->whereIn('convocatoria.codigo_privacidad_contenido', [PrivacidadContenido::getPrivacy('public')]);
     $query->where('convocatoria.codigo_estado', Estado::getState('active'));
     $query->where('convocatoria_institucion.codigo_estado', Estado::getState('active'));
     $query->whereIn('convocatoria.sync_algolia', [1,3]);

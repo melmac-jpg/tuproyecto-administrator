@@ -117,15 +117,16 @@ class Formulario extends BaseModel
         $query->join('core.encuesta_institucion', function($join){
             $join->on('encuesta.codigo_encuesta', '=', 'encuesta_institucion.codigo_encuesta')
                 ->where('encuesta_institucion.codigo_institucion', '=', session('institution')->codigo_institucion)
-				->where('encuesta_institucion.codigo_estado', '=', Estado::getState('active'));
-
+				->where('encuesta_institucion.codigo_estado', '=', Estado::getState('active'))
+				->where('encuesta_institucion.codigo_lugar_aplicacion', '=', null)
+				->where('encuesta_institucion.codigo_recurso', '=', null);
         });
 
-		$query->where(function($query)
-		{
-			$query->where('encuesta_institucion.codigo_lugar_aplicacion', '=', null);
-			$query->where('encuesta_institucion.codigo_recurso', '=', null);
-		});
+		// $query->where(function($query)
+		// {
+		// 	$query->where('encuesta_institucion.codigo_lugar_aplicacion', '=', null);
+		// 	$query->where('encuesta_institucion.codigo_recurso', '=', null);
+		// });
 
 		if(isset($filters['data']) && !empty($filters['data'])) {
 			$query->orWhere('encuesta_institucion.codigo_encuesta', '=', $filters['data']);
