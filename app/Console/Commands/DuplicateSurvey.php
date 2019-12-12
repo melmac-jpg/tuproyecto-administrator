@@ -39,8 +39,9 @@ class DuplicateSurvey extends Command
      *
      * @return mixed
      */
-    public function handle()
-    {        
+
+
+    public function updatePagesSurvey(){
         $grupos_preguntas = GrupoPreguntaEncuesta::select('grupo_pregunta_encuesta.pagina_grupo_pregunta','grupo_pregunta_encuesta.codigo_encuesta')
         ->whereNotNull('grupo_pregunta_encuesta.pagina_grupo_pregunta')
         ->join('core.encuesta as e','grupo_pregunta_encuesta.codigo_encuesta','=','e.codigo_encuesta')
@@ -68,10 +69,20 @@ class DuplicateSurvey extends Command
         dd("Finalizo");
     }
 
+    public function handle()
+    {        
+        $this->duplicateSurvey();
+    }
+
+    public function testSurvey(){
+        \Log::info("Esta es la prueba de test");
+        dd("Finalizo");
+    }
+
     public function duplicateSurvey(){
-        $codigo_encuesta = 95;
-        $nombre_nueva_encuesta = "Formulario emprende país Santander 2";
-        $url_encuesta = "emprede-pais-santander-2018-2";
+        $codigo_encuesta = 117;
+        $nombre_nueva_encuesta = "Autodiagnóstico empresas preseleccionadas Magdalena";
+        $url_encuesta = "autodiagnostico-magdalena-2020";
 
         $encuesta = Encuesta::find($codigo_encuesta);        
         if($encuesta instanceof Encuesta){
@@ -133,9 +144,20 @@ class DuplicateSurvey extends Command
             $encuesta_nueva = Encuesta::find($codigo_nueva_encuesta);
             $encuesta_nueva->codigo_version_encuesta = $codigo_nueva_version;
             $encuesta_nueva->save();
+
+            $grupos_preguntas = GrupoPreguntaEncuesta::where('codigo_encuesta',$codigo_encuesta)->where('codigo_estado',8)->get();
+            foreach($grupos_preguntas as $grupo_preguntas){
+                $nuevo_grupo = new GrupoPreguntaEncuesta;
+                $nuevo_grupo->codigo_encuesta =  $codigo_nueva_encuesta;
+                $nuevo_grupo->nombre_grupo_pregunta_encuesta = $grupo_preguntas->nombre_grupo_pregunta_encuesta;
+                $nuevo_grupo->desc_grupo_pregunta_encuesta = $grupo_preguntas->desc_grupo_pregunta_encuesta;
+                $nuevo_grupo->pagina_grupo_pregunta = $grupo_preguntas->pagina_grupo_pregunta;
+                $nuevo_grupo->codigo_estado = 8;            
+                $nuevo_grupo->save();
+            }
             
             // Fin inserto version de  la encuesta
-            $preguntas_version_actual = VerPregEncuesta::where('codigo_version_encuesta',$encuesta->codigo_version_encuesta)->get();
+            $preguntas_version_actual = VerPregEncuesta::where('codigo_version_encuesta',$encuesta->codigo_version_encuesta)->where('codigo_estado',8)->get();
             foreach($preguntas_version_actual as $pregunta_version_actual){
                 $pregunta_actual = PreguntaEncuesta::find($pregunta_version_actual->codigo_pregunta_encuesta);
                 // Inserto preguntas y preguntas en version de la encuesta
@@ -154,7 +176,10 @@ class DuplicateSurvey extends Command
                 $nueva_pregunta->tipo_campo_pregunta =  $pregunta_actual->tipo_campo_pregunta;
                 $nueva_pregunta->tipo_opcion_pregunta =  $pregunta_actual->tipo_opcion_pregunta;
                 $nueva_pregunta->subpregunta_pregunta =  $pregunta_actual->subpregunta_pregunta;
-                $nueva_pregunta->codigo_grupo_pregunta_encuesta =  $pregunta_actual->codigo_grupo_pregunta_encuesta;
+                $grupo_antiguo = GrupoPreguntaEncuesta::where('codigo_grupo_pregunta_encuesta',$pregunta_actual->codigo_grupo_pregunta_encuesta)->first();
+                $grupo_nuevo = GrupoPreguntaEncuesta::where('nombre_grupo_pregunta_encuesta',$grupo_antiguo->nombre_grupo_pregunta_encuesta)->where('codigo_encuesta',$codigo_nueva_encuesta)->first();
+                if($grupo_nuevo instanceof GrupoPreguntaEncuesta)
+                    $nueva_pregunta->codigo_grupo_pregunta_encuesta =  $grupo_nuevo->codigo_grupo_pregunta_encuesta;
                 $nueva_pregunta->ancho_pregunta_encuesta =  $pregunta_actual->ancho_pregunta_encuesta;
                 $nueva_pregunta->alto_pregunta_encuesta =  $pregunta_actual->alto_pregunta_encuesta;
                 $nueva_pregunta->visibilidad_pregunta_encuesta =  $pregunta_actual->visibilidad_pregunta_encuesta;
@@ -210,7 +235,8 @@ class DuplicateSurvey extends Command
 
                             // Inserto subpreguntas nueva pregunta
                             $nueva_subpre_pregunta = new SubpreguntaEncuesta;
-                            // $nueva_subpre_pregunta->codigo_pregunta_encuesta =  $pregunta_hijo_nueva->codigo_pregunta_encuesta;
+                            if($pregunta_hijo_nueva instanceof PreguntaEncuesta)
+                                $nueva_subpre_pregunta->codigo_pregunta_encuesta =  $pregunta_hijo_nueva->codigo_pregunta_encuesta;
                             $nueva_subpre_pregunta->cor_codigo_pregunta_encuesta =  $codigo_nueva_pregunta;
                             $nueva_subpre_pregunta->codigo_estado = $subpregunt_actual->codigo_estado;
                             $nueva_subpre_pregunta->codigo_opcion_encuesta = $codigo_opcion_nueva;
@@ -224,7 +250,8 @@ class DuplicateSurvey extends Command
                     }                    
                 }            
                 \Log::info("Insertio la pregunta: ".$pregunta_actual->texto_pregunta_encuesta);
-            }            
+            }
+            \Log::info("finalizo");
         }          
         dd("Duplica encuestas");
     }
