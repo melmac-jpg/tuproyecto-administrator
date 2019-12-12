@@ -63,7 +63,7 @@ use App\Models\Core\Contenido,App\Models\Core\Convocatoria, App\Models\Core\Esta
       $this->indexCourse();
       $this->indexProduct();
       $this->indexEvent();
-      $this->indexMentor();
+      //$this->indexMentor();
       $this->indexProgram();
   
       $this->info('Algolia Desync completed!');
@@ -205,6 +205,10 @@ use App\Models\Core\Contenido,App\Models\Core\Convocatoria, App\Models\Core\Esta
           $query->whereIn('evento_institucion.codigo_estado', [ Estado::getState('inactive'), Estado::getState('removed') ]);
           $query->whereNotIn('evento.sync_algolia', [2]);
       });
+      $query->orWhere(function ($query) {
+        $query->whereNotIn('evento.codigo_privacidad_contenido', [PrivacidadContenido::getPrivacy('public')]);
+        $query->whereNotIn('evento.sync_algolia', [2]);
+    });
       $query->orWhere(function ($query) {
           $query->whereIn('tipo_evento_calendario.codigo_estado', [ Estado::getState('inactive'), Estado::getState('removed') ]);
           $query->whereNotIn('evento.sync_algolia', [2]);

@@ -253,6 +253,7 @@ use App\Models\Core\Contenido,App\Models\Core\Convocatoria, App\Models\Core\Esta
     $query->join('core.tipo_evento_calendario', 'tipo_evento_calendario.codigo_tipo_evento_calendario' , '=','evento_institucion.codigo_tipo_evento_calendario' );
     $query->join('core.tipo_evento', 'tipo_evento.codigo_tipo_evento', '=', 'tipo_evento_calendario.codigo_tipo_evento');
     $query->leftJoin('core.ciudad', 'ciudad.codigo_ciudad', '=', 'evento.codigo_ciudad');
+    $query->where('evento.codigo_privacidad_contenido', PrivacidadContenido::getPrivacy('public'));
     $query->where('evento.codigo_estado', Estado::getState('active'));
     $query->where('evento_institucion.codigo_estado', Estado::getState('active'));
     $query->where('tipo_evento_calendario.codigo_estado', Estado::getState('active'));
