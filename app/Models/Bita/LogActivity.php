@@ -77,7 +77,10 @@ class LogActivity extends Activity
     $query->where('causer_id', '=', $user);
     $query->where('subject_type', '=', 'App\UsuarioEvento');
     $query->where('log_name', '=', 'platform');
-    $query->orWhere('subject_type', '=', 'App\Models\Core\UsuarioEvento');
+    $query->orWhere(function ($query) use ($user) {
+      $query->where('subject_type', '=', 'App\Models\Core\UsuarioEvento');
+      $query->where('causer_id', '=', $user);
+    });
 
     $total_entries = $query->count();
     $data = $query->get();
@@ -236,7 +239,10 @@ class LogActivity extends Activity
     $query->where('causer_id', '=', $user);
     $query->where('subject_type', '=', 'App\Models\Core\AsignacionJurado');
     $query->where('log_name', '=', 'administrator');
-    $query->orWhere('subject_type', '=', 'App\AsignacionJurado');
+    $query->orWhere(function ($query) use ($user) {
+      $query->where('subject_type', '=', 'App\AsignacionJurado');
+      $query->where('causer_id', '=', $user);
+    });
 
     $total_entries = $query->count();
     $data = $query->get();
