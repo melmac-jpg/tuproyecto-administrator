@@ -136,7 +136,19 @@ class AsignacionController extends Controller
                 $response->success = true;
                 $response->message = 'Asignación realizada con éxito.';
 
-                // Commit Transaction
+                activity()
+                  ->performedOn($assignmentJury)
+                  ->withProperties([
+                    'attributes' => [
+                      'user' => $user->nombre_usuario,
+                      'user_id' => $user->codigo_usuario,
+                      'proyect' => $response->nombre_usuario_proyecto
+                    ]
+                  ])
+                  ->log('activitylog.assign.evaluator');
+
+
+              // Commit Transaction
                 DB::commit();
                 return response()->json($response);
 
@@ -240,6 +252,18 @@ class AsignacionController extends Controller
 	                return response()->json(['success' => false, 'errors' => trans('app.exception')]);
                 }
 
+                $user = Usuario::find($assignmentJury->codigo_usuario);
+                if (!$user instanceof Usuario) {
+                  DB::rollback();
+                  return response()->json(['success' => false, 'errors' => trans('app.exception')]);
+                }
+
+                $project = AsignacionJurado::getProjectJudge($assignmentJury->codigo_registro_fase_usuario);
+                if (!$project instanceof Usuario) {
+                  DB::rollback();
+                  return response()->json(['success' => false, 'errors' => trans('app.exception')]);
+                }
+
                 // Valid remove
                 if( $assignmentJury->asignacion_cerrada ) {
                 	DB::rollback();
@@ -253,6 +277,17 @@ class AsignacionController extends Controller
 
                 $assignmentJury->codigo_estado = Estado::getState('removed');
                 $assignmentJury->save();
+
+                activity()
+                  ->performedOn($assignmentJury)
+                  ->withProperties([
+                    'attributes' => [
+                      'user' => $user->nombre_usuario,
+                      'user_id' => $user->codigo_usuario,
+                      'proyect' => $project->nombre_usuario
+                    ]
+                  ])
+                  ->log('activitylog.assign.unsucribe_evaluator');
 
                 DB::commit();
                 return response()->json(['success' => true, 'message' => 'Se eliminó el integrante con éxito.']);

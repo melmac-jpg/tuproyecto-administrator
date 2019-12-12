@@ -261,6 +261,15 @@ class AsignacionJurado extends Model
         return  $query->first();
     }
 
+    public static function getProjectJudge($id) {
+      $query = Usuario::query();
+      $query->select('usuario.nombre_usuario');
+      $query->join('core.registro_fase_usuario', 'registro_fase_usuario.codigo_usuario', '=', 'usuario.codigo_usuario');
+      $query->where('registro_fase_usuario.codigo_registro_fase_usuario', '=', $id);
+
+      return $query->first();
+    }
+
     /**
     * Build Assignment.
     */

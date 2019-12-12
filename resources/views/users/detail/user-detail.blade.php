@@ -28,35 +28,95 @@
             <div role="events" class="tab-pane fade active in" id="tab_events" aria-labelledby="events-tab">
               <div class="well">
                 <div class="row">
-                  <p> Eventos </p>
+                 <ul>
+                   @if(isset($activity_events) && !empty($activity_events) && count($activity_events) > 0)
+                     @foreach($activity_events as $events)
+                       <li>
+                         <div class="block_content">
+                           {!! $events->description !!}, <cite>{{  TuProyecto::dateFormat($events->created_at, 'complete') }}</cite>
+                         </div>
+                       </li>
+                     @endforeach
+                   @else
+                     <p> Sin resultados </p>
+                   @endif
+                 </ul>
                 </div>
               </div>
             </div>
             <div role="program" class="tab-pane fade" id="tab_program" aria-labelledby="program-tab">
               <div class="well">
                 <div class="row">
-                  <p> Convocatorias </p>
+                  <ul>
+                    @if(isset($activity_call) && !empty($activity_call) && count($activity_call) > 0)
+                      @foreach($activity_call as $call)
+                        <li>
+                          <div class="block_content">
+                            {!! $call->description !!} por <a class="blue" href="{{ route('usuario.show', ['id' => $call->codigo_usuario]) }}">{{ $call->nombre_usuario }}</a>, <cite>{{  TuProyecto::dateFormat($call->created_at, 'complete') }}</cite>
+                          </div>
+                        </li>
+                      @endforeach
+                    @else
+                      <p> Sin resultados </p>
+                    @endif
+                  </ul>
                 </div>
               </div>
             </div>
             <div role="curses" class="tab-pane fade" id="tab_channels" aria-labelledby="channel-tab">
               <div class="well">
                 <div class="row">
-                  <p> Cursos </p>
+                  <ul>
+                    @if(isset($activity_curses) && !empty($activity_curses) && count($activity_curses) > 0)
+                      @foreach($activity_curses as $curses)
+                        <li>
+                          <div class="block_content">
+                            {!! $curses->description !!}, <cite>{{  TuProyecto::dateFormat($curses->created_at, 'complete') }}</cite>
+                          </div>
+                        </li>
+                      @endforeach
+                    @else
+                      <p> Sin resultados </p>
+                    @endif
+                  </ul>
                 </div>
               </div>
             </div>
             <div role="asing_mentor" class="tab-pane fade" id="tab_asing_mentor" aria-labelledby="asing-mentor-users-tab">
               <div class="well">
                 <div class="row">
-                  <p> Asignación de mentor </p>
+                  <ul>
+                    @if(isset($activity_asing_mentor_project) && !empty($activity_asing_mentor_project) && count($activity_asing_mentor_project) > 0)
+                      @foreach($activity_asing_mentor_project as $asing_mentor_project)
+                        <li>
+                          <div class="block_content">
+                            {!! $asing_mentor_project->description !!} por <a class="blue" href="{{ route('usuario.show', ['id' => $asing_mentor_project->codigo_usuario]) }}">{{ $asing_mentor_project->nombre_usuario }}</a>, <cite>{{  TuProyecto::dateFormat($asing_mentor_project->created_at, 'complete') }}</cite>
+                          </div>
+                        </li>
+                      @endforeach
+                    @else
+                      <p> Sin resultados </p>
+                    @endif
+                  </ul>
                 </div>
               </div>
             </div>
             <div role="asign_project" class="tab-pane fade" id="tab_asing_project" aria-labelledby="asing-project-users-tab">
               <div class="well">
                 <div class="row">
-                  <p> Asignación de proyecto </p>
+                  <ul>
+                    @if(isset($activity_asing_judge_project) && !empty($activity_asing_judge_project) && count($activity_asing_judge_project) > 0)
+                      @foreach($activity_asing_judge_project as $asing_judge_project)
+                        <li>
+                          <div class="block_content">
+                            {!! $asing_judge_project->description !!} por <a class="blue" href="{{ route('usuario.show', ['id' => $asing_judge_project->codigo_usuario]) }}">{{ $asing_judge_project->nombre_usuario }}</a>, <cite>{{  TuProyecto::dateFormat($asing_judge_project->created_at, 'complete') }}</cite>
+                          </div>
+                        </li>
+                      @endforeach
+                    @else
+                      <p> Sin resultados </p>
+                    @endif
+                  </ul>
                 </div>
               </div>
             </div>

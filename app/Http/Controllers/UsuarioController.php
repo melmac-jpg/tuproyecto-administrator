@@ -363,9 +363,12 @@ class UsuarioController extends Controller
   }
 
   public function userDetail($id) {
-      $activity_events = LogActivity::getActivityEvents($id);
-      dd($id);
+      $activity_events = LogActivity::getActivityEvents($id)->items;
+      $activity_call = LogActivity::getActivityCall($id)->items;
+      $activity_curses = LogActivity::getActivityCurses($id)->items;
+      $activity_asing_mentor_project = LogActivity::getActivityAsignMentorProject($id)->items;
+      $activity_asing_judge_project = LogActivity::getActivityAsignJudgeProject($id)->items;
 
-      return view('users.detail.user-detail');
+      return view('users.detail.user-detail', compact('activity_events', 'activity_call', 'activity_curses', 'activity_asing_mentor_project', 'activity_asing_judge_project'));
   }
 }
