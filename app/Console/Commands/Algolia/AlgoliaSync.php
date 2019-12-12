@@ -146,6 +146,7 @@ use App\Models\Core\Contenido,App\Models\Core\Convocatoria, App\Models\Core\Esta
     );
     $query->join('aprende.categoria_curso', 'curso.codigo_categoria_curso', '=', 'categoria_curso.codigo_categoria_curso');
     $query->join('aprende.curso_institucion as ci', 'ci.codigo_curso', '=', 'curso.codigo_curso');
+    $query->where('curso.codigo_privacidad_contenido', '=', PrivacidadContenido::getPrivacy('public'));
     $query->where('curso.codigo_estado', Estado::getState('active'));
     $query->whereIn('curso.sync_algolia', [1,3]);
     $courses = $query->get();
