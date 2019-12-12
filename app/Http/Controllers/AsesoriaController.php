@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Core\Persona;
 use Illuminate\Http\Request;
 
 use App\Http\Requests;
@@ -125,7 +126,9 @@ class AsesoriaController extends Controller
 					->performedOn($entity)
 					->withProperties([
 						'attributes' => [
-							'mentoring' => $asesoria->codigo_asesoria
+							'mentoring' => $asesoria->codigo_asesoria,
+              'entity' => $entity->nombre_usuario,
+              'user_asign' => $user_mentoring->nombre_usuario
 						] ])
 					->log('activitylog.mentoring.created');
 
@@ -218,11 +221,20 @@ class AsesoriaController extends Controller
 			throw new Exception("La asesoría no existe, verifique {$id}");
 		}
 
+		$user_mentoring = Usuario::find($mentoring->seg_codigo_usuario);
+		if (!$user_mentoring instanceof Usuario) {
+      throw new Exception("El mentor no existe, verifique {$mentoring->seg_codigo_usuario}");
+    }
+
 		$entity = Entidad::where('codigo_entidad', $mentoring->codigo_entidad)->first();
 		if(!$entity instanceof Entidad){
 			throw new Exception("Entidad no encontrada {$mentoring->codigo_entidad}");
-
 		}
+
+    $user_entity = Usuario::find($entity->codigo_usuario);
+		if (!$user_entity instanceof Usuario) {
+      throw new Exception("La entidad no existe, verifique {$entity->codigo_usuario}");
+    }
 
 		AsesoriaInstitucion::where('codigo_asesoria', $mentoring->codigo_asesoria)
 			->where('codigo_institucion', session('institution')->codigo_institucion)
@@ -230,11 +242,15 @@ class AsesoriaController extends Controller
 				'codigo_estado' => Estado::getState('inactive')
 			]);
 
+
+
 		activity()
 			->performedOn($entity)
 			->withProperties([
 				'attributes' => [
-					'mentoring' => $mentoring->codigo_asesoria
+					'mentoring' => $mentoring->codigo_asesoria,
+          'user_asign' => $user_mentoring->nombre_usuario,
+          'entity' => $user_entity->nombre_usuario
 				] ])
 			->log('activitylog.mentoring.deleted');
 

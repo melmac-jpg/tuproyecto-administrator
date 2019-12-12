@@ -50,7 +50,7 @@ class UsuarioEventoController extends Controller
         if(!$event instanceof Evento){
           abort(404);
         }
-        
+
         if ($request->has('codigo_usuario') && !$request->has('turn')) {
           $user = Usuario::find($data['codigo_usuario']);
           if (!$user instanceof Usuario) {
@@ -103,7 +103,7 @@ class UsuarioEventoController extends Controller
         } else if($request->has('codigo_usuario') && $request->has('turn')) {
           $data = $request->all();
           $dataSend = [];
-   
+
           if ($request->turn) {
             $user = Usuario::find($data['codigo_usuario']);
             if (!$user instanceof Usuario) {
@@ -113,7 +113,7 @@ class UsuarioEventoController extends Controller
             $dataSend['codigo_usuario'] = $data['codigo_usuario'];
             $dataSend['codigo_evento'] = $data['codigo_evento'];
             $userList = Usuario::usersList($dataSend)->first();
-     
+
             $assistSession = AsistenciaSesion::where('codigo_usuario_evento', $userList->codigo_usuario_evento)->first();
 
             if ($assistSession instanceof AsistenciaSesion) {
@@ -124,6 +124,18 @@ class UsuarioEventoController extends Controller
               $userEvent->delete();
               $message = "Se ha devinculado a los usuarios correctamente";
             }
+
+            activity()
+              ->performedOn($userEvent)
+              ->withProperties([
+                'attributes' => [
+                  'user' => $user->nombre_usuario,
+                  'user_id' => $user->codigo_usuario,
+                  'title' => $event->nombre_evento
+                ]
+              ])
+              ->log('activitylog.event.uninvitation');
+
           } else {
             $user = Usuario::find($data['codigo_usuario']);
             if (!$user instanceof Usuario) {
@@ -133,9 +145,9 @@ class UsuarioEventoController extends Controller
             $dataSend['codigo_usuario'] = $data['codigo_usuario'];
             $dataSend['codigo_evento'] = $data['codigo_evento'];
             $userList = Usuario::usersList($dataSend)->first();
-          
+
             $userEvent = UsuarioEvento::find($userList->codigo_usuario_evento);
-          
+
             if (!$userEvent instanceof UsuarioEvento) {
               $userInstitution = UsuarioInstitucion::where('codigo_institucion', session('institution')->codigo_institucion)
                 ->where('codigo_usuario', $data['codigo_usuario'])->first();
@@ -147,7 +159,7 @@ class UsuarioEventoController extends Controller
               $userEvent->fecha_usuario_evento = date('Y-m-d H:m:s');
               $userEvent->save();
             }
-          
+
             $dataMail = [];
             $dataMail['_template'] = 'emails.event.invitation';
             $dataMail['_inst'] = session('institution')->codigo_institucion;
@@ -160,6 +172,16 @@ class UsuarioEventoController extends Controller
             $dataMail['label_action'] = 'Ver detalle del evento';
             SendEmail::notification($dataMail);
 
+            activity()
+            ->performedOn($userEvent)
+            ->withProperties([
+              'attributes' => [
+                'user' => $user->nombre_usuario,
+                'user_id' => $user->codigo_usuario,
+                'title' => $event->nombre_evento
+              ]
+            ])
+            ->log('activitylog.event.invitation');
           }
         }
         DB::commit();
