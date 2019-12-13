@@ -111,16 +111,13 @@ app || (app = {});
 
         onAdd: function (model) {
             var page = model.pagina_grupo_pregunta, code_page =  model.codigo_pagina_encuesta, findGroup = '', dataGroup = {};
-
-            findGroup = this.parameters.data.agrupaciones.filter(x => x.codigo_pagina_encuesta == model.codigo_pagina_encuesta);
-            _.extend(dataGroup, findGroup[0]);
+            
             this.$el.append(this.templatePage({ pagina: page, codigo_page: code_page }));
             this.$el.find('.page_' + code_page).html( this.templateActions({ codigo_page: code_page }) );
         },
 
         onReset: function(collection) {
             var paginas = collection.models[0].attributes.paginas;
-
             this.$el.html('');
             paginas.forEach(this.onAdd, this);
         },
