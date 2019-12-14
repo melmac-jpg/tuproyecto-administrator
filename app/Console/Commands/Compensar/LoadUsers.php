@@ -145,70 +145,65 @@ class LoadUsers extends Command
                 if(!$usuario instanceof Usuario){
                     $usuarioIdentificacion = $this->getIdentificationUser($documento_representante);
                     if (!$usuarioIdentificacion instanceof Usuario) {
-                    // $newnickname = substr($this->unwantedCharacters($nombre_usuario), 0, 16);
-                    // $nickname_usuario = $this->validateUserNickname(str_replace(" ", "", $newnickname));
+                        $nusuario = new Usuario;
+                        if($nombre_usuario!="")
+                            $nusuario->nombre_usuario = $nombre_usuario;
+                        if($fecha_de_nacimiento!="")
+                            $nusuario->fecha_nacimiento_usuario = $fecha_de_nacimiento;
+                        $nusuario->correo_electronico = $mail_rep_legal;
+                        if($tel_rep_legal!="")
+                            $nusuario->movil_usuario = $tel_rep_legal;
+                        if($telefono!="")
+                            $nusuario->telefono_usuario = $telefono;
+                        if($direccion!="")
+                            $nusuario->direccion_usuario = $direccion;
+                        if($codigo_tipo_identificacion!="")
+                            $nusuario->tipo_identificacion_usuario = $codigo_tipo_identificacion;
+                        if($documento_representante!="")
+                            $nusuario->identificacion_usuario = $documento_representante;
+                        $nusuario->codigo_estado = 8;
+                        // $nusuario->codigo_estado = 8; revisar genero
+                        $nusuario->save();
 
-                    $nusuario = new Usuario;
-                    if($nombre_usuario!="")
-                        $nusuario->nombre_usuario = $nombre_usuario;
-                    // if($nickname_usuario!="")
-                    //   $nusuario->nickname_usuario = $nickname_usuario;
-                    if($fecha_de_nacimiento!="")
-                        $nusuario->fecha_nacimiento_usuario = $fecha_de_nacimiento;
-                    $nusuario->correo_electronico = $mail_rep_legal;
-                    if($tel_rep_legal!="")
-                        $nusuario->movil_usuario = $tel_rep_legal;
-                    if($telefono!="")
-                        $nusuario->telefono_usuario = $telefono;
-                    if($direccion!="")
-                        $nusuario->direccion_usuario = $direccion;
-                    if($codigo_tipo_identificacion!="")
-                        $nusuario->tipo_identificacion_usuario = $codigo_tipo_identificacion;
-                    if($documento_representante!="")
-                        $nusuario->identificacion_usuario = $documento_representante;
-                    $nusuario->codigo_estado = 8;
-                    // $nusuario->codigo_estado = 8; revisar genero
-                    $nusuario->save();
+                        $codigo_usuario = $nusuario->codigo_usuario;
 
-                    $codigo_usuario = $nusuario->codigo_usuario;
+                        $nusuario_institucion = new UsuarioInstitucion;
+                        $nusuario_institucion->codigo_usuario = $codigo_usuario;
+                        $nusuario_institucion->codigo_institucion = 30;
+                        $nusuario_institucion->codigo_estado = 14;
+                        $nusuario_institucion->fecha_registro_usuario = date('Y-m-d');
+                        $nusuario_institucion->hora_registro_usuario = date('H:m:i');
+                        $nusuario_institucion->save();
 
-                    $nusuario_institucion = new UsuarioInstitucion;
-                    $nusuario_institucion->codigo_usuario = $codigo_usuario;
-                    $nusuario_institucion->codigo_institucion = 30;
-                    $nusuario_institucion->codigo_estado = 14;
-                    $nusuario_institucion->fecha_registro_usuario = date('Y-m-d');
-                    $nusuario_institucion->hora_registro_usuario = date('H:m:i');
-                    $nusuario_institucion->save();
+                        $codigo_usuario_institucion = $nusuario_institucion->codigo_usuario_institucion;
 
-                    $codigo_usuario_institucion = $nusuario_institucion->codigo_usuario_institucion;
+                        $npersona = new Persona;
+                        $npersona->codigo_usuario = $codigo_usuario;
+                        $npersona->genero_persona = $codigo_genero;
+                        if($primer_apellido_usuario!="")
+                            $npersona->primer_apellido_persona = $primer_apellido_usuario;
+                        if($segundo_apellido_usuario!="")
+                            $npersona->segundo_apellido_persona = $segundo_apellido_usuario;
+                        if($nivel_academico_usuario!="")
+                            $npersona->codigo_nivel_educacion = $nivel_academico_usuario;
 
-                    $npersona = new Persona;
-                    $npersona->codigo_usuario = $codigo_usuario;
-                    $npersona->genero_persona = $codigo_genero;
-                    if($primer_apellido_usuario!="")
-                        $npersona->primer_apellido_persona = $primer_apellido_usuario;
-                    if($segundo_apellido_usuario!="")
-                        $npersona->segundo_apellido_persona = $segundo_apellido_usuario;
-                    if($nivel_academico_usuario!="")
-                        $npersona->codigo_nivel_educacion = $nivel_academico_usuario;
+                        $npersona->save();
+                        // Send notification
+                        $data = [];
+                        $data['_inst'] = 30;
+                        $data['_to'] = $mail_rep_legal;
+                        $data['_to_name'] = ucwords(strtolower($nombre_usuario));
+                        $data['_subject'] = "Confirmación de registro plataforma";
+                        $data['_template'] = 'emails.user.restorepassword';
+                        $data['_change_password']  = "/password/email";
 
-                    $npersona->save();
-                    // Send notification
-                    $data = [];
-                    $data['_inst'] = 30;
-                    $data['_to'] = $mail_rep_legal;
-                    $data['_to_name'] = ucwords(strtolower($nombre_usuario));
-                    $data['_subject'] = "Confirmación de registro plataforma";
-                    $data['_template'] = 'emails.user.restorepassword';
-                    $data['_change_password']  = "/password/email";
+                        SendEmail::notification($data);
 
-                    SendEmail::notification($data);
-
-                    array_push($history, "Creo el usuario: ".$mail_rep_legal."\n");
-                    \Log::info("Creo el usuario: ".$mail_rep_legal."\n");
-                    } else {
-                    array_push($history, "Usuario con codigo de identificacion : ".$documento_representante." ya se encuentra registrado \n");
-                    \Log::info("Usuario con codigo de identificacion : ".$documento_representante." ya se encuentra registrado \n");
+                        array_push($history, "Creo el usuario: ".$mail_rep_legal."\n");
+                        \Log::info("Creo el usuario: ".$mail_rep_legal."\n");
+                        } else {
+                        array_push($history, "Usuario con codigo de identificacion : ".$documento_representante." ya se encuentra registrado \n");
+                        \Log::info("Usuario con codigo de identificacion : ".$documento_representante." ya se encuentra registrado \n");
                     }
                 }
                 else{
