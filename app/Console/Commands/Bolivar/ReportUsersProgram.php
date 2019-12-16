@@ -42,17 +42,15 @@ class ReportUsersProgram extends Command
      */
     public function handle()
     {
-        Excel::load('bogota.xlsx', function($reader){
+        Excel::load('magdalena.xlsx', function($reader){
             $results = $reader->get()->toArray();
 		    foreach($results as $resul){
-
-                // $correo = strtolower(trim($resul['correo']));
-                $correo = "diego.gomez@tuproyecto.com";
+                $correo = strtolower(trim($resul['correo']));
                 $usuario = $this->getEmailUsuario($correo);
                 if($usuario instanceof Usuario){
                     $enviar = 0;
                     $email = $usuario->correo_electronico;
-                
+                    
                     if($usuario->nombre_usuario != ""){
                         $nombre = $usuario->nombre_usuario;
                     }
@@ -62,7 +60,7 @@ class ReportUsersProgram extends Command
 
                     $data['_template'] = 'emails.mailing.mail';
                     $data['_inst_name'] = 'Emprende País - Fundación Bolívar Davivienda';
-                    $data['_subject'] = 'Descubre cómo potencializar tu negocio';
+                    $data['_subject'] = 'Bienvenida al enrutamiento virtual de empresas preseleccionadas Emprende País Magdalena';
 
                     $data['_to'] =  $email;
                     $data['_to_name'] = $nombre;                
@@ -71,7 +69,7 @@ class ReportUsersProgram extends Command
                         $enviar = 1;
                     }
 
-                    // if($enviar == 1){                
+                    // if($data['_to'] != 'luisa.ibanez@aguacontumarca.com'){                
                         Mail::send($data['_template'], $data, function($message) use($data) {
                             $message->from('info@emprendepais.com', $data['_inst_name']);                            
                             $message->subject($data['_subject']);
@@ -82,8 +80,8 @@ class ReportUsersProgram extends Command
                 } else{
                     // \Log::info("Correo no registrado: ".$correo."\n");
                 }
-                dd("Enviado");
-                exit();
+                // dd("Finalizo");
+                // exit();
             }
             \Log::info("Llego al final \n");
         });
