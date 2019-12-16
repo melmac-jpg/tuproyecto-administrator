@@ -106,7 +106,7 @@ app || (app = {});
         */
         onSubmit: function (e) {
             e.preventDefault();
-            window.Misc.setSpinner( this.$el );
+            window.Misc.setSpinner( this.$formModal );
 
             var _this = this,
                 data = window.Misc.formToJson( this.$formModal ),
@@ -131,7 +131,7 @@ app || (app = {});
                         // complete proccess
 
                         window.Misc.removeSpinner({
-                            'wrap': _this.$el,
+                            'wrap': _this.$formModal,
                             'direct': false
                         });
 
