@@ -23,6 +23,7 @@ app || (app = {});
             'click .add-group': 'onCreateGroup',
             'click .add-question' : 'onCreateQuestion',
             'click .add-page': 'onAddPages',
+            'click .edit-group': 'onEditGroup'
         },
         parameters: {
             pages: [],
@@ -629,6 +630,41 @@ app || (app = {});
 
             view.stopListening();
             view.onAddPages();
-        }
+        },
+
+        onEditGroup: function(e) {
+            e.preventDefault();
+
+            var group = $(e.currentTarget).data('group');
+
+            this.formQuestionGroup.fetch({ data: { grupo: group }, success: function(model) {
+
+                   var modelJSON = model.models[0].toJSON();
+
+                    if ( this.modalFormGroup instanceof Backbone.View ){
+                        console.log('Ya esta instanciada modalFormGroup');
+                        this.modalFormGroup.stopListening();
+                        this.modalFormGroup.undelegateEvents();
+                    }
+
+                    this.modalFormGroup = new app.FormWindow({
+                        model: model.models[0],
+                        parameters: {
+                            title: 'Actualizar grupo',
+                            template: _.template( ($('#form-modal-group-tpl').html() || '') ),
+                            data: {
+                                codigo_version_encuesta: $('#codigo_version_encuesta').find('option:selected').val(),
+                                group: group,
+                                codigo_encuesta: modelJSON.codigo_encuesta,
+                                update: true,
+                            },
+                        }
+                    });
+
+                    this.modalFormGroup.render();
+                }
+            });
+
+        },
     });
 })(jQuery, this, this.document);

@@ -12,7 +12,7 @@ app || (app = {});
         templateGroup: _.template( $('#container-group-tpl').html() || ''),
         templateActionsGroups: _.template( $('#actions-question-tpl').html() || ''),
         events: {
-            'click .edit-group': 'onEditGroup',
+            //
         },
         parameters: {
             //
@@ -121,43 +121,6 @@ app || (app = {});
 
                 this.$el.find('.group_' + group.codigo_grupo_pregunta_encuesta).html(this.templateActionsGroups({ group: group.codigo_grupo_pregunta_encuesta }));
             }
-        },
-
-        onEditGroup: function(e) {
-            e.preventDefault();
-
-            var group = $(e.currentTarget).data('group');
-
-            this.formQuestionGroup.fetch({ data: { grupo: group }, success: function(model) {
-
-                   var modelJSON = model.models[0].toJSON();
-
-                    if ( this.modalFormGroup instanceof Backbone.View ){
-                        console.log('Ya esta instanciada modalFormGroup');
-                        this.modalFormGroup.stopListening();
-                        this.modalFormGroup.undelegateEvents();
-                    }
-
-                    this.modalFormGroup = new app.FormWindow({
-                        model: model.models[0],
-                        parameters: {
-                            title: 'Actualizar grupo',
-                            template: _.template( ($('#form-modal-group-tpl').html() || '') ),
-                            data: {
-                                codigo_version_encuesta: $('#codigo_version_encuesta').find('option:selected').val(),
-                                group: group,
-                                codigo_encuesta: modelJSON.codigo_encuesta,
-                                update: true,
-                            },
-                        }
-                    });
-
-                    this.modalFormGroup.render();
-
-                    console.log('Entra');
-                }
-            });
-
         },
 
         loadSpinner: function() {
