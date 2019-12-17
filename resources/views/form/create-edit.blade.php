@@ -246,6 +246,11 @@
 		</section>
 	</script>
 
+{{--  Template confirmation remove group --}}
+  <script type="text/template" id="confirmation-remove-group-tpl">
+    <p> ¿ Estas seguro de eliminar el grupo ? </p>
+  </script>
+
 	{{-- Template section edit questions form --}}
 	<script type="text/template" id="form-questions-edit-tpl">
 			{{-- Render id="content-pages-tpl" --}}
@@ -301,7 +306,7 @@
 	                  	</li>
 						<!-- <li><a class="move-group" title="Mover"><i class="fa fa-arrows"></i> </a> -->
 	                  	</li>
-	                  	<li><a class="remove-group" data-value="" title="Eliminar"><i class="fa fa-close"></i> </a>
+	                  	<li><a class="remove-group" data-group="<%- codigo_grupo_pregunta_encuesta %>" title="Eliminar"><i class="fa fa-close"></i> </a>
 	                  	</li>
 	                </ul>
 				<% } %>

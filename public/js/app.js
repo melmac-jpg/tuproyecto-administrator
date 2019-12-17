@@ -9319,6 +9319,7 @@ app || (app = {});
     app.FormWindow = Backbone.View.extend({
         el: '#modal-form',
         template: _.template( ($('#form-modal-group-tpl').html() || '') ),
+        templateConfirmRemove: _.template( ($('#confirmation-remove-group-tpl').html() || '') ),
         events: {
             'submit #form-modal-all': 'onSubmit',
             'click .cancel-action': 'onModalDestroy'
@@ -9369,31 +9370,39 @@ app || (app = {});
         * Render View Element
         */
         render: function() {
+            var remove = this.parameters.data.remove;
+
             this.$el.find('.modal-title').html(this.parameters.title);
-            this.$el.find('.content-modal').html(this.template(this.model.toJSON()));
+
+            if (!remove) {
+                this.$el.find('.content-modal').html(this.template(this.model.toJSON()));
+
+                // render editor
+                ReactDOM.render(React.createElement(SimpleEditor, {
+                    content: this.model,
+                    formCreate: this.$formModal,
+                    nameField: "nombre_grupo_pregunta_encuesta",
+                    minHeight: 50,
+                    value: this.model.get('nombre_grupo_pregunta_encuesta'),
+                    column: "col-md-12",
+                    previewHide: true,
+                    required: true
+                }, null), document.getElementById('title-question-group'));
+
+                // render editor
+                ReactDOM.render(React.createElement(SimpleEditor, {
+                    content: this.model,
+                    formCreate: this.$formModal,
+                    nameField: "desc_grupo_pregunta_encuesta",
+                    value: this.model.get('desc_grupo_pregunta_encuesta'),
+                    column: "col-md-12",
+                    previewHide: true
+                }, null), document.getElementById('description-question-group'));
+
+            } else {
+                this.$el.find('.content-modal').html(this.templateConfirmRemove);
+            }
             this.$el.modal("show").removeAttr('tabindex');
-
-            // render editor
-            ReactDOM.render(React.createElement(SimpleEditor, {
-                content: this.model,
-                formCreate: this.$formModal,
-                nameField: "nombre_grupo_pregunta_encuesta",
-                minHeight: 50,
-                value: this.model.get('nombre_grupo_pregunta_encuesta'),
-                column: "col-md-12",
-                previewHide: true,
-                required: true
-            }, null), document.getElementById('title-question-group'));
-
-            // render editor
-            ReactDOM.render(React.createElement(SimpleEditor, {
-                content: this.model,
-                formCreate: this.$formModal,
-                nameField: "desc_grupo_pregunta_encuesta",
-                value: this.model.get('desc_grupo_pregunta_encuesta'),
-                column: "col-md-12",
-                previewHide: true
-            }, null), document.getElementById('description-question-group'));
 
             return this;
         },
@@ -9422,7 +9431,7 @@ app || (app = {});
             group = group + 1;
             _.extend(attributes, this.parameters.data, data);
 
-            if (!attributes.update) {
+            if (!attributes.update && !attributes.remove) {
                 this.model.save(attributes, {
                     wait: true, type: 'POST', success: function (model, resp) {
 
@@ -9481,7 +9490,7 @@ app || (app = {});
                         }
                     }
                 });
-            } else {
+            } else if (attributes.update && !attributes.remove) {
                 this.model.save(attributes, {
                     wait: true, patch: true, success: function (model, resp) {
 
@@ -9497,41 +9506,94 @@ app || (app = {});
 
                         _this.$el.modal().off();
                         _this.$el.modal('hide');
-                        //
-                        // // response success or error
-                        //
-                        // var type = resp.success ? 'success' : 'alert',
-                        //     text = resp.success ?
-                        //         (resp.message !== undefined ? resp.message : '...')
-                        //         : resp.errors;
-                        //
-                        // if (_.isObject(resp.errors)) {
-                        //
-                        //     var listError = '<ul>';
-                        //
-                        //     $.each(resp.errors, function (field, item) {
-                        //         listError += '<li>' + item[0] + '</li>';
-                        //     });
-                        //     listError += '</ul>';
-                        //
-                        //     text = listError;
-                        // }
-                        //
-                        // var config = {
-                        //     'text': text,
-                        //     'type': type
-                        // }
-                        // confCrop = _.extend({}, _this.configAlert, config);
-                        //
-                        // //complete proccess
-                        //
-                        // if (resp.success !== undefined) {
-                        //     if (resp.success) {
-                        //         window.Misc.showAlertBox(confCrop);
-                        //     } else {
-                        //         window.Misc.showAlertBox(confCrop);
-                        //     }
-                        // }
+
+                        // response success or error
+
+                        var type = resp.success ? 'success' : 'alert',
+                            text = resp.success ?
+                                (resp.message !== undefined ? resp.message : '...')
+                                : resp.errors;
+
+                        if (_.isObject(resp.errors)) {
+
+                            var listError = '<ul>';
+
+                            $.each(resp.errors, function (field, item) {
+                                listError += '<li>' + item[0] + '</li>';
+                            });
+                            listError += '</ul>';
+
+                            text = listError;
+                        }
+
+                        var config = {
+                            'text': text,
+                            'type': type
+                        }
+                        confCrop = _.extend({}, _this.configAlert, config);
+
+                        //complete proccess
+
+                        if (resp.success !== undefined) {
+                            if (resp.success) {
+                                window.Misc.showAlertBox(confCrop);
+                            } else {
+                                window.Misc.showAlertBox(confCrop);
+                            }
+                        }
+                    }
+                });
+            } else if (attributes.remove && !attributes.update) {
+                this.model.set({ codigo_grupo_pregunta_encuesta: this.parameters.data.group },  {silent: true});
+                this.model.destroy( { wait: true, success: function(model, resp) {
+
+                        var view = new app.FormGroup({ el: '#pagination', collection: _this.formQuestionGroup });
+                        view.onDelete(model.get('codigo_grupo_pregunta_encuesta'));
+
+                        // complete proccess
+
+                        window.Misc.removeSpinner({
+                            'wrap': _this.$el,
+                            'direct': false
+                        });
+
+                        _this.$el.modal().off();
+                        _this.$el.modal('hide');
+
+                        // response success or error
+
+                        var type = resp.success ? 'success' : 'alert',
+                            text = resp.success ?
+                                (resp.message !== undefined ? resp.message : '...')
+                                : resp.errors;
+
+                        if (_.isObject(resp.errors)) {
+
+                            var listError = '<ul>';
+
+                            $.each(resp.errors, function (field, item) {
+                                listError += '<li>' + item[0] + '</li>';
+                            });
+                            listError += '</ul>';
+
+                            text = listError;
+                        }
+
+                        var config = {
+                            'text': text,
+                            'type': type
+                        }
+                        confCrop = _.extend({}, _this.configAlert, config);
+
+                        //complete proccess
+
+                        if (resp.success !== undefined) {
+                            if (resp.success) {
+                                window.Misc.showAlertBox(confCrop);
+                            } else {
+                                window.Misc.showAlertBox(confCrop);
+                            }
+                        }
                     }
                 });
             }
@@ -22171,7 +22233,8 @@ app || (app = {});
             'click .add-group': 'onCreateGroup',
             'click .add-question' : 'onCreateQuestion',
             'click .add-page': 'onAddPages',
-            'click .edit-group': 'onEditGroup'
+            'click .edit-group': 'onEditGroup',
+            'click .remove-group': 'onDeleteGroup',
         },
         parameters: {
             pages: [],
@@ -22811,7 +22874,33 @@ app || (app = {});
                     this.modalFormGroup.render();
                 }
             });
+        },
 
+        onDeleteGroup: function(e) {
+		     e.preventDefault();
+
+		     var _this = this, group = $(e.currentTarget).data('group');
+
+            if ( this.modalFormGroup instanceof Backbone.View ){
+                this.modalFormGroup.stopListening();
+                this.modalFormGroup.undelegateEvents();
+            }
+
+            this.modalFormGroup = new app.FormWindow({
+                model: this.formQuestionGroupModel,
+                parameters: {
+                    title: 'Eliminar grupo',
+                    template: _.template( ($('#confirmation-remove-group-tpl').html() || '') ),
+                    data: {
+                        codigo_version_encuesta: $('#codigo_version_encuesta').find('option:selected').val(),
+                        group: group,
+                        codigo_encuesta: _this.model.get('codigo_encuesta'),
+                        remove: true,
+                    },
+                }
+            });
+
+            this.modalFormGroup.render();
         },
     });
 })(jQuery, this, this.document);
@@ -23072,6 +23161,12 @@ app || (app = {});
                 this.$el.find('#group_' + group.codigo_grupo_pregunta_encuesta).html(this.templateGroup( group ));
 
                 this.$el.find('.group_' + group.codigo_grupo_pregunta_encuesta).html(this.templateActionsGroups({ group: group.codigo_grupo_pregunta_encuesta }));
+            }
+        },
+
+        onDelete: function(group) {
+            if (group) {
+                this.$el.find('#group_' + group).remove('');
             }
         },
 

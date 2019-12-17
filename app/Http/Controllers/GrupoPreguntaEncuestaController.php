@@ -168,17 +168,17 @@ class GrupoPreguntaEncuestaController extends Controller
      */
     public function destroy($id)
     {
-		if(!is_numeric($id)){
-			abort(404);
-		}
+      if(!is_numeric($id)){
+        abort(404);
+      }
 
-		$group = GrupoPreguntaEncuesta::find($id);
-		if(!$group instanceof GrupoPreguntaEncuesta){
-			throw new Exception("No se encontró el grupo {$id}");
-		}
+      $group = GrupoPreguntaEncuesta::find($id);
+      if(!$group instanceof GrupoPreguntaEncuesta){
+        throw new Exception("No se encontró el grupo {$id}");
+      }
 
-		$group->delete();
+      $group->delete();
 
-		return response()->json(['success' => true, 'message' => 'Se ha eliminado el grupo correctamente!!']);
+      return response()->json(['success' => true, 'message' => 'Se ha eliminado el grupo correctamente!!']);
     }
 }

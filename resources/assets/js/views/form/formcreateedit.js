@@ -23,7 +23,8 @@ app || (app = {});
             'click .add-group': 'onCreateGroup',
             'click .add-question' : 'onCreateQuestion',
             'click .add-page': 'onAddPages',
-            'click .edit-group': 'onEditGroup'
+            'click .edit-group': 'onEditGroup',
+            'click .remove-group': 'onDeleteGroup',
         },
         parameters: {
             pages: [],
@@ -663,7 +664,33 @@ app || (app = {});
                     this.modalFormGroup.render();
                 }
             });
+        },
 
+        onDeleteGroup: function(e) {
+		     e.preventDefault();
+
+		     var _this = this, group = $(e.currentTarget).data('group');
+
+            if ( this.modalFormGroup instanceof Backbone.View ){
+                this.modalFormGroup.stopListening();
+                this.modalFormGroup.undelegateEvents();
+            }
+
+            this.modalFormGroup = new app.FormWindow({
+                model: this.formQuestionGroupModel,
+                parameters: {
+                    title: 'Eliminar grupo',
+                    template: _.template( ($('#confirmation-remove-group-tpl').html() || '') ),
+                    data: {
+                        codigo_version_encuesta: $('#codigo_version_encuesta').find('option:selected').val(),
+                        group: group,
+                        codigo_encuesta: _this.model.get('codigo_encuesta'),
+                        remove: true,
+                    },
+                }
+            });
+
+            this.modalFormGroup.render();
         },
     });
 })(jQuery, this, this.document);

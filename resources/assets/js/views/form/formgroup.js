@@ -123,6 +123,12 @@ app || (app = {});
             }
         },
 
+        onDelete: function(group) {
+            if (group) {
+                this.$el.find('#group_' + group).remove('');
+            }
+        },
+
         loadSpinner: function() {
             // console.log('Load Spinner');
         },
