@@ -117,12 +117,8 @@ class ConvocatoriaController extends Controller
             }else{
               $program->fecha_cierre_convocatoria = date('Y-m-d');
             }
-          }
-
-
-
-
-
+		  }
+		  
 					$program->visualizacion_usuario = $request->visualizacion_usuario ? TRUE : FALSE;
 					$program->evaluacion_convocatoria = $request->evaluacion_convocatoria ? TRUE : FALSE;
           			$program->codigo_etapa_proyecto =  $request->has('etapa_convocatoria') ? $request->etapa_convocatoria === "" ? null : $request->etapa_convocatoria : null;
@@ -146,7 +142,7 @@ class ConvocatoriaController extends Controller
 
 					// Commit Transaction
 					DB::commit();
-          $program->syncIndex();
+          			$program->syncIndex();
 					return response()->json(['success' => true, 'message' => 'La convocatoria ha sido creada correctamente!!', 'codigo_convocatoria' => $program->codigo_convocatoria, 'redirect' => true]);
 
 				}catch(\Exception $e){
@@ -216,11 +212,11 @@ class ConvocatoriaController extends Controller
 		$processCategory = CategoriaProceso::getProcessCategory();
 		$privacyContent = PrivacidadContenido::getContentPrivacy();
 		$programOrentation = OrientacionConvocatoria::getOrientationAll();
-    $stages = EtapaProyecto::getAllStages(session('institution')->codigo_institucion);
-    $categoriesProgram = ConvocatoriaCategoria::getCategoriesProgram($program->codigo_convocatoria);
-    $stagesProgram = ConvocatoriaEtapa::getStagePrograms($program->codigo_convocatoria);
-    $resourcesPhases = TipoRecursoFase::getAllResourcesPhases();
-    $allEjes = Eje::getAllEje();
+    	$stages = EtapaProyecto::getAllStages(session('institution')->codigo_institucion);
+    	$categoriesProgram = ConvocatoriaCategoria::getCategoriesProgram($program->codigo_convocatoria);
+    	$stagesProgram = ConvocatoriaEtapa::getStagePrograms($program->codigo_convocatoria);
+    	$resourcesPhases = TipoRecursoFase::getAllResourcesPhases();
+    	$allEjes = Eje::getAllEje();
 
 		return view('program.create-edit', compact('program', 'privacyContent', 'types', 'processCategory', 'programOrentation', 'public', 'stages', 'categoriesProgram', 'stagesProgram', 'resourcesPhases', 'allEjes'));
 	}
