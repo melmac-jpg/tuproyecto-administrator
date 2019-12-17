@@ -178,16 +178,8 @@ app || (app = {});
                 this.model.save(attributes, {
                     wait: true, patch: true, success: function (model, resp) {
 
-                        // if ( _this.formViewGroup instanceof Backbone.View ){
-                        //     console.log('Ya esta instanciada FormViewGroup');
-                        //     _this.formViewGroup.stopListening();
-                        //     _this.formViewGroup.undelegateEvents();
-                        // }
-
-                        console.log('Enviado correctamente');
-
-                        // var view = new app.FormGroup({ el: '#pagination', collection: _this.formQuestionGroup });
-                        // _this.formQuestionGroup.reset(model);
+                        var view = new app.FormGroup({ el: '#pagination', collection: _this.formQuestionGroup });
+                        _this.formQuestionGroup.reset(model);
 
                         // complete proccess
 

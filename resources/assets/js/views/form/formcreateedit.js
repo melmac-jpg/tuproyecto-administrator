@@ -642,7 +642,6 @@ app || (app = {});
                    var modelJSON = model.models[0].toJSON();
 
                     if ( this.modalFormGroup instanceof Backbone.View ){
-                        console.log('Ya esta instanciada modalFormGroup');
                         this.modalFormGroup.stopListening();
                         this.modalFormGroup.undelegateEvents();
                     }
