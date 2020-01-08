@@ -588,7 +588,8 @@ app || (app = {});
                 model: this.formQuestion,
                 collection: this.formQuestionList,
                 parameters: {
-                    group: $(e.target).data('group')
+                    group: $(e.target).data('group'),
+                    version: $('#codigo_version_encuesta').find('option:selected').val(),
                 },
            });
 

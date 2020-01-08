@@ -110,8 +110,8 @@ app || (app = {});
         },
 
         onAdd: function (model) {
-            var page = model.pagina_grupo_pregunta, code_page =  model.codigo_pagina_encuesta, findGroup = '', dataGroup = {};
-            
+            var page = model.pagina_grupo_pregunta, code_page =  model.codigo_pagina_encuesta;
+
             this.$el.append(this.templatePage({ pagina: page, codigo_page: code_page }));
             this.$el.find('.page_' + code_page).html( this.templateActions({ codigo_page: code_page }) );
         },

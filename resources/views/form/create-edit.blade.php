@@ -299,19 +299,18 @@
 	<script type="text/template" id="container-group-tpl">
 		<div class="x_panel tile-stats add-item-question" id="group_<%- codigo_grupo_pregunta_encuesta %>">
 			<div class="x_title">
-                <h2><strong>{!! '<%= nombre_grupo_pregunta_encuesta %>' !!}</strong></h2>
+        <h2><strong>{!! '<%= nombre_grupo_pregunta_encuesta %>' !!}</strong></h2>
 				<% if(editable){ %>
-	                <ul class="nav navbar-right panel_toolbox tp_panel-btnbox">
-	                  	<li><a class="edit-group" data-group="<%- codigo_grupo_pregunta_encuesta %>" title="Editar"><i class="fa fa-pencil"></i> </a>
-	                  	</li>
-						<!-- <li><a class="move-group" title="Mover"><i class="fa fa-arrows"></i> </a> -->
-	                  	</li>
-	                  	<li><a class="remove-group" data-group="<%- codigo_grupo_pregunta_encuesta %>" title="Eliminar"><i class="fa fa-close"></i> </a>
-	                  	</li>
-	                </ul>
+            <ul class="nav navbar-right panel_toolbox tp_panel-btnbox">
+                <li><a class="edit-group" data-group="<%- codigo_grupo_pregunta_encuesta %>" title="Editar"><i class="fa fa-pencil"></i> </a>
+                </li>
+                <!-- <li><a class="move-group" title="Mover"><i class="fa fa-arrows"></i> </a></li> -->
+                <li><a class="remove-group" data-group="<%- codigo_grupo_pregunta_encuesta %>" title="Eliminar"><i class="fa fa-close"></i> </a>
+                </li>
+            </ul>
 				<% } %>
-                <div class="clearfix"></div>
-          	</div>
+        <div class="clearfix"></div>
+      </div>
 			<div class="container-questions">
 				{{-- Render id="add-item-question-tpl" --}}
 			</div>
@@ -401,21 +400,16 @@
           <option value="2"> Subpregunta </option>
         </select>
       </div>
-      <div class="col-md-4 col-sm-6 col-xs-12">
-        <br>
-        <div class="checkbox-inline">
-          <label class="checkbox-inline">
-            <input type="checkbox" name="pregunta_padre_check" class="flat"> <strong>Pregunta Padre</strong>
-          </label>
+      <div class="col-md-4 col-sm-4 col-xs-12">
+        <label>Tipo de campo</label>
+        <div id="slc_type_question">
+          {{-- Render template especific of type_question --}}
         </div>
       </div>
-      <div class="col-md-4 col-sm-6 col-xs-12">
-        <br>
-        <div class="checkbox-inline">
-          <label class="checkbox-inline">
-            <input type="checkbox" name="puntaje_pregunta_encuesta" class="flat" <%- typeof puntaje_pregunta_encuesta != 'undefined' ? puntaje_pregunta_encuesta ? 'checked' : '' : '' %>> <strong>Pregunta con puntaje</strong>
-          </label>
-        </div>
+      <div class="col-md-4 col-sm-4 col-xs-12">
+        <label>Pregunta padre</label>
+        <select name="cor_codigo_pregunta_encuesta" id="cor_codigo_pregunta_encuesta" class="form-control choice-select-autocomplete" data-ajax--url="<%- window.Misc.urlFull(Route.route('formulario.pregunta.index'))%>" data-initial-value="<%- typeof pregunta_padre != 'undefined' ? pregunta_padre : '' %>" data-param="<%- codigo_version_encuesta %>" data-placeholder="Seleccione..." placeholder="Seleccione..." style="width: 100%">
+        </select>
       </div>
 		</div>
 		<div class="form-group">
@@ -437,40 +431,39 @@
         <label>Número pregunta</label>
         <input type="number" name="numero_pregunta_encuesta" id="numero_pregunta_encuesta" class="form-control" min="1" value="<%- typeof numero_pregunta_encuesta != 'undefined' ? numero_pregunta_encuesta : '' %>">
       </div>
-      <div class="col-md-4 col-sm-4 col-xs-12">
-        <label>Pregunta padre</label>
-        <select name="cor_codigo_pregunta_encuesta" id="cor_codigo_pregunta_encuesta" class="form-control choice-select-autocomplete" data-ajax--url="{{ route('formulario.pregunta.index') }}" data-initial-value="<%- typeof pregunta_padre != 'undefined' ? pregunta_padre : '' %>" data-param="<%- codigo_version_encuesta %>" data-placeholder="Seleccione..." placeholder="Seleccione..." style="width: 100%">
-        </select>
-      </div>
 		</div>
 		<div class="form-group">
-			<div class="col-md-6 col-sm-6 col-xs-12">
-				<label>Tipo pregunta</label>
-			  	<select class="select2_group form-control q-elements-content" name="tipo_pregunta_encuesta" id="tipo_pregunta_encuesta"  required>
-					<option value="">Seleccione...</option>
-					@foreach (App\Models\Core\TipoPreguntaEncuesta::getTypesQuestion() as $values)
-						<optgroup label="{{{ $values->nombre_tipo_pregunta_encuesta }}}">
-							<% if( {{{ $values->tipo_pregunta_encuesta }}} == window._tp.typeQuestionSurvey['single'] || {{{ $values->tipo_pregunta_encuesta }}} == window._tp.typeQuestionSurvey['multiple'] ){ %>
-								<option value="{{{ "{$values->tipo_pregunta_encuesta}_" }}}" <%- typeof tipo_pregunta_encuesta != 'undefined' ? tipo_pregunta_encuesta == {{{ $values->tipo_pregunta_encuesta }}} ? 'selected' : '' : '' %>>{{{ $values->nombre_tipo_pregunta_encuesta }}}</option>
-							<% }else{ %>
-								@foreach ($values->campo_pregunta as $value)
-									<option value="{{{ "{$values->tipo_pregunta_encuesta}_{$value->codigo_tipo_campo_pregunta}" }}}" <%- typeof tipo_campo_pregunta != 'undefined' ? tipo_campo_pregunta == {{{ $value->codigo_tipo_campo_pregunta }}} ? 'selected' : '' : '' %>>{{{ $value->nombre_tipo_campo_pregunta }}}</option>
-								@endforeach
-							<% } %>
-						</optgroup>
-					@endforeach
-			  	</select>
-		  	</div>
-        <div class="col-md-6 col-sm-6 col-xs-12">
-          <br>
-          <div class="checkbox-inline">
-            <label class="checkbox-inline">
-              <input type="checkbox" name="opcional_pregunta_encuesta" class="flat"> <strong>Pregunta opcional</strong>
-            </label>
-          </div>
+      <div class="col-md-4 col-sm-4 col-xs-12">
+        <br>
+        <div class="checkbox-inline">
+          <label class="checkbox-inline">
+            <input type="checkbox" name="pregunta_padre_check" class="flat padre_check"> <strong>Pregunta Padre</strong>
+          </label>
         </div>
+      </div>
+      <div class="col-md-4 col-sm-4 col-xs-12">
+        <br>
+        <div class="checkbox-inline">
+          <label class="checkbox-inline">
+            <input type="checkbox" name="puntaje_pregunta_encuesta" class="flat" <%- typeof puntaje_pregunta_encuesta != 'undefined' ? puntaje_pregunta_encuesta ? 'checked' : '' : '' %>> <strong>Pregunta con puntaje</strong>
+          </label>
+        </div>
+      </div>
+      <div class="col-md-4 col-sm-4 col-xs-12">
+        <br>
+        <div class="checkbox-inline">
+          <label class="checkbox-inline">
+            <input type="checkbox" name="opcional_pregunta_encuesta" class="flat"> <strong>Pregunta opcional</strong>
+          </label>
+        </div>
+      </div>
     </div>
 		<div class="form-group">
+      <div class="col-md-12 col-sm-12 col-xs-12">
+        <div class="options-question-father">
+
+        </div>
+      </div>
 			<div class="col-md-12 col-sm-12 col-xs-12">
 				<div class="type-question-field">
 					{{-- Render template id="type-question-field-tpl" --}}
@@ -494,8 +487,33 @@
 		</div>
 	</script>
 
+  <script type="text/template" id="slc-type-question-without-father">
+    <select class="select2_group form-control q-elements-content" name="tipo_pregunta_encuesta" id="tipo_pregunta_encuesta"  required>
+      <option value="">Seleccione...</option>
+      @foreach (App\Models\Core\TipoPreguntaEncuesta::getTypesQuestion() as $values)
+        <optgroup label="{{{ $values->nombre_tipo_pregunta_encuesta }}}">
+          <% if( {{{ $values->tipo_pregunta_encuesta }}} == window._tp.typeQuestionSurvey['single'] || {{{ $values->tipo_pregunta_encuesta }}} == window._tp.typeQuestionSurvey['multiple'] ){ %>
+          <option value="{{{ "{$values->tipo_pregunta_encuesta}_" }}}" <%- typeof tipo_pregunta_encuesta != 'undefined' ? tipo_pregunta_encuesta == {{{ $values->tipo_pregunta_encuesta }}} ? 'selected' : '' : '' %>>{{{ $values->nombre_tipo_pregunta_encuesta }}}</option>
+          <% }else{ %>
+          @foreach ($values->campo_pregunta as $value)
+            <option value="{{{ "{$values->tipo_pregunta_encuesta}_{$value->codigo_tipo_campo_pregunta}" }}}" <%- typeof tipo_campo_pregunta != 'undefined' ? tipo_campo_pregunta == {{{ $value->codigo_tipo_campo_pregunta }}} ? 'selected' : '' : '' %>>{{{ $value->nombre_tipo_campo_pregunta }}}</option>
+          @endforeach
+          <% } %>
+        </optgroup>
+      @endforeach
+    </select>
+  </script>
+
+  <script type="text/template" id="slc-type-question-father">
+    <select class="select2_group form-control q-elements-content" name="tipo_pregunta_encuesta" id="tipo_pregunta_encuesta"  required>
+      <option value="">Seleccione...</option>
+      <option value="1_15"> Select (Opciones) </option>
+    </select>
+  </script>
+
 	{{-- Template type question select --}}
 	<script type="text/template" id="type-options-question-tpl">
+    <br>
 		<fieldset class="well panel-section-form" name="fields_option_question" id="fields_option_question" data-parsley-group="fields_option_question">
 			<div class="form-group">
 				<div class="row">
@@ -539,6 +557,26 @@
 			</div>
 		</fieldset>
 	</script>
+
+  {{-- Template Options Question father --}}
+  <script type="text/template" id="option-question-father-tpl">
+    <br>
+    <fieldset class="well panel-section-form" name="fields_option_question_father" id="fields_option_question_father" data-parsley-group="fields_option_question_father">
+      <div class="table-responsive editable">
+        <table class="table table-hover" id="field-option"><!-- data table table-striped no-margin-->
+          <thead>
+          <tr>
+            <th class="text-left">Texto opción </th>
+            <th class="text-center">Acción </th>
+          </tr>
+          </thead>
+          <tbody>
+          {{-- Render template id="field-option-tpl" --}}
+          </tbody>
+        </table>
+      </div>
+    </fieldset>
+  </script>
 
 	{{-- Template field option --}}
 	<script type="text/template" id="field-option-tpl">

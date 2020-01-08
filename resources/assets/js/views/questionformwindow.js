@@ -16,6 +16,8 @@ app || (app = {});
         templateOptionsQuestion: _.template( ($('#type-options-question-tpl').html() || '') ),
         templateOptionsQuestionFather: _.template( ($('#options-question-father-tpl').html() || '') ),
         templateActions: _.template( ( $('#actions-question-tpl').html()  || '' ) ),
+        templateSelectWithoutFather: _.template( ( $('#slc-type-question-without-father').html() || '' ) ),
+        templateSelectFather: _.template( ( $('#slc-type-question-father').html() || '' )),
         events: {
             'submit #form-modal-all': 'onSubmit',
             'click .cancel-action': 'onModalDestroy',
@@ -23,12 +25,15 @@ app || (app = {});
             'click .add-option': 'onAddOption',
             'change #cor_codigo_pregunta_encuesta': 'onChangeFatherQuestion',
             'change #tipo_pregunta_encuesta': 'onChangeTypeQuestion',
+            'ifChecked .padre_check': 'onCheckedFather',
+            'ifUnchecked .padre_check': 'onUnCheckedFather',
 		},
         parameters: {
             view: {},
             data: {},
             template: '',
             dataFilter: {},
+            father: false,
         },
 
         /**
@@ -66,11 +71,12 @@ app || (app = {});
         */
         render: function() {
             var attributes = this.model.toJSON();
-            _.extend(attributes, this.parameters.data);
+            _.extend(attributes, this.parameters.data, {codigo_version_encuesta: this.parameters.version});
 
             // Change modal text and content
             this.$el.find('.modal-title').html('Agregar pregunta');
             this.$el.find('.content-modal').html( this.template(attributes) );
+            this.$el.find('#slc_type_question').html(this.templateSelectWithoutFather(attributes));
 
             this.$el.modal("show").removeAttr('tabindex');
             this.ready();
@@ -173,6 +179,24 @@ app || (app = {});
             this.ready();
         },
 
+        onCheckedFather: function(e) {
+            e.preventDefault();
+
+            var attributes = this.model.toJSON();
+            _.extend(attributes, this.parameters.data);
+
+            this.$el.find('#slc_type_question').html(this.templateSelectFather(attributes));
+        },
+
+        onUnCheckedFather: function(e) {
+          e.preventDefault();
+
+            var attributes = this.model.toJSON();
+            _.extend(attributes, this.parameters.data);
+
+            this.$el.find('#slc_type_question').html(this.templateSelectWithoutFather(attributes));
+        },
+
         // render type question
         onRenderTypeQuestion: function (e) {
             var data = $(e.target).val() ? $(e.target).val().split("_") : '',
@@ -233,7 +257,7 @@ app || (app = {});
             }
 
             data.codigo_opcion_encuesta = parseInt(listOption) + 1;
-            if(!_.isEmpty(data.texto_opcion_encuesta) && !_.isEmpty(data.orden_opcion_encuesta)){
+            if(!_.isEmpty(data.texto_opcion_encuesta)){
                 if(this.model.id){
                     data.codigo_pregunta_encuesta = this.model.get('codigo_pregunta_encuesta');
 
@@ -272,7 +296,7 @@ app || (app = {});
                 this.resetFields( this.$formModal.find('[name="fields_option_question"]') );
             }else{
                 var config = {
-                    'text': 'Debe tener texto opción y un orden',
+                    'text': 'Debe tener texto opción',
                     'type': 'alert'
                 };
                 _.extend( this.configAlert, config );
