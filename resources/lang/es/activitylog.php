@@ -34,7 +34,8 @@ return [
 	],
 
 	'mentor' => [
-    	'sync' => 'Se ha sincronizado indice de algolia el usuario :user - :user_id al mentor <strong>:mentor</strong>'
+		'sync' => 'El usuario :user - :user_id ha sincronizado el indice de algolia al mentor <strong>:mentor</strong>',
+		'desync' => 'El usuario :user - :user_id ha eliminado el indice de algolia  al mentor <strong>:mentor</strong>'
 	],
 
 	'mentoring' => [
@@ -44,16 +45,18 @@ return [
 
 	'event' => [
 		'inscription' => '<a class="blue" href="/usuario/:user_id">:user</a> se ha inscrito al evento <strong>:title</strong>',
-    'invitation' => 'Se ha invitado al usuario <a class="blue" href="/usuario/:user_id">:user</a> al evento <strong>:title</strong>',
-    'uninvitation' => 'Se ha cancelado la invitacion al usuario <a class="blue" href="/usuario/:user_id">:user</a> al evento <strong>:title</strong>',
-    'sync' => 'Se ha sincronizado indice de algolia el usuario :user - :user_id al evento <strong>:evento</strong>',
+		'invitation' => 'Se ha invitado al usuario <a class="blue" href="/usuario/:user_id">:user</a> al evento <strong>:title</strong>',
+		'uninvitation' => 'Se ha cancelado la invitacion al usuario <a class="blue" href="/usuario/:user_id">:user</a> al evento <strong>:title</strong>',
+		'sync' => 'El usuario :user - :user_id ha sincronizad el indice de algolia  al evento <strong>:evento</strong>',
+		'desync' => 'El usuario :user - :user_id ha eliminado el indice de algolia  al evento <strong>:evento</strong>',
 		'unsuscribe' => '<a class="blue" href="/usuario/:user_id">:user</a> ha cancelado la inscripción al evento <strong>:title</strong>',
 		'attended' => 'Se ha confirmado la asistencia de <a class="blue" href="/usuario/:user_id">:user</a> al evento <strong>:title</strong>',
 		'removed' => 'Se ha eliminado la confirmación de asistencia de <a class="blue" href="/usuario/:user_id">:user</a> al evento <strong>:title</strong>'
 	],
 
 	'product' => [
-    	'sync' => 'Se ha sincronizado indice de algolia el usuario :user - :user_id al producto <strong>:producto</strong>'
+		'sync' => 'El usuario :user - :user_id ha sincronizado el indice de algolia  al producto <strong>:producto</strong>',
+		'desync' => 'El usuario :user - :user_id  ha eliminado el indice de algolia al producto <strong>:producto</strong>',
 	],
 
 	'promotion' => [
@@ -68,7 +71,9 @@ return [
   'voucher' => 'Se ha cancelado la transaccion <strong> :purchase </strong>',
 
   'call' => [
-    'inscription' => 'Se ha inscrito la entidad <a class="blue" href="/usuario/:user_id">:user</a> a la convocatoria <strong>:title</strong>',
+	'inscription' => 'Se ha inscrito la entidad <a class="blue" href="/usuario/:user_id">:user</a> a la convocatoria <strong>:title</strong>',
+	'sync' => 'El usuario :user - :user_id ha sincronizado el indice de algolia a la convocatoria <strong>:convocatoria</strong>',
+	'desync' => 'El usuario :user - :user_id ha eliminado el indice de algolia  a la convocatoria <strong>:convocatoria</strong>'
   ],
 
   'curse' => [

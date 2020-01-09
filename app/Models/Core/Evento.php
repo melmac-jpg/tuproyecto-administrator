@@ -263,8 +263,11 @@ class Evento extends BaseModel
    * Sync Algolia index
    */
   public function syncIndex(){
-    \Artisan::queue('algolia:sync');
 
+	\Artisan::queue('algolia:syncitem', [
+		'type' => 'event',
+		'id' => $this->codigo_evento
+	]);
 
     $user = Usuario::find(\Auth::user()->codigo_usuario);
     if(!$user instanceof Usuario) {
@@ -282,6 +285,34 @@ class Evento extends BaseModel
         ]
       ])
       ->log('activitylog.event.sync');
+  }
+
+   /**
+   * Desync Algolia index
+   */
+  public function desyncIndex(){
+
+	\Artisan::queue('algolia:desyncitem', [
+		'type' => 'event',
+		'id' => $this->codigo_evento
+	]);
+
+    $user = Usuario::find(\Auth::user()->codigo_usuario);
+    if(!$user instanceof Usuario) {
+      $errormsg = "App\Models\Core\Evento@syncIndex: Error recuperando usuario ".\Auth::user()->codigo_usuario;
+      Log::error(['error'=> $errormsg]);
+      throw new \Exception($errormsg);
+    }
+    activity()
+      ->performedOn($user)
+      ->withProperties([
+        'attributes' => [
+          'user' => $user->nombre_usuario,
+          'user_id' => $user->codigo_usuario,
+          'evento' => $this->nombre_evento
+        ]
+      ])
+      ->log('activitylog.event.desync');
   }
 
 	public function institutions ()

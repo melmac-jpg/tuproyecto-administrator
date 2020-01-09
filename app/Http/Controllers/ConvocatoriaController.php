@@ -105,19 +105,19 @@ class ConvocatoriaController extends Controller
 					$program->codigo_institucion = session('institution')->codigo_institucion;
 					$program->permanente_convocatoria = $request->permanente_convocatoria ? TRUE : FALSE ;
 
-          if($program->permanente_convocatoria){
-            if(isset($request->fecha_cierre_convocatoria) ){
-              $program->fecha_cierre_convocatoria = trim($request->fecha_cierre_convocatoria) === '' ? NULL : trim($request->fecha_cierre_convocatoria);
-            }else{
-              $program->fecha_cierre_convocatoria = NULL;
-            }
-          }else{
-            if(isset($request->fecha_cierre_convocatoria) ){
-              $program->fecha_cierre_convocatoria = trim($request->fecha_cierre_convocatoria) === '' ? date('Y-m-d') : trim($request->fecha_cierre_convocatoria);
-            }else{
-              $program->fecha_cierre_convocatoria = date('Y-m-d');
-            }
-		  }
+					if($program->permanente_convocatoria){
+						if(isset($request->fecha_cierre_convocatoria) ){
+						$program->fecha_cierre_convocatoria = trim($request->fecha_cierre_convocatoria) === '' ? NULL : trim($request->fecha_cierre_convocatoria);
+						}else{
+						$program->fecha_cierre_convocatoria = NULL;
+						}
+					}else{
+						if(isset($request->fecha_cierre_convocatoria) ){
+						$program->fecha_cierre_convocatoria = trim($request->fecha_cierre_convocatoria) === '' ? date('Y-m-d') : trim($request->fecha_cierre_convocatoria);
+						}else{
+						$program->fecha_cierre_convocatoria = date('Y-m-d');
+						}
+					}
 		  
 					$program->visualizacion_usuario = $request->visualizacion_usuario ? TRUE : FALSE;
 					$program->evaluacion_convocatoria = $request->evaluacion_convocatoria ? TRUE : FALSE;
@@ -139,6 +139,12 @@ class ConvocatoriaController extends Controller
 							'codigo_lugar_aplicacion' => LugarAplicacion::getPlace('programs'),
 							'codigo_recurso' => $program->codigo_convocatoria
 						]);
+
+					if($program->codigo_privacidad_contenido != PrivacidadContenido::getPrivacy('public')){
+						$program->sync_algolia = 3;	
+						$program->save();
+						$program->desyncIndex();
+					}	
 
 					// Commit Transaction
 					DB::commit();
@@ -245,131 +251,136 @@ class ConvocatoriaController extends Controller
 			DB::beginTransaction();
 			try {
 				if ( !$request->has('change_state') ) {
-          if ($request->has('codigo_entidad') && !$request->has('unlink_entity')) {
-            Convocatoria::where('codigo_institucion', session('institution')->codigo_institucion)
-              ->where('codigo_convocatoria', $request->codigo_convocatoria)
-              ->update([
-                'seg_codigo_usuario' => ( int ) $request->codigo_entidad,
-                'sync_algolia'=> 1
-              ]);
-          } else if ($request->has('codigo_entidad') && $request->has('unlink_entity')) {
-            Convocatoria::where('codigo_institucion', session('institution')->codigo_institucion)
-              ->where('codigo_convocatoria', $request->codigo_convocatoria)
-              ->update([
-                'seg_codigo_usuario' => null,
-                'sync_algolia'=> 1
-              ]);
-          } else if ($request->has('numero_resultados') && $request->has('codigo_convocatoria')) {
-            $user = Usuario::find(\Auth::user()->codigo_usuario);
-            if(!$user instanceof Usuario) {
-              throw new \Exception("Error recuperando usuario ".\Auth::user()->codigo_usuario);
-            }
+					if ($request->has('codigo_entidad') && !$request->has('unlink_entity')) {
+						Convocatoria::where('codigo_institucion', session('institution')->codigo_institucion)
+						->where('codigo_convocatoria', $request->codigo_convocatoria)
+						->update([
+							'seg_codigo_usuario' => ( int ) $request->codigo_entidad,
+							'sync_algolia'=> 1
+						]);
+					} else if ($request->has('codigo_entidad') && $request->has('unlink_entity')) {
+						Convocatoria::where('codigo_institucion', session('institution')->codigo_institucion)
+						->where('codigo_convocatoria', $request->codigo_convocatoria)
+						->update([
+							'seg_codigo_usuario' => null,
+							'sync_algolia'=> 1
+						]);
+					} else if ($request->has('numero_resultados') && $request->has('codigo_convocatoria')) {
+						$user = Usuario::find(\Auth::user()->codigo_usuario);
+						if(!$user instanceof Usuario) {
+						throw new \Exception("Error recuperando usuario ".\Auth::user()->codigo_usuario);
+						}
 
-            Convocatoria::where('codigo_institucion',  session('institution')->codigo_institucion)
-              ->where('codigo_convocatoria', $request->codigo_convocatoria)
-              ->update([
-                'contador_inscritos' => $request->numero_resultados,
-                'sync_algolia'=> 1
-              ]);
+						Convocatoria::where('codigo_institucion',  session('institution')->codigo_institucion)
+						->where('codigo_convocatoria', $request->codigo_convocatoria)
+						->update([
+							'contador_inscritos' => $request->numero_resultados,
+							'sync_algolia'=> 1
+						]);
 
-              activity()
-                ->performedOn($user)
-                ->withProperties([
-                  'attributes' => [
-                    'user' => $user->nombre_usuario,
-                    'user_id' => $user->codigo_usuario,
-                    'convocatoria' => $program->nombre_convocatoria
-                  ]
-                ])
-                ->log('activitylog.program');
-          } else {
-            if ($program->isValid($data)) {
-              // Remove before register
-              EncuestaInstitucion::where('codigo_institucion', session('institution')->codigo_institucion)
-                ->where('codigo_encuesta', $program->codigo_encuesta)
-                ->where('codigo_recurso', $program->codigo_convocatoria)
-                ->update([
-                  'codigo_lugar_aplicacion' => null,
-                  'codigo_recurso' => null
-                ]);
-              $program->fill($data);
-              $program->banner_convocatoria = $request->imagen_convocatoria;
-              $program->permanente_convocatoria = $request->permanente_convocatoria ? TRUE : FALSE;
-              $program->visualizacion_usuario = $request->visualizacion_usuario ? TRUE : FALSE;
-              $program->evaluacion_convocatoria = $request->evaluacion_convocatoria ? TRUE : FALSE;
-              $program->texto_boton = isset($request->texto_boton) && !empty($request->texto_boton) ? $request->texto_boton : 'Participar';
+						activity()
+							->performedOn($user)
+							->withProperties([
+							'attributes' => [
+								'user' => $user->nombre_usuario,
+								'user_id' => $user->codigo_usuario,
+								'convocatoria' => $program->nombre_convocatoria
+							]
+							])
+							->log('activitylog.program');
+					} else {
+						if ($program->isValid($data)) {
+						// Remove before register
+						EncuestaInstitucion::where('codigo_institucion', session('institution')->codigo_institucion)
+							->where('codigo_encuesta', $program->codigo_encuesta)
+							->where('codigo_recurso', $program->codigo_convocatoria)
+							->update([
+							'codigo_lugar_aplicacion' => null,
+							'codigo_recurso' => null
+							]);
+						$program->fill($data);
+						$program->banner_convocatoria = $request->imagen_convocatoria;
+						$program->permanente_convocatoria = $request->permanente_convocatoria ? TRUE : FALSE;
+						$program->visualizacion_usuario = $request->visualizacion_usuario ? TRUE : FALSE;
+						$program->evaluacion_convocatoria = $request->evaluacion_convocatoria ? TRUE : FALSE;
+						$program->texto_boton = isset($request->texto_boton) && !empty($request->texto_boton) ? $request->texto_boton : 'Participar';
 
-              if($program->permanente_convocatoria){
-                if(isset($request->fecha_cierre_convocatoria) ){
-                  $program->fecha_cierre_convocatoria = trim($request->fecha_cierre_convocatoria) === '' ? NULL : trim($request->fecha_cierre_convocatoria);
-                }else{
-                  $program->fecha_cierre_convocatoria = NULL;
-                }
-              }else{
-                if(isset($request->fecha_cierre_convocatoria) ){
-                  $program->fecha_cierre_convocatoria = trim($request->fecha_cierre_convocatoria) === '' ? date('Y-m-d') : trim($request->fecha_cierre_convocatoria);
-                }else{
-                  $program->fecha_cierre_convocatoria = date('Y-m-d');
-                }
-              }
-                if (!is_null($program->codigo_etapa_proyecto)) {
-                  if ($request->has('etapa_convocatoria')) {
-                      if ($request->etapa_convocatoria === "") {
-                        $program->codigo_etapa_proyecto = null;
-                      } else {
-                        $program->codigo_etapa_proyecto = $request->etapa_convocatoria;
-                      }
-                  } else {
-                    $program->codigo_etapa_proyecto = null;
-                  }
-                } if (!is_null($program->convocatoria_eje)) {
-                  if ($request->has('eje_convocatoria')) {
-                    if ($request->eje_convocatoria === "") {
-                      $program->convocatoria_eje = null;
-                    } else {
-                      $program->convocatoria_eje = $request->eje_convocatoria;
-                    }
-                  } else {
-                   $program->convocatoria_eje = null;
-                  }
-                } if (is_null($program->convocatoria_eje)){
-                if ($request->has('eje_convocatoria')) {
-                  if ($request->eje_convocatoria === "") {
-                    $program->codigo_eje = null;
-                  } else {
-                    $program->codigo_eje = $request->eje_convocatoria;
-                  }
-                } else {
-                  $program->codigo_eje = null;
-                }
-              } else {
-                  if ($request->has('etapa_convocatoria')) {
-                    if ($request->etapa_convocatoria === "") {
-                      $program->codigo_etapa_proyecto = null;
-                    } else {
-                      $program->codigo_etapa_proyecto = $request->etapa_convocatoria;
-                    }
-                  }
-                }
-              $program->codigo_encuesta = !is_null($program->codigo_encuesta) ? $request->has('codigo_encuesta') ? $request->codigo_encuesta : $request->codigo_encuesta : $request->codigo_encuesta;
+						if($program->permanente_convocatoria){
+							if(isset($request->fecha_cierre_convocatoria) ){
+							$program->fecha_cierre_convocatoria = trim($request->fecha_cierre_convocatoria) === '' ? NULL : trim($request->fecha_cierre_convocatoria);
+							}else{
+							$program->fecha_cierre_convocatoria = NULL;
+							}
+						}else{
+							if(isset($request->fecha_cierre_convocatoria) ){
+							$program->fecha_cierre_convocatoria = trim($request->fecha_cierre_convocatoria) === '' ? date('Y-m-d') : trim($request->fecha_cierre_convocatoria);
+							}else{
+							$program->fecha_cierre_convocatoria = date('Y-m-d');
+							}
+						}
+							if (!is_null($program->codigo_etapa_proyecto)) {
+							if ($request->has('etapa_convocatoria')) {
+								if ($request->etapa_convocatoria === "") {
+									$program->codigo_etapa_proyecto = null;
+								} else {
+									$program->codigo_etapa_proyecto = $request->etapa_convocatoria;
+								}
+							} else {
+								$program->codigo_etapa_proyecto = null;
+							}
+							} if (!is_null($program->convocatoria_eje)) {
+							if ($request->has('eje_convocatoria')) {
+								if ($request->eje_convocatoria === "") {
+								$program->convocatoria_eje = null;
+								} else {
+								$program->convocatoria_eje = $request->eje_convocatoria;
+								}
+							} else {
+							$program->convocatoria_eje = null;
+							}
+							} if (is_null($program->convocatoria_eje)){
+							if ($request->has('eje_convocatoria')) {
+							if ($request->eje_convocatoria === "") {
+								$program->codigo_eje = null;
+							} else {
+								$program->codigo_eje = $request->eje_convocatoria;
+							}
+							} else {
+							$program->codigo_eje = null;
+							}
+						} else {
+							if ($request->has('etapa_convocatoria')) {
+								if ($request->etapa_convocatoria === "") {
+								$program->codigo_etapa_proyecto = null;
+								} else {
+								$program->codigo_etapa_proyecto = $request->etapa_convocatoria;
+								}
+							}
+							}
+						$program->codigo_encuesta = !is_null($program->codigo_encuesta) ? $request->has('codigo_encuesta') ? $request->codigo_encuesta : $request->codigo_encuesta : $request->codigo_encuesta;
+						
+						if($program->codigo_privacidad_contenido != PrivacidadContenido::getPrivacy('public')){
+							$program->sync_algolia = 3;	
+							$program->save();
+							$program->desyncIndex();
+						}
+						if(isset($program->sync_algolia) && $program->sync_algolia === 0  ){
+							$program->sync_algolia = 1;
+						}
 
-              if(isset($program->sync_algolia) && $program->sync_algolia === 0  ){
-                  $program->sync_algolia = 1;
-                }
+						$program->save();
 
-              $program->save();
-
-              // Add new register
-              EncuestaInstitucion::where('codigo_institucion', session('institution')->codigo_institucion)
-                ->where('codigo_encuesta', $program->codigo_encuesta)
-                ->update([
-                  'codigo_lugar_aplicacion' => LugarAplicacion::getPlace('programs'),
-                  'codigo_recurso' => $program->codigo_convocatoria
-                ]);
-            } else {
-              return response()->json(['success' => false, 'errors' => $program->errors]);
-            }
-          }
+						// Add new register
+						EncuestaInstitucion::where('codigo_institucion', session('institution')->codigo_institucion)
+							->where('codigo_encuesta', $program->codigo_encuesta)
+							->update([
+							'codigo_lugar_aplicacion' => LugarAplicacion::getPlace('programs'),
+							'codigo_recurso' => $program->codigo_convocatoria
+							]);
+						} else {
+						return response()->json(['success' => false, 'errors' => $program->errors]);
+						}
+					}
 				}
 
 				$codigo_estado = $request->has('change_state') ? ($institutionProgram->codigo_estado == Estado::getState('active') ? Estado::getState('inactive') : Estado::getState('active')) : $institutionProgram->codigo_estado;
@@ -382,10 +393,19 @@ class ConvocatoriaController extends Controller
 						'codigo_estado' => $codigo_estado,
 						'codigo_cat_proceso_insti' => $codigo_cat_proceso_insti ? $codigo_cat_proceso_insti : null
 					]);
+				
+					if($codigo_estado == Estado::getState('inactive')){
+						$program->sync_algolia = 3;	
+						$program->save();
+						$program->desyncIndex();
+					}elseif($codigo_estado == Estado::getState('active')){
+						$program->sync_algolia = 1;	
+						$program->save();
+					}
 
 				// Commit Transaction
 				DB::commit();
-        $program->syncIndex();
+        		$program->syncIndex();
 				return response()->json(['success' => true, 'message' => 'La convocatoria ha sido editada correctamente!!', 'codigo_convocatoria' => $id, 'codigo_estado' => $codigo_estado]);
 
 			}catch(\Exception $e){

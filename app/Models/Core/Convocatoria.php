@@ -249,8 +249,11 @@ class Convocatoria extends Model
    * Sync Algolia index
    */
   public function syncIndex(){
-    \Artisan::queue('algolia:sync');
-
+	
+	\Artisan::queue('algolia:syncitem', [
+		'type' => 'program',
+		'id' => $this->codigo_convocatoria
+	]);
 
     $user = Usuario::find(\Auth::user()->codigo_usuario);
     if(!$user instanceof Usuario) {
@@ -268,6 +271,36 @@ class Convocatoria extends Model
           'convocatoria' => $this->nombre_convocatoria
         ]
       ])
-      ->log('activitylog.program');
+      ->log('activitylog.call.sync');
   }
+
+   /**
+   * Desync Algolia index
+   */
+  public function desyncIndex(){
+	
+	\Artisan::queue('algolia:desyncitem', [
+		'type' => 'program',
+		'id' => $this->codigo_convocatoria
+	]);
+
+    $user = Usuario::find(\Auth::user()->codigo_usuario);
+    if(!$user instanceof Usuario) {
+      $errormsg = "App\Models\Core\Convocatoria@syncIndex: Error recuperando usuario ".\Auth::user()->codigo_usuario;
+      Log::error(['error'=> $errormsg]);
+      throw new \Exception($errormsg);
+    }
+
+    activity()
+      ->performedOn($user)
+      ->withProperties([
+        'attributes' => [
+          'user' => $user->nombre_usuario,
+          'user_id' => $user->codigo_usuario,
+          'convocatoria' => $this->nombre_convocatoria
+        ]
+      ])
+      ->log('activitylog.call.desync');
+  }
+
 }

@@ -138,7 +138,8 @@ class ProductoController extends Controller
 							break;
 						case 'inactivar':
 							$message = 'inactivado';
-							$codigo_estado = Estado::getState('inactive');
+                            $codigo_estado = Estado::getState('inactive');
+                            $product->sync_algolia = 3;	
 							break;
 						case 'activar':
 							$message = 'activado';
@@ -150,6 +151,12 @@ class ProductoController extends Controller
 
 				$product->codigo_estado = $codigo_estado;
 				$product->save();
+
+                if($codigo_estado == Estado::getState('inactive')){
+                    $product->sync_algolia = 3;	
+                    $product->save();
+                    $product->desyncIndex();
+                }
 
                 // Commit Transaction
                 DB::commit();

@@ -114,6 +114,10 @@ class MentorController extends Controller
               $acceptanceTerms->fecha_aceptacion_terminos = date('Y-m-d H:i:s');
               $acceptanceTerms->save();
             }
+
+            $user->sync_algolia = 1;	
+            $user->save();
+            $user->syncIndex(); 
           }
 
           // Role User
@@ -207,8 +211,16 @@ class MentorController extends Controller
 						]);
 
 					if($codigo_estado == Estado::getState('inactive')){
-						$message = 'inactivado';
-					 }
+              $message = 'inactivado';
+              $user->sync_algolia = 3;	
+              $user->save();
+              $user->desyncIndex();
+          }elseif($codigo_estado == Estado::getState('active')){
+              $message = 'activado';
+              $user->sync_algolia = 1;	
+              $user->save();
+              $user->syncIndex();
+          }
 
 					if($request->codigo_estado == Estado::getState('review')){
 						// Send notification
@@ -224,6 +236,9 @@ class MentorController extends Controller
 				}else{
 					// Delete role user
 					$user->detachRole($userRole->role_id);
+          $user->sync_algolia = 3;	
+          $user->save();
+          $user->desyncIndex();
 
 					// Send notification
 					$data = [];

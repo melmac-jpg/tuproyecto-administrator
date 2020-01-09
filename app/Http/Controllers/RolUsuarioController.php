@@ -71,6 +71,14 @@ class RolUsuarioController extends Controller
 						] ])
 					->log('activitylog.user.role.created');
 
+					
+					
+				if($role->id == Rol::getRol('mentor'))
+				{
+					$user->sync_algolia = 1;	
+					$user->save();
+					$user->syncIndex();
+				}			
 				// Commit Transaction
 				DB::commit();
 				return response()->json(['success' => true, 'message' => 'Se ha asignado el rol  correctamente!!']);
@@ -150,6 +158,13 @@ class RolUsuarioController extends Controller
 							'user_id' => $user->codigo_usuario
 						] ])
 					->log('activitylog.user.role.deleted');
+				
+					if($role->id == Rol::getRol('mentor'))
+					{
+						$user->sync_algolia = 3;	
+						$user->save();
+						$user->desyncIndex();
+					}
 
 				// Commit Transaction
 				DB::commit();
