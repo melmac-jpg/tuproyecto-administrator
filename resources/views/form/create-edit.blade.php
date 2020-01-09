@@ -435,7 +435,7 @@
 		<div class="form-group">
       <div class="col-md-4 col-sm-4 col-xs-12">
         <br>
-        <div class="checkbox-inline">
+        <div class="checkbox-inline check-father">
           <label class="checkbox-inline">
             <input type="checkbox" name="pregunta_padre_check" class="flat padre_check"> <strong>Pregunta Padre</strong>
           </label>
@@ -614,21 +614,24 @@
 
 	{{-- Template options question father --}}
 	<script type="text/template" id="options-question-father-tpl">
-		<div class="col-md-12 col-sm-12 col-xs-12">
-			<label>Opciones padre</label>
-			<ul class="list-checked-form no-bullet">
-				<% _.each(data.get('opciones'), function (option) { %>
-					<li>
-						<div class="checkbox-inline">
-							<label class="checkbox-inline">
-								<input type="checkbox" name="opciones_padre" id="opciones_padre" <%- option.checked ? 'checked' : '' %> value="<%- option.codigo_opcion_encuesta %>" class="flat">
-								<label for="opcion_<%- option.codigo_opcion_encuesta %>"><%- option.texto_opcion_encuesta %></label>
-							</label>
-						</div>
-					</li>
-				<% }) %>
-			</ul>
-		</div>
+    <br>
+    <fieldset class="well panel-section-form" name="fields_option_question_father" id="fields_option_question_father" data-parsley-group="fields_option_question_father">
+      <div class="col-md-12 col-sm-12 col-xs-12">
+          <label>Opciones padre</label>
+          <ul class="list-checked-form no-bullet">
+            <% _.each(data.get('opciones'), function (option) { %>
+              <li>
+                <div class="checkbox-inline">
+                  <label class="checkbox-inline">
+                    <input type="checkbox" name="opciones_padre" id="opciones_padre" <%- option.checked ? 'checked' : '' %> value="<%- option.codigo_opcion_encuesta %>" class="flat">
+                    <label for="opcion_<%- option.codigo_opcion_encuesta %>"><%- option.texto_opcion_encuesta %></label>
+                  </label>
+                </div>
+              </li>
+            <% }) %>
+          </ul>
+      </div>
+    </fieldset>
 	</script>
 
 	{{-- Template options question father --}}

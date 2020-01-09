@@ -78,6 +78,12 @@ app || (app = {});
             this.$el.find('.content-modal').html( this.template(attributes) );
             this.$el.find('#slc_type_question').html(this.templateSelectWithoutFather(attributes));
 
+            this.$el.find('.q-elements-content').prop('disabled', true);
+            this.$el.find('#cor_codigo_pregunta_encuesta').prop('disabled', true);
+            this.$el.find('#periodo_pregunta_encuesta').prop('disabled', true);
+            this.$el.find('#numero_pregunta_encuesta').prop('disabled', true);
+            this.$el.find('.padre_check').attr('disabled', true);
+
             this.$el.modal("show").removeAttr('tabindex');
             this.ready();
 
@@ -151,7 +157,7 @@ app || (app = {});
             e.stopPropagation();
 
             var fatherQuestion = $(e.currentTarget).val(),
-                optionsQuestionFather = this.$('#options-question-father'),
+                optionsQuestionFather = this.$('.options-question-father'),
                 dataOptions = this.collection.find(function(model){
                     return model.get('codigo_pregunta_encuesta') == fatherQuestion;
                 });
@@ -213,6 +219,7 @@ app || (app = {});
             var typeQuestion = this.$('.type-question-field');
 
             if(data.tipo_campo_pregunta){
+
                 if( data.tipo_campo_pregunta == window._tp.typeQuestionField['singleText']){
                     typeQuestion.html( this.templateField( { id: data.tipo_campo_pregunta, longitud_pregunta_encuesta: data.longitud } ) )
                 }
@@ -224,11 +231,17 @@ app || (app = {});
                 if( data.tipo_campo_pregunta == window._tp.typeQuestionField['select'] ){
                     typeQuestion.html( this.templateOptionsQuestion( { id: data.tipo_campo_pregunta} ) )
                 }
+
+                if (data.tipo_campo_pregunta != window._tp.typeQuestionField['singleText'] && data.tipo_campo_pregunta != window._tp.typeQuestionField['longText'] && data.tipo_campo_pregunta != window._tp.typeQuestionField['select']) {
+                    typeQuestion.html('');
+                }
             }
 
             if(!data.tipo_campo_pregunta && data.tipo_pregunta_encuesta){
                 if( data.tipo_pregunta_encuesta == window._tp.typeQuestionSurvey['single'] || data.tipo_pregunta_encuesta == window._tp.typeQuestionSurvey['multiple'] ){
                     typeQuestion.html( this.templateOptionsQuestion( { id: data.tipo_pregunta_encuesta} ) )
+                } else {
+                    typeQuestion.html('');
                 }
             }
 
@@ -488,14 +501,26 @@ app || (app = {});
             var value = e.target.value;
 
             if (value == 1) {
-              this.$el.find('#cor_codigo_pregunta_encuesta').prop( "disabled", true );
-              this.$el.find('.padre_check').prop("disabled", false);
+              this.$el.find('.q-elements-content').prop('disabled', false);
+              this.$el.find('#cor_codigo_pregunta_encuesta').prop( 'disabled', true );
+              this.$el.find('.padre_check').removeAttr('disabled', true);
+              this.$el.find('.icheckbox_flat-green').removeClass('disabled');
+              this.$el.find('#periodo_pregunta_encuesta').prop('disabled', false);
+              this.$el.find('#numero_pregunta_encuesta').prop('disabled', false);
             } else if (value == 2)  {
+                this.$el.find('.q-elements-content').prop('disabled', false);
                 this.$el.find('#cor_codigo_pregunta_encuesta').prop( "disabled", false );
-                this.$el.find('.padre_check').prop("disabled", true);
+                this.$el.find('.padre_check').prop('checked', false);
+                this.$el.find('.padre_check').attr('disabled', true);
+                this.$el.find('.icheckbox_flat-green').addClass('disabled');
+                this.$el.find('#periodo_pregunta_encuesta').prop('disabled', false);
+                this.$el.find('#numero_pregunta_encuesta').prop('disabled', false);
             } else if (value == 0) {
-                this.$el.find('#cor_codigo_pregunta_encuesta').prop( "disabled", false );
-                this.$el.find('.padre_check').prop("disabled", false);
+                this.$el.find('.q-elements-content').prop('disabled', true);
+                this.$el.find('#cor_codigo_pregunta_encuesta').prop('disabled', true);
+                this.$el.find('#periodo_pregunta_encuesta').prop('disabled', true);
+                this.$el.find('#numero_pregunta_encuesta').prop('disabled', true);
+                this.$el.find('.padre_check').attr('disabled', true);
             }
         },
 

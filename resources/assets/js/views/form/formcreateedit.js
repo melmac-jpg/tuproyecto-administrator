@@ -186,6 +186,9 @@ app || (app = {});
         onPagination: function(model) {
             var attributes = model.toJSON();
 
+            this.formQuestionGroup.set(this.model.get('agrupaciones'));
+            this.formQuestionsList.set(this.model.get('preguntas'));
+
             var view = new app.FormPagesList({
               el: '#pagination',
               model: model,
@@ -586,7 +589,7 @@ app || (app = {});
 
             this.modalQuestionForm = new app.QuestionFormWindow({
                 model: this.formQuestion,
-                collection: this.formQuestionList,
+                collection: this.formQuestionsList,
                 parameters: {
                     group: $(e.target).data('group'),
                     version: $('#codigo_version_encuesta').find('option:selected').val(),
