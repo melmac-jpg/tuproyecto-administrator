@@ -489,10 +489,13 @@ app || (app = {});
 
             if (value == 1) {
               this.$el.find('#cor_codigo_pregunta_encuesta').prop( "disabled", true );
+              this.$el.find('.padre_check').prop("disabled", false);
             } else if (value == 2)  {
                 this.$el.find('#cor_codigo_pregunta_encuesta').prop( "disabled", false );
+                this.$el.find('.padre_check').prop("disabled", true);
             } else if (value == 0) {
                 this.$el.find('#cor_codigo_pregunta_encuesta').prop( "disabled", false );
+                this.$el.find('.padre_check').prop("disabled", false);
             }
         },
 
