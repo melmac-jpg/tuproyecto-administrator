@@ -362,132 +362,120 @@ app || (app = {});
             var _this = this,
                 data = window.Misc.formToJson( this.$formModal );
 
-            // this.question = new app.FormQuestion({
-            //     model: this.model,
-            //     collection: this.collection,
-            //     parameters: {
-            //         group: this.parameters.group,
-            //         data: data
-            //     }
-            // });
+            if(this.optionList.length){
+                data.options = this.optionList.toJSON();
+            }
 
-            this.$el.modal().off();
-            this.$el.modal('hide');
+            _.extend(data, this.parameters.data);
+            this.$wrapperQuestions = this.$('.container-questions');
+            if(this.model.id){
+                data.codigo_pregunta_encuesta = this.model.get('codigo_pregunta_encuesta');
+                this.model.save(data, {wait: true, patch: true,
+                    success: function (model, resp) {
+                        window.Misc.removeSpinner({
+                            'wrap': _this.$el,
+                            'direct': false
+                        });
 
-            // if(this.optionList.length){
-            //     data.options = this.optionList.toJSON();
-            // }
-            //
-            // _.extend(data, this.parameters.data);
-            // this.$wrapperQuestions = this.$('.container-questions');
-            // if(this.model.id){
-            //     data.codigo_pregunta_encuesta = this.model.get('codigo_pregunta_encuesta');
-            //     this.model.save(data, {wait: true, patch: true,
-            //         success: function (model, resp) {
-            //             window.Misc.removeSpinner({
-            //                 'wrap': _this.$el,
-            //                 'direct': false
-            //             });
-            //
-            //             _this.$el.modal().off();
-            //             _this.$el.modal('hide');
-            //
-            //             // response success or error
-            //             var type = resp.success ? 'success' : 'alert',
-            //                 text = resp.success ?
-            //                     (resp.message !== undefined ? resp.message : '...')
-            //                     : resp.errors;
-            //
-            //             if( _.isObject( resp.errors ) ){
-            //
-            //                 var listError = '<ul>';
-            //
-            //                 $.each(resp.errors, function(field, item) {
-            //                     listError += '<li>'+ item[0] +'</li>';
-            //                 });
-            //                 listError += '</ul>';
-            //
-            //                 text = listError;
-            //             }
-            //
-            //             var config = {
-            //                 'text': text,
-            //                 'type': type
-            //             }
-            //             confCrop =  _.extend({}, _this.configAlert, config);
-            //
-            //             //complete proccess
-            //             if( resp.success !== undefined ){
-            //                 if( resp.success ){
-            //                     _this.model.changed;
-            //                     window.Misc.showAlertBox( confCrop );
-            //                 }else{
-            //                     window.Misc.showAlertBox( confCrop );
-            //                 }
-            //             }
-            //         }
-            //     });
-            // }else{
-            //     this.collection.create(data, {wait: true,
-            //         success: function (model, resp) {
-            //             var dataReplace = _this.collection.models;
-            //             var view = new app.FormQuestionsListView({
-            //                 el: $('.container-questions'),
-            //                 collection: _this.formQuestionsList,
-            //                 parameters: {
-            //                     editable: true,
-            //                     view: _this.parameters.view
-            //                 }
-            //             });
-            //             view.ready();
-            //             view.render();
-            //             _this.formQuestionsList.reset(dataReplace);
-            //             // complete proccess
-            //             window.Misc.removeSpinner({
-            //                 'wrap': _this.$el,
-            //                 'direct': false
-            //             });
-            //
-            //             _this.$el.modal().off();
-            //             _this.$el.modal('hide');
-            //
-            //             // response success or error
-            //             var type = resp.success ? 'success' : 'alert',
-            //                 text = resp.success ?
-            //                     (resp.message !== undefined ? resp.message : '...')
-            //                     : resp.errors;
-            //
-            //             if( _.isObject( resp.errors ) ){
-            //
-            //                 var listError = '<ul>';
-            //
-            //                 $.each(resp.errors, function(field, item) {
-            //                     listError += '<li>'+ item[0] +'</li>';
-            //                 });
-            //                 listError += '</ul>';
-            //
-            //                 text = listError;
-            //             }
-            //
-            //             var config = {
-            //                 'text': text,
-            //                 'type': type
-            //             }
-            //             confCrop =  _.extend({}, _this.configAlert, config);
-            //
-            //             //complete proccess
-            //             if( resp.success !== undefined ){
-            //                 if( resp.success ){
-            //                     window.Misc.showAlertBox( confCrop );
-            //                 }else{
-            //                     window.Misc.showAlertBox( confCrop );
-            //                 }
-            //             }
-            //         }, error: function() {
-            //             console.log('Error');
-            //         }
-            //     });
-            // }
+                        _this.$el.modal().off();
+                        _this.$el.modal('hide');
+
+                        // response success or error
+                        var type = resp.success ? 'success' : 'alert',
+                            text = resp.success ?
+                                (resp.message !== undefined ? resp.message : '...')
+                                : resp.errors;
+
+                        if( _.isObject( resp.errors ) ){
+
+                            var listError = '<ul>';
+
+                            $.each(resp.errors, function(field, item) {
+                                listError += '<li>'+ item[0] +'</li>';
+                            });
+                            listError += '</ul>';
+
+                            text = listError;
+                        }
+
+                        var config = {
+                            'text': text,
+                            'type': type
+                        }
+                        confCrop =  _.extend({}, _this.configAlert, config);
+
+                        //complete proccess
+                        if( resp.success !== undefined ){
+                            if( resp.success ){
+                                _this.model.changed;
+                                window.Misc.showAlertBox( confCrop );
+                            }else{
+                                window.Misc.showAlertBox( confCrop );
+                            }
+                        }
+                    }
+                });
+            }else{
+                this.collection.create(data, {wait: true,
+                    success: function (model, resp) {
+                        var dataReplace = _this.collection.models;
+                        var view = new app.FormQuestionsListView({
+                            el: $('.container-questions'),
+                            collection: _this.formQuestionsList,
+                            parameters: {
+                                editable: true,
+                                view: _this.parameters.view
+                            }
+                        });
+                        view.ready();
+                        view.render();
+                        _this.formQuestionsList.reset(dataReplace);
+                        // complete proccess
+                        window.Misc.removeSpinner({
+                            'wrap': _this.$el,
+                            'direct': false
+                        });
+
+                        _this.$el.modal().off();
+                        _this.$el.modal('hide');
+
+                        // response success or error
+                        var type = resp.success ? 'success' : 'alert',
+                            text = resp.success ?
+                                (resp.message !== undefined ? resp.message : '...')
+                                : resp.errors;
+
+                        if( _.isObject( resp.errors ) ){
+
+                            var listError = '<ul>';
+
+                            $.each(resp.errors, function(field, item) {
+                                listError += '<li>'+ item[0] +'</li>';
+                            });
+                            listError += '</ul>';
+
+                            text = listError;
+                        }
+
+                        var config = {
+                            'text': text,
+                            'type': type
+                        }
+                        confCrop =  _.extend({}, _this.configAlert, config);
+
+                        //complete proccess
+                        if( resp.success !== undefined ){
+                            if( resp.success ){
+                                window.Misc.showAlertBox( confCrop );
+                            }else{
+                                window.Misc.showAlertBox( confCrop );
+                            }
+                        }
+                    }, error: function() {
+                        console.log('Error');
+                    }
+                });
+            }
         },
 
         // Destroy modal
