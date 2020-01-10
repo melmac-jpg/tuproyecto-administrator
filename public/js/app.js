@@ -10636,11 +10636,15 @@ app || (app = {});
                 data.options = this.optionList.toJSON();
             }
 
+            data.codigo_grupo_pregunta_encuesta = this.parameters.group;
+            data.codigo_encuesta = this.parameters.encuesta;
+            data.codigo_version_encuesta = this.parameters.version;
+
             _.extend(data, this.parameters.data);
             this.$wrapperQuestions = this.$('.container-questions');
             if(this.model.id){
-                data.codigo_pregunta_encuesta = this.model.get('codigo_pregunta_encuesta');
-                this.model.save(data, {wait: true, patch: true,
+                this.model.save(
+                     {wait: true, patch: true,
                     success: function (model, resp) {
                         window.Misc.removeSpinner({
                             'wrap': _this.$el,
@@ -10688,18 +10692,18 @@ app || (app = {});
             }else{
                 this.collection.create(data, {wait: true,
                     success: function (model, resp) {
-                        var dataReplace = _this.collection.models;
-                        var view = new app.FormQuestionsListView({
-                            el: $('.container-questions'),
-                            collection: _this.formQuestionsList,
-                            parameters: {
-                                editable: true,
-                                view: _this.parameters.view
-                            }
-                        });
-                        view.ready();
-                        view.render();
-                        _this.formQuestionsList.reset(dataReplace);
+                        // var dataReplace = _this.collection.models;
+                        // var view = new app.FormQuestionsListView({
+                        //     el: $('.container-questions'),
+                        //     collection: _this.formQuestionsList,
+                        //     parameters: {
+                        //         editable: true,
+                        //         view: _this.parameters.view
+                        //     }
+                        // });
+                        // view.ready();
+                        // view.render();
+                        // _this.formQuestionsList.reset(dataReplace);
                         // complete proccess
                         window.Misc.removeSpinner({
                             'wrap': _this.$el,
@@ -22841,8 +22845,9 @@ app || (app = {});
                 model: this.formQuestion,
                 collection: this.formQuestionsList,
                 parameters: {
-                    group: $(e.target).data('group'),
+                    group: $(e.currentTarget).data('group'),
                     version: $('#codigo_version_encuesta').find('option:selected').val(),
+                    encuesta: this.model.get('codigo_encuesta'),
                 },
            });
 

@@ -50,8 +50,8 @@ class PreguntaFormularioController extends Controller
 
 			DB::beginTransaction();
 			try {
-				list($tipo_pregunta_encuesta, $tipo_campo_pregunta) = explode('_', $request->tipo_pregunta_encuesta);
-
+				list($tipo_pregunta_encuesta, $tipo_campo_pregunta) = explode('_', $request->tipo_pregunta_encuesta[1]);
+//        dd($request->all());
 				$question = new PreguntaEncuesta;
 				$question->codigo_encuesta = $request->codigo_encuesta;
 				$question->codigo_grupo_pregunta_encuesta = $request->codigo_grupo_pregunta_encuesta ? $request->codigo_grupo_pregunta_encuesta : null;
@@ -63,6 +63,7 @@ class PreguntaFormularioController extends Controller
 				$question->periodo_pregunta_encuesta = $request->periodo_pregunta_encuesta ? $request->periodo_pregunta_encuesta : null ;
 				$question->opcional_pregunta_encuesta = $request->opcional_pregunta_encuesta ? TRUE : FALSE;
 				$question->puntaje_pregunta_encuesta = $request->puntaje_pregunta_encuesta ? TRUE : FALSE;
+				$question->subpregunta_pregunta =  $request->pregunta_padre_check ? TRUE : FALSE;
 				$question->codigo_estado = Estado::getState('active');
 				$question->save();
 
@@ -79,7 +80,7 @@ class PreguntaFormularioController extends Controller
 						$option = new OpcionPreguntaEncuesta;
 						$option->codigo_pregunta_encuesta = $question->codigo_pregunta_encuesta;
 						$option->texto_opcion_encuesta = $value['texto_opcion_encuesta'];
-						$option->orden_opcion_encuesta = $value['orden_opcion_encuesta'];
+						$option->orden_opcion_encuesta = $value['orden_opcion_encuesta'] ? $value['orden_opcion_encuesta'] : null;
 						$option->puntaje_opcion_encuesta = $value['puntaje_opcion_encuesta'] ? $value['puntaje_opcion_encuesta'] : null;
 						$option->tipo_campo_opcion = $tipo_campo_pregunta != '' ? $tipo_campo_pregunta : null;
 						$option->codigo_estado = Estado::getState('active');
