@@ -161,9 +161,9 @@ class RolUsuarioController extends Controller
 				
 					if($role->id == Rol::getRol('mentor'))
 					{
-						$user->sync_algolia = 3;	
+						$user->sync_algolia = 1;	
 						$user->save();
-						$user->desyncIndex();
+						$user->syncIndex();
 					}
 
 				// Commit Transaction

@@ -4,7 +4,7 @@ use Illuminate\Console\Command;
 use URL, DB, Log;
 use App\Models\Core\Contenido,App\Models\Core\Convocatoria, App\Models\Core\Estado, App\Models\Core\Foro,
   App\Models\Aprende\Curso, App\Models\Core\Producto, App\Models\Core\Evento, App\Models\Seguridad\Usuario,
-  App\Models\Core\PrivacidadContenido, App\Models\Seguridad\Rol, App\Models\Param\TerminosCondiciones;
+  App\Models\Core\PrivacidadContenido, App\Models\Seguridad\Rol, App\Models\Param\TerminosCondiciones,  App\Models\Param\Institucion;
 
   class AlgoliaSyncItem extends Command
 {
@@ -50,7 +50,7 @@ use App\Models\Core\Contenido,App\Models\Core\Convocatoria, App\Models\Core\Esta
 
     $type = $this->argument('type');
     $id = $this->argument('id');
- 
+   
     if($this->option('dev')){ 
       $this->info('Algolia Sync is on dev mode!');
       Log::warning('Algolia Sync is on dev mode!');
@@ -322,11 +322,10 @@ use App\Models\Core\Contenido,App\Models\Core\Convocatoria, App\Models\Core\Esta
   }
   public function indexMentor($id)
   {
-    Usuario::where('codigo_usuario', $id)->update(['sync_algolia' => 1]);
+
     // Sync content mentor
     $query = Usuario::query();
-    $query->select('usuario.sync_algolia',
-      DB::raw('usuario.codigo_usuario as id'),
+    $query->select(DB::raw('DISTINCT ON(usuario.codigo_usuario) usuario.codigo_usuario as id'), 'usuario.sync_algolia',
       DB::raw("initcap( concat( trim(usuario.nombre_usuario), ' ', trim(persona.primer_apellido_persona) ) ) as title"),
       DB::raw('usuario.imagen_usuario as image'),
       DB::raw('especialidad.codigo_especialidad as especialidad'),
@@ -348,7 +347,16 @@ use App\Models\Core\Contenido,App\Models\Core\Convocatoria, App\Models\Core\Esta
       DB::raw('usuario_institucion.contador_like as likes'),
       DB::raw('usuario_institucion.contador_comentario as comments'),
       DB::raw("(SELECT string_agg(usi.codigo_institucion::text, ',') FROM core.usuario_institucion as usi
-            WHERE usi.codigo_usuario = usuario.codigo_usuario AND usi.codigo_estado = ".Estado::getState('active') . ") as instituciones"),
+                JOIN seguridad.rol_usuario as rui ON  rui.user_id =  usi.codigo_usuario
+                JOIN seguridad.rol as roi ON roi.id =  rui.role_id
+                JOIN seguridad.aceptacion_terminos as ati ON ati.codigo_usuario_institucion = usi.codigo_usuario_institucion  AND ati.codigo_estado = 8 AND ati.fecha_aceptacion_terminos IS NOT NULL
+                JOIN param.version_terminos as vti ON vti.codigo_version_terminos = ati.codigo_version_terminos 
+                JOIN param.terminos_condiciones as tci ON tci.codigo_terminos_condiciones = vti.codigo_terminos_condiciones AND tci.tipo_terminos = 4 AND tci.codigo_estado = 8
+                WHERE usi.codigo_usuario = usuario.codigo_usuario 
+                AND usi.codigo_estado = ".Estado::getState('active') . "
+                AND rui.codigo_estado = ".Estado::getState('active') . "
+                AND roi.codigo_estado = ".Estado::getState('active') . "
+                AND roi.id = ".Rol::getRol('mentor'). ") as instituciones"),
       DB::raw("(SELECT string_agg(trim(t.texto_tag), ',') FROM core.tag_usuario as tu join core.tag as t ON tu.codigo_tag = t.codigo_tag
                 WHERE tu.codigo_usuario = usuario.codigo_usuario) as tags")
     );
@@ -481,11 +489,11 @@ use App\Models\Core\Contenido,App\Models\Core\Convocatoria, App\Models\Core\Esta
         'category_program' =>$item->category_program ?? '',
         'lang' => $lang,
         '_stages' => $item->etapas ?? '' ,
-        '_stagesid' => ($item->idetapas ? array_map('intval', explode(',', $item->idetapas)) : []),
-        '_institutions' => ($item->instituciones ? array_map('intval', explode(',', $item->instituciones)) : []),
+        '_stagesid' => ($item->idetapas ?  array_unique( array_map('intval', explode(',', $item->idetapas))) : []),
+        '_institutions' => ($item->instituciones ?  array_unique( array_map('intval', explode(',', $item->instituciones))) : []),
         '_categories' => $item->categorias ? $item->categorias : '',
-        '_categoriesid' => ($item->idcategorias ? array_map('intval', explode(',', $item->idcategorias)) : []),
-        '_tags' => ($item->tags ? explode(',', $item->tags) : [])
+        '_categoriesid' => ($item->idcategorias ?  array_unique(array_map('intval', explode(',', $item->idcategorias))) : []),
+        '_tags' => ($item->tags ?  array_unique(explode(',', $item->tags)) : [])
       ]; 
 
  

@@ -1096,8 +1096,11 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 	
 	\Artisan::queue('algolia:syncitem', [
 		'type' => 'mentor',
-		'id' => $this->codigo_usuario
+		'id' => $this->codigo_usuario,
+		'--log' => true
 	]);
+
+	\Artisan::queue('algolia:syncitem');
 
     $user = Usuario::find(\Auth::user()->codigo_usuario);
     if(!$user instanceof Usuario) {
