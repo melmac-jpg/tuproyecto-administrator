@@ -167,20 +167,20 @@ app || (app = {});
             e.preventDefault();
             var checkedChannels = this.$('.publish_channels').parent('[class*="icheckbox"]');
 
-            for (var i = 0; i < checkedChannels.length; i++) {
-                if (this.$(checkedChannels[i]).hasClass("checked")) {
-                    this.$(checkedChannels[i]).iCheck('uncheck');
-                }
-            }
+            // for (var i = 0; i < checkedChannels.length; i++) {
+            //     if (this.$(checkedChannels[i]).hasClass("checked")) {
+            //         this.$(checkedChannels[i]).iCheck('uncheck');
+            //     }
+            // }
         },
 
         // Remove chechbox general
         onPublishchannels: function () {
             var checkedChannels = this.$('#publish_general').parent('[class*="icheckbox"]');
 
-            if (this.$(checkedChannels).hasClass("checked")) {
-                this.$(checkedChannels).iCheck('uncheck');
-            }
+            // if (this.$(checkedChannels).hasClass("checked")) {
+            //     this.$(checkedChannels).iCheck('uncheck');
+            // }
         },
 
         addPublish: function (e) {

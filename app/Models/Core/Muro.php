@@ -4,7 +4,7 @@ namespace App\Models\Core;
 
 use Illuminate\Database\Eloquent\Model;
 
-use Auth;
+use Auth, Log;
 
 use App\Models\Core\Estado, App\Models\Core\MuroInstitucion;
 
@@ -34,6 +34,7 @@ class Muro extends Model
 	{
 		try
 		{
+			
 			// Wall
 			$wall = new self;
 			$wall->texto_muro = $data['texto_muro'];

@@ -106,7 +106,7 @@ class PublicacionCotroller extends Controller
 						$data['texto_muro'] = trans('app.text.program', ['name' => $program->nombre_convocatoria, 'link' => $link, 'target' => $target]);
 					break;
 				}
-
+				
 				if($request->channel == 'on' || !is_array($request->channel)){
 					$wall = Muro::store($data);
 					if( !$wall instanceof Muro ) {

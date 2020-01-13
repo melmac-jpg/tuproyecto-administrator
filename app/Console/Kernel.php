@@ -56,11 +56,16 @@ class Kernel extends ConsoleKernel
 
         // Algolia
         Commands\Algolia\AlgoliaSync::class,
+        Commands\Algolia\AlgoliaSyncItem::class,
         Commands\Algolia\AlgoliaDesync::class,
+        Commands\Algolia\AlgoliaDesyncItem::class,
 
         // Compensar
         Commands\Compensar\Users::class,
         Commands\Compensar\LoadUsers::class,
+
+        // Bolivar
+        Commands\Bolivar\ReportUsersProgram::class,
     ];
 
     /**

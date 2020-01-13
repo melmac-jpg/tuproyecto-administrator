@@ -1087,5 +1087,63 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 	public function adjuntos()
     {
        return $this->belongsToMany('App\Models\Core\Adjunto', 'core.adjunto_usuario', 'codigo_usuario', 'codigo_adjunto');
+	}
+	
+	 /**
+   * Sync Algolia index
+   */
+  public function syncIndex(){
+	
+	\Artisan::queue('algolia:syncitem', [
+		'type' => 'mentor',
+		'id' => $this->codigo_usuario
+	]);
+
+    $user = Usuario::find(\Auth::user()->codigo_usuario);
+    if(!$user instanceof Usuario) {
+      $errormsg = "App\Models\Core\Convocatoria@syncIndex: Error recuperando usuario ".\Auth::user()->codigo_usuario;
+      Log::error(['error'=> $errormsg]);
+      throw new \Exception($errormsg);
     }
+
+    activity()
+      ->performedOn($user)
+      ->withProperties([
+        'attributes' => [
+          'user' => $user->nombre_usuario,
+          'user_id' => $user->codigo_usuario,
+          'convocatoria' => $this->nombre_convocatoria
+        ]
+      ])
+      ->log('activitylog.call.sync');
+  }
+
+   /**
+   * Desync Algolia index
+   */
+  public function desyncIndex(){
+	
+	\Artisan::queue('algolia:desyncitem', [
+		'type' => 'mentor',
+		'id' => $this->codigo_usuario
+	]);
+
+    $user = Usuario::find(\Auth::user()->codigo_usuario);
+    if(!$user instanceof Usuario) {
+      $errormsg = "App\Models\Core\Convocatoria@syncIndex: Error recuperando usuario ".\Auth::user()->codigo_usuario;
+      Log::error(['error'=> $errormsg]);
+      throw new \Exception($errormsg);
+    }
+
+    activity()
+      ->performedOn($user)
+      ->withProperties([
+        'attributes' => [
+          'user' => $user->nombre_usuario,
+          'user_id' => $user->codigo_usuario,
+          'convocatoria' => $this->nombre_convocatoria
+        ]
+      ])
+      ->log('activitylog.call.desync');
+  }
 }

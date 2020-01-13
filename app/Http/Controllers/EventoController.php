@@ -105,6 +105,12 @@ class EventoController extends Controller
               $eventInstitucion->codigo_estado = Estado::getState('active');
               $eventInstitucion->save();
 
+              if($event->codigo_privacidad_contenido != PrivacidadContenido::getPrivacy('public')){
+                $event->sync_algolia = 3;	
+                $event->save();
+                $event->desyncIndex();
+              }
+
               // Commit Transaction
               DB::commit();
               $event->syncIndex();
@@ -265,18 +271,23 @@ class EventoController extends Controller
               $event->registro_interes_evento = $request->participacion_evento ? true : false;
               $event->cantidad_horas = $request->cantidad_horas;
 
-            if(isset($event->sync_algolia) && $event->sync_algolia === 0  ){
-              $event->sync_algolia = 1;
-            }
+              if($event->codigo_privacidad_contenido != PrivacidadContenido::getPrivacy('public')){
+                $event->sync_algolia = 3;	
+                $event->save();
+                $event->desyncIndex();
+              }  
+              if(isset($event->sync_algolia) && $event->sync_algolia === 0  ){
+                $event->sync_algolia = 1;
+              }
               $event->save();
 
-					if(!$request->has('seo') && !$request->has('codigo_organizador')){
-	                    EventoInstitucion::where('codigo_institucion', $eventInstitucion->codigo_institucion)
-	    					->where('codigo_evento', $eventInstitucion->codigo_evento)
-	    					->update([
-	    						'codigo_tipo_evento_calendario' => $request->codigo_tipo_evento_calendario
-	    					]);
-					}
+              if(!$request->has('seo') && !$request->has('codigo_organizador')){
+                          EventoInstitucion::where('codigo_institucion', $eventInstitucion->codigo_institucion)
+                    ->where('codigo_evento', $eventInstitucion->codigo_evento)
+                    ->update([
+                      'codigo_tipo_evento_calendario' => $request->codigo_tipo_evento_calendario
+                    ]);
+              }
           }
 
 				$codigo_estado = $request->has('change_state') ? ($eventInstitucion->codigo_estado == Estado::getState('active') ? Estado::getState('inactive') : Estado::getState('active')) : $eventInstitucion->codigo_estado;
@@ -287,7 +298,13 @@ class EventoController extends Controller
 						->update([
 							'codigo_estado' => $codigo_estado
 						]);
-				}
+        }
+        
+        if($codigo_estado == Estado::getState('inactive')){
+            $event->sync_algolia = 3;	
+            $event->save();
+            $event->desyncIndex();
+        }
 
 				if($request->has('seo')){
 					// Info seo
