@@ -142,11 +142,12 @@ app || (app = {});
 
             if(_.contains(selection, '7') ){
 
-                if (typeof e !== 'undefined') {
-                    window.Misc.redirect(  window.Misc.urlFull( Route.route('usuario.show', {usuario: this.parameters['userCode'] }) ) );
-                }
+                // if (typeof e !== 'undefined') {
+                //     window.Misc.redirect(  window.Misc.urlFull( Route.route('usuario.show', {usuario: this.parameters['userCode'] }) ) );
+                // }
 
                 this.$('#mentoring-tab-list-item').show();
+                this.ready();
 
             }else{
                 this.$('#mentoring-tab-list-item').hide();
