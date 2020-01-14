@@ -144,7 +144,7 @@ class RolUsuarioController extends Controller
 			if(!$user instanceof Usuario){
 				throw new \Exception("Usuario no encontrado");
 			}
-
+			
 			DB::beginTransaction();
 			try {
 				$user->detachRole($role->id);
@@ -161,9 +161,14 @@ class RolUsuarioController extends Controller
 				
 					if($role->id == Rol::getRol('mentor'))
 					{
+						$user->sync_algolia = 3;	
+						$user->save();
+						$user->desyncIndex();
+
 						$user->sync_algolia = 1;	
 						$user->save();
 						$user->syncIndex();
+
 					}
 
 				// Commit Transaction

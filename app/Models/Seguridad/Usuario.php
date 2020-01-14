@@ -1093,14 +1093,9 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
    * Sync Algolia index
    */
   public function syncIndex(){
-	
-	\Artisan::queue('algolia:syncitem', [
-		'type' => 'mentor',
-		'id' => $this->codigo_usuario,
-		'--log' => true
-	]);
 
-	\Artisan::queue('algolia:syncitem');
+	\Artisan::queue('algolia:sync');
+
 
     $user = Usuario::find(\Auth::user()->codigo_usuario);
     if(!$user instanceof Usuario) {
@@ -1130,6 +1125,14 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 		'type' => 'mentor',
 		'id' => $this->codigo_usuario
 	]);
+
+	$this->sync_algolia = 1;
+	$this->save();
+
+	\Artisan::queue('algolia:sync', [
+		'--log'=>true
+	]);
+
 
     $user = Usuario::find(\Auth::user()->codigo_usuario);
     if(!$user instanceof Usuario) {
