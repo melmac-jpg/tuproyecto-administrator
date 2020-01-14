@@ -40,7 +40,7 @@ class MonitoreoController extends Controller
 	public function store(Request $request)
 	{
 		\Artisan::queue('innpulsa:monitoreo', [
-            'user' => \Auth::user()->codigo_usuario
+          'user' => \Auth::user()->codigo_usuario
 		]);
 
 		$user = Usuario::find(\Auth::user()->codigo_usuario);

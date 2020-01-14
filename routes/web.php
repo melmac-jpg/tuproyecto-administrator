@@ -268,12 +268,13 @@ Route::group(['middleware' => 'auth'], function()
 		Route::resource('votos', 'Reportes\VotoController', ['only' => ['index', 'store']]);
 		Route::resource('usuarios', 'Reportes\ReporteUsuarioController', ['only' => ['index', 'store']]);
 		Route::resource('gestion', 'Reportes\GestionController', ['only' => ['index', 'destroy']]);
+    Route::resource('eventos', 'Reportes\Compensar\ReporteGeneralEventos', ['only' => ['index', 'store']]);
 		Route::group(['prefix' => 'dinamiza', 'as' => 'dinamiza.'], function()
-		{
-			Route::resource('usuarios', 'Reportes\Dinamiza\ReporteUsuarioController', ['only' => ['index', 'store']]);
+    {
+      Route::resource('usuarios', 'Reportes\Dinamiza\ReporteUsuarioController', ['only' => ['index', 'store']]);
       Route::resource('programas', 'Reportes\Dinamiza\ReporteProgramaController', ['only' => ['index', 'store']]);
-		});
-   	});
+    });
+  });
 
 
 	/*
