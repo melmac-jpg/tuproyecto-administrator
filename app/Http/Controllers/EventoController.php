@@ -36,17 +36,17 @@ class EventoController extends Controller
     public function index(Request $request)
     {
         if($request->ajax()){
-        switch ($request->data) {
-          case 'list':
-            return response()->json(Evento::getEventsList( $request->all() ));
-            break;
-          default:
-            return Datatables::of( Evento::getEvents( $request->all() ) )->make(true);
-        }
-		}
+          switch ($request->data) {
+            case 'list':
+              return response()->json(Evento::getEventsList( $request->all() ));
+              break;
+            default:
+              return Datatables::of( Evento::getEvents( $request->all() ) )->make(true);
+          }
+		  }
 
-		$states = Estado::getStates([], [Estado::getState('active'), Estado::getState('inactive')], $filter = null);
-		return view('event.index', compact('states'));
+      $states = Estado::getStates([], [Estado::getState('active'), Estado::getState('inactive')], $filter = null);
+      return view('event.index', compact('states'));
     }
 
     /**
@@ -106,7 +106,7 @@ class EventoController extends Controller
               $eventInstitucion->save();
 
               if($event->codigo_privacidad_contenido != PrivacidadContenido::getPrivacy('public')){
-                $event->sync_algolia = 3;	
+                $event->sync_algolia = 3;
                 $event->save();
                 $event->desyncIndex();
               }
@@ -272,10 +272,10 @@ class EventoController extends Controller
               $event->cantidad_horas = $request->cantidad_horas;
 
               if($event->codigo_privacidad_contenido != PrivacidadContenido::getPrivacy('public')){
-                $event->sync_algolia = 3;	
+                $event->sync_algolia = 3;
                 $event->save();
                 $event->desyncIndex();
-              }  
+              }
               if(isset($event->sync_algolia) && $event->sync_algolia === 0  ){
                 $event->sync_algolia = 1;
               }
@@ -299,9 +299,9 @@ class EventoController extends Controller
 							'codigo_estado' => $codigo_estado
 						]);
         }
-        
+
         if($codigo_estado == Estado::getState('inactive')){
-            $event->sync_algolia = 3;	
+            $event->sync_algolia = 3;
             $event->save();
             $event->desyncIndex();
         }
