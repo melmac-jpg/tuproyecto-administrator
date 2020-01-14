@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Core\TipoCampoPregunta;
+use App\Models\Core\TipoPreguntaEncuesta;
 use Illuminate\Http\Request;
 
 use App\Http\Requests;
@@ -51,47 +53,102 @@ class PreguntaFormularioController extends Controller
 			DB::beginTransaction();
 			try {
 				list($tipo_pregunta_encuesta, $tipo_campo_pregunta) = explode('_', $request->tipo_pregunta_encuesta[1]);
-//        dd($request->all());
-				$question = new PreguntaEncuesta;
-				$question->codigo_encuesta = $request->codigo_encuesta;
-				$question->codigo_grupo_pregunta_encuesta = $request->codigo_grupo_pregunta_encuesta ? $request->codigo_grupo_pregunta_encuesta : null;
-				$question->texto_pregunta_encuesta = preg_replace('/<p[^>]*>(.*)<\/p[^>]*>/i', '$1', $request->texto_pregunta_encuesta);
-				$question->texto_opcional_pregunta = preg_replace('/<p[^>]*>(.*)<\/p[^>]*>/i', '$1', $request->texto_opcional_pregunta);
-				$question->tipo_campo_pregunta = $tipo_campo_pregunta != '' ? $tipo_campo_pregunta : null;
-				$question->tipo_pregunta_encuesta = $tipo_pregunta_encuesta;
-				$question->longitud_pregunta_encuesta = $request->longitud_pregunta_encuesta ? $request->longitud_pregunta_encuesta : null ;
-				$question->periodo_pregunta_encuesta = $request->periodo_pregunta_encuesta ? $request->periodo_pregunta_encuesta : null ;
-				$question->opcional_pregunta_encuesta = $request->opcional_pregunta_encuesta ? TRUE : FALSE;
-				$question->puntaje_pregunta_encuesta = $request->puntaje_pregunta_encuesta ? TRUE : FALSE;
-				$question->subpregunta_pregunta =  $request->pregunta_padre_check ? TRUE : FALSE;
-				$question->codigo_estado = Estado::getState('active');
-				$question->save();
+				$tipo_pregunta = $request->tipo_pregunta_encuesta[0];
+				if ($tipo_pregunta == "1") {
+          $question = new PreguntaEncuesta;
+          $question->codigo_encuesta = $request->codigo_encuesta;
+          $question->codigo_grupo_pregunta_encuesta = $request->codigo_grupo_pregunta_encuesta ? $request->codigo_grupo_pregunta_encuesta : null;
+          $question->texto_pregunta_encuesta = preg_replace('/<p[^>]*>(.*)<\/p[^>]*>/i', '$1', $request->texto_pregunta_encuesta);
+          $question->texto_opcional_pregunta = preg_replace('/<p[^>]*>(.*)<\/p[^>]*>/i', '$1', $request->texto_opcional_pregunta);
+          $question->tipo_campo_pregunta = $tipo_campo_pregunta != '' ? $tipo_campo_pregunta : null;
+          $question->tipo_pregunta_encuesta = $tipo_pregunta_encuesta;
+          $question->longitud_pregunta_encuesta = $request->longitud_pregunta_encuesta ? $request->longitud_pregunta_encuesta : null;
+          $question->periodo_pregunta_encuesta = $request->periodo_pregunta_encuesta ? $request->periodo_pregunta_encuesta : null;
+          $question->opcional_pregunta_encuesta = $request->opcional_pregunta_encuesta ? TRUE : FALSE;
+          $question->puntaje_pregunta_encuesta = $request->puntaje_pregunta_encuesta ? TRUE : FALSE;
+          $question->subpregunta_pregunta = $request->pregunta_padre_check ? TRUE : FALSE;
+          $question->codigo_estado = Estado::getState('active');
+          $question->save();
 
-				$version = new VerPregEncuesta;
-				$version->codigo_version_encuesta = $request->codigo_version_encuesta;
-				$version->codigo_pregunta_encuesta = $question->codigo_pregunta_encuesta;
-				$version->numero_pregunta_version = $request->numero_pregunta_encuesta ? $request->numero_pregunta_encuesta : null;
-				$version->clase_pregunta_encuesta = $question->clase_pregunta_encuesta ? $question->clase_pregunta_encuesta : 1 ;
-				$version->codigo_estado = Estado::getState('active');
-				$version->save();
+          $version = new VerPregEncuesta;
+          $version->codigo_version_encuesta = $request->codigo_version_encuesta;
+          $version->codigo_pregunta_encuesta = $question->codigo_pregunta_encuesta;
+          $version->numero_pregunta_version = $request->numero_pregunta_encuesta ? $request->numero_pregunta_encuesta : null;
+          $version->clase_pregunta_encuesta = $question->clase_pregunta_encuesta ? $question->clase_pregunta_encuesta : 1;
+          $version->codigo_estado = Estado::getState('active');
+          $version->save();
 
-				if( !is_null($request->options) ){
-					foreach ($request->options as $value) {
-						$option = new OpcionPreguntaEncuesta;
-						$option->codigo_pregunta_encuesta = $question->codigo_pregunta_encuesta;
-						$option->texto_opcion_encuesta = $value['texto_opcion_encuesta'];
-						$option->orden_opcion_encuesta = $value['orden_opcion_encuesta'] ? $value['orden_opcion_encuesta'] : null;
-						$option->puntaje_opcion_encuesta = $value['puntaje_opcion_encuesta'] ? $value['puntaje_opcion_encuesta'] : null;
-						$option->tipo_campo_opcion = $tipo_campo_pregunta != '' ? $tipo_campo_pregunta : null;
-						$option->codigo_estado = Estado::getState('active');
-						$option->save();
-					}
-				}
+          if (!is_null($request->options)) {
+            foreach ($request->options as $value) {
+              $option = new OpcionPreguntaEncuesta;
+              $option->codigo_pregunta_encuesta = $question->codigo_pregunta_encuesta;
+              $option->texto_opcion_encuesta = $value['texto_opcion_encuesta'];
+              $option->orden_opcion_encuesta = $value['orden_opcion_encuesta'] ? $value['orden_opcion_encuesta'] : null;
+              $option->puntaje_opcion_encuesta = $value['puntaje_opcion_encuesta'] ? $value['puntaje_opcion_encuesta'] : null;
+              $option->tipo_campo_opcion = $tipo_campo_pregunta != '' ? $tipo_campo_pregunta : null;
+              $option->codigo_estado = Estado::getState('active');
+              $option->save();
+            }
+          }
 
-				$response = $question;
-				$response->numero_pregunta_version = $version->numero_pregunta_version;
-				$response->success = true;
-				$response->message = 'La pregunta ha sido creada correctamente!!';
+          $response = $question;
+          $response->numero_pregunta_version = $version->numero_pregunta_version;
+          $response->success = true;
+          $response->message = 'La pregunta ha sido creada correctamente!!';
+        } else {
+          $question = new PreguntaEncuesta;
+          $question->codigo_encuesta = $request->codigo_encuesta;
+          $question->codigo_grupo_pregunta_encuesta = $request->codigo_grupo_pregunta_encuesta ? $request->codigo_grupo_pregunta_encuesta : null;
+          $question->texto_pregunta_encuesta = preg_replace('/<p[^>]*>(.*)<\/p[^>]*>/i', '$1', $request->texto_pregunta_encuesta);
+          $question->texto_opcional_pregunta = preg_replace('/<p[^>]*>(.*)<\/p[^>]*>/i', '$1', $request->texto_opcional_pregunta);
+          $question->tipo_campo_pregunta = $tipo_campo_pregunta != '' ? $tipo_campo_pregunta : null;
+          $question->tipo_pregunta_encuesta = $tipo_pregunta_encuesta;
+          $question->longitud_pregunta_encuesta = $request->longitud_pregunta_encuesta ? $request->longitud_pregunta_encuesta : null;
+          $question->periodo_pregunta_encuesta = $request->periodo_pregunta_encuesta ? $request->periodo_pregunta_encuesta : null;
+          $question->opcional_pregunta_encuesta = $request->opcional_pregunta_encuesta ? TRUE : FALSE;
+          $question->puntaje_pregunta_encuesta = $request->puntaje_pregunta_encuesta ? TRUE : FALSE;
+          $question->clase_pregunta_encuesta_v1 = 2;
+          $question->codigo_estado = Estado::getState('active');
+          $question->save();
+
+          $version = new VerPregEncuesta;
+          $version->codigo_version_encuesta = $request->codigo_version_encuesta;
+          $version->codigo_pregunta_encuesta = $question->codigo_pregunta_encuesta;
+          $version->numero_pregunta_version = $request->numero_pregunta_encuesta ? $request->numero_pregunta_encuesta : null;
+          $version->clase_pregunta_encuesta = $question->clase_pregunta_encuesta ? $question->clase_pregunta_encuesta : 2;
+          $version->codigo_estado = Estado::getState('active');
+          $version->save();
+
+          if( $request->has('opciones_padre') ){
+            if(!is_array($request->opciones_padre)){
+              $subquestion = new SubpreguntaEncuesta;
+              $subquestion->codigo_pregunta_encuesta = $question->codigo_pregunta_encuesta;
+              $subquestion->cor_codigo_pregunta_encuesta = $request->cor_codigo_pregunta_encuesta;
+              $subquestion->codigo_estado = Estado::getState('active');
+              $subquestion->codigo_opcion_encuesta = $request->opciones_padre;
+              $subquestion->orden_subpregunta_encuesta = $request->numero_pregunta_encuesta ? $request->numero_pregunta_encuesta : null;
+              $subquestion->codigo_version_encuesta = $request->codigo_version_encuesta;
+              $subquestion->save();
+            } else {
+              foreach ($request->opciones_padre as $option) {
+                $subquestion = new SubpreguntaEncuesta;
+                $subquestion->codigo_pregunta_encuesta = $question->codigo_pregunta_encuesta;
+                $subquestion->cor_codigo_pregunta_encuesta = $request->cor_codigo_pregunta_encuesta;
+                $subquestion->codigo_estado = Estado::getState('active');
+                $subquestion->codigo_opcion_encuesta = $option;
+                $subquestion->orden_subpregunta_encuesta = $request->numero_pregunta_encuesta ? $request->numero_pregunta_encuesta : null;
+                $subquestion->codigo_version_encuesta = $request->codigo_version_encuesta;
+                $subquestion->save();
+              }
+            }
+          }
+
+          $response = $question;
+          $response->pregunta_padre = $request->cor_codigo_pregunta_encuesta;;
+          $response->version_encuesta = $request->codigo_version_encuesta;
+          $response->success = true;
+          $response->message = 'La pregunta ha sido creada correctamente!!';
+        }
 
 				// Commit Transaction
 				DB::commit();
