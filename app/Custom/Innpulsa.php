@@ -1127,7 +1127,7 @@ class Innpulsa
 		$query->select('opc_enc.texto_opcion_encuesta','opc_enc.puntaje_opcion_encuesta','pregunta_encuesta.codigo_pregunta_encuesta', 'respuesta_encuesta.texto_respuesta_encuesta', 'respuesta_encuesta.codigo_opcion_encuesta', 'respuesta_encuesta.cor_codigo_opcion_encuesta', 'respuesta_encuesta.codigo_usuario', 'tipo_pregunta_encuesta', 'codigo_usuario_encuesta', 'cor_opc.tipo_campo_opcion');
 		$query->join('core.pregunta_encuesta', 'respuesta_encuesta.codigo_pregunta_encuesta', '=', 'pregunta_encuesta.codigo_pregunta_encuesta');
 		$query->leftjoin('core.opcion_encuesta as opc_enc','respuesta_encuesta.codigo_opcion_encuesta','=','opc_enc.codigo_opcion_encuesta');
-    $query->leftjoin('core.opcion_encuesta as cor_opc','respuesta_encuesta.cor_codigo_opcion_encuesta', '=','cor_opc.codigo_opcion_encuesta');
+    	$query->leftjoin('core.opcion_encuesta as cor_opc','respuesta_encuesta.cor_codigo_opcion_encuesta', '=','cor_opc.codigo_opcion_encuesta');
 		$query->whereIn('respuesta_encuesta.codigo_usuario_encuesta', $usuarios->pluck('codigo_usuario_encuesta')->all() );
 		$query->where('respuesta_encuesta.codigo_estado', Estado::getState('active'));
         $query->where('pregunta_encuesta.visibilidad_pregunta_encuesta', true);
@@ -1701,7 +1701,7 @@ class Innpulsa
 		$query->select('registro_fase_usuario.codigo_usuario', 'registro_convocatoria.codigo_usuario_encuesta', 'fecha_registro_fase_usuario', 'hora_registro_fase_usuario', 'registro_fase_usuario.codigo_fase', 'convocatoria.codigo_convocatoria','codigo_orientacion_convocatoria', 'entity.nombre_usuario as nombre_proyecto', 'entity.identificacion_usuario as nit', 'nombre_clase_emprendimiento', 'numero_registro_convocatoria', 'genero_persona', 'person.fecha_nacimiento_usuario', 'fecha_registro_convocatoria', 'hora_registro_convocatoria',
 
 		// Person data
-		DB::raw("(CASE person.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN person.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '') ELSE person.nombre_usuario END) as nombre_usuario"),
+		DB::raw("(CASE person.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN initcap(trim(person.nombre_usuario)) || ' ' || COALESCE(initcap(trim(persona.primer_apellido_persona)), '') || ' ' || COALESCE(initcap(trim(persona.segundo_apellido_persona)), '') ELSE person.nombre_usuario END) as nombre_usuario"),
 		DB::raw("person.correo_electronico as correo_electronico"),
 
 		DB::raw('
@@ -1723,7 +1723,7 @@ class Innpulsa
 		DB::raw("
 				COALESCE(
 					(
-						SELECT uev.nombre_usuario  FROM core.resultado_evaluacion_emprendimiento
+						SELECT (' ' || initcap(trim(uev.nombre_usuario)) || ' ' || initcap(trim(puev.primer_apellido_persona)) || ' ' || initcap(trim(puev.segundo_apellido_persona)) ) FROM core.resultado_evaluacion_emprendimiento
 						JOIN core.asignacion_jurado ON asignacion_jurado.codigo_asignacion_jurado = resultado_evaluacion_emprendimiento.codigo_asignacion_jurado
 						JOIN core.registro_fase_usuario as rfe ON rfe.codigo_registro_fase_usuario = asignacion_jurado.codigo_registro_fase_usuario
 						JOIN seguridad.usuario as uev ON uev.codigo_usuario = asignacion_jurado.codigo_usuario
