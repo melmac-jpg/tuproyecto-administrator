@@ -29,7 +29,7 @@ class RegisteredProgram extends Command
      *
      * @var string
      */
-    protected $description = 'Reporte emprendimientos inscritos a un programa, incluyendo el formulario de aplicación en xls';
+    protected $description = 'Reporte emprendimientos inscritos a un programa, incluyendo el formulario de aplicación en xlsx';
 
     /**
      * Create a new command instance.
@@ -67,7 +67,7 @@ class RegisteredProgram extends Command
             if(!$program instanceof Convocatoria){
                 throw new \Exception("Error recuperando programa {$this->argument('program')}.");
             }
-
+      
             $survey = Encuesta::find($program->codigo_encuesta);
             if(!$survey instanceof Encuesta){
                 throw new \Exception("Error recuperando encuesta {$program->codigo_encuesta}.");
@@ -211,6 +211,7 @@ class RegisteredProgram extends Command
                             $result = Innpulsa::getResultExportAldeaEmpodera($arQuestions, $program, $this->argument('filters'));
                             $header = $result->headers;
                             $data = $result->data;
+                            
                         break;
                         case Convocatoria::getProgram('application_proccess_entrepreneurship'):
                           $result = Compensar::getResultExportApplicationProccessEntrepreneurship($institution, $arQuestions, $matriz, $program, $this->argument('filters'), $cities, $sectors, $levels);
@@ -331,7 +332,7 @@ class RegisteredProgram extends Command
             // Prepare file
             $filename = sprintf('%s_%s_%s.xlsx', 'aplicaciones', $program->url_convocatoria, date('YmdHms'));
             $filepath = sprintf('reports/%s/%s/%s', $institution->codigo_institucion, $user->codigo_usuario, $filename);
-
+           
             $file = Excel::create($filename, function($excel) use($header, $data) {
                 $excel->sheet('Aplicaciones', function($sheet) use($header, $data) {
                     // Titles
@@ -341,9 +342,10 @@ class RegisteredProgram extends Command
                  });
             })->string('xlsx');
 
+            
             // Store file to s3
             Storage::put($filepath, $file, 'public');
-
+            
             // File valid
             if(!Storage::has($filepath)) {
                 throw new \Exception("Error recuperando xlsx reporte registros convocatoria File($filepath).");
