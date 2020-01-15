@@ -47,18 +47,19 @@ class RolUsuarioController extends Controller
     public function store(Request $request)
     {
 		if($request->ajax()){
-			$role = Rol::getRole($request->data['option_id']);
-			if(!$role instanceof Rol){
-				throw new \Exception("Rol no encontrado");
-			}
-
-			$user = Usuario::find($request->data['data_id']);
-			if(!$user instanceof Usuario){
-				throw new \Exception("Usuario no encontrado");
-			}
-
+			
 			DB::beginTransaction();
 			try {
+				$role = Rol::getRole($request->data['option_id']);
+				if(!$role instanceof Rol){
+					throw new \Exception("Rol no encontrado");
+				}
+
+				$user = Usuario::find($request->data['data_id']);
+				if(!$user instanceof Usuario){
+					throw new \Exception("Usuario no encontrado");
+				}
+
 				$user->attachRole($role->id);
 
 				activity()
@@ -71,8 +72,6 @@ class RolUsuarioController extends Controller
 						] ])
 					->log('activitylog.user.role.created');
 
-					
-					
 				if($role->id == Rol::getRol('mentor'))
 				{
 					$user->sync_algolia = 1;	
@@ -144,7 +143,7 @@ class RolUsuarioController extends Controller
 			if(!$user instanceof Usuario){
 				throw new \Exception("Usuario no encontrado");
 			}
-
+			
 			DB::beginTransaction();
 			try {
 				$user->detachRole($role->id);
@@ -164,6 +163,11 @@ class RolUsuarioController extends Controller
 						$user->sync_algolia = 3;	
 						$user->save();
 						$user->desyncIndex();
+
+						$user->sync_algolia = 1;	
+						$user->save();
+						$user->syncIndex();
+
 					}
 
 				// Commit Transaction

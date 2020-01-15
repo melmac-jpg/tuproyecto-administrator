@@ -147,6 +147,7 @@ app || (app = {});
                 }
 
                 this.$('#mentoring-tab-list-item').show();
+                this.ready();
 
             }else{
                 this.$('#mentoring-tab-list-item').hide();

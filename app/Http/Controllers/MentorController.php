@@ -212,9 +212,9 @@ class MentorController extends Controller
 
 					if($codigo_estado == Estado::getState('inactive')){
               $message = 'inactivado';
-              $user->sync_algolia = 3;	
+              $user->sync_algolia = 1;	
               $user->save();
-              $user->desyncIndex();
+              $user->syncIndex();
           }elseif($codigo_estado == Estado::getState('active')){
               $message = 'activado';
               $user->sync_algolia = 1;	
@@ -236,9 +236,9 @@ class MentorController extends Controller
 				}else{
 					// Delete role user
 					$user->detachRole($userRole->role_id);
-          $user->sync_algolia = 3;	
+          $user->sync_algolia = 1;	
           $user->save();
-          $user->desyncIndex();
+          $user->syncIndex();
 
 					// Send notification
 					$data = [];

@@ -857,13 +857,12 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 		if(is_array($role)) {
 			$role = $role['id'];
 		}
-
+		
 		$this->roles()->attach($role, ['codigo_institucion' => session('institution')->codigo_institucion]);
 	}
 
   /**
    * Alias to eloquent many-to-many relation's attach() method.
-   *
    * @param mixed $speciality
    */
   public function attachSpeciality($speciality)
@@ -894,7 +893,8 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 			$role = $role['id'];
 		}
 
-		$this->roles()->detach($role, ['codigo_institucion' => session('institution')->codigo_institucion]);
+		$this->roles()->wherePivot('codigo_institucion',session('institution')->codigo_institucion)
+		->detach($role, ['codigo_institucion' => session('institution')->codigo_institucion]);
 	}
 
   /**
@@ -1093,12 +1093,10 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
    * Sync Algolia index
    */
   public function syncIndex(){
-	
-	\Artisan::queue('algolia:syncitem', [
-		'type' => 'mentor',
-		'id' => $this->codigo_usuario
-	]);
 
+	\Artisan::queue('algolia:sync');
+
+	
     $user = Usuario::find(\Auth::user()->codigo_usuario);
     if(!$user instanceof Usuario) {
       $errormsg = "App\Models\Core\Convocatoria@syncIndex: Error recuperando usuario ".\Auth::user()->codigo_usuario;
@@ -1127,6 +1125,12 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 		'type' => 'mentor',
 		'id' => $this->codigo_usuario
 	]);
+
+	$this->sync_algolia = 1;
+	$this->save();
+
+	\Artisan::queue('algolia:sync');
+
 
     $user = Usuario::find(\Auth::user()->codigo_usuario);
     if(!$user instanceof Usuario) {

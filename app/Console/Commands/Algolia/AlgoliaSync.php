@@ -4,7 +4,7 @@ use Illuminate\Console\Command;
 use URL, DB, Log;
 use App\Models\Core\Contenido,App\Models\Core\Convocatoria, App\Models\Core\Estado, App\Models\Core\Foro,
   App\Models\Aprende\Curso, App\Models\Core\Producto, App\Models\Core\Evento, App\Models\Seguridad\Usuario,
-  App\Models\Core\PrivacidadContenido, App\Models\Seguridad\Rol, App\Models\Param\TerminosCondiciones;
+  App\Models\Core\PrivacidadContenido, App\Models\Seguridad\Rol, App\Models\Param\TerminosCondiciones,  App\Models\Param\Institucion;
 
   class AlgoliaSync extends Command
 {
@@ -46,6 +46,7 @@ use App\Models\Core\Contenido,App\Models\Core\Convocatoria, App\Models\Core\Esta
   public function handle()
   {
 
+    
     if($this->option('dev')){ 
       $this->info('Algolia Sync is on dev mode!');
       Log::warning('Algolia Sync is on dev mode!');
@@ -57,16 +58,17 @@ use App\Models\Core\Contenido,App\Models\Core\Convocatoria, App\Models\Core\Esta
       $this->info('Algolia Sync is off!');   
       Log::warning('Algolia Sync is off!');
     }
-
-    $this->indexBlog();
-    $this->indexForum();
-    $this->indexCourse();
+    
+   // $this->indexBlog();
+    //$this->indexForum();
+    //$this->indexCourse();
     $this->indexProduct();
     $this->indexEvent();
     $this->indexMentor();
     $this->indexProgram();
 
     $this->info('Algolia Sync completed!');
+    Log::info('Algolia Sync completed!');
 
   }
   public function indexBlog()
@@ -274,12 +276,12 @@ use App\Models\Core\Contenido,App\Models\Core\Convocatoria, App\Models\Core\Esta
       Log::info('Events were successfully synchronized!');
     }
   }
+  
   public function indexMentor()
   {
     // Sync content mentor
     $query = Usuario::query();
-    $query->select('usuario.sync_algolia',
-      DB::raw('usuario.codigo_usuario as id'),
+    $query->select(DB::raw('DISTINCT ON(usuario.codigo_usuario) usuario.codigo_usuario as id'), 'usuario.sync_algolia',
       DB::raw("initcap( concat( trim(usuario.nombre_usuario), ' ', trim(persona.primer_apellido_persona) ) ) as title"),
       DB::raw('usuario.imagen_usuario as image'),
       DB::raw('especialidad.codigo_especialidad as especialidad'),
@@ -288,32 +290,49 @@ use App\Models\Core\Contenido,App\Models\Core\Convocatoria, App\Models\Core\Esta
       DB::raw('usuario.nickname_usuario as url'),
       DB::raw("(SELECT string_agg(ep.nombre_etapa_proyecto::TEXT, ',') FROM core.etapa_proyecto as ep
         JOIN core.etapa_mentoria ON core.etapa_mentoria.codigo_etapa_proyecto = ep.codigo_etapa_proyecto 
-          AND ep.codigo_estado = ".Estado::getState('active') . "
+          AND ep.codigo_estado = ".Estado::getState('active')."
           AND ep.codigo_institucion = usuario_institucion.codigo_institucion
         WHERE  etapa_mentoria.codigo_usuario = usuario.codigo_usuario
           AND etapa_mentoria.codigo_estado = ".Estado::getState('active') . ") as etapas"),
       DB::raw("(SELECT string_agg(ep.codigo_etapa_proyecto::TEXT, ',') FROM core.etapa_proyecto as ep
         JOIN core.etapa_mentoria ON core.etapa_mentoria.codigo_etapa_proyecto = ep.codigo_etapa_proyecto
-          AND ep.codigo_estado = ".Estado::getState('active') . " 
+          AND ep.codigo_estado = ".Estado::getState('active')." 
           AND ep.codigo_institucion = usuario_institucion.codigo_institucion
         WHERE  etapa_mentoria.codigo_usuario = usuario.codigo_usuario      
-          AND etapa_mentoria.codigo_estado = ".Estado::getState('active') . ") as idetapas"),
+          AND etapa_mentoria.codigo_estado = ".Estado::getState('active'). ") as idetapas"),
       DB::raw('usuario_institucion.contador_like as likes'),
       DB::raw('usuario_institucion.contador_comentario as comments'),
-      DB::raw("(SELECT string_agg(usi.codigo_institucion::text, ',') FROM core.usuario_institucion as usi
-            WHERE usi.codigo_usuario = usuario.codigo_usuario AND usi.codigo_estado = ".Estado::getState('active') . ") as instituciones"),
+      DB::raw("(SELECT string_agg(rui.codigo_institucion::text, ',') FROM seguridad.rol_usuario as rui 	
+                  JOIN core.usuario_institucion as usi ON usi.codigo_institucion = rui.codigo_institucion 
+                    AND usi.codigo_usuario = usuario.codigo_usuario
+                  JOIN seguridad.rol as roi ON roi.id =  rui.role_id
+                  JOIN seguridad.aceptacion_terminos as ati ON ati.codigo_usuario_institucion = usi.codigo_usuario_institucion
+                    AND ati.codigo_estado = ".Estado::getState('active')." AND ati.fecha_aceptacion_terminos IS NOT NULL
+                  JOIN param.version_terminos as vti ON vti.codigo_version_terminos = ati.codigo_version_terminos 
+                  JOIN param.terminos_condiciones as tci ON tci.codigo_terminos_condiciones = vti.codigo_terminos_condiciones 
+                    AND tci.tipo_terminos = ".TerminosCondiciones::getTypeTerms('mentoring')."
+                    AND tci.codigo_estado = ".Estado::getState('active')." 
+                  WHERE rui.user_id  = usuario.codigo_usuario
+                    AND usi.codigo_estado = ".Estado::getState('active')."
+                    AND rui.codigo_estado = ".Estado::getState('active')."
+                    AND roi.codigo_estado = ".Estado::getState('active')."
+                    AND rui.role_id = ".Rol::getRol('mentor')." ) as instituciones"),
       DB::raw("(SELECT string_agg(trim(t.texto_tag), ',') FROM core.tag_usuario as tu join core.tag as t ON tu.codigo_tag = t.codigo_tag
                 WHERE tu.codigo_usuario = usuario.codigo_usuario) as tags")
     );
     $query->join('seguridad.rol_usuario', 'rol_usuario.user_id', '=', 'usuario.codigo_usuario');
     $query->join('seguridad.rol', 'rol.id', '=', 'rol_usuario.role_id');
     $query->join('core.persona', 'persona.codigo_usuario', '=', 'usuario.codigo_usuario');
-    $query->join('core.usuario_institucion', 'usuario_institucion.codigo_usuario', '=', 'usuario.codigo_usuario');
+    $query->join('core.usuario_institucion', function($join) {
+      $join->on('usuario_institucion.codigo_usuario', '=', 'usuario.codigo_usuario')
+          ->on('usuario_institucion.codigo_institucion', '=', 'rol_usuario.codigo_institucion')
+          ->where('usuario_institucion.codigo_estado', '=', Estado::getState('active') );
+    });
     $query->join('seguridad.aceptacion_terminos', function($join) {
       $join->on('aceptacion_terminos.codigo_usuario_institucion', '=', 'usuario_institucion.codigo_usuario_institucion')
         ->where('aceptacion_terminos.codigo_estado', '=', Estado::getState('active') );
     });
-        $query->join('param.version_terminos', 'version_terminos.codigo_version_terminos', '=', 'aceptacion_terminos.codigo_version_terminos');
+    $query->join('param.version_terminos', 'version_terminos.codigo_version_terminos', '=', 'aceptacion_terminos.codigo_version_terminos');
     $query->join('param.terminos_condiciones', function($join) {
       $join->on('terminos_condiciones.codigo_terminos_condiciones', '=', 'version_terminos.codigo_terminos_condiciones')
         ->where('terminos_condiciones.codigo_estado', '=', Estado::getState('active') )
@@ -324,7 +343,6 @@ use App\Models\Core\Contenido,App\Models\Core\Convocatoria, App\Models\Core\Esta
     $query->where('rol.id', Rol::getRol('mentor') );
     $query->whereRaw('aceptacion_terminos.fecha_aceptacion_terminos is not null');
     $query->where('usuario.codigo_estado', Estado::getState('active'));
-    $query->where('usuario_institucion.codigo_estado', Estado::getState('active'));
     $query->where('rol_usuario.codigo_estado', Estado::getState('active'));
     $query->whereIn('usuario.sync_algolia', [1,3]);
     $mentors = $query->get();
@@ -432,11 +450,11 @@ use App\Models\Core\Contenido,App\Models\Core\Convocatoria, App\Models\Core\Esta
         'category_program' =>$post->category_program ?? '',
         'lang' => $lang,
         '_stages' => $post->etapas ?? '' ,
-        '_stagesid' => ($post->idetapas ? array_map('intval', explode(',', $post->idetapas)) : []),
-        '_institutions' => ($post->instituciones ? array_map('intval', explode(',', $post->instituciones)) : []),
+        '_stagesid' => ($post->idetapas ?  array_unique( array_map('intval', explode(',', $post->idetapas))) : []),
+        '_institutions' => ($post->instituciones ?  array_unique( array_map('intval', explode(',', $post->instituciones))) : []),
         '_categories' => $post->categorias ? $post->categorias : '',
-        '_categoriesid' => ($post->idcategorias ? array_map('intval', explode(',', $post->idcategorias)) : []),
-        '_tags' => ($post->tags ? explode(',', $post->tags) : [])
+        '_categoriesid' => ($post->idcategorias ?  array_unique(array_map('intval', explode(',', $post->idcategorias))) : []),
+        '_tags' => ($post->tags ?  array_unique(explode(',', $post->tags)) : [])
       ]; 
          
       if($this->option('dev') || $this->option('log')){           
