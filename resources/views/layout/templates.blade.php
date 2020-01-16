@@ -279,11 +279,22 @@
 
 {{-- Template for channel content --}}
 <script type="text/template" id="multiselect-channel-content-tpl">
-	<select multiple="multiple" class="keepOrder my-select" id="my-select" name="my-select[]" data-route="contenidocanal" data-id="<%- id_contenido %>" data-param="<%- tipo_contenido %>">
-		<% _.each(channels, function (option) { %>
-			<option value="<%- option.codigo_canal %>" <%- option.comparator ? 'selected' : '' %> ><%- option.nombre_canal %></option>
-		<% }); %>
-	</select>
+	<div class="row">
+		<div class="col-md-12 form-group">
+			<div class="x_panel">
+				<div class="row">
+					<div class="col-md-9 col-sm-9 col-sm-offset-1 col-xs-12">
+						<label>Canales</label>
+						<select multiple="multiple" class="keepOrder my-select" id="my-select" name="my-select[]" data-route="contenidocanal" data-id="<%- id_contenido %>" data-param="<%- tipo_contenido %>">
+							<% _.each(channels, function (option) { %>
+								<option value="<%- option.codigo_canal %>" <%- option.comparator ? 'selected' : '' %> ><%- option.nombre_canal %></option>
+							<% }); %>
+						</select>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>		
 </script>
 
 {{-- Template for activities log --}}

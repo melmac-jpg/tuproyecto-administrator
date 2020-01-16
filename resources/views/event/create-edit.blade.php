@@ -8,11 +8,13 @@
 				<div class="" role="tabpanel" data-example-id="togglable-tabs">
 					@if(isset($event))
 					<div class="x_title title">
+						<h2><small>Evento</small></h2>
 						<ul class="nav navbar-right panel_toolbox">
 							<li>
 								<a href="{{ route('evento.index') }}"><i class="fa fa-chevron-left"></i> Atrás</a>
 							</li>
 						</ul>
+						<div class="clearfix"></div>
 					</div>
                     <ul id="myTab" class="nav nav-tabs bar_tabs" role="tablist">
                     	<li role="presentation" class="active"><a href="#tab_event" id="event-tab" role="tab" data-toggle="tab" aria-expanded="true">Evento</a>
@@ -262,7 +264,7 @@
                 <div class="col-md-12 form-group">
                   <div class="x_panel">
                     <div class="row">
-                      <div class="col-md-9 col-sm-9 col-xs-12">
+                      <div class="col-md-9 col-sm-9 col-sm-offset-1 col-xs-12">
                         <label>Categorías</label>
                         <select multiple="multiple" class="keepOrder my-select" id="my-select" name="my-select[]" data-route="evento.eventocategoria" data-params='{"categoria":0}' data-id="{{ isset($event) ? $event->codigo_evento : ''}}">
                           @if (isset($eventCategories))
@@ -275,7 +277,7 @@
                     </div>
                     <br>
                     <div class="row">
-                      <div class="col-md-9 col-sm-9 col-xs-12">
+                      <div class="col-md-9 col-sm-9 col-sm-offset-1 col-xs-12">
                         <label>Etapas</label>
                         <select multiple="multiple" class="keepOrder my-select" id="my-select" name="my-select[]" data-route="evento.eventoetapa" data-params='{"etapa":0}' data-id="{{ isset($event) ? $event->codigo_evento : ''}}">
                           @if (isset($eventStages))
