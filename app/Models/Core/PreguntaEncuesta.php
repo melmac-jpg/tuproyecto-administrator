@@ -60,6 +60,18 @@ class PreguntaEncuesta extends Model
 		return $query->get();
 	}
 
+	public static function getOptionsQuestion(array $filters = []) {
+      $query = PreguntaEncuesta::query();
+      $query->select('opcion_encuesta.codigo_opcion_encuesta', 'opcion_encuesta.texto_opcion_encuesta');
+      $query->join('core.opcion_encuesta', 'opcion_encuesta.codigo_pregunta_encuesta', '=', 'pregunta_encuesta.codigo_pregunta_encuesta');
+      $query->join('core.ver_preg_encuesta', 'ver_preg_encuesta.codigo_pregunta_encuesta', '=', 'pregunta_encuesta.codigo_pregunta_encuesta');
+      $query->where('pregunta_encuesta.codigo_pregunta_encuesta', '=', $filters['codigo_pregunta_encuesta']);
+      $query->where('ver_preg_encuesta.codigo_version_encuesta', '=', $filters['codigo_version_encuesta']);
+      $query->orderBy('opcion_encuesta.codigo_opcion_encuesta', 'ASC');
+
+      return $query->get();
+  }
+
 	public static function getQuestionsByForm(array $filters = [])
 	{
 		$query = PreguntaEncuesta::query();

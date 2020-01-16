@@ -23,9 +23,11 @@ class PreguntaFormularioController extends Controller
     public function index(Request $request)
     {
 		if($request->ajax()){
-			if($request->codigo_pregunta_encuesta){
+			if($request->codigo_pregunta_encuesta && !$request->options){
 				return response()->json(PreguntaEncuesta::getQuestions( $request->all() ));
-			}
+			} else if ($request->options) {
+        return response()->json(PreguntaEncuesta::getOptionsQuestion( $request->all() ));
+      }
 			return response()->json(PreguntaEncuesta::getQuestionsByForm( $request->all() ));
 		}
     }

@@ -619,16 +619,16 @@
       <div class="col-md-12 col-sm-12 col-xs-12">
           <label>Opciones padre</label>
           <ul class="list-checked-form no-bullet">
-            <% _.each(data.get('opciones'), function (option) { %>
+              <% _.each(options, function (option) { %>
               <li>
                 <div class="checkbox-inline">
                   <label class="checkbox-inline">
-                    <input type="checkbox" name="opciones_padre" id="opciones_padre" <%- option.checked ? 'checked' : '' %> value="<%- option.codigo_opcion_encuesta %>" class="flat">
+                    <input type="checkbox" name="opciones_padre" id="opciones_padre" class="flat" value="<%- option.codigo_opcion_encuesta %>">
                     <label for="opcion_<%- option.codigo_opcion_encuesta %>"><%- option.texto_opcion_encuesta %></label>
                   </label>
                 </div>
               </li>
-            <% }) %>
+              <% }) %>
           </ul>
       </div>
     </fieldset>

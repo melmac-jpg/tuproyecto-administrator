@@ -157,32 +157,19 @@ app || (app = {});
             e.stopPropagation();
 
             var fatherQuestion = $(e.currentTarget).val(),
-                optionsQuestionFather = this.$('.options-question-father'),
-                dataOptions = this.collection.find(function(model){
-                    return model.get('codigo_pregunta_encuesta') == fatherQuestion;
-                });
-
-            if(this.model.get('codigo_pregunta_encuesta')){
+                _this = this,
+                optionsQuestionFather = this.$('.options-question-father');
 
                 $.get(window.Misc.urlFull( Route.route('formulario.pregunta.index', {
-                    codigo_pregunta_encuesta: this.model.get('codigo_pregunta_encuesta'),
-                    codigo_version_encuesta: this.parameters.data['codigo_version_encuesta']
+                    codigo_pregunta_encuesta: fatherQuestion,
+                    codigo_version_encuesta: this.parameters.version,
+                    options: true
                 }) ) )
                 .done(function( data ) {
-                    _.each(dataOptions.get('opciones'), function (options) {
-                        options.checked = false;
-                        if( _.contains(_.pluck(data, 'codigo_opcion_encuesta'), options.codigo_opcion_encuesta) ){
-                            options.checked = true;
-                        }
+                    optionsQuestionFather.html( _this.templateOptionsQuestionFather( { options: data } ) );
 
-                        return options;
-                    });
+                    _this.ready();
                 });
-            }
-
-            optionsQuestionFather.html( this.templateOptionsQuestionFather( {data: dataOptions} ) );
-
-            this.ready();
         },
 
         onCheckedFather: function(e) {
