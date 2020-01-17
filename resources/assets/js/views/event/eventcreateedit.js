@@ -998,8 +998,7 @@ app || (app = {});
         onConfirmInvitation: function(e) {
             e.preventDefault();
 
-
-            this.eventParticipantModel = new app.EventParticipantModel()
+            this.eventParticipantModel = new app.EventParticipantModel();
 
             var _this = this,
                 data = {
