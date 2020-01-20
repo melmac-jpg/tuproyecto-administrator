@@ -1,6 +1,6 @@
 {{-- open question & answer form --}}
 <script type="text/template" id="form-open-question-tpl">
-	<div class="container-question tile-stats">
+	<div class="container-question tile-stats codigo_pregunta_<%= codigo_pregunta_encuesta %>" id="codigo_pregunta_<%= codigo_pregunta_encuesta %>">
 		<div class="row">
 			<div class="col-md-10 col-sm-10 col-xs-10 question-block-left">
 				<h4><label><%- numero_pregunta_encuesta ? numero_pregunta_encuesta +'.' : '' %> <%= texto_pregunta_encuesta %> <% if(!opcional_pregunta_encuesta){ %><span class="required">*</span><% } %></label></h4>
@@ -157,12 +157,12 @@
 					</div>
 
 				<% } %>
-				<div class="actions-question text-center">
+				<div class="actions-question text-center question_add_options_<%= codigo_pregunta_encuesta %>">
 					{{-- Render id="actions-question-tpl" --}}
 				</div>
 			</div>
 			<div class="col-md-2 col-sm-2 col-xs-2 text-center">
-				<div id="question-block-options">
+				<div id="question-block-options" class="question_options_<%= codigo_pregunta_encuesta %>">
 					{{-- Render template id="question-block-options-tpl" --}}
 				</div>
 			</div>

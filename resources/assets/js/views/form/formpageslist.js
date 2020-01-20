@@ -13,6 +13,8 @@ app || (app = {});
         templateActions: _.template( $('#actions-group-tpl').html() || ''),
         templatePage: _.template( $('#container-pages-tpl').html() || ''),
         templateActionsGroups: _.template( $('#actions-question-tpl').html() || ''),
+        templateOptionsQuestions: _.template( ($('#question-block-options-tpl').html() || '' ) ),
+        templateAddOptions: _.template( ($('#actions-sub-question-tpl').html() || '' ) ),
         events: {
             'click .add-page': 'onAddPages',
         },
@@ -49,6 +51,9 @@ app || (app = {});
             this.formQuestionGroup = new app.FormQuestionGroupsList();
             this.formQuestionGroup.fetch({data: {formulario: this.parameters.data.codigo_encuesta}, reset: true});
 
+            this.formQuestionsList = new app.FormQuestionsList();
+            this.formQuestionsList.getFirstPage({ reset: true });
+
             // Init Wrappers
 
             this.$titlePagination = $('.title-pagination');
@@ -57,6 +62,8 @@ app || (app = {});
             this.listenTo( this.collection, 'reset', this.onReset );
 
             this.listenTo(this.formQuestionGroup, 'reset', this.onResetGroups );
+
+            this.listenTo(this.formQuestionsList, 'reset', this.onResetQuestions );
         },
 
         /*
@@ -143,5 +150,23 @@ app || (app = {});
 
             collection.forEach(this.onAddGroups, this);
         },
+
+        onAddQuestion: function(model) {
+
+            var view = new app.FormQuestion({
+               model: model,
+               collection: this.formQuestionsList
+            });
+
+            this.$el.find('#page_142').children('.container-group').find('#group_' + model.codigo_grupo_pregunta_encuesta).children('.container-questions').append(view.render().el);
+            this.$el.find('.question_options_' + model.codigo_pregunta_encuesta).html(this.templateOptionsQuestions( model ));
+            this.$el.find('.question_add_options_' + model.codigo_pregunta_encuesta).html(this.templateAddOptions( model ));
+        },
+
+        onResetQuestions: function(collection) {
+            var questions = this.parameters.data.preguntas;
+
+            questions.forEach(this.onAddQuestion, this);
+        }
     });
 })(jQuery, this, this.document);

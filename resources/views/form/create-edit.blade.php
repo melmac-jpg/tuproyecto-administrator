@@ -365,8 +365,8 @@
 	<script type="text/template" id="actions-sub-question-tpl">
 		<div class="buttons-for-sub-question">
 			<div class="btn-group">
-				<a id="add-question-q" class="text-button add-question" data-group="<%- typeof codigo_grupo_pregunta_encuesta != 'undefined' ? codigo_grupo_pregunta_encuesta : '' %>"><i class="fa fa-question-circle"></i> Agregar pregunta</a>
-				<a id="add-subquestion-q" class="text-button add-subquestion" data-question="<%- typeof codigo_pregunta_encuesta != 'undefined' ? codigo_pregunta_encuesta : '' %>" ><i class="fa fa-question"></i> Agregar subpregunta</a>
+{{--				<a id="add-question-q" class="text-button add-question" data-group="<%- typeof codigo_grupo_pregunta_encuesta != 'undefined' ? codigo_grupo_pregunta_encuesta : '' %>"><i class="fa fa-question-circle"></i> Agregar pregunta</a>--}}
+				<a id="add-subquestion-q" class="text-button add-subquestion question_code_<%= codigo_pregunta_encuesta %>" data-question="<%- typeof codigo_pregunta_encuesta != 'undefined' ? codigo_pregunta_encuesta : '' %>" ><i class="fa fa-question"></i> Agregar subpregunta</a>
 			</div>
 		</div>
 	</script>
@@ -639,11 +639,11 @@
 		<div class="question-block-right">
 			<ul class="list-checked-form">
 				<li>
-					<a href="#" class="edit-question" title="Editar opción" data-option=""><i class="fa fa-pencil"></i> Editar
+					<a href="#" class="edit-question code_question_<%= codigo_pregunta_encuesta %>" title="Editar opción" data-option=""><i class="fa fa-pencil"></i> Editar
 					</a>
 				</li>
 				<li>
-					<a href="#" class="inactive" title="Editar opción" data-option=""><i class="fa fa-times"></i> Eliminar
+					<a href="#" class="inactive code_question_<%= codigo_pregunta_encuesta %>" title="Editar opción" data-option=""><i class="fa fa-times"></i> Eliminar
 					</a>
 				</li>
 			</ul>
