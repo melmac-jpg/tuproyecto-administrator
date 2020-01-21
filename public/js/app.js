@@ -23703,7 +23703,7 @@ app || (app = {});
         templateActions: _.template( ( $('#actions-sub-question-tpl').html()  || '' ) ),
         templateQuestionBlockOptions: _.template( ( $('#question-block-options-tpl').html()  || '' ) ),
         events: {
-            //
+            'click .edit-question': 'onModalEditQuestion',
         },
         parameters: {
             //
@@ -23806,6 +23806,27 @@ app || (app = {});
         addAll: function(model) {
 
             // model.forEach(this.addOne, this);
+        },
+
+        onModalEditQuestion: function(e) {
+          e.preventDefault();
+
+          console.log($(e.currentTarget).data('page'));
+
+            // this.modalQuestionForm = new app.QuestionFormWindow({
+            //     model: model,
+            //     collection: this.formQuestionsList,
+            //     parameters: {
+            //         data: {
+            //             codigo_encuesta: this.model.get('codigo_encuesta'),
+            //             codigo_pregunta_encuesta: codigo_pregunta_encuesta,
+            //             codigo_grupo_pregunta_encuesta: codigo_grupo_pregunta_encuesta,
+            //             codigo_version_encuesta: $('#codigo_version_encuesta').find('option:selected').val(),
+            //         },
+            //         view: this,
+            //     }
+            // });
+            // this.modalQuestionForm.render();
         },
 
         loadSpinner: function() {
