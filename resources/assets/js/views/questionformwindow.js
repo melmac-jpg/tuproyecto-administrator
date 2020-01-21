@@ -356,6 +356,7 @@ app || (app = {});
             data.codigo_grupo_pregunta_encuesta = this.parameters.group;
             data.codigo_encuesta = this.parameters.encuesta;
             data.codigo_version_encuesta = this.parameters.version;
+            data.codigo_pagina_encuesta = this.parameters.page;
 
             _.extend(data, this.parameters.data);
             this.$wrapperQuestions = this.$('.container-questions');

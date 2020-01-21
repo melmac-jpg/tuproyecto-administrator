@@ -143,7 +143,7 @@ app || (app = {});
             });
 
             this.$el.find('#page_' + code_page).children('.container-group').append(view.render().el);
-            this.$el.find('.group_' + dataGroup.codigo_grupo_pregunta_encuesta).html(this.templateActionsGroups( { group: dataGroup.codigo_grupo_pregunta_encuesta } ));
+            this.$el.find('.group_' + dataGroup.codigo_grupo_pregunta_encuesta).html(this.templateActionsGroups( { group: dataGroup.codigo_grupo_pregunta_encuesta, page: dataGroup.codigo_pagina_encuesta } ));
         },
 
         onResetGroups: function(collection) {
@@ -158,7 +158,7 @@ app || (app = {});
                collection: this.formQuestionsList
             });
 
-            this.$el.find('#page_142').children('.container-group').find('#group_' + model.codigo_grupo_pregunta_encuesta).children('.container-questions').append(view.render().el);
+            this.$el.find('#page_' + model.codigo_pagina_pregunta_encuesta).children('.container-group').find('#group_' + model.codigo_grupo_pregunta_encuesta).children('.container-questions').append(view.render().el);
             this.$el.find('.question_options_' + model.codigo_pregunta_encuesta).html(this.templateOptionsQuestions( model ));
             this.$el.find('.question_add_options_' + model.codigo_pregunta_encuesta).html(this.templateAddOptions( model ));
         },

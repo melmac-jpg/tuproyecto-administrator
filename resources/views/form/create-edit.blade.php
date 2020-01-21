@@ -356,7 +356,7 @@
   {{-- Template buttons for question--}}
   <script type="text/template" id="actions-question-tpl">
     <div class="btn-group-page buttons-for-question">
-      <a id="add-question-q" data-group="<%- group %>" class="text-button add-question"><i class="fa fa-copy"></i> Agregar pregunta </a>
+      <a id="add-question-q" data-group="<%- group %>" data-page="<%- page %>" class="text-button add-question"><i class="fa fa-copy"></i> Agregar pregunta </a>
       <br><br>
     </div>
   </script>

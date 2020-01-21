@@ -167,7 +167,7 @@ class Formulario extends BaseModel
 
 		// Prepare questions
 		$query = $survey->questions();
-		$query->select('pregunta_encuesta.*', 'ver_preg_encuesta.numero_pregunta_version as numero_pregunta_encuesta', 'pregunta.cor_codigo_pregunta_encuesta as pregunta_padre', 'pregunta.codigo_opcion_encuesta', 'sigla_moneda', 'ver_preg_encuesta.clase_pregunta_encuesta');
+		$query->select('pregunta_encuesta.*', 'ver_preg_encuesta.numero_pregunta_version as numero_pregunta_encuesta', 'pregunta.cor_codigo_pregunta_encuesta as pregunta_padre', 'pregunta.codigo_opcion_encuesta', 'sigla_moneda', 'ver_preg_encuesta.clase_pregunta_encuesta', 'pregunta_encuesta.codigo_pagina_pregunta_encuesta');
 
 		$query->join('core.ver_preg_encuesta', 'pregunta_encuesta.codigo_pregunta_encuesta', '=', 'ver_preg_encuesta.codigo_pregunta_encuesta');
 		$query->leftJoin('core.subpregunta_encuesta as pregunta', function($join) {
@@ -214,6 +214,7 @@ class Formulario extends BaseModel
 				$item->subpregunta_pregunta = $question->subpregunta_pregunta;
 				$item->pregunta_padre = $question->pregunta_padre;
 				$item->codigo_opcion_encuesta = $question->codigo_opcion_encuesta;
+				$item->codigo_pagina_pregunta_encuesta = $question->codigo_pagina_pregunta_encuesta;
 
 				// Only matriz titile of left options
 				$item->titulo_opciones_pregunta = $question->titulo_opciones_pregunta;

@@ -10626,6 +10626,7 @@ app || (app = {});
             data.codigo_grupo_pregunta_encuesta = this.parameters.group;
             data.codigo_encuesta = this.parameters.encuesta;
             data.codigo_version_encuesta = this.parameters.version;
+            data.codigo_pagina_encuesta = this.parameters.page;
 
             _.extend(data, this.parameters.data);
             this.$wrapperQuestions = this.$('.container-questions');
@@ -22833,6 +22834,7 @@ app || (app = {});
                 collection: this.formQuestionsList,
                 parameters: {
                     group: $(e.currentTarget).data('group'),
+                    page: $(e.currentTarget).data('page'),
                     version: $('#codigo_version_encuesta').find('option:selected').val(),
                     encuesta: this.model.get('codigo_encuesta'),
                 },
@@ -23185,18 +23187,18 @@ app || (app = {});
            attributes.editable = true;
 
            this.$el.find('#page_' + model.get('pagina_grupo_pregunta')).children('.container-group').append(this.templateGroup( attributes ));
-
-           this.$el.find('.group_' + model.get('codigo_grupo_pregunta_encuesta')).html(this.templateActionsGroups( { group: model.get('codigo_grupo_pregunta_encuesta') } ))
+           this.$el.find('.group_' + model.get('codigo_grupo_pregunta_encuesta')).html(this.templateActionsGroups( { group: model.get('codigo_grupo_pregunta_encuesta'), page: model.get('pagina_grupo_pregunta') } ))
         },
 
         addAll: function(collection) {
+
             if (collection.length > 0) {
                 var group = collection.at(0).toJSON();
                 group.editable = true;
 
                 this.$el.find('#group_' + group.codigo_grupo_pregunta_encuesta).html(this.templateGroup( group ));
 
-                this.$el.find('.group_' + group.codigo_grupo_pregunta_encuesta).html(this.templateActionsGroups({ group: group.codigo_grupo_pregunta_encuesta }));
+                this.$el.find('.group_' + group.codigo_grupo_pregunta_encuesta).html(this.templateActionsGroups({ group: group.codigo_grupo_pregunta_encuesta, page: group.codigo_pagina_encuesta }));
             }
         },
 
@@ -23647,7 +23649,7 @@ app || (app = {});
             });
 
             this.$el.find('#page_' + code_page).children('.container-group').append(view.render().el);
-            this.$el.find('.group_' + dataGroup.codigo_grupo_pregunta_encuesta).html(this.templateActionsGroups( { group: dataGroup.codigo_grupo_pregunta_encuesta } ));
+            this.$el.find('.group_' + dataGroup.codigo_grupo_pregunta_encuesta).html(this.templateActionsGroups( { group: dataGroup.codigo_grupo_pregunta_encuesta, page: dataGroup.codigo_pagina_encuesta } ));
         },
 
         onResetGroups: function(collection) {
@@ -23662,7 +23664,7 @@ app || (app = {});
                collection: this.formQuestionsList
             });
 
-            this.$el.find('#page_142').children('.container-group').find('#group_' + model.codigo_grupo_pregunta_encuesta).children('.container-questions').append(view.render().el);
+            this.$el.find('#page_' + model.codigo_pagina_pregunta_encuesta).children('.container-group').find('#group_' + model.codigo_grupo_pregunta_encuesta).children('.container-questions').append(view.render().el);
             this.$el.find('.question_options_' + model.codigo_pregunta_encuesta).html(this.templateOptionsQuestions( model ));
             this.$el.find('.question_add_options_' + model.codigo_pregunta_encuesta).html(this.templateAddOptions( model ));
         },
@@ -23692,7 +23694,8 @@ app || (app = {});
         templateUploadQuestion: _.template( ($('#form-upload-question-tpl').html() || '') ),
         templateMatrizQuestion: _.template( ($('#form-matriz-question-tpl').html() || '') ),
         templateActions: _.template( ( $('#actions-sub-question-tpl').html()  || '' ) ),
-        templateQuestionBlockOptions: _.template( ( $('#question-block-options-tpl').html()  || '' ) ),templateOpenQuestion: _.template( ($('#form-open-question-tpl').html() || '') ),
+        templateQuestionBlockOptions: _.template( ( $('#question-block-options-tpl').html()  || '' ) ),
+        templateOpenQuestion: _.template( ($('#form-open-question-tpl').html() || '') ),
         templateSingleQuestion: _.template( ($('#form-single-answer-tpl').html() || '') ),
         templateMultipleQuestion: _.template( ($('#form-multiple-answer-tpl').html() || '') ),
         templateUploadQuestion: _.template( ($('#form-upload-question-tpl').html() || '') ),

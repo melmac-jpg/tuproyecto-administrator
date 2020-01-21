@@ -51,7 +51,6 @@ class PreguntaFormularioController extends Controller
     public function store(Request $request)
     {
 		if($request->ajax()){
-
 			DB::beginTransaction();
 			try {
 				list($tipo_pregunta_encuesta, $tipo_campo_pregunta) = explode('_', $request->tipo_pregunta_encuesta[1]);
@@ -69,6 +68,7 @@ class PreguntaFormularioController extends Controller
           $question->opcional_pregunta_encuesta = $request->opcional_pregunta_encuesta ? TRUE : FALSE;
           $question->puntaje_pregunta_encuesta = $request->puntaje_pregunta_encuesta ? TRUE : FALSE;
           $question->subpregunta_pregunta = $request->pregunta_padre_check ? TRUE : FALSE;
+          $question->codigo_pagina_pregunta_encuesta = $request->codigo_pagina_encuesta;
           $question->codigo_estado = Estado::getState('active');
           $question->save();
 
