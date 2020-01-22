@@ -64,7 +64,6 @@ app || (app = {});
         */
         render: function() {
             var remove = this.parameters.data.remove;
-
             this.$el.find('.modal-title').html(this.parameters.title);
 
             if (!remove) {

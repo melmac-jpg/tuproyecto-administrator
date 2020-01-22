@@ -208,7 +208,7 @@ class PreguntaFormularioController extends Controller
 
 			DB::beginTransaction();
 			try {
-				list($tipo_pregunta_encuesta, $tipo_campo_pregunta) = explode('_', $request->tipo_pregunta_encuesta);
+				is_array($request->tipo_pregunta_encuesta) ? list($tipo_pregunta_encuesta, $tipo_campo_pregunta) = explode('_', $request->tipo_pregunta_encuesta[1]) : list($tipo_pregunta_encuesta, $tipo_campo_pregunta) = array($request->tipo_pregunta_encuesta, $request->tipo_campo_pregunta);
 				$question->codigo_grupo_pregunta_encuesta = $request->codigo_grupo_pregunta_encuesta ? $request->codigo_grupo_pregunta_encuesta : null;
 				$question->texto_pregunta_encuesta = preg_replace('/<p[^>]*>(.*)<\/p[^>]*>/i', '$1', $request->texto_pregunta_encuesta);
 				$question->texto_opcional_pregunta = preg_replace('/<p[^>]*>(.*)<\/p[^>]*>/i', '$1', $request->texto_opcional_pregunta);

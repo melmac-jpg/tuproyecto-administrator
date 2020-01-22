@@ -49,6 +49,11 @@ app || (app = {});
             //Instance new collection
             this.optionList = new app.OptionsQuestionList();
             this.formQuestionsList = new app.FormQuestionsList();
+
+            // Models
+
+            this.FormQuestionModel = new app.FormQuestionModel();
+
             // Init attributes
             this.$formModal = this.$('#form-modal-all');
 
@@ -315,6 +320,7 @@ app || (app = {});
         * Load spinner on the request
         */
         loadSpinner: function () {
+            console.log('Load');
             window.Misc.setSpinner( this.wrapperOption );
         },
 
@@ -322,6 +328,7 @@ app || (app = {});
         * response of the server
         */
         responseServer: function ( model, resp, opts ) {
+            console.log('Response');
             //complete proccess
             window.Misc.removeSpinner({
                 'wrap': this.wrapperOption,
@@ -345,7 +352,6 @@ app || (app = {});
         */
         onSubmit: function (e) {
             e.preventDefault();
-
             var _this = this,
                 data = window.Misc.formToJson( this.$formModal );
 
@@ -360,10 +366,16 @@ app || (app = {});
 
             _.extend(data, this.parameters.data);
             this.$wrapperQuestions = this.$('.container-questions');
-            if(this.model.id){
-                this.model.save(
-                     {wait: true, patch: true,
-                    success: function (model, resp) {
+            var dataTipoPregunta = data.tipo_pregunta_encuesta, dataCampoPregunta = data.tipo_campo_pregunta;
+
+            if(this.parameters.data.update){
+                data.tipo_pregunta_encuesta = dataTipoPregunta == 0 ? this.model.toJSON().tipo_pregunta_encuesta :  dataTipoPregunta;
+                data.tipo_campo_pregunta = typeof dataCampoPregunta == 'undefined'  ? this.model.toJSON().tipo_campo_pregunta : dataCampoPregunta;
+
+                console.log(data);
+
+                this.FormQuestionModel.save(data,
+                     {wait: true, success: function (model, resp) {
                         window.Misc.removeSpinner({
                             'wrap': _this.$el,
                             'direct': false
@@ -393,12 +405,12 @@ app || (app = {});
                         var config = {
                             'text': text,
                             'type': type
-                        }
+                        };
                         confCrop =  _.extend({}, _this.configAlert, config);
-
                         //complete proccess
                         if( resp.success !== undefined ){
                             if( resp.success ){
+
                                 _this.model.changed;
                                 window.Misc.showAlertBox( confCrop );
                             }else{
@@ -410,18 +422,6 @@ app || (app = {});
             }else{
                 this.collection.create(data, {wait: true,
                     success: function (model, resp) {
-                        // var dataReplace = _this.collection.models;
-                        // var view = new app.FormQuestionsListView({
-                        //     el: $('.container-questions'),
-                        //     collection: _this.formQuestionsList,
-                        //     parameters: {
-                        //         editable: true,
-                        //         view: _this.parameters.view
-                        //     }
-                        // });
-                        // view.ready();
-                        // view.render();
-                        // _this.formQuestionsList.reset(dataReplace);
                         // complete proccess
                         window.Misc.removeSpinner({
                             'wrap': _this.$el,
@@ -454,7 +454,7 @@ app || (app = {});
                             'type': type
                         }
                         confCrop =  _.extend({}, _this.configAlert, config);
-
+                        console.log(resp);
                         //complete proccess
                         if( resp.success !== undefined ){
                             if( resp.success ){

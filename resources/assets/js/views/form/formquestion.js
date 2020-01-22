@@ -53,6 +53,10 @@ app || (app = {});
                 return _this;
             });
 
+            // Collections
+
+            this.formQuestionsList = new app.FormQuestionsList();
+
             // Events Listener
             this.listenTo( this.collection, 'add', this.addOne );
             this.listenTo( this.collection, 'reset', this.addAll );
@@ -131,23 +135,25 @@ app || (app = {});
 
         onModalEditQuestion: function(e) {
           e.preventDefault();
+            var attributes = new Backbone.Model({});
 
-          console.log($(e.currentTarget).data('page'));
+            attributes.set(this.model);
 
-            // this.modalQuestionForm = new app.QuestionFormWindow({
-            //     model: model,
-            //     collection: this.formQuestionsList,
-            //     parameters: {
-            //         data: {
-            //             codigo_encuesta: this.model.get('codigo_encuesta'),
-            //             codigo_pregunta_encuesta: codigo_pregunta_encuesta,
-            //             codigo_grupo_pregunta_encuesta: codigo_grupo_pregunta_encuesta,
-            //             codigo_version_encuesta: $('#codigo_version_encuesta').find('option:selected').val(),
-            //         },
-            //         view: this,
-            //     }
-            // });
-            // this.modalQuestionForm.render();
+            this.modalQuestionForm = new app.QuestionFormWindow({
+                model: attributes,
+                collection: this.formQuestionsList,
+                parameters: {
+                    data: {
+                        codigo_pagina: $(e.currentTarget).data('page'),
+                        codigo_pregunta_encuesta: $(e.currentTarget).data('question'),
+                        codigo_grupo_pregunta_encuesta: $(e.currentTarget).data('group'),
+                        codigo_version_encuesta: $('#codigo_version_encuesta').find('option:selected').val(),
+                        update: true
+                    },
+                    view: this,
+                }
+            });
+            this.modalQuestionForm.render();
         },
 
         loadSpinner: function() {

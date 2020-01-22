@@ -639,11 +639,11 @@
 		<div class="question-block-right">
 			<ul class="list-checked-form">
 				<li>
-					<a href="#" class="edit-question code_question_<%= codigo_pregunta_encuesta %>" title="Editar opción" data-page="<%= codigo_pagina_pregunta_encuesta %>" data-question="<%= codigo_pregunta_encuesta %>" data-option=""><i class="fa fa-pencil"></i> Editar
+					<a href="#" class="edit-question code_question_<%= codigo_pregunta_encuesta %>" title="Editar opción" data-page="<%= codigo_pagina_pregunta_encuesta %>" data-question="<%= codigo_pregunta_encuesta %>" data-group="<%= codigo_grupo_pregunta_encuesta %>"><i class="fa fa-pencil"></i> Editar
 					</a>
 				</li>
 				<li>
-					<a href="#" class="inactive code_question_<%= codigo_pregunta_encuesta %>" title="Editar opción" data-page="<%= codigo_pagina_pregunta_encuesta %>" data-question="<%= codigo_pregunta_encuesta %>" data-option=""><i class="fa fa-times"></i> Eliminar
+					<a href="#" class="inactive code_question_<%= codigo_pregunta_encuesta %>" title="Editar opción" data-page="<%= codigo_pagina_pregunta_encuesta %>" data-question="<%= codigo_pregunta_encuesta %>" data-group="<%= codigo_grupo_pregunta_encuesta %>"><i class="fa fa-times"></i> Eliminar
 					</a>
 				</li>
 			</ul>

@@ -152,10 +152,11 @@ app || (app = {});
         },
 
         onAddQuestion: function(model) {
-
+            console.log(model);
             var view = new app.FormQuestion({
                model: model,
-               collection: this.formQuestionsList
+               collection: this.formQuestionsList,
+                parameters:{ data: this.parameters.data.preguntas }
             });
 
             this.$el.find('#page_' + model.codigo_pagina_pregunta_encuesta).children('.container-group').find('#group_' + model.codigo_grupo_pregunta_encuesta).children('.container-questions').append(view.render().el);
