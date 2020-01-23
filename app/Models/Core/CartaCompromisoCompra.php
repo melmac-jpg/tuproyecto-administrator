@@ -85,6 +85,7 @@ class CartaCompromisoCompra extends Model
 	*/
 	public static function buildCommitmentPurchase($partcipant)
 	{
+//	  dd($partcipant->codigo_carta_compormiso_compra);
 		$object = new \stdClass();
 		$object->codigo_usuario = TuProyecto::encryptSrcParams([$partcipant->codigo_usuario]);
 		$object->codigo_entidad = TuProyecto::encryptSrcParams([$partcipant->codigo_entidad]);
