@@ -9370,10 +9370,11 @@ app || (app = {});
         * Render View Element
         */
         render: function() {
-            var remove = this.parameters.data.remove;
+            var remove = this.parameters.data.remove, removeQuestion = this.paramerers.data.removeQuestion;
+            console.log(removeQuestion);
             this.$el.find('.modal-title').html(this.parameters.title);
 
-            if (!remove) {
+            if (!remove && !removeQuesion) {
                 this.$el.find('.content-modal').html(this.template(this.model.toJSON()));
 
                 // render editor
@@ -23704,6 +23705,7 @@ app || (app = {});
         templateQuestionBlockOptions: _.template( ( $('#question-block-options-tpl').html()  || '' ) ),
         events: {
             'click .edit-question': 'onModalEditQuestion',
+            'click .delete-question': 'onModalDeleteQuestion',
         },
         parameters: {
             //
@@ -23833,6 +23835,33 @@ app || (app = {});
                 }
             });
             this.modalQuestionForm.render();
+        },
+
+        onModalDeleteQuestion: function(e) {
+          e.preventDefault();
+
+            var question = $(e.currentTarget).data('question'), _this = this;
+
+            if ( this.modalFormQuestion instanceof Backbone.View ){
+                this.modalFormQuestion.stopListening();
+                this.modalFormQuestion.undelegateEvents();
+            }
+
+            this.modalFormQuestion = new app.FormWindow({
+                model: this.formQuestionGroupModel,
+                parameters: {
+                    title: 'Eliminar pregunta',
+                    template: _.template( ($('#confirmation-remove-group-tpl').html() || '') ),
+                    data: {
+                        codigo_version_encuesta: $('#codigo_version_encuesta').find('option:selected').val(),
+                        question: question,
+                        codigo_encuesta: _this.model.get('codigo_encuesta'),
+                        removeQuestion: true,
+                    },
+                }
+            });
+
+            this.modalFormQuestion.render();
         },
 
         loadSpinner: function() {

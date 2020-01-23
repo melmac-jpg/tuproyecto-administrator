@@ -299,6 +299,24 @@ class PreguntaFormularioController extends Controller
      */
     public function destroy($id)
     {
-        //
+        DB::beginTransaction();
+        try {
+          VerPregEncuesta::where('codigo_pregunta_encuesta', '=', $id)->delete();
+
+          $optionsQuestions = OpcionPreguntaEncuesta::where('codigo_pregunta_encuesta', '=', $id)->first();
+          if ( $optionsQuestions instanceof OpcionPreguntaEncuesta) {
+              OpcionPreguntaEncuesta::where('codigo_pregunta_encuesta', '=', $id)->delete();
+          }
+
+          PreguntaEncuesta::where('codigo_pregunta_encuesta', '=', $id)->delete();
+
+          // Commit Transaction
+          DB::commit();
+          return response()->json(['success' => true, 'message' => 'Eliminado correctamente']);
+        } catch (\Exception $e) {
+          DB::rollback();
+          Log::error(sprintf('%s:%s', 'PreguntaFormularioController:destroy', $e->getMessage()));
+          return response()->json(['success' => false, 'errors' => trans('app.exception')]);
+        }
     }
 }

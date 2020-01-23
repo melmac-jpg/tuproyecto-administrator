@@ -25,6 +25,7 @@ app || (app = {});
         templateQuestionBlockOptions: _.template( ( $('#question-block-options-tpl').html()  || '' ) ),
         events: {
             'click .edit-question': 'onModalEditQuestion',
+            'click .delete-question': 'onModalDeleteQuestion',
         },
         parameters: {
             //
@@ -56,6 +57,10 @@ app || (app = {});
             // Collections
 
             this.formQuestionsList = new app.FormQuestionsList();
+
+            // Models
+
+            this.FormQuestionModel = new app.FormQuestionModel();
 
             // Events Listener
             this.listenTo( this.collection, 'add', this.addOne );
@@ -154,6 +159,32 @@ app || (app = {});
                 }
             });
             this.modalQuestionForm.render();
+        },
+
+        onModalDeleteQuestion: function(e) {
+          e.preventDefault();
+
+            var question = $(e.currentTarget).data('question'), _this = this;
+
+            if ( this.modalFormQuestion instanceof Backbone.View ){
+                this.modalFormQuestion.stopListening();
+                this.modalFormQuestion.undelegateEvents();
+            }
+
+            this.modalFormQuestion = new app.FormWindow({
+                model: this.FormQuestionModel,
+                parameters: {
+                    title: 'Eliminar pregunta',
+                    template: _.template( ($('#confirmation-remove-question-tpl').html() || '') ),
+                    data: {
+                        codigo_version_encuesta: $('#codigo_version_encuesta').find('option:selected').val(),
+                        question: question,
+                        removeQuestion: true,
+                    },
+                }
+            });
+
+            this.modalFormQuestion.render();
         },
 
         loadSpinner: function() {

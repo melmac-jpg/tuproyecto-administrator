@@ -63,10 +63,10 @@ app || (app = {});
         * Render View Element
         */
         render: function() {
-            var remove = this.parameters.data.remove;
+            var remove = this.parameters.data.remove, removeQuestion = this.parameters.data.removeQuestion;
             this.$el.find('.modal-title').html(this.parameters.title);
 
-            if (!remove) {
+            if (!remove && !removeQuestion) {
                 this.$el.find('.content-modal').html(this.template(this.model.toJSON()));
 
                 // render editor
@@ -92,7 +92,7 @@ app || (app = {});
                 }, null), document.getElementById('description-question-group'));
 
             } else {
-                this.$el.find('.content-modal').html(this.templateConfirmRemove);
+                this.$el.find('.content-modal').html(this.parameters.template);
             }
             this.$el.modal("show").removeAttr('tabindex');
 
@@ -123,7 +123,7 @@ app || (app = {});
             group = group + 1;
             _.extend(attributes, this.parameters.data, data);
 
-            if (!attributes.update && !attributes.remove) {
+            if (!attributes.update && !attributes.remove && !attributes.removeQuestion) {
                 this.model.save(attributes, {
                     wait: true, type: 'POST', success: function (model, resp) {
 
@@ -182,7 +182,7 @@ app || (app = {});
                         }
                     }
                 });
-            } else if (attributes.update && !attributes.remove) {
+            } else if (attributes.update && !attributes.remove && !attributes.removeQuestion) {
                 this.model.save(attributes, {
                     wait: true, patch: true, success: function (model, resp) {
 
@@ -235,12 +235,64 @@ app || (app = {});
                         }
                     }
                 });
-            } else if (attributes.remove && !attributes.update) {
+            } else if (attributes.remove && !attributes.update && !attributes.removeQuestion) {
                 this.model.set({ codigo_grupo_pregunta_encuesta: this.parameters.data.group },  {silent: true});
                 this.model.destroy( { wait: true, success: function(model, resp) {
 
                         var view = new app.FormGroup({ el: '#pagination', collection: _this.formQuestionGroup });
                         view.onDelete(model.get('codigo_grupo_pregunta_encuesta'));
+
+                        // complete proccess
+
+                        window.Misc.removeSpinner({
+                            'wrap': _this.$el,
+                            'direct': false
+                        });
+
+                        _this.$el.modal().off();
+                        _this.$el.modal('hide');
+
+                        // response success or error
+
+                        var type = resp.success ? 'success' : 'alert',
+                            text = resp.success ?
+                                (resp.message !== undefined ? resp.message : '...')
+                                : resp.errors;
+
+                        if (_.isObject(resp.errors)) {
+
+                            var listError = '<ul>';
+
+                            $.each(resp.errors, function (field, item) {
+                                listError += '<li>' + item[0] + '</li>';
+                            });
+                            listError += '</ul>';
+
+                            text = listError;
+                        }
+
+                        var config = {
+                            'text': text,
+                            'type': type
+                        }
+                        confCrop = _.extend({}, _this.configAlert, config);
+
+                        //complete proccess
+
+                        if (resp.success !== undefined) {
+                            if (resp.success) {
+                                window.Misc.showAlertBox(confCrop);
+                            } else {
+                                window.Misc.showAlertBox(confCrop);
+                            }
+                        }
+                    }
+                });
+            } else if (!attributes.remove && !attributes.update && attributes.removeQuestion) {
+                this.model.set({ codigo_pregunta_encuesta: this.parameters.data.question }, { silent: true });
+                this.model.destroy( { wait: true, success: function(model, resp) {
+
+                        console.log('Entra');
 
                         // complete proccess
 
