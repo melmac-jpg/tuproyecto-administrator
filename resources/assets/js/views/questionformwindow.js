@@ -77,13 +77,15 @@ app || (app = {});
         render: function() {
             var attributes = this.model.toJSON();
             _.extend(attributes, this.parameters.data, {codigo_version_encuesta: this.parameters.version});
+            console.log(attributes);
 
             // Change modal text and content
             this.$el.find('.modal-title').html('Agregar pregunta');
             this.$el.find('.content-modal').html( this.template(attributes) );
             this.$el.find('#slc_type_question').html(this.templateSelectWithoutFather(attributes));
 
-            this.$el.find('.q-elements-content').prop('disabled', true);
+            this.parameters.data.update ? this.$el.find('.q-elements-content').prop('disabled', false) : this.$el.find('.q-elements-content').prop('disabled', true);
+
             this.$el.find('#cor_codigo_pregunta_encuesta').prop('disabled', true);
             this.$el.find('#periodo_pregunta_encuesta').prop('disabled', true);
             this.$el.find('#numero_pregunta_encuesta').prop('disabled', true);

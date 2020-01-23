@@ -400,9 +400,9 @@
       <div class="col-md-4 col-sm-4 col-xs-12">
         <label>Tipo de pregunta</label>
         <select name="tipo_pregunta_encuesta" id="tipo_pregunta_encuesta" class="form-control">
-          <option value="0" selected> Selecciona </option>
-          <option value="1"> Pregunta </option>
-          <option value="2"> Subpregunta </option>
+          <option value="0" <%= typeof(tipo_pregunta_encuesta) == 'number' ? '' : 'selected' %> >  Seleccione </option>
+          <option value="1" <%= typeof(tipo_pregunta_encuesta) == 'number' && tipo_pregunta_encuesta == 1 ? 'selected' : '' %> > Pregunta </option>
+          <option value="2" <%= typeof(tipo_pregunta_encuesta) == 'number' && tipo_pregunta_encuesta == 2 ? 'selected' : '' %> > Subpregunta </option>
         </select>
       </div>
       <div class="col-md-4 col-sm-4 col-xs-12">
