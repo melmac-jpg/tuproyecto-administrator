@@ -51,7 +51,7 @@ class Events extends Command
       }
 
       $query = Evento::query();
-      $query->select('evento.nombre_evento', 'usuario.nombre_usuario', DB::raw("CONCAT( persona.primer_apellido_persona, ' ', persona.segundo_apellido_persona ) as apellido_usuario"), 'usuario.movil_usuario', 'usuario.correo_electronico',
+      $query->select('evento.nombre_evento', 'evento.fecha_evento', 'evento.lugar_evento', 'usuario.nombre_usuario', DB::raw("CONCAT( persona.primer_apellido_persona, ' ', persona.segundo_apellido_persona ) as apellido_usuario"), 'usuario.movil_usuario', 'usuario.correo_electronico',
       'usuario.identificacion_usuario', 'tipo_identificacion.nombre_tipo_identificacion', 'ciudad.nombre_ciudad', 'usuario_evento.certificado_evento', 'usuario_evento.fecha_certificado', 'usuario_evento.codigo_usuario_evento as codigo_certificado',
       DB::raw("COUNT(asistencia_sesion.codigo_sesion_evento::text) as asistencia_usuario"));
       $query->join('core.evento_institucion', 'evento_institucion.codigo_evento', '=', 'evento.codigo_evento');
@@ -68,7 +68,8 @@ class Events extends Command
       $query->where('tipo_evento_calendario.codigo_clase_tipo_evento', '=', ClaseTipoEvento::getClass('platform'));
       $query->groupBy('evento.nombre_evento',  'evento.fecha_evento', 'usuario.nombre_usuario', 'persona.primer_apellido_persona', 'persona.segundo_apellido_persona',
         'usuario.movil_usuario', 'usuario.correo_electronico',
-      'usuario.identificacion_usuario', 'tipo_identificacion.nombre_tipo_identificacion', 'ciudad.nombre_ciudad', 'usuario_evento.certificado_evento', 'usuario_evento.fecha_certificado', 'usuario_evento.codigo_usuario_evento');
+      'usuario.identificacion_usuario', 'tipo_identificacion.nombre_tipo_identificacion', 'ciudad.nombre_ciudad', 'usuario_evento.certificado_evento', 'usuario_evento.fecha_certificado', 'usuario_evento.codigo_usuario_evento',
+      'evento.fecha_evento', 'evento.lugar_evento');
       $query->orderBy('evento.nombre_evento', 'ASC');
       $dataQuery = $query->get();
       $filename = sprintf('%s_%s.xlsx', 'reporte_general_evento', date('YmdHms'));
@@ -79,6 +80,8 @@ class Events extends Command
           $sheet->setAllBorders('thin');
           $array = array(
             'Nombre Evento',
+            'Fecha evento',
+            'Lugar Evento',
             'Nombres',
             'Apellidos',
             'Celular',
@@ -99,6 +102,8 @@ class Events extends Command
           foreach ($dataQuery as $value) {
             $sheet->appendRow([
               $value->nombre_evento,
+              $value->fecha_evento,
+              $value->lugar_evento,
               $value->nombre_usuario,
               $value->apellido_usuario,
               $value->movil_usuario,

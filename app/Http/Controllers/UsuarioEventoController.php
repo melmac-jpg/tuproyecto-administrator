@@ -71,10 +71,22 @@ class UsuarioEventoController extends Controller
               $userEvent->codigo_usuario_institucion = $userInstitution->codigo_usuario_institucion;
               $userEvent->fecha_usuario_evento = date('Y-m-d H:m:s');
               $userEvent->save();
+
+              $dataMail = [];
+              $dataMail['_template'] = 'emails.event.invitation';
+              $dataMail['_inst'] = session('institution')->codigo_institucion;
+              $dataMail['_subject'] = 'Invitación a Evento';
+              $dataMail['_to'] = $user->correo_electronico;
+              $dataMail['_name_user'] = $user->nombre_usuario;
+              $dataMail['_name_event'] = $event->nombre_evento;
+              $dataMail['_url_action'] = '/calendario/evento/';
+              $dataMail['_url_link'] = trim(strtolower($event->url_evento));
+              $dataMail['label_action'] = 'Ver detalle del evento';
+              SendEmail::notification($dataMail);
             }
           }
         } else if ($request->has('codigos_usuarios') && !$request->has('turn') ) {
-          //dd("OK 2");
+//          dd("OK 2");
           $filter = [];
           $filter['codigo_evento'] = $event->codigo_evento;
           foreach ($data['codigos_usuarios'] as $value) {
@@ -99,6 +111,19 @@ class UsuarioEventoController extends Controller
               $userEvent->fecha_usuario_evento = date('Y-m-d H:m:s');
               $userEvent->save();
             }
+
+            $dataMail = [];
+            $dataMail['_template'] = 'emails.event.invitation';
+            $dataMail['_inst'] = session('institution')->codigo_institucion;
+            $dataMail['_subject'] = 'Invitación a Evento';
+            $dataMail['_to'] = $user->correo_electronico;
+            $dataMail['_name_user'] = $user->nombre_usuario;
+            $dataMail['_name_event'] = $event->nombre_evento;
+            $dataMail['_url_action'] = '/calendario/evento/';
+            $dataMail['_url_link'] = trim(strtolower($event->url_evento));
+            $dataMail['label_action'] = 'Ver detalle del evento';
+            SendEmail::notification($dataMail);
+
           }
         } else if($request->has('codigo_usuario') && $request->has('turn')) {
           $data = $request->all();

@@ -64,6 +64,7 @@ class ReportEvents extends Command
 			$query->where('usuario_evento.codigo_evento', '=', $this->argument('event'));
 			$query->groupBy('usuario_evento.codigo_usuario_evento','usuario.nombre_usuario', 'persona.primer_apellido_persona', 'persona.segundo_apellido_persona', 'usuario.identificacion_usuario', 'usuario.correo_electronico', 'usuario.movil_usuario','tipo_identificacion.nombre_tipo_identificacion', 'ciudad.nombre_ciudad', 'usuario_evento.asistencia_evento', 'usuario_evento.codigo_evento', 'usuario_institucion.codigo_institucion', 'usuario_institucion.codigo_usuario_institucion', 'usuario_evento.certificado_evento', 'usuario_evento.fecha_certificado');
 			$data = $query->get();
+//			dd($data);
 			$querySesionOfEvent->select('sesion_evento.codigo_evento',
 				DB::raw("sesion_evento.numero_sesion::text"),
 				DB::raw("sesion_evento.codigo_sesion_evento::text"),
