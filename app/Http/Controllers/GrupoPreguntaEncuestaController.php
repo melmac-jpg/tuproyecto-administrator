@@ -3,7 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\Core\Estado;
+use App\Models\Core\OpcionPreguntaEncuesta;
 use App\Models\Core\PaginaEncuesta;
+use App\Models\Core\PreguntaEncuesta;
+use App\Models\Core\VerPregEncuesta;
 use Illuminate\Http\Request;
 
 use App\Http\Requests;
@@ -175,6 +178,23 @@ class GrupoPreguntaEncuestaController extends Controller
       $group = GrupoPreguntaEncuesta::find($id);
       if(!$group instanceof GrupoPreguntaEncuesta){
         throw new Exception("No se encontró el grupo {$id}");
+      }
+
+      $questionsGroup = PreguntaEncuesta::where('codigo_grupo_pregunta_encuesta', '=', $id)->get();
+
+      if (count($questionsGroup) >= 1) {
+        foreach ($questionsGroup as $item) {
+          VerPregEncuesta::where('codigo_pregunta_encuesta', '=', $item->codigo_pregunta_encuesta)->delete();
+
+          $optionsQuestion = OpcionPreguntaEncuesta::where('codigo_pregunta_encuesta', '=', $item->codigo_pregunta_encuesta)->first();
+
+          if ($optionsQuestion instanceof OpcionPreguntaEncuesta) {
+            OpcionPreguntaEncuesta::where('codigo_pregunta_encuesta', '=', $item->codigo_pregunta_encuesta)->delete();
+          }
+
+        }
+
+        PreguntaEncuesta::where('codigo_grupo_pregunta_encuesta', '=', $id)->delete();
       }
 
       $group->delete();
