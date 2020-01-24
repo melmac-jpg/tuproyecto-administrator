@@ -51,6 +51,7 @@ class GrupoPreguntaEncuesta extends Model
 		$query->select('grupo_pregunta_encuesta.codigo_grupo_pregunta_encuesta', 'grupo_pregunta_encuesta.codigo_pagina_encuesta', 'grupo_pregunta_encuesta.nombre_grupo_pregunta_encuesta', 'grupo_pregunta_encuesta.desc_grupo_pregunta_encuesta', 'pagina_encuesta.pagina_grupo_pregunta', 'pagina_encuesta.codigo_pagina_encuesta');
 		$query->join('core.pagina_encuesta', 'pagina_encuesta.codigo_pagina_encuesta', '=', 'grupo_pregunta_encuesta.codigo_pagina_encuesta');
 		$query->where('pagina_encuesta.codigo_encuesta', '=', $request->formulario);
+		$query->where('grupo_pregunta_encuesta.codigo_estado', '=', Estado::getState('active'));
 		$query->orderBy('grupo_pregunta_encuesta.codigo_grupo_pregunta_encuesta', 'ASC');
 		$query->orderBy('pagina_encuesta.codigo_pagina_encuesta', 'ASC');
 		return $query->get();

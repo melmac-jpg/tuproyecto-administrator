@@ -180,24 +180,25 @@ class GrupoPreguntaEncuestaController extends Controller
         throw new Exception("No se encontró el grupo {$id}");
       }
 
-      $questionsGroup = PreguntaEncuesta::where('codigo_grupo_pregunta_encuesta', '=', $id)->get();
+      $group->codigo_estado = Estado::getState('inactive');
+      $group->save();
+
+      $questionsGroup = PreguntaEncuesta::where('codigo_grupo_pregunta_encuesta', '=', $id)->where('codigo_estado', '=', Estado::getState('active'))->get();
 
       if (count($questionsGroup) >= 1) {
         foreach ($questionsGroup as $item) {
-          VerPregEncuesta::where('codigo_pregunta_encuesta', '=', $item->codigo_pregunta_encuesta)->delete();
+          VerPregEncuesta::where('codigo_pregunta_encuesta', '=', $item->codigo_pregunta_encuesta)->update(['codigo_estado' => Estado::getState('inactive')]);
 
-          $optionsQuestion = OpcionPreguntaEncuesta::where('codigo_pregunta_encuesta', '=', $item->codigo_pregunta_encuesta)->first();
+          $optionsQuestion = OpcionPreguntaEncuesta::where('codigo_pregunta_encuesta', '=', $item->codigo_pregunta_encuesta)->get();
 
-          if ($optionsQuestion instanceof OpcionPreguntaEncuesta) {
-            OpcionPreguntaEncuesta::where('codigo_pregunta_encuesta', '=', $item->codigo_pregunta_encuesta)->delete();
+          if ( count($optionsQuestion) > 0) {
+            OpcionPreguntaEncuesta::where('codigo_pregunta_encuesta', '=', $item->codigo_pregunta_encuesta)->update(['codigo_estado' => Estado::getState('inactive')]);
           }
 
         }
 
-        PreguntaEncuesta::where('codigo_grupo_pregunta_encuesta', '=', $id)->delete();
+        PreguntaEncuesta::where('codigo_grupo_pregunta_encuesta', '=', $id)->update(['codigo_estado' => Estado::getState('inactive')]);
       }
-
-      $group->delete();
 
       return response()->json(['success' => true, 'message' => 'Se ha eliminado el grupo correctamente!!']);
     }

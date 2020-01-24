@@ -301,14 +301,19 @@ class PreguntaFormularioController extends Controller
     {
         DB::beginTransaction();
         try {
-          VerPregEncuesta::where('codigo_pregunta_encuesta', '=', $id)->delete();
+          VerPregEncuesta::where('codigo_pregunta_encuesta', '=', $id)->update(['codigo_estado'  =>  Estado::getState('inactive')]);
 
-          $optionsQuestions = OpcionPreguntaEncuesta::where('codigo_pregunta_encuesta', '=', $id)->first();
-          if ( $optionsQuestions instanceof OpcionPreguntaEncuesta) {
-              OpcionPreguntaEncuesta::where('codigo_pregunta_encuesta', '=', $id)->delete();
+          $pregunta_encuesta = PreguntaEncuesta::where('codigo_pregunta_encuesta', '=', $id)->first();
+          $pregunta_encuesta->codigo_estado = Estado::getState('inactive');
+          $pregunta_encuesta->save();
+
+
+          $optionsQuestions = OpcionPreguntaEncuesta::where('codigo_pregunta_encuesta', '=', $id)->get();
+          if ( count($optionsQuestions) > 0 ) {
+              foreach ($optionsQuestions as $item) {
+                OpcionPreguntaEncuesta::where('codigo_pregunta_encuesta', '=', $item->codigo_pregunta_encuesta)->update(['codigo_estado' => Estado::getState('inactive')]);
+              }
           }
-
-          PreguntaEncuesta::where('codigo_pregunta_encuesta', '=', $id)->delete();
 
           // Commit Transaction
           DB::commit();
