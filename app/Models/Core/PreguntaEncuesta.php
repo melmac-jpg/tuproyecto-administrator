@@ -132,6 +132,7 @@ class PreguntaEncuesta extends Model
 
 		$query->whereIn('pregunta_encuesta.tipo_pregunta_encuesta', [self::getType('single'), self::getType('multiple')]);
 		$query->orWhere('pregunta_encuesta.tipo_campo_pregunta', '=', self::getTypeField('select'));
+		$query->where('pregunta_encuesta.subpregunta_pregunta', '=', true);
 		$query->where('pregunta_encuesta.codigo_estado', '=', Estado::getState('active'));
 		$query->where('ver_preg_encuesta.codigo_estado', '=', Estado::getState('active'));
 

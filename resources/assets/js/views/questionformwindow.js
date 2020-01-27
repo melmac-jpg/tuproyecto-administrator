@@ -176,6 +176,7 @@ app || (app = {});
                     options: true
                 }) ) )
                 .done(function( data ) {
+                    console.log(data);
                     optionsQuestionFather.html( _this.templateOptionsQuestionFather( { options: data } ) );
 
                     _this.ready();

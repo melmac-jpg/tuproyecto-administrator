@@ -152,7 +152,6 @@ app || (app = {});
         },
 
         onAddQuestion: function(model) {
-            console.log(model);
             var view = new app.FormQuestion({
                model: model,
                collection: this.formQuestionsList,

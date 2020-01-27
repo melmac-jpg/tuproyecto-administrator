@@ -10497,6 +10497,7 @@ app || (app = {});
                     options: true
                 }) ) )
                 .done(function( data ) {
+                    console.log(data);
                     optionsQuestionFather.html( _this.templateOptionsQuestionFather( { options: data } ) );
 
                     _this.ready();
@@ -23721,7 +23722,6 @@ app || (app = {});
         },
 
         onAddQuestion: function(model) {
-            console.log(model);
             var view = new app.FormQuestion({
                model: model,
                collection: this.formQuestionsList,
