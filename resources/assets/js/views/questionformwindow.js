@@ -77,7 +77,6 @@ app || (app = {});
         render: function() {
             var attributes = this.model.toJSON();
             _.extend(attributes, this.parameters.data, {codigo_version_encuesta: this.parameters.version});
-            console.log(attributes);
 
             // Change modal text and content
             this.$el.find('.modal-title').html('Agregar pregunta');
@@ -90,6 +89,10 @@ app || (app = {});
             this.$el.find('#periodo_pregunta_encuesta').prop('disabled', true);
             this.$el.find('#numero_pregunta_encuesta').prop('disabled', true);
             this.$el.find('.padre_check').attr('disabled', true);
+
+            if (attributes.tipo_campo_pregunta == window._tp.typeQuestionField['select']) {
+                this.onTypeQuestionEdit(attributes.tipo_campo_pregunta);
+            }
 
             this.$el.modal("show").removeAttr('tabindex');
             this.ready();
@@ -129,8 +132,8 @@ app || (app = {});
 
             this.renderElement();
 
-            if(!_.isUndefined(this.model.get('opciones')) && this.model.get('opciones').length){
-                this.optionList.reset( this.model.get('opciones') );
+            if(!_.isUndefined(this.model.get('options')) && this.model.get('options').length){
+                this.optionList.reset( this.model.get('options') );
             }
             return this;
         },
@@ -208,6 +211,14 @@ app || (app = {});
             this.onTypeQuestion(dataNew);
         },
 
+        onTypeQuestionEdit: function(type) {
+            var typeQuestion = this.$('.type-question-field');
+
+            if (type) {
+                typeQuestion.html( this.templateOptionsQuestion( { id: type } ) );
+            }
+        },
+
         // Type question
         onTypeQuestion: function (data) {
             var typeQuestion = this.$('.type-question-field');
@@ -258,7 +269,7 @@ app || (app = {});
                 data = window.Misc.formToJson(this.$formModal),
                 last = _.last(this.optionList.pluck('codigo_opcion_encuesta'));
                 _.extend(data, this.parameters.data);
-
+            console.log(data);
             if(!_.isUndefined(last)){
                 listOption = last;
             }
@@ -374,10 +385,9 @@ app || (app = {});
                 data.tipo_pregunta_encuesta = dataTipoPregunta == 0 ? this.model.toJSON().tipo_pregunta_encuesta :  dataTipoPregunta;
                 data.tipo_campo_pregunta = typeof dataCampoPregunta == 'undefined'  ? this.model.toJSON().tipo_campo_pregunta : dataCampoPregunta;
 
-                console.log(data);
-
                 this.FormQuestionModel.save(data,
                      {wait: true, success: function (model, resp) {
+
                         window.Misc.removeSpinner({
                             'wrap': _this.$el,
                             'direct': false

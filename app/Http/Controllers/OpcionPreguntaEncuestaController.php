@@ -86,6 +86,7 @@ class OpcionPreguntaEncuestaController extends Controller
 				try {
 					$option->fill($data);
 					$option->puntaje_opcion_encuesta = $request->puntaje_opcion_encuesta ? $request->puntaje_opcion_encuesta : null;
+					$option->orden_opcion_encuesta = $request->orden_opcion_encuesta ? $request->orden_opcion_encuesta : null;
 					$option->codigo_estado = Estado::getState('active');
 					$option->save();
 

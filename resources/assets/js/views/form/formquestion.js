@@ -140,25 +140,33 @@ app || (app = {});
 
         onModalEditQuestion: function(e) {
           e.preventDefault();
-            var attributes = new Backbone.Model({});
 
-            attributes.set(this.model);
+          this.FormQuestionModel.clear().set(this.FormQuestionModel.defaults);
 
-            this.modalQuestionForm = new app.QuestionFormWindow({
-                model: attributes,
-                collection: this.formQuestionsList,
-                parameters: {
-                    data: {
-                        codigo_pagina: $(e.currentTarget).data('page'),
-                        codigo_pregunta_encuesta: $(e.currentTarget).data('question'),
-                        codigo_grupo_pregunta_encuesta: $(e.currentTarget).data('group'),
-                        codigo_version_encuesta: $('#codigo_version_encuesta').find('option:selected').val(),
-                        update: true
-                    },
-                    view: this,
-                }
-            });
-            this.modalQuestionForm.render();
+          this.FormQuestionModel.fetch({data: {codigo_pregunta_encuesta: $(e.currentTarget).data('question'), codigo_version_encuesta: $('#codigo_version_encuesta').find('option:selected').val(),  edit: true}, success: function(model, resp) {
+                console.log(model);
+
+                this.modalQuestionForm = new app.QuestionFormWindow({
+                      model: model,
+                      collection: this.formQuestionsList,
+                      parameters: {
+                          data: {
+                              codigo_pagina: $(e.currentTarget).data('page'),
+                              codigo_pregunta_encuesta: $(e.currentTarget).data('question'),
+                              codigo_grupo_pregunta_encuesta: $(e.currentTarget).data('group'),
+                              codigo_version_encuesta: $('#codigo_version_encuesta').find('option:selected').val(),
+                              update: true
+                          },
+                          view: this,
+                      }
+                });
+                this.modalQuestionForm.render();
+              }
+          });
+
+            // var attributes = new Backbone.Model({});
+            //
+            // attributes.set(this.model);
         },
 
         onModalDeleteQuestion: function(e) {
