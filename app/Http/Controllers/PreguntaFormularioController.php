@@ -114,7 +114,9 @@ class PreguntaFormularioController extends Controller
           $question->periodo_pregunta_encuesta = $request->periodo_pregunta_encuesta ? $request->periodo_pregunta_encuesta : null;
           $question->opcional_pregunta_encuesta = $request->opcional_pregunta_encuesta ? TRUE : FALSE;
           $question->puntaje_pregunta_encuesta = $request->puntaje_pregunta_encuesta ? TRUE : FALSE;
+          $question->subpregunta_pregunta = $request->pregunta_padre_check ? TRUE : FALSE;
           $question->clase_pregunta_encuesta_v1 = 2;
+          $question->codigo_pagina_pregunta_encuesta = $code_page;
           $question->codigo_estado = Estado::getState('active');
           $question->save();
 

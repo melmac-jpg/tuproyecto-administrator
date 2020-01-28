@@ -21,4 +21,14 @@ class SubpreguntaEncuesta extends Model
 		$query->where('codigo_opcion_encuesta', '=', $option);
 		$query->first();
 	}
+
+	public static function getAllSubquestions($survey) {
+    $query = PreguntaEncuesta::query();
+    $query->select('pregunta_encuesta.codigo_pregunta_encuesta', 'subpregunta_encuesta.cor_codigo_pregunta_encuesta', 'pregunta_encuesta.codigo_pagina_pregunta_encuesta', 'pregunta_encuesta.texto_pregunta_encuesta', 'pregunta_encuesta.numero_pregunta_encuesta');
+    $query->join('core.subpregunta_encuesta', 'subpregunta_encuesta.codigo_pregunta_encuesta', '=', 'pregunta_encuesta.codigo_pregunta_encuesta');
+    $query->where('pregunta_encuesta.clase_pregunta_encuesta_v1', '=', 2);
+    $query->where('pregunta_encuesta.codigo_encuesta', '=', $survey);
+
+    return $query->distinct()->get();
+  }
 }

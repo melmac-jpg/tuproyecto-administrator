@@ -54,6 +54,9 @@ app || (app = {});
             this.formQuestionsList = new app.FormQuestionsList();
             this.formQuestionsList.getFirstPage({ reset: true });
 
+            this.FormSubquestions = new app.FormSubquestionsList();
+            this.FormSubquestions.fetch({ data: { codigo_encuesta: this.parameters.data.codigo_encuesta }, reset: true });
+
             // Init Wrappers
 
             this.$titlePagination = $('.title-pagination');
@@ -64,6 +67,8 @@ app || (app = {});
             this.listenTo(this.formQuestionGroup, 'reset', this.onResetGroups );
 
             this.listenTo(this.formQuestionsList, 'reset', this.onResetQuestions );
+
+            this.listenTo(this.FormSubquestions, 'reset', this.onResetSubQuestions );
         },
 
         /*
@@ -152,6 +157,7 @@ app || (app = {});
         },
 
         onAddQuestion: function(model) {
+            console.log('Pregunta');
             var view = new app.FormQuestion({
                model: model,
                collection: this.formQuestionsList,
@@ -160,13 +166,23 @@ app || (app = {});
 
             this.$el.find('#page_' + model.codigo_pagina_pregunta_encuesta).children('.container-group').find('#group_' + model.codigo_grupo_pregunta_encuesta).children('.container-questions').append(view.render().el);
             this.$el.find('.question_options_' + model.codigo_pregunta_encuesta).html(this.templateOptionsQuestions( model ));
-            this.$el.find('.question_add_options_' + model.codigo_pregunta_encuesta).html(this.templateAddOptions( model ));
+            // this.$el.find('.question_add_options_' + model.codigo_pregunta_encuesta).html(this.templateAddOptions( model ));
         },
 
         onResetQuestions: function(collection) {
             var questions = this.parameters.data.preguntas;
 
             questions.forEach(this.onAddQuestion, this);
+        },
+
+        onAddSubQuestions: function(model) {
+            console.log(model.get('cor_codigo_pregunta_encuesta'));
+            this.$el.find('#page_142').children('.container-group').find('#group_310').children('.container-questions').find('#codigo_pregunta_4000').html('Prueba de render de subpregunta');
+        },
+
+        onResetSubQuestions: function(collection) {
+
+            collection.forEach(this.onAddSubQuestions, this);
         }
     });
 })(jQuery, this, this.document);

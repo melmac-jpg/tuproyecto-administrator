@@ -179,6 +179,7 @@ class Formulario extends BaseModel
 
 		$query->where('pregunta_encuesta.codigo_estado', Estado::getState('active'));
 		$query->where('ver_preg_encuesta.codigo_estado', Estado::getState('active'));
+		$query->where('pregunta_encuesta.clase_pregunta_encuesta_v1', '=', 1);
 		$query->where('ver_preg_encuesta.codigo_version_encuesta', $version);
 
 		$query->orderBy('ver_preg_encuesta.numero_pregunta_version', 'asc');
