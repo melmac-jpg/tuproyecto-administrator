@@ -24,7 +24,7 @@
     'timezone' => 'America/Bogota',
     'locale' => 'es',
     'fallback_locale' => 'es',
-    'key' => 'tKki4v0PdDQolF0YFcotNPmtjPr3EZm8',
+    'key' => 'base64:4ZE4MVPd73zn6wmHEdrZoWcrmGEWi6+puM+bT1ekikc=',
     'cipher' => 'AES-256-CBC',
     'log' => 'single',
     'log_level' => 'debug',
@@ -56,14 +56,13 @@
       23 => 'App\\Providers\\EventServiceProvider',
       24 => 'App\\Providers\\RouteServiceProvider',
       25 => 'App\\Providers\\PdfServiceProvider',
-      26 => 'Jenssegers\\Mongodb\\MongodbServiceProvider',
-      27 => 'Collective\\Html\\HtmlServiceProvider',
-      28 => 'Aws\\Laravel\\AwsServiceProvider',
-      29 => 'Lord\\Laroute\\LarouteServiceProvider',
-      30 => 'Maatwebsite\\Excel\\ExcelServiceProvider',
-      31 => 'Zizaco\\Entrust\\EntrustServiceProvider',
-      32 => 'Yajra\\Datatables\\DatatablesServiceProvider',
-      33 => 'Intervention\\Image\\ImageServiceProvider',
+      26 => 'Collective\\Html\\HtmlServiceProvider',
+      27 => 'Aws\\Laravel\\AwsServiceProvider',
+      28 => 'Lord\\Laroute\\LarouteServiceProvider',
+      29 => 'Maatwebsite\\Excel\\ExcelServiceProvider',
+      30 => 'Zizaco\\Entrust\\EntrustServiceProvider',
+      31 => 'Yajra\\Datatables\\DatatablesServiceProvider',
+      32 => 'Intervention\\Image\\ImageServiceProvider',
     ),
     'aliases' => 
     array (
@@ -291,8 +290,8 @@
       array (
         'driver' => 'mongodb',
         'host' => 'localhost',
-        'port' => 27017,
-        'database' => NULL,
+        'port' => '27017',
+        'database' => 'tuproyecto',
         'username' => NULL,
         'password' => NULL,
         'options' => 
@@ -732,6 +731,10 @@
       ),
     ),
   ),
+  'image' => 
+  array (
+    'driver' => 'gd',
+  ),
   'laroute' => 
   array (
     'path' => 'resources/assets/js/helpers',
@@ -839,7 +842,7 @@
   ),
   'session' => 
   array (
-    'driver' => 'file',
+    'driver' => 'database',
     'lifetime' => 1440,
     'expire_on_close' => false,
     'encrypt' => false,
@@ -885,7 +888,7 @@
     'grecatcha_api_key' => '6LdCY0sUAAAAAHPUA9Yz0uvDTa0Vg9mZKgzmN-uj',
     'grecatcha_secret_key' => '6LdCY0sUAAAAAPC3DD4c5lo7izux5mtIXLgRDqHQ',
     'url_download_aws' => 'https://s3-us-west-2.amazonaws.com/static.tuproyecto.com',
-    'algolia_sync' => false,
+    'algolia_sync' => true,
   ),
   'view' => 
   array (
@@ -894,9 +897,5 @@
       0 => '/opt/lampp/htdocs/administrator/resources/views',
     ),
     'compiled' => '/opt/lampp/htdocs/administrator/storage/framework/views',
-  ),
-  'image' => 
-  array (
-    'driver' => 'gd',
   ),
 );
