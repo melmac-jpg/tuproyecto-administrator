@@ -24,7 +24,8 @@ class SubpreguntaEncuesta extends Model
 
 	public static function getAllSubquestions($survey) {
     $query = PreguntaEncuesta::query();
-    $query->select('pregunta_encuesta.codigo_pregunta_encuesta', 'subpregunta_encuesta.cor_codigo_pregunta_encuesta', 'pregunta_encuesta.codigo_pagina_pregunta_encuesta', 'pregunta_encuesta.texto_pregunta_encuesta', 'pregunta_encuesta.numero_pregunta_encuesta');
+    $query->select('pregunta_encuesta.codigo_pregunta_encuesta', 'subpregunta_encuesta.cor_codigo_pregunta_encuesta', 'pregunta_encuesta.codigo_pagina_pregunta_encuesta', 'pregunta_encuesta.texto_pregunta_encuesta', 'pregunta_encuesta.numero_pregunta_encuesta',
+      'pregunta_encuesta.tipo_pregunta_encuesta', 'pregunta_encuesta.tipo_campo_pregunta', 'pregunta_encuesta.opcional_pregunta_encuesta', 'pregunta_encuesta.texto_opcional_pregunta');
     $query->join('core.subpregunta_encuesta', 'subpregunta_encuesta.codigo_pregunta_encuesta', '=', 'pregunta_encuesta.codigo_pregunta_encuesta');
     $query->where('pregunta_encuesta.clase_pregunta_encuesta_v1', '=', 2);
     $query->where('pregunta_encuesta.codigo_encuesta', '=', $survey);

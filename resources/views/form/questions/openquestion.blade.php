@@ -157,7 +157,7 @@
 					</div>
 
 				<% } %>
-				<div class="actions-question text-center question_add_options_<%= codigo_pregunta_encuesta %>">
+				<div class="actions-question text-center subquestion_question_<%= codigo_pregunta_encuesta %>">
 					{{-- Render id="actions-question-tpl" --}}
 				</div>
 			</div>
