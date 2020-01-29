@@ -24,7 +24,7 @@
     'timezone' => 'America/Bogota',
     'locale' => 'es',
     'fallback_locale' => 'es',
-    'key' => 'base64:4ZE4MVPd73zn6wmHEdrZoWcrmGEWi6+puM+bT1ekikc=',
+    'key' => 'tKki4v0PdDQolF0YFcotNPmtjPr3EZm8',
     'cipher' => 'AES-256-CBC',
     'log' => 'single',
     'log_level' => 'debug',
@@ -290,8 +290,8 @@
       array (
         'driver' => 'mongodb',
         'host' => 'localhost',
-        'port' => '27017',
-        'database' => 'tuproyecto',
+        'port' => 27017,
+        'database' => NULL,
         'username' => NULL,
         'password' => NULL,
         'options' => 
@@ -749,7 +749,7 @@
   'mail' => 
   array (
     'driver' => 'log',
-    'host' => 'smtp.gmail.com',
+    'host' => 'smtp.mandrillapp.com',
     'port' => '587',
     'from' => 
     array (
@@ -825,7 +825,7 @@
     ),
     'mandrill' => 
     array (
-      'secret' => NULL,
+      'secret' => '7B1KJi4pNOHLWkRLdmMohg',
     ),
     'ses' => 
     array (
@@ -842,7 +842,7 @@
   ),
   'session' => 
   array (
-    'driver' => 'database',
+    'driver' => 'file',
     'lifetime' => 1440,
     'expire_on_close' => false,
     'encrypt' => false,
@@ -888,7 +888,7 @@
     'grecatcha_api_key' => '6LdCY0sUAAAAAHPUA9Yz0uvDTa0Vg9mZKgzmN-uj',
     'grecatcha_secret_key' => '6LdCY0sUAAAAAPC3DD4c5lo7izux5mtIXLgRDqHQ',
     'url_download_aws' => 'https://s3-us-west-2.amazonaws.com/static.tuproyecto.com',
-    'algolia_sync' => true,
+    'algolia_sync' => false,
   ),
   'view' => 
   array (
