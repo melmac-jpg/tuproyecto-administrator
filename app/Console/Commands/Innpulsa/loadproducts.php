@@ -225,11 +225,11 @@ class loadproducts extends Command
                             $acceptanceTerms->save();
                         }
 
-                        // \Log::info("VINCULO usuario: ".$correo_representante_legal."\n");
+                        \Log::info("VINCULO usuario: ".$correo_representante_legal."\n");
                     }
                     else{
                         $codigo_usuario_institucion = $usuario_institucion->codigo_usuario_institucion;
-                        // \Log::info("YA existe usuario: ".$correo_representante_legal."\n");
+                        \Log::info("YA existe usuario: ".$correo_representante_legal."\n");
                     }
                 }
 
@@ -255,7 +255,7 @@ class loadproducts extends Command
                             $usuario_empresa->numero_contrato = $numero_contrato;
                         $usuario_empresa->save();
                     }                    
-                    \Log::info("YA existe empresa: ".$codigo_empresa." -> ".$proponente." -> ".$empresa->nombre_usuario."\n");
+                    \Log::info("Ya existe empresa: ".$codigo_empresa." -> ".$proponente." -> ".$empresa->nombre_usuario."\n");
                 }
                 else{
                     if($proponente){
@@ -297,7 +297,7 @@ class loadproducts extends Command
                         $nentidad->save();
 
                         $codigo_empresa = $codigo_usuario_entidad;
-                        // \Log::info("CREA empresa: ".$proponente."\n");
+                        \Log::info("CREA empresa: ".$proponente."\n");
                     }else{
                         $codigo_empresa = $codigo_usuario;
                     }		                
@@ -443,7 +443,7 @@ class loadproducts extends Command
                     $producto->acuerdo_producto = true;
                     
                     $producto->save();
-                    \Log::info("YA existe producto: ".$nombre_servicio."\n");
+                    \Log::info("Ya existe producto: ".$nombre_servicio."\n");
                 }   
                 
                 $texto_actividades .= "
