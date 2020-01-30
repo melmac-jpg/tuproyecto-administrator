@@ -400,9 +400,9 @@
       <div class="col-md-4 col-sm-4 col-xs-12">
         <label>Tipo de pregunta</label>
         <select name="tipo_pregunta_encuesta" id="tipo_pregunta_encuesta" class="form-control">
-          <option value="0" <%= typeof(tipo_pregunta_encuesta) == 'number' ? '' : 'selected' %> >  Seleccione </option>
-          <option value="1" <%= typeof(tipo_pregunta_encuesta) == 'number' && tipo_pregunta_encuesta == 1 ? 'selected' : '' %> > Pregunta </option>
-          <option value="2" <%= typeof(tipo_pregunta_encuesta) == 'number' && tipo_pregunta_encuesta == 2 ? 'selected' : '' %> > Subpregunta </option>
+          <option value="0" <%= typeof(clase_pregunta_encuesta) == 'number' ? '' : 'selected' %> >  Seleccione </option>
+          <option value="1" <%= typeof(clase_pregunta_encuesta) == 'number' && clase_pregunta_encuesta == 1 ? 'selected' : '' %> > Pregunta </option>
+          <option value="2" <%= typeof(clase_pregunta_encuesta) == 'number' && clase_pregunta_encuesta == 2 ? 'selected' : '' %> > Subpregunta </option>
         </select>
       </div>
       <div class="col-md-4 col-sm-4 col-xs-12">
@@ -666,5 +666,17 @@
 	@include('form.questions.uploaderquestion')
 	{{-- Matriz question & answer survey --}}
 	@include('form.questions.matrizquestion')
+
+	{{-- =================== type of subquestions =================== --}}
+	{{-- open question & answer survey --}}
+	@include('form.subquestions.opensubquestion')
+	{{-- single question & answer survey --}}
+	@include('form.subquestions.singlesubquestion')
+	{{-- multiple question & answer survey --}}
+	@include('form.subquestions.mutiplesubquestion')
+	{{-- uploader question & answer survey --}}
+	@include('form.subquestions.uploadersubquestion')
+	{{-- Matriz question & answer survey --}}
+	@include('form.subquestions.matrizsubquestion')
 
 @stop

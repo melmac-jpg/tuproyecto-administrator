@@ -9,18 +9,11 @@ app || (app = {});
 
 (function ($, window, document, undefined) {
     app.FormSubquestion = Backbone.View.extend({
-        templateOpenQuestion: _.template( ($('#form-open-question-tpl').html() || '') ),
-        templateSingleQuestion: _.template( ($('#form-single-answer-tpl').html() || '') ),
-        templateMultipleQuestion: _.template( ($('#form-multiple-answer-tpl').html() || '') ),
-        templateUploadQuestion: _.template( ($('#form-upload-question-tpl').html() || '') ),
-        templateMatrizQuestion: _.template( ($('#form-matriz-question-tpl').html() || '') ),
-        templateActions: _.template( ( $('#actions-sub-question-tpl').html()  || '' ) ),
-        templateQuestionBlockOptions: _.template( ( $('#question-block-options-tpl').html()  || '' ) ),
-        templateOpenQuestion: _.template( ($('#form-open-question-tpl').html() || '') ),
-        templateSingleQuestion: _.template( ($('#form-single-answer-tpl').html() || '') ),
-        templateMultipleQuestion: _.template( ($('#form-multiple-answer-tpl').html() || '') ),
-        templateUploadQuestion: _.template( ($('#form-upload-question-tpl').html() || '') ),
-        templateMatrizQuestion: _.template( ($('#form-matriz-question-tpl').html() || '') ),
+        templateOpenSubQuestion: _.template( ($('#form-open-subquestion-tpl').html() || '') ),
+        templateSubSingleQuestion: _.template( ($('#form-sub-single-answer-tpl').html() || '') ),
+        templateMultipleSubQuestion: _.template( ($('#form-multiple-sub-answer-tpl').html() || '') ),
+        templateUploadSubQuestion: _.template( ($('#form-upload-subquestion-tpl').html() || '') ),
+        templateMatrizSubQuestion: _.template( ($('#form-matriz-subquestion-tpl').html() || '') ),
         templateActions: _.template( ( $('#actions-sub-question-tpl').html()  || '' ) ),
         templateQuestionBlockOptions: _.template( ( $('#question-block-options-tpl').html()  || '' ) ),
         events: {
@@ -61,11 +54,11 @@ app || (app = {});
             var attributes = this.model.toJSON();
 
             switch( parseInt(attributes.tipo_pregunta_encuesta) ) {
-                case window._tp.typeQuestionSurvey['open']: renderQuestion = 'templateOpenQuestion'; break;
-                case window._tp.typeQuestionSurvey['single']: renderQuestion = 'templateSingleQuestion'; break;
-                case window._tp.typeQuestionSurvey['multiple']: renderQuestion = 'templateMultipleQuestion'; break;
-                case window._tp.typeQuestionSurvey['upload']: renderQuestion = 'templateUploadQuestion'; break;
-                case window._tp.typeQuestionSurvey['matriz']: renderQuestion = 'templateMatrizQuestion'; break;
+                case window._tp.typeQuestionSurvey['open']: renderQuestion = 'templateOpenSubQuestion'; break;
+                case window._tp.typeQuestionSurvey['single']: renderQuestion = 'templateSubSingleQuestion'; break;
+                case window._tp.typeQuestionSurvey['multiple']: renderQuestion = 'templateMultipleSubQuestion'; break;
+                case window._tp.typeQuestionSurvey['upload']: renderQuestion = 'templateUploadSubQuestion'; break;
+                case window._tp.typeQuestionSurvey['matriz']: renderQuestion = 'templateMatrizSubQuestion'; break;
                 default: renderQuestion = 'templateOpenQuestion'; break;
             }
 

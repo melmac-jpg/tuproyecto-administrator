@@ -305,19 +305,30 @@ class PreguntaFormularioController extends Controller
     {
         DB::beginTransaction();
         try {
+          $pregunta_encuesta = PreguntaEncuesta::where('codigo_pregunta_encuesta', '=', $id)->first();
+          
+          if ($pregunta_encuesta->clase_pregunta_encuesta_v1 == 1) {
+            if ($pregunta_encuesta->tipo_campo_pregunta == TipoCampoPregunta::getTypeQuestion('select')) {
+
+              if ($pregunta_encuesta->subpregunta_pregunta) {
+                dd('Es padre');
+              }
+
+              $optionsQuestions = OpcionPreguntaEncuesta::where('codigo_pregunta_encuesta', '=', $id)->get();
+              if ( count($optionsQuestions) > 0 ) {
+                  foreach ($optionsQuestions as $item) {
+                    OpcionPreguntaEncuesta::where('codigo_pregunta_encuesta', '=', $item->codigo_pregunta_encuesta)->update(['codigo_estado' => Estado::getState('inactive')]);
+                  }
+              }
+            }
+          }
+
+          dd($pregunta_encuesta->clase_pregunta_encuesta_v1);
+
           VerPregEncuesta::where('codigo_pregunta_encuesta', '=', $id)->update(['codigo_estado'  =>  Estado::getState('inactive')]);
 
-          $pregunta_encuesta = PreguntaEncuesta::where('codigo_pregunta_encuesta', '=', $id)->first();
           $pregunta_encuesta->codigo_estado = Estado::getState('inactive');
           $pregunta_encuesta->save();
-
-
-          $optionsQuestions = OpcionPreguntaEncuesta::where('codigo_pregunta_encuesta', '=', $id)->get();
-          if ( count($optionsQuestions) > 0 ) {
-              foreach ($optionsQuestions as $item) {
-                OpcionPreguntaEncuesta::where('codigo_pregunta_encuesta', '=', $item->codigo_pregunta_encuesta)->update(['codigo_estado' => Estado::getState('inactive')]);
-              }
-          }
 
           // Commit Transaction
           DB::commit();

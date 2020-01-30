@@ -94,6 +94,7 @@ class PreguntaEncuesta extends Model
       $object->opcional_pregunta_encuesta = $item->opcional_pregunta_encuesta;
       $object->texto_opcional_pregunta = $item->texto_opcional_pregunta;
       $object->tipo_campo_pregunta = $item->tipo_campo_pregunta;
+      $object->clase_pregunta_encuesta = $item->clase_pregunta_encuesta_v1;
     }
     $object->options = self::getOptionsQuestion($parameters);
 

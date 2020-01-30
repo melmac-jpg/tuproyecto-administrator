@@ -163,6 +163,7 @@ app || (app = {});
         onAddQuestion: function(model) {
             var view = new app.FormQuestion({
                model: model,
+               className: 'question_render_' + model.codigo_pregunta_encuesta,
                collection: this.formQuestionsList,
                 parameters:{ data: this.parameters.data.preguntas }
             });
@@ -178,12 +179,15 @@ app || (app = {});
         },
 
         onAddSubQuestions: function(model) {
+            var attributes = model.toJSON();
+
             var view = new app.FormSubquestion({
                 model: model,
                 collection: this.FormSubquestions
             });
 
-            this.$el.find('.subquestion_question_' + model.get('cor_codigo_pregunta_encuesta')).html(view.render().el);
+            this.$el.find('.question_render_' + model.get('cor_codigo_pregunta_encuesta')).append(view.render().el);
+            this.$el.find('.subquestion_options_' + model.get('codigo_pregunta_encuesta') ).html(this.templateOptionsQuestions( attributes ));
         },
 
         onResetSubQuestions: function(collection) {

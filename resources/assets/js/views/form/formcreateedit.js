@@ -585,7 +585,7 @@ app || (app = {});
         },
 
         onCreateQuestion: function(e) {
-		    e.preventDefault();
+            e.preventDefault();
 
             this.modalQuestionForm = new app.QuestionFormWindow({
                 model: this.formQuestion,
