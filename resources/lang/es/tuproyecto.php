@@ -28,8 +28,11 @@ return [
       'sectors' => 'Sectores Económicos (industrias)',
       'attached' => 'Adjunto Hoja de vida',
       'terms1' => 'Acepto los',
-      'terms2' => 'de <span>mentoría de la plataforma.</span>'
-      ]
+	  'terms2' => 'de <span>mentoría de la plataforma.</span>',
+	],
+	'process' => [
+		'request' => 'Nos alegra informarte que el Programa de Emprendimiento Compensar te ha asignado la empresa :entity, ya puedes iniciar el proceso de acompañamiento con el(a) empresario(a) :requesting.'
+	]
     ],
 
 	'dashboard' => [
