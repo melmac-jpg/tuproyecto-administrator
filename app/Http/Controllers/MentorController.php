@@ -205,7 +205,8 @@ class MentorController extends Controller
 					$codigo_estado = $userRole->codigo_estado == Estado::getState('inactive') || $userRole->codigo_estado == Estado::getState('review') ? Estado::getState('active') : Estado::getState('inactive');
 
 					RolUsuario::where('user_id', $request->codigo_usuario)
-						->where('role_id', $request->role)
+            ->where('role_id', $request->role)
+            ->where('codigo_institucion', session('institution')->codigo_institucion)
 						->update([
 							'codigo_estado' => $codigo_estado
 						]);
