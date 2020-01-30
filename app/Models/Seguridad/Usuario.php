@@ -858,7 +858,8 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 			$role = $role['id'];
 		}
 		
-		$this->roles()->attach($role, ['codigo_institucion' => session('institution')->codigo_institucion]);
+		$this->roles()->wherePivot('codigo_institucion',session('institution')->codigo_institucion)
+		->attach($role, ['codigo_institucion' => session('institution')->codigo_institucion]);
 	}
 
   /**
