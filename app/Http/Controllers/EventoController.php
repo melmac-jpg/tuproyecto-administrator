@@ -230,7 +230,7 @@ class EventoController extends Controller
     public function update(Request $request, $id)
     {
 		if($request->ajax()){
-			$data = $request->all();
+      $data = $request->all();
 			$event = Evento::getEvent($id);
 			if(!$event instanceof Evento){
 				throw new \Exception("Evento no encontrado {$id}");
@@ -349,45 +349,7 @@ class EventoController extends Controller
 							}
 						}
 					}
-				}
-				if ($request->has('codigo_evento') && $request->has('certificate')) {
-          $data = Evento::getDatesCertificate($request->all());
-          $data['usuario_evento'] = $request->codigo_usuario_evento;
-
-          $pdf = App::make('dompdf.wrapper');
-          $pdf->loadHTML(view('reports.event.compensar.certificado', $data));
-          $pdf->setEncryption($data['identificacion_usuario']);
-
-          $user_event = UsuarioEvento::find($request->codigo_usuario_evento);
-          $user_event->certificado_evento = true;
-          $user_event->fecha_certificado = date('Y-m-d H:i:s');
-          $user_event->save();
-
-          $s3 = AWS::createClient('s3');
-
-          $bucket = 'static.tuproyecto.com';
-
-          $filename = sprintf('%s_%s_%s_%s.pdf', 'certificado_evento', $request->codigo_evento, $request->codigo_usuario, session('institution')->codigo_institucion);
-          $key = sprintf('%s/%s/%s', 'documents', 'certificados', $filename);
-
-          $result = $s3->putObject([
-            'Bucket' =>  $bucket,
-            'Key'    =>  $key,
-            'Body'   =>  $pdf->output(),
-            'ACL'    => 'public-read'
-          ]);
-
-          $dataMail = [];
-          $dataMail['_template'] = 'emails.event.certificate';
-          $dataMail['_inst'] = session('institution')->codigo_institucion;
-          $dataMail['_subject'] = 'Certificación';
-          $dataMail['_to'] = $data['correo_electronico'];
-          $dataMail['comment'] = trans('program.mail.body.certificate',
-            ['name_user' => $data['nombre_usuario'],
-            'name_event' => $data['nombre_evento']]);
-          $dataMail['_attach'] = [$result['ObjectURL'] => 'Certificacion.pdf'];
-          SendEmail::notification($dataMail);
-        }
+				}		
 
 				// Commit Transaction
 				DB::commit();
@@ -419,5 +381,59 @@ class EventoController extends Controller
 			return response()->json(Evento::getEventsList( $request->all() ));
 		}
 		abort(403);
-	}
+  }
+  
+  public function certificado(Request $request) {
+
+    DB::beginTransaction();
+    try {
+
+      $data = Evento::getDatesCertificate($request->all());
+      $data['usuario_evento'] = $request->codigo_usuario_evento;
+  
+      $pdf = App::make('dompdf.wrapper');
+      $pdf->loadHTML(view('reports.event.compensar.certificado', $data));
+      $pdf->setEncryption($data['identificacion_usuario']);
+  
+      $user_event = UsuarioEvento::find($request->codigo_usuario_evento);
+      $user_event->certificado_evento = true;
+      $user_event->fecha_certificado = date('Y-m-d H:i:s');
+      $user_event->save();
+  
+      $s3 = AWS::createClient('s3');
+  
+      $bucket = 'static.tuproyecto.com';
+  
+      $filename = sprintf('%s_%s_%s_%s.pdf', 'certificado_evento', $request->codigo_evento, $request->codigo_usuario, session('institution')->codigo_institucion);
+      $key = sprintf('%s/%s/%s', 'documents', 'certificados', $filename);
+  
+      $result = $s3->putObject([
+        'Bucket' =>  $bucket,
+        'Key'    =>  $key,
+        'Body'   =>  $pdf->output(),
+        'ACL'    => 'public-read'
+      ]);
+  
+      $dataMail = [];
+      $dataMail['_template'] = 'emails.event.certificate';
+      $dataMail['_inst'] = session('institution')->codigo_institucion;
+      $dataMail['_subject'] = 'Certificación';
+      $dataMail['_to'] = $data['correo_electronico'];
+      $dataMail['comment'] = trans('program.mail.body.certificate',
+        ['name_user' => $data['nombre_usuario'],
+        'name_event' => $data['nombre_evento']]);
+      $dataMail['_attach'] = [$result['ObjectURL'] => 'Certificacion.pdf'];
+      SendEmail::notification($dataMail);
+
+      // Commit Transaction
+      DB::commit();
+      return response()->json(['success' => true, 'message' => "El evento ha sido editado correctamente", 'codigo_usuario_evento' => $request->codigo_usuario_evento]);
+    } catch(\Exception $e) {
+        DB::rollback();
+				Log::error(sprintf('%s:%s', 'EventoController:certificate', $e->getMessage()));
+				return response()->json(['success' => false, 'errors' => trans('app.exception')]);
+    }
+  
+  }
+
 }
