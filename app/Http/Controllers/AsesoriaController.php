@@ -108,7 +108,6 @@ class AsesoriaController extends Controller
 				$questionInstitution->codigo_institucion = session('institution')->codigo_institucion;
 				$questionInstitution->codigo_estado = Estado::getState('pending');
 				$questionInstitution->save();
-
 				// Send notification
 				$data = [];
 				$data['_template'] = 'emails.mentoring.requestprocess';
