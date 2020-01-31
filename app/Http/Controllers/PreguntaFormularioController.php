@@ -311,7 +311,14 @@ class PreguntaFormularioController extends Controller
             if ($pregunta_encuesta->tipo_campo_pregunta == TipoCampoPregunta::getTypeQuestion('select')) {
 
               if ($pregunta_encuesta->subpregunta_pregunta) {
-                dd('Es padre');
+                $subquestions = SubpreguntaEncuesta::getSubQuestionsOfFather($pregunta_encuesta->codigo_pregunta_encuesta);
+                if (count($subquestions) >= 1) {
+                  foreach ($subquestions as $item) {
+                    PreguntaEncuesta::where('codigo_pregunta_encuesta', '=', $item->codigo_pregunta_encuesta)->update(['codigo_estado' => Estado::getState('inactive')]);
+                    SubpreguntaEncuesta::where('codigo_pregunta_encuesta', '=', $item->codigo_pregunta_encuesta)->update(['codigo_estado' => Estado::getState('inactive')]);
+                    VerPregEncuesta::where('codigo_pregunta_encuesta', '=', $item->codigo_pregunta_encuesta)->update(['codigo_estado'  =>  Estado::getState('inactive')]);
+                  }
+                }
               }
 
               $optionsQuestions = OpcionPreguntaEncuesta::where('codigo_pregunta_encuesta', '=', $id)->get();
@@ -320,15 +327,38 @@ class PreguntaFormularioController extends Controller
                     OpcionPreguntaEncuesta::where('codigo_pregunta_encuesta', '=', $item->codigo_pregunta_encuesta)->update(['codigo_estado' => Estado::getState('inactive')]);
                   }
               }
+              
+              VerPregEncuesta::where('codigo_pregunta_encuesta', '=', $id)->update(['codigo_estado'  =>  Estado::getState('inactive')]);
+              $pregunta_encuesta->codigo_estado = Estado::getState('inactive');
+              $pregunta_encuesta->save();
+
+            } else if ($pregunta_encuesta->tipo_campo_pregunta != TipoCampoPregunta::getTypeQuestion('select')) {
+              VerPregEncuesta::where('codigo_pregunta_encuesta', '=', $id)->update(['codigo_estado'  =>  Estado::getState('inactive')]);
+              $pregunta_encuesta->codigo_estado = Estado::getState('inactive');
+              $pregunta_encuesta->save();
+            }
+          } else if ($pregunta_encuesta->clase_pregunta_encuesta_v1 == 2) {
+            if ($pregunta_encuesta->tipo_campo_pregunta == TipoCampoPregunta::getTypeQuestion('select')) {
+
+              $optionsQuestions = OpcionPreguntaEncuesta::where('codigo_pregunta_encuesta', '=', $id)->get();
+              if ( count($optionsQuestions) > 0 ) {
+                  foreach ($optionsQuestions as $item) {
+                    OpcionPreguntaEncuesta::where('codigo_pregunta_encuesta', '=', $item->codigo_pregunta_encuesta)->update(['codigo_estado' => Estado::getState('inactive')]);
+                  }
+              }
+              
+              SubpreguntaEncuesta::where('codigo_pregunta_encuesta', '=', $id)->update(['codigo_estado' => Estado::getState('inactive')]);
+              VerPregEncuesta::where('codigo_pregunta_encuesta', '=', $id)->update(['codigo_estado'  =>  Estado::getState('inactive')]);
+              $pregunta_encuesta->codigo_estado = Estado::getState('inactive');
+              $pregunta_encuesta->save();
+            } else {
+              
+              SubpreguntaEncuesta::where('codigo_pregunta_encuesta', '=', $id)->update(['codigo_estado' => Estado::getState('inactive')]);
+              VerPregEncuesta::where('codigo_pregunta_encuesta', '=', $id)->update(['codigo_estado'  =>  Estado::getState('inactive')]);
+              $pregunta_encuesta->codigo_estado = Estado::getState('inactive');
+              $pregunta_encuesta->save();
             }
           }
-
-          dd($pregunta_encuesta->clase_pregunta_encuesta_v1);
-
-          VerPregEncuesta::where('codigo_pregunta_encuesta', '=', $id)->update(['codigo_estado'  =>  Estado::getState('inactive')]);
-
-          $pregunta_encuesta->codigo_estado = Estado::getState('inactive');
-          $pregunta_encuesta->save();
 
           // Commit Transaction
           DB::commit();
