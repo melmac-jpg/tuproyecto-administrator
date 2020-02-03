@@ -15,13 +15,13 @@
     <p style="margin-top: 100px;">
       <b>
         MARÍA ISABEL CARRASCAL ENRIQUEZ<br>
-        Gerente General<br>
+        Gerente<br>
         Agencia de Empleo y Emprendimiento
       </b>
     </p>
     <br>
     <p>
-      Código: CE- {{ $usuario_evento }}
+      Código: {{ $usuario_evento }}
     </p>
   </div>
 @stop

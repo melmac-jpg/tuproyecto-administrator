@@ -1273,12 +1273,68 @@ app || (app = {});
 
           var _this = this,
               attributes = {};
+
           attributes.codigo_usuario = $(e.currentTarget).data('user');
           attributes.codigo_usuario_evento = $(e.currentTarget).data('user-event');
           attributes.codigo_evento = this.model.get('codigo_evento');
           attributes.certificate = true;
 
-          this.model.save(attributes, { wait: true });
+          window.Misc.setSpinner( this.$('#section-content') );
+
+            $.ajax({
+                method: 'POST',
+                url: window.Misc.urlFull( Route.route( 'evento.certificado') ),
+                data: attributes
+            }).done(function(resp) {
+                var _this = this;
+                
+
+                window.Misc.removeSpinner({
+                    wrap: $('#section-content'),
+                    direct: false
+                });
+    
+                // response success or error
+                var type = resp.success ? 'success' : 'alert',
+                    text = resp.success ?
+                            (resp.message !== undefined ? resp.message : '...')
+                                : resp.errors;
+
+                console.log(resp.errors);
+    
+                if( _.isObject( resp.errors ) ) {
+    
+                    var listError = '<ul>';
+    
+                    $.each(resp.errors, function(field, item) {
+                         listError += '<li>'+ item[0] +'</li>';
+                    });
+                    listError += '</ul>';
+    
+                    text = listError;
+                }
+    
+                var conf = {
+                    'text': text,
+                    'type': type
+                };
+                _.extend(_this.configAlert, conf);
+    
+                //complete proccess
+                if( resp.success !== undefined ) {
+                    if( resp.success ){
+                        window.Misc.showAlertBox(_this.configAlert);
+    
+                        if(resp.redirect){
+                            window.Misc.redirect( app.AppRouter.navigate( Route.route('evento.edit',{evento: _this.model.get('codigo_evento')}) ) );
+                        }
+                    }else {
+                        window.Misc.showAlertBox(_this.configAlert);
+                        return false;
+                    }
+                }
+            }.bind(this));
+
         },
 
         /**
