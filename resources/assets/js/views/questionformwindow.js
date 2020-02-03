@@ -65,6 +65,8 @@ app || (app = {});
                 'speedClose': 500
             };
 
+            this.$wrapperOption = this.$('#field-option');
+
             this.listenTo( this.optionList, "add", this.onOneOption );
             this.listenTo( this.optionList, "reset", this.onAllOptions );
             this.listenTo( this.optionList, 'request', this.loadSpinner );
@@ -261,7 +263,7 @@ app || (app = {});
             var view = new app.OptionsQuestionsListView({
                 model: option
             });
-            this.$wrapperOption.append( view.render().el );
+            this.$('#field-option').append( view.render().el );
         },
 
         // Add one to one options
@@ -270,7 +272,6 @@ app || (app = {});
                 data = window.Misc.formToJson(this.$formModal),
                 last = _.last(this.optionList.pluck('codigo_opcion_encuesta'));
                 _.extend(data, this.parameters.data);
-            console.log(data);
             if(!_.isUndefined(last)){
                 listOption = last;
             }

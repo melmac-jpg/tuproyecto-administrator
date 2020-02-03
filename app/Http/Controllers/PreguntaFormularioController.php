@@ -208,7 +208,7 @@ class PreguntaFormularioController extends Controller
 			$question = PreguntaEncuesta::find($id);
 			if(!$question instanceof PreguntaEncuesta){
 				throw new Exception("La pregunta no se encuentra", $id);
-			}
+      }
 
 			DB::beginTransaction();
 			try {
@@ -217,7 +217,7 @@ class PreguntaFormularioController extends Controller
 				$question->texto_pregunta_encuesta = preg_replace('/<p[^>]*>(.*)<\/p[^>]*>/i', '$1', $request->texto_pregunta_encuesta);
 				$question->texto_opcional_pregunta = preg_replace('/<p[^>]*>(.*)<\/p[^>]*>/i', '$1', $request->texto_opcional_pregunta);
 				$question->tipo_campo_pregunta = $tipo_campo_pregunta ? $tipo_campo_pregunta : null;
-				$question->tipo_pregunta_encuesta = $tipo_pregunta_encuesta;
+        $question->tipo_pregunta_encuesta = $tipo_pregunta_encuesta;
 				$question->longitud_pregunta_encuesta = $request->longitud_pregunta_encuesta ? $request->longitud_pregunta_encuesta : null ;
 				$question->periodo_pregunta_encuesta = $request->periodo_pregunta_encuesta ? $request->periodo_pregunta_encuesta : null ;
 				$question->opcional_pregunta_encuesta = $request->opcional_pregunta_encuesta ? TRUE : FALSE;
@@ -352,7 +352,7 @@ class PreguntaFormularioController extends Controller
               $pregunta_encuesta->codigo_estado = Estado::getState('inactive');
               $pregunta_encuesta->save();
             } else {
-              
+
               SubpreguntaEncuesta::where('codigo_pregunta_encuesta', '=', $id)->update(['codigo_estado' => Estado::getState('inactive')]);
               VerPregEncuesta::where('codigo_pregunta_encuesta', '=', $id)->update(['codigo_estado'  =>  Estado::getState('inactive')]);
               $pregunta_encuesta->codigo_estado = Estado::getState('inactive');
