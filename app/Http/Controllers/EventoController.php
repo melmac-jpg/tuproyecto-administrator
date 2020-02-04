@@ -427,7 +427,7 @@ class EventoController extends Controller
 
       // Commit Transaction
       DB::commit();
-      return response()->json(['success' => true, 'message' => "El evento ha sido editado correctamente", 'codigo_usuario_evento' => $request->codigo_usuario_evento]);
+      return response()->json(['success' => true, 'message' => "Se ha enviado el certificado correctamente", 'codigo_usuario_evento' => $request->codigo_usuario_evento]);
     } catch(\Exception $e) {
         DB::rollback();
 				Log::error(sprintf('%s:%s', 'EventoController:certificate', $e->getMessage()));
