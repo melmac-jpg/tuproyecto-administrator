@@ -90,7 +90,7 @@ class CartaCompromisoCompra extends Model
 		$object->codigo_usuario = TuProyecto::encryptSrcParams([$partcipant->codigo_usuario]);
 		$object->codigo_entidad = TuProyecto::encryptSrcParams([$partcipant->codigo_entidad]);
 		$object->codigo_registro_fase_usuario = TuProyecto::encryptSrcParams([$partcipant->codigo_registro_fase_usuario]);
-		$object->codigo_carta_compormiso = TuProyecto::encryptSrcParams([$partcipant->codigo_carta_compormiso_compra]);
+		$object->codigo_carta_compormiso = $partcipant->codigo_carta_compormiso_compra;
 		$object->codigo_carta_compormiso_compra = $partcipant->codigo_carta_compormiso_compra;
 		$object->nombre_usuario = $partcipant->nombre_usuario;
 		$object->codigo_convocatoria = $partcipant->codigo_convocatoria;
