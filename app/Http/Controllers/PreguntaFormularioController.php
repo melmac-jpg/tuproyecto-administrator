@@ -212,6 +212,25 @@ class PreguntaFormularioController extends Controller
 
 			DB::beginTransaction();
 			try {
+
+        if ($question->subpregunta_pregunta) {
+          list($tipo_pregunta, $campo_pregunta) = explode('_', $request->tipo_pregunta_encuesta[1]);
+          if($question->tipo_campo_pregunta != $campo_pregunta) {
+            $subquestions = SubpreguntaEncuesta::getSubQuestionsOfFather($id);
+            $question->subpregunta_pregunta = null;
+
+            if (count($subquestions) > 0) {
+              foreach ($subquestions as $item) {
+                PreguntaEncuesta::where('codigo_pregunta_encuesta', '=', $item->codigo_pregunta_encuesta)->update(['codigo_estado' => Estado::getState('inactive')]);
+                VerPregEncuesta::where('codigo_pregunta_encuesta', '=', $item->codigo_pregunta_encuesta)->update(['codigo_estado'  =>  Estado::getState('inactive')]);
+              }
+            }
+
+
+            SubpreguntaEncuesta::where('cor_codigo_pregunta_encuesta', '=', $question->codigo_pregunta_encuesta)->update(['codigo_estado' => Estado::getState('inactive')]);
+          }
+        }
+
 				is_array($request->tipo_pregunta_encuesta) ? list($tipo_pregunta_encuesta, $tipo_campo_pregunta) = explode('_', $request->tipo_pregunta_encuesta[1]) : list($tipo_pregunta_encuesta, $tipo_campo_pregunta) = array($request->tipo_pregunta_encuesta, $request->tipo_campo_pregunta);
 				$question->codigo_grupo_pregunta_encuesta = $request->codigo_grupo_pregunta_encuesta ? $request->codigo_grupo_pregunta_encuesta : null;
 				$question->texto_pregunta_encuesta = preg_replace('/<p[^>]*>(.*)<\/p[^>]*>/i', '$1', $request->texto_pregunta_encuesta);
@@ -227,8 +246,8 @@ class PreguntaFormularioController extends Controller
 
 				VerPregEncuesta::where('codigo_version_encuesta', '=', $request->codigo_version_encuesta)
 					->where('codigo_pregunta_encuesta', '=', $id)
-					->update(['codigo_version_encuesta' => $request->codigo_version_encuesta, 'codigo_pregunta_encuesta' => $question->codigo_pregunta_encuesta, 'numero_pregunta_version' => $request->numero_pregunta_encuesta ? $request->numero_pregunta_encuesta : null, 'clase_pregunta_encuesta' => $question->clase_pregunta_encuesta ? $question->clase_pregunta_encuesta : 1, 'codigo_estado' => Estado::getState('active') ]);
-
+          ->update(['codigo_version_encuesta' => $request->codigo_version_encuesta, 'codigo_pregunta_encuesta' => $question->codigo_pregunta_encuesta, 'numero_pregunta_version' => $request->numero_pregunta_encuesta ? $request->numero_pregunta_encuesta : null, 'clase_pregunta_encuesta' => $question->clase_pregunta_encuesta ? $question->clase_pregunta_encuesta : 1, 'codigo_estado' => Estado::getState('active') ]);
+        
 				if( $request->has('opciones_padre') ){
 					$arSubquestions = collect($request->opciones_padre);
 					if(!is_array($request->opciones_padre)){

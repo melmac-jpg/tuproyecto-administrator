@@ -39,6 +39,7 @@ class SubpreguntaEncuesta extends Model
 		$query->select('subpregunta_encuesta.codigo_pregunta_encuesta');
 		$query->join('core.pregunta_encuesta', 'pregunta_encuesta.codigo_pregunta_encuesta', '=', 'subpregunta_encuesta.codigo_pregunta_encuesta');
 		$query->where('subpregunta_encuesta.cor_codigo_pregunta_encuesta', '=', $father);
+		$query->where('subpregunta_encuesta.codigo_estado', '=', Estado::getState('active'));
 
 		return $query->get();
 	
