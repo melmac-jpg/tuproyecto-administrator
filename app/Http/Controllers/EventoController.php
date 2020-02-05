@@ -387,7 +387,6 @@ class EventoController extends Controller
 
     DB::beginTransaction();
     try {
-
       $data = Evento::getDatesCertificate($request->all());
       $data['usuario_evento'] = $request->codigo_usuario_evento;
   
@@ -399,6 +398,8 @@ class EventoController extends Controller
       $user_event->certificado_evento = true;
       $user_event->fecha_certificado = date('Y-m-d H:i:s');
       $user_event->save();
+
+      $user = Usuario::find($request->codigo_usuario);
   
       $s3 = AWS::createClient('s3');
   
@@ -424,6 +425,17 @@ class EventoController extends Controller
         'name_event' => $data['nombre_evento']]);
       $dataMail['_attach'] = [$result['ObjectURL'] => 'Certificacion.pdf'];
       SendEmail::notification($dataMail);
+
+      activity()
+			->performedOn($user_event)
+			->withProperties([
+				'attributes' => [
+					'user' => $user->nombre_usuario,
+          'user_id' => $user->codigo_usuario,
+          'code_certificate' =>  $request->codigo_usuario_evento,
+				]
+			])
+			->log('activitylog.certificate.notification');
 
       // Commit Transaction
       DB::commit();

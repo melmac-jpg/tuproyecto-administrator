@@ -172,7 +172,7 @@ app || (app = {});
             // evaluate the form using generic validaing
             if( !validator.checkAll($(e.target)) )
                 return false;
-
+            
             if (data.email) {
 
                 // validate email exits

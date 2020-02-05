@@ -40,7 +40,8 @@ return [
 
 	'mentoring' => [
 		'created' => 'Se ha creado la asesoría <strong>No.</strong> <a class="blue" href="/mentoria/:mentoring">:mentoring</a> , se asigno el mentor <b> :user_asign </b> al proyecto <b> :entity </b>',
-		'deleted' => 'Se ha eliminado la asesoría <strong>No.</strong> <a class="blue" href="/mentoria/:mentoring">:mentoring</a>, del mentor <b> :user_asign </b> al proyecto <b> :entity </b>'
+		'deleted' => 'Se ha eliminado la asesoría <strong>No.</strong> <a class="blue" href="/mentoria/:mentoring">:mentoring</a>, del mentor <b> :user_asign </b> al proyecto <b> :entity </b>',
+		'received' => 'Se te asigno como mentor en la asesoría <strong> No. </strong> <a class="blue" href="/mentoria/:mentoring">:mentoring</a>, al proyecto <b> :entity </b> por <a class="blue" href="/usuario/:mentor_code">:user_mentor</a>'
 	],
 
 	'event' => [
@@ -84,6 +85,11 @@ return [
   'assign' => [
     'evaluator' => 'Se asigno el evaluador <a class="blue" href="/usuario/:user_id">:user</a> al proyecto <strong>:proyect</strong>',
     'unsucribe_evaluator' => 'Se elimino la asignacion del evaluador <a class="blue" href="/usuario/:user_id">:user</a> al proyecto <strong>:proyect</strong>',
-    'evaluated' => 'Se evaluó el proyecto <strong>:project</strong>'
+	'evaluated' => 'Se evaluó el proyecto <strong>:project</strong>',
+	'received' => 'Se te asigno como evaluador al proyecto <strong> :proyect </strong> por <a class="blue" href="/usuario/:user_id_responsable">:user_responsable</a>',
+	'unreceived' => 'Se te elimino como evaluador al proyecto <strong> :proyect </strong> por <a class="blue" href="/usuario/:user_id_responsable">:user_responsable</a>',
+  ],
+  'certificate' => [
+	  'notification' =>  'Se genero el certificado para el usuario <a class="blue" href="/usuario/:user_id"> :user </a> con el codigo de certificado <b> :code_certificate </b>'
   ]
 ];

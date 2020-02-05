@@ -8,7 +8,7 @@ use App\Http\Requests;
 use App\Http\Controllers\Controller;
 
 use TuProyecto;
-use DB, Lang, App, Log;
+use DB, Lang, App, Log, Auth;
 
 use App\Models\Core\AsignacionJurado, App\Models\Core\Estado, App\Models\Core\RegistroFaseUsuario;
 use App\Models\Seguridad\Usuario;
@@ -142,10 +142,24 @@ class AsignacionController extends Controller
                     'attributes' => [
                       'user' => $user->nombre_usuario,
                       'user_id' => $user->codigo_usuario,
-                      'proyect' => $response->nombre_usuario_proyecto
+                      'proyect' => $response->nombre_usuario_proyecto,
                     ]
                   ])
                   ->log('activitylog.assign.evaluator');
+
+                  activity()
+                  ->performedOn($assignmentJury)
+                  ->causedBy($user)
+                  ->withProperties([
+                    'attributes' => [
+                      'user' => $user->nombre_usuario,
+                      'user_id' => $user->codigo_usuario,
+                      'user_responsable' => Auth::user()->nombre_usuario,
+                      'user_id_responsable' => Auth::user()->codigo_usuario,
+                      'proyect' => $response->nombre_usuario_proyecto
+                    ]
+                  ])
+                  ->log('activitylog.assign.received');
 
 
               // Commit Transaction
@@ -288,6 +302,20 @@ class AsignacionController extends Controller
                     ]
                   ])
                   ->log('activitylog.assign.unsucribe_evaluator');
+
+                  activity()
+                  ->performedOn($assignmentJury)
+                  ->causedBy($user)
+                  ->withProperties([
+                    'attributes' => [
+                      'user' => $user->nombre_usuario,
+                      'user_id' => $user->codigo_usuario,
+                      'proyect' => $project->nombre_usuario,
+                      'user_responsable' => Auth::user()->nombre_usuario,
+                      'user_id_responsable' => Auth::user()->codigo_usuario,
+                    ]
+                  ])
+                  ->log('activitylog.assign.unreceived');
 
                 DB::commit();
                 return response()->json(['success' => true, 'message' => 'Se eliminó el integrante con éxito.']);

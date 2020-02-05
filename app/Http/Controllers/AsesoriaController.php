@@ -8,7 +8,7 @@ use Illuminate\Http\Request;
 use App\Http\Requests;
 use App\Http\Controllers\Controller;
 
-use SendEmail, TuProyecto, Log, DB;
+use SendEmail, TuProyecto, Log, DB, Auth;
 
 use App\Models\Core\Asesoria, App\Models\Core\TemaMentoria, App\Models\Core\Estado , App\Models\Seguridad\Usuario, App\Models\Aprende\AsesoriaInstitucion, App\Models\Core\Entidad, App\Models\Aprende\EvaluacionAsesoria;
 
@@ -77,6 +77,8 @@ class AsesoriaController extends Controller
 			abort(404);
 		}
 
+
+
 		// validation if mentor have mentoring active with the same project
 		$validationMentoring = Asesoria::join('aprende.asesoria_institucion', 'asesoria.codigo_asesoria', '=', 'asesoria_institucion.codigo_asesoria')
 			->where('asesoria_institucion.codigo_institucion', session('institution')->codigo_institucion)
@@ -126,10 +128,23 @@ class AsesoriaController extends Controller
 					->withProperties([
 						'attributes' => [
 							'mentoring' => $asesoria->codigo_asesoria,
-              'entity' => $entity->nombre_usuario,
-              'user_asign' => $user_mentoring->nombre_usuario
+							'entity' => $entity->nombre_usuario,
+							'user_asign' => $user_mentoring->nombre_usuario
 						] ])
 					->log('activitylog.mentoring.created');
+
+					activity()
+					->performedOn($entity)
+					->causedBy($user_mentoring)
+					->withProperties([
+						'attributes' => [
+							'mentoring' => $asesoria->codigo_asesoria,
+							'user_mentor' => Auth::user()->nombre_usuario,
+							'mentor_code' => Auth::user()->codigo_usuario,
+							'entity' => $entity->nombre_usuario,
+							'user_asign' => $user_mentoring->nombre_usuario
+						] ])
+					->log('activitylog.mentoring.received');
 
 				$mentoring = new \stdClass();
 				$mentoring->ciudad_mentor = '';
