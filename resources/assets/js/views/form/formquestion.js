@@ -124,10 +124,10 @@ app || (app = {});
 
         addOne: function(model) {
             // var attributes = model.toJSON();
-            //
+            
             // this.$el.find('#page_' + this.parameters.code_page).children('.container-group').find('#group_' + model.get('codigo_grupo_pregunta_encuesta')).children('.container-questions').append(this.templateOpenQuestion( attributes ));
             // console.log(this.$el.find('#page_' + this.parameters.code_page).children('.container-group').find('#group_' + attributes.codigo_grupo_pregunta_encuesta).children('.codigo_pregunta_' + attributes.codigo_pregunta_encuesta));
-            //
+            
             // if (this.$el.find('#page_' + this.parameters.code_page).children('.container-group').find('#group_' + attributes.codigo_grupo_pregunta_encuesta).children('.codigo_pregunta_' + attributes.codigo_pregunta_encuesta).length > 0) {
             //     this.$el.find('#page_' + this.parameters.code_page).children('.container-group').find('#group_' + model.get('codigo_grupo_pregunta_encuesta')).children('.container-questions').append(this.templateOpenQuestion( attributes ));
             // }

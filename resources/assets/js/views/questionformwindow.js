@@ -436,6 +436,14 @@ app || (app = {});
             }else{
                 this.collection.create(data, {wait: true,
                     success: function (model, resp) {
+
+                        var view = new app.FormQuestionItem({
+                            model: model,
+                            collection: _this.formQuestionsList
+                        });
+
+                        _this.formQuestionsList.add(model);
+
                         // complete proccess
                         window.Misc.removeSpinner({
                             'wrap': _this.$el,

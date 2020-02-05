@@ -9,14 +9,25 @@ app || (app = {});
 
 (function ($, window, document, undefined) {
     app.FormQuestionItem = Backbone.View.extend({
+        el: '#pagination',
         templateOpenQuestion: _.template( ($('#form-open-question-tpl').html() || '') ),
         templateSingleQuestion: _.template( ($('#form-single-answer-tpl').html() || '') ),
         templateMultipleQuestion: _.template( ($('#form-multiple-answer-tpl').html() || '') ),
         templateUploadQuestion: _.template( ($('#form-upload-question-tpl').html() || '') ),
         templateMatrizQuestion: _.template( ($('#form-matriz-question-tpl').html() || '') ),
+        templateActions: _.template( ( $('#actions-sub-question-tpl').html()  || '' ) ),
         templateQuestionBlockOptions: _.template( ( $('#question-block-options-tpl').html()  || '' ) ),
+        templateOpenQuestion: _.template( ($('#form-open-question-tpl').html() || '') ),
+        templateSingleQuestion: _.template( ($('#form-single-answer-tpl').html() || '') ),
+        templateMultipleQuestion: _.template( ($('#form-multiple-answer-tpl').html() || '') ),
+        templateUploadQuestion: _.template( ($('#form-upload-question-tpl').html() || '') ),
+        templateMatrizQuestion: _.template( ($('#form-matriz-question-tpl').html() || '') ),
+        templateActions: _.template( ( $('#actions-sub-question-tpl').html()  || '' ) ),
+        templateQuestionBlockOptions: _.template( ( $('#question-block-options-tpl').html()  || '' ) ),
+        templateOptionsQuestions: _.template( ($('#question-block-options-tpl').html() || '' ) ),
         events: {
-            //
+            'click .edit-question': 'onModalEditQuestion',
+            'click .delete-question': 'onModalDeleteQuestion',
         },
         parameters: {
             //
@@ -44,36 +55,47 @@ app || (app = {});
 
                 return _this;
             });
+
+            // Models
+
+            this.FormQuestionModel = new app.FormQuestionModel();
+
+              // Events Listener
+              this.listenTo( this.collection, 'add', this.addOne );
+              this.listenTo( this.collection, 'reset', this.addAll );
+              this.listenTo( this.collection, 'request', this.loadSpinner );
         },
 
         /*
       * Render View Element
      */
         render: function() {
-            var group = this.parameters.group,
-                renderQuestion= '',
-                tp_question = this.parameters.data.tipo_pregunta_encuesta.split("_"),
-                attributes = {};
+            // var group = this.parameters.group,
+            //     renderQuestion= '',
+            //     tp_question = this.parameters.data.tipo_pregunta_encuesta.split("_"),
+            //     attributes = {};
 
-            $.extend(attributes, this.parameters.data);
+            // $.extend(attributes, this.parameters.data);
 
-            attributes.tipo_campo_pregunta = tp_question[1];
-            attributes.codigo_pregunta_encuesta = 0;
+            // attributes.tipo_campo_pregunta = tp_question[1];
+            // attributes.codigo_pregunta_encuesta = 0;
 
-            switch( parseInt(tp_question[0]) ) {
-                case window._tp.typeQuestionSurvey['open']: renderQuestion = 'templateOpenQuestion'; break;
-                case window._tp.typeQuestionSurvey['single']: renderQuestion = 'templateSingleQuestion'; break;
-                case window._tp.typeQuestionSurvey['multiple']: renderQuestion = 'templateMultipleQuestion'; break;
-                case window._tp.typeQuestionSurvey['upload']: renderQuestion = 'templateUploadQuestion'; break;
-                case window._tp.typeQuestionSurvey['matriz']: renderQuestion = 'templateMatrizQuestion'; break;
-                default: renderQuestion = 'templateOpenQuestion'; break;
-            }
+            // switch( parseInt(tp_question[0]) ) {
+            //     case window._tp.typeQuestionSurvey['open']: renderQuestion = 'templateOpenQuestion'; break;
+            //     case window._tp.typeQuestionSurvey['single']: renderQuestion = 'templateSingleQuestion'; break;
+            //     case window._tp.typeQuestionSurvey['multiple']: renderQuestion = 'templateMultipleQuestion'; break;
+            //     case window._tp.typeQuestionSurvey['upload']: renderQuestion = 'templateUploadQuestion'; break;
+            //     case window._tp.typeQuestionSurvey['matriz']: renderQuestion = 'templateMatrizQuestion'; break;
+            //     default: renderQuestion = 'templateOpenQuestion'; break;
+            // }
 
-            this.$el.find('#group_' + group).children('.container-questions').append(this[renderQuestion](attributes));
-            this.$('#question-block-options').html( this.templateQuestionBlockOptions() );
+            // this.$el.find('#group_' + group).children('.container-questions').append(this[renderQuestion](attributes));
+            // this.$('#question-block-options').html( this.templateQuestionBlockOptions() );
 
-            this.ready();
-            return this;
+            // this.ready();
+            // // return this;
+
+            // console.log('Item');
         },
 
         /**
@@ -98,6 +120,76 @@ app || (app = {});
                 window.initComponent.icheckTrigger();
             }
 
+        },
+
+        addOne: function(model) {
+            var attributes = model.toJSON(), renderQuestion = '';
+            console.log(attributes);
+
+            switch( parseInt(attributes.tipo_pregunta_encuesta) ) {
+                case window._tp.typeQuestionSurvey['open']: renderQuestion = 'templateOpenQuestion'; break;
+                case window._tp.typeQuestionSurvey['single']: renderQuestion = 'templateSingleQuestion'; break;
+                case window._tp.typeQuestionSurvey['multiple']: renderQuestion = 'templateMultipleQuestion'; break;
+                case window._tp.typeQuestionSurvey['upload']: renderQuestion = 'templateUploadQuestion'; break;
+                case window._tp.typeQuestionSurvey['matriz']: renderQuestion = 'templateMatrizQuestion'; break;
+                default: renderQuestion = 'templateOpenQuestion'; break;
+            }
+
+            this.$el.find('#page_' + attributes.codigo_pagina_pregunta_encuesta).children('.container-group').find('#group_' + attributes.codigo_grupo_pregunta_encuesta).children('.container-questions').append(this[renderQuestion](attributes));
+            this.$el.find('.question_options_' + attributes.codigo_pregunta_encuesta).html(this.templateOptionsQuestions( attributes ));
+        },
+
+        onModalEditQuestion: function(e) {
+            e.preventDefault();
+
+            this.FormQuestionModel.clear().set(this.FormQuestionModel.defaults);
+
+            this.FormQuestionModel.fetch({data: {codigo_pregunta_encuesta: $(e.currentTarget).data('question'), codigo_version_encuesta: $('#codigo_version_encuesta').find('option:selected').val(),  edit: true}, success: function(model, resp) {
+                  console.log(model);
+  
+                  this.modalQuestionForm = new app.QuestionFormWindow({
+                        model: model,
+                        collection: this.formQuestionsList,
+                        parameters: {
+                            data: {
+                                codigo_pagina: $(e.currentTarget).data('page'),
+                                codigo_pregunta_encuesta: $(e.currentTarget).data('question'),
+                                codigo_grupo_pregunta_encuesta: $(e.currentTarget).data('group'),
+                                codigo_version_encuesta: $('#codigo_version_encuesta').find('option:selected').val(),
+                                update: true
+                            },
+                            view: this,
+                        }
+                  });
+                  this.modalQuestionForm.render();
+                }
+            });
+        },
+
+        onModalDeleteQuestion: function(e) {
+            e.preventDefault();
+
+            var question = $(e.currentTarget).data('question'), _this = this;
+
+            if ( this.modalFormQuestion instanceof Backbone.View ){
+                this.modalFormQuestion.stopListening();
+                this.modalFormQuestion.undelegateEvents();
+            }
+
+            this.modalFormQuestion = new app.FormWindow({
+                model: this.FormQuestionModel,
+                parameters: {
+                    title: 'Eliminar pregunta',
+                    template: _.template( ($('#confirmation-remove-question-tpl').html() || '') ),
+                    data: {
+                        codigo_version_encuesta: $('#codigo_version_encuesta').find('option:selected').val(),
+                        question: question,
+                        removeQuestion: true,
+                    },
+                }
+            });
+
+            this.modalFormQuestion.render();
         },
 
         // Render modal for question
