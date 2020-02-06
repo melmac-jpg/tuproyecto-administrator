@@ -90,6 +90,6 @@ return [
 	'unreceived' => 'Se te elimino como evaluador al proyecto <strong> :proyect </strong> por <a class="blue" href="/usuario/:user_id_responsable">:user_responsable</a>',
   ],
   'certificate' => [
-	  'notification' =>  'Se genero el certificado para el usuario <a class="blue" href="/usuario/:user_id"> :user </a> con el codigo de certificado <b> :code_certificate </b>'
+	  'notification' =>  'Se genero el certificado del evento <b> :event_name </b> para el usuario <a class="blue" href="/usuario/:user_id"> :user </a> con el codigo de certificado <b> :code_certificate </b>'
   ]
 ];

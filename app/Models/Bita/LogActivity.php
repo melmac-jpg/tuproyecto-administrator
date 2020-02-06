@@ -74,7 +74,7 @@ class LogActivity extends Activity
     $query->join('seguridad.usuario', 'activity_log.causer_id', '=', 'usuario.codigo_usuario');
     $query->join('core.persona','usuario.codigo_usuario','=','persona.codigo_usuario');
     $query->where('activity_log.codigo_institucion', '=', session('institution')->codigo_institucion);
-    // $query->where('causer_id', '=', $user);
+    $query->where('causer_id', '=', $user);
     $query->where('subject_type', '=', 'App\UsuarioEvento');
     $query->where('log_name', '=', 'platform');
     $query->orWhere(function ($query) use ($user) {

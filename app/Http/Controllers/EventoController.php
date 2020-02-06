@@ -433,6 +433,7 @@ class EventoController extends Controller
 					'user' => $user->nombre_usuario,
           'user_id' => $user->codigo_usuario,
           'code_certificate' =>  $request->codigo_usuario_evento,
+          'event_name' => $data['nombre_evento']
 				]
 			])
 			->log('activitylog.certificate.notification');
