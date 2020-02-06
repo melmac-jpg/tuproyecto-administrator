@@ -389,6 +389,13 @@ app || (app = {});
 
                 this.FormQuestionModel.save(data,
                      {wait: true, success: function (model, resp) {
+                        
+                        var view = new app.FormQuestionItem({
+                            model: model,
+                            collection: _this.formQuestionsList
+                        });
+
+                        _this.formQuestionsList.reset(model.toJSON());
 
                         window.Misc.removeSpinner({
                             'wrap': _this.$el,
@@ -437,8 +444,11 @@ app || (app = {});
                 this.collection.create(data, {wait: true,
                     success: function (model, resp) {
 
+                        // console.log(model);
+
                         var view = new app.FormQuestionItem({
                             model: model,
+                            className: '',
                             collection: _this.formQuestionsList
                         });
 
