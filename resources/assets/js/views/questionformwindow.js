@@ -476,7 +476,6 @@ app || (app = {});
                             'type': type
                         }
                         confCrop =  _.extend({}, _this.configAlert, config);
-                        console.log(resp);
                         //complete proccess
                         if( resp.success !== undefined ){
                             if( resp.success ){

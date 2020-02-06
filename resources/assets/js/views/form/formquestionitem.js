@@ -124,7 +124,7 @@ app || (app = {});
 
         addOne: function(model) {
             var attributes = model.toJSON(), renderQuestion = '';
-            console.log(attributes);
+            // console.log(attributes);
 
             switch( parseInt(attributes.tipo_pregunta_encuesta) ) {
                 case window._tp.typeQuestionSurvey['open']: renderQuestion = 'templateOpenQuestion'; break;
@@ -134,9 +134,19 @@ app || (app = {});
                 case window._tp.typeQuestionSurvey['matriz']: renderQuestion = 'templateMatrizQuestion'; break;
                 default: renderQuestion = 'templateOpenQuestion'; break;
             }
+            
+            if (!attributes.pregunta_padre) {
+                this.$el.find('#page_' + attributes.codigo_pagina_encuesta).children('.container-group').find('#group_' + attributes.codigo_grupo_pregunta_encuesta).children('.container-questions').append(this[renderQuestion](attributes));
+                this.$el.find('.question_options_' + attributes.codigo_pregunta_encuesta).html(this.templateOptionsQuestions( attributes ));
+            } else {
+                var view = new app.FormSubquestion({
+                    model: model
+                });
 
-            this.$el.find('#page_' + attributes.codigo_pagina_pregunta_encuesta).children('.container-group').find('#group_' + attributes.codigo_grupo_pregunta_encuesta).children('.container-questions').append(this[renderQuestion](attributes));
-            this.$el.find('.question_options_' + attributes.codigo_pregunta_encuesta).html(this.templateOptionsQuestions( attributes ));
+                this.$el.find('#page_' + attributes.codigo_pagina_encuesta).children('.container-group').find('#group_' + attributes.codigo_grupo_pregunta_encuesta).children('.container-questions').find('.question_render_4000').append(view.render().el);
+                this.$el.find('.subquestion_options_' + attributes.codigo_pregunta_encuesta).html(this.templateOptionsQuestions( attributes ));
+            }
+        
         },
 
         onModalEditQuestion: function(e) {
@@ -146,6 +156,11 @@ app || (app = {});
 
             this.FormQuestionModel.fetch({data: {codigo_pregunta_encuesta: $(e.currentTarget).data('question'), codigo_version_encuesta: $('#codigo_version_encuesta').find('option:selected').val(),  edit: true}, success: function(model, resp) {
                   console.log(model);
+
+                  if ( this.modalQuestionForm instanceof Backbone.View ){
+                    this.modalQuestionForm.stopListening();
+                    this.modalQuestionForm.undelegateEvents();
+                  }
   
                   this.modalQuestionForm = new app.QuestionFormWindow({
                         model: model,
