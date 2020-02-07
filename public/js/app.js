@@ -9676,7 +9676,14 @@ app || (app = {});
                 this.model.set({ codigo_pregunta_encuesta: this.parameters.data.question }, { silent: true });
                 this.model.destroy( { wait: true, success: function(model, resp) {
 
-                        console.log('Entra');
+                    var view = new app.FormQuestionItem({
+                        model: model,
+                        parameters: {
+                            respDestroy: resp
+                        }
+                    });
+
+                    view.onDeleteQuestion(model);
 
                         // complete proccess
 
@@ -22947,6 +22954,11 @@ app || (app = {});
                 codigo_grupo_pregunta_encuesta = data.codigo_grupo_pregunta_encuesta;
             }
 
+            if ( this.modalQuestionForm instanceof Backbone.View ){
+                this.modalQuestionForm.stopListening();
+                this.modalQuestionForm.undelegateEvents();
+            }
+
             this.modalQuestionForm = new app.QuestionFormWindow({
                 model: model,
                 collection: this.formQuestionsList,
@@ -22965,6 +22977,12 @@ app || (app = {});
 
         onCreateGroup: function (e) {
             e.preventDefault();
+
+            if ( this.modalFormGroup instanceof Backbone.View ){
+                this.modalFormGroup.stopListening();
+                this.modalFormGroup.undelegateEvents();
+            }
+
             this.formQuestionGroupModel.clear().set(this.formQuestionGroupModel.defaults);
             this.modalFormGroup = new app.FormWindow({
                 model: this.formQuestionGroupModel,
@@ -22987,6 +23005,11 @@ app || (app = {});
 
         onCreateQuestion: function(e) {
             e.preventDefault();
+
+            if ( this.modalQuestionForm instanceof Backbone.View ){
+                this.modalQuestionForm.stopListening();
+                this.modalQuestionForm.undelegateEvents();
+              }
 
             this.modalQuestionForm = new app.QuestionFormWindow({
                 model: this.formQuestion,
@@ -24254,11 +24277,11 @@ app || (app = {});
 
             this.FormQuestionModel.fetch({data: {codigo_pregunta_encuesta: $(e.currentTarget).data('question'), codigo_version_encuesta: $('#codigo_version_encuesta').find('option:selected').val(),  edit: true}, success: function(model, resp) {
 
-                  if ( this.modalQuestionForm instanceof Backbone.View ){
+                if ( this.modalQuestionForm instanceof Backbone.View ){
                     this.modalQuestionForm.stopListening();
                     this.modalQuestionForm.undelegateEvents();
-                  }
-  
+                }
+
                   this.modalQuestionForm = new app.QuestionFormWindow({
                         model: model,
                         collection: this.formQuestionsList,
@@ -24302,6 +24325,17 @@ app || (app = {});
             });
 
             this.modalFormQuestion.render();
+        },
+
+        onDeleteQuestion: function(model) {
+            var attributes = model.toJSON();
+            
+            if (this.parameters.respDestroy.class_question == 1) {
+                this.$el.find('.question_render_' + attributes.codigo_pregunta_encuesta).remove();
+            } else {
+                this.$el.find('#codigo_pregunta_' + attributes.codigo_pregunta_encuesta).remove();
+            }
+            
         },
 
         // Render modal for question

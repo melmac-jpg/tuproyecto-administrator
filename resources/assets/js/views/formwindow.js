@@ -292,7 +292,14 @@ app || (app = {});
                 this.model.set({ codigo_pregunta_encuesta: this.parameters.data.question }, { silent: true });
                 this.model.destroy( { wait: true, success: function(model, resp) {
 
-                        console.log('Entra');
+                    var view = new app.FormQuestionItem({
+                        model: model,
+                        parameters: {
+                            respDestroy: resp
+                        }
+                    });
+
+                    view.onDeleteQuestion(model);
 
                         // complete proccess
 

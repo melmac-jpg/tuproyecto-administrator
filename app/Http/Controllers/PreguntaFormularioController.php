@@ -381,7 +381,7 @@ class PreguntaFormularioController extends Controller
 
           // Commit Transaction
           DB::commit();
-          return response()->json(['success' => true, 'message' => 'Eliminado correctamente']);
+          return response()->json(['success' => true, 'message' => 'Eliminado correctamente', 'class_question' => $pregunta_encuesta->clase_pregunta_encuesta_v1]);
         } catch (\Exception $e) {
           DB::rollback();
           Log::error(sprintf('%s:%s', 'PreguntaFormularioController:destroy', $e->getMessage()));

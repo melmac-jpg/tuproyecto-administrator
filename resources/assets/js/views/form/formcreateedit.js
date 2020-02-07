@@ -546,6 +546,11 @@ app || (app = {});
                 codigo_grupo_pregunta_encuesta = data.codigo_grupo_pregunta_encuesta;
             }
 
+            if ( this.modalQuestionForm instanceof Backbone.View ){
+                this.modalQuestionForm.stopListening();
+                this.modalQuestionForm.undelegateEvents();
+            }
+
             this.modalQuestionForm = new app.QuestionFormWindow({
                 model: model,
                 collection: this.formQuestionsList,
@@ -564,6 +569,12 @@ app || (app = {});
 
         onCreateGroup: function (e) {
             e.preventDefault();
+
+            if ( this.modalFormGroup instanceof Backbone.View ){
+                this.modalFormGroup.stopListening();
+                this.modalFormGroup.undelegateEvents();
+            }
+
             this.formQuestionGroupModel.clear().set(this.formQuestionGroupModel.defaults);
             this.modalFormGroup = new app.FormWindow({
                 model: this.formQuestionGroupModel,
@@ -586,6 +597,11 @@ app || (app = {});
 
         onCreateQuestion: function(e) {
             e.preventDefault();
+
+            if ( this.modalQuestionForm instanceof Backbone.View ){
+                this.modalQuestionForm.stopListening();
+                this.modalQuestionForm.undelegateEvents();
+              }
 
             this.modalQuestionForm = new app.QuestionFormWindow({
                 model: this.formQuestion,
