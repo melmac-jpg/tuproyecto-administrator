@@ -307,10 +307,13 @@ Route::group(['middleware' => 'auth'], function()
 		Route::group(['prefix' => 'pregunta', 'as' => 'pregunta.'], function(){
 			Route::resource('opcion', 'OpcionPreguntaEncuestaController', ['only' => ['index', 'store', 'update', 'destroy']]);
 		});
+
 		Route::resource('version', 'VersionFormularioController', ['only' => ['index', 'store']]);
-		Route::resource('pregunta', 'PreguntaFormularioController', ['only' => ['index', 'store', 'update']]);
-		Route::resource('grupo', 'GrupoPreguntaEncuestaController', ['only' => ['index', 'store', 'update', 'destroy']]);
+		Route::resource('pregunta', 'PreguntaFormularioController', ['only' => ['index', 'store', 'update', 'destroy']]);
+		Route::resource('grupo', 'GrupoPreguntaEncuestaController', ['only' => ['index', 'store', 'update', 'destroy', 'show']]);
 		Route::resource('respuesta', 'UsuarioEncuestaController', ['only' => ['index']]);
+    Route::resource('paginas', 'PaginasEncuestaController', ['only' => ['index', 'store', 'update']]);
+    Route::resource('subpreguntas', 'SubPreguntasController', ['only' => ['index', 'store', 'update']]);
 	});
 	Route::resource('formulario', 'FormularioController', ['except' => ['destroy']]);
 

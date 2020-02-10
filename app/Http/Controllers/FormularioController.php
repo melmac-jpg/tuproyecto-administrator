@@ -20,18 +20,18 @@ class FormularioController extends Controller
     public function index(Request $request)
     {
         if($request->ajax()){
-			if($request->has('id') && !empty($request->id)){
-				return response()->json( Formulario::select('codigo_encuesta as id', 'nombre_encuesta as text')->where('codigo_encuesta', $request->id)->get() );
-			}
+          if($request->has('id') && !empty($request->id)){
+            return response()->json( Formulario::select('codigo_encuesta as id', 'nombre_encuesta as text')->where('codigo_encuesta', $request->id)->get() );
+          }
 
-			if($request->has('data')){
-				return response()->json( Formulario::getForms( $request->all() ) );
-			}
+          if($request->has('data')){
+            return response()->json( Formulario::getForms( $request->all() ) );
+          }
 
-            return Datatables::of( Formulario::getFormsAlls( $request->all() ) )->make(true);
+          return Datatables::of( Formulario::getFormsAlls( $request->all() ) )->make(true);
         }
 
-		$states = Estado::getStates([], [Estado::getState('active'), Estado::getState('inactive')], $filter = null);
+		    $states = Estado::getStates([], [Estado::getState('active'), Estado::getState('inactive')], $filter = null);
         return view('form.index', compact('states'));
     }
 

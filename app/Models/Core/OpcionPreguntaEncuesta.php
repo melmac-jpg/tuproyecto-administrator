@@ -31,7 +31,6 @@ class OpcionPreguntaEncuesta extends Model
 		$rules = [
 			'codigo_pregunta_encuesta'		=> 'required',
 			'texto_opcion_encuesta'			=> 'required',
-			'orden_opcion_encuesta'			=> 'required'
 		];
 
 		$validator = Validator::make($data, $rules);

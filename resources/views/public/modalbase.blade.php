@@ -18,7 +18,7 @@
 </div><!-- /.modal -->
 
 {{-- Modal base form --}}
-<div id="modal-form" class="modal fade" role="dialog" data-backdrop="static">
+<div id="modal-form" class="modal fade" tabindex="-1"  role="dialog" data-backdrop="static">
 	<div class="modal-dialog modal-lg">
 		<div class="modal-content">
 			{!! Form::open(array('route' => null,'id' => 'form-modal-all', 'class' =>'form-horizontal', 'data-parsley-validate'=>'')) !!}
