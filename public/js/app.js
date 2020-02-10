@@ -9449,7 +9449,6 @@ app || (app = {});
         * Render View Element
         */
         render: function() {
-            console.log('Render Modal');
             var remove = this.parameters.data.remove, removeQuestion = this.parameters.data.removeQuestion;
             this.$el.find('.modal-title').html(this.parameters.title);
 
@@ -22495,6 +22494,7 @@ app || (app = {});
             this.formQuestionGroupModel = new app.FormQuestionGroupModel();
             this.PageModel = Backbone.Model.extend({ idAttribute: 'pagina_grupo_pregunta' });
             this.formQuestion = new app.FormQuestionModel();
+            this.formPages = new app.PagesModel();
 
             //Instance new collection
             this.formQuestionsList = new app.FormQuestionsList();
@@ -23059,20 +23059,22 @@ app || (app = {});
                 page = this.parameters.pages.length;
             }
 
-            var view = new app.FormPagesList({
-                el: '#pagination',
-                model: this.model,
-                collection: this.collection,
-                parameters: {
-                    page: page,
-                    data: {
-                        codigo_encuesta: attributes.codigo_encuesta,
+            this.formPages.save( {codigo_encuesta: attributes.codigo_encuesta, page: page}, {wait: true, success: function(model) {
+                var view = new app.FormPagesList({
+                    el: '#pagination',
+                    model: model,
+                    parameters: {
+                        page: page,
+                        data: {
+                            codigo_encuesta: attributes.codigo_encuesta,
+                        }
                     }
-                }
+                });
+    
+                view.stopListening();
+                view.onAddPages();
+             }
             });
-
-            view.stopListening();
-            view.onAddPages();
         },
 
         onEditGroup: function(e) {
@@ -23818,11 +23820,13 @@ app || (app = {});
         },
 
         onAddPages: function() {
-            var page = this.parameters.page;
+            var page = this.parameters.page, attributes = this.model.toJSON();
 
-            this.$el.append(this.templatePage({ pagina: page, codigo_page: page }));
+            console.log(attributes);
 
-            this.$el.find('.page_' + page).html(this.templateActions( {codigo_page: page } ))
+            this.$el.append(this.templatePage({ pagina: page, codigo_page: attributes.codigo_pagina_encuesta }));
+
+            this.$el.find('.page_' + attributes.codigo_pagina_encuesta).html(this.templateActions( {codigo_page: attributes.codigo_pagina_encuesta } ))
         },
 
         onAdd: function (model) {
@@ -24043,7 +24047,6 @@ app || (app = {});
           this.FormQuestionModel.clear().set(this.FormQuestionModel.defaults);
 
           this.FormQuestionModel.fetch({data: {codigo_pregunta_encuesta: $(e.currentTarget).data('question'), codigo_version_encuesta: $('#codigo_version_encuesta').find('option:selected').val(),  edit: true}, success: function(model, resp) {
-                console.log(model);
 
                 if ( this.modalQuestionForm instanceof Backbone.View ){
                     this.modalQuestionForm.stopListening();
@@ -24287,32 +24290,34 @@ app || (app = {});
         onModalEditQuestion: function(e) {
             e.preventDefault();
 
-            this.FormQuestionModel.clear().set(this.FormQuestionModel.defaults);
+            // console.log('Entra a Form Question Item');
 
-            this.FormQuestionModel.fetch({data: {codigo_pregunta_encuesta: $(e.currentTarget).data('question'), codigo_version_encuesta: $('#codigo_version_encuesta').find('option:selected').val(),  edit: true}, success: function(model, resp) {
+            // this.FormQuestionModel.clear().set(this.FormQuestionModel.defaults);
 
-                if ( this.modalQuestionForm instanceof Backbone.View ){
-                    this.modalQuestionForm.stopListening();
-                    this.modalQuestionForm.undelegateEvents();
-                }
+            // this.FormQuestionModel.fetch({data: {codigo_pregunta_encuesta: $(e.currentTarget).data('question'), codigo_version_encuesta: $('#codigo_version_encuesta').find('option:selected').val(),  edit: true}, success: function(model, resp) {
 
-                  this.modalQuestionForm = new app.QuestionFormWindow({
-                        model: model,
-                        collection: this.formQuestionsList,
-                        parameters: {
-                            data: {
-                                codigo_pagina: $(e.currentTarget).data('page'),
-                                codigo_pregunta_encuesta: $(e.currentTarget).data('question'),
-                                codigo_grupo_pregunta_encuesta: $(e.currentTarget).data('group'),
-                                codigo_version_encuesta: $('#codigo_version_encuesta').find('option:selected').val(),
-                                update: true
-                            },
-                            view: this,
-                        }
-                  });
-                  this.modalQuestionForm.render();
-                }
-            });
+            //     if ( this.modalQuestionForm instanceof Backbone.View ){
+            //         this.modalQuestionForm.stopListening();
+            //         this.modalQuestionForm.undelegateEvents();
+            //     }
+
+            //       this.modalQuestionForm = new app.QuestionFormWindow({
+            //             model: model,
+            //             collection: this.formQuestionsList,
+            //             parameters: {
+            //                 data: {
+            //                     codigo_pagina: $(e.currentTarget).data('page'),
+            //                     codigo_pregunta_encuesta: $(e.currentTarget).data('question'),
+            //                     codigo_grupo_pregunta_encuesta: $(e.currentTarget).data('group'),
+            //                     codigo_version_encuesta: $('#codigo_version_encuesta').find('option:selected').val(),
+            //                     update: true
+            //                 },
+            //                 view: this,
+            //             }
+            //       });
+            //       this.modalQuestionForm.render();
+            //     }
+            // });
         },
 
         // onModalDeleteQuestion: function(e) {

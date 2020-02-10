@@ -1,6 +1,6 @@
 {{-- multiple question & answer form --}}
 <script type="text/template" id="form-multiple-answer-tpl">
-	<div class="container-question">
+	<div class="container-question tile-stats codigo_pregunta_<%= codigo_pregunta_encuesta %>" id="codigo_pregunta_<%= codigo_pregunta_encuesta %>">
 		<div class="row">
 			<div class="col-md-10 col-sm-10 col-xs-10 question-block-left">
 				<h4><label><%- numero_pregunta_encuesta ? numero_pregunta_encuesta +'.' : '' %> <%= texto_pregunta_encuesta %> <% if(!opcional_pregunta_encuesta){ %><span class="required">*</span><% } %></label></h4>
@@ -19,7 +19,9 @@
 					<div class="row">
 						<div class="col-md-12 col-sm-12 col-xs-12">
 							<ul class="list-checked-form no-bullet">
-								<% _.each(opciones, function (option) { %>
+							<% if (!_.isUndefined(opciones) && !_.isEmpty(opciones)) {
+									_.each(opciones, function(option) {	
+							%>
 									<li>
 										<div class="checkbox-inline">
 											<label class="checkbox-inline">
@@ -28,7 +30,24 @@
 											</label>
 										</div>
 									</li>
-								<% }) %>
+							<% 
+									})
+								} else if (!_.isUndefined(options) && !_.isEmpty(options)) {
+
+									_.each(options, function(option) {	
+							%>
+									<li>
+										<div class="checkbox-inline">
+											<label class="checkbox-inline">
+												<input type="checkbox" name="pregunta_<%- codigo_pregunta_encuesta %>_opcion_<%- option.codigo_opcion_encuesta %>" id="pregunta_<%- codigo_pregunta_encuesta %>_opcion_<%- option.codigo_opcion_encuesta %>" class="flat">
+												<label for="pregunta_<%- codigo_pregunta_encuesta %>_opcion_<%- option.codigo_opcion_encuesta %>"><%- option.texto_opcion_encuesta %></label>
+											</label>
+										</div>
+									</li>	
+							<% 
+									})
+								}
+							%>
 							</ul>
 						</div>
 					</div>
@@ -38,7 +57,7 @@
 				</div>
 			</div>
 			<div class="col-md-2 col-sm-2 col-xs-2 text-center">
-				<div id="question-block-options">
+				<div id="question-block-options" class="question_options_<%= codigo_pregunta_encuesta %>">
 					{{-- Render template id="question-block-options-tpl" --}}
 				</div>
 			</div>

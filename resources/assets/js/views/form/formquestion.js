@@ -144,7 +144,6 @@ app || (app = {});
           this.FormQuestionModel.clear().set(this.FormQuestionModel.defaults);
 
           this.FormQuestionModel.fetch({data: {codigo_pregunta_encuesta: $(e.currentTarget).data('question'), codigo_version_encuesta: $('#codigo_version_encuesta').find('option:selected').val(),  edit: true}, success: function(model, resp) {
-                console.log(model);
 
                 if ( this.modalQuestionForm instanceof Backbone.View ){
                     this.modalQuestionForm.stopListening();

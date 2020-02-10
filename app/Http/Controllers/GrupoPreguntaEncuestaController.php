@@ -55,31 +55,15 @@ class GrupoPreguntaEncuestaController extends Controller
     public function store(Request $request)
     {
 		if($request->ajax()){
-			$data = $request->all();
+      $data = $request->all();
 			$group = new GrupoPreguntaEncuesta;
 			if ($group->isValid($data)) {
 				DB::beginTransaction();
 				try {
-          $pageGroup = PaginaEncuesta::where('codigo_encuesta', '=', $data['codigo_encuesta'])->where('codigo_pagina_encuesta', '=', $data['pagina_grupo_pregunta'])->first();
-          $pageAll = PaginaEncuesta::where('codigo_encuesta', '=', $data['codigo_encuesta'])->where('pagina_grupo_pregunta', '=', $data['pagina_grupo_pregunta'])->first();
           $group->fill($data);
           $group->desc_grupo_pregunta_encuesta = preg_replace('/<p[^>]*>(.*)<\/p[^>]*>/i', '$1', $request->desc_grupo_pregunta_encuesta);
           $group->nombre_grupo_pregunta_encuesta = preg_replace('/<p[^>]*>(.*)<\/p[^>]*>/i', '$1', $request->nombre_grupo_pregunta_encuesta);
-          if (!$pageGroup instanceof PaginaEncuesta && !$pageAll instanceof PaginaEncuesta) {
-            $page = new PaginaEncuesta();
-            $page->codigo_estado = Estado::getState('active');
-            $page->codigo_encuesta = $data['codigo_encuesta'];
-            $page->pagina_grupo_pregunta = $data['pagina_grupo_pregunta'];
-            $page->save();
-
-            $group->codigo_pagina_encuesta = $page->codigo_pagina_encuesta;
-          } else if ($pageAll instanceof PaginaEncuesta) {
-            $groupAll = GrupoPreguntaEncuesta::where('codigo_encuesta', '=', $data['codigo_encuesta'])->first();
-            $group->codigo_pagina_encuesta = $groupAll->codigo_pagina_encuesta;
-
-          } else if ($pageGroup instanceof PaginaEncuesta) {
-            $group->codigo_pagina_encuesta = $data['pagina_grupo_pregunta'];
-          }
+          $group->codigo_pagina_encuesta = $data['pagina_grupo_pregunta'];
           $group->save();
 
 					$response = $group;
