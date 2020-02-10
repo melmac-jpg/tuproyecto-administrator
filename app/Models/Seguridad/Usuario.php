@@ -579,13 +579,13 @@ class Usuario extends Model implements AuthenticatableContract, CanResetPassword
 				->where('usuario_evento.codigo_evento', '=', $filters['codigo_evento']);
 		});
 
-    $query->join('seguridad.aceptacion_terminos', 'aceptacion_terminos.codigo_usuario_institucion', '=', 'usuario_institucion.codigo_usuario_institucion');
-    $query->join('param.version_terminos', 'version_terminos.codigo_version_terminos', '=', 'aceptacion_terminos.codigo_version_terminos');
-    $query->join('param.terminos_condiciones', function ($join) {
-      $join->on('terminos_condiciones.codigo_terminos_condiciones', '=', 'version_terminos.codigo_terminos_condiciones')
-      ->where('terminos_condiciones.codigo_institucion', '=', session('institution')->codigo_institucion)
-      ->where('terminos_condiciones.tipo_terminos', '=', TerminosCondiciones::getTypeTerms('terms'));
-    });
+		// $query->join('seguridad.aceptacion_terminos', 'aceptacion_terminos.codigo_usuario_institucion', '=', 'usuario_institucion.codigo_usuario_institucion');
+		// $query->join('param.version_terminos', 'version_terminos.codigo_version_terminos', '=', 'aceptacion_terminos.codigo_version_terminos');
+		// $query->join('param.terminos_condiciones', function ($join) {
+		//   $join->on('terminos_condiciones.codigo_terminos_condiciones', '=', 'version_terminos.codigo_terminos_condiciones')
+		//   ->where('terminos_condiciones.codigo_institucion', '=', session('institution')->codigo_institucion)
+		//   ->where('terminos_condiciones.tipo_terminos', '=', TerminosCondiciones::getTypeTerms('terms'));
+		// });
 
 		if( isset($filters['codigo_convocatoria']) && !empty($filters['codigo_convocatoria']) ) {
 			$query->join('core.registro_fase_usuario', 'usuario.codigo_usuario', '=', 'registro_fase_usuario.codigo_usuario');
