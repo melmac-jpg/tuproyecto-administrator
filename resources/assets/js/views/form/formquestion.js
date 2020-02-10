@@ -179,12 +179,12 @@ app || (app = {});
 
             var question = $(e.currentTarget).data('question'), _this = this;
 
-            if ( this.modalFormQuestion instanceof Backbone.View ){
-                this.modalFormQuestion.stopListening();
-                this.modalFormQuestion.undelegateEvents();
-            }
+            // console.log(this.modalFormQuestionDestroy);
 
-            this.modalFormQuestion = new app.FormWindow({
+            // this.modalFormQuestionDestroy.stopListening();
+            // this.modalFormQuestionDestroy.undelegateEvents();   
+
+            this.modalFormQuestionDestroy = new app.FormWindow({
                 model: this.FormQuestionModel,
                 parameters: {
                     title: 'Eliminar pregunta',
@@ -197,7 +197,9 @@ app || (app = {});
                 }
             });
 
-            this.modalFormQuestion.render();
+            this.modalFormQuestionDestroy.render();
+            
+            // console.log(this);
         },
 
         loadSpinner: function() {

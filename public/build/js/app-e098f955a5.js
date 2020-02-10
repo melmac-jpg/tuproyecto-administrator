@@ -9413,6 +9413,8 @@ app || (app = {});
         */
         initialize : function(opts) {
 
+            _.bindAll(this, 'render');
+
             // extends attributtes
             if( opts !== undefined && _.isObject(opts.parameters) ){
                 this.parameters = _.extend({}, this.parameters, opts.parameters );
@@ -9447,6 +9449,7 @@ app || (app = {});
         * Render View Element
         */
         render: function() {
+            console.log('Render Modal');
             var remove = this.parameters.data.remove, removeQuestion = this.parameters.data.removeQuestion;
             this.$el.find('.modal-title').html(this.parameters.title);
 
@@ -9673,17 +9676,24 @@ app || (app = {});
                     }
                 });
             } else if (!attributes.remove && !attributes.update && attributes.removeQuestion) {
+
                 this.model.set({ codigo_pregunta_encuesta: this.parameters.data.question }, { silent: true });
                 this.model.destroy( { wait: true, success: function(model, resp) {
 
-                    var view = new app.FormQuestionItem({
+                    if (this.formQuestionItemView instanceof Backbone.View) {
+                        // console.log('Vista instanciada');
+                        this.formQuestionItemView.stopListening();
+                        this.formQuestionItemView.undelegateEvents();
+                    }
+
+                    this.formQuestionItemView = new app.FormQuestionItem({
                         model: model,
                         parameters: {
                             respDestroy: resp
                         }
                     });
 
-                    view.onDeleteQuestion(model);
+                    this.formQuestionItemView.onDeleteQuestion(model);
 
                         // complete proccess
 
@@ -9694,6 +9704,8 @@ app || (app = {});
 
                         _this.$el.modal().off();
                         _this.$el.modal('hide');
+
+                        _this.$el.find('.modal-backdrop').remove();
 
                         // response success or error
 
@@ -24066,12 +24078,12 @@ app || (app = {});
 
             var question = $(e.currentTarget).data('question'), _this = this;
 
-            if ( this.modalFormQuestion instanceof Backbone.View ){
-                this.modalFormQuestion.stopListening();
-                this.modalFormQuestion.undelegateEvents();
-            }
+            // console.log(this.modalFormQuestionDestroy);
 
-            this.modalFormQuestion = new app.FormWindow({
+            // this.modalFormQuestionDestroy.stopListening();
+            // this.modalFormQuestionDestroy.undelegateEvents();   
+
+            this.modalFormQuestionDestroy = new app.FormWindow({
                 model: this.FormQuestionModel,
                 parameters: {
                     title: 'Eliminar pregunta',
@@ -24084,7 +24096,9 @@ app || (app = {});
                 }
             });
 
-            this.modalFormQuestion.render();
+            this.modalFormQuestionDestroy.render();
+            
+            // console.log(this);
         },
 
         loadSpinner: function() {
@@ -24301,35 +24315,38 @@ app || (app = {});
             });
         },
 
-        onModalDeleteQuestion: function(e) {
-            e.preventDefault();
+        // onModalDeleteQuestion: function(e) {
+        //     e.preventDefault();
 
-            var question = $(e.currentTarget).data('question'), _this = this;
+        //     var question = $(e.currentTarget).data('question'), _this = this;
 
-            if ( this.modalFormQuestion instanceof Backbone.View ){
-                this.modalFormQuestion.stopListening();
-                this.modalFormQuestion.undelegateEvents();
-            }
+        //     if ( this.modalFormQuestionDelete instanceof Backbone.View ){
+        //         // console.log('');
+        //         this.modalFormQuestionDelete.stopListening();
+        //         this.modalFormQuestionDelete.undelegateEvents();
+        //     }
 
-            this.modalFormQuestion = new app.FormWindow({
-                model: this.FormQuestionModel,
-                parameters: {
-                    title: 'Eliminar pregunta',
-                    template: _.template( ($('#confirmation-remove-question-tpl').html() || '') ),
-                    data: {
-                        codigo_version_encuesta: $('#codigo_version_encuesta').find('option:selected').val(),
-                        question: question,
-                        removeQuestion: true,
-                    },
-                }
-            });
+        //     this.modalFormQuestionDelete = new app.FormWindow({
+        //         model: this.FormQuestionModel,
+        //         parameters: {
+        //             title: 'Eliminar pregunta',
+        //             template: _.template( ($('#confirmation-remove-question-tpl').html() || '') ),
+        //             data: {
+        //                 codigo_version_encuesta: $('#codigo_version_encuesta').find('option:selected').val(),
+        //                 question: question,
+        //                 removeQuestion: true,
+        //             },
+        //         }
+        //     });
 
-            this.modalFormQuestion.render();
-        },
+        //     this.modalFormQuestionDelete.render();
+        // },
 
         onDeleteQuestion: function(model) {
             var attributes = model.toJSON();
-            
+
+            console.log('Eliminando pregunta...');
+
             if (this.parameters.respDestroy.class_question == 1) {
                 this.$el.find('.question_render_' + attributes.codigo_pregunta_encuesta).remove();
             } else {

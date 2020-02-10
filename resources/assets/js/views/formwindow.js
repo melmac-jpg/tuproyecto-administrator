@@ -29,6 +29,8 @@ app || (app = {});
         */
         initialize : function(opts) {
 
+            _.bindAll(this, 'render');
+
             // extends attributtes
             if( opts !== undefined && _.isObject(opts.parameters) ){
                 this.parameters = _.extend({}, this.parameters, opts.parameters );
@@ -63,6 +65,7 @@ app || (app = {});
         * Render View Element
         */
         render: function() {
+            console.log('Render Modal');
             var remove = this.parameters.data.remove, removeQuestion = this.parameters.data.removeQuestion;
             this.$el.find('.modal-title').html(this.parameters.title);
 
@@ -289,17 +292,24 @@ app || (app = {});
                     }
                 });
             } else if (!attributes.remove && !attributes.update && attributes.removeQuestion) {
+
                 this.model.set({ codigo_pregunta_encuesta: this.parameters.data.question }, { silent: true });
                 this.model.destroy( { wait: true, success: function(model, resp) {
 
-                    var view = new app.FormQuestionItem({
+                    if (this.formQuestionItemView instanceof Backbone.View) {
+                        // console.log('Vista instanciada');
+                        this.formQuestionItemView.stopListening();
+                        this.formQuestionItemView.undelegateEvents();
+                    }
+
+                    this.formQuestionItemView = new app.FormQuestionItem({
                         model: model,
                         parameters: {
                             respDestroy: resp
                         }
                     });
 
-                    view.onDeleteQuestion(model);
+                    this.formQuestionItemView.onDeleteQuestion(model);
 
                         // complete proccess
 
@@ -310,6 +320,8 @@ app || (app = {});
 
                         _this.$el.modal().off();
                         _this.$el.modal('hide');
+
+                        _this.$el.find('.modal-backdrop').remove();
 
                         // response success or error
 

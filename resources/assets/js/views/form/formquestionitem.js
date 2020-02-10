@@ -202,35 +202,38 @@ app || (app = {});
             });
         },
 
-        onModalDeleteQuestion: function(e) {
-            e.preventDefault();
+        // onModalDeleteQuestion: function(e) {
+        //     e.preventDefault();
 
-            var question = $(e.currentTarget).data('question'), _this = this;
+        //     var question = $(e.currentTarget).data('question'), _this = this;
 
-            if ( this.modalFormQuestion instanceof Backbone.View ){
-                this.modalFormQuestion.stopListening();
-                this.modalFormQuestion.undelegateEvents();
-            }
+        //     if ( this.modalFormQuestionDelete instanceof Backbone.View ){
+        //         // console.log('');
+        //         this.modalFormQuestionDelete.stopListening();
+        //         this.modalFormQuestionDelete.undelegateEvents();
+        //     }
 
-            this.modalFormQuestion = new app.FormWindow({
-                model: this.FormQuestionModel,
-                parameters: {
-                    title: 'Eliminar pregunta',
-                    template: _.template( ($('#confirmation-remove-question-tpl').html() || '') ),
-                    data: {
-                        codigo_version_encuesta: $('#codigo_version_encuesta').find('option:selected').val(),
-                        question: question,
-                        removeQuestion: true,
-                    },
-                }
-            });
+        //     this.modalFormQuestionDelete = new app.FormWindow({
+        //         model: this.FormQuestionModel,
+        //         parameters: {
+        //             title: 'Eliminar pregunta',
+        //             template: _.template( ($('#confirmation-remove-question-tpl').html() || '') ),
+        //             data: {
+        //                 codigo_version_encuesta: $('#codigo_version_encuesta').find('option:selected').val(),
+        //                 question: question,
+        //                 removeQuestion: true,
+        //             },
+        //         }
+        //     });
 
-            this.modalFormQuestion.render();
-        },
+        //     this.modalFormQuestionDelete.render();
+        // },
 
         onDeleteQuestion: function(model) {
             var attributes = model.toJSON();
-            
+
+            console.log('Eliminando pregunta...');
+
             if (this.parameters.respDestroy.class_question == 1) {
                 this.$el.find('.question_render_' + attributes.codigo_pregunta_encuesta).remove();
             } else {
