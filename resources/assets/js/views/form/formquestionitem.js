@@ -172,34 +172,34 @@ app || (app = {});
         },
 
         onModalEditQuestion: function(e) {
-            e.preventDefault();
+            // e.preventDefault();
 
-            this.FormQuestionModel.clear().set(this.FormQuestionModel.defaults);
+            // this.FormQuestionModel.clear().set(this.FormQuestionModel.defaults);
 
-            this.FormQuestionModel.fetch({data: {codigo_pregunta_encuesta: $(e.currentTarget).data('question'), codigo_version_encuesta: $('#codigo_version_encuesta').find('option:selected').val(),  edit: true}, success: function(model, resp) {
+            // this.FormQuestionModel.fetch({data: {codigo_pregunta_encuesta: $(e.currentTarget).data('question'), codigo_version_encuesta: $('#codigo_version_encuesta').find('option:selected').val(),  edit: true}, success: function(model, resp) {
 
-                if ( this.modalQuestionForm instanceof Backbone.View ){
-                    this.modalQuestionForm.stopListening();
-                    this.modalQuestionForm.undelegateEvents();
-                }
+            //     if ( this.modalQuestionForm instanceof Backbone.View ){
+            //         this.modalQuestionForm.stopListening();
+            //         this.modalQuestionForm.undelegateEvents();
+            //     }
 
-                  this.modalQuestionForm = new app.QuestionFormWindow({
-                        model: model,
-                        collection: this.formQuestionsList,
-                        parameters: {
-                            data: {
-                                codigo_pagina: $(e.currentTarget).data('page'),
-                                codigo_pregunta_encuesta: $(e.currentTarget).data('question'),
-                                codigo_grupo_pregunta_encuesta: $(e.currentTarget).data('group'),
-                                codigo_version_encuesta: $('#codigo_version_encuesta').find('option:selected').val(),
-                                update: true
-                            },
-                            view: this,
-                        }
-                  });
-                  this.modalQuestionForm.render();
-                }
-            });
+            //       this.modalQuestionForm = new app.QuestionFormWindow({
+            //             model: model,
+            //             collection: this.formQuestionsList,
+            //             parameters: {
+            //                 data: {
+            //                     codigo_pagina: $(e.currentTarget).data('page'),
+            //                     codigo_pregunta_encuesta: $(e.currentTarget).data('question'),
+            //                     codigo_grupo_pregunta_encuesta: $(e.currentTarget).data('group'),
+            //                     codigo_version_encuesta: $('#codigo_version_encuesta').find('option:selected').val(),
+            //                     update: true
+            //                 },
+            //                 view: this,
+            //             }
+            //       });
+            //       this.modalQuestionForm.render();
+            //     }
+            // });
         },
 
         // onModalDeleteQuestion: function(e) {
