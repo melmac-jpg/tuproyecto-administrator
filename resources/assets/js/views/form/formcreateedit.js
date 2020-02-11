@@ -75,6 +75,7 @@ app || (app = {});
             this.formQuestionGroupModel = new app.FormQuestionGroupModel();
             this.PageModel = Backbone.Model.extend({ idAttribute: 'pagina_grupo_pregunta' });
             this.formQuestion = new app.FormQuestionModel();
+            this.formPages = new app.PagesModel();
 
             //Instance new collection
             this.formQuestionsList = new app.FormQuestionsList();
@@ -639,20 +640,22 @@ app || (app = {});
                 page = this.parameters.pages.length;
             }
 
-            var view = new app.FormPagesList({
-                el: '#pagination',
-                model: this.model,
-                collection: this.collection,
-                parameters: {
-                    page: page,
-                    data: {
-                        codigo_encuesta: attributes.codigo_encuesta,
+            this.formPages.save( {codigo_encuesta: attributes.codigo_encuesta, page: page}, {wait: true, success: function(model) {
+                var view = new app.FormPagesList({
+                    el: '#pagination',
+                    model: model,
+                    parameters: {
+                        page: page,
+                        data: {
+                            codigo_encuesta: attributes.codigo_encuesta,
+                        }
                     }
-                }
+                });
+    
+                view.stopListening();
+                view.onAddPages();
+             }
             });
-
-            view.stopListening();
-            view.onAddPages();
         },
 
         onEditGroup: function(e) {

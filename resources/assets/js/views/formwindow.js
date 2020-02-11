@@ -65,7 +65,6 @@ app || (app = {});
         * Render View Element
         */
         render: function() {
-            console.log('Render Modal');
             var remove = this.parameters.data.remove, removeQuestion = this.parameters.data.removeQuestion;
             this.$el.find('.modal-title').html(this.parameters.title);
 

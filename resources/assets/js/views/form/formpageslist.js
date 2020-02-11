@@ -118,11 +118,13 @@ app || (app = {});
         },
 
         onAddPages: function() {
-            var page = this.parameters.page;
+            var page = this.parameters.page, attributes = this.model.toJSON();
 
-            this.$el.append(this.templatePage({ pagina: page, codigo_page: page }));
+            console.log(attributes);
 
-            this.$el.find('.page_' + page).html(this.templateActions( {codigo_page: page } ))
+            this.$el.append(this.templatePage({ pagina: page, codigo_page: attributes.codigo_pagina_encuesta }));
+
+            this.$el.find('.page_' + attributes.codigo_pagina_encuesta).html(this.templateActions( {codigo_page: attributes.codigo_pagina_encuesta } ))
         },
 
         onAdd: function (model) {
