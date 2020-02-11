@@ -56,10 +56,11 @@ class PreguntaFormularioController extends Controller
 		if($request->ajax()){
 			DB::beginTransaction();
 			try {
-				list($tipo_pregunta_encuesta, $tipo_campo_pregunta) = explode('_', $request->tipo_pregunta_encuesta[1]);
+        list($tipo_pregunta_encuesta, $tipo_campo_pregunta) = explode('_', $request->tipo_pregunta_encuesta[1]);
+        // dd($request->tipo_pregunta_encuesta);
 				$pages = PaginaEncuesta::where('codigo_encuesta', '=', $request->codigo_encuesta)->get();
         $code_page = $request->codigo_pagina_encuesta == count($pages) ? $pages = $pages->last()->codigo_pagina_encuesta : $request->codigo_pagina_encuesta;
-				$tipo_pregunta = $request->tipo_pregunta_encuesta[0];
+        $tipo_pregunta = $request->tipo_pregunta_encuesta[0];
 				if ($tipo_pregunta == "1") {
           $question = new PreguntaEncuesta;
           $question->codigo_encuesta = $request->codigo_encuesta;

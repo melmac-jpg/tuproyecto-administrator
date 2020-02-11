@@ -513,6 +513,8 @@
     <select class="select2_group form-control q-elements-content" name="tipo_pregunta_encuesta" id="tipo_pregunta_encuesta"  required>
       <option value="">Seleccione...</option>
       <option value="1_15"> Select (Opciones) </option>
+	  <option value="2_"> Cerrada Multiple </option>
+	  <option value="3_"> Cerrada Simple </option>
     </select>
   </script>
 
