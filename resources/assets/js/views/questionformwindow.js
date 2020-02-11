@@ -14,6 +14,7 @@ app || (app = {});
         template: _.template( ($('#form-options-question-tpl').html() || '') ),
         templateField: _.template( ($('#type-question-field-tpl').html() || '') ),
         templateOptionsQuestion: _.template( ($('#type-options-question-tpl').html() || '') ),
+        templateQuestionMatriz: _.template( ($('#type-question-matriz-tpl').html() || '' ) ),
         templateOptionsQuestionFather: _.template( ($('#options-question-father-tpl').html() || '') ),
         templateActions: _.template( ( $('#actions-question-tpl').html()  || '' ) ),
         templateSelectWithoutFather: _.template( ( $('#slc-type-question-without-father').html() || '' ) ),
@@ -242,6 +243,10 @@ app || (app = {});
 
                 if (data.tipo_campo_pregunta != window._tp.typeQuestionField['singleText'] && data.tipo_campo_pregunta != window._tp.typeQuestionField['longText'] && data.tipo_campo_pregunta != window._tp.typeQuestionField['select']) {
                     typeQuestion.html('');
+                }
+
+                if (data.tipo_campo_pregunta ==  window._tp.typeQuestionField['multiple_check'] || data.tipo_campo_pregunta ==  window._tp.typeQuestionField['currency'] || data.tipo_campo_pregunta ==  window._tp.typeQuestionField['single_check']) {
+                    typeQuestion.html(this.templateQuestionMatriz( { id: data.tipo_campo_pregunta} ));
                 }
             }
 

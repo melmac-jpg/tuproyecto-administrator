@@ -565,6 +565,76 @@
 		</fieldset>
 	</script>
 
+	{{-- Template question matriz --}}
+	<script type="text/template" id="type-question-matriz-tpl">
+    <br>
+		<fieldset class="well panel-section-form" name="fields_option_question" id="fields_option_question" data-parsley-group="fields_option_question">
+			<div class="form-group">
+				<div class="row">
+					<div class="col-md-6 col-sm-6 col-xs-5">
+						<label>Tipo <span class="required">*</span></label>
+						<select name="tipo_pregunta_matriz" id="tipo_pregunta_matriz" class="form-control"> 
+							<option value="" selected> Seleccione... </option>
+							<option value="1"> Fila </option>
+							<option value="2"> Columna </option>
+						</select>
+					</div>
+					<div class="col-md-6 col-sm-6 col-xs-5">
+						<label>Tipo pregunta </label>
+						<select class="select2_group form-control q-elements-contents" name="tipo_pregunta_encuestas" id="tipo_pregunta_encuestas">
+							<option value="">Seleccione...</option>
+							@foreach (App\Models\Core\TipoPreguntaEncuesta::getTypesQuestion() as $values)
+								<optgroup label="{{{ $values->nombre_tipo_pregunta_encuesta }}}">
+								<% if( {{{ $values->tipo_pregunta_encuesta }}} == window._tp.typeQuestionSurvey['single'] || {{{ $values->tipo_pregunta_encuesta }}} == window._tp.typeQuestionSurvey['multiple'] ){ %>
+									<option value="{{{ "{$values->tipo_pregunta_encuesta}_" }}}" <%- typeof tipo_pregunta_encuesta != 'undefined' ? tipo_pregunta_encuesta == {{{ $values->tipo_pregunta_encuesta }}} ? 'selected' : '' : '' %>>{{{ $values->nombre_tipo_pregunta_encuesta }}}</option>
+								<% }else{ %>
+									@foreach ($values->campo_pregunta as $value)
+										<option value="{{{ "{$values->tipo_pregunta_encuesta}_{$value->codigo_tipo_campo_pregunta}" }}}" <%- typeof tipo_campo_pregunta != 'undefined' ? tipo_campo_pregunta == {{{ $value->codigo_tipo_campo_pregunta }}} ? 'selected' : '' : '' %>>{{{ $value->nombre_tipo_campo_pregunta }}}</option>
+									@endforeach
+								<% } %>
+								</optgroup>
+							@endforeach
+						</select>
+					</div>
+				</div>
+				<div class="row">
+					<div class="col-md-6 col-sm-6 col-xs-5">
+						<label>Texto opción <span class="required">*</span></label>
+						<input type="text" name="texto_opcion_encuesta" id="texto_opcion_encuesta" class="form-control">
+					</div>
+					<div class="col-md-6 col-sm-2 col-xs-2">
+						<label>Orden opción</label>
+						<input type="number" name="orden_opcion_encuesta" id="orden_opcion_encuesta" class="form-control" min="1">
+					</div>
+				</div>
+			</div>
+			<div class="form-group">
+				<!-- <div class="row">
+					<div class="col-md-12 col-sm-12 col-xs-12 pull-right"> -->
+						<button type="button" class="btn btn-primary add-option pull-right no-margin" title="Agregar opción">
+							<i class="fa fa-plus"></i> Agregar opción
+						</button>
+					<!-- </div> -->
+				<!-- </div> -->
+			</div>
+			<div class="table-responsive editable">
+				<table class="table table-hover" id="field-option"><!-- data table table-striped no-margin-->
+					<thead>
+						<tr>
+							<th class="text-left">Texto opción </th>
+							<th class="text-center">Puntaje opción </th>
+							<th class="text-center">Número opción </th>
+							<th class="text-center">Acción </th>
+						</tr>
+					</thead>
+					<tbody>
+						{{-- Render template id="field-option-tpl" --}}
+					</tbody>
+				</table>
+			</div>
+		</fieldset>
+	</script>
+
   {{-- Template Options Question father --}}
   <script type="text/template" id="option-question-father-tpl">
     <br>
