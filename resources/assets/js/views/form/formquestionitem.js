@@ -172,7 +172,7 @@ app || (app = {});
         },
 
         onModalEditQuestion: function(e) {
-            e.preventDefault();
+            // e.preventDefault();
 
             // console.log('Entra a Form Question Item');
 
