@@ -90,7 +90,7 @@
                       @foreach($activity_asing_mentor_project as $asing_mentor_project)
                         <li>
                           <div class="block_content">
-                            {!! $asing_mentor_project->description !!},  <cite>{{  TuProyecto::dateFormat($events->created_at, 'complete') }}</cite>
+                            {!! $asing_mentor_project->description !!},  <cite>{{  TuProyecto::dateFormat($asing_mentor_project->created_at, 'complete') }}</cite>
                           </div>
                         </li>
                       @endforeach
@@ -109,7 +109,7 @@
                       @foreach($activity_asing_judge_project as $asing_judge_project)
                         <li>
                           <div class="block_content">
-                            {!! $asing_judge_project->description !!},  <cite>{{  TuProyecto::dateFormat($events->created_at, 'complete') }}</cite>
+                            {!! $asing_judge_project->description !!},  <cite>{{  TuProyecto::dateFormat($asing_judge_project->created_at, 'complete') }}</cite>
                           </div>
                         </li>
                       @endforeach
