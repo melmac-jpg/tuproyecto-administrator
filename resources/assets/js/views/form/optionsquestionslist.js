@@ -12,6 +12,7 @@ app || (app = {});
     app.OptionsQuestionsListView = Backbone.View.extend({
         tagName: 'tr',
         templateOption: _.template( ( $('#field-option-tpl').html()  || '' ) ),
+        templateOptionMatriz: _.template( ($('#field-option-matriz-tpl').html() || '' ) ),
         events: {
             'click .btn-inactive': 'onDelete'
         },
@@ -35,7 +36,11 @@ app || (app = {});
 
         render: function () {
             var attributes = this.model.toJSON();
-            this.$el.html( this.templateOption(attributes) );
+            if (attributes.matrizOption) {
+                this.$el.html( this.templateOptionMatriz(attributes) );
+            } else {
+                this.$el.html( this.templateOption(attributes) );
+            }
 
             return this;
         },

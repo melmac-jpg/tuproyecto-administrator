@@ -581,18 +581,10 @@
 					</div>
 					<div class="col-md-6 col-sm-6 col-xs-5">
 						<label>Tipo pregunta </label>
-						<select class="select2_group form-control q-elements-contents" name="tipo_pregunta_encuestas" id="tipo_pregunta_encuestas">
+						<select class="select2_group form-control q-elements-contents" name="tipo_pregunta_encuesta_matriz" id="tipo_pregunta_encuesta_matriz" disabled>
 							<option value="">Seleccione...</option>
-							@foreach (App\Models\Core\TipoPreguntaEncuesta::getTypesQuestion() as $values)
-								<optgroup label="{{{ $values->nombre_tipo_pregunta_encuesta }}}">
-								<% if( {{{ $values->tipo_pregunta_encuesta }}} == window._tp.typeQuestionSurvey['single'] || {{{ $values->tipo_pregunta_encuesta }}} == window._tp.typeQuestionSurvey['multiple'] ){ %>
-									<option value="{{{ "{$values->tipo_pregunta_encuesta}_" }}}" <%- typeof tipo_pregunta_encuesta != 'undefined' ? tipo_pregunta_encuesta == {{{ $values->tipo_pregunta_encuesta }}} ? 'selected' : '' : '' %>>{{{ $values->nombre_tipo_pregunta_encuesta }}}</option>
-								<% }else{ %>
-									@foreach ($values->campo_pregunta as $value)
-										<option value="{{{ "{$values->tipo_pregunta_encuesta}_{$value->codigo_tipo_campo_pregunta}" }}}" <%- typeof tipo_campo_pregunta != 'undefined' ? tipo_campo_pregunta == {{{ $value->codigo_tipo_campo_pregunta }}} ? 'selected' : '' : '' %>>{{{ $value->nombre_tipo_campo_pregunta }}}</option>
-									@endforeach
-								<% } %>
-								</optgroup>
+							@foreach (App\Models\Core\TipoPreguntaEncuesta::getTypeQuestionMatriz() as $values)	
+								<option value="5_{{ $values->codigo_tipo_campo_pregunta }}">{{{ $values->nombre_tipo_campo_pregunta }}}</option>
 							@endforeach
 						</select>
 					</div>
@@ -611,7 +603,7 @@
 			<div class="form-group">
 				<!-- <div class="row">
 					<div class="col-md-12 col-sm-12 col-xs-12 pull-right"> -->
-						<button type="button" class="btn btn-primary add-option pull-right no-margin" title="Agregar opción">
+						<button type="button" class="btn btn-primary add-option-matriz pull-right no-margin" title="Agregar opción">
 							<i class="fa fa-plus"></i> Agregar opción
 						</button>
 					<!-- </div> -->
@@ -622,7 +614,7 @@
 					<thead>
 						<tr>
 							<th class="text-left">Texto opción </th>
-							<th class="text-center">Puntaje opción </th>
+							<th class="text-center"> Tipo de opción </th>
 							<th class="text-center">Número opción </th>
 							<th class="text-center">Acción </th>
 						</tr>
@@ -688,6 +680,41 @@
 			</div>
 		</td>
 	</script>
+
+	{{-- Template field option matriz --}}
+	<script type="text/template" id="field-option-matriz-tpl">
+		<td>
+			<div>
+				<%- texto_opcion_encuesta %>
+			</div>
+		</td>
+		<td>
+			<div class="text-center">
+				<%- tipo_pregunta_matriz ? tipo_pregunta_matriz == 1 ? 'Fila' : 'Columna' : '' %>
+			</div>
+		</td>
+		<td>
+			<div class="text-center">
+				<%- orden_opcion_encuesta %>
+			</div>
+		</td>
+		<td>
+			<div class="text-center">
+				<div class="btn-group tp_btn-group">
+					<a class="dropdown-toggle" title="Opciones" data-toggle="dropdown" aria-expanded="false">
+						<i class="fa fa-ellipsis-h"></i>
+					</a>
+					<ul class="dropdown-menu dropdown-menu-right" role="menu">
+						<li>
+							<a href="#" class="btn-inactive danger" title="Editar opción" data-option="<%- codigo_opcion_encuesta %>"><i class="fa fa-times"></i> Eliminar
+							</a>
+						</li>
+					</ul>
+				</div>
+			</div>
+		</td>
+	</script>
+
 
 	{{-- Template options question father --}}
 	<script type="text/template" id="options-question-father-tpl">

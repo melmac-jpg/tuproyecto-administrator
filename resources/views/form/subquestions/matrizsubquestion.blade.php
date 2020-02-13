@@ -1,6 +1,6 @@
 {{-- Matriz question form --}}
 <script type="text/template" id="form-matriz-subquestion-tpl">
-	<div class="container-question">
+	<!-- <div class="container-question">
 		<div class="row">
 			<div class="col-md-10 col-sm-10 col-xs-10 question-block-left">
 				<h4><label><%- numero_pregunta_encuesta ? numero_pregunta_encuesta +'.' : '' %> <%= texto_pregunta_encuesta %> <% if(!opcional_pregunta_encuesta){ %><span class="required"> ( Subpregunta ) *</span><% } %></label></h4>
@@ -128,5 +128,5 @@
 				</div>
 			</div>
 		</div>
-	</div>
+	</div> -->
 </script>

@@ -10440,10 +10440,12 @@ app || (app = {});
             'click .cancel-action': 'onModalDestroy',
             'click .q-elements-content': 'onRenderTypeQuestion',
             'click .add-option': 'onAddOption',
+            'click .add-option-matriz': 'onAddOptionMatriz',
             'change #cor_codigo_pregunta_encuesta': 'onChangeFatherQuestion',
             'change #tipo_pregunta_encuesta': 'onChangeTypeQuestion',
             'ifChecked .padre_check': 'onCheckedFather',
             'ifUnchecked .padre_check': 'onUnCheckedFather',
+            'change #tipo_pregunta_matriz': 'onChangeTypeQuestionMatriz'
 		},
         parameters: {
             view: {},
@@ -10580,6 +10582,18 @@ app || (app = {});
             this.$wrapperOption = this.$('#field-option');
         },
 
+        onChangeTypeQuestionMatriz: function(e) {
+            e.preventDefault();
+
+            var content = $(e.currentTarget).val();
+
+            if (content == 2) {
+                this.$el.find('#tipo_pregunta_encuesta_matriz').prop('disabled', false);
+            } else {
+                this.$el.find('#tipo_pregunta_encuesta_matriz').prop('disabled', true);
+            }
+        },
+
         // Change option father question
         onChangeFatherQuestion: function (e) {
             e.preventDefault();
@@ -10685,6 +10699,67 @@ app || (app = {});
                 model: option
             });
             this.$('#field-option').append( view.render().el );
+        },
+
+        onAddOptionMatriz: function() {
+            var listOption = 0,
+            data = window.Misc.formToJson(this.$formModal),
+            last = _.last(this.optionList.pluck('codigo_opcion_encuesta'));
+            _.extend(data, this.parameters.data);
+            if(!_.isUndefined(last)){
+                listOption = last;
+            }
+
+            data.matrizOption = true;
+            data.codigo_opcion_encuesta = parseInt(listOption) + 1;
+            if(!_.isEmpty(data.texto_opcion_encuesta)){
+                if(this.model.id){
+                    data.codigo_pregunta_encuesta = this.model.get('codigo_pregunta_encuesta');
+
+                    // New model data
+                    this.optionList.create(data, {wait:true, success: function(model, resp, opts){
+                        var type = resp.success ? 'success' : 'alert',
+                        text = resp.success ?
+                        (resp.message !== undefined ? resp.message : '')
+                        : resp.errors;
+
+                        if( _.isObject( resp.errors ) ) {
+                            var listError = '<ul>';
+
+                            $.each(resp.errors, function(field, item) {
+                                listError += '<li>'+ item[0] +'</li>';
+                            });
+                            listError += '</ul>';
+
+                            text = listError;
+                        }
+
+                        var config = {
+                            'text': text,
+                            'type': type
+                        };
+                        _.extend( this.configAlert, config );
+
+                        window.Misc.showAlertBox( this.configAlert );
+                    }.bind(this)});
+                } else {
+                    this.renderElement();
+                    this.optionList.add(data);
+                }
+
+                // Clear inputs
+                this.resetFields( this.$formModal.find('[name="fields_option_question"]') );
+            } else {
+                var config = {
+                    'text': 'Debe tener texto opción',
+                    'type': 'alert'
+                };
+                _.extend( this.configAlert, config );
+
+                window.Misc.showAlertBox( this.configAlert );
+            }
+
+            console.log(data);
         },
 
         // Add one to one options
@@ -23923,14 +23998,6 @@ app || (app = {});
         templateUploadQuestion: _.template( ($('#form-upload-question-tpl').html() || '') ),
         templateMatrizQuestion: _.template( ($('#form-matriz-question-tpl').html() || '') ),
         templateActions: _.template( ( $('#actions-sub-question-tpl').html()  || '' ) ),
-        templateQuestionBlockOptions: _.template( ( $('#question-block-options-tpl').html()  || '' ) ),
-        templateOpenQuestion: _.template( ($('#form-open-question-tpl').html() || '') ),
-        templateSingleQuestion: _.template( ($('#form-single-answer-tpl').html() || '') ),
-        templateMultipleQuestion: _.template( ($('#form-multiple-answer-tpl').html() || '') ),
-        templateUploadQuestion: _.template( ($('#form-upload-question-tpl').html() || '') ),
-        templateMatrizQuestion: _.template( ($('#form-matriz-question-tpl').html() || '') ),
-        templateActions: _.template( ( $('#actions-sub-question-tpl').html()  || '' ) ),
-        templateQuestionBlockOptions: _.template( ( $('#question-block-options-tpl').html()  || '' ) ),
         events: {
             'click .edit-question': 'onModalEditQuestion',
             'click .delete-question': 'onModalDeleteQuestion',
@@ -23990,7 +24057,10 @@ app || (app = {});
                 case window._tp.typeQuestionSurvey['upload']: renderQuestion = 'templateUploadQuestion'; break;
                 case window._tp.typeQuestionSurvey['matriz']: renderQuestion = 'templateMatrizQuestion'; break;
                 default: renderQuestion = 'templateOpenQuestion'; break;
-            }
+            } 
+
+            console.log(renderQuestion);
+            // console.log(this[renderQuestion]( this.model ));
 
             this.$el.html(this[renderQuestion]( this.model ));
 
@@ -24131,20 +24201,6 @@ app || (app = {});
 (function ($, window, document, undefined) {
     app.FormQuestionItem = Backbone.View.extend({
         el: '#pagination',
-        templateOpenQuestion: _.template( ($('#form-open-question-tpl').html() || '') ),
-        templateSingleQuestion: _.template( ($('#form-single-answer-tpl').html() || '') ),
-        templateMultipleQuestion: _.template( ($('#form-multiple-answer-tpl').html() || '') ),
-        templateUploadQuestion: _.template( ($('#form-upload-question-tpl').html() || '') ),
-        templateMatrizQuestion: _.template( ($('#form-matriz-question-tpl').html() || '') ),
-        templateActions: _.template( ( $('#actions-sub-question-tpl').html()  || '' ) ),
-        templateQuestionBlockOptions: _.template( ( $('#question-block-options-tpl').html()  || '' ) ),
-        templateOpenQuestion: _.template( ($('#form-open-question-tpl').html() || '') ),
-        templateSingleQuestion: _.template( ($('#form-single-answer-tpl').html() || '') ),
-        templateMultipleQuestion: _.template( ($('#form-multiple-answer-tpl').html() || '') ),
-        templateUploadQuestion: _.template( ($('#form-upload-question-tpl').html() || '') ),
-        templateMatrizQuestion: _.template( ($('#form-matriz-question-tpl').html() || '') ),
-        templateActions: _.template( ( $('#actions-sub-question-tpl').html()  || '' ) ),
-        templateQuestionBlockOptions: _.template( ( $('#question-block-options-tpl').html()  || '' ) ),
         templateOptionsQuestions: _.template( ($('#question-block-options-tpl').html() || '' ) ),
         events: {
             'click .edit-question': 'onModalEditQuestion',
@@ -24270,10 +24326,9 @@ app || (app = {});
 
         addOne: function(model) {
             var attributes = model.toJSON();
-            console.log(attributes);
             
             if (!attributes.pregunta_padre) {
-
+                
                 var view = new app.FormQuestion({
                     model: attributes,
                     className: 'question_render_' + attributes.codigo_pregunta_encuesta,
@@ -24487,6 +24542,7 @@ app || (app = {});
     app.OptionsQuestionsListView = Backbone.View.extend({
         tagName: 'tr',
         templateOption: _.template( ( $('#field-option-tpl').html()  || '' ) ),
+        templateOptionMatriz: _.template( ($('#field-option-matriz-tpl').html() || '' ) ),
         events: {
             'click .btn-inactive': 'onDelete'
         },
@@ -24510,7 +24566,11 @@ app || (app = {});
 
         render: function () {
             var attributes = this.model.toJSON();
-            this.$el.html( this.templateOption(attributes) );
+            if (attributes.matrizOption) {
+                this.$el.html( this.templateOptionMatriz(attributes) );
+            } else {
+                this.$el.html( this.templateOption(attributes) );
+            }
 
             return this;
         },

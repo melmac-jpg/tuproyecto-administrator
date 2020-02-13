@@ -24,10 +24,12 @@ app || (app = {});
             'click .cancel-action': 'onModalDestroy',
             'click .q-elements-content': 'onRenderTypeQuestion',
             'click .add-option': 'onAddOption',
+            'click .add-option-matriz': 'onAddOptionMatriz',
             'change #cor_codigo_pregunta_encuesta': 'onChangeFatherQuestion',
             'change #tipo_pregunta_encuesta': 'onChangeTypeQuestion',
             'ifChecked .padre_check': 'onCheckedFather',
             'ifUnchecked .padre_check': 'onUnCheckedFather',
+            'change #tipo_pregunta_matriz': 'onChangeTypeQuestionMatriz'
 		},
         parameters: {
             view: {},
@@ -164,6 +166,18 @@ app || (app = {});
             this.$wrapperOption = this.$('#field-option');
         },
 
+        onChangeTypeQuestionMatriz: function(e) {
+            e.preventDefault();
+
+            var content = $(e.currentTarget).val();
+
+            if (content == 2) {
+                this.$el.find('#tipo_pregunta_encuesta_matriz').prop('disabled', false);
+            } else {
+                this.$el.find('#tipo_pregunta_encuesta_matriz').prop('disabled', true);
+            }
+        },
+
         // Change option father question
         onChangeFatherQuestion: function (e) {
             e.preventDefault();
@@ -269,6 +283,67 @@ app || (app = {});
                 model: option
             });
             this.$('#field-option').append( view.render().el );
+        },
+
+        onAddOptionMatriz: function() {
+            var listOption = 0,
+            data = window.Misc.formToJson(this.$formModal),
+            last = _.last(this.optionList.pluck('codigo_opcion_encuesta'));
+            _.extend(data, this.parameters.data);
+            if(!_.isUndefined(last)){
+                listOption = last;
+            }
+
+            data.matrizOption = true;
+            data.codigo_opcion_encuesta = parseInt(listOption) + 1;
+            if(!_.isEmpty(data.texto_opcion_encuesta)){
+                if(this.model.id){
+                    data.codigo_pregunta_encuesta = this.model.get('codigo_pregunta_encuesta');
+
+                    // New model data
+                    this.optionList.create(data, {wait:true, success: function(model, resp, opts){
+                        var type = resp.success ? 'success' : 'alert',
+                        text = resp.success ?
+                        (resp.message !== undefined ? resp.message : '')
+                        : resp.errors;
+
+                        if( _.isObject( resp.errors ) ) {
+                            var listError = '<ul>';
+
+                            $.each(resp.errors, function(field, item) {
+                                listError += '<li>'+ item[0] +'</li>';
+                            });
+                            listError += '</ul>';
+
+                            text = listError;
+                        }
+
+                        var config = {
+                            'text': text,
+                            'type': type
+                        };
+                        _.extend( this.configAlert, config );
+
+                        window.Misc.showAlertBox( this.configAlert );
+                    }.bind(this)});
+                } else {
+                    this.renderElement();
+                    this.optionList.add(data);
+                }
+
+                // Clear inputs
+                this.resetFields( this.$formModal.find('[name="fields_option_question"]') );
+            } else {
+                var config = {
+                    'text': 'Debe tener texto opción',
+                    'type': 'alert'
+                };
+                _.extend( this.configAlert, config );
+
+                window.Misc.showAlertBox( this.configAlert );
+            }
+
+            console.log(data);
         },
 
         // Add one to one options

@@ -10,20 +10,6 @@ app || (app = {});
 (function ($, window, document, undefined) {
     app.FormQuestionItem = Backbone.View.extend({
         el: '#pagination',
-        templateOpenQuestion: _.template( ($('#form-open-question-tpl').html() || '') ),
-        templateSingleQuestion: _.template( ($('#form-single-answer-tpl').html() || '') ),
-        templateMultipleQuestion: _.template( ($('#form-multiple-answer-tpl').html() || '') ),
-        templateUploadQuestion: _.template( ($('#form-upload-question-tpl').html() || '') ),
-        templateMatrizQuestion: _.template( ($('#form-matriz-question-tpl').html() || '') ),
-        templateActions: _.template( ( $('#actions-sub-question-tpl').html()  || '' ) ),
-        templateQuestionBlockOptions: _.template( ( $('#question-block-options-tpl').html()  || '' ) ),
-        templateOpenQuestion: _.template( ($('#form-open-question-tpl').html() || '') ),
-        templateSingleQuestion: _.template( ($('#form-single-answer-tpl').html() || '') ),
-        templateMultipleQuestion: _.template( ($('#form-multiple-answer-tpl').html() || '') ),
-        templateUploadQuestion: _.template( ($('#form-upload-question-tpl').html() || '') ),
-        templateMatrizQuestion: _.template( ($('#form-matriz-question-tpl').html() || '') ),
-        templateActions: _.template( ( $('#actions-sub-question-tpl').html()  || '' ) ),
-        templateQuestionBlockOptions: _.template( ( $('#question-block-options-tpl').html()  || '' ) ),
         templateOptionsQuestions: _.template( ($('#question-block-options-tpl').html() || '' ) ),
         events: {
             'click .edit-question': 'onModalEditQuestion',
@@ -149,10 +135,9 @@ app || (app = {});
 
         addOne: function(model) {
             var attributes = model.toJSON();
-            console.log(attributes);
             
             if (!attributes.pregunta_padre) {
-
+                
                 var view = new app.FormQuestion({
                     model: attributes,
                     className: 'question_render_' + attributes.codigo_pregunta_encuesta,
