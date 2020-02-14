@@ -366,7 +366,7 @@
                             </div>
                             <br>
                             <div class="pull-left">
-                              <p> {{ isset($proveedorRecomendacion) ? $proveedorRecomendacion->cometario_evaluacion_compra : '' }} </p>
+                              <p> {{ isset($proveedor) ? $proveedor->evaluacioncompra->cometario_evaluacion_compra : '' }} </p>
                             </div>
                             <br>
                             <hr>

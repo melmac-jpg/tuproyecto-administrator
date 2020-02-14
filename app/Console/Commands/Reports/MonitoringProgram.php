@@ -10,6 +10,8 @@ use App\Models\Seguridad\Usuario, App\Models\Seguridad\Modulo;
 
 use App\Models\Param\Institucion;
 
+use App\Models\Param\TerminosCondiciones;
+
 use Log, Storage, Excel, DB, SendEmail;
 
 class MonitoringProgram extends Command
@@ -98,7 +100,8 @@ class MonitoringProgram extends Command
 
             // Get users
             $query = UsuarioEncuesta::query();
-            $query->select('usuario_encuesta.codigo_usuario_encuesta', 'numero_registro_convocatoria', 'fecha_registro_convocatoria', 'hora_registro_convocatoria', DB::raw("(CASE person.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN person.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '') ELSE person.nombre_usuario END) as nombre_usuario"), DB::raw("trim(initcap(nombre_ciudad)) as nombre_ciudad"), DB::raw("person.correo_electronico"), 'entity.nombre_usuario as nombre_entidad', 'person.correo_electronico as correo_electronico', 'genero_persona', 'nombre_categoria_proyecto', 'nombre_etapa_proyecto', DB::raw("initcap(nombre_ciudad) nombre_ciudad"), DB::raw("initcap(distrito_ciudad) as distrito_ciudad")
+            $query->select('usuario_encuesta.codigo_usuario_encuesta', 'numero_registro_convocatoria', 'fecha_registro_convocatoria', 'hora_registro_convocatoria', DB::raw("(CASE person.tipo_usuario WHEN ".Usuario::typeUser('person')." THEN person.nombre_usuario || ' ' || COALESCE(persona.primer_apellido_persona, '') || ' ' || COALESCE(persona.segundo_apellido_persona, '') ELSE person.nombre_usuario END) as nombre_usuario"), DB::raw("trim(initcap(nombre_ciudad)) as nombre_ciudad"), DB::raw("person.correo_electronico"), 'entity.nombre_usuario as nombre_entidad', 'person.correo_electronico as correo_electronico', 'genero_persona', 'nombre_categoria_proyecto', 'nombre_etapa_proyecto', DB::raw("initcap(nombre_ciudad) nombre_ciudad"), DB::raw("initcap(distrito_ciudad) as distrito_ciudad"),
+            'aceptacion_terminos.fecha_aceptacion_terminos', 'aceptacion_terminos.direccion_ip'
             );
 
             $query->join('seguridad.usuario as entity', 'usuario_encuesta.codigo_usuario', '=', 'entity.codigo_usuario');
@@ -106,10 +109,31 @@ class MonitoringProgram extends Command
             $query->leftJoin('core.ciudad', 'entity.codigo_ciudad', '=', 'ciudad.codigo_ciudad');
             $query->leftJoin('core.pais', 'ciudad.codigo_pais', '=', 'pais.codigo_pais');
 
+            // User Person User
+            $query->leftJoin('seguridad.usuario as user_person', 'user_person.codigo_usuario', '=', 'entidad.seg_codigo_usuario');
+
+            //User institution Person
+            $query->leftJoin('core.usuario_institucion as user_institution_person', function($join) use($institution) {
+                $join->on('user_institution_person.codigo_usuario', '=', 'user_person.codigo_usuario')
+                ->where('user_institution_person.codigo_institucion', '=', $institution->codigo_institucion);
+            });
+
             // User institution
             $query->join('core.usuario_institucion', function($join) use($institution) {
                 $join->on('usuario_institucion.codigo_usuario', '=', 'entidad.codigo_usuario');
                 $join->where('usuario_institucion.codigo_institucion', '=', $institution->codigo_institucion);
+            });
+
+            $query->leftJoin('param.terminos_condiciones', function($join) {
+                $join->on('terminos_condiciones.codigo_institucion', '=', 'usuario_institucion.codigo_institucion')
+                    ->where('terminos_condiciones.tipo_terminos', '=', TerminosCondiciones::getTypeTerms('privacy'));
+             });
+    
+            $query->leftJoin('param.version_terminos', 'version_terminos.codigo_terminos_condiciones', '=', 'terminos_condiciones.codigo_terminos_condiciones');
+
+            $query->leftJoin('seguridad.aceptacion_terminos', function($join) {
+            $join->on('aceptacion_terminos.codigo_version_terminos', '=', 'version_terminos.codigo_version_terminos')
+                ->on('aceptacion_terminos.codigo_usuario_institucion', '=', 'user_institution_person.codigo_usuario_institucion');
             });
 
             $query->join('seguridad.usuario as person', 'entidad.seg_codigo_usuario', '=', 'person.codigo_usuario');
@@ -147,6 +171,9 @@ class MonitoringProgram extends Command
             $header[] = 'Proyecto';
             $header[] = 'Municipio';
             $header[] = 'Departamento';
+            $header[] = 'Fecha aceptación terminos';
+            $header[] = 'Dirección ip';
+            $header[] = 'Fecha aceptación convocatoria';
             $header[] = transtp('entities.project.stage', [], $institution->slug_institucion);
             $header[] = transtp('entities.project.industry', [], $institution->slug_institucion);
             $result = RespuestaEncuesta::buildReportHeaders($arQuestions, $header, $matriz);
@@ -169,6 +196,9 @@ class MonitoringProgram extends Command
                 $record[] = $register->nombre_entidad;
                 $record[] = $register->nombre_ciudad;
                 $record[] = $register->distrito_ciudad;
+                $record[] = $register->fecha_aceptacion_terminos;
+                $record[] = $register->direccion_ip;
+                $record[] = $register->fecha_registro_convocatoria;
                 $record[] = $register->nombre_etapa_proyecto;
                 $record[] = $register->nombre_categoria_proyecto;
 
