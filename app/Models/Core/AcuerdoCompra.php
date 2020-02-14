@@ -259,7 +259,7 @@ class AcuerdoCompra extends Model
    	public function pdf()
    	{
         // File data
-        $data['data'] = $this->buildPurchaseAgreement( $this::getPurchaseAgreement($this->codigo_acuerdo_compra) );
+		$data['data'] = $this->buildPurchaseAgreement( $this::getPurchaseAgreement($this->codigo_acuerdo_compra) );
         $data['title'] = "ACUERDO DE NEGOCIACIÓN ENTRE EL EMPRESARIO Y EL ASESOR";
         $data['type'] = 'PDF';
 

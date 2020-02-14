@@ -365,7 +365,7 @@ class UsuarioController extends Controller
   public function userDetail($id) {
       $activity_events = LogActivity::getActivityEvents($id)->items;
 
-//      dd($activity_events);
+    //  dd($activity_events);
 
       $activity_call = LogActivity::getActivityCall($id)->items;
       $activity_curses = LogActivity::getActivityCurses($id)->items;

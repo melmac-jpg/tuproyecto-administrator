@@ -60,6 +60,47 @@ class PreguntaEncuesta extends Model
 		return $query->get();
 	}
 
+	public static function getOptionsQuestion(array $filters = []) {
+      $query = PreguntaEncuesta::query();
+      $query->select('opcion_encuesta.codigo_opcion_encuesta', 'opcion_encuesta.texto_opcion_encuesta', 'opcion_encuesta.texto_opcion_encuesta', 'opcion_encuesta.puntaje_opcion_encuesta', 'opcion_encuesta.orden_opcion_encuesta');
+      $query->join('core.opcion_encuesta', 'opcion_encuesta.codigo_pregunta_encuesta', '=', 'pregunta_encuesta.codigo_pregunta_encuesta');
+      $query->join('core.ver_preg_encuesta', 'ver_preg_encuesta.codigo_pregunta_encuesta', '=', 'pregunta_encuesta.codigo_pregunta_encuesta');
+      $query->where('opcion_encuesta.codigo_estado', '=', Estado::getState('active'));
+      $query->where('pregunta_encuesta.codigo_pregunta_encuesta', '=', $filters['codigo_pregunta_encuesta']);
+      $query->where('ver_preg_encuesta.codigo_version_encuesta', '=', $filters['codigo_version_encuesta']);
+      $query->orderBy('opcion_encuesta.orden_opcion_encuesta', 'ASC');
+      $query->orderBy('opcion_encuesta.codigo_opcion_encuesta', 'ASC');
+
+      return $query->get();
+  }
+
+  public static function getQuestionAll(array $filters= []) {
+      $query = PreguntaEncuesta::query();
+      $query->join('core.ver_preg_encuesta', 'ver_preg_encuesta.codigo_pregunta_encuesta','=', 'pregunta_encuesta.codigo_pregunta_encuesta');
+      $query->where('pregunta_encuesta.codigo_pregunta_encuesta', '=', $filters['codigo_pregunta_encuesta']);
+      $query->where('ver_preg_encuesta.codigo_version_encuesta', '=', $filters['codigo_version_encuesta']);
+
+      return self::buildQuestions($query->get(), $filters);
+  }
+
+  public static function buildQuestions($questions, $parameters) {
+    $object = new \stdClass();
+
+    foreach ($questions as $item) {
+      $object->codigo_pregunta_encuesta = $item->codigo_pregunta_encuesta;
+      $object->tipo_pregunta_encuesta = $item->tipo_pregunta_encuesta;
+      $object->texto_pregunta_encuesta = $item->texto_pregunta_encuesta;
+      $object->numero_pregunta_encuesta = $item->numero_pregunta_encuesta;
+      $object->opcional_pregunta_encuesta = $item->opcional_pregunta_encuesta;
+      $object->texto_opcional_pregunta = $item->texto_opcional_pregunta;
+      $object->tipo_campo_pregunta = $item->tipo_campo_pregunta;
+      $object->clase_pregunta_encuesta = $item->clase_pregunta_encuesta_v1;
+    }
+    $object->options = self::getOptionsQuestion($parameters);
+
+    return $object;
+  }
+
 	public static function getQuestionsByForm(array $filters = [])
 	{
 		$query = PreguntaEncuesta::query();
@@ -92,6 +133,7 @@ class PreguntaEncuesta extends Model
 
 		$query->whereIn('pregunta_encuesta.tipo_pregunta_encuesta', [self::getType('single'), self::getType('multiple')]);
 		$query->orWhere('pregunta_encuesta.tipo_campo_pregunta', '=', self::getTypeField('select'));
+		$query->where('pregunta_encuesta.subpregunta_pregunta', '=', true);
 		$query->where('pregunta_encuesta.codigo_estado', '=', Estado::getState('active'));
 		$query->where('ver_preg_encuesta.codigo_estado', '=', Estado::getState('active'));
 

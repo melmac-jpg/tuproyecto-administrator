@@ -83,6 +83,17 @@ class UsuarioEventoController extends Controller
               $dataMail['_url_link'] = trim(strtolower($event->url_evento));
               $dataMail['label_action'] = 'Ver detalle del evento';
               SendEmail::notification($dataMail);
+
+              activity()
+              ->performedOn($userEvent)
+              ->withProperties([
+                'attributes' => [
+                  'user' => $user->nombre_usuario,
+                  'user_id' => $user->codigo_usuario,
+                  'title' => $event->nombre_evento
+                ]
+              ])
+              ->log('activitylog.event.invitation');
             }
           }
         } else if ($request->has('codigos_usuarios') && !$request->has('turn') ) {
@@ -123,6 +134,17 @@ class UsuarioEventoController extends Controller
             $dataMail['_url_link'] = trim(strtolower($event->url_evento));
             $dataMail['label_action'] = 'Ver detalle del evento';
             SendEmail::notification($dataMail);
+
+            activity()
+              ->performedOn($userEvent)
+              ->withProperties([
+                'attributes' => [
+                  'user' => $user->nombre_usuario,
+                  'user_id' => $user->codigo_usuario,
+                  'title' => $event->nombre_evento
+                ]
+              ])
+              ->log('activitylog.event.invitation');
 
           }
         } else if($request->has('codigo_usuario') && $request->has('turn')) {

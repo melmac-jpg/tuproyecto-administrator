@@ -1,8 +1,8 @@
 /**
-* Class OptionsQuestionsListView extends of Backbone View
-* @author TuProyecto || Desarrollador : @dortegon
-* @link http://TuProyecto.com
-*/
+ * Class OptionsQuestionsListView extends of Backbone View
+ * @author TuProyecto || Desarrollador : @dortegon
+ * @link http://TuProyecto.com
+ */
 
 //Global App Backbone
 app || (app = {});
@@ -16,12 +16,12 @@ app || (app = {});
             'click .btn-inactive': 'onDelete'
         },
         parameters: {
-			dataFilter: {}
+            dataFilter: {}
         },
 
         /**
-        * Constructor Method
-        */
+         * Constructor Method
+         */
         initialize: function (opts) {
 
             // extends parameters
@@ -30,14 +30,14 @@ app || (app = {});
             }
 
             // Events Listeners
-			this.listenTo( this.model, 'change', this.render );
+            this.listenTo( this.model, 'change', this.render );
         },
 
         render: function () {
             var attributes = this.model.toJSON();
-			this.$el.html( this.templateOption(attributes) );
+            this.$el.html( this.templateOption(attributes) );
 
-			return this;
+            return this;
         },
 
         // Inactive option question
@@ -57,9 +57,9 @@ app || (app = {});
 
                         // response success or error
                         var type = resp.success ? 'success' : 'alert',
-                        text = resp.success ?
-                        (resp.message !== undefined ? resp.message : '...')
-                        : resp.errors;
+                            text = resp.success ?
+                                (resp.message !== undefined ? resp.message : '...')
+                                : resp.errors;
 
                         if( _.isObject( resp.errors ) ){
 

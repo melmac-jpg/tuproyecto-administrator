@@ -168,7 +168,7 @@ class Formulario extends BaseModel
 
 		// Prepare questions
 		$query = $survey->questions();
-		$query->select('pregunta_encuesta.*', 'ver_preg_encuesta.numero_pregunta_version as numero_pregunta_encuesta', 'pregunta.cor_codigo_pregunta_encuesta as pregunta_padre', 'pregunta.codigo_opcion_encuesta', 'sigla_moneda', 'ver_preg_encuesta.clase_pregunta_encuesta');
+		$query->select('pregunta_encuesta.*', 'ver_preg_encuesta.numero_pregunta_version as numero_pregunta_encuesta', 'pregunta.cor_codigo_pregunta_encuesta as pregunta_padre', 'pregunta.codigo_opcion_encuesta', 'sigla_moneda', 'ver_preg_encuesta.clase_pregunta_encuesta', 'pregunta_encuesta.codigo_pagina_pregunta_encuesta');
 
 		$query->join('core.ver_preg_encuesta', 'pregunta_encuesta.codigo_pregunta_encuesta', '=', 'ver_preg_encuesta.codigo_pregunta_encuesta');
 		$query->leftJoin('core.subpregunta_encuesta as pregunta', function($join) {
@@ -180,6 +180,7 @@ class Formulario extends BaseModel
 
 		$query->where('pregunta_encuesta.codigo_estado', Estado::getState('active'));
 		$query->where('ver_preg_encuesta.codigo_estado', Estado::getState('active'));
+		$query->where('pregunta_encuesta.clase_pregunta_encuesta_v1', '=', 1);
 		$query->where('ver_preg_encuesta.codigo_version_encuesta', $version);
 
 		$query->orderBy('ver_preg_encuesta.numero_pregunta_version', 'asc');
@@ -215,6 +216,7 @@ class Formulario extends BaseModel
 				$item->subpregunta_pregunta = $question->subpregunta_pregunta;
 				$item->pregunta_padre = $question->pregunta_padre;
 				$item->codigo_opcion_encuesta = $question->codigo_opcion_encuesta;
+				$item->codigo_pagina_pregunta_encuesta = $question->codigo_pagina_pregunta_encuesta;
 
 				// Only matriz titile of left options
 				$item->titulo_opciones_pregunta = $question->titulo_opciones_pregunta;
@@ -305,7 +307,20 @@ class Formulario extends BaseModel
 		}
 
 		// Options questions closed unique or mulplique answer
-		$object->agrupaciones = $survey->groups()->select('codigo_grupo_pregunta_encuesta', 'codigo_encuesta', 'nombre_grupo_pregunta_encuesta', 'desc_grupo_pregunta_encuesta', 'pagina_grupo_pregunta')->get();
+
+    $queryGroups = GrupoPreguntaEncuesta::query();
+  	$queryGroups->join('core.pagina_encuesta', 'pagina_encuesta.codigo_pagina_encuesta', '=', 'grupo_pregunta_encuesta.codigo_pagina_encuesta');
+  	$queryGroups->where('grupo_pregunta_encuesta.codigo_encuesta', '=', $survey->codigo_encuesta);
+  	$dataGroups = $queryGroups->get();
+		$object->agrupaciones = $dataGroups;
+
+		// Prepare Pages
+
+    $queryPages = PaginaEncuesta::query();
+    $queryPages->where('codigo_encuesta','=', $survey->codigo_encuesta);
+    $dataPages = $queryPages->get();
+
+    $object->paginas = $dataPages;
 
 		return $object;
    	}

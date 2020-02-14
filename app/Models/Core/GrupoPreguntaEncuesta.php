@@ -33,7 +33,7 @@ class GrupoPreguntaEncuesta extends Model
 	public function isValid($data)
 	{
 		$rules = [
-			'codigo_encuesta'					=> 'required',
+			'codigo_encuesta' => 'required',
 			'nombre_grupo_pregunta_encuesta'	=> 'required'
 		];
 
@@ -48,7 +48,21 @@ class GrupoPreguntaEncuesta extends Model
 	public static function getGroups(Request $request)
 	{
 		$query = GrupoPreguntaEncuesta::query();
-		$query->where('codigo_encuesta', '=', $request->formulario);
+		$query->select('grupo_pregunta_encuesta.codigo_grupo_pregunta_encuesta', 'grupo_pregunta_encuesta.codigo_pagina_encuesta', 'grupo_pregunta_encuesta.nombre_grupo_pregunta_encuesta', 'grupo_pregunta_encuesta.desc_grupo_pregunta_encuesta', 'pagina_encuesta.pagina_grupo_pregunta', 'pagina_encuesta.codigo_pagina_encuesta');
+		$query->join('core.pagina_encuesta', 'pagina_encuesta.codigo_pagina_encuesta', '=', 'grupo_pregunta_encuesta.codigo_pagina_encuesta');
+		$query->where('pagina_encuesta.codigo_encuesta', '=', $request->formulario);
+		$query->where('grupo_pregunta_encuesta.codigo_estado', '=', Estado::getState('active'));
+		$query->orderBy('grupo_pregunta_encuesta.codigo_grupo_pregunta_encuesta', 'ASC');
+		$query->orderBy('pagina_encuesta.codigo_pagina_encuesta', 'ASC');
 		return $query->get();
 	}
+
+	public static function getGroup($id) {
+    $query = GrupoPreguntaEncuesta::query();
+    $query->select('grupo_pregunta_encuesta.codigo_grupo_pregunta_encuesta',  'grupo_pregunta_encuesta.codigo_encuesta', 'grupo_pregunta_encuesta.codigo_pagina_encuesta', 'grupo_pregunta_encuesta.nombre_grupo_pregunta_encuesta', 'grupo_pregunta_encuesta.desc_grupo_pregunta_encuesta');
+    $query->where('codigo_grupo_pregunta_encuesta', '=', $id);
+    $data = $query->first();
+
+    return $data;
+  }
 }

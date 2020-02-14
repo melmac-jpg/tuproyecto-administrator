@@ -25,7 +25,8 @@ app || (app = {});
             texto_pregunta_encuesta: '',
             texto_opcional_pregunta: '',
             tipo_campo_pregunta: null,
-            tipo_pregunta_encuesta: null
+            tipo_pregunta_encuesta: null,
+            clase_pregunta_encuesta: null
         },
 
         /**

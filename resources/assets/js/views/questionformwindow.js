@@ -16,18 +16,24 @@ app || (app = {});
         templateOptionsQuestion: _.template( ($('#type-options-question-tpl').html() || '') ),
         templateOptionsQuestionFather: _.template( ($('#options-question-father-tpl').html() || '') ),
         templateActions: _.template( ( $('#actions-question-tpl').html()  || '' ) ),
+        templateSelectWithoutFather: _.template( ( $('#slc-type-question-without-father').html() || '' ) ),
+        templateSelectFather: _.template( ( $('#slc-type-question-father').html() || '' )),
         events: {
             'submit #form-modal-all': 'onSubmit',
             'click .cancel-action': 'onModalDestroy',
             'click .q-elements-content': 'onRenderTypeQuestion',
             'click .add-option': 'onAddOption',
-            'change #cor_codigo_pregunta_encuesta': 'onChangeFatherQuestion'
+            'change #cor_codigo_pregunta_encuesta': 'onChangeFatherQuestion',
+            'change #tipo_pregunta_encuesta': 'onChangeTypeQuestion',
+            'ifChecked .padre_check': 'onCheckedFather',
+            'ifUnchecked .padre_check': 'onUnCheckedFather',
 		},
         parameters: {
             view: {},
             data: {},
             template: '',
             dataFilter: {},
+            father: false,
         },
 
         /**
@@ -43,6 +49,11 @@ app || (app = {});
             //Instance new collection
             this.optionList = new app.OptionsQuestionList();
             this.formQuestionsList = new app.FormQuestionsList();
+
+            // Models
+
+            this.FormQuestionModel = new app.FormQuestionModel();
+
             // Init attributes
             this.$formModal = this.$('#form-modal-all');
 
@@ -53,6 +64,8 @@ app || (app = {});
                 'speedOpen': 500,
                 'speedClose': 500
             };
+
+            this.$wrapperOption = this.$('#field-option');
 
             this.listenTo( this.optionList, "add", this.onOneOption );
             this.listenTo( this.optionList, "reset", this.onAllOptions );
@@ -65,11 +78,23 @@ app || (app = {});
         */
         render: function() {
             var attributes = this.model.toJSON();
-            _.extend(attributes, this.parameters.data);
+            _.extend(attributes, this.parameters.data, {codigo_version_encuesta: this.parameters.version});
 
             // Change modal text and content
             this.$el.find('.modal-title').html('Agregar pregunta');
             this.$el.find('.content-modal').html( this.template(attributes) );
+            this.$el.find('#slc_type_question').html(this.templateSelectWithoutFather(attributes));
+
+            this.parameters.data.update ? this.$el.find('.q-elements-content').prop('disabled', false) : this.$el.find('.q-elements-content').prop('disabled', true);
+
+            this.$el.find('#cor_codigo_pregunta_encuesta').prop('disabled', true);
+            this.$el.find('#periodo_pregunta_encuesta').prop('disabled', true);
+            this.$el.find('#numero_pregunta_encuesta').prop('disabled', true);
+            this.$el.find('.padre_check').attr('disabled', true);
+
+            if (attributes.tipo_campo_pregunta == window._tp.typeQuestionField['select']) {
+                this.onTypeQuestionEdit(attributes.tipo_campo_pregunta);
+            }
 
             this.$el.modal("show").removeAttr('tabindex');
             this.ready();
@@ -109,8 +134,8 @@ app || (app = {});
 
             this.renderElement();
 
-            if(!_.isUndefined(this.model.get('opciones')) && this.model.get('opciones').length){
-                this.optionList.reset( this.model.get('opciones') );
+            if(!_.isUndefined(this.model.get('options')) && this.model.get('options').length){
+                this.optionList.reset( this.model.get('options') );
             }
             return this;
         },
@@ -144,32 +169,38 @@ app || (app = {});
             e.stopPropagation();
 
             var fatherQuestion = $(e.currentTarget).val(),
-                optionsQuestionFather = this.$('#options-question-father'),
-                dataOptions = this.collection.find(function(model){
-                    return model.get('codigo_pregunta_encuesta') == fatherQuestion;
-                });
-
-            if(this.model.get('codigo_pregunta_encuesta')){
+                _this = this,
+                optionsQuestionFather = this.$('.options-question-father');
 
                 $.get(window.Misc.urlFull( Route.route('formulario.pregunta.index', {
-                    codigo_pregunta_encuesta: this.model.get('codigo_pregunta_encuesta'),
-                    codigo_version_encuesta: this.parameters.data['codigo_version_encuesta']
+                    codigo_pregunta_encuesta: fatherQuestion,
+                    codigo_version_encuesta: this.parameters.version,
+                    options: true
                 }) ) )
                 .done(function( data ) {
-                    _.each(dataOptions.get('opciones'), function (options) {
-                        options.checked = false;
-                        if( _.contains(_.pluck(data, 'codigo_opcion_encuesta'), options.codigo_opcion_encuesta) ){
-                            options.checked = true;
-                        }
+                    console.log(data);
+                    optionsQuestionFather.html( _this.templateOptionsQuestionFather( { options: data } ) );
 
-                        return options;
-                    });
+                    _this.ready();
                 });
-            }
+        },
 
-            optionsQuestionFather.html( this.templateOptionsQuestionFather( {data: dataOptions} ) );
+        onCheckedFather: function(e) {
+            e.preventDefault();
 
-            this.ready();
+            var attributes = this.model.toJSON();
+            _.extend(attributes, this.parameters.data);
+
+            this.$el.find('#slc_type_question').html(this.templateSelectFather(attributes));
+        },
+
+        onUnCheckedFather: function(e) {
+          e.preventDefault();
+
+            var attributes = this.model.toJSON();
+            _.extend(attributes, this.parameters.data);
+
+            this.$el.find('#slc_type_question').html(this.templateSelectWithoutFather(attributes));
         },
 
         // render type question
@@ -183,11 +214,20 @@ app || (app = {});
             this.onTypeQuestion(dataNew);
         },
 
+        onTypeQuestionEdit: function(type) {
+            var typeQuestion = this.$('.type-question-field');
+
+            if (type) {
+                typeQuestion.html( this.templateOptionsQuestion( { id: type } ) );
+            }
+        },
+
         // Type question
         onTypeQuestion: function (data) {
             var typeQuestion = this.$('.type-question-field');
 
             if(data.tipo_campo_pregunta){
+
                 if( data.tipo_campo_pregunta == window._tp.typeQuestionField['singleText']){
                     typeQuestion.html( this.templateField( { id: data.tipo_campo_pregunta, longitud_pregunta_encuesta: data.longitud } ) )
                 }
@@ -199,11 +239,17 @@ app || (app = {});
                 if( data.tipo_campo_pregunta == window._tp.typeQuestionField['select'] ){
                     typeQuestion.html( this.templateOptionsQuestion( { id: data.tipo_campo_pregunta} ) )
                 }
+
+                if (data.tipo_campo_pregunta != window._tp.typeQuestionField['singleText'] && data.tipo_campo_pregunta != window._tp.typeQuestionField['longText'] && data.tipo_campo_pregunta != window._tp.typeQuestionField['select']) {
+                    typeQuestion.html('');
+                }
             }
 
             if(!data.tipo_campo_pregunta && data.tipo_pregunta_encuesta){
                 if( data.tipo_pregunta_encuesta == window._tp.typeQuestionSurvey['single'] || data.tipo_pregunta_encuesta == window._tp.typeQuestionSurvey['multiple'] ){
                     typeQuestion.html( this.templateOptionsQuestion( { id: data.tipo_pregunta_encuesta} ) )
+                } else {
+                    typeQuestion.html('');
                 }
             }
 
@@ -217,7 +263,7 @@ app || (app = {});
             var view = new app.OptionsQuestionsListView({
                 model: option
             });
-            this.$wrapperOption.append( view.render().el );
+            this.$('#field-option').append( view.render().el );
         },
 
         // Add one to one options
@@ -226,13 +272,12 @@ app || (app = {});
                 data = window.Misc.formToJson(this.$formModal),
                 last = _.last(this.optionList.pluck('codigo_opcion_encuesta'));
                 _.extend(data, this.parameters.data);
-
             if(!_.isUndefined(last)){
                 listOption = last;
             }
 
             data.codigo_opcion_encuesta = parseInt(listOption) + 1;
-            if(!_.isEmpty(data.texto_opcion_encuesta) && !_.isEmpty(data.orden_opcion_encuesta)){
+            if(!_.isEmpty(data.texto_opcion_encuesta)){
                 if(this.model.id){
                     data.codigo_pregunta_encuesta = this.model.get('codigo_pregunta_encuesta');
 
@@ -271,7 +316,7 @@ app || (app = {});
                 this.resetFields( this.$formModal.find('[name="fields_option_question"]') );
             }else{
                 var config = {
-                    'text': 'Debe tener texto opción y un orden',
+                    'text': 'Debe tener texto opción',
                     'type': 'alert'
                 };
                 _.extend( this.configAlert, config );
@@ -290,6 +335,7 @@ app || (app = {});
         * Load spinner on the request
         */
         loadSpinner: function () {
+            console.log('Load');
             window.Misc.setSpinner( this.wrapperOption );
         },
 
@@ -297,6 +343,7 @@ app || (app = {});
         * response of the server
         */
         responseServer: function ( model, resp, opts ) {
+            console.log('Response');
             //complete proccess
             window.Misc.removeSpinner({
                 'wrap': this.wrapperOption,
@@ -320,7 +367,6 @@ app || (app = {});
         */
         onSubmit: function (e) {
             e.preventDefault();
-
             var _this = this,
                 data = window.Misc.formToJson( this.$formModal );
 
@@ -328,12 +374,29 @@ app || (app = {});
                 data.options = this.optionList.toJSON();
             }
 
+            data.codigo_grupo_pregunta_encuesta = this.parameters.group;
+            data.codigo_encuesta = this.parameters.encuesta;
+            data.codigo_version_encuesta = this.parameters.version;
+            data.codigo_pagina_encuesta = this.parameters.page;
+
             _.extend(data, this.parameters.data);
             this.$wrapperQuestions = this.$('.container-questions');
-            if(this.model.id){
-                data.codigo_pregunta_encuesta = this.model.get('codigo_pregunta_encuesta');
-                this.model.save(data, {wait: true, patch: true,
-                    success: function (model, resp) {
+            var dataTipoPregunta = data.tipo_pregunta_encuesta, dataCampoPregunta = data.tipo_campo_pregunta;
+
+            if(this.parameters.data.update){
+                data.tipo_pregunta_encuesta = dataTipoPregunta == 0 ? this.model.toJSON().tipo_pregunta_encuesta :  dataTipoPregunta;
+                data.tipo_campo_pregunta = typeof dataCampoPregunta == 'undefined'  ? this.model.toJSON().tipo_campo_pregunta : dataCampoPregunta;
+
+                this.FormQuestionModel.save(data,
+                     {wait: true, success: function (model, resp) {
+                        
+                        var view = new app.FormQuestionItem({
+                            model: model,
+                            collection: _this.formQuestionsList
+                        });
+
+                        _this.formQuestionsList.reset(model.toJSON());
+
                         window.Misc.removeSpinner({
                             'wrap': _this.$el,
                             'direct': false
@@ -363,12 +426,12 @@ app || (app = {});
                         var config = {
                             'text': text,
                             'type': type
-                        }
+                        };
                         confCrop =  _.extend({}, _this.configAlert, config);
-
                         //complete proccess
                         if( resp.success !== undefined ){
                             if( resp.success ){
+
                                 _this.model.changed;
                                 window.Misc.showAlertBox( confCrop );
                             }else{
@@ -380,18 +443,17 @@ app || (app = {});
             }else{
                 this.collection.create(data, {wait: true,
                     success: function (model, resp) {
-                        var dataReplace = _this.collection.models;
-                        var view = new app.FormQuestionsListView({
-                            el: $('.container-questions'),
-                            collection: _this.formQuestionsList,
-                            parameters: {
-                                editable: true,
-                                view: _this.parameters.view
-                            }
+
+                        // console.log(model);
+
+                        var view = new app.FormQuestionItem({
+                            model: model,
+                            className: '',
+                            collection: _this.formQuestionsList
                         });
-                        view.ready();
-                        view.render();
-                        _this.formQuestionsList.reset(dataReplace);
+
+                        _this.formQuestionsList.add(model);
+
                         // complete proccess
                         window.Misc.removeSpinner({
                             'wrap': _this.$el,
@@ -424,7 +486,6 @@ app || (app = {});
                             'type': type
                         }
                         confCrop =  _.extend({}, _this.configAlert, config);
-
                         //complete proccess
                         if( resp.success !== undefined ){
                             if( resp.success ){
@@ -444,6 +505,36 @@ app || (app = {});
         onModalDestroy: function (e){
             this.$el.modal().off();
         },
+
+        onChangeTypeQuestion: function(e) {
+            e.preventDefault();
+
+            var value = e.target.value;
+
+            if (value == 1) {
+              this.$el.find('.q-elements-content').prop('disabled', false);
+              this.$el.find('#cor_codigo_pregunta_encuesta').prop( 'disabled', true );
+              this.$el.find('.padre_check').removeAttr('disabled', true);
+              this.$el.find('.icheckbox_flat-green').removeClass('disabled');
+              this.$el.find('#periodo_pregunta_encuesta').prop('disabled', false);
+              this.$el.find('#numero_pregunta_encuesta').prop('disabled', false);
+            } else if (value == 2)  {
+                this.$el.find('.q-elements-content').prop('disabled', false);
+                this.$el.find('#cor_codigo_pregunta_encuesta').prop( "disabled", false );
+                this.$el.find('.padre_check').prop('checked', false);
+                this.$el.find('.padre_check').attr('disabled', true);
+                this.$el.find('.icheckbox_flat-green').addClass('disabled');
+                this.$el.find('#periodo_pregunta_encuesta').prop('disabled', false);
+                this.$el.find('#numero_pregunta_encuesta').prop('disabled', false);
+            } else if (value == 0) {
+                this.$el.find('.q-elements-content').prop('disabled', true);
+                this.$el.find('#cor_codigo_pregunta_encuesta').prop('disabled', true);
+                this.$el.find('#periodo_pregunta_encuesta').prop('disabled', true);
+                this.$el.find('#numero_pregunta_encuesta').prop('disabled', true);
+                this.$el.find('.padre_check').attr('disabled', true);
+            }
+        },
+
    });
 
 })(jQuery, this, this.document);

@@ -3,6 +3,7 @@
 namespace App\Console\Commands\Reports;
 
 use App\Custom\Compensar;
+use App\Custom\Terpel;
 use Illuminate\Console\Command;
 
 use Custom\Innpulsa;
@@ -217,6 +218,11 @@ class RegisteredProgram extends Command
                           $result = Compensar::getResultExportApplicationProccessEntrepreneurship($institution, $arQuestions, $matriz, $program, $this->argument('filters'), $cities, $sectors, $levels);
                           $header = $result->headers;
                           $data = $result->data;
+                        break;
+                        case Convocatoria::getProgram('disena_cambio'):
+                            $result = Terpel::getExportTerpel($institution, $program, $this->argument('filters'), $arQuestions, $matriz, $cities, $sectors, $levels);
+                            $header = $result->headers;
+                            $data = $result->data;
                         break;
                         default :
                             // Recuperar Usuarios
