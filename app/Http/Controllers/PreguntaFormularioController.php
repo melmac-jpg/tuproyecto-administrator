@@ -114,6 +114,7 @@ class PreguntaFormularioController extends Controller
           $response->message = 'La pregunta ha sido creada correctamente!!';
         } else {
           $question = new PreguntaEncuesta;
+          $question->codigo_pregunta_encuesta = $lastQuestion->codigo_pregunta_encuesta + 1;
           $question->codigo_encuesta = $request->codigo_encuesta;
           $question->codigo_grupo_pregunta_encuesta = $request->codigo_grupo_pregunta_encuesta ? $request->codigo_grupo_pregunta_encuesta : null;
           $question->texto_pregunta_encuesta = preg_replace('/<p[^>]*>(.*)<\/p[^>]*>/i', '$1', $request->texto_pregunta_encuesta);

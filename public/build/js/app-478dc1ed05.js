@@ -23139,6 +23139,7 @@ app || (app = {});
                 page = this.parameters.pages.length;
             }
 
+            this.formPages.clear().set(this.formPages.defaults);
             this.formPages.save( {codigo_encuesta: attributes.codigo_encuesta, page: page}, {wait: true, success: function(model) {
                 var view = new app.FormPagesList({
                     el: '#pagination',
