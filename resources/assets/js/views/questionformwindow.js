@@ -183,6 +183,8 @@ app || (app = {});
             e.preventDefault();
             e.stopPropagation();
 
+            console.log('Change');
+
             var fatherQuestion = $(e.currentTarget).val(),
                 _this = this,
                 optionsQuestionFather = this.$('.options-question-father');
