@@ -53,6 +53,8 @@ app || (app = {});
         render: function() {
             var attributes = this.model.toJSON();
 
+            // console.log(this.model.toJSON());
+
             switch( parseInt(attributes.tipo_pregunta_encuesta) ) {
                 case window._tp.typeQuestionSurvey['open']: renderQuestion = 'templateOpenSubQuestion'; break;
                 case window._tp.typeQuestionSurvey['single']: renderQuestion = 'templateSubSingleQuestion'; break;
