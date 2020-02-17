@@ -16,8 +16,7 @@ class SubPreguntasController extends Controller
     public function index(Request $request)
     {
         if ($request->ajax()) {
-
-          return response()->json(SubpreguntaEncuesta::getAllSubquestions($request->codigo_encuesta));
+            return response()->json(SubpreguntaEncuesta::getAllSubquestions($request->all()));
         }
     }
 

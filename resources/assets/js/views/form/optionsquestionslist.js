@@ -49,9 +49,9 @@ app || (app = {});
         onDelete: function (e) {
             e.preventDefault();
 
-            var _this = this;
+            var _this = this, dataOption = $(e.currentTarget).data('option');
 
-            if(!this.model.get('codigo_encuesta')){
+            if(dataOption > 10 && !this.model.get('codigo_encuesta')){
                 this.model.destroy({wait: true, silent: true,
                     success: function (model, resp) {
                         // complete proccess

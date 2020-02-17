@@ -296,46 +296,58 @@ app || (app = {});
 
             data.matrizOption = true;
             data.codigo_opcion_encuesta = parseInt(listOption) + 1;
-            if(!_.isEmpty(data.texto_opcion_encuesta)){
-                if(this.model.id){
-                    data.codigo_pregunta_encuesta = this.model.get('codigo_pregunta_encuesta');
-
-                    // New model data
-                    this.optionList.create(data, {wait:true, success: function(model, resp, opts){
-                        var type = resp.success ? 'success' : 'alert',
-                        text = resp.success ?
-                        (resp.message !== undefined ? resp.message : '')
-                        : resp.errors;
-
-                        if( _.isObject( resp.errors ) ) {
-                            var listError = '<ul>';
-
-                            $.each(resp.errors, function(field, item) {
-                                listError += '<li>'+ item[0] +'</li>';
-                            });
-                            listError += '</ul>';
-
-                            text = listError;
-                        }
-
-                        var config = {
-                            'text': text,
-                            'type': type
-                        };
-                        _.extend( this.configAlert, config );
-
-                        window.Misc.showAlertBox( this.configAlert );
-                    }.bind(this)});
+            if(!_.isEmpty(data.texto_opcion_encuesta) && !_.isEmpty(data.tipo_pregunta_matriz)){
+                if (data.tipo_pregunta_matriz == 2 && _.isEmpty(data.tipo_pregunta_encuesta_matriz)) {
+                    var config = {
+                        'text': 'Debe tener el tipo de pregunta de opción',
+                        'type': 'alert'
+                    };
+                    _.extend( this.configAlert, config );
+    
+                    window.Misc.showAlertBox( this.configAlert );
                 } else {
-                    this.renderElement();
-                    this.optionList.add(data);
-                }
+                    if(this.model.id){
+                        data.codigo_pregunta_encuesta = this.model.get('codigo_pregunta_encuesta');
 
-                // Clear inputs
-                this.resetFields( this.$formModal.find('[name="fields_option_question"]') );
+                        // New model data
+                        this.optionList.create(data, {wait:true, success: function(model, resp, opts){
+                            var type = resp.success ? 'success' : 'alert',
+                            text = resp.success ?
+                            (resp.message !== undefined ? resp.message : '')
+                            : resp.errors;
+
+                            if( _.isObject( resp.errors ) ) {
+                                var listError = '<ul>';
+
+                                $.each(resp.errors, function(field, item) {
+                                    listError += '<li>'+ item[0] +'</li>';
+                                });
+                                listError += '</ul>';
+
+                                text = listError;
+                            }
+
+                            var config = {
+                                'text': text,
+                                'type': type
+                            };
+                            _.extend( this.configAlert, config );
+
+                            window.Misc.showAlertBox( this.configAlert );
+                        }.bind(this)});
+                    } else {
+                        this.renderElement();
+                        this.optionList.add(data);
+                    }
+
+                    // Clear inputs
+                    this.resetFields( this.$formModal.find('[name="fields_option_question"]') );
+
+                }
+                
             } else {
                 var config = {
-                    'text': 'Debe tener texto opción',
+                    'text': 'Debe tener texto y tipo de opción',
                     'type': 'alert'
                 };
                 _.extend( this.configAlert, config );
