@@ -565,6 +565,68 @@
 		</fieldset>
 	</script>
 
+	{{-- Template question matriz --}}
+	<script type="text/template" id="type-question-matriz-tpl">
+    <br>
+		<fieldset class="well panel-section-form" name="fields_option_question" id="fields_option_question" data-parsley-group="fields_option_question">
+			<div class="form-group">
+				<div class="row">
+					<div class="col-md-6 col-sm-6 col-xs-5">
+						<label>Tipo <span class="required">*</span></label>
+						<select name="tipo_pregunta_matriz" id="tipo_pregunta_matriz" class="form-control"> 
+							<option value="" selected> Seleccione... </option>
+							<option value="1"> Fila </option>
+							<option value="2"> Columna </option>
+						</select>
+					</div>
+					<div class="col-md-6 col-sm-6 col-xs-5">
+						<label>Tipo pregunta </label>
+						<select class="select2_group form-control q-elements-contents" name="tipo_pregunta_encuesta_matriz" id="tipo_pregunta_encuesta_matriz" disabled>
+							<option value="">Seleccione...</option>
+							@foreach (App\Models\Core\TipoPreguntaEncuesta::getTypeQuestionMatriz() as $values)	
+								<option value="5_{{ $values->codigo_tipo_campo_pregunta }}">{{{ $values->nombre_tipo_campo_pregunta }}}</option>
+							@endforeach
+						</select>
+					</div>
+				</div>
+				<div class="row">
+					<div class="col-md-6 col-sm-6 col-xs-5">
+						<label>Texto opción <span class="required">*</span></label>
+						<input type="text" name="texto_opcion_encuesta" id="texto_opcion_encuesta" class="form-control">
+					</div>
+					<div class="col-md-6 col-sm-2 col-xs-2">
+						<label>Orden opción</label>
+						<input type="number" name="orden_opcion_encuesta" id="orden_opcion_encuesta" class="form-control" min="1">
+					</div>
+				</div>
+			</div>
+			<div class="form-group">
+				<!-- <div class="row">
+					<div class="col-md-12 col-sm-12 col-xs-12 pull-right"> -->
+						<button type="button" class="btn btn-primary add-option-matriz pull-right no-margin" title="Agregar opción">
+							<i class="fa fa-plus"></i> Agregar opción
+						</button>
+					<!-- </div> -->
+				<!-- </div> -->
+			</div>
+			<div class="table-responsive editable">
+				<table class="table table-hover" id="field-option"><!-- data table table-striped no-margin-->
+					<thead>
+						<tr>
+							<th class="text-left">Texto opción </th>
+							<th class="text-center"> Tipo de opción </th>
+							<th class="text-center">Número opción </th>
+							<th class="text-center">Acción </th>
+						</tr>
+					</thead>
+					<tbody>
+						{{-- Render template id="field-option-tpl" --}}
+					</tbody>
+				</table>
+			</div>
+		</fieldset>
+	</script>
+
   {{-- Template Options Question father --}}
   <script type="text/template" id="option-question-father-tpl">
     <br>
@@ -619,6 +681,41 @@
 		</td>
 	</script>
 
+	{{-- Template field option matriz --}}
+	<script type="text/template" id="field-option-matriz-tpl">
+		<td>
+			<div>
+				<%- texto_opcion_encuesta %>
+			</div>
+		</td>
+		<td>
+			<div class="text-center">
+				<%- tipo_pregunta_matriz ? tipo_pregunta_matriz == 1 ? 'Fila' : 'Columna' : '' %>
+			</div>
+		</td>
+		<td>
+			<div class="text-center">
+				<%- orden_opcion_encuesta %>
+			</div>
+		</td>
+		<td>
+			<div class="text-center">
+				<div class="btn-group tp_btn-group">
+					<a class="dropdown-toggle" title="Opciones" data-toggle="dropdown" aria-expanded="false">
+						<i class="fa fa-ellipsis-h"></i>
+					</a>
+					<ul class="dropdown-menu dropdown-menu-right" role="menu">
+						<li>
+							<a href="#" class="btn-inactive danger" title="Editar opción" data-option="<%- codigo_opcion_encuesta %>"><i class="fa fa-times"></i> Eliminar
+							</a>
+						</li>
+					</ul>
+				</div>
+			</div>
+		</td>
+	</script>
+
+
 	{{-- Template options question father --}}
 	<script type="text/template" id="options-question-father-tpl">
     <br>
@@ -644,13 +741,13 @@
 	{{-- Template options question father --}}
 	<script type="text/template" id="question-block-options-tpl">
 		<div class="question-block-right">
-			<ul class="list-checked-form">
+			<ul class="nav navbar-right panel_toolbox tp_panel-btnbox">
 				<li>
-					<a href="#" class="edit-question code_question_<%= codigo_pregunta_encuesta %>" title="Editar pregunta" data-page="<%= codigo_pagina_pregunta_encuesta %>" data-question="<%= codigo_pregunta_encuesta %>" data-group="<%= codigo_grupo_pregunta_encuesta %>"><i class="fa fa-pencil"></i> Editar
+					<a href="#" class="edit-question code_question_<%= codigo_pregunta_encuesta %>" title="Editar pregunta" data-page="<%= codigo_pagina_pregunta_encuesta %>" data-question="<%= codigo_pregunta_encuesta %>" data-group="<%= codigo_grupo_pregunta_encuesta %>"><i class="fa fa-pencil"></i>
 					</a>
 				</li>
 				<li>
-					<a href="#" class="inactive delete-question code_question_<%= codigo_pregunta_encuesta %>" title="Eliminar pregunta" data-page="<%= codigo_pagina_pregunta_encuesta %>" data-question="<%= codigo_pregunta_encuesta %>" data-group="<%= codigo_grupo_pregunta_encuesta %>"><i class="fa fa-times"></i> Eliminar
+					<a href="#" class="inactive delete-question code_question_<%= codigo_pregunta_encuesta %>" title="Eliminar pregunta" data-page="<%= codigo_pagina_pregunta_encuesta %>" data-question="<%= codigo_pregunta_encuesta %>" data-group="<%= codigo_grupo_pregunta_encuesta %>"><i class="fa fa-times"></i>
 					</a>
 				</li>
 			</ul>

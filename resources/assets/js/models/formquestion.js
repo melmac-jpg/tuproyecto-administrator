@@ -21,6 +21,7 @@ app || (app = {});
             codigo_opcion_encuesta: null,
             numero_pregunta_encuesta: null,
             opciones: [],
+            options: [],
             pregunta_padre: null,
             texto_pregunta_encuesta: '',
             texto_opcional_pregunta: '',

@@ -55,14 +55,15 @@ class PreguntaFormularioController extends Controller
     {
 		if($request->ajax()){
 			DB::beginTransaction();
-			try {
+			try { 
         list($tipo_pregunta_encuesta, $tipo_campo_pregunta) = explode('_', $request->tipo_pregunta_encuesta[1]);
-        // dd($request->tipo_pregunta_encuesta);
 				$pages = PaginaEncuesta::where('codigo_encuesta', '=', $request->codigo_encuesta)->get();
         $code_page = $request->codigo_pagina_encuesta == count($pages) ? $pages = $pages->last()->codigo_pagina_encuesta : $request->codigo_pagina_encuesta;
         $tipo_pregunta = $request->tipo_pregunta_encuesta[0];
+        $lastQuestion = PreguntaEncuesta::orderBy('codigo_pregunta_encuesta', 'DESC')->first(); 
 				if ($tipo_pregunta == "1") {
           $question = new PreguntaEncuesta;
+          $question->codigo_pregunta_encuesta = $lastQuestion->codigo_pregunta_encuesta + 1;
           $question->codigo_encuesta = $request->codigo_encuesta;
           $question->codigo_grupo_pregunta_encuesta = $request->codigo_grupo_pregunta_encuesta ? $request->codigo_grupo_pregunta_encuesta : null;
           $question->texto_pregunta_encuesta = preg_replace('/<p[^>]*>(.*)<\/p[^>]*>/i', '$1', $request->texto_pregunta_encuesta);
@@ -86,15 +87,21 @@ class PreguntaFormularioController extends Controller
           $version->codigo_estado = Estado::getState('active');
           $version->save();
 
-          if (!is_null($request->options)) {
-            foreach ($request->options as $value) {
+          if (!is_null($request->options)) { 
+            foreach ($request->options as $value) {  
               $option = new OpcionPreguntaEncuesta;
               $option->codigo_pregunta_encuesta = $question->codigo_pregunta_encuesta;
               $option->texto_opcion_encuesta = $value['texto_opcion_encuesta'];
               $option->orden_opcion_encuesta = $value['orden_opcion_encuesta'] ? $value['orden_opcion_encuesta'] : null;
-              $option->puntaje_opcion_encuesta = $value['puntaje_opcion_encuesta'] ? $value['puntaje_opcion_encuesta'] : null;
               $option->tipo_campo_opcion = $tipo_campo_pregunta != '' ? $tipo_campo_pregunta : null;
               $option->codigo_estado = Estado::getState('active');
+
+              if (isset($value['matrizOption']) ) {
+                $option->eje_opcion = $value['tipo_pregunta_matriz'] ? $value['tipo_pregunta_matriz'] : '';
+              } else {
+                $option->puntaje_opcion_encuesta = $value['puntaje_opcion_encuesta'] ? $value['puntaje_opcion_encuesta'] : null;
+              }
+            
               $option->save();
             }
           }
@@ -104,7 +111,9 @@ class PreguntaFormularioController extends Controller
           $response->success = true;
           $response->message = 'La pregunta ha sido creada correctamente!!';
         } else {
+          // dd($request->all());
           $question = new PreguntaEncuesta;
+          $question->codigo_pregunta_encuesta = $lastQuestion->codigo_pregunta_encuesta + 1;
           $question->codigo_encuesta = $request->codigo_encuesta;
           $question->codigo_grupo_pregunta_encuesta = $request->codigo_grupo_pregunta_encuesta ? $request->codigo_grupo_pregunta_encuesta : null;
           $question->texto_pregunta_encuesta = preg_replace('/<p[^>]*>(.*)<\/p[^>]*>/i', '$1', $request->texto_pregunta_encuesta);
@@ -150,6 +159,26 @@ class PreguntaFormularioController extends Controller
                 $subquestion->codigo_version_encuesta = $request->codigo_version_encuesta;
                 $subquestion->save();
               }
+            }
+          }
+
+
+          if (!is_null($request->options)) { 
+            foreach ($request->options as $value) {  
+              $option = new OpcionPreguntaEncuesta;
+              $option->codigo_pregunta_encuesta = $question->codigo_pregunta_encuesta;
+              $option->texto_opcion_encuesta = $value['texto_opcion_encuesta'];
+              $option->orden_opcion_encuesta = $value['orden_opcion_encuesta'] ? $value['orden_opcion_encuesta'] : null;
+              $option->tipo_campo_opcion = $tipo_campo_pregunta != '' ? $tipo_campo_pregunta : null;
+              $option->codigo_estado = Estado::getState('active');
+
+              if (isset($value['matrizOption']) ) {
+                $option->eje_opcion = $value['tipo_pregunta_matriz'] ? $value['tipo_pregunta_matriz'] : '';
+              } else {
+                $option->puntaje_opcion_encuesta = $value['puntaje_opcion_encuesta'] ? $value['puntaje_opcion_encuesta'] : null;
+              }
+            
+              $option->save();
             }
           }
 
