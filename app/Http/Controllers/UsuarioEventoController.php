@@ -94,6 +94,16 @@ class UsuarioEventoController extends Controller
                 ]
               ])
               ->log('activitylog.event.invitation');
+
+              activity()
+              ->performedOn($userEvent)
+              ->causedBy($user)
+              ->withProperties([
+                'attributes' => [
+                  'title' => $event->nombre_evento
+                ]
+              ])
+              ->log('activitylog.event.invitation_user');
             }
           }
         } else if ($request->has('codigos_usuarios') && !$request->has('turn') ) {
@@ -146,6 +156,15 @@ class UsuarioEventoController extends Controller
               ])
               ->log('activitylog.event.invitation');
 
+              activity()
+              ->performedOn($userEvent)
+              ->causedBy($user)
+              ->withProperties([
+                'attributes' => [
+                  'title' => $event->nombre_evento
+                ]
+              ])
+              ->log('activitylog.event.invitation_user');
           }
         } else if($request->has('codigo_usuario') && $request->has('turn')) {
           $data = $request->all();
@@ -182,6 +201,16 @@ class UsuarioEventoController extends Controller
                 ]
               ])
               ->log('activitylog.event.uninvitation');
+
+              activity()
+              ->performedOn($userEvent)
+              ->causedBy($user)
+              ->withProperties([
+                'attributes' => [
+                  'title' => $event->nombre_evento
+                ]
+              ])
+              ->log('activitylog.event.uninvitation_user');
 
           } else {
             $user = Usuario::find($data['codigo_usuario']);
@@ -229,6 +258,16 @@ class UsuarioEventoController extends Controller
               ]
             ])
             ->log('activitylog.event.invitation');
+              
+            activity()
+            ->performedOn($userEvent)
+            ->causedBy($user)
+            ->withProperties([
+              'attributes' => [
+                'title' => $event->nombre_evento
+              ]
+            ])
+            ->log('activitylog.event.invitation_user');
           }
         }
         DB::commit();
