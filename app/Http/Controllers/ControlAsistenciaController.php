@@ -69,6 +69,15 @@ class ControlAsistenciaController extends Controller
 						] ])
 					->log($log);
 
+					activity()
+					->performedOn($userEvent)
+					->causedBy($user)
+					->withProperties([
+						'attributes' => [
+							'title' => $event->nombre_evento,
+						] ])
+					->log('activitylog.event.attended_user');
+
 				// Commit Transaction
 				DB::commit();
 				return response()->json(['success' => true, 'message' => $message]);

@@ -47,11 +47,14 @@ return [
 	'event' => [
 		'inscription' => '<a class="blue" href="/usuario/:user_id">:user</a> se ha inscrito al evento <strong>:title</strong>',
 		'invitation' => 'Se ha invitado al usuario <a class="blue" href="/usuario/:user_id">:user</a> al evento <strong>:title</strong>',
+		'invitation_user' => 'Se te ha invitado al evento <strong>:title</strong>',
 		'uninvitation' => 'Se ha cancelado la invitacion al usuario <a class="blue" href="/usuario/:user_id">:user</a> al evento <strong>:title</strong>',
+		'uninvitation_user' => 'Se te ha cancelado la invitacion al evento <strong>:title</strong>',
 		'sync' => 'El usuario :user - :user_id ha sincronizad el indice de algolia  al evento <strong>:evento</strong>',
 		'desync' => 'El usuario :user - :user_id ha eliminado el indice de algolia  al evento <strong>:evento</strong>',
 		'unsuscribe' => '<a class="blue" href="/usuario/:user_id">:user</a> ha cancelado la inscripción al evento <strong>:title</strong>',
 		'attended' => 'Se ha confirmado la asistencia de <a class="blue" href="/usuario/:user_id">:user</a> al evento <strong>:title</strong>',
+		'attended_user' => 'Se ha confirmado tu asistencia al evento <strong>:title</strong>',
 		'removed' => 'Se ha eliminado la confirmación de asistencia de <a class="blue" href="/usuario/:user_id">:user</a> al evento <strong>:title</strong>'
 	],
 
@@ -90,6 +93,7 @@ return [
 	'unreceived' => 'Se te elimino como evaluador al proyecto <strong> :proyect </strong> por <a class="blue" href="/usuario/:user_id_responsable">:user_responsable</a>',
   ],
   'certificate' => [
-	  'notification' =>  'Se genero el certificado del evento <b> :event_name </b> para el usuario <a class="blue" href="/usuario/:user_id"> :user </a> con el codigo de certificado <b> :code_certificate </b>'
+	  'notification' =>  'Se genero el certificado del evento <b> :event_name </b> para el usuario <a class="blue" href="/usuario/:user_id"> :user </a> con el codigo de certificado <b> :code_certificate </b>',
+	  'notification_user' =>  'Se te genero el certificado del evento <b> :event_name </b> con el codigo de certificado <b> :code_certificate </b>' 
   ]
 ];

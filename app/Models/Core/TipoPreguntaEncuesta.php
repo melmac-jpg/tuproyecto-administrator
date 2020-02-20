@@ -30,6 +30,27 @@ class TipoPreguntaEncuesta extends Model
 		return $typequestion;
 	}
 
+	public static function getTypeQuestionMatriz() {
+		$query = TipoCampoPregunta::query();
+		$query->where('habilitado_matriz', '=', true);
+		$types = $query->get();
+
+		$typequestion = [];
+		foreach($types as $type){
+			$typequestion[] = self::buildTypeQuestionMatriz($type);
+		}
+		return $typequestion;
+	}
+
+
+	public static function buildTypeQuestionMatriz($type) {
+		$objectMatriz = new \stdClass();
+		$objectMatriz->codigo_tipo_campo_pregunta = $type->codigo_tipo_campo_pregunta;
+		$objectMatriz->nombre_tipo_campo_pregunta = $type->nombre_tipo_campo_pregunta;
+		$objectMatriz->icono_tipo_campo_pregunta = $type->icono_tipo_campo_pregunta;
+		return $objectMatriz;
+	}
+
 	public static function buildTypesQuestion($type)
 	{
 		$object = new \stdClass();

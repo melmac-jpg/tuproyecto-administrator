@@ -436,7 +436,18 @@ class EventoController extends Controller
           'event_name' => $data['nombre_evento']
 				]
 			])
-			->log('activitylog.certificate.notification');
+      ->log('activitylog.certificate.notification');
+      
+      activity()
+      ->performedOn($user_event)
+      ->causedBy($user)
+			->withProperties([
+				'attributes' => [
+          'code_certificate' =>  $request->codigo_usuario_evento,
+          'event_name' => $data['nombre_evento']
+				]
+			])
+			->log('activitylog.certificate.notification_user');
 
       // Commit Transaction
       DB::commit();

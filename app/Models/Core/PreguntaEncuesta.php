@@ -102,7 +102,7 @@ class PreguntaEncuesta extends Model
   }
 
 	public static function getQuestionsByForm(array $filters = [])
-	{
+	{ 
 		$query = PreguntaEncuesta::query();
 		$query->select('pregunta_encuesta.codigo_pregunta_encuesta as id', 'texto_pregunta_encuesta as text');
 		$query->join('core.ver_preg_encuesta', 'pregunta_encuesta.codigo_pregunta_encuesta', '=', 'ver_preg_encuesta.codigo_pregunta_encuesta');
@@ -131,14 +131,12 @@ class PreguntaEncuesta extends Model
  			$query->where("pregunta_encuesta.codigo_pregunta_encuesta", '=', $filters['id']);
  		}
 
-		$query->whereIn('pregunta_encuesta.tipo_pregunta_encuesta', [self::getType('single'), self::getType('multiple')]);
-		$query->orWhere('pregunta_encuesta.tipo_campo_pregunta', '=', self::getTypeField('select'));
 		$query->where('pregunta_encuesta.subpregunta_pregunta', '=', true);
 		$query->where('pregunta_encuesta.codigo_estado', '=', Estado::getState('active'));
 		$query->where('ver_preg_encuesta.codigo_estado', '=', Estado::getState('active'));
 
 		// Order by
-		$query->orderBy('texto_pregunta_encuesta', 'asc');
+		$query->orderBy('pregunta_encuesta.codigo_pregunta_encuesta', 'asc');
 		$query->distinct();
 
 		return $query->get();

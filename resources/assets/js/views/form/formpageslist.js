@@ -55,7 +55,7 @@ app || (app = {});
             this.formQuestionsList = new app.FormQuestionsList();
             this.formQuestionsList.getFirstPage({ reset: true }).then(function() {
                 this.FormSubquestions = new app.FormSubquestionsList();
-                this.FormSubquestions.fetch({ data: { codigo_encuesta: this.parameters.data.codigo_encuesta }, success: function(model) {
+                this.FormSubquestions.fetch({ data: { codigo_encuesta: this.parameters.data.codigo_encuesta, 'codigo_version_encuesta': $('#codigo_version_encuesta').find('option:selected').val() }, success: function(model) {
                         this.onResetSubQuestions(model);
                     }.bind(this)
                 });
@@ -193,7 +193,7 @@ app || (app = {});
         },
 
         onResetSubQuestions: function(collection) {
-
+            
             collection.forEach(this.onAddSubQuestions, this);
         }
     });

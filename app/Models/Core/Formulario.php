@@ -6,7 +6,7 @@ use App\Models\BaseModel;
 
 use Input, Cache, Validator, DB;
 
-use App\Models\Core\UsuarioEncuesta, App\Models\Core\PreguntaEncuesta, App\Models\Core\Estado;
+use App\Models\Core\UsuarioEncuesta,  App\Models\Core\OpcionPreguntaEncuesta, App\Models\Core\PreguntaEncuesta, App\Models\Core\Estado;
 
 class Formulario extends BaseModel
 {
@@ -229,7 +229,8 @@ class Formulario extends BaseModel
 				$options = [];
 				if(in_array($question->tipo_pregunta_encuesta, [PreguntaEncuesta::getType('open'), PreguntaEncuesta::getType('single'), PreguntaEncuesta::getType('multiple'), PreguntaEncuesta::getType('matriz')])) {
 					// Choices closed questions
-					$arChoices = $question->choices()->where('codigo_estado', Estado::getState('active'))->where('eje_opcion', OpcionPreguntaEncuesta::getAxis('y'))->orderBy('orden_opcion_encuesta', 'asc')->orderBy('codigo_opcion_encuesta', 'asc')->get();
+
+					$arChoices = OpcionPreguntaEncuesta::where('codigo_estado', Estado::getState('active'))->where('codigo_pregunta_encuesta', '=', $question->codigo_pregunta_encuesta)->orderBy('orden_opcion_encuesta', 'asc')->orderBy('codigo_opcion_encuesta', 'asc')->get();
 
 					if($arChoices->count() > 0) {
 						foreach ($arChoices as $choice) {
