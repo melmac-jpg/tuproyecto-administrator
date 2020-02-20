@@ -42,7 +42,7 @@ class Institucion extends Model
 
     public static function getInstitution()
     {
-   		$institution = self::institution('compensar');
+   		$institution = self::institution('innpulsa');
 		if (strpos(Request::getHost(), 'terpel') !== false) {
 			$institution = self::institution('terpel');
   		}elseif (strpos(Request::getHost(), 'innpulsa') !== false) {
@@ -77,7 +77,27 @@ class Institucion extends Model
 
 		$institution = self::findOrFail($institution);
 		return $institution;
-    }
+	}
+	
+	public static function getInstitutions(array $filters = []) {
+		
+		$institution = Institucion::query();
+		$institution->select('institucion.codigo_institucion', 'institucion.nombre_institucion', 'institucion.codigo_estado');
+
+		if (!empty($filters['institution_name'] && isset($filters['institution_name']))) {
+			$institution->where('institucion.nombre_institucion', 'like', '%'.$filters['institution_name'].'%');
+		}
+
+		if (!empty($filters['institution_state'] && isset($filters['institution_state']))) {
+			$institution->where('institucion.codigo_estado', '=', $filters['institution_state']);
+		}
+
+		$institution->whereIn('institucion.codigo_estado', [Estado::getState('active'), Estado::getState('inactive')]);
+		$institution->orderBy('institucion.codigo_estado', 'ASC');
+		$data = $institution->get();
+
+		return $data;
+	}
 
 	public function metaTags()
 	{

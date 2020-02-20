@@ -23,6 +23,7 @@ app || (app = {});
             'convocatoria/:convocatoria(?*queryString)': 'getProgram',
             'convocatoria/fase/documentador/:documentador': 'getDocumenter',
             'convocatoria/fase/compromiso/:compromiso': 'getCommitment',
+            'institucion': 'getInstitutionMain',
             'contenido': 'getArticleMain',
             'contenido/create': 'getArticleCreate',
             'contenido/:article/edit': 'getArticleCreate',
@@ -115,6 +116,9 @@ app || (app = {});
 
             // Program Resources
             this.programList = new app.ProgramList();
+
+            // Institution Resources 
+            this.institutionList = new app.InstitutionList();
 
             // Program phases
             this.programPhasesList = new app.ProgramPhasesList();
@@ -410,6 +414,27 @@ app || (app = {});
             this.programDetailView = new app.ProgramDetailView({ model: this.programModel, parameters: parameters });
             this.programModel.fetch();
         },
+
+        /**
+         * Main Instituction
+         */
+
+         getInstitutionMain: function() {
+
+            this.institutionModel = new app.InstitutionModel();
+
+
+            if ( this.institutionListView instanceof Backbone.View ){
+                this.institutionListView.stopListening();
+                this.institutionListView.undelegateEvents();
+            }
+
+            this.institutionListView = new app.InstitutionListView( {
+                collection: this.institutionList
+            } );
+
+            this.institutionListView.render();
+         },
 
 
 
