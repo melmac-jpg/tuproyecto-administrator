@@ -66,7 +66,7 @@
                                 <div class="row">
                                     <div class="col-md-6 col-sm-6 col-xs-12">
                                         <label> Descripcion <span class="required">*</span></label>
-                                        <textarea name="descripcion_institucion" id="descripcion_institucion" cols="30" rows="10" class="form-control" required></textarea>
+                                        <textarea name="descripcion_institucion" id="descripcion_institucion" cols="30" rows="5" class="form-control" required></textarea>
                                     </div>
                                     <div class="col-md-6 col-sm-6 col-xs-12">
                                         <label> Estado inicial <span class="required">*</span></label>
@@ -96,9 +96,9 @@
                                         <label> Home <span class="required">*</span></label>
                                         <select name="home_institucion" id="home_institucion" class="form-control" required>
                                             <option value="" selected> Selecciona </option>
-                                            <option value="/muro"> Comunidad </option>
-                                            <option value="/cursos"> Cursos </option>
-                                            <option value="/programas"> Convocatoria </option>
+                                            <option value="muro"> Comunidad </option>
+                                            <option value="cursos"> Cursos </option>
+                                            <option value="programas"> Convocatoria </option>
                                         </select>
                                     </div>
                                     <div class="col-md-6 col-sm-6 col-xs-12">
@@ -109,14 +109,14 @@
                                 <div class="row">
                                     <div class="col-md-6 col-sm-6 col-xs-12">
                                         <label> Correo envio notificaciones <span class="required">*</span></label>
-                                        <input type="text" name="correo_notificaciones_institucion" id="correo_notificaciones_institucion" class="form-control" required>
+                                        <input type="email" name="correo_notificaciones_institucion" id="correo_notificaciones_institucion" class="form-control" required>
                                     </div>
                                     <div class="col-md-6 col-sm-6 col-xs-12">
                                         <label> Carrousel <span class="required">*</span></label>
                                         <select name="carrousel_institucion" id="carrousel_institucion" class="form-control" required> 
                                             <option value="" selected> Selecciona </option>
-                                            <option value="1"> Si </option>
-                                            <option value="0"> No </option>
+                                            <option value="0"> Si </option>
+                                            <option value="1"> No </option>
                                         </select>
                                     </div>
                                 </div>
@@ -125,7 +125,7 @@
                                         <label> Modelo de negocio </label>
                                         <select name="modelo_negocio_institucion" id="modelo_negocio_institucion" class="form-control" required>
                                             <option value="" selected> Seleccione </option>
-                                            <option value="1"> Si </option>
+                                            <option value="0"> Si </option>
                                             <option value="1"> No </option> 
                                         </select>
                                     </div>
@@ -139,16 +139,16 @@
                                         <label> Personalización landing </label>
                                         <select id="personalizacion_landing_institucion" name="personalizacion_landing_institucion" class="form-control" required> 
                                             <option value="" selected> Seleccione </option>
-                                            <option value="1"> Si </option>
-                                            <option value="2"> No </option>
+                                            <option value="0"> Si </option>
+                                            <option value="1"> No </option>
                                         </select>
                                     </div>
                                     <div class="col-md-6 col-sm-6 col-xs-12">
                                         <label> Fuentes personalizadas </label>
                                         <select name="fuentes_personalizadas_institucion" id="fuentes_personalizadas_institucion" class="form-control" required>
                                             <option value="" selected> Seleccione </option>
-                                            <option value="1"> Si </option>
-                                            <option value="2"> No </option>
+                                            <option value="0"> Si </option>
+                                            <option value="1"> No </option>
                                         </select>
                                     </div>    
                                 </div>
@@ -157,8 +157,8 @@
                                         <label> Contador articulos pendientes </label>
                                         <select name="contador_articulos_pendientes_institucion" id="contador_articulos_pendientes_institucion" class="form-control" required>
                                             <option value="" selected> Selecciona </option>
-                                            <option value="1"> Si </option>
-                                            <option value="2"> No </option>
+                                            <option value="0"> Si </option>
+                                            <option value="1"> No </option>
                                         </select>
                                     </div>
                                     <div class="col-md-6 col-sm-6 col-xs-12">
@@ -257,8 +257,8 @@
                                         <label> Validacion identificacion </label>
                                         <select id="validacion_identificacion_institucion" name="validacion_identificacion_institucion" class="form-control" required>
                                             <option value="" selected> Selecciona </option>
-                                            <option value="1"> Si </option>
-                                            <option value="2"> No </option>
+                                            <option value="0"> Si </option>
+                                            <option value="1"> No </option>
                                         </select>
                                     </div>
                                 </div>
@@ -267,9 +267,16 @@
                                         <label> Identificacion Registro </label>
                                         <select name="identificacion_registro_institucion" id="identificacion_registro_institucion" class="form-control" required> 
                                             <option value="" selected> Selecciona </option>
-                                            <option value="1"> Cedula Ciudadania </option>
-                                            <option value="0"> Extranjera </option>
-                                            <option value="0"> Otra </option>
+                                            <option value="0"> Si </option>
+                                            <option value="1"> No </option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6 col-sm-6 col-xs-12">
+                                        <label> Tipo registro </label>
+                                        <select name="tipo_registro_institucion" name="tipo_registro_institucion" class="form-control">
+                                            <option value="" selected> Selecciona </option> 
+                                            <option value="1"> Directo </option>
+                                            <option value="2"> HTML </option>
                                         </select>
                                     </div>
                                 </div>
@@ -313,8 +320,8 @@
                                         <label> Privacidad </label>
                                         <select name="privacidad_institucion" id="privacidad_institucion" class="form-control" required>
                                             <option value="" selected> Seleccione </option>
-                                            <option value="1"> Si </option>
-                                            <option value="2"> No </option>
+                                            <option value="0"> Si </option>
+                                            <option value="1"> No </option>
                                         </select>
                                     </div>
                                 </div>
@@ -354,7 +361,7 @@
                                         <input type="text" name="google_analytics_institucion" id="google_analytics_institucion" class="form-control" value="{{ isset($institution) ? $institution->slug : '' }}" required>
                                     </div>
                                 </div>
-                                <h3><label>Imagenes</label></h3>
+                                <!-- <h3><label>Imagenes</label></h3>
                                 <br>
                                 <div class="row">
                                     <div class="col-md-12 col-sm-12 col-xs-12">
@@ -379,7 +386,7 @@
                                         <label> Logo reporte </label>
                                         <section id="upload_imagen_reporte_institucion"></section>
                                     </div>
-                                </div>
+                                </div> -->
                                 <br>
                                 <h3><label>Marketplace</label></h3>
                                 <br>

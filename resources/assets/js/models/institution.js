@@ -12,7 +12,7 @@ app || (app = {});
      app.InstitutionModel = Backbone.Model.extend({
 
         urlRoot: function () {
-            return window.Misc.urlFull( Route.route('adjunto.index') );
+            return window.Misc.urlFull( Route.route('institucion.index') );
         },
         idAttribute: 'codigo_institucion',
         defaults: {

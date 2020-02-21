@@ -64,8 +64,11 @@ app || (app = {});
 
         addInstitution: function(e) {
             e.preventDefault();
+            var data = window.Misc.formToJson(e.target);
 
-            console.log('Enviado');
+            this.model.save(data, { wait: true, success: function() {
+                console.log('Correcto');
+            } });
         },
 
         renderUploaderFileLogo: function () {
@@ -112,7 +115,7 @@ app || (app = {});
                 autoUpload: false,
                 multiple: true,
                 validation: {
-                    allowedExtensions: ['doc', 'pdf', 'xlsx', 'pptx'],
+                    allowedExtensions: ['jpg', 'png'],
                     itemLimit: 0,
                     stopOnFirstInvalidFile: false,
                     sizeLimit: (8 * 1024) * 1024 // 8 MB = (8 * 1024) * 1024 bytes
@@ -222,7 +225,7 @@ app || (app = {});
                 autoUpload: false,
                 multiple: true,
                 validation: {
-                    allowedExtensions: ['doc', 'pdf', 'xlsx', 'pptx'],
+                    allowedExtensions: ['jpg', 'png'],
                     itemLimit: 0,
                     stopOnFirstInvalidFile: false,
                     sizeLimit: (8 * 1024) * 1024 // 8 MB = (8 * 1024) * 1024 bytes
@@ -332,7 +335,7 @@ app || (app = {});
                 autoUpload: false,
                 multiple: true,
                 validation: {
-                    allowedExtensions: ['doc', 'pdf', 'xlsx', 'pptx'],
+                    allowedExtensions: ['jpg', 'png'],
                     itemLimit: 0,
                     stopOnFirstInvalidFile: false,
                     sizeLimit: (8 * 1024) * 1024 // 8 MB = (8 * 1024) * 1024 bytes
@@ -442,7 +445,7 @@ app || (app = {});
                 autoUpload: false,
                 multiple: true,
                 validation: {
-                    allowedExtensions: ['doc', 'pdf', 'xlsx', 'pptx'],
+                    allowedExtensions: ['jpg', 'png'],
                     itemLimit: 0,
                     stopOnFirstInvalidFile: false,
                     sizeLimit: (8 * 1024) * 1024 // 8 MB = (8 * 1024) * 1024 bytes

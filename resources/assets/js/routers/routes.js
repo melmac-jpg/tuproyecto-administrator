@@ -447,8 +447,7 @@ app || (app = {});
             // Render create view institution
 
             this.institutionCreateEdit = new app.InstitutionCreateEdit({
-                model: null,
-                collection: null,
+                model: this.institutionModel,
             });
 
             this.institutionCreateEdit.render();

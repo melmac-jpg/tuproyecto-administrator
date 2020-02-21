@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Param\Institucion, App\Models\Param\TipoInstitucion;
-use Datatables;
+use Datatables, DB;
 
 class InstitucionController extends Controller
 {
@@ -30,7 +30,7 @@ class InstitucionController extends Controller
     public function create()
     {
         $institutionType = TipoInstitucion::all();        
-        
+
         return view('institution.create-edit', compact('institutionType'));
     }
 
@@ -42,7 +42,58 @@ class InstitucionController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        if ($request->ajax()) 
+        dd($request->all());
+        {
+            DB::beginTransaction();
+            try {
+                $institution = new Institucion();
+                $institution->codigo_tipo_institucion = $request->codigo_tipo_institucion;
+                $institution->nombre_institucion = $request->nombre_institucion;
+                $institution->slug_institucion = $request->slug_institucion;
+                $institution->url_institucion = $request->url_institucion;
+                $institution->descripcion_institucion = $request->descripcion_institucion;
+                $institution->twitter_institucion = $request->twitter_institucion;
+                $institution->widget_twitter = $request->widget_twitter_institucion;
+                $institution->sigla_institucion = $request->sigla_institucion;
+                $institution->privacidad_institucion = $request->privacidad_institucion == 0 ? true : false;
+                $institution->facebook_api_key = $request->facebook_api_key_institucion;
+                $institution->linkedin_api_key = $request->linkedin_api_key_institucion;
+                $institution->twitter_api_key = $request->twitter_api_key;
+                $institution->twitter_secret_key = $request->twitter_secret_key_institucion;
+                $institution->google_analytics = $request->google_analytics_institucion;
+                $institution->codigo_estado_inicial = $request->estado_inicial_institucion;
+                $institution->validacion_correo = $request->validacion_identificacion_institucion == 0 ? true : false;
+                $institution->contacto_institucion = $request->contacto_institucion;
+                $institution->texto_registro_institucion = $request->texto_registro_institucion;
+                $institution->contenido_registro_institucion = $request->contenido_registro_institucion;
+                $institution->boton_registro_institucion = $request->boton_registro_institucion;
+                $institution->social_login_institucion = $request->social_login_institucion == 0 ? true : false;
+                $institution->tipo_registro_institucion = $request->tipo_registro_institucion;
+                $institution->home = $request->home_institucion;
+                $institution->video_institucion = $request->video_institucion;
+                $institution->correo_envio_notificaciones = $request->correo_notificaciones_institucion;
+                $institution->carrousel_institucion = $request->carrousel_institucion == 0 ? true : false;
+                $institution->revision_productos_marketplace = $request->revision_productos_marketplace_institucion;
+                $institution->identificacion_registro = $request->identificacion_registro_institucion == 0 ? true : false;
+                $institution->modelo_negocio_institucion = $request->modelo_negocio_institucion == 0 ? true : false;
+                $institution->url_admin_institucion = $request->url_admin_institucion;
+                $institution->personalizacion_landing = $request->personalizacion_landing_institucion == 0 ? true : false;
+                $institution->fuentes_personalizadas = $request->fuentes_personalizadas_institucion == 0 ? true : false;
+                $institution->contador_articulos_pendientes = $request->contador_articulos_pendientes_institucion == 0 ? true : false;
+                $institution->url_helpdesk_institucion = $request->url_helpdesk_institucion;
+
+
+                // Commit Transaction
+				// DB::commit();
+				// return response()->json(['success' => true, 'message' => 'La institucion ha sido creada correctamente!!', 'codigo_institucion' => $id, 'codigo_estado' => $codigo_estado]);
+            } catch (\Exception $e) {
+                DB::rollback();
+				Log::error(sprintf('%s:%s', 'InstitucionController:insert', $e->getMessage()));
+				return response()->json(['success' => false, 'errors' => trans('app.exception')]);
+            }
+            dd($request->all());
+        }
     }
 
     /**
