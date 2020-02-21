@@ -1,0 +1,428 @@
+@extends('institution.institution')
+
+@section('institution.content')
+<div class="col-xs-12">
+		<div class="x_panel">
+			<div class="x_content" id="section-content">
+                <div class="" role="tabpanel" data-example-id="togglable-tabs">
+                @if(isset($institution))
+                <div class="x_title title">
+						<ul class="nav navbar-right panel_toolbox">
+							<li>
+								<a href="{{ route('institucion.index') }}"><i class="fa fa-chevron-left"></i> Atrás</a>
+							</li>
+						</ul>
+					</div>
+                </div>
+                <ul id="myTab" class="nav nav-tabs bar_tabs" role="tablist">
+                    <li role="institution" class="active"><a href="#tab_institution" id="institution-tab" role="tab" data-toggle="tab" aria-expanded="true">Convocatoria</a>
+                    </li>
+                    <li role="phase"><a href="#tab_phases" role="tab" id="phase-tab" data-toggle="tab" aria-expanded="false">Fases</a>
+                    </li>
+                </ul>
+                @else
+                <div class="x_title">
+						<h2>Institución</h2>
+						<ul class="nav navbar-right panel_toolbox">
+							<li>
+								<a href="{{route('institucion.index')}}"><i class="fa fa-chevron-left"></i> Atrás</a>
+							</li>
+						</ul>
+						<div class="clearfix"></div>
+                </div>
+                @endif
+
+                <div id="myTabContent" class="tab-content">
+                    <div role="institution" class="tab-pane fade active in" id="tab_institution" aria-labelledby="institution-tab">
+                        <div class="well">
+                            <h3><label>Datos Generales</label></h3>
+                            <br>
+                            {!! Form::open(array('route' => null,'id' => 'form-create-institution', 'class' =>'form-horizontal', 'data-parsley-validate'=>'')) !!}
+                                <div class="row">
+                                    <div class="col-md-6 col-sm-6 col-xs-12">
+                                        <label> Nombre <span class="required">*</span></label>
+                                        <input type="text" name="nombre_institucion" id="nombre_institucion" class="form-control" value="{{ isset($institution) ? $institution->nombre_convocatoria : '' }}" required>
+                                    </div>
+                                    <div class="col-md-6 col-sm-6 col-xs-12">
+                                        <label>Tipo de institucion <span class="required">*</span></label>
+                                        <select name="codigo_tipo_institucion" id="codigo_tipo_institucion" class="form-control" required>
+                                            <option value="">Seleccione...</option>
+                                            @foreach ($institutionType as $value)
+                                                <option value="{{ $value->codigo_tipo_institucion }}" {{ isset($institution) ? $value->codigo_instcodigo_tipo_institucionitucio == $institution->codigo_tipo_institucion ? 'selected' : '' : '' }}>{{ $value->nombre_tipo_institucion }}</option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6 col-sm-6 col-xs-12">
+                                        <label> Slug <span class="required">*</span></label>
+                                        <input type="text" name="slug_institucion" id="slug_institucion" class="form-control" value="{{ isset($institution) ? $institution->slug : '' }}" required>
+                                    </div>
+                                    <div class="col-md-6 col-sm-6 col-xs-12">
+                                        <label> Url <span class="required">*</span></label>
+                                        <input type="text" name="url_institucion" id="url_institucion" class="form-control" value="{{ isset($institution) ? $institution->slug : '' }}" required>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6 col-sm-6 col-xs-12">
+                                        <label> Descripcion <span class="required">*</span></label>
+                                        <textarea name="descripcion_institucion" id="descripcion_institucion" cols="30" rows="10" class="form-control" required></textarea>
+                                    </div>
+                                    <div class="col-md-6 col-sm-6 col-xs-12">
+                                        <label> Estado inicial <span class="required">*</span></label>
+                                        <select name="estado_inicial_institucion" id="estado_inicial_institucion" class="form-control" required>
+                                            <option value="" selected> Seleccione </option>
+                                            <option value="8"> Activo </option>
+                                            <option value="9"> Inactivo </option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6 col-sm-6 col-xs-12">
+                                        <label> Boton registro <span class="required">*</span></label>
+                                        <input type="text" name="boton_registro_institucion" id="boton_registro_institucion" class="form-control" value="{{ isset($institution) ? $institution->slug : '' }}" maxlength="128" required>
+                                    </div>
+                                    <div class="col-md-6 col-sm-6 col-xs-12">
+                                        <label> Login Social <span class="required">*</span></label>
+                                        <select name="social_login_institucion" id="social_login_institucion" class="form-control" required>
+                                            <option value="" selected> Selecciona </option>
+                                            <option value="0"> Si </option>
+                                            <option value="1"> No </option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6 col-sm-6 col-xs-12">
+                                        <label> Home <span class="required">*</span></label>
+                                        <select name="home_institucion" id="home_institucion" class="form-control" required>
+                                            <option value="" selected> Selecciona </option>
+                                            <option value="/muro"> Comunidad </option>
+                                            <option value="/cursos"> Cursos </option>
+                                            <option value="/programas"> Convocatoria </option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6 col-sm-6 col-xs-12">
+                                        <label> Video <span class="required">*</span></label>
+                                        <input type="text" name="video_institucion" id="video_institucion" class="form-control" required>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6 col-sm-6 col-xs-12">
+                                        <label> Correo envio notificaciones <span class="required">*</span></label>
+                                        <input type="text" name="correo_notificaciones_institucion" id="correo_notificaciones_institucion" class="form-control" required>
+                                    </div>
+                                    <div class="col-md-6 col-sm-6 col-xs-12">
+                                        <label> Carrousel <span class="required">*</span></label>
+                                        <select name="carrousel_institucion" id="carrousel_institucion" class="form-control" required> 
+                                            <option value="" selected> Selecciona </option>
+                                            <option value="1"> Si </option>
+                                            <option value="0"> No </option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6 col-sm-6 col-xs-12">
+                                        <label> Modelo de negocio </label>
+                                        <select name="modelo_negocio_institucion" id="modelo_negocio_institucion" class="form-control" required>
+                                            <option value="" selected> Seleccione </option>
+                                            <option value="1"> Si </option>
+                                            <option value="1"> No </option> 
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6 col-sm-6 col-xs-12">
+                                        <label> Url admin </label>
+                                        <input type="text" name="url_admin_institucion" id="url_admin_institucion" class="form-control" required>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6 col-sm-6 col-xs-12">
+                                        <label> Personalización landing </label>
+                                        <select id="personalizacion_landing_institucion" name="personalizacion_landing_institucion" class="form-control" required> 
+                                            <option value="" selected> Seleccione </option>
+                                            <option value="1"> Si </option>
+                                            <option value="2"> No </option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6 col-sm-6 col-xs-12">
+                                        <label> Fuentes personalizadas </label>
+                                        <select name="fuentes_personalizadas_institucion" id="fuentes_personalizadas_institucion" class="form-control" required>
+                                            <option value="" selected> Seleccione </option>
+                                            <option value="1"> Si </option>
+                                            <option value="2"> No </option>
+                                        </select>
+                                    </div>    
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6 col-sm-6 col-xs-12">
+                                        <label> Contador articulos pendientes </label>
+                                        <select name="contador_articulos_pendientes_institucion" id="contador_articulos_pendientes_institucion" class="form-control" required>
+                                            <option value="" selected> Selecciona </option>
+                                            <option value="1"> Si </option>
+                                            <option value="2"> No </option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6 col-sm-6 col-xs-12">
+                                        <label> Url helpdesk </label>
+                                        <input type="text" name="url_helpdesk_institucion" id="url_helpdesk_institucion" class="form-control" required>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6 col-sm-6 col-xs-12">
+                                        <label> Clave sitio captcha </label>
+                                        <input type="text" name="clave_sitio_captcha_institucion" id="clave_sitio_captcha_institucion" class="form-control" required>
+                                    </div>
+                                    <div class="col-md-6 col-sm-6 col-xs-12">
+                                        <label> Clave secreta captcha </label>
+                                        <input name="clave_secreta_captcha_institucion" id="clave_secreta_captcha" class="form-control" required>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6 col-sm-6 col-xs-12">
+                                        <label> Codigo userguiding </label>
+                                        <input type="text" name="codigo_userguiding_institucion" id="codigo_userguiding_institucion" class="form-control" maxlength="128" required>
+                                    </div>
+                                    <div class="col-md-6 col-sm-6 col-xs-12">
+                                        <label> Pasos complementarios </label>
+                                        <select name="pasos_complementarios_registro_institucion" id="pasos_complementarios_registro_institucion" class="form-control" required>
+                                            <option value="" selected> Selecciona </option>
+                                            <option value="1"> Si </option>
+                                            <option value="2"> No </option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6 col-sm-6 col-xs-12">
+                                        <label> Visibilidad informacion vendedor </label>
+                                        <select name="visibilidad_info_vendedor_institucion" id="visibilidad_info_vendedor" class="form-control" required>
+                                            <option value="" selected> Selcciona </option>
+                                            <option value="1"> Si </option>
+                                            <option value="2"> No </option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6 col-sm-6 col-xs-12">
+                                        <label> Datos complemetarios </label>
+                                        <select name="datos_complementarios_institucion" id="datos_complementarios_institucion" class="form-control" required>
+                                            <option value="" selected> Selecciona </option>
+                                            <option value="1"> Si </option>
+                                            <option value="2"> No </option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6 col-sm-6 col-xs-12">
+                                        <label> Raiz comunidad </label>
+                                        <select name="raiz_comunidad_institucion" id="raiz_comunidad_institucion" class="form-control" required>
+                                            <option value="" selected> Seleccione </option>
+                                            <option value="1"> Si </option>
+                                            <option value="2"> No </option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6 col-sm-6 col-xs-12">
+                                        <label> Pasos compra </label>
+                                        <select name="pasos_compra_institucion" id="pasos_compra_institucion" class="form-control" required>
+                                            <option value="" selected> Seleccione </option>
+                                            <option value="1"> Si </option>
+                                            <option value="2"> No</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6 col-sm-6 col-xs-12">
+                                        <label> Contenido usuario </label>
+                                        <select name="contenido_usuario_institucion" id="contenido_usuario_institucion" class="form-control" required>
+                                            <option value="" selected> Seleccione </option>
+                                            <option value="1"> Si </option>
+                                            <option value="2"> No </option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6 col-sm-6 col-xs-12">
+                                        <label> Solicitud directa mentoria </label>
+                                        <select name="solicitud_directa_mentoria_institucion" id="solicitud_directa_mentoria_institucion" class="form-control" required>
+                                            <option value="" selected> Seleccione </option>        
+                                            <option value="1"> Si </option>
+                                            <option value="2"> No </option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6 col-sm-6 col-xs-12">
+                                        <label> Certificado evento </label>
+                                        <select id="certificado_evento_institucion" name="certificado_evento_institucion" class="form-control" required>
+                                            <option value="" selected> Selecciona </option>
+                                            <option value="1"> Si </option>
+                                            <option value="2"> No </option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6 col-sm-6 col-xs-12">
+                                        <label> Validacion identificacion </label>
+                                        <select id="validacion_identificacion_institucion" name="validacion_identificacion_institucion" class="form-control" required>
+                                            <option value="" selected> Selecciona </option>
+                                            <option value="1"> Si </option>
+                                            <option value="2"> No </option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6 col-sm-6 col-xs-12">
+                                        <label> Identificacion Registro </label>
+                                        <select name="identificacion_registro_institucion" id="identificacion_registro_institucion" class="form-control" required> 
+                                            <option value="" selected> Selecciona </option>
+                                            <option value="1"> Cedula Ciudadania </option>
+                                            <option value="0"> Extranjera </option>
+                                            <option value="0"> Otra </option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-12 col-sm-12 col-xs-12">
+                                        <label> Contacto institucion <span class="required">*</span></label>
+                                        <section id="contact-institution-editor"></section>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-12 col-sm-12 col-xs-12">
+                                        <label> Texto registro <span class="required">*</span></label>
+                                        <section id="texto-registro-institution-editor"></section>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-12 col-sm-12 col-xs-12">
+                                        <label> Contenido registro <span class="required">*</span></label>
+                                        <section id="contenido-registro-institution-editor"></section>
+                                    </div>                                
+                                </div>
+                                <br>
+                                <h3><label>Redes Sociales</label></h3>
+                                <br>
+                                <div class="row">
+                                    <div class="col-md-6 col-sm-6 col-xs-12">
+                                        <label> Twitter </label>
+                                        <input type="text" name="twitter_institucion" id="twitter_institucion" class="form-control" value="{{ isset($institution) ? $institution->slug : '' }}" maxlength="128" required>
+                                    </div>
+                                    <div class="col-md-6 col-sm-6 col-xs-12">
+                                        <label> Widget twitter </label>
+                                        <input type="text" name="widget_twitter_institucion" id="widget_twitter_institucion" class="form-control" value="{{ isset($institution) ? $institution->slug : '' }}" maxlength="128" required>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6 col-sm-6 col-xs-12">
+                                        <label> Sigla </label>
+                                        <input type="text" name="sigla_institucion" id="sigla_institucion" class="form-control" value="{{ isset($institution) ? $institution->slug : '' }}" required>
+                                    </div>
+                                    <div class="col-md-6 col-sm-6 col-xs-12">                                
+                                        <label> Privacidad </label>
+                                        <select name="privacidad_institucion" id="privacidad_institucion" class="form-control" required>
+                                            <option value="" selected> Seleccione </option>
+                                            <option value="1"> Si </option>
+                                            <option value="2"> No </option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6 col-sm-6 col-xs-12">
+                                        <label> Facebook api key </label>
+                                        <input type="text" name="facebook_api_key_institucion" id="facebook_api_key_institucion" class="form-control" value="{{ isset($institution) ? $institution->slug : '' }}" required>
+                                    </div>
+                                    <div class="col-md-6 col-sm-6 col-xs-12">
+                                        <label> Facebook secret key </label>
+                                        <input type="text" name="facebook_secret_key_institucion" id="facebook_secret_key_institucion" class="form-control" required>
+                                    </div>
+                                </div>
+                                <div class="row">                                    
+                                    <div class="col-md-6 col-sm-6 col-xs-12">
+                                        <label> Linkedin api key </label>
+                                        <input type="text" name="linkedin_api_key_institucion" id="linkedin_api_key_institucion" class="form-control" value="{{ isset($institution) ? $institution->slug : '' }}" required>
+                                    </div>
+                                    <div class="col-md-6 col-sm-6 col-xs-12">
+                                        <label> Linkedin secret key </label>
+                                        <input type="text" name="linkedin_secret_key_institucion" id="linkedin_secret_key_institucion" class="form-control" value="{{ isset($institution) ? $institution->slug : '' }}" required>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6 col-sm-6 col-xs-12">
+                                        <label> Twitter api key </label>
+                                        <input type="text" name="twitter_api_key_institucion" id="twitter_api_key_institucion" class="form-control" value="{{ isset($institution) ? $institution->slug : '' }}" required>
+                                    </div>
+                                    <div class="col-md-6 col-sm-6 col-xs-12">
+                                        <label> Twitter secret key </label>
+                                        <input type="text" name="twitter_secret_key_institucion" id="twitter_secret_key_institucion" class="form-control" value="{{ isset($institution) ? $institution->slug : '' }}" required>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6 col-sm-6 col-xs-12">
+                                        <label> Google analytics </label>
+                                        <input type="text" name="google_analytics_institucion" id="google_analytics_institucion" class="form-control" value="{{ isset($institution) ? $institution->slug : '' }}" required>
+                                    </div>
+                                </div>
+                                <h3><label>Imagenes</label></h3>
+                                <br>
+                                <div class="row">
+                                    <div class="col-md-12 col-sm-12 col-xs-12">
+                                        <label> Logo </label>
+                                        <section id="upload_logo_institucion"></section>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-12 col-sm-12 col-xs-12">
+                                        <label> Imagen notificación correo </label>
+                                        <section id="upload_imagen_mail_institucion"></section>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-12 col-sm-12 col-xs-12">
+                                        <label> Logo administrador </label>
+                                        <section id="upload_imagen_administrador_institucion"></section>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-12 col-sm-12 col-xs-12">
+                                        <label> Logo reporte </label>
+                                        <section id="upload_imagen_reporte_institucion"></section>
+                                    </div>
+                                </div>
+                                <br>
+                                <h3><label>Marketplace</label></h3>
+                                <br>
+                                <div class="row">
+                                    <div class="col-md-6 col-sm-6 col-xs-12">
+                                        <label> Marketplace entidad </label>
+                                        <select id="marketplace_entidad_institucion" name="marketplace_entidad_institucion" class="form-control" required>
+                                            <option value="" selected> Selecciona </option>
+                                            <option value="1"> Si </option>
+                                            <option value="2"> No </option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6 col-sm-6 col-xs-12">
+                                        <label> Marketplace servicios </label>
+                                        <select id="marketplace_servicios_institucion" name="marketplace_servicios_institucion" class="form-control" required>
+                                            <option value="" selected> Selecciona </option>
+                                            <option value="1"> Si </option>
+                                            <option value="2"> No </option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6 col-sm-6 col-xs-12">
+                                        <label> Revision productos </label>
+                                        <input type="text" name="revision_productos_marketplace_institucion" id="revision_productos_marketplace_institucion" class="form-control" required>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-12 col-sm-12 col-xs-12">
+                                        <label> Recomendaciones marketplace </label>
+                                        <section id="recomendaciones-marketplace-institucion"></section>
+                                    </div>
+                                </div>
+                                <br>
+                                <div class="text-center">
+                                    <button type="submit" class="btn btn-success">Enviar</button>
+                                </div>
+                            {!! Form::close() !!}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+</div>
+
+@stop

@@ -24,6 +24,7 @@ app || (app = {});
             'convocatoria/fase/documentador/:documentador': 'getDocumenter',
             'convocatoria/fase/compromiso/:compromiso': 'getCommitment',
             'institucion': 'getInstitutionMain',
+            'institucion/create': 'getInstitutionCreate',
             'contenido': 'getArticleMain',
             'contenido/create': 'getArticleCreate',
             'contenido/:article/edit': 'getArticleCreate',
@@ -434,6 +435,57 @@ app || (app = {});
             } );
 
             this.institutionListView.render();
+         },
+
+         /**
+          * Create Institution
+          */
+
+         getInstitutionCreate: function() {
+            this.institutionModel = new app.InstitutionModel();
+
+            // Render create view institution
+
+            this.institutionCreateEdit = new app.InstitutionCreateEdit({
+                model: null,
+                collection: null,
+            });
+
+            this.institutionCreateEdit.render();
+
+            ReactDOM.render(React.createElement(ProjectEditor, {
+                content: this.institutionModel,
+                formCreate: this.institutionCreateEdit.$formCreateInstitution,
+                nameField: "contacto_institucion",
+                required: true
+            }, null), document.getElementById('contact-institution-editor'));
+
+
+            ReactDOM.render(React.createElement(ProjectEditor, {
+                content: this.institutionModel,
+                formCreate: this.institutionCreateEdit.$formCreateInstitution,
+                nameField: "texto_registro_institucion",
+                required: true
+            }, null), document.getElementById('texto-registro-institution-editor'));
+
+            ReactDOM.render(React.createElement(ProjectEditor, {
+                content: this.institutionModel,
+                formCreate: this.institutionCreateEdit.$formCreateInstitution,
+                nameField: "contenido_registro_institucion",
+                required: true
+            }, null), document.getElementById('contenido-registro-institution-editor'));
+
+            ReactDOM.render(React.createElement(ProjectEditor, {
+                content: this.institutionModel,
+                formCreate: this.institutionCreateEdit.$formCreateInstitution,
+                nameField: "recomendaciones_marketplace_institucion",
+                required: true
+            }, null), document.getElementById('recomendaciones-marketplace-institucion'));
+
+            $('#upload_logo_institucion').html(this.institutionCreateEdit.renderUploaderFileLogo());
+            $('#upload_imagen_mail_institucion').html(this.institutionCreateEdit.renderUploaderFileImageMail());
+            $('#upload_imagen_administrador_institucion').html(this.institutionCreateEdit.renderUploaderFileImageAdmin());
+            $('#upload_imagen_reporte_institucion').html(this.institutionCreateEdit.renderUploaderFileImageReport());
          },
 
 

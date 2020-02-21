@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use App\Models\Param\Institucion;
+use App\Models\Param\Institucion, App\Models\Param\TipoInstitucion;
 use Datatables;
 
 class InstitucionController extends Controller
@@ -29,7 +29,9 @@ class InstitucionController extends Controller
      */
     public function create()
     {
-        dd('View Create');
+        $institutionType = TipoInstitucion::all();        
+        
+        return view('institution.create-edit', compact('institutionType'));
     }
 
     /**
