@@ -19,6 +19,8 @@ class Institucion extends Model
 
 	protected $primaryKey = 'codigo_institucion';
 
+	public $timestamps = false;
+
     public static function institution($institution) {
     	switch ($institution) :
 		    case 'andi': return 17;

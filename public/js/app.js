@@ -3815,7 +3815,7 @@ app || (app = {});
         },
         idAttribute: 'codigo_institucion',
         defaults: {
-            //
+            'codigo_institucion': ''
         },
 
         /**
@@ -25437,6 +25437,9 @@ app || (app = {});
 
                 return _this;
             });
+
+            this.listenTo( this.model, 'request', this.loadSpinner );
+            this.listenTo( this.model, 'sync', this.responseServer );
         },
 
         /*
@@ -25453,6 +25456,10 @@ app || (app = {});
         addInstitution: function(e) {
             e.preventDefault();
             var data = window.Misc.formToJson(e.target);
+            
+            this.model.set({'codigo_institucion': null});
+            
+            console.log(this.model);
 
             this.model.save(data, { wait: true, success: function() {
                 console.log('Correcto');
@@ -25989,6 +25996,63 @@ app || (app = {});
                     if(resp.redirect) {
                         window.setTimeout(function() {
                             window.Misc.redirect( app.AppRouter.navigate( Route.route('convocatoria.edit',{convocatorium: _this.model.get('codigo_convocatoria')}) ) )
+                        }, 3000);
+                    }
+                }else {
+                    window.Misc.showAlertBox(this.configAlert);
+                    return false;
+                }
+            }
+        },
+
+        /**
+        * Load spinner on the request
+        */
+        loadSpinner: function () {
+            window.Misc.setSpinner( this.$('#section-content') )
+        },
+
+        /**
+        * response of the server
+        */
+       responseServer: function ( model, resp, opts ) {
+        var _this = this;
+        window.Misc.removeSpinner({
+            wrap: this.$('#section-content'),
+            direct: false
+        });
+
+        // response success or error
+        var type = resp.success ? 'success' : 'alert',
+            text = resp.success ?
+                (resp.message !== undefined ? resp.message : '...')
+                : resp.errors;
+
+        if( _.isObject( resp.errors ) ) {
+
+            var listError = '<ul>';
+
+            $.each(resp.errors, function(field, item) {
+                listError += '<li>'+ item[0] +'</li>';
+            });
+            listError += '</ul>';
+
+            text = listError;
+        }
+
+        var conf = {
+            'text': text,
+            'type': type
+        };
+        _.extend(this.configAlert, conf);
+
+            //complete proccess
+            if( resp.success !== undefined ) {
+                if( resp.success ){
+                    window.Misc.showAlertBox(_this.configAlert);
+                    if(resp.redirect) {
+                        window.setTimeout(function() {
+                            window.Misc.redirect( app.AppRouter.navigate( Route.route('institucion.edit',{institucion: _this.model.get('codigo_institucion')}) ) )
                         }, 3000);
                     }
                 }else {
@@ -41570,7 +41634,7 @@ app || (app = {});
                 formCreate: this.institutionCreateEdit.$formCreateInstitution,
                 nameField: "recomendaciones_marketplace_institucion",
                 required: true
-            }, null), document.getElementById('recomendaciones-marketplace-institucion'));
+            }, null), document.getElementById('recomendaciones_marketplace_institucion'));
 
             $('#upload_logo_institucion').html(this.institutionCreateEdit.renderUploaderFileLogo());
             $('#upload_imagen_mail_institucion').html(this.institutionCreateEdit.renderUploaderFileImageMail());

@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Param\Institucion, App\Models\Param\TipoInstitucion;
-use Datatables, DB;
+use Datatables, DB, Log;
 
 class InstitucionController extends Controller
 {
@@ -43,7 +43,6 @@ class InstitucionController extends Controller
     public function store(Request $request)
     {
         if ($request->ajax()) 
-        dd($request->all());
         {
             DB::beginTransaction();
             try {
@@ -69,12 +68,12 @@ class InstitucionController extends Controller
                 $institution->contenido_registro_institucion = $request->contenido_registro_institucion;
                 $institution->boton_registro_institucion = $request->boton_registro_institucion;
                 $institution->social_login_institucion = $request->social_login_institucion == 0 ? true : false;
-                $institution->tipo_registro_institucion = $request->tipo_registro_institucion;
+                $institution->tipo_registro_institucion = $request->tipo_registro_institucion == 0 ? true : false;
                 $institution->home = $request->home_institucion;
                 $institution->video_institucion = $request->video_institucion;
                 $institution->correo_envio_notificaciones = $request->correo_notificaciones_institucion;
                 $institution->carrousel_institucion = $request->carrousel_institucion == 0 ? true : false;
-                $institution->revision_productos_marketplace = $request->revision_productos_marketplace_institucion;
+                $institution->revision_productos_marketplace = $request->revision_productos_marketplace_institucion == 0 ? true : false;
                 $institution->identificacion_registro = $request->identificacion_registro_institucion == 0 ? true : false;
                 $institution->modelo_negocio_institucion = $request->modelo_negocio_institucion == 0 ? true : false;
                 $institution->url_admin_institucion = $request->url_admin_institucion;
@@ -82,11 +81,28 @@ class InstitucionController extends Controller
                 $institution->fuentes_personalizadas = $request->fuentes_personalizadas_institucion == 0 ? true : false;
                 $institution->contador_articulos_pendientes = $request->contador_articulos_pendientes_institucion == 0 ? true : false;
                 $institution->url_helpdesk_institucion = $request->url_helpdesk_institucion;
-
+                $institution->clave_sitio_captcha = $request->clave_sitio_captcha_institucion;
+                $institution->clave_secreta_captcha = $request->clave_secreta_captcha_institucion;
+                $institution->codigo_userguiding = $request->codigo_userguiding_institucion;
+                $institution->facebook_secret_key = $request->facebook_secret_key_institucion;
+                $institution->linkedin_secret_key = $request->linkedin_secret_key_institucion;
+                $institution->pasos_complementarios_registro = $request->pasos_complementarios_registro_institucion == 0 ? true : false;
+                $institution->visibilidad_info_vendedor = $request->visibilidad_info_vendedor_institucion == 0 ? true : false;
+                $institution->datos_complementarios = $request->datos_complementarios_institucion == 0 ? true : false;
+                $institution->raiz_comunidad = $request->raiz_comunidad_institucion == 0 ? true : false;
+                $institution->recomendaciones_marketplace = $request->recomendaciones_marketplace_institucion;
+                $institution->pasos_compra = $request->pasos_compra_institucion == 0 ? true : false;
+                $institution->contenido_usuario = $request->contenido_usuario_institucion == 0 ? true : false;
+                $institution->solicitud_directa_mentoria = $request->solicitud_directa_mentoria_institucion == 0 ? true : false;
+                $institution->certificado_evento = $request->certificado_evento_institucion == 0 ? true : false;
+                $institution->validacion_identificacion = $request->validacion_identificacion_institucion;
+                $institution->marketplace_entidad = $request->marketplace_entidad_institucion == 0 ? true : false;
+                $institution->marketplace_servicios = $request->marketplace_servicios_institucion == 0 ? true : false;
+                $institution->save();
 
                 // Commit Transaction
-				// DB::commit();
-				// return response()->json(['success' => true, 'message' => 'La institucion ha sido creada correctamente!!', 'codigo_institucion' => $id, 'codigo_estado' => $codigo_estado]);
+				DB::commit();
+				return response()->json(['success' => true, 'message' => 'La institucion ha sido creada correctamente!!', 'codigo_institucion' => $institution->codigo_institucion, 'codigo_estado' => $institution->codigo_estado, 'redirect' => true]);
             } catch (\Exception $e) {
                 DB::rollback();
 				Log::error(sprintf('%s:%s', 'InstitucionController:insert', $e->getMessage()));
@@ -115,7 +131,7 @@ class InstitucionController extends Controller
      */
     public function edit($id)
     {
-        dd('View Edit');
+        dd($id);
 
         if(!is_numeric($id)) {
             Log::error(sprintf('%s:%s', 'InstitucionController:edit', 'Error: not numeric ID'));

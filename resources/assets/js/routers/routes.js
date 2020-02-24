@@ -479,7 +479,7 @@ app || (app = {});
                 formCreate: this.institutionCreateEdit.$formCreateInstitution,
                 nameField: "recomendaciones_marketplace_institucion",
                 required: true
-            }, null), document.getElementById('recomendaciones-marketplace-institucion'));
+            }, null), document.getElementById('recomendaciones_marketplace_institucion'));
 
             $('#upload_logo_institucion').html(this.institutionCreateEdit.renderUploaderFileLogo());
             $('#upload_imagen_mail_institucion').html(this.institutionCreateEdit.renderUploaderFileImageMail());

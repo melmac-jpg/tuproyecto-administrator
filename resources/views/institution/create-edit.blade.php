@@ -185,26 +185,26 @@
                                         <label> Pasos complementarios </label>
                                         <select name="pasos_complementarios_registro_institucion" id="pasos_complementarios_registro_institucion" class="form-control" required>
                                             <option value="" selected> Selecciona </option>
-                                            <option value="1"> Si </option>
-                                            <option value="2"> No </option>
+                                            <option value="0"> Si </option>
+                                            <option value="1"> No </option>
                                         </select>
                                     </div>
                                 </div>
                                 <div class="row">
                                     <div class="col-md-6 col-sm-6 col-xs-12">
                                         <label> Visibilidad informacion vendedor </label>
-                                        <select name="visibilidad_info_vendedor_institucion" id="visibilidad_info_vendedor" class="form-control" required>
+                                        <select name="visibilidad_info_vendedor_institucion" id="visibilidad_info_vendedor_institucion" class="form-control" required>
                                             <option value="" selected> Selcciona </option>
-                                            <option value="1"> Si </option>
-                                            <option value="2"> No </option>
+                                            <option value="0"> Si </option>
+                                            <option value="1"> No </option>
                                         </select>
                                     </div>
                                     <div class="col-md-6 col-sm-6 col-xs-12">
                                         <label> Datos complemetarios </label>
                                         <select name="datos_complementarios_institucion" id="datos_complementarios_institucion" class="form-control" required>
                                             <option value="" selected> Selecciona </option>
-                                            <option value="1"> Si </option>
-                                            <option value="2"> No </option>
+                                            <option value="0"> Si </option>
+                                            <option value="1"> No </option>
                                         </select>
                                     </div>
                                 </div>
@@ -213,16 +213,16 @@
                                         <label> Raiz comunidad </label>
                                         <select name="raiz_comunidad_institucion" id="raiz_comunidad_institucion" class="form-control" required>
                                             <option value="" selected> Seleccione </option>
-                                            <option value="1"> Si </option>
-                                            <option value="2"> No </option>
+                                            <option value="0"> Si </option>
+                                            <option value="1"> No </option>
                                         </select>
                                     </div>
                                     <div class="col-md-6 col-sm-6 col-xs-12">
                                         <label> Pasos compra </label>
                                         <select name="pasos_compra_institucion" id="pasos_compra_institucion" class="form-control" required>
                                             <option value="" selected> Seleccione </option>
-                                            <option value="1"> Si </option>
-                                            <option value="2"> No</option>
+                                            <option value="0"> Si </option>
+                                            <option value="1"> No</option>
                                         </select>
                                     </div>
                                 </div>
@@ -231,16 +231,16 @@
                                         <label> Contenido usuario </label>
                                         <select name="contenido_usuario_institucion" id="contenido_usuario_institucion" class="form-control" required>
                                             <option value="" selected> Seleccione </option>
-                                            <option value="1"> Si </option>
-                                            <option value="2"> No </option>
+                                            <option value="0"> Si </option>
+                                            <option value="1"> No </option>
                                         </select>
                                     </div>
                                     <div class="col-md-6 col-sm-6 col-xs-12">
                                         <label> Solicitud directa mentoria </label>
                                         <select name="solicitud_directa_mentoria_institucion" id="solicitud_directa_mentoria_institucion" class="form-control" required>
                                             <option value="" selected> Seleccione </option>        
-                                            <option value="1"> Si </option>
-                                            <option value="2"> No </option>
+                                            <option value="0"> Si </option>
+                                            <option value="1"> No </option>
                                         </select>
                                     </div>
                                 </div>
@@ -249,8 +249,8 @@
                                         <label> Certificado evento </label>
                                         <select id="certificado_evento_institucion" name="certificado_evento_institucion" class="form-control" required>
                                             <option value="" selected> Selecciona </option>
-                                            <option value="1"> Si </option>
-                                            <option value="2"> No </option>
+                                            <option value="0"> Si </option>
+                                            <option value="1"> No </option>
                                         </select>
                                     </div>
                                     <div class="col-md-6 col-sm-6 col-xs-12">
@@ -275,8 +275,8 @@
                                         <label> Tipo registro </label>
                                         <select name="tipo_registro_institucion" name="tipo_registro_institucion" class="form-control">
                                             <option value="" selected> Selecciona </option> 
-                                            <option value="1"> Directo </option>
-                                            <option value="2"> HTML </option>
+                                            <option value="0"> Directo </option>
+                                            <option value="1"> HTML </option>
                                         </select>
                                     </div>
                                 </div>
@@ -395,29 +395,33 @@
                                         <label> Marketplace entidad </label>
                                         <select id="marketplace_entidad_institucion" name="marketplace_entidad_institucion" class="form-control" required>
                                             <option value="" selected> Selecciona </option>
-                                            <option value="1"> Si </option>
-                                            <option value="2"> No </option>
+                                            <option value="0"> Si </option>
+                                            <option value="1"> No </option>
                                         </select>
                                     </div>
                                     <div class="col-md-6 col-sm-6 col-xs-12">
                                         <label> Marketplace servicios </label>
                                         <select id="marketplace_servicios_institucion" name="marketplace_servicios_institucion" class="form-control" required>
                                             <option value="" selected> Selecciona </option>
-                                            <option value="1"> Si </option>
-                                            <option value="2"> No </option>
+                                            <option value="0"> Si </option>
+                                            <option value="1"> No </option>
                                         </select>
                                     </div>
                                 </div>
                                 <div class="row">
                                     <div class="col-md-6 col-sm-6 col-xs-12">
                                         <label> Revision productos </label>
-                                        <input type="text" name="revision_productos_marketplace_institucion" id="revision_productos_marketplace_institucion" class="form-control" required>
+                                        <select name="revision_productos_marketplace_institucion" id="revision_productos_marketplace_institucion" class="form-control" required>
+                                            <option value=""> Seleccione </option>
+                                            <option value="0"> Si </option>
+                                            <option value="1"> No </option>
+                                        </select>
                                     </div>
                                 </div>
                                 <div class="row">
                                     <div class="col-md-12 col-sm-12 col-xs-12">
                                         <label> Recomendaciones marketplace </label>
-                                        <section id="recomendaciones-marketplace-institucion"></section>
+                                        <section id="recomendaciones_marketplace_institucion" name="recomendaciones_marketplace_institucion"></section>
                                     </div>
                                 </div>
                                 <br>
