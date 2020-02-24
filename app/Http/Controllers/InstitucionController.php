@@ -29,9 +29,10 @@ class InstitucionController extends Controller
      */
     public function create()
     {
-        $institutionType = TipoInstitucion::all();        
+        $institutionType = TipoInstitucion::all();    
+        $institution = null;
 
-        return view('institution.create-edit', compact('institutionType'));
+        return view('institution.create-edit', compact('institutionType', 'institution'));
     }
 
     /**
@@ -58,7 +59,7 @@ class InstitucionController extends Controller
                 $institution->privacidad_institucion = $request->privacidad_institucion == 0 ? true : false;
                 $institution->facebook_api_key = $request->facebook_api_key_institucion;
                 $institution->linkedin_api_key = $request->linkedin_api_key_institucion;
-                $institution->twitter_api_key = $request->twitter_api_key;
+                $institution->twitter_api_key = $request->twitter_api_key_institucion;
                 $institution->twitter_secret_key = $request->twitter_secret_key_institucion;
                 $institution->google_analytics = $request->google_analytics_institucion;
                 $institution->codigo_estado_inicial = $request->estado_inicial_institucion;
@@ -108,7 +109,6 @@ class InstitucionController extends Controller
 				Log::error(sprintf('%s:%s', 'InstitucionController:insert', $e->getMessage()));
 				return response()->json(['success' => false, 'errors' => trans('app.exception')]);
             }
-            dd($request->all());
         }
     }
 
@@ -131,14 +131,17 @@ class InstitucionController extends Controller
      */
     public function edit($id)
     {
-        dd($id);
-
         if(!is_numeric($id)) {
             Log::error(sprintf('%s:%s', 'InstitucionController:edit', 'Error: not numeric ID'));
             abort(404,'Error: not numeric ID') ;
         }
 
-        return view('institution.index');
+        $institution = Institucion::find($id);
+        $home = Institucion::getHomeInstitution($institution->home);
+        $type_institution = TipoInstitucion::find($institution->codigo_tipo_institucion);
+        dd($institution);
+
+        return view('institution.create-edit', compact('type_institution', 'institution', 'home'));
     }
 
     /**

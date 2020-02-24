@@ -8,5 +8,5 @@ class TipoInstitucion extends Model
 {
     protected $table = 'param.tipo_institucion';
 
-	protected $primaryKey = 'codigo_tipo_institucion';
+    protected $primaryKey = 'codigo_tipo_institucion';
 }

@@ -125,4 +125,21 @@ class Institucion extends Model
 			->where('param.parametro_institucion.codigo_institucion', '=', $this->codigo_institucion)
 		   	->value('color_institucion');
 	}
+
+	public static function getHomeInstitution($institution) {
+		$home = '';
+		switch ($institution) {
+            case 'muro':
+                $home = 'Comunidad';    
+            break;
+            case 'cursos':
+                $home = 'Cursos';    
+            break;
+            case 'programas':
+                $home = 'Convocatoria';    
+            break;
+		}
+		
+		return $home;
+	}
 }

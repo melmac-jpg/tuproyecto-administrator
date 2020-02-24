@@ -41180,6 +41180,7 @@ app || (app = {});
             'convocatoria/fase/compromiso/:compromiso': 'getCommitment',
             'institucion': 'getInstitutionMain',
             'institucion/create': 'getInstitutionCreate',
+            'institucion/:institucion/edit': 'getInstitutionEdit',
             'contenido': 'getArticleMain',
             'contenido/create': 'getArticleCreate',
             'contenido/:article/edit': 'getArticleCreate',
@@ -41640,6 +41641,10 @@ app || (app = {});
             $('#upload_imagen_mail_institucion').html(this.institutionCreateEdit.renderUploaderFileImageMail());
             $('#upload_imagen_administrador_institucion').html(this.institutionCreateEdit.renderUploaderFileImageAdmin());
             $('#upload_imagen_reporte_institucion').html(this.institutionCreateEdit.renderUploaderFileImageReport());
+         },
+
+         getInstitutionEdit: function(institution) {
+            console.log(institution);
          },
 
 

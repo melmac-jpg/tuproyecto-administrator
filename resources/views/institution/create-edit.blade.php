@@ -15,9 +15,11 @@
 					</div>
                 </div>
                 <ul id="myTab" class="nav nav-tabs bar_tabs" role="tablist">
-                    <li role="institution" class="active"><a href="#tab_institution" id="institution-tab" role="tab" data-toggle="tab" aria-expanded="true">Convocatoria</a>
+                    <li role="institution" class="active"><a href="#tab_institution" id="tab-institution" role="tab" data-toggle="tab" aria-expanded="true">Convocatoria</a>
                     </li>
-                    <li role="phase"><a href="#tab_phases" role="tab" id="phase-tab" data-toggle="tab" aria-expanded="false">Fases</a>
+                    <li role="images"><a href="#tab_phases" role="tab" id="phase-tab" data-toggle="tab" aria-expanded="false">Imagenes</a>
+                    </li>
+                    <li role="blocks"><a href="#tab_phases" role="tab" id="phase-tab" data-toggle="tab" aria-expanded="false">Bloques</a>
                     </li>
                 </ul>
                 @else
@@ -41,53 +43,65 @@
                                 <div class="row">
                                     <div class="col-md-6 col-sm-6 col-xs-12">
                                         <label> Nombre <span class="required">*</span></label>
-                                        <input type="text" name="nombre_institucion" id="nombre_institucion" class="form-control" value="{{ isset($institution) ? $institution->nombre_convocatoria : '' }}" required>
+                                        <input type="text" name="nombre_institucion" id="nombre_institucion" class="form-control" value="{{ isset($institution) ? $institution->nombre_institucion : '' }}" required>
                                     </div>
                                     <div class="col-md-6 col-sm-6 col-xs-12">
                                         <label>Tipo de institucion <span class="required">*</span></label>
                                         <select name="codigo_tipo_institucion" id="codigo_tipo_institucion" class="form-control" required>
-                                            <option value="">Seleccione...</option>
-                                            @foreach ($institutionType as $value)
-                                                <option value="{{ $value->codigo_tipo_institucion }}" {{ isset($institution) ? $value->codigo_instcodigo_tipo_institucionitucio == $institution->codigo_tipo_institucion ? 'selected' : '' : '' }}>{{ $value->nombre_tipo_institucion }}</option>
-                                            @endforeach
+                                            @if (isset($institution))
+                                                <option value="{{ $type_institution->codigo_tipo_institucion }}"> {{ $type_institution->nombre_tipo_institucion }} </option>
+                                            @else
+                                                <option value="">Seleccione...</option>
+                                                @foreach ($institutionType as $value)
+                                                    <option value="{{ $value->codigo_tipo_institucion }}" {{ isset($institution) ? $value->codigo_tipo_institucion == $institution->codigo_tipo_institucion ? 'selected' : '' : '' }}>{{ $value->nombre_tipo_institucion }}</option>
+                                                @endforeach
+                                            @endif
                                         </select>
                                     </div>
                                 </div>
                                 <div class="row">
                                     <div class="col-md-6 col-sm-6 col-xs-12">
                                         <label> Slug <span class="required">*</span></label>
-                                        <input type="text" name="slug_institucion" id="slug_institucion" class="form-control" value="{{ isset($institution) ? $institution->slug : '' }}" required>
+                                        <input type="text" name="slug_institucion" id="slug_institucion" class="form-control" value="{{ isset($institution) ? $institution->slug_institucion : '' }}" required>
                                     </div>
                                     <div class="col-md-6 col-sm-6 col-xs-12">
                                         <label> Url <span class="required">*</span></label>
-                                        <input type="text" name="url_institucion" id="url_institucion" class="form-control" value="{{ isset($institution) ? $institution->slug : '' }}" required>
+                                        <input type="text" name="url_institucion" id="url_institucion" class="form-control" value="{{ isset($institution) ? $institution->url_institucion : '' }}" required>
                                     </div>
                                 </div>
                                 <div class="row">
                                     <div class="col-md-6 col-sm-6 col-xs-12">
                                         <label> Descripcion <span class="required">*</span></label>
-                                        <textarea name="descripcion_institucion" id="descripcion_institucion" cols="30" rows="5" class="form-control" required></textarea>
+                                        <textarea name="descripcion_institucion" id="descripcion_institucion" cols="30" rows="5" class="form-control" required> {{ isset($institution) ? $institution->descripcion_institucion : '' }} </textarea>
                                     </div>
                                     <div class="col-md-6 col-sm-6 col-xs-12">
                                         <label> Estado inicial <span class="required">*</span></label>
                                         <select name="estado_inicial_institucion" id="estado_inicial_institucion" class="form-control" required>
-                                            <option value="" selected> Seleccione </option>
-                                            <option value="8"> Activo </option>
-                                            <option value="9"> Inactivo </option>
+                                            @if (isset($institution))
+                                                <option value="{{ $institution->codigo_estado_inicial }}"> {{ $institution->codigo_estado_inicial == 8 ? 'Activo' : 'Inactivo' }} </option>
+                                            @else
+                                                <option value="" selected> Seleccione </option>
+                                                <option value="8"> Activo </option>
+                                                <option value="9"> Inactivo </option>
+                                            @endif
                                         </select>
                                     </div>
                                 </div>
                                 <div class="row">
                                     <div class="col-md-6 col-sm-6 col-xs-12">
                                         <label> Boton registro <span class="required">*</span></label>
-                                        <input type="text" name="boton_registro_institucion" id="boton_registro_institucion" class="form-control" value="{{ isset($institution) ? $institution->slug : '' }}" maxlength="128" required>
+                                        <input type="text" name="boton_registro_institucion" id="boton_registro_institucion" class="form-control" value="{{ isset($institution) ? $institution->boton_registro_institucion : '' }}" maxlength="128" required>
                                     </div>
                                     <div class="col-md-6 col-sm-6 col-xs-12">
                                         <label> Login Social <span class="required">*</span></label>
                                         <select name="social_login_institucion" id="social_login_institucion" class="form-control" required>
-                                            <option value="" selected> Selecciona </option>
-                                            <option value="0"> Si </option>
-                                            <option value="1"> No </option>
+                                            @if (isset($institution))
+                                                <option value="{{ $institution->social_login_institucion ? 0 : 1 }}"> {{ $institution->social_login_institucion ? 'Si' : 'No' }} </option>
+                                            @else
+                                                <option value="" selected> Selecciona </option>
+                                                <option value="0"> Si </option>
+                                                <option value="1"> No </option>
+                                            @endif
                                         </select>
                                     </div>
                                 </div>
@@ -95,28 +109,36 @@
                                     <div class="col-md-6 col-sm-6 col-xs-12">
                                         <label> Home <span class="required">*</span></label>
                                         <select name="home_institucion" id="home_institucion" class="form-control" required>
-                                            <option value="" selected> Selecciona </option>
-                                            <option value="muro"> Comunidad </option>
-                                            <option value="cursos"> Cursos </option>
-                                            <option value="programas"> Convocatoria </option>
+                                            @if (isset($institution))
+                                                <option value="{{ $institution->home }}"> {{ isset($home) ? $home : '' }} </option>
+                                            @else
+                                                <option value="" selected> Selecciona </option>
+                                                <option value="muro"> Comunidad </option>
+                                                <option value="cursos"> Cursos </option>
+                                                <option value="programas"> Convocatoria </option>
+                                            @endif
                                         </select>
                                     </div>
                                     <div class="col-md-6 col-sm-6 col-xs-12">
                                         <label> Video <span class="required">*</span></label>
-                                        <input type="text" name="video_institucion" id="video_institucion" class="form-control" required>
+                                        <input type="text" name="video_institucion" id="video_institucion" class="form-control" value="{{ isset($institution) ? $institution->video_institucion : '' }}" required>
                                     </div>
                                 </div>
                                 <div class="row">
                                     <div class="col-md-6 col-sm-6 col-xs-12">
                                         <label> Correo envio notificaciones <span class="required">*</span></label>
-                                        <input type="email" name="correo_notificaciones_institucion" id="correo_notificaciones_institucion" class="form-control" required>
+                                        <input type="email" name="correo_notificaciones_institucion" id="correo_notificaciones_institucion" class="form-control" value="{{ isset($institution->correo_envio_notificaciones) ? $institution->correo_envio_notificaciones : '' }}" required>
                                     </div>
                                     <div class="col-md-6 col-sm-6 col-xs-12">
                                         <label> Carrousel <span class="required">*</span></label>
-                                        <select name="carrousel_institucion" id="carrousel_institucion" class="form-control" required> 
-                                            <option value="" selected> Selecciona </option>
-                                            <option value="0"> Si </option>
-                                            <option value="1"> No </option>
+                                        <select name="carrousel_institucion" id="carrousel_institucion" class="form-control" required>
+                                            @if (isset($institution))
+                                                <option value="{{ $institution->carrousel_institucion ? '0' : '1' }}"> {{ $institution->carrousel_institucion ? 'Si' : 'No' }} </option>
+                                            @else 
+                                                <option value="" selected> Selecciona </option>
+                                                <option value="0"> Si </option>
+                                                <option value="1"> No </option>
+                                            @endif
                                         </select>
                                     </div>
                                 </div>
@@ -124,31 +146,43 @@
                                     <div class="col-md-6 col-sm-6 col-xs-12">
                                         <label> Modelo de negocio </label>
                                         <select name="modelo_negocio_institucion" id="modelo_negocio_institucion" class="form-control" required>
-                                            <option value="" selected> Seleccione </option>
-                                            <option value="0"> Si </option>
-                                            <option value="1"> No </option> 
+                                            @if (isset($institution))
+                                                <option value="{{ $institution->modelo_negocio_institucion ? '0' : '1' }}"> {{ $institution->modelo_negocio_institucion ? 'Si' : 'No' }}</option>
+                                            @else
+                                                <option value="" selected> Seleccione </option>
+                                                <option value="0"> Si </option>
+                                                <option value="1"> No </option> 
+                                            @endif
                                         </select>
                                     </div>
                                     <div class="col-md-6 col-sm-6 col-xs-12">
                                         <label> Url admin </label>
-                                        <input type="text" name="url_admin_institucion" id="url_admin_institucion" class="form-control" required>
+                                        <input type="text" name="url_admin_institucion" id="url_admin_institucion" class="form-control" value="{{ isset($institution) ? $institution->url_admin_institucion : '' }}" required>
                                     </div>
                                 </div>
                                 <div class="row">
                                     <div class="col-md-6 col-sm-6 col-xs-12">
                                         <label> Personalización landing </label>
-                                        <select id="personalizacion_landing_institucion" name="personalizacion_landing_institucion" class="form-control" required> 
-                                            <option value="" selected> Seleccione </option>
-                                            <option value="0"> Si </option>
-                                            <option value="1"> No </option>
+                                        <select id="personalizacion_landing_institucion" name="personalizacion_landing_institucion" class="form-control" required>
+                                            @if (isset($institution))
+                                                <option value="{{ $institution->personalizacion_landing ? '0' : '1' }}"> {{ $institution->personalizacion_landing ? 'Si' : 'No' }} </option>
+                                            @else
+                                                <option value="" selected> Seleccione </option>
+                                                <option value="0"> Si </option>
+                                                <option value="1"> No </option>
+                                            @endif
                                         </select>
                                     </div>
                                     <div class="col-md-6 col-sm-6 col-xs-12">
                                         <label> Fuentes personalizadas </label>
                                         <select name="fuentes_personalizadas_institucion" id="fuentes_personalizadas_institucion" class="form-control" required>
+                                        @if (isset($institution))
+                                            <option value="{{ $institution->fuentes_personalizadas ? '0' : '1' }}"> {{ $institution->fuentes_personalizadas ? 'Si' : 'No' }} </option>
+                                        @else
                                             <option value="" selected> Seleccione </option>
                                             <option value="0"> Si </option>
                                             <option value="1"> No </option>
+                                        @endif
                                         </select>
                                     </div>    
                                 </div>
@@ -156,37 +190,45 @@
                                     <div class="col-md-6 col-sm-6 col-xs-12">
                                         <label> Contador articulos pendientes </label>
                                         <select name="contador_articulos_pendientes_institucion" id="contador_articulos_pendientes_institucion" class="form-control" required>
-                                            <option value="" selected> Selecciona </option>
-                                            <option value="0"> Si </option>
-                                            <option value="1"> No </option>
+                                            @if (isset($institution))
+                                                <option value="{{ $institution->contador_articulos_pendientes ? '0' : '1' }}"> {{ $institution->contador_articulos_pendientes ? 'Si' : 'No' }} </option>
+                                            @else
+                                                <option value="" selected> Selecciona </option>
+                                                <option value="0"> Si </option>
+                                                <option value="1"> No </option>
+                                            @endif
                                         </select>
                                     </div>
                                     <div class="col-md-6 col-sm-6 col-xs-12">
                                         <label> Url helpdesk </label>
-                                        <input type="text" name="url_helpdesk_institucion" id="url_helpdesk_institucion" class="form-control" required>
+                                        <input type="text" name="url_helpdesk_institucion" id="url_helpdesk_institucion" class="form-control" value="{{ isset($institution) ? $institution->url_helpdesk_institucion : '' }}" required>
                                     </div>
                                 </div>
                                 <div class="row">
                                     <div class="col-md-6 col-sm-6 col-xs-12">
                                         <label> Clave sitio captcha </label>
-                                        <input type="text" name="clave_sitio_captcha_institucion" id="clave_sitio_captcha_institucion" class="form-control" required>
+                                        <input type="text" name="clave_sitio_captcha_institucion" id="clave_sitio_captcha_institucion" class="form-control" value="{{ isset($institution) ? $institution->clave_sitio_captcha : '' }}" required>
                                     </div>
                                     <div class="col-md-6 col-sm-6 col-xs-12">
                                         <label> Clave secreta captcha </label>
-                                        <input name="clave_secreta_captcha_institucion" id="clave_secreta_captcha" class="form-control" required>
+                                        <input name="clave_secreta_captcha_institucion" id="clave_secreta_captcha" class="form-control" value="{{ isset($institution) ? $institution->clave_secreta_captcha : '' }}" required>
                                     </div>
                                 </div>
                                 <div class="row">
                                     <div class="col-md-6 col-sm-6 col-xs-12">
                                         <label> Codigo userguiding </label>
-                                        <input type="text" name="codigo_userguiding_institucion" id="codigo_userguiding_institucion" class="form-control" maxlength="128" required>
+                                        <input type="text" name="codigo_userguiding_institucion" id="codigo_userguiding_institucion" class="form-control" maxlength="128" value="{{ isset($institution) ? $institution->codigo_userguiding : '' }}" required>
                                     </div>
                                     <div class="col-md-6 col-sm-6 col-xs-12">
                                         <label> Pasos complementarios </label>
                                         <select name="pasos_complementarios_registro_institucion" id="pasos_complementarios_registro_institucion" class="form-control" required>
-                                            <option value="" selected> Selecciona </option>
-                                            <option value="0"> Si </option>
-                                            <option value="1"> No </option>
+                                            @if (isset($institution))
+                                                <option value="{{ $institution->pasos_complementarios_registro ? '0' : '1' }}"> {{ $institution->pasos_complementarios_registro ? 'Si' : 'No' }} </option>
+                                            @else
+                                                <option value="" selected> Selecciona </option>
+                                                <option value="0"> Si </option>
+                                                <option value="1"> No </option>
+                                            @endif
                                         </select>
                                     </div>
                                 </div>
@@ -194,17 +236,25 @@
                                     <div class="col-md-6 col-sm-6 col-xs-12">
                                         <label> Visibilidad informacion vendedor </label>
                                         <select name="visibilidad_info_vendedor_institucion" id="visibilidad_info_vendedor_institucion" class="form-control" required>
-                                            <option value="" selected> Selcciona </option>
-                                            <option value="0"> Si </option>
-                                            <option value="1"> No </option>
+                                            @if (isset($institution))
+                                                <option value="{{ $institution->visibilidad_info_vendedor ? '0' : '1' }}"> {{ $institution->visibilidad_info_vendedor ? 'Si' : 'No' }} </option>
+                                            @else
+                                                <option value="" selected> Selcciona </option>
+                                                <option value="0"> Si </option>
+                                                <option value="1"> No </option>
+                                            @endif
                                         </select>
                                     </div>
                                     <div class="col-md-6 col-sm-6 col-xs-12">
                                         <label> Datos complemetarios </label>
                                         <select name="datos_complementarios_institucion" id="datos_complementarios_institucion" class="form-control" required>
-                                            <option value="" selected> Selecciona </option>
-                                            <option value="0"> Si </option>
-                                            <option value="1"> No </option>
+                                            @if (isset($institution))
+                                                <option value="{{ $institution->datos_complementarios ? '0' : '1' }}"> {{ $institution->datos_complementarios ? 'Si' : 'No' }} </option>
+                                            @else
+                                                <option value="" selected> Selecciona </option>
+                                                <option value="0"> Si </option>
+                                                <option value="1"> No </option>
+                                            @endif
                                         </select>
                                     </div>
                                 </div>
@@ -212,17 +262,25 @@
                                     <div class="col-md-6 col-sm-6 col-xs-12">
                                         <label> Raiz comunidad </label>
                                         <select name="raiz_comunidad_institucion" id="raiz_comunidad_institucion" class="form-control" required>
-                                            <option value="" selected> Seleccione </option>
-                                            <option value="0"> Si </option>
-                                            <option value="1"> No </option>
+                                            @if (isset($institution))
+                                                <option value="{{ $institution->raiz_comunidad ? '0' : '1' }}"> {{ $institution->raiz_comunidad ? 'Si' : 'No' }} </option>
+                                            @else 
+                                                <option value="" selected> Seleccione </option>
+                                                <option value="0"> Si </option>
+                                                <option value="1"> No </option>
+                                            @endif
                                         </select>
                                     </div>
                                     <div class="col-md-6 col-sm-6 col-xs-12">
                                         <label> Pasos compra </label>
                                         <select name="pasos_compra_institucion" id="pasos_compra_institucion" class="form-control" required>
-                                            <option value="" selected> Seleccione </option>
-                                            <option value="0"> Si </option>
-                                            <option value="1"> No</option>
+                                            @if(isset($institution))
+                                                <option value="{{ $institution->pasos_compra ? '0' : '1' }}"> {{ $institution->pasos_compra ? 'Si' : 'No' }} </option>
+                                            @else
+                                                <option value="" selected> Seleccione </option>
+                                                <option value="0"> Si </option>
+                                                <option value="1"> No</option>
+                                            @endif
                                         </select>
                                     </div>
                                 </div>
@@ -230,17 +288,25 @@
                                     <div class="col-md-6 col-sm-6 col-xs-12">
                                         <label> Contenido usuario </label>
                                         <select name="contenido_usuario_institucion" id="contenido_usuario_institucion" class="form-control" required>
-                                            <option value="" selected> Seleccione </option>
-                                            <option value="0"> Si </option>
-                                            <option value="1"> No </option>
+                                            @if (isset($institution))
+                                                <option value="{{ $institution->contenido_usuario ? '0' : '1' }}"> {{ $institution->contenido_usuario ? 'Si' : 'No' }} </option>
+                                            @else
+                                                <option value="" selected> Seleccione </option>
+                                                <option value="0"> Si </option>
+                                                <option value="1"> No </option>
+                                            @endif
                                         </select>
                                     </div>
                                     <div class="col-md-6 col-sm-6 col-xs-12">
                                         <label> Solicitud directa mentoria </label>
                                         <select name="solicitud_directa_mentoria_institucion" id="solicitud_directa_mentoria_institucion" class="form-control" required>
-                                            <option value="" selected> Seleccione </option>        
-                                            <option value="0"> Si </option>
-                                            <option value="1"> No </option>
+                                            @if (isset($institution))
+                                                <option value="{{ $institution->solicitud_directa_mentoria ? '0' : '1' }}"> {{ $institution->solicitud_directa_mentoria ? 'Si' : 'No' }} </option>
+                                            @else
+                                                <option value="" selected> Seleccione </option>        
+                                                <option value="0"> Si </option>
+                                                <option value="1"> No </option>
+                                            @endif
                                         </select>
                                     </div>
                                 </div>
@@ -248,35 +314,51 @@
                                     <div class="col-md-6 col-sm-6 col-xs-12">
                                         <label> Certificado evento </label>
                                         <select id="certificado_evento_institucion" name="certificado_evento_institucion" class="form-control" required>
-                                            <option value="" selected> Selecciona </option>
-                                            <option value="0"> Si </option>
-                                            <option value="1"> No </option>
+                                            @if (isset($institution))
+                                                <option value="{{ $institution->certificado_evento ? '0' : '1' }}"> {{ $institution->certificado_evento ? 'Si' : 'No' }} </option>
+                                            @else 
+                                                <option value="" selected> Selecciona </option>
+                                                <option value="0"> Si </option>
+                                                <option value="1"> No </option>
+                                            @endif
                                         </select>
                                     </div>
                                     <div class="col-md-6 col-sm-6 col-xs-12">
                                         <label> Validacion identificacion </label>
                                         <select id="validacion_identificacion_institucion" name="validacion_identificacion_institucion" class="form-control" required>
-                                            <option value="" selected> Selecciona </option>
-                                            <option value="0"> Si </option>
-                                            <option value="1"> No </option>
+                                            @if (isset($institution))
+                                                <option value="{{ $institution->validacion_identificacion ? '0' : '1' }}"> {{ $institution->validacion_identificacion ? 'Si' : 'No' }} </option>
+                                            @else
+                                                <option value="" selected> Selecciona </option>
+                                                <option value="0"> Si </option>
+                                                <option value="1"> No </option>
+                                            @endif
                                         </select>
                                     </div>
                                 </div>
                                 <div class="row">
                                     <div class="col-md-6 col-sm-6 col-xs-12">
                                         <label> Identificacion Registro </label>
-                                        <select name="identificacion_registro_institucion" id="identificacion_registro_institucion" class="form-control" required> 
-                                            <option value="" selected> Selecciona </option>
-                                            <option value="0"> Si </option>
-                                            <option value="1"> No </option>
+                                        <select name="identificacion_registro_institucion" id="identificacion_registro_institucion" class="form-control" required>
+                                            @if (isset($institution))
+                                                <option value="{{ $institution->identificacion_registro ? '0' : '1' }}"> {{ $institution->identificacion_registro ? 'Si' : 'No' }} </option>
+                                            @else
+                                                <option value="" selected> Selecciona </option>
+                                                <option value="0"> Si </option>
+                                                <option value="1"> No </option>
+                                            @endif
                                         </select>
                                     </div>
                                     <div class="col-md-6 col-sm-6 col-xs-12">
                                         <label> Tipo registro </label>
                                         <select name="tipo_registro_institucion" name="tipo_registro_institucion" class="form-control">
-                                            <option value="" selected> Selecciona </option> 
-                                            <option value="0"> Directo </option>
-                                            <option value="1"> HTML </option>
+                                            @if (isset($institution))
+                                                <option value="{{ $institution->tipo_registro_institucion == '1' ? '1' : '2' }}"> {{ $institution->tipo_registro_institucion == '1' ? 'Directo' : 'HTML' }} </option>
+                                            @else 
+                                                <option value="" selected> Selecciona </option> 
+                                                <option value="1"> Directo </option>
+                                                <option value="2"> HTML </option>
+                                            @endif
                                         </select>
                                     </div>
                                 </div>
@@ -304,61 +386,65 @@
                                 <div class="row">
                                     <div class="col-md-6 col-sm-6 col-xs-12">
                                         <label> Twitter </label>
-                                        <input type="text" name="twitter_institucion" id="twitter_institucion" class="form-control" value="{{ isset($institution) ? $institution->slug : '' }}" maxlength="128" required>
+                                        <input type="text" name="twitter_institucion" id="twitter_institucion" class="form-control" value="{{ isset($institution) ? $institution->twitter_institucion : '' }}" maxlength="128" required>
                                     </div>
                                     <div class="col-md-6 col-sm-6 col-xs-12">
                                         <label> Widget twitter </label>
-                                        <input type="text" name="widget_twitter_institucion" id="widget_twitter_institucion" class="form-control" value="{{ isset($institution) ? $institution->slug : '' }}" maxlength="128" required>
+                                        <input type="text" name="widget_twitter_institucion" id="widget_twitter_institucion" class="form-control" value="{{ isset($institution) ? $institution->widget_twitter : '' }}" maxlength="128" required>
                                     </div>
                                 </div>
                                 <div class="row">
                                     <div class="col-md-6 col-sm-6 col-xs-12">
                                         <label> Sigla </label>
-                                        <input type="text" name="sigla_institucion" id="sigla_institucion" class="form-control" value="{{ isset($institution) ? $institution->slug : '' }}" required>
+                                        <input type="text" name="sigla_institucion" id="sigla_institucion" class="form-control" value="{{ isset($institution) ? $institution->sigla_institucion : '' }}" required>
                                     </div>
                                     <div class="col-md-6 col-sm-6 col-xs-12">                                
                                         <label> Privacidad </label>
                                         <select name="privacidad_institucion" id="privacidad_institucion" class="form-control" required>
-                                            <option value="" selected> Seleccione </option>
-                                            <option value="0"> Si </option>
-                                            <option value="1"> No </option>
+                                            @if (isset($institution))
+                                                <option value="{{ $institution->privacidad_institucion ? '0' : '1' }}"> {{ $institution->privacidad_institucion ? 'Si' : 'No' }} </option>
+                                            @else
+                                                <option value="" selected> Seleccione </option>
+                                                <option value="0"> Si </option>
+                                                <option value="1"> No </option>
+                                            @endif
                                         </select>
                                     </div>
                                 </div>
                                 <div class="row">
                                     <div class="col-md-6 col-sm-6 col-xs-12">
                                         <label> Facebook api key </label>
-                                        <input type="text" name="facebook_api_key_institucion" id="facebook_api_key_institucion" class="form-control" value="{{ isset($institution) ? $institution->slug : '' }}" required>
+                                        <input type="text" name="facebook_api_key_institucion" id="facebook_api_key_institucion" class="form-control" value="{{ isset($institution) ? $institution->facebook_api_key : '' }}" required>
                                     </div>
                                     <div class="col-md-6 col-sm-6 col-xs-12">
                                         <label> Facebook secret key </label>
-                                        <input type="text" name="facebook_secret_key_institucion" id="facebook_secret_key_institucion" class="form-control" required>
+                                        <input type="text" name="facebook_secret_key_institucion" id="facebook_secret_key_institucion" class="form-control" value="{{ isset($institution) ? $institution->facebook_secret_key : '' }}" required>
                                     </div>
                                 </div>
                                 <div class="row">                                    
                                     <div class="col-md-6 col-sm-6 col-xs-12">
                                         <label> Linkedin api key </label>
-                                        <input type="text" name="linkedin_api_key_institucion" id="linkedin_api_key_institucion" class="form-control" value="{{ isset($institution) ? $institution->slug : '' }}" required>
+                                        <input type="text" name="linkedin_api_key_institucion" id="linkedin_api_key_institucion" class="form-control" value="{{ isset($institution) ? $institution->linkedin_api_key : '' }}" required>
                                     </div>
                                     <div class="col-md-6 col-sm-6 col-xs-12">
                                         <label> Linkedin secret key </label>
-                                        <input type="text" name="linkedin_secret_key_institucion" id="linkedin_secret_key_institucion" class="form-control" value="{{ isset($institution) ? $institution->slug : '' }}" required>
+                                        <input type="text" name="linkedin_secret_key_institucion" id="linkedin_secret_key_institucion" class="form-control" value="{{ isset($institution) ? $institution->linkedin_secret_key : '' }}" required>
                                     </div>
                                 </div>
                                 <div class="row">
                                     <div class="col-md-6 col-sm-6 col-xs-12">
                                         <label> Twitter api key </label>
-                                        <input type="text" name="twitter_api_key_institucion" id="twitter_api_key_institucion" class="form-control" value="{{ isset($institution) ? $institution->slug : '' }}" required>
+                                        <input type="text" name="twitter_api_key_institucion" id="twitter_api_key_institucion" class="form-control" value="{{ isset($institution) ? $institution->twitter_api_key : '' }}" required>
                                     </div>
                                     <div class="col-md-6 col-sm-6 col-xs-12">
                                         <label> Twitter secret key </label>
-                                        <input type="text" name="twitter_secret_key_institucion" id="twitter_secret_key_institucion" class="form-control" value="{{ isset($institution) ? $institution->slug : '' }}" required>
+                                        <input type="text" name="twitter_secret_key_institucion" id="twitter_secret_key_institucion" class="form-control" value="{{ isset($institution) ? $institution->twitter_secret_key : '' }}" required>
                                     </div>
                                 </div>
                                 <div class="row">
                                     <div class="col-md-6 col-sm-6 col-xs-12">
                                         <label> Google analytics </label>
-                                        <input type="text" name="google_analytics_institucion" id="google_analytics_institucion" class="form-control" value="{{ isset($institution) ? $institution->slug : '' }}" required>
+                                        <input type="text" name="google_analytics_institucion" id="google_analytics_institucion" class="form-control" value="{{ isset($institution) ? $institution->google_analytics : '' }}" required>
                                     </div>
                                 </div>
                                 <!-- <h3><label>Imagenes</label></h3>
@@ -394,17 +480,25 @@
                                     <div class="col-md-6 col-sm-6 col-xs-12">
                                         <label> Marketplace entidad </label>
                                         <select id="marketplace_entidad_institucion" name="marketplace_entidad_institucion" class="form-control" required>
-                                            <option value="" selected> Selecciona </option>
-                                            <option value="0"> Si </option>
-                                            <option value="1"> No </option>
+                                            @if (isset($institution))
+                                                <option value="{{ $institution->marketplace_entidad ? '0' : '1' }}"> {{ $institution->marketplace_entidad ? 'Si' : 'No' }} </option>
+                                            @else
+                                                <option value="" selected> Selecciona </option>
+                                                <option value="0"> Si </option>
+                                                <option value="1"> No </option>
+                                            @endif
                                         </select>
                                     </div>
                                     <div class="col-md-6 col-sm-6 col-xs-12">
                                         <label> Marketplace servicios </label>
                                         <select id="marketplace_servicios_institucion" name="marketplace_servicios_institucion" class="form-control" required>
-                                            <option value="" selected> Selecciona </option>
-                                            <option value="0"> Si </option>
-                                            <option value="1"> No </option>
+                                            @if (isset($institution))
+                                                <option value="{{ $institution->marketplace_servicios ? '0' : '1' }}"> {{ $institution->marketplace_servicios ? 'Si' : 'No' }} </option>
+                                            @else 
+                                                <option value="" selected> Selecciona </option>
+                                                <option value="0"> Si </option>
+                                                <option value="1"> No </option>
+                                            @endif
                                         </select>
                                     </div>
                                 </div>
@@ -412,9 +506,13 @@
                                     <div class="col-md-6 col-sm-6 col-xs-12">
                                         <label> Revision productos </label>
                                         <select name="revision_productos_marketplace_institucion" id="revision_productos_marketplace_institucion" class="form-control" required>
-                                            <option value=""> Seleccione </option>
-                                            <option value="0"> Si </option>
-                                            <option value="1"> No </option>
+                                            @if (isset($institution))
+                                                <option value="{{ $institution->revision_productos_marketplace ? '0' : '1' }}"> {{ $institution->revision_productos_marketplace ? 'Si' : 'No' }} </option>
+                                            @else
+                                                <option value=""> Seleccione </option>
+                                                <option value="0"> Si </option>
+                                                <option value="1"> No </option>
+                                            @endif
                                         </select>
                                     </div>
                                 </div>
