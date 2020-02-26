@@ -25401,6 +25401,7 @@ app || (app = {});
         el: '#institution-content',
         events: {
             'submit #form-create-institution': 'addInstitution',
+            'submit #form-images-institution': 'onAddImagesInstitution'
         },
         parameters: {
             'codigo_convocatoria': null,
@@ -25437,474 +25438,30 @@ app || (app = {});
 
                 return _this;
             });
-
+            
+            this.listenTo( this.model, 'change', this.render );
             this.listenTo( this.model, 'request', this.loadSpinner );
             this.listenTo( this.model, 'sync', this.responseServer );
+
+            // Events listener custom
+            this.on( 'beforeRender', this.beforeRender );
+            this.on( 'afterRender', this.afterRender );
         },
 
         /*
         * Render View Element
         */
         render: function() {
-
             // references
             this.$formCreateInstitution = this.$('#form-create-institution');
+            this.$wrapperImgLogoToCrop = this.$('#wrap-institution-logo-uploader-tocrop');
+            this.$wrappetImgNotificationMailToCrop = this.$('#wrap-institution-notification-email-uploader-tocrop');
+            this.$wrapperImgLogoAdminToCrop = this.$('#wrap-institution-logo-admin-uploader-tocrop');
+            this.$wrapperImgLogoReportToCrop = this.$('#wrap-institution-logo-report-uploader-tocrop');
 
             this.ready();
         },
 
-        addInstitution: function(e) {
-            e.preventDefault();
-            var data = window.Misc.formToJson(e.target);
-            
-            this.model.set({'codigo_institucion': null});
-            
-            console.log(this.model);
-
-            this.model.save(data, { wait: true, success: function() {
-                console.log('Correcto');
-            } });
-        },
-
-        renderUploaderFileLogo: function () {
-            var _this = this;
-
-            this.uploaderFileLogo = $('#upload_logo_institucion');
-
-            this.uploaderFileLogo.fineUploader({
-                debug: false,
-                template: 'qq-attachments-template',
-                // session: {
-                //     endpoint: window.Misc.urlFull(Route.route('adjuntos.index')),
-                //     // params: {
-                //     //     'codigo_convocatoria': _this.model.get('codigo_convocatoria'),
-                //     // },
-                //     // refreshOnRequest: false
-                // },
-                // request: {
-                //     inputName: 'file',
-                //     endpoint: window.Misc.urlFull(Route.route('file.upload')),
-                //     customHeaders: {
-                //         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
-                //         'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
-                //     },
-                //     params: {
-                //         '_token': $('meta[name="csrf-token"]').attr('content'),
-                //         'codigo_convocatoria': _this.model.get('codigo_convocatoria')
-                //     }
-                // },
-                deleteFile: {
-                    enabled: true,
-                    endpoint: window.Misc.urlFull(Route.route('adjuntos.index')),
-                    customHeaders: {
-                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
-                        'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
-                    }
-                },
-                thumbnails: {
-                    placeholders: {
-                        waitingPath: window.Misc.urlFull('img/waiting-generic.png'),
-                        notAvailablePath: window.Misc.urlFull('img/not_available-generic.png')
-                    }
-                },
-                autoUpload: false,
-                multiple: true,
-                validation: {
-                    allowedExtensions: ['jpg', 'png'],
-                    itemLimit: 0,
-                    stopOnFirstInvalidFile: false,
-                    sizeLimit: (8 * 1024) * 1024 // 8 MB = (8 * 1024) * 1024 bytes
-                },
-                // Events handlers
-                callbacks: {
-                    onSubmitted: _this.onReadyFile,
-                    onComplete: _this.onCompleteLoadFile,
-                    onSessionRequestComplete: _this.onCompleteFetchFiles,
-                    onSubmitDelete: this.onDeleteFile,
-                    onStatusChange: function (id, oldStatus, newStatus) {
-                        if(newStatus == qq.status['UPLOAD_SUCCESSFUL']) {
-                            window.setTimeout(function () {
-                                var $itemFile = _this.uploaderFile.fineUploader('getItemByFileId', id);
-                            }, 500);
-                        }
-                    }
-                },
-                dragAndDrop: {
-                    extraDropzones: []
-                },
-                text: {
-                    fileInputTitle: 'Carga un archivo',
-                    failUpload: 'La carga falló',
-                    paused: 'Pausado',
-                    waitingForResponse: 'Procesando...',
-                },
-                messages: window._tp.messages,
-                showMessage: function (message) {
-                    return window.Misc.alertDialog({
-                        text: message
-                    });
-                },
-                showConfirm: function (message) {
-                    var promise = new qq.Promise();
-
-                    window.Misc.confirmDialog({
-                        text: message,
-                        onConfirm: function (notice, result) {
-                            return promise.success(result);
-                        },
-                        onCancel: function () {
-                            return promise.failure();
-                        }
-                    });
-                    return promise;
-                },
-                showPrompt: function (message, defaultValue) {
-                    var promise = new qq.Promise();
-
-                    window.Misc.promptDialog({
-                        text: message,
-                        prompt_default: defaultValue,
-                        onConfirm: function (notice, val) {
-                            return promise.success(val);
-                        },
-                        onCancel: function () {
-                            return promise.failure('');
-                        }
-                    });
-                    return promise;
-                }
-            });
-        },
-
-        renderUploaderFileImageMail: function () {
-            var _this = this;
-
-            this.uploaderFileLogoImageMail = $('#upload_imagen_mail_institucion');
-
-            this.uploaderFileLogoImageMail.fineUploader({
-                debug: false,
-                template: 'qq-attachments-template',
-                // session: {
-                //     endpoint: window.Misc.urlFull(Route.route('adjuntos.index')),
-                //     // params: {
-                //     //     'codigo_convocatoria': _this.model.get('codigo_convocatoria'),
-                //     // },
-                //     // refreshOnRequest: false
-                // },
-                // request: {
-                //     inputName: 'file',
-                //     endpoint: window.Misc.urlFull(Route.route('file.upload')),
-                //     customHeaders: {
-                //         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
-                //         'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
-                //     },
-                //     params: {
-                //         '_token': $('meta[name="csrf-token"]').attr('content'),
-                //         'codigo_convocatoria': _this.model.get('codigo_convocatoria')
-                //     }
-                // },
-                deleteFile: {
-                    enabled: true,
-                    endpoint: window.Misc.urlFull(Route.route('adjuntos.index')),
-                    customHeaders: {
-                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
-                        'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
-                    }
-                },
-                thumbnails: {
-                    placeholders: {
-                        waitingPath: window.Misc.urlFull('img/waiting-generic.png'),
-                        notAvailablePath: window.Misc.urlFull('img/not_available-generic.png')
-                    }
-                },
-                autoUpload: false,
-                multiple: true,
-                validation: {
-                    allowedExtensions: ['jpg', 'png'],
-                    itemLimit: 0,
-                    stopOnFirstInvalidFile: false,
-                    sizeLimit: (8 * 1024) * 1024 // 8 MB = (8 * 1024) * 1024 bytes
-                },
-                // Events handlers
-                callbacks: {
-                    onSubmitted: _this.onReadyFile,
-                    onComplete: _this.onCompleteLoadFile,
-                    onSessionRequestComplete: _this.onCompleteFetchFiles,
-                    onSubmitDelete: this.onDeleteFile,
-                    onStatusChange: function (id, oldStatus, newStatus) {
-                        if(newStatus == qq.status['UPLOAD_SUCCESSFUL']) {
-                            window.setTimeout(function () {
-                                var $itemFile = _this.uploaderFile.fineUploader('getItemByFileId', id);
-                            }, 500);
-                        }
-                    }
-                },
-                dragAndDrop: {
-                    extraDropzones: []
-                },
-                text: {
-                    fileInputTitle: 'Carga un archivo',
-                    failUpload: 'La carga falló',
-                    paused: 'Pausado',
-                    waitingForResponse: 'Procesando...',
-                },
-                messages: window._tp.messages,
-                showMessage: function (message) {
-                    return window.Misc.alertDialog({
-                        text: message
-                    });
-                },
-                showConfirm: function (message) {
-                    var promise = new qq.Promise();
-
-                    window.Misc.confirmDialog({
-                        text: message,
-                        onConfirm: function (notice, result) {
-                            return promise.success(result);
-                        },
-                        onCancel: function () {
-                            return promise.failure();
-                        }
-                    });
-                    return promise;
-                },
-                showPrompt: function (message, defaultValue) {
-                    var promise = new qq.Promise();
-
-                    window.Misc.promptDialog({
-                        text: message,
-                        prompt_default: defaultValue,
-                        onConfirm: function (notice, val) {
-                            return promise.success(val);
-                        },
-                        onCancel: function () {
-                            return promise.failure('');
-                        }
-                    });
-                    return promise;
-                }
-            });
-        },
-        
-        renderUploaderFileImageAdmin: function () {
-            var _this = this;
-
-            this.uploaderFileLogoAdmin = $('#upload_imagen_administrador_institucion');
-
-            this.uploaderFileLogoAdmin.fineUploader({
-                debug: false,
-                template: 'qq-attachments-template',
-                // session: {
-                //     endpoint: window.Misc.urlFull(Route.route('adjuntos.index')),
-                //     // params: {
-                //     //     'codigo_convocatoria': _this.model.get('codigo_convocatoria'),
-                //     // },
-                //     // refreshOnRequest: false
-                // },
-                // request: {
-                //     inputName: 'file',
-                //     endpoint: window.Misc.urlFull(Route.route('file.upload')),
-                //     customHeaders: {
-                //         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
-                //         'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
-                //     },
-                //     params: {
-                //         '_token': $('meta[name="csrf-token"]').attr('content'),
-                //         'codigo_convocatoria': _this.model.get('codigo_convocatoria')
-                //     }
-                // },
-                deleteFile: {
-                    enabled: true,
-                    endpoint: window.Misc.urlFull(Route.route('adjuntos.index')),
-                    customHeaders: {
-                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
-                        'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
-                    }
-                },
-                thumbnails: {
-                    placeholders: {
-                        waitingPath: window.Misc.urlFull('img/waiting-generic.png'),
-                        notAvailablePath: window.Misc.urlFull('img/not_available-generic.png')
-                    }
-                },
-                autoUpload: false,
-                multiple: true,
-                validation: {
-                    allowedExtensions: ['jpg', 'png'],
-                    itemLimit: 0,
-                    stopOnFirstInvalidFile: false,
-                    sizeLimit: (8 * 1024) * 1024 // 8 MB = (8 * 1024) * 1024 bytes
-                },
-                // Events handlers
-                callbacks: {
-                    onSubmitted: _this.onReadyFile,
-                    onComplete: _this.onCompleteLoadFile,
-                    onSessionRequestComplete: _this.onCompleteFetchFiles,
-                    onSubmitDelete: this.onDeleteFile,
-                    onStatusChange: function (id, oldStatus, newStatus) {
-                        if(newStatus == qq.status['UPLOAD_SUCCESSFUL']) {
-                            window.setTimeout(function () {
-                                var $itemFile = _this.uploaderFile.fineUploader('getItemByFileId', id);
-                            }, 500);
-                        }
-                    }
-                },
-                dragAndDrop: {
-                    extraDropzones: []
-                },
-                text: {
-                    fileInputTitle: 'Carga un archivo',
-                    failUpload: 'La carga falló',
-                    paused: 'Pausado',
-                    waitingForResponse: 'Procesando...',
-                },
-                messages: window._tp.messages,
-                showMessage: function (message) {
-                    return window.Misc.alertDialog({
-                        text: message
-                    });
-                },
-                showConfirm: function (message) {
-                    var promise = new qq.Promise();
-
-                    window.Misc.confirmDialog({
-                        text: message,
-                        onConfirm: function (notice, result) {
-                            return promise.success(result);
-                        },
-                        onCancel: function () {
-                            return promise.failure();
-                        }
-                    });
-                    return promise;
-                },
-                showPrompt: function (message, defaultValue) {
-                    var promise = new qq.Promise();
-
-                    window.Misc.promptDialog({
-                        text: message,
-                        prompt_default: defaultValue,
-                        onConfirm: function (notice, val) {
-                            return promise.success(val);
-                        },
-                        onCancel: function () {
-                            return promise.failure('');
-                        }
-                    });
-                    return promise;
-                }
-            });
-        },
-
-        renderUploaderFileImageReport: function () {
-            var _this = this;
-
-            this.uploaderFileLogoReport = $('#upload_imagen_reporte_institucion');
-
-            this.uploaderFileLogoReport.fineUploader({
-                debug: false,
-                template: 'qq-attachments-template',
-                // session: {
-                //     endpoint: window.Misc.urlFull(Route.route('adjuntos.index')),
-                //     // params: {
-                //     //     'codigo_convocatoria': _this.model.get('codigo_convocatoria'),
-                //     // },
-                //     // refreshOnRequest: false
-                // },
-                // request: {
-                //     inputName: 'file',
-                //     endpoint: window.Misc.urlFull(Route.route('file.upload')),
-                //     customHeaders: {
-                //         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
-                //         'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
-                //     },
-                //     params: {
-                //         '_token': $('meta[name="csrf-token"]').attr('content'),
-                //         'codigo_convocatoria': _this.model.get('codigo_convocatoria')
-                //     }
-                // },
-                deleteFile: {
-                    enabled: true,
-                    endpoint: window.Misc.urlFull(Route.route('adjuntos.index')),
-                    customHeaders: {
-                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
-                        'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
-                    }
-                },
-                thumbnails: {
-                    placeholders: {
-                        waitingPath: window.Misc.urlFull('img/waiting-generic.png'),
-                        notAvailablePath: window.Misc.urlFull('img/not_available-generic.png')
-                    }
-                },
-                autoUpload: false,
-                multiple: true,
-                validation: {
-                    allowedExtensions: ['jpg', 'png'],
-                    itemLimit: 0,
-                    stopOnFirstInvalidFile: false,
-                    sizeLimit: (8 * 1024) * 1024 // 8 MB = (8 * 1024) * 1024 bytes
-                },
-                // Events handlers
-                callbacks: {
-                    onSubmitted: _this.onReadyFile,
-                    onComplete: _this.onCompleteLoadFile,
-                    onSessionRequestComplete: _this.onCompleteFetchFiles,
-                    onSubmitDelete: this.onDeleteFile,
-                    onStatusChange: function (id, oldStatus, newStatus) {
-                        if(newStatus == qq.status['UPLOAD_SUCCESSFUL']) {
-                            window.setTimeout(function () {
-                                var $itemFile = _this.uploaderFile.fineUploader('getItemByFileId', id);
-                            }, 500);
-                        }
-                    }
-                },
-                dragAndDrop: {
-                    extraDropzones: []
-                },
-                text: {
-                    fileInputTitle: 'Carga un archivo',
-                    failUpload: 'La carga falló',
-                    paused: 'Pausado',
-                    waitingForResponse: 'Procesando...',
-                },
-                messages: window._tp.messages,
-                showMessage: function (message) {
-                    return window.Misc.alertDialog({
-                        text: message
-                    });
-                },
-                showConfirm: function (message) {
-                    var promise = new qq.Promise();
-
-                    window.Misc.confirmDialog({
-                        text: message,
-                        onConfirm: function (notice, result) {
-                            return promise.success(result);
-                        },
-                        onCancel: function () {
-                            return promise.failure();
-                        }
-                    });
-                    return promise;
-                },
-                showPrompt: function (message, defaultValue) {
-                    var promise = new qq.Promise();
-
-                    window.Misc.promptDialog({
-                        text: message,
-                        prompt_default: defaultValue,
-                        onConfirm: function (notice, val) {
-                            return promise.success(val);
-                        },
-                        onCancel: function () {
-                            return promise.failure('');
-                        }
-                    });
-                    return promise;
-                }
-            });
-        },
 
         /**
         * Fires before of run render function
@@ -25918,9 +25475,6 @@ app || (app = {});
         */
         afterRender: function () {
             this.ready();
-
-            // render uploader and cropper of image
-            this.setImgUploaderCrop();
         },
 
         /**
@@ -25946,64 +25500,26 @@ app || (app = {});
             this.$(":input").inputmask();
         },
 
-        /**
-        * Load spinner on the request
-        */
-        loadSpinner: function () {
-            window.Misc.setSpinner( this.$('#section-content') )
-        },
-
-        /**
-        * response of the server
-        */
-        responseServer: function ( model, resp, opts ) {
-            var _this = this;
-            window.Misc.removeSpinner({
-                wrap: this.$('#section-content'),
-                direct: false
-            });
-
-            // response success or error
-            var type = resp.success ? 'success' : 'alert',
-                text = resp.success ?
-                    (resp.message !== undefined ? resp.message : '...')
-                    : resp.errors;
-
-            if( _.isObject( resp.errors ) ) {
-
-                var listError = '<ul>';
-
-                $.each(resp.errors, function(field, item) {
-                    listError += '<li>'+ item[0] +'</li>';
-                });
-                listError += '</ul>';
-
-                text = listError;
-            }
-
-            var conf = {
-                'text': text,
-                'type': type
-            };
-            _.extend(this.configAlert, conf);
-
-            //complete proccess
-            if( resp.success !== undefined ) {
-                if( resp.success ){
-                    window.setTimeout(function() {
-                        window.Misc.showAlertBox(_this.configAlert);
-                    }, 2000);
-                    if(resp.redirect) {
-                        window.setTimeout(function() {
-                            window.Misc.redirect( app.AppRouter.navigate( Route.route('convocatoria.edit',{convocatorium: _this.model.get('codigo_convocatoria')}) ) )
-                        }, 3000);
-                    }
-                }else {
-                    window.Misc.showAlertBox(this.configAlert);
-                    return false;
-                }
+        addInstitution: function(e) {
+            e.preventDefault();
+            var data = window.Misc.formToJson(e.target);
+            
+            if (this.parameters.institution) {
+                this.model.set({'codigo_institucion': this.parameters.institution})
+                this.model.save(data, { patch: true, wait: true });
+            } else {
+                this.model.set({'codigo_institucion': null});
+                this.model.save(data, { wait: true });
             }
         },
+
+        onAddImagesInstitution: function(e) {
+            e.preventDefault();
+            var data = window.Misc.formToJson(e.target);
+
+            console.log(data);
+        },
+
 
         /**
         * Load spinner on the request
@@ -26011,6 +25527,7 @@ app || (app = {});
         loadSpinner: function () {
             window.Misc.setSpinner( this.$('#section-content') )
         },
+        
 
         /**
         * response of the server
@@ -32426,7 +31943,6 @@ app || (app = {});
             this.$wrapperImgToCrop = this.$('#wrap-program-uploader-tocrop');
             this.$formCreate = this.$('#form-program');
 
-
             this.ready();
             this.referenceViews();
             this.renderDatatableEntity();
@@ -32968,7 +32484,7 @@ app || (app = {});
 						window.Misc.setSpinner( $uploaderImg );
 					},
 					onCompleteLoad: function ($uploaderImg, id, name, res) {
-						$uploaderImg.find('.qq-uploader').css( {'border': 'none'} );
+                        $uploaderImg.find('.qq-uploader').css( {'border': 'none'} );
 
 						window.Misc.removeSpinner({
 							'wrap': $uploaderImg,
@@ -41633,18 +41149,54 @@ app || (app = {});
             ReactDOM.render(React.createElement(ProjectEditor, {
                 content: this.institutionModel,
                 formCreate: this.institutionCreateEdit.$formCreateInstitution,
-                nameField: "recomendaciones_marketplace_institucion",
+                nameField: "recomendaciones_marketplace",
                 required: true
             }, null), document.getElementById('recomendaciones_marketplace_institucion'));
-
-            $('#upload_logo_institucion').html(this.institutionCreateEdit.renderUploaderFileLogo());
-            $('#upload_imagen_mail_institucion').html(this.institutionCreateEdit.renderUploaderFileImageMail());
-            $('#upload_imagen_administrador_institucion').html(this.institutionCreateEdit.renderUploaderFileImageAdmin());
-            $('#upload_imagen_reporte_institucion').html(this.institutionCreateEdit.renderUploaderFileImageReport());
          },
 
          getInstitutionEdit: function(institution) {
-            console.log(institution);
+            this.institutionModel = new app.InstitutionModel();
+            this.institutionModel.set( {'codigo_institucion': institution}, {'silent':true} );
+
+            // Render create view institution
+
+            this.institutionCreateEdit = new app.InstitutionCreateEdit({
+                model: this.institutionModel,
+                parameters: {
+                    institution: institution
+                }
+            });
+
+            this.institutionModel.fetch();
+
+            ReactDOM.render(React.createElement(ProjectEditor, {
+                content: this.institutionModel,
+                formCreate: this.institutionCreateEdit.$formCreateInstitution,
+                nameField: "contacto_institucion",
+                required: true
+            }, null), document.getElementById('contact-institution-editor'));
+
+
+            ReactDOM.render(React.createElement(ProjectEditor, {
+                content: this.institutionModel,
+                formCreate: this.institutionCreateEdit.$formCreateInstitution,
+                nameField: "texto_registro_institucion",
+                required: true
+            }, null), document.getElementById('texto-registro-institution-editor'));
+
+            ReactDOM.render(React.createElement(ProjectEditor, {
+                content: this.institutionModel,
+                formCreate: this.institutionCreateEdit.$formCreateInstitution,
+                nameField: "contenido_registro_institucion",
+                required: true
+            }, null), document.getElementById('contenido-registro-institution-editor'));            
+
+            ReactDOM.render(React.createElement(ProjectEditor, {
+                content: this.institutionModel,
+                formCreate: this.institutionCreateEdit.$formCreateInstitution,
+                nameField: "recomendaciones_marketplace",
+                required: true
+            }, null), document.getElementById('recomendaciones_marketplace_institucion'));
          },
 
 

@@ -27,7 +27,15 @@
 		        'rejected': 25,
                 'finalized': 29,
                 'to_finalize': 30
-		    },
+			},
+			
+			typeParameterInstitution: {
+				'color': 1,
+				'image_logo_header':  2,
+				'image':  3,
+				'value':  4,
+				'video':  5
+			},
 
 			typeEvent: {
 		        'mentoring': 1,

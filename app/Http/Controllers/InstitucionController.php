@@ -118,9 +118,21 @@ class InstitucionController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function show($id)
+    public function show(Request $request, $id)
     {
-        //
+        if ($request->ajax()) {
+            $institution = Institucion::find($id);
+
+            if (!$institution instanceof Institucion) {
+                abort(404);
+            }
+
+            $typeParameters = Institucion::generalParametersInstitution('homepage');
+
+            $response = Institucion::buildGeneralDatesInstitution($institution, $typeParameters);
+
+            return response()->json($response);
+        }
     }
 
     /**
@@ -139,9 +151,9 @@ class InstitucionController extends Controller
         $institution = Institucion::find($id);
         $home = Institucion::getHomeInstitution($institution->home);
         $type_institution = TipoInstitucion::find($institution->codigo_tipo_institucion);
-        dd($institution);
-
-        return view('institution.create-edit', compact('type_institution', 'institution', 'home'));
+        $parametersInstitution = Institucion::generalParametersInstitution('homepage');
+        
+        return view('institution.create-edit', compact('type_institution', 'institution', 'home', 'parametersInstitution'));
     }
 
     /**

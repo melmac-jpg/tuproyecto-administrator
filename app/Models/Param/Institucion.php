@@ -80,6 +80,22 @@ class Institucion extends Model
 		$institution = self::findOrFail($institution);
 		return $institution;
 	}
+
+	public static function getTypeCamp($camp) {
+		switch ($camp) {
+			case 'homepage':
+				return 1;
+			break;
+
+			case 'plataforma':
+				return 2;
+			break;
+			
+			default:
+				return null;
+			break;
+		}
+	}
 	
 	public static function getInstitutions(array $filters = []) {
 		
@@ -141,5 +157,24 @@ class Institucion extends Model
 		}
 		
 		return $home;
+	}
+
+	public static function generalParametersInstitution($type) {
+		$query = Parametro::query();
+		$query->where('parametro.codigo_tipo_campo', '=', self::getTypeCamp($type));
+		$query->where('parametro.codigo_estado', '=', Estado::getState('active'));
+		
+		return $query->get();
+	}
+
+	public static function buildGeneralDatesInstitution($institution, $parameters) {
+		$object = new \stdClass();
+		$object->contacto_institucion = $institution->contacto_institucion;
+		$object->texto_registro_institucion = $institution->texto_registro_institucion;
+		$object->contenido_registro_institucion = $institution->contenido_registro_institucion;
+		$object->recomendaciones_marketplace = $institution->recomendaciones_marketplace;
+		$object->parametros = $parameters;
+
+		return $object;
 	}
 }

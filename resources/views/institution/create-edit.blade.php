@@ -15,9 +15,9 @@
 					</div>
                 </div>
                 <ul id="myTab" class="nav nav-tabs bar_tabs" role="tablist">
-                    <li role="institution" class="active"><a href="#tab_institution" id="tab-institution" role="tab" data-toggle="tab" aria-expanded="true">Convocatoria</a>
+                    <li role="institution" class="active"><a href="#tab_institution" id="tab-institution" role="tab" data-toggle="tab" aria-expanded="true">General</a>
                     </li>
-                    <li role="images"><a href="#tab_phases" role="tab" id="phase-tab" data-toggle="tab" aria-expanded="false">Imagenes</a>
+                    <li role="homepage"><a href="#tab_homepage" role="tab" id="home-page-tab" data-toggle="tab" aria-expanded="false">HomePage</a>
                     </li>
                     <li role="blocks"><a href="#tab_phases" role="tab" id="phase-tab" data-toggle="tab" aria-expanded="false">Bloques</a>
                     </li>
@@ -35,7 +35,7 @@
                 @endif
 
                 <div id="myTabContent" class="tab-content">
-                    <div role="institution" class="tab-pane fade active in" id="tab_institution" aria-labelledby="institution-tab">
+                    <div role="institution" class="tab-pane fade active in" id="tab_institution" aria-labelledby="tab-institution">
                         <div class="well">
                             <h3><label>Datos Generales</label></h3>
                             <br>
@@ -446,33 +446,7 @@
                                         <label> Google analytics </label>
                                         <input type="text" name="google_analytics_institucion" id="google_analytics_institucion" class="form-control" value="{{ isset($institution) ? $institution->google_analytics : '' }}" required>
                                     </div>
-                                </div>
-                                <!-- <h3><label>Imagenes</label></h3>
-                                <br>
-                                <div class="row">
-                                    <div class="col-md-12 col-sm-12 col-xs-12">
-                                        <label> Logo </label>
-                                        <section id="upload_logo_institucion"></section>
-                                    </div>
-                                </div>
-                                <div class="row">
-                                    <div class="col-md-12 col-sm-12 col-xs-12">
-                                        <label> Imagen notificación correo </label>
-                                        <section id="upload_imagen_mail_institucion"></section>
-                                    </div>
-                                </div>
-                                <div class="row">
-                                    <div class="col-md-12 col-sm-12 col-xs-12">
-                                        <label> Logo administrador </label>
-                                        <section id="upload_imagen_administrador_institucion"></section>
-                                    </div>
-                                </div>
-                                <div class="row">
-                                    <div class="col-md-12 col-sm-12 col-xs-12">
-                                        <label> Logo reporte </label>
-                                        <section id="upload_imagen_reporte_institucion"></section>
-                                    </div>
-                                </div> -->
+                                </div>   
                                 <br>
                                 <h3><label>Marketplace</label></h3>
                                 <br>
@@ -529,9 +503,71 @@
                             {!! Form::close() !!}
                         </div>
                     </div>
+                    <div role="homepage" class="tab-pane fade" id="tab_homepage" aria-labelledby="home-page-tab">
+                        <div class="well">
+                            <h3><label>Imagenes</label></h3>
+                            <br>
+                            <div class="row">
+                                <div class="col-md-12 col-sm-12 col-xs-12">
+                                    <label> Logo </label>
+                                    <section id="upload_logo_institucion"></section>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-12 col-sm-12 col-xs-12">
+                                    <label> Imagen notificación correo </label>
+                                    <section id="upload_imagen_mail_institucion"></section>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-12 col-sm-12 col-xs-12">
+                                    <label> Logo administrador </label>
+                                    <section id="upload_imagen_administrador_institucion"></section>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-12 col-sm-12 col-xs-12">
+                                    <label> Logo reporte </label>
+                                    <section id="upload_imagen_reporte_institucion"></section>
+                                </div>
+                            </div>
+                            <br>
+                            <div id="render-parameters-institution-tpl">
+                                {{--  Render parameters institution  --}}
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
 </div>
+
+<script type="text/template" id="template-parameters-institution-tpl">
+    <h3><label> Parametros Generales </label></h3>
+    <div class="row">
+        <% if (!_.isEmpty(parameters)) { 
+            parameters.forEach(function(element) {
+                if (window._tp.typeParameterInstitution['image_logo_header'] == element.codigo_tipo_parametro) {
+        %>
+                    <div class="col-md-12 col-sm-12 col-xs-12">
+                        <label> <%= element.descripcion_parametro %> </label>
+                        <div id="<%= element.nombre_parametro %>" class="uploader-attachments">
+                            {{-- Render file uploader --}}
+                        </div>
+                    </div>
+                <% } else { %>
+                    <div class="col-md-6 col-sm-6 col-xs-12">
+                        <label> <%= element.descripcion_parametro %> </label>
+                        <input type="text" value="" name="<%= element.nombre_parametro %>" id="<%= element.nombre_parametro %>" class="form-control sample-selector colorpicker-element">
+                    </div>
+                <% } %>
+            <% }) %>
+        <% } else { %>
+            <div class="col-md-12 col-sm-12 col-xs-12">
+                <label> No hay parametros </label>
+            </div>
+        <% } %>
+    </div>
+</script>
 
 @stop

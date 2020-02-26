@@ -1817,7 +1817,15 @@
 		        'rejected': 25,
                 'finalized': 29,
                 'to_finalize': 30
-		    },
+			},
+			
+			typeParameterInstitution: {
+				'color': 1,
+				'image_logo_header':  2,
+				'image':  3,
+				'value':  4,
+				'video':  5
+			},
 
 			typeEvent: {
 		        'mentoring': 1,
@@ -25399,6 +25407,7 @@ app || (app = {});
 
     app.InstitutionCreateEdit = Backbone.View.extend({
         el: '#institution-content',
+        templateParametersIntitution: _.template( ($('#template-parameters-institution-tpl').html() || '') ),
         events: {
             'submit #form-create-institution': 'addInstitution',
         },
@@ -25438,6 +25447,7 @@ app || (app = {});
                 return _this;
             });
 
+            this.listenTo( this.model, 'change', this.render );
             this.listenTo( this.model, 'request', this.loadSpinner );
             this.listenTo( this.model, 'sync', this.responseServer );
         },
@@ -25449,8 +25459,22 @@ app || (app = {});
 
             // references
             this.$formCreateInstitution = this.$('#form-create-institution');
+            this.$parametersInstitution = this.$('#render-parameters-institution-tpl');
 
             this.ready();
+            this.referenceViews();
+        },
+
+        referenceViews: function(){
+            var attributes = this.model.toJSON();
+
+            this.$parametersInstitution.html(this.templateParametersIntitution( { parameters: attributes.parametros } ));
+            this.$uploaderLogoHeaderFile = this.$('#logo_header');
+
+            if (this.$uploaderLogoHeaderFile.length > 0) {
+                // render uploader plugin
+                this.renderImageLogoHeaderUploaderFile();
+            }
         },
 
         addInstitution: function(e) {
@@ -25465,6 +25489,107 @@ app || (app = {});
                 console.log('Correcto');
             } });
         },
+
+        // ==============================================
+		//           start attachment uploader
+		// ==============================================
+		/**
+		* render files uploader
+		*/
+		renderImageLogoHeaderUploaderFile: function () {
+			var _this = this;
+
+			this.$uploaderLogoHeaderFile.fineUploader({
+				debug: false,
+				template: 'qq-attachments-template',
+				// request: {
+				// 	inputName: 'file',
+				// 	endpoint: window.Misc.urlFull(Route.route('file.course')),
+				// 	customHeaders: {
+				// 		'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+				// 		'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
+				// 	},
+				// 	params: {
+				// 		'_token': $('meta[name="csrf-token"]').attr('content'),
+                //         'codigo_curso':this.parameters.data.codigo_curso,
+                //         'codigo_tema': this.parameters.data.codigo_tema_curso,
+                //         'parameters':  this.parameters
+                //     }
+				// },
+				thumbnails: {
+					placeholders: {
+						waitingPath: window.Misc.urlFull('img/waiting-generic.png'),
+						notAvailablePath: window.Misc.urlFull('img/not_available-generic.png')
+					}
+				},
+				autoUpload: true,
+				multiple: false,
+				validation: {
+					allowedExtensions: window._tp.inDocs,
+					itemLimit: 0,
+					stopOnFirstInvalidFile: false,
+					sizeLimit: (8 * 1024) * 1024 // 8 MB = (8 * 1024) * 1024 bytes
+				},
+				// Events handlers
+				callbacks: {
+					onSubmitted: _this.onReadyFile,
+					onComplete: this.onCompleteLoadFile,
+                    onStatusChange: function (id, oldStatus, newStatus) {
+
+                        if(newStatus == qq.status['UPLOAD_SUCCESSFUL']) {
+
+                            window.setTimeout(function () {
+                                var $itemFile = _this.$uploaderFile.fineUploader('getItemByFileId', id);
+                            }, 500);
+                        }
+                    }
+				},
+				dragAndDrop: {
+					extraDropzones: []
+				},
+                text: {
+                    fileInputTitle: 'Carga un archivo',
+                    failUpload: 'La carga falló',
+                    paused: 'Pausado',
+                    waitingForResponse: 'Procesando...'
+                },
+                messages: window._tp.messages,
+				showMessage: function (message) {
+                    return window.Misc.alertDialog({
+                        text: message
+                    });
+				},
+				showConfirm: function (message) {
+					var promise = new qq.Promise();
+
+                    window.Misc.confirmDialog({
+                        text: message,
+                        onConfirm: function (notice, result) {
+                            return promise.success(result);
+                        },
+                        onCancel: function () {
+                            return promise.failure();
+                        }
+                    });
+					return promise;
+				},
+				showPrompt: function (message, defaultValue) {
+					var promise = new qq.Promise();
+
+                    window.Misc.promptDialog({
+                        text: message,
+                        prompt_default: defaultValue,
+                        onConfirm: function (notice, val) {
+                            return promise.success(val);
+                        },
+                        onCancel: function () {
+                            return promise.failure('');
+                        }
+                    });
+					return promise;
+				}
+			});
+		},
 
         renderUploaderFileLogo: function () {
             var _this = this;
@@ -32425,7 +32550,6 @@ app || (app = {});
             // Initialize attributes
             this.$wrapperImgToCrop = this.$('#wrap-program-uploader-tocrop');
             this.$formCreate = this.$('#form-program');
-
 
             this.ready();
             this.referenceViews();
@@ -41644,7 +41768,53 @@ app || (app = {});
          },
 
          getInstitutionEdit: function(institution) {
-            console.log(institution);
+            this.institutionModel = new app.InstitutionModel();
+            this.institutionModel.set({ codigo_institucion: institution });
+            // Render create view institution
+
+            this.institutionCreateEdit = new app.InstitutionCreateEdit({
+                model: this.institutionModel,
+                parameters: {
+                    institution: institution
+                }
+            });
+
+            this.institutionModel.fetch();
+
+            ReactDOM.render(React.createElement(ProjectEditor, {
+                content: this.institutionModel,
+                formCreate: this.institutionCreateEdit.$formCreateInstitution,
+                nameField: "contacto_institucion",
+                required: true
+            }, null), document.getElementById('contact-institution-editor'));
+
+
+            ReactDOM.render(React.createElement(ProjectEditor, {
+                content: this.institutionModel,
+                formCreate: this.institutionCreateEdit.$formCreateInstitution,
+                nameField: "texto_registro_institucion",
+                required: true
+            }, null), document.getElementById('texto-registro-institution-editor'));
+
+            ReactDOM.render(React.createElement(ProjectEditor, {
+                content: this.institutionModel,
+                formCreate: this.institutionCreateEdit.$formCreateInstitution,
+                nameField: "contenido_registro_institucion",
+                required: true
+            }, null), document.getElementById('contenido-registro-institution-editor'));
+
+            ReactDOM.render(React.createElement(ProjectEditor, {
+                content: this.institutionModel,
+                formCreate: this.institutionCreateEdit.$formCreateInstitution,
+                nameField: "recomendaciones_marketplace",
+                required: true
+            }, null), document.getElementById('recomendaciones_marketplace_institucion'));
+
+            $('#upload_logo_institucion').html(this.institutionCreateEdit.renderUploaderFileLogo());
+            $('#upload_imagen_mail_institucion').html(this.institutionCreateEdit.renderUploaderFileImageMail());
+            $('#upload_imagen_administrador_institucion').html(this.institutionCreateEdit.renderUploaderFileImageAdmin());
+            $('#upload_imagen_reporte_institucion').html(this.institutionCreateEdit.renderUploaderFileImageReport());
+            
          },
 
 

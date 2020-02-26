@@ -100,7 +100,6 @@ app || (app = {});
             this.$wrapperImgToCrop = this.$('#wrap-program-uploader-tocrop');
             this.$formCreate = this.$('#form-program');
 
-
             this.ready();
             this.referenceViews();
             this.renderDatatableEntity();
