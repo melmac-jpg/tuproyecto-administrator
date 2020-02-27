@@ -392,6 +392,7 @@ app || (app = {});
         },
 
         itemWasLoaded: function ($itemFile, fileObj) {
+            console.log(fileObj);
             $itemFile.find('.preview-link').attr('href', fileObj.direccion_adjunto);
             // reload plugins function
             this.ready();

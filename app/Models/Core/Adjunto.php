@@ -3,8 +3,9 @@
 namespace App\Models\Core;
 
 use Illuminate\Database\Eloquent\Model;
+use App\Models\Core\TipoAdjunto;
 
-use Config, App, AWS, Validator, Auth;
+use Config, App, AWS, Validator, Auth, TuProyecto;
 
 class Adjunto extends Model
 {
@@ -159,5 +160,30 @@ class Adjunto extends Model
       }
     }
     throw new \Exception('file is undefined');
+  }
+
+  public static function buildAttachmentInstitution($institution, $type) {
+
+		if (isset($institution->logo_institucion)) {
+			$adjunto = [];
+			$object = new \stdClass();
+
+			switch ($type) {
+				case 'logo':
+					if (isset($institution->logo_institucion)) {
+						$object->uuid = TuProyecto::encryptSrcParams([$institution->logo_institucion]);
+						$object->direccion_adjunto = $institution->logo_institucion;
+						$object->codigo_tipo_adjunto = TipoAdjunto::getTypeAttached('image');
+						$object->name = 'Logo Institucion';
+
+						$adjunto[] = $object;
+
+						return $adjunto;
+					} else {
+						return null;
+					}
+				break;
+			}
+		}
   }
 }

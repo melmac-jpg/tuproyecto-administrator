@@ -220,4 +220,41 @@ class InstitucionController extends Controller
             }
         }
     }
+
+    public function viewAttachment(Request $request) {
+        if ($request->ajax()) {
+            
+            $institucion = Institucion::find($request->codigo_institucion);
+
+            if (!$institucion instanceof Institucion) {
+                abort(404);
+            }
+
+            return response()->json(Adjunto::buildAttachmentInstitution($institucion, $request->type));
+        }
+    }
+
+    public function deleteAttachment(Request $request) {
+        if ($request->ajax()) {
+            if ($request->has('codigo_institucion')) {
+                $institucion = Institucion::find($request->codigo_institucion);
+
+                if (!$institucion instanceof Institucion) {
+                    abort(404);
+                }
+
+                if ($request->has('type')) {
+                    switch ($request->type) {
+                        case 'logo':
+                            $institucion->logo_institucion = null;
+                        break;
+                    }
+
+                    $institucion->save();
+
+                    return response()->json(['success' => true, 'message' => 'Institucion editada correctamente', 'codigo_institucion' => $institucion->codigo_institucion]);
+                }
+            }
+        }
+    }
 }
