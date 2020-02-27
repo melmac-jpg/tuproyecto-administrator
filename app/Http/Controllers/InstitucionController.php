@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use App\Models\Param\Institucion, App\Models\Param\TipoInstitucion;
+use App\Models\Param\Institucion, App\Models\Param\TipoInstitucion, App\Models\Param\RedSocial, App\Models\Param\Meta;
 use Datatables, DB, Log;
 
 class InstitucionController extends Controller
@@ -152,8 +152,10 @@ class InstitucionController extends Controller
         $home = Institucion::getHomeInstitution($institution->home);
         $type_institution = TipoInstitucion::find($institution->codigo_tipo_institucion);
         $parametersInstitution = Institucion::generalParametersInstitution('homepage');
-        
-        return view('institution.create-edit', compact('type_institution', 'institution', 'home', 'parametersInstitution'));
+        $socialNetwork = RedSocial::all();
+        $meta = Meta::all();
+
+        return view('institution.create-edit', compact('type_institution', 'institution', 'home', 'parametersInstitution', 'socialNetwork', 'meta'));
     }
 
     /**

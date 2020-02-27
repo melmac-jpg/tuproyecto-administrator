@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 use Request, DB, Config;
 
-use App\Models\Core\Estado, App\Models\Param\Parametro;
+use App\Models\Core\Estado, App\Models\Param\Parametro,  App\Models\Seguridad\Modulo;
 
 class Institucion extends Model
 {
@@ -174,6 +174,8 @@ class Institucion extends Model
 		$object->contenido_registro_institucion = $institution->contenido_registro_institucion;
 		$object->recomendaciones_marketplace = $institution->recomendaciones_marketplace;
 		$object->parametros = $parameters;
+		$object->meta = Meta::all();
+		$object->modulo = Modulo::getModulesParametrized();
 
 		return $object;
 	}

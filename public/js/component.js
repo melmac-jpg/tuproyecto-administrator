@@ -49040,7 +49040,6 @@ var _typeof = typeof Symbol === "function" && typeof Symbol.iterator === "symbol
                     return 'Not state identified';
             }
         }
-
         /**
         * get platform stata
         * @param String orientation

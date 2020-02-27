@@ -535,6 +535,24 @@
                             <div id="render-parameters-institution-tpl">
                                 {{--  Render parameters institution  --}}
                             </div>
+                            <h3><label>Redes Sociales</label></h3>
+                            <br>
+                            <div class="row">
+                                @if (isset($socialNetwork))
+                                    @foreach ($socialNetwork as $item)
+                                        <div class="col-md-6 col-sm-6 col-xs-12">
+                                            <label> {{ ucfirst($item->descripcion_red_social) }} </label>
+                                            <input type="text" value="" name="{{ $item->nombre_red_social }}_param_institution" id="{{ $item->nombre_red_social }}_param_institution" class="form-control">
+                                        </div>
+                                    @endforeach
+                                @endif
+                            </div>
+                            <div id="render-meta-institution-tpl">
+                                {{--  Render parameters institution  --}}
+                            </div>
+                            <div id="render-accordion-modules-institution-tpl">
+                                {{-- Render accordion modules --}}
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -567,6 +585,75 @@
                 <label> No hay parametros </label>
             </div>
         <% } %>
+    </div>
+</script>
+
+
+<script type="text/template" id="template-meta-institution-tpl">
+    <h3><label>Meta datos</label></h3>
+    <br>
+    <div class="row">
+        <% if (!_.isEmpty(meta)) { 
+            meta.forEach(function(element) {
+        %>
+                <div class="col-md-12 col-sm-12 col-xs-12">
+                    <label><%= element.descripcion_meta %> </label>
+                    <div id="<%= element.nombre_meta %>_meta_institucion" class="uploader-attachments">
+                        {{-- Render file uploader --}}
+                    </div>
+                </div>
+        <% 
+            });
+        %>
+        <% } else { %>
+            <div class="col-md-12 col-sm-12 col-xs-12">
+                <label> No hay parametros </label>
+            </div>
+        <% } %>
+    </div>
+</script>
+
+<script type="text/template" id="template-accordion-models-institution-tpl">
+    <h3><label>Modulos</label></h3>
+    <br>
+    <div class="row">
+        <div class="col-md-12 col-sm-12 col-xs-12">
+            <div class="panel-group" id="accordion" role="tablist" aria-multiselectable="true">
+                <% if (!_.isEmpty(modulos)) { 
+                    modulos.forEach(function(element) {
+                %>
+                    <div class="panel panel-default">
+                        <div class="panel-heading" role="tab" id="<%=  element.nombre_modulo.toLowerCase() %>_heading">
+                        <h4 class="panel-title">
+                            <a role="button" data-toggle="collapse" data-parent="#accordion" href="#<%=  element.nombre_modulo.toLowerCase() %>_collapse" aria-expanded="true" aria-controls="<%=  element.nombre_modulo.toLowerCase() %>_collapse">
+                                <%= element.descripcion_modulo %>
+                            </a>
+                        </h4>
+                        </div>
+                        <div id="<%=  element.nombre_modulo.toLowerCase() %>_collapse" class="panel-collapse collapse" role="tabpanel" aria-labelledby="<%=  element.nombre_modulo.toLowerCase() %>_heading">
+                        <div class="panel-body">
+                            <div class="row">
+                                <div class="col-md-6 col-sm-6 col-xs-12">
+                                    <label> Estado </label>
+                                    <select name="modulo_institucion_estado_<%= element.codigo_modulo %>" id="modulo_institucion_estado_<%= element.codigo_modulo %>" class="form-control">
+                                        <option value="" selected> Seleccione... </option>
+                                        <option value="{{ App\Models\Core\Estado::getState('active') }}" > Activo </option>
+                                        <option value="{{ App\Models\Core\Estado::getState('inactive') }}" > Inactivo </option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6 col-sm-6 col-xs-12">
+                                    <label><%= element.nombre_modulo %> </label>
+                                    <input type="text" name="<%=  element.nombre_modulo.toLowerCase() %>_modulos_institucion" id="<%=  element.nombre_modulo.toLowerCase() %>_modulos_institucion" class="form-control">
+                                </div>
+                            </div>
+                        </div>
+                        </div>
+                    </div>
+                <%
+                    });
+                }
+                %>
+        </div>
     </div>
 </script>
 

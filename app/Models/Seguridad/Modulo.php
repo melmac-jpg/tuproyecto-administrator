@@ -71,4 +71,13 @@ class Modulo extends Model
 		$query->orderby('nombre_modulo', 'asc');
 		return $query->get();
 	}
+
+	public static function getModulesParametrized() {
+		$query = Modulo::query();
+		$query->select('codigo_modulo', 'descripcion_modulo', DB::raw('initcap(nombre_modulo) as nombre_modulo'));
+		$query->where('parametrizacion_modulo', '=', true);
+		$query->orderBy('nombre_modulo', 'ASC');
+
+		return $query->get();
+	}
 }

@@ -12,6 +12,8 @@ app || (app = {});
     app.InstitutionCreateEdit = Backbone.View.extend({
         el: '#institution-content',
         templateParametersIntitution: _.template( ($('#template-parameters-institution-tpl').html() || '') ),
+        templateMetaIntitution: _.template( ( $('#template-meta-institution-tpl').html() || '' ) ),
+        templateModulesInstitution: _.template( ( $('#template-accordion-models-institution-tpl').html() || '' ) ),
         events: {
             'submit #form-create-institution': 'addInstitution',
         },
@@ -64,6 +66,8 @@ app || (app = {});
             // references
             this.$formCreateInstitution = this.$('#form-create-institution');
             this.$parametersInstitution = this.$('#render-parameters-institution-tpl');
+            this.$metaInstitution = this.$('#render-meta-institution-tpl');
+            this.$accordionModules = this.$('#render-accordion-modules-institution-tpl');
 
             this.ready();
             this.referenceViews();
@@ -73,12 +77,30 @@ app || (app = {});
             var attributes = this.model.toJSON();
 
             this.$parametersInstitution.html(this.templateParametersIntitution( { parameters: attributes.parametros } ));
+            this.$metaInstitution.html( this.templateMetaIntitution ( { meta: attributes.meta } ) );
+            this.$accordionModules.html( this.templateModulesInstitution( { modulos: attributes.modulo } ) );
             this.$uploaderLogoHeaderFile = this.$('#logo_header');
+            this.$uploaderFavIconFile = this.$('#favicon_meta_institucion');
+            this.$uploaderSocialImageFile = this.$('#social_image_meta_institucion');
 
             if (this.$uploaderLogoHeaderFile.length > 0) {
                 // render uploader plugin
                 this.renderImageLogoHeaderUploaderFile();
             }
+
+            if (this.$uploaderFavIconFile.length > 0) {
+                
+                // Render Uploader
+                this.renderImageFaviconUploaderFile();
+            }
+
+            if (this.$uploaderSocialImageFile.length > 0) {
+                
+                // Render Uploader
+                this.renderSocialImageUploaderFile();
+            }
+
+            
         },
 
         addInstitution: function(e) {
@@ -94,9 +116,6 @@ app || (app = {});
             } });
         },
 
-        // ==============================================
-		//           start attachment uploader
-		// ==============================================
 		/**
 		* render files uploader
 		*/
@@ -104,6 +123,196 @@ app || (app = {});
 			var _this = this;
 
 			this.$uploaderLogoHeaderFile.fineUploader({
+				debug: false,
+				template: 'qq-attachments-template',
+				// request: {
+				// 	inputName: 'file',
+				// 	endpoint: window.Misc.urlFull(Route.route('file.course')),
+				// 	customHeaders: {
+				// 		'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+				// 		'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
+				// 	},
+				// 	params: {
+				// 		'_token': $('meta[name="csrf-token"]').attr('content'),
+                //         'codigo_curso':this.parameters.data.codigo_curso,
+                //         'codigo_tema': this.parameters.data.codigo_tema_curso,
+                //         'parameters':  this.parameters
+                //     }
+				// },
+				thumbnails: {
+					placeholders: {
+						waitingPath: window.Misc.urlFull('img/waiting-generic.png'),
+						notAvailablePath: window.Misc.urlFull('img/not_available-generic.png')
+					}
+				},
+				autoUpload: true,
+				multiple: false,
+				validation: {
+					allowedExtensions: window._tp.inDocs,
+					itemLimit: 0,
+					stopOnFirstInvalidFile: false,
+					sizeLimit: (8 * 1024) * 1024 // 8 MB = (8 * 1024) * 1024 bytes
+				},
+				// Events handlers
+				callbacks: {
+					onSubmitted: _this.onReadyFile,
+					onComplete: this.onCompleteLoadFile,
+                    onStatusChange: function (id, oldStatus, newStatus) {
+
+                        if(newStatus == qq.status['UPLOAD_SUCCESSFUL']) {
+
+                            window.setTimeout(function () {
+                                var $itemFile = _this.$uploaderFile.fineUploader('getItemByFileId', id);
+                            }, 500);
+                        }
+                    }
+				},
+				dragAndDrop: {
+					extraDropzones: []
+				},
+                text: {
+                    fileInputTitle: 'Carga un archivo',
+                    failUpload: 'La carga falló',
+                    paused: 'Pausado',
+                    waitingForResponse: 'Procesando...'
+                },
+                messages: window._tp.messages,
+				showMessage: function (message) {
+                    return window.Misc.alertDialog({
+                        text: message
+                    });
+				},
+				showConfirm: function (message) {
+					var promise = new qq.Promise();
+
+                    window.Misc.confirmDialog({
+                        text: message,
+                        onConfirm: function (notice, result) {
+                            return promise.success(result);
+                        },
+                        onCancel: function () {
+                            return promise.failure();
+                        }
+                    });
+					return promise;
+				},
+				showPrompt: function (message, defaultValue) {
+					var promise = new qq.Promise();
+
+                    window.Misc.promptDialog({
+                        text: message,
+                        prompt_default: defaultValue,
+                        onConfirm: function (notice, val) {
+                            return promise.success(val);
+                        },
+                        onCancel: function () {
+                            return promise.failure('');
+                        }
+                    });
+					return promise;
+				}
+			});
+        },
+
+        renderSocialImageUploaderFile: function () {
+			var _this = this;
+
+			this.$uploaderSocialImageFile.fineUploader({
+				debug: false,
+				template: 'qq-attachments-template',
+				// request: {
+				// 	inputName: 'file',
+				// 	endpoint: window.Misc.urlFull(Route.route('file.course')),
+				// 	customHeaders: {
+				// 		'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+				// 		'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
+				// 	},
+				// 	params: {
+				// 		'_token': $('meta[name="csrf-token"]').attr('content'),
+                //         'codigo_curso':this.parameters.data.codigo_curso,
+                //         'codigo_tema': this.parameters.data.codigo_tema_curso,
+                //         'parameters':  this.parameters
+                //     }
+				// },
+				thumbnails: {
+					placeholders: {
+						waitingPath: window.Misc.urlFull('img/waiting-generic.png'),
+						notAvailablePath: window.Misc.urlFull('img/not_available-generic.png')
+					}
+				},
+				autoUpload: true,
+				multiple: false,
+				validation: {
+					allowedExtensions: window._tp.inDocs,
+					itemLimit: 0,
+					stopOnFirstInvalidFile: false,
+					sizeLimit: (8 * 1024) * 1024 // 8 MB = (8 * 1024) * 1024 bytes
+				},
+				// Events handlers
+				callbacks: {
+					onSubmitted: _this.onReadyFile,
+					onComplete: this.onCompleteLoadFile,
+                    onStatusChange: function (id, oldStatus, newStatus) {
+
+                        if(newStatus == qq.status['UPLOAD_SUCCESSFUL']) {
+
+                            window.setTimeout(function () {
+                                var $itemFile = _this.$uploaderFile.fineUploader('getItemByFileId', id);
+                            }, 500);
+                        }
+                    }
+				},
+				dragAndDrop: {
+					extraDropzones: []
+				},
+                text: {
+                    fileInputTitle: 'Carga un archivo',
+                    failUpload: 'La carga falló',
+                    paused: 'Pausado',
+                    waitingForResponse: 'Procesando...'
+                },
+                messages: window._tp.messages,
+				showMessage: function (message) {
+                    return window.Misc.alertDialog({
+                        text: message
+                    });
+				},
+				showConfirm: function (message) {
+					var promise = new qq.Promise();
+
+                    window.Misc.confirmDialog({
+                        text: message,
+                        onConfirm: function (notice, result) {
+                            return promise.success(result);
+                        },
+                        onCancel: function () {
+                            return promise.failure();
+                        }
+                    });
+					return promise;
+				},
+				showPrompt: function (message, defaultValue) {
+					var promise = new qq.Promise();
+
+                    window.Misc.promptDialog({
+                        text: message,
+                        prompt_default: defaultValue,
+                        onConfirm: function (notice, val) {
+                            return promise.success(val);
+                        },
+                        onCancel: function () {
+                            return promise.failure('');
+                        }
+                    });
+					return promise;
+				}
+			});
+        },
+        
+        renderImageFaviconUploaderFile: function () {
+			var _this = this;
+
+			this.$uploaderFavIconFile.fineUploader({
 				debug: false,
 				template: 'qq-attachments-template',
 				// request: {
