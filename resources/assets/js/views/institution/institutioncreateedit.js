@@ -75,7 +75,7 @@ app || (app = {});
 
         referenceViews: function(){
             var attributes = this.model.toJSON();
-
+            
             this.$parametersInstitution.html(this.templateParametersIntitution( { parameters: attributes.parametros } ));
             this.$metaInstitution.html( this.templateMetaIntitution ( { meta: attributes.meta } ) );
             this.$accordionModules.html( this.templateModulesInstitution( { modulos: attributes.modulo } ) );
@@ -419,18 +419,19 @@ app || (app = {});
                 //     // },
                 //     // refreshOnRequest: false
                 // },
-                // request: {
-                //     inputName: 'file',
-                //     endpoint: window.Misc.urlFull(Route.route('file.upload')),
-                //     customHeaders: {
-                //         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
-                //         'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
-                //     },
-                //     params: {
-                //         '_token': $('meta[name="csrf-token"]').attr('content'),
-                //         'codigo_convocatoria': _this.model.get('codigo_convocatoria')
-                //     }
-                // },
+                request: {
+                    inputName: 'file',
+                    endpoint: window.Misc.urlFull(Route.route('institucion.upload')),
+                    customHeaders: {
+                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+                        'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
+                    },
+                    params: {
+                        '_token': $('meta[name="csrf-token"]').attr('content'),
+                        'codigo_institucion': _this.model.get('codigo_institucion'),
+                        'type': 'logo'
+                    }
+                },
                 deleteFile: {
                     enabled: true,
                     endpoint: window.Misc.urlFull(Route.route('adjuntos.index')),
@@ -445,7 +446,7 @@ app || (app = {});
                         notAvailablePath: window.Misc.urlFull('img/not_available-generic.png')
                     }
                 },
-                autoUpload: false,
+                autoUpload: true,
                 multiple: true,
                 validation: {
                     allowedExtensions: ['jpg', 'png'],

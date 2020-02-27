@@ -90,6 +90,39 @@ class Adjunto extends Model
 		throw new \Exception('file is undefined');
 	}
 
+	public static function uploadInstitutionAttachment($file_path, $file_name, $codigo_institucion, $nombre_institucion, $type) {
+		if (isset($file_path)) {
+			try {
+				$s3 = AWS::createClient('s3');
+
+				// Dynamic bucket
+				$bucket = 'static.tuproyecto.com';
+				if(!$s3->doesBucketExist($bucket)) {
+					$s3->createBucket(['Bucket' => $bucket]);
+				}
+
+				$key = sprintf('%s/%s/%s/%s', $type, 'institutions', $nombre_institucion, $file_name);
+				
+				// Upload file to S3
+				$result = $s3->putObject([
+					'Bucket' =>  $bucket,
+					'Key'    =>  $key,
+					'Body'   =>  fopen($file_path, 'rb'),
+					'ACL'    => 'public-read'
+				]);
+				
+				$response = new \stdClass();
+				$response->success = true;
+				$response->file_path = $result['ObjectURL'];
+				return $response;
+				
+			} catch (\Exception $e) {
+				throw new \Exception($e->getMessage());
+			}
+		}
+		throw new \Exception('file is undefined');
+	}
+
   /**
    * Upload course attachment resource to S3.
    *

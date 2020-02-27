@@ -124,7 +124,7 @@ Route::group(['middleware' => 'auth'], function()
 	*/
 
 	Route::group(['prefix' => 'institucion', 'as' => 'institucion.'], function() {
-		// Route::resource('institucion', 'institucionController', ['except' => ['destroy']]);
+		Route::post('upload', ['as' => 'upload', 'uses' => 'InstitucionController@upload']);
 	});
 
 	Route::resource('institucion', 'InstitucionController', ['except' => ['destroy']]);

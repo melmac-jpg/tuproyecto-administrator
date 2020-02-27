@@ -3,8 +3,8 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use App\Models\Param\Institucion, App\Models\Param\TipoInstitucion, App\Models\Param\RedSocial, App\Models\Param\Meta;
-use Datatables, DB, Log;
+use App\Models\Param\Institucion, App\Models\Param\TipoInstitucion, App\Models\Param\RedSocial, App\Models\Param\Meta, App\Models\Core\Adjunto;
+use Datatables, DB, Log, Lang;
 
 class InstitucionController extends Controller
 {
@@ -179,5 +179,45 @@ class InstitucionController extends Controller
     public function destroy($id)
     {
         //
+    }
+
+    public function upload(Request $request) {
+        if ($request->ajax()) {
+            if ($request->hasFile('file')) {
+                try {
+                    $file = $request->file('file');
+                    $request->has('codigo_institucion') ? $institucion_code = $request->codigo_institucion : $institucion_code = null;
+
+                    if (isset($institucion_code)) {
+                        
+                        $institucion = Institucion::find($institucion_code);
+                        if (!$institucion instanceof Institucion) {
+                            abort(404);
+                        }
+
+                        $response = Adjunto::uploadInstitutionAttachment($file->getRealPath(), $file->getClientOriginalName(), $institucion_code, $institucion->nombre_institucion, 'images'); 
+
+
+                        if ($request->has('type')) {
+                            switch ($request->type) {
+                                case 'logo':
+                                    $institucion->logo_institucion = $response->file_path;
+                                break;
+                            }
+                        }
+                       
+                        $institucion->save();
+
+                        return response()->json(['success' => true, 'message' => 'Institucion editada correctamente', 'file_path' => $response->file_path]);
+                    } else {
+                        abort(404);
+                    }
+                    
+                } catch (\Exception $e) {
+                    Log::error($e->getMessage());
+                    return response()->json(['success' => false, 'errors' => Lang::get('app.exception')]);
+                }
+            }
+        }
     }
 }
