@@ -240,14 +240,18 @@ class Adjunto extends Model
 				}
 
 			break;
-			case 'imageFavIcon':
+			case 'imageMeta':
 				$metaInstitucion = MetaInstitucion::where('codigo_institucion', '=', $institution->codigo_institucion)->where('codigo_meta', '=', $meta)->where('codigo_estado', '=', Estado::getState('active'))->first();
 
 				if ($metaInstitucion instanceof MetaInstitucion) {
 					$object->uuid = TuProyecto::encryptSrcParams([$metaInstitucion->valor_meta_institucion]);
 					$object->direccion_adjunto = $metaInstitucion->valor_meta_institucion;
 					$object->codigo_tipo_adjunto = TipoAdjunto::getTypeAttached('image');
-					$object->name = 'Logo Favicon';
+					if ($meta == 2) {
+						$object->name = 'Logo Contenido Red Social';
+					} else {
+						$object->name = 'Logo Favicon';
+					}
 
 					$adjunto[] = $object;
 

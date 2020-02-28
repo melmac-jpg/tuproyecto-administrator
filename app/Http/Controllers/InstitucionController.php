@@ -235,7 +235,7 @@ class InstitucionController extends Controller
                                     }
 
                                 break;
-                                case 'imageFavIcon':
+                                case 'imageMeta':
                                     if (!$request->has('codigo_meta')) {
                                         Log::error('No existe el codigo de Meta');
                                         return response()->json(['success' => false, 'errors' => Lang::get('app.exception')]);
@@ -323,13 +323,10 @@ class InstitucionController extends Controller
                                 $parametrosInstitucion->save();
                             }
                         break;
-                        case 'imageFavIcon':
-                            $metaInstitucion = MetaInstitucion::where('codigo_institucion', '=', $request->codigo_institucion)->where('codigo_meta', '=', $request->codigo_meta)->where('codigo_estado', '=', Estado::getState('active'))->first();
-
-                            if ($metaInstitucion instanceof MetaInstitucion) {
-                                $metaInstitucion->codigo_estado = Estado::getState('inactive');
-                                $metaInstitucion->save();
-                            }
+                        case 'imageMeta':
+                            MetaInstitucion::where('codigo_institucion', '=', $request->codigo_institucion)
+                                            ->where('codigo_meta', '=', $request->codigo_meta)
+                                            ->update(['codigo_estado' => Estado::getState('inactive')]);
                         break;
                     }
 
