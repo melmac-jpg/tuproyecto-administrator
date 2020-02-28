@@ -167,13 +167,14 @@ class Institucion extends Model
 		return $query->get();
 	}
 
-	public static function buildGeneralDatesInstitution($institution, $parameters) {
+	public static function buildGeneralDatesInstitution($institution, $parameters, $typeParametersPlataform) {
 		$object = new \stdClass();
 		$object->contacto_institucion = $institution->contacto_institucion;
 		$object->texto_registro_institucion = $institution->texto_registro_institucion;
 		$object->contenido_registro_institucion = $institution->contenido_registro_institucion;
 		$object->recomendaciones_marketplace = $institution->recomendaciones_marketplace;
 		$object->parametros = $parameters;
+		$object->parametrosPlataforma = $typeParametersPlataform;
 		$object->meta = Meta::all();
 		$object->modulo = Modulo::getModulesParametrized();
 

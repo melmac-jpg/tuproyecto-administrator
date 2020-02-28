@@ -633,7 +633,7 @@
                         <div id="<%=  element.nombre_modulo.toLowerCase() %>_collapse" class="panel-collapse collapse" role="tabpanel" aria-labelledby="<%=  element.nombre_modulo.toLowerCase() %>_heading">
                         <div class="panel-body">
                             <div class="row">
-                                <div class="col-md-6 col-sm-6 col-xs-12">
+                                <div class="col-md-12 col-sm-12 col-xs-12">
                                     <label> Estado </label>
                                     <select name="modulo_institucion_estado_<%= element.codigo_modulo %>" id="modulo_institucion_estado_<%= element.codigo_modulo %>" class="form-control">
                                         <option value="" selected> Seleccione... </option>

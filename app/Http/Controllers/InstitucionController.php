@@ -128,8 +128,9 @@ class InstitucionController extends Controller
             }
 
             $typeParameters = Institucion::generalParametersInstitution('homepage');
+            $typeParametersPlataform = Institucion::generalParametersInstitution('plataforma');
 
-            $response = Institucion::buildGeneralDatesInstitution($institution, $typeParameters);
+            $response = Institucion::buildGeneralDatesInstitution($institution, $typeParameters, $typeParametersPlataform);
 
             return response()->json($response);
         }
