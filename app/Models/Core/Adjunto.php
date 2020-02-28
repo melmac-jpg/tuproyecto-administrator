@@ -162,28 +162,53 @@ class Adjunto extends Model
     throw new \Exception('file is undefined');
   }
 
-  public static function buildAttachmentInstitution($institution, $type) {
+  public static function buildAttachmentInstitution($institution, $type) {		
+		$adjunto = [];
+		$object = new \stdClass();
 
-		if (isset($institution->logo_institucion)) {
-			$adjunto = [];
-			$object = new \stdClass();
+		switch ($type) {
+			case 'logo':
+				if (isset($institution->logo_institucion)) {
+					$object->uuid = TuProyecto::encryptSrcParams([$institution->logo_institucion]);
+					$object->direccion_adjunto = $institution->logo_institucion;
+					$object->codigo_tipo_adjunto = TipoAdjunto::getTypeAttached('image');
+					$object->name = 'Logo Institucion';
 
-			switch ($type) {
-				case 'logo':
-					if (isset($institution->logo_institucion)) {
-						$object->uuid = TuProyecto::encryptSrcParams([$institution->logo_institucion]);
-						$object->direccion_adjunto = $institution->logo_institucion;
-						$object->codigo_tipo_adjunto = TipoAdjunto::getTypeAttached('image');
-						$object->name = 'Logo Institucion';
+					$adjunto[] = $object;
 
-						$adjunto[] = $object;
+					return $adjunto;
+				} else {
+					return null;
+				}
+			break;
+			case 'logoMail': 
+				if (isset($institution->imagen_notificacion_mail)) {
+					$object->uuid = TuProyecto::encryptSrcParams([$institution->imagen_notificacion_mail]);
+					$object->direccion_adjunto = $institution->imagen_notificacion_mail;
+					$object->codigo_tipo_adjunto = TipoAdjunto::getTypeAttached('image');
+					$object->name = 'Logo Mail Institucion';
 
-						return $adjunto;
-					} else {
-						return null;
-					}
-				break;
-			}
-		}
+					$adjunto[] = $object;
+
+					return $adjunto;
+				} else {
+					return null;
+				}
+			break;
+			case 'imageAdmin':
+				if (isset($institution->logo_admin_institucion)) {
+					$object->uuid = TuProyecto::encryptSrcParams([$institution->logo_admin_institucion]);
+					$object->direccion_adjunto = $institution->logo_admin_institucion;
+					$object->codigo_tipo_adjunto = TipoAdjunto::getTypeAttached('image');
+					$object->name = 'Logo Administrador';
+
+					$adjunto[] = $object;
+
+					return $adjunto;
+				} else {
+					return null;
+				}
+			break;
+		}		
   }
 }

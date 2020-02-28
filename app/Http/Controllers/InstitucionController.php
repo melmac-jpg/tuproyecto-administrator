@@ -203,6 +203,12 @@ class InstitucionController extends Controller
                                 case 'logo':
                                     $institucion->logo_institucion = $response->file_path;
                                 break;
+                                case 'logoMail':
+                                    $institucion->imagen_notificacion_mail = $response->file_path;
+                                default;
+                                case 'imageAdmin':
+                                    $institucion->logo_admin_institucion = $response->file_path;
+                                break;
                             }
                         }
                        
@@ -247,6 +253,13 @@ class InstitucionController extends Controller
                     switch ($request->type) {
                         case 'logo':
                             $institucion->logo_institucion = null;
+                        break;
+
+                        case 'logoMail':
+                            $institucion->imagen_notificacion_mail = null;
+                        break;
+                        case 'imageAdmin':
+                            $institucion->logo_admin_institucion = null;
                         break;
                     }
 
