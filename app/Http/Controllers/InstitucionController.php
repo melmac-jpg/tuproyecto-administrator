@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use App\Models\Param\Institucion, App\Models\Core\Estado, App\Models\Param\TipoInstitucion, App\Models\Param\RedSocial, App\Models\Param\Meta, App\Models\Core\Adjunto, App\Models\Param\ParametroInstitucion;
+use App\Models\Param\Institucion, App\Models\Core\Estado, App\Models\Param\TipoInstitucion, App\Models\Param\RedSocial, App\Models\Param\Meta, App\Models\Core\Adjunto, App\Models\Param\ParametroInstitucion, App\Models\Param\MetaInstitucion;
 use Datatables, DB, Log, Lang;
 
 class InstitucionController extends Controller
@@ -218,9 +218,10 @@ class InstitucionController extends Controller
                                         return response()->json(['success' => false, 'errors' => Lang::get('app.exception')]);
                                     }
 
-                                    $parametrosInstitucion = ParametroInstitucion::where('codigo_institucion', '=', $institucion_code)->where('codigo_parametro', '=', $request->codigo_parametro)->where('codigo_estado', '=', Estado::getState('active'))->first();
+                                    $parametrosInstitucion = ParametroInstitucion::where('codigo_institucion', '=', $institucion_code)->where('codigo_parametro', '=', $request->codigo_parametro)->first();
                                     
                                     if ($parametrosInstitucion instanceof ParametroInstitucion) {
+                                        $parametrosInstitucion->codigo_estado = Estado::getState('active');
                                         $parametrosInstitucion->valor_parametro = $response->file_path;
                                         $parametrosInstitucion->save();
                                     } else {
@@ -231,6 +232,29 @@ class InstitucionController extends Controller
                                         $newparametrosInstitucion->codigo_estado = Estado::getState('active');
 
                                         $newparametrosInstitucion->save();
+                                    }
+
+                                break;
+                                case 'imageFavIcon':
+                                    if (!$request->has('codigo_meta')) {
+                                        Log::error('No existe el codigo de Meta');
+                                        return response()->json(['success' => false, 'errors' => Lang::get('app.exception')]);
+                                    }
+
+                                    $metaInstitucion = MetaInstitucion::where('codigo_institucion', '=', $institucion_code)->where('codigo_meta', '=', $request->codigo_meta)->first();
+
+                                    if ($metaInstitucion instanceof MetaInstitucion) {
+                                        $metaInstitucion->codigo_estado = Estado::getState('active');
+                                        $metaInstitucion->valor_meta_institucion = $response->file_path;
+                                        $metaInstitucion->save();
+                                    } else {
+                                        $newMetaInstitucion = new MetaInstitucion();
+                                        $newMetaInstitucion->codigo_institucion = $institucion->codigo_institucion;
+                                        $newMetaInstitucion->codigo_meta = $request->codigo_meta;
+                                        $newMetaInstitucion->codigo_estado = Estado::getState('active');
+                                        $newMetaInstitucion->valor_meta_institucion = $response->file_path;
+
+                                        $newMetaInstitucion->save();
                                     }
 
                                 break;
@@ -257,12 +281,13 @@ class InstitucionController extends Controller
             
             $institucion = Institucion::find($request->codigo_institucion);
             $request->has('codigo_parametro') ? $parametro = $request->codigo_parametro : $parametro = null;
+            $request->has('codigo_meta') ? $meta = $request->codigo_meta : $meta = null;
 
             if (!$institucion instanceof Institucion) {
                 abort(404);
             }
 
-            return response()->json(Adjunto::buildAttachmentInstitution($institucion, $request->type, $parametro));
+            return response()->json(Adjunto::buildAttachmentInstitution($institucion, $request->type, $parametro, $meta));
         }
     }
 
@@ -296,6 +321,14 @@ class InstitucionController extends Controller
                             if ($parametrosInstitucion instanceof ParametroInstitucion) {
                                 $parametrosInstitucion->codigo_estado = Estado::getState('inactive');
                                 $parametrosInstitucion->save();
+                            }
+                        break;
+                        case 'imageFavIcon':
+                            $metaInstitucion = MetaInstitucion::where('codigo_institucion', '=', $request->codigo_institucion)->where('codigo_meta', '=', $request->codigo_meta)->where('codigo_estado', '=', Estado::getState('active'))->first();
+
+                            if ($metaInstitucion instanceof MetaInstitucion) {
+                                $metaInstitucion->codigo_estado = Estado::getState('inactive');
+                                $metaInstitucion->save();
                             }
                         break;
                     }

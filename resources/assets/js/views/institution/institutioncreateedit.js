@@ -26,7 +26,7 @@ app || (app = {});
         * Constructor Method
         */
         initialize: function(opts){
-            _.bindAll(this, 'beforeRender', 'render', 'afterRender', 'onCompleteFetchLogoFiles', 'onCompleteFetchLogoMailFiles', 'onCompleteFetchImageAdminFiles', 'onCompleteFetchImageReportFiles', 'onCompleteFetchLogoHeaderFiles');
+            _.bindAll(this, 'beforeRender', 'render', 'afterRender', 'onCompleteFetchLogoFiles', 'onCompleteFetchLogoMailFiles', 'onCompleteFetchImageAdminFiles', 'onCompleteFetchImageReportFiles', 'onCompleteFetchLogoHeaderFiles', 'onCompleteFetchFaviconFiles');
 
             // extends parameters
             if( opts.parameters !== undefined && _.isObject(opts.parameters) ){
@@ -333,25 +333,49 @@ app || (app = {});
         },
         
         renderImageFaviconUploaderFile: function () {
-			var _this = this;
-
+            var _this = this, meta = this.$uploaderFavIconFile.data('meta');
+            this.uploaderFavIconFile = $('#favicon_meta_institucion');
+            
 			this.$uploaderFavIconFile.fineUploader({
 				debug: false,
-				template: 'qq-attachments-template',
-				// request: {
-				// 	inputName: 'file',
-				// 	endpoint: window.Misc.urlFull(Route.route('file.course')),
-				// 	customHeaders: {
-				// 		'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
-				// 		'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
-				// 	},
-				// 	params: {
-				// 		'_token': $('meta[name="csrf-token"]').attr('content'),
-                //         'codigo_curso':this.parameters.data.codigo_curso,
-                //         'codigo_tema': this.parameters.data.codigo_tema_curso,
-                //         'parameters':  this.parameters
-                //     }
-				// },
+                template: 'qq-attachments-template',
+                session: {
+                    endpoint: window.Misc.urlFull(Route.route('institucion.attachment')),
+                    params: {
+                        'codigo_institucion': _this.model.get('codigo_institucion'),
+                        'type': 'imageFavIcon',
+                        'codigo_meta': meta,
+                    },
+                    refreshOnRequest: false
+                },
+				request: {
+                    inputName: 'file',
+                    endpoint: window.Misc.urlFull(Route.route('institucion.upload')),
+                    customHeaders: {
+                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+                        'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
+                    },
+                    params: {
+                        '_token': $('meta[name="csrf-token"]').attr('content'),
+                        'codigo_institucion': _this.model.get('codigo_institucion'),
+                        'codigo_meta': meta,
+                        'type': 'imageFavIcon'
+                    }
+                },
+                deleteFile: {
+                    enabled: true,
+                    endpoint: window.Misc.urlFull(Route.route('institucion.deleteAttach')),
+                    customHeaders: {
+                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+                        'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
+                    },
+                    params: {
+                        '_token': $('meta[name="csrf-token"]').attr('content'),
+                        'codigo_institucion': _this.model.get('codigo_institucion'),
+                        'type': 'imageFavIcon',
+                        'codigo_meta': meta,
+                    }
+                },
 				thumbnails: {
 					placeholders: {
 						waitingPath: window.Misc.urlFull('img/waiting-generic.png'),
@@ -368,14 +392,13 @@ app || (app = {});
 				},
 				// Events handlers
 				callbacks: {
-					onSubmitted: _this.onReadyFile,
-					onComplete: this.onCompleteLoadFile,
+                    onSessionRequestComplete: _this.onCompleteFetchFaviconFiles,
                     onStatusChange: function (id, oldStatus, newStatus) {
 
                         if(newStatus == qq.status['UPLOAD_SUCCESSFUL']) {
 
                             window.setTimeout(function () {
-                                var $itemFile = _this.$uploaderFile.fineUploader('getItemByFileId', id);
+                                var $itemFile = _this.uploaderFavIconFile.fineUploader('getItemByFileId', id);
                             }, 500);
                         }
                     }
@@ -1020,6 +1043,35 @@ app || (app = {});
         },
 
         itemLogoHeaderWasLoaded: function ($itemFile, fileObj) {
+            $itemFile.find('.preview-link').attr('href', fileObj.direccion_adjunto);
+            // reload plugins function
+            this.ready();
+
+            $itemFile.find('select').addClass('qq-hide')
+                .next('.select2-container').addClass('qq-hide');
+        },
+
+        onCompleteFetchFaviconFiles: function (resp, success) {
+            this.uploaderFavIconFile = $('#favicon_meta_institucion');
+            if (Array.isArray(resp)) {
+                this.parameters.data = resp;
+            } else {
+                return false
+            }
+            var _this = this,
+                count = 0;
+            if( success ) {
+                _.each(resp, function(file) {
+
+                    var $itemFile = this.uploaderFavIconFile.fineUploader('getItemByFileId', count);
+                    this.itemFaviconWasLoaded($itemFile, file);
+
+                    count++;
+                }, this);
+            }
+        },
+
+        itemFaviconWasLoaded: function ($itemFile, fileObj) {
             $itemFile.find('.preview-link').attr('href', fileObj.direccion_adjunto);
             // reload plugins function
             this.ready();

@@ -598,7 +598,7 @@
         %>
                 <div class="col-md-12 col-sm-12 col-xs-12">
                     <label><%= element.descripcion_meta %> </label>
-                    <div id="<%= element.nombre_meta %>_meta_institucion" class="uploader-attachments">
+                    <div id="<%= element.nombre_meta %>_meta_institucion" data-meta="<%= element.codigo_meta %>" class="uploader-attachments">
                         {{-- Render file uploader --}}
                     </div>
                 </div>

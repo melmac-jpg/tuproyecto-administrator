@@ -3,7 +3,7 @@
 namespace App\Models\Core;
 
 use Illuminate\Database\Eloquent\Model;
-use App\Models\Core\TipoAdjunto, App\Models\Param\ParametroInstitucion;
+use App\Models\Core\TipoAdjunto, App\Models\Param\ParametroInstitucion, App\Models\Param\MetaInstitucion;
 
 use Config, App, AWS, Validator, Auth, TuProyecto;
 
@@ -162,7 +162,7 @@ class Adjunto extends Model
     throw new \Exception('file is undefined');
   }
 
-  public static function buildAttachmentInstitution($institution, $type, $parametro) {		
+  public static function buildAttachmentInstitution($institution, $type, $parametro, $meta) {		
 		$adjunto = [];
 		$object = new \stdClass();
 
@@ -239,6 +239,22 @@ class Adjunto extends Model
 					return null;
 				}
 
+			break;
+			case 'imageFavIcon':
+				$metaInstitucion = MetaInstitucion::where('codigo_institucion', '=', $institution->codigo_institucion)->where('codigo_meta', '=', $meta)->where('codigo_estado', '=', Estado::getState('active'))->first();
+
+				if ($metaInstitucion instanceof MetaInstitucion) {
+					$object->uuid = TuProyecto::encryptSrcParams([$metaInstitucion->valor_meta_institucion]);
+					$object->direccion_adjunto = $metaInstitucion->valor_meta_institucion;
+					$object->codigo_tipo_adjunto = TipoAdjunto::getTypeAttached('image');
+					$object->name = 'Logo Favicon';
+
+					$adjunto[] = $object;
+
+					return $adjunto;
+				} else {
+					return null;
+				}
 			break;
 		}		
   }
