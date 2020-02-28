@@ -482,10 +482,6 @@ app || (app = {});
                 required: true
             }, null), document.getElementById('recomendaciones_marketplace_institucion'));
 
-            $('#upload_logo_institucion').html(this.institutionCreateEdit.renderUploaderFileLogo());
-            $('#upload_imagen_mail_institucion').html(this.institutionCreateEdit.renderUploaderFileImageMail());
-            $('#upload_imagen_administrador_institucion').html(this.institutionCreateEdit.renderUploaderFileImageAdmin());
-            $('#upload_imagen_reporte_institucion').html(this.institutionCreateEdit.renderUploaderFileImageReport());
          },
 
          getInstitutionEdit: function(institution) {

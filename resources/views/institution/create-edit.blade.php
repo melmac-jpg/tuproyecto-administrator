@@ -569,7 +569,7 @@
         %>
                     <div class="col-md-12 col-sm-12 col-xs-12">
                         <label> <%= element.descripcion_parametro %> </label>
-                        <div id="<%= element.nombre_parametro %>" class="uploader-attachments">
+                        <div id="<%= element.nombre_parametro %>" data-parametro="<%= element.codigo_parametro %>" class="uploader-attachments">
                             {{-- Render file uploader --}}
                         </div>
                     </div>

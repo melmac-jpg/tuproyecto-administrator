@@ -25421,7 +25421,7 @@ app || (app = {});
         * Constructor Method
         */
         initialize: function(opts){
-            _.bindAll(this, 'beforeRender', 'render', 'afterRender', 'onCompleteFetchLogoFiles', 'onCompleteFetchLogoMailFiles', 'onCompleteFetchImageAdminFiles');
+            _.bindAll(this, 'beforeRender', 'render', 'afterRender', 'onCompleteFetchLogoFiles', 'onCompleteFetchLogoMailFiles', 'onCompleteFetchImageAdminFiles', 'onCompleteFetchImageReportFiles', 'onCompleteFetchLogoHeaderFiles');
 
             // extends parameters
             if( opts.parameters !== undefined && _.isObject(opts.parameters) ){
@@ -25470,7 +25470,7 @@ app || (app = {});
 
         referenceViews: function(){
             var attributes = this.model.toJSON();
-
+            
             this.$parametersInstitution.html(this.templateParametersIntitution( { parameters: attributes.parametros } ));
             this.$metaInstitution.html( this.templateMetaIntitution ( { meta: attributes.meta } ) );
             this.$accordionModules.html( this.templateModulesInstitution( { modulos: attributes.modulo } ) );
@@ -25515,25 +25515,49 @@ app || (app = {});
 		* render files uploader
 		*/
 		renderImageLogoHeaderUploaderFile: function () {
-			var _this = this;
+            var _this = this, parametro = this.$uploaderLogoHeaderFile.data('parametro');
+            this.uploaderFileLogoReport = $('#logo_header');
 
 			this.$uploaderLogoHeaderFile.fineUploader({
 				debug: false,
-				template: 'qq-attachments-template',
-				// request: {
-				// 	inputName: 'file',
-				// 	endpoint: window.Misc.urlFull(Route.route('file.course')),
-				// 	customHeaders: {
-				// 		'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
-				// 		'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
-				// 	},
-				// 	params: {
-				// 		'_token': $('meta[name="csrf-token"]').attr('content'),
-                //         'codigo_curso':this.parameters.data.codigo_curso,
-                //         'codigo_tema': this.parameters.data.codigo_tema_curso,
-                //         'parameters':  this.parameters
-                //     }
-				// },
+                template: 'qq-attachments-template',
+                session: {
+                    endpoint: window.Misc.urlFull(Route.route('institucion.attachment')),
+                    params: {
+                        'codigo_institucion': _this.model.get('codigo_institucion'),
+                        'type': 'imageLogoHeader',
+                        'codigo_parametro': parametro,
+                    },
+                    refreshOnRequest: false
+                },
+				request: {
+                    inputName: 'file',
+                    endpoint: window.Misc.urlFull(Route.route('institucion.upload')),
+                    customHeaders: {
+                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+                        'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
+                    },
+                    params: {
+                        '_token': $('meta[name="csrf-token"]').attr('content'),
+                        'codigo_institucion': _this.model.get('codigo_institucion'),
+                        'codigo_parametro': parametro,
+                        'type': 'imageLogoHeader'
+                    }
+                },
+                deleteFile: {
+                    enabled: true,
+                    endpoint: window.Misc.urlFull(Route.route('institucion.deleteAttach')),
+                    customHeaders: {
+                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+                        'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
+                    },
+                    params: {
+                        '_token': $('meta[name="csrf-token"]').attr('content'),
+                        'codigo_institucion': _this.model.get('codigo_institucion'),
+                        'type': 'imageLogoHeader',
+                        'codigo_parametro': parametro,
+                    }
+                },
 				thumbnails: {
 					placeholders: {
 						waitingPath: window.Misc.urlFull('img/waiting-generic.png'),
@@ -25550,14 +25574,13 @@ app || (app = {});
 				},
 				// Events handlers
 				callbacks: {
-					onSubmitted: _this.onReadyFile,
-					onComplete: this.onCompleteLoadFile,
+                    onSessionRequestComplete: _this.onCompleteFetchLogoHeaderFiles,
                     onStatusChange: function (id, oldStatus, newStatus) {
 
                         if(newStatus == qq.status['UPLOAD_SUCCESSFUL']) {
 
                             window.setTimeout(function () {
-                                var $itemFile = _this.$uploaderFile.fineUploader('getItemByFileId', id);
+                                var $itemFile = _this.uploaderFileLogoReport.fineUploader('getItemByFileId', id);
                             }, 500);
                         }
                     }
@@ -26149,31 +26172,38 @@ app || (app = {});
             this.uploaderFileLogoReport.fineUploader({
                 debug: false,
                 template: 'qq-attachments-template',
-                // session: {
-                //     endpoint: window.Misc.urlFull(Route.route('adjuntos.index')),
-                //     // params: {
-                //     //     'codigo_convocatoria': _this.model.get('codigo_convocatoria'),
-                //     // },
-                //     // refreshOnRequest: false
-                // },
-                // request: {
-                //     inputName: 'file',
-                //     endpoint: window.Misc.urlFull(Route.route('file.upload')),
-                //     customHeaders: {
-                //         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
-                //         'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
-                //     },
-                //     params: {
-                //         '_token': $('meta[name="csrf-token"]').attr('content'),
-                //         'codigo_convocatoria': _this.model.get('codigo_convocatoria')
-                //     }
-                // },
-                deleteFile: {
-                    enabled: true,
-                    endpoint: window.Misc.urlFull(Route.route('adjuntos.index')),
+                session: {
+                    endpoint: window.Misc.urlFull(Route.route('institucion.attachment')),
+                    params: {
+                        'codigo_institucion': _this.model.get('codigo_institucion'),
+                        'type': 'imageReport'
+                    },
+                    refreshOnRequest: false
+                },
+                request: {
+                    inputName: 'file',
+                    endpoint: window.Misc.urlFull(Route.route('institucion.upload')),
                     customHeaders: {
                         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
                         'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
+                    },
+                    params: {
+                        '_token': $('meta[name="csrf-token"]').attr('content'),
+                        'codigo_institucion': _this.model.get('codigo_institucion'),
+                        'type': 'imageReport'
+                    }
+                },
+                deleteFile: {
+                    enabled: true,
+                    endpoint: window.Misc.urlFull(Route.route('institucion.deleteAttach')),
+                    customHeaders: {
+                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+                        'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
+                    },
+                    params: {
+                        '_token': $('meta[name="csrf-token"]').attr('content'),
+                        'codigo_institucion': _this.model.get('codigo_institucion'),
+                        'type': 'imageReport'
                     }
                 },
                 thumbnails: {
@@ -26182,8 +26212,8 @@ app || (app = {});
                         notAvailablePath: window.Misc.urlFull('img/not_available-generic.png')
                     }
                 },
-                autoUpload: false,
-                multiple: true,
+                autoUpload: true,
+                multiple: false,
                 validation: {
                     allowedExtensions: ['jpg', 'png'],
                     itemLimit: 0,
@@ -26192,14 +26222,11 @@ app || (app = {});
                 },
                 // Events handlers
                 callbacks: {
-                    onSubmitted: _this.onReadyFile,
-                    onComplete: _this.onCompleteLoadFile,
-                    onSessionRequestComplete: _this.onCompleteFetchFiles,
-                    onSubmitDelete: this.onDeleteFile,
+                    onSessionRequestComplete: _this.onCompleteFetchImageReportFiles,
                     onStatusChange: function (id, oldStatus, newStatus) {
                         if(newStatus == qq.status['UPLOAD_SUCCESSFUL']) {
                             window.setTimeout(function () {
-                                var $itemFile = _this.uploaderFile.fineUploader('getItemByFileId', id);
+                                var $itemFile = _this.uploaderFileLogoReport.fineUploader('getItemByFileId', id);
                             }, 500);
                         }
                     }
@@ -26330,6 +26357,64 @@ app || (app = {});
         },
 
         itemImageAdminWasLoaded: function ($itemFile, fileObj) {
+            $itemFile.find('.preview-link').attr('href', fileObj.direccion_adjunto);
+            // reload plugins function
+            this.ready();
+
+            $itemFile.find('select').addClass('qq-hide')
+                .next('.select2-container').addClass('qq-hide');
+        },
+
+        onCompleteFetchImageReportFiles: function (resp, success) {
+            this.uploaderFileLogoReport = $('#upload_imagen_reporte_institucion');
+            if (Array.isArray(resp)) {
+                this.parameters.data = resp;
+            } else {
+                return false
+            }
+            var _this = this,
+                count = 0;
+            if( success ) {
+                _.each(resp, function(file) {
+
+                    var $itemFile = this.uploaderFileLogoReport.fineUploader('getItemByFileId', count);
+                    this.itemImageReportWasLoaded($itemFile, file);
+
+                    count++;
+                }, this);
+            }
+        },
+
+        itemImageReportWasLoaded: function ($itemFile, fileObj) {
+            $itemFile.find('.preview-link').attr('href', fileObj.direccion_adjunto);
+            // reload plugins function
+            this.ready();
+
+            $itemFile.find('select').addClass('qq-hide')
+                .next('.select2-container').addClass('qq-hide');
+        },
+
+        onCompleteFetchLogoHeaderFiles: function (resp, success) {
+            this.uploaderLogoHeaderFile = $('#logo_header');
+            if (Array.isArray(resp)) {
+                this.parameters.data = resp;
+            } else {
+                return false
+            }
+            var _this = this,
+                count = 0;
+            if( success ) {
+                _.each(resp, function(file) {
+
+                    var $itemFile = this.uploaderLogoHeaderFile.fineUploader('getItemByFileId', count);
+                    this.itemLogoHeaderWasLoaded($itemFile, file);
+
+                    count++;
+                }, this);
+            }
+        },
+
+        itemLogoHeaderWasLoaded: function ($itemFile, fileObj) {
             $itemFile.find('.preview-link').attr('href', fileObj.direccion_adjunto);
             // reload plugins function
             this.ready();
@@ -42070,10 +42155,6 @@ app || (app = {});
                 required: true
             }, null), document.getElementById('recomendaciones_marketplace_institucion'));
 
-            $('#upload_logo_institucion').html(this.institutionCreateEdit.renderUploaderFileLogo());
-            $('#upload_imagen_mail_institucion').html(this.institutionCreateEdit.renderUploaderFileImageMail());
-            $('#upload_imagen_administrador_institucion').html(this.institutionCreateEdit.renderUploaderFileImageAdmin());
-            $('#upload_imagen_reporte_institucion').html(this.institutionCreateEdit.renderUploaderFileImageReport());
          },
 
          getInstitutionEdit: function(institution) {

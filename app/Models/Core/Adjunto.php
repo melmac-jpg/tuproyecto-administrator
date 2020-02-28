@@ -3,7 +3,7 @@
 namespace App\Models\Core;
 
 use Illuminate\Database\Eloquent\Model;
-use App\Models\Core\TipoAdjunto;
+use App\Models\Core\TipoAdjunto, App\Models\Param\ParametroInstitucion;
 
 use Config, App, AWS, Validator, Auth, TuProyecto;
 
@@ -162,7 +162,7 @@ class Adjunto extends Model
     throw new \Exception('file is undefined');
   }
 
-  public static function buildAttachmentInstitution($institution, $type) {		
+  public static function buildAttachmentInstitution($institution, $type, $parametro) {		
 		$adjunto = [];
 		$object = new \stdClass();
 
@@ -208,6 +208,37 @@ class Adjunto extends Model
 				} else {
 					return null;
 				}
+			break;
+			case 'imageReport':
+				if (isset($institution->logo_reporte_institucion)) {
+					$object->uuid = TuProyecto::encryptSrcParams([$institution->logo_reporte_institucion]);
+					$object->direccion_adjunto = $institution->logo_reporte_institucion;
+					$object->codigo_tipo_adjunto = TipoAdjunto::getTypeAttached('image');
+					$object->name = 'Logo Reporte';
+
+					$adjunto[] = $object;
+
+					return $adjunto;
+				} else {
+					return null;
+				}
+			break;
+			case 'imageLogoHeader':
+				$parametrosInstitucion = ParametroInstitucion::where('codigo_institucion', '=', $institution->codigo_institucion)->where('codigo_parametro', '=', $parametro)->where('codigo_estado', '=', Estado::getState('active'))->first();
+				
+				if ($parametrosInstitucion instanceof ParametroInstitucion) {
+					$object->uuid = TuProyecto::encryptSrcParams([$parametrosInstitucion->valor_parametro]);
+					$object->direccion_adjunto = $parametrosInstitucion->valor_parametro;
+					$object->codigo_tipo_adjunto = TipoAdjunto::getTypeAttached('image');
+					$object->name = 'Logo Header';
+
+					$adjunto[] = $object;
+
+					return $adjunto;
+				} else {
+					return null;
+				}
+
 			break;
 		}		
   }

@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use App\Models\Param\Institucion, App\Models\Param\TipoInstitucion, App\Models\Param\RedSocial, App\Models\Param\Meta, App\Models\Core\Adjunto;
+use App\Models\Param\Institucion, App\Models\Core\Estado, App\Models\Param\TipoInstitucion, App\Models\Param\RedSocial, App\Models\Param\Meta, App\Models\Core\Adjunto, App\Models\Param\ParametroInstitucion;
 use Datatables, DB, Log, Lang;
 
 class InstitucionController extends Controller
@@ -209,6 +209,31 @@ class InstitucionController extends Controller
                                 case 'imageAdmin':
                                     $institucion->logo_admin_institucion = $response->file_path;
                                 break;
+                                case 'imageReport':
+                                    $institucion->logo_reporte_institucion = $response->file_path;
+                                break;
+                                case 'imageLogoHeader':
+                                    if (!$request->has('codigo_parametro')) {
+                                        Log::error('No existe el codigo del parametro');
+                                        return response()->json(['success' => false, 'errors' => Lang::get('app.exception')]);
+                                    }
+
+                                    $parametrosInstitucion = ParametroInstitucion::where('codigo_institucion', '=', $institucion_code)->where('codigo_parametro', '=', $request->codigo_parametro)->where('codigo_estado', '=', Estado::getState('active'))->first();
+                                    
+                                    if ($parametrosInstitucion instanceof ParametroInstitucion) {
+                                        $parametrosInstitucion->valor_parametro = $response->file_path;
+                                        $parametrosInstitucion->save();
+                                    } else {
+                                        $newparametrosInstitucion = new ParametroInstitucion();
+                                        $newparametrosInstitucion->codigo_institucion = $institucion->codigo_institucion;
+                                        $newparametrosInstitucion->codigo_parametro = $request->codigo_parametro;
+                                        $newparametrosInstitucion->valor_parametro = $response->file_path;
+                                        $newparametrosInstitucion->codigo_estado = Estado::getState('active');
+
+                                        $newparametrosInstitucion->save();
+                                    }
+
+                                break;
                             }
                         }
                        
@@ -231,12 +256,13 @@ class InstitucionController extends Controller
         if ($request->ajax()) {
             
             $institucion = Institucion::find($request->codigo_institucion);
+            $request->has('codigo_parametro') ? $parametro = $request->codigo_parametro : $parametro = null;
 
             if (!$institucion instanceof Institucion) {
                 abort(404);
             }
 
-            return response()->json(Adjunto::buildAttachmentInstitution($institucion, $request->type));
+            return response()->json(Adjunto::buildAttachmentInstitution($institucion, $request->type, $parametro));
         }
     }
 
@@ -260,6 +286,17 @@ class InstitucionController extends Controller
                         break;
                         case 'imageAdmin':
                             $institucion->logo_admin_institucion = null;
+                        break;
+                        case 'imageReport':
+                            $institucion->logo_reporte_institucion = null;
+                        break;
+                        case 'imageLogoHeader':
+                            $parametrosInstitucion = ParametroInstitucion::where('codigo_institucion', '=', $request->codigo_institucion)->where('codigo_parametro', '=', $request->codigo_parametro)->where('codigo_estado', '=', Estado::getState('active'))->first();
+
+                            if ($parametrosInstitucion instanceof ParametroInstitucion) {
+                                $parametrosInstitucion->codigo_estado = Estado::getState('inactive');
+                                $parametrosInstitucion->save();
+                            }
                         break;
                     }
 
