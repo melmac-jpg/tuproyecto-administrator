@@ -163,6 +163,7 @@ class Institucion extends Model
 		$query = Parametro::query();
 		$query->where('parametro.codigo_tipo_campo', '=', self::getTypeCamp($type));
 		$query->where('parametro.codigo_estado', '=', Estado::getState('active'));
+		$query->orderBy('codigo_tipo_parametro', 'ASC');
 		
 		return $query->get();
 	}

@@ -25477,6 +25477,7 @@ app || (app = {});
             this.$uploaderLogoHeaderFile = this.$('#logo_header');
             this.$uploaderFavIconFile = this.$('#favicon_meta_institucion');
             this.$uploaderSocialImageFile = this.$('#social_image_meta_institucion');
+            this.$uploaderImageModule = this.$('.uploader-attachments-module');
 
             if (this.$uploaderLogoHeaderFile.length > 0) {
                 // render uploader plugin
@@ -25495,7 +25496,10 @@ app || (app = {});
                 this.renderSocialImageUploaderFile();
             }
 
-            
+            if (this.$uploaderImageModule.length > 0) {
+                // Render Uploader
+                this.renderImageModuleUploaderFile();
+            }
         },
 
         addInstitution: function(e) {
@@ -25676,6 +25680,124 @@ app || (app = {});
                         'codigo_meta': meta,
                     }
                 },
+				thumbnails: {
+					placeholders: {
+						waitingPath: window.Misc.urlFull('img/waiting-generic.png'),
+						notAvailablePath: window.Misc.urlFull('img/not_available-generic.png')
+					}
+				},
+				autoUpload: true,
+				multiple: false,
+				validation: {
+					allowedExtensions: window._tp.inDocs,
+					itemLimit: 0,
+					stopOnFirstInvalidFile: false,
+					sizeLimit: (8 * 1024) * 1024 // 8 MB = (8 * 1024) * 1024 bytes
+				},
+				// Events handlers
+				callbacks: {
+                    onSessionRequestComplete: _this.onCompleteFetchContentNetworkSocialsFiles,
+                    onStatusChange: function (id, oldStatus, newStatus) {
+
+                        if(newStatus == qq.status['UPLOAD_SUCCESSFUL']) {
+
+                            window.setTimeout(function () {
+                                var $itemFile = _this.uploaderSocialImageFile.fineUploader('getItemByFileId', id);
+                            }, 500);
+                        }
+                    }
+				},
+				dragAndDrop: {
+					extraDropzones: []
+				},
+                text: {
+                    fileInputTitle: 'Carga un archivo',
+                    failUpload: 'La carga falló',
+                    paused: 'Pausado',
+                    waitingForResponse: 'Procesando...'
+                },
+                messages: window._tp.messages,
+				showMessage: function (message) {
+                    return window.Misc.alertDialog({
+                        text: message
+                    });
+				},
+				showConfirm: function (message) {
+					var promise = new qq.Promise();
+
+                    window.Misc.confirmDialog({
+                        text: message,
+                        onConfirm: function (notice, result) {
+                            return promise.success(result);
+                        },
+                        onCancel: function () {
+                            return promise.failure();
+                        }
+                    });
+					return promise;
+				},
+				showPrompt: function (message, defaultValue) {
+					var promise = new qq.Promise();
+
+                    window.Misc.promptDialog({
+                        text: message,
+                        prompt_default: defaultValue,
+                        onConfirm: function (notice, val) {
+                            return promise.success(val);
+                        },
+                        onCancel: function () {
+                            return promise.failure('');
+                        }
+                    });
+					return promise;
+				}
+			});
+        },
+
+        renderImageModuleUploaderFile: function () {
+            var _this = this, meta = this.$uploaderImageModule.data('modulo');
+            this.uploaderImageModule = $('#image_modulos_institucion');
+
+			this.$uploaderImageModule.fineUploader({
+				debug: false,
+                template: 'qq-attachments-template',
+                // session: {
+                //     endpoint: window.Misc.urlFull(Route.route('institucion.attachment')),
+                //     params: {
+                //         'codigo_institucion': _this.model.get('codigo_institucion'),
+                //         'type': 'imageMeta',
+                //         'codigo_meta': meta,
+                //     },
+                //     refreshOnRequest: false
+                // },
+				request: {
+                    inputName: 'file',
+                    endpoint: window.Misc.urlFull(Route.route('institucion.upload')),
+                    customHeaders: {
+                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+                        'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
+                    },
+                    params: {
+                        '_token': $('meta[name="csrf-token"]').attr('content'),
+                        'codigo_institucion': _this.model.get('codigo_institucion'),
+                        'codigo_meta': meta,
+                        'type': 'imageMeta'
+                    }
+                },
+                // deleteFile: {
+                //     enabled: true,
+                //     endpoint: window.Misc.urlFull(Route.route('institucion.deleteAttach')),
+                //     customHeaders: {
+                //         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+                //         'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
+                //     },
+                //     params: {
+                //         '_token': $('meta[name="csrf-token"]').attr('content'),
+                //         'codigo_institucion': _this.model.get('codigo_institucion'),
+                //         'type': 'imageMeta',
+                //         'codigo_meta': meta,
+                //     }
+                // },
 				thumbnails: {
 					placeholders: {
 						waitingPath: window.Misc.urlFull('img/waiting-generic.png'),
@@ -26563,6 +26685,10 @@ app || (app = {});
 
             if(typeof window.initComponent.multiselectTrigger == 'function' ){
                 window.initComponent.multiselectTrigger();
+            }
+
+            if( typeof window.initComponent.colorpickerTrigger == 'function' ){
+                window.initComponent.colorpickerTrigger();
             }
             // input mask
             this.$(":input").inputmask();

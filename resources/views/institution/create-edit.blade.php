@@ -575,8 +575,11 @@
                     </div>
                 <% } else { %>
                     <div class="col-md-6 col-sm-6 col-xs-12">
-                        <label> <%= element.descripcion_parametro %> </label>
-                        <input type="text" value="" name="<%= element.nombre_parametro %>" id="<%= element.nombre_parametro %>" class="form-control sample-selector colorpicker-element">
+                        <label data-format="alias"><%= element.descripcion_parametro %></label>
+                        <div class="input-group colorpicker-component sample-selector">
+                            <input type="text" value="" name="<%=  element.nombre_parametro %>" id="<%=  element.nombre_parametro %>" class="form-control sample-selector" />
+                            <span class="input-group-addon"><i></i></span>
+                        </div>
                     </div>
                 <% } %>
             <% }) %>
@@ -633,17 +636,45 @@
                         <div id="<%=  element.nombre_modulo.toLowerCase() %>_collapse" class="panel-collapse collapse" role="tabpanel" aria-labelledby="<%=  element.nombre_modulo.toLowerCase() %>_heading">
                         <div class="panel-body">
                             <div class="row">
-                                <div class="col-md-12 col-sm-12 col-xs-12">
+                                <% if (!_.isEmpty(parametros)) { 
+                                    parametros.forEach(function(elementPlataform) {
+                                        if (window._tp.typeParameterInstitution['color'] == elementPlataform.codigo_tipo_parametro) {
+                                %>
+                                        <div class="col-md-6 col-sm-6 col-xs-12">
+                                            <label data-format="alias"><%= elementPlataform.descripcion_parametro %></label>
+                                            <div class="input-group colorpicker-component sample-selector">
+                                                <input type="text" value="" name="<%=  elementPlataform.nombre_parametro.toLowerCase() %>_<%= elementPlataform.codigo_parametro %>" id="<%=  elementPlataform.nombre_parametro.toLowerCase() %>_<%= elementPlataform.codigo_parametro %>" class="form-control sample-selector" />
+                                                <span class="input-group-addon"><i></i></span>
+                                            </div>
+                                        </div>
+                                <% 
+                                        } else if (window._tp.typeParameterInstitution['image'] == elementPlataform.codigo_tipo_parametro) {
+                                %>
+                                    <div class="col-md-12 col-sm-12 col-xs-12">
+                                        <label data-format="alias"><%= elementPlataform.descripcion_parametro %></label>
+                                        <div id="<%= elementPlataform.nombre_parametro %>_modulos_institucion" data-modulo="<%= element.codigo_modulo %>" class="uploader-attachments-module">
+                                            {{-- Render file uploader --}}
+                                        </div>                 
+                                    </div>
+                                <%
+                                        } else if (window._tp.typeParameterInstitution['value'] == elementPlataform.codigo_tipo_parametro) {
+                                %>
+                                        <div class="col-md-6 col-sm-6 col-xs-12">
+                                            <label><%= elementPlataform.descripcion_parametro %> </label>
+                                            <input type="text" name="<%=  elementPlataform.nombre_parametro.toLowerCase() %>_<%= elementPlataform.codigo_parametro %>" id="<%=  elementPlataform.nombre_parametro.toLowerCase() %>_<%= elementPlataform.codigo_parametro %>" class="form-control">
+                                        </div>
+                                <%
+                                        }
+                                    });
+                                }
+                                %>
+                                <div class="col-md-6 col-sm-6 col-xs-12">
                                     <label> Estado </label>
                                     <select name="modulo_institucion_estado_<%= element.codigo_modulo %>" id="modulo_institucion_estado_<%= element.codigo_modulo %>" class="form-control">
                                         <option value="" selected> Seleccione... </option>
                                         <option value="{{ App\Models\Core\Estado::getState('active') }}" > Activo </option>
                                         <option value="{{ App\Models\Core\Estado::getState('inactive') }}" > Inactivo </option>
                                     </select>
-                                </div>
-                                <div class="col-md-6 col-sm-6 col-xs-12">
-                                    <label><%= element.nombre_modulo %> </label>
-                                    <input type="text" name="<%=  element.nombre_modulo.toLowerCase() %>_modulos_institucion" id="<%=  element.nombre_modulo.toLowerCase() %>_modulos_institucion" class="form-control">
                                 </div>
                             </div>
                         </div>
