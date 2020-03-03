@@ -59,7 +59,6 @@
 			<ul class="dropdown-menu dropdown-menu-right" role="menu">
 				<li>
 					<a href="<%= window.Misc.urlFull(Route.route('institucion.edit', {institucion: full.codigo_institucion}) ) %>" title="Editar" target="_blank"><i class="fa fa-pencil"></i> Editar </a>
-					<!-- <%- window.Misc.urlFull(Route.route('formulario.respuestas.exportar', {'usersurvey': full.codigo_usuario_encuesta})) %> -->
 				</li>
 			</ul>
 		</div>

@@ -445,6 +445,8 @@ app || (app = {});
          getInstitutionCreate: function() {
             this.institutionModel = new app.InstitutionModel();
 
+            this.institutionModel.set({'codigo_institucion': null});
+
             // Render create view institution
 
             this.institutionCreateEdit = new app.InstitutionCreateEdit({
@@ -486,6 +488,7 @@ app || (app = {});
 
          getInstitutionEdit: function(institution) {
             this.institutionModel = new app.InstitutionModel();
+
             this.institutionModel.set({ codigo_institucion: institution });
             // Render create view institution
 

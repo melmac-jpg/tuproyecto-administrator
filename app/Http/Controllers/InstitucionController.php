@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use App\Models\Param\Institucion, App\Models\Core\Estado, App\Models\Param\TipoInstitucion, App\Models\Param\RedSocial, App\Models\Param\Meta, App\Models\Core\Adjunto, App\Models\Param\ParametroInstitucion, App\Models\Param\MetaInstitucion;
+use App\Models\Param\Institucion, App\Models\Core\Estado, App\Models\Param\TipoInstitucion, App\Models\Param\RedSocial, App\Models\Param\Meta, App\Models\Core\Adjunto, App\Models\Param\ParametroInstitucion, App\Models\Param\MetaInstitucion, App\Models\Param\ParametroModulo, App\Models\Param\VisibilidadInstitucion;
 use Datatables, DB, Log, Lang;
 
 class InstitucionController extends Controller
@@ -44,6 +44,7 @@ class InstitucionController extends Controller
     public function store(Request $request)
     {
         if ($request->ajax()) 
+        dd($request->all());
         {
             DB::beginTransaction();
             try {
@@ -168,7 +169,90 @@ class InstitucionController extends Controller
      */
     public function update(Request $request, $id)
     {
-        //
+        if ($request->ajax()) {
+            DB::beginTransaction();
+            try {
+                $institution = Institucion::find($request->codigo_institucion);
+
+                if(!$institution instanceof Institucion) {
+                    abort(404);
+                }
+
+                if ($request->has('update')) {
+                    if ($request->has('tab')) {
+                        switch ($request->tab) {
+                            case 'home':
+                                $institution->codigo_tipo_institucion = $request->codigo_tipo_institucion;
+                                $institution->nombre_institucion = $request->nombre_institucion;
+                                $institution->slug_institucion = $request->slug_institucion;
+                                $institution->url_institucion = $request->url_institucion;
+                                $institution->descripcion_institucion = $request->descripcion_institucion;
+                                $institution->twitter_institucion = $request->twitter_institucion;
+                                $institution->widget_twitter = $request->widget_twitter_institucion;
+                                $institution->sigla_institucion = $request->sigla_institucion;
+                                $institution->privacidad_institucion = $request->privacidad_institucion == 0 ? true : false;
+                                $institution->facebook_api_key = $request->facebook_api_key_institucion;
+                                $institution->linkedin_api_key = $request->linkedin_api_key_institucion;
+                                $institution->twitter_api_key = $request->twitter_api_key_institucion;
+                                $institution->twitter_secret_key = $request->twitter_secret_key_institucion;
+                                $institution->google_analytics = $request->google_analytics_institucion;
+                                $institution->codigo_estado_inicial = $request->estado_inicial_institucion;
+                                $institution->validacion_correo = $request->validacion_identificacion_institucion == 0 ? true : false;
+                                $institution->contacto_institucion = $request->contacto_institucion;
+                                $institution->texto_registro_institucion = $request->texto_registro_institucion;
+                                $institution->contenido_registro_institucion = $request->contenido_registro_institucion;
+                                $institution->boton_registro_institucion = $request->boton_registro_institucion;
+                                $institution->social_login_institucion = $request->social_login_institucion == 0 ? true : false;
+                                $institution->tipo_registro_institucion = $request->tipo_registro_institucion == 0 ? true : false;
+                                $institution->home = $request->home_institucion;
+                                $institution->video_institucion = $request->video_institucion;
+                                $institution->correo_envio_notificaciones = $request->correo_notificaciones_institucion;
+                                $institution->carrousel_institucion = $request->carrousel_institucion == 0 ? true : false;
+                                $institution->revision_productos_marketplace = $request->revision_productos_marketplace_institucion == 0 ? true : false;
+                                $institution->identificacion_registro = $request->identificacion_registro_institucion == 0 ? true : false;
+                                $institution->modelo_negocio_institucion = $request->modelo_negocio_institucion == 0 ? true : false;
+                                $institution->url_admin_institucion = $request->url_admin_institucion;
+                                $institution->personalizacion_landing = $request->personalizacion_landing_institucion == 0 ? true : false;
+                                $institution->fuentes_personalizadas = $request->fuentes_personalizadas_institucion == 0 ? true : false;
+                                $institution->contador_articulos_pendientes = $request->contador_articulos_pendientes_institucion == 0 ? true : false;
+                                $institution->url_helpdesk_institucion = $request->url_helpdesk_institucion;
+                                $institution->clave_sitio_captcha = $request->clave_sitio_captcha_institucion;
+                                $institution->clave_secreta_captcha = $request->clave_secreta_captcha_institucion;
+                                $institution->codigo_userguiding = $request->codigo_userguiding_institucion;
+                                $institution->facebook_secret_key = $request->facebook_secret_key_institucion;
+                                $institution->linkedin_secret_key = $request->linkedin_secret_key_institucion;
+                                $institution->pasos_complementarios_registro = $request->pasos_complementarios_registro_institucion == 0 ? true : false;
+                                $institution->visibilidad_info_vendedor = $request->visibilidad_info_vendedor_institucion == 0 ? true : false;
+                                $institution->datos_complementarios = $request->datos_complementarios_institucion == 0 ? true : false;
+                                $institution->raiz_comunidad = $request->raiz_comunidad_institucion == 0 ? true : false;
+                                $institution->recomendaciones_marketplace = $request->recomendaciones_marketplace_institucion;
+                                $institution->pasos_compra = $request->pasos_compra_institucion == 0 ? true : false;
+                                $institution->contenido_usuario = $request->contenido_usuario_institucion == 0 ? true : false;
+                                $institution->solicitud_directa_mentoria = $request->solicitud_directa_mentoria_institucion == 0 ? true : false;
+                                $institution->certificado_evento = $request->certificado_evento_institucion == 0 ? true : false;
+                                $institution->validacion_identificacion = $request->validacion_identificacion_institucion;
+                                $institution->marketplace_entidad = $request->marketplace_entidad_institucion == 0 ? true : false;
+                                $institution->marketplace_servicios = $request->marketplace_servicios_institucion == 0 ? true : false;
+                                $institution->recomendaciones_marketplace = $request->recomendaciones_marketplace;
+                                $institution->save();
+                            break;
+                            case 'homepage':
+                                dd($request->all());
+                            break;
+
+                        }
+                    }
+                }
+
+                // Commit Transaction
+				DB::commit();
+				return response()->json(['success' => true, 'message' => 'La institucion ha sido editada correctamente!!', 'codigo_institucion' => $institution->codigo_institucion, 'codigo_estado' => $institution->codigo_estado]);
+            } catch(\Exception $e) {
+                DB::rollback();
+				Log::error(sprintf('%s:%s', 'InstitucionController:update', $e->getMessage()));
+				return response()->json(['success' => false, 'errors' => trans('app.exception')]);
+            }
+        }
     }
 
     /**
@@ -259,6 +343,43 @@ class InstitucionController extends Controller
                                     }
 
                                 break;
+                                case 'imageModule':
+                                    if (!$request->has('codigo_modulo')) {
+                                        Log::error('No existe el codigo del Modulo');
+                                        return response()->json(['success' => false, 'errors' => Lang::get('app.exception')]);
+                                    }
+                                    
+                                    if (!$request->has('codigo_parametro')) {
+                                        Log::error('No existe el codigo del Parametro');
+                                        return response()->json(['success' => false, 'errors' => Lang::get('app.exception')]);
+                                    }
+
+                                    $parametroModuloInstitucion = ParametroModulo::where('codigo_institucion', '=', $institucion_code)->where('codigo_modulo', '=', $request->codigo_modulo)->first();
+
+                                    if ($parametroModuloInstitucion instanceof ParametroModulo) {
+                                        $parametroModuloInstitucion->valor_parametro_modulo = $response->file_path;
+                                        $parametroModuloInstitucion->save();
+                                    } else {
+                                        $visibiliadInstitucion = new VisibilidadInstitucion();
+                                        $visibiliadInstitucion->codigo_institucion = $institucion_code;
+                                        $visibiliadInstitucion->codigo_modulo = $request->codigo_modulo;
+                                        $visibiliadInstitucion->codigo_estado = Estado::getState('active');
+                                        $visibiliadInstitucion->valor_visibilidad_institucion = TRUE;
+                                        $visibiliadInstitucion->save();
+
+                                        $newParametroModuloInstitucion = new ParametroModulo();
+                                        $newParametroModuloInstitucion->codigo_institucion = $institucion_code;
+                                        $newParametroModuloInstitucion->codigo_modulo = $request->codigo_modulo;
+                                        $newParametroModuloInstitucion->codigo_parametro = $request->codigo_parametro;
+                                        $newParametroModuloInstitucion->codigo_estado = Estado::getState('active');
+                                        $newParametroModuloInstitucion->valor_parametro_modulo = $response->file_path;
+
+                                        $newParametroModuloInstitucion->save();
+                                    }
+                                break;
+                                case 'homepage':
+                                    dd($request->all());
+                                break;
                             }
                         }
                        
@@ -283,12 +404,14 @@ class InstitucionController extends Controller
             $institucion = Institucion::find($request->codigo_institucion);
             $request->has('codigo_parametro') ? $parametro = $request->codigo_parametro : $parametro = null;
             $request->has('codigo_meta') ? $meta = $request->codigo_meta : $meta = null;
+            $request->has('codigo_modulo') ? $modulo = $request->codigo_modulo : $modulo = null;
+            $request->has('codigo_parametro') ? $parametro = $request->codigo_parametro : $parametro = null;
 
             if (!$institucion instanceof Institucion) {
                 abort(404);
             }
 
-            return response()->json(Adjunto::buildAttachmentInstitution($institucion, $request->type, $parametro, $meta));
+            return response()->json(Adjunto::buildAttachmentInstitution($institucion, $request->type, $parametro, $meta, $modulo, $parametro));
         }
     }
 

@@ -505,55 +505,62 @@
                     </div>
                     <div role="homepage" class="tab-pane fade" id="tab_homepage" aria-labelledby="home-page-tab">
                         <div class="well">
-                            <h3><label>Imagenes</label></h3>
-                            <br>
-                            <div class="row">
-                                <div class="col-md-12 col-sm-12 col-xs-12">
-                                    <label> Logo </label>
-                                    <section id="upload_logo_institucion"></section>
+                            {!! Form::open(array('route' => null, 'id' => 'form-create-homepage-institution', 'class' =>'form-horizontal', 'data-parsley-validate'=>'')) !!}
+                                <h3><label>Imagenes</label></h3>
+                                <br>
+                                <div class="row">
+                                    <div class="col-md-12 col-sm-12 col-xs-12">
+                                        <label> Logo </label>
+                                        <section id="upload_logo_institucion"></section>
+                                    </div>
                                 </div>
-                            </div>
-                            <div class="row">
-                                <div class="col-md-12 col-sm-12 col-xs-12">
-                                    <label> Imagen notificación correo </label>
-                                    <section id="upload_imagen_mail_institucion"></section>
+                                <div class="row">
+                                    <div class="col-md-12 col-sm-12 col-xs-12">
+                                        <label> Imagen notificación correo </label>
+                                        <section id="upload_imagen_mail_institucion"></section>
+                                    </div>
                                 </div>
-                            </div>
-                            <div class="row">
-                                <div class="col-md-12 col-sm-12 col-xs-12">
-                                    <label> Logo administrador </label>
-                                    <section id="upload_imagen_administrador_institucion"></section>
+                                <div class="row">
+                                    <div class="col-md-12 col-sm-12 col-xs-12">
+                                        <label> Logo administrador </label>
+                                        <section id="upload_imagen_administrador_institucion"></section>
+                                    </div>
                                 </div>
-                            </div>
-                            <div class="row">
-                                <div class="col-md-12 col-sm-12 col-xs-12">
-                                    <label> Logo reporte </label>
-                                    <section id="upload_imagen_reporte_institucion"></section>
+                                <div class="row">
+                                    <div class="col-md-12 col-sm-12 col-xs-12">
+                                        <label> Logo reporte </label>
+                                        <section id="upload_imagen_reporte_institucion"></section>
+                                    </div>
                                 </div>
-                            </div>
-                            <br>
-                            <div id="render-parameters-institution-tpl">
-                                {{--  Render parameters institution  --}}
-                            </div>
-                            <h3><label>Redes Sociales</label></h3>
-                            <br>
-                            <div class="row">
-                                @if (isset($socialNetwork))
-                                    @foreach ($socialNetwork as $item)
-                                        <div class="col-md-6 col-sm-6 col-xs-12">
-                                            <label> {{ ucfirst($item->descripcion_red_social) }} </label>
-                                            <input type="text" value="" name="{{ $item->nombre_red_social }}_param_institution" id="{{ $item->nombre_red_social }}_param_institution" class="form-control">
-                                        </div>
-                                    @endforeach
-                                @endif
-                            </div>
-                            <div id="render-meta-institution-tpl">
-                                {{--  Render parameters institution  --}}
-                            </div>
-                            <div id="render-accordion-modules-institution-tpl">
-                                {{-- Render accordion modules --}}
-                            </div>
+                                <br>
+                                <div id="render-parameters-institution-tpl">
+                                    {{--  Render parameters institution  --}}   
+                                </div>
+                                <h3><label>Redes Sociales</label></h3>
+                                <br>
+                                <div class="row">
+                                    @if (isset($socialNetwork))
+                                        @foreach ($socialNetwork as $item)
+                                            <div class="col-md-6 col-sm-6 col-xs-12">
+                                                <label> {{ ucfirst($item->descripcion_red_social) }} </label>
+                                                <input type="text" value="" name="{{ $item->nombre_red_social }}_param_institution" id="{{ $item->nombre_red_social }}_param_institution" class="form-control">
+                                            </div>
+                                        @endforeach
+                                    @endif
+                                </div>
+                                <div id="render-meta-institution-tpl">
+                                    {{--  Render parameters institution  --}}
+                                </div>
+                                <div id="render-accordion-modules-institution-tpl">
+                                    {{-- Render accordion modules --}}
+                                </div>
+                                <div class="text-center">
+                                    <br>
+                                    <button type="submit" class="btn btn-success">Enviar</button>
+                                </div>
+                            {!! Form::close() !!}
                         </div>
+                        
                     </div>
                 </div>
             </div>
@@ -577,7 +584,7 @@
                     <div class="col-md-6 col-sm-6 col-xs-12">
                         <label data-format="alias"><%= element.descripcion_parametro %></label>
                         <div class="input-group colorpicker-component sample-selector">
-                            <input type="text" value="" name="<%=  element.nombre_parametro %>" id="<%=  element.nombre_parametro %>" class="form-control sample-selector" />
+                            <input type="text" value="" name="parameters_<%=  element.nombre_parametro %>_<%= element.codigo_parametro %>" id="parameters_<%=  element.nombre_parametro %>_<%= element.codigo_parametro %>" class="form-control sample-selector" />
                             <span class="input-group-addon"><i></i></span>
                         </div>
                     </div>
@@ -643,25 +650,25 @@
                                         <div class="col-md-6 col-sm-6 col-xs-12">
                                             <label data-format="alias"><%= elementPlataform.descripcion_parametro %></label>
                                             <div class="input-group colorpicker-component sample-selector">
-                                                <input type="text" value="" name="<%=  elementPlataform.nombre_parametro.toLowerCase() %>_<%= elementPlataform.codigo_parametro %>" id="<%=  elementPlataform.nombre_parametro.toLowerCase() %>_<%= elementPlataform.codigo_parametro %>" class="form-control sample-selector" />
+                                                <input type="text" value="" name="<%=  elementPlataform.nombre_parametro.toLowerCase() %>_<%= element.codigo_modulo %>_<%= elementPlataform.codigo_parametro %>" id="<%=  elementPlataform.nombre_parametro.toLowerCase() %>_<%= element.codigo_modulo %>_<%= elementPlataform.codigo_parametro %>" class="form-control sample-selector" />
                                                 <span class="input-group-addon"><i></i></span>
                                             </div>
                                         </div>
                                 <% 
                                         } else if (window._tp.typeParameterInstitution['image'] == elementPlataform.codigo_tipo_parametro) {
                                 %>
-                                    <div class="col-md-12 col-sm-12 col-xs-12">
-                                        <label data-format="alias"><%= elementPlataform.descripcion_parametro %></label>
-                                        <div id="<%= elementPlataform.nombre_parametro %>_modulos_institucion" data-modulo="<%= element.codigo_modulo %>" class="uploader-attachments-module">
-                                            {{-- Render file uploader --}}
-                                        </div>                 
-                                    </div>
+                                        <div class="col-md-12 col-sm-12 col-xs-12">
+                                            <label data-format="alias"> Imagen </label>
+                                            <div id="imagen_modulos_institucion_<%= element.codigo_modulo %>" data-parametro="<%= elementPlataform.codigo_parametro %>" data-modulo="<%= element.codigo_modulo %>" class="uploader-attachments">
+                                                {{-- Render file uploader --}}
+                                            </div>                 
+                                        </div>
                                 <%
                                         } else if (window._tp.typeParameterInstitution['value'] == elementPlataform.codigo_tipo_parametro) {
                                 %>
                                         <div class="col-md-6 col-sm-6 col-xs-12">
                                             <label><%= elementPlataform.descripcion_parametro %> </label>
-                                            <input type="text" name="<%=  elementPlataform.nombre_parametro.toLowerCase() %>_<%= elementPlataform.codigo_parametro %>" id="<%=  elementPlataform.nombre_parametro.toLowerCase() %>_<%= elementPlataform.codigo_parametro %>" class="form-control">
+                                            <input type="text" name="<%=  elementPlataform.nombre_parametro.toLowerCase() %>_<%= element.codigo_modulo %>_<%= elementPlataform.codigo_parametro %>" id="<%=  elementPlataform.nombre_parametro.toLowerCase() %>_<%= element.codigo_modulo %>_<%= elementPlataform.codigo_parametro %>" class="form-control">
                                         </div>
                                 <%
                                         }

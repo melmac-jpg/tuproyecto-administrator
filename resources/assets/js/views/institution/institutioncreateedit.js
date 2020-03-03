@@ -16,6 +16,7 @@ app || (app = {});
         templateModulesInstitution: _.template( ( $('#template-accordion-models-institution-tpl').html() || '' ) ),
         events: {
             'submit #form-create-institution': 'addInstitution',
+            'submit #form-create-homepage-institution': 'addHomePage',
         },
         parameters: {
             'codigo_convocatoria': null,
@@ -26,7 +27,7 @@ app || (app = {});
         * Constructor Method
         */
         initialize: function(opts){
-            _.bindAll(this, 'beforeRender', 'render', 'afterRender', 'onCompleteFetchLogoFiles', 'onCompleteFetchLogoMailFiles', 'onCompleteFetchImageAdminFiles', 'onCompleteFetchImageReportFiles', 'onCompleteFetchLogoHeaderFiles', 'onCompleteFetchFaviconFiles', 'onCompleteFetchContentNetworkSocialsFiles');
+            _.bindAll(this, 'beforeRender', 'render', 'afterRender', 'onCompleteFetchLogoFiles', 'onCompleteFetchLogoMailFiles', 'onCompleteFetchImageAdminFiles', 'onCompleteFetchImageReportFiles', 'onCompleteFetchLogoHeaderFiles', 'onCompleteFetchFaviconFiles', 'onCompleteFetchContentNetworkSocialsFiles', 'onCompleteFetchImageModuleFiles');
 
             // extends parameters
             if( opts.parameters !== undefined && _.isObject(opts.parameters) ){
@@ -56,6 +57,10 @@ app || (app = {});
             this.listenTo( this.model, 'change', this.render );
             this.listenTo( this.model, 'request', this.loadSpinner );
             this.listenTo( this.model, 'sync', this.responseServer );
+
+            // Events listener custom
+            this.on( 'beforeRender', this.beforeRender );
+            this.on( 'afterRender', this.afterRender );
         },
 
         /*
@@ -72,17 +77,16 @@ app || (app = {});
             this.ready();
             this.referenceViews();
         },
-
+      
         referenceViews: function(){
-            var attributes = this.model.toJSON();
+            var attributes = this.model.toJSON(), _this = this;
             
             this.$parametersInstitution.html(this.templateParametersIntitution( { parameters: attributes.parametros } ));
             this.$metaInstitution.html( this.templateMetaIntitution ( { meta: attributes.meta } ) );
-            this.$accordionModules.html( this.templateModulesInstitution( { modulos: attributes.modulo, 'parametros': attributes.parametrosPlataforma } ) );
+            // this.$accordionModules.html( this.templateModulesInstitution( { modulos: attributes.modulo, 'parametros': attributes.parametrosPlataforma } ) );
             this.$uploaderLogoHeaderFile = this.$('#logo_header');
             this.$uploaderFavIconFile = this.$('#favicon_meta_institucion');
             this.$uploaderSocialImageFile = this.$('#social_image_meta_institucion');
-            this.$uploaderImageModule = this.$('.uploader-attachments-module');
 
             if (this.$uploaderLogoHeaderFile.length > 0) {
                 // render uploader plugin
@@ -101,23 +105,63 @@ app || (app = {});
                 this.renderSocialImageUploaderFile();
             }
 
-            if (this.$uploaderImageModule.length > 0) {
-                // Render Uploader
-                this.renderImageModuleUploaderFile();
+            if (!_.isEmpty(attributes.modulo)) {
+                attributes.modulo.forEach(function(element) {
+                    var code_module = element.codigo_modulo;
+
+                    _this.$uploaderImageModule = _this.$('#imagen_modulos_institucion_' + element.codigo_modulo);
+                    
+                    _this.renderImageModuleUploaderFile(code_module);
+                });
             }
         },
 
         addInstitution: function(e) {
             e.preventDefault();
-            var data = window.Misc.formToJson(e.target);
-            
-            this.model.set({'codigo_institucion': null});
-            
-            console.log(this.model);
+            var data = window.Misc.formToJson(e.target), attributes = this.model.toJSON(), _this = this;
+
+            this.stopListening(this.model, 'change');
+
+            this.model.clear().set(this.model.defaults);
+
+            this.model.set({'codigo_institucion': this.parameters.institution})
+
+            if (attributes.codigo_institucion) {
+                data.update = true;
+                data.tab = 'home';
+            }
 
             this.model.save(data, { wait: true, success: function() {
-                console.log('Correcto');
+                _this.listenTo(this.model, 'change');
             } });
+        },
+
+        addHomePage: function(e) {
+            e.preventDefault();
+            var data = window.Misc.formToJson(e.target);
+
+            this.stopListening(this.model, 'change');
+
+            this.model.clear().set(this.model.defaults);
+            this.model.set({'codigo_institucion': this.parameters.institution})
+
+            data.update = true;
+            data.tab = 'homepage';
+            
+            this.sendDatatoUpdateHomePage(data);
+
+            // this.model.save(data, { wait: true });
+        },
+
+        sendDatatoUpdateHomePage: function(data) {
+            var dataObject = [];
+
+            $.each( data, function( key, value ) {
+                console.log( key + ": " + value );
+            });
+
+            this.ready();
+
         },
 
 		/**
@@ -360,21 +404,22 @@ app || (app = {});
         },
 
         renderImageModuleUploaderFile: function () {
-            var _this = this, meta = this.$uploaderImageModule.data('modulo');
-            this.uploaderImageModule = $('#image_modulos_institucion');
+            var _this = this, modulo = this.$uploaderImageModule.data('modulo'), parametro = this.$uploaderImageModule.data('parametro');
+            this.uploaderImageModule = $('#imagen_modulos_institucion_' + modulo);
 
 			this.$uploaderImageModule.fineUploader({
 				debug: false,
                 template: 'qq-attachments-template',
-                // session: {
-                //     endpoint: window.Misc.urlFull(Route.route('institucion.attachment')),
-                //     params: {
-                //         'codigo_institucion': _this.model.get('codigo_institucion'),
-                //         'type': 'imageMeta',
-                //         'codigo_meta': meta,
-                //     },
-                //     refreshOnRequest: false
-                // },
+                session: {
+                    endpoint: window.Misc.urlFull(Route.route('institucion.attachment')),
+                    params: {
+                        'codigo_institucion': _this.model.get('codigo_institucion'),
+                        'type': 'imageModule',
+                        'codigo_modulo': modulo,
+                        'codigo_parametro': parametro,
+                    },
+                    refreshOnRequest: false
+                },
 				request: {
                     inputName: 'file',
                     endpoint: window.Misc.urlFull(Route.route('institucion.upload')),
@@ -385,8 +430,9 @@ app || (app = {});
                     params: {
                         '_token': $('meta[name="csrf-token"]').attr('content'),
                         'codigo_institucion': _this.model.get('codigo_institucion'),
-                        'codigo_meta': meta,
-                        'type': 'imageMeta'
+                        'codigo_modulo': modulo,
+                        'codigo_parametro': parametro,
+                        'type': 'imageModule'
                     }
                 },
                 // deleteFile: {
@@ -419,13 +465,13 @@ app || (app = {});
 				},
 				// Events handlers
 				callbacks: {
-                    onSessionRequestComplete: _this.onCompleteFetchContentNetworkSocialsFiles,
+                    onSessionRequestComplete: _this.onCompleteFetchImageModuleFiles,
                     onStatusChange: function (id, oldStatus, newStatus) {
 
                         if(newStatus == qq.status['UPLOAD_SUCCESSFUL']) {
 
                             window.setTimeout(function () {
-                                var $itemFile = _this.uploaderSocialImageFile.fineUploader('getItemByFileId', id);
+                                var $itemFile = _this.uploaderImageModule.fineUploader('getItemByFileId', id);
                             }, 500);
                         }
                     }
@@ -1245,6 +1291,39 @@ app || (app = {});
             }
         },
 
+
+        onCompleteFetchImageModuleFiles: function (resp, success) {
+            if (!_.isEmpty(resp)) {
+                this.uploaderImageModule = $('#imagen_modulos_institucion_' + resp[0].codigo_modulo);
+                if (Array.isArray(resp)) {
+                    this.parameters.data = resp;
+                } else {
+                    return false
+                }
+                var _this = this,
+                    count = 0;
+                if( success ) {
+                    _.each(resp, function(file) {
+
+                        var $itemFile = this.uploaderImageModule.fineUploader('getItemByFileId', count);
+                        this.itemImageModuleWasLoaded($itemFile, file);
+
+                        count++;
+                    }, this);
+                }
+            }
+        },
+
+        itemImageModuleWasLoaded: function ($itemFile, fileObj) {
+            $itemFile.find('.preview-link').attr('href', fileObj.direccion_adjunto);
+            // reload plugins function
+            this.ready();
+
+            $itemFile.find('select').addClass('qq-hide')
+                .next('.select2-container').addClass('qq-hide');
+        },
+
+
         itemNetworkSocialFilesWasLoaded: function ($itemFile, fileObj) {
             $itemFile.find('.preview-link').attr('href', fileObj.direccion_adjunto);
             // reload plugins function
@@ -1267,15 +1346,14 @@ app || (app = {});
         */
         afterRender: function () {
             this.ready();
-
-            // render uploader and cropper of image
-            this.setImgUploaderCrop();
         },
 
         /**
         * fires libraries js
         */
         ready: function () {
+            var _this = this;
+
             // reload plugins
             if( typeof window.initComponent.select2Trigger == 'function' ){
                 window.initComponent.select2Trigger();
