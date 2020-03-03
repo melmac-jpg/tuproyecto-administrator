@@ -25543,21 +25543,35 @@ app || (app = {});
 
             this.model.clear().set(this.model.defaults);
             this.model.set({'codigo_institucion': this.parameters.institution})
-
-            data.update = true;
-            data.tab = 'homepage';
             
-            this.sendDatatoUpdateHomePage(data);
+            
 
-            // this.model.save(data, { wait: true });
+            this.sendDatatoUpdateHomePage(data);
         },
 
         sendDatatoUpdateHomePage: function(data) {
-            var dataObject = [];
+            var dataFormed = [];
+            var dataSending = [];
+            var termParameters = 'parameters_';
+            var termSocial = 'social_';
 
             $.each( data, function( key, value ) {
-                console.log( key + ": " + value );
+                dataFormed.push(key + '-:' + value);
             });
+            
+            
+            var dataParameters = dataFormed.filter(item => item.toLowerCase().indexOf(termParameters) > -1);
+            var dataSocial = dataFormed.filter(item => item.toLowerCase().indexOf(termSocial) > -1);
+            console.log(dataSocial);
+            
+            dataSending['parameters'] = dataParameters;
+            dataSending['social'] = dataSocial;
+            
+
+            dataSending.update = true;
+            dataSending.tab = 'homepage'
+
+            this.model.save(dataSending, { wait: true });
 
             this.ready();
 

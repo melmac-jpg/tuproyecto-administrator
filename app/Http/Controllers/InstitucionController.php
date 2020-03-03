@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use App\Models\Param\Institucion, App\Models\Core\Estado, App\Models\Param\TipoInstitucion, App\Models\Param\RedSocial, App\Models\Param\Meta, App\Models\Core\Adjunto, App\Models\Param\ParametroInstitucion, App\Models\Param\MetaInstitucion, App\Models\Param\ParametroModulo, App\Models\Param\VisibilidadInstitucion;
+use App\Models\Param\Institucion, App\Models\Core\Estado, App\Models\Param\TipoInstitucion, App\Models\Param\RedSocial, App\Models\Param\Meta, App\Models\Core\Adjunto, App\Models\Param\ParametroInstitucion, App\Models\Param\MetaInstitucion, App\Models\Param\ParametroModulo, App\Models\Param\VisibilidadInstitucion, App\Models\Param\RedSocialInsti;
 use Datatables, DB, Log, Lang;
 
 class InstitucionController extends Controller
@@ -44,7 +44,7 @@ class InstitucionController extends Controller
     public function store(Request $request)
     {
         if ($request->ajax()) 
-        dd($request->all());
+        
         {
             DB::beginTransaction();
             try {
@@ -237,7 +237,56 @@ class InstitucionController extends Controller
                                 $institution->save();
                             break;
                             case 'homepage':
-                                dd($request->all());
+                                if ($request->has('parameters')) {
+                                    foreach ($request->parameters as $item) {
+                                        $explParameter = explode("-", $item);
+                                        $explValue = explode(":", $item); 
+                                        $parameter = $explParameter[1];
+
+                                        if (isset($explValue[1]) && $explValue[1] != '') {
+                                            $paramInstitution = ParametroInstitucion::where('codigo_institucion', '=', $request->codigo_institucion)->where('codigo_parametro', '=', $parameter)->first();
+                                           
+                                            if (!$paramInstitution instanceof ParametroInstitucion) {
+                                                $newparamInstitution = new ParametroInstitucion();
+                                                $newparamInstitution->codigo_institucion = $request->institucion;
+                                                $newparamInstitution->codigo_parametro = $parameter;
+                                                $newparamInstitution->codigo_estado = Estado::getState('active');
+                                                $newparamInstitution->valor_parametro = $explValue[1];
+                                                $newparamInstitution->save();
+                                            } else {
+                                                ParametroInstitucion::where('codigo_institucion', '=', $request->codigo_institucion)
+                                                    ->where('codigo_parametro', '=', $parameter)
+                                                    ->update(['valor_parametro' => $explValue[1], 'codigo_estado' => Estado::getState('active')]);
+                                            }
+                                        }
+                                    }
+                                }
+
+                                if ($request->has('social')) {
+                                    foreach ($request->social as $item) {
+                                        $explCodeSocial = explode("-", $item);
+                                        $explValueSocial = explode(":", $item);
+                                        $codeSocial = $explCodeSocial[1];
+                                        $valueSocial = $explValueSocial[1];
+                                        
+                                        if (isset($valueSocial) && $valueSocial != '') {
+                                            $redSocialInsti = RedSocialInsti::where('codigo_institucion', '=', $request->codigo_institucion)->where('codigo_red_social', '=', $codeSocial)->first();
+
+                                            if (!$redSocialInsti instanceof RedSocialInsti) {
+                                                $newRedSocialInsti = new RedSocialInsti();
+                                                $newRedSocialInsti->codigo_institucion = $request->codigo_institucion;
+                                                $newRedSocialInsti->codigo_red_social = $codeSocial;
+                                                $newRedSocialInsti->valor_red_social_institucion = $valueSocial;
+                                                $newRedSocialInsti->save();
+                                            } else {
+                                                RedSocialInsti::where('codigo_institucion', '=', $request->codigo_institucion)
+                                                ->where('codigo_red_social', '=', $codeSocial)
+                                                ->update(['valor_red_social_institucion' => $valueSocial]);
+                                            }
+                                        }
+                                        
+                                    }
+                                }
                             break;
 
                         }

@@ -543,7 +543,7 @@
                                         @foreach ($socialNetwork as $item)
                                             <div class="col-md-6 col-sm-6 col-xs-12">
                                                 <label> {{ ucfirst($item->descripcion_red_social) }} </label>
-                                                <input type="text" value="" name="{{ $item->nombre_red_social }}_param_institution" id="{{ $item->nombre_red_social }}_param_institution" class="form-control">
+                                            <input type="text" value="" name="social_{{ $item->nombre_red_social }}_param_institution-{{ $item->codigo_red_social }}" id="social_{{ $item->nombre_red_social }}_param_institution" class="form-control">
                                             </div>
                                         @endforeach
                                     @endif
@@ -584,7 +584,7 @@
                     <div class="col-md-6 col-sm-6 col-xs-12">
                         <label data-format="alias"><%= element.descripcion_parametro %></label>
                         <div class="input-group colorpicker-component sample-selector">
-                            <input type="text" value="" name="parameters_<%=  element.nombre_parametro %>_<%= element.codigo_parametro %>" id="parameters_<%=  element.nombre_parametro %>_<%= element.codigo_parametro %>" class="form-control sample-selector" />
+                            <input type="text" value="" name="parameters_<%=  element.nombre_parametro %>-<%= element.codigo_parametro %>" id="parameters_<%=  element.nombre_parametro %>-<%= element.codigo_parametro %>" class="form-control sample-selector" />
                             <span class="input-group-addon"><i></i></span>
                         </div>
                     </div>
