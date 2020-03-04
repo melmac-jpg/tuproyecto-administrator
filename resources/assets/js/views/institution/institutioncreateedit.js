@@ -17,6 +17,7 @@ app || (app = {});
         events: {
             'submit #form-create-institution': 'addInstitution',
             'submit #form-create-homepage-institution': 'addHomePage',
+            'submit #form-create-modules-institution': 'addModules',
         },
         parameters: {
             'codigo_convocatoria': null,
@@ -83,7 +84,7 @@ app || (app = {});
             
             this.$parametersInstitution.html(this.templateParametersIntitution( { parameters: attributes.parametros } ));
             this.$metaInstitution.html( this.templateMetaIntitution ( { meta: attributes.meta } ) );
-            // this.$accordionModules.html( this.templateModulesInstitution( { modulos: attributes.modulo, 'parametros': attributes.parametrosPlataforma } ) );
+            this.$accordionModules.html( this.templateModulesInstitution( { modulos: attributes.modulo, 'parametros': attributes.parametrosPlataforma } ) );
             this.$uploaderLogoHeaderFile = this.$('#logo_header');
             this.$uploaderFavIconFile = this.$('#favicon_meta_institucion');
             this.$uploaderSocialImageFile = this.$('#social_image_meta_institucion');
@@ -150,11 +151,73 @@ app || (app = {});
             this.sendDatatoUpdateHomePage(data);
         },
 
+        addModules: function(e) {
+            e.preventDefault();
+            var data = window.Misc.formToJson(e.target);
+
+            this.stopListening(this.model, 'change');
+
+            this.model.clear().set(this.model.defaults);
+            this.model.set({'codigo_institucion': this.parameters.institution})
+            
+            this.senDatatoModule(data);
+        },
+
+        senDatatoModule: function(data) {
+            var _this = this, dataFormed = [], dataSending = [], termColorTitle = 'color_title-', termBackground = 'background-', termColorHover = 'color_hover-', termColorIcon = 'color_icon-',
+            termBackgroundHover = 'background_hover-', termColorBefore = 'color_before-', backgroundIcon = 'background_icon-', color = 'color-', termFontSize = 'fontsize-', termText = 'text-',
+            termFontSizeTitle = 'fontsize_title-', termPosition = 'position-', termTitle = 'title-', termEstado = '_estado-'
+
+            $.each( data, function( key, value ) {
+                dataFormed.push(key + '-:' + value);
+            });
+            
+            
+            var dataColorTitle = dataFormed.filter(item => item.toLowerCase().indexOf(termColorTitle) > -1),
+            dataBackground = dataFormed.filter(item => item.toLowerCase().indexOf(termBackground) > -1),
+            dataColorHover = dataFormed.filter(item => item.toLowerCase().indexOf(termColorHover) > -1),
+            dataColorIcon = dataFormed.filter(item => item.toLowerCase().indexOf(termColorIcon) > -1);
+            dataBackgroundHover = dataFormed.filter(item => item.toLowerCase().indexOf(termBackgroundHover) > -1);
+            dataColorBefore = dataFormed.filter(item => item.toLowerCase().indexOf(termColorBefore) > -1);
+            dataBackgroundIcon = dataFormed.filter(item => item.toLowerCase().indexOf(backgroundIcon) > -1);
+            dataColor = dataFormed.filter(item => item.toLowerCase().indexOf(color) > -1);
+            dataFontSize = dataFormed.filter(item => item.toLowerCase().indexOf(termFontSize) > -1);
+            dataText = dataFormed.filter(item => item.toLowerCase().indexOf(termText) > -1);
+            dataFontSizeTitle = dataFormed.filter(item => item.toLowerCase().indexOf(termFontSizeTitle) > -1);
+            dataPosition = dataFormed.filter(item => item.toLowerCase().indexOf(termPosition) > -1);
+            dataTitle = dataFormed.filter(item => item.toLowerCase().indexOf(termTitle) > -1);
+            dataEstado = dataFormed.filter(item => item.toLowerCase().indexOf(termEstado) > -1);
+            
+            console.log(data);
+            console.log(dataEstado);     
+
+            dataSending['color_title'] = dataColorTitle;
+            dataSending['background'] = dataBackground;
+            dataSending['color_hover'] = dataColorHover;
+            dataSending['color_icon'] = dataColorIcon;
+            dataSending['background_hover'] = dataBackgroundHover;
+            dataSending['color_before'] = dataColorBefore;
+            dataSending['background_icon'] = dataBackgroundIcon;
+            dataSending['color'] = dataColor;
+            dataSending['fontsize'] = dataFontSize;
+            dataSending['text'] = dataText;
+            dataSending['font_size_title'] = dataFontSizeTitle;
+            dataSending['position'] = dataPosition;
+            dataSending['title'] = dataTitle;
+            dataSending['estado'] = dataEstado;
+ 
+            dataSending.update = true;
+            dataSending.tab = 'module'
+
+            this.model.save(dataSending, { wait: true, success: function() {
+                _this.listenTo(this.model, 'change');
+            } });
+
+            this.ready();
+        },
+
         sendDatatoUpdateHomePage: function(data) {
-            var dataFormed = [];
-            var dataSending = [];
-            var termParameters = 'parameters_';
-            var termSocial = 'social_';
+            var _this = this, dataFormed = [], dataSending = [] ,termParameters = 'parameters_', termSocial = 'social_';
 
             $.each( data, function( key, value ) {
                 dataFormed.push(key + '-:' + value);
@@ -172,7 +235,9 @@ app || (app = {});
             dataSending.update = true;
             dataSending.tab = 'homepage'
 
-            this.model.save(dataSending, { wait: true });
+            this.model.save(dataSending, { wait: true, success: function() {
+                _this.listenTo(this.model, 'change');
+            } });
 
             this.ready();
 

@@ -19,7 +19,7 @@
                     </li>
                     <li role="homepage"><a href="#tab_homepage" role="tab" id="home-page-tab" data-toggle="tab" aria-expanded="false">HomePage</a>
                     </li>
-                    <li role="blocks"><a href="#tab_phases" role="tab" id="phase-tab" data-toggle="tab" aria-expanded="false">Bloques</a>
+                    <li role="modules"><a href="#tab_modules" role="tab" id="tab-modules" data-toggle="tab" aria-expanded="false">Modulos</a>
                     </li>
                 </ul>
                 @else
@@ -551,9 +551,6 @@
                                 <div id="render-meta-institution-tpl">
                                     {{--  Render parameters institution  --}}
                                 </div>
-                                <div id="render-accordion-modules-institution-tpl">
-                                    {{-- Render accordion modules --}}
-                                </div>
                                 <div class="text-center">
                                     <br>
                                     <button type="submit" class="btn btn-success">Enviar</button>
@@ -561,6 +558,13 @@
                             {!! Form::close() !!}
                         </div>
                         
+                    </div>
+                    <div role="modules" class="tab-pane fade" id="tab_modules" aria-labelledby="tab-modules">
+                        <div class="well">
+                            <div id="render-accordion-modules-institution-tpl">
+                                {{-- Render accordion modules --}}
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -627,71 +631,78 @@
     <h3><label>Modulos</label></h3>
     <br>
     <div class="row">
-        <div class="col-md-12 col-sm-12 col-xs-12">
-            <div class="panel-group" id="accordion" role="tablist" aria-multiselectable="true">
-                <% if (!_.isEmpty(modulos)) { 
-                    modulos.forEach(function(element) {
-                %>
-                    <div class="panel panel-default">
-                        <div class="panel-heading" role="tab" id="<%=  element.nombre_modulo.toLowerCase() %>_heading">
-                        <h4 class="panel-title">
-                            <a role="button" data-toggle="collapse" data-parent="#accordion" href="#<%=  element.nombre_modulo.toLowerCase() %>_collapse" aria-expanded="true" aria-controls="<%=  element.nombre_modulo.toLowerCase() %>_collapse">
-                                <%= element.descripcion_modulo %>
-                            </a>
-                        </h4>
-                        </div>
-                        <div id="<%=  element.nombre_modulo.toLowerCase() %>_collapse" class="panel-collapse collapse" role="tabpanel" aria-labelledby="<%=  element.nombre_modulo.toLowerCase() %>_heading">
-                        <div class="panel-body">
-                            <div class="row">
-                                <% if (!_.isEmpty(parametros)) { 
-                                    parametros.forEach(function(elementPlataform) {
-                                        if (window._tp.typeParameterInstitution['color'] == elementPlataform.codigo_tipo_parametro) {
-                                %>
-                                        <div class="col-md-6 col-sm-6 col-xs-12">
-                                            <label data-format="alias"><%= elementPlataform.descripcion_parametro %></label>
-                                            <div class="input-group colorpicker-component sample-selector">
-                                                <input type="text" value="" name="<%=  elementPlataform.nombre_parametro.toLowerCase() %>_<%= element.codigo_modulo %>_<%= elementPlataform.codigo_parametro %>" id="<%=  elementPlataform.nombre_parametro.toLowerCase() %>_<%= element.codigo_modulo %>_<%= elementPlataform.codigo_parametro %>" class="form-control sample-selector" />
-                                                <span class="input-group-addon"><i></i></span>
+        
+            <div class="col-md-12 col-sm-12 col-xs-12">
+                {!! Form::open(array('route' => null, 'id' => 'form-create-modules-institution', 'class' =>'form-horizontal', 'data-parsley-validate'=>'')) !!}
+                <div class="panel-group" id="accordion" role="tablist" aria-multiselectable="true">
+                    <% if (!_.isEmpty(modulos)) { 
+                        modulos.forEach(function(element) {
+                    %>
+                        <div class="panel panel-default">
+                            <div class="panel-heading" role="tab" id="<%=  element.nombre_modulo.toLowerCase() %>_heading">
+                            <h4 class="panel-title">
+                                <a role="button" data-toggle="collapse" data-parent="#accordion" href="#<%=  element.nombre_modulo.toLowerCase() %>_collapse" aria-expanded="true" aria-controls="<%=  element.nombre_modulo.toLowerCase() %>_collapse">
+                                    <%= element.descripcion_modulo %>
+                                </a>
+                            </h4>
+                            </div>
+                            <div id="<%=  element.nombre_modulo.toLowerCase() %>_collapse" class="panel-collapse collapse" role="tabpanel" aria-labelledby="<%=  element.nombre_modulo.toLowerCase() %>_heading">
+                            <div class="panel-body">
+                                <div class="row">
+                                    <% if (!_.isEmpty(parametros)) { 
+                                        parametros.forEach(function(elementPlataform) {
+                                            if (window._tp.typeParameterInstitution['color'] == elementPlataform.codigo_tipo_parametro) {
+                                    %>
+                                            <div class="col-md-6 col-sm-6 col-xs-12">
+                                                <label data-format="alias"><%= elementPlataform.descripcion_parametro %></label>
+                                                <div class="input-group colorpicker-component sample-selector">
+                                                    <input type="text" value="" name="<%=  elementPlataform.nombre_parametro.toLowerCase() %>-<%= element.codigo_modulo %>-<%= elementPlataform.codigo_parametro %>" id="<%=  elementPlataform.nombre_parametro.toLowerCase() %>_<%= element.codigo_modulo %>_<%= elementPlataform.codigo_parametro %>" class="form-control sample-selector" />
+                                                    <span class="input-group-addon"><i></i></span>
+                                                </div>
                                             </div>
-                                        </div>
-                                <% 
-                                        } else if (window._tp.typeParameterInstitution['image'] == elementPlataform.codigo_tipo_parametro) {
-                                %>
-                                        <div class="col-md-12 col-sm-12 col-xs-12">
-                                            <label data-format="alias"> Imagen </label>
-                                            <div id="imagen_modulos_institucion_<%= element.codigo_modulo %>" data-parametro="<%= elementPlataform.codigo_parametro %>" data-modulo="<%= element.codigo_modulo %>" class="uploader-attachments">
-                                                {{-- Render file uploader --}}
-                                            </div>                 
-                                        </div>
-                                <%
-                                        } else if (window._tp.typeParameterInstitution['value'] == elementPlataform.codigo_tipo_parametro) {
-                                %>
-                                        <div class="col-md-6 col-sm-6 col-xs-12">
-                                            <label><%= elementPlataform.descripcion_parametro %> </label>
-                                            <input type="text" name="<%=  elementPlataform.nombre_parametro.toLowerCase() %>_<%= element.codigo_modulo %>_<%= elementPlataform.codigo_parametro %>" id="<%=  elementPlataform.nombre_parametro.toLowerCase() %>_<%= element.codigo_modulo %>_<%= elementPlataform.codigo_parametro %>" class="form-control">
-                                        </div>
-                                <%
-                                        }
-                                    });
-                                }
-                                %>
-                                <div class="col-md-6 col-sm-6 col-xs-12">
-                                    <label> Estado </label>
-                                    <select name="modulo_institucion_estado_<%= element.codigo_modulo %>" id="modulo_institucion_estado_<%= element.codigo_modulo %>" class="form-control">
-                                        <option value="" selected> Seleccione... </option>
-                                        <option value="{{ App\Models\Core\Estado::getState('active') }}" > Activo </option>
-                                        <option value="{{ App\Models\Core\Estado::getState('inactive') }}" > Inactivo </option>
-                                    </select>
+                                    <% 
+                                            } else if (window._tp.typeParameterInstitution['image'] == elementPlataform.codigo_tipo_parametro) {
+                                    %>
+                                            <div class="col-md-12 col-sm-12 col-xs-12">
+                                                <label data-format="alias"> Imagen </label>
+                                                <div id="imagen_modulos_institucion_<%= element.codigo_modulo %>" data-parametro="<%= elementPlataform.codigo_parametro %>" data-modulo="<%= element.codigo_modulo %>" class="uploader-attachments">
+                                                    {{-- Render file uploader --}}
+                                                </div>                 
+                                            </div>
+                                    <%
+                                            } else if (window._tp.typeParameterInstitution['value'] == elementPlataform.codigo_tipo_parametro) {
+                                    %>
+                                            <div class="col-md-6 col-sm-6 col-xs-12">
+                                                <label><%= elementPlataform.descripcion_parametro %> </label>
+                                                <input type="text" name="<%=  elementPlataform.nombre_parametro.toLowerCase() %>-<%= element.codigo_modulo %>-<%= elementPlataform.codigo_parametro %>" id="<%=  elementPlataform.nombre_parametro.toLowerCase() %>_<%= element.codigo_modulo %>_<%= elementPlataform.codigo_parametro %>" class="form-control">
+                                            </div>
+                                    <%
+                                            }
+                                        });
+                                    }
+                                    %>
+                                    <div class="col-md-6 col-sm-6 col-xs-12">
+                                        <label> Estado </label>
+                                        <select name="modulo_institucion_estado-<%= element.codigo_modulo %>" id="modulo_institucion_estado-<%= element.codigo_modulo %>" class="form-control">
+                                            <option value="{{ App\Models\Core\Estado::getState('active') }}" > Activo </option>
+                                            <option value="{{ App\Models\Core\Estado::getState('inactive') }}" selected> Inactivo </option>
+                                        </select>
+                                    </div>
                                 </div>
                             </div>
+                            </div>
                         </div>
-                        </div>
+                    <%
+                        });
+                    }
+                    %>
+                    <div class="text-center">
+                        <br>
+                        <button type="submit" class="btn btn-success">Enviar</button>
                     </div>
-                <%
-                    });
-                }
-                %>
-        </div>
+                {!! Form::close() !!}
+            </div>
+        
     </div>
 </script>
 
