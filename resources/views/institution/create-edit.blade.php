@@ -649,7 +649,7 @@
                             <div id="<%=  element.nombre_modulo.toLowerCase() %>_collapse" class="panel-collapse collapse" role="tabpanel" aria-labelledby="<%=  element.nombre_modulo.toLowerCase() %>_heading">
                             <div class="panel-body">
                                 <div class="row">
-                                    <% if (!_.isEmpty(parametros)) { 
+                                    <% if (!_.isEmpty(parametros) && _.isEmpty(valueParameters)) { 
                                         parametros.forEach(function(elementPlataform) {
                                             if (window._tp.typeParameterInstitution['color'] == elementPlataform.codigo_tipo_parametro) {
                                     %>
@@ -679,7 +679,71 @@
                                     <%
                                             }
                                         });
+                                    } else {
+                                        valueParameters.forEach(function(elementPlataform) {
+                                            if (elementPlataform.codigo_modulo == element.codigo_modulo) {
+                                                if (window._tp.typeParameterInstitution['color'] == elementPlataform.codigo_tipo_parametro) {
+                                        %>
+                                                <div class="col-md-6 col-sm-6 col-xs-12">
+                                                    <label data-format="alias"><%= elementPlataform.descripcion_parametro %></label>
+                                                    <div class="input-group colorpicker-component sample-selector">
+                                                        <input type="text" value="<%= elementPlataform.valor_parametro_modulo %>" name="<%=  elementPlataform.nombre_parametro.toLowerCase() %>-<%= element.codigo_modulo %>-<%= elementPlataform.codigo_parametro %>" id="<%=  elementPlataform.nombre_parametro.toLowerCase() %>_<%= element.codigo_modulo %>_<%= elementPlataform.codigo_parametro %>" class="form-control sample-selector" />
+                                                        <span class="input-group-addon"><i></i></span>
+                                                    </div>
+                                                </div>
+                                        <% 
+                                                } else if (window._tp.typeParameterInstitution['image'] == elementPlataform.codigo_tipo_parametro) {
+                                        %>
+                                                <div class="col-md-12 col-sm-12 col-xs-12">
+                                                    <label data-format="alias"> Imagen </label>
+                                                    <div id="imagen_modulos_institucion_<%= element.codigo_modulo %>" data-parametro="<%= elementPlataform.codigo_parametro %>" data-modulo="<%= element.codigo_modulo %>" class="uploader-attachments">
+                                                        {{-- Render file uploader --}}
+                                                    </div>                 
+                                                </div>
+                                        <%
+                                                } else if (window._tp.typeParameterInstitution['value'] == elementPlataform.codigo_tipo_parametro) {
+                                        %>
+                                                <div class="col-md-6 col-sm-6 col-xs-12">
+                                                    <label><%= elementPlataform.descripcion_parametro %> </label>
+                                                    <input type="text" value="<%= elementPlataform.valor_parametro_modulo %>" name="<%=  elementPlataform.nombre_parametro.toLowerCase() %>-<%= element.codigo_modulo %>-<%= elementPlataform.codigo_parametro %>" id="<%=  elementPlataform.nombre_parametro.toLowerCase() %>_<%= element.codigo_modulo %>_<%= elementPlataform.codigo_parametro %>" class="form-control">
+                                                </div>
+                                    <%
+                                        }
+                                    } else {
+                                        if (window._tp.typeParameterInstitution['color'] == elementPlataform.codigo_tipo_parametro) {
+                                    %>
+
+                                        <div class="col-md-6 col-sm-6 col-xs-12">
+                                            <label data-format="alias"><%= elementPlataform.descripcion_parametro %></label>
+                                            <div class="input-group colorpicker-component sample-selector">
+                                                <input type="text" value="<%= elementPlataform.valor_parametro_modulo %>" name="<%=  elementPlataform.nombre_parametro.toLowerCase() %>-<%= element.codigo_modulo %>-<%= elementPlataform.codigo_parametro %>" id="<%=  elementPlataform.nombre_parametro.toLowerCase() %>_<%= element.codigo_modulo %>_<%= elementPlataform.codigo_parametro %>" class="form-control sample-selector" />
+                                                <span class="input-group-addon"><i></i></span>
+                                            </div>
+                                        </div>
+            
+                                    <%
+                                        } else if (window._tp.typeParameterInstitution['image'] == elementPlataform.codigo_tipo_parametro) { 
+
+                                            %>
+                                            <div class="col-md-12 col-sm-12 col-xs-12">
+                                                <label data-format="alias"> Imagen </label>
+                                                <div id="imagen_modulos_institucion_<%= element.codigo_modulo %>" data-parametro="<%= elementPlataform.codigo_parametro %>" data-modulo="<%= element.codigo_modulo %>" class="uploader-attachments">
+                                                    {{-- Render file uploader --}}
+                                                </div>                 
+                                            </div> 
+                                            <%
+                                        } else if (window._tp.typeParameterInstitution['value'] == elementPlataform.codigo_tipo_parametro) {
+                                            %>
+                                            <div class="col-md-6 col-sm-6 col-xs-12">
+                                                <label><%= elementPlataform.descripcion_parametro %> </label>
+                                                <input type="text" value="<%= elementPlataform.valor_parametro_modulo %>" name="<%=  elementPlataform.nombre_parametro.toLowerCase() %>-<%= element.codigo_modulo %>-<%= elementPlataform.codigo_parametro %>" id="<%=  elementPlataform.nombre_parametro.toLowerCase() %>_<%= element.codigo_modulo %>_<%= elementPlataform.codigo_parametro %>" class="form-control">
+                                            </div>
+                                            <%
+                                        }
+                                        
                                     }
+                                });
+                            }
                                     %>
                                     <div class="col-md-6 col-sm-6 col-xs-12">
                                         <label> Estado </label>

@@ -176,6 +176,7 @@ class Institucion extends Model
 		$object->recomendaciones_marketplace = $institution->recomendaciones_marketplace;
 		$object->parametros = $parameters;
 		$object->parametrosPlataforma = $typeParametersPlataform;
+		$object->valorParametros = ParametroModulo::getValueParameters($institution->codigo_institucion);
 		$object->meta = Meta::all();
 		$object->modulo = Modulo::getModulesParametrized();
 

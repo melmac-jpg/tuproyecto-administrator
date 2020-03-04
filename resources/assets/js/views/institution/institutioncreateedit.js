@@ -84,7 +84,7 @@ app || (app = {});
             
             this.$parametersInstitution.html(this.templateParametersIntitution( { parameters: attributes.parametros } ));
             this.$metaInstitution.html( this.templateMetaIntitution ( { meta: attributes.meta } ) );
-            this.$accordionModules.html( this.templateModulesInstitution( { modulos: attributes.modulo, 'parametros': attributes.parametrosPlataforma } ) );
+            this.$accordionModules.html( this.templateModulesInstitution( { modulos: attributes.modulo, 'parametros': attributes.parametrosPlataforma, 'valueParameters': attributes.valorParametros } ) );
             this.$uploaderLogoHeaderFile = this.$('#logo_header');
             this.$uploaderFavIconFile = this.$('#favicon_meta_institucion');
             this.$uploaderSocialImageFile = this.$('#social_image_meta_institucion');
