@@ -166,30 +166,27 @@ app || (app = {});
         senDatatoModule: function(data) {
             var _this = this, dataFormed = [], dataSending = [], termColorTitle = 'color_title-', termBackground = 'background-', termColorHover = 'color_hover-', termColorIcon = 'color_icon-',
             termBackgroundHover = 'background_hover-', termColorBefore = 'color_before-', backgroundIcon = 'background_icon-', color = 'color-', termFontSize = 'fontsize-', termText = 'text-',
-            termFontSizeTitle = 'fontsize_title-', termPosition = 'position-', termTitle = 'title-', termEstado = '_estado-'
+            termFontSizeTitle = 'fontsize_title-', termPosition = 'position-', termTitle = 'title-', termEstado = '_estado-';
 
             $.each( data, function( key, value ) {
                 dataFormed.push(key + '-:' + value);
             });
             
             
-            var dataColorTitle = dataFormed.filter(item => item.toLowerCase().indexOf(termColorTitle) > -1),
-            dataBackground = dataFormed.filter(item => item.toLowerCase().indexOf(termBackground) > -1),
-            dataColorHover = dataFormed.filter(item => item.toLowerCase().indexOf(termColorHover) > -1),
-            dataColorIcon = dataFormed.filter(item => item.toLowerCase().indexOf(termColorIcon) > -1);
-            dataBackgroundHover = dataFormed.filter(item => item.toLowerCase().indexOf(termBackgroundHover) > -1);
-            dataColorBefore = dataFormed.filter(item => item.toLowerCase().indexOf(termColorBefore) > -1);
-            dataBackgroundIcon = dataFormed.filter(item => item.toLowerCase().indexOf(backgroundIcon) > -1);
-            dataColor = dataFormed.filter(item => item.toLowerCase().indexOf(color) > -1);
-            dataFontSize = dataFormed.filter(item => item.toLowerCase().indexOf(termFontSize) > -1);
-            dataText = dataFormed.filter(item => item.toLowerCase().indexOf(termText) > -1);
-            dataFontSizeTitle = dataFormed.filter(item => item.toLowerCase().indexOf(termFontSizeTitle) > -1);
-            dataPosition = dataFormed.filter(item => item.toLowerCase().indexOf(termPosition) > -1);
-            dataTitle = dataFormed.filter(item => item.toLowerCase().indexOf(termTitle) > -1);
-            dataEstado = dataFormed.filter(item => item.toLowerCase().indexOf(termEstado) > -1);
-            
-            console.log(data);
-            console.log(dataEstado);     
+            var dataColorTitle = _.filter(dataFormed, function(item){ return item.toLowerCase().indexOf(termColorTitle) > -1 }),
+            dataBackground = _.filter(dataFormed, function(item){ return item.toLowerCase().indexOf(termBackground) > -1 }),
+            dataColorHover =  _.filter(dataFormed, function(item){ return item.toLowerCase().indexOf(termColorHover) > -1 }),
+            dataColorIcon = _.filter(dataFormed, function(item){ return item.toLowerCase().indexOf(termColorIcon) > -1 }),
+            dataBackgroundHover = _.filter(dataFormed, function(item){ return item.toLowerCase().indexOf(termBackgroundHover) > -1 }),
+            dataColorBefore = _.filter(dataFormed, function(item){ return item.toLowerCase().indexOf(termColorBefore) > -1 }),
+            dataBackgroundIcon = _.filter(dataFormed, function(item){ return item.toLowerCase().indexOf(backgroundIcon) > -1 }),
+            dataColor = _.filter(dataFormed, function(item){ return item.toLowerCase().indexOf(color) > -1 }),
+            dataFontSize =  _.filter(dataFormed, function(item){ return item.toLowerCase().indexOf(termFontSize) > -1 }),
+            dataText = _.filter(dataFormed, function(item){ return item.toLowerCase().indexOf(termText) > -1 }),
+            dataFontSizeTitle = _.filter(dataFormed, function(item){ return item.toLowerCase().indexOf(termFontSizeTitle) > -1 }),
+            dataPosition = _.filter(dataFormed, function(item){ return item.toLowerCase().indexOf(termPosition) > -1 }),
+            dataTitle = _.filter(dataFormed, function(item){ return item.toLowerCase().indexOf(termTitle) > -1 }),
+            dataEstado = _.filter(dataFormed, function(item){ return item.toLowerCase().indexOf(termEstado) > -1 });     
 
             dataSending['color_title'] = dataColorTitle;
             dataSending['background'] = dataBackground;
@@ -217,16 +214,15 @@ app || (app = {});
         },
 
         sendDatatoUpdateHomePage: function(data) {
-            var _this = this, dataFormed = [], dataSending = [] ,termParameters = 'parameters_', termSocial = 'social_';
+            var _this = this, dataFormed = [], dataSending = [], termParameters = 'parameters_', termSocial = 'social_';
 
             $.each( data, function( key, value ) {
                 dataFormed.push(key + '-:' + value);
             });
             
             
-            var dataParameters = dataFormed.filter(item => item.toLowerCase().indexOf(termParameters) > -1);
-            var dataSocial = dataFormed.filter(item => item.toLowerCase().indexOf(termSocial) > -1);
-            console.log(dataSocial);
+            var dataParameters = _.filter(dataFormed, function(item){ return item.toLowerCase().indexOf(termParameters) > -1 });
+            var dataSocial = _.filter(dataFormed, function(item){ return item.toLowerCase().indexOf(termSocial) > -1 });
             
             dataSending['parameters'] = dataParameters;
             dataSending['social'] = dataSocial;
