@@ -128,8 +128,8 @@ class InstitucionController extends Controller
                 abort(404);
             }
 
-            $typeParameters = Institucion::generalParametersInstitution('homepage');
-            $typeParametersPlataform = Institucion::generalParametersInstitution('plataforma');
+            $typeParameters = Institucion::generalParametersInstitution('homepage', $institution->codigo_institucion);
+            $typeParametersPlataform = Institucion::generalParametersInstitution('plataforma', $institution->codigo_institucion);
 
             $response = Institucion::buildGeneralDatesInstitution($institution, $typeParameters, $typeParametersPlataform);
 
@@ -153,11 +153,14 @@ class InstitucionController extends Controller
         $institution = Institucion::find($id);
         $home = Institucion::getHomeInstitution($institution->home);
         $type_institution = TipoInstitucion::find($institution->codigo_tipo_institucion);
-        $parametersInstitution = Institucion::generalParametersInstitution('homepage');
+        $parametersInstitution = Institucion::generalParametersInstitution('homepage', $institution->codigo_institucion);
         $socialNetwork = RedSocial::all();
+        $socialNetworkInsti = RedSocialInsti::where('codigo_institucion', '=', $institution->codigo_institucion)->get();
+        $parametroInstitucion = ParametroInstitucion::join('param.parametro', 'parametro.codigo_parametro', '=', 'parametro_institucion.codigo_parametro')->where('codigo_institucion', '=', $institution->codigo_institucion)->orderBy('codigo_tipo_parametro', 'ASC')->get();
+        // dd($parametroInstitucion);
         $meta = Meta::all();
 
-        return view('institution.create-edit', compact('type_institution', 'institution', 'home', 'parametersInstitution', 'socialNetwork', 'meta'));
+        return view('institution.create-edit', compact('type_institution', 'institution', 'home', 'parametersInstitution', 'socialNetwork', 'meta', 'socialNetworkInsti', 'parametroInstitucion'));
     }
 
     /**
@@ -325,25 +328,22 @@ class InstitucionController extends Controller
                                         
                                         $visibiliadInstitucionModulos = VisibilidadInstitucion::where('codigo_institucion', '=', $request->codigo_institucion)->where('codigo_modulo', '=', $codeModuleColorTitle)->where('valor_visibilidad_institucion', '=', true)->first();
                                         
-                                        
                                         if ($visibiliadInstitucionModulos instanceof VisibilidadInstitucion) {
-                                            if (isset($valueModuleColorTitle) && $valueModuleColorTitle != '') {
-                                                $parameterModuleColorTitle = ParametroModulo::where('codigo_institucion', '=', $request->codigo_institucion)->where('codigo_modulo', '=', $codeModuleColorTitle)->where('codigo_parametro', '=', $codeParameterColorTitle)->first();
-
-                                                if (!$parameterModuleColorTitle instanceof ParametroModulo) {
-                                                    $newParameterModuleColorTitle = new ParametroModulo();
-                                                    $newParameterModuleColorTitle->codigo_institucion = $request->codigo_institucion;
-                                                    $newParameterModuleColorTitle->codigo_modulo = $codeModuleColorTitle;
-                                                    $newParameterModuleColorTitle->codigo_parametro = $codeParameterColorTitle;
-                                                    $newParameterModuleColorTitle->codigo_estado = Estado::getState('active');
-                                                    $newParameterModuleColorTitle->valor_parametro_modulo = $valueModuleColorTitle;
-                                                    $newParameterModuleColorTitle->save();
-                                                } else {
-                                                    ParametroModulo::where('codigo_institucion', '=', $request->codigo_institucion)
-                                                    ->where('codigo_modulo', '=', $codeModuleColorTitle)
-                                                    ->where('codigo_parametro', '=', $codeParameterColorTitle)
-                                                    ->update(['valor_parametro_modulo' => $valueModuleColorTitle]);
-                                                }
+                                            $parameterModuleColorTitle = ParametroModulo::where('codigo_institucion', '=', $request->codigo_institucion)->where('codigo_modulo', '=', $codeModuleColorTitle)->where('codigo_parametro', '=', $codeParameterColorTitle)->first();
+                                            
+                                            if (!$parameterModuleColorTitle instanceof ParametroModulo) {
+                                                $newParameterModuleColorTitle = new ParametroModulo();
+                                                $newParameterModuleColorTitle->codigo_institucion = $request->codigo_institucion;
+                                                $newParameterModuleColorTitle->codigo_modulo = $codeModuleColorTitle;
+                                                $newParameterModuleColorTitle->codigo_parametro = $codeParameterColorTitle;
+                                                $newParameterModuleColorTitle->codigo_estado = Estado::getState('active');
+                                                $newParameterModuleColorTitle->valor_parametro_modulo = $valueModuleColorTitle;
+                                                $newParameterModuleColorTitle->save();
+                                            } else {
+                                                ParametroModulo::where('codigo_institucion', '=', $request->codigo_institucion)
+                                                ->where('codigo_modulo', '=', $codeModuleColorTitle)
+                                                ->where('codigo_parametro', '=', $codeParameterColorTitle)
+                                                ->update(['valor_parametro_modulo' => $valueModuleColorTitle]);
                                             }
                                         }
                                     }
@@ -360,23 +360,21 @@ class InstitucionController extends Controller
                                         $visibiliadInstitucionModulos = VisibilidadInstitucion::where('codigo_institucion', '=', $request->codigo_institucion)->where('codigo_modulo', '=', $codeModuleBackground)->where('valor_visibilidad_institucion', '=', true)->first();
 
                                         if ($visibiliadInstitucionModulos instanceof VisibilidadInstitucion) {
-                                            if (isset($valueModuleBackground) && $valueModuleBackground != '') {
-                                                $parameterModuleBackground = ParametroModulo::where('codigo_institucion', '=', $request->codigo_institucion)->where('codigo_modulo', '=', $codeModuleBackground)->where('codigo_parametro', '=', $codeParameterBackground)->first();
-                                                
-                                                if (!$parameterModuleBackground instanceof ParametroModulo) {
-                                                    $parameterModuleBackground = new ParametroModulo();
-                                                    $parameterModuleBackground->codigo_institucion = $request->codigo_institucion;
-                                                    $parameterModuleBackground->codigo_modulo = $codeModuleBackground;
-                                                    $parameterModuleBackground->codigo_parametro = $codeParameterBackground;
-                                                    $parameterModuleBackground->codigo_estado = Estado::getState('active');
-                                                    $parameterModuleBackground->valor_parametro_modulo = $valueModuleBackground;
-                                                    $parameterModuleBackground->save();
-                                                } else {
-                                                    ParametroModulo::where('codigo_institucion', '=', $request->codigo_institucion)
-                                                    ->where('codigo_modulo', '=', $codeModuleBackground)
-                                                    ->where('codigo_parametro', '=', $codeParameterBackground)
-                                                    ->update(['valor_parametro_modulo' => $valueModuleBackground]);
-                                                }
+                                            $parameterModuleBackground = ParametroModulo::where('codigo_institucion', '=', $request->codigo_institucion)->where('codigo_modulo', '=', $codeModuleBackground)->where('codigo_parametro', '=', $codeParameterBackground)->first();
+                                            
+                                            if (!$parameterModuleBackground instanceof ParametroModulo) {
+                                                $parameterModuleBackground = new ParametroModulo();
+                                                $parameterModuleBackground->codigo_institucion = $request->codigo_institucion;
+                                                $parameterModuleBackground->codigo_modulo = $codeModuleBackground;
+                                                $parameterModuleBackground->codigo_parametro = $codeParameterBackground;
+                                                $parameterModuleBackground->codigo_estado = Estado::getState('active');
+                                                $parameterModuleBackground->valor_parametro_modulo = $valueModuleBackground;
+                                                $parameterModuleBackground->save();
+                                            } else {
+                                                ParametroModulo::where('codigo_institucion', '=', $request->codigo_institucion)
+                                                ->where('codigo_modulo', '=', $codeModuleBackground)
+                                                ->where('codigo_parametro', '=', $codeParameterBackground)
+                                                ->update(['valor_parametro_modulo' => $valueModuleBackground]);
                                             }
                                         }
                                     }
@@ -393,25 +391,23 @@ class InstitucionController extends Controller
                                         $visibiliadInstitucionModulos = VisibilidadInstitucion::where('codigo_institucion', '=', $request->codigo_institucion)->where('codigo_modulo', '=', $codeModuleColorHover)->where('valor_visibilidad_institucion', '=', true)->first();
 
                                         if ($visibiliadInstitucionModulos instanceof VisibilidadInstitucion) {
-                                            if (isset($valueModuleColorHover) && $valueModuleColorHover != '') {
-                                                $parameterModuleColorHover = ParametroModulo::where('codigo_institucion', '=', $request->codigo_institucion)->where('codigo_modulo', '=', $codeModuleColorHover)->where('codigo_parametro', '=', $codeParameterColorHover)->first();
+                                            $parameterModuleColorHover = ParametroModulo::where('codigo_institucion', '=', $request->codigo_institucion)->where('codigo_modulo', '=', $codeModuleColorHover)->where('codigo_parametro', '=', $codeParameterColorHover)->first();
 
-                                                if (!$parameterModuleColorHover instanceof ParametroModulo) {
-                                                    $parameterModuleColorHover = new ParametroModulo();
-                                                    $parameterModuleColorHover->codigo_institucion = $request->codigo_institucion;
-                                                    $parameterModuleColorHover->codigo_modulo = $codeModuleColorHover;
-                                                    $parameterModuleColorHover->codigo_parametro = $codeParameterColorHover;
-                                                    $parameterModuleColorHover->codigo_estado = Estado::getState('active');
-                                                    $parameterModuleColorHover->valor_parametro_modulo = $valueModuleColorHover;
-                                                    $parameterModuleColorHover->save();
-                                                } else {
-                                                    ParametroModulo::where('codigo_institucion', '=', $request->codigo_institucion)
-                                                    ->where('codigo_modulo', '=', $codeModuleColorHover)
-                                                    ->where('codigo_parametro', '=', $codeParameterColorHover)
-                                                    ->update(['valor_parametro_modulo' => $valueModuleColorHover]);
-                                                }
+                                            if (!$parameterModuleColorHover instanceof ParametroModulo) {
+                                                $parameterModuleColorHover = new ParametroModulo();
+                                                $parameterModuleColorHover->codigo_institucion = $request->codigo_institucion;
+                                                $parameterModuleColorHover->codigo_modulo = $codeModuleColorHover;
+                                                $parameterModuleColorHover->codigo_parametro = $codeParameterColorHover;
+                                                $parameterModuleColorHover->codigo_estado = Estado::getState('active');
+                                                $parameterModuleColorHover->valor_parametro_modulo = $valueModuleColorHover;
+                                                $parameterModuleColorHover->save();
+                                            } else {
+                                                ParametroModulo::where('codigo_institucion', '=', $request->codigo_institucion)
+                                                ->where('codigo_modulo', '=', $codeModuleColorHover)
+                                                ->where('codigo_parametro', '=', $codeParameterColorHover)
+                                                ->update(['valor_parametro_modulo' => $valueModuleColorHover]);
                                             }
-                                        }
+                                         }
                                     }
                                 }
 
@@ -426,24 +422,24 @@ class InstitucionController extends Controller
                                         $visibiliadInstitucionModulos = VisibilidadInstitucion::where('codigo_institucion', '=', $request->codigo_institucion)->where('codigo_modulo', '=', $codeModuleColorIcon)->where('valor_visibilidad_institucion', '=', true)->first();
 
                                         if ($visibiliadInstitucionModulos instanceof VisibilidadInstitucion) {
-                                            if (isset($valueModuleColorIcon) && $valueModuleColorIcon != '') {
-                                                $parameterModuleColorIcon = ParametroModulo::where('codigo_institucion', '=', $request->codigo_institucion)->where('codigo_modulo', '=', $codeModuleColorIcon)->where('codigo_parametro', '=', $codeParameterColorIcon)->first();
+                                            
+                                            $parameterModuleColorIcon = ParametroModulo::where('codigo_institucion', '=', $request->codigo_institucion)->where('codigo_modulo', '=', $codeModuleColorIcon)->where('codigo_parametro', '=', $codeParameterColorIcon)->first();
 
-                                                if (!$parameterModuleColorIcon instanceof ParametroModulo) {
-                                                    $parameterModuleColorIcon = new ParametroModulo();
-                                                    $parameterModuleColorIcon->codigo_institucion = $request->codigo_institucion;
-                                                    $parameterModuleColorIcon->codigo_modulo = $codeModuleColorIcon;
-                                                    $parameterModuleColorIcon->codigo_parametro = $codeParameterColorIcon;
-                                                    $parameterModuleColorIcon->codigo_estado = Estado::getState('active');
-                                                    $parameterModuleColorIcon->valor_parametro_modulo = $valueModuleColorIcon;
-                                                    $parameterModuleColorIcon->save();
-                                                } else {
-                                                    ParametroModulo::where('codigo_institucion', '=', $request->codigo_institucion)
-                                                    ->where('codigo_modulo', '=', $codeModuleColorIcon)
-                                                    ->where('codigo_parametro', '=', $codeParameterColorIcon)
-                                                    ->update(['valor_parametro_modulo' => $valueModuleColorIcon]);
-                                                }
+                                            if (!$parameterModuleColorIcon instanceof ParametroModulo) {
+                                                $parameterModuleColorIcon = new ParametroModulo();
+                                                $parameterModuleColorIcon->codigo_institucion = $request->codigo_institucion;
+                                                $parameterModuleColorIcon->codigo_modulo = $codeModuleColorIcon;
+                                                $parameterModuleColorIcon->codigo_parametro = $codeParameterColorIcon;
+                                                $parameterModuleColorIcon->codigo_estado = Estado::getState('active');
+                                                $parameterModuleColorIcon->valor_parametro_modulo = $valueModuleColorIcon;
+                                                $parameterModuleColorIcon->save();
+                                            } else {
+                                                ParametroModulo::where('codigo_institucion', '=', $request->codigo_institucion)
+                                                ->where('codigo_modulo', '=', $codeModuleColorIcon)
+                                                ->where('codigo_parametro', '=', $codeParameterColorIcon)
+                                                ->update(['valor_parametro_modulo' => $valueModuleColorIcon]);
                                             }
+                                            
                                         }
                                     }
                                 }
@@ -459,23 +455,21 @@ class InstitucionController extends Controller
                                         $visibiliadInstitucionModulos = VisibilidadInstitucion::where('codigo_institucion', '=', $request->codigo_institucion)->where('codigo_modulo', '=', $codeModuleBackgroundHover)->where('valor_visibilidad_institucion', '=', true)->first();
 
                                         if ($visibiliadInstitucionModulos instanceof VisibilidadInstitucion) {
-                                            if (isset($valueModuleBackgroundHover) && $valueModuleBackgroundHover != '') {
-                                                $parameterModuleBackgroundHover = ParametroModulo::where('codigo_institucion', '=', $request->codigo_institucion)->where('codigo_modulo', '=', $codeModuleBackgroundHover)->where('codigo_parametro', '=', $codeParameterBackgroundHover)->first();
+                                            $parameterModuleBackgroundHover = ParametroModulo::where('codigo_institucion', '=', $request->codigo_institucion)->where('codigo_modulo', '=', $codeModuleBackgroundHover)->where('codigo_parametro', '=', $codeParameterBackgroundHover)->first();
 
-                                                if (!$parameterModuleBackgroundHover instanceof ParametroModulo) {
-                                                    $parameterModuleBackgroundHover = new ParametroModulo();
-                                                    $parameterModuleBackgroundHover->codigo_institucion = $request->codigo_institucion;
-                                                    $parameterModuleBackgroundHover->codigo_modulo = $codeModuleBackgroundHover;
-                                                    $parameterModuleBackgroundHover->codigo_parametro = $codeParameterBackgroundHover;
-                                                    $parameterModuleBackgroundHover->codigo_estado = Estado::getState('active');
-                                                    $parameterModuleBackgroundHover->valor_parametro_modulo = $valueModuleBackgroundHover;
-                                                    $parameterModuleBackgroundHover->save();
-                                                } else {
-                                                    ParametroModulo::where('codigo_institucion', '=', $request->codigo_institucion)
-                                                    ->where('codigo_modulo', '=', $codeModuleBackgroundHover)
-                                                    ->where('codigo_parametro', '=', $codeParameterBackgroundHover)
-                                                    ->update(['valor_parametro_modulo' => $valueModuleBackgroundHover]);
-                                                }
+                                            if (!$parameterModuleBackgroundHover instanceof ParametroModulo) {
+                                                $parameterModuleBackgroundHover = new ParametroModulo();
+                                                $parameterModuleBackgroundHover->codigo_institucion = $request->codigo_institucion;
+                                                $parameterModuleBackgroundHover->codigo_modulo = $codeModuleBackgroundHover;
+                                                $parameterModuleBackgroundHover->codigo_parametro = $codeParameterBackgroundHover;
+                                                $parameterModuleBackgroundHover->codigo_estado = Estado::getState('active');
+                                                $parameterModuleBackgroundHover->valor_parametro_modulo = $valueModuleBackgroundHover;
+                                                $parameterModuleBackgroundHover->save();
+                                            } else {
+                                                ParametroModulo::where('codigo_institucion', '=', $request->codigo_institucion)
+                                                ->where('codigo_modulo', '=', $codeModuleBackgroundHover)
+                                                ->where('codigo_parametro', '=', $codeParameterBackgroundHover)
+                                                ->update(['valor_parametro_modulo' => $valueModuleBackgroundHover]);
                                             }
                                         }
                                     }
@@ -492,23 +486,21 @@ class InstitucionController extends Controller
                                         $visibiliadInstitucionModulos = VisibilidadInstitucion::where('codigo_institucion', '=', $request->codigo_institucion)->where('codigo_modulo', '=', $codeModuleColorBefore)->where('valor_visibilidad_institucion', '=', true)->first();
 
                                         if ($visibiliadInstitucionModulos instanceof VisibilidadInstitucion) {
-                                            if (isset($valueModuleColorBefore) && $valueModuleColorBefore != '') {
-                                                $parameterModuleColorBefore = ParametroModulo::where('codigo_institucion', '=', $request->codigo_institucion)->where('codigo_modulo', '=', $codeModuleColorBefore)->where('codigo_parametro', '=', $codeParameterColorBefore)->first();
+                                            $parameterModuleColorBefore = ParametroModulo::where('codigo_institucion', '=', $request->codigo_institucion)->where('codigo_modulo', '=', $codeModuleColorBefore)->where('codigo_parametro', '=', $codeParameterColorBefore)->first();
 
-                                                if (!$parameterModuleColorBefore instanceof ParametroModulo) {
-                                                    $parameterModuleColorBefore = new ParametroModulo();
-                                                    $parameterModuleColorBefore->codigo_institucion = $request->codigo_institucion;
-                                                    $parameterModuleColorBefore->codigo_modulo = $codeModuleColorBefore;
-                                                    $parameterModuleColorBefore->codigo_parametro = $codeParameterColorBefore;
-                                                    $parameterModuleColorBefore->codigo_estado = Estado::getState('active');
-                                                    $parameterModuleColorBefore->valor_parametro_modulo = $valueModuleColorBefore;
-                                                    $parameterModuleColorBefore->save();
-                                                } else {
-                                                    ParametroModulo::where('codigo_institucion', '=', $request->codigo_institucion)
-                                                    ->where('codigo_modulo', '=', $codeModuleColorBefore)
-                                                    ->where('codigo_parametro', '=', $codeParameterColorBefore)
-                                                    ->update(['valor_parametro_modulo' => $valueModuleColorBefore]);
-                                                }
+                                            if (!$parameterModuleColorBefore instanceof ParametroModulo) {
+                                                $parameterModuleColorBefore = new ParametroModulo();
+                                                $parameterModuleColorBefore->codigo_institucion = $request->codigo_institucion;
+                                                $parameterModuleColorBefore->codigo_modulo = $codeModuleColorBefore;
+                                                $parameterModuleColorBefore->codigo_parametro = $codeParameterColorBefore;
+                                                $parameterModuleColorBefore->codigo_estado = Estado::getState('active');
+                                                $parameterModuleColorBefore->valor_parametro_modulo = $valueModuleColorBefore;
+                                                $parameterModuleColorBefore->save();
+                                            } else {
+                                                ParametroModulo::where('codigo_institucion', '=', $request->codigo_institucion)
+                                                ->where('codigo_modulo', '=', $codeModuleColorBefore)
+                                                ->where('codigo_parametro', '=', $codeParameterColorBefore)
+                                                ->update(['valor_parametro_modulo' => $valueModuleColorBefore]);
                                             }
                                         }
                                     }
@@ -525,23 +517,21 @@ class InstitucionController extends Controller
                                         $visibiliadInstitucionModulos = VisibilidadInstitucion::where('codigo_institucion', '=', $request->codigo_institucion)->where('codigo_modulo', '=', $codeModuleBackgroundIcon)->where('valor_visibilidad_institucion', '=', true)->first();
 
                                         if ($visibiliadInstitucionModulos instanceof VisibilidadInstitucion) {
-                                            if (isset($valueModuleBackgroundIcon) && $valueModuleBackgroundIcon != '') {
-                                                $parameterModuleBackgroundIcon = ParametroModulo::where('codigo_institucion', '=', $request->codigo_institucion)->where('codigo_modulo', '=', $codeModuleBackgroundIcon)->where('codigo_parametro', '=', $codeParameterBackgroundIcon)->first();
+                                            $parameterModuleBackgroundIcon = ParametroModulo::where('codigo_institucion', '=', $request->codigo_institucion)->where('codigo_modulo', '=', $codeModuleBackgroundIcon)->where('codigo_parametro', '=', $codeParameterBackgroundIcon)->first();
 
-                                                if (!$parameterModuleBackgroundIcon instanceof ParametroModulo) {
-                                                    $parameterModuleBackgroundIcon = new ParametroModulo();
-                                                    $parameterModuleBackgroundIcon->codigo_institucion = $request->codigo_institucion;
-                                                    $parameterModuleBackgroundIcon->codigo_modulo = $codeModuleBackgroundIcon;
-                                                    $parameterModuleBackgroundIcon->codigo_parametro = $codeParameterBackgroundIcon;
-                                                    $parameterModuleBackgroundIcon->codigo_estado = Estado::getState('active');
-                                                    $parameterModuleBackgroundIcon->valor_parametro_modulo = $valueModuleBackgroundIcon;
-                                                    $parameterModuleBackgroundIcon->save();
-                                                } else {
-                                                    ParametroModulo::where('codigo_institucion', '=', $request->codigo_institucion)
-                                                    ->where('codigo_modulo', '=', $codeModuleBackgroundIcon)
-                                                    ->where('codigo_parametro', '=', $codeParameterBackgroundIcon)
-                                                    ->update(['valor_parametro_modulo' => $valueModuleBackgroundIcon]);
-                                                }
+                                            if (!$parameterModuleBackgroundIcon instanceof ParametroModulo) {
+                                                $parameterModuleBackgroundIcon = new ParametroModulo();
+                                                $parameterModuleBackgroundIcon->codigo_institucion = $request->codigo_institucion;
+                                                $parameterModuleBackgroundIcon->codigo_modulo = $codeModuleBackgroundIcon;
+                                                $parameterModuleBackgroundIcon->codigo_parametro = $codeParameterBackgroundIcon;
+                                                $parameterModuleBackgroundIcon->codigo_estado = Estado::getState('active');
+                                                $parameterModuleBackgroundIcon->valor_parametro_modulo = $valueModuleBackgroundIcon;
+                                                $parameterModuleBackgroundIcon->save();
+                                            } else {
+                                                ParametroModulo::where('codigo_institucion', '=', $request->codigo_institucion)
+                                                ->where('codigo_modulo', '=', $codeModuleBackgroundIcon)
+                                                ->where('codigo_parametro', '=', $codeParameterBackgroundIcon)
+                                                ->update(['valor_parametro_modulo' => $valueModuleBackgroundIcon]);
                                             }
                                         }
                                     }
@@ -558,23 +548,21 @@ class InstitucionController extends Controller
                                         $visibiliadInstitucionModulos = VisibilidadInstitucion::where('codigo_institucion', '=', $request->codigo_institucion)->where('codigo_modulo', '=', $codeModuleColor)->where('valor_visibilidad_institucion', '=', true)->first();
 
                                         if ($visibiliadInstitucionModulos instanceof VisibilidadInstitucion) {
-                                            if (isset($valueModuleColor) && $valueModuleColor != '') {
-                                                $parameterModuleColor = ParametroModulo::where('codigo_institucion', '=', $request->codigo_institucion)->where('codigo_modulo', '=', $codeModuleColor)->where('codigo_parametro', '=', $codeParameterColor)->first();
+                                            $parameterModuleColor = ParametroModulo::where('codigo_institucion', '=', $request->codigo_institucion)->where('codigo_modulo', '=', $codeModuleColor)->where('codigo_parametro', '=', $codeParameterColor)->first();
 
-                                                if (!$parameterModuleColor instanceof ParametroModulo) {
-                                                    $parameterModuleColor = new ParametroModulo();
-                                                    $parameterModuleColor->codigo_institucion = $request->codigo_institucion;
-                                                    $parameterModuleColor->codigo_modulo = $codeModuleColor;
-                                                    $parameterModuleColor->codigo_parametro = $codeParameterColor;
-                                                    $parameterModuleColor->codigo_estado = Estado::getState('active');
-                                                    $parameterModuleColor->valor_parametro_modulo = $valueModuleColor;
-                                                    $parameterModuleColor->save();
-                                                } else {
-                                                    ParametroModulo::where('codigo_institucion', '=', $request->codigo_institucion)
-                                                    ->where('codigo_modulo', '=', $codeModuleColor)
-                                                    ->where('codigo_parametro', '=', $codeParameterColor)
-                                                    ->update(['valor_parametro_modulo' => $valueModuleColor]);
-                                                }
+                                            if (!$parameterModuleColor instanceof ParametroModulo) {
+                                                $parameterModuleColor = new ParametroModulo();
+                                                $parameterModuleColor->codigo_institucion = $request->codigo_institucion;
+                                                $parameterModuleColor->codigo_modulo = $codeModuleColor;
+                                                $parameterModuleColor->codigo_parametro = $codeParameterColor;
+                                                $parameterModuleColor->codigo_estado = Estado::getState('active');
+                                                $parameterModuleColor->valor_parametro_modulo = $valueModuleColor;
+                                                $parameterModuleColor->save();
+                                            } else {
+                                                ParametroModulo::where('codigo_institucion', '=', $request->codigo_institucion)
+                                                ->where('codigo_modulo', '=', $codeModuleColor)
+                                                ->where('codigo_parametro', '=', $codeParameterColor)
+                                                ->update(['valor_parametro_modulo' => $valueModuleColor]);
                                             }
                                         }
                                     }
@@ -591,7 +579,7 @@ class InstitucionController extends Controller
                                         $visibiliadInstitucionModulos = VisibilidadInstitucion::where('codigo_institucion', '=', $request->codigo_institucion)->where('codigo_modulo', '=', $codeModuleFontSize)->where('valor_visibilidad_institucion', '=', true)->first();
 
                                         if ($visibiliadInstitucionModulos instanceof VisibilidadInstitucion) {
-                                            if (isset($valueModuleFontSize) && $valueModuleFontSize != '') {
+                                           
                                                 $parameterModuleFontSize = ParametroModulo::where('codigo_institucion', '=', $request->codigo_institucion)->where('codigo_modulo', '=', $codeModuleFontSize)->where('codigo_parametro', '=', $codeParameterFontSize)->first();
 
                                                 if (!$parameterModuleFontSize instanceof ParametroModulo) {
@@ -608,7 +596,7 @@ class InstitucionController extends Controller
                                                     ->where('codigo_parametro', '=', $codeParameterFontSize)
                                                     ->update(['valor_parametro_modulo' => $valueModuleFontSize]);
                                                 }
-                                            }
+                                            
                                         }
                                     }
                                 }
@@ -624,7 +612,7 @@ class InstitucionController extends Controller
                                         $visibiliadInstitucionModulos = VisibilidadInstitucion::where('codigo_institucion', '=', $request->codigo_institucion)->where('codigo_modulo', '=', $codeModuleText)->where('valor_visibilidad_institucion', '=', true)->first();
 
                                         if ($visibiliadInstitucionModulos instanceof VisibilidadInstitucion) {
-                                            if (isset($valueModuleText) && $valueModuleText != '') {
+                                            
                                                 $parameterModuleText = ParametroModulo::where('codigo_institucion', '=', $request->codigo_institucion)->where('codigo_modulo', '=', $codeModuleText)->where('codigo_parametro', '=', $codeParameterText)->first();
 
                                                 if (!$parameterModuleText instanceof ParametroModulo) {
@@ -641,7 +629,7 @@ class InstitucionController extends Controller
                                                     ->where('codigo_parametro', '=', $codeParameterText)
                                                     ->update(['valor_parametro_modulo' => $valueModuleText]);
                                                 }
-                                            }
+                                            
                                         }
                                     }
                                 }
@@ -657,7 +645,7 @@ class InstitucionController extends Controller
                                         $visibiliadInstitucionModulos = VisibilidadInstitucion::where('codigo_institucion', '=', $request->codigo_institucion)->where('codigo_modulo', '=', $codeModuleFontSize)->where('valor_visibilidad_institucion', '=', true)->first();
 
                                         if ($visibiliadInstitucionModulos instanceof VisibilidadInstitucion) {
-                                            if (isset($valueModuleFontSize) && $valueModuleFontSize != '') {
+                                            
                                                 $parameterModuleFontSize = ParametroModulo::where('codigo_institucion', '=', $request->codigo_institucion)->where('codigo_modulo', '=', $codeModuleFontSize)->where('codigo_parametro', '=', $codeParameterFontSize)->first();
 
                                                 if (!$parameterModuleFontSize instanceof ParametroModulo) {
@@ -674,7 +662,7 @@ class InstitucionController extends Controller
                                                     ->where('codigo_parametro', '=', $codeParameterFontSize)
                                                     ->update(['valor_parametro_modulo' => $valueModuleFontSize]);
                                                 }
-                                            }
+                                            
                                         }
                                     }
                                 }
@@ -690,7 +678,7 @@ class InstitucionController extends Controller
                                         $visibiliadInstitucionModulos = VisibilidadInstitucion::where('codigo_institucion', '=', $request->codigo_institucion)->where('codigo_modulo', '=', $codeModulePosition)->where('valor_visibilidad_institucion', '=', true)->first();
 
                                         if ($visibiliadInstitucionModulos instanceof VisibilidadInstitucion) {
-                                            if (isset($valueModulePosition) && $valueModulePosition != '') {
+                                            
                                                 $parameterModulePosition = ParametroModulo::where('codigo_institucion', '=', $request->codigo_institucion)->where('codigo_modulo', '=', $codeModulePosition)->where('codigo_parametro', '=', $codeParameterPosition)->first();
 
                                                 if (!$parameterModulePosition instanceof ParametroModulo) {
@@ -707,7 +695,7 @@ class InstitucionController extends Controller
                                                     ->where('codigo_parametro', '=', $codeParameterPosition)
                                                     ->update(['valor_parametro_modulo' => $valueModulePosition]);
                                                 }
-                                            }
+                                            
                                         }
                                     }
                                 }
@@ -723,7 +711,7 @@ class InstitucionController extends Controller
                                         $visibiliadInstitucionModulos = VisibilidadInstitucion::where('codigo_institucion', '=', $request->codigo_institucion)->where('codigo_modulo', '=', $codeModuleTitle)->where('valor_visibilidad_institucion', '=', true)->first();
 
                                         if ($visibiliadInstitucionModulos instanceof VisibilidadInstitucion) {
-                                            if (isset($valueModuleTitle) && $valueModuleTitle != '') {
+                                            
                                                 $parameterModuleTitle = ParametroModulo::where('codigo_institucion', '=', $request->codigo_institucion)->where('codigo_modulo', '=', $codeModuleTitle)->where('codigo_parametro', '=', $codeParameterTitle)->first();
 
                                                 if (!$parameterModuleTitle instanceof ParametroModulo) {
@@ -740,7 +728,7 @@ class InstitucionController extends Controller
                                                     ->where('codigo_parametro', '=', $codeParameterTitle)
                                                     ->update(['valor_parametro_modulo' => $valueModuleTitle]);
                                                 }
-                                            }
+                                            
                                         }
                                     }
                                 }
@@ -861,7 +849,6 @@ class InstitucionController extends Controller
                                     }
 
                                     $parametroModuloInstitucion = ParametroModulo::where('codigo_institucion', '=', $institucion_code)->where('codigo_modulo', '=', $request->codigo_modulo)->first();
-
                                     if ($parametroModuloInstitucion instanceof ParametroModulo) {
                                         ParametroModulo::where('codigo_institucion', '=', $institucion_code)
                                         ->where('codigo_modulo', '=', $request->codigo_modulo)
@@ -929,6 +916,7 @@ class InstitucionController extends Controller
 
     public function deleteAttachment(Request $request) {
         if ($request->ajax()) {
+            dd('Entra');
             if ($request->has('codigo_institucion')) {
                 $institucion = Institucion::find($request->codigo_institucion);
 

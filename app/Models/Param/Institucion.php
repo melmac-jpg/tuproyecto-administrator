@@ -159,8 +159,15 @@ class Institucion extends Model
 		return $home;
 	}
 
-	public static function generalParametersInstitution($type) {
+	public static function generalParametersInstitution($type, $institution) {
 		$query = Parametro::query();
+		$query->select('parametro.codigo_parametro', 'parametro.codigo_tipo_parametro', 'parametro.nombre_parametro', 'parametro.descripcion_parametro', 'parametro.codigo_clase_parametro',
+		'parametro.codigo_tipo_campo', 'parametro.codigo_estado', 'parametro_modulo.codigo_modulo', 'parametro_modulo.valor_parametro_modulo');
+		$query->leftJoin('param.parametro_modulo', function($join) use($institution) {
+			$join->on('parametro_modulo.codigo_parametro', '=', 'parametro.codigo_parametro')
+				->where('parametro_modulo.codigo_institucion', '=', $institution);
+		});
+		$query->leftJoin('seguridad.modulo', 'modulo.codigo_modulo', '=', 'parametro_modulo.codigo_modulo');
 		$query->where('parametro.codigo_tipo_campo', '=', self::getTypeCamp($type));
 		$query->where('parametro.codigo_estado', '=', Estado::getState('active'));
 		$query->orderBy('codigo_tipo_parametro', 'ASC');

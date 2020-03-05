@@ -276,20 +276,20 @@ app || (app = {});
                         'type': 'imageLogoHeader'
                     }
                 },
-                deleteFile: {
-                    enabled: true,
-                    endpoint: window.Misc.urlFull(Route.route('institucion.deleteAttach')),
-                    customHeaders: {
-                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
-                        'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
-                    },
-                    params: {
-                        '_token': $('meta[name="csrf-token"]').attr('content'),
-                        'codigo_institucion': _this.model.get('codigo_institucion'),
-                        'type': 'imageLogoHeader',
-                        'codigo_parametro': parametro,
-                    }
-                },
+                // deleteFile: {
+                //     enabled: true,
+                //     endpoint: window.Misc.urlFull(Route.route('institucion.deleteAttach')),
+                //     customHeaders: {
+                //         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+                //         'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
+                //     },
+                //     params: {
+                //         '_token': $('meta[name="csrf-token"]').attr('content'),
+                //         'codigo_institucion': _this.model.get('codigo_institucion'),
+                //         'type': 'imageLogoHeader',
+                //         'codigo_parametro': parametro,
+                //     }
+                // },
 				thumbnails: {
 					placeholders: {
 						waitingPath: window.Misc.urlFull('img/waiting-generic.png'),
@@ -394,20 +394,20 @@ app || (app = {});
                         'type': 'imageMeta'
                     }
                 },
-                deleteFile: {
-                    enabled: true,
-                    endpoint: window.Misc.urlFull(Route.route('institucion.deleteAttach')),
-                    customHeaders: {
-                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
-                        'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
-                    },
-                    params: {
-                        '_token': $('meta[name="csrf-token"]').attr('content'),
-                        'codigo_institucion': _this.model.get('codigo_institucion'),
-                        'type': 'imageMeta',
-                        'codigo_meta': meta,
-                    }
-                },
+                // deleteFile: {
+                //     enabled: true,
+                //     endpoint: window.Misc.urlFull(Route.route('institucion.deleteAttach')),
+                //     customHeaders: {
+                //         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+                //         'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
+                //     },
+                //     params: {
+                //         '_token': $('meta[name="csrf-token"]').attr('content'),
+                //         'codigo_institucion': _this.model.get('codigo_institucion'),
+                //         'type': 'imageMeta',
+                //         'codigo_meta': meta,
+                //     }
+                // },
 				thumbnails: {
 					placeholders: {
 						waitingPath: window.Misc.urlFull('img/waiting-generic.png'),
@@ -417,10 +417,14 @@ app || (app = {});
 				autoUpload: true,
 				multiple: false,
 				validation: {
-					allowedExtensions: window._tp.inDocs,
+					allowedExtensions: ['jpg', 'png'],
 					itemLimit: 0,
 					stopOnFirstInvalidFile: false,
-					sizeLimit: (8 * 1024) * 1024 // 8 MB = (8 * 1024) * 1024 bytes
+                    sizeLimit: (8 * 1024) * 1024, // 8 MB = (8 * 1024) * 1024 bytes
+                    image: {
+                        maxHeight: 870,
+                        maxWidth: 1850,
+                    }
 				},
 				// Events handlers
 				callbacks: {
@@ -509,7 +513,7 @@ app || (app = {});
                     params: {
                         '_token': $('meta[name="csrf-token"]').attr('content'),
                         'codigo_institucion': _this.model.get('codigo_institucion'),
-                        'codigo_modulo': modulo,
+                        'codigo_modulo': 10,
                         'codigo_parametro': parametro,
                         'type': 'imageModule'
                     }
@@ -537,10 +541,14 @@ app || (app = {});
 				autoUpload: true,
 				multiple: false,
 				validation: {
-					allowedExtensions: window._tp.inDocs,
+					allowedExtensions: ['jpg', 'png'],
 					itemLimit: 0,
 					stopOnFirstInvalidFile: false,
-					sizeLimit: (8 * 1024) * 1024 // 8 MB = (8 * 1024) * 1024 bytes
+                    sizeLimit: (8 * 1024) * 1024, // 8 MB = (8 * 1024) * 1024 bytes
+                    image: {
+                        maxHeight: 355,
+                        maxWidth: 590,
+                    }
 				},
 				// Events handlers
 				callbacks: {
@@ -632,20 +640,20 @@ app || (app = {});
                         'type': 'imageMeta'
                     }
                 },
-                deleteFile: {
-                    enabled: true,
-                    endpoint: window.Misc.urlFull(Route.route('institucion.deleteAttach')),
-                    customHeaders: {
-                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
-                        'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
-                    },
-                    params: {
-                        '_token': $('meta[name="csrf-token"]').attr('content'),
-                        'codigo_institucion': _this.model.get('codigo_institucion'),
-                        'type': 'imageMeta',
-                        'codigo_meta': meta,
-                    }
-                },
+                // deleteFile: {
+                //     enabled: true,
+                //     endpoint: window.Misc.urlFull(Route.route('institucion.deleteAttach')),
+                //     customHeaders: {
+                //         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+                //         'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
+                //     },
+                //     params: {
+                //         '_token': $('meta[name="csrf-token"]').attr('content'),
+                //         'codigo_institucion': _this.model.get('codigo_institucion'),
+                //         'type': 'imageMeta',
+                //         'codigo_meta': meta,
+                //     }
+                // },
 				thumbnails: {
 					placeholders: {
 						waitingPath: window.Misc.urlFull('img/waiting-generic.png'),
@@ -655,10 +663,14 @@ app || (app = {});
 				autoUpload: true,
 				multiple: false,
 				validation: {
-					allowedExtensions: window._tp.inDocs,
+					allowedExtensions: ['png'],
 					itemLimit: 0,
 					stopOnFirstInvalidFile: false,
-					sizeLimit: (8 * 1024) * 1024 // 8 MB = (8 * 1024) * 1024 bytes
+                    sizeLimit: (8 * 1024) * 1024, // 8 MB = (8 * 1024) * 1024 bytes
+                    image: {
+                        maxHeight: 16,
+                        maxWidth: 16,
+                    }
 				},
 				// Events handlers
 				callbacks: {
@@ -749,19 +761,19 @@ app || (app = {});
                         'type': 'logo'
                     }
                 },
-                deleteFile: {
-                    enabled: true,
-                    endpoint: window.Misc.urlFull(Route.route('institucion.deleteAttach')),
-                    customHeaders: {
-                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
-                        'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
-                    },
-                    params: {
-                        '_token': $('meta[name="csrf-token"]').attr('content'),
-                        'codigo_institucion': _this.model.get('codigo_institucion'),
-                        'type': 'logo'
-                    }
-                },
+                // deleteFile: {
+                //     enabled: true,
+                //     endpoint: window.Misc.urlFull(Route.route('institucion.deleteAttach')),
+                //     customHeaders: {
+                //         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+                //         'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
+                //     },
+                //     params: {
+                //         '_token': $('meta[name="csrf-token"]').attr('content'),
+                //         'id': _this.model.get('codigo_institucion'),
+                //         'type': 'logo'
+                //     }
+                // },
                 thumbnails: {
                     placeholders: {
                         waitingPath: window.Misc.urlFull('img/waiting-generic.png'),
@@ -774,7 +786,11 @@ app || (app = {});
                     allowedExtensions: ['jpg', 'png'],
                     itemLimit: 0,
                     stopOnFirstInvalidFile: false,
-                    sizeLimit: (8 * 1024) * 1024 // 8 MB = (8 * 1024) * 1024 bytes
+                    sizeLimit: (8 * 1024) * 1024, // 8 MB = (8 * 1024) * 1024 bytes
+                    image: {
+                        maxHeight: 80,
+                        maxWidth: 270,
+                    }
                 },
                 // Events handlers
                 callbacks: {
@@ -863,19 +879,19 @@ app || (app = {});
                         'type': 'logoMail'
                     }
                 },
-                deleteFile: {
-                    enabled: true,
-                    endpoint: window.Misc.urlFull(Route.route('institucion.deleteAttach')),
-                    customHeaders: {
-                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
-                        'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
-                    },
-                    params: {
-                        '_token': $('meta[name="csrf-token"]').attr('content'),
-                        'codigo_institucion': _this.model.get('codigo_institucion'),
-                        'type': 'logoMail'
-                    }
-                },
+                // deleteFile: {
+                //     enabled: true,
+                //     endpoint: window.Misc.urlFull(Route.route('institucion.deleteAttach')),
+                //     customHeaders: {
+                //         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+                //         'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
+                //     },
+                //     params: {
+                //         '_token': $('meta[name="csrf-token"]').attr('content'),
+                //         'codigo_institucion': _this.model.get('codigo_institucion'),
+                //         'type': 'logoMail'
+                //     }
+                // },
                 thumbnails: {
                     placeholders: {
                         waitingPath: window.Misc.urlFull('img/waiting-generic.png'),
@@ -888,7 +904,11 @@ app || (app = {});
                     allowedExtensions: ['jpg', 'png'],
                     itemLimit: 0,
                     stopOnFirstInvalidFile: false,
-                    sizeLimit: (8 * 1024) * 1024 // 8 MB = (8 * 1024) * 1024 bytes
+                    sizeLimit: (8 * 1024) * 1024,
+                    image: {
+                        maxHeight: 80,
+                        maxWidth: 270,
+                    } // 8 MB = (8 * 1024) * 1024 bytes
                 },
                 // Events handlers
                 callbacks: {
@@ -977,19 +997,19 @@ app || (app = {});
                         'type': 'imageAdmin'
                     }
                 },
-                deleteFile: {
-                    enabled: true,
-                    endpoint: window.Misc.urlFull(Route.route('institucion.deleteAttach')),
-                    customHeaders: {
-                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
-                        'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
-                    },
-                    params: {
-                        '_token': $('meta[name="csrf-token"]').attr('content'),
-                        'codigo_institucion': _this.model.get('codigo_institucion'),
-                        'type': 'imageAdmin'
-                    }
-                },
+                // deleteFile: {
+                //     enabled: true,
+                //     endpoint: window.Misc.urlFull(Route.route('institucion.deleteAttach')),
+                //     customHeaders: {
+                //         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+                //         'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
+                //     },
+                //     params: {
+                //         '_token': $('meta[name="csrf-token"]').attr('content'),
+                //         'codigo_institucion': _this.model.get('codigo_institucion'),
+                //         'type': 'imageAdmin'
+                //     }
+                // },
                 thumbnails: {
                     placeholders: {
                         waitingPath: window.Misc.urlFull('img/waiting-generic.png'),
@@ -1002,7 +1022,11 @@ app || (app = {});
                     allowedExtensions: ['jpg', 'png'],
                     itemLimit: 0,
                     stopOnFirstInvalidFile: false,
-                    sizeLimit: (8 * 1024) * 1024 // 8 MB = (8 * 1024) * 1024 bytes
+                    sizeLimit: (8 * 1024) * 1024, // 8 MB = (8 * 1024) * 1024 bytes
+                    image: {
+                        maxHeight: 30,
+                        maxWidth: 50,
+                    } 
                 },
                 // Events handlers
                 callbacks: {
@@ -1091,19 +1115,19 @@ app || (app = {});
                         'type': 'imageReport'
                     }
                 },
-                deleteFile: {
-                    enabled: true,
-                    endpoint: window.Misc.urlFull(Route.route('institucion.deleteAttach')),
-                    customHeaders: {
-                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
-                        'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
-                    },
-                    params: {
-                        '_token': $('meta[name="csrf-token"]').attr('content'),
-                        'codigo_institucion': _this.model.get('codigo_institucion'),
-                        'type': 'imageReport'
-                    }
-                },
+                // deleteFile: {
+                //     enabled: true,
+                //     endpoint: window.Misc.urlFull(Route.route('institucion.deleteAttach')),
+                //     customHeaders: {
+                //         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+                //         'X-XSRF-TOKEN': window.Misc.getCsrf().getCookie('XSRF-TOKEN')
+                //     },
+                //     params: {
+                //         '_token': $('meta[name="csrf-token"]').attr('content'),
+                //         'codigo_institucion': _this.model.get('codigo_institucion'),
+                //         'type': 'imageReport'
+                //     }
+                // },
                 thumbnails: {
                     placeholders: {
                         waitingPath: window.Misc.urlFull('img/waiting-generic.png'),
@@ -1116,7 +1140,10 @@ app || (app = {});
                     allowedExtensions: ['jpg', 'png'],
                     itemLimit: 0,
                     stopOnFirstInvalidFile: false,
-                    sizeLimit: (8 * 1024) * 1024 // 8 MB = (8 * 1024) * 1024 bytes
+                    sizeLimit: (8 * 1024) * 1024, // 8 MB = (8 * 1024) * 1024 bytes
+                    image: {
+                        maxWidth: 600,
+                    } 
                 },
                 // Events handlers
                 callbacks: {
