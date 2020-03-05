@@ -100,7 +100,6 @@ app || (app = {});
             this.$wrapperImgToCrop = this.$('#wrap-program-uploader-tocrop');
             this.$formCreate = this.$('#form-program');
 
-
             this.ready();
             this.referenceViews();
             this.renderDatatableEntity();
@@ -393,6 +392,7 @@ app || (app = {});
         },
 
         itemWasLoaded: function ($itemFile, fileObj) {
+            console.log(fileObj);
             $itemFile.find('.preview-link').attr('href', fileObj.direccion_adjunto);
             // reload plugins function
             this.ready();

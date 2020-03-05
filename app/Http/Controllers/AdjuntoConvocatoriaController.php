@@ -22,8 +22,8 @@ class AdjuntoConvocatoriaController extends Controller
      */
     public function index()
     {
-		$adjuntoConvocatoria = AdjuntoConvocatoria::getAttachementForAnnouncement(Input::get('codigo_convocatoria'));
-		return response()->json($adjuntoConvocatoria);
+      $adjuntoConvocatoria = AdjuntoConvocatoria::getAttachementForAnnouncement(Input::get('codigo_convocatoria'));
+      return response()->json($adjuntoConvocatoria);
     }
 
     /**
