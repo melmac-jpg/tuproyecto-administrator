@@ -69,6 +69,13 @@
             "key": "/usr/local/apache/ssl/cenisoft/cenisoft.key",
             "cert": "/usr/local/apache/ssl/cenisoft/STAR_cenisoft_org.crt",
             "ca": "/usr/local/apache/ssl/cenisoft/STAR_cenisoft_org.ca-bundle"
+        },
+        {
+            "domain": "comunidademprendepais.com",
+            "key": "/usr/local/apache/ssl/comunidademprendepais/comunidademprendepais.key",
+            "cert": "/usr/local/apache/ssl/comunidademprendepais/STAR_comunidademprendepais_com.crt",
+            "ca": "/usr/local/apache/ssl/comunidademprendepais/STAR_comunidademprendepais_com.ca-bundle"
         }
+
     ]
 }
