@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 use Request, DB, Config;
 
-use App\Models\Core\Estado, App\Models\Param\Parametro,  App\Models\Seguridad\Modulo;
+use App\Models\Core\Estado, App\Models\Param\Parametro, App\Models\Param\VersionTerminos, App\Models\Param\TerminosCondiciones,  App\Models\Seguridad\Modulo;
 
 class Institucion extends Model
 {
@@ -186,6 +186,11 @@ class Institucion extends Model
 		$object->valorParametros = ParametroModulo::getValueParameters($institution->codigo_institucion);
 		$object->meta = Meta::all();
 		$object->modulo = Modulo::getModulesParametrized();
+		$object->terminos_condiciones = isset(VersionTerminos::getValidationTerms($institution->codigo_institucion, TerminosCondiciones::getTypeTerms('terms'))->texto_version_terminos) ? VersionTerminos::getValidationTerms($institution->codigo_institucion, TerminosCondiciones::getTypeTerms('terms'))->texto_version_terminos : '';
+		$object->politicas_privacidad = isset(VersionTerminos::getValidationTerms($institution->codigo_institucion, TerminosCondiciones::getTypeTerms('privacy'))->texto_version_terminos) ? VersionTerminos::getValidationTerms($institution->codigo_institucion, TerminosCondiciones::getTypeTerms('privacy'))->texto_version_terminos : '';
+		$object->politica_ventas = isset(VersionTerminos::getValidationTerms($institution->codigo_institucion, TerminosCondiciones::getTypeTerms('sales'))->texto_version_terminos) ? VersionTerminos::getValidationTerms($institution->codigo_institucion, TerminosCondiciones::getTypeTerms('sales'))->texto_version_terminos : '';
+		$object->politicas_mentoria = isset(VersionTerminos::getValidationTerms($institution->codigo_institucion, TerminosCondiciones::getTypeTerms('mentoring'))->texto_version_terminos) ? VersionTerminos::getValidationTerms($institution->codigo_institucion, TerminosCondiciones::getTypeTerms('mentoring'))->texto_version_terminos : '';
+		$object->politicas_evaluadores = isset(VersionTerminos::getValidationTerms($institution->codigo_institucion, TerminosCondiciones::getTypeTerms('evaluator'))->texto_version_terminos) ? VersionTerminos::getValidationTerms($institution->codigo_institucion, TerminosCondiciones::getTypeTerms('evaluator'))->texto_version_terminos : '';
 
 		return $object;
 	}

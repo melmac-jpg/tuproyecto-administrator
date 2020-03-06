@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use App\Models\Param\Institucion, App\Models\Core\Estado, App\Models\Param\TipoInstitucion, App\Models\Param\RedSocial, App\Models\Param\Meta, App\Models\Core\Adjunto, App\Models\Param\ParametroInstitucion, App\Models\Param\MetaInstitucion, App\Models\Param\ParametroModulo, App\Models\Param\VisibilidadInstitucion, App\Models\Param\RedSocialInsti;
+use App\Models\Param\Institucion, App\Models\Core\Estado, App\Models\Param\TipoInstitucion, App\Models\Param\RedSocial, App\Models\Param\Meta, App\Models\Core\Adjunto, App\Models\Param\ParametroInstitucion, App\Models\Param\MetaInstitucion, App\Models\Param\ParametroModulo, App\Models\Param\VisibilidadInstitucion, App\Models\Param\RedSocialInsti, App\Models\Param\TerminosCondiciones, App\Models\Param\VersionTerminos;
 use Datatables, DB, Log, Lang;
 
 class InstitucionController extends Controller
@@ -157,10 +157,14 @@ class InstitucionController extends Controller
         $socialNetwork = RedSocial::all();
         $socialNetworkInsti = RedSocialInsti::where('codigo_institucion', '=', $institution->codigo_institucion)->get();
         $parametroInstitucion = ParametroInstitucion::join('param.parametro', 'parametro.codigo_parametro', '=', 'parametro_institucion.codigo_parametro')->where('codigo_institucion', '=', $institution->codigo_institucion)->orderBy('codigo_tipo_parametro', 'ASC')->get();
-        // dd($parametroInstitucion);
         $meta = Meta::all();
+        $versionTerms = VersionTerminos::getValidationTerms($institution->codigo_institucion, TerminosCondiciones::getTypeTerms('terms'));
+        $versionPrivacy = VersionTerminos::getValidationTerms($institution->codigo_institucion, TerminosCondiciones::getTypeTerms('privacy'));
+        $versionVentas = VersionTerminos::getValidationTerms($institution->codigo_institucion, TerminosCondiciones::getTypeTerms('sales'));
+        $versionMentoring = VersionTerminos::getValidationTerms($institution->codigo_institucion, TerminosCondiciones::getTypeTerms('mentoring'));
+        $versionEvaluators = VersionTerminos::getValidationTerms($institution->codigo_institucion, TerminosCondiciones::getTypeTerms('evaluator'));
 
-        return view('institution.create-edit', compact('type_institution', 'institution', 'home', 'parametersInstitution', 'socialNetwork', 'meta', 'socialNetworkInsti', 'parametroInstitucion'));
+        return view('institution.create-edit', compact('versionTerms', 'versionPrivacy', 'versionVentas', 'versionMentoring', 'versionEvaluators', 'type_institution', 'institution', 'home', 'parametersInstitution', 'socialNetwork', 'meta', 'socialNetworkInsti', 'parametroInstitucion'));
     }
 
     /**
@@ -181,7 +185,7 @@ class InstitucionController extends Controller
                     abort(404);
                 }
 
-                if ($request->has('update')) {
+                if ($request->has('update') && !$request->has('terms')) {
                     if ($request->has('tab')) {
                         switch ($request->tab) {
                             case 'home':
@@ -736,6 +740,213 @@ class InstitucionController extends Controller
 
                         }
                     }
+                } else if ($request->has('terms') && !$request->has('update')) {
+                    $termCondition = TerminosCondiciones::where('codigo_institucion', '=', $institution->codigo_institucion)->first();
+
+                    if (!$termCondition instanceof TerminosCondiciones) {
+                        $numTerms = TerminosCondiciones::getNumberOfTerms('all');
+
+                        for ($i=1; $i <= $numTerms; $i++) { 
+                           
+                            switch ($i) {
+                                case 1:
+                                    $newTerms = new TerminosCondiciones();
+                                    $newTerms->codigo_institucion = $institution->codigo_institucion;
+                                    $newTerms->version_actual_terminos = 1;
+                                    $newTerms->codigo_estado = Estado::getState('active');
+                                    $newTerms->tipo_terminos = $i;
+                                    $newTerms->titulo_terminos_condiciones = 'Términos y condiciones';
+                                    $newTerms->save();
+                                break;
+                                case 2:
+                                    $newTerms = new TerminosCondiciones();
+                                    $newTerms->codigo_institucion = $institution->codigo_institucion;
+                                    $newTerms->version_actual_terminos = 1;
+                                    $newTerms->codigo_estado = Estado::getState('active');
+                                    $newTerms->tipo_terminos = $i;
+                                    $newTerms->titulo_terminos_condiciones = 'Políticas de privacidad';
+                                    $newTerms->save();
+                                break;
+                                case 3:
+                                    $newTerms = new TerminosCondiciones();
+                                    $newTerms->codigo_institucion = $institution->codigo_institucion;
+                                    $newTerms->version_actual_terminos = 1;
+                                    $newTerms->codigo_estado = Estado::getState('active');
+                                    $newTerms->tipo_terminos = $i;
+                                    $newTerms->titulo_terminos_condiciones = 'Políticas de ventas';
+                                    $newTerms->save();
+                                break;
+                                case 4:
+                                    $newTerms = new TerminosCondiciones();
+                                    $newTerms->codigo_institucion = $institution->codigo_institucion;
+                                    $newTerms->version_actual_terminos = 1;
+                                    $newTerms->codigo_estado = Estado::getState('active');
+                                    $newTerms->tipo_terminos = $i;
+                                    $newTerms->titulo_terminos_condiciones = 'Políticas Mentoria';
+                                    $newTerms->save();
+                                break;
+                                case 5:
+                                    $newTerms = new TerminosCondiciones();
+                                    $newTerms->codigo_institucion = $institution->codigo_institucion;
+                                    $newTerms->version_actual_terminos = 1;
+                                    $newTerms->codigo_estado = Estado::getState('active');
+                                    $newTerms->tipo_terminos = $i;
+                                    $newTerms->titulo_terminos_condiciones = 'Políticas de evaluador';
+                                    $newTerms->save();
+                                break;
+                            }
+                        }
+
+                        $terminosCondiciones = TerminosCondiciones::where('codigo_institucion', '=', $institution->codigo_institucion)->get();
+
+                        if (count($terminosCondiciones) > 0) {
+                            foreach ($terminosCondiciones as $key) {
+                                switch ($key->tipo_terminos) {
+                                    case 1:
+                                        $newVersionTerminos = new VersionTerminos();
+                                        $newVersionTerminos->codigo_terminos_condiciones = $key->codigo_terminos_condiciones;
+                                        $newVersionTerminos->texto_version_terminos = $request->terminos_condiciones;
+                                        $newVersionTerminos->numero_version_terminos = 1;
+                                        $newVersionTerminos->fecha_inicio_terminos = date('Y-m-d');
+                                        $newVersionTerminos->fecha_fin_terminos = $request->fecha_fin_termino_condiciones;
+                                        $newVersionTerminos->save();
+                                    break;
+
+                                    case 2:
+                                        $newVersionTerminos = new VersionTerminos();
+                                        $newVersionTerminos->codigo_terminos_condiciones = $key->codigo_terminos_condiciones;
+                                        $newVersionTerminos->texto_version_terminos = $request->politicas_privacidad;
+                                        $newVersionTerminos->numero_version_terminos = 1;
+                                        $newVersionTerminos->fecha_inicio_terminos = date('Y-m-d');
+                                        $newVersionTerminos->fecha_fin_terminos = $request->fecha_fin_politicas_privacidad;
+                                        $newVersionTerminos->save();
+                                    break;
+
+                                    case 3:
+                                        $newVersionTerminos = new VersionTerminos();
+                                        $newVersionTerminos->codigo_terminos_condiciones = $key->codigo_terminos_condiciones;
+                                        $newVersionTerminos->texto_version_terminos = $request->politica_ventas;
+                                        $newVersionTerminos->numero_version_terminos = 1;
+                                        $newVersionTerminos->fecha_inicio_terminos = date('Y-m-d');
+                                        $newVersionTerminos->fecha_fin_terminos = $request->fecha_fin_politica_ventas;
+                                        $newVersionTerminos->save();
+                                    break;
+
+                                    case 4:
+                                        $newVersionTerminos = new VersionTerminos();
+                                        $newVersionTerminos->codigo_terminos_condiciones = $key->codigo_terminos_condiciones;
+                                        $newVersionTerminos->texto_version_terminos = $request->politicas_mentoria;
+                                        $newVersionTerminos->numero_version_terminos = 1;
+                                        $newVersionTerminos->fecha_inicio_terminos = date('Y-m-d');
+                                        $newVersionTerminos->fecha_fin_terminos = $request->fecha_fin_politica_mentoria;
+                                        $newVersionTerminos->save();
+                                    break;
+
+                                    case 5:
+                                        $newVersionTerminos = new VersionTerminos();
+                                        $newVersionTerminos->codigo_terminos_condiciones = $key->codigo_terminos_condiciones;
+                                        $newVersionTerminos->texto_version_terminos = $request->politicas_evaluadores;
+                                        $newVersionTerminos->numero_version_terminos = 1;
+                                        $newVersionTerminos->fecha_inicio_terminos = date('Y-m-d');
+                                        $newVersionTerminos->fecha_fin_terminos = $request->fecha_fin_politica_evaluadores;
+                                        $newVersionTerminos->save();
+                                    break;
+                                }
+                            }
+                        }
+
+                    } else {
+                        $terminosCondiciones = TerminosCondiciones::where('codigo_institucion', '=', $institution->codigo_institucion)->get();
+                        if (count($terminosCondiciones) > 0) {
+                            foreach ($terminosCondiciones as $key) {
+                                $versionTerminos = VersionTerminos::getTerms($institution->codigo_institucion, $key->codigo_terminos_condiciones);
+
+                                if (!$versionTerminos instanceof VersionTerminos) { 
+                                    switch ($key->tipo_terminos) {
+                                        case 1:
+                                            $newVersionTerminos = new VersionTerminos();
+                                            $newVersionTerminos->codigo_terminos_condiciones = $key->codigo_terminos_condiciones;
+                                            $newVersionTerminos->texto_version_terminos = $request->terminos_condiciones;
+                                            $newVersionTerminos->numero_version_terminos = 1;
+                                            $newVersionTerminos->fecha_inicio_terminos = date('Y-m-d');
+                                            $newVersionTerminos->fecha_fin_terminos = $request->fecha_fin_termino_condiciones;
+                                            $newVersionTerminos->save();
+                                        break;
+
+                                        case 2:
+                                            $newVersionTerminos = new VersionTerminos();
+                                            $newVersionTerminos->codigo_terminos_condiciones = $key->codigo_terminos_condiciones;
+                                            $newVersionTerminos->texto_version_terminos = $request->politicas_privacidad;
+                                            $newVersionTerminos->numero_version_terminos = 1;
+                                            $newVersionTerminos->fecha_inicio_terminos = date('Y-m-d');
+                                            $newVersionTerminos->fecha_fin_terminos = $request->fecha_fin_politicas_privacidad;
+                                            $newVersionTerminos->save();
+                                        break;
+
+                                        case 3:
+                                            $newVersionTerminos = new VersionTerminos();
+                                            $newVersionTerminos->codigo_terminos_condiciones = $key->codigo_terminos_condiciones;
+                                            $newVersionTerminos->texto_version_terminos = $request->politica_ventas;
+                                            $newVersionTerminos->numero_version_terminos = 1;
+                                            $newVersionTerminos->fecha_inicio_terminos = date('Y-m-d');
+                                            $newVersionTerminos->fecha_fin_terminos = $request->fecha_fin_politica_ventas;
+                                            $newVersionTerminos->save();
+                                        break;
+
+                                        case 4:
+                                            $newVersionTerminos = new VersionTerminos();
+                                            $newVersionTerminos->codigo_terminos_condiciones = $key->codigo_terminos_condiciones;
+                                            $newVersionTerminos->texto_version_terminos = $request->politicas_mentoria;
+                                            $newVersionTerminos->numero_version_terminos = 1;
+                                            $newVersionTerminos->fecha_inicio_terminos = date('Y-m-d');
+                                            $newVersionTerminos->fecha_fin_terminos = $request->fecha_fin_politica_mentoria;
+                                            $newVersionTerminos->save();
+                                        break;
+
+                                        case 5:
+                                            $newVersionTerminos = new VersionTerminos();
+                                            $newVersionTerminos->codigo_terminos_condiciones = $key->codigo_terminos_condiciones;
+                                            $newVersionTerminos->texto_version_terminos = $request->politicas_evaluadores;
+                                            $newVersionTerminos->numero_version_terminos = 1;
+                                            $newVersionTerminos->fecha_inicio_terminos = date('Y-m-d');
+                                            $newVersionTerminos->fecha_fin_terminos = $request->fecha_fin_politica_evaluadores;
+                                            $newVersionTerminos->save();
+                                        break;
+                                    }
+
+                                } else {
+                                    switch ($key->tipo_terminos) {
+                                        case 1:
+                                            VersionTerminos::where('codigo_terminos_condiciones', '=', $key->codigo_terminos_condiciones)
+                                                ->update(['texto_version_terminos' => $request->terminos_condiciones, 'fecha_fin_terminos' => $request->fecha_fin_termino_condiciones]);
+                                        break;
+
+                                        case 2:
+                                            VersionTerminos::where('codigo_terminos_condiciones', '=', $key->codigo_terminos_condiciones)
+                                                ->update(['texto_version_terminos' => $request->politicas_privacidad, 'fecha_fin_terminos' => $request->fecha_fin_politicas_privacidad]);
+                                        break;
+
+                                        case 3:
+                                            VersionTerminos::where('codigo_terminos_condiciones', '=', $key->codigo_terminos_condiciones)
+                                                ->update(['texto_version_terminos' => $request->politica_ventas, 'fecha_fin_terminos' => $request->fecha_fin_politica_ventas]);
+                                        break;
+
+                                        case 4:
+                                            VersionTerminos::where('codigo_terminos_condiciones', '=', $key->codigo_terminos_condiciones)
+                                                ->update(['texto_version_terminos' => $request->politicas_mentoria, 'fecha_fin_terminos' => $request->fecha_fin_politica_mentoria]);
+                                        break;
+
+                                        case 5:
+                                            VersionTerminos::where('codigo_terminos_condiciones', '=', $key->codigo_terminos_condiciones)
+                                                ->update(['texto_version_terminos' => $request->politicas_evaluadores, 'fecha_fin_terminos' => $request->fecha_fin_politica_evaluadores]);
+                                        break;
+                                    }
+                                    
+                                }  
+                            }
+                        }
+                    }
+                    
                 }
 
                 // Commit Transaction

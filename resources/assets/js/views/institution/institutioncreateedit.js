@@ -18,6 +18,7 @@ app || (app = {});
             'submit #form-create-institution': 'addInstitution',
             'submit #form-create-homepage-institution': 'addHomePage',
             'submit #form-create-modules-institution': 'addModules',
+            'submit #form-create-terms-institution': 'addTerms',
         },
         parameters: {
             'codigo_convocatoria': null,
@@ -161,6 +162,23 @@ app || (app = {});
             this.model.set({'codigo_institucion': this.parameters.institution})
             
             this.senDatatoModule(data);
+        },
+
+        addTerms: function(e) {
+            e.preventDefault();
+            var data = window.Misc.formToJson(e.target), _this = this;
+
+            this.stopListening(this.model, 'change');
+
+            this.model.clear().set(this.model.defaults);
+            
+            this.model.set({'codigo_institucion': this.parameters.institution});
+
+            data.terms = true;
+
+            this.model.save(data, { wait: true, success: function() {
+                _this.listenTo(this.model, 'change');
+            } });
         },
 
         senDatatoModule: function(data) {
@@ -485,7 +503,7 @@ app || (app = {});
         renderImageModuleUploaderFile: function () {
             var _this = this, modulo = this.$uploaderImageModule.data('modulo'), parametro = this.$uploaderImageModule.data('parametro');
             this.uploaderImageModule = $('#imagen_modulos_institucion_' + modulo);
-
+        
 			this.$uploaderImageModule.fineUploader({
 				debug: false,
                 template: 'qq-attachments-template',
@@ -509,7 +527,7 @@ app || (app = {});
                     params: {
                         '_token': $('meta[name="csrf-token"]').attr('content'),
                         'codigo_institucion': _this.model.get('codigo_institucion'),
-                        'codigo_modulo': 10,
+                        'codigo_modulo': modulo,
                         'codigo_parametro': parametro,
                         'type': 'imageModule'
                     }

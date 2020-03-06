@@ -530,6 +530,41 @@ app || (app = {});
                 required: true
             }, null), document.getElementById('recomendaciones_marketplace_institucion'));
 
+            ReactDOM.render(React.createElement(ProjectEditor, {
+                content: this.institutionModel,
+                formCreate: this.institutionCreateEdit.$formCreateInstitution,
+                nameField: "terminos_condiciones",
+                required: true
+            }, null), document.getElementById('terminos_condiciones'));
+            
+            ReactDOM.render(React.createElement(ProjectEditor, {
+                content: this.institutionModel,
+                formCreate: this.institutionCreateEdit.$formCreateInstitution,
+                nameField: "politicas_privacidad",
+                required: true
+            }, null), document.getElementById('politicas_privacidad'));
+            
+            ReactDOM.render(React.createElement(ProjectEditor, {
+                content: this.institutionModel,
+                formCreate: this.institutionCreateEdit.$formCreateInstitution,
+                nameField: "politica_ventas",
+                required: true
+            }, null), document.getElementById('politica_ventas'));
+
+            ReactDOM.render(React.createElement(ProjectEditor, {
+                content: this.institutionModel,
+                formCreate: this.institutionCreateEdit.$formCreateInstitution,
+                nameField: "politicas_mentoria",
+                required: true
+            }, null), document.getElementById('politicas_mentoria'));
+
+            ReactDOM.render(React.createElement(ProjectEditor, {
+                content: this.institutionModel,
+                formCreate: this.institutionCreateEdit.$formCreateInstitution,
+                nameField: "politicas_evaluadores",
+                required: true
+            }, null), document.getElementById('politicas_evaluadores'));
+
             $('#upload_logo_institucion').html(this.institutionCreateEdit.renderUploaderFileLogo());
             $('#upload_imagen_mail_institucion').html(this.institutionCreateEdit.renderUploaderFileImageMail());
             $('#upload_imagen_administrador_institucion').html(this.institutionCreateEdit.renderUploaderFileImageAdmin());

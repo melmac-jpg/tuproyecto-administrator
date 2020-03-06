@@ -21,6 +21,8 @@
                     </li>
                     <li role="modules"><a href="#tab_modules" role="tab" id="tab-modules" data-toggle="tab" aria-expanded="false">Modulos</a>
                     </li>
+                    <li role="terms"><a href="#tab_terms" role="tab" id="tab-terms" data-toggle="tab" aria-expanded="false">Términos</a>
+                    </li>
                 </ul>
                 @else
                 <div class="x_title">
@@ -539,7 +541,7 @@
                                 <h3><label>Redes Sociales</label></h3>
                                 <br>
                                 <div class="row">
-                                    @if (isset($socialNetwork) && !isset($socialNetworkInsti))
+                                    @if (isset($socialNetwork) && count($socialNetworkInsti) <= 0)
                                         @foreach ($socialNetwork as $item)
                                             <div class="col-md-6 col-sm-6 col-xs-12">
                                                 <label> {{ ucfirst($item->descripcion_red_social) }} </label>
@@ -548,7 +550,7 @@
                                         @endforeach       
                                     @endif
 
-                                    @if (isset($socialNetworkInsti))
+                                    @if (isset($socialNetworkInsti) && count($socialNetworkInsti) > 0)
                                         @foreach ($socialNetworkInsti as $item)
                                             <div class="col-md-6 col-sm-6 col-xs-12">
                                                 <label> {{ ucfirst($item->descripcion_red_social) }} </label>
@@ -575,6 +577,76 @@
                             </div>
                         </div>
                     </div>
+                    <div role="terms" class="tab-pane fade" id="tab_terms" aria-labelledby="tab-terms">
+                        <div class="well">
+                            {!! Form::open(array('route' => null, 'id' => 'form-create-terms-institution', 'class' =>'form-horizontal', 'data-parsley-validate'=>'')) !!}
+                                <div class="row">
+                                    <div class="col-md-6 col-sm-6 col-xs-12">
+                                        <label>Fecha Final Términos</label>
+                                        <div class="form-group">
+                                        <input type='text' class="form-control datepicker"  data-inputmask="'mask':'9999-99-99'" name="fecha_fin_termino_condiciones" id="fecha_fin_termino_condiciones" value="{{ isset($versionTerms) ? $versionTerms->fecha_fin_terminos : '' }}" required/>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-12 col-sm-12 col-xs-12">
+                                        <label> Términos y condiciones </label>
+                                        <section id="terminos_condiciones" name="terminos_condiciones"></section>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6 col-sm-6 col-xs-12">
+                                        <label>Fecha Final Términos</label>
+                                        <div class="form-group">
+                                            <input type='text' class="form-control datepicker"  data-inputmask="'mask':'9999-99-99'" name="fecha_fin_politicas_privacidad" id="fecha_fin_politicas_privacidad" value="{{ isset($versionPrivacy) ? $versionPrivacy->fecha_fin_terminos : '' }}" required/>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-12 col-sm-12 col-xs-12">
+                                        <label> Políticas de privacidad </label>
+                                        <section id="politicas_privacidad" name="politicas_privacidad"></section>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6 col-sm-6 col-xs-12">
+                                        <label>Fecha Final Términos</label>
+                                        <div class="form-group">
+                                            <input type='text' class="form-control datepicker"  data-inputmask="'mask':'9999-99-99'" name="fecha_fin_politica_ventas" id="fecha_fin_politica_ventas" value="{{ isset($versionVentas) ? $versionVentas->fecha_fin_terminos : '' }}" required/>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-12 col-sm-12 col-xs-12">
+                                        <label> Políticas de ventas </label>
+                                        <section id="politica_ventas" name="politica_ventas"></section>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6 col-sm-6 col-xs-12">
+                                        <label>Fecha Final Términos</label>
+                                        <div class="form-group">
+                                            <input type='text' class="form-control datepicker"  data-inputmask="'mask':'9999-99-99'"name="fecha_fin_politica_mentoria" id="fecha_fin_politica_mentoria" value="{{ isset($versionMentoring) ? $versionMentoring->fecha_fin_terminos : '' }}" required/>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-12 col-sm-12 col-xs-12">
+                                        <label> Políticas Mentoria </label>
+                                        <section id="politicas_mentoria" name="politicas_mentoria"></section>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6 col-sm-6 col-xs-12">
+                                        <label>Fecha Final Términos</label>
+                                        <div class="form-group">
+                                            <input type='text' class="form-control datepicker"  data-inputmask="'mask':'9999-99-99'" name="fecha_fin_politica_evaluadores" id="fecha_fin_politica_evaluadores" value="{{ isset($versionEvaluators) ? $versionEvaluators->fecha_fin_terminos : '' }}" required/>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-12 col-sm-12 col-xs-12">
+                                        <label> Políticas de evaluadores </label>
+                                        <section id="politicas_evaluadores" name="politicas_evaluadores"></section>
+                                    </div>
+                                </div>
+                                <div class="text-center">
+                                    <br>
+                                    <button type="submit" class="btn btn-success">Enviar</button>
+                                </div>
+                            {!! Form::close() !!}
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -583,7 +655,7 @@
 <script type="text/template" id="template-parameters-institution-tpl">
     <h3><label> Parametros Generales </label></h3>
     <div class="row">
-        @if (isset($parametroInstitucion))
+        @if (isset($parametroInstitucion) && count($parametroInstitucion) > 0)
             @foreach ($parametroInstitucion as $item)
                 <div class="col-md-6 col-sm-6 col-xs-12">
                     <label data-format="alias">{{ $item->descripcion_parametro }}</label>
