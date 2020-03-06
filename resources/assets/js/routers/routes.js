@@ -23,6 +23,9 @@ app || (app = {});
             'convocatoria/:convocatoria(?*queryString)': 'getProgram',
             'convocatoria/fase/documentador/:documentador': 'getDocumenter',
             'convocatoria/fase/compromiso/:compromiso': 'getCommitment',
+            'institucion': 'getInstitutionMain',
+            'institucion/create': 'getInstitutionCreate',
+            'institucion/:institucion/edit': 'getInstitutionEdit',
             'contenido': 'getArticleMain',
             'contenido/create': 'getArticleCreate',
             'contenido/:article/edit': 'getArticleCreate',
@@ -115,6 +118,9 @@ app || (app = {});
 
             // Program Resources
             this.programList = new app.ProgramList();
+
+            // Institution Resources 
+            this.institutionList = new app.InstitutionList();
 
             // Program phases
             this.programPhasesList = new app.ProgramPhasesList();
@@ -410,6 +416,161 @@ app || (app = {});
             this.programDetailView = new app.ProgramDetailView({ model: this.programModel, parameters: parameters });
             this.programModel.fetch();
         },
+
+        /**
+         * Main Instituction
+         */
+
+         getInstitutionMain: function() {
+
+            this.institutionModel = new app.InstitutionModel();
+
+
+            if ( this.institutionListView instanceof Backbone.View ){
+                this.institutionListView.stopListening();
+                this.institutionListView.undelegateEvents();
+            }
+
+            this.institutionListView = new app.InstitutionListView( {
+                collection: this.institutionList
+            } );
+
+            this.institutionListView.render();
+         },
+
+         /**
+          * Create Institution
+          */
+
+         getInstitutionCreate: function() {
+            this.institutionModel = new app.InstitutionModel();
+
+            this.institutionModel.set({'codigo_institucion': null});
+
+            // Render create view institution
+
+            this.institutionCreateEdit = new app.InstitutionCreateEdit({
+                model: this.institutionModel,
+            });
+
+            this.institutionCreateEdit.render();
+
+            ReactDOM.render(React.createElement(ProjectEditor, {
+                content: this.institutionModel,
+                formCreate: this.institutionCreateEdit.$formCreateInstitution,
+                nameField: "contacto_institucion",
+                required: true
+            }, null), document.getElementById('contact-institution-editor'));
+
+
+            ReactDOM.render(React.createElement(ProjectEditor, {
+                content: this.institutionModel,
+                formCreate: this.institutionCreateEdit.$formCreateInstitution,
+                nameField: "texto_registro_institucion",
+                required: true
+            }, null), document.getElementById('texto-registro-institution-editor'));
+
+            ReactDOM.render(React.createElement(ProjectEditor, {
+                content: this.institutionModel,
+                formCreate: this.institutionCreateEdit.$formCreateInstitution,
+                nameField: "contenido_registro_institucion",
+                required: true
+            }, null), document.getElementById('contenido-registro-institution-editor'));
+
+            ReactDOM.render(React.createElement(ProjectEditor, {
+                content: this.institutionModel,
+                formCreate: this.institutionCreateEdit.$formCreateInstitution,
+                nameField: "recomendaciones_marketplace_institucion",
+                required: true
+            }, null), document.getElementById('recomendaciones_marketplace_institucion'));
+
+         },
+
+         getInstitutionEdit: function(institution) {
+            this.institutionModel = new app.InstitutionModel();
+
+            this.institutionModel.set({ codigo_institucion: institution });
+            // Render create view institution
+
+            this.institutionCreateEdit = new app.InstitutionCreateEdit({
+                model: this.institutionModel,
+                parameters: {
+                    institution: institution
+                }
+            });
+
+            this.institutionModel.fetch();
+
+            ReactDOM.render(React.createElement(ProjectEditor, {
+                content: this.institutionModel,
+                formCreate: this.institutionCreateEdit.$formCreateInstitution,
+                nameField: "contacto_institucion",
+                required: true
+            }, null), document.getElementById('contact-institution-editor'));
+
+
+            ReactDOM.render(React.createElement(ProjectEditor, {
+                content: this.institutionModel,
+                formCreate: this.institutionCreateEdit.$formCreateInstitution,
+                nameField: "texto_registro_institucion",
+                required: true
+            }, null), document.getElementById('texto-registro-institution-editor'));
+
+            ReactDOM.render(React.createElement(ProjectEditor, {
+                content: this.institutionModel,
+                formCreate: this.institutionCreateEdit.$formCreateInstitution,
+                nameField: "contenido_registro_institucion",
+                required: true
+            }, null), document.getElementById('contenido-registro-institution-editor'));
+
+            ReactDOM.render(React.createElement(ProjectEditor, {
+                content: this.institutionModel,
+                formCreate: this.institutionCreateEdit.$formCreateInstitution,
+                nameField: "recomendaciones_marketplace",
+                required: true
+            }, null), document.getElementById('recomendaciones_marketplace_institucion'));
+
+            ReactDOM.render(React.createElement(ProjectEditor, {
+                content: this.institutionModel,
+                formCreate: this.institutionCreateEdit.$formCreateInstitution,
+                nameField: "terminos_condiciones",
+                required: true
+            }, null), document.getElementById('terminos_condiciones'));
+            
+            ReactDOM.render(React.createElement(ProjectEditor, {
+                content: this.institutionModel,
+                formCreate: this.institutionCreateEdit.$formCreateInstitution,
+                nameField: "politicas_privacidad",
+                required: true
+            }, null), document.getElementById('politicas_privacidad'));
+            
+            ReactDOM.render(React.createElement(ProjectEditor, {
+                content: this.institutionModel,
+                formCreate: this.institutionCreateEdit.$formCreateInstitution,
+                nameField: "politica_ventas",
+                required: true
+            }, null), document.getElementById('politica_ventas'));
+
+            ReactDOM.render(React.createElement(ProjectEditor, {
+                content: this.institutionModel,
+                formCreate: this.institutionCreateEdit.$formCreateInstitution,
+                nameField: "politicas_mentoria",
+                required: true
+            }, null), document.getElementById('politicas_mentoria'));
+
+            ReactDOM.render(React.createElement(ProjectEditor, {
+                content: this.institutionModel,
+                formCreate: this.institutionCreateEdit.$formCreateInstitution,
+                nameField: "politicas_evaluadores",
+                required: true
+            }, null), document.getElementById('politicas_evaluadores'));
+
+            $('#upload_logo_institucion').html(this.institutionCreateEdit.renderUploaderFileLogo());
+            $('#upload_imagen_mail_institucion').html(this.institutionCreateEdit.renderUploaderFileImageMail());
+            $('#upload_imagen_administrador_institucion').html(this.institutionCreateEdit.renderUploaderFileImageAdmin());
+            $('#upload_imagen_reporte_institucion').html(this.institutionCreateEdit.renderUploaderFileImageReport());
+            
+         },
 
 
 

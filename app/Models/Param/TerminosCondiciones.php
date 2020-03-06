@@ -14,16 +14,27 @@ class TerminosCondiciones extends Model
 	 */
     protected $table = 'param.terminos_condiciones';
 
-   	protected $primaryKey = 'codigo_terminos_condiciones';
+	protected $primaryKey = 'codigo_terminos_condiciones';
+	   
+	public $timestamps = false;
 
    	public static function getTypeTerms($type) {
     	switch ($type) :
 		    case 'terms': return 1;
 		    case 'privacy': return 2;
 		    case 'sales': return 3;
-		    case 'mentoring': return 4;
+			case 'mentoring': return 4;
+			case 'evaluator': return 5;
 			default: return 'Not event identified';
 		endswitch;
+	}
+
+	public static function getNumberOfTerms($type) {
+		switch ($type) {
+			case 'all':
+				return 5;
+			break;			
+		}
 	}
 	
 	public static function termsAndConditions($type)

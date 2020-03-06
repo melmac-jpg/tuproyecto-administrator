@@ -120,6 +120,18 @@ Route::group(['middleware' => 'auth'], function()
 	Route::resource('resultadoevaluacion', 'ResultadoEvaluacionController', ['only' => ['index']]);
 
 	/*
+	| Prefix Institution
+	*/
+
+	Route::group(['prefix' => 'institucion', 'as' => 'institucion.'], function() {
+		Route::post('upload', ['as' => 'upload', 'uses' => 'InstitucionController@upload']);
+		Route::get('attachment', ['as' => 'attachment', 'uses' => 'InstitucionController@viewAttachment']);
+		Route::delete('deleteAttach/{id}', ['as' => 'deleteAttach', 'uses' => 'InstitucionController@deleteAttachment']);
+	});
+
+	Route::resource('institucion', 'InstitucionController', ['except' => ['destroy']]);
+
+	/*
 	| Prefix entidad
 	*/
 	Route::group(['prefix' => 'entidad', 'as' => 'entidad.'], function()

@@ -1295,7 +1295,6 @@
                 default: return 'Not state identified';
             }
         }
-
         /**
         * get platform stata
         * @param String orientation

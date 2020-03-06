@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 use Request, DB, Config;
 
-use App\Models\Core\Estado, App\Models\Param\Parametro;
+use App\Models\Core\Estado, App\Models\Param\Parametro, App\Models\Param\VersionTerminos, App\Models\Param\TerminosCondiciones,  App\Models\Seguridad\Modulo;
 
 class Institucion extends Model
 {
@@ -18,6 +18,8 @@ class Institucion extends Model
 	protected $table = 'param.institucion';
 
 	protected $primaryKey = 'codigo_institucion';
+
+	public $timestamps = false;
 
     public static function institution($institution) {
     	switch ($institution) :
@@ -42,7 +44,7 @@ class Institucion extends Model
 
     public static function getInstitution()
     {
-   		$institution = self::institution('compensar');
+   		$institution = self::institution('innpulsa');
 		if (strpos(Request::getHost(), 'terpel') !== false) {
 			$institution = self::institution('terpel');
   		}elseif (strpos(Request::getHost(), 'innpulsa') !== false) {
@@ -77,7 +79,43 @@ class Institucion extends Model
 
 		$institution = self::findOrFail($institution);
 		return $institution;
-    }
+	}
+
+	public static function getTypeCamp($camp) {
+		switch ($camp) {
+			case 'homepage':
+				return 1;
+			break;
+
+			case 'plataforma':
+				return 2;
+			break;
+			
+			default:
+				return null;
+			break;
+		}
+	}
+	
+	public static function getInstitutions(array $filters = []) {
+		
+		$institution = Institucion::query();
+		$institution->select('institucion.codigo_institucion', 'institucion.nombre_institucion', 'institucion.codigo_estado');
+
+		if (!empty($filters['institution_name'] && isset($filters['institution_name']))) {
+			$institution->where('institucion.nombre_institucion', 'like', '%'.$filters['institution_name'].'%');
+		}
+
+		if (!empty($filters['institution_state'] && isset($filters['institution_state']))) {
+			$institution->where('institucion.codigo_estado', '=', $filters['institution_state']);
+		}
+
+		$institution->whereIn('institucion.codigo_estado', [Estado::getState('active'), Estado::getState('inactive')]);
+		$institution->orderBy('institucion.codigo_estado', 'ASC');
+		$data = $institution->get();
+
+		return $data;
+	}
 
 	public function metaTags()
 	{
@@ -102,5 +140,58 @@ class Institucion extends Model
 			->select(DB::raw("COALESCE(valor_parametro, '".Config::get('tuproyecto.color')."') AS color_institucion"))
 			->where('param.parametro_institucion.codigo_institucion', '=', $this->codigo_institucion)
 		   	->value('color_institucion');
+	}
+
+	public static function getHomeInstitution($institution) {
+		$home = '';
+		switch ($institution) {
+            case 'muro':
+                $home = 'Comunidad';    
+            break;
+            case 'cursos':
+                $home = 'Cursos';    
+            break;
+            case 'programas':
+                $home = 'Convocatoria';    
+            break;
+		}
+		
+		return $home;
+	}
+
+	public static function generalParametersInstitution($type, $institution) {
+		$query = Parametro::query();
+		$query->select('parametro.codigo_parametro', 'parametro.codigo_tipo_parametro', 'parametro.nombre_parametro', 'parametro.descripcion_parametro', 'parametro.codigo_clase_parametro',
+		'parametro.codigo_tipo_campo', 'parametro.codigo_estado', 'parametro_modulo.codigo_modulo', 'parametro_modulo.valor_parametro_modulo');
+		$query->leftJoin('param.parametro_modulo', function($join) use($institution) {
+			$join->on('parametro_modulo.codigo_parametro', '=', 'parametro.codigo_parametro')
+				->where('parametro_modulo.codigo_institucion', '=', $institution);
+		});
+		$query->leftJoin('seguridad.modulo', 'modulo.codigo_modulo', '=', 'parametro_modulo.codigo_modulo');
+		$query->where('parametro.codigo_tipo_campo', '=', self::getTypeCamp($type));
+		$query->where('parametro.codigo_estado', '=', Estado::getState('active'));
+		$query->orderBy('codigo_tipo_parametro', 'ASC');
+		
+		return $query->get();
+	}
+
+	public static function buildGeneralDatesInstitution($institution, $parameters, $typeParametersPlataform) {
+		$object = new \stdClass();
+		$object->contacto_institucion = $institution->contacto_institucion;
+		$object->texto_registro_institucion = $institution->texto_registro_institucion;
+		$object->contenido_registro_institucion = $institution->contenido_registro_institucion;
+		$object->recomendaciones_marketplace = $institution->recomendaciones_marketplace;
+		$object->parametros = $parameters;
+		$object->parametrosPlataforma = $typeParametersPlataform;
+		$object->valorParametros = ParametroModulo::getValueParameters($institution->codigo_institucion);
+		$object->meta = Meta::all();
+		$object->modulo = Modulo::getModulesParametrized();
+		$object->terminos_condiciones = isset(VersionTerminos::getValidationTerms($institution->codigo_institucion, TerminosCondiciones::getTypeTerms('terms'))->texto_version_terminos) ? VersionTerminos::getValidationTerms($institution->codigo_institucion, TerminosCondiciones::getTypeTerms('terms'))->texto_version_terminos : '';
+		$object->politicas_privacidad = isset(VersionTerminos::getValidationTerms($institution->codigo_institucion, TerminosCondiciones::getTypeTerms('privacy'))->texto_version_terminos) ? VersionTerminos::getValidationTerms($institution->codigo_institucion, TerminosCondiciones::getTypeTerms('privacy'))->texto_version_terminos : '';
+		$object->politica_ventas = isset(VersionTerminos::getValidationTerms($institution->codigo_institucion, TerminosCondiciones::getTypeTerms('sales'))->texto_version_terminos) ? VersionTerminos::getValidationTerms($institution->codigo_institucion, TerminosCondiciones::getTypeTerms('sales'))->texto_version_terminos : '';
+		$object->politicas_mentoria = isset(VersionTerminos::getValidationTerms($institution->codigo_institucion, TerminosCondiciones::getTypeTerms('mentoring'))->texto_version_terminos) ? VersionTerminos::getValidationTerms($institution->codigo_institucion, TerminosCondiciones::getTypeTerms('mentoring'))->texto_version_terminos : '';
+		$object->politicas_evaluadores = isset(VersionTerminos::getValidationTerms($institution->codigo_institucion, TerminosCondiciones::getTypeTerms('evaluator'))->texto_version_terminos) ? VersionTerminos::getValidationTerms($institution->codigo_institucion, TerminosCondiciones::getTypeTerms('evaluator'))->texto_version_terminos : '';
+
+		return $object;
 	}
 }
