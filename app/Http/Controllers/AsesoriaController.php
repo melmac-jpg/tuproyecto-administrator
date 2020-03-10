@@ -35,12 +35,12 @@ class AsesoriaController extends Controller
 			if($request->has('entity') && !empty($request->entity)){
 				return response()->json( Asesoria::mentoring( $request->all() ) );
 			}
+			
 			return Asesoria::getMentoring( $request->all() );
 		}
 
 		$mentorThemes = TemaMentoria::getThemesList();
         $states = Estado::getStates([], [Estado::getState('active'), Estado::getState('rejected'), Estado::getState('pending')], $filter = null);
-
 		return view('mentor.index', compact('mentorThemes', 'states'));
     }
 
@@ -191,7 +191,7 @@ class AsesoriaController extends Controller
 		$attached = $mentor->attachedAdvice()->get();
 		$evaluationAdviser = EvaluacionAsesoria::evaluacionAsesoria(['codigo_asesoria' => $mentor->codigo_asesoria, 'type' => EvaluacionAsesoria::typeEvaluation('adviser')]);
 		$evaluationEntrepreneur = EvaluacionAsesoria::evaluacionAsesoria(['codigo_asesoria' => $mentor->codigo_asesoria, 'type' => EvaluacionAsesoria::typeEvaluation('entrepreneur')]);
-
+	
         return view('mentor.detail', compact('mentor', 'attached', 'evaluationAdviser', 'evaluationEntrepreneur'));
     }
 

@@ -70,14 +70,16 @@ app || (app = {});
                     },
                 },
                 columns: [
-                    { data: 'descripcion_asesoria', name: 'descripcion_asesoria' },
+                    { data: 'descripcion_asesoria', name: 'descripcion_asesoria'},
                     { data: 'nombre_mentor',        name: 'nombre_mentor' },
                     { data: 'nombre_emprendedor',   name: 'nombre_emprendedor' },
+                    { data: 'nombre_emprendimiento',   name: 'nombre_emprendimiento' },
                     { data: 'fecha_asesoria',       name: 'fecha_asesoria' },
+                    { data: 'hora_asesoria',       name: 'hora_asesoria', orderable: false },
                     { data: 'nombre_estado',        name: 'nombre_estado' },
                 ],
                 order: [
-                    [ 0, 'asc' ]
+                    [ 4, 'desc' ]
                 ],
                 columnDefs: [
                     {
