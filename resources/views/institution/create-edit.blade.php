@@ -398,7 +398,7 @@
                                 <div class="row">
                                     <div class="col-md-6 col-sm-6 col-xs-12">
                                         <label> Sigla </label>
-                                        <input type="text" name="sigla_institucion" id="sigla_institucion" class="form-control" value="{{ isset($institution) ? $institution->sigla_institucion : '' }}" required>
+                                        <input type="text" name="sigla_institucion" id="sigla_institucion" class="form-control" value="{{ isset($institution) ? $institution->sigla_institucion : '' }}" maxlength="13" required>
                                     </div>
                                     <div class="col-md-6 col-sm-6 col-xs-12">                                
                                         <label> Privacidad </label>
