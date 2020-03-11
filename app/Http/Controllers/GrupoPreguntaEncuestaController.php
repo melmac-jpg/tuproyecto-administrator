@@ -64,6 +64,7 @@ class GrupoPreguntaEncuestaController extends Controller
           $group->desc_grupo_pregunta_encuesta = preg_replace('/<p[^>]*>(.*)<\/p[^>]*>/i', '$1', $request->desc_grupo_pregunta_encuesta);
           $group->nombre_grupo_pregunta_encuesta = preg_replace('/<p[^>]*>(.*)<\/p[^>]*>/i', '$1', $request->nombre_grupo_pregunta_encuesta);
           $group->codigo_pagina_encuesta = $data['pagina_grupo_pregunta'];
+          $group->pagina_grupo_pregunta = $data['num_page'];
           $group->save();
 
 					$response = $group;

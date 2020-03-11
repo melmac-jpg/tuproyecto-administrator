@@ -20,7 +20,7 @@ class SubpreguntaEncuesta extends Model
 		$query->where('codigo_estado', '=', Estado::getState('active'));
 		$query->where('codigo_version_encuesta', '=', $filters['codigo_version_encuesta']);
 		$query->where('codigo_opcion_encuesta', '=', $option);
-		$query->first();
+		return $query->first();
 	}
 
 	public static function getAllSubquestions(array $filters = []) {
@@ -29,6 +29,7 @@ class SubpreguntaEncuesta extends Model
 		'pregunta_encuesta.tipo_pregunta_encuesta', 'pregunta_encuesta.tipo_campo_pregunta', 'pregunta_encuesta.opcional_pregunta_encuesta', 'pregunta_encuesta.texto_opcional_pregunta');
 		$query->join('core.subpregunta_encuesta', 'subpregunta_encuesta.codigo_pregunta_encuesta', '=', 'pregunta_encuesta.codigo_pregunta_encuesta');
 		$query->where('pregunta_encuesta.codigo_estado', '=', Estado::getState('active'));
+		$query->where('subpregunta_encuesta.codigo_estado', '=', Estado::getState('active'));
 		$query->where('pregunta_encuesta.clase_pregunta_encuesta_v1', '=', 2);
 		$query->where('pregunta_encuesta.codigo_encuesta', '=', $filters['codigo_encuesta']);
 		$data = $query->distinct()->get(); 
