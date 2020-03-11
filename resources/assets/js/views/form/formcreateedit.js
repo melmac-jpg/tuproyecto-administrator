@@ -586,6 +586,7 @@ app || (app = {});
                     data: {
                         codigo_encuesta: this.model.get('codigo_encuesta'),
                         pagina_grupo_pregunta: $(e.currentTarget).attr('data-page'),
+                        num_page: $(e.currentTarget).attr('data-numpage'),
                         codigo_version_encuesta: $('#codigo_version_encuesta').find('option:selected').val(),
                         update: false,
                     },
